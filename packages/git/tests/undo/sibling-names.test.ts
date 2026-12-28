@@ -36,7 +36,7 @@ beforeAll(async () => {
     }
 });
 
-afterAll(() => rm(root, { recursive: true, force: true }));
+afterAll(() => rm(root, { recursive: true, maxRetries: 10, force: true }));
 
 async function taken(path: string, gone: string[] = []): Promise<string[]> {
     return (await siblingNames(root, path, new Set(gone))).toSorted();

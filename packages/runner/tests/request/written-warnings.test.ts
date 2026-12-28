@@ -111,7 +111,7 @@ describe('what a write says of a query of GraphQL', () => {
     });
 
     afterEach(async () => {
-        await rm(root, { recursive: true, force: true });
+        await rm(root, { recursive: true, maxRetries: 10, force: true });
     });
 
     function written(query: string, schema = saved) {

@@ -87,16 +87,18 @@ async function dropWindowEnvironmentWhileOpen(page: Page): Promise<void> {
 async function expectTemplateOnDisk(sandbox: Sandbox, host: string): Promise<void> {
     const tree = diskTree(sandbox.repoRoot);
     const workspace = await defaultWorkspaceDir(sandbox.repoRoot);
-    const names = (await filesIn(tree, `${workspace}/connections`)).filter((name) =>
-        name.endsWith('.yaml'),
-    );
-    const bodies = await Promise.all(names.map((name) => tree.read(name).catch(() => '')));
+    const written = async () => {
+        const names = (await filesIn(tree, `${workspace}/connections`)).filter((name) =>
+            name.endsWith('.yaml'),
+        );
+        const bodies = await Promise.all(names.map((name) => tree.read(name).catch(() => '')));
 
-    const written = bodies.find((body) => body.includes('name: Templated echo'));
+        return bodies.find((body) => body.includes('name: Templated echo')) ?? '';
+    };
 
-    expect(written).toBeDefined();
-    expect(written).toContain(TEMPLATE);
-    expect(written).not.toContain(host);
+    // The window shows an edit before the disk has it.
+    await expect.poll(written, { timeout: 15_000 }).toContain(TEMPLATE);
+    expect(await written()).not.toContain(host);
 }
 
 test('resolves from the window or from its own environment and keeps the template on disk', async () => {

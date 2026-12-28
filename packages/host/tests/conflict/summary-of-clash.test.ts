@@ -19,7 +19,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { force: true, recursive: true });
+    await rm(root, { force: true, recursive: true, maxRetries: 10 });
 });
 
 async function put(path: string, text: string): Promise<void> {

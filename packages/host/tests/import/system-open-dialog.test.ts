@@ -25,7 +25,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(userData, { recursive: true, force: true });
+    await rm(userData, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('the open dialog of the system', () => {

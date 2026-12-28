@@ -25,7 +25,7 @@ describe('emptying a repo', () => {
     });
 
     afterEach(async () => {
-        await rm(root, { force: true, recursive: true });
+        await rm(root, { force: true, recursive: true, maxRetries: 10 });
     });
 
     it('leaves the repo without workspaces and without their directories', async () => {
@@ -81,7 +81,7 @@ describe('emptying a repo', () => {
 
     /** Git keeps no empty folder: an origin cloned with no workspaces has no `workspaces/`. */
     it('takes a repo without the folder of workspaces as already empty', async () => {
-        await rm(join(root, 'workspaces'), { recursive: true });
+        await rm(join(root, 'workspaces'), { recursive: true, maxRetries: 10 });
         await emptyRepo(root);
 
         const loaded = await loadRepo(root);

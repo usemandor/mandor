@@ -161,5 +161,5 @@ export async function pending(root: string): Promise<string> {
 }
 
 export async function removeMachines(machines: TwoMachines): Promise<void> {
-    await rm(machines.base, { force: true, recursive: true });
+    await rm(machines.base, { force: true, recursive: true, maxRetries: 10 });
 }

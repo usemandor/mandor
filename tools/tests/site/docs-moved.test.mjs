@@ -30,7 +30,9 @@ beforeAll(async () => {
 
 afterAll(async () => {
     await Promise.all(
-        [landing, docs].map((folder) => rm(folder, { force: true, recursive: true })),
+        [landing, docs].map((folder) =>
+            rm(folder, { force: true, recursive: true, maxRetries: 10 }),
+        ),
     );
 });
 

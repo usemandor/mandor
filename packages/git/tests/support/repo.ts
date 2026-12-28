@@ -35,7 +35,7 @@ export async function createRepo(): Promise<Repo> {
 }
 
 export function removeRepo(repo: Repo): Promise<void> {
-    return rm(repo.base, { recursive: true, force: true });
+    return rm(repo.base, { recursive: true, maxRetries: 10, force: true });
 }
 
 /**

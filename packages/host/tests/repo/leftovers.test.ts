@@ -125,7 +125,7 @@ describe('what the tree held when the origin opened', () => {
 
         await reshapeRepo(
             { root: repo.root(), paths: ['workspaces'], change: { kind: 'empty-repo' } },
-            () => rm(join(repo.root(), 'workspaces'), { recursive: true }),
+            () => rm(join(repo.root(), 'workspaces'), { recursive: true, maxRetries: 10 }),
         );
 
         expect(await repo.subjects()).toEqual(['empty repo', 'update 30 files', 'init repo']);
@@ -175,7 +175,7 @@ describe('what the tree held when the origin opened', () => {
                 paths: ['workspaces'],
                 change: { kind: 'empty-repo' },
             },
-            () => rm(join(repo.root(), 'workspaces'), { recursive: true }),
+            () => rm(join(repo.root(), 'workspaces'), { recursive: true, maxRetries: 10 }),
         );
 
         expect(await repo.subjects()).toEqual(['empty repo', `update ${FILE}`, 'init repo']);

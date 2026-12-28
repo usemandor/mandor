@@ -32,7 +32,7 @@ export function freshWorkspace(): void {
     });
 
     afterEach(async () => {
-        await rm(repo.root, { recursive: true, force: true });
+        await rm(repo.root, { recursive: true, maxRetries: 10, force: true });
     });
 }
 

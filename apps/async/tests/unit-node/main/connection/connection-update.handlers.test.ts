@@ -34,7 +34,7 @@ afterEach(async () => {
     dispose();
     closeRepo();
 
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 function create(payload: unknown): Promise<Result<Connection>> {

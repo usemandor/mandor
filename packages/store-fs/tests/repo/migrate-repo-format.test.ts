@@ -81,7 +81,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-    await rm(origin, { recursive: true, force: true });
+    await rm(origin, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('migrateRepoFormat over an origin of format 2', () => {
@@ -176,7 +176,7 @@ describe('migrateRepoFormat over a workspace that shares nothing to fold', () =>
     });
 
     afterAll(async () => {
-        await rm(quiet, { recursive: true, force: true });
+        await rm(quiet, { recursive: true, maxRetries: 10, force: true });
     });
 
     it('leaves a collection the empty list changes nothing in as it was', async () => {

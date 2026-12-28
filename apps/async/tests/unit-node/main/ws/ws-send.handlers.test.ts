@@ -127,7 +127,7 @@ beforeEach(async () => {
 afterEach(async () => {
     dispose();
     closeRepo();
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('sending a frame from the renderer', () => {

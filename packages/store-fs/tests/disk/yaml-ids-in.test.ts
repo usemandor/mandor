@@ -13,7 +13,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(directory, { recursive: true, force: true });
+    await rm(directory, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('the ids a directory of YAML files already holds', () => {

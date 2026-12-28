@@ -43,7 +43,7 @@ beforeEach(async () => {
 afterEach(async () => {
     await fixture?.stop();
     fixture = undefined;
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 /** What the script of an answer is given of the request, when the answer comes with `sent`. */

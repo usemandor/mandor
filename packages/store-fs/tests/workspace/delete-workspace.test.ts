@@ -21,7 +21,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('deleting a workspace', () => {
@@ -99,7 +99,11 @@ describe('deleting a workspace', () => {
         await writeRepoTree(root, 'Mi repo');
         const created = await createWorkspace(root, { id: 'pagos', name: 'Pagos', kind: 'async' });
 
-        await rm(join(root, 'workspaces', created.id), { recursive: true, force: true });
+        await rm(join(root, 'workspaces', created.id), {
+            recursive: true,
+            maxRetries: 10,
+            force: true,
+        });
 
         expect(await deleteWorkspace(root, created.id)).toBeNull();
     });

@@ -64,7 +64,7 @@ afterEach(async () => {
     dispose();
     closeRepo();
 
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('what the connections leave in the history', () => {

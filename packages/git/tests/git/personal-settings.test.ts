@@ -25,7 +25,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
     vi.unstubAllEnvs();
-    await rm(base, { recursive: true, force: true });
+    await rm(base, { recursive: true, maxRetries: 10, force: true });
 });
 
 /** The repo of Mandor, after the person's own settings were written around it. */

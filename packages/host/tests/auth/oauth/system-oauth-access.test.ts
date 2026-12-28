@@ -43,7 +43,7 @@ beforeEach(async () => {
 afterEach(async () => {
     await forgetToken(root, keyOf());
     await server.close();
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 /** The person at the browser: approves at once, and the provider sends the code back. */

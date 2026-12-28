@@ -19,7 +19,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-    rmSync(root, { recursive: true, force: true });
+    rmSync(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('the coverage gate of a pure package (packageThresholds)', () => {

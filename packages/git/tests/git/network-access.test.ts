@@ -146,7 +146,7 @@ describe('a host that wants a login', () => {
 
     afterEach(async () => {
         vi.unstubAllEnvs();
-        await rm(dir, { force: true, recursive: true });
+        await rm(dir, { force: true, recursive: true, maxRetries: 10 });
     });
 
     function asked(): Promise<boolean> {

@@ -31,7 +31,7 @@ afterEach(async () => {
     dispose();
     setActiveOrigin(null);
 
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 async function writeTreeFile(path: string, contents: string): Promise<void> {

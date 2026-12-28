@@ -19,7 +19,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
     forgetSecrets();
-    await rm(root, { force: true, recursive: true });
+    await rm(root, { force: true, recursive: true, maxRetries: 10 });
 });
 
 function pushOf(connectionId: string, count: number, data = 'hola'): WsActivityPush {

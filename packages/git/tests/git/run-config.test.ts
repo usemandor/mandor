@@ -24,7 +24,7 @@ describe('the settings every call of git carries', () => {
         try {
             await run(['--version'], root);
         } finally {
-            await rm(root, { recursive: true, force: true });
+            await rm(root, { recursive: true, maxRetries: 10, force: true });
         }
 
         expect(warn.mock.calls.map(([message]) => String(message))).not.toContainEqual(

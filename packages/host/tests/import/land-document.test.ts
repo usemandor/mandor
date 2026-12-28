@@ -262,7 +262,7 @@ describe('writing the documents of the list', () => {
 
     it('does not bring back a workspace or an origin that is gone', async () => {
         await desk.add({ 'one.json': documentText('Orders') });
-        await rm(join(repo.root(), 'workspaces', 'shop'), { recursive: true });
+        await rm(join(repo.root(), 'workspaces', 'shop'), { recursive: true, maxRetries: 10 });
 
         await expect(desk.start()).resolves.toMatchObject([
             { state: 'failed', problem: { code: 'workspace-gone' } },

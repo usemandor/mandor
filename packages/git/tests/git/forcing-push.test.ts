@@ -68,7 +68,7 @@ describe('the one place that spawns git', () => {
     });
 
     afterEach(async () => {
-        await rm(root, { recursive: true, force: true });
+        await rm(root, { recursive: true, maxRetries: 10, force: true });
     });
 
     /** Neither door lets it by: the refusal comes before git is asked anything. */

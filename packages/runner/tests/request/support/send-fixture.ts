@@ -280,7 +280,7 @@ export async function startSendFixture(
             forgetSessionSecrets();
             server.closeAllConnections();
             await new Promise((resolve) => server.close(resolve));
-            await rm(root, { recursive: true, force: true });
+            await rm(root, { recursive: true, maxRetries: 10, force: true });
         },
     };
 }

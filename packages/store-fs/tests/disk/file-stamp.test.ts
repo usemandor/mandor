@@ -17,7 +17,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
     vi.useRealTimers();
-    await rm(directory, { recursive: true, force: true });
+    await rm(directory, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('the stamp of a file', () => {

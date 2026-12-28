@@ -37,7 +37,7 @@ afterEach(async () => {
         process.env['MANDOR_SAVE_DIR'] = realSaveDir;
     }
 
-    await rm(userData, { recursive: true, force: true });
+    await rm(userData, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('the save dialog of the system', () => {

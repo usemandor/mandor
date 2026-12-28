@@ -12,7 +12,7 @@ beforeEach(async () => {
     dir = await mkdtemp(join(tmpdir(), 'mandor-out-'));
 });
 
-afterEach(() => rm(dir, { recursive: true, force: true }));
+afterEach(() => rm(dir, { recursive: true, maxRetries: 10, force: true }));
 
 describe('the file of --out', () => {
     it('takes the bytes of a body, held in memory or kept in a file', async () => {

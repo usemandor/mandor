@@ -27,7 +27,7 @@ afterEach(async () => {
 
 describe('the files git holds at some places', () => {
     it('lists those at them and under them, gone from disk or not', async () => {
-        await rm(join(repo.root, 'dir'), { recursive: true });
+        await rm(join(repo.root, 'dir'), { recursive: true, maxRetries: 10 });
 
         expect(await trackedUnder(repo.root, ['dir', 'other.yaml', 'never.yaml'])).toEqual([
             'dir/a.yaml',

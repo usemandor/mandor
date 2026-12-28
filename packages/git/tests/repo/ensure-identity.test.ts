@@ -66,7 +66,7 @@ describe('giving a repo an identity to commit with', () => {
 
     it('commits in a repo made anew where one that could commit was', async () => {
         await ensureIdentity(root);
-        await rm(join(root, '.git'), { recursive: true, force: true });
+        await rm(join(root, '.git'), { recursive: true, maxRetries: 10, force: true });
         await run(['init', '-b', 'main'], root);
         // Without it, git may guess a name from the machine and the commit would not fail.
         await run(['config', '--local', 'user.useConfigOnly', 'true'], root);

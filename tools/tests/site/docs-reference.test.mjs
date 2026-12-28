@@ -70,12 +70,12 @@ beforeAll(async () => {
 
     tools = new Map(listed.tools.map((tool) => [tool.name, tool.inputSchema]));
     await session.close();
-    await rm(appData, { force: true, recursive: true });
+    await rm(appData, { force: true, recursive: true, maxRetries: 10 });
     outDir = await buildDocsInTemp();
 });
 
 afterAll(async () => {
-    await rm(outDir, { force: true, recursive: true });
+    await rm(outDir, { force: true, recursive: true, maxRetries: 10 });
 });
 
 function flagsOf(text) {

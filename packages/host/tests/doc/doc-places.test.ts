@@ -23,7 +23,7 @@ beforeAll(async () => {
     }
 });
 
-afterAll(() => rm(root, { recursive: true, force: true }));
+afterAll(() => rm(root, { recursive: true, maxRetries: 10, force: true }));
 
 describe('where the docs keep their order', () => {
     it('is the list of docs for the top and the folder file below it', () => {

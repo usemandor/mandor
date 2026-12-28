@@ -35,8 +35,8 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(userData, { recursive: true, force: true });
-    await rm(root, { recursive: true, force: true });
+    await rm(userData, { recursive: true, maxRetries: 10, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('keeping the secrets of an environment', () => {

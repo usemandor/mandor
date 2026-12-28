@@ -18,7 +18,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(folder, { recursive: true, force: true });
+    await rm(folder, { recursive: true, maxRetries: 10, force: true });
 });
 
 async function run(argv: string[], fields: Parameters<typeof testIo>[1] = {}) {

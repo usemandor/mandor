@@ -18,7 +18,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
     forgetSessionSecrets();
-    await rm(dir, { recursive: true, force: true });
+    await rm(dir, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('the log of the host', () => {

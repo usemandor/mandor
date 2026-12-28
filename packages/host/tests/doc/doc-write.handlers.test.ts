@@ -36,7 +36,7 @@ afterEach(async () => {
     dispose();
     setActiveOrigin(null);
 
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 function write(payload: unknown): Promise<Result<Empty>> {

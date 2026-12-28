@@ -46,6 +46,6 @@ describe('following an origin', () => {
         expect(runtime).toMatchObject({ id: 'team', root: origin.root, userDataDir: userData });
         expect(sync).toMatchObject({ name: 'Team', kind: 'remote' });
         await expect(sync?.access()).resolves.toEqual({ url: origin.url });
-        await rm(userData, { recursive: true, force: true });
+        await rm(userData, { recursive: true, maxRetries: 10, force: true });
     });
 });

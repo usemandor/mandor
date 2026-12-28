@@ -78,7 +78,7 @@ describe('a list of origins the watch loses sight of', () => {
 
         await expect(vi.mocked(listOrigins).mock.results[0]?.value).rejects.toThrow('EISDIR');
 
-        await rm(join(userData, ORIGINS_FILE), { recursive: true });
+        await rm(join(userData, ORIGINS_FILE), { recursive: true, maxRetries: 10 });
         await rememberOrigin(userData, TEAM);
 
         await vi.waitFor(() => {

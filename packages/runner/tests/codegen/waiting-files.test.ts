@@ -21,7 +21,7 @@ beforeEach(async () => {
     root = await mkdtemp(join(tmpdir(), 'mandor-waiting-'));
 });
 
-afterEach(() => rm(root, { recursive: true, force: true }));
+afterEach(() => rm(root, { recursive: true, maxRetries: 10, force: true }));
 
 function waiting(body: RequestBody) {
     const item: SendableOf<'request'> = {

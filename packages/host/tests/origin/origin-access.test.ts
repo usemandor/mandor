@@ -33,7 +33,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(userData, { force: true, recursive: true });
+    await rm(userData, { force: true, recursive: true, maxRetries: 10 });
 });
 
 describe('what git needs to reach an origin', () => {

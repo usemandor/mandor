@@ -23,7 +23,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
     setLimitsInForce(null);
-    await rm(dir, { recursive: true, force: true });
+    await rm(dir, { recursive: true, maxRetries: 10, force: true });
 });
 
 async function arriving(

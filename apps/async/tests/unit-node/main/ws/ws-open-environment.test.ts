@@ -81,7 +81,7 @@ beforeEach(async () => {
 afterEach(async () => {
     dispose();
     closeRepo();
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 /** The workspace of this repo has «local» active throughout, and the socket never asks for it. */

@@ -42,7 +42,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
     disk.full = false;
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('the spill of a big body on a disk that fails', () => {

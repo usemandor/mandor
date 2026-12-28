@@ -28,7 +28,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(base, { force: true, recursive: true });
+    await rm(base, { force: true, recursive: true, maxRetries: 10 });
     vi.unstubAllEnvs();
 });
 
@@ -165,7 +165,7 @@ describe('one step of the synchronization of an origin', () => {
     });
 
     it('throws what git refused, for the loop to decide when to try again', async () => {
-        await rm(bare.path, { force: true, recursive: true });
+        await rm(bare.path, { force: true, recursive: true, maxRetries: 10 });
 
         await expect(syncStep(mine, depsOf())).rejects.toThrow();
     });

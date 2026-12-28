@@ -62,7 +62,7 @@ describe('the built site', () => {
     });
 
     afterAll(async () => {
-        await rm(outDir, { recursive: true, force: true });
+        await rm(outDir, { recursive: true, maxRetries: 10, force: true });
     });
 
     it('has the same pages in every language, and the 404 page', () => {
@@ -207,7 +207,7 @@ describe('a site with nothing released', () => {
             expect(html).toContain('releases?q=request-v&amp;expanded=true');
             expect(html).toContain('releases?q=realtime-v&amp;expanded=true');
         } finally {
-            await rm(outDir, { recursive: true, force: true });
+            await rm(outDir, { recursive: true, maxRetries: 10, force: true });
         }
     });
 });

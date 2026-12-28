@@ -138,7 +138,7 @@ export function useGraphqlWorld(): GraphqlWorld {
         forgetSecrets();
         world.server.closeAllConnections();
         await new Promise((resolve) => world.server.close(resolve));
-        await rm(world.root, { recursive: true, force: true });
+        await rm(world.root, { recursive: true, maxRetries: 10, force: true });
     });
 
     return world;
