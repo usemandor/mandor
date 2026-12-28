@@ -45,6 +45,7 @@ describe('the bridge a preload exposes', () => {
                 'import',
                 'limits',
                 'menu',
+                'model',
                 'network',
                 'origin',
                 'pins',

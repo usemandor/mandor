@@ -12,7 +12,7 @@ describe('the resources an import covers', () => {
         expect(INTEROP_SCOPES).toEqual(['collection', 'workspace']);
     });
 
-    it('brings with a collection what it needs to be sent: its environments and connections', () => {
+    it('brings with a collection what it needs to be sent: its environments, connections and models', () => {
         expect([...placesInScope('collection')].sort()).toEqual([
             'collection',
             'connection',
@@ -20,6 +20,7 @@ describe('the resources an import covers', () => {
             'folder',
             'globals',
             'item',
+            'model',
         ]);
     });
 
@@ -39,6 +40,7 @@ describe('the resources an import covers', () => {
             'connection',
             'environment',
             'globals',
+            'model',
         ]);
         expect(resourcesInScope(EVERY_PLACE, 'workspace', 'beside')).toEqual(
             beside.map((place) => ({ place })),

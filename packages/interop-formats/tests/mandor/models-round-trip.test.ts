@@ -38,7 +38,12 @@ describe('the models of a Mandor bundle', () => {
             route: 'Order',
             name: 'Order',
             fields: { ...said, folder: ['Sales'] },
-            origin: { kind: 'mandor', sourceId: 'Shop', fingerprint: fingerprintOf(said) },
+            origin: {
+                kind: 'mandor',
+                sourceId: 'Shop',
+                key: 'Order',
+                fingerprint: fingerprintOf(said),
+            },
             degradations: [],
         });
         expect(line?.fields).toEqual({ schema: '{}' });
