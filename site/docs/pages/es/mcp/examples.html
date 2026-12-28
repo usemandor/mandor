@@ -119,6 +119,29 @@ description: Guarda, renombra y borra los ejemplos de respuesta de un request po
     </table>
 </div>
 
+<h2 id="common">Respuestas de una colección o carpeta</h2>
+<p>
+    Una respuesta que puede recibir cualquier request de una colección o carpeta, como un 401, se
+    escribe una sola vez. Llama a <code>save_example</code> o <code>delete_example</code> con el id
+    de la colección o carpeta y el hash que responde <code>get_folder</code>. No lleva
+    <code>request</code>.
+</p>
+<figure class="example">
+    <figcaption><code>save_example</code></figcaption>
+    <pre><code class="language-json">{
+  "id": "e7a7w4vx403y/kkr115sdk5kr",
+  "expectedHash": "5b0c1f7a9d2e4a31",
+  "name": "Unauthorized",
+  "status": "401",
+  "body": "{\"error\":\"token\"}"
+}</code></pre>
+</figure>
+<p>
+    Un request las toma por código de status: su propio ejemplo de un código manda, igual que la
+    carpeta más cercana. <code>get_item</code> lista las que toma en <code>inherited</code>. Para
+    dejar fuera un código, envía <code>notInheritedResponses</code> a <code>update_request</code>.
+</p>
+
 <h2 id="mismatch">Un ejemplo que rompe su propio schema</h2>
 <p>
     Un ejemplo cuyo body no cumple su schema se guarda igual, y la respuesta lista

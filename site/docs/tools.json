@@ -6,7 +6,7 @@
         "list_docs": "Los docs en markdown de un workspace, dentro de sus carpetas y en el orden en que se leen: cada uno con su id, el nombre que recibe get_doc, el título y el hash que pide update_doc. Una carpeta tiene su id, su título y lo que contiene en docs.",
         "get_doc": "El texto markdown de un doc de un workspace, por el nombre que da list_docs, con su título y su hash.",
         "list_items": "El árbol de colecciones, carpetas e items (requests en Request, mensajes y operaciones GraphQL en Realtime) por origen y workspace. Cada nodo tiene el id que reciben las demás tools; un item tiene su tipo y la marca de su método, y `direction: \"incoming\"` cuando es un mensaje que envía el servidor. Sin \"under\", pasados los 500 items las carpetas dicen cuántos de los suyos quedaron fuera (`omitted`, `itemsOmitted` en total).",
-        "get_item": "Un request, mensaje u operación GraphQL completo, como lo guarda su archivo, con su hash: update_request, update_message, update_graphql_operation y delete_items piden ese hash, así que lee justo antes de cambiar. Un mensaje que envía el servidor tiene `direction: \"incoming\"`. `models` nombra los modelos que llaman sus schemas: get_model lee uno. Con \"as\": \"curl\", un request llega escrito como un comando curl, con sus variables resueltas y cada secreto como `{{name}}`.",
+        "get_item": "Un request, mensaje u operación GraphQL completo, como lo guarda su archivo, con su hash: update_request, update_message, update_graphql_operation y delete_items piden ese hash, así que lee justo antes de cambiar. Un mensaje que envía el servidor tiene `direction: \"incoming\"`. `models` nombra los modelos que llaman sus schemas: get_model lee uno. `inherited` lista las respuestas que un request toma de su colección y sus carpetas además de las propias, por status, nombre y dónde está escrita cada una: get_folder de `fromId` lee una. Con \"as\": \"curl\", un request llega escrito como un comando curl, con sus variables resueltas y cada secreto como `{{name}}`.",
         "create_collection": "Una colección en la raíz de un workspace, donde van carpetas e items, con sus ajustes si empieza con alguno. Responde con su id y su hash.",
         "create_folder": "Una carpeta dentro de una colección u otra carpeta, con sus ajustes si empieza con alguno. Responde con su id y su hash. Una carpeta de los docs va bajo <workspace id>/_docs o una de sus carpetas, y solo recibe un nombre.",
         "delete_folder": "Borra una colección o carpeta, de items, docs o modelos, que no contiene nada. Una que aún contiene algo se rechaza: borra antes lo que contiene, con delete_items, delete_doc o delete_model.",
@@ -26,9 +26,9 @@
         "import_document": "Trae la colección de un documento de API a un workspace: los requests nuevos se agregan, los que escribió un import anterior se actualizan y lo que una persona editó desde entonces queda como está. Con \"newWorkspace\" el contrato entero entra en uno propio, también sus entornos y su auth; un archivo de workspace de Mandor solo entra así. Responde con lo que entró, lo que quedó fuera y por qué.",
         "list_origins": "Los orígenes de Mandor en esta máquina, los lugares donde viven sus workspaces: app, nombre, tipo y url. Local es el que no tiene url. Un servidor limitado a unas carpetas lista esas carpetas en su lugar.",
         "add_origin": "Agrega un origen a una app desde un repositorio de git y baja sus workspaces de inmediato, con el inicio de sesión de git que la persona ya tiene. Un repositorio vacío se inicia como uno de Mandor. Sus workspaces aparecen entonces en list_workspaces.",
-        "save_example": "Agrega o cambia un ejemplo de un request, por su nombre: la respuesta con la que contesta (status, body, headers, schema) y lo que el request envía para obtenerla. Solo cambian los campos enviados; los demás ejemplos quedan igual.",
-        "delete_example": "Quita un ejemplo de un request, por su nombre.",
-        "get_folder": "Su nombre, descripción, variables, auth, headers y scripts, con el hash que pide update_folder.",
+        "save_example": "Agrega o cambia un ejemplo de un request, por su nombre: la respuesta con la que contesta (status, body, headers, schema) y lo que el request envía para obtenerla. En una colección o carpeta escribe una respuesta que puede recibir cualquier request de abajo, como un 401, para escribirla una sola vez; no lleva request. Solo cambian los campos enviados; los demás ejemplos quedan igual.",
+        "delete_example": "Quita un ejemplo de un request, o una respuesta de una colección o carpeta, por su nombre.",
+        "get_folder": "Su nombre, descripción, variables, auth, headers, scripts y las respuestas que puede recibir cualquier request de abajo, con el hash que piden update_folder y save_example.",
         "update_folder": "Cambia solo los campos enviados: nombre, descripción (su documentación, en markdown), variables, auth, headers, scripts. Aquí una colección es una carpeta.",
         "create_workspace": "Un workspace vacío nuevo en un origen de una app. Todo lo demás (entornos, colecciones, docs) va dentro de uno.",
         "update_workspace": "Cambia solo los campos enviados: el nombre, la auth que hereda todo lo que contiene, el entorno con el que abre.",
@@ -79,6 +79,7 @@
         "What this request does otherwise than the app: timeoutMs, followRedirects, validateTls and the like. Sent whole; null follows the app again.": "Lo que este request hace distinto de la app: timeoutMs, followRedirects, validateTls y similares. Se envía completo; null vuelve a seguir la app.",
         "JavaScript run before the request and on its response; its tests are written here. Mandor runs a script only once the person approves it.": "JavaScript que corre antes del request y sobre su respuesta; aquí se escriben sus pruebas. Mandor ejecuta un script solo cuando la persona lo aprueba.",
         "Labels a run that filters by tags picks the request by.": "Etiquetas con las que una corrida filtrada por tags elige el request.",
+        "The status codes (\"401\", \"4XX\", \"default\") of the responses of its collection and folders that this request does not take. Sent whole; [] takes them all again.": "Los códigos de status (\"401\", \"4XX\", \"default\") de las respuestas de su colección y carpetas que este request no toma. Se envía completa; [] vuelve a tomarlas todas.",
         "GET when a new request names none.": "GET cuando un request nuevo no indica ninguno.",
         "{type: \"none\"} | {type: \"json\"|\"text\"|\"xml\", content} | {type: \"urlencoded\", fields: lines} | {type: \"form\", fields: lines, each with kind?: \"text\"|\"file\" and contentType?: the type its part is sent as} | {type: \"binary\"}. A file field has no value and a binary body no file: you never choose or name one, the person does in the app; a file field or a binary body you read may hold local: {id}, which keeps that choice, so hand it back as it came. For a GraphQL operation use create_graphql_request.": "{type: \"none\"} | {type: \"json\"|\"text\"|\"xml\", content} | {type: \"urlencoded\", fields: líneas} | {type: \"form\", fields: líneas, cada una con kind?: \"text\"|\"file\" y contentType?: el tipo con el que se envía su parte} | {type: \"binary\"}. Un campo de archivo no tiene value ni un body binario tiene file: tú nunca eliges ni nombras uno, lo elige la persona en la app; un campo de archivo o un body binario que lees puede traer local: {id}, que conserva esa elección, así que devuélvelo como vino. Para una operación de GraphQL usa create_graphql_request.",
         "The JSON Schema of the body, as JSON text. null takes it away.": "El JSON Schema del body, como texto JSON. null lo quita.",
@@ -130,7 +131,7 @@
         "As text: \"200\", \"404\", \"default\". A new one is 200.": "Como texto: \"200\", \"404\", \"default\". Uno nuevo es 200.",
         "A new one is application/json.": "Uno nuevo es application/json.",
         "The response body, as text.": "El body de la respuesta, como texto.",
-        "The response headers, [name, value] each. null takes them away.": "Los headers de la respuesta, cada uno [nombre, valor]. null los quita.",
+        "The response headers, {name, value, description?, schema? (JSON text)} or [name, value] each. null takes them away.": "Los headers de la respuesta, cada uno {name, value, description?, schema? (texto JSON)} o [nombre, valor]. null los quita.",
         "The cookies the response sets. null takes them away.": "Las cookies que pone la respuesta. null las quita.",
         "The JSON Schema of the response, as JSON text. null takes it away.": "El JSON Schema de la respuesta, como texto JSON. null lo quita.",
         "What the request sends otherwise to get this response. Sent whole.": "Lo que el request envía distinto para obtener esta respuesta. Se envía completo.",
@@ -195,9 +196,11 @@
         "The one line an API document says of this operation; without it the document says the name, unless the name only says the route. null takes it away.": "La línea que un documento de API dice de esta operación; sin ella el documento dice el nombre, salvo que el nombre solo diga la ruta. null la quita.",
         "What an API document calls this operation, one of a kind in it; without it the export spells one from the method and the path. null takes it away.": "Cómo llama un documento de API a esta operación, sin repetir dentro de él; sin esto el export forma uno con el método y la ruta. null lo quita.",
         "false: the body may be left out. A body sent is required otherwise.": "false: el body puede faltar. Si no, un body que se envía es obligatorio.",
-        "Each as save_example takes it, without id and expectedHash: {name, status? (text), contentType?, body?, description?, responseDescription?, headers? [[name, value]], cookies?, schema? (JSON text), request?}.": "Cada uno como lo recibe save_example, sin id ni expectedHash: {name, status? (texto), contentType?, body?, description?, responseDescription?, headers? [[nombre, valor]], cookies?, schema? (texto JSON), request?}.",
+        "Each as save_example takes it, without id and expectedHash: {name, status? (text), contentType?, body?, description?, responseDescription?, headers? [{name, value, description?, schema?} or [name, value]], cookies?, schema? (JSON text), request?}.": "Cada uno como lo recibe save_example, sin id ni expectedHash: {name, status? (texto), contentType?, body?, description?, responseDescription?, headers? [{name, value, description?, schema?} o [nombre, valor]], cookies?, schema? (texto JSON), request?}.",
         "Without it a JSON body or payload sent in one line is saved laid out, only whitespace changed. true saves it as sent: a signed one.": "Sin esto, un body o payload JSON enviado en una línea se guarda ordenado en varias, cambiando solo espacios. true lo guarda como llegó: uno firmado.",
         "The id of the request, as list_items gives it.": "El id del request, como lo da list_items.",
+        "The id of a request, or of a collection or folder.": "El id de un request, o de una colección o carpeta.",
+        "The hash get_item, get_folder or the last write answered.": "El hash que respondió get_item, get_folder o la última escritura.",
         "What this response is. An OpenAPI document shows it. null takes it away.": "Qué es esta respuesta. Un documento OpenAPI lo muestra. null lo quita.",
         "What every response of this status is, when it has several examples: write it on one of them. null takes it away.": "Qué es toda respuesta de este status, cuando tiene varios ejemplos: escríbelo en uno de ellos. null lo quita.",
         "The id of the saved message, as list_items gives it.": "El id del mensaje guardado, como lo da list_items.",
@@ -238,6 +241,22 @@
         "Renames it and every schema that calls it by the old name.": "Lo renombra, y cada schema que lo llama por el nombre anterior."
     },
     "fields": {
+        "save_example.headers.name": {
+            "en": "The name of the response header.",
+            "es": "El nombre del header de la respuesta."
+        },
+        "save_example.headers.value": {
+            "en": "What the header says.",
+            "es": "Lo que dice el header."
+        },
+        "save_example.headers.description": {
+            "en": "What the header is for.",
+            "es": "Para qué es el header."
+        },
+        "save_example.headers.schema": {
+            "en": "The JSON Schema of its value, as JSON text.",
+            "es": "El JSON Schema de su valor, como texto JSON."
+        },
         "name": {
             "en": "The name a person reads in the app.",
             "es": "El nombre que una persona lee en la app."
