@@ -8,16 +8,28 @@ const NAME = /^[\w-][\w.-]*$/;
 export type NamedRef = SchemaSpot & { name: string };
 
 /**
+ * Whether a bare reference reaches an `$id` of its document: written whole, or read against the
+ * address above it, which leaves the reference as the last segment of the `$id`.
+ */
+function reachesAnId(ids: readonly string[], name: string): boolean {
+    return ids.some((id) => id === name || id.endsWith(`/${name}`));
+}
+
+/**
  * The `$ref`s of a schema that call another by name, each with the schema that writes it. One
- * that names an `$id` of its own document is a reference of that document, not a name.
+ * that reaches an `$id` of its own document is a reference of that document, not a name.
  */
 export function namedRefsOf(schema: unknown): NamedRef[] {
     const spots = allSpotsOf(schema);
-    const ids = new Set(spots.map((spot) => spot.schema['$id']));
+    const ids = spots.flatMap((spot) => {
+        const id = spot.schema['$id'];
+
+        return typeof id === 'string' ? [id] : [];
+    });
 
     return spots.flatMap((spot) => {
         const name = spot.schema['$ref'];
-        const isName = typeof name === 'string' && NAME.test(name) && !ids.has(name);
+        const isName = typeof name === 'string' && NAME.test(name) && !reachesAnId(ids, name);
 
         return isName ? [{ ...spot, name }] : [];
     });

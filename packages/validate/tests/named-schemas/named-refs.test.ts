@@ -27,3 +27,17 @@ describe('the names a schema calls', () => {
         expect(namedRefsIn(text)).toEqual([]);
     });
 });
+
+describe('a relative reference to an $id of the document', () => {
+    it('is a reference of that document, not a name', () => {
+        const text = `{
+            "$ref": "https://example.com/dir/a",
+            "$defs": {
+                "a": { "$id": "https://example.com/dir/a", "$ref": "b" },
+                "b": { "$id": "https://example.com/dir/b", "$ref": "a" }
+            }
+        }`;
+
+        expect(namedRefsIn(text)).toEqual([]);
+    });
+});
