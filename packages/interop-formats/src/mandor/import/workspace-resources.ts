@@ -3,6 +3,7 @@ import {
     degradation,
     environmentFingerprint,
     fingerprintOf,
+    modelResourceOf,
     type ImportResource,
     workspaceFingerprint,
 } from '@mandor/interop-core';
@@ -91,22 +92,6 @@ function docOf(doc: WorkspaceBundle['docs'][number], sourceId: string): ImportRe
     };
 }
 
-/** A model is told by its name; where it is filed is not what it says. */
-function modelOf(model: WorkspaceBundle['models'][number], sourceId: string): ImportResource {
-    const { name, description, schema, folder } = model;
-    const said = { schema, ...(description !== undefined && { description }) };
-
-    return {
-        place: 'model',
-        itemKind: null,
-        route: name,
-        name,
-        fields: { ...said, ...(folder !== undefined && { folder }) },
-        origin: mandorOrigin(sourceId, fingerprintOf(said)),
-        degradations: [],
-    };
-}
-
 /** A schema keeps the id it had: the plan moves it off one a stranger holds in the workspace. */
 function graphqlSchemaOf(schema: SavedGraphqlSchema, sourceId: string): ImportResource {
     const fields = { name: schema.name, sdl: schema.sdl };
@@ -154,7 +139,7 @@ export function workspaceResourcesOf(bundle: WorkspaceBundle, sourceId: string):
         ...environmentsOf(bundle).map((environment) => environmentOf(environment, sourceId)),
         ...bundle.connections.map((connection) => connectionOf(connection, sourceId)),
         ...bundle.docs.map((doc) => docOf(doc, sourceId)),
-        ...bundle.models.map((model) => modelOf(model, sourceId)),
+        ...bundle.models.map((model) => modelResourceOf(model, { kind: 'mandor', sourceId })),
         ...bundle.graphqlSchemas.map((schema) => graphqlSchemaOf(schema, sourceId)),
     ];
 }

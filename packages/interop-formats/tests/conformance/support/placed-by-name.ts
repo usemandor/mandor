@@ -1,7 +1,8 @@
-import type {
-    WorkspaceData,
-    WorkspaceFolderNode,
-    WorkspaceFolderSettings,
+import {
+    schemaComponents,
+    type WorkspaceData,
+    type WorkspaceFolderNode,
+    type WorkspaceFolderSettings,
 } from '@mandor/interop-core';
 import type { CollectionItem } from '@mandor/schema';
 
@@ -79,7 +80,8 @@ function itemsOf(level: WorkspaceFolderNode, above: string): PlacedItem[] {
  * as two more fields. A document writes a collection as the operations that carry its folder as
  * a tag, so a level that stays, one that goes and an item that changes level are each one
  * difference, and what an item says of itself is compared whatever level it ended in. The items
- * go by name, not by the order the walk found them, which is the document's to choose.
+ * go by name, not by the order the walk found them, which is the document's to choose. A model
+ * is the component a document keeps it as: by its name, with no folder, and what it says as JSON.
  */
 export function placedByName(
     data: WorkspaceData,
@@ -88,6 +90,7 @@ export function placedByName(
 
     return {
         ...Object.fromEntries(rest),
+        models: schemaComponents(data.models).components(),
         levels: data.collections.flatMap((collection) => levelsOf(collection, '')),
         items: data.collections
             .flatMap((collection) => itemsOf(collection, ''))

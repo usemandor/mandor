@@ -6,7 +6,7 @@ import {
     writableExample,
 } from '@mandor/interop-core';
 
-import { exampleValue } from './example-value.js';
+import { exampleValue, readSchema } from './example-value.js';
 import type { LabelledResponse } from './response-headers.js';
 
 /** The key OpenAPI gives the response that answers no code of its own. */
@@ -148,7 +148,7 @@ function mediaTypeOf(
 
     if (lone !== undefined && others.length === 0 && isBare(lone, key)) {
         if (told(lone.response) === undefined) {
-            const value = shownBy(lone.response, contentType);
+            const value = shownBy(lone.response, contentType, hoisted);
 
             return { schema, ...(value !== undefined && { example: value }) };
         }
@@ -156,7 +156,7 @@ function mediaTypeOf(
 
     const examples = media.flatMap(({ response, label }) => {
         const description = told(response);
-        const value = shownBy(response, contentType);
+        const value = shownBy(response, contentType, hoisted);
         const example = {
             ...(description !== undefined && { description }),
             ...(value !== undefined && { value }),
@@ -172,6 +172,10 @@ function mediaTypeOf(
 }
 
 /** What an answer shows of itself; nothing when a variable left in it breaks its schema. */
-function shownBy({ body, schema }: InteropResponseExample, contentType: string): unknown {
-    return writableExample(exampleValue(body, contentType), parsedSchema(schema));
+function shownBy(
+    { body, schema }: InteropResponseExample,
+    contentType: string,
+    hoisted: Hoisted,
+): unknown {
+    return writableExample(exampleValue(body, contentType), readSchema(schema, hoisted));
 }

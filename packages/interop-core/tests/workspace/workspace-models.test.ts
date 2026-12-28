@@ -1,12 +1,10 @@
-// `workspace-models.ts` and `schema-texts.ts`: which models a part of a workspace takes, and how a
-// format with no place for them gets each schema whole.
+// `workspace-models.ts` and `schema-texts.ts`: which models a part of a workspace takes.
 import { describe, expect, it } from 'vitest';
 
 import {
     mapSchemaTexts,
     schemaTextsIn,
     selectWorkspaceData,
-    withModelsInlined,
     withReachedModels,
     workspaceToIr,
     type WorkspaceData,
@@ -69,6 +67,22 @@ describe('the models of a part of a workspace', () => {
         expect(names(withReachedModels(DATA))).toEqual(['Order', 'Line']);
     });
 
+    it('are the ones called by a schema kept as an object too, like the headers of a message', () => {
+        const data = {
+            ...DATA,
+            collections: DATA.collections.map((collection) => ({
+                ...collection,
+                items: collection.items.map((item) => ({
+                    ...item,
+                    body: { method: 'GET', url: '/' },
+                    headers: { $ref: 'Spare' },
+                })),
+            })),
+        };
+
+        expect(names(withReachedModels(data))).toEqual(['Spare']);
+    });
+
     it('are all of them when the whole workspace is chosen', () => {
         const chosen = new Set(['doc/read.md', 'collection/0/item/0']);
 
@@ -87,23 +101,6 @@ describe('the models of a part of a workspace', () => {
         const without = { ...DATA, models: undefined };
 
         expect(withReachedModels(without)).toBe(without);
-    });
-});
-
-describe('a workspace for a format with no models', () => {
-    it('writes each schema that calls one with it inside, and keeps no model', () => {
-        const inlined = withModelsInlined(DATA);
-        const [text = ''] = schemaTextsIn(inlined);
-        const schema = JSON.parse(text) as Record<string, unknown>;
-
-        expect(inlined.models).toBeUndefined();
-        expect(Object.keys(schema['$defs'] as object)).toEqual(['Order', 'Line']);
-    });
-
-    it('is left as it is when it keeps none', () => {
-        const without = { ...DATA, models: undefined };
-
-        expect(withModelsInlined(without)).toEqual(without);
     });
 });
 

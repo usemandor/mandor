@@ -1,4 +1,6 @@
-import { parse } from 'jsonc-parser';
+import { type JSONPath, parse } from 'jsonc-parser';
+
+import { isRecord } from '../validate-value/schema-issue.js';
 
 import { allSpotsOf, type SchemaSpot } from '../schema-strictness/schema-spots.js';
 
@@ -35,17 +37,43 @@ export function namedRefsOf(schema: unknown): NamedRef[] {
     });
 }
 
-/** The `$ref`s by name a schema text writes. */
-export function namedRefsWritten(text: string): NamedRef[] {
+/** A place of a schema that writes the name of another, and where that value sits. */
+export type NameWritten = { path: JSONPath; name: string };
+
+/**
+ * The names a discriminator maps its values to. No `$ref` says them, and they call a schema all
+ * the same.
+ */
+function mappedNamesOf(schema: unknown): NameWritten[] {
+    return allSpotsOf(schema).flatMap(({ path, schema: spot }) => {
+        const discriminator = spot['discriminator'];
+        const mapping = isRecord(discriminator) ? discriminator['mapping'] : undefined;
+
+        return Object.entries(isRecord(mapping) ? mapping : {}).flatMap(([value, name]) =>
+            typeof name === 'string' && NAME.test(name)
+                ? [{ path: [...path, 'discriminator', 'mapping', value], name }]
+                : [],
+        );
+    });
+}
+
+/** Where a schema text writes the name of another: its `$ref`s and what it maps. */
+export function namesWritten(text: string): NameWritten[] {
     // Most schemas call nothing: those are not even read.
-    if (!text.includes('"$ref"')) {
+    if (!text.includes('"$ref"') && !text.includes('"mapping"')) {
         return [];
     }
 
-    return namedRefsOf(parse(text, [], { allowTrailingComma: true }));
+    const schema: unknown = parse(text, [], { allowTrailingComma: true });
+    const referred = namedRefsOf(schema).map(({ path, name }) => ({
+        path: [...path, '$ref'],
+        name,
+    }));
+
+    return [...referred, ...mappedNamesOf(schema)];
 }
 
 /** The names a schema text calls, each once. A text half written is read as far as it goes. */
 export function namedRefsIn(text: string): string[] {
-    return [...new Set(namedRefsWritten(text).map((ref) => ref.name))];
+    return [...new Set(namesWritten(text).map((written) => written.name))];
 }

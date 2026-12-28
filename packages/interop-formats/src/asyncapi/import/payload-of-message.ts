@@ -25,7 +25,7 @@ export function payloadOf(message: InteropMessage | undefined, document: Interop
         return example;
     }
 
-    const text = schemaOf(message, document);
+    const text = sampledSchemaOf(message, document);
 
     if (text === undefined) {
         return '';
@@ -61,6 +61,17 @@ function sampleOf(schema: string): unknown {
     });
 
     return sample;
+}
+
+/** The schema a sample of the message is drawn from, with what its models say. */
+function sampledSchemaOf(
+    message: InteropMessage | undefined,
+    document: InteropDocument,
+): string | undefined {
+    const name = message?.payloadSchema;
+    const shape = name === undefined ? undefined : document.payloadSchemas[name]?.shape;
+
+    return shape ?? schemaOf(message, document);
 }
 
 /** The text of the schema the message promises, as the document wrote it. */

@@ -7,7 +7,7 @@ import { arrangeImportedTree, pathsIn } from './arrange-imported-tree.js';
 import { ensureTreeFolders } from './ensure-tree-folders.js';
 
 /** Where an import writes one file: over the one there, or a new one in that folder. */
-export type ImportedPlace = { path: string; folder: string; standing: boolean };
+type ImportedPlace = { path: string; folder: string; standing: boolean };
 
 /** One tree of files of a workspace as an import writes them. */
 export type ImportedTree = {

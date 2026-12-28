@@ -3,7 +3,7 @@ import { referencesOf, withReferences } from '../json-schema/schema-walk.js';
 import { fingerprintOf } from './fingerprint-of.js';
 
 /** A model as data, so that spacing, comments and the order of its keys say nothing. */
-export type SaidModel = { name: string; schema: unknown };
+type SaidModel = { name: string; schema: unknown };
 
 /** The models on their way in, and the ones already where they arrive. */
 export type Arriving = {

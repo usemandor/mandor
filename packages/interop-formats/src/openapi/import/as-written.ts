@@ -1,10 +1,16 @@
-import { type Described, isRecord } from '@mandor/interop-core';
+import {
+    asRecord,
+    type ComponentModels,
+    type Described,
+    isRecord,
+    recordAt,
+} from '@mandor/interop-core';
 
-import { declaredSchema, namedSchemaText } from './named-schemas.js';
+import { followed } from '../document/followed.js';
 
 /** What a request or a response says as the document wrote it, its references not followed. */
 export type Written = {
-    /** The schema of a media type as the text that keeps the names it takes from the components. */
+    /** The schema of a media type as the text that calls the components it takes by name. */
     named: (contentType: string) => string | undefined;
     schema: (contentType: string) => Record<string, unknown> | undefined;
     /** Where the references of that schema lead. */
@@ -23,9 +29,24 @@ export function describedBy(written: Written, contentType: string): Described | 
         : { schema, root: written.root };
 }
 
-export function asWritten(holder: unknown, declared: Record<string, unknown>): Written {
+/** The schema of a media type of a request or a response as the document wrote it. */
+function declaredSchema(
+    holder: unknown,
+    contentType: string,
+    declared: Record<string, unknown>,
+): unknown {
+    const media = recordAt(recordAt(followed(asRecord(holder), declared), 'content'), contentType);
+
+    return media['schema'];
+}
+
+export function asWritten(
+    holder: unknown,
+    declared: Record<string, unknown>,
+    calling: ComponentModels['calling'],
+): Written {
     return {
-        named: (contentType) => namedSchemaText(holder, contentType, declared),
+        named: (contentType) => calling(declaredSchema(holder, contentType, declared)),
         schema: (contentType) => {
             const schema = declaredSchema(holder, contentType, declared);
 

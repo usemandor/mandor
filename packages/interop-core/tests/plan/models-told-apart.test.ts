@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { fingerprintOf, withModelsApart, type ImportResource } from '../../src/index.js';
+import { fingerprintOf, modelsToldApart, type ImportResource } from '../../src/index.js';
 import { reusedModels } from '../../src/plan/reused-models.js';
 
 function model(name: string, schema: unknown, sourceId = 'shop'): ImportResource {
@@ -62,17 +62,25 @@ function told(resources: readonly ImportResource[]): Record<string, unknown> {
 }
 
 describe('models that arrive', () => {
+    it('take their new name in the schemas kept as objects too', () => {
+        const said = { ...request({}), fields: { headers: calls('Pet'), tags: [] } };
+        const brought = [model('Pet', holding({})), said];
+        const [, item] = modelsToldApart(brought, standing({ Pet: { type: 'string' } }));
+
+        expect(item?.fields['headers']).toEqual(calls('Pet-2'));
+    });
+
     it('are left as they are when nothing holds their names', () => {
         const brought = [model('Pet', holding({ owner: calls('Owner') })), model('Owner', {})];
 
-        expect(withModelsApart(brought, new Map())).toEqual(brought);
+        expect(modelsToldApart(brought, new Map())).toEqual(brought);
     });
 
     it('are not brought again when one of the name says the same, however it is written', () => {
         const there = new Map([['Pet', '{ "type": "object", /* a */ "properties": {} }']]);
         const brought = [model('Pet', { properties: {}, type: 'object' }), request(calls('Pet'))];
 
-        expect(told(withModelsApart(brought, there))).toEqual({ create: calls('Pet') });
+        expect(told(modelsToldApart(brought, there))).toEqual({ create: calls('Pet') });
     });
 
     it('take another name when the one of theirs says something else, and are followed', () => {
@@ -82,7 +90,7 @@ describe('models that arrive', () => {
             model('Owner', { type: 'integer' }),
             request(holding({ all: { type: 'array', items: calls('Owner') } })),
         ];
-        const out = withModelsApart(brought, there);
+        const out = modelsToldApart(brought, there);
 
         expect(told(out)).toEqual({
             Pet: holding({ owner: calls('Owner-2') }),
@@ -105,7 +113,7 @@ describe('models that arrive', () => {
         });
         const brought = [model('Pet', pet), model('Owner', owner), request(calls('Pet'))];
 
-        expect(told(withModelsApart(brought, there))).toEqual({ create: calls('Pet-2') });
+        expect(told(modelsToldApart(brought, there))).toEqual({ create: calls('Pet-2') });
     });
 
     it('take a new name when what they call takes one', () => {
@@ -115,7 +123,7 @@ describe('models that arrive', () => {
         });
         const brought = [model('Pet', holding({ owner: calls('Owner') })), model('Owner', {})];
 
-        expect(withModelsApart(brought, there).map(({ name }) => name)).toEqual([
+        expect(modelsToldApart(brought, there).map(({ name }) => name)).toEqual([
             'Pet-2',
             'Owner-2',
         ]);
@@ -132,7 +140,7 @@ describe('models that arrive', () => {
             model('Id', { type: 'string' }, 'three'),
         ];
 
-        expect(told(withModelsApart(brought, new Map()))).toEqual({
+        expect(told(modelsToldApart(brought, new Map()))).toEqual({
             Id: { type: 'string' },
             Page: holding({ id: calls('Id') }),
             'id-3': { type: 'integer' },
@@ -144,7 +152,7 @@ describe('models that arrive', () => {
     it('leave a text that is no JSON to be compared as it is', () => {
         const broken = { ...model('Pet', {}), fields: { schema: '{' } };
 
-        expect(withModelsApart([broken], new Map([['Pet', '{']]))).toEqual([]);
+        expect(modelsToldApart([broken], new Map([['Pet', '{']]))).toEqual([]);
     });
 });
 

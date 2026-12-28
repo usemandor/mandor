@@ -5,7 +5,7 @@ import {
     resourcesInScope,
     sourceKey,
     withFreeRoutes,
-    withModelsApart,
+    modelsToldApart,
     withNamesApart,
     type FolderSetting,
     type ImportHalf,
@@ -73,7 +73,7 @@ async function withModelsTold(
             ? await readModelSchemas(root, workspaceId)
             : new Map<string, string>();
 
-    return withModelsApart(resources, standing);
+    return modelsToldApart(resources, standing);
 }
 
 /** A doc named as the app will show it: the title of its front matter, or else its file name. */

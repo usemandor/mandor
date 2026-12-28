@@ -1,7 +1,7 @@
-import { namedRefsIn, resolvedSchema } from '@mandor/validate';
+import { namedRefsIn } from '@mandor/validate';
 
 import type { InteropDocument, InteropModel } from '../ir/interop-document.js';
-import { mapSchemaTexts, schemaTextsIn } from './schema-texts.js';
+import { schemaTextsIn, writtenRefsIn } from './schema-texts.js';
 import type { WorkspaceData, WorkspaceModel } from './workspace-data.js';
 
 /** What of the workspace writes schemas down that call models. */
@@ -27,25 +27,19 @@ function reachedBy(models: readonly WorkspaceModel[], texts: string[]): Workspac
     return models.filter((model) => reached.has(model));
 }
 
+/** Every schema of the workspace that may call a model: the texts, and what is kept as objects. */
+function calls(data: WorkspaceData): string[] {
+    const held = holders(data);
+    const written = writtenRefsIn(held).map((reference) => JSON.stringify({ $ref: reference }));
+
+    return [...schemaTextsIn(held), ...written];
+}
+
 /** A delivery of part of the workspace takes the models that part calls, and no other. */
 export function withReachedModels(data: WorkspaceData): WorkspaceData {
     const { models } = data;
 
-    return models === undefined
-        ? data
-        : { ...data, models: reachedBy(models, schemaTextsIn(holders(data))) };
-}
-
-/**
- * The workspace for a format that keeps no model: every schema that calls one carries it whole
- * among its own definitions. A call to a model nobody has is left out of the schema.
- */
-export function withModelsInlined(data: WorkspaceData): WorkspaceData {
-    const { models = [], ...rest } = data;
-    const named = new Map(models.map((model) => [model.name, model.schema]));
-    const whole = (text: string) => resolvedSchema(text, named).text;
-
-    return named.size === 0 ? rest : { ...rest, ...mapSchemaTexts(holders(data), whole) };
+    return models === undefined ? data : { ...data, models: reachedBy(models, calls(data)) };
 }
 
 function asDocumented({ name, schema, description }: WorkspaceModel): InteropModel {

@@ -1,5 +1,6 @@
 import {
     asRecord,
+    componentModels,
     listAt,
     recordAt,
     textAt,
@@ -30,6 +31,7 @@ export async function documentToInterop(text: string): Promise<InteropDocument> 
     const description = textAt(info, 'description');
     const groups = groupsOf(document);
     const operations = operationsOf(document, declared);
+    const models = componentModels(declared).models();
 
     return {
         name,
@@ -44,6 +46,7 @@ export async function documentToInterop(text: string): Promise<InteropDocument> 
         notes: [...notes, ...root.notes, ...unheldPartsOf(document, operations)],
         extras: root.extras,
         ...(groups.length === 0 ? {} : { groups }),
+        ...(models.length === 0 ? {} : { models }),
     };
 }
 

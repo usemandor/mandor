@@ -115,6 +115,7 @@ export { loopsIn, targetOf } from './json-schema/reference-loops.js';
 export { unrolledSizes } from './json-schema/unrolled.js';
 export { type Described } from './json-schema/painted-schema.js';
 export { shortSchema } from './json-schema/short-schema.js';
+export { componentModels, type ComponentModels } from './json-schema/component-models.js';
 export { followedSchemaText, selfContained } from './json-schema/self-contained.js';
 export {
     asWritten,
@@ -167,7 +168,7 @@ export {
     type WorkspaceModel,
 } from './workspace/workspace-data.js';
 export { mapSchemaTexts, schemaTextsIn } from './workspace/schema-texts.js';
-export { withModelsInlined, withReachedModels } from './workspace/workspace-models.js';
+export { withReachedModels } from './workspace/workspace-models.js';
 export { interopDocumentSchema } from './ir/interop-document-schema.js';
 export { interopHttpOperationSchema } from './ir/interop-http-schema.js';
 
@@ -178,6 +179,7 @@ export { importResourceSchema } from './resource/import-resource-schema.js';
 export { type ResourcePlace } from './resource/resource-place.js';
 export { type StorableKind } from './resource/storable-kind.js';
 export { collectionResourceOf, underCollection } from './resource/collection-resource.js';
+export { modelResourceOf } from './resource/model-resource.js';
 export {
     DEGRADATION_CODES,
     degradation,
@@ -207,7 +209,7 @@ export {
 } from './plan/collection-homes.js';
 export { asCopy, IMPORT_WAYS, replacing, type ImportWay } from './plan/import-way.js';
 export { withFreeRoutes } from './plan/with-free-routes.js';
-export { withModelsApart } from './plan/with-models-apart.js';
+export { modelsToldApart } from './plan/models-told-apart.js';
 export { withNamesApart } from './plan/with-names-apart.js';
 export { sourceKey } from './plan/source-key.js';
 export { leaveOutUnstored, type FolderSetting } from './plan/leave-out-unstored.js';

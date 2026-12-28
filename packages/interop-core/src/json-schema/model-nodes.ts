@@ -4,7 +4,7 @@ import { exactParse } from '../format/exact-parse.js';
 import type { InteropModel } from '../ir/interop-document.js';
 import { isRecord } from '../ir/is-record.js';
 
-import { DEFINITION_KEYS, type Schema, withReferences } from './schema-walk.js';
+import { type Schema, withReferences } from './schema-walk.js';
 
 /** A model ready to be written: its pointers into itself say whose they are, by its name. */
 export type ModelNodes = ReadonlyMap<string, unknown>;
@@ -24,11 +24,9 @@ export function saidByModel(text: string): unknown {
     }
 }
 
-/** A pointer into the model itself; one into its own definitions goes with them. */
+/** A pointer into the model itself, its own definitions included. */
 function intoItself(reference: string): boolean {
-    const [hash, keyword = ''] = reference.split('/');
-
-    return hash === '#' && !DEFINITION_KEYS.includes(keyword);
+    return reference.startsWith('#/') || reference === '#';
 }
 
 function nodeOf({ name, schema, description }: InteropModel): unknown {
@@ -38,9 +36,11 @@ function nodeOf({ name, schema, description }: InteropModel): unknown {
         return typeof said === 'boolean' ? said : {};
     }
 
+    // One with an address of its own reads its pointers from itself, wherever it is written.
+    const owned = said['$id'] !== undefined;
     const named = withReferences(
         said,
-        (reference) => (intoItself(reference) ? `${name}${reference}` : reference),
+        (reference) => (!owned && intoItself(reference) ? `${name}${reference}` : reference),
         [],
     );
 

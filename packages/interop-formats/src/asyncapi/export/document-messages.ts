@@ -38,9 +38,9 @@ export type WrittenMessages = {
  * says its name inside.
  */
 export function messagesOfDocument(
-    ir: Pick<InteropDocument, 'operations' | 'payloadSchemas'>,
+    ir: Pick<InteropDocument, 'operations' | 'payloadSchemas' | 'models'>,
 ): WrittenMessages {
-    const models = schemaComponents();
+    const models = schemaComponents(ir.models);
     const bodies = new Map(
         ir.operations.flatMap((operation) =>
             operation.message === undefined

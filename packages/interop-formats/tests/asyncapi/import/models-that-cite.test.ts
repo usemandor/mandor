@@ -6,18 +6,23 @@ import { importResourcesOf } from '../../../src/asyncapi/import/import-resources
 import {
     cite,
     contract,
+    keptModels,
+    keptVerdicts,
     layered,
     MAJORS,
     ONE_ITSELF,
+    type Schemas,
     TWO_EACH_OTHER,
     verdicts,
 } from '../support/models-document.js';
 
-async function itemOf(text: string): Promise<ImportResource['fields']> {
-    const resources = importResourcesOf(await documentToInterop(text));
-    const item = resources.find(({ place }) => place === 'item');
+async function importedFrom(
+    text: string,
+): Promise<{ fields: ImportResource['fields']; models: Schemas }> {
+    const ir = await documentToInterop(text);
+    const item = importResourcesOf(ir).find(({ place }) => place === 'item');
 
-    return item?.fields ?? {};
+    return { fields: item?.fields ?? {}, models: keptModels(ir) };
 }
 
 function parsed(text: unknown): Record<string, unknown> {
@@ -36,62 +41,61 @@ const PAIR = [
 ];
 
 describe.each(MAJORS)('a %s document whose models cite one another', (major) => {
-    it('imports a model that holds itself, written once beside the payload', async () => {
+    it('keeps a model that holds itself once, and the item calls it by name', async () => {
         const sent = { message: { payload: cite('Node') }, schemas: ONE_ITSELF };
-        const fields = await itemOf(contract(major, sent));
-        const stored = parsed(fields['schema']);
+        const { fields, models } = await importedFrom(contract(major, sent));
 
-        expect(Object.keys(stored['$defs'] ?? {})).toEqual(['Node']);
-        expect(verdicts(stored, TREE)).toEqual([true, false, false]);
+        expect(parsed(fields['schema'])).toEqual({ $ref: 'Node' });
+        expect(Object.keys(models)).toEqual(['Node']);
+        expect(keptVerdicts({ $ref: 'Node' }, models, TREE)).toEqual([true, false, false]);
         expect(verdicts(cite('Node'), TREE, ONE_ITSELF)).toEqual([true, false, false]);
     });
 
-    it('imports two models that hold each other', async () => {
+    it('keeps two models that hold each other', async () => {
         const sent = { message: { payload: cite('A') }, schemas: TWO_EACH_OTHER };
-        const fields = await itemOf(contract(major, sent));
+        const { fields, models } = await importedFrom(contract(major, sent));
         const stored = parsed(fields['schema']);
 
-        expect(Object.keys(stored['$defs'] ?? {}).toSorted()).toEqual(['A', 'B']);
-        expect(verdicts(stored, PAIR)).toEqual(verdicts(cite('A'), PAIR, TWO_EACH_OTHER));
-        expect(verdicts(stored, PAIR)).toEqual([true, false, false]);
+        expect(Object.keys(models)).toEqual(['A', 'B']);
+        expect(keptVerdicts(stored, models, PAIR)).toEqual(
+            verdicts(cite('A'), PAIR, TWO_EACH_OTHER),
+        );
+        expect(keptVerdicts(stored, models, PAIR)).toEqual([true, false, false]);
     });
 
-    it('writes models shared layer upon layer once each, without walking every way', async () => {
+    it('keeps models shared layer upon layer once each, without walking every way', async () => {
         const sent = { message: { payload: cite('L0') }, schemas: layered(24) };
-        const fields = await itemOf(contract(major, sent));
+        const { fields, models } = await importedFrom(contract(major, sent));
+        const values = [{ a: { b: {} } }, { a: { b: 1 } }];
 
-        expect(String(fields['schema']).length).toBeLessThan(100_000);
-        expect(verdicts(parsed(fields['schema']), [{ a: { b: {} } }, { a: { b: 1 } }])).toEqual([
-            true,
-            false,
-        ]);
+        expect(Object.keys(models)).toHaveLength(24);
+        expect(JSON.stringify(models).length).toBeLessThan(100_000);
+        expect(keptVerdicts(parsed(fields['schema']), models, values)).toEqual([true, false]);
     });
 
     it('opens the item with a sample that meets the schema', async () => {
         const sent = { message: { payload: cite('Node') }, schemas: ONE_ITSELF };
-        const fields = await itemOf(contract(major, sent));
+        const { fields, models } = await importedFrom(contract(major, sent));
         const sample = parsed(fields['payload']);
 
         expect(sample).toHaveProperty('value');
-        expect(verdicts(parsed(fields['schema']), [sample])).toEqual([true]);
+        expect(keptVerdicts(parsed(fields['schema']), models, [sample])).toEqual([true]);
     });
 
-    it('keeps headers of a model that holds itself readable on their own', async () => {
+    it('keeps headers that call a model calling it by name', async () => {
         const headers = { type: 'object', properties: { trace: cite('Node') } };
         const sent = { message: { payload: { type: 'string' }, headers }, schemas: ONE_ITSELF };
-        const fields = await itemOf(contract(major, sent));
+        const { fields } = await importedFrom(contract(major, sent));
 
-        expect(fields['headers']).toMatchObject({
-            properties: { trace: { $ref: '#/$defs/Node' } },
-            $defs: { Node: { required: ['value'] } },
-        });
+        expect(fields['headers']).toMatchObject({ properties: { trace: { $ref: 'Node' } } });
+        expect(fields['headers']).not.toHaveProperty('$defs');
     });
 
     it('keeps an example the parser cannot hold against a model set aside', async () => {
         const payload = { oneOf: [cite('A'), cite('B')] };
         const examples = [{ payload: { count: 2 } }];
         const sent = { message: { payload, examples }, schemas: TWO_EACH_OTHER };
-        const fields = await itemOf(contract(major, sent));
+        const { fields } = await importedFrom(contract(major, sent));
 
         expect(parsed(fields['payload'])).toEqual({ count: 2 });
     });

@@ -3,6 +3,7 @@
  * one channel, promising the payload asked for.
  */
 
+import type { InteropDocument } from '@mandor/interop-core';
 import { Ajv, type AnySchemaObject } from 'ajv';
 
 export type Schemas = Record<string, unknown>;
@@ -74,4 +75,25 @@ export function verdicts(
     );
 
     return values.map((value) => validates(value) === true);
+}
+
+/** The models an import read, as the components that would hold them: by their schemas, parsed. */
+export function keptModels({ models = [] }: InteropDocument): Schemas {
+    return Object.fromEntries(
+        models.map(({ name, schema }): [string, unknown] => [name, JSON.parse(schema)]),
+    );
+}
+
+/** The verdicts of a stored schema, which calls its models by their bare names. */
+export function keptVerdicts(
+    stored: unknown,
+    models: Schemas,
+    values: readonly unknown[],
+): boolean[] {
+    const pointed = (node: unknown) =>
+        JSON.parse(
+            JSON.stringify(node).replace(/"\$ref":"([^#"]+)"/g, '"$ref":"#/components/schemas/$1"'),
+        ) as AnySchemaObject;
+
+    return verdicts(pointed(stored), values, pointed(models));
 }

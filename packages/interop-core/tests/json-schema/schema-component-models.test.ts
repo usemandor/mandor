@@ -66,14 +66,15 @@ describe('the components of a workspace with models', () => {
         expect(hoist.components()['Line2']).toEqual({ type: 'string' });
     });
 
-    it('move the definitions a model carries, and point at them from it', () => {
+    it('keep the definitions a model carries inside it, pointed at by the component', () => {
         const hoist = schemaComponents([
             { name: 'Pet', schema: '{"items":{"$ref":"#/$defs/Tag"},"$defs":{"Tag":{}}}' },
+            { name: 'Own', schema: '{"$id":"urn:own","items":{"$ref":"#/$defs/x"}}' },
         ]);
 
         expect(hoist.components()).toEqual({
-            Pet: { items: { $ref: `${COMPONENT}Tag` } },
-            Tag: {},
+            Pet: { items: { $ref: `${COMPONENT}Pet/$defs/Tag` }, $defs: { Tag: {} } },
+            Own: { $id: 'urn:own', items: { $ref: '#/$defs/x' } },
         });
     });
 });

@@ -3,7 +3,7 @@ import { withRefsRenamed } from '@mandor/validate';
 import { saidByModel } from '../json-schema/model-nodes.js';
 import { connectionClaimFingerprint } from '../resource/connection-claim-fingerprint.js';
 import type { ImportResource } from '../resource/import-resource.js';
-import { mapSchemaTexts } from '../workspace/schema-texts.js';
+import { mapSchemaTexts, mapWrittenRefs } from '../workspace/schema-texts.js';
 import { fingerprintOf } from './fingerprint-of.js';
 import { type Arriving, reusedModels } from './reused-models.js';
 import { sourceKey } from './source-key.js';
@@ -65,7 +65,8 @@ function rehashed(
 
 /** A resource whose schemas call the models by the names they land with. */
 function calling(resource: ImportResource, names: Names): ImportResource {
-    const fields = mapSchemaTexts(resource.fields, (text) => withRefsRenamed(text, names));
+    const texts = mapSchemaTexts(resource.fields, (text) => withRefsRenamed(text, names));
+    const fields = mapWrittenRefs(texts, (name) => names.get(name) ?? name);
 
     return fields === resource.fields
         ? resource
@@ -91,7 +92,7 @@ function schemaOf({ fields }: ImportResource): string {
  * else takes another name, and every schema of its source calls it by the name it lands with.
  * The documents of one import are told apart one after another, in the order they come.
  */
-export function withModelsApart(
+export function modelsToldApart(
     resources: readonly ImportResource[],
     standing: Schemas,
 ): readonly ImportResource[] {

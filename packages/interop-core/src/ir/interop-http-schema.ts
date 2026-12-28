@@ -38,6 +38,7 @@ const interopRequestBodySchema = z
         contentType: line,
         value: z.string(),
         schema: z.string().optional(),
+        shape: z.string().optional(),
         required: z.boolean(),
         fields: z.array(interopBodyFieldSchema).optional(),
         variables: z.string().optional(),

@@ -50,8 +50,8 @@ type Told = { text: number; named: Set<Told> };
  * say the same are one component; two that say something else keep a name each. A schema with an
  * address of its own (`$id`) reads its references from itself and stays whole.
  *
- * The models of the workspace are the first components, each under its name, and a schema that
- * calls one by it points at that component.
+ * The models of the workspace are the first components, each under its name and whole, with the
+ * definitions of its own, and a schema that calls one by it points at that component.
  */
 export function schemaComponents(models: readonly InteropModel[] = []): SchemaComponents {
     const registry: Registry = { signatures: new Map(), nodes: new Map(), texts: new Map() };
@@ -64,9 +64,6 @@ export function schemaComponents(models: readonly InteropModel[] = []): SchemaCo
 
     const pointed = (node: unknown) =>
         isRecord(node) ? withModelsAt(node, named, (name) => `${COMPONENTS}${name}`) : node;
-    const written = new Map(
-        [...named].map(([name, node]) => [name, isRecord(node) ? moved(node) : node]),
-    );
 
     function moved(schema: Schema): Schema {
         const definitions = definitionsOf(schema);
@@ -100,7 +97,7 @@ export function schemaComponents(models: readonly InteropModel[] = []): SchemaCo
         hoisted,
         components: () =>
             Object.fromEntries(
-                [...written, ...registry.nodes].map(([name, node]) => [name, pointed(node)]),
+                [...named, ...registry.nodes].map(([name, node]) => [name, pointed(node)]),
             ),
     };
 }

@@ -1,11 +1,11 @@
 import { visit } from 'jsonc-parser';
 
-import { namedRefsWritten } from './named-refs.js';
+import { namesWritten } from './named-refs.js';
 
 /** Where a value sits in the text, and what is written there instead. */
 type Written = { offset: number; length: number; value: string };
 
-/** Where the `$ref`s of the given paths write their value. */
+/** Where the values of the given paths are written. */
 function valuesAt(text: string, paths: ReadonlyMap<string, string>): Written[] {
     const found: Written[] = [];
 
@@ -26,17 +26,17 @@ function valuesAt(text: string, paths: ReadonlyMap<string, string>): Written[] {
 }
 
 /**
- * The schema text with every `$ref` that calls one of the names calling what `names` gives it,
- * the rest as written. All at once: a name another takes is not renamed twice.
+ * The schema text with every `$ref` that calls one of the names, and every mapping to one,
+ * calling what `names` gives it, the rest as written. All at once: a name another takes is not renamed twice.
  */
 export function withRefsRenamed(text: string, names: ReadonlyMap<string, string>): string {
     const called = new Map(
-        namedRefsWritten(text).flatMap((ref) => {
-            const to = names.get(ref.name);
+        namesWritten(text).flatMap(({ path, name }) => {
+            const to = names.get(name);
 
-            return to === undefined || to === ref.name
+            return to === undefined || to === name
                 ? []
-                : [[JSON.stringify([...ref.path, '$ref']), JSON.stringify(to)] as const];
+                : [[JSON.stringify(path), JSON.stringify(to)] as const];
         }),
     );
 

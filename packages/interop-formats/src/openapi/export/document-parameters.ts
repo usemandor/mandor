@@ -8,7 +8,9 @@ import {
 } from '@mandor/interop-core';
 import { decodedEscapes, readQueryText } from '@mandor/schema';
 
-import { typedExample } from './example-value.js';
+import { followed } from '../document/followed.js';
+
+import { readSchema, typedExample } from './example-value.js';
 import { listOfRows, type ParameterList, type Rows, sameNamed } from './parameter-lists.js';
 
 /** The headers OpenAPI says with its body, its responses and its security, never as a parameter. */
@@ -42,7 +44,7 @@ export function parametersOfDocument(
     hoisted: Hoisted,
 ): Record<string, unknown>[] {
     return sameNamed(declaredFor(parameters, path)).map((rows) => {
-        const list = listOfRows(rows);
+        const list = listOfRows(rows, hoisted);
 
         return list === undefined
             ? parameterOf(rows[0], hoisted)
@@ -92,11 +94,12 @@ function listParameterOf(
     hoisted: Hoisted,
 ): Record<string, unknown> {
     const place = rows[0].in;
-    const items = asRecord(schema['items']);
+    const promised = hoisted.opened(schema);
+    const items = followed(asRecord(promised['items']), promised);
     const read = DOCUMENT_TEXT[place];
     const typed = values.map((value) => typedExample(read?.(value) ?? value, items));
     const example = values.some((value) => value !== '')
-        ? writableExample(typed, schema)
+        ? writableExample(typed, promised)
         : undefined;
 
     return {
@@ -110,10 +113,11 @@ function listParameterOf(
 /** The parameter as the document writes it: required when it says so, the example when the read would not find it again. */
 function parameterOf(parameter: InteropParameter, hoisted: Hoisted): Record<string, unknown> {
     const schema = parsedSchema(parameter.schema);
+    const promised = readSchema(parameter.schema, hoisted);
     const value = DOCUMENT_TEXT[parameter.in]?.(parameter.value) ?? parameter.value;
     const example =
-        value !== '' || carriesDefault(schema)
-            ? writableExample(typedExample(value, schema), schema)
+        value !== '' || carriesDefault(promised)
+            ? writableExample(typedExample(value, promised), promised)
             : undefined;
 
     return {

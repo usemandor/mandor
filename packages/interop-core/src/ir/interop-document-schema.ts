@@ -78,6 +78,7 @@ const interopOperationSchema = z
 const interopPayloadSchemaEntrySchema = z
     .object({
         text: z.string(),
+        shape: z.string().optional(),
         extras,
     })
     .strict() satisfies z.ZodType<InteropPayloadSchema>;

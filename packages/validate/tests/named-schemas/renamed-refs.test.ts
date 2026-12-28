@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { namedRefsIn } from '../../src/named-schemas/named-refs.js';
 import { withRefRenamed, withRefsRenamed } from '../../src/named-schemas/renamed-refs.js';
 
 describe('renaming a name a schema calls', () => {
@@ -37,5 +38,18 @@ describe('renaming several names at once', () => {
         expect(withRefsRenamed(text, names)).toBe(
             '{"anyOf": [{"$ref": "A-2"}, {"$ref": "A-3"}, {"$ref": "B"}]}',
         );
+    });
+});
+
+describe('a discriminator that maps by name', () => {
+    const text =
+        '{"discriminator": {"propertyName": "kind", "mapping": {"dog": "Dog", "cat": "#/x"}}}';
+
+    it('calls the schema it names', () => {
+        expect(namedRefsIn(text)).toEqual(['Dog']);
+    });
+
+    it('follows it to its new name', () => {
+        expect(withRefRenamed(text, 'Dog', 'Hound')).toBe(text.replace('"Dog"', '"Hound"'));
     });
 });

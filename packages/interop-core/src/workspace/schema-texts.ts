@@ -32,11 +32,16 @@ function changed(
     return same ? record : Object.fromEntries(entries);
 }
 
+/** The list with each value as `map` answers for it; the very same one when none changes. */
+function listed(list: unknown[], map: (value: unknown) => unknown): unknown[] {
+    const next = list.map(map);
+
+    return next.every((each, at) => each === list[at]) ? list : next;
+}
+
 function mapped(value: unknown, map: MapText): unknown {
     if (Array.isArray(value)) {
-        const next = value.map((each) => mapped(each, map));
-
-        return next.every((each, at) => each === value[at]) ? value : next;
+        return listed(value, (each) => mapped(each, map));
     }
 
     return isRecord(value) ? changed(value, (key, each) => under(key, each, map)) : value;
@@ -59,6 +64,40 @@ export function schemaTextsIn(value: unknown): string[] {
         found.push(text);
 
         return text;
+    });
+
+    return found;
+}
+
+function referring(value: unknown, map: MapText): unknown {
+    if (Array.isArray(value)) {
+        return listed(value, (each) => referring(each, map));
+    }
+
+    return isRecord(value)
+        ? changed(value, (key, each) =>
+              key === '$ref' && typeof each === 'string' ? map(each) : referring(each, map),
+          )
+        : value;
+}
+
+/**
+ * The same for each `$ref` of a schema kept as an object and not as a text, such as the headers
+ * of a message: what it calls is replaced by what `map` answers.
+ */
+export function mapWrittenRefs<Value>(value: Value, map: MapText): Value {
+    // Only the text of a reference is replaced, a string by a string: the shape is the one that came.
+    return referring(value, map) as Value;
+}
+
+/** What each `$ref` of those objects calls, in the order the value holds them. */
+export function writtenRefsIn(value: unknown): string[] {
+    const found: string[] = [];
+
+    mapWrittenRefs(value, (reference) => {
+        found.push(reference);
+
+        return reference;
     });
 
     return found;

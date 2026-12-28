@@ -236,6 +236,8 @@ export type InteropRequestBody = {
     value: string;
     /** The JSON Schema of the body as text, when the document gives one. */
     schema?: string | undefined;
+    /** That schema with its references followed, where `schema` calls models: what rows are read from. */
+    shape?: string | undefined;
     required: boolean;
     /** The rows of a `form` or `urlencoded` body. */
     fields?: InteropBodyField[] | undefined;
@@ -301,5 +303,7 @@ export type InteropMessage = {
 export type InteropPayloadSchema = {
     /** The schema exactly as the document wrote it. The text is the contract, and it travels as text. */
     text: string;
+    /** The schema followed whole, when `text` calls models: what a sample is drawn from. */
+    shape?: string | undefined;
     extras: Record<string, unknown>;
 };
