@@ -1,6 +1,6 @@
 import { reconciledOrder } from '@mandor/schema';
 
-import { orderPlacing, orderWithout } from '../collection/ordered-names.js';
+import { orderPlacing, orderRenaming, orderWithout } from '../collection/ordered-names.js';
 import { FileReadError } from '../disk/file-read-error.js';
 import { levelNodes, treeKey } from './read-tree.js';
 import { readTreeLevel, writeTreeLevel } from './tree-level.js';
@@ -57,6 +57,20 @@ export async function takeFromTreeLevel(
 
     if (order.includes(key)) {
         await saveTreeOrder(space, folder, orderWithout(order, key));
+    }
+}
+
+/** Keeps the place of what is now filed under another name. */
+export async function renameInTreeLevel(
+    space: TreeSpace,
+    folder: string,
+    from: string,
+    to: string,
+): Promise<void> {
+    const { order } = await readTreeLevel(space, folder);
+
+    if (order.includes(from)) {
+        await saveTreeOrder(space, folder, orderRenaming(order, from, to));
     }
 }
 

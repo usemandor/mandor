@@ -142,6 +142,7 @@ export {
 } from './named-model/model-arrangement.js';
 export { type ModelUse, modelUses } from './named-model/model-uses.js';
 export type { ModelLeaf, ModelNode } from './named-model/models-space.js';
+export { renameModel } from './named-model/rename-model.js';
 export { type Model, readModel, readModelSchemas } from './named-model/read-model.js';
 export { type ModelChanges, writeModel } from './named-model/write-model.js';
 export { readDocLevel } from './doc/doc-level.js';
