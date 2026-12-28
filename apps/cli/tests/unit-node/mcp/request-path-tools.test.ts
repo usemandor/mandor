@@ -1,10 +1,10 @@
-import { initRepo } from '@mandor/git';
 import { parseRequestItem, type RequestItem } from '@mandor/schema';
 import { readItem } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { type CliFixture, seedOrders, startCliFixture, WORKSPACE } from '../support/cli-fixture.js';
+import { type CliFixture, seedOrders, WORKSPACE } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { exportedText } from '../support/export-seed.js';
 import { type McpSession, startMcpSession } from '../support/mcp-session.js';
 
@@ -13,11 +13,11 @@ const WRITTEN = z.object({ id: z.string(), hash: z.string() });
 let fixture: CliFixture;
 let session: McpSession;
 
+const committed = committedFixtures('request', seedOrders);
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
+    fixture = await committed();
     session = await startMcpSession(fixture.appData);
-    await seedOrders(fixture);
-    await initRepo(fixture.root);
 });
 
 afterEach(async () => {

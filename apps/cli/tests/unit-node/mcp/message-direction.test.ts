@@ -1,11 +1,11 @@
 // Who sends a saved message: `direction` as the tools of `message-tools.ts` and
 // `socketio-message-tools.ts` take it (`message-inputs.ts`) and as `list_items` and `get_item`
 // answer it.
-import { initRepo } from '@mandor/git';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { type CliFixture, startCliFixture } from '../support/cli-fixture.js';
+import type { CliFixture } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { type McpSession, startMcpSession } from '../support/mcp-session.js';
 
 const ID = z.object({ id: z.string() });
@@ -37,11 +37,11 @@ let fixture: CliFixture;
 let session: McpSession;
 let events: string;
 
+const committed = committedFixtures('both');
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
+    fixture = await committed();
     session = await startMcpSession(fixture.appData);
-    await initRepo(fixture.root);
-    await initRepo(fixture.realtimeRoot);
     events = (await session.json('create_collection', { workspace: 'Chat', name: 'Events' }, ID))
         .id;
 });

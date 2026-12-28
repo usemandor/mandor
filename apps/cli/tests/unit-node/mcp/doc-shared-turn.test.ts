@@ -6,7 +6,6 @@ import { fork } from 'node:child_process';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 
-import { initRepo } from '@mandor/git';
 import {
     createDoc,
     createDocFolder,
@@ -18,7 +17,8 @@ import {
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { type CliFixture, startCliFixture, WORKSPACE } from '../support/cli-fixture.js';
+import { type CliFixture, WORKSPACE } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { type McpSession, startMcpSession } from '../support/mcp-session.js';
 
 /** What the app moves a doc with, in a process apart. */
@@ -34,10 +34,11 @@ const SEED = 'seed.md';
 let fixture: CliFixture;
 let session: McpSession;
 
+const committed = committedFixtures('request');
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
+    fixture = await committed();
     session = await startMcpSession(fixture.appData);
-    await initRepo(fixture.root);
     await createDocFolder(fixture.root, WORKSPACE, '', { id: 'shared', name: 'Shared' });
 
     for (const name of [...OF_APP, ...OF_AGENT]) {

@@ -3,11 +3,11 @@
 import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-import { initRepo } from '@mandor/git';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { type CliFixture, startCliFixture } from '../support/cli-fixture.js';
+import type { CliFixture } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { type McpSession, startMcpSession } from '../support/mcp-session.js';
 
 const ID = z.object({ id: z.string() });
@@ -55,12 +55,12 @@ let fixture: CliFixture;
 let session: McpSession;
 let path: string;
 
+const committed = committedFixtures('both');
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
+    fixture = await committed();
     session = await startMcpSession(fixture.appData);
     path = join(dirname(fixture.root), 'asyncapi.json');
-    await initRepo(fixture.root);
-    await initRepo(fixture.realtimeRoot);
 
     const { id } = await session.json('create_collection', { workspace: 'Chat', name: 'E' }, ID);
 

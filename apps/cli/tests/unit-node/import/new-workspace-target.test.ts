@@ -8,7 +8,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { runMandor } from '../../../src/cli/run-mandor.js';
 import { userDataOf } from '../../../src/repos/known-repos.js';
-import { type CliFixture, startCliFixture } from '../support/cli-fixture.js';
+import type { CliFixture } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { type TestIo, testIo } from '../support/test-io.js';
 
 const SPEC = `openapi: 3.0.3
@@ -52,11 +53,12 @@ async function workspaceNames(root: string): Promise<string[]> {
     return workspaces.map(({ name }) => name);
 }
 
+const committed = committedFixtures('request');
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
+    fixture = await committed();
     spec = join(dirname(fixture.root), 'shop.yaml');
 
-    await initRepo(fixture.root);
     await writeFile(spec, SPEC);
 });
 

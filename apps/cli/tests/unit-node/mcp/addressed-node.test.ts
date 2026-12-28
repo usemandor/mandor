@@ -1,10 +1,10 @@
 // The tools that ask the id of a collection, folder or request take the address `mandor run`
 // takes too: `writtenNodePlace` of `mcp/node-place.ts`.
-import { initRepo } from '@mandor/git';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { type CliFixture, seedOrders, startCliFixture } from '../support/cli-fixture.js';
+import { type CliFixture, seedOrders } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { type McpSession, startMcpSession } from '../support/mcp-session.js';
 
 const HELD = z.object({ id: z.string(), hash: z.string() });
@@ -14,10 +14,10 @@ const DELETED = z.object({ deleted: z.array(z.object({ id: z.string() })) });
 let fixture: CliFixture;
 let session: McpSession;
 
+const committed = committedFixtures('request', seedOrders);
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
-    await seedOrders(fixture);
-    await initRepo(fixture.root);
+    fixture = await committed();
     session = await startMcpSession(fixture.appData, {
         allow: { execute: true, scripts: false, secretsEnv: false },
     });

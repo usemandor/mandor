@@ -1,13 +1,13 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 
-import { initRepo } from '@mandor/git';
 import { grantLocalFile, itemFile } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
 import { withoutAgentFiles } from '../../../src/mcp/agent-files.js';
-import { type CliFixture, seedOrders, startCliFixture, WORKSPACE } from '../support/cli-fixture.js';
+import { type CliFixture, seedOrders, WORKSPACE } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { type McpSession, startMcpSession } from '../support/mcp-session.js';
 
 const WRITTEN = z.object({ id: z.string(), hash: z.string() });
@@ -16,11 +16,11 @@ const PHOTO = { key: 'photo', kind: 'file', value: '' };
 let fixture: CliFixture;
 let session: McpSession;
 
+const committed = committedFixtures('request', seedOrders);
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
+    fixture = await committed();
     session = await startMcpSession(fixture.appData, { allow: { execute: true } });
-    await seedOrders(fixture);
-    await initRepo(fixture.root);
 });
 
 afterEach(async () => {

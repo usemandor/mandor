@@ -1,10 +1,10 @@
 // The JSON an agent sends in one line is kept laid out, through the tools: `schema-layout.ts`,
 // `body-layout.ts` and `keep-format.ts`.
-import { initRepo } from '@mandor/git';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { type CliFixture, seedOrders, startCliFixture } from '../support/cli-fixture.js';
+import { type CliFixture, seedOrders } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { type McpSession, startMcpSession } from '../support/mcp-session.js';
 
 const WRITTEN = z.object({ id: z.string(), hash: z.string() });
@@ -34,12 +34,11 @@ const UNQUOTED = '{"b":12345678901234567890,"a":1.50,"n":{{count}},"e":"\\u00e1"
 let fixture: CliFixture;
 let session: McpSession;
 
+const committed = committedFixtures('both', seedOrders);
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
+    fixture = await committed();
     session = await startMcpSession(fixture.appData);
-    await seedOrders(fixture);
-    await initRepo(fixture.root);
-    await initRepo(fixture.realtimeRoot);
 });
 
 afterEach(async () => {

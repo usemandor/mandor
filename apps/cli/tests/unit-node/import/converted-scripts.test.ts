@@ -1,11 +1,11 @@
 import { dirname, join } from 'node:path';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 
-import { initRepo } from '@mandor/git';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { runMandor } from '../../../src/cli/run-mandor.js';
-import { type CliFixture, startCliFixture } from '../support/cli-fixture.js';
+import type { CliFixture } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { type TestIo, testIo } from '../support/test-io.js';
 
 function script(listen: string, line: string): object {
@@ -55,11 +55,12 @@ async function writtenText(): Promise<string> {
     return texts.join('');
 }
 
+const committed = committedFixtures('request');
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
+    fixture = await committed();
     collection = join(dirname(fixture.root), 'legacy.json');
 
-    await initRepo(fixture.root);
     await writeFile(collection, POSTMAN);
 });
 
