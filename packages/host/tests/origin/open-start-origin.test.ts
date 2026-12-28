@@ -47,8 +47,11 @@ afterEach(async () => {
     setActiveOrigin(null);
     delete process.env['MANDOR_DEFAULT_REPO_ROOT'];
 
-    await rm(base, { recursive: true, force: true });
-    await rm(userData, { recursive: true, force: true });
+    // Windows lets go of a watched folder a moment after its watcher is closed.
+    const gone = { recursive: true, force: true, maxRetries: 5, retryDelay: 200 };
+
+    await rm(base, gone);
+    await rm(userData, gone);
 });
 
 const SYNC = { kind: 'sync', repoFolder: 'request' } as const;

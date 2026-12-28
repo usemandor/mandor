@@ -37,7 +37,7 @@ const TUNNEL_REFUSED = /^Proxy response \(\d+\)/u;
 const PROXY_CODE = /^UND_ERR_(?:PRX_CONN|SOCKS5)/u;
 
 /** A forwarded request has the proxy for its only peer: a connection cut is cut by it. */
-const CUT_CODES = new Set(['ECONNRESET', 'ECONNABORTED', 'EPIPE', 'UND_ERR_SOCKET']);
+const CUT_CODES = new Set(['ECONNRESET', 'ECONNABORTED', 'EPIPE', 'ECANCELED', 'UND_ERR_SOCKET']);
 
 type Seen = {
     words: string;

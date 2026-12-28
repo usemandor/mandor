@@ -47,6 +47,7 @@ describe('errorReasonOf', () => {
         ['ECONNRESET', 'closed'],
         ['ECONNABORTED', 'closed'],
         ['EPIPE', 'closed'],
+        ['ECANCELED', 'closed'],
         ['UND_ERR_SOCKET', 'closed'],
         ['UND_ERR_CLOSED', 'closed'],
         ['UND_ERR_INVALID_ARG', 'invalid'],

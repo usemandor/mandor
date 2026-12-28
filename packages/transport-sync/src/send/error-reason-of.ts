@@ -34,6 +34,8 @@ const REASON_OF_CODE: ReadonlyMap<string, SyncSendReason> = new Map<string, Sync
     ['ECONNRESET', 'closed'],
     ['ECONNABORTED', 'closed'],
     ['EPIPE', 'closed'],
+    // What Windows calls a write that was under way when the connection was cut.
+    ['ECANCELED', 'closed'],
     ['UND_ERR_SOCKET', 'closed'],
     ['UND_ERR_CLOSED', 'closed'],
     // An h2 server that resets the stream or ends the session cuts the answer the same way.
