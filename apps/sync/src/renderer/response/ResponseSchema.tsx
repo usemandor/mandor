@@ -1,4 +1,5 @@
 import { useMessages, useSchemaWords } from '@mandor/i18n';
+import { useModelReferences } from '@mandor/models';
 import type { SchemaIssue } from '@mandor/validate';
 import { EditorRailPalette, SchemaPane, type EditorOptions } from '@mandor/ui';
 
@@ -102,6 +103,7 @@ export function ResponseSchema({
     const labels = useMessages('requests');
     const schemaWords = useSchemaWords();
     const unchecked = useUncheckedNote({ incomplete, unapplied, unread });
+    const options = useModelReferences(OPTIONS);
 
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="response-schema">
@@ -120,7 +122,7 @@ export function ResponseSchema({
                 }}
                 generateOff={generateOff}
                 onGenerate={onGenerate}
-                options={OPTIONS}
+                options={options}
             >
                 <ExampleChoice chosen={chosen} examples={examples} onChoose={onChoose} />
             </SchemaPane>

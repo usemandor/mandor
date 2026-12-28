@@ -45,6 +45,8 @@
     "openField": "Abrir {{name}}",
     "closeField": "Cerrar {{name}}",
     "missingModel": "{{name}} (no existe)",
+    "missingNote": "no existe",
+    "missingWarning": "Ningún modelo se llama «{{name}}»",
     "noFields": "El schema no describe campos",
     "unreadable": "El schema no se puede leer",
     "noUses": "Nada lo usa todavía",

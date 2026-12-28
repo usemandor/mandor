@@ -207,6 +207,7 @@ export { applyEditStep } from './editor/edit-step.js';
 export type { DiagnosticsOf, EditorDiagnostic } from './editor/editor-diagnostic.js';
 export { languageOfFormat, type EditorLanguage } from './editor/editor-language.js';
 export type { EditorOptions, SchemaDocsOf } from './editor/editor-options.js';
+export type { EditorReference, EditorReferences } from './editor/editor-reference.js';
 export type { EditorSuggestion, GhostTextOf, SuggestionsOf } from './editor/editor-suggestion.js';
 export type { EditorFix, FixesOf } from './editor/editor-fix.js';
 export { withSchemaWords } from './editor/schema-words.js';

@@ -1,4 +1,5 @@
 import { useMessages, useOffReasons, useSchemaWords } from '@mandor/i18n';
+import { useModelReferences } from '@mandor/models';
 import type { MessagePayloadType } from '@mandor/schema';
 import {
     applyGeneratedSchema,
@@ -6,7 +7,7 @@ import {
     schemaOfDraft,
     type TemplateIssue,
 } from '@mandor/validate';
-import { SchemaPane, useDraftState, useToast } from '@mandor/ui';
+import { SchemaPane, useDraftState, useToast, type EditorOptions } from '@mandor/ui';
 import type { PropsWithChildren } from 'react';
 
 import type { ComposerEvent } from '../../../../events/composer-events-store.js';
@@ -20,6 +21,8 @@ type ConnectionSchemaProps = PropsWithChildren<{
     onSchemaChange: (schema: string) => void;
     payloadType: MessagePayloadType;
 }>;
+
+const OPTIONS: EditorOptions = { wordWrap: 'on' };
 
 /**
  * The schema of the event being composed, in a tab of its own. It is written in the standard
@@ -49,6 +52,7 @@ export function ConnectionSchema({
             : `event-schema-${connectionId}-${eventResource}`;
     const off = useOffReasons();
     const read = useDraftState(payloadState, payload, documentKey);
+    const options = useModelReferences(OPTIONS);
 
     function onGenerateClick(): void {
         applyGeneratedSchema({
@@ -77,7 +81,7 @@ export function ConnectionSchema({
             }}
             generateOff={off.payload[read]}
             onGenerate={event === undefined || payloadType !== 'json' ? undefined : onGenerateClick}
-            options={{ wordWrap: 'on' }}
+            options={options}
         >
             {children}
         </SchemaPane>

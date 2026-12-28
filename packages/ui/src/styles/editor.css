@@ -8,6 +8,32 @@
 }
 
 /*
+ * A name of something kept elsewhere reads as a link; one that nothing answers to, as a warning.
+ * The line is named so the rule outweighs the colour Monaco paints the token in.
+ */
+.monaco-editor .view-line .mandor-reference {
+    color: var(--color-text-info);
+    text-decoration: underline 1px;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.monaco-editor .view-line .mandor-reference-broken {
+    text-decoration: underline wavy var(--color-text-warning) 1px;
+    text-underline-offset: 3px;
+}
+
+.monaco-editor .view-line .mandor-reference-note {
+    margin-inline: 6px 4px;
+    padding-inline: 5px;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-control);
+    color: var(--color-text-secondary);
+    font-family: var(--font-ui);
+    font-size: var(--mandor-text-xs-size);
+}
+
+/*
  * An editor drawn inside a box of its own takes the ground of that box: with the ground of its
  * theme it would read as a second rectangle inside the first one.
  */

@@ -1,4 +1,6 @@
 import { useMessages } from '@mandor/i18n';
+import { useModelReferences } from '@mandor/models';
+import type { EditorOptions } from '@mandor/ui';
 import type { SchemaField } from '@mandor/validate';
 
 import { SheetCode } from './SheetCode.js';
@@ -11,9 +13,12 @@ type SheetSchemaProps = {
     text: string;
 };
 
+const PLAIN: EditorOptions = {};
+
 /** The schema as a table of its fields, or as its text when it declares none to tabulate. */
 export function SheetSchema({ fields, modelKey, text }: SheetSchemaProps) {
     const messages = useMessages('messages');
+    const options = useModelReferences(PLAIN);
 
     if (fields === null) {
         return (
@@ -21,6 +26,7 @@ export function SheetSchema({ fields, modelKey, text }: SheetSchemaProps) {
                 label={messages('schemaEditor')}
                 language="jsonc"
                 modelKey={modelKey}
+                options={options}
                 value={text}
             />
         );

@@ -5,6 +5,7 @@ export { ModelsSection } from './components/sidebar/ModelsSection.js';
 export { WorkspaceModels } from './components/workspace/WorkspaceModels.js';
 export { useCalledSchema } from './hooks/useCalledSchema.js';
 export { useModelList } from './hooks/useModelList.js';
+export { useModelReferences } from './hooks/useModelReferences.js';
 export { useModelSchemas } from './hooks/useModelSchemas.js';
 export { calledSchema } from './lib/called-schema.js';
 export { openModel, type OpenModelOptions } from './lib/open-model.js';

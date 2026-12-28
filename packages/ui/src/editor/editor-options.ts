@@ -3,6 +3,7 @@ import type { SchemaDoc } from '@mandor/validate';
 import type { DiagnosticsOf, EditorRule } from './editor-diagnostic.js';
 import type { FixesOf } from './editor-fix.js';
 import type { EditorLanguage } from './editor-language.js';
+import type { EditorReferences } from './editor-reference.js';
 import type { GhostTextOf, SuggestionsOf } from './editor-suggestion.js';
 import type { EditorVariables } from './editor-variable.js';
 
@@ -49,6 +50,8 @@ export type EditorOptions = {
      */
     margin?: 'bare' | 'narrow' | undefined;
     readOnly?: boolean | undefined;
+    /** What the document names that is kept elsewhere: marked, noted and opened from the text. */
+    references?: EditorReferences | undefined;
     /** What the words of JSON Schema mean, said in hover and suggestions of a schema document. */
     schemaDocs?: SchemaDocsOf | undefined;
     schemaLint?: SchemaLint | undefined;

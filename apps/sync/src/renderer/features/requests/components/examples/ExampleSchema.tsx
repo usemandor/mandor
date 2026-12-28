@@ -1,4 +1,5 @@
 import { useMessages, useSchemaWords } from '@mandor/i18n';
+import { useModelReferences } from '@mandor/models';
 import {
     Button,
     CodeEditor,
@@ -70,10 +71,11 @@ export function ExampleSchema({
     const schemaWords = useSchemaWords();
     const editor = useRef<CodeEditorHandle>(null);
     const { docs, uncheckedPattern } = schemaWords.pane;
-    const options = useMemo(
+    const worded = useMemo(
         () => withSchemaWords(OPTIONS, { docs, uncheckedPattern }),
         [docs, uncheckedPattern],
     );
+    const options = useModelReferences(worded);
     const unchecked = useUncheckedNote(uncheckedOf(comparison, text));
 
     if (text === undefined) {

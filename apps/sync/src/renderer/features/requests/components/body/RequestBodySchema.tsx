@@ -1,4 +1,5 @@
 import { useMessages, useSchemaWords } from '@mandor/i18n';
+import { useModelReferences } from '@mandor/models';
 import type { RequestBody } from '@mandor/schema';
 import { SchemaPane, type EditorOptions } from '@mandor/ui';
 import type { TemplateIssue } from '@mandor/validate';
@@ -33,6 +34,7 @@ export function RequestBodySchema({
 }: RequestBodySchemaProps) {
     const labels = useMessages('requests');
     const schemaWords = useSchemaWords();
+    const options = useModelReferences(OPTIONS);
 
     return (
         <SchemaPane
@@ -52,7 +54,7 @@ export function RequestBodySchema({
             }}
             generateOff={generation?.off}
             onGenerate={generation?.run}
-            options={OPTIONS}
+            options={options}
         />
     );
 }

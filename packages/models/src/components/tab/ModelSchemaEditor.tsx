@@ -13,6 +13,7 @@ import {
 } from '@mandor/ui';
 import { useMemo, useRef } from 'react';
 
+import { useModelReferences } from '../../hooks/useModelReferences.js';
 import { useModelText } from '../../hooks/useModelText.js';
 
 const OPTIONS: EditorOptions = { lineNumbers: 'on', wordWrap: 'on' };
@@ -25,10 +26,11 @@ export function ModelSchemaEditor() {
     const { text, write } = useModelText(resource);
     const editor = useRef<CodeEditorHandle>(null);
     const { docs, uncheckedPattern, rail, format, formatOff, settings } = words.pane;
-    const options = useMemo(
+    const worded = useMemo(
         () => withSchemaWords(OPTIONS, { docs, uncheckedPattern }),
         [docs, uncheckedPattern],
     );
+    const options = useModelReferences(worded);
 
     if (text === undefined) {
         return null;

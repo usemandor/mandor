@@ -1,4 +1,5 @@
 import { useMessages, useSchemaWords } from '@mandor/i18n';
+import { useModelReferences } from '@mandor/models';
 import {
     SchemaIssues,
     withSchemaWords,
@@ -50,10 +51,11 @@ function SchemaText({ broken, editor, judged, modelKey, onChange, text }: Schema
     const editorWords = useMessages('editor');
     const schemaWords = useSchemaWords();
     const { docs, uncheckedPattern } = schemaWords.pane;
-    const options = useMemo<EditorOptions>(
+    const worded = useMemo<EditorOptions>(
         () => withSchemaWords({}, { docs, uncheckedPattern }),
         [docs, uncheckedPattern],
     );
+    const options = useModelReferences(worded);
 
     return (
         <div className="flex h-full min-h-0 flex-col" data-part="sheet-schema-editor">
