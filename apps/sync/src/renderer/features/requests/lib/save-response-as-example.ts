@@ -1,19 +1,11 @@
-import { collectionStore, exampleResource, itemPartsOf } from '@mandor/collections';
+import { itemPartsOf } from '@mandor/collections';
 import type { ErrorCode } from '@mandor/ipc';
-import {
-    exampleKey,
-    uniqueExampleName,
-    type HttpResponse,
-    type RequestExample,
-    type RequestLine,
-} from '@mandor/schema';
-import { originName } from '@mandor/shell';
+import type { HttpResponse, RequestExample, RequestLine } from '@mandor/schema';
 
 import { syncBridge } from '../../../app/sync-bridge.js';
+import { addExample } from './add-example.js';
 import { exampleOf } from './example-of.js';
 import { generatedSchema } from './example-schema.js';
-import { openNewExample } from './open-example.js';
-import { writeExampleParts } from './write-example-parts.js';
 
 /**
  * The example a response stands for: the answer, the schema its body tells, and the params it was
@@ -44,9 +36,7 @@ export async function saveResponseAsExample(
     response: HttpResponse,
     query: readonly RequestLine[] = [],
 ): Promise<ErrorCode | null> {
-    const parts = itemPartsOf(itemResource);
-
-    if (parts === null) {
+    if (itemPartsOf(itemResource) === null) {
         return null;
     }
 
@@ -56,21 +46,7 @@ export async function saveResponseAsExample(
         return hidden.error.code;
     }
 
-    let kept = '';
-    const { code, written } = await writeExampleParts(itemResource, (disk) => {
-        const example = keptExample(hidden.value, query);
-
-        kept = uniqueExampleName(disk.examples, example.name);
-
-        return { examples: [...disk.examples, { ...example, name: kept }] };
-    });
-
-    if (written) {
-        collectionStore.getState().openExamples(parts.workspaceId, parts.path, true);
-        openNewExample(
-            exampleResource(originName(), parts.workspaceId, parts.path, exampleKey(kept)),
-        );
-    }
+    const { code } = await addExample(itemResource, keptExample(hidden.value, query));
 
     return code;
 }

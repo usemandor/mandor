@@ -1,0 +1,162 @@
+import { folderResource, itemResource } from '@mandor/collections';
+import { envStore } from '@mandor/env';
+import { success } from '@mandor/ipc';
+import {
+    parseCollectionItem,
+    REQUEST_ITEM_KIND,
+    type FolderChainLevel,
+    type ResponseExample,
+} from '@mandor/schema';
+import { bridge, originName, shellStore } from '@mandor/shell';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { useDocumented } from '../../../../src/renderer/response/documented/documented-context.js';
+import { SendResponse } from '../../../../src/renderer/features/requests/components/response/SendResponse.js';
+import { requestsStore } from '../../../../src/renderer/features/requests/requests-store.js';
+import { AppProviders } from '../../support/app-providers.js';
+import { httpItemFrom } from '../../support/http-item.js';
+
+const ITEM = itemResource('Local', 'local', 'pedidos/crear');
+const CREATED: ResponseExample = {
+    body: '{"id":1}',
+    contentType: 'application/json',
+    name: 'Creado',
+    status: '201',
+};
+const DENIED: ResponseExample = {
+    body: '{"message":"no"}',
+    contentType: 'application/json',
+    headers: [{ name: 'WWW-Authenticate', value: 'Bearer' }],
+    name: 'Denied',
+    schema: '{"type":"object"}',
+    status: '401',
+};
+const FILE = {
+    examples: [CREATED],
+    kind: REQUEST_ITEM_KIND,
+    method: 'POST',
+    name: 'crear',
+    url: 'http://x/pedidos',
+};
+
+function chain(responses: ResponseExample[]): FolderChainLevel[] {
+    return [
+        {
+            level: 'collection',
+            name: 'Pedidos',
+            place: { kind: 'folder', path: 'pedidos' },
+            settings: { responses },
+        },
+    ];
+}
+
+function writes() {
+    return vi.spyOn(bridge.collections, 'writeItem').mockResolvedValue(success({}));
+}
+
+async function show(responses: ResponseExample[] = [DENIED]): Promise<void> {
+    vi.spyOn(bridge.collections, 'chain').mockResolvedValue(success(chain(responses)));
+    vi.spyOn(bridge.collections, 'readItem').mockResolvedValue(success(FILE));
+    render(<SendResponse entry={{ state: 'idle' }} onClear={vi.fn()} resource={ITEM} />, {
+        wrapper: AppProviders,
+    });
+    await act(() => Promise.resolve());
+}
+
+async function press(name: string | RegExp): Promise<void> {
+    fireEvent.click(screen.getByRole('button', { name }));
+    await act(() => Promise.resolve());
+}
+
+beforeEach(() => {
+    requestsStore.getState().reset();
+    envStore.getState().reset();
+    shellStore.getState().reset();
+    shellStore.getState().setOrigins([{ id: 'local', name: 'Local', kind: 'local' }]);
+    shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'local' });
+    requestsStore.getState().setRequest(ITEM, httpItemFrom(parseCollectionItem(FILE)));
+});
+
+afterEach(() => {
+    cleanup();
+    requestsStore.getState().reset();
+    shellStore.getState().reset();
+    vi.restoreAllMocks();
+});
+
+/**
+ * The list of what a request may get: `DocumentedView`, `DocumentedList`, `DocumentedResponseRow`
+ * and `DocumentedPreview`, fed by `useDocumentedResponses` with the `documented-responses` it
+ * returns, which writes through `set-response-aside` and `add-example`.
+ */
+describe('the responses a request takes from above, on the request', () => {
+    it('says the line of a send not made while no level hands one down', async () => {
+        await show([]);
+
+        expect(screen.queryByRole('option', { name: 'Creado' })).toBeNull();
+    });
+
+    it('lists its own first and then those of the level, read only under it', async () => {
+        await show();
+
+        expect(screen.getAllByRole('option').map((row) => row.textContent)).toEqual([
+            '201Creado',
+            '401Denied',
+        ]);
+        expect(screen.getByText('Comes from Pedidos')).toBeVisible();
+        expect(screen.getByRole('tab', { name: /^Headers/u })).toHaveTextContent('1');
+    });
+
+    it('opens the level on its responses from its name', async () => {
+        await show();
+        await press('From Pedidos');
+
+        const level = folderResource(originName(), 'local', 'pedidos');
+
+        expect(shellStore.getState().sections[level]).toBe('responses');
+    });
+
+    it('sets one aside and takes it back on the same row, at once', async () => {
+        const write = writes();
+
+        await show();
+        await press('Does not apply here');
+
+        expect(screen.getAllByRole('option')[1]).toHaveTextContent('Does not apply here');
+        expect(requestsStore.getState().requests[ITEM]?.notInheritedResponses).toEqual(['401']);
+        expect(write.mock.calls.at(-1)?.[0].fields).toMatchObject({
+            notInheritedResponses: ['401'],
+        });
+
+        await press('Apply it again');
+
+        expect(screen.getAllByRole('option')[1]).not.toHaveTextContent('Does not apply here');
+        expect(requestsStore.getState().requests[ITEM]?.notInheritedResponses).toBeUndefined();
+    });
+
+    it('writes one of its own from an inherited one, which then stands in its place', async () => {
+        const write = writes();
+
+        await show();
+        await press('Change it only here');
+
+        expect(write.mock.calls.at(-1)?.[0].fields).toMatchObject({
+            examples: [CREATED, DENIED],
+        });
+        expect(requestsStore.getState().requests[ITEM]?.examples).toHaveLength(2);
+        expect(screen.queryByText('Comes from Pedidos')).toBeNull();
+    });
+
+    it('refuses to draw a part of it on its own', () => {
+        vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+        function Alone() {
+            useDocumented();
+
+            return null;
+        }
+
+        expect(() => render(<Alone />)).toThrow(/inside DocumentedView/u);
+    });
+});

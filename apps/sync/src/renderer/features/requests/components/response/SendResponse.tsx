@@ -1,8 +1,11 @@
 import { fireAndForget } from '@mandor/shell';
 import { useStore } from 'zustand';
 
+import type { DocumentedResponses } from '../../../../response/documented/documented-responses.js';
+import { DocumentedView } from '../../../../response/documented/DocumentedView.js';
 import { ResponsePanel } from '../../../../response/ResponsePanel.js';
 import type { AnswerSchema } from '../../../../response/ResponseSchema.js';
+import { useDocumentedResponses } from '../../hooks/useDocumentedResponses.js';
 import { type SendWithResponse, answeredOf } from '../../lib/answered.js';
 import { scriptOutputStore } from '../../lib/script-output-store.js';
 import { sendWithoutScripts } from '../../lib/send-item.js';
@@ -37,11 +40,23 @@ export function SendResponse({ entry, onClear, resource, schema }: SendResponseP
 
 function SendHalf({ entry, onClear, resource, schema }: SendResponseProps) {
     const answered = answeredOf(entry);
+    const documented = useDocumentedResponses(resource);
 
     if (answered !== undefined) {
         return (
-            <SendAnswer entry={answered} onClear={onClear} resource={resource} schema={schema} />
+            <SendAnswer
+                documented={documented}
+                entry={answered}
+                onClear={onClear}
+                resource={resource}
+                schema={schema}
+            />
         );
+    }
+
+    // Nothing sent yet: what may come back reads better than a line saying so.
+    if (entry.state === 'idle' && documented !== undefined) {
+        return <DocumentedView {...documented} />;
     }
 
     return (
@@ -54,14 +69,17 @@ function SendHalf({ entry, onClear, resource, schema }: SendResponseProps) {
     );
 }
 
-type SendAnswerProps = Omit<SendResponseProps, 'entry'> & { entry: SendWithResponse };
+type SendAnswerProps = Omit<SendResponseProps, 'entry'> & {
+    documented: DocumentedResponses | undefined;
+    entry: SendWithResponse;
+};
 
 /**
  * The answer that came, checked against the schema of the example it stands for, under what the
  * scripts changed on the way and with the cases they checked among its sections. One the send
  * failed on stands under the line that says why, as far as it arrived.
  */
-function SendAnswer({ entry, onClear, resource, schema }: SendAnswerProps) {
+function SendAnswer({ documented, entry, onClear, resource, schema }: SendAnswerProps) {
     const sendId = entry.sendId;
     const tests = useStore(scriptOutputStore, (state) =>
         sendId === undefined ? undefined : state.runs[sendId]?.output?.tests,
@@ -72,6 +90,7 @@ function SendAnswer({ entry, onClear, resource, schema }: SendAnswerProps) {
             <SendStatus entry={entry} />
             <div className="min-h-0 flex-1">
                 <ResponsePanel
+                    documented={documented}
                     resource={resource}
                     response={entry.response}
                     schema={schema}
