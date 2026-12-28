@@ -87,6 +87,7 @@ describe('compiled messages', () => {
             'import',
             'menu',
             'messages',
+            'models',
             'notices',
             'origins',
             'preferences',
