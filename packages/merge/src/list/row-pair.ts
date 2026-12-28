@@ -21,8 +21,8 @@ function renamed(row: Row, taken: string[]): Row {
 
 /**
  * The lists where two rows may say the same key, by the key that holds them: headers, query,
- * the params of a connection, the fields of a form, the examples and the responses of a group. A variable and a path param
- * are one per name, so their lists are not here.
+ * the params of a connection, the fields of a form, the examples and the responses of a group.
+ * A variable and a path param are one per name, so their lists are not here.
  */
 const REPEATABLE = new Map<string, Second>([
     ['headers', asWritten],
