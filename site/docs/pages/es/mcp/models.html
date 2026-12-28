@@ -56,7 +56,10 @@ description: Lee, crea, renombra y borra por MCP los modelos de un workspace, lo
 
 <h2 id="get_model">get_model</h2>
 
-<p>Un modelo, con su schema y, en <code>usedBy</code>, lo que lo llama.</p>
+<p>
+    Un modelo, con su schema y lo que lo llama: <code>usedByCount</code> dice cuántos sitios lo
+    hacen y <code>usedBy</code> lista los primeros 20, o todos con <code>allUses</code>.
+</p>
 
 <!-- tool:get_model -->
 
@@ -70,6 +73,7 @@ description: Lee, crea, renombra y borra por MCP los modelos de un workspace, lo
   "name": "Money",
   "hash": "ad6e9baa43e4a1ff",
   "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"amount\": {\n      \"type\": \"number\"\n    }\n  }\n}",
+  "usedByCount": 1,
   "usedBy": [{ "model": "Order", "at": ["/schema"] }]
 }</code></pre>
 </figure>
@@ -115,7 +119,7 @@ description: Lee, crea, renombra y borra por MCP los modelos de un workspace, lo
 <p>
     Cambia el schema, la descripción o el nombre. Con <code>newName</code>, se reescribe cada schema
     que llama al modelo; los scripts no, y <code>review</code> lista los que aún escriben el nombre
-    anterior.
+    anterior, los primeros 20 de <code>reviewCount</code> salvo que se envíe <code>allUses</code>.
 </p>
 
 <!-- tool:update_model -->
@@ -156,6 +160,7 @@ description: Lee, crea, renombra y borra por MCP los modelos de un workspace, lo
 }</code></pre>
     <pre class="output"><code class="language-json">{
   "deleted": "Amount",
+  "usedByCount": 1,
   "usedBy": [{ "model": "Order", "at": ["/schema"] }],
   "committed": true
 }</code></pre>

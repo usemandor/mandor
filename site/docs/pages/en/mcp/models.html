@@ -52,7 +52,10 @@ description: Read, create, rename and delete the models of a workspace over MCP,
 
 <h2 id="get_model">get_model</h2>
 
-<p>One model, with its schema and, in <code>usedBy</code>, what calls it.</p>
+<p>
+    One model, with its schema and what calls it: <code>usedByCount</code> says how many places do
+    and <code>usedBy</code> lists the first 20, or every one with <code>allUses</code>.
+</p>
 
 <!-- tool:get_model -->
 
@@ -66,6 +69,7 @@ description: Read, create, rename and delete the models of a workspace over MCP,
   "name": "Money",
   "hash": "ad6e9baa43e4a1ff",
   "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"amount\": {\n      \"type\": \"number\"\n    }\n  }\n}",
+  "usedByCount": 1,
   "usedBy": [{ "model": "Order", "at": ["/schema"] }]
 }</code></pre>
 </figure>
@@ -111,7 +115,8 @@ description: Read, create, rename and delete the models of a workspace over MCP,
 <p>
     Changes the schema, the description or the name. With <code>newName</code>, every schema that
     calls the model is rewritten; scripts are not, and <code>review</code> lists those that still
-    write the old name.
+    write the old name, the first 20 of <code>reviewCount</code> unless <code>allUses</code> is
+    sent.
 </p>
 
 <!-- tool:update_model -->
@@ -137,7 +142,10 @@ description: Read, create, rename and delete the models of a workspace over MCP,
 
 <h2 id="delete_model">delete_model</h2>
 
-<p>Takes a model away, used or not. What called it is left as it was.</p>
+<p>
+    Takes a model away, used or not. What called it is left as it was, and told as
+    <a href="#get_model"><code>get_model</code></a> tells it.
+</p>
 
 <!-- tool:delete_model -->
 
@@ -152,6 +160,7 @@ description: Read, create, rename and delete the models of a workspace over MCP,
 }</code></pre>
     <pre class="output"><code class="language-json">{
   "deleted": "Amount",
+  "usedByCount": 1,
   "usedBy": [{ "model": "Order", "at": ["/schema"] }],
   "committed": true
 }</code></pre>

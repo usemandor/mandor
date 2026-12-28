@@ -55,10 +55,10 @@
         "empty_origin": "Quita todos los workspaces de un origen, para todos los que lo sincronizan. Es un cambio en su historia, así que restore_change los trae de vuelta. Solo cuando la persona lo pidió.",
         "remove_origin": "Quita un origen de la lista de una app, con su copia en esta máquina; lo sincronizado sigue en su url. Se niega con el local, con el abierto en la app y mientras algo suyo no esté sincronizado.",
         "list_models": "Los modelos de un workspace, JSON Schemas con nombre que cualquier schema llama con {\"$ref\": \"Nombre\"}: dentro de sus carpetas y en su orden, cada uno con su id, nombre, descripción y el hash que pide update_model. Una carpeta tiene su id, su título y lo que contiene en models.",
-        "get_model": "Un modelo de un workspace, por su nombre: su schema, descripción, hash y, en usedBy, los requests, mensajes y modelos que lo llaman.",
+        "get_model": "Un modelo de un workspace, por su nombre: su schema, descripción, hash y, cuando algo lo llama, usedByCount y en usedBy los primeros 20 requests, mensajes y modelos que lo hacen.",
         "create_models": "Crea uno o muchos modelos a la vez, en un solo commit: los tipos de una API van en una llamada, y pueden llamarse entre sí en cualquier orden. Un schema que no se lee se guarda y se dice en schemaErrors, y un nombre que llama y ningún modelo tiene, en missingModels. Un nombre ya tomado no crea ninguno. Las carpetas se crean antes con create_folder bajo <workspace id>/_models.",
-        "update_model": "Cambia solo lo que se envía: el schema, la descripción o, con newName, el nombre. Renombrar reescribe cada schema que llama al modelo (renamed dice cuántos) y deja los scripts como están: review lista los que aún escriben el nombre anterior.",
-        "delete_model": "Quita un modelo, se use o no: usedBy lista lo que lo llama, que queda como estaba. El origen lo conserva en su historial."
+        "update_model": "Cambia solo lo que se envía: el schema, la descripción o, con newName, el nombre. Renombrar reescribe cada schema que llama al modelo (renamed dice cuántos) y deja los scripts como están: reviewCount dice cuántos aún escriben el nombre anterior y review lista los primeros 20.",
+        "delete_model": "Quita un modelo, se use o no: usedByCount dice cuántos lo llaman y usedBy lista los primeros 20, que quedan como estaban. El origen lo conserva en su historial."
     },
     "described": {
         "The workspace, by its name or its id.": "El workspace, por su nombre o su id.",
@@ -233,6 +233,7 @@
         "Unique in the workspace: letters, digits, \".\", \"_\" and \"-\", never a dot first.": "Único en el workspace: letras, dígitos, \".\", \"_\" y \"-\", nunca un punto al principio.",
         "Its JSON Schema, as text. Another model is called by its name alone: {\"$ref\": \"Order\"}.": "Su JSON Schema, como texto. A otro modelo se lo llama por su nombre solo: {\"$ref\": \"Order\"}.",
         "The hash get_model, list_models or the last write answered.": "El hash que respondió get_model, list_models o la última escritura.",
+        "Lists every place that calls it, not only the first 20.": "Lista todos los sitios que lo llaman, no solo los primeros 20.",
         "An empty text takes the description away.": "Un texto vacío quita la descripción.",
         "Renames it and every schema that calls it by the old name.": "Lo renombra, y cada schema que lo llama por el nombre anterior."
     },

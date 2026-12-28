@@ -8,7 +8,7 @@ import { listedLines } from './line-listing.js';
 import type { McpContext } from './mcp-context.js';
 import { deletedModel, updatedModel } from './model-changes.js';
 import { assertModelThere, modelAnswer } from './model-lookup.js';
-import { usedBy } from './model-uses-told.js';
+import { listedUses, usedBy } from './model-uses-told.js';
 import { findWorkspace } from './served-workspace.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
@@ -21,12 +21,17 @@ const SCHEMA = z
     .describe(
         'Its JSON Schema, as text. Another model is called by its name alone: {"$ref": "Order"}.',
     );
+const ALL_USES = z
+    .boolean()
+    .optional()
+    .describe('Lists every place that calls it, not only the first 20.');
 const TARGET = {
     workspace: WORKSPACE,
     name: NAME,
     expectedHash: z
         .string()
         .describe('The hash get_model, list_models or the last write answered.'),
+    allUses: ALL_USES,
 };
 
 const NEW_MODEL = z.strictObject({
@@ -53,9 +58,13 @@ const UPDATE_INPUT = toolArguments({
         .describe('Renames it and every schema that calls it by the old name.'),
 });
 const DELETE_INPUT = toolArguments(TARGET);
+const GET_INPUT = toolArguments({ workspace: WORKSPACE, name: NAME, allUses: ALL_USES });
+
+type ReadAsk = { workspace: string; name: string; allUses?: boolean | undefined };
 
 /** One model whole, with where it is called from. */
-async function read(context: McpContext, written: string, name: string): Promise<object> {
+async function read(context: McpContext, ask: ReadAsk): Promise<object> {
+    const { workspace: written, name, allUses } = ask;
     const found = await findWorkspace(context, written);
     const { root } = found.repo;
     const workspaceId = found.workspace.id;
@@ -69,7 +78,7 @@ async function read(context: McpContext, written: string, name: string): Promise
         ...(await modelAnswer(root, workspaceId, name)),
         ...(description === undefined ? {} : { description }),
         schema,
-        ...(uses.length === 0 ? {} : { usedBy: uses }),
+        ...listedUses('usedBy', uses, allUses),
     };
 }
 
@@ -92,11 +101,11 @@ function registerModelReadTools(server: McpServer, context: McpContext): void {
         {
             title: 'Read a model',
             description:
-                'One model of a workspace, by its name: its schema, description, hash and, in usedBy, the requests, messages and models that call it.',
-            inputSchema: toolArguments({ workspace: WORKSPACE, name: NAME }),
+                'One model of a workspace, by its name: its schema, description, hash and, when something calls it, usedByCount and in usedBy the first 20 requests, messages and models that do.',
+            inputSchema: GET_INPUT,
             annotations: TOOL_HINTS.read,
         },
-        async ({ workspace, name }) => jsonResult(await read(context, workspace, name)),
+        async (input) => jsonResult(await read(context, input)),
     );
 }
 
@@ -119,7 +128,7 @@ export function registerModelTools(server: McpServer, context: McpContext): void
         {
             title: 'Update a model',
             description:
-                'Changes only what is sent: the schema, the description or, with newName, the name. A rename rewrites every schema that calls the model (renamed says how many) and leaves scripts as they are: review lists those that still write the old name.',
+                'Changes only what is sent: the schema, the description or, with newName, the name. A rename rewrites every schema that calls the model (renamed says how many) and leaves scripts as they are: reviewCount says how many still write the old name and review lists the first 20.',
             inputSchema: UPDATE_INPUT,
             annotations: TOOL_HINTS.write,
         },
@@ -130,7 +139,7 @@ export function registerModelTools(server: McpServer, context: McpContext): void
         {
             title: 'Delete a model',
             description:
-                'Takes a model away, used or not: usedBy lists what calls it, left as it was. The origin keeps it in its history.',
+                'Takes a model away, used or not: usedByCount says how many call it and usedBy lists the first 20, left as they were. The origin keeps it in its history.',
             inputSchema: DELETE_INPUT,
             annotations: TOOL_HINTS.remove,
         },

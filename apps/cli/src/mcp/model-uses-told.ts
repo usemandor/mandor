@@ -2,6 +2,9 @@ import { type ModelUse, modelUses } from '@mandor/store-fs';
 
 import { nodeIdOf } from './node-place.js';
 
+/** How many uses an answer shows unless every one is asked: a model may have thousands. */
+const SHOWN = 20;
+
 /** A use as an agent reads it: the request, message or model by what finds it, and where. */
 export type ToldUse = { id?: string; model?: string; name?: string; at: string[] };
 
@@ -28,4 +31,20 @@ export async function usedBy(root: string, workspaceId: string, name: string): P
     const others = uses.filter(({ entity }) => !('name' in entity && entity.name === name));
 
     return toldUses(workspaceId, others);
+}
+
+/**
+ * The uses of an answer under `key`: the first ones and, beside them, how many there are; every
+ * one when `all` is asked. Nothing is said of a model nothing calls.
+ */
+export function listedUses(
+    key: 'usedBy' | 'review',
+    uses: readonly ToldUse[],
+    all = false,
+): object {
+    if (uses.length === 0) {
+        return {};
+    }
+
+    return { [`${key}Count`]: uses.length, [key]: all ? uses : uses.slice(0, SHOWN) };
 }

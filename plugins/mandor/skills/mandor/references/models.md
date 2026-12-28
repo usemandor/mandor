@@ -44,7 +44,8 @@ resembles it. It is saved all the same, and nothing is judged by that call until
 { "workspace": "Shop", "name": "Money" }
 ```
 
-`usedBy` lists what calls it. `get_item` of a request names in `models` the ones it calls: read
+`usedByCount` says how many places call it and `usedBy` lists the first 20: send `allUses` only
+when you need every one. `get_item` of a request names in `models` the ones it calls: read
 each with `get_model` only if you need its shape.
 
 ```json update_model
@@ -57,7 +58,8 @@ each with `get_model` only if you need its shape.
 ```
 
 `newName` rewrites every schema that calls it (`renamed` says how many). Scripts are left as they
-are: `review` names those that still write the old name, so fix them.
+are: `review` names those that still write the old name, so fix them. It lists the first 20 of
+`reviewCount`; `allUses` lists every one.
 
 ```json get_model
 { "workspace": "Shop", "name": "Line" }
@@ -67,7 +69,8 @@ are: `review` names those that still write the old name, so fix them.
 { "workspace": "Shop", "name": "Line", "expectedHash": "<hash of Line>" }
 ```
 
-One in use is deleted all the same, and `usedBy` says where the calls to it were left.
+One in use is deleted all the same, and `usedBy` says where the calls to it were left, the first
+20 of `usedByCount` unless `allUses` is sent.
 
 ## Folders
 

@@ -17,13 +17,18 @@ import { modelNames } from '../named-model/model-names.js';
 import { asRead } from './as-read.js';
 import type { McpContext } from './mcp-context.js';
 import { assertModelThere, modelAnswer } from './model-lookup.js';
-import { toldUses, usedBy } from './model-uses-told.js';
+import { listedUses, toldUses, usedBy } from './model-uses-told.js';
 import { laidOut } from './schema-layout.js';
 import { findWorkspace } from './served-workspace.js';
 import { withSimilarModels } from './similar-models.js';
 import { committedWrite, inRepoTurns } from './written-in-repo.js';
 
-type Target = { workspace: string; name: string; expectedHash: string };
+type Target = {
+    workspace: string;
+    name: string;
+    expectedHash: string;
+    allUses?: boolean | undefined;
+};
 
 export type ModelUpdateAsk = Target & {
     newName?: string | undefined;
@@ -75,7 +80,7 @@ async function changed(root: string, workspaceId: string, ask: ModelUpdateAsk): 
     return {
         ...(await modelAnswer(root, workspaceId, newName)),
         ...(renamed === undefined ? {} : { renamed: renamed.renamed }),
-        ...(review.length === 0 ? {} : { review }),
+        ...listedUses('review', review, ask.allUses),
     };
 }
 
@@ -153,7 +158,7 @@ export async function deletedModel(context: McpContext, ask: Target): Promise<ob
 
                 await deleteModel(root, workspaceId, name, folder);
 
-                return { deleted: name, ...(uses.length === 0 ? {} : { usedBy: uses }) };
+                return { deleted: name, ...listedUses('usedBy', uses, ask.allUses) };
             },
         });
     });
