@@ -58,6 +58,15 @@ describe('the schemas of components as models', () => {
         ]);
         expect(names[5]).toMatch(/^x+$/);
         expect(names[5]).not.toBe(long);
+        // The one whose name had to change keeps what the document files it under.
+        expect(models().map(({ key }) => key)).toEqual([
+            'Pet Store',
+            undefined,
+            'pet_store',
+            '.hidden',
+            'CON',
+            long,
+        ]);
         expect(parsed(calling(ref('Pet Store')))).toEqual({ $ref: 'Pet_Store-3' });
     });
 

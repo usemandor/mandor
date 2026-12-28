@@ -27,7 +27,12 @@ const line = z.string().regex(/\S/);
 const extras = z.record(z.string(), z.unknown());
 
 const interopModelSchema = z
-    .object({ name: line, schema: line, description: z.string().optional() })
+    .object({
+        name: line,
+        key: z.string().optional(),
+        schema: line,
+        description: z.string().optional(),
+    })
     .strict() satisfies z.ZodType<InteropModel>;
 
 const interopSecuritySchemeSchema = z

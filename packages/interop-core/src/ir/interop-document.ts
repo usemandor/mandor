@@ -70,6 +70,8 @@ export type InteropDocument = {
 /** One schema the document declares by a name the workspace keeps: a `$ref` calls it by that. */
 export type InteropModel = {
     name: string;
+    /** The key the document files it under, when its name had to be another. */
+    key?: string | undefined;
     /** Its JSON text. */
     schema: string;
     description?: string | undefined;

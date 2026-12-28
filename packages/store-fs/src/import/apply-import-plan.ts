@@ -9,6 +9,7 @@ import type {
 import { arrangeAdded } from './arrange-added.js';
 import { FolderImportTakenError } from './folder-import-taken-error.js';
 import { type ImportedTrees, importedTrees } from './imported-trees.js';
+import { sparingCalledModels } from './keep-called-models.js';
 import { isWritable, type WritableEntry } from './writable-entry.js';
 import { removeEntry, writeEntry } from './write-entry.js';
 
@@ -58,7 +59,7 @@ export async function applyImportPlan(
 ): Promise<AppliedResource[]> {
     const trees = importedTrees(root, workspaceId);
     const applying = { root, workspaceId, trees, keep: oneAtATime(keep), wrote, overEdits };
-    const entries = inApplyOrder(plan);
+    const entries = inApplyOrder(await sparingCalledModels(root, workspaceId, plan));
     const tree = entries.filter((entry) => turnOf(entry) <= TREE_TURN);
     const rest = entries.filter((entry) => turnOf(entry) > TREE_TURN);
     const holders = tree.filter((entry) => entry.place !== 'item');

@@ -27,6 +27,11 @@ function reachedBy(models: readonly WorkspaceModel[], texts: string[]): Workspac
     return models.filter((model) => reached.has(model));
 }
 
+/** The models the schemas of what is held call, by name: the texts, and what is kept as objects. */
+export function modelsCalledBy(held: unknown): string[] {
+    return [...schemaTextsIn(held).flatMap(namedRefsIn), ...writtenRefsIn(held)];
+}
+
 /** Every schema of the workspace that may call a model: the texts, and what is kept as objects. */
 function calls(data: WorkspaceData): string[] {
     const held = holders(data);

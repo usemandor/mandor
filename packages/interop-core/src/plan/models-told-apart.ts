@@ -2,17 +2,20 @@ import { withRefsRenamed } from '@mandor/validate';
 
 import { saidByModel } from '../json-schema/model-nodes.js';
 import { connectionClaimFingerprint } from '../resource/connection-claim-fingerprint.js';
+import type { ExistingResource } from '../resource/existing-resource.js';
 import type { ImportResource } from '../resource/import-resource.js';
+import { modelFingerprint } from '../resource/model-resource.js';
 import { mapSchemaTexts, mapWrittenRefs } from '../workspace/schema-texts.js';
+import { homesByKey } from './aligned-by-key.js';
 import { fingerprintOf } from './fingerprint-of.js';
 import { type Arriving, reusedModels } from './reused-models.js';
 import { sourceKey } from './source-key.js';
 
-/** The models a workspace keeps or an import is about to bring: each schema by its name. */
-type Schemas = ReadonlyMap<string, string>;
-
 /** What a document calls a model, and what that model is called where it lands. */
 type Names = ReadonlyMap<string, string>;
+
+/** What each model of one source is called where it lands, and which ones are there already. */
+type Told = { names: Names; reused: ReadonlySet<string> };
 
 /** The first of `name`, `name-2`, `name-3`… that no model holds and no other model brought. */
 function freeName(name: string, held: ReadonlySet<string>, brought: ReadonlySet<string>): string {
@@ -29,14 +32,70 @@ function freeName(name: string, held: ReadonlySet<string>, brought: ReadonlySet<
     return wanted;
 }
 
-/** What each model of one source is called where it lands, and which ones are there already. */
-function namesOf(arriving: Arriving): { names: Names; reused: ReadonlySet<string> } {
-    const reused = reusedModels(arriving);
-    const brought = new Set(arriving.models.map(({ name }) => name.toLowerCase()));
-    const held = new Set(arriving.taken.keys());
-    const names = new Map(reused);
+function schemaOf({ fields }: { fields?: ExistingResource['fields'] }): string {
+    const schema = fields?.['schema'];
 
-    for (const { name } of arriving.models) {
+    return typeof schema === 'string' ? schema : '';
+}
+
+/** What an import knows of the models where it lands, and of those the documents before bring. */
+type Ground = {
+    /** Every model there or on its way, by lowercased name, as data. */
+    taken: Map<string, { name: string; schema: unknown }>;
+    standing: readonly ExistingResource[];
+    /** The model there that each arriving one wrote before, found by its origin. */
+    homes: ReadonlyMap<ImportResource, ExistingResource>;
+};
+
+function groundOf(
+    models: readonly ImportResource[],
+    standing: readonly ExistingResource[],
+): Ground {
+    const taken = new Map(
+        standing.map(({ name, fields }) => [
+            name.toLowerCase(),
+            { name, schema: saidByModel(schemaOf({ fields })) },
+        ]),
+    );
+
+    return { taken, standing, homes: homesByKey(models, standing) };
+}
+
+/**
+ * The models a source may share: all but those it wrote itself, which it finds by their origin
+ * and writes over.
+ */
+function sharedWith({ taken, standing }: Ground, source: string): Arriving['taken'] {
+    const own = new Set(
+        standing
+            .filter(({ origin }) => origin !== undefined && sourceKey(origin) === source)
+            .map(({ name }) => name.toLowerCase()),
+    );
+
+    return new Map([...taken].filter(([name]) => !own.has(name)));
+}
+
+/**
+ * The names of the models of one source: the one it wrote before keeps the name it has now, one
+ * that says what a model there says is that model, and any other takes a name nobody holds.
+ */
+function namesOf(models: readonly ImportResource[], source: string, ground: Ground): Told {
+    const known = new Map(
+        models.flatMap((model) => {
+            const home = ground.homes.get(model);
+
+            return home === undefined ? [] : [[model.name, home.name] as const];
+        }),
+    );
+    const arriving = models
+        .filter(({ name }) => !known.has(name))
+        .map((model) => ({ name: model.name, schema: saidByModel(schemaOf(model)) }));
+    const reused = reusedModels({ models: arriving, taken: sharedWith(ground, source), known });
+    const brought = new Set(models.map(({ name }) => name.toLowerCase()));
+    const held = new Set(ground.taken.keys());
+    const names = new Map([...known, ...reused]);
+
+    for (const { name } of arriving) {
         if (!reused.has(name)) {
             const given = freeName(name, held, brought);
 
@@ -77,63 +136,53 @@ function calling(resource: ImportResource, names: Names): ImportResource {
 function landing(resource: ImportResource, names: Names): ImportResource {
     const name = names.get(resource.name) ?? resource.name;
     const fields = mapSchemaTexts(resource.fields, (text) => withRefsRenamed(text, names));
-    const origin = { ...resource.origin, fingerprint: fingerprintOf({ name, ...fields }) };
+    const said = { ...resource, fields };
+    const fingerprint = modelFingerprint({ ...fields, schema: schemaOf(said) });
 
-    return { ...resource, name, route: name, fields, origin };
+    return { ...said, name, route: name, origin: { ...resource.origin, fingerprint } };
 }
 
-function schemaOf({ fields }: ImportResource): string {
-    return typeof fields['schema'] === 'string' ? fields['schema'] : '';
+/** The names of one source, whose models then count for the sources after it. */
+function told(models: readonly ImportResource[], source: string, ground: Ground): Told {
+    const { names, reused } = namesOf(models, source, ground);
+
+    for (const model of models.filter(({ name }) => !reused.has(name))) {
+        const landed = landing(model, names);
+
+        ground.taken.set(landed.name.toLowerCase(), {
+            name: landed.name,
+            schema: saidByModel(schemaOf(landed)),
+        });
+    }
+
+    return { names, reused };
 }
 
 /**
  * What an import brings, with its models told apart from the ones there and from each other: a
- * model that says what one of its name already says is not brought again, one that says something
- * else takes another name, and every schema of its source calls it by the name it lands with.
- * The documents of one import are told apart one after another, in the order they come.
+ * model its source wrote before is that one, under the name it has now; a model that says what
+ * one of its name already says is not brought again; one that says something else takes another
+ * name. Every schema of its source calls each by the name it lands with. The documents of one
+ * import are told apart one after another, in the order they come.
  */
 export function modelsToldApart(
     resources: readonly ImportResource[],
-    standing: Schemas,
+    standing: readonly ExistingResource[],
 ): readonly ImportResource[] {
-    const sources = Map.groupBy(
-        resources.filter(({ place }) => place === 'model'),
-        (resource) => sourceKey(resource.origin),
-    );
+    const models = resources.filter(({ place }) => place === 'model');
 
-    if (sources.size === 0) {
+    if (models.length === 0) {
         return resources;
     }
 
-    const taken = new Map(
-        [...standing].map(([name, text]) => [
-            name.toLowerCase(),
-            { name, schema: saidByModel(text) },
-        ]),
-    );
-    const told = new Map(
-        [...sources].map(([source, models]) => {
-            const arriving = models.map((model) => ({
-                name: model.name,
-                schema: saidByModel(schemaOf(model)),
-            }));
-            const { names, reused } = namesOf({ models: arriving, taken });
-
-            for (const model of models.filter(({ name }) => !reused.has(name))) {
-                const landed = landing(model, names);
-
-                taken.set(landed.name.toLowerCase(), {
-                    name: landed.name,
-                    schema: saidByModel(schemaOf(landed)),
-                });
-            }
-
-            return [source, { names, reused }] as const;
-        }),
+    const ground = groundOf(models, standing);
+    const sources = Map.groupBy(models, (resource) => sourceKey(resource.origin));
+    const named = new Map(
+        [...sources].map(([source, own]) => [source, told(own, source, ground)] as const),
     );
 
     return resources.flatMap((resource) => {
-        const source = told.get(sourceKey(resource.origin));
+        const source = named.get(sourceKey(resource.origin));
 
         if (source === undefined) {
             return [resource];

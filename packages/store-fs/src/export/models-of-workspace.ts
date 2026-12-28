@@ -1,5 +1,5 @@
 import { parseModelFile } from '@mandor/schema';
-import type { WorkspaceModel } from '@mandor/interop-core';
+import { modelSaidOf, type WorkspaceModel } from '@mandor/interop-core';
 
 import { inGroups } from '../disk/in-groups.js';
 import { readDocument } from '../disk/read-document.js';
@@ -25,7 +25,9 @@ export async function modelsOfWorkspace(
             return [];
         }
 
-        return [{ name: leaf.name, ...document.value, ...(folder.length > 0 && { folder }) }];
+        const said = modelSaidOf(document.value);
+
+        return [{ name: leaf.name, ...said, ...(folder.length > 0 && { folder }) }];
     });
 
     return read.flat();

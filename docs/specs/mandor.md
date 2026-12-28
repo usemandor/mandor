@@ -398,14 +398,22 @@ test falla si pierde algo sin declararlo.
   JSON, se reutiliza; con otro, el que llega se llama `Nombre-2` y sus referencias lo siguen,
   también entre los documentos de una tanda. Un nombre que Mandor no admite se ajusta y conserva
   sus usos. Un puntero desde fuera hacia dentro de un modelo, y lo que no es de `components`, va en
-  los `$defs` del schema que lo usa. Un modelo no guarda de qué documento vino: reimportar no lo
-  pisa ni lo quita, y si cambió entra otro. Deshacer la importación desde «Cambios» quita los que
-  trajo y no los que estaban. En AsyncAPI las referencias a `components` no llegan al parser, que
+  los `$defs` del schema que lo usa. Deshacer la importación desde «Cambios» quita los que trajo y
+  no los que estaban. En AsyncAPI las referencias a `components` no llegan al parser, que
   recorre cada camino, y en ese documento no corren sus reglas sobre ejemplos y valores por defecto
   de los schemas. Un payload o unos headers escritos con `schemaFormat` en JSON Schema (los de
   AsyncAPI y `application/schema+json|yaml`) se guardan como su schema, con los límites de draft-04
   como números, y salen sin `schemaFormat`; en otro lenguaje (Avro, Protobuf) van enteros, con su
   `schemaFormat` alrededor también si vienen de 2.x.
+- **Reimportar modelos.** El archivo de un modelo guarda de qué documento vino y con qué nombre
+  (`origin`, como un item; ni `get_model` ni el archivo de Mandor lo sacan) y sigue la regla de un
+  item: se encuentra aunque se haya renombrado o movido, conserva nombre, carpeta y orden, y las
+  referencias que llegan usan su nombre de ahora. Sin tocar desde la importación se actualiza donde
+  está; editado queda como está, salvo «Reemplazar»; sin cambios no se escribe. El que el
+  documento ya no trae se propone como baja, nunca si lo llama algo que se queda, y una baja
+  elegida así queda sin hacer. Un modelo ajeno con el mismo nombre y otro contenido no se toca: el
+  que llega entra como `Nombre-2`, y ese es el que se actualiza después. «Copiar» no toca los que
+  hay.
 - **Modelos al exportar.** El workspace entero lleva todos; una colección, carpeta o request, los
   que alcanza, también con `mandor export`. En OpenAPI y AsyncAPI vuelven a `components.schemas`
   con su nombre y `$ref` de verdad, sin copias; un `$ref` sin modelo sale como está escrito y no

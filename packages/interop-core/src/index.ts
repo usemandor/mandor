@@ -168,7 +168,7 @@ export {
     type WorkspaceModel,
 } from './workspace/workspace-data.js';
 export { mapSchemaTexts, schemaTextsIn } from './workspace/schema-texts.js';
-export { withReachedModels } from './workspace/workspace-models.js';
+export { modelsCalledBy, withReachedModels } from './workspace/workspace-models.js';
 export { interopDocumentSchema } from './ir/interop-document-schema.js';
 export { interopHttpOperationSchema } from './ir/interop-http-schema.js';
 
@@ -179,7 +179,7 @@ export { importResourceSchema } from './resource/import-resource-schema.js';
 export { type ResourcePlace } from './resource/resource-place.js';
 export { type StorableKind } from './resource/storable-kind.js';
 export { collectionResourceOf, underCollection } from './resource/collection-resource.js';
-export { modelResourceOf } from './resource/model-resource.js';
+export { modelFingerprint, modelResourceOf, modelSaidOf } from './resource/model-resource.js';
 export {
     DEGRADATION_CODES,
     degradation,
@@ -212,6 +212,7 @@ export { withFreeRoutes } from './plan/with-free-routes.js';
 export { modelsToldApart } from './plan/models-told-apart.js';
 export { withNamesApart } from './plan/with-names-apart.js';
 export { sourceKey } from './plan/source-key.js';
+export { spotOf } from './plan/spot-of.js';
 export { leaveOutUnstored, type FolderSetting } from './plan/leave-out-unstored.js';
 
 // Only core takes variables from vars: a format reads the table through here.

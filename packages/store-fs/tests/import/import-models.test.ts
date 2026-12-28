@@ -7,7 +7,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import type { ImportResource, InteropRead } from '@mandor/interop-core';
+import { type ImportResource, type InteropRead, modelResourceOf } from '@mandor/interop-core';
 
 import {
     applyImportPlan,
@@ -16,6 +16,7 @@ import {
     createWorkspace,
     stageImportPlan,
     workspaceDataOf,
+    writeModel,
     writeRepoTree,
 } from '../../src/index.js';
 import { modelsOfWorkspace } from '../../src/export/models-of-workspace.js';
@@ -144,6 +145,26 @@ describe('importing models', () => {
         await expect(readFile(file, 'utf8')).resolves.toContain('# kept');
         await expect(modelsOfWorkspace(root, WORKSPACE)).resolves.toEqual([
             { name: 'Id', description: 'Said', schema: '{"type":"string"}' },
+        ]);
+    });
+
+    it('writes over one the person edited only when it is chosen', async () => {
+        const from = { kind: 'openapi', sourceId: 'shop' } as const;
+        const read = (schema: string) => readOf(modelResourceOf({ name: 'Id', schema }, from));
+
+        await imported(read('{}'));
+        await writeModel(root, WORKSPACE, 'Id', { schema: '{"type":"null"}' });
+
+        const plan = await planned(read('{"type":"string"}'));
+
+        expect(plan.entries).toMatchObject([{ class: 'update', selected: false }]);
+
+        const chosen = plan.entries.map((entry) => ({ ...entry, selected: true }));
+
+        await applyImportPlan(root, WORKSPACE, { ...plan, entries: chosen }, { overEdits: true });
+
+        await expect(modelsOfWorkspace(root, WORKSPACE)).resolves.toEqual([
+            { name: 'Id', schema: '{"type":"string"}' },
         ]);
     });
 

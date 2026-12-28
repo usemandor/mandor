@@ -21,4 +21,15 @@ describe('the resource a model is imported as', () => {
         expect(filed.origin.fingerprint).toBe(loose.origin.fingerprint);
         expect(other.origin.fingerprint).not.toBe(loose.origin.fingerprint);
     });
+
+    it('claims it by the key its document files it under', () => {
+        const adjusted = { name: 'Pet_1', key: 'Pet 1', schema: '{}', description: '' };
+
+        expect(modelResourceOf(adjusted, FROM).origin.key).toBe('Pet 1');
+        expect(modelResourceOf(adjusted, FROM).fields).toEqual({ schema: '{}' });
+        expect(modelResourceOf({ name: 'Pet', schema: '{}' }, FROM).origin.key).toBe('Pet');
+        expect(modelResourceOf({ name: 'Pet', key: '  ', schema: '{}' }, FROM).origin.key).toBe(
+            'Pet',
+        );
+    });
 });

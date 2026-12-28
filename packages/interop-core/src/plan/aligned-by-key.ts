@@ -62,17 +62,14 @@ function firstFree(named: Named, claimed: ReadonlySet<ExistingResource>) {
 }
 
 /**
- * Each resource that names itself, and finds an item its own source wrote under that name, takes
- * that item's route: what the person renamed or moved stays one item, and a summary that changed
- * does not make a second one. A resource that names nothing, or whose name finds nothing, keeps
- * the route it brought, and an item with no key is found by its route as it always was. Two
- * items of one source under one name (a copy made in the app): the one on the route the resource
- * brought wins, else the first by route. Each item answers one resource.
+ * The one each resource that names itself takes of those its own source wrote under that name.
+ * Two of one source under one name (a copy made in the app): the one on the route the resource
+ * brought wins, else the first by route. Each one answers one resource.
  */
-export function alignedByKey(
+export function homesByKey(
     resources: readonly ImportResource[],
     existing: readonly ExistingResource[],
-): readonly ImportResource[] {
+): ReadonlyMap<ImportResource, ExistingResource> {
     const index = indexOf(existing);
     const claims: Claims = { homes: new Map(), claimed: new Set() };
     const namedFor = (resource: ImportResource): Named | undefined => {
@@ -91,10 +88,25 @@ export function alignedByKey(
         claim(claims, resource, named && firstFree(named, claims.claimed));
     }
 
+    return claims.homes;
+}
+
+/**
+ * Each resource that names itself, and finds an item its own source wrote under that name, takes
+ * that item's route: what the person renamed or moved stays one item, and a summary that changed
+ * does not make a second one. A resource that names nothing, or whose name finds nothing, keeps
+ * the route it brought, and an item with no key is found by its route as it always was.
+ */
+export function alignedByKey(
+    resources: readonly ImportResource[],
+    existing: readonly ExistingResource[],
+): readonly ImportResource[] {
+    const homes = homesByKey(resources, existing);
+
     return keepRoutesApart(
         resources,
         resources.map((resource) => {
-            const home = claims.homes.get(resource);
+            const home = homes.get(resource);
 
             return home === undefined ? resource : { ...resource, route: home.route };
         }),

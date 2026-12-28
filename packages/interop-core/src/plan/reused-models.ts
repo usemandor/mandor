@@ -10,6 +10,8 @@ export type Arriving = {
     models: readonly SaidModel[];
     /** The models already there, by lowercased name: two that differ in case are one file. */
     taken: ReadonlyMap<string, SaidModel>;
+    /** What the models found by their origin are called there, by the name the document gives. */
+    known?: ReadonlyMap<string, string>;
 };
 
 type Candidates = Map<string, string[]>;
@@ -104,11 +106,9 @@ function narrowed({ models, taken }: Arriving, candidates: Candidates): boolean 
 /** The first candidate of each model, of those that call exactly what the others turned out. */
 function exact({ models, taken }: Arriving, candidates: Candidates): Map<string, string> {
     const chosen = new Map(
-        models.flatMap(({ name }) => {
-            const [first] = candidates.get(name) ?? [];
-
-            return first === undefined ? [] : [[name, first] as const];
-        }),
+        [...candidates].flatMap(([name, [first]]) =>
+            first === undefined ? [] : [[name, first] as const],
+        ),
     );
     const differs = ({ name, schema }: SaidModel) => {
         const candidate = chosen.get(name);
@@ -136,11 +136,22 @@ function exact({ models, taken }: Arriving, candidates: Candidates): Map<string,
  * what the models it calls turn out to be, cycles included. The name given is the one there.
  */
 export function reusedModels(arriving: Arriving): Map<string, string> {
+    const { known = new Map<string, string>() } = arriving;
     const candidates = candidatesOf(arriving);
+
+    for (const [name, there] of known) {
+        candidates.set(name, [there]);
+    }
 
     while (narrowed(arriving, candidates)) {
         // Each pass drops what the one before left without a model to call.
     }
 
-    return exact(arriving, candidates);
+    const chosen = exact(arriving, candidates);
+
+    for (const name of known.keys()) {
+        chosen.delete(name);
+    }
+
+    return chosen;
 }

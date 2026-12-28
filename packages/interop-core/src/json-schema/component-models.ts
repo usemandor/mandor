@@ -111,6 +111,7 @@ export function componentModels(
         models: () =>
             written.map(([key, said]) => ({
                 name: names.get(key) ?? key,
+                ...(names.get(key) !== key && { key }),
                 // A schema may be a bare yes or no; anything else that is no object says nothing.
                 schema: isRecord(said)
                     ? own(said, key)
