@@ -1,15 +1,12 @@
+import { useCalledSchema, useModelNote } from '@mandor/models';
 import type { Environment, RequestItem, SendableOf, Variable } from '@mandor/schema';
 import { useResourceSection } from '@mandor/shell';
 import { Tabs, TabsPanel, useSchemaChecker, useSettledValue } from '@mandor/ui';
 import { useMemo } from 'react';
 
-import {
-    defaultSectionOf,
-    openSectionOf,
-    sectionsOf,
-    type RequestSection,
-} from '../../lib/request-section.js';
+import { defaultSectionOf, openSectionOf, sectionsOf } from '../../lib/request-section.js';
 import { bodyVerdict } from '../../lib/request-verdict.js';
+import { verdictOf } from '../../lib/section-marks.js';
 import { useBodySchemaGeneration } from '../../hooks/useBodySchemaGeneration.js';
 import { useScriptsBroke } from '../../hooks/useScriptsBroke.js';
 import { useBodyFiles } from '../../hooks/useBodyFiles.js';
@@ -47,16 +44,18 @@ export function HttpSections({
     const written = useMemo(() => ({ body, bodySchema }), [body, bodySchema]);
     // Read once the typing pauses: parsing a body of megabytes at every key lagged it.
     const settled = useSettledValue(written, resource);
+    const judged = useCalledSchema(settled.bodySchema);
     const broken = useMemo(
-        () => (checked ? bodyVerdict(settled.body, settled.bodySchema) : []),
-        [checked, settled],
+        () => (checked ? bodyVerdict(settled.body, judged.text) : []),
+        [checked, judged.text, settled.body],
     );
+    const modelNote = useModelNote(judged.unchecked);
     const generation = useBodySchemaGeneration(request, onChange, resource);
     const files = useBodyFiles(resource, body);
     const scriptsBroke = useScriptsBroke(resource);
-    const verdicts: Partial<Record<RequestSection, boolean>> = {
-        schema: broken.length > 0,
-        scripts: scriptsBroke,
+    const verdicts = {
+        schema: verdictOf(broken.length > 0, judged.whole),
+        scripts: verdictOf(scriptsBroke),
     };
 
     return (
@@ -93,6 +92,7 @@ export function HttpSections({
                     body={body}
                     broken={broken}
                     generation={generation.generateSchema}
+                    modelNote={modelNote}
                     onSchemaChange={(next) => {
                         onChange({ bodySchema: next.trim() === '' ? undefined : next });
                     }}

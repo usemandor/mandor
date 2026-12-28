@@ -196,6 +196,37 @@ describe('the answer an example promises', () => {
         }
     });
 
+    it('fills neither Schema nor Differences for a schema that proves nothing', () => {
+        const response = httpResponseWith({ body: textBody('{"id":1}'), status: 201 });
+        const bare = { ...EXAMPLE, cookies: undefined, headers: undefined };
+
+        render(
+            <ExampleResponse
+                comparison={compareExample(bare, response)}
+                entry={{ state: 'idle' }}
+                example={bare}
+                modelKey="r1-unproven"
+                onChange={vi.fn()}
+                onSection={vi.fn()}
+                review={{ accept: vi.fn() }}
+                schema={{
+                    onChange: vi.fn(),
+                    onGenerate: vi.fn(),
+                    text: '{"$ref": "Pedido"}',
+                    unproven: true,
+                }}
+                section="body"
+            />,
+            { wrapper: AppProviders },
+        );
+
+        for (const name of [/^Schema/u, /^Differences/u]) {
+            expect(
+                screen.getByRole('tab', { name }).querySelector('[data-part="tabs-filled"]'),
+            ).toBeNull();
+        }
+    });
+
     it('marks the Schema tab with a dot when the last answer broke a rule under it', () => {
         const schema = '{"properties": {"id": {"type": "string"}}}';
         const response = httpResponseWith({ body: textBody('{"id":2}'), status: 201 });

@@ -10,11 +10,24 @@ import { assistInstance } from './instance-assist.js';
 import { describeSchema } from './schema-docs.js';
 import { explainModel } from './script-diagnostics.js';
 import { declareScript } from './script-language.js';
+import { paintReferences } from './reference-decorations.js';
 import { paintVariables } from './variable-decorations.js';
+
+/** What is painted over the text of one view: the variables and the references. */
+function paintsOf(
+    shown: editor.ICodeEditor,
+    { references, variables }: EditorSetup['options'],
+): IDisposable[] {
+    return [
+        ...(variables === undefined ? [] : [paintVariables(shown, variables)]),
+        ...(references === undefined ? [] : [paintReferences(shown, references)]),
+    ];
+}
 
 /**
  * What the options add over the text: declarations, marks, fixes, suggestions, the words of the
- * standard, what the schema of a body offers, ghost text and variable tones. Each one is let go with the setup that brought it.
+ * standard, what the schema of a body offers, ghost text, variable tones and references.
+ * Each one is let go with the setup that brought it.
  */
 export function extrasOf(
     shown: editor.ICodeEditor,
@@ -22,7 +35,7 @@ export function extrasOf(
     setup: Pick<EditorSetup, 'language' | 'options'>,
 ): IDisposable[] {
     const checks = diagnosticsOf(setup.language, setup.options);
-    const { check, declarations, fixes, ghostText, schemaDocs, schemaLint, suggest, variables } =
+    const { check, declarations, fixes, ghostText, schemaDocs, schemaLint, suggest } =
         setup.options;
 
     return [
@@ -34,6 +47,6 @@ export function extrasOf(
         ...(schemaDocs === undefined ? [] : [describeSchema(model, schemaDocs)]),
         ...(schemaLint === undefined ? [] : [assistInstance(model, schemaLint)]),
         ...(ghostText === undefined ? [] : [ghostModel(model, ghostText)]),
-        ...(variables === undefined ? [] : [paintVariables(shown, variables)]),
+        ...paintsOf(shown, setup.options),
     ];
 }

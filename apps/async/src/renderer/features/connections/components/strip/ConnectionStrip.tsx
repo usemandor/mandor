@@ -9,19 +9,10 @@ import {
     type Variable,
 } from '@mandor/schema';
 import type { TemplateIssue } from '@mandor/validate';
-import {
-    Tabs,
-    TabsList,
-    TabsPanel,
-    TabsStrip,
-    TabsTab,
-    useSchemaChecker,
-    useSettledValue,
-} from '@mandor/ui';
-import { useMemo } from 'react';
+import { Tabs, TabsList, TabsPanel, TabsStrip, TabsTab } from '@mandor/ui';
 
+import { useEventBreaks } from '../../hooks/useEventBreaks.js';
 import { DEFAULT_CONNECTION_SECTION } from '../../lib/connection-section.js';
-import { eventVerdict } from '../../../../outbound/schema-verdict.js';
 import type { ComposerEvent } from '../../../../events/composer-events-store.js';
 import { itemPathOfResource } from '../../../../events/item-path-of-resource.js';
 
@@ -84,13 +75,7 @@ export function ConnectionStrip({
         section === 'description' || section === 'payload' || section === 'schema'
             ? section
             : DEFAULT_CONNECTION_SECTION;
-    const checked = useSchemaChecker();
-    // Read once the typing pauses: parsing a payload of megabytes at every key lagged it.
-    const settled = useSettledValue(event, eventResource);
-    const broken = useMemo(
-        () => (checked ? eventVerdict(settled, payloadType) : []),
-        [checked, settled, payloadType],
-    );
+    const breaks = useEventBreaks(event, payloadType);
 
     function send(): void {
         onSend(event === undefined ? '' : event.payload);
@@ -112,7 +97,12 @@ export function ConnectionStrip({
                 <TabsStrip>
                     <TabsList label={messages('sections')}>
                         <TabsTab label={messages('description')} value="description" />
-                        <SchemaTab broken={broken} event={event} label={messages('schemaPane')} />
+                        <SchemaTab
+                            broken={breaks.broken}
+                            event={event}
+                            label={messages('schemaPane')}
+                            whole={breaks.whole}
+                        />
                         <TabsTab
                             dirty={event?.dirty === true}
                             label={messages('payload')}
@@ -148,11 +138,12 @@ export function ConnectionStrip({
                 </TabsPanel>
                 <TabsPanel value="schema">
                     <ConnectionSchema
-                        broken={broken}
+                        broken={breaks.broken}
                         connectionId={connectionId}
                         event={event}
                         onSchemaChange={onSchemaChange}
                         payloadType={payloadType}
+                        unchecked={breaks.unchecked}
                     >
                         {lead}
                     </ConnectionSchema>
@@ -164,18 +155,20 @@ export function ConnectionStrip({
 
 type SchemaTabProps = {
     broken: readonly TemplateIssue[];
+    /** Every model the schema calls was judged by. */
+    whole: boolean;
     event: ComposerEvent | undefined;
     label: string;
 };
 
 /** The tab of the schema points at what the payload breaks, or at a schema it keeps. */
-function SchemaTab({ broken, event, label }: SchemaTabProps) {
+function SchemaTab({ broken, event, label, whole }: SchemaTabProps) {
     const written = event !== undefined && event.schema.trim() !== '';
 
     return (
         <TabsTab
             broken={broken.length > 0}
-            filled={written && broken.length === 0}
+            filled={written && whole && broken.length === 0}
             label={label}
             value="schema"
         />

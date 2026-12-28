@@ -21,6 +21,8 @@ type ModelsActions = FiledActions<ModelNode> & {
     /** Says the schemas of a workspace are asked for, letting go of those of another one. */
     wantSchemas: (workspaceId: string) => void;
     landSchemas: (workspaceId: string, schemas: Record<string, string>) => void;
+    /** Says the schemas asked for could not be read, when none are held from before. */
+    failSchemas: (workspaceId: string) => void;
     /** What was typed in one model, for whatever reads the schemas by name. */
     setSchema: (workspaceId: string, name: string, schema: string) => void;
     forgetSchemas: () => void;
@@ -71,12 +73,19 @@ function schemaActions(set: ModelsStoreApi['setState'], get: () => ModelsStore) 
     return {
         wantSchemas: (workspaceId: string) => {
             if (get().schemasOf !== workspaceId) {
-                set({ schemasOf: workspaceId, schemas: null });
+                set({ schemasOf: workspaceId, schemas: null, schemasFailed: false });
             }
         },
         landSchemas: (workspaceId: string, schemas: Record<string, string>) => {
             if (get().schemasOf === workspaceId) {
-                set({ schemas });
+                set({ schemas, schemasFailed: false });
+            }
+        },
+        failSchemas: (workspaceId: string) => {
+            const { schemas, schemasOf } = get();
+
+            if (schemasOf === workspaceId && schemas === null) {
+                set({ schemasFailed: true });
             }
         },
         setSchema: (workspaceId: string, name: string, schema: string) => {
@@ -87,7 +96,7 @@ function schemaActions(set: ModelsStoreApi['setState'], get: () => ModelsStore) 
             }
         },
         forgetSchemas: () => {
-            set({ schemasOf: null, schemas: null });
+            set({ schemasOf: null, schemas: null, schemasFailed: false });
         },
     };
 }

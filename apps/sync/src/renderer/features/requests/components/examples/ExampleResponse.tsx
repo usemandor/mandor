@@ -1,4 +1,5 @@
 import { useEditorIssueMessage, useMessages } from '@mandor/i18n';
+import { useCalledSchema } from '@mandor/models';
 import type { RequestExample } from '@mandor/schema';
 import { fireAndForget } from '@mandor/shell';
 import {
@@ -19,7 +20,11 @@ import {
 } from '@mandor/ui';
 import { useMemo, useRef, type RefObject } from 'react';
 
-import { violationsAgainst, type ExampleComparison } from '../../lib/compare/compare-example.js';
+import {
+    isWhole,
+    violationsAgainst,
+    type ExampleComparison,
+} from '../../lib/compare/compare-example.js';
 import type { ExampleReview } from '../../hooks/useExampleReview.js';
 import type { SendEntry } from '../../responses.slice.js';
 import { bodyShownOf } from '../../lib/example-body-shown.js';
@@ -78,13 +83,14 @@ export function ExampleResponse({
     const editor = useRef<CodeEditorHandle>(null);
     const language = exampleLanguageOf(example.contentType);
     const broken = violationsAgainst(comparison, schema.text).length;
-    /** A tab is filled for what holds: of a body that was not read, nothing is known to. */
-    const read = comparison?.unread !== true;
+    /** A tab is filled for what holds: of what was not read or not checked, nothing does. */
+    const known = isWhole(comparison) && schema.unproven !== true;
     const issueMessage = useEditorIssueMessage();
+    const judged = useCalledSchema(schema.text);
     /** The editor compares these by identity: a new object each render would rebuild it. */
     const bodyOptions = useMemo<EditorOptions>(
-        () => ({ ...OPTIONS, schemaLint: schemaLintOf(schema.text), translate: issueMessage }),
-        [issueMessage, schema.text],
+        () => ({ ...OPTIONS, schemaLint: schemaLintOf(judged.text), translate: issueMessage }),
+        [issueMessage, judged.text],
     );
 
     return (
@@ -95,7 +101,7 @@ export function ExampleResponse({
                         <TabsList label={labels('exampleSections')}>
                             <TabsTab
                                 broken={broken > 0}
-                                filled={schema.text !== undefined && broken === 0 && read}
+                                filled={schema.text !== undefined && broken === 0 && known}
                                 label={labels('exampleSchema')}
                                 value="schema"
                             />
@@ -111,7 +117,7 @@ export function ExampleResponse({
                                 value="headers"
                             />
                             <TabsTab
-                                filled={comparison?.count === 0 && read}
+                                filled={comparison?.count === 0 && known}
                                 label={labels('exampleDiff')}
                                 value="diff"
                             >

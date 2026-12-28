@@ -1,5 +1,6 @@
 import { exampleResource, itemResource } from '@mandor/collections';
 import { failure, success } from '@mandor/ipc';
+import { bridge, shellStore } from '@mandor/shell';
 import { parseCollectionItem } from '@mandor/schema';
 import { act, cleanup, renderHook, screen, waitFor } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
@@ -50,8 +51,11 @@ const DONE = {
     state: 'done',
 } as const;
 
-function review(entry: Parameters<typeof useExampleReview>[1]) {
-    return renderHook(() => useExampleReview(RESOURCE, entry), {
+function review(
+    entry: Parameters<typeof useExampleReview>[1],
+    options?: Parameters<typeof useExampleReview>[2],
+) {
+    return renderHook(() => useExampleReview(RESOURCE, entry, options), {
         wrapper: ({ children }: PropsWithChildren) => <AppProviders>{children}</AppProviders>,
     }).result;
 }
@@ -213,5 +217,38 @@ describe('what a person does with the differences of an example (useExampleRevie
         expect(
             screen.getByText(/^The schema still refuses \$\.id: must be string; it is /u),
         ).toBeInTheDocument();
+    });
+});
+
+describe('taking an answer under a schema that calls a model there is none of', () => {
+    afterEach(() => {
+        cleanup();
+        vi.restoreAllMocks();
+        shellStore.getState().reset();
+        requestsStore.getState().reset();
+    });
+
+    it('says the model it was not checked by, never that the values are accepted', async () => {
+        const read = vi.spyOn(bridge.model, 'schemas').mockResolvedValue(success([]));
+
+        requestsStore.getState().reset();
+        requestsStore.getState().setRequest(ITEM, REQUEST);
+        shellStore.setState({ activeWorkspaceId: 'reviewing' });
+
+        const result = review(DONE, { schema: '{"$ref": "Pedido"}' });
+
+        await waitFor(() => {
+            expect(read).toHaveBeenCalled();
+        });
+        await act(async () => {
+            await read.mock.results[0]?.value;
+        });
+        act(() => {
+            result.current.accept();
+        });
+
+        expect(
+            await screen.findByText('Not checked: no model is called Pedido. Ctrl+S saves it'),
+        ).toBeVisible();
     });
 });

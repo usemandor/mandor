@@ -1,5 +1,6 @@
 import { useEditorVariables } from '@mandor/env';
 import { useEditorIssueMessage, useMessages, useOffReasons } from '@mandor/i18n';
+import { useCalledSchema } from '@mandor/models';
 import { useLimitBytes } from '@mandor/prefs';
 import { applyGeneratedPayload, schemaState, withSchemaToValue } from '@mandor/validate';
 import type { BinaryEncoding, Environment, MessagePayloadType, Variable } from '@mandor/schema';
@@ -67,22 +68,24 @@ export function ConnectionComposer({
             ? `composer-${connectionId}`
             : `event-${connectionId}-${eventResource}`;
     const off = useOffReasons();
-    const written = useDraftState(schemaState, schema, documentKey);
+    // The payload is judged and written with the models the schema calls inside.
+    const judged = useCalledSchema(schema).text;
+    const written = useDraftState(schemaState, judged, documentKey);
 
     const options = useMemo(
         () => ({
             wordWrap: 'on' as const,
             variables: variables.editor,
-            schemaLint: schemaLintOf(schema),
+            schemaLint: schemaLintOf(judged),
             // Every mark of the margin is read by whoever writes the payload, in their language.
             translate: issueMessage,
         }),
-        [variables.editor, schema, issueMessage],
+        [variables.editor, judged, issueMessage],
     );
 
     function onGenerateFromSchemaClick(): void {
         // The button is off by what was read at the last pause; the click reads the text now.
-        if (schemaState(schema) !== 'ready') {
+        if (schemaState(judged) !== 'ready') {
             return;
         }
 
@@ -90,9 +93,9 @@ export function ConnectionComposer({
             applyGeneratedPayload({
                 apply: onPayloadChange,
                 ask: { notify: toast.notify, words: replaceWords },
-                generated: schemaToValue(schema),
+                generated: schemaToValue(judged),
                 payload,
-                schema,
+                schema: judged,
             });
         });
     }

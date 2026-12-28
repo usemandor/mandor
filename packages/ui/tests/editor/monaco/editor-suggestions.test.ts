@@ -77,6 +77,35 @@ describe('the suggestions a caller gives an editor', () => {
         expect(model.getValue()).toBe('{ userName');
     }, 15_000);
 
+    it('say what each is and where from, replace past the caret and are found by both', async () => {
+        const { host, model, shown } = editorOf('"sho"', 'json');
+        const money: EditorSuggestion = {
+            filterText: 'Money shop',
+            from: 1,
+            insertText: 'Money',
+            kind: 'type',
+            label: 'Money',
+            note: 'shop',
+            summary: 'An amount',
+            to: 4,
+        };
+
+        const last: EditorSuggestion = { insertText: 'aaa', kind: 'other', label: 'aaa', to: 4 };
+
+        shown.setPosition(model.getPositionAt(4));
+        suggestModel(model, () => [
+            { ...last, from: 1 },
+            { ...money, sortText: '!Money' },
+        ]);
+        await askSuggestions(shown);
+        await vi.waitFor(() => {
+            expect(rowsOf(host).join(' ')).toMatch(/Money.*An amount.*shop/);
+        });
+        shown.trigger('test', 'acceptSelectedSuggestion', {});
+
+        expect(model.getValue()).toBe('"Money"');
+    }, 15_000);
+
     it('are given to the document that asked and to no other of the same language', async () => {
         const mine = editorOf('{ us');
         const other = editorOf('{ us');

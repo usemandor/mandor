@@ -1,5 +1,6 @@
 import { exampleResource, itemPartsOf } from '@mandor/collections';
 import { useOffReasons } from '@mandor/i18n';
+import { useCalledSchema, useModelNote } from '@mandor/models';
 import {
     answeringExamples,
     type AnsweringExample,
@@ -100,7 +101,9 @@ export function useAnswerSchema(
     const chosen = answers.find((answer) => answer.key === picked) ?? answers[0];
     const response = answeredOf(entry)?.response;
     const text = chosen?.example.schema ?? '';
-    const { issues, unapplied } = useVerdict(response, text);
+    const called = useCalledSchema(text);
+    const modelNote = useModelNote(called.unchecked);
+    const { issues, unapplied } = useVerdict(response, called.text);
     // Only an answer an example stands for is read: the body of any other is never parsed.
     const judged = chosen === undefined || response === undefined ? '' : textOfResponse(response);
     const bodyRead = useDraftState(payloadState, judged, resource);
@@ -110,6 +113,8 @@ export function useAnswerSchema(
     }
 
     const target = chosen.resource;
+    const unread = bodyUnread(response);
+    const missed = [!called.whole, response.incomplete, unapplied, unread];
 
     function change(next: string): void {
         // A schema typed is no longer a look the next click replaces.
@@ -125,6 +130,7 @@ export function useAnswerSchema(
         issues,
         judged,
         modelKey: `${target}#schema`,
+        modelNote,
         onChange: change,
         onChoose: pick,
         onGenerate: () => {
@@ -137,6 +143,7 @@ export function useAnswerSchema(
         },
         text,
         unapplied,
-        unread: bodyUnread(response),
+        unproven: missed.includes(true),
+        unread,
     };
 }

@@ -20,7 +20,7 @@ type SheetCodeProps = {
     onCaretMove?: ((caret: { offset: number; value: string }) => void) | undefined;
     /** With it the text is written; without it, only read. */
     onChange?: ((value: string) => void) | undefined;
-    /** What writing adds to the editor; compared by identity, so it comes out of `useMemo`. */
+    /** What the caller adds to the editor; compared by identity, so it comes out of `useMemo`. */
     options?: EditorOptions | undefined;
     ref?: Ref<CodeEditorHandle> | undefined;
     value: string;
@@ -43,7 +43,9 @@ export function SheetCode({
     const writing = onChange !== undefined;
     const shown = useMemo<EditorOptions>(
         () =>
-            writing ? { ...options, lineNumbers: 'on', margin: 'narrow', wordWrap: 'on' } : READING,
+            writing
+                ? { ...options, lineNumbers: 'on', margin: 'narrow', wordWrap: 'on' }
+                : { ...options, ...READING },
         [options, writing],
     );
 

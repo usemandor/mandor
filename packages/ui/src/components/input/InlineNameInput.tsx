@@ -18,6 +18,8 @@ type InlineNameInputProps = {
     onCommit: (value: string) => boolean;
     /** What Escape means to the row, when it means more than letting the field go. */
     onEscape?: (() => void) | undefined;
+    /** What leaving the field means, when the name is only taken by saying so with Enter. */
+    onLeave?: (() => void) | undefined;
     /** Why a draft cannot be taken: the field says so on Enter and stays open. */
     refusal?: ((draft: string) => string | undefined) | undefined;
     value: string;
@@ -39,6 +41,7 @@ export function InlineNameInput({
     onCancel,
     onCommit,
     onEscape,
+    onLeave,
     refusal,
     value,
 }: InlineNameInputProps) {
@@ -114,7 +117,7 @@ export function InlineNameInput({
                 )}
                 contentEditable="plaintext-only"
                 data-part="inline-name-input"
-                onBlur={commitOrLetGo}
+                onBlur={onLeave ?? commitOrLetGo}
                 onClick={(event) => {
                     event.stopPropagation();
                 }}

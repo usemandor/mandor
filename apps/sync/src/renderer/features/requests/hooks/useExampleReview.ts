@@ -1,4 +1,5 @@
 import { useEditorIssueMessage, useMessages } from '@mandor/i18n';
+import { useCalledSchema, useModelNote } from '@mandor/models';
 import type { HttpResponse, RequestExample } from '@mandor/schema';
 import { fireAndForget, useFailureToast, useKeepTab } from '@mandor/shell';
 import { useToast } from '@mandor/ui';
@@ -38,6 +39,8 @@ export function useExampleReview(
     const { notify } = useToast();
     const tell = useFailureToast();
     const keep = useKeepTab();
+    const judged = useCalledSchema(options.schema);
+    const modelNote = useModelNote(judged.unchecked);
 
     function edit(next: (current: RequestExample) => RequestExample): void {
         // Read now, not at render: main answers later, and the person kept typing meanwhile.
@@ -52,6 +55,17 @@ export function useExampleReview(
         editExample(resource, next(current));
     }
 
+    /** The example was updated and part of what came was set against nothing. */
+    function warn(detail: string): void {
+        notify({ detail, title: labels('exampleAccepted'), tone: 'warning' });
+    }
+
+    function unchecked(): string {
+        return modelNote === undefined
+            ? labels('exampleAcceptedUnappliedDetail')
+            : labels('exampleAcceptedModelDetail', { note: modelNote });
+    }
+
     async function take(received: HttpResponse): Promise<void> {
         const hidden = await syncBridge.request.hideSecrets(received);
 
@@ -64,24 +78,16 @@ export function useExampleReview(
         edit((current) => acceptedExample(current, hidden.value));
 
         if (bodyUnread(hidden.value)) {
-            notify({
-                detail: labels('exampleAcceptedUncheckedDetail'),
-                title: labels('exampleAccepted'),
-                tone: 'warning',
-            });
+            warn(labels('exampleAcceptedUncheckedDetail'));
 
             return;
         }
 
         withSchemaChecker(() => {
-            const left = firstViolation(options.schema, hidden.value);
+            const left = firstViolation(judged.text, hidden.value);
 
-            if (left === 'unchecked') {
-                notify({
-                    detail: labels('exampleAcceptedUnappliedDetail'),
-                    title: labels('exampleAccepted'),
-                    tone: 'warning',
-                });
+            if (left === 'unchecked' || (left === undefined && !judged.whole)) {
+                warn(unchecked());
 
                 return;
             }

@@ -163,7 +163,7 @@ describe('writing on the sheet of a message', () => {
 
         pick('Schema');
 
-        expect(rail()).toEqual(['View it', 'Format', 'Generate from body']);
+        expect(rail()).toEqual(['View it', 'Use a model', 'Format', 'Generate from body']);
 
         pick('Description');
 

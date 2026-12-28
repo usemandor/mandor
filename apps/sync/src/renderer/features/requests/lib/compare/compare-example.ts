@@ -38,12 +38,14 @@ export type ExampleComparison = {
  * headers and cookies it declares, where one that did not come is a difference and one that came
  * otherwise a change. The rules of the schema of that status the body breaks, when there is a
  * schema, ride along for the Schema tab: they are not a difference between example and answer.
- * A body that was not read is set against neither, and such an answer is never quiet.
+ * A body that was not read is set against neither, and such an answer is never quiet. `judged` is
+ * the schema with the models it calls inside; `schemaText`, the one written, names the verdict.
  */
 export function compareExample(
     example: RequestExample,
     response: HttpResponse,
     schemaText?: string,
+    judged = schemaText,
 ): ExampleComparison {
     const received = textOfResponse(response);
     const unread = bodyUnread(response);
@@ -51,7 +53,7 @@ export function compareExample(
         ? { changes: 0, differences: 0, json: false }
         : compareBodies(example.body, received);
     const statusDiffers = !statusMatches(example.status, response.status);
-    const checked = schemaViolations(schemaText, received);
+    const checked = schemaViolations(judged, received);
     const violations = Array.isArray(checked) && !unread ? checked : [];
     const facts = compareFacts(example, response);
     const missing = facts.filter((fact) => fact.received === undefined).length;
@@ -84,6 +86,11 @@ export function violationsAgainst(
     schema: string | undefined,
 ): SchemaIssue[] {
     return comparison !== undefined && comparison.schema === schema ? comparison.violations : [];
+}
+
+/** Whether all of the answer was read and set against the example; also while none came. */
+export function isWhole(comparison: ExampleComparison | undefined): boolean {
+    return comparison?.unread !== true && comparison?.unapplied !== true;
 }
 
 /** What of the answer a schema was not set against: said of that schema, not of one typed since. */

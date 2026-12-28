@@ -18,6 +18,7 @@ describe('the store of the models', () => {
             reading: [],
             schemas: null,
             schemasOf: null,
+            schemasFailed: false,
             stale: null,
         });
     });

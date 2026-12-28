@@ -1,4 +1,5 @@
 import { useMessages, useSchemaWords } from '@mandor/i18n';
+import { useModelReferences, UseModelAction, UseModelButton } from '@mandor/models';
 import {
     Button,
     CodeEditor,
@@ -7,6 +8,7 @@ import {
     EditorRailFrame,
     EmptyState,
     SchemaIssues,
+    SchemaNote,
     SchemaSettings,
     offWhenBlank,
     withSchemaWords,
@@ -22,7 +24,6 @@ import {
     type ExampleComparison,
 } from '../../lib/compare/compare-example.js';
 import { textOfResponse } from '../../lib/example-of.js';
-import { SchemaNote } from '../../../../response/SchemaNote.js';
 import { useUncheckedNote } from '../../../../response/hooks/useUncheckedNote.js';
 
 export type ExampleSchemaTab = {
@@ -30,6 +31,10 @@ export type ExampleSchemaTab = {
     error?: string | undefined;
     /** Why the expected body gives nothing to write a schema from. */
     generateOff?: string | undefined;
+    /** What is said of the models of the schema that could not be judged by. */
+    modelNote?: string | undefined;
+    /** Nothing says an answer keeps the schema: a model it calls was not judged by. */
+    unproven?: boolean | undefined;
     /** Writes the schema from the expected body of the example. */
     onGenerate: () => void;
     onChange: (text: string) => void;
@@ -61,6 +66,7 @@ export function ExampleSchema({
     error,
     generateOff,
     modelKey,
+    modelNote,
     onChange,
     onGenerate,
     status,
@@ -70,11 +76,15 @@ export function ExampleSchema({
     const schemaWords = useSchemaWords();
     const editor = useRef<CodeEditorHandle>(null);
     const { docs, uncheckedPattern } = schemaWords.pane;
-    const options = useMemo(
+    const worded = useMemo(
         () => withSchemaWords(OPTIONS, { docs, uncheckedPattern }),
         [docs, uncheckedPattern],
     );
-    const unchecked = useUncheckedNote(uncheckedOf(comparison, text));
+    const options = useModelReferences(worded);
+    const unchecked = useUncheckedNote({
+        ...uncheckedOf(comparison, text),
+        model: modelNote,
+    });
 
     if (text === undefined) {
         return (
@@ -90,6 +100,7 @@ export function ExampleSchema({
                 >
                     {labels('exampleGenerateSchema')}
                 </Button>
+                <UseModelAction editorOf={() => editor.current} onChange={onChange} />
             </EmptyState>
         );
     }
@@ -121,6 +132,11 @@ export function ExampleSchema({
                         value={text}
                     />
                     <EditorRail label={schemaWords.pane.rail}>
+                        <UseModelButton
+                            editorOf={() => editor.current}
+                            onChange={onChange}
+                            text={text}
+                        />
                         <EditorRailButton
                             icon="format"
                             label={schemaWords.pane.format}

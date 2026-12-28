@@ -1,5 +1,7 @@
+import { failure, success } from '@mandor/ipc';
+import { bridge, shellStore } from '@mandor/shell';
 import { loadSchemaChecker } from '@mandor/validate';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { registerInboundSchemas } from '../../../src/renderer/activity/inbound-schema.js';
 import { inboundVerdictOf, judgeInbound } from '../../../src/renderer/activity/inbound-verdict.js';
@@ -36,7 +38,7 @@ describe('judging the frames that arrive', () => {
     it('refuses what the schema of its channel refuses', async () => {
         const schemaForChannel = provide(SCHEMA);
 
-        const issues = await judgeInbound({ id: 'a' }, recordOf(WRONG));
+        const { issues } = await judgeInbound({ id: 'a' }, recordOf(WRONG));
 
         expect(schemaForChannel).toHaveBeenCalledWith('pedidos', false);
         expect(issues.map((issue) => issue.path)).toEqual(['/id']);
@@ -53,7 +55,7 @@ describe('judging the frames that arrive', () => {
     it('finds nothing wrong with a frame that fits', async () => {
         provide(SCHEMA);
 
-        expect(await judgeInbound({ id: 'c' }, recordOf(RIGHT))).toEqual([]);
+        expect((await judgeInbound({ id: 'c' }, recordOf(RIGHT))).issues).toEqual([]);
     });
 
     it('judges nothing of a frame nested past what a document is read at', async () => {
@@ -61,26 +63,26 @@ describe('judging the frames that arrive', () => {
 
         const deep = `{"event": "pedidos", "id": ${'['.repeat(3_000)}${']'.repeat(3_000)}}`;
 
-        expect(await judgeInbound({ id: 'deep' }, recordOf(deep))).toEqual([]);
+        expect((await judgeInbound({ id: 'deep' }, recordOf(deep))).issues).toEqual([]);
     });
 
     /** Silence, never an invented warning: nobody to ask means nothing to refuse. */
     it('judges nothing while no one registered schemas', async () => {
-        expect(await judgeInbound({ id: 'd' }, recordOf(WRONG))).toEqual([]);
+        expect((await judgeInbound({ id: 'd' }, recordOf(WRONG))).issues).toEqual([]);
     });
 
     it('judges nothing when the channel has no schema or a blank one', async () => {
         provide(undefined);
-        expect(await judgeInbound({ id: 'e' }, recordOf(WRONG))).toEqual([]);
+        expect((await judgeInbound({ id: 'e' }, recordOf(WRONG))).issues).toEqual([]);
 
         provide('   ');
-        expect(await judgeInbound({ id: 'f' }, recordOf(WRONG))).toEqual([]);
+        expect((await judgeInbound({ id: 'f' }, recordOf(WRONG))).issues).toEqual([]);
     });
 
     it('judges nothing when no channel can be named', async () => {
         const schemaForChannel = provide(SCHEMA);
 
-        expect(await judgeInbound({ id: 'g' }, recordOf('{"id": "uno"}'))).toEqual([]);
+        expect((await judgeInbound({ id: 'g' }, recordOf('{"id": "uno"}'))).issues).toEqual([]);
         expect(schemaForChannel).not.toHaveBeenCalled();
     });
 
@@ -118,5 +120,74 @@ describe('judging the frames that arrive', () => {
         }
 
         expect(inboundVerdictOf(first)).toBe(judged);
+    });
+
+    describe('a schema that calls models', () => {
+        const CALLING = '{"$ref": "Order"}';
+
+        // A workspace of its own for each case: what one read of its models stays in the window.
+        let opened = 0;
+
+        beforeEach(() => {
+            opened += 1;
+            shellStore.setState({ activeWorkspaceId: `judging-${String(opened)}` });
+            provide(CALLING);
+        });
+
+        afterEach(() => {
+            vi.restoreAllMocks();
+            shellStore.getState().reset();
+        });
+
+        function diskHolds(schema: string) {
+            return vi
+                .spyOn(bridge.model, 'schemas')
+                .mockResolvedValue(success([{ name: 'Order', schema }]));
+        }
+
+        it('judges by the model', async () => {
+            diskHolds(SCHEMA);
+
+            const verdict = await judgeInbound({ id: 'models' }, recordOf(WRONG));
+
+            expect(verdict.issues.map((issue) => issue.path)).toEqual(['/id']);
+            expect(verdict.unchecked).toEqual([]);
+        });
+
+        it('names the model it could not judge by, never a frame that fits', async () => {
+            vi.spyOn(bridge.model, 'schemas').mockResolvedValue(success([]));
+
+            const verdict = await judgeInbound({ id: 'missing' }, recordOf(RIGHT));
+
+            expect(verdict.unchecked).toEqual([{ name: 'Order', why: 'missing' }]);
+        });
+
+        it('keeps nothing of a frame judged while the models could not be read', async () => {
+            const entry = { id: 'unread' };
+
+            vi.spyOn(bridge.model, 'schemas').mockResolvedValue(failure('fs-read', 'no'));
+            expect(await judgeInbound(entry, recordOf(WRONG))).toEqual({
+                issues: [],
+                unchecked: [{ name: 'Order', why: 'unreadable' }],
+            });
+            expect(inboundVerdictOf(entry)).toBeUndefined();
+
+            diskHolds(SCHEMA);
+
+            expect((await judgeInbound(entry, recordOf(WRONG))).issues).toHaveLength(1);
+        });
+
+        it('keeps nothing of a frame whose workspace was left while it was judged', async () => {
+            const entry = { id: 'left' };
+
+            diskHolds(SCHEMA);
+
+            const judging = judgeInbound(entry, recordOf(WRONG));
+
+            shellStore.setState({ activeWorkspaceId: 'another' });
+            await judging;
+
+            expect(inboundVerdictOf(entry)).toBeUndefined();
+        });
     });
 });

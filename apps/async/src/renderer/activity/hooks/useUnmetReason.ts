@@ -1,4 +1,5 @@
 import { useEditorIssueMessage, useMessages } from '@mandor/i18n';
+import { useModelNote } from '@mandor/models';
 
 import type { ConnectionMessageEntry } from '../activity-entry.js';
 import { useInboundVerdict } from './useInboundVerdict.js';
@@ -12,7 +13,8 @@ export function useUnmetReason(entry: ConnectionMessageEntry): string | undefine
     const messages = useMessages('connections');
     const say = useEditorIssueMessage();
     const inbound = useInboundVerdict(entry);
-    const [issue] = inbound;
+    const note = useModelNote(inbound.unchecked);
+    const [issue] = inbound.issues;
     const title = messages('schemaUnmetTitle');
 
     if (entry.detail.direction === 'in' && issue !== undefined) {
@@ -24,6 +26,10 @@ export function useUnmetReason(entry: ConnectionMessageEntry): string | undefine
 
     if (entry.detail.schemaUnmet === true) {
         return title;
+    }
+
+    if (note !== undefined) {
+        return `${messages('schemaUncheckedTitle')} · ${note}`;
     }
 
     return entry.detail.schemaUnchecked === true ? messages('schemaUncheckedTitle') : undefined;

@@ -30,6 +30,10 @@ type CodeEditorProps = {
 
 /** What a holder runs on its editor from a button of its own. A run never fails; it says `false`. */
 export type CodeEditorHandle = {
+    /** Where the caret stands in the text, and 0 while there is no view to ask. */
+    caret: () => number;
+    /** Takes the focus with the caret at an offset; before the editor is built, once it is. */
+    placeCaret: (offset: number) => void;
     run: (id: EditorCommandId) => Promise<boolean>;
     /**
      * Selects the value a JSON Pointer names in the text and brings it into view. A pointer that
@@ -74,9 +78,19 @@ export function CodeEditor({
 }: CodeEditorProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const readOnly = isReadOnly(language, options);
+    /** The offset a holder asked for before there was an editor to put the caret in. */
+    const arriving = useRef<number | null>(null);
     const editor = useCodeEditor({
         containerRef,
         onCaretMove,
+        onMounted: (mounted) => {
+            const at = arriving.current;
+
+            if (at !== null) {
+                arriving.current = null;
+                mounted.select({ from: at, to: at });
+            }
+        },
         onScroll,
         onValueChange: readOnly ? undefined : onValueChange,
         target: { ariaLabel: labels.editor, language, modelKey, options, value },
@@ -85,6 +99,11 @@ export function CodeEditor({
         editor.current?.run(id) ?? Promise.resolve(false);
 
     useImperativeHandle(ref, () => ({
+        caret: () => editor.current?.caret() ?? 0,
+        placeCaret: (offset: number) => {
+            arriving.current = editor.current === null ? offset : null;
+            editor.current?.select({ from: offset, to: offset });
+        },
         run,
         selectPointer: (pointer: string) => {
             const mounted = editor.current;

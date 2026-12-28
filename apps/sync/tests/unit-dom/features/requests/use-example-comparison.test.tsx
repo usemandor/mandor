@@ -1,7 +1,9 @@
 import { exampleResource } from '@mandor/collections';
+import { success } from '@mandor/ipc';
 import type { RequestExample } from '@mandor/schema';
-import { act, cleanup, renderHook } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { bridge, shellStore } from '@mandor/shell';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useExampleComparison } from '../../../../src/renderer/features/requests/hooks/useExampleComparison.js';
 import { requestsStore } from '../../../../src/renderer/features/requests/requests-store.js';
@@ -111,5 +113,30 @@ describe('how the answer of an example differs from it (useExampleComparison)', 
         const { result } = renderHook(() => useExampleComparison(RESOURCE, { ...EXAMPLE, schema }));
 
         expect(result.current.comparison?.violations).toEqual([]);
+    });
+
+    it('counts the values a model the schema calls refuses', async () => {
+        shellStore.setState({ activeWorkspaceId: 'comparing' });
+        vi.spyOn(bridge.model, 'schemas').mockResolvedValue(
+            success([{ name: 'Order', schema: '{"properties":{"id":{"type":"number"}}}' }]),
+        );
+        requestsStore.setState({
+            sends: {
+                [RESOURCE]: {
+                    response: httpResponseWith({ body: textBody('{"id":"x"}'), status: 201 }),
+                    state: 'done',
+                },
+            },
+        });
+
+        const schema = '{"$ref": "Order"}';
+        const { result } = renderHook(() => useExampleComparison(RESOURCE, { ...EXAMPLE, schema }));
+
+        await waitFor(() => {
+            expect(result.current.comparison?.violations.map((issue) => issue.path)).toEqual([
+                '/id',
+            ]);
+        });
+        expect(result.current.comparison?.schema).toBe(schema);
     });
 });

@@ -20,6 +20,7 @@ import { requestPartsOf } from '../../lib/request-parts.js';
 import { defaultSectionOf, openSectionOf, sectionsOf } from '../../lib/request-section.js';
 import { RequestMetaPanels } from './RequestMetaPanels.js';
 import { RequestSectionBody } from './RequestSectionBody.js';
+import { verdictOf } from '../../lib/section-marks.js';
 import { RequestSectionStrip } from './RequestSectionStrip.js';
 import { RequestVariablePanels } from './RequestVariablePanels.js';
 
@@ -62,7 +63,7 @@ export function GraphqlSections({
             <RequestSectionStrip
                 request={request}
                 sections={sectionsOf(request)}
-                verdicts={{ scripts: scriptsBroke }}
+                verdicts={{ scripts: verdictOf(scriptsBroke) }}
             />
             <TabsPanel value="query">
                 <div className="flex h-full min-h-0 flex-col" data-part="request-query">

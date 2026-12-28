@@ -1,3 +1,6 @@
+import { success } from '@mandor/ipc';
+import { WorkspaceModels } from '@mandor/models';
+import { bridge, shellStore } from '@mandor/shell';
 import { editorAt } from '@mandor/ui/testing/editors-in';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -154,5 +157,50 @@ describe('the Schema tab of an example (ExampleSchema)', () => {
 
         expect(regenerate).toHaveAttribute('aria-disabled', 'true');
         expect(onGenerate).not.toHaveBeenCalled();
+    });
+});
+
+describe('the Schema tab of an example and the models', () => {
+    afterEach(() => {
+        cleanup();
+        vi.restoreAllMocks();
+        shellStore.getState().reset();
+    });
+
+    it('offers a model before there is any schema, and writes it as the whole one', async () => {
+        const tree = [
+            { kind: 'model' as const, path: 'Pedido.model.yaml', name: 'Pedido', title: 'Pedido' },
+        ];
+
+        vi.spyOn(bridge.model, 'list').mockResolvedValue(success(tree));
+        shellStore.setState({ activeWorkspaceId: 'empty-example' });
+        // The app lists the models of the open workspace; the view only reads them.
+        render(
+            <AppProviders>
+                <WorkspaceModels />
+            </AppProviders>,
+        );
+
+        const { onChange } = draw();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Use a model' }));
+
+        const option = await screen.findByRole('option', { name: 'Pedido' });
+
+        expect(screen.queryByRole('option', { name: 'Save this schema as a model' })).toBeNull();
+
+        fireEvent.click(option);
+
+        expect(JSON.parse(String(onChange.mock.lastCall?.[0]))).toEqual({ $ref: 'Pedido' });
+    });
+
+    it('says why the schema proves nothing when a model is missing', () => {
+        draw({
+            modelNote: 'Not checked: no model is called Pedido',
+            text: '{"$ref": "Pedido"}',
+            unproven: true,
+        });
+
+        expect(screen.getByText('Not checked: no model is called Pedido')).toBeVisible();
     });
 });

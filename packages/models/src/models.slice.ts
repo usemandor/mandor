@@ -16,6 +16,8 @@ export type ModelsSlice = FiledSlice<ModelNode> & {
     schemas: Readonly<Record<string, string>> | null;
     /** The workspace whose schemas were asked for. */
     schemasOf: string | null;
+    /** The read of the schemas failed: the models are there and none can be judged by. */
+    schemasFailed: boolean;
     /** A renamed model that scripts still call by its old name, until the window says so. */
     stale: StaleScripts | null;
 };
@@ -30,6 +32,7 @@ export function initialModelsSlice(): ModelsSlice {
         reading: [],
         schemas: null,
         schemasOf: null,
+        schemasFailed: false,
         stale: null,
     };
 }

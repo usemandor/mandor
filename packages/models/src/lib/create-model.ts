@@ -16,6 +16,32 @@ type NewModel = { folder?: string; text?: ModelText };
 
 const BLANK: ModelText = { description: '', schema: '' };
 
+/** Adds the model of a name to the tree: its row and its schema are at once, the file follows. */
+function writeModel(
+    workspaceId: string,
+    name: string,
+    folder: string,
+    text: ModelText,
+): Promise<boolean> {
+    const path = childPath(folder, modelFileName(name));
+    const node = { kind: 'model' as const, path, name, title: name };
+
+    // Its schema is known before the file is there: nothing is read for it.
+    modelsStore.getState().setSchema(workspaceId, name, text.schema);
+
+    return modelTree.write(workspaceId, [
+        {
+            change: { kind: 'add', parent: folder, node },
+            write: () => bridge.model.create({ workspaceId, name, folder, ...text }),
+        },
+    ]);
+}
+
+/** Makes a model of a schema written elsewhere, and stays where the person is. */
+export function saveAsModel(workspaceId: string, name: string, schema: string): Promise<boolean> {
+    return writeModel(workspaceId, name, '', { description: '', schema });
+}
+
 /**
  * Makes a model and opens it, under `base` numbered when another wears it, and leaves its row
  * naming it. Row, tab and field are on screen at once; the file follows.
@@ -29,18 +55,10 @@ export async function createModel(
     const name = freeModelName(base, modelNames(store.nodes));
     const resource = modelResource(originName(), workspaceId, name);
     const path = childPath(folder, modelFileName(name));
-    const node = { kind: 'model' as const, path, name, title: name };
 
-    // Its text is known before the file is there: nothing is read for it.
     store.setText(resource, text);
-    store.setSchema(workspaceId, name, text.schema);
 
-    const made = modelTree.write(workspaceId, [
-        {
-            change: { kind: 'add', parent: folder, node },
-            write: () => bridge.model.create({ workspaceId, name, folder, ...text }),
-        },
-    ]);
+    const made = writeModel(workspaceId, name, folder, text);
 
     landingModel(resource, made);
     openModel(name, { workspaceId });

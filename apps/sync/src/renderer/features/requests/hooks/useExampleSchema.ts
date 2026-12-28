@@ -1,4 +1,5 @@
 import { useMessages, useOffReasons } from '@mandor/i18n';
+import { useCalledSchema, useModelNote } from '@mandor/models';
 import { useKeepTab } from '@mandor/shell';
 import { useDraftState, useSchemaChecker, useToast } from '@mandor/ui';
 import { keepingStrictness, payloadState } from '@mandor/validate';
@@ -24,6 +25,8 @@ export function useExampleSchema(
     const checked = useSchemaChecker();
     const off = useOffReasons();
     const bodyRead = useDraftState(payloadState, view?.example.body ?? '', resource);
+    const judged = useCalledSchema(view?.example.schema);
+    const modelNote = useModelNote(judged.unchecked);
 
     function change(text: string): void {
         // An edited schema is no longer a look the next click replaces.
@@ -32,8 +35,9 @@ export function useExampleSchema(
     }
 
     return {
-        error: checked ? schemaErrorOf(view?.example.schema) : undefined,
+        error: checked ? schemaErrorOf(judged.text) : undefined,
         generateOff: off.body[bodyRead],
+        modelNote,
         onChange: change,
         onGenerate: () => {
             const text = generatedSchema(view?.example.body ?? '');
@@ -47,5 +51,6 @@ export function useExampleSchema(
             change(keepingStrictness(view?.example.schema ?? '', text));
         },
         text: view?.example.schema,
+        unproven: view?.example.schema !== undefined && !judged.whole,
     };
 }

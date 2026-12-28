@@ -1,3 +1,4 @@
+import { useCalledSchema } from '@mandor/models';
 import { type RequestExample, statusMatches } from '@mandor/schema';
 import { useSchemaChecker } from '@mandor/ui';
 import { useMemo } from 'react';
@@ -24,19 +25,21 @@ export function useExampleComparison(
 ): ExampleComparisonView {
     const entry = useStore(requestsStore, (state) => state.sends[resource] ?? IDLE_SEND);
     const checked = useSchemaChecker();
-    const comparison = useMemo(
-        () =>
-            entry.state === 'done' && example !== undefined
-                ? compareExample(
-                      example,
-                      entry.response,
-                      checked && statusMatches(example.status, entry.response.status)
-                          ? example.schema
-                          : undefined,
-                  )
-                : undefined,
-        [checked, example, entry],
-    );
+    const judged = useCalledSchema(example?.schema);
+    const comparison = useMemo(() => {
+        if (entry.state !== 'done' || example === undefined) {
+            return undefined;
+        }
+
+        const schemed = checked && statusMatches(example.status, entry.response.status);
+
+        return compareExample(
+            example,
+            entry.response,
+            schemed ? example.schema : undefined,
+            schemed ? judged.text : undefined,
+        );
+    }, [checked, example, entry, judged]);
 
     return { comparison, entry };
 }

@@ -22,6 +22,7 @@
     "bodyXml": "XML",
     "destinationMoved": "Un script cambió el destino: salió sin secretos",
     "destinationMovedHint": "Pon el host en el entorno y los secretos van con él.",
+    "exampleAcceptedModelDetail": "{{note}}. Ctrl+S lo guarda",
     "redirectHeld": "Redirect detenido: llevaba un secreto a otro sitio",
     "redirectNotFollowed": "Redirect a {{to}} sin seguir: no es HTTP",
     "schema": "Schema",

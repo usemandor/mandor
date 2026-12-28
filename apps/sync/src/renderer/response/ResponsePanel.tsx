@@ -88,10 +88,12 @@ function SchemaTab({ schema }: { schema: AnswerSchema | undefined }) {
         return null;
     }
 
+    const kept = schema.issues.length === 0 && schema.unproven !== true;
+
     return (
         <TabsTab
             broken={schema.issues.length > 0}
-            filled={schema.issues.length === 0 && schema.text.trim() !== ''}
+            filled={kept && schema.text.trim() !== ''}
             label={labels('exampleSchema')}
             value="schema"
         />

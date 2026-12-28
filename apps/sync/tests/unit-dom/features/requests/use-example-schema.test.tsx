@@ -1,8 +1,10 @@
 import { exampleResource, itemResource } from '@mandor/collections';
+import { success } from '@mandor/ipc';
 import { parseCollectionItem } from '@mandor/schema';
-import { act, cleanup, renderHook, screen } from '@testing-library/react';
+import { bridge, shellStore } from '@mandor/shell';
+import { act, cleanup, renderHook, screen, waitFor } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ExampleView } from '../../../../src/renderer/features/requests/hooks/useExample.js';
 import { useExampleSchema } from '../../../../src/renderer/features/requests/hooks/useExampleSchema.js';
@@ -120,5 +122,37 @@ describe('what the Schema tab of an example needs (useExampleSchema)', () => {
         const result = tab(viewWith(body));
 
         expect(result.current.generateOff).toBe(reason);
+    });
+});
+
+describe('the schema of an example calling a model there is none of', () => {
+    beforeEach(() => {
+        requestsStore.getState().reset();
+        shellStore.setState({ activeWorkspaceId: 'examples' });
+        vi.spyOn(bridge.model, 'schemas').mockResolvedValue(success([]));
+    });
+
+    afterEach(() => {
+        cleanup();
+        vi.restoreAllMocks();
+        shellStore.getState().reset();
+    });
+
+    it('proves nothing while the models are read, then names the one missing', async () => {
+        const result = tab(viewWith('{"id":1}', '{"$ref": "Pedido"}'));
+
+        expect(result.current).toMatchObject({ modelNote: undefined, unproven: true });
+
+        await waitFor(() => {
+            expect(result.current.modelNote).toBe('Not checked: no model is called Pedido');
+        });
+
+        expect(result.current.unproven).toBe(true);
+    });
+
+    it('leaves a schema that calls none as proven as it was', () => {
+        const result = tab(viewWith('{"id":1}', '{"type":"object"}'));
+
+        expect(result.current).toMatchObject({ modelNote: undefined, unproven: false });
     });
 });

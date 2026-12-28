@@ -9,6 +9,8 @@ type CodeEditorOptions = {
     containerRef: RefObject<HTMLElement | null>;
     /** Heard each time the person puts the caret somewhere, by mouse or by key. */
     onCaretMove?: ((caret: EditorCaret) => void) | undefined;
+    /** Heard once, when the editor has been built. */
+    onMounted?: ((mounted: MountedEditor) => void) | undefined;
     /** Heard on every move of the view, by the editor itself or by whoever mounted it. */
     onScroll?: (() => void) | undefined;
     onValueChange?: ((value: string) => void) | undefined;
@@ -23,6 +25,7 @@ type CodeEditorOptions = {
 export function useCodeEditor({
     containerRef,
     onCaretMove,
+    onMounted,
     onScroll,
     onValueChange,
     target,
@@ -40,6 +43,9 @@ export function useCodeEditor({
     });
     const caretMoved = useEffectEvent((caret: EditorCaret): void => {
         onCaretMove?.(caret);
+    });
+    const built = useEffectEvent((mounted: MountedEditor): void => {
+        onMounted?.(mounted);
     });
 
     useEffect(() => {
@@ -66,6 +72,7 @@ export function useCodeEditor({
         });
 
         mountedRef.current = mounted;
+        built(mounted);
 
         return () => {
             mountedRef.current = null;

@@ -21,7 +21,11 @@ export async function loadModelSchemas(workspaceId: string): Promise<void> {
                 ]);
 
                 modelsStore.getState().landSchemas(workspaceId, Object.fromEntries(entries));
+
+                return;
             }
+
+            modelsStore.getState().failSchemas(workspaceId);
         },
     );
 }
