@@ -54,5 +54,6 @@
     "deleteFolderBody_other": "«{{name}}» y los {{count, number}} docs que tiene dentro salen del workspace. Las pestañas que los miran se quedan abiertas, apuntando a nada.",
     "deleteManyTitle": "Borrar de los documentos",
     "deleteManyBody_one": "{{count, number}} entrada y todo lo que tenga dentro sale del workspace. Las pestañas que la miran se quedan abiertas, apuntando a nada.",
-    "deleteManyBody_other": "{{count, number}} entradas y todo lo que tengan dentro salen del workspace. Las pestañas que las miran se quedan abiertas, apuntando a nada."
+    "deleteManyBody_other": "{{count, number}} entradas y todo lo que tengan dentro salen del workspace. Las pestañas que las miran se quedan abiertas, apuntando a nada.",
+    "document": "Documento"
 }

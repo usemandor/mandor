@@ -1,20 +1,12 @@
 import { useMessages } from '@mandor/i18n';
-import { DuplicateIcon, FolderIcon, ModelIcon } from '@mandor/icons';
+import { DuplicateIcon } from '@mandor/icons';
 import type { ModelNode } from '@mandor/schema';
-import {
-    ConflictMenuItem,
-    FiledRowMenu,
-    fireAndForget,
-    makeFiledFolder,
-    isCopy,
-} from '@mandor/shell';
-import { MenuItem, MenuSeparator } from '@mandor/ui';
+import { ConflictMenuItem, FiledRowMenu, fireAndForget, isCopy } from '@mandor/shell';
+import { MenuItem } from '@mandor/ui';
 
-import { createModel } from '../../lib/create-model.js';
 import { duplicateModel } from '../../lib/duplicate-model.js';
 import { modelEntity } from '../../lib/model-entity.js';
 import { modelTreeView } from '../../lib/model-tree-view.js';
-import { modelTree } from '../../lib/model-tree.js';
 
 type ModelRowMenuProps = { node: ModelNode; workspaceId: string };
 
@@ -30,43 +22,8 @@ export function ModelRowMenu({ node, workspaceId }: ModelRowMenuProps) {
     return (
         <FiledRowMenu node={node} view={modelTreeView} words={words} workspaceId={workspaceId}>
             <ModelClashItem node={node} workspaceId={workspaceId} />
-            <CreateItems node={node} workspaceId={workspaceId} />
             <DuplicateItem node={node} workspaceId={workspaceId} />
         </FiledRowMenu>
-    );
-}
-
-function CreateItems({ node, workspaceId }: ModelRowMenuProps) {
-    const messages = useMessages('models');
-
-    if (node.kind !== 'folder') {
-        return null;
-    }
-
-    return (
-        <>
-            <MenuItem
-                onSelect={() => {
-                    const name = messages('newFolder');
-
-                    fireAndForget(makeFiledFolder(modelTree, workspaceId, name, node.path));
-                }}
-            >
-                <FolderIcon />
-                {messages('newFolder')}
-            </MenuItem>
-            <MenuItem
-                onSelect={() => {
-                    const base = messages('modelName');
-
-                    fireAndForget(createModel(workspaceId, base, { folder: node.path }));
-                }}
-            >
-                <ModelIcon />
-                {messages('newModel')}
-            </MenuItem>
-            <MenuSeparator />
-        </>
     );
 }
 

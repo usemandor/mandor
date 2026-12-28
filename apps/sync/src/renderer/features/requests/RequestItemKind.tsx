@@ -35,9 +35,10 @@ export function RequestItemKind() {
             dirty={(resource) => requestHasDraft(requestsStore.getState(), resource)}
             examples={logic}
             kind={REQUEST_ITEM_KIND}
-            newLabel="requests:newRequest"
+            newLabel="requests:httpRequest"
             release={releaseRequestItem}
             save={saveRequestAndExamples}
+            transport="http"
         >
             <RequestItemParts />
         </ItemKind>

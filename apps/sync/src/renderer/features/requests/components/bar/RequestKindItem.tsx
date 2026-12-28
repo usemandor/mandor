@@ -3,15 +3,12 @@ import { Icon, type IconName } from '@mandor/icons';
 import { GRAPHQL_REQUEST_ITEM_KIND, REQUEST_ITEM_KIND, type SendableKind } from '@mandor/schema';
 import { MenuItem } from '@mandor/ui';
 
+import { REQUEST_KIND_WORD } from '../../lib/loose-resource.js';
+
 /** The glyph of each kind: the protocol it speaks, as the trail of the request shows it. */
 const KIND_ICON: Record<SendableKind, IconName> = {
     [GRAPHQL_REQUEST_ITEM_KIND]: 'graphql',
     [REQUEST_ITEM_KIND]: 'http',
-};
-
-const KIND_LABEL: Record<SendableKind, 'graphqlRequest' | 'httpRequest'> = {
-    [GRAPHQL_REQUEST_ITEM_KIND]: 'graphqlRequest',
-    [REQUEST_ITEM_KIND]: 'httpRequest',
 };
 
 type RequestKindItemProps = {
@@ -21,7 +18,7 @@ type RequestKindItemProps = {
     onPick: (kind: SendableKind) => void;
 };
 
-/** One kind of request in a menu, by its glyph and its name: what the add makes, what a loose request turns into. */
+/** One kind of request in a menu, by its glyph and its word: what a loose request turns into. */
 export function RequestKindItem({ checked = false, kind, onPick }: RequestKindItemProps) {
     const labels = useMessages('requests');
 
@@ -33,7 +30,7 @@ export function RequestKindItem({ checked = false, kind, onPick }: RequestKindIt
             }}
         >
             <Icon name={KIND_ICON[kind]} />
-            {labels(KIND_LABEL[kind])}
+            {labels(REQUEST_KIND_WORD[kind])}
         </MenuItem>
     );
 }

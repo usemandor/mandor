@@ -98,5 +98,7 @@
     "pageViewGrid": "Ver en cuadrícula",
     "pageViewList": "Ver en lista",
     "pageClearFilter": "Quitar el filtro",
-    "incomingMessage": "Lo envía el servidor por {{transport}}"
+    "incomingMessage": "Lo envía el servidor por {{transport}}",
+    "add": "Añadir",
+    "folder": "Carpeta"
 }

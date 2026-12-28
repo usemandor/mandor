@@ -341,6 +341,8 @@ workspaces/<id>/
 - Al abrir, la app vuelve donde se dejó: el origen, su workspace, las pestañas con su orden, la
   activa y los grupos, y cada pestaña en su sección, también la de una colección o carpeta. La de un
   doc vuelve en el lado en que estaba, editar o leer, y con la vista previa como se dejó.
+- Del lateral se guardan, por app, el orden de las secciones, los altos dados a mano y lo plegado;
+  y, por workspace y por árbol, las carpetas que quedaron abiertas.
 
 ## Intercambio
 
@@ -1515,10 +1517,27 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
   en el árbol, en su pestaña, en su hoja sin conexión y en la lista de exportar, sin mover el
   nombre. Su nombre accesible y su tooltip dicen que lo manda el servidor y por qué transporte. El
   que envía el cliente no cambia.
+- Lateral: de arriba abajo Documentos, Colecciones, Modelos y, en Realtime, Conexiones. De fábrica
+  Documentos y Modelos nacen plegadas y Colecciones abierta, que absorbe el alto que las demás
+  dejan. La línea entre dos secciones abiertas reparte su alto, con puntero o flechas, sin dejar
+  ninguna por debajo de su título y dos filas; doble clic o Enter lo devuelve. El título se arrastra
+  para cambiar el orden, o se mueve con Alt y flechas o desde su menú. Junto al filtro,
+  «Restablecer diseño» devuelve orden, altos y plegado iniciales; las carpetas abiertas se quedan.
+- Árboles del lateral: las carpetas empiezan cerradas, se abren solas para mostrar lo que se crea,
+  se mueve o se busca, y el título de cada sección las pliega todas. Cada nivel sangra 8 px y la
+  fila se ilumina de borde a borde. Las guías salen con el puntero sobre el árbol; la de la carpeta
+  que contiene lo elegido queda siempre. Sin el foco en el árbol, la selección va un paso más clara.
 - Las acciones de una fila del lateral flotan sobre el final del nombre, como el cierre de una
-  pestaña: salen con el puntero o el teclado y no reservan sitio. El menú de una colección o
-  carpeta va por grupos: crear, una línea por sección de su pestaña, renombrar y lo de la app,
-  borrar.
+  pestaña: salen con el puntero o el teclado y no reservan sitio. La fila que tiene la parada de
+  tabulación del árbol las pone al alcance de Tab. El menú de una colección o carpeta va por grupos:
+  una línea por sección de su pestaña, renombrar y lo de la app, borrar.
+- Crear dentro de algo es solo del botón (+): en cada colección y carpeta, también en las de
+  Documentos y Modelos, y al final de la barra de secciones de la pestaña de una colección o
+  carpeta. Su menú lista los tipos, sin «Nuevo», un separador y «Carpeta»: «Request HTTP» y
+  «Request GraphQL»; «Mensaje WebSocket», «Mensaje Socket.IO» y «Operación GraphQL»; «Documento»;
+  «Modelo». Solo los iconos de los tipos de request y de mensaje llevan color (HTTP en azul), en
+  este menú y en el (+) de la tira de pestañas. Lo creado aparece al instante con su carpeta
+  abierta y el nombre en edición.
 - El envío lee lo que curl lee: un `100 Continue` que nadie pidió se salta, y una cabecera mal escrita
   (fin de línea sin CR, plegada, espacio antes de «:», longitud repetida) se arregla para leerla y se
   enseña como llegó; por un proxy o en HTTP/2, no. Un redirect a algo que no es HTTP no se sigue: el

@@ -5,7 +5,7 @@
 import { failure, success } from '@mandor/ipc';
 import type { FakeBridge } from '@mandor/ipc/testing';
 import { bridge, selectOpenResources, shellStore, Sidebar } from '@mandor/shell';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ModelsSection, useModelList, WorkspaceModels } from '../src/index.js';
@@ -37,15 +37,19 @@ async function renderModels(): Promise<void> {
     await screen.findByRole('treeitem', { name: /Order/u });
 }
 
-async function openMenu(name: RegExp): Promise<void> {
-    const button = row(name).querySelector('button[aria-haspopup="menu"]');
+async function openMenu(name: RegExp, menu: 'Add' | 'Row options'): Promise<void> {
+    const button = within(row(name)).getByRole('button', { name: menu });
 
-    fireEvent.pointerDown(button ?? row(name), { button: 0, ctrlKey: false });
+    fireEvent.pointerDown(button, { button: 0, ctrlKey: false });
     await screen.findByRole('menu');
 }
 
-async function choose(line: RegExp, item: string): Promise<void> {
-    await openMenu(line);
+async function choose(
+    line: RegExp,
+    item: string,
+    menu: 'Add' | 'Row options' = 'Row options',
+): Promise<void> {
+    await openMenu(line, menu);
     fireEvent.click(await screen.findByRole('menuitem', { name: item }));
     await act(() => Promise.resolve());
 }
@@ -92,17 +96,26 @@ describe('the models in the lateral', () => {
         expect(screen.getByRole('tooltip')).toHaveTextContent('already has that name');
     });
 
-    it('makes folders from the header and models inside a folder from its menu', async () => {
+    it('makes folders from the header and models inside a folder from its add', async () => {
         const folder = vi.spyOn(bridge.model, 'createFolder');
         const create = vi.spyOn(bridge.model, 'create');
 
         await renderModels();
         fireEvent.click(screen.getByRole('button', { name: 'New folder' }));
         await act(() => Promise.resolve());
-        await choose(/Billing/u, 'New model');
+        await choose(/Billing/u, 'Model', 'Add');
 
         expect(folder).toHaveBeenCalled();
         expect(create).toHaveBeenCalledWith(expect.objectContaining({ folder: 'b' }));
+    });
+
+    it('adds a folder inside a folder, from the row of it (ModelRowAdd)', async () => {
+        const folder = vi.spyOn(bridge.model, 'createFolder');
+
+        await renderModels();
+        await choose(/Billing/u, 'Folder', 'Add');
+
+        expect(folder).toHaveBeenCalledWith(expect.objectContaining({ parent: 'b' }));
     });
 
     it('duplicates a model from its menu', async () => {

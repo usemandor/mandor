@@ -22,8 +22,8 @@ async function writeFolderDoc(page: Page): Promise<void> {
     const folder = page.getByRole('treeitem', { name: 'guides' });
 
     await folder.hover();
-    await folder.getByRole('button', { name: 'Row options' }).click();
-    await page.getByRole('menuitem', { exact: true, name: 'New doc' }).click();
+    await folder.getByRole('button', { name: 'Add' }).click();
+    await page.getByRole('menuitem', { exact: true, name: 'Document' }).click();
     await expect(page.getByRole('treeitem', { name: 'New doc' })).toBeVisible();
 }
 

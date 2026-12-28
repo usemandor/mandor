@@ -6,12 +6,14 @@ import { TabStripOf } from '@mandor/shell/testing/tab-strip';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { GraphqlItemKind } from '../../../../src/renderer/features/requests/GraphqlItemKind.js';
 import { NewLooseRequestAction } from '../../../../src/renderer/features/requests/components/strip/NewLooseRequestAction.js';
 import { LooseRequestTabKind } from '../../../../src/renderer/features/requests/LooseRequestTabKind.js';
 import {
     LOOSE_REQUEST_TAB_KIND,
     looseResource,
 } from '../../../../src/renderer/features/requests/lib/loose-resource.js';
+import { RequestItemKind } from '../../../../src/renderer/features/requests/RequestItemKind.js';
 import { requestsStore } from '../../../../src/renderer/features/requests/requests-store.js';
 import { saveToQuestion } from '../../../../src/renderer/features/requests/save-to-question.js';
 import { AppProviders } from '../../support/app-providers.js';
@@ -42,7 +44,7 @@ describe('the tab of a request saved nowhere (loose-request-tab-kind)', () => {
     it('is titled by the name the request wears, and by the word while it has none', () => {
         const kind = tabKindOf(LOOSE_REQUEST_TAB_KIND);
 
-        expect(kind.title(RESOURCE, translatorIn('en'))).toBe('New request');
+        expect(kind.title(RESOURCE, translatorIn('en'))).toBe('HTTP request');
 
         requestsStore.getState().setRequest(RESOURCE, httpItem({ name: 'Orders' }));
 
@@ -103,6 +105,23 @@ function looseRequests(): { kind: string; name: string }[] {
 }
 
 describe('the add of the strip (new-loose-request-action)', () => {
+    let kinds: () => void = () => undefined;
+
+    beforeEach(() => {
+        kinds = render(
+            <>
+                <RequestItemKind />
+                <GraphqlItemKind />
+            </>,
+            { wrapper: AppProviders },
+        ).unmount;
+    });
+
+    afterEach(() => {
+        cleanup();
+        kinds();
+    });
+
     function openAddMenu(): void {
         render(
             <TabStripOf groupId={ROOT_GROUP_ID}>
@@ -121,7 +140,7 @@ describe('the add of the strip (new-loose-request-action)', () => {
         fireEvent.click(await screen.findByRole('menuitem', { name: 'HTTP request' }));
 
         await waitFor(() => {
-            expect(looseRequests()).toEqual([{ kind: REQUEST_ITEM_KIND, name: 'New request' }]);
+            expect(looseRequests()).toEqual([{ kind: REQUEST_ITEM_KIND, name: 'HTTP request' }]);
         });
 
         const tabs = leavesOf(shellStore.getState().grid).flatMap((leaf) => leaf.tabs);
@@ -135,7 +154,7 @@ describe('the add of the strip (new-loose-request-action)', () => {
 
         await waitFor(() => {
             expect(looseRequests()).toEqual([
-                { kind: GRAPHQL_REQUEST_ITEM_KIND, name: 'New GraphQL request' },
+                { kind: GRAPHQL_REQUEST_ITEM_KIND, name: 'GraphQL request' },
             ]);
         });
     });
@@ -160,8 +179,8 @@ describe('the commands of the palette for a new request (useNewRequestCommands)'
         run('request.newGraphql');
 
         expect(looseRequests()).toEqual([
-            { kind: REQUEST_ITEM_KIND, name: 'New request' },
-            { kind: GRAPHQL_REQUEST_ITEM_KIND, name: 'New GraphQL request' },
+            { kind: REQUEST_ITEM_KIND, name: 'HTTP request' },
+            { kind: GRAPHQL_REQUEST_ITEM_KIND, name: 'GraphQL request' },
         ]);
     });
 

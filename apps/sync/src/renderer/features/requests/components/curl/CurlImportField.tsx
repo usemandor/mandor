@@ -61,7 +61,7 @@ export function CurlImportField() {
         openLooseRequest(
             shellStore.getState().activeGroupId,
             REQUEST_ITEM_KIND,
-            labels('newRequest'),
+            labels('httpRequest'),
             (blank) => {
                 tell(blank.name, reading.parsed);
 

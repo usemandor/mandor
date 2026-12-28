@@ -54,5 +54,6 @@
     "deleteFolderBody_other": "\"{{name}}\" and the {{count, number}} docs inside it leave the workspace. Tabs looking at them stay open, pointing at nothing.",
     "deleteManyTitle": "Delete from the documents",
     "deleteManyBody_one": "{{count, number}} entry and everything inside it leaves the workspace. Tabs looking at it stay open, pointing at nothing.",
-    "deleteManyBody_other": "{{count, number}} entries and everything inside them leave the workspace. Tabs looking at them stay open, pointing at nothing."
+    "deleteManyBody_other": "{{count, number}} entries and everything inside them leave the workspace. Tabs looking at them stay open, pointing at nothing.",
+    "document": "Document"
 }

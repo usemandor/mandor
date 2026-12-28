@@ -4,7 +4,7 @@ import { GRAPHQL_REQUEST_ITEM_KIND, REQUEST_ITEM_KIND, type SendableKind } from 
 import { cn, IconButton, Menu, MenuContent, MenuTrigger } from '@mandor/ui';
 
 import { changeRequestKind } from '../../lib/change-request-kind.js';
-import { LOOSE_REQUEST_WORD, loosePartsOf } from '../../lib/loose-resource.js';
+import { REQUEST_KIND_WORD, loosePartsOf } from '../../lib/loose-resource.js';
 import { RequestKindItem } from './RequestKindItem.js';
 
 /** Each protocol in its own hue: HTTP in the tone of information, GraphQL in its own. */
@@ -36,8 +36,8 @@ export function RequestKindSwitch({ kind, resource }: RequestKindSwitchProps) {
 
     function pick(to: SendableKind): void {
         changeRequestKind(resource, to, {
-            [GRAPHQL_REQUEST_ITEM_KIND]: labels(LOOSE_REQUEST_WORD[GRAPHQL_REQUEST_ITEM_KIND]),
-            [REQUEST_ITEM_KIND]: labels(LOOSE_REQUEST_WORD[REQUEST_ITEM_KIND]),
+            [GRAPHQL_REQUEST_ITEM_KIND]: labels(REQUEST_KIND_WORD[GRAPHQL_REQUEST_ITEM_KIND]),
+            [REQUEST_ITEM_KIND]: labels(REQUEST_KIND_WORD[REQUEST_ITEM_KIND]),
         });
     }
 

@@ -22,8 +22,8 @@ async function createRequest(page: Page): Promise<void> {
     const folder = page.getByRole('treeitem', { name: 'pedidos' });
 
     await expect(folder).toBeVisible();
-    await folder.getByRole('button', { name: 'Row options' }).click();
-    await page.getByRole('menuitem', { name: 'New request' }).click();
+    await folder.getByRole('button', { name: 'Add' }).click();
+    await page.getByRole('menuitem', { name: 'HTTP request' }).click();
     await nameNewRequest(page, 'crear pedido');
     await page.getByRole('treeitem', { name: 'crear pedido' }).click();
 

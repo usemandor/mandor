@@ -4,8 +4,8 @@ import { expect, type Page } from '@playwright/test';
 const EVENT_FOLDER = 'events';
 
 /** The entry of the menu that makes each kind of message, which the new row is born under. */
-export const NEW_MESSAGE = 'New WebSocket message';
-export const NEW_SOCKETIO_MESSAGE = 'New Socket.IO message';
+export const NEW_MESSAGE = 'WebSocket message';
+export const NEW_SOCKETIO_MESSAGE = 'Socket.IO message';
 
 /**
  * Names the message just made from its row: it is born under its word, and the name changes from
@@ -41,7 +41,7 @@ export async function createEvent(page: Page, name: string, born = NEW_MESSAGE):
     const folder = page.getByRole('treeitem', { name: EVENT_FOLDER });
 
     await expect(folder).toBeVisible();
-    await folder.getByRole('button', { name: 'Row options' }).click();
+    await folder.getByRole('button', { name: 'Add' }).click();
     await page.getByRole('menuitem', { name: born }).click();
     await nameNewMessage(page, name, born);
     await expect(page.getByRole('treeitem', { name })).toBeVisible();

@@ -125,8 +125,8 @@ test('a variable one request sets reaches the next one', async () => {
 
     const folder = page.getByRole('treeitem', { name: 'pedidos' });
 
-    await folder.getByRole('button', { name: 'Row options' }).click();
-    await page.getByRole('menuitem', { name: 'New request' }).click();
+    await folder.getByRole('button', { name: 'Add' }).click();
+    await page.getByRole('menuitem', { name: 'HTTP request' }).click();
     await nameNewRequest(page, 'ver pedido');
     await aim(page, 'GET', '/echo/{{pedido}}');
     await send();

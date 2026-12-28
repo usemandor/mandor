@@ -98,5 +98,7 @@
     "pageViewGrid": "Show as grid",
     "pageViewList": "Show as list",
     "pageClearFilter": "Clear the filter",
-    "incomingMessage": "Sent by the server over {{transport}}"
+    "incomingMessage": "Sent by the server over {{transport}}",
+    "add": "Add",
+    "folder": "Folder"
 }

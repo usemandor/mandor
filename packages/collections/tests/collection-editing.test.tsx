@@ -37,6 +37,15 @@ function openRowMenu(name: string): void {
     });
 }
 
+function openAdd(name: string): void {
+    const row = screen.getByRole('treeitem', { name });
+
+    fireEvent.pointerDown(within(row).getByRole('button', { name: 'Add' }), {
+        button: 0,
+        ctrlKey: false,
+    });
+}
+
 function type(field: HTMLElement, value: string): void {
     field.textContent = value;
     fireEvent.input(field);
@@ -73,8 +82,8 @@ describe('the four things the row menu does', () => {
             .mockResolvedValue(success('pedidos/hoy'));
 
         await renderTree();
-        openRowMenu('Pedidos');
-        fireEvent.click(await screen.findByRole('menuitem', { name: 'New folder' }));
+        openAdd('Pedidos');
+        fireEvent.click(await screen.findByRole('menuitem', { name: 'Folder' }));
 
         await waitFor(() => {
             expect(create).toHaveBeenCalledWith({
@@ -92,7 +101,7 @@ describe('the four things the row menu does', () => {
             .mockResolvedValue(success('pedidos/pedido-roto'));
 
         await renderTree();
-        openRowMenu('Pedidos');
+        openAdd('Pedidos');
         fireEvent.click(await screen.findByRole('menuitem', { name: 'New request' }));
 
         await waitFor(() => {

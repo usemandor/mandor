@@ -46,9 +46,9 @@ async function renderDocs(): Promise<void> {
 }
 
 async function openMenu(name: RegExp): Promise<void> {
-    const button = row(name).querySelector('button[aria-haspopup="menu"]');
+    const button = within(row(name)).getByRole('button', { name: 'Row options' });
 
-    fireEvent.pointerDown(button ?? row(name), { button: 0, ctrlKey: false });
+    fireEvent.pointerDown(button, { button: 0, ctrlKey: false });
     await screen.findByRole('menu');
 }
 

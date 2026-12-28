@@ -91,7 +91,7 @@ test('a GraphQL request born from the add asks for its schema and offers it whil
     await openLoose(page, 'graphql');
     await writeUrl(page, '{{baseUrl}}/graphql');
 
-    await expect(page.getByRole('tab', { name: /New GraphQL request/ })).toBeVisible();
+    await expect(page.getByRole('tab', { name: /GraphQL request/ })).toBeVisible();
     await expect(page.getByText('Explore the schema')).toBeVisible();
     expect(introspections(server)).toBe(0);
 
@@ -223,7 +223,7 @@ test('an answer of 200 that carries an error is marked as one, in the answer and
 });
 
 test('saved into a collection, the request is a GraphQL item on disk and goes on in its tab', async () => {
-    await page.getByRole('tab', { name: /New GraphQL request/ }).click();
+    await page.getByRole('tab', { name: /GraphQL request/ }).click();
     await createCollection(page, 'pedidos');
     await saveRequest(page);
 
@@ -325,7 +325,7 @@ test('a request saved nowhere turns into GraphQL and back, and its send is told 
     await writeUrl(page, '{{baseUrl}}/graphql');
     await turnInto(page, 'graphql');
 
-    await expect(page.getByRole('tab', { name: /New GraphQL request/ })).toBeVisible();
+    await expect(page.getByRole('tab', { name: /GraphQL request/ })).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'URL' })).toContainText('/graphql');
 
     await writeQuery(page, 'query Probe { user(id: "1") { id } }');
@@ -334,7 +334,7 @@ test('a request saved nowhere turns into GraphQL and back, and its send is told 
 
     await turnInto(page, 'http');
 
-    await expect(page.getByRole('tab', { name: /New request/ })).toBeVisible();
+    await expect(page.getByRole('tab', { name: /HTTP request/ })).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'URL' })).toContainText('/graphql');
 
     await turnInto(page, 'graphql');

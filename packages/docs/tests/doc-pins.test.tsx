@@ -1,6 +1,6 @@
 import { success } from '@mandor/ipc';
 import { bridge, shellStore, Sidebar, useDrawnFiled, WorkspacePins } from '@mandor/shell';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DocsSection, WorkspaceDocs } from '../src/index.js';
@@ -51,9 +51,9 @@ async function renderDocs(): Promise<void> {
 
 async function openMenu(name: RegExp): Promise<void> {
     const row = screen.getByRole('treeitem', { name });
-    const button = row.querySelector('button[aria-haspopup="menu"]');
+    const button = within(row).getByRole('button', { name: 'Row options' });
 
-    fireEvent.pointerDown(button ?? row, { button: 0, ctrlKey: false });
+    fireEvent.pointerDown(button, { button: 0, ctrlKey: false });
     await screen.findByRole('menu');
 }
 

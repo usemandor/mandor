@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useTreeLine } from '../../../src/components/tree/tree-scope.js';
-import { RowLabel, Tree, TreeRow } from '../../../src/index.js';
+import { InlineNameInput, RowLabel, Tree, TreeRow } from '../../../src/index.js';
 import { allByPart } from '../../../src/testing/by-part.js';
 import { FilesTree, focusedOn, row, selectedNames } from './files-tree.js';
 
@@ -270,6 +270,43 @@ describe('a line asked for from outside the tree', () => {
         expect(row('signed-up')).toHaveFocus();
         expect(row('signed-up')).toHaveAttribute('tabindex', '0');
         expect(onRevealed).toHaveBeenCalledTimes(1);
+    });
+
+    /** Leaving a name field commits it: a reveal that took the focus would name the row untyped. */
+    it('never takes the focus from a name being written in a tree', () => {
+        const onRevealed = vi.fn();
+        const onCommit = vi.fn(() => true);
+        const drawn = (revealed: string | null) => (
+            <Tree
+                label="Archivos"
+                lines={[
+                    { expanded: undefined, id: 'folder', level: 1 },
+                    { expanded: undefined, id: 'new', level: 1 },
+                ]}
+                onExpandedChange={vi.fn()}
+                onRevealed={onRevealed}
+                revealed={revealed}
+            >
+                <TreeRow key="folder">
+                    <RowLabel>folder</RowLabel>
+                </TreeRow>
+                <TreeRow key="new">
+                    <InlineNameInput
+                        label="Name"
+                        onCancel={vi.fn()}
+                        onCommit={onCommit}
+                        value="new"
+                    />
+                </TreeRow>
+            </Tree>
+        );
+        const view = render(drawn(null));
+
+        view.rerender(drawn('folder'));
+
+        expect(onRevealed).toHaveBeenCalledTimes(1);
+        expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus();
+        expect(onCommit).not.toHaveBeenCalled();
     });
 
     it('waits for a line that is not among the lines yet', () => {

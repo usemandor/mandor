@@ -497,6 +497,10 @@ textarea,
     color: var(--primitive-transport-graphql);
 }
 
+[data-transport='http'] {
+    color: var(--text-info);
+}
+
 [data-transport='socketio'] {
     color: var(--transport-socketio);
 }

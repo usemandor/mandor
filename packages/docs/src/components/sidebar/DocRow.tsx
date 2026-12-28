@@ -15,6 +15,7 @@ import { RowActions } from '@mandor/ui';
 import { docEntity } from '../../lib/doc-entity.js';
 import { docTreeView } from '../../lib/doc-tree-view.js';
 import { docTree } from '../../lib/doc-tree.js';
+import { DocRowAdd } from './DocRowAdd.js';
 import { DocRowMenu } from './DocRowMenu.js';
 
 type DocRowProps = { line: FiledLine<DocNode>; workspaceId: string };
@@ -44,6 +45,7 @@ export function DocRow({ line, workspaceId }: DocRowProps) {
             <DocClashMark node={node} workspaceId={workspaceId} />
             <FiledPinMark node={node} tree={docTree} />
             <RowActions>
+                <DocRowAdd node={node} workspaceId={workspaceId} />
                 <DocRowMenu node={node} workspaceId={workspaceId} />
             </RowActions>
         </FiledRow>

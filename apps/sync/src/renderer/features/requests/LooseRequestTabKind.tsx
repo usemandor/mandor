@@ -55,7 +55,7 @@ export function LooseRequestTabKind() {
                 }
                 title={(resource, translate) =>
                     requestsStore.getState().requests[resource]?.name ??
-                    translate('requests:newRequest')
+                    translate('requests:httpRequest')
                 }
             >
                 <TabIndicator>

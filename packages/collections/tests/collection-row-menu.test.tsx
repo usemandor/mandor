@@ -1,8 +1,7 @@
 import { BracesIcon, DocIcon } from '@mandor/icons';
 import type { CollectionNode } from '@mandor/schema';
-import { success } from '@mandor/ipc';
-import { bridge, selectTabs, shellStore } from '@mandor/shell';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { selectTabs, shellStore } from '@mandor/shell';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { collectionStore } from '../src/collection-store.js';
@@ -11,7 +10,6 @@ import { CollectionRowMenu } from '../src/components/sidebar/CollectionRowMenu.j
 
 import { AppProviders } from './support/app-providers.js';
 import { declareItemKind } from './support/declare-item-kind.js';
-import { openFolders } from './support/open-folders.js';
 
 const WORKSPACE = 'events';
 
@@ -56,24 +54,6 @@ afterEach(() => {
 });
 
 describe('CollectionRowMenu', () => {
-    it('offers making a folder and every kind this window registered, on a folder', async () => {
-        UNREGISTER.push(
-            declareItemKind({
-                id: 'message',
-                component: DocIcon,
-                newLabel: 'requests:newRequest',
-            }),
-        );
-        render(<CollectionRowMenu node={FOLDER} workspaceId={WORKSPACE} />, {
-            wrapper: AppProviders,
-        });
-
-        openRowMenu();
-
-        expect(await screen.findByRole('menuitem', { name: 'New folder' })).toBeVisible();
-        expect(screen.getByRole('menuitem', { name: 'New request' })).toBeVisible();
-    });
-
     /** Each section the app declared is a line of its own (CollectionSectionLines), which opens the tab on it. */
     it('opens the tab of a folder on the section its line names, with no catch-all line', async () => {
         render(
@@ -99,16 +79,16 @@ describe('CollectionRowMenu', () => {
         expect(screen.queryByRole('menuitem', { name: 'Settings' })).toBeNull();
     });
 
-    /** A leaf holds nothing, so making is a menu of folders only. */
-    it('offers no making at all on an item', async () => {
+    /** Making has its own add beside this menu, so no line of it makes anything. */
+    it('offers no making at all, on a folder', async () => {
         UNREGISTER.push(
             declareItemKind({
                 id: 'message',
                 component: DocIcon,
-                newLabel: 'requests:newRequest',
+                newLabel: 'requests:httpRequest',
             }),
         );
-        render(<CollectionRowMenu node={ITEM} workspaceId={WORKSPACE} />, {
+        render(<CollectionRowMenu node={FOLDER} workspaceId={WORKSPACE} />, {
             wrapper: AppProviders,
         });
 
@@ -116,66 +96,8 @@ describe('CollectionRowMenu', () => {
 
         expect(await screen.findByRole('menuitem', { name: 'Rename' })).toBeVisible();
         expect(screen.queryByRole('menuitem', { name: 'New folder' })).toBeNull();
-        expect(screen.queryByRole('menuitem', { name: 'New request' })).toBeNull();
-    });
-
-    it('makes a folder under the row at once, and unfolds the row to show it', async () => {
-        const create = vi
-            .spyOn(bridge.collections, 'create')
-            .mockResolvedValue(success('pedidos/new-folder'));
-
-        vi.spyOn(bridge.collections, 'tree').mockResolvedValue(success([FOLDER]));
-        render(<CollectionRowMenu node={FOLDER} workspaceId={WORKSPACE} />, {
-            wrapper: AppProviders,
-        });
-
-        openRowMenu();
-        fireEvent.click(screen.getByRole('menuitem', { name: 'New folder' }));
-
-        await waitFor(() => {
-            expect(create).toHaveBeenCalledWith({
-                workspaceId: WORKSPACE,
-                parent: FOLDER.path,
-                id: expect.any(String) as string,
-                name: 'New folder',
-            });
-        });
-        expect(collectionStore.getState().renaming).toBe(
-            `${FOLDER.path}/${create.mock.calls[0]?.[0].id ?? ''}`,
-        );
-        expect(openFolders(WORKSPACE)).toContain(FOLDER.path);
-    });
-
-    it('makes an item of a registered kind under the row, named by its kind', async () => {
-        const create = vi
-            .spyOn(bridge.collections, 'create')
-            .mockResolvedValue(success('pedidos/new-item'));
-
-        vi.spyOn(bridge.collections, 'tree').mockResolvedValue(success([FOLDER]));
-        UNREGISTER.push(
-            declareItemKind({
-                id: 'message',
-                component: DocIcon,
-                newLabel: 'requests:newRequest',
-            }),
-        );
-        render(<CollectionRowMenu node={FOLDER} workspaceId={WORKSPACE} />, {
-            wrapper: AppProviders,
-        });
-
-        openRowMenu();
-        fireEvent.click(screen.getByRole('menuitem', { name: 'New request' }));
-
-        await waitFor(() => {
-            expect(create).toHaveBeenCalledWith({
-                workspaceId: WORKSPACE,
-                parent: FOLDER.path,
-                id: expect.any(String) as string,
-                name: 'New request',
-                itemKind: 'message',
-            });
-        });
-        expect(collectionStore.getState().renaming).toBeNull();
+        expect(screen.queryByRole('menuitem', { name: 'Folder' })).toBeNull();
+        expect(screen.queryByRole('menuitem', { name: 'HTTP request' })).toBeNull();
     });
 
     it('names the row the one being renamed', async () => {

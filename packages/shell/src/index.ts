@@ -200,6 +200,8 @@ export { FiledTreeView } from './components/filed-tree/FiledTreeView.js';
 export { FiledRow } from './components/filed-tree/FiledRow.js';
 export { FiledRowName } from './components/filed-tree/FiledRowName.js';
 export { FiledRowMenu } from './components/filed-tree/FiledRowMenu.js';
+export { AddMenu } from './components/add-menu/AddMenu.js';
+export { AddFolderItem } from './components/add-menu/AddFolderItem.js';
 export { FiledPinMark } from './components/filed-tree/FiledPinMark.js';
 export { FiledCopyMark } from './components/filed-tree/FiledCopyMark.js';
 export { NewFiledButton } from './components/filed-tree/NewFiledButton.js';

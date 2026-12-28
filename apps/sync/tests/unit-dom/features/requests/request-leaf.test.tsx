@@ -59,6 +59,7 @@ describe('the request leaf in the collection', () => {
     /** The icon is the registry's answer: the row only asks the leaf what a request looks like. */
     it('gives the request kind an icon of its own', () => {
         expect(itemLeaf(REQUEST_ITEM_KIND)?.component).toBe(HttpIcon);
-        expect(itemLeaf(REQUEST_ITEM_KIND)?.newLabel).toBe('requests:newRequest');
+        expect(itemLeaf(REQUEST_ITEM_KIND)?.newLabel).toBe('requests:httpRequest');
+        expect(itemLeaf(REQUEST_ITEM_KIND)?.transport).toBe('http');
     });
 });

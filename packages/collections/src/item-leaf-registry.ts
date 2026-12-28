@@ -31,9 +31,14 @@ export type ItemKindLogic = {
     id: string;
     /**
      * Message key of the entry that makes one. The collection owns no name for a kind it never
-     * heard of, so the menu says «New message» because whoever declared the kind said so.
+     * heard of, so the menu says «WebSocket message» because whoever declared the kind said so.
      */
     newLabel: string;
+    /**
+     * The protocol whose colour the glyph wears in a menu that makes one, for a glyph with no
+     * colour of its own. Its rows and its tab are not painted by it.
+     */
+    transport?: 'graphql' | 'http' | undefined;
     /**
      * Takes the item instead of its tab, and answers whether it took it. A connection that
      * composes an event asks for the event here; a window that has nobody to hand it to answers

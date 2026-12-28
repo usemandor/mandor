@@ -1,6 +1,6 @@
 import { useMessages } from '@mandor/i18n';
 import type { CollectionNode } from '@mandor/schema';
-import { IconButton } from '@mandor/ui';
+import { IconButton, useRowTabIndex } from '@mandor/ui';
 
 import { collectionStore } from '../../collection-store.js';
 
@@ -14,6 +14,7 @@ type CollectionFoldFoldersProps = { node: CollectionNode; workspaceId: string };
  */
 export function CollectionFoldFolders({ node, workspaceId }: CollectionFoldFoldersProps) {
     const messages = useMessages('collections');
+    const tabIndex = useRowTabIndex();
 
     if (node.kind !== 'collection') {
         return null;
@@ -35,7 +36,7 @@ export function CollectionFoldFolders({ node, workspaceId }: CollectionFoldFolde
                     collectionStore.getState().foldInside(workspaceId, node.path);
                 }}
                 size="sm"
-                tabIndex={-1}
+                tabIndex={tabIndex}
             />
         </span>
     );

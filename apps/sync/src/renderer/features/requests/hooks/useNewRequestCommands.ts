@@ -4,19 +4,19 @@ import { GRAPHQL_REQUEST_ITEM_KIND, REQUEST_ITEM_KIND, type SendableKind } from 
 import { registerCommand } from '@mandor/shell';
 import { useEffect } from 'react';
 
-import { LOOSE_REQUEST_WORD } from '../lib/loose-resource.js';
+import { REQUEST_KIND_WORD } from '../lib/loose-resource.js';
 import { openLooseRequest } from '../lib/open-loose-request.js';
 
 type NewRequestCommand = { icon: IconName; id: string; kind: SendableKind; title: string };
 
 /** One command per kind of request, HTTP first: the palette offers what the add of the strip does. */
 const NEW_REQUEST_COMMANDS: readonly NewRequestCommand[] = [
-    { icon: 'http', id: 'request.new', kind: REQUEST_ITEM_KIND, title: 'commands:newRequest' },
+    { icon: 'http', id: 'request.new', kind: REQUEST_ITEM_KIND, title: 'requests:httpRequest' },
     {
         icon: 'graphql',
         id: 'request.newGraphql',
         kind: GRAPHQL_REQUEST_ITEM_KIND,
-        title: 'commands:newGraphqlRequest',
+        title: 'requests:graphqlRequest',
     },
 ];
 
@@ -36,7 +36,7 @@ export function useNewRequestCommands(): void {
                 icon,
                 id,
                 run: (state) => {
-                    openLooseRequest(state.activeGroupId, kind, messages(LOOSE_REQUEST_WORD[kind]));
+                    openLooseRequest(state.activeGroupId, kind, messages(REQUEST_KIND_WORD[kind]));
                 },
                 title,
                 when: (state) => state.activeWorkspaceId !== null,

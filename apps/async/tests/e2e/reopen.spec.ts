@@ -47,6 +47,15 @@ async function openFromRow(page: Page, row: string, entry: string): Promise<void
     await page.getByRole('menuitem', { exact: true, name: entry }).click();
 }
 
+/** The add of a folder row, and the line of what it makes. */
+async function addFromRow(page: Page, row: string, entry: string): Promise<void> {
+    const item = page.getByRole('treeitem', { exact: true, name: row });
+
+    await item.hover();
+    await item.getByRole('button', { name: 'Add' }).click();
+    await page.getByRole('menuitem', { exact: true, name: entry }).click();
+}
+
 /** Keeps the tab, which was only open to look at it, and leaves it on the section. */
 async function leaveOn(page: Page, name: string, section: RegExp): Promise<void> {
     await page.getByRole('tab', { name }).first().dblclick();
@@ -58,14 +67,14 @@ async function arrangeSheets(page: Page): Promise<void> {
     await createEvent(page, 'Pedido');
     await page.getByRole('treeitem', { exact: true, name: 'Pedido' }).click();
     await leaveOn(page, 'Pedido', TABS[0].section);
-    await openFromRow(page, 'events', 'New GraphQL operation');
-    await renameBorn(page, 'New GraphQL operation', 'Consulta');
+    await addFromRow(page, 'events', 'GraphQL operation');
+    await renameBorn(page, 'GraphQL operation', 'Consulta');
     await page.getByRole('treeitem', { exact: true, name: 'Consulta' }).click();
     await leaveOn(page, 'Consulta', TABS[1].section);
 }
 
 async function arrangeGroups(page: Page): Promise<void> {
-    await openFromRow(page, 'events', 'New folder');
+    await addFromRow(page, 'events', 'Folder');
     await page.getByRole('textbox', { name: 'New name' }).fill('carpeta');
     await page.getByRole('textbox', { name: 'New name' }).press('Enter');
     await openFromRow(page, 'events', 'Variables');

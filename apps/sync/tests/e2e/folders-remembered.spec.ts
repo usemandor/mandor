@@ -9,8 +9,8 @@ async function newFolderIn(page: Page, row: string, name: string): Promise<void>
     const item = page.getByRole('treeitem', { exact: true, name: row });
 
     await item.hover();
-    await item.getByRole('button', { name: 'Row options' }).click();
-    await page.getByRole('menuitem', { exact: true, name: 'New folder' }).click();
+    await item.getByRole('button', { name: 'Add' }).click();
+    await page.getByRole('menuitem', { exact: true, name: 'Folder' }).click();
     await page.getByRole('textbox', { name: 'New name' }).fill(name);
     await page.getByRole('textbox', { name: 'New name' }).press('Enter');
 }
