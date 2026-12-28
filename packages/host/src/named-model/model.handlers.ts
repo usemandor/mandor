@@ -1,0 +1,129 @@
+import type { RepoChange } from '@mandor/git';
+import {
+    CHANNELS,
+    type Empty,
+    modelCreateRequestSchema,
+    modelDeleteRequestSchema,
+    modelListRequestSchema,
+    modelRenameRequestSchema,
+    modelSchemasRequestSchema,
+    modelUsesRequestSchema,
+} from '@mandor/ipc';
+import { modelFileName } from '@mandor/schema';
+import {
+    createModel,
+    deleteModel,
+    folderOfModel,
+    modelRenamePlaces,
+    modelUses,
+    readModelSchemas,
+    readModelTree,
+    renameModel,
+} from '@mandor/store-fs';
+
+import type { HandlerIpc } from '../ipc/handler-ipc.js';
+import { rootedHandler } from '../ipc/rooted-handler.js';
+import { reshapeRepo } from '../repo/reshape-repo.js';
+import { MODEL_EDIT_HANDLERS } from './model-edit.handlers.js';
+import { modelFailure } from './model-failure.js';
+import { levelPlace, linePlace } from './model-places.js';
+import { MODEL_TREE_HANDLERS } from './model-tree.handlers.js';
+
+/** Nothing comes back from a change: the answer is that it happened. */
+const NOTHING: Empty = {};
+
+const createModelHandler = rootedHandler(
+    modelCreateRequestSchema,
+    (root, { workspaceId, ...model }) => {
+        const { name, folder = '' } = model;
+        const paths = [
+            linePlace(root, workspaceId, folder, modelFileName(name)),
+            levelPlace(root, workspaceId, folder),
+        ];
+        const change: RepoChange = { kind: 'create-model', name };
+
+        return reshapeRepo({ root, paths, change }, async () => {
+            await createModel(root, workspaceId, model);
+
+            return name;
+        });
+    },
+    modelFailure,
+);
+
+const deleteModelHandler = rootedHandler(
+    modelDeleteRequestSchema,
+    (root, { workspaceId, name, folder }) => {
+        // The folder told, or the one that holds it, wherever a move queued ahead has left it.
+        const holder = (): string => folder ?? folderOfModel(root, workspaceId, name);
+        const found = (): string[] => [
+            linePlace(root, workspaceId, holder(), modelFileName(name)),
+            levelPlace(root, workspaceId, holder()),
+        ];
+        const change: RepoChange = { kind: 'delete-model', name };
+
+        return reshapeRepo({ root, paths: [], found, change }, async () => {
+            await deleteModel(root, workspaceId, name, holder());
+
+            return NOTHING;
+        });
+    },
+    modelFailure,
+);
+
+const renameModelHandler = rootedHandler(
+    modelRenameRequestSchema,
+    (root, { workspaceId, name, to }) => {
+        const found = () => modelRenamePlaces(root, workspaceId, name, to);
+        const change: RepoChange = { kind: 'rename-model', name: to };
+
+        return reshapeRepo({ root, paths: [], found, change }, () =>
+            renameModel(root, workspaceId, name, to),
+        );
+    },
+    modelFailure,
+);
+
+const listModelsHandler = rootedHandler(modelListRequestSchema, (root, { workspaceId }) =>
+    readModelTree(root, workspaceId),
+);
+
+const modelUsesHandler = rootedHandler(modelUsesRequestSchema, (root, { workspaceId, name }) =>
+    modelUses(root, workspaceId, name),
+);
+
+const modelSchemasHandler = rootedHandler(
+    modelSchemasRequestSchema,
+    async (root, { workspaceId }) => {
+        const schemas = await readModelSchemas(root, workspaceId);
+
+        return [...schemas].map(([name, schema]) => ({ name, schema }));
+    },
+);
+
+const HANDLERS = [
+    [CHANNELS.modelCreate, createModelHandler],
+    [CHANNELS.modelDelete, deleteModelHandler],
+    [CHANNELS.modelList, listModelsHandler],
+    [CHANNELS.modelRename, renameModelHandler],
+    [CHANNELS.modelUses, modelUsesHandler],
+    [CHANNELS.modelSchemas, modelSchemasHandler],
+    ...MODEL_EDIT_HANDLERS,
+    ...MODEL_TREE_HANDLERS,
+] as const;
+
+/**
+ * The channels a renderer uses over the models of a workspace and their folders. Creating,
+ * renaming and deleting commit in the act; writing commits once the typing calms.
+ */
+export function registerModelHandlers(ipc: HandlerIpc): () => void {
+    for (const [channel, handler] of HANDLERS) {
+        ipc.handle(channel, (_event, raw) => handler(raw));
+    }
+
+    return () => {
+        for (const [channel] of HANDLERS) {
+            ipc.removeHandler(channel);
+        }
+    };
+}

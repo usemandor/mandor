@@ -1,9 +1,11 @@
 import { type ModelContent, modelFileName, parseModelFile } from '@mandor/schema';
 import type { Document } from 'yaml';
 
+import { fileExists } from '../disk/file-exists.js';
 import { FileReadError } from '../disk/file-read-error.js';
 import { readDocument } from '../disk/read-document.js';
 import { treeFile } from '../tree/tree-path.js';
+import { ModelMissingError } from './model-missing-error.js';
 import { modelsSpace } from './models-space.js';
 
 type ModelDocument = { file: string; document: Document; value: ModelContent };
@@ -18,7 +20,9 @@ export async function readModelDocument(
     const read = await readDocument(file, parseModelFile);
 
     if (!read.ok) {
-        throw new FileReadError(read.warning);
+        const there = await fileExists(file);
+
+        throw there ? new FileReadError(read.warning) : new ModelMissingError(file, name);
     }
 
     return { file, document: read.document, value: read.value };

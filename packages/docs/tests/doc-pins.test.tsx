@@ -65,7 +65,7 @@ beforeEach(() => {
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
     vi.spyOn(bridge.doc, 'list').mockResolvedValue(success(TREE));
     vi.spyOn(bridge.pins, 'load').mockResolvedValue(
-        success({ collections: [], docs: ['notes.md', 'usage.md'] }),
+        success({ collections: [], docs: ['notes.md', 'usage.md'], models: [] }),
     );
 });
 

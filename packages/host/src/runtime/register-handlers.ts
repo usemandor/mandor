@@ -10,6 +10,7 @@ import { registerAuthHandlers } from '../auth/auth.handlers.js';
 import { registerAuthTokenHandlers } from '../auth/auth-token.handlers.js';
 import { registerConflictHandlers } from '../conflict/conflict.handlers.js';
 import { registerDocHandlers } from '../doc/doc.handlers.js';
+import { registerModelHandlers } from '../named-model/model.handlers.js';
 import { registerEnvironmentHandlers } from '../environment/environment.handlers.js';
 import { registerImportTrayHandlers } from '../import/import-tray.handlers.js';
 import { systemOpenDialog } from '../import/system-open-dialog.js';
@@ -99,6 +100,7 @@ export function registerHandlers(bare: HandlerIpc, deps: HandlerDeps): (() => vo
             target: deps.window,
         }),
         registerDocHandlers(ipc),
+        registerModelHandlers(ipc),
         registerSavedGraphqlSchemaHandlers(ipc, {
             notices,
             logger: deps.logger,

@@ -143,10 +143,18 @@ export {
 export { type ModelUse, modelUses } from './named-model/model-uses.js';
 export type { ModelLeaf, ModelNode } from './named-model/models-space.js';
 export { ModelRenameError } from './named-model/model-rename-error.js';
+export { ModelMissingError } from './named-model/model-missing-error.js';
+export { modelRenamePlaces } from './named-model/rename-places.js';
 export { type ModelRenamed, renameModel } from './named-model/rename-model.js';
 export { selfRenamedText } from './named-model/renamed-text.js';
 export { type Model, readModel, readModelSchemas } from './named-model/read-model.js';
-export { type ModelChanges, writeModel } from './named-model/write-model.js';
+export { type ModelChanges, modelTextWith, writeModel } from './named-model/write-model.js';
+export {
+    folderOfModel,
+    modelLevelFile,
+    modelPlaces,
+    modelRepoPath,
+} from './named-model/model-path.js';
 export { readDocLevel } from './doc/doc-level.js';
 export { docTextWith } from './doc/doc-text-with.js';
 export { listDocs } from './doc/list-docs.js';

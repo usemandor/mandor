@@ -54,7 +54,7 @@ async function settled(run: () => void): Promise<void> {
 async function mount(pinned: string[] = []): Promise<void> {
     vi.spyOn(bridge.pins, 'load').mockResolvedValue({
         ok: true,
-        value: { collections: [], docs: pinned },
+        value: { collections: [], docs: pinned, models: [] },
     });
     shellStore.getState().setActiveWorkspace('ws');
 
@@ -142,7 +142,7 @@ describe('the pins of the window', () => {
         await mount(['a.md']);
         vi.spyOn(bridge.pins, 'load').mockResolvedValue({
             ok: true,
-            value: { collections: [], docs: [] },
+            value: { collections: [], docs: [], models: [] },
         });
 
         await settled(() => {

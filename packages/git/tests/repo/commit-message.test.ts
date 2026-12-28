@@ -92,6 +92,18 @@ describe('naming a commit after a change to what a workspace holds', () => {
         expect(commitMessage({ kind: 'delete-doc', name: 'guia' })).toBe('delete doc guia');
     });
 
+    it('names model changes', () => {
+        const name = 'Order';
+
+        expect(commitMessage({ kind: 'create-model', name })).toBe('create model Order');
+        expect(commitMessage({ kind: 'update-model', name })).toBe('update model Order');
+        expect(commitMessage({ kind: 'rename-model', name })).toBe('rename model Order');
+        expect(commitMessage({ kind: 'move-model', name, to: 'Ventas' })).toBe(
+            'move model Order to Ventas',
+        );
+        expect(commitMessage({ kind: 'delete-model', name })).toBe('delete model Order');
+    });
+
     it('names GraphQL schema changes', () => {
         expect(commitMessage({ kind: 'import-graphql-schema', name: 'Saga' })).toBe(
             'import graphql schema Saga',

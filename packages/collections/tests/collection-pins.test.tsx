@@ -78,7 +78,9 @@ beforeEach(() => {
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
     vi.spyOn(bridge.collections, 'tree').mockResolvedValue(success(NODES));
-    vi.spyOn(bridge.pins, 'load').mockResolvedValue(success({ collections: ['envios'], docs: [] }));
+    vi.spyOn(bridge.pins, 'load').mockResolvedValue(
+        success({ collections: ['envios'], docs: [], models: [] }),
+    );
     unregister = declareItemKind({
         id: 'message',
         component: SendIcon,
