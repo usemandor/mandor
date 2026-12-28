@@ -1,4 +1,4 @@
-import type { HttpResponse, RequestExample } from '@mandor/schema';
+import { type HttpResponse, isTransportHeader, type RequestExample } from '@mandor/schema';
 
 /** One thing the example declares about the answer, and what came of it. */
 export type FactDifference = {
@@ -15,8 +15,6 @@ type HeaderPairs = readonly (readonly [string, string])[];
 const VOLATILE_HEADERS: ReadonlySet<string> = new Set([
     'age',
     'cf-ray',
-    'content-length',
-    'date',
     'etag',
     'expires',
     'last-modified',
@@ -40,7 +38,7 @@ const VOLATILE_HEADERS: ReadonlySet<string> = new Set([
 const VOLATILE_FAMILIES = /^(?:(?:x-)?ratelimit|x-b3-)/;
 
 function isVolatile(name: string): boolean {
-    return VOLATILE_HEADERS.has(name) || VOLATILE_FAMILIES.test(name);
+    return isTransportHeader(name) || VOLATILE_HEADERS.has(name) || VOLATILE_FAMILIES.test(name);
 }
 
 /** Names as HTTP reads them, without case; a repeated header says all of its values at once. */

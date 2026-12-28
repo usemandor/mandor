@@ -341,7 +341,9 @@ workspaces/<id>/
   propia. Lo que se escribe en un nivel se ve al instante en los requests abiertos, sin una lectura
   por request. Las cabeceras de una respuesta muestran y editan descripción y schema, y renombrar
   una fila no los pierde; las heredadas los muestran también en el request. Cómo se importan y
-  exportan, en Intercambio.
+  exportan, en Intercambio. Las cabeceras que solo cuentan cómo viajó la respuesta (`Connection`,
+  `Keep-Alive`, `Transfer-Encoding`, `Content-Length`, `Date`, `Server`…) no son diferencia con lo
+  esperado, ni en la ventana ni en el contrato del CLI: hay una sola lista.
 - Escritura atómica (temporal + rename), por turnos por archivo, con vigía que recarga lo escrito
   por fuera. Lectura con `yaml` de eemeli: conserva comentarios.
 - `.mandor/` se ignora desde el `git init`, nunca entra a un commit y, si llega de un remoto, se
