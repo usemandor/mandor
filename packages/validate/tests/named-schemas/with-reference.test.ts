@@ -1,3 +1,5 @@
+// `withReferenceAt`, with what it reads a text by: `json-tokens` and `schema-place`.
+
 import { describe, expect, it } from 'vitest';
 
 import { withReferenceAt } from '../../src/named-schemas/with-reference.js';
@@ -51,5 +53,51 @@ describe('writing a reference into a schema', () => {
 
     it('is put at the caret where the text is not an object', () => {
         expect(written('[|]')).toEqual([MONEY]);
+    });
+
+    it('takes the place of a schema that is `true` or `false`, wherever the caret is', () => {
+        expect(written('|true')).toEqual(MONEY);
+        expect(written('tr|ue')).toEqual(MONEY);
+        expect(written('false|')).toEqual(MONEY);
+        expect(written('{"additionalProperties": fal|se}')).toEqual({
+            additionalProperties: MONEY,
+        });
+        expect(written('{"properties": {"a": tr|ue}}')).toEqual({ properties: { a: MONEY } });
+        expect(written('{"allOf": [tr|ue]}')).toEqual({ allOf: [MONEY] });
+    });
+
+    it('leaves a boolean that is no schema, and writes into the object around', () => {
+        expect(written('{"uniqueItems": tr|ue}')).toEqual({ $ref: 'Money', uniqueItems: true });
+        expect(written('{"const": fal|se}')).toEqual({ $ref: 'Money', const: false });
+    });
+
+    it('writes a name where a discriminator maps to one, and nothing else into it', () => {
+        expect(written('{"discriminator": {"mapping": {"a": |}}}')).toEqual({
+            discriminator: { mapping: { a: 'Money' } },
+        });
+        expect(written('{"discriminator": {"mapping": {"a": "Ca|rd"}}}')).toEqual({
+            discriminator: { mapping: { a: 'Money' } },
+        });
+        expect(written('{"discriminator": {"mapping": {|}}}')).toEqual({
+            $ref: 'Money',
+            discriminator: { mapping: {} },
+        });
+        expect(written('{"discriminator": {"propertyName": "k"|}}')).toEqual({
+            $ref: 'Money',
+            discriminator: { propertyName: 'k' },
+        });
+    });
+
+    it('takes the place of a loose value that is no schema yet, whole', () => {
+        for (const loose of ['"Pe|dido"', '12|3', 'nu|ll', 'ob|j']) {
+            expect(written(loose)).toEqual(MONEY);
+        }
+    });
+
+    it('never splits what is written', () => {
+        expect(written('{"description": "a:|,"}')).toEqual({ $ref: 'Money', description: 'a:,' });
+        expect(withReferenceAt('[12]', 2, 'Money')).toContain('12');
+        expect(withReferenceAt('one two', 5, 'Money')).toContain('one two');
+        expect(withReferenceAt('{ // a: \n}', 8, 'Money')).toContain('// a: \n');
     });
 });

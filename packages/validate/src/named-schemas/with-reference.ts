@@ -10,95 +10,126 @@ import {
     type Node,
 } from 'jsonc-parser';
 
+import { boundaryAt, soleValueOf } from './json-tokens.js';
 import { namePlaceAt } from './name-place.js';
-
-/** The keywords whose object holds schemas by name and is not a schema itself. */
-const MAPS = new Set([
-    '$defs',
-    'definitions',
-    'dependentSchemas',
-    'patternProperties',
-    'properties',
-]);
+import { isData, isSchemaAt, objectAt, refPathIn } from './schema-place.js';
 
 const WRITING: ModificationOptions = {
     formattingOptions: { eol: '\n', insertSpaces: true, tabSize: 2 },
     getInsertionIndex: () => 0,
 };
 
-function spliced(text: string, from: number, to: number, written: string): string {
+type Stretch = { from: number; to: number };
+
+function spliced(text: string, { from, to }: Stretch, written: string): string {
     return `${text.slice(0, from)}${written}${text.slice(to)}`;
 }
 
+/** The schema written `true` or `false` the offset stands on: the whole text, or one inside. */
+function booleanAt(root: Node | undefined, offset: number): Stretch | undefined {
+    if (root === undefined) {
+        return undefined;
+    }
+
+    // Outside every node the offset still means the whole document, when it is only a boolean.
+    const node = findNodeAtOffset(root, offset, true) ?? root;
+
+    if (node.type !== 'boolean' || !isSchemaAt(getNodePath(node))) {
+        return undefined;
+    }
+
+    return { from: node.offset, to: node.offset + node.length };
+}
+
+/** A text that is no object nor list yet: its one loose value gives way, or it goes after. */
+function looseValue(text: string, offset: number, reference: string): string {
+    const at = boundaryAt(text, offset);
+
+    return spliced(text, soleValueOf(text) ?? { from: at, to: at }, reference);
+}
+
 /** Whether a value is missing where the offset stands: after a colon, or inside a list. */
-function awaitsValue(text: string, offset: number): boolean {
+function awaitsValue(text: string, offset: number, path: JSONPath): boolean {
     const last = text.slice(0, offset).trimEnd().at(-1);
     const next = text.slice(offset).trimStart().at(0) ?? '';
+
+    if (boundaryAt(text, offset) !== offset) {
+        return false;
+    }
 
     if (last === ':') {
         return ['', ',', '}'].includes(next);
     }
 
-    const listed = typeof getLocation(text, offset).path.at(-1) === 'number';
+    const listed = typeof path.at(-1) === 'number';
 
     return listed && (last === '[' || last === ',') && [',', ']'].includes(next);
 }
 
-/** The object the offset stands inside, the innermost one; the whole document from outside. */
-function objectAt(root: Node, offset: number): Node {
-    let node = findNodeAtOffset(root, offset) ?? root;
-
-    while (node.parent !== undefined && (node.type !== 'object' || node.offset === offset)) {
-        node = node.parent;
-    }
-
-    return node;
+/** Whether a path is a value of what a discriminator maps to, which is a name alone. */
+function isMapped(path: JSONPath): boolean {
+    return path.at(-2) === 'mapping' && path.at(-3) === 'discriminator';
 }
 
-/** A field name for a model among schemas by name, free of those already there. */
-function fieldFor(taken: Node, name: string): string {
-    const used = new Set(
-        (taken.children ?? []).map((property): unknown => property.children?.[0]?.value),
-    );
-    const base = `${name.charAt(0).toLowerCase()}${name.slice(1)}`;
-    let field = base;
+/** The reference as the value that is missing at the offset, when one is. */
+function missingValue(text: string, offset: number, name: string): string | undefined {
+    const { path } = getLocation(text, offset);
 
-    for (let next = 2; used.has(field); next += 1) {
-        field = `${base}${String(next)}`;
+    if (!awaitsValue(text, offset, path)) {
+        return undefined;
     }
 
-    return field;
+    const at = { from: offset, to: offset };
+
+    if (isMapped(path)) {
+        return spliced(text, at, JSON.stringify(name));
+    }
+
+    return isData(path) ? undefined : spliced(text, at, `{ "$ref": ${JSON.stringify(name)} }`);
 }
 
-/** Where the `$ref` goes inside an object: in it, or in a new field when it names schemas. */
-function pathIn(object: Node, name: string): JSONPath {
-    const path = getNodePath(object);
-    const named = MAPS.has(String(path.at(-1))) && !MAPS.has(String(path.at(-2)));
+/** The reference written into an object or a list that is already there. */
+function inside(text: string, root: Node, offset: number, name: string): string {
+    if (root.type === 'array') {
+        const at = boundaryAt(text, offset);
 
-    return named ? [...path, fieldFor(object, name), '$ref'] : [...path, '$ref'];
+        return spliced(text, { from: at, to: at }, `{ "$ref": ${JSON.stringify(name)} }`);
+    }
+
+    const inner = findNodeAtOffset(root, offset) ?? root;
+    const path = refPathIn(objectAt(root, inner, offset), name);
+
+    return applyEdits(text, modify(text, path, name, WRITING));
 }
 
 /**
  * A schema text with a `$ref` to a name written where the offset says: over the name being
- * written, as the value that is missing, or into the object around. Nothing else of the text
- * is taken away.
+ * written, in place of a schema that is only `true`, `false` or a loose word, as the value that
+ * is missing, or into the schema object around. No token is ever cut in two.
  */
 export function withReferenceAt(text: string, offset: number, name: string): string {
     const reference = `{ "$ref": ${JSON.stringify(name)} }`;
-    const place = namePlaceAt(text, offset);
-    const root = parseTree(text);
 
     if (text.trim() === '') {
         return `{\n  "$ref": ${JSON.stringify(name)}\n}`;
     }
 
+    const place = namePlaceAt(text, offset);
+
     if (place !== undefined) {
-        return spliced(text, place.from, place.to, name);
+        return spliced(text, place, name);
     }
 
-    if (root?.type !== 'object' || awaitsValue(text, offset)) {
-        return spliced(text, offset, offset, reference);
+    const root = parseTree(text);
+    const given = booleanAt(root, offset);
+
+    if (given !== undefined) {
+        return spliced(text, given, reference);
     }
 
-    return applyEdits(text, modify(text, pathIn(objectAt(root, offset), name), name, WRITING));
+    if (root === undefined || (root.type !== 'object' && root.type !== 'array')) {
+        return looseValue(text, offset, reference);
+    }
+
+    return missingValue(text, offset, name) ?? inside(text, root, offset, name);
 }
