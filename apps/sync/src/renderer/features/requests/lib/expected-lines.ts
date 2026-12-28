@@ -12,18 +12,40 @@ export function expectedCookiesOf(example: RequestExample): readonly ExpectedPai
     return (example.cookies ?? []).map((cookie) => [cookie.name, cookie.value]);
 }
 
-/** The row each pair stands for, with what the next of its name already says of itself. */
+/** The first spare row that fits, which no other pair can take afterwards. */
+function taken(
+    spare: Set<ResponseHeader>,
+    fits: (row: ResponseHeader) => boolean,
+): ResponseHeader | undefined {
+    const found = [...spare].find(fits);
+
+    if (found !== undefined) {
+        spare.delete(found);
+    }
+
+    return found;
+}
+
+/**
+ * The row each pair stands for, with what it already says of itself, none taken twice: the one of
+ * its name and value, else the next of its name. A name being typed over matches neither, so with
+ * as many rows as before it takes the one still free in its place.
+ */
 function headersOf(
     pairs: readonly ExpectedPair[],
     kept: readonly ResponseHeader[],
 ): ResponseHeader[] {
-    const spare = [...kept];
+    const spare = new Set(kept);
+    const exact = pairs.map(([name, value]) =>
+        taken(spare, (row) => row.name === name && row.value === value),
+    );
+    const named = pairs.map(([name], at) => exact[at] ?? taken(spare, (row) => row.name === name));
+    const inPlace = pairs.length === kept.length;
 
-    return pairs.map(([name, value]) => {
-        const at = spare.findIndex((row) => row.name === name);
-        const known = at === -1 ? undefined : spare.splice(at, 1)[0];
+    return pairs.map(([name, value], at) => {
+        const placed = inPlace ? (named[at] ?? taken(spare, (row) => row === kept[at])) : named[at];
 
-        return { ...known, name, value };
+        return { ...placed, name, value };
     });
 }
 

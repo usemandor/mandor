@@ -44,6 +44,43 @@ describe('what an example declares, as pairs (expected-lines)', () => {
         ]);
     });
 
+    it('keeps what a header says of itself while its name is typed over', () => {
+        const total = { name: 'X-Total', value: '3', description: 'How many', schema: '{}' };
+        const trace = { name: 'X-Trace', value: 'a', description: 'Who asked' };
+        const example = { ...EXAMPLE, headers: [total, trace] };
+
+        expect(
+            withExpectedHeaders(example, [
+                ['X-Tota', '3'],
+                ['X-Trace', 'a'],
+            ]).headers,
+        ).toEqual([{ ...total, name: 'X-Tota' }, trace]);
+    });
+
+    it('keeps each header its own when the one between is removed', () => {
+        const rows = ['a', 'b', 'c'].map((name) => ({ name, value: '1', description: name }));
+        const written = withExpectedHeaders({ ...EXAMPLE, headers: rows }, [
+            ['a', '1'],
+            ['c', '1'],
+        ]);
+
+        expect(written.headers).toEqual([rows[0], rows[2]]);
+    });
+
+    it('tells two headers of one name apart', () => {
+        const first = { name: 'Set-Cookie', value: 'a=1', description: 'Session' };
+        const second = { name: 'Set-Cookie', value: 'b=2', description: 'Theme' };
+        const example = { ...EXAMPLE, headers: [first, second] };
+
+        expect(withExpectedHeaders(example, [['Set-Cookie', 'b=2']]).headers).toEqual([second]);
+        expect(
+            withExpectedHeaders(example, [
+                ['Set-Cooki', 'a=1'],
+                ['Set-Cookie', 'b=2'],
+            ]).headers,
+        ).toEqual([{ ...first, name: 'Set-Cooki' }, second]);
+    });
+
     it('keeps the attributes of a cookie under its name', () => {
         const example: RequestExample = {
             ...EXAMPLE,
