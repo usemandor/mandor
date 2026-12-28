@@ -13,6 +13,7 @@ import { z } from 'zod';
 
 import type { OutlineLoss } from './outline-kind.js';
 import { detailLossesOf, lostDetailsOf } from './unkept-details.js';
+import type { ModelSchemas } from './unkept-form-fields.js';
 import {
     scriptsLossesOf,
     type LevelNote,
@@ -107,7 +108,11 @@ function bodyLossOf(type: string, request: UnkeptOfRequest | undefined): Outline
     return request === undefined ? undefined : BODY_LOSSES.get(type)?.(request);
 }
 
-function requestLossesOf(item: CollectionItem, unkept: UnkeptLevels): (OutlineLoss | undefined)[] {
+function requestLossesOf(
+    item: CollectionItem,
+    unkept: UnkeptLevels,
+    models?: ModelSchemas,
+): (OutlineLoss | undefined)[] {
     const parts = requestPartsSchema.parse(sentBodyOf(item));
     const { settings, scripts } = parts;
     const { fields } = currentItemOf(item.kind, item.body);
@@ -120,7 +125,7 @@ function requestLossesOf(item: CollectionItem, unkept: UnkeptLevels): (OutlineLo
         ...(holdsSchemas(parts) ? [unkept.request?.schemas] : []),
         ...settingsLossOf(settings, unkept),
         ...scriptsLossesOf(scripts, unkept),
-        ...detailLossesOf(fields, lostDetailsOf(unkept.request)),
+        ...detailLossesOf(fields, lostDetailsOf(unkept.request), models),
     ];
 }
 
@@ -132,8 +137,12 @@ const LOSSES = new Map([
 ]);
 
 /** What the format loses of this item, the row's to say; the item still leaves. */
-export function itemNoteOf(item: CollectionItem, unkept: UnkeptLevels): LevelNote {
-    const losses = (LOSSES.get(item.kind)?.(item, unkept) ?? []).filter(
+export function itemNoteOf(
+    item: CollectionItem,
+    unkept: UnkeptLevels,
+    models: ModelSchemas = new Map(),
+): LevelNote {
+    const losses = (LOSSES.get(item.kind)?.(item, unkept, models) ?? []).filter(
         (loss) => loss !== undefined,
     );
 

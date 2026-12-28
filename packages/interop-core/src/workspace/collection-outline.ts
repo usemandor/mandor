@@ -11,6 +11,7 @@ import { childrenInOrder } from './children-in-order.js';
 import { collectionId, folderId, itemId } from './outline-ids.js';
 import { itemKindOf, type OutlineLoss, type UnwrittenKinds } from './outline-kind.js';
 import { barredFor, nodeOf, type OutlineNode } from './outline-node.js';
+import type { ModelSchemas } from './unkept-form-fields.js';
 import { itemNoteOf } from './unkept-of-item.js';
 import {
     collectionNoteOf,
@@ -30,6 +31,8 @@ export type OutlineRules = {
     unkept: UnkeptLevels;
     left: ReadonlyMap<string, OutlineLoss>;
     unnamed: ReadonlyMap<string, OutlineLoss>;
+    /** The models a schema may call by name; absent when none were read. */
+    models?: ModelSchemas | undefined;
 };
 
 /** The note of a row with one more loss, the one that depends on the rows before it. */
@@ -52,7 +55,7 @@ function itemNode(
             label: item.name,
             ...(mark === undefined ? {} : { mark }),
             ...directionBody(directionOfBody(item.body)),
-            ...noteWith(itemNoteOf(item, rules.unkept), rules.unnamed.get(id)),
+            ...noteWith(itemNoteOf(item, rules.unkept, rules.models), rules.unnamed.get(id)),
         },
         [],
         rules.unwritten,

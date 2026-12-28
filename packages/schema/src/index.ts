@@ -327,7 +327,11 @@ export { bodyAccept, GRAPHQL_RESPONSE_ACCEPT } from './request/body-accept.js';
 export { SEND_DEFAULT_HEADERS, withSendDefaults } from './request/send-default-headers.js';
 export { REQUEST_BODY_TYPES, type RequestBodyType } from './request/request-body-type.js';
 export { METHOD_PATTERN, STANDARD_METHODS } from './request/request-methods.js';
-export { KEY_VALUE_TYPES, type KeyValueMeta } from './request/request-line-meta.js';
+export {
+    KEY_VALUE_TYPES,
+    type KeyValueMeta,
+    keyValueMetaSchema,
+} from './request/request-line-meta.js';
 export { parseRequestItem } from './request/parse-request-item.js';
 export type {
     RequestExample,

@@ -120,9 +120,10 @@ function workspaceNodes(
     const saysAddress = environmentSaysAddressOf(data, requestsOfWorkspace(data));
     const left = leftOutRoutes(unkept.request?.routes, data.collections);
     const unnamed = unnamedRoutes(unkept.request?.routes, data.collections, left);
+    const models = new Map((data.models ?? []).map(({ name, schema }) => [name, schema]));
 
     return [
-        ...settingsNodes(data, { unwritten, unkept, left: NOTHING, unnamed: NOTHING }),
+        ...settingsNodes(data, { unwritten, unkept, left: NOTHING, unnamed: NOTHING, models }),
         ...data.connections.map((connection) =>
             nodeOf(
                 {
@@ -139,7 +140,7 @@ function workspaceNodes(
             environmentNode(environment, unwritten, unkept, saysAddress(environment)),
         ),
         ...data.collections.map((collection, index) =>
-            collectionNode(collection, index, { unwritten, unkept, left, unnamed }),
+            collectionNode(collection, index, { unwritten, unkept, left, unnamed, models }),
         ),
         ...docNodes(data.docs, { unwritten, loss: unkept.docs }),
     ];
