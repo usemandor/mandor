@@ -13,8 +13,12 @@ beforeAll(async () => {
 
 type Planned = { delay: number; kind: 'timeout' | 'micro' | 'promise' | 'interval' | 'cancelled' };
 
-/** Delays far enough apart that the real timers of Node cannot swap two of them. */
-const DELAYS = [0, 1, 30, 60];
+/**
+ * Delays far enough apart that the real timers of Node cannot swap two of them, nor any run of an
+ * interval. The clock of Windows moves in steps of 16 ms: three runs of an interval of none take
+ * 48, and two of 100 end by 232.
+ */
+const DELAYS = [0, 1, 100, 300];
 const KINDS = ['timeout', 'micro', 'promise', 'interval', 'cancelled'] as const;
 
 function randomPlan(length: number): Planned[] {
@@ -41,7 +45,7 @@ plan.forEach(({ delay, kind }, index) => {
             const id = setInterval(() => {
                 runs += 1;
                 write(label + ' run ' + runs);
-                if (runs === 3) {
+                if (runs === (delay > 1 ? 2 : 3)) {
                     clearInterval(id);
                 }
             }, delay);
@@ -50,7 +54,7 @@ plan.forEach(({ delay, kind }, index) => {
     };
     act[kind]();
 });
-await new Promise((done) => setTimeout(done, 400));
+await new Promise((done) => setTimeout(done, 1000));
 `;
 
 async function inNode(plan: Planned[]): Promise<string[]> {

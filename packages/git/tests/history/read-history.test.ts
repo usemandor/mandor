@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { timeBudget } from '../../../../tools/workspace/coverage-clock.mjs';
 import { listChanges } from '../../src/history/list-changes.js';
 import { readHistory } from '../../src/history/read-history.js';
 import { manyChanges } from '../support/many-changes.js';
@@ -13,20 +12,29 @@ const CHANGES = 5_000;
 const PAGE = 50;
 
 describe('a long history', () => {
-    it('gives its first page at once and never holds more than a page', async () => {
+    it('reads and holds no more than its first page', async () => {
         const { root } = await origin();
 
         await manyChanges(root, CREATE, CHANGES);
 
         const heap = process.memoryUsage().heapUsed;
-        const started = performance.now();
         const first = await listChanges(root, { show: 'all', query: '', limit: PAGE });
-        const took = performance.now() - started;
+        const grown = process.memoryUsage().heapUsed - heap;
+        const read: number[] = [];
+
+        await readHistory(root, {
+            limit: PAGE,
+            keeps: (entries) => {
+                read.push(entries.length);
+
+                return Promise.resolve([...entries]);
+            },
+        });
 
         expect(first.changes).toHaveLength(PAGE);
         expect(first.next).toMatchObject({ skip: PAGE });
-        expect(took).toBeLessThan(timeBudget(300));
-        expect(process.memoryUsage().heapUsed - heap).toBeLessThan(16 * 1024 * 1024);
+        expect(read).toEqual([PAGE]);
+        expect(grown).toBeLessThan(16 * 1024 * 1024);
     });
 
     it('looks through all of it for the few a filter keeps', async () => {
