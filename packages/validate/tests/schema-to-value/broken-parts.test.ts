@@ -8,7 +8,9 @@ beforeAll(async () => {
 });
 
 describe('a sample of a schema with a part nothing can judge', () => {
-    /** A recursive reference to itself overflows the checker, which then says nothing of the value. */
+    /**
+     * A recursive reference to itself overflows the checker, which then says nothing of the value.
+     */
     it('keeps what was drawn of a schema the checker fails on', () => {
         const loop = JSON.stringify({
             $schema: 'https://json-schema.org/draft/2019-09/schema',

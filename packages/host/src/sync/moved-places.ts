@@ -5,7 +5,9 @@ import { MODEL_SUFFIX } from '@mandor/schema';
 
 import { isFolderFile } from '../conflict/folder-files.js';
 
-/** A node of the collections, the docs or the models that one side took from one path to another. */
+/**
+ * A node of the collections, the docs or the models that one side took from one path to another.
+ */
 type Move = { from: string; to: string };
 
 /** A tree of a workspace whose nodes move: how deep its files start, and what one of them is. */
@@ -22,9 +24,9 @@ const TREES: ReadonlyMap<string, Tree> = new Map([
 const FOLDER_FILE_DEPTH = 5;
 
 /**
- * What a file of a tree is, wherever it lies: an item, a doc or a model is its file name and a folder is
- * the name of its directory, whichever of its two shapes the file has. Anything else is nobody
- * that moves.
+ * What a file of a tree is, wherever it lies: an item, a doc or a model is its file name and a
+ * folder is the name of its directory, whichever of its two shapes the file has. Anything else is
+ * nobody that moves.
  */
 function identityOf(path: string): string | null {
     const parts = path.split('/');
