@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { moveTreeNode } from '../../src/tree/move-tree-node.js';
-import { readTree } from '../../src/tree/read-tree.js';
+import { readFolderTree } from '../../src/tree/read-tree.js';
 import { treeFileNames } from '../../src/tree/tree-entries.js';
 import { createTreeFolder, deleteTreeFolder } from '../../src/tree/tree-folder.js';
 import { readTreeLevel } from '../../src/tree/tree-level.js';
@@ -57,7 +57,7 @@ describe('a tree of files a workspace keeps', () => {
         await moveTreeNode(space, { from: 'a.note', parent: 'sales' });
         await orderTreeLevel(space, '', ['sales', 'b.note']);
 
-        expect(await readTree(space)).toEqual([
+        expect(await readFolderTree(space)).toEqual([
             {
                 kind: 'folder',
                 path: 'sales',
@@ -80,7 +80,7 @@ describe('a tree of files a workspace keeps', () => {
         await note('sales/A.note');
 
         expect(treeFile(space, 'A.note')).toBe(join(treeDir(space), 'sales', 'A.note'));
-        expect(await readTree(space)).toContainEqual({
+        expect(await readFolderTree(space)).toContainEqual({
             kind: 'folder',
             path: 'sales',
             title: 'Sales',
@@ -101,7 +101,7 @@ describe('a tree of files a workspace keeps', () => {
         await note('sales/a.note');
         await deleteTreeFolder(space, 'sales');
 
-        expect(await readTree(space)).toEqual([]);
+        expect(await readFolderTree(space)).toEqual([]);
         expect(treePlaces(space, 'sales', 'notes.yaml')).toEqual([
             'workspaces/w1/notes/sales',
             'workspaces/w1/notes/notes.yaml',

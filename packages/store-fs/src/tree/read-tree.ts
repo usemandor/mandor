@@ -48,9 +48,7 @@ export async function levelNodes<Leaf extends TreeLeaf>(
 }
 
 /** Whether a node of a tree is one of its folders. */
-export function isFolderNode<Leaf extends TreeLeaf>(
-    node: TreeNode<Leaf>,
-): node is TreeFolderNode<Leaf> {
+function isFolderNode<Leaf extends TreeLeaf>(node: TreeNode<Leaf>): node is TreeFolderNode<Leaf> {
     return 'children' in node;
 }
 
@@ -93,7 +91,7 @@ function marked<Leaf extends TreeLeaf>(
 }
 
 /** The files of a tree with their folders, each level in its order. */
-export async function readTree<Leaf extends TreeLeaf>(
+export async function readFolderTree<Leaf extends TreeLeaf>(
     space: TreeSpace<Leaf>,
 ): Promise<TreeNode<Leaf>[]> {
     const nodes = await levelNodes(space, '');

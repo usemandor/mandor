@@ -1,5 +1,5 @@
 import { moveTreeNode, type TreeMove } from '../tree/move-tree-node.js';
-import { readTree } from '../tree/read-tree.js';
+import { readFolderTree } from '../tree/read-tree.js';
 import {
     createTreeFolder,
     deleteTreeFolder,
@@ -11,7 +11,7 @@ import { type ModelNode, modelsSpace } from './models-space.js';
 
 /** The models of a workspace with their folders, each level in its order. */
 export function readModelTree(root: string, workspaceId: string): Promise<ModelNode[]> {
-    return readTree(modelsSpace(root, workspaceId));
+    return readFolderTree(modelsSpace(root, workspaceId));
 }
 
 /** Makes an empty folder of models under `parent` and answers with the path it took. */
