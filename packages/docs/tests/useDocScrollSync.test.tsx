@@ -33,6 +33,7 @@ function sync(editor: CodeEditorHandle) {
 function editorAtLine(line: number): CodeEditorHandle {
     return {
         caret: () => 0,
+        placeCaret: vi.fn(),
         run: () => Promise.resolve(true),
         selectPointer: vi.fn(),
         showLine: vi.fn(),
