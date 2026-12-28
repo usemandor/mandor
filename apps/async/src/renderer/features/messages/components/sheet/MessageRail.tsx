@@ -1,5 +1,5 @@
 import { useMessages, useOffReasons } from '@mandor/i18n';
-import { useCalledSchema } from '@mandor/models';
+import { useCalledSchema, UseModelButton } from '@mandor/models';
 import { useLimitBytes } from '@mandor/prefs';
 import {
     EditorRailButton,
@@ -148,6 +148,13 @@ function SchemaTools({ editor, message, onEdit, resource }: ToolsProps) {
     return (
         <>
             <EditorRailRule />
+            <UseModelButton
+                caretOf={() => editor.current?.caret() ?? 0}
+                onChange={(next) => {
+                    onEdit({ schema: next });
+                }}
+                text={schema}
+            />
             <FormatButton editor={editor} off={offWhenBlank(schema, off.format)} />
             <SchemaFromBody editor={editor} message={message} onEdit={onEdit} resource={resource} />
         </>

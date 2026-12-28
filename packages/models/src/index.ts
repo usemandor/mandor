@@ -1,6 +1,7 @@
 // The only barrel of the package. It states what an app may reach and nothing else: inside,
 // every module imports the file that defines the symbol.
 
+export { UseModelButton } from './components/picker/UseModelButton.js';
 export { ModelsSection } from './components/sidebar/ModelsSection.js';
 export { WorkspaceModels } from './components/workspace/WorkspaceModels.js';
 export { useCalledSchema } from './hooks/useCalledSchema.js';

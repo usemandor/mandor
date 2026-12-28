@@ -1,5 +1,5 @@
 import { useMessages, useOffReasons, useSchemaWords } from '@mandor/i18n';
-import { useModelReferences } from '@mandor/models';
+import { useModelReferences, UseModelButton } from '@mandor/models';
 import type { MessagePayloadType } from '@mandor/schema';
 import {
     applyGeneratedSchema,
@@ -7,8 +7,14 @@ import {
     schemaOfDraft,
     type TemplateIssue,
 } from '@mandor/validate';
-import { SchemaPane, useDraftState, useToast, type EditorOptions } from '@mandor/ui';
-import type { PropsWithChildren } from 'react';
+import {
+    SchemaPane,
+    useDraftState,
+    useToast,
+    type EditorOptions,
+    type SchemaPaneHandle,
+} from '@mandor/ui';
+import { useRef, type PropsWithChildren } from 'react';
 
 import type { ComposerEvent } from '../../../../events/composer-events-store.js';
 
@@ -53,6 +59,7 @@ export function ConnectionSchema({
     const off = useOffReasons();
     const read = useDraftState(payloadState, payload, documentKey);
     const options = useModelReferences(OPTIONS);
+    const pane = useRef<SchemaPaneHandle>(null);
 
     function onGenerateClick(): void {
         applyGeneratedSchema({
@@ -82,7 +89,13 @@ export function ConnectionSchema({
             generateOff={off.payload[read]}
             onGenerate={event === undefined || payloadType !== 'json' ? undefined : onGenerateClick}
             options={options}
+            ref={pane}
         >
+            <UseModelButton
+                caretOf={() => pane.current?.editor?.caret() ?? 0}
+                onChange={onSchemaChange}
+                text={schema}
+            />
             {children}
         </SchemaPane>
     );

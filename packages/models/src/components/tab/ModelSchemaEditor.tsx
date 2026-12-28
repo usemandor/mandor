@@ -15,6 +15,7 @@ import { useMemo, useRef } from 'react';
 
 import { useModelReferences } from '../../hooks/useModelReferences.js';
 import { useModelText } from '../../hooks/useModelText.js';
+import { UseModelButton } from '../picker/UseModelButton.js';
 
 const OPTIONS: EditorOptions = { lineNumbers: 'on', wordWrap: 'on' };
 
@@ -53,6 +54,11 @@ export function ModelSchemaEditor() {
                     value={text.schema}
                 />
                 <EditorRail label={rail}>
+                    <UseModelButton
+                        caretOf={() => editor.current?.caret() ?? 0}
+                        onChange={onChange}
+                        text={text.schema}
+                    />
                     <EditorRailButton
                         icon="format"
                         label={format}

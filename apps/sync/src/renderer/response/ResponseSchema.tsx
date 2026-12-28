@@ -1,7 +1,13 @@
 import { useMessages, useSchemaWords } from '@mandor/i18n';
-import { useModelReferences } from '@mandor/models';
+import { useModelReferences, UseModelButton } from '@mandor/models';
 import type { SchemaIssue } from '@mandor/validate';
-import { EditorRailPalette, SchemaPane, type EditorOptions } from '@mandor/ui';
+import {
+    EditorRailPalette,
+    SchemaPane,
+    type EditorOptions,
+    type SchemaPaneHandle,
+} from '@mandor/ui';
+import { useRef } from 'react';
 
 import { useUncheckedNote } from './hooks/useUncheckedNote.js';
 import { SchemaNote } from './SchemaNote.js';
@@ -104,6 +110,7 @@ export function ResponseSchema({
     const schemaWords = useSchemaWords();
     const unchecked = useUncheckedNote({ incomplete, unapplied, unread });
     const options = useModelReferences(OPTIONS);
+    const pane = useRef<SchemaPaneHandle>(null);
 
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="response-schema">
@@ -123,7 +130,13 @@ export function ResponseSchema({
                 generateOff={generateOff}
                 onGenerate={onGenerate}
                 options={options}
+                ref={pane}
             >
+                <UseModelButton
+                    caretOf={() => pane.current?.editor?.caret() ?? 0}
+                    onChange={onChange}
+                    text={text}
+                />
                 <ExampleChoice chosen={chosen} examples={examples} onChoose={onChoose} />
             </SchemaPane>
         </div>

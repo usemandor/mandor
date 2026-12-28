@@ -67,6 +67,39 @@ describe('the floating surface primitives', () => {
         );
     });
 
+    it('opens beside a button of a rail, on the side asked for', async () => {
+        render(
+            <Popover open>
+                <PopoverPanel label="Modelos" shape="list" side="left">
+                    Money
+                </PopoverPanel>
+            </Popover>,
+        );
+
+        const panel = await screen.findByRole('dialog', { name: 'Modelos' });
+
+        expect(panel).toHaveAttribute('data-side', 'left');
+        expect(panel).toHaveClass('w-100');
+    });
+
+    it('stays open when Escape was spent inside it', async () => {
+        const onEscape = vi.fn(() => true);
+        const onOpenChange = vi.fn();
+
+        render(
+            <Popover onOpenChange={onOpenChange} open>
+                <PopoverPanel label="Modelos" onEscape={onEscape}>
+                    <Button>Nombre</Button>
+                </PopoverPanel>
+            </Popover>,
+        );
+
+        fireEvent.keyDown(await screen.findByRole('button', { name: 'Nombre' }), { key: 'Escape' });
+
+        expect(onEscape).toHaveBeenCalled();
+        expect(onOpenChange).not.toHaveBeenCalled();
+    });
+
     it('is as wide as a floating notice when it holds the record of them', async () => {
         render(
             <Popover open>

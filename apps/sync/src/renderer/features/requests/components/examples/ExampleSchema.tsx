@@ -1,5 +1,5 @@
 import { useMessages, useSchemaWords } from '@mandor/i18n';
-import { useModelReferences } from '@mandor/models';
+import { useModelReferences, UseModelButton } from '@mandor/models';
 import {
     Button,
     CodeEditor,
@@ -123,6 +123,11 @@ export function ExampleSchema({
                         value={text}
                     />
                     <EditorRail label={schemaWords.pane.rail}>
+                        <UseModelButton
+                            caretOf={() => editor.current?.caret() ?? 0}
+                            onChange={onChange}
+                            text={text}
+                        />
                         <EditorRailButton
                             icon="format"
                             label={schemaWords.pane.format}

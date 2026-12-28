@@ -85,6 +85,25 @@ describe('the inline name in place of a row name', () => {
         expect(onCancel).not.toHaveBeenCalled();
     });
 
+    it('takes nothing on leaving when the caller says what leaving means', () => {
+        const onCommit = vi.fn(() => true);
+        const onLeave = vi.fn();
+
+        render(
+            <InlineNameInput
+                label="Nombre"
+                value="gateway"
+                onCancel={vi.fn()}
+                onCommit={onCommit}
+                onLeave={onLeave}
+            />,
+        );
+        fireEvent.blur(screen.getByRole('textbox', { name: 'Nombre' }));
+
+        expect(onLeave).toHaveBeenCalledOnce();
+        expect(onCommit).not.toHaveBeenCalled();
+    });
+
     /** A field nobody filled, or filled with a name the row refuses, does not stay behind. */
     it('lets go when the focus leaves it empty or refused', () => {
         const onCancel = vi.fn();

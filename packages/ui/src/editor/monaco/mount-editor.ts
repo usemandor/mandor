@@ -37,6 +37,8 @@ export type EditorView = {
 
 /** One editor on the page, for whoever mounted it to talk to. */
 export type MountedEditor = {
+    /** The offset of the text the caret stands at; 0 while nobody has placed it. */
+    caret: () => number;
     dispose: () => void;
     getValue: () => string;
     run: (id: EditorCommandId) => Promise<boolean>;
@@ -203,6 +205,7 @@ export function mountEditor(
     }
 
     return {
+        caret: () => mounted.model.getOffsetAt(shown.getPosition() ?? { column: 1, lineNumber: 1 }),
         dispose: () => {
             if (memory !== null) {
                 leaveBehind(shown, mounted, memory);

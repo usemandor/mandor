@@ -178,6 +178,29 @@ describe('the code editor of the app', () => {
         expect(shown.selected()).toBe('"two"');
     });
 
+    it('says where the caret stands, for whoever holds it', async () => {
+        const handle = createRef<CodeEditorHandle>();
+
+        render(
+            <CodeEditor
+                labels={LABELS}
+                language="jsonc"
+                modelKey="payload"
+                ref={handle}
+                value={'{"a": 1}'}
+            />,
+        );
+        await editorAt(0);
+
+        expect(handle.current?.caret()).toBe(0);
+
+        act(() => {
+            handle.current?.selectPointer('/a');
+        });
+
+        expect(handle.current?.caret()).toBe(7);
+    });
+
     it('lets its editor go when it leaves', async () => {
         const { unmount } = render(editorOf());
 

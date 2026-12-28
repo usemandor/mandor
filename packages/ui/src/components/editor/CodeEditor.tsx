@@ -30,6 +30,8 @@ type CodeEditorProps = {
 
 /** What a holder runs on its editor from a button of its own. A run never fails; it says `false`. */
 export type CodeEditorHandle = {
+    /** Where the caret stands in the text, and 0 while there is no view to ask. */
+    caret: () => number;
     run: (id: EditorCommandId) => Promise<boolean>;
     /**
      * Selects the value a JSON Pointer names in the text and brings it into view. A pointer that
@@ -85,6 +87,7 @@ export function CodeEditor({
         editor.current?.run(id) ?? Promise.resolve(false);
 
     useImperativeHandle(ref, () => ({
+        caret: () => editor.current?.caret() ?? 0,
         run,
         selectPointer: (pointer: string) => {
             const mounted = editor.current;

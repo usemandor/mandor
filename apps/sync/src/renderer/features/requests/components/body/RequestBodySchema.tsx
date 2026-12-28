@@ -1,8 +1,9 @@
 import { useMessages, useSchemaWords } from '@mandor/i18n';
-import { useModelReferences } from '@mandor/models';
+import { useModelReferences, UseModelButton } from '@mandor/models';
 import type { RequestBody } from '@mandor/schema';
-import { SchemaPane, type EditorOptions } from '@mandor/ui';
+import { SchemaPane, type EditorOptions, type SchemaPaneHandle } from '@mandor/ui';
 import type { TemplateIssue } from '@mandor/validate';
+import { useRef } from 'react';
 
 import type { Generation } from '../../hooks/useBodySchemaGeneration.js';
 
@@ -35,6 +36,7 @@ export function RequestBodySchema({
     const labels = useMessages('requests');
     const schemaWords = useSchemaWords();
     const options = useModelReferences(OPTIONS);
+    const pane = useRef<SchemaPaneHandle>(null);
 
     return (
         <SchemaPane
@@ -55,6 +57,13 @@ export function RequestBodySchema({
             generateOff={generation?.off}
             onGenerate={generation?.run}
             options={options}
-        />
+            ref={pane}
+        >
+            <UseModelButton
+                caretOf={() => pane.current?.editor?.caret() ?? 0}
+                onChange={onSchemaChange}
+                text={schema}
+            />
+        </SchemaPane>
     );
 }
