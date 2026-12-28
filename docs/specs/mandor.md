@@ -391,14 +391,26 @@ test falla si pierde algo sin declararlo.
   una imagen `mandor://` deja sus palabras y pierde la dirección. Se edita el texto por la posición
   de cada nodo: lo que nadie cambia sale como se escribió. Al importar vuelve como descripción de
   la colección, no como docs.
-- **Schemas de OpenAPI y AsyncAPI al importar.** El schema guardado resuelve solo: un modelo que se
-  contiene, o demasiado grande para escribirlo donde se cita, va una vez en sus `$defs`, sin pisar
-  otro de su nombre. En AsyncAPI igual en el payload, los headers y la key de Kafka: esas
-  referencias no llegan al parser, que recorre cada camino, y en ese documento no corren sus reglas
-  sobre ejemplos y valores por defecto de los schemas. Un payload o unos headers
-  escritos con `schemaFormat` en JSON Schema (los de AsyncAPI y `application/schema+json|yaml`) se
-  guardan como su schema, con los límites de draft-04 como números, y salen sin `schemaFormat`; en
-  otro lenguaje (Avro, Protobuf) van enteros, con su `schemaFormat` alrededor también si vienen de 2.x.
+- **Modelos al importar** (OpenAPI y AsyncAPI). Cada schema de `components` entra una vez como
+  modelo del workspace, en el orden del documento y sin carpeta, y quien lo usaba lo llama por su
+  nombre (`{"$ref": "Pedido"}`): bodies, respuestas, parámetros, headers, key de Kafka, mensajes y
+  otros modelos, ciclos incluidos. Un nombre que ya está con el mismo contenido, comparado como
+  JSON, se reutiliza; con otro, el que llega se llama `Nombre-2` y sus referencias lo siguen,
+  también entre los documentos de una tanda. Un nombre que Mandor no admite se ajusta y conserva
+  sus usos. Un puntero desde fuera hacia dentro de un modelo, y lo que no es de `components`, va en
+  los `$defs` del schema que lo usa. Un modelo no guarda de qué documento vino: reimportar no lo
+  pisa ni lo quita, y si cambió entra otro. Deshacer la importación desde «Cambios» quita los que
+  trajo y no los que estaban. En AsyncAPI las referencias a `components` no llegan al parser, que
+  recorre cada camino, y en ese documento no corren sus reglas sobre ejemplos y valores por defecto
+  de los schemas. Un payload o unos headers escritos con `schemaFormat` en JSON Schema (los de
+  AsyncAPI y `application/schema+json|yaml`) se guardan como su schema, con los límites de draft-04
+  como números, y salen sin `schemaFormat`; en otro lenguaje (Avro, Protobuf) van enteros, con su
+  `schemaFormat` alrededor también si vienen de 2.x.
+- **Modelos al exportar.** El workspace entero lleva todos; una colección, carpeta o request, los
+  que alcanza, también con `mandor export`. En OpenAPI y AsyncAPI vuelven a `components.schemas`
+  con su nombre y `$ref` de verdad, sin copias; un `$ref` sin modelo sale como está escrito y no
+  impide exportar. Postman, Insomnia, Bruno y HAR no escriben schemas, y los tres primeros lo
+  avisan.
 - **Servidores de OpenAPI.** Salen de la url de cada request, no de un nombre fijo: con lo que
   empieza (`{{baseUrl}}`, un host escrito) hay un server por cada entorno marcado que le da valor.
   Si varios comienzos conviven, `{{baseUrl}}` va en la raíz y los demás en su operación. Lo escrito
@@ -450,8 +462,8 @@ test falla si pierde algo sin declararlo.
   `operationId`; sin el primero vale su nombre, salvo que sea la ruta, y sin el segundo sale uno del
   método y la ruta, único en el documento, que al importar no se guarda. Un body que solo es JSON al
   resolver sus variables sale como texto y se dice. El archivo es JSON si se llama `.json`.
-- **Contrato de OpenAPI.** Un modelo de título repetido, y cada `$defs`, sale una vez en
-  `components/schemas`; dos distintos con un título llevan `Order` y `Order2`. Las respuestas llevan las
+- **Contrato de OpenAPI.** Los modelos del workspace son los primeros `components/schemas`, cada
+  uno con su nombre. Un modelo de título repetido, y cada `$defs`, sale una vez allí; dos distintos con un título llevan `Order` y `Order2`. Las respuestas llevan las
   cabeceras de sus ejemplos, salvo las de una sola transmisión (`Date`, `Connection`,
   `Content-Length`…), que la ventana avisa; un 204 no lleva `content`. El nombre que la app pone a un
   ejemplo no describe su respuesta. El nombre de un
@@ -508,7 +520,9 @@ test falla si pierde algo sin declararlo.
   archivo que un tercero copia) y `conformance/` (archivos válidos e inválidos y `cases.json`,
   que dice de cada uno si es válido y dónde empieza su primer problema). Un test corre el corpus
   por `parseMandorDocument` y por Ajv sobre el JSON Schema: si no dan el mismo veredicto, se
-  arregla el esquema zod, no el caso.
+  arregla el esquema zod, no el caso. La 1.4.0 añade los modelos con sus carpetas y su orden; un
+  archivo 1.3.0 se lee igual. Una selección lleva los que alcanza, y los fijados, que son de cada
+  persona, no viajan.
 - Cada app tiene su e2e `mandor-round-trip`: siembra la muestra completa, la exporta desde el
   diálogo, la importa en un workspace nuevo y compara las carpetas de los dos en disco, archivo a
   archivo, con los nombres que ve el usuario en vez de los ids que cada importación acuña. Lo que
