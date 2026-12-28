@@ -1,3 +1,6 @@
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { createModel } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -191,5 +194,42 @@ describe('a script of a request that checks an answer against a model', () => {
                 ],
             },
         });
+    });
+});
+
+describe('the models of the scripts of a run', () => {
+    const checks = {
+        url: '{{baseUrl}}/echo',
+        scripts: {
+            onResponse: {
+                source: 'mandor.test("shape", () => mandor.response.to.have.jsonSchema({ $ref: "Echo" }));',
+            },
+        },
+    };
+
+    it('are read once, so every request of it is judged by the same', async () => {
+        const { root } = fixture.server;
+
+        await createModel(root, WORKSPACE, { name: 'Echo', schema: '{"required":["total"]}' });
+        await fixture.request('orders/kept', checks);
+        await fixture.request('orders/broken', checks);
+        let arrived = 0;
+
+        fixture.onArrive(() => {
+            arrived += 1;
+
+            // Between the two requests the model stops asking for anything.
+            if (arrived === 2) {
+                const file = join(root, 'workspaces', WORKSPACE, 'models', 'Echo.model.yaml');
+
+                writeFileSync(file, 'schema: "{}"\n');
+            }
+        });
+
+        const run = await fixture.run({ path: 'orders' });
+        const failed = { tests: [{ name: 'shape', passed: false }] };
+
+        expect(run).toMatchObject({ ok: true, value: { steps: [failed, failed] } });
+        expect(arrived).toBe(2);
     });
 });

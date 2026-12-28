@@ -97,7 +97,8 @@ async function sentOf(run: RequestRun, source: RequestSource, sendId: string): P
         await run.deps.afterSend?.(event);
     };
 
-    const answer = await sendItem({ ...run.deps, afterSend }, run.place, input, run.signal);
+    const deps = { ...run.deps, afterSend, modelsOwner: run };
+    const answer = await sendItem(deps, run.place, input, run.signal);
 
     await run.deps.inFlight.settled(
         await scriptPlaceOf(run.place, input),

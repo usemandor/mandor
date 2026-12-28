@@ -1,10 +1,10 @@
 import { type RequestSendRequest, type Result, type SendResult, success } from '@mandor/ipc';
 import { declaredTypeOf, httpSendOf, type HttpResponse } from '@mandor/schema';
-import { readModelSchemas } from '@mandor/store-fs';
 
 import type { OAuthAccess } from '../auth/oauth/token-for.js';
 import type { CookieJars } from '../cookies/cookie-jars.js';
 import type { EnvironmentPlace } from '../environment/environment-scope.js';
+import { modelsReadOnce } from '../named-model/run-models.js';
 import { bodyHold, type BodyHold } from './body-holds.js';
 import { dispatchItem } from './dispatch-item.js';
 import { failureOfSend, withCutResponse } from './failure-of-send.js';
@@ -41,6 +41,8 @@ export type SendItemDeps = SendScripts & {
      * its history names them. A run that keeps no history hands its own, and drops it at the end.
      */
     bodiesRoot?: string | undefined;
+    /** What the models its scripts call are read once for: a run; absent, this one send. */
+    modelsOwner?: object | undefined;
 };
 
 /**
@@ -186,7 +188,7 @@ async function sendWithScripts(
         place: at,
         generation: deps.scriptVariables.generation(at),
         signal: trace.signal,
-        models: () => readModelSchemas(place.root, input.workspaceId),
+        models: () => modelsReadOnce(deps.modelsOwner ?? trace, place.root, input.workspaceId),
     };
     const before = await scriptsBeforeSend(deps, place, input, run);
     const phase = { sendId: input.sendId, phase: 'before' } as const;

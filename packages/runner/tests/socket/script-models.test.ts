@@ -5,7 +5,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { createModel, createWorkspace, writeRepoTree } from '@mandor/store-fs';
+import { createModel, createWorkspace, writeModel, writeRepoTree } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { scriptsBeforeConnect } from '../../src/socket/before-connect.js';
@@ -95,5 +95,36 @@ describe('a script of a socket that calls a model', () => {
         );
 
         expect(note?.error?.message).toContain('rank');
+    });
+
+    it('judges every run of a socket by the models of its first one', async () => {
+        const socket: OpenedSocket = {
+            environmentId: null,
+            transport: 'websocket',
+            workspaceId: 'payments',
+            scripts: { onConnect: { source: checking() } },
+            secretsOff: null,
+            place: place(),
+        };
+        const run = () =>
+            runConnectionEvent(
+                {
+                    ...approvedScripts(),
+                    opened: new Map([['echo', socket]]),
+                    send: () => Promise.resolve(),
+                },
+                {
+                    connectionId: 'echo',
+                    socket,
+                    event: 'onConnect',
+                    rate: newSendRate(),
+                    signal: new AbortController().signal,
+                },
+            );
+
+        await run();
+        await writeModel(root, 'payments', 'Hero', { schema: '{}' });
+
+        expect((await run())?.error?.message).toContain('rank');
     });
 });

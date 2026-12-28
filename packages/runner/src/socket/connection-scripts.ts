@@ -1,4 +1,5 @@
 import { environmentScope, variableScopeOf } from '../environment/environment-scope.js';
+import { modelsReadOnce } from '../named-model/run-models.js';
 import type { ChainResult } from '../script/chain-output.js';
 import { chainSenderOf } from '../script/chain-sender.js';
 import { type ChainSnapshot, runChain } from '../script/run-chain.js';
@@ -8,7 +9,6 @@ import { signingScopeOf } from '../script/signing-scope.js';
 import { answerRedactor } from '../secret/redact-message.js';
 import { scriptNotice, type ChainLog, type ConnectionTransport } from '@mandor/schema';
 import { SCRIPT_LIMITS } from '@mandor/script';
-import { readModelSchemas } from '@mandor/store-fs';
 import { resolveText } from '@mandor/vars';
 
 import type { ConnectionScriptDeps } from './before-connect.js';
@@ -174,7 +174,8 @@ async function runEvent(deps: EventRunDeps, run: EventRun, source: string): Prom
             place: at,
             secretNames: scope.secretNames,
             signing: (set) => signingScopeOf(scope, set),
-            models: () => readModelSchemas(socket.place.root, socket.workspaceId),
+            // Those of the first script that asks, as the scripts are those it opened with.
+            models: () => modelsReadOnce(socket, socket.place.root, socket.workspaceId),
             send: SENDS_REQUESTS[run.event] ? chainSenderOf(deps) : undefined,
         },
         { ...deps.scripts, variables: deps.scriptVariables, logger: deps.logger },
