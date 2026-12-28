@@ -19,6 +19,6 @@
         "@types/react": "19.3.4",
         "@vscode/codicons": "0.0.46-24",
         "prettier": "3.10.3",
-        "sax": "1.6.1"
+        "sax": "2.0.0"
     }
 }

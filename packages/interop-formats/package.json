@@ -16,15 +16,15 @@
         "@mandor/interop-core": "0.0.0",
         "@mandor/schema": "0.0.0",
         "@mandor/validate": "0.0.0",
-        "@readme/openapi-parser": "12.0.0",
-        "@scalar/openapi-upgrader": "0.5.7",
+        "@readme/openapi-parser": "12.0.2",
+        "@scalar/openapi-upgrader": "0.5.10",
         "@usebruno/lang": "0.42.0",
-        "openapi-sampler": "1.7.12",
+        "openapi-sampler": "1.8.0",
         "yaml": "2.9.1",
         "zod": "4.6.7"
     },
     "devDependencies": {
-        "@opencollection/types": "0.16.0",
+        "@opencollection/types": "0.16.1",
         "@types/node": "26.6.12",
         "ajv": "8.20.0"
     }
