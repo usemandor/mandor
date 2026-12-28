@@ -1,5 +1,5 @@
 import type { ActivityRecord } from '@mandor/ipc';
-import { calledSchema } from '@mandor/models';
+import { calledSchema, withoutModels } from '@mandor/models';
 import { inboundAddressOf, SOCKETIO_MESSAGE_ITEM_KIND } from '@mandor/schema';
 import { shellStore } from '@mandor/shell';
 import {
@@ -32,9 +32,53 @@ export function inboundVerdictOf(entry: { id: string }): InboundVerdict | undefi
 }
 
 /**
+ * The schema the channel or event of a frame promises it, or nothing for a frame that pairs with
+ * no item, or with one that has none.
+ */
+async function promisedSchema(record: ActivityRecord): Promise<string | undefined> {
+    const schemas = inboundSchemas();
+    const asked = inboundAddressOf(record);
+
+    if (schemas === undefined || asked === null) {
+        return undefined;
+    }
+
+    const named = asked.kind === SOCKETIO_MESSAGE_ITEM_KIND;
+    const schema = await schemas.schemaForChannel(asked.channel, named);
+
+    return schema?.trim() === '' ? undefined : schema;
+}
+
+/** A frame set against its schema, and whether that may be kept as what is said of it. */
+async function judged(
+    workspaceId: string,
+    record: ActivityRecord,
+): Promise<{ verdict: InboundVerdict; final: boolean }> {
+    const schema = await promisedSchema(record);
+
+    if (schema === undefined) {
+        return { verdict: NOTHING_JUDGED, final: true };
+    }
+
+    const [called] = await Promise.all([calledSchema(workspaceId, schema), loadSchemaChecker()]);
+
+    // Without its models a frame says which were not checked, and is judged again when asked.
+    if (called === undefined) {
+        const { unchecked } = withoutModels(schema);
+
+        return { verdict: { issues: [], unchecked }, final: false };
+    }
+
+    const issues = validateTemplateText(called.text, record.data);
+
+    return { verdict: { issues, unchecked: called.unchecked }, final: true };
+}
+
+/**
  * What the schema judge says of one inbound frame, judged once and remembered. The verdict the
  * row shows and the one the schema mark of the filter reads come from here, so a frame is
- * judged once no matter who asked first.
+ * judged once no matter who asked first. A frame whose workspace was left while it was judged
+ * keeps nothing: what it was set against may be another's.
  */
 export async function judgeInbound(
     entry: { id: string },
@@ -46,30 +90,12 @@ export async function judgeInbound(
         return kept;
     }
 
-    const schemas = inboundSchemas();
-    const asked = inboundAddressOf(record);
-
-    if (schemas === undefined || asked === null) {
-        VERDICTS.set(entry, NOTHING_JUDGED);
-
-        return NOTHING_JUDGED;
-    }
-
-    const named = asked.kind === SOCKETIO_MESSAGE_ITEM_KIND;
-    const schema = await schemas.schemaForChannel(asked.channel, named);
-
-    if (schema === undefined || schema.trim() === '') {
-        VERDICTS.set(entry, NOTHING_JUDGED);
-
-        return NOTHING_JUDGED;
-    }
-
     const workspaceId = shellStore.getState().activeWorkspaceId ?? '';
-    const [judged] = await Promise.all([calledSchema(workspaceId, schema), loadSchemaChecker()]);
-    const issues = validateTemplateText(judged.text, record.data);
-    const verdict = { issues, unchecked: judged.unchecked };
+    const { verdict, final } = await judged(workspaceId, record);
 
-    VERDICTS.set(entry, verdict);
+    if (final && (shellStore.getState().activeWorkspaceId ?? '') === workspaceId) {
+        VERDICTS.set(entry, verdict);
+    }
 
     return verdict;
 }

@@ -1,7 +1,7 @@
 // What a schema that calls a model by name reads as: `useCalledSchema`, `calledSchema` and what
-// `useModelNote` says of the models neither could judge by.
+// `useModelNote` says of the models neither could judge by (`withoutModels` when none is read).
 
-import { success } from '@mandor/ipc';
+import { failure, success } from '@mandor/ipc';
 import { bridge } from '@mandor/shell';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -104,7 +104,7 @@ describe('the same outside a component (calledSchema)', () => {
         ]);
         const later = await calledSchema('events', CALLING);
 
-        expect(one.text).toContain('"required":["lines"]');
+        expect(one?.text).toContain('"required":["lines"]');
         expect(other).toEqual(one);
         expect(later).toEqual(one);
         expect(read).toHaveBeenCalledTimes(1);
@@ -118,5 +118,11 @@ describe('the same outside a component (calledSchema)', () => {
             unchecked: [],
         });
         expect(read).not.toHaveBeenCalled();
+    });
+
+    it('gives nothing to judge by while the models cannot be read', async () => {
+        vi.spyOn(bridge.model, 'schemas').mockResolvedValue(failure('fs-read', 'no'));
+
+        await expect(calledSchema('events', CALLING)).resolves.toBeUndefined();
     });
 });

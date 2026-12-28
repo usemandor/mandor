@@ -1,4 +1,4 @@
-import { success } from '@mandor/ipc';
+import { failure, success } from '@mandor/ipc';
 import { bridge, shellStore } from '@mandor/shell';
 import { loadSchemaChecker } from '@mandor/validate';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -160,6 +160,34 @@ describe('judging the frames that arrive', () => {
             const verdict = await judgeInbound({ id: 'missing' }, recordOf(RIGHT));
 
             expect(verdict.unchecked).toEqual([{ name: 'Order', why: 'missing' }]);
+        });
+
+        it('keeps nothing of a frame judged while the models could not be read', async () => {
+            const entry = { id: 'unread' };
+
+            vi.spyOn(bridge.model, 'schemas').mockResolvedValue(failure('fs-read', 'no'));
+            expect(await judgeInbound(entry, recordOf(WRONG))).toEqual({
+                issues: [],
+                unchecked: [{ name: 'Order', why: 'unreadable' }],
+            });
+            expect(inboundVerdictOf(entry)).toBeUndefined();
+
+            diskHolds(SCHEMA);
+
+            expect((await judgeInbound(entry, recordOf(WRONG))).issues).toHaveLength(1);
+        });
+
+        it('keeps nothing of a frame whose workspace was left while it was judged', async () => {
+            const entry = { id: 'left' };
+
+            diskHolds(SCHEMA);
+
+            const judging = judgeInbound(entry, recordOf(WRONG));
+
+            shellStore.setState({ activeWorkspaceId: 'another' });
+            await judging;
+
+            expect(inboundVerdictOf(entry)).toBeUndefined();
         });
     });
 });

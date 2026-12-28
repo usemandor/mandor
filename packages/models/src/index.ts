@@ -12,6 +12,7 @@ export { useModelReferences } from './hooks/useModelReferences.js';
 export { useModelSchemas } from './hooks/useModelSchemas.js';
 export { calledSchema } from './lib/called-schema.js';
 export { openModel, type OpenModelOptions } from './lib/open-model.js';
+export { withoutModels } from './lib/without-models.js';
 export { workspaceModelEntries } from './lib/workspace-model-entries.js';
 export { ModelTabKind } from './ModelTabKind.js';
 export type { ItemUse } from './model-use-actions.js';
