@@ -15,7 +15,7 @@ import { changeCollectionFolders, COLLECTION_TREE } from './collection-folders.j
 
 import { moveItemTabs } from './move-item-tabs.js';
 import type { TreeStep } from './tree-writes.js';
-import { writeAhead } from './write-ahead.js';
+import { writeTreeAhead } from './write-ahead.js';
 
 /**
  * Puts nodes where a drag or a keypress left them, all at once on screen and one after another
@@ -37,7 +37,7 @@ export async function placeCollectionNodes(
     followSelection(selected, asked);
     followFolders(workspaceId, asked);
 
-    if (!(await writeAhead(workspaceId, steps))) {
+    if (!(await writeTreeAhead(workspaceId, steps))) {
         followSelection(selected, moved);
         changeCollectionFolders(workspaceId, (open) => refusedFolders(open, held, moved));
     }

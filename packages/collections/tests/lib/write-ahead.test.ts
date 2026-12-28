@@ -10,7 +10,7 @@ import { placeCollectionNodes } from '../../src/lib/place-collection-nodes.js';
 import { removeCollectionNodes } from '../../src/lib/remove-collection-nodes.js';
 import { renameCollectionNode } from '../../src/lib/rename-collection-node.js';
 import { siblingNames } from '../../src/lib/sibling-names.js';
-import { writeAhead } from '../../src/lib/write-ahead.js';
+import { writeTreeAhead } from '../../src/lib/write-ahead.js';
 import { treeOnDisk } from '../support/tree-on-disk.js';
 import { TWO_FOLDERS } from '../support/two-folders.js';
 
@@ -78,7 +78,7 @@ afterEach(() => {
     shellStore.getState().reset();
 });
 
-describe('a change of the tree painted before main answers (writeAhead)', () => {
+describe('a change of the tree painted before main answers (writeTreeAhead)', () => {
     it('paints five clicks at once, each under a name and an id of its own', async () => {
         const main = heldMain();
         const clicks = Array.from({ length: 5 }, () => createCollectionNode(WORKSPACE, FOLDER));
@@ -266,7 +266,7 @@ describe('a change of the tree painted before main answers (writeAhead)', () => 
         const write = vi.fn(() => Promise.resolve(success({})));
         const change = { kind: 'rename', path: 'pedidos', name: 'Cobros' } as const;
 
-        await expect(writeAhead(WORKSPACE, [{ change, write }])).resolves.toBe(true);
+        await expect(writeTreeAhead(WORKSPACE, [{ change, write }])).resolves.toBe(true);
 
         expect(collectionStore.getState().pending).toEqual([]);
     });

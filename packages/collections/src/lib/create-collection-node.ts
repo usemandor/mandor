@@ -5,7 +5,7 @@ import { collectionStore } from '../collection-store.js';
 import { changeCollectionFolders } from './collection-folders.js';
 import { openItem } from './open-item.js';
 import { siblingNames } from './sibling-names.js';
-import { writeAhead } from './write-ahead.js';
+import { writeTreeAhead } from './write-ahead.js';
 
 type NewCollectionNode = {
     /** The folder it hangs from. Empty is the top level, which makes a collection. */
@@ -30,7 +30,7 @@ export async function createCollectionNode(
     const path = childPath(parent, id);
     const { nodes } = collectionStore.getState();
     const request = { workspaceId, parent, id, name: freeName(name, siblingNames(nodes, parent)) };
-    const made = writeAhead(workspaceId, [
+    const made = writeTreeAhead(workspaceId, [
         {
             change: { kind: 'add', parent, node: newNode(path, request.name, itemKind) },
             write: () =>

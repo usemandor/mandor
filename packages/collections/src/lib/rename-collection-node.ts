@@ -3,7 +3,7 @@ import type { CollectionNode } from '@mandor/schema';
 import { bridge } from '@mandor/shell';
 
 import { isGroup } from './group-nodes.js';
-import { writeAhead } from './write-ahead.js';
+import { writeTreeAhead } from './write-ahead.js';
 
 /**
  * Renames a node and answers nothing: the path is an id that stays, so no tab has to follow it.
@@ -17,7 +17,7 @@ export async function renameCollectionNode(
 ): Promise<void> {
     const request = { workspaceId, path: node.path, name };
 
-    await writeAhead(workspaceId, [
+    await writeTreeAhead(workspaceId, [
         {
             change: { kind: 'rename', path: node.path, name },
             write: () =>
