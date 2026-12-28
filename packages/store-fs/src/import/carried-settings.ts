@@ -74,7 +74,7 @@ export function replacingPatchOf(
 
 /** Whether a level declares anything an import could have written. */
 export function holdsSettings(level: OwnedSettings): boolean {
-    const lists = [level.variables, level.headers];
+    const lists = [level.variables, level.headers, level.responses];
     const writesScripts = Object.keys(level.scripts ?? {}).length > 0;
 
     return (

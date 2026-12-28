@@ -29,7 +29,19 @@ export const REQUEST = [
 ].join('\n');
 
 export const FILES = {
-    'collections/shop/collection.yaml': `name: Shop\nheaders:\n  - name: X-Shop\n    schema: '${CALL}'\n`,
+    'collections/shop/collection.yaml': [
+        'name: Shop',
+        'headers:',
+        '  - name: X-Shop',
+        `    schema: '${CALL}'`,
+        'responses:',
+        '  - name: Unauthorized',
+        `    schema: '${CALL}'`,
+        '    headers:',
+        '      - name: X-Trace',
+        `        schema: '${CALL}'`,
+        '',
+    ].join('\n'),
     'collections/shop/create.yaml': REQUEST,
     'collections/shop/graph.yaml': 'kind: graphql\nname: Graph\nschema: order\n',
     'collections/shop/Loose copy.yaml': `schema: '${CALL}'\n`,

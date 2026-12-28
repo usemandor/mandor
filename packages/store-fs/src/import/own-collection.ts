@@ -4,6 +4,7 @@ import type {
     ConcreteAuth,
     RequestLine,
     RequestScripts,
+    ResponseExample,
     Variable,
 } from '@mandor/schema';
 
@@ -14,6 +15,7 @@ export type OwnedSettings = {
     variables?: readonly Variable[] | undefined;
     headers?: readonly RequestLine[] | undefined;
     scripts?: RequestScripts | undefined;
+    responses?: readonly ResponseExample[] | undefined;
 };
 
 /** `inherit` is the default of a level: it is no auth, and the import has none to own. */

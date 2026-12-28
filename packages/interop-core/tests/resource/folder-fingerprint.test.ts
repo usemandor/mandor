@@ -22,6 +22,7 @@ describe('the fingerprint of what a level owns', () => {
         ['auth', { auth: AUTH }],
         ['headers', { headers: [{ key: 'a' }] }],
         ['scripts', { scripts: { onResponse: { source: 'a()' } } }],
+        ['responses', { responses: [{ name: 'a' }] }],
     ])('changes with the %s', (_name, settings) => {
         expect(folderFingerprint(settings)).not.toBe(folderFingerprint({}));
         expect(collectionFingerprint({ name: 'Uno', ...settings })).not.toBe(
@@ -30,7 +31,9 @@ describe('the fingerprint of what a level owns', () => {
     });
 
     it('reads an empty list as none: a file with no key says the same', () => {
-        expect(folderFingerprint({ variables: [], headers: [] })).toBe(folderFingerprint({}));
+        expect(folderFingerprint({ variables: [], headers: [], responses: [] })).toBe(
+            folderFingerprint({}),
+        );
     });
 
     it('leaves the name of a folder out: a person who renames one edited nothing', () => {
