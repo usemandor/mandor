@@ -15,15 +15,17 @@ const WORKSPACE = { workspaceId: 'api-de-pagos' };
 
 export const MODELS = 'workspaces/api-de-pagos/models';
 
-const freshRepo = copiedRepo(async (root) => {
+async function layOut(root: string): Promise<void> {
     await writeRepoTree(root, 'Demo');
     await createWorkspace(root, { id: 'api-de-pagos', name: 'API de pagos', kind: 'sync' });
     await initRepo(root);
-});
+}
 
 /** A fresh repo with the handlers of the models over it, for every test of a file. */
 export function modelsOnScreen() {
     const screen = { root: '', call };
+    // Asked for by each test file: the module is shared by those of a worker, and its hooks are not.
+    const freshRepo = copiedRepo(layOut);
     let ipc: IpcSpy;
     let dispose: () => void;
 

@@ -4,7 +4,7 @@ import { childPath, docPlace, segmentsOf, slugSchema } from '@mandor/schema';
 
 import { writeRefusal } from '../disk/write-refusal.js';
 import { writeTreeLevel } from './tree-level.js';
-import { placeInTreeLevel, takeFromTreeLevel } from './tree-order.js';
+import { appendToTreeLevel, takeFromTreeLevel } from './tree-order.js';
 import { treeDir, treeFolderDir } from './tree-path.js';
 import type { TreeSpace } from './tree-space.js';
 
@@ -43,7 +43,7 @@ export async function createTreeFolder(
 ): Promise<string> {
     const path = await makeTreeFolder(space, parent, folder);
 
-    await placeInTreeLevel(space, parent, folder.id);
+    await appendToTreeLevel(space, parent, [folder.id]);
 
     return path;
 }

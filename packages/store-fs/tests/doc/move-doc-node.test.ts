@@ -54,7 +54,7 @@ describe('moving a doc or a folder', () => {
         const path = await moveDocNode(repo.root, WORKSPACE, { from: 'guias', parent: 'api' });
 
         expect(path).toBe('api/guias');
-        expect(await tree()).toEqual(['Alfa', ['API', ['Guías', 'Uno']], 'Zeta']);
+        expect(await tree()).toEqual(['Alfa', 'Zeta', ['API', ['Guías', 'Uno']]]);
         expect(await readDoc(repo.root, WORKSPACE, 'uno.md')).toBe('---\ntitle: Uno\n---\n');
     });
 

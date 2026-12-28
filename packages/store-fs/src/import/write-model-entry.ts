@@ -1,4 +1,4 @@
-import { createModel } from '../named-model/create-model.js';
+import { addModelFile } from '../named-model/create-model.js';
 import { writeModel } from '../named-model/write-model.js';
 import { folderTitles } from './folder-titles.js';
 import { importedTrees } from './imported-trees.js';
@@ -30,6 +30,6 @@ export async function writeModelEntry(
     await models.write(name, folderTitles(titles), ({ folder, standing }) =>
         standing
             ? writeModel(root, workspaceId, name, { ...said, origin })
-            : createModel(root, workspaceId, { name, folder, ...said, origin }),
+            : addModelFile(root, workspaceId, { name, folder, ...said, origin }),
     );
 }

@@ -38,7 +38,7 @@ beforeEach(async () => {
 /** The tree-handlers every tree of a workspace shares, as the models set them. */
 describe('the folders of the models from the window', () => {
     it('lists them nested', async () => {
-        expect(pathsOf(await tree())).toEqual([ALTA, 'sales/', `sales/${USER}`]);
+        expect(pathsOf(await tree())).toEqual(['sales/', `sales/${USER}`, ALTA]);
     });
 
     it('renames a folder, which keeps its path', async () => {
@@ -58,9 +58,9 @@ describe('the folders of the models from the window', () => {
     });
 
     it('orders a level by hand, and says it of the folder', async () => {
-        await screen.call(CHANNELS.modelMove, { from: 'sales', parent: '', before: ALTA });
+        await screen.call(CHANNELS.modelMove, { from: ALTA, parent: '', before: 'sales' });
 
-        expect(pathsOf(await tree())).toEqual(['sales/', `sales/${USER}`, ALTA]);
+        expect(pathsOf(await tree())).toEqual([ALTA, 'sales/', `sales/${USER}`]);
         await expect(said()).resolves.toBe('reorder folder API de pagos');
     });
 

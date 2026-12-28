@@ -1,6 +1,6 @@
 import {
+    appendToTreeLevel,
     orderTreeLevel,
-    placeInTreeLevel,
     saveTreeOrder,
     takeFromTreeLevel,
 } from '../tree/tree-order.js';
@@ -14,13 +14,9 @@ export function saveDocOrder(place: DocLevelPlace, order: string[]): Promise<voi
     return saveTreeOrder(docsSpace(place.root, place.workspaceId), place.folder, order);
 }
 
-/** Puts what is already in the level above `before`, or at the end for `null`. */
-export function placeInLevel(
-    place: DocLevelPlace,
-    key: string,
-    before?: string | null,
-): Promise<void> {
-    return placeInTreeLevel(docsSpace(place.root, place.workspaceId), place.folder, key, before);
+/** Puts what was just made at the end of its level. */
+export function appendToLevel(place: DocLevelPlace, key: string): Promise<void> {
+    return appendToTreeLevel(docsSpace(place.root, place.workspaceId), place.folder, [key]);
 }
 
 /** Takes what left a level out of its order. */
