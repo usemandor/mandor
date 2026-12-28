@@ -1,0 +1,74 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { parsedDocument } from '../../src/disk/parsed-document.js';
+import { modelUses } from '../../src/named-model/model-uses.js';
+import { schemaTextsOf } from '../../src/named-model/schema-texts.js';
+import { modelsWorkspace } from './models-workspace.js';
+import { FILES } from './shop-files.js';
+
+let workspace: Awaited<ReturnType<typeof modelsWorkspace>>;
+
+beforeEach(async () => {
+    workspace = await modelsWorkspace(FILES);
+});
+
+afterEach(async () => {
+    await workspace.dispose();
+});
+
+describe('where a model is used', () => {
+    it('answers each file that calls it, with the places inside', async () => {
+        const uses = await modelUses(workspace.root, 'w1', 'Order');
+
+        expect(uses).toEqual([
+            {
+                entity: { area: 'collections', workspaceId: 'w1', path: 'shop' },
+                name: 'Shop',
+                at: ['/headers/X-Shop/schema'],
+            },
+            {
+                entity: { area: 'collections', workspaceId: 'w1', path: 'shop/create' },
+                name: 'Create order',
+                at: [
+                    '/bodySchema',
+                    '/headers/X-Order/schema',
+                    '/examples/Created/schema',
+                    '/examples/Created/request/query/0/schema',
+                    '/responseSchemas/404',
+                ],
+            },
+            {
+                entity: { area: 'connection', workspaceId: 'w1', id: 'chat' },
+                name: 'Chat',
+                at: ['/headers/X-Chat/schema'],
+            },
+            {
+                entity: { area: 'model', workspaceId: 'w1', name: 'Cart' },
+                name: 'Cart',
+                at: ['/schema'],
+            },
+            {
+                entity: { area: 'model', workspaceId: 'w1', name: 'Order' },
+                name: 'Order',
+                at: ['/schema'],
+            },
+        ]);
+        expect(await modelUses(workspace.root, 'w1', 'Nobody')).toEqual([]);
+    });
+
+    it('reads the texts that are schemas and no other, through the aliases of a hand', () => {
+        const document = parsedDocument(
+            [
+                'body: &call \'{"$ref": "Order"}\'',
+                'schema:',
+                '  type: object',
+                'list: [null, a]',
+                'responseSchemas: none',
+                'bodySchema: *call',
+                '',
+            ].join('\n'),
+        );
+
+        expect(schemaTextsOf(document).map(({ at }) => at)).toEqual(['/bodySchema']);
+    });
+});

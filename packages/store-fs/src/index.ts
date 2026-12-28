@@ -140,6 +140,7 @@ export {
     readModelTree,
     renameModelFolder,
 } from './named-model/model-arrangement.js';
+export { type ModelUse, modelUses } from './named-model/model-uses.js';
 export type { ModelLeaf, ModelNode } from './named-model/models-space.js';
 export { type Model, readModel, readModelSchemas } from './named-model/read-model.js';
 export { type ModelChanges, writeModel } from './named-model/write-model.js';
