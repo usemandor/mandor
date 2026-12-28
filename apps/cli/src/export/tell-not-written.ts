@@ -25,6 +25,7 @@ const SPOKEN: Readonly<Record<OutlineLoss, string | null>> = {
     acknowledgementDropped: 'Written without its acknowledgement',
     authDetailsDropped: 'Written without part of its auth',
     authInEachOperation: 'Written in each operation without its credentials',
+    authOnceInDocument: 'Written once for the document without its credentials',
     authMovedDown: KEPT,
     authNotWritten: 'Written without its auth',
     authOauthDropped: 'Written without part of its auth',

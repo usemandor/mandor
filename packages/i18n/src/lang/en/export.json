@@ -13,6 +13,7 @@
         "acknowledgementDropped": "{{format}} does not keep the acknowledgement this message waits for",
         "authDetailsDropped": "{{format}} does not keep all of the auth of this request: its prefix, or where a key travels",
         "authInEachOperation": "{{format}} writes this auth in each operation, without its credentials",
+        "authOnceInDocument": "{{format}} writes this auth once, for the whole document, without its credentials",
         "authMovedDown": "{{format}} moves this auth down to the first level",
         "authNotWritten": "{{format}} has no place for the auth of this request: it leaves without it",
         "authOauthDropped": "{{format}} keeps the urls and scopes of this OAuth, not its audience, how the client signs in or the port it listens on",

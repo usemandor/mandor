@@ -5,6 +5,7 @@ import { pathsOfDocument } from './document-paths.js';
 import { dropSamples } from './drop-samples.js';
 import { sharedResponses } from './shared-responses.js';
 import { securityOfDocument } from './document-security.js';
+import { withRootSecurity } from './root-security.js';
 import { serversOfDocument } from './document-servers.js';
 import { sharedModels } from './shared-models.js';
 
@@ -25,9 +26,10 @@ const NEWEST_VERSION = '3.2.0';
  * written, and the paths are there even when they hold nothing — the one section 3.1 asks for.
  */
 export function irToDocument(
-    ir: InteropDocument,
+    read: InteropDocument,
     givenNames?: readonly string[],
 ): Record<string, unknown> {
+    const ir = withRootSecurity(read);
     const security = securityOfDocument(ir);
     const servers = serversOfDocument(ir.servers);
     const tags = tagsOf(ir);

@@ -1,6 +1,7 @@
 import type { Environment } from '@mandor/schema';
 import { z } from 'zod';
 
+import { withAuthOnce } from './auth-once.js';
 import { collectionNode, type OutlineRules } from './collection-outline.js';
 import { docNodes } from './doc-outline.js';
 import { connectionId, environmentId, SETTINGS_ID } from './outline-ids.js';
@@ -81,7 +82,7 @@ export function workspaceOutline(
 
     const written = unkept.responsesOnRequests === true ? withTakenResponses(data) : data;
 
-    return workspaceNodes(written, here, unkeptIn(data, unkept));
+    return workspaceNodes(written, here, unkeptIn(data, withAuthOnce(data, unkept)));
 }
 
 /** An environment: what the format loses of its variables, and what becomes of one it writes as a server. */

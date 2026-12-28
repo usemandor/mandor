@@ -13,6 +13,7 @@
         "acknowledgementDropped": "{{format}} no guarda la confirmación que espera este mensaje",
         "authDetailsDropped": "{{format}} no guarda todo el auth de este request: su prefijo, o por dónde viaja una clave",
         "authInEachOperation": "{{format}} escribe este auth en cada operación, sin sus credenciales",
+        "authOnceInDocument": "{{format}} escribe este auth una sola vez, para todo el documento, sin sus credenciales",
         "authMovedDown": "{{format}} baja este auth al primer nivel",
         "authNotWritten": "{{format}} no tiene sitio para el auth de este request: sale sin él",
         "authOauthDropped": "{{format}} guarda las URL y los scopes de este OAuth, no su audience, cómo se identifica el cliente ni el puerto en que escucha",

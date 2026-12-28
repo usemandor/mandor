@@ -103,6 +103,8 @@ export { claimPayloadSchema } from './ir/claim-payload-schema.js';
 export { irDiff } from './ir/ir-diff.js';
 export { isRecord } from './ir/is-record.js';
 export { asRecord, firstText, listAt, recordAt, textAt } from './json-schema/node-access.js';
+export { commonSecurity } from './ir/common-security.js';
+export { sameSet } from './ir/ir-diff-keyed.js';
 export {
     mapSubschemas,
     pointerOf,

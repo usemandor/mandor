@@ -34,6 +34,7 @@ export const OUTLINE_LOSSES = [
     'acknowledgementDropped',
     'authDetailsDropped',
     'authInEachOperation',
+    'authOnceInDocument',
     'authMovedDown',
     'authNotWritten',
     'authOauthDropped',
