@@ -50,7 +50,11 @@ function ownExamplesOf(item: CollectionItem): unknown[] {
     return Array.isArray(own) ? (own as unknown[]) : [];
 }
 
-/** The operation saying the name each response it takes from a level has up there, by status. */
+/**
+ * The operation saying the name each response it takes from a level has up there, by status. Those
+ * responses, the last of the operation, keep that name too: reading the item numbers them apart
+ * from the request's own, and a document that writes them once would take the number with them.
+ */
 export function namedByLevel(
     operation: InteropOperation,
     taken: readonly ResponseExample[],
@@ -63,8 +67,15 @@ export function namedByLevel(
     const commonResponses = Object.fromEntries(
         taken.toReversed().map(({ status, name }) => [status, name]),
     );
+    const { responses } = operation.http;
+    const own = responses.length - taken.length;
+    const named = responses.map((response, index) => {
+        const up = taken[index - own];
 
-    return { ...operation, http: { ...operation.http, commonResponses } };
+        return up === undefined ? response : { ...response, name: up.name };
+    });
+
+    return { ...operation, http: { ...operation.http, responses: named, commonResponses } };
 }
 
 /** The item with those responses written after its own, every name apart. */

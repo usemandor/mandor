@@ -180,6 +180,86 @@ describe('the responses the operations of a document share', () => {
         expect(Object.keys(responses)).toEqual(['Failure', 'Failure2']);
     });
 
+    // Two names that collide in a level are numbered by their code, so that the order a document
+    // writes its codes in says nothing of which keeps the bare one.
+    it('are named the same whatever the order of the codes under an operation', async () => {
+        const examples = (says: string) => ({
+            description: says,
+            content: { 'application/json': { examples: { one: { value: { says } } } } },
+        });
+        const failures = { Failure: examples('failed'), Client: examples('client') };
+        const writing = async (responses: Record<string, unknown>) => {
+            const document = {
+                openapi: '3.1.0',
+                info: { title: 'Shop', version: '1' },
+                paths: { '/one': { get: { responses } }, '/two': { get: { responses } } },
+                components: { responses: failures },
+            };
+            const level = (await imported(document)).collections[0]?.settings.responses ?? [];
+
+            return level.map(({ name, status }) => `${status} ${name}`);
+        };
+
+        const forth = await writing({ default: shared('Failure'), '4XX': shared('Client') });
+        const back = await writing({ '4XX': shared('Client'), default: shared('Failure') });
+
+        expect(back).toEqual(forth);
+    });
+
+    // Reading a request numbers two examples of one name apart; what leaves once for all of them
+    // must not take that number with it.
+    it('keep their names beside an example of the same name that one request has', async () => {
+        const named = (says: string, ...names: string[]) => ({
+            description: says,
+            content: {
+                'application/json': {
+                    examples: Object.fromEntries(names.map((name) => [name, { value: { name } }])),
+                },
+            },
+        });
+        const failing = shared('Failure');
+        const document = await exported(
+            await imported({
+                openapi: '3.1.0',
+                info: { title: 'Shop', version: '1' },
+                paths: {
+                    '/one': { get: { responses: { 200: named('fine', 'one'), default: failing } } },
+                    '/two': { get: { responses: { default: failing } } },
+                },
+                components: { responses: { Failure: named('failed', 'zero', 'one') } },
+            }),
+        );
+        const components = document['components'] as { responses: Record<string, unknown> };
+        const examplesOf = (response: unknown) =>
+            Object.keys(
+                (response as { content: Record<string, { examples?: object }> }).content[
+                    'application/json'
+                ]?.examples ?? {},
+            );
+
+        expect(Object.values(components.responses).map(examplesOf)).toEqual([['default', 'one']]);
+    });
+
+    // What leaves writes every operation that takes a level's response as calling it, so counting
+    // only who called it here would share more on the next import than on this one.
+    it('count an operation that writes out what a component says as one of those that answer it', async () => {
+        const failing = answer('failed');
+        const data = await imported({
+            openapi: '3.1.0',
+            info: { title: 'Shop', version: '1' },
+            paths: {
+                '/one': { get: { responses: { default: shared('Failure') } } },
+                '/two': { get: { responses: { default: failing } } },
+                '/three': { get: { responses: { default: shared('Same') } } },
+                '/four': { get: { responses: { 200: { description: 'ok' } } } },
+                '/five': { get: { responses: { 200: { description: 'ok' } } } },
+            },
+            components: { responses: { Failure: failing, Same: failing } },
+        });
+
+        expect(namesOf(data.collections[0])).toEqual(['Failure']);
+    });
+
     it('are read off a Swagger 2 document too', async () => {
         const reference = { $ref: '#/responses/BadRequest' };
         const swagger = await imported({

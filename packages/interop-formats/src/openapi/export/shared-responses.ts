@@ -9,6 +9,7 @@ import {
 
 import { HTTP_METHODS } from '../http-methods.js';
 import { isGivenName, responseKeyOf } from './document-responses.js';
+import { UNSAID_KEY } from './response-content.js';
 import { phraseOfStatus } from './status-phrases.js';
 
 const COMPONENT = '#/components/responses/';
@@ -32,6 +33,14 @@ function componentNameOf(level: string, status: string, givenNames: readonly str
 }
 
 /**
+ * Where an answer goes among the codes: the request's own stay as written, and what a level hands
+ * down goes after them by code, since the order a level keeps them in says nothing.
+ */
+function placeOf(status: string, commonResponses: Readonly<Record<string, string>>): string {
+    return status in commonResponses ? responseKeyOf(status) : '';
+}
+
+/**
  * The answers of an operation as its document writes them: one a level names after its component
  * goes under its status again, since the component says the name once.
  */
@@ -39,7 +48,7 @@ export function answersOfOperation(
     { responses, commonResponses = {} }: InteropHttpOperation,
     givenNames: readonly string[] = [],
 ): readonly InteropResponseExample[] {
-    return responses.map((answer) => {
+    const answers = responses.map((answer) => {
         const level = commonResponses[answer.status];
 
         if (
@@ -49,8 +58,20 @@ export function answersOfOperation(
             return answer;
         }
 
-        return { ...answer, name: answer.status };
+        // No status goes by the key that says so, the name an import gives it back under.
+        return { ...answer, name: answer.status || UNSAID_KEY };
     });
+
+    return answers.toSorted((one, other) =>
+        placeOf(one.status, commonResponses).localeCompare(placeOf(other.status, commonResponses)),
+    );
+}
+
+/** The codes an operation takes from a level, by code: the order their components come in. */
+function takenFrom({ commonResponses = {} }: InteropHttpOperation): [string, string][] {
+    return Object.entries(commonResponses).toSorted(([one], [other]) =>
+        responseKeyOf(one).localeCompare(responseKeyOf(other)),
+    );
 }
 
 /** The operations the document writes: the first of each method of each path. */
@@ -95,7 +116,7 @@ export function sharedResponses(
     for (const http of written(operations)) {
         const responses = responsesAt(paths, http);
 
-        for (const [status, level] of Object.entries(http.commonResponses ?? {})) {
+        for (const [status, level] of takenFrom(http)) {
             const key = responseKeyOf(status);
             const said = exactJsonText(responses[key]);
             const name = freeName(componentNameOf(level, status, givenNames), said, taken);

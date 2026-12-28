@@ -78,11 +78,14 @@ describe('a document with no responses for a level', () => {
 
 describe('the operation of a request that takes responses', () => {
     it('says the name each one has on its level, the first of a status', () => {
-        const http = { method: 'get', path: '/u' } as InteropHttpOperation;
+        const responses = [answer('Own', '200'), answer('Uno (2)', '401'), answer('Dos', '401')];
+        const http = { method: 'get', path: '/u', responses } as InteropHttpOperation;
         const operation = { http } as InteropOperation;
         const named = namedByLevel(operation, [answer('Uno', '401'), answer('Dos', '401')]);
 
         expect(named.http?.commonResponses).toEqual({ 401: 'Uno' });
+        // Numbered apart from the request's own as it was read; up there it goes by its name.
+        expect(named.http?.responses.map(({ name }) => name)).toEqual(['Own', 'Uno', 'Dos']);
         expect(namedByLevel(operation, [])).toBe(operation);
     });
 });

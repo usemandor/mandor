@@ -1,6 +1,7 @@
 import { fingerprintOf, type InteropResponseExample, TAG_SEPARATOR } from '@mandor/interop-core';
 import { examplesApart, responseCodeOf, type ResponseExample } from '@mandor/schema';
 
+import { responseKeyOf } from '../export/document-responses.js';
 import type { HttpOperation } from './map-operations.js';
 import { folderTagOf } from './tag-folders.js';
 
@@ -37,37 +38,37 @@ function declaredOf({ http }: HttpOperation): Map<string, Declared> {
     );
 }
 
-/** Each code an operation answers by naming a component. */
-function namingsOf(members: readonly Member[]): { code: string; one: Declared }[] {
-    return members.flatMap(({ declared }) =>
-        [...declared]
-            .filter(([, one]) => one.component !== undefined)
-            .map(([code, one]) => ({ code, one })),
-    );
+/** Each code each operation answers, with what it says under it. */
+function answeredBy(members: readonly Member[]): { code: string; one: Declared }[] {
+    return members.flatMap(({ declared }) => [...declared].map(([code, one]) => ({ code, one })));
 }
 
-/** Of each code, the component most operations name; on a tie, the first of the document. */
-function mostNamed(members: readonly Member[]): Map<string, { one: Declared; count: number }> {
-    const named = Map.groupBy(namingsOf(members), ({ code, one }) =>
-        JSON.stringify([code, one.component, one.said]),
+/**
+ * Of each code, what most operations answer among what some operation names a component to say,
+ * under the first name the document gives it. What says the same is counted whether it names the
+ * component or writes it out: once it leaves, all of them call it.
+ */
+function mostSaid(members: readonly Member[]): Map<string, { one: Declared; count: number }> {
+    const alike = Map.groupBy(answeredBy(members), ({ code, one }) =>
+        JSON.stringify([code, one.said]),
     );
     const most = new Map<string, { one: Declared; count: number }>();
 
-    for (const group of named.values()) {
-        const [first] = group;
+    for (const group of alike.values()) {
+        const named = group.find(({ one }) => one.component !== undefined);
 
-        if (first !== undefined && group.length > (most.get(first.code)?.count ?? 0)) {
-            most.set(first.code, { one: first.one, count: group.length });
+        if (named !== undefined && group.length > (most.get(named.code)?.count ?? 0)) {
+            most.set(named.code, { one: named.one, count: group.length });
         }
     }
 
     return most;
 }
 
-/** What a level writes: what more than half of the operations under it name, and none above says. */
+/** What a level writes: what more than half of the operations under it answer, and none above. */
 function sharedBy(members: readonly Member[], above: Handed): Map<string, Declared> {
     return new Map(
-        [...mostNamed(members)]
+        [...mostSaid(members)]
             .filter(
                 ([code, { one, count }]) =>
                     count * 2 > members.length && above.get(code)?.said !== one.said,
@@ -76,10 +77,18 @@ function sharedBy(members: readonly Member[], above: Handed): Map<string, Declar
     );
 }
 
-/** An answer a status alone names takes the name of the component it was written as. */
+/**
+ * The responses of a level, by code: names that collide are numbered the same whatever order the
+ * document writes its codes in. An answer a status alone names takes the name of the component it
+ * was written as.
+ */
 function levelResponses(shared: Handed): ResponseExample[] {
+    const byCode = [...shared].toSorted(([one], [other]) =>
+        responseKeyOf(one).localeCompare(responseKeyOf(other)),
+    );
+
     return examplesApart(
-        [...shared.values()].flatMap(({ component, answers }) =>
+        byCode.flatMap(([, { component, answers }]) =>
             answers.map((answer) =>
                 component !== undefined && answer.name === (answer.status || 'default')
                     ? { ...answer, name: component }
@@ -137,7 +146,7 @@ function walkLevel(
 
 /**
  * What the operations of a document share, written once: a response of `components/responses`
- * named under one code by more than half of the operations of a level goes to that level, the
+ * that more than half of the operations of a level answer under one code goes to that level, the
  * collection first and then the folder. Each operation still documents what the document said of
  * it, as `requestResponses` reads it back.
  */
