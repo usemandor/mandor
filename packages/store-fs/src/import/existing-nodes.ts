@@ -54,18 +54,23 @@ export async function existingNodesOf(
     return made.flat();
 }
 
-function itemResource(
-    path: string,
-    { body, kind, name, origin, tags }: CollectionItem,
-): ExistingResource {
+/**
+ * What the mapper hashed when it wrote the item: the name, the tags it brought and the body, and
+ * nothing else of the envelope around them.
+ */
+export function itemFingerprint({ body, name, tags }: CollectionItem): string {
+    return fingerprintOf({ name, ...(tags.length === 0 ? {} : { tags }), ...body });
+}
+
+function itemResource(path: string, item: CollectionItem): ExistingResource {
+    const { kind, name, origin } = item;
+
     return {
         place: 'item',
         route: path,
         name,
         origin,
         itemKind: kind,
-        // What the mapper hashed when it wrote the item: the name, the tags it brought and the
-        // body, and nothing else of the envelope around them.
-        fingerprint: fingerprintOf({ name, ...(tags.length === 0 ? {} : { tags }), ...body }),
+        fingerprint: itemFingerprint(item),
     };
 }

@@ -11,18 +11,21 @@ import { renameWithRetry } from '../disk/rename-with-retry.js';
 import { renameInTreeLevel } from '../tree/tree-order.js';
 import { folderOfTreeFile, posixRelative, treeFileAt, treeLevelFile } from '../tree/tree-path.js';
 import { type CallingFile, callingFiles } from './calling-files.js';
+import { claimFollowed } from './claim-followed.js';
 import { isModelNameTaken } from './model-names.js';
 import { type ModelUse, usesOf } from './model-uses.js';
 import { ModelRenameError } from './model-rename-error.js';
 import { modelsSpace } from './models-space.js';
 
-/** The text of a file once its calls to `from` call `to`. */
-function renamedText({ calls, document }: CallingFile, from: string, to: string): string {
+/** The text of a file once its calls to `from` call `to`, and the claim of an import with them. */
+function renamedText(calling: CallingFile, from: string, to: string): string {
+    const { calls, document } = calling;
+
     for (const { node } of calls) {
         node.value = withRefRenamed(node.value, from, to);
     }
 
-    return documentTextWith(document, {});
+    return claimFollowed(calling, documentTextWith(document, {}));
 }
 
 /** The file a model has now, and where its folder is. A model that is not there is refused. */

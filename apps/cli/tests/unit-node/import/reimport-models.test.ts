@@ -9,6 +9,7 @@ import {
     createModelFolder,
     moveModelNode,
     readModelSchemas,
+    renameModel,
     writeModel,
 } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -273,5 +274,56 @@ describe.each(INTO)('importing an $format document again', ({ document, repo, id
             'Error-2': { type: 'string' },
         });
         expect(Object.values(await files()).join('')).toContain('Error-2');
+    });
+
+    // What calls a model is rewritten with its new name, which is no edit of the person's there.
+    async function renamed(): Promise<void> {
+        await renameModel(repo(), id, 'Order', 'Pedido');
+        await renameModel(repo(), id, 'OrderPage', 'Pagina');
+    }
+
+    it('keeps as imported what called a model the person renamed', async () => {
+        await first();
+        await renamed();
+        await again({ street: 'integer', summary: 'Orders, listed' });
+
+        expect(await names()).toEqual(['Address', 'Error', 'Pagina', 'Pedido', 'User']);
+        expect(Object.values(await files()).join('')).toContain('Orders, listed');
+        expect(await models()).toMatchObject({
+            User: holding({ orders: { type: 'array', items: { $ref: 'Pedido' } } }),
+            Pagina: holding({ rows: { type: 'array', items: { $ref: 'Pedido' } } }),
+        });
+    });
+
+    it('leaves edited what the person had edited, through a rename', async () => {
+        await first();
+
+        const [path = '', text = ''] =
+            Object.entries(await files()).find(([, each]) => each.includes('List orders')) ?? [];
+        const file = join(repo(), 'workspaces', id, path);
+
+        await writeFile(file, text.replace('List orders', 'Mine'));
+        await renamed();
+        await again({ summary: 'Orders, listed' });
+
+        const all = Object.values(await files()).join('');
+
+        expect(all).toContain('Mine');
+        expect(all).not.toContain('Orders, listed');
+    });
+
+    it('gets back to the same files when the document goes back after a rename', async () => {
+        await first();
+        await renamed();
+
+        const before = await files();
+
+        await again({ street: 'integer', summary: 'Orders, listed' });
+
+        expect(await files()).not.toEqual(before);
+
+        await again({});
+
+        expect(await files()).toEqual(before);
     });
 });

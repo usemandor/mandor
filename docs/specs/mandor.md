@@ -413,7 +413,8 @@ test falla si pierde algo sin declararlo.
   documento ya no trae se propone como baja, nunca si lo llama algo que se queda, y una baja
   elegida así queda sin hacer. Un modelo ajeno con el mismo nombre y otro contenido no se toca: el
   que llega entra como `Nombre-2`, y ese es el que se actualiza después. «Copiar» no toca los que
-  hay.
+  hay. Renombrar un modelo no es editar a quien lo llama: el item, mensaje o modelo sin tocar
+  sigue sin tocar, y el editado sigue editado.
 - **Modelos al exportar.** El workspace entero lleva todos; una colección, carpeta o request, los
   que alcanza, también con `mandor export`. En OpenAPI y AsyncAPI vuelven a `components.schemas`
   con su nombre y `$ref` de verdad, sin copias; un `$ref` sin modelo sale como está escrito y no
