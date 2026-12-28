@@ -10,7 +10,7 @@ import type { TypePart } from '../../lib/type-parts.js';
 type FieldRowLineProps = { row: FieldRow; onToggle: (id: string) => void };
 
 /** The room a level takes before its names; past the last step they stay where they are. */
-const INDENT = ['', 'ps-5', 'ps-10', 'ps-15', 'ps-20'] as const;
+const INDENT = ['', 'ps-3', 'ps-6', 'ps-9', 'ps-12'] as const;
 
 /** How each thing a field may take is written. */
 const NAMES: Readonly<Record<TypePart['said'], ComponentType<{ text: string }>>> = {
@@ -33,7 +33,7 @@ export function FieldRowLine({ row, onToggle }: FieldRowLineProps) {
                     )}
                 >
                     <FieldTwistie onToggle={onToggle} row={row} />
-                    <span className="min-w-0 truncate">{row.name}</span>
+                    <span className="min-w-0 wrap-break-word">{row.name}</span>
                     <FieldOwed required={row.required} label={messages('required')} />
                 </span>
             </td>

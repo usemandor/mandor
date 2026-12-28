@@ -5,9 +5,9 @@ import { useModelFields } from '../../hooks/useModelFields.js';
 import { FieldRowLine } from './FieldRowLine.js';
 
 const COLUMNS: readonly TableColumn[] = [
-    { id: 'field', kind: 'fluid', min: 'sm', weight: 11 },
+    { id: 'field', kind: 'fluid', min: 'sm', weight: 14 },
     { id: 'type', kind: 'fluid', min: 'sm', weight: 9 },
-    { id: 'about', kind: 'fluid', min: 'sm', weight: 14 },
+    { id: 'about', kind: 'fluid', min: 'sm', weight: 11 },
 ];
 
 type ModelStructureProps = { resource: string };
