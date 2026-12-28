@@ -63,3 +63,5 @@ export {
     type InstanceHover,
 } from './instance-assist/instance-assist.js';
 export { resolvedSchema, type NamedSchemas } from './named-schemas/resolved-schema.js';
+export { namedRefsIn } from './named-schemas/named-refs.js';
+export { withRefRenamed } from './named-schemas/renamed-refs.js';

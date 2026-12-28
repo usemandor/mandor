@@ -1,3 +1,5 @@
+import { parse } from 'jsonc-parser';
+
 import { allSpotsOf, type SchemaSpot } from '../schema-strictness/schema-spots.js';
 
 /** A `$ref` that calls another schema by its name: no path and no fragment. */
@@ -19,4 +21,19 @@ export function namedRefsOf(schema: unknown): NamedRef[] {
 
         return isName ? [{ ...spot, name }] : [];
     });
+}
+
+/** The `$ref`s by name a schema text writes. */
+export function namedRefsWritten(text: string): NamedRef[] {
+    // Most schemas call nothing: those are not even read.
+    if (!text.includes('"$ref"')) {
+        return [];
+    }
+
+    return namedRefsOf(parse(text, [], { allowTrailingComma: true }));
+}
+
+/** The names a schema text calls, each once. A text half written is read as far as it goes. */
+export function namedRefsIn(text: string): string[] {
+    return [...new Set(namedRefsWritten(text).map((ref) => ref.name))];
 }

@@ -1,8 +1,9 @@
+import { parse, type ParseError } from 'jsonc-parser';
+
+import { childSpotsOf, type SchemaSpot } from '../schema-strictness/schema-spots.js';
 import { isRecord } from '../validate-value/schema-issue.js';
 
 import { namedRefsOf } from './named-refs.js';
-import { pointInto } from './own-pointers.js';
-import { schemaValueOf } from './schema-value.js';
 
 /** JSON Schema texts by the name a `$ref` calls them. */
 export type NamedSchemas = ReadonlyMap<string, string>;
@@ -18,6 +19,35 @@ type Bundle = {
     pending: unknown[];
     unresolved: Set<string>;
 };
+
+/** The value a schema text says, or nothing when it is not JSON: whoever compiles it says so. */
+function schemaValueOf(text: string): unknown {
+    const errors: ParseError[] = [];
+    const value: unknown = parse(text, errors, { allowTrailingComma: true });
+
+    return errors.length === 0 ? value : undefined;
+}
+
+/** A pointer into the document that writes it. */
+const OWN_POINTER = /^#(?=$|\/)/;
+
+/**
+ * Writes the own pointers of a schema as they read once it sits at `base` of another document.
+ * A schema inside it that has an `$id` of its own keeps counting from itself.
+ */
+function pointInto(schema: Record<string, unknown>, base: string): void {
+    const pending: SchemaSpot[] = [{ path: [], schema, inPlace: false }];
+
+    for (const spot of pending) {
+        const { $ref } = spot.schema;
+
+        if (typeof $ref === 'string') {
+            spot.schema['$ref'] = $ref.replace(OWN_POINTER, base);
+        }
+
+        pending.push(...childSpotsOf(spot).filter((each) => !('$id' in each.schema)));
+    }
+}
 
 function freeKey(definitions: Map<string, unknown>, name: string): string {
     let key = name;
