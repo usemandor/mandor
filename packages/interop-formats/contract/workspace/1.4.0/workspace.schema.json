@@ -2,7 +2,7 @@
     "$schema": "http://json-schema.org/draft-07/schema#",
     "$id": "https://usemandor.com/schemas/workspace/1.4.0/workspace.schema.json",
     "title": "Mandor workspace file",
-    "description": "A workspace of Mandor Request or Mandor Realtime in one file, as the apps export it and import it. A key this schema does not list is ignored by the apps, not refused. Rules about a value that a schema cannot say (the name of a doc, the url of a connection, the order of the waits of a retry) are checked by the apps and by \"mandor validate\". So is this one: the id of an environment, of a connection and of a GraphQL schema, and the name of a doc, are each unique in their list, without telling upper from lower case, because each names a file and a file system does not. A file that repeats one validates against this schema, and the apps refuse it, naming the value. Its patterns are regular expressions of ECMA-262 read with the u flag, as Ajv 8 and the editors read them; Draft 7 asks for ECMA-262 and not for the flag. The id of an entity takes letters of any script by their Unicode class (\\p{Ll} and the like), which a validator that reads patterns without the flag, or in another dialect of regular expression, has to translate.",
+    "description": "A workspace of Mandor Request or Mandor Realtime in one file, as the apps export it and import it. A key this schema does not list is ignored by the apps, not refused. Rules about a value that a schema cannot say (the name of a doc, the url of a connection, the order of the waits of a retry) are checked by the apps and by \"mandor validate\". So is this one: the id of an environment, of a connection and of a GraphQL schema, and the name of a doc or of a model, are each unique in their list, without telling upper from lower case, because each names a file and a file system does not. A file that repeats one validates against this schema, and the apps refuse it, naming the value. Its patterns are regular expressions of ECMA-262 read with the u flag, as Ajv 8 and the editors read them; Draft 7 asks for ECMA-262 and not for the flag. The id of an entity takes letters of any script by their Unicode class (\\p{Ll} and the like), which a validator that reads patterns without the flag, or in another dialect of regular expression, has to translate.",
     "oneOf": [
         {
             "type": "object",
@@ -413,6 +413,36 @@
                         "required": [
                             "name",
                             "text"
+                        ]
+                    }
+                },
+                "models": {
+                    "default": [],
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                                "pattern": "^[\\w-][\\w.-]*$"
+                            },
+                            "description": {
+                                "type": "string"
+                            },
+                            "schema": {
+                                "type": "string"
+                            },
+                            "folder": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "minLength": 1
+                                }
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "schema"
                         ]
                     }
                 },
@@ -870,6 +900,36 @@
                         "required": [
                             "name",
                             "text"
+                        ]
+                    }
+                },
+                "models": {
+                    "default": [],
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                                "pattern": "^[\\w-][\\w.-]*$"
+                            },
+                            "description": {
+                                "type": "string"
+                            },
+                            "schema": {
+                                "type": "string"
+                            },
+                            "folder": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "minLength": 1
+                                }
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "schema"
                         ]
                     }
                 },

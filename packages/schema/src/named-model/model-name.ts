@@ -6,11 +6,13 @@ import { IdError } from '../id/id-error.js';
 export const MODEL_SUFFIX = '.model.yaml';
 
 /** The letters OpenAPI takes for the name of a component, never a leading dot. */
-const NAME = /^[\w-][\w.-]*$/;
+export const MODEL_NAME = /^[\w-][\w.-]*$/;
 
 /** A model is named once in its workspace: by that name a `$ref` calls it and its file is filed. */
 export function isModelName(value: string): boolean {
-    return NAME.test(value) && !WINDOWS_DEVICE.test(value) && fitsFileName(modelFileName(value));
+    return (
+        MODEL_NAME.test(value) && !WINDOWS_DEVICE.test(value) && fitsFileName(modelFileName(value))
+    );
 }
 
 /** Throws unless the name is one a model can take. */

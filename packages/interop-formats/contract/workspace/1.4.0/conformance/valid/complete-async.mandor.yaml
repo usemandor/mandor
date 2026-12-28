@@ -228,6 +228,20 @@ docs:
       2. Dos
     folder:
       - Guías
+models:
+  - name: Pedido
+    description: Lo que un cliente encarga
+    schema: |-
+      {
+        // Una línea por cada artículo.
+        "type": "object",
+        "properties": { "lineas": { "type": "array", "items": { "$ref": "Linea" } } }
+      }
+  - name: Linea
+    schema: '{"type":"object","properties":{"pedido":{"$ref":"Pedido"}}}'
+    folder:
+      - Ventas
+      - Detalle
 connections:
   - id: ws-completa
     name: Conexión ws-completa

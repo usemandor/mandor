@@ -162,6 +162,7 @@ export {
     modelNameOfFile,
 } from './named-model/model-name.js';
 export { MODELS_ORDER_FILE, parseModelFile, type ModelContent } from './named-model/model-file.js';
+export { modelNameSchema } from './named-model/model-name-schema.js';
 export { docNameSchema } from './doc/doc-name-schema.js';
 export { byDocTitle, docFileName, docTitle } from './doc/doc-title.js';
 export { arrangedDocs, type ArrangedEntry } from './doc/arranged-docs.js';

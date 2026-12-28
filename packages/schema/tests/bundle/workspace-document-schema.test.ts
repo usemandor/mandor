@@ -92,6 +92,7 @@ describe('workspaceDocumentSchema', () => {
             collections: [],
             globals: [],
             docs: [],
+            models: [],
             graphqlSchemas: [],
         });
     });
@@ -104,6 +105,7 @@ describe('workspaceDocumentSchema', () => {
             collections: [],
             globals: [],
             docs: [],
+            models: [],
             graphqlSchemas: [],
             connections: [],
         });
