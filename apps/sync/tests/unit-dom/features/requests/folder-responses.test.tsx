@@ -217,6 +217,20 @@ describe('the answers of a collection or a folder, in its tab', () => {
         expect(await written(write)).toEqual({ responses: [DENIED, GONE] });
     });
 
+    it('draws its menu as the menu of an example: a glyph each, deleting set apart', async () => {
+        await show([DENIED]);
+        fireEvent.pointerDown(screen.getByRole('button', { name: 'Response options' }), {
+            button: 0,
+            ctrlKey: false,
+        });
+
+        const lines = await screen.findAllByRole('menuitem');
+        const separator = screen.getByRole('separator', { hidden: false });
+
+        expect(lines.map((line) => line.querySelector('svg') !== null)).toEqual([true, true, true]);
+        expect(separator.nextElementSibling).toHaveTextContent('Delete');
+    });
+
     it('refuses to draw a part of it on its own', () => {
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
 

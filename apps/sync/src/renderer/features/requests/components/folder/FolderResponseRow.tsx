@@ -1,4 +1,5 @@
 import { useMessages } from '@mandor/i18n';
+import { DeleteIcon, DuplicateIcon, RenameIcon } from '@mandor/icons';
 import type { ResponseExample } from '@mandor/schema';
 import {
     cn,
@@ -8,6 +9,7 @@ import {
     Menu,
     MenuContent,
     MenuItem,
+    MenuSeparator,
     MenuTrigger,
     RowActions,
     RowLabel,
@@ -105,6 +107,7 @@ function ResponseMenu({ id }: { id: string }) {
                         startRenaming(id);
                     }}
                 >
+                    <RenameIcon />
                     {messages('folderResponseRename')}
                 </MenuItem>
                 <MenuItem
@@ -112,13 +115,16 @@ function ResponseMenu({ id }: { id: string }) {
                         duplicate(id);
                     }}
                 >
+                    <DuplicateIcon />
                     {messages('folderResponseDuplicate')}
                 </MenuItem>
+                <MenuSeparator />
                 <MenuItem
                     onSelect={() => {
                         remove(id);
                     }}
                 >
+                    <DeleteIcon />
                     {messages('folderResponseRemove')}
                 </MenuItem>
             </MenuContent>
