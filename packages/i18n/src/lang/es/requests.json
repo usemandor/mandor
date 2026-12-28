@@ -30,7 +30,6 @@
     "requestResponseLent": "Viene de {{name}}",
     "requestResponseNoSchema": "Sin schema",
     "requestResponseNotHere": "No aplica aquí",
-    "requestResponseWriteOwn": "Escribir una propia",
     "requestResponses": "Esperadas",
     "requestResponsesFrom": "De {{name}}",
     "requestResponsesOwn": "De este request",
@@ -328,5 +327,6 @@
     "folderResponsesEmptyHint": "Escribe una vez lo que puede recibir cualquier request de abajo, como un 401.",
     "folderResponsesFor_one": "Vale para {{count, number}} request de {{name}}",
     "folderResponsesFor_other": "Valen para los {{count, number}} requests de {{name}}",
+    "folderResponsesForNone": "Aún no hay requests en {{name}}",
     "folderResponsesResize": "Cambiar el ancho de la lista de respuestas"
 }

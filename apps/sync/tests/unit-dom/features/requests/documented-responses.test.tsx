@@ -105,8 +105,15 @@ async function openTab(name: string | RegExp): Promise<void> {
     await act(() => Promise.resolve());
 }
 
+/** The last of the name: the command of a row has a link under the preview that says the same. */
 async function press(name: string | RegExp): Promise<void> {
-    fireEvent.click(screen.getByRole('button', { name }));
+    const button = screen.getAllByRole('button', { name }).at(-1);
+
+    if (button === undefined) {
+        throw new Error('there is no button to press');
+    }
+
+    fireEvent.click(button);
     await act(() => Promise.resolve());
 }
 
@@ -186,7 +193,12 @@ describe('the responses a request takes from above, on the request', () => {
         await press('Does not apply here');
 
         expect(screen.queryByRole('button', { name: 'Change it only here' })).toBeNull();
-        expect(screen.queryByRole('button', { name: 'Write your own' })).toBeNull();
+    });
+
+    it('names rewriting one here the same on its row and under it', async () => {
+        await show();
+
+        expect(screen.getAllByRole('button', { name: 'Change it only here' })).toHaveLength(2);
     });
 
     it('says a command of a row once', async () => {

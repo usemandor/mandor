@@ -107,7 +107,7 @@ function WriteOwnButton({ row }: { row: DocumentedRow }) {
     return (
         <IconButton
             icon="edit"
-            label={messages('requestResponseWriteOwn')}
+            label={messages('requestResponseChangeHere')}
             onClick={() => {
                 onWriteOwn(row.example);
             }}

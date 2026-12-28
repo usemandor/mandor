@@ -30,7 +30,6 @@
     "requestResponseLent": "Comes from {{name}}",
     "requestResponseNoSchema": "No schema",
     "requestResponseNotHere": "Does not apply here",
-    "requestResponseWriteOwn": "Write your own",
     "requestResponses": "Expected",
     "requestResponsesFrom": "From {{name}}",
     "requestResponsesOwn": "Of this request",
@@ -328,5 +327,6 @@
     "folderResponsesEmptyHint": "Write once what every request below may get, like a 401.",
     "folderResponsesFor_one": "Applies to {{count, number}} request in {{name}}",
     "folderResponsesFor_other": "Applies to the {{count, number}} requests in {{name}}",
+    "folderResponsesForNone": "No requests in {{name}} yet",
     "folderResponsesResize": "Resize the list of responses"
 }

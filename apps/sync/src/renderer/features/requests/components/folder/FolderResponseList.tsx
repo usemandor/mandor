@@ -17,7 +17,10 @@ export function FolderResponseList() {
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="folder-response-list">
             <div className="flex h-section shrink-0 items-center gap-gap-icon-text ps-pad-panel pe-gap-tight">
                 <p className="min-w-0 flex-1 truncate text-xs text-text-secondary">
-                    {messages('folderResponsesFor', { count, name })}
+                    {messages(count === 0 ? 'folderResponsesForNone' : 'folderResponsesFor', {
+                        count,
+                        name,
+                    })}
                 </p>
                 <IconButton
                     icon="add"

@@ -239,6 +239,16 @@ describe('the answers of a collection or a folder, in its tab', () => {
         expect(await screen.findAllByRole('tooltip')).toHaveLength(1);
     });
 
+    it('says there are no requests yet on a level that has none', async () => {
+        collectionStore.setState({
+            nodes: [{ kind: 'collection', name: 'Pedidos', path: 'pedidos', children: [] }],
+        });
+
+        await show([DENIED]);
+
+        expect(screen.getByText('No requests in Pedidos yet')).toBeVisible();
+    });
+
     it('refuses to draw a part of it on its own', () => {
         vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
