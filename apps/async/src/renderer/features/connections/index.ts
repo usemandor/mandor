@@ -7,6 +7,7 @@ export { HANDSHAKE_SCHEMES } from './lib/handshake-schemes.js';
 export { ConnectionsSidebar } from './components/sidebar/ConnectionsSidebar.js';
 export { WorkspaceConnections } from './components/workspace/WorkspaceConnections.js';
 export { loadConnections } from './lib/load-connections.js';
+export { openConnection } from './lib/open-connection.js';
 export { ConnectionDefaultsSettings } from './ConnectionDefaultsSettings.js';
 export { ConnectionsSection } from './components/sidebar/ConnectionsSection.js';
 export { ConnectionTabKind } from './ConnectionTabKind.js';

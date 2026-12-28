@@ -4,7 +4,12 @@ import { itemLeaf } from '../item-leaf-registry.js';
 import { ITEM_TAB_KIND } from '../item-tab-kind.js';
 import { itemResource } from './item-resource.js';
 
-type OpenItemOptions = { itemKind?: string | undefined; preview?: boolean };
+type OpenItemOptions = {
+    itemKind?: string | undefined;
+    preview?: boolean;
+    /** The section the tab opens on; without one it keeps the one it had. */
+    section?: string | undefined;
+};
 
 /**
  * Shows an item in the centre. One tab per item, unlike a doc: an item is worked on, not read
@@ -18,7 +23,7 @@ type OpenItemOptions = { itemKind?: string | undefined; preview?: boolean };
 export function openItem(
     workspaceId: string,
     path: string,
-    { itemKind, preview = false }: OpenItemOptions = {},
+    { itemKind, preview = false, section }: OpenItemOptions = {},
 ): void {
     const resource = itemResource(originName(), workspaceId, path);
 
@@ -37,4 +42,8 @@ export function openItem(
         },
         { preview },
     );
+
+    if (section !== undefined) {
+        shell.setSection(resource, section);
+    }
 }

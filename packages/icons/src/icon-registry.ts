@@ -77,6 +77,7 @@ import { LinkIcon } from './link.js';
 import { LoadingIcon } from './loading.js';
 import { MarkdownIcon } from './markdown.js';
 import { MenuIcon } from './menu.js';
+import { ModelIcon } from './model.js';
 import { MoreHorizontalIcon } from './more-horizontal.js';
 import { NoneIcon } from './none.js';
 import { OriginAzureIcon } from './origin-azure.js';
@@ -205,6 +206,7 @@ export const ICONS = {
     loading: LoadingIcon,
     markdown: MarkdownIcon,
     menu: MenuIcon,
+    model: ModelIcon,
     'more-horizontal': MoreHorizontalIcon,
     none: NoneIcon,
     'origin-azure': OriginAzureIcon,

@@ -43,7 +43,7 @@ describe('what the shell asks of the tabs of a doc', () => {
 
     it('goes back to naming nothing when the workspace changes', () => {
         docsStore.getState().setTree([docNode('k3m9x2q7a4bd.md', 'Léeme')]);
-        docsStore.getState().forgetDocs();
+        docsStore.getState().forgetTree();
 
         expect(docTabTitle(README)).toBeNull();
     });

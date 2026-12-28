@@ -175,3 +175,39 @@ export {
 } from './tree/tree-change.js';
 export { applyChange, type TreeWords } from './tree/apply-change.js';
 export { drawnChanges, type PendingOf } from './tree/drawn-changes.js';
+
+/**
+ * A tree of folders and named leaves of the lateral, as docs and models file them: its store, its
+ * writes and every part it draws.
+ */
+export { initialFiledSlice, type FiledSlice } from './filed-tree/filed-slice.js';
+export { filedActions, type FiledActions } from './filed-tree/filed-actions.js';
+export { applyFiledChange } from './filed-tree/filed-changes.js';
+export type { FiledLine } from './filed-tree/filed-lines.js';
+export type { FiledNode } from './filed-tree/filed-node.js';
+export { createFiledTree } from './filed-tree/filed-tree.js';
+export type { FiledTree } from './filed-tree/filed-tree-shape.js';
+export type { FiledView } from './filed-tree/filed-view.js';
+export { makeFiledFolder } from './filed-tree/filed-folder.js';
+export { isCopy } from './filed-tree/is-copy.js';
+export { deleteFiled, type FiledHold, type FiledLeaves } from './filed-tree/filed-delete.js';
+export { useDrawnFiled } from './filed-tree/useDrawnFiled.js';
+export { useFiledLines } from './filed-tree/useFiledLines.js';
+export { useDoomed } from './filed-tree/useDoomed.js';
+export { FiledTreeView } from './components/filed-tree/FiledTreeView.js';
+export { FiledRow } from './components/filed-tree/FiledRow.js';
+export { FiledRowName } from './components/filed-tree/FiledRowName.js';
+export { FiledRowMenu } from './components/filed-tree/FiledRowMenu.js';
+export { FiledPinMark } from './components/filed-tree/FiledPinMark.js';
+export { FiledCopyMark } from './components/filed-tree/FiledCopyMark.js';
+export { NewFiledButton } from './components/filed-tree/NewFiledButton.js';
+export { FiledDeleteDialog } from './components/filed-tree/FiledDeleteDialog.js';
+export { workspaceResource } from './resource/workspace-resource.js';
+export {
+    DescriptionContext,
+    useGivenDescription,
+    type Description,
+} from './description/description-context.js';
+export { sectionKey } from './sidebar/open-sections.js';
+export { createHeldWrites } from './writes/held-writes.js';
+export { closeTabsOf, openResourceTab, showTab, tabShowing } from './resource/resource-tabs.js';

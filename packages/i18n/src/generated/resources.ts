@@ -20,6 +20,7 @@ import enHistory from '../lang/en/history.json';
 import enImport from '../lang/en/import.json';
 import enMenu from '../lang/en/menu.json';
 import enMessages from '../lang/en/messages.json';
+import enModels from '../lang/en/models.json';
 import enNotices from '../lang/en/notices.json';
 import enOrigins from '../lang/en/origins.json';
 import enPreferences from '../lang/en/preferences.json';
@@ -51,6 +52,7 @@ import esHistory from '../lang/es/history.json';
 import esImport from '../lang/es/import.json';
 import esMenu from '../lang/es/menu.json';
 import esMessages from '../lang/es/messages.json';
+import esModels from '../lang/es/models.json';
 import esNotices from '../lang/es/notices.json';
 import esOrigins from '../lang/es/origins.json';
 import esPreferences from '../lang/es/preferences.json';
@@ -97,6 +99,7 @@ export const EN_RESOURCE = {
     import: enImport,
     menu: enMenu,
     messages: enMessages,
+    models: enModels,
     notices: enNotices,
     origins: enOrigins,
     preferences: enPreferences,
@@ -131,6 +134,7 @@ const ES_RESOURCE = {
     import: esImport,
     menu: esMenu,
     messages: esMessages,
+    models: esModels,
     notices: esNotices,
     origins: esOrigins,
     preferences: esPreferences,
@@ -168,6 +172,7 @@ export const NAMESPACES = [
     'import',
     'menu',
     'messages',
+    'models',
     'notices',
     'origins',
     'preferences',

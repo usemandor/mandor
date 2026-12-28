@@ -272,7 +272,7 @@ describe('a doc inside a closed folder', () => {
         await renderDocs();
 
         await waitFor(() => {
-            expect(row('Intro').closest('[data-part="doc-row"]')).toHaveAttribute(
+            expect(row('Intro').closest('[data-part="filed-row"]')).toHaveAttribute(
                 'draggable',
                 'true',
             );

@@ -35,6 +35,7 @@ describe('the grammar of a resource URI', () => {
             'history',
             'item',
             'loose',
+            'model',
         ]);
 
         for (const kind of RESOURCE_KINDS) {

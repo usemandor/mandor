@@ -773,17 +773,17 @@ textarea,
  * tint over the whole row when it goes inside the folder: the mark is drawn over what is
  * already there and moves nothing, so the tree under the pointer stays where the eye left it.
  */
-:is([data-part='collection-row'], [data-part='doc-row'])[data-drop] {
+:is([data-part='collection-row'], [data-part='filed-row'])[data-drop] {
     position: relative;
 }
 
 /* Both marks stand inside the box the row lights, not across the whole lateral. The tint goes
    under the row, which is why the line around it starts a stacking context of its own. */
-:is([data-part='collection-row'], [data-part='doc-row'])[data-drop='inside'] {
+:is([data-part='collection-row'], [data-part='filed-row'])[data-drop='inside'] {
     isolation: isolate;
 }
 
-:is([data-part='collection-row'], [data-part='doc-row'])[data-drop='inside']::before {
+:is([data-part='collection-row'], [data-part='filed-row'])[data-drop='inside']::before {
     background: var(--surface-accent-tint);
     border-radius: var(--mandor-radius-xl);
     content: '';
@@ -797,8 +797,8 @@ textarea,
     z-index: -1;
 }
 
-:is([data-part='collection-row'], [data-part='doc-row'])[data-drop='above']::after,
-:is([data-part='collection-row'], [data-part='doc-row'])[data-drop='below']::after {
+:is([data-part='collection-row'], [data-part='filed-row'])[data-drop='above']::after,
+:is([data-part='collection-row'], [data-part='filed-row'])[data-drop='below']::after {
     background: var(--solid-accent);
     content: '';
     height: 2px;
@@ -810,11 +810,11 @@ textarea,
     position: absolute;
 }
 
-:is([data-part='collection-row'], [data-part='doc-row'])[data-drop='above']::after {
+:is([data-part='collection-row'], [data-part='filed-row'])[data-drop='above']::after {
     top: 0;
 }
 
-:is([data-part='collection-row'], [data-part='doc-row'])[data-drop='below']::after {
+:is([data-part='collection-row'], [data-part='filed-row'])[data-drop='below']::after {
     bottom: 0;
 }
 

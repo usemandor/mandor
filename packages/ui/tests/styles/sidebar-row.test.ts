@@ -29,7 +29,7 @@ const BOX_START =
 const BOX_END = 'calc(var(--mandor-pad-inline-panel) - var(--mandor-pad-inline-control))';
 
 /** The rows of the lateral that can be dropped on: the collections' and the docs'. */
-const DROPPABLE = ":is([data-part='collection-row'], [data-part='doc-row'])";
+const DROPPABLE = ":is([data-part='collection-row'], [data-part='filed-row'])";
 
 /**
  * A row of the lateral lights a box of its own, the way the sidebar of Postman draws it, instead

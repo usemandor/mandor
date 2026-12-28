@@ -63,4 +63,10 @@ describe('opening an item', () => {
 
         expect(selectTabs(shellStore.getState())).toHaveLength(2);
     });
+
+    it('opens the item on the section asked for', () => {
+        openItem(WORKSPACE, 'pedidos/cobrar', { section: 'body' });
+
+        expect(Object.values(shellStore.getState().sections)).toContain('body');
+    });
 });

@@ -1,5 +1,6 @@
-import { FolderTabKind, ItemTabKind } from '@mandor/collections';
-import { DocPreviewTabKind, DocTabKind } from '@mandor/docs';
+import { FolderTabKind, ItemTabKind, openItem } from '@mandor/collections';
+import { DocPreviewTabKind, DocTabKind, GivenDescription } from '@mandor/docs';
+import { ModelTabKind } from '@mandor/models';
 import { registerSettingsSurface } from '@mandor/prefs';
 import { ChangesTabKind, ConflictsTabKind, OriginsTabKind } from '@mandor/repos';
 import { UpdatesStatus } from '@mandor/updates';
@@ -10,6 +11,7 @@ import { ActivitySettings } from '../activity/ActivitySettings.js';
 import { ConnectionDefaultsSettings, ConnectionTabKind } from '../features/connections/index.js';
 import { MessageItemKinds, registerMessageSchemas } from '../features/messages/index.js';
 import { OperationItemKind } from '../features/operations/index.js';
+import { openUsedConnection } from './open-used-connection.js';
 import { switchAsyncOriginTo } from './switch-origin.js';
 import { AsyncFolderSections } from './AsyncFolderSections.js';
 
@@ -35,6 +37,14 @@ export function AsyncTabKinds() {
             <ConflictsTabKind />
             <DocTabKind />
             <DocPreviewTabKind />
+            <ModelTabKind
+                onOpenConnection={openUsedConnection}
+                onOpenItem={({ workspaceId, path, ...options }) => {
+                    openItem(workspaceId, path, options);
+                }}
+            >
+                <GivenDescription />
+            </ModelTabKind>
             <ItemTabKind />
             <FolderTabKind />
             <AsyncFolderSections />

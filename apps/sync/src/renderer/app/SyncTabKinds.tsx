@@ -1,5 +1,6 @@
-import { FolderTabKind, ItemTabKind } from '@mandor/collections';
-import { DocPreviewTabKind, DocTabKind } from '@mandor/docs';
+import { FolderTabKind, ItemTabKind, openItem } from '@mandor/collections';
+import { DocPreviewTabKind, DocTabKind, GivenDescription } from '@mandor/docs';
+import { ModelTabKind } from '@mandor/models';
 import { registerSettingsSurface } from '@mandor/prefs';
 import { ChangesTabKind, ConflictsTabKind, OriginsTabKind, switchOriginTo } from '@mandor/repos';
 import { EmptyGroup } from '@mandor/shell';
@@ -17,6 +18,9 @@ import {
 } from '../features/requests/index.js';
 import { NoTabOpen } from './NoTabOpen.js';
 import { SyncFolderSections } from './SyncFolderSections.js';
+
+/** A request whose file writes no method is sent as a GET, and its row says so. */
+const UNWRITTEN_MARKS = { request: 'GET' };
 
 /**
  * The kinds of tab Mandor Request draws, written out. A request opens onto its own leaf: the item
@@ -37,6 +41,14 @@ export function SyncTabKinds() {
             <ConflictsTabKind />
             <DocTabKind />
             <DocPreviewTabKind />
+            <ModelTabKind
+                onOpenItem={({ workspaceId, path, ...options }) => {
+                    openItem(workspaceId, path, options);
+                }}
+                unwrittenMarks={UNWRITTEN_MARKS}
+            >
+                <GivenDescription />
+            </ModelTabKind>
             <ItemTabKind />
             <FolderTabKind />
             <SyncFolderSections />

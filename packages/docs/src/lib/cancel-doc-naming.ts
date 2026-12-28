@@ -1,9 +1,8 @@
 import type { DocNode } from '@mandor/schema';
-import { originName } from '@mandor/shell';
+import { closeTabsOf, originName } from '@mandor/shell';
 
 import { docsStore } from '../docs-store.js';
 
-import { closeDocTabs } from './close-doc-tabs.js';
 import { deleteDocLines } from './delete-doc.js';
 import { docResource } from './doc-resource.js';
 
@@ -34,7 +33,7 @@ export async function cancelDocNaming(workspaceId: string, node: DocNode): Promi
     }
 
     if (node.kind === 'doc') {
-        closeDocTabs(docResource(originName(), workspaceId, node.name));
+        closeTabsOf(docResource(originName(), workspaceId, node.name));
     }
 
     await deleteDocLines(workspaceId, [node]);

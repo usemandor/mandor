@@ -38,7 +38,7 @@ export function WorkspaceDocs(): null {
         listed.current = workspaceId;
 
         if (moved) {
-            docsStore.getState().forgetDocs();
+            docsStore.getState().forgetTree();
         }
 
         if (workspaceId !== null && (moved || unfolded)) {

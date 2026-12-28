@@ -6,6 +6,7 @@ type Contents = NonNullable<ListedWorkspace['contents']>;
 const KINDS = [
     { kind: 'connections', key: 'contentsConnections' },
     { kind: 'collections', key: 'contentsCollections' },
+    { kind: 'models', key: 'contentsModels' },
     { kind: 'environments', key: 'contentsEnvironments' },
     { kind: 'docs', key: 'contentsDocs' },
 ] as const satisfies readonly { kind: keyof Contents; key: string }[];

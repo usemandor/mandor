@@ -5,7 +5,7 @@ import type { ResourceUri } from '@mandor/schema';
 export type SearchField = 'content' | 'name' | 'tag' | 'trail';
 
 /** What a hit is. The search matches envelopes, so it never learns what a message is. */
-type SearchSource = 'doc' | 'environment' | 'folder' | 'item' | 'variable';
+type SearchSource = 'doc' | 'environment' | 'folder' | 'item' | 'model' | 'variable';
 
 /**
  * One searchable thing of the open workspace: the envelope a result is drawn from. Names only —
