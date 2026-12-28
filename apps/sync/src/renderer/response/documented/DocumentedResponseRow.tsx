@@ -61,6 +61,15 @@ function DocumentedActions({ inherited, row }: { inherited: boolean; row: Docume
         return null;
     }
 
+    // Set aside, the way back stands beside the note: laid over the end of the row it would cut it.
+    if (row.off) {
+        return (
+            <span className="flex shrink-0 items-center ps-gap-tight">
+                <SetAsideButton row={row} />
+            </span>
+        );
+    }
+
     return (
         <RowActions>
             <SetAsideButton row={row} />

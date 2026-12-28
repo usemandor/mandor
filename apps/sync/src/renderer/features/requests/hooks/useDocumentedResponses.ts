@@ -8,6 +8,7 @@ import {
 } from '@mandor/schema';
 import { fireAndForget, originName, useResourceSection } from '@mandor/shell';
 import { useMemo } from 'react';
+import { useStore } from 'zustand';
 
 import type {
     DocumentedGroup,
@@ -18,7 +19,7 @@ import { comparedWith } from '../lib/compared-with.js';
 import { inheritedGroups, ownRows } from '../lib/documented-rows.js';
 import { openExample } from '../lib/open-example.js';
 import { setResponseAside } from '../lib/set-response-aside.js';
-import { useRequest } from './useRequest.js';
+import { requestsStore } from '../requests-store.js';
 import { useWriteOwn } from './useWriteOwn.js';
 
 const NONE: readonly ResponseExample[] = [];
@@ -54,7 +55,8 @@ function useShownResponse(
     const { accept } = useWriteOwn(resource);
     const shown = rowInSight(groups, picked, response?.status);
 
-    if (shown === undefined || response === undefined) {
+    // Set aside, it does not count here: there is nothing to set the answer against.
+    if (shown === undefined || response === undefined || shown.row.off) {
         return shown;
     }
 
@@ -79,7 +81,8 @@ export function useDocumentedResponses(
     resource: string,
     response: HttpResponse | undefined,
 ): DocumentedResponses | undefined {
-    const request = useRequest(resource);
+    // Read, never loaded: the panel this half stands beside is who reads the request.
+    const request = useStore(requestsStore, (state) => state.requests[resource]);
     const parts = itemPartsOf(resource);
     const chain = useFolderChain(parts?.workspaceId ?? null, itemParentOf(parts?.path ?? null));
     const examples = request?.examples ?? NONE;

@@ -143,6 +143,16 @@ describe('the responses a request takes from above, on the request', () => {
         expect(requestsStore.getState().requests[ITEM]?.notInheritedResponses).toBeUndefined();
     });
 
+    it('offers to rewrite none that was set aside until it is taken back', async () => {
+        writes();
+
+        await show();
+        await press('Does not apply here');
+
+        expect(screen.queryByRole('button', { name: 'Change it only here' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Write your own' })).toBeNull();
+    });
+
     it('writes one of its own from an inherited one, which then stands in its place', async () => {
         const write = writes();
 

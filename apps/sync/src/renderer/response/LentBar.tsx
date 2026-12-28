@@ -4,7 +4,8 @@ import { Button } from '@mandor/ui';
 type LentBarProps = {
     /** The level the response is written on. */
     level: string;
-    onWriteOwn: () => void;
+    /** Absent for one set aside here: taking it back comes before rewriting it. */
+    onWriteOwn?: (() => void) | undefined;
 };
 
 /** Says that what is read below is taken from above, and offers to write one here instead. */
@@ -19,9 +20,21 @@ export function LentBar({ level, onWriteOwn }: LentBarProps) {
             <span className="min-w-0 flex-1 truncate">
                 {labels('requestResponseLent', { name: level })}
             </span>
-            <Button className="shrink-0 px-0 text-xs" onClick={onWriteOwn} size="sm" variant="link">
-                {labels('requestResponseChangeHere')}
-            </Button>
+            <ChangeHere onWriteOwn={onWriteOwn} />
         </div>
+    );
+}
+
+function ChangeHere({ onWriteOwn }: Pick<LentBarProps, 'onWriteOwn'>) {
+    const labels = useMessages('requests');
+
+    if (onWriteOwn === undefined) {
+        return null;
+    }
+
+    return (
+        <Button className="shrink-0 px-0 text-xs" onClick={onWriteOwn} size="sm" variant="link">
+            {labels('requestResponseChangeHere')}
+        </Button>
     );
 }

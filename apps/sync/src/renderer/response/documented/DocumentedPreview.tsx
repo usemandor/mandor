@@ -26,17 +26,16 @@ export function DocumentedPreview() {
         return null;
     }
 
+    const writeHere = (): void => {
+        onWriteOwn(shown.row.example);
+    };
+
     return (
         <div
             className="flex min-h-0 flex-1 flex-col border-t border-border-subtle"
             data-part="documented-preview"
         >
-            <LentBar
-                level={shown.level}
-                onWriteOwn={() => {
-                    onWriteOwn(shown.row.example);
-                }}
-            />
+            <LentBar level={shown.level} onWriteOwn={shown.row.off ? undefined : writeHere} />
             <PreviewSections compared={shown.compared} row={shown.row} />
         </div>
     );
