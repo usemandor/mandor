@@ -16,6 +16,20 @@ function sameValueAs(root: SchemaObject, schema: SchemaObject): SchemaObject[] {
     return [...beside.map((spot) => spot.schema), ...referencedBy(root, schema)];
 }
 
+/** The root and every schema it applies to its own value, without moving into it. */
+export function appliedInPlace(root: SchemaObject): Set<SchemaObject> {
+    const found = new Set([root]);
+
+    // A set walked while it grows is walked whole, what was just added included.
+    for (const schema of found) {
+        for (const next of sameValueAs(root, schema)) {
+            found.add(next);
+        }
+    }
+
+    return found;
+}
+
 /** Every schema the root ever applies, to whatever value. */
 function appliedBy(root: SchemaObject): SchemaObject[] {
     const found = new Set([root]);

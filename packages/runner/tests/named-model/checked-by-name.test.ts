@@ -147,6 +147,20 @@ describe('a schema that calls a model', () => {
         expect(warnings.schemaErrors).toBeUndefined();
     });
 
+    it('says nothing wrong of a request for what a model it calls writes wrong', async () => {
+        await createModel(root, 'payments', { name: 'Error', schema: '{"type":"objeto"}' });
+
+        const warnings = await writtenWarnings(
+            { kind: 'request', body: { bodySchema: '{"$ref":"Error"}' } },
+            { root, workspaceId: 'payments' },
+        );
+
+        expect(warnings.schemaErrors).toBeUndefined();
+        expect(warnings.uncheckedModels).toEqual([
+            { at: '/bodySchema', name: 'Error', reason: 'its own schema is wrong' },
+        ]);
+    });
+
     it('never passes a value by a model that cannot judge it', async () => {
         const models = new Map([['Hero', '{"$schema":"http://json-schema.org/draft-07/schema#"}']]);
         const schema = '{"$schema":"https://json-schema.org/draft/2020-12/schema","$ref":"Hero"}';

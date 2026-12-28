@@ -92,7 +92,7 @@ async function warningsOf(
 ) {
     const place = { root, workspaceId };
     const written =
-        schema === undefined ? [] : [{ at: `/${newName ?? name}/schema`, text: laidOut(schema) }];
+        schema === undefined ? [] : [{ name: newName ?? name, schema: laidOut(schema) }];
 
     return withSimilarModels(await writtenSchemaWarnings(place, written), place);
 }

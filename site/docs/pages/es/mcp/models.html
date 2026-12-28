@@ -34,6 +34,13 @@ description: Lee, crea, renombra y borra por MCP los modelos de un workspace, lo
     mensajes. <a href="{{docs}}cli/validate.html"><code>mandor validate</code></a> los nombra todos.
 </p>
 
+<p>
+    Al escribir, cada schema responde solo por lo que él mismo escribe.
+    <code>schemaErrors</code> dice un fallo por su ruta en ese schema, y uno que llama un modelo con
+    un fallo lo lee en <code>uncheckedModels</code>. Al enviar o correr se sigue juzgando con todos
+    los modelos que alcanza.
+</p>
+
 <h2 id="list_models">list_models</h2>
 
 <p>Los modelos de un workspace, en sus carpetas y en su orden.</p>
