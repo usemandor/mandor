@@ -28,6 +28,11 @@ type PopoverPanelProps = PropsWithChildren<{
      */
     autofocus?: boolean | undefined;
     label: string;
+    /**
+     * Heard as the panel leaves; `true` says the focus was put somewhere else, and it does not
+     * go back to the trigger.
+     */
+    onCloseFocus?: (() => boolean) | undefined;
     /** Says whether Escape was spent inside, which leaves the panel open: a step taken back. */
     onEscape?: (() => boolean) | undefined;
     shape?: keyof typeof SHAPES | undefined;
@@ -41,6 +46,7 @@ export function PopoverPanel({
     autofocus = true,
     children,
     label,
+    onCloseFocus,
     onEscape,
     shape = 'form',
     side,
@@ -58,6 +64,11 @@ export function PopoverPanel({
                 )}
                 collisionPadding={WINDOW_MARGIN}
                 data-part="popover-panel"
+                onCloseAutoFocus={(event) => {
+                    if (onCloseFocus?.() === true) {
+                        event.preventDefault();
+                    }
+                }}
                 onEscapeKeyDown={(event) => {
                     if (onEscape?.() === true) {
                         event.preventDefault();

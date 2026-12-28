@@ -149,7 +149,7 @@ function SchemaTools({ editor, message, onEdit, resource }: ToolsProps) {
         <>
             <EditorRailRule />
             <UseModelButton
-                caretOf={() => editor.current?.caret() ?? 0}
+                editorOf={() => editor.current}
                 onChange={(next) => {
                     onEdit({ schema: next });
                 }}

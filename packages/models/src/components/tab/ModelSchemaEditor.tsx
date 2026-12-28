@@ -55,7 +55,7 @@ export function ModelSchemaEditor() {
                 />
                 <EditorRail label={rail}>
                     <UseModelButton
-                        caretOf={() => editor.current?.caret() ?? 0}
+                        editorOf={() => editor.current}
                         onChange={onChange}
                         text={text.schema}
                     />

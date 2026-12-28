@@ -14,7 +14,7 @@ export async function moveSchemaToModel(
 ): Promise<void> {
     const made = saveAsModel(workspaceId, name, schema);
 
-    onChange(withReferenceAt('', 0, name));
+    onChange(withReferenceAt('', 0, name).text);
 
     if (!(await made)) {
         onChange(schema);

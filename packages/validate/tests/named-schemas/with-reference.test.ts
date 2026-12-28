@@ -9,7 +9,7 @@ function written(marked: string): unknown {
     const offset = marked.indexOf('|');
     const text = marked.slice(0, offset) + marked.slice(offset + 1);
 
-    return JSON.parse(withReferenceAt(text, offset, 'Money'));
+    return JSON.parse(withReferenceAt(text, offset, 'Money').text);
 }
 
 const MONEY = { $ref: 'Money' };
@@ -96,8 +96,28 @@ describe('writing a reference into a schema', () => {
 
     it('never splits what is written', () => {
         expect(written('{"description": "a:|,"}')).toEqual({ $ref: 'Money', description: 'a:,' });
-        expect(withReferenceAt('[12]', 2, 'Money')).toContain('12');
-        expect(withReferenceAt('one two', 5, 'Money')).toContain('one two');
-        expect(withReferenceAt('{ // a: \n}', 8, 'Money')).toContain('// a: \n');
+        expect(withReferenceAt('[12]', 2, 'Money').text).toContain('12');
+        expect(withReferenceAt('one two', 5, 'Money').text).toContain('one two');
+        expect(withReferenceAt('{ // a: \n}', 8, 'Money').text).toContain('// a: \n');
+    });
+
+    it('says where the caret goes: right after the name it wrote', () => {
+        for (const marked of [
+            '|',
+            '{"$ref": "Ca|rd"}',
+            '{"$ref": "Ca|',
+            '{"type": "array", "items": |}',
+            '{"properties": {"total": {|}}}',
+            '{"discriminator": {"mapping": {"a": |}}}',
+            'tr|ue',
+            '"Pe|dido"',
+            '[|]',
+        ]) {
+            const offset = marked.indexOf('|');
+            const source = marked.slice(0, offset) + marked.slice(offset + 1);
+            const { text, caret } = withReferenceAt(source, offset, 'Money');
+
+            expect(text.slice(0, caret)).toMatch(/Money"?$/u);
+        }
     });
 });

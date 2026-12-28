@@ -92,7 +92,7 @@ export function ConnectionSchema({
             ref={pane}
         >
             <UseModelButton
-                caretOf={() => pane.current?.editor?.caret() ?? 0}
+                editorOf={() => pane.current?.editor ?? null}
                 onChange={onSchemaChange}
                 text={schema}
             />

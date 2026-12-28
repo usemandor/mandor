@@ -133,7 +133,7 @@ export function ResponseSchema({
                 ref={pane}
             >
                 <UseModelButton
-                    caretOf={() => pane.current?.editor?.caret() ?? 0}
+                    editorOf={() => pane.current?.editor ?? null}
                     onChange={onChange}
                     text={text}
                 />

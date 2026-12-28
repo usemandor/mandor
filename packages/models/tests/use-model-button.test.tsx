@@ -1,7 +1,7 @@
 import { success } from '@mandor/ipc';
 import { bridge } from '@mandor/shell';
 import { EditorRail } from '@mandor/ui';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { UseModelButton } from '../src/components/picker/UseModelButton.js';
@@ -12,6 +12,7 @@ const MONEY = { ...modelNode('Money', 'shop'), description: '# An amount' };
 const TREE = [folderNode('shop', 'Shop', [MONEY]), modelNode('Card')];
 const SCHEMA = '{"properties": {"total": {}}}';
 const onChange = vi.fn();
+const placeCaret = vi.fn();
 
 beforeEach(() => {
     openWorkspace(TREE);
@@ -20,13 +21,18 @@ beforeEach(() => {
 afterEach(() => {
     cleanup();
     onChange.mockReset();
+    placeCaret.mockReset();
 });
 
 function open(text = SCHEMA, caret = SCHEMA.indexOf('{}') + 1): void {
     render(
         <AppProviders>
             <EditorRail label="Rail">
-                <UseModelButton caretOf={() => caret} onChange={onChange} text={text} />
+                <UseModelButton
+                    editorOf={() => ({ caret: () => caret, placeCaret })}
+                    onChange={onChange}
+                    text={text}
+                />
             </EditorRail>
         </AppProviders>,
     );
@@ -152,5 +158,50 @@ describe('saving a schema as a model', () => {
 
         expect(screen.getByRole('searchbox')).toBeInTheDocument();
         expect(create).not.toHaveBeenCalled();
+    });
+});
+
+/** Where the focus goes once the panel closes. */
+describe('the focus after choosing a model', () => {
+    function written(): string {
+        return String(onChange.mock.lastCall?.[0]);
+    }
+
+    function afterReference(name: string): number {
+        return written().indexOf(`"${name}"`) + name.length + 2;
+    }
+
+    it('goes to the editor, with the caret after the `$ref` written', async () => {
+        open();
+        fireEvent.click(screen.getByRole('option', { name: 'Card' }));
+
+        await waitFor(() => {
+            expect(placeCaret).toHaveBeenCalledWith(afterReference('Card'));
+        });
+        expect(screen.getByRole('button', { name: 'Use a model' })).not.toHaveFocus();
+    });
+
+    it('goes there too after saving the schema as a model', async () => {
+        vi.spyOn(bridge.model, 'create').mockResolvedValue(success('Order'));
+        open();
+        fireEvent.click(screen.getByRole('option', { name: 'Save this schema as a model' }));
+        const field = screen.getByRole('textbox', { name: 'Model name' });
+
+        write(field, 'Order');
+        fireEvent.keyDown(field, { key: 'Enter' });
+
+        await waitFor(() => {
+            expect(placeCaret).toHaveBeenCalledWith(afterReference('Order'));
+        });
+    });
+
+    it('goes back to the button with Escape', async () => {
+        open();
+        fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'Escape' });
+
+        await waitFor(() => {
+            expect(screen.getByRole('button', { name: 'Use a model' })).toHaveFocus();
+        });
+        expect(placeCaret).not.toHaveBeenCalled();
     });
 });
