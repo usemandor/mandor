@@ -1,15 +1,7 @@
-import { isSchemaNode, type SchemaNode } from './schema-shape.js';
-
-const UNIONS = ['oneOf', 'anyOf'] as const;
+import { isSchemaNode, unionMembers, type SchemaNode } from './schema-shape.js';
 
 function unionWords(node: SchemaNode): string {
-    const members = UNIONS.flatMap((key): unknown[] => {
-        const listed: unknown = node[key];
-
-        return Array.isArray(listed) ? listed : [];
-    });
-
-    return members
+    return unionMembers(node)
         .map(typeWords)
         .filter((word) => word !== '')
         .join(' | ');

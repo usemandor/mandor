@@ -1,13 +1,23 @@
 import { useMessages } from '@mandor/i18n';
 import { Button, cn, IconButton } from '@mandor/ui';
 
+import type { ComponentType } from 'react';
+
 import type { FieldRow } from '../../lib/model-fields.js';
 import { openModel } from '../../lib/open-model.js';
+import type { TypePart } from '../../lib/type-parts.js';
 
 type FieldRowLineProps = { row: FieldRow; onToggle: (id: string) => void };
 
 /** The room a level takes before its names; past the last step they stay where they are. */
 const INDENT = ['', 'ps-5', 'ps-10', 'ps-15', 'ps-20'] as const;
+
+/** How each thing a field may take is written. */
+const NAMES: Readonly<Record<TypePart['said'], ComponentType<{ text: string }>>> = {
+    model: FieldModelLink,
+    missing: FieldMissingModel,
+    word: FieldWord,
+};
 
 /** One field: its name, what it takes and what it says of itself. */
 export function FieldRowLine({ row, onToggle }: FieldRowLineProps) {
@@ -70,42 +80,64 @@ function FieldOwed({ required, label }: { required: boolean; label: string }) {
 }
 
 function FieldType({ row }: { row: FieldRow }) {
-    if (row.model === undefined) {
-        return <FieldListWords list={row.list} words={row.type} />;
-    }
-
-    return <FieldModelLink list={row.list} name={row.model} />;
-}
-
-function FieldListWords({ list, words }: { list: boolean; words: string }) {
-    const messages = useMessages('models');
-
-    if (!list) {
-        return <>{words}</>;
-    }
-
-    return <>{`${messages('listOf')} ${words}`}</>;
-}
-
-/** The model a field calls, which its name opens. */
-function FieldModelLink({ list, name }: { list: boolean; name: string }) {
     const messages = useMessages('models');
 
     return (
         <span className="flex min-w-0 flex-wrap items-center gap-x-gap-tight">
-            <ListPrefix list={list} words={messages('listOf')} />
-            <Button
-                // As tall as its line and flush with the words of the other cells.
-                className="-my-1 max-w-full px-0 text-text-info underline"
-                onClick={(event) => {
-                    openModel(name, { aside: event.altKey });
-                }}
-                size="sm"
-                variant="link"
-            >
-                <span className="min-w-0 truncate">{name}</span>
-            </Button>
+            <ListPrefix list={row.list} words={messages('listOf')} />
+            {row.types.map((type, index) => (
+                <FieldTypePart first={index === 0} key={`${type.said} ${type.text}`} type={type} />
+            ))}
         </span>
+    );
+}
+
+function FieldTypePart({ first, type }: { first: boolean; type: TypePart }) {
+    const Name = NAMES[type.said];
+
+    return (
+        // The bar goes with what follows it when a narrow column breaks the line.
+        <span className="flex max-w-full min-w-0 items-center gap-x-gap-tight">
+            <FieldOr first={first} />
+            <Name text={type.text} />
+        </span>
+    );
+}
+
+function FieldOr({ first }: { first: boolean }) {
+    if (first) {
+        return null;
+    }
+
+    return <span className="shrink-0">|</span>;
+}
+
+function FieldWord({ text }: { text: string }) {
+    return <span className="min-w-0 wrap-break-word">{text}</span>;
+}
+
+function FieldMissingModel({ text }: { text: string }) {
+    const messages = useMessages('models');
+
+    return (
+        <span className="min-w-0 wrap-break-word">{messages('missingModel', { name: text })}</span>
+    );
+}
+
+/** The model a field calls, which its name opens. */
+function FieldModelLink({ text }: { text: string }) {
+    return (
+        <Button
+            // As tall as its line and flush with the words of the other cells.
+            className="-my-1 max-w-full px-0 text-text-info underline"
+            onClick={(event) => {
+                openModel(text, { aside: event.altKey });
+            }}
+            size="sm"
+            variant="link"
+        >
+            <span className="min-w-0 truncate">{text}</span>
+        </Button>
     );
 }
 

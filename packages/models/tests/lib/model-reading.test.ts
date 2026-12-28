@@ -4,7 +4,9 @@ import { callersOf } from '../../src/lib/callers-of.js';
 import { countUses } from '../../src/lib/count-uses.js';
 import { modelFields } from '../../src/lib/model-fields.js';
 import { modelUseGroups } from '../../src/lib/model-use-groups.js';
-import { isSchemaNode, reachedShape } from '../../src/lib/schema-shape.js';
+import { called } from '../../src/lib/schema-calls.js';
+import { modelDocumentOf, schemaReader } from '../../src/lib/schema-reader.js';
+import { isSchemaNode, schemaShape } from '../../src/lib/schema-shape.js';
 import { schemaValue } from '../../src/lib/schema-value.js';
 import { typeWords } from '../../src/lib/type-words.js';
 import { whereOfUse } from '../../src/lib/where-of-use.js';
@@ -29,10 +31,16 @@ const BOOK: Record<string, unknown> = {
     Base: { required: ['id'], properties: { id: { type: 'string' } } },
     Line: LINE,
 };
-const book = { root: ORDER, named: (name: string) => BOOK[name] };
+const TEXTS = new Map(Object.entries(BOOK).map(([name, each]) => [name, JSON.stringify(each)]));
+const book = { named: schemaReader(TEXTS), complete: true };
+const order = modelDocumentOf(JSON.stringify(ORDER)) ?? { root: {}, calls: new Set<string>() };
+
+function written(node: unknown) {
+    return { node, model: 'Order', document: order };
+}
 
 function rows(opened: string[] = []) {
-    return modelFields('Order', book, new Set(opened));
+    return modelFields('Order', order, book, new Set(opened));
 }
 
 describe('reading a schema', () => {
@@ -52,19 +60,53 @@ describe('reading a schema', () => {
         expect(typeWords(3)).toBe('');
     });
 
-    it('follows a call by name, a pointer within and the items of a list', () => {
+    it('reads each model once, and tells a broken one from one that is not there', () => {
+        const read = schemaReader(
+            new Map([
+                ['Line', JSON.stringify(LINE)],
+                ['Broken', '{'],
+            ]),
+        );
+
+        expect(read('Line')).toBe(read('Line'));
+        expect(read('Broken')).toEqual({ root: {}, calls: new Set() });
+        expect(read('Ghost')).toBeUndefined();
+    });
+
+    it('takes the list and the «or null» off a node', () => {
+        const line = { $ref: 'Line' };
+
         expect(isSchemaNode([])).toBe(false);
-        expect(reachedShape({ $ref: 'Line' }, book)).toMatchObject({ model: 'Line', list: false });
-        expect(reachedShape({ items: { $ref: '#/$defs/Money' } }, book)).toMatchObject({
-            local: 'Money',
+        expect(schemaShape({ type: ['array', 'null'], items: line })).toEqual({
             list: true,
+            nullable: true,
+            members: [line],
         });
+        expect(schemaShape({ anyOf: [{ type: 'null' }] })).toMatchObject({
+            nullable: true,
+            members: [],
+        });
+    });
+
+    it('follows a call by name and a pointer within, and no address', () => {
+        expect(called(written({ $ref: 'Line' }), book)).toMatchObject({ byName: true });
+        expect(called(written({ $ref: '#/$defs/Money' }), book)).toMatchObject({
+            key: 'Order/$defs/Money',
+            name: 'Money',
+        });
+        expect(called(written({ $ref: '#' }), book)).toMatchObject({ key: 'Order' });
+        expect(called(written({ $ref: 'https://x.test/a.json' }), book)).toBeUndefined();
     });
 });
 
 describe('the structure of a model', () => {
     it('lists its own fields after those of what it is all of', () => {
-        const read = rows().map((row) => [row.name, row.required, row.model ?? row.type, row.list]);
+        const read = rows().map((row) => [
+            row.name,
+            row.required,
+            row.types.map((type) => type.text).join(' | '),
+            row.list,
+        ]);
 
         expect(read).toEqual([
             ['id', true, 'string', false],

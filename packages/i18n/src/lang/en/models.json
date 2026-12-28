@@ -44,6 +44,7 @@
     "listOf": "list of",
     "openField": "Open {{name}}",
     "closeField": "Close {{name}}",
+    "missingModel": "{{name}} (does not exist)",
     "noFields": "The schema describes no fields",
     "unreadable": "The schema cannot be read",
     "noUses": "Nothing uses it yet",

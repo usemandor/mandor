@@ -5,61 +5,74 @@ export function isSchemaNode(value: unknown): value is SchemaNode {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** What a `$ref` calls: the schema of a model by its name, or a part of the root by a pointer. */
-export type SchemaBook = {
-    named: (name: string) => unknown;
-    root: unknown;
+/** What a node takes once its list and its «or null» are taken off. */
+export type SchemaShape = {
+    list: boolean;
+    nullable: boolean;
+    /** The alternatives it may be, `null` left out. */
+    members: readonly unknown[];
 };
 
-function pointed(root: unknown, pointer: string): unknown {
-    const steps = pointer.split('/').slice(1);
+const UNIONS = ['oneOf', 'anyOf'] as const;
 
-    return steps.reduce<unknown>((value, step) => {
-        const key = step.replaceAll('~1', '/').replaceAll('~0', '~');
+/** What says something of a node besides its alternatives. */
+const OWN_WORDS = ['$ref', 'type', 'enum', 'properties'] as const;
 
-        return isSchemaNode(value) ? value[key] : undefined;
-    }, root);
+export function unionMembers(node: SchemaNode): unknown[] {
+    return UNIONS.flatMap((key): unknown[] => {
+        const listed: unknown = node[key];
+
+        return Array.isArray(listed) ? listed : [];
+    });
 }
 
-/** A node once every `$ref` and list around it is followed. */
-export type ReachedShape = {
-    target: unknown;
-    /** The model called by name, when the node is one. */
-    model: string | undefined;
-    /** The last step of a `$ref` within the root. */
-    local: string | undefined;
-    list: boolean;
-};
+function isNull(node: unknown): boolean {
+    return isSchemaNode(node) && node['type'] === 'null';
+}
 
-function refShape(reference: string, book: SchemaBook): ReachedShape {
-    if (reference.startsWith('#')) {
-        const local = reference.slice(reference.lastIndexOf('/') + 1);
+function isOnlyUnion(node: SchemaNode): boolean {
+    return OWN_WORDS.every((key) => node[key] === undefined) && unionMembers(node).length > 0;
+}
 
-        return { target: pointed(book.root, reference), model: undefined, local, list: false };
+function unionShape(node: SchemaNode): SchemaShape {
+    const members = unionMembers(node);
+    const rest = members.filter((member) => !isNull(member));
+    const nullable = rest.length < members.length;
+
+    if (rest.length !== 1) {
+        return { list: false, nullable, members: rest };
     }
 
-    return { target: book.named(reference), model: reference, local: undefined, list: false };
+    const only = schemaShape(rest[0]);
+
+    return { ...only, nullable: only.nullable || nullable };
 }
 
-/** Follows a `$ref` and the items of a list, one of each: a list of lists reads as a list. */
-export function reachedShape(node: unknown, book: SchemaBook): ReachedShape {
-    const plain = { target: node, model: undefined, local: undefined, list: false };
+function listShape(node: SchemaNode): SchemaShape | undefined {
+    const items = node['items'];
+
+    if (node['$ref'] !== undefined || !isSchemaNode(items)) {
+        return undefined;
+    }
+
+    const inner = schemaShape(items);
+    const declared = node['type'];
+    const orNull = Array.isArray(declared) && declared.includes('null');
+
+    return { list: true, nullable: inner.nullable || orNull, members: inner.members };
+}
+
+/** Takes off the list and the «or null» around a node: a list of lists reads as a list. */
+export function schemaShape(node: unknown): SchemaShape {
+    const plain = { list: false, nullable: false, members: [node] };
 
     if (!isSchemaNode(node)) {
         return plain;
     }
 
-    if (typeof node['$ref'] === 'string') {
-        return refShape(node['$ref'], book);
+    if (isOnlyUnion(node)) {
+        return unionShape(node);
     }
 
-    const items = node['items'];
-
-    if (!isSchemaNode(items)) {
-        return plain;
-    }
-
-    const inner = typeof items['$ref'] === 'string' ? refShape(items['$ref'], book) : undefined;
-
-    return { ...(inner ?? { ...plain, target: items }), list: true };
+    return listShape(node) ?? plain;
 }
