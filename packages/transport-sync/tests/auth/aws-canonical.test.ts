@@ -19,6 +19,13 @@ describe('the canonical parts of an AWS signature', () => {
         expect(canonicalPath('/v1:0/a(1)', 's3')).toBe('/v1%3A0/a%281%29');
     });
 
+    it.each(['s3-outposts', 's3-object-lambda', 's3express'])(
+        'signs the name of the object for %s, as for S3',
+        (service) => {
+            expect(canonicalPath('/a%20b//a(1)', service)).toBe('/a%20b//a%281%29');
+        },
+    );
+
     it('signs a segment that decodes to nothing as it is written', () => {
         expect(canonicalPath('/100%/a%20b', 's3')).toBe('/100%25/a%20b');
         expect(canonicalPath('/100%', 'execute-api')).toBe('/100%25');

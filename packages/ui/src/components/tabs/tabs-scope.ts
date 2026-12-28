@@ -6,6 +6,8 @@ export type TabsOrientation = 'horizontal' | 'vertical';
 type TabsScopeValue = {
     /** Opens a section, as the holder of the strip would on a click. */
     choose: (value: string) => void;
+    /** What tells the strip apart from the others a tab draws. */
+    name: string;
     open: string;
     orientation: TabsOrientation;
 };
@@ -35,6 +37,11 @@ function useTabsScope(): TabsScopeValue {
 /** The section that is open, for a panel that is asking whether it is the one. */
 export function useOpenSection(): string {
     return useTabsScope().open;
+}
+
+/** The name of the strip, for a panel that files apart what its section remembers. */
+export function useStripName(): string {
+    return useTabsScope().name;
 }
 
 /** How the sections of the strip stand, for the list that lays them out. */

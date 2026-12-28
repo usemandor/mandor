@@ -11,6 +11,7 @@ import type { RequestItem } from '@mandor/schema';
 import { initRepo } from '@mandor/git';
 import { itemFile } from '@mandor/store-fs';
 
+import { echoIn } from '../support/charset-echo.js';
 import { type CliFixture, startCliFixture, WORKSPACE } from '../support/cli-fixture.js';
 import { lastCommit, type McpSession, startMcpSession } from '../support/mcp-session.js';
 import { SECRET } from '../support/runs.js';
@@ -55,6 +56,8 @@ const ROUTES: Record<string, (response: ServerResponse, key: string) => void> = 
         response.writeHead(204);
         response.end();
     },
+    '/latin': echoIn('iso-8859-1', 'año'),
+    '/wide': echoIn('utf-16le', 'a'),
     '/held': (response) => {
         arrived(response);
     },
@@ -186,6 +189,26 @@ describe('keeping the answer of a send as an example', () => {
         expect(example?.body).toBe('{\n  "id": 1,\n  "seen": "[redacted]"\n}');
         expect(await fileOf(id)).not.toContain(SECRET);
         expect(sent.savedExample.contract?.result).toBe('differs');
+    });
+
+    it.each([
+        ['/latin', 'año'],
+        ['/wide', 'a'],
+    ])('reads %s in its charset, and hides the secret it spells there', async (route, n) => {
+        const id = await request(route, {
+            headers: [{ key: 'x-key', value: '{{token}}', enabled: true }],
+        });
+        const sent = await session.json(
+            'send_request',
+            { id, saveExample: { name: 'Echo' } },
+            z.object({ response: z.object({ body: z.object({ text: z.string() }) }) }),
+        );
+        const [example] = (await read(id)).examples;
+        const told = { n, seen: '[redacted]' };
+
+        expect(JSON.parse(sent.response.body.text)).toEqual(told);
+        expect(JSON.parse(example?.body ?? '{}')).toEqual(told);
+        expect(await fileOf(id)).not.toContain(SECRET);
     });
 
     it('keeps a body whole past what the answer shows of it', async () => {

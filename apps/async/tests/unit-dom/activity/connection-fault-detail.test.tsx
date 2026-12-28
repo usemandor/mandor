@@ -14,11 +14,11 @@ function Wrapper({ children }: { children: ReactNode }) {
     return <MessagesProvider preferences={{ language: 'es' }}>{children}</MessagesProvider>;
 }
 
-function faultEntry(code: ErrorCode, message?: string): ConnectionFaultEntry {
+function faultEntry(code: ErrorCode, message?: string, answer?: string): ConnectionFaultEntry {
     return {
         at: 1700000000000,
         bytes: 0,
-        detail: { at: 1700000000000, code, message },
+        detail: { at: 1700000000000, code, message, answer },
         id: 'fault-1',
         kind: 'connection-fault',
     };
@@ -63,6 +63,21 @@ describe('the detail of a fault', () => {
 
         expect(byPart('activity-detail').textContent).toBe(
             'No se pudo abrir la conexión.getaddrinfo ENOTFOUND badurl',
+        );
+    });
+
+    it('reads what the server answered, in the place of the words of the library', () => {
+        const answer = 'HTTP 401 Unauthorized\n\ntoken vencido';
+
+        render(
+            <ConnectionFaultDetail
+                entry={faultEntry('ws-open-rejected', 'the socket closed before it opened', answer)}
+            />,
+            { wrapper: Wrapper },
+        );
+
+        expect(byPart('activity-detail').textContent).toBe(
+            `El servidor rechazó la conexión. Revisa la URL, los headers y la autenticación.${answer}`,
         );
     });
 

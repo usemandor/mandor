@@ -21,11 +21,14 @@ export const DESCRIPTION = z
  * list sent is the whole list.
  */
 export const SENDABLE_FIELDS = {
-    url: z.string().optional().describe('May hold variables: {{baseUrl}}/orders/{id}.'),
+    url: z
+        .string()
+        .optional()
+        .describe('May hold variables and path params: {{baseUrl}}/orders/:id.'),
     query: LINES,
     headers: LINES.describe('Lines, as query takes them.'),
     pathParams: LINES.describe(
-        'The value of each {name} in the path of the url, as lines like query.',
+        'The value of each :name in the path of the url, as lines like query.',
     ),
     auth: AUTH.nullable()
         .optional()

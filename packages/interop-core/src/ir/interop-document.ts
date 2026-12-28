@@ -3,6 +3,7 @@ import {
     type AuthConfig,
     type ConnectionTransport,
     MESSAGE_DIRECTIONS,
+    type BinaryEncoding,
     type MessagePayloadType,
     type RequestScriptEvent,
     type ResponseCookie,
@@ -139,6 +140,8 @@ export type InteropChannel = {
     name: string;
     /** What the wire calls this address: the topic, the event, the path. */
     address: string;
+    /** The address as written, when `address` carries values in its place: the item keeps its name. */
+    template?: string | undefined;
     /** What the document says this channel is for, kept for the item that describes itself. */
     description?: string | undefined;
     /** The servers the channel is offered on, by name; absent when it is offered on all of them. */
@@ -153,6 +156,8 @@ export type InteropOperation = {
     channel: string;
     /** Already told from Mandor's side. The flip from the document's voice happened in the mapper. */
     direction: InteropDirection;
+    /** It answers another operation of the document, which declares it in its `reply`. */
+    reply?: boolean | undefined;
     /** The message the operation carries. Absent when the document describes the address alone. */
     message?: InteropMessage | undefined;
     /** The transport that sends the message, when a workspace or a mark of the document says it. */
@@ -211,6 +216,8 @@ export type InteropParameter = {
     description?: string | undefined;
     /** Whether the row is one item of a list the url repeats its name for. */
     explode?: boolean | undefined;
+    /** Whether a query pair was written with no `=`. */
+    bare?: boolean | undefined;
 };
 
 export type InteropRequestBody = {
@@ -224,6 +231,8 @@ export type InteropRequestBody = {
     fields?: InteropBodyField[] | undefined;
     /** The variables of a GraphQL body, as text. */
     variables?: string | undefined;
+    /** The type each part of a multipart body is declared with, by the name of its field. */
+    partTypes?: Record<string, string> | undefined;
 };
 
 export type InteropBodyField = {
@@ -268,6 +277,8 @@ export type InteropMessage = {
     payload?: string | undefined;
     /** How the payload is meant to be read. Absent until the mapper can say it with certainty. */
     payloadType?: MessagePayloadType | undefined;
+    /** How the text of a binary payload is written; absent is plain text. */
+    binaryEncoding?: BinaryEncoding | undefined;
     /** The name of the payload schema this payload promises to meet, in `payloadSchemas`. */
     payloadSchema?: string | undefined;
     /** The headers the message carries, as written. */

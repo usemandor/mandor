@@ -2,15 +2,28 @@ import { z } from 'zod';
 
 import type { ErrorCode } from '../result/error-code.js';
 
-/** Why a socket could not open, as main tells the window. The transport names the same eight. */
+/** Why a socket could not open, as main tells the window. The transport names the same ones. */
 export const wsFailureReasonSchema = z.enum([
     'dns',
     'refused',
     'tls',
+    'tls-client-cert',
+    'tls-passphrase',
+    'tls-plain',
+    'tls-client-required',
+    'tls-versions',
+    'tls-mismatch',
+    'tls-authority',
+    'proxy-url',
+    'proxy-auth',
+    'proxy-refused',
+    'proxy-failed',
     'timeout',
     'rejected',
     'keepalive',
     'too-large',
+    'protocol',
+    'foreign',
     'unknown',
 ]);
 
@@ -24,9 +37,22 @@ export const WS_FAILURE_CODE: Record<WsFailureReason, ErrorCode> = {
     dns: 'ws-open-unreachable',
     refused: 'ws-open-unreachable',
     tls: 'ws-open-tls',
+    'tls-client-cert': 'network-tls-client-cert',
+    'tls-passphrase': 'network-tls-passphrase',
+    'tls-plain': 'network-tls-plain',
+    'tls-client-required': 'network-tls-client-required',
+    'tls-versions': 'network-tls-version-range',
+    'tls-mismatch': 'network-tls-mismatch',
+    'tls-authority': 'network-tls-authority',
+    'proxy-url': 'network-proxy-url',
+    'proxy-auth': 'network-proxy-auth',
+    'proxy-refused': 'network-proxy-refused',
+    'proxy-failed': 'network-proxy-failed',
     timeout: 'ws-open-timeout',
     rejected: 'ws-open-rejected',
     keepalive: 'ws-keepalive-expired',
     'too-large': 'ws-message-too-large',
+    protocol: 'ws-protocol-error',
+    foreign: 'ws-open-not-socketio',
     unknown: 'ws-open-failed',
 };

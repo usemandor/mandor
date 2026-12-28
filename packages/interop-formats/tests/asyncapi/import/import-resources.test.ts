@@ -61,16 +61,17 @@ describe('importResourcesOf', () => {
         expect(folders.map((folder) => folder.route)).toEqual([
             'pasarela/recibos',
             'pasarela/avisos',
+            'pasarela/pedidos',
         ]);
         expect(folders[0]?.name).toBe('recibos');
     });
 
-    it('writes one item per operation the client can send, named as the wire calls it', async () => {
+    it('writes one item per operation, what the client sends first, named as the wire calls it', async () => {
         const ir = await documentToInterop(textOf('pasarela-3.yaml'));
         const items = importResourcesOf(ir).filter((resource) => resource.place === 'item');
         const origin = { kind: 'asyncapi', sourceId: ir.sourceId } as const;
 
-        expect(items).toHaveLength(2);
+        expect(items).toHaveLength(3);
         expect(items[0]).toMatchObject({
             place: 'item',
             route: 'pasarela/recibos/recibos-salientes',
@@ -85,12 +86,14 @@ describe('importResourcesOf', () => {
         expect(String(items[1]?.fields['schema'])).toContain('"total"');
     });
 
-    it('leaves the operations the client can only receive out, folders included', async () => {
+    it('holds what the client only receives, marked incoming, in the folder of its group', async () => {
         const ir = await documentToInterop(textOf('pasarela-3.yaml'));
-        const resources = importResourcesOf(ir);
+        const received = importResourcesOf(ir).find(
+            (resource) => resource.name === 'pedidos/entrantes',
+        );
 
-        expect(resources.find((resource) => resource.name === 'registrarPedido')).toBeUndefined();
-        expect(resources.filter((resource) => resource.name === 'pedidos')).toHaveLength(0);
+        expect(received?.route).toBe('pasarela/pedidos/pedidos-entrantes');
+        expect(received?.fields['direction']).toBe('incoming');
     });
 
     it('leaves at the top of the collection the operation nothing tags', () => {
@@ -191,7 +194,7 @@ describe('importResourcesOf', () => {
             .filter((resource) => resource.place === 'item')
             .map((item) => item.name);
 
-        expect(names).toEqual(['registrar', 'cancelar', 'avisos/salientes']);
+        expect(names).toEqual(['registrar', 'cancelar', 'avisos/salientes', 'escuchar']);
     });
 
     it('seeds the payload from the schema when the document ships no example', () => {
@@ -229,10 +232,11 @@ describe('an operation Mandor wrote', () => {
     ];
     const items = resourcesOf(documentOf({ operations })).filter(({ place }) => place === 'item');
 
-    it('is the item of the name it says, and one that comes in is kept', () => {
+    it('is the item of the name it says, and one with none takes that of its address', () => {
         expect(items.map(({ name, fields }) => [name, fields['direction']])).toEqual([
             ['Registrar un pedido', undefined],
             ['Registrar un pedido', 'incoming'],
+            ['otros', 'incoming'],
         ]);
     });
 });

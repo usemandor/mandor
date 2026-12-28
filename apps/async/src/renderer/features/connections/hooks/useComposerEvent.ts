@@ -1,5 +1,5 @@
 import { collectionStore } from '@mandor/collections';
-import type { MessagePayloadType } from '@mandor/schema';
+import type { BinaryEncoding, MessagePayloadType } from '@mandor/schema';
 import { useStore } from 'zustand';
 
 import { closeComposed } from '../../../composer/close-composed.js';
@@ -53,6 +53,9 @@ export function useComposerEvent(connectionId: string) {
         },
         onPayloadTypeChange: (payloadType: MessagePayloadType): void => {
             store.getState().setPayloadType(connectionId, payloadType);
+        },
+        onBinaryEncodingChange: (binaryEncoding: BinaryEncoding): void => {
+            store.getState().setBinaryEncoding(connectionId, binaryEncoding);
         },
         onExpectAckChange: (enabled: boolean): void => {
             store.getState().setExpectAck(connectionId, enabled);

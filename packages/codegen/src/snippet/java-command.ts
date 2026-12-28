@@ -7,6 +7,7 @@ import type {
 } from './snippet-request.js';
 import { isContentType } from './content-type-header.js';
 import { fileNameOf } from './file-name-of.js';
+import { partTypeOf } from './part-type-of.js';
 
 /** What a body adds: the lines that build it, its variable if it has one, and the headers it keeps. */
 type Written = { lines: string[]; body: string | undefined; headers: SnippetHeader[] };
@@ -69,13 +70,35 @@ function builderLines(start: string, calls: string[]): string[] {
     return [`RequestBody body = ${start}`, ...calls.map((call) => `  ${call}`), '  .build();', ''];
 }
 
+/** A text that names its type is a body of its own, its bytes as UTF-8 so OkHttp adds nothing. */
+function textPart(field: SnippetFormField): string {
+    const { name, value } = field;
+    const type = partTypeOf(field);
+
+    if (type === undefined) {
+        return `.addFormDataPart(${quote(name)}, ${quote(value)})`;
+    }
+
+    const bytes = `${quote(value)}.getBytes(java.nio.charset.StandardCharsets.UTF_8)`;
+
+    return `.addFormDataPart(${quote(name)}, null, RequestBody.create(${bytes}, MediaType.parse(${quote(type)})))`;
+}
+
+function filePart(field: SnippetFormField): string {
+    const { name, value } = field;
+    const type = partTypeOf(field) ?? OCTET_STREAM;
+
+    return (
+        `.addFormDataPart(${quote(name)}, ${quote(fileNameOf(value))}, ` +
+        `RequestBody.create(new File(${quote(value)}), MediaType.parse(${quote(type)})))`
+    );
+}
+
 const PART_OF_FIELD: Readonly<
     Record<SnippetFormField['kind'], (field: SnippetFormField) => string>
 > = {
-    text: ({ name, value }) => `.addFormDataPart(${quote(name)}, ${quote(value)})`,
-    file: ({ name, value }) =>
-        `.addFormDataPart(${quote(name)}, ${quote(fileNameOf(value))}, ` +
-        `RequestBody.create(new File(${quote(value)}), MediaType.parse(${quote(OCTET_STREAM)})))`,
+    text: textPart,
+    file: filePart,
 };
 
 function noBody(headers: SnippetHeader[]): Written {

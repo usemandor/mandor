@@ -54,7 +54,12 @@ function parts(job, run) {
 }
 
 describe('the unit tests the hosted workflow runs in parts', () => {
-    const [first, second] = scripts.test.split(' && ');
+    const first = scripts['test:unit'];
+    const second = scripts['test:coverage'];
+
+    it('is all that `npm test` runs, one behind the other', () => {
+        expect(scripts.test).toBe('npm run test:unit && npm run test:coverage');
+    });
 
     /**
      * `npm run test` runs two things: the unit projects, then the coverage of the pure core. The

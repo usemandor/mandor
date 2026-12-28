@@ -1,12 +1,23 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { SEND_LOG_BODY_MAX, type RequestSendLog } from '@mandor/ipc';
-import type { SendEvent } from '@mandor/runner';
+import { forgetSecrets } from '@mandor/host/testing';
+import { encodingOf, redactMessage, rememberSessionSecrets, type SendEvent } from '@mandor/runner';
+import { REDACTED } from '@mandor/vars';
 
 import { sendLogOf, tellingSendLog } from '../../../../src/main/request/send-log.js';
-import { failedSendOf, idOf, responseOf, sendOf } from '../history/history-fixture.js';
+import {
+    cutSendOf,
+    failedSendOf,
+    idOf,
+    responseOf,
+    sendOf,
+    streamedOf,
+} from '../history/history-fixture.js';
 
 const SENT = { method: 'POST', url: 'http://localhost/pedidos', headers: [] };
+
+afterEach(forgetSecrets);
 
 describe('what the console is told of a send', () => {
     it('tells what left and what came back, with its time and its size', () => {
@@ -40,6 +51,16 @@ describe('what the console is told of a send', () => {
         expect(log.answer?.body).toHaveLength(SEND_LOG_BODY_MAX);
     });
 
+    it('tells of a streamed body what was typed, never its files', () => {
+        function pieces(): never {
+            throw new Error('the console never reads the files');
+        }
+
+        const event = sendOf('/r', 9, { bytes: streamedOf(pieces, 5_000_000) });
+
+        expect(sendLogOf(event).sent?.body).toBe('typed');
+    });
+
     it('tells a body that came with a byte order mark without it', () => {
         const event = sendOf('/r', 8, {
             response: responseOf({ kind: 'inline', encoding: 'utf8', text: '\uFEFF{"a":1}' }),
@@ -67,11 +88,53 @@ describe('what the console is told of a send', () => {
         expect(sendLogOf(stored).answer).not.toHaveProperty('body');
     });
 
+    it('tells both bodies in the charset their type declares', () => {
+        const type: [string, string][] = [['content-type', 'text/plain; charset=iso-8859-1']];
+        const data = Buffer.from('año', 'latin1').toString('base64');
+        const event = sendOf('/r', 9, {
+            bytes: Buffer.from('año', 'latin1'),
+            headers: type,
+            response: responseOf({ kind: 'inline', encoding: 'base64', data }, type),
+        });
+        const log = sendLogOf(event);
+
+        expect(log.sent?.body).toBe('año');
+        expect(log.answer?.body).toBe('año');
+    });
+
+    /** The console is redacted on its way to the window, by searching its text. */
+    it.each(['utf-16le', 'iso-8859-1'] as const)(
+        'leaves a secret of a body in %s where the window border finds it',
+        (charset) => {
+            rememberSessionSecrets(['tok_log_secret_value']);
+
+            const encoding = charset === 'utf-16le' ? 'utf16le' : 'latin1';
+            const bytes = Buffer.from('año tok_log_secret_value', encoding);
+            const type: [string, string][] = [['content-type', `text/plain; charset=${charset}`]];
+            const event = sendOf('/r', 10, {
+                bytes,
+                headers: type,
+                response: responseOf({ kind: 'inline', ...encodingOf(bytes) }, type),
+            });
+            const pushed = redactMessage(sendLogOf(event)) as RequestSendLog;
+
+            expect(pushed.sent?.body).toBe(`año ${REDACTED}`);
+            expect(pushed.answer?.body).toBe(`año ${REDACTED}`);
+        },
+    );
+
     it('tells why nothing came back, in the words of the transport', () => {
         expect(sendLogOf(failedSendOf('/r', 2, 'request-unreachable'))).toEqual({
             sendId: idOf(2),
             sent: SENT,
             error: { code: 'request-unreachable', message: 'it failed' },
+        });
+    });
+
+    it('tells both why a send failed and what arrived of the answer', () => {
+        expect(sendLogOf(cutSendOf('/r', 11, 'request-closed'))).toMatchObject({
+            error: { code: 'request-closed' },
+            answer: { status: 200, body: 'half' },
         });
     });
 

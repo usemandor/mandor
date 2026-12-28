@@ -12,10 +12,10 @@ the folder that fits. API document already exists: import it
 
 | Field         | What it is                                                                    |
 | ------------- | ----------------------------------------------------------------------------- |
-| `url`         | `{{baseUrl}}/orders/{id}`. `{{name}}` is a variable, `{id}` a path param      |
+| `url`         | `{{baseUrl}}/orders/:id`. `{{name}}` is a variable; `:id` a path param        |
 | `method`      | `GET` when none                                                               |
-| `query`       | lines                                                                         |
-| `pathParams`  | lines, one per `{name}` of the url                                            |
+| `query`       | lines; `bare: true` with no value sends `?wsdl`, without it `?wsdl=`          |
+| `pathParams`  | lines, one per `:name` of the url; one not sent is kept empty                 |
 | `headers`     | lines. Shared by many: put them on the collection or folder                   |
 | `auth`        | absent: inherited. Set once on the collection                                 |
 | `body`        | by `type`                                                                     |
@@ -143,8 +143,12 @@ One object, by `type`. `content` is text: JSON goes in as a string.
 }
 ```
 
-`form` is multipart. `kind: "file"`: `value` is a path in the repo of the workspace. You put no file
-there: the person picks it in the app. Same for `binary`.
+`form` is multipart. You never choose or name a file: a `kind: "file"` field has no `value` and a
+`binary` body no `file`; the person picks each one in the app, on their machine, and it never goes to
+the workspace. `send_request` and `run_collection` send what they picked; with none, the error names
+the field: ask the person to choose it in the app. `local: {id}` is the app's: hand it back as read,
+or leave it out. `contentType`, optional on any field, is the `Content-Type` of its part and takes
+`{{var}}`; without it the type is worked out.
 
 ```json update_request
 {
@@ -153,8 +157,8 @@ there: the person picks it in the app. Same for `binary`.
     "body": {
         "type": "form",
         "fields": [
-            { "key": "note", "value": "gift" },
-            { "key": "photo", "value": "files/tea.png", "kind": "file" }
+            { "key": "note", "value": "{\"wrap\": true}", "contentType": "application/json" },
+            { "key": "photo", "value": "", "kind": "file" }
         ]
     }
 }
@@ -164,7 +168,7 @@ there: the person picks it in the app. Same for `binary`.
 {
     "id": "<id of Body probe>",
     "expectedHash": "<hash of Body probe>",
-    "body": { "type": "binary", "file": "files/tea.png" }
+    "body": { "type": "binary" }
 }
 ```
 

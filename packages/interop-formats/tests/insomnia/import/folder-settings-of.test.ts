@@ -1,4 +1,3 @@
-import { degradation } from '@mandor/interop-core';
 import { describe, expect, it } from 'vitest';
 
 import { folderSettingsOf } from '../../../src/insomnia/import/folder-settings-of.js';
@@ -39,8 +38,8 @@ describe('folderSettingsOf', () => {
             folderNode({ environment: { zona: 'eu', hondo: { a: 1 } } }),
         );
 
-        expect(settings.variables?.map(({ name }) => name)).toEqual(['zona']);
-        expect(degradations).toEqual([degradation('variableIsObject', { name: 'hondo' })]);
+        expect(settings.variables?.map(({ name }) => name)).toEqual(['zona', 'hondo.a']);
+        expect(degradations).toEqual([]);
     });
 
     it('leaves the words of a description alone', () => {

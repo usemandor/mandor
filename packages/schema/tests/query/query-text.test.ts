@@ -4,6 +4,8 @@ import {
     encodeQueryName,
     encodeQueryPairTemplate,
     encodeQueryValue,
+    isSentQueryRow,
+    queryValueOf,
 } from '../../src/query/query-text.js';
 import {
     literalQueryText,
@@ -105,5 +107,26 @@ describe('a row of the url kept in a file, by the setting', () => {
         ['off', false, 'a;=x%20y{{z}}'],
     ])('is written as it is sent with encoding %s', (_case, encodeUrl, written) => {
         expect(sentPairTemplateOf(encodeUrl)('a;', 'x y{{z}}')).toBe(written);
+    });
+});
+
+describe('a name written with no equals sign', () => {
+    it('keeps no value on the wire, until a value is written', () => {
+        expect(queryValueOf({ bare: true, value: '' }, '')).toBeNull();
+        expect(queryValueOf({ bare: true, value: '1' }, '1')).toBe('1');
+        expect(queryValueOf({ value: '' }, '')).toBe('');
+    });
+
+    it('is written alone into the url of a file, encoding on or off', () => {
+        expect(encodeQueryPairTemplate('a b{{k}}', null)).toBe('a%20b{{k}}');
+        expect(sentPairTemplateOf(false)('a;', null)).toBe('a;');
+        expect(encodeQueryPairTemplate('', 'c')).toBe('=c');
+    });
+
+    it('goes out with a name or a value, and not when switched off', () => {
+        expect(isSentQueryRow({ enabled: true, key: '', value: 'c' })).toBe(true);
+        expect(isSentQueryRow({ enabled: true, key: 'a', value: '' })).toBe(true);
+        expect(isSentQueryRow({ enabled: true, key: '', value: '' })).toBe(false);
+        expect(isSentQueryRow({ enabled: false, key: 'a', value: '1' })).toBe(false);
     });
 });

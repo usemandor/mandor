@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { GraphqlPayloadError } from '@mandor/graphql';
 import type { Empty, ErrorCode, Result } from '@mandor/ipc';
-import { OperationError, SocketUrlError } from '@mandor/transport-async';
+import {
+    OperationError,
+    SocketIoReservedEventError,
+    SocketOpenError,
+    SocketUrlError,
+    UnsendableValueError,
+} from '@mandor/transport-async';
 
 import { socketAttempt } from '../../../../src/main/ws/socket-attempt.js';
 
@@ -62,6 +68,30 @@ describe('what a failure nobody names is told as', () => {
         await expect(toldOf(new Error('who knows'))).resolves.toMatchObject({
             ok: false,
             error: { code: 'ws-open-failed' },
+        });
+    });
+});
+
+describe('what carries something the person has to read', () => {
+    it('hands over what the server answered, beside the code of the reason', async () => {
+        const cause = Object.assign(new Error('Unexpected server response: 401'), {
+            answer: 'HTTP 401 Unauthorized',
+        });
+
+        await expect(toldOf(new SocketOpenError('rejected', cause))).resolves.toMatchObject({
+            ok: false,
+            error: { code: 'ws-open-rejected', answer: 'HTTP 401 Unauthorized' },
+        });
+    });
+
+    it.each<[Error, ErrorCode, string]>([
+        [new UnsendableValueError('subprotocol', '"a b"'), 'ws-subprotocol-invalid', '"a b"'],
+        [new UnsendableValueError('header', 'X-A: "€"'), 'ws-header-invalid', 'X-A: "€"'],
+        [new SocketIoReservedEventError('connect'), 'ws-event-reserved', 'connect'],
+    ])('names what was refused: %s', async (thrown, code, answer) => {
+        await expect(toldOf(thrown)).resolves.toMatchObject({
+            ok: false,
+            error: { code, answer },
         });
     });
 });

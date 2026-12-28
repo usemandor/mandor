@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { requestBodyOf } from '../../../src/bruno/import/body-of.js';
 import { bodyNode } from '../support/trees.js';
 
-const FIELD = { name: 'a', value: '1', description: '', disabled: false, file: '' };
+const FIELD = { name: 'a', value: '1', description: '', disabled: false };
 
 describe('requestBodyOf: bodies that are text', () => {
     it('has no body when the request wrote none', () => {
@@ -58,7 +58,7 @@ describe('requestBodyOf: bodies that are rows', () => {
             type: 'form',
             fields: [
                 { key: 'name', value: 'ana', enabled: true, kind: 'text' },
-                { key: 'avatar', value: 'ana.png', enabled: true, kind: 'file' },
+                { key: 'avatar', value: '', enabled: true, kind: 'file' },
                 { key: 'old', value: 'x', enabled: false, kind: 'text' },
             ],
         });
@@ -66,20 +66,32 @@ describe('requestBodyOf: bodies that are rows', () => {
             degradation('fileFieldToCopy', { name: 'ana.png', key: 'avatar' }),
         ]);
     });
+
+    it('keeps the file field nobody chose a file for', () => {
+        const rows = [{ ...FIELD, name: 'avatar', value: '', file: '' }];
+
+        expect(requestBodyOf(bodyNode('multipart-form', { rows }))).toEqual({
+            body: {
+                type: 'form',
+                fields: [{ key: 'avatar', value: '', enabled: true, kind: 'file' }],
+            },
+            degradations: [],
+        });
+    });
 });
 
 describe('requestBodyOf: a file', () => {
-    it('keeps the name of the file and asks for it to be copied to the repo root', () => {
+    it('names the file that was there and leaves it to be chosen', () => {
         expect(requestBodyOf(bodyNode('file', { file: '/home/a/data.bin' }))).toEqual({
-            body: { type: 'binary', file: 'data.bin' },
+            body: { type: 'binary', file: '' },
             degradations: [degradation('fileToCopy', { name: 'data.bin' })],
         });
     });
 
-    it('has no body when no file is named', () => {
+    it('keeps the binary body when no file is named', () => {
         expect(requestBodyOf(bodyNode('file'))).toEqual({
-            body: { type: 'none' },
-            degradations: [degradation('fileBodyWithoutFile')],
+            body: { type: 'binary', file: '' },
+            degradations: [],
         });
     });
 });

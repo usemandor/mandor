@@ -13,9 +13,10 @@ import {
 import { type ItemOrigin, ownEventOf, SOCKETIO_MESSAGE_ITEM_KIND } from '@mandor/schema';
 
 import { connectionsOfServers } from './connections-of-servers.js';
+import { heldConnections } from './held-connections.js';
 import { itemKindOfOperation, type SendableItemKind } from './item-kind-of-operation.js';
 import { payloadOf, schemaOf } from './payload-of-message.js';
-import { operationGroupOf, tagsBesideGroup } from './operation-group.js';
+import { folderResourceOf, operationGroupOf, tagsBesideGroup } from './operation-group.js';
 
 /** What each kind of message writes of the address of its channel. */
 const ADDRESS_FIELDS: Record<
@@ -32,11 +33,11 @@ const ENVELOPE_KEYS = new Set(['kind', 'name', 'tags', 'origin']);
 
 /**
  * The whole document as the resources a workspace holds: one connection per server, one folder
- * per group the document tags its traffic with, and one item per operation the client can send —
- * the collection is a palette of things to emit, not a list of things to expect. An operation
- * nothing tags sits at the top of the collection. The item is named as the wire calls it, and
- * carries its payload schema embedded, copied whole — a schema shared by three operations is
- * written three times, and the copy is the price of an item that reads alone.
+ * per group the document tags its traffic with, and one item per message of each operation: what
+ * the client sends and, marked `incoming`, what the server does. An operation nothing tags sits at
+ * the top of the collection. The item is named as the wire calls it, and carries its payload
+ * schema embedded, copied whole — a schema shared by three operations is written three times, and
+ * the copy is the price of an item that reads alone.
  */
 export function importResourcesOf(document: InteropDocument): ImportResource[] {
     const collection = collectionResourceOf({
@@ -44,34 +45,47 @@ export function importResourcesOf(document: InteropDocument): ImportResource[] {
         description: document.description,
         origin: { kind: 'asyncapi', sourceId: document.sourceId },
     });
-    // What only comes in is kept when Mandor wrote it: it was an item of the collection.
-    const sendable = document.operations.filter(
-        (operation) => operation.direction === 'outgoing' || nameSaid(operation) !== undefined,
-    );
-    // The folders claim first, so what sits loose beside them never takes the segment of one.
-    const taken: TakenRoutes = new Map();
-    const folders = foldersOf(sendable, document, (name) =>
-        claimRoute(taken, collection.route, name, 'folder'),
-    );
-    const placing: Placing = {
-        collection: collection.route,
-        folders,
-        taken,
-        crowded: crowdedChannelsOf(sendable),
-    };
-    const items = sendable.map((operation) => itemResourceOf(operation, document, placing));
+    const placing: Placing = { collection: collection.route, folders: new Map(), taken: new Map() };
+    // What the client sends, and what Mandor wrote, claim their names and routes first and are
+    // named among themselves: the rest of the contract moves none of what an import brought.
+    const first = document.operations.filter(claimsFirst);
+    const rest = document.operations.filter((operation) => !claimsFirst(operation));
+    const items = [
+        ...placedItems(first, crowdedChannelsOf(first), document, placing),
+        ...placedItems(rest, crowdedChannelsOf(document.operations), document, placing),
+    ];
 
-    return [...connectionsOfServers(document), collection, ...folders.values(), ...items];
+    const { connections, notes } = heldConnections(connectionsOfServers(document));
+    const noted = { ...collection, degradations: [...collection.degradations, ...notes] };
+
+    return [...connections, noted, ...placing.folders.values(), ...items];
 }
 
 /** Where the items of a document go: its folders by the group they hold, and the ids taken in each. */
 type Placing = {
     collection: string;
-    folders: ReadonlyMap<string, ImportResource>;
+    folders: Map<string, ImportResource>;
     taken: TakenRoutes;
-    /** The channels more than one item travels: an address cannot tell those items apart. */
-    crowded: ReadonlySet<string>;
 };
+
+function claimsFirst(operation: InteropOperation): boolean {
+    const sent = operation.direction === 'outgoing' && operation.reply !== true;
+
+    return sent || nameSaid(operation) !== undefined;
+}
+
+/** The items of some operations; `crowded` are the channels an address cannot tell them apart on. */
+function placedItems(
+    operations: readonly InteropOperation[],
+    crowded: ReadonlySet<string>,
+    document: InteropDocument,
+    placing: Placing,
+): ImportResource[] {
+    // The folders claim first, so what sits loose beside them never takes the segment of one.
+    openFolders(operations, document, placing);
+
+    return operations.map((operation) => itemResourceOf(operation, document, crowded, placing));
+}
 
 function crowdedChannelsOf(operations: readonly InteropOperation[]): Set<string> {
     const counts = new Map<string, number>();
@@ -86,7 +100,8 @@ function crowdedChannelsOf(operations: readonly InteropOperation[]): Set<string>
 function itemResourceOf(
     operation: InteropOperation,
     document: InteropDocument,
-    { collection, crowded, folders, taken }: Placing,
+    crowded: ReadonlySet<string>,
+    { collection, folders, taken }: Placing,
 ): ImportResource {
     const group = operationGroupOf(operation);
     const folder = group === undefined ? undefined : folders.get(group);
@@ -118,31 +133,18 @@ function itemResourceOf(
  * operations of one group land in the same folder even when the folder's route had to take a
  * suffix to stay apart from another group's.
  */
-function foldersOf(
+function openFolders(
     operations: readonly InteropOperation[],
     document: InteropDocument,
-    routeOf: (name: string) => string,
-): Map<string, ImportResource> {
-    const groups = new Set(operations.map(operationGroupOf).filter((group) => group !== undefined));
+    { collection, folders, taken }: Placing,
+): void {
+    for (const group of operations.map(operationGroupOf)) {
+        if (group !== undefined && !folders.has(group)) {
+            const route = claimRoute(taken, collection, group, 'folder');
 
-    return new Map(
-        [...groups].map((name) => [name, folderResourceOf(name, routeOf(name), document)]),
-    );
-}
-
-/** The folder of a group: its doc is what the tags of the document say of it. */
-function folderResourceOf(name: string, route: string, document: InteropDocument): ImportResource {
-    const description = document.groups?.find((group) => group.path[0] === name)?.description;
-
-    return {
-        place: 'folder',
-        itemKind: null,
-        route,
-        name,
-        fields: { name, ...(description === undefined ? {} : { description }) },
-        origin: { kind: 'asyncapi', sourceId: document.sourceId },
-        degradations: [],
-    };
+            folders.set(group, folderResourceOf(group, route, document));
+        }
+    }
 }
 
 /**
@@ -161,7 +163,7 @@ function nameOf(
     }
 
     const candidates = [
-        addressOf(operation, document),
+        channelOf(document, operation.channel)?.template ?? addressOf(operation, document),
         operation.message?.name,
         operation.channel,
         operation.name,
@@ -225,6 +227,9 @@ function knownFieldsOf(
     return {
         payload: payloadOf(message, document),
         payloadType: message?.payloadType ?? 'json',
+        ...(message?.binaryEncoding === undefined
+            ? {}
+            : { binaryEncoding: message.binaryEncoding }),
         ...(schema === undefined ? {} : { schema }),
         ...(description === undefined ? {} : { description }),
     };

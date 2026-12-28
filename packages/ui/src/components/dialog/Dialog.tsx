@@ -4,7 +4,7 @@ import type { PropsWithChildren } from 'react';
 import { useFilesDrop } from '../../hooks/useFilesDrop.js';
 import { useFocusReturn } from '../../hooks/useFocusReturn.js';
 import { useWindowVeil } from '../../hooks/useWindowVeil.js';
-import { hasEditToRestore } from '../../lib/held-text.js';
+import { hasEditToRestore, leaveEscapeToLine } from '../../lib/held-text.js';
 import { ViewMemoryContext } from '../../lib/view-memory-context.js';
 import { IconButton } from '../button/IconButton.js';
 import { HeaderActionsContext } from '../collapsible/CollapsibleHeader.js';
@@ -64,7 +64,13 @@ export function Dialog({
                         data-part="dialog"
                         onCloseAutoFocus={giveFocusBack}
                         onEscapeKeyDown={(event) => {
-                            if (hasEditToRestore(document.activeElement) || onEscape?.() === true) {
+                            const forLine = hasEditToRestore(document.activeElement);
+
+                            if (forLine) {
+                                leaveEscapeToLine(event);
+                            }
+
+                            if (forLine || onEscape?.() === true) {
                                 event.preventDefault();
                             }
                         }}

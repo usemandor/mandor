@@ -3,6 +3,7 @@ import {
     collectionsToWrite,
     type FormatFile,
     type WorkspaceData,
+    withTheirDynamics,
 } from '@mandor/interop-core';
 
 import { savedMessagesOf } from './saved-messages.js';
@@ -14,7 +15,7 @@ import { collectionFilesOf } from './workspace-to-opencollection.js';
  * environments and the variables of the workspace; the connections are in the first one only,
  * since they belong to the workspace and not to a collection.
  */
-export function documentsOf(data: WorkspaceData): FormatFile[] {
+function filesOf(data: WorkspaceData): FormatFile[] {
     const collections = collectionsToWrite(data);
     const stems: string[] = [];
     const saved = savedMessagesOf(data);
@@ -37,4 +38,9 @@ export function documentsOf(data: WorkspaceData): FormatFile[] {
             document,
         }));
     });
+}
+
+/** The files with the dynamic variables under the names this app knows. */
+export function documentsOf(data: WorkspaceData): FormatFile[] {
+    return filesOf(data).map((file) => ({ ...file, document: withTheirDynamics(file.document) }));
 }

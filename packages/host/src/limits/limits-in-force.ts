@@ -16,6 +16,7 @@ function shippedLimits(): LimitsConfigureRequest {
         schemaMb: Number(values['limits.schemaMb']),
         searchFileMb: Number(values['limits.searchFileMb']),
         searchResults: Number(values['limits.searchResults']),
+        compareMb: Number(values['limits.compareMb']),
     };
 }
 

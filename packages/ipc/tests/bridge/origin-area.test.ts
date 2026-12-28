@@ -5,6 +5,7 @@ import type { OriginArea } from '../../src/bridge/origin-area.js';
 describe('the origin area of the bridge', () => {
     it('offers exactly the verbs the origins page acts on', () => {
         const verbs = {
+            active: 1,
             add: 1,
             check: 1,
             empty: 1,
@@ -16,6 +17,6 @@ describe('the origin area of the bridge', () => {
             switch: 1,
         } satisfies Record<keyof OriginArea, number>;
 
-        expect(Object.keys(verbs)).toHaveLength(9);
+        expect(Object.keys(verbs)).toHaveLength(10);
     });
 });

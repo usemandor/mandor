@@ -58,7 +58,7 @@ describe('one OpenAPI operation as a request of the collection', () => {
             name: 'Get a pet',
             fields: {
                 method: 'GET',
-                url: '{{baseUrl}}/pets/{petId}',
+                url: '{{baseUrl}}/pets/:petId',
                 pathParams: [{ key: 'petId', required: true }],
                 examples: [{ status: '200' }],
             },
@@ -78,7 +78,7 @@ describe('one OpenAPI operation as a request of the collection', () => {
         };
         const resource = requestResourceOf(operation(), http({ servers: [server] }), CONTEXT);
 
-        expect(resource.fields).toMatchObject({ url: 'https://auth.test/pets/{petId}' });
+        expect(resource.fields).toMatchObject({ url: 'https://auth.test/pets/:petId' });
     });
 
     it('hashes the name and the fields it writes, the way the workspace reads them back', () => {
@@ -182,5 +182,36 @@ describe('one OpenAPI operation as a request of the collection', () => {
             fingerprintOf({ name: 'Get a pet', ...resource.fields }),
         );
         expect(resource.fields).not.toHaveProperty('key');
+    });
+});
+
+describe('a path param named as the notation of Mandor cannot', () => {
+    function read(path: string, ...names: string[]) {
+        const parameters = names.map((name) => ({
+            name,
+            in: 'path' as const,
+            required: true,
+            value: name,
+        }));
+
+        return requestResourceOf(operation(), http({ path, parameters }), CONTEXT).fields;
+    }
+
+    it.each([
+        ['a dot', 'user.id', 'user_id'],
+        ['a space', 'a b', 'a_b'],
+        ['a digit first', '1', '_1'],
+    ])('is read with %s as a param, its row renamed with it', (_case, written, name) => {
+        expect(read(`/users/{${written}}`, written)).toMatchObject({
+            url: `{{baseUrl}}/users/:${name}`,
+            pathParams: [{ key: name, value: written }],
+        });
+    });
+
+    it('takes no name another param of the request has', () => {
+        expect(read('/{user.id}/{user_id}', 'user.id', 'user_id')).toMatchObject({
+            url: '{{baseUrl}}/:user_id_2/:user_id',
+            pathParams: [{ key: 'user_id_2' }, { key: 'user_id' }],
+        });
     });
 });

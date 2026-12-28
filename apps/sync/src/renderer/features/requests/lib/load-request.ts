@@ -1,7 +1,6 @@
-import { itemPartsOf } from '@mandor/collections';
+import { itemPartsOf, readItemFile } from '@mandor/collections';
 import type { ErrorCode } from '@mandor/ipc';
 import { parseCollectionItem, parseSendableItem, type SendableItem } from '@mandor/schema';
-import { bridge } from '@mandor/shell';
 
 import { requestsStore } from '../requests-store.js';
 
@@ -32,15 +31,12 @@ export async function loadRequest(resource: string): Promise<ErrorCode | null> {
 
     state.beginRead(resource);
 
-    const result = await bridge.collections.readItem({
-        path: parts.path,
-        workspaceId: parts.workspaceId,
-    });
+    const result = await readItemFile(parts);
 
-    if (!result.ok) {
+    if (result?.ok !== true) {
         requestsStore.getState().finishRead(resource, null);
 
-        return result.error.code;
+        return result?.error.code ?? null;
     }
 
     const request = requestOf(result.value);

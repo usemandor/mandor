@@ -1,6 +1,4 @@
-import { isRecord } from '@mandor/interop-core';
-
-import { mapSubschemas, type Schema } from '../document/schema-walk.js';
+import { mapSubschemas, type Schema, isRecord } from '@mandor/interop-core';
 
 /** The keywords that give a schema an address of its own: what is inside reads from there. */
 const ADDRESSES = ['$id', '$anchor', '$dynamicAnchor'];

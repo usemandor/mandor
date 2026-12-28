@@ -26,7 +26,7 @@ function childrenOf(node: CollectionNode): CollectionNode[] {
  * when it does not go through it. Only a slash after the whole name ends one, so a name may hold
  * slashes of its own, as an imported `GET /orders/{id}` does.
  */
-function afterName(text: string, name: string): string | null {
+export function afterName(text: string, name: string): string | null {
     const rest = text.slice(name.length + 1);
 
     if (text === name) {

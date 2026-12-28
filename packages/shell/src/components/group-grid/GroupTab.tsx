@@ -1,14 +1,16 @@
 import type { DockviewGroupPanel, DockviewPanelApi } from 'dockview';
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef } from 'react';
 
 import type { TabParams } from '../../grid/dockview-layout.js';
 import { useGroupGrid } from '../../grid/group-grid-scope.js';
 import { isPinnedTab } from '../../grid/leaf-pins.js';
 import { isPreviewTab } from '../../grid/leaf-preview.js';
+import { useFoundAgain } from '../../hooks/useFoundAgain.js';
 import { useShellStore } from '../../hooks/useShellStore.js';
 import { useTabKind } from '../../hooks/useTabKind.js';
 import { useTabTitle } from '../../hooks/useTabTitle.js';
 import { useTabTrail } from '../../hooks/useTabTrail.js';
+import { selectTabShown } from '../../selectors.js';
 import { shellStore } from '../../shell-store.js';
 import { TabProvider } from '../../tab/tab-context.js';
 import type { TabKindSpec } from '../../tab/tab-kind-registry.js';
@@ -19,10 +21,9 @@ import { useTabWrapper } from './useTabWrapper.js';
 import { useTrailingAction } from './useTrailingAction.js';
 
 /** What a tab reads of the panel dockview hands it: its name, its group and whether it is in front. */
-type TabPanel = Pick<
-    DockviewPanelApi,
-    'id' | 'isActive' | 'onDidActiveChange' | 'setTitle' | 'title'
-> & { group: Pick<DockviewGroupPanel, 'id'> };
+type TabPanel = Pick<DockviewPanelApi, 'id' | 'setTitle' | 'title'> & {
+    group: Pick<DockviewGroupPanel, 'id'>;
+};
 
 type GroupTabProps = { api: TabPanel; params: TabParams };
 
@@ -55,7 +56,7 @@ function DeclaredGroupTab({ api, kind, params }: DeclaredGroupTabProps) {
     const missing = resources[params.resource]?.missing === true;
     const preview = useShellStore((state) => isPreviewTab(state.grid, api.id));
     const pinned = useShellStore((state) => isPinnedTab(state.grid, api.id));
-    const [active, setActive] = useState(api.isActive);
+    const front = useShellStore((state) => selectTabShown(state, api.id));
     const pill = useRef<HTMLSpanElement>(null);
     const closable = kind.closable || missing;
     const action = useTrailingAction({
@@ -65,17 +66,8 @@ function DeclaredGroupTab({ api, kind, params }: DeclaredGroupTabProps) {
         tabId: api.id,
     });
 
-    useTabWrapper(pill, active);
-
-    useEffect(() => {
-        const subscription = api.onDidActiveChange((event) => {
-            setActive(event.isActive);
-        });
-
-        return () => {
-            subscription.dispose();
-        };
-    }, [api]);
+    useTabWrapper(pill, front);
+    useFoundAgain(kind, params.resource);
 
     /**
      * The element dockview draws around this tab carries the accessible name, and it only hears

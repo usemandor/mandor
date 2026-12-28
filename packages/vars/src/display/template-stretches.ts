@@ -1,6 +1,6 @@
 import { scanTemplate, type TemplateSegment } from '@mandor/schema';
 
-import { DYNAMIC_NAMES } from '../dynamic/dynamic-names.js';
+import { isDynamicName } from '../dynamic/dynamic-names.js';
 import { lookupVariable } from '../resolution/lookup-variable.js';
 import type { VariableScope } from '../resolution/variable-scope.js';
 import { openVariable } from './open-variable.js';
@@ -54,7 +54,10 @@ function scanned(template: string, scope: VariableScope): TemplateStretch[] {
 
 function stretchOf(segment: TemplateSegment, scope: VariableScope): TemplateStretch {
     if (segment.kind === 'literal') {
-        return { text: segment.text, tone: 'plain' };
+        // The field holds what was written: its backslash is part of it.
+        const written = segment.escaped === true ? `\\${segment.text}` : segment.text;
+
+        return { text: written, tone: 'plain' };
     }
 
     return {
@@ -71,7 +74,7 @@ function toneOf(name: string, scope: VariableScope): TemplateTone {
         return found.value === '' ? 'empty' : 'known';
     }
 
-    if (DYNAMIC_NAMES.some((dynamic) => dynamic === name)) {
+    if (isDynamicName(name)) {
         return 'known';
     }
 

@@ -36,6 +36,7 @@ describe('readFiles: a collection of v4', () => {
             { name: 'retries', value: '3' },
             { name: 'verbose', value: 'true' },
             { name: 'owner', value: '{{base}}/owner' },
+            { name: 'limits.page', value: '20' },
         ]);
     });
 
@@ -45,7 +46,7 @@ describe('readFiles: a collection of v4', () => {
 
         expect(item.fields).toMatchObject({
             method: 'GET',
-            url: '{{base}}/pets/{species}',
+            url: '{{base}}/pets/:species',
             query: [
                 { key: 'page', value: '1', enabled: true },
                 { key: 'debug', value: '1', enabled: false },
@@ -82,7 +83,6 @@ describe('readFiles: a collection of v4', () => {
 
         expect(collection.degradations).toEqual([
             degradation('variableNameUnusable', { name: 'bad name' }),
-            degradation('variableIsObject', { name: 'limits' }),
             degradation('kindLeftOut', { kind: 'grpc request', name: 'Catálogo' }),
         ]);
     });

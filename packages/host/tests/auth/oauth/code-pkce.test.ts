@@ -194,6 +194,13 @@ describe('requestCodePkce', () => {
         ).rejects.toMatchObject({ code: 'auth-token-failed' });
     });
 
+    it('refuses an empty client id before opening anything', async () => {
+        await expect(
+            requestCodePkce(auth({ clientId: '' }), { openExternal: approving() }),
+        ).rejects.toMatchObject({ message: 'the client id is empty' });
+        expect(opened).toHaveLength(0);
+    });
+
     it('refuses an authorization endpoint that is not http before opening anything', async () => {
         await expect(
             requestCodePkce(auth({ authorizationUrl: 'file:///etc/passwd' }), {

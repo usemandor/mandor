@@ -1,14 +1,14 @@
 import { WarningIcon } from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
 import type { ConflictSummary } from '@mandor/ipc';
-import { openConflict } from '@mandor/shell';
+import { openConflicts } from '@mandor/shell';
 import { EntryIcon, EntryName, EntryOpen, EntryText, PageEntry, PageList } from '@mandor/ui';
 
 type ConflictListProps = { conflicts: readonly ConflictSummary[] };
 
 /**
- * What waits for an answer, listed where the origins are managed: one row per clash with the way to
- * its tab. It is not there while nothing clashes, so a quiet window shows no empty box.
+ * What waits for an answer, listed where the origins are managed: one row per file with the way to
+ * it in the page of conflicts. It is not there while nothing clashes, so a quiet window shows no empty box.
  */
 export function ConflictList({ conflicts }: ConflictListProps) {
     const messages = useMessages('origins');
@@ -44,7 +44,7 @@ export function ConflictList({ conflicts }: ConflictListProps) {
                         </EntryText>
                         <EntryOpen
                             onOpen={() => {
-                                openConflict(conflict);
+                                openConflicts(conflict.id);
                             }}
                             open={false}
                             openedLabel=""

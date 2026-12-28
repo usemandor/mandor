@@ -45,7 +45,10 @@ description: passed, verified, failure and contract: what each field of send_req
             </tr>
             <tr>
                 <td><code>error</code></td>
-                <td><code>code</code> and <code>message</code> when no answer came.</td>
+                <td>
+                    <code>code</code> and <code>message</code> when no answer came, or only part of
+                    one.
+                </td>
             </tr>
             <tr>
                 <td><code>contract</code></td>
@@ -62,8 +65,16 @@ description: passed, verified, failure and contract: what each field of send_req
                 <td><code>secretsWithheld</code></td>
                 <td>
                     Secrets that went as <code>{{name}}</code> instead of their value, because
-                    <code>variables</code> or a script moved the destination.
-                    <code>secretsHint</code> says what to do.
+                    <code>variables</code> or a script moved the destination, or because nothing
+                    gave them one. <code>secretsHint</code> says what to do.
+                </td>
+            </tr>
+            <tr>
+                <td><code>undefinedVariables</code></td>
+                <td>
+                    What nothing defines and so went as written: a <code>{{name}}</code> of the URL,
+                    query, headers, body or auth, and a <code>:name</code> of the path with no
+                    value. Names only, and only when there is something to say.
                 </td>
             </tr>
             <tr>
@@ -77,6 +88,35 @@ description: passed, verified, failure and contract: what each field of send_req
             <tr>
                 <td><code>logs</code></td>
                 <td>What the scripts wrote with <code>console</code>.</td>
+            </tr>
+            <tr>
+                <td><code>serverMs</code></td>
+                <td>
+                    The time of the exchange with the server alone; <code>durationMs</code> counts
+                    the scripts too.
+                </td>
+            </tr>
+            <tr>
+                <td><code>redirects</code></td>
+                <td>
+                    Only when it was redirected: each hop with <code>status</code>,
+                    <code>from</code>, <code>to</code> and the <code>method</code> it went on with.
+                </td>
+            </tr>
+            <tr>
+                <td><code>logsOmitted</code></td>
+                <td>
+                    Lines of the console left out: past 200 lines or 32 KB in
+                    <code>send_request</code>, past 50 or 16 KB for each request of
+                    <code>run_collection</code>. The last line shown may come cut.
+                </td>
+            </tr>
+            <tr>
+                <td><code>requestsOmitted</code></td>
+                <td>
+                    Only in <code>run_collection</code>: requests left out past 100, the failed ones
+                    being kept first. <code>totals</code> counts them all.
+                </td>
             </tr>
         </tbody>
     </table>
@@ -126,6 +166,21 @@ description: passed, verified, failure and contract: what each field of send_req
                     <code>Content-Type</code>.
                 </td>
                 <td>Read <code>contract.differences</code>.</td>
+            </tr>
+            <tr>
+                <td><code>contract-unchecked</code></td>
+                <td>Strict, there was a schema and nothing was judged.</td>
+                <td>Read <code>contract</code>. It is not a pass.</td>
+            </tr>
+            <tr>
+                <td><code>contract-undocumented</code></td>
+                <td>Strict, a status with no example while others have a schema.</td>
+                <td>Add the example of that status.</td>
+            </tr>
+            <tr>
+                <td><code>contract-sent-body</code></td>
+                <td>Strict, a 2xx to a body <code>bodySchema</code> refuses.</td>
+                <td>Fix the server, or the schema.</td>
             </tr>
         </tbody>
     </table>

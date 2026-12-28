@@ -1,7 +1,4 @@
-import { isRecord } from '@mandor/interop-core';
-
-import { mapSubschemas, type Schema } from '../document/schema-walk.js';
-import { canonical, COMPONENTS } from './schema-components.js';
+import { mapSubschemas, type Schema, canonical, COMPONENTS, isRecord } from '@mandor/interop-core';
 
 /**
  * What each schema says, told by a number: two that say the same take the same one, whatever the

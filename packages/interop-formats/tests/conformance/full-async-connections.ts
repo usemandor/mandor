@@ -27,7 +27,11 @@ function connection(
 /** What every connection can say beside its settings of transport: all of it, away from the defaults. */
 const COMMON: Partial<Connection> = {
     headers: [...sampleLines('h'), line('Authorization', 'Bearer {{token}}')],
-    params: [...sampleLines('p'), fullLine('sala', 'string', { enabled: true })],
+    params: [
+        ...sampleLines('p'),
+        fullLine('sala', 'string', { enabled: true }),
+        line('p-sin-igual', '', { bare: true }),
+    ],
     environmentId: 'produccion',
     description: 'Lo que hace esta conexión.\n\nCon **markdown** y ñandúes.',
     autoConnect: true,

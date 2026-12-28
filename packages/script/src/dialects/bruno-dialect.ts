@@ -1,5 +1,6 @@
 import { assertedAs, calledAs, readAs, renamed, type DialectTable } from './dialect.js';
 import { EXPECT_WORDS } from './postman-dialect.js';
+import { replacedNames } from './replaced-names.js';
 
 /**
  * What a script of Bruno names, and how `mandor.` writes it. Bruno reads the request and the
@@ -15,7 +16,7 @@ export const BRUNO_DIALECT: DialectTable = {
         ['bru.getVar', renamed('mandor.variables.get')],
         ['bru.setVar', renamed('mandor.variables.set')],
         ['bru.hasVar', renamed('mandor.variables.has')],
-        ['bru.interpolate', renamed('mandor.variables.replaceIn')],
+        ['bru.interpolate', replacedNames('mandor.variables.replaceIn')],
         ['req.getHeader', renamed('mandor.request.headers.get')],
         ['req.setHeader', renamed('mandor.request.headers.set')],
         ['req.deleteHeader', renamed('mandor.request.headers.delete')],
@@ -29,6 +30,7 @@ export const BRUNO_DIALECT: DialectTable = {
         ['res.getResponseTime', calledAs('mandor.response.time')],
         ['res.responseTime', readAs('mandor.response.time')],
         ['test', renamed('mandor.test')],
+        ['expect.fail', renamed('mandor.expect.fail')],
         ['expect', assertedAs('mandor.expect', EXPECT_WORDS)],
     ]),
 };

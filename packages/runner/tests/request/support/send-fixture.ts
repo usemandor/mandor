@@ -15,7 +15,13 @@ import {
     type Variable,
 } from '@mandor/schema';
 import { createWorkspace, writeRepoTree, writeEnvironment } from '@mandor/store-fs';
-import { headersOnWire, sendReasonOf, sendRequest, withCookieHeader } from '@mandor/transport-sync';
+import {
+    cutResponseOf,
+    headersOnWire,
+    sendReasonOf,
+    sendRequest,
+    withCookieHeader,
+} from '@mandor/transport-sync';
 
 import { memoryTokenStore } from '../../../src/auth/oauth/token-store.js';
 import type { CookieJars } from '../../../src/cookies/cookie-jars.js';
@@ -38,6 +44,7 @@ export const TRANSPORT: SyncTransport = {
     withCookieHeader,
     headersOnWire,
     sendReasonOf,
+    cutResponseOf,
 };
 
 /** What a send carries beside the request: the id a cancel names, and whether scripts run. */
@@ -87,6 +94,15 @@ export type SendFixture = {
     stop: () => Promise<void>;
 };
 
+/** The head and part of the body, and then the server is gone. */
+function answerPartly(url: string, response: ServerResponse): void {
+    const big = url === '/partial-big';
+    const announced = (big ? BIG.byteLength : 0) + 100;
+
+    response.writeHead(200, { 'content-type': 'text/plain', 'content-length': String(announced) });
+    response.write(big ? BIG : `${SECRET} then`, () => response.destroy());
+}
+
 function answer(request: IncomingMessage, response: ServerResponse, body: string): void {
     if (request.url === '/big') {
         response.writeHead(200, { 'content-type': 'application/octet-stream' });
@@ -103,6 +119,8 @@ function answer(request: IncomingMessage, response: ServerResponse, body: string
     } else if (request.url === '/redirect') {
         response.writeHead(302, { location: '/echo' });
         response.end();
+    } else if (request.url?.startsWith('/partial') === true) {
+        answerPartly(request.url, response);
     } else if (request.url !== '/slow') {
         // `/slow` never answers: the test ends it.
         response.writeHead(200, { 'content-type': 'application/json' });

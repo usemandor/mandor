@@ -248,6 +248,15 @@ description: El JSON que imprime mandor con --json en ls, import, validate y too
                 <td>Nombres de secretos cuyos valores no se guardaron.</td>
             </tr>
             <tr>
+                <td><code>scripts</code></td>
+                <td>
+                    Solo cuando entran scripts de otra app: <code>brought</code>, cuántos;
+                    <code>converted</code>, si se pasó <code>--convert-scripts</code>;
+                    <code>foreign</code>, cada <code>name</code> con los <code>uses</code> del API
+                    de esa app que quedan.
+                </td>
+            </tr>
+            <tr>
                 <td><code>committed</code></td>
                 <td>Si el cambio quedó en el historial del origen.</td>
             </tr>
@@ -260,6 +269,12 @@ description: El JSON que imprime mandor con --json en ls, import, validate y too
 </div>
 
 <h2 id="validate"><code>mandor validate</code></h2>
+<p>
+    Con una carpeta, el documento trae <code>reportVersion</code>, <code>valid</code>,
+    <code>files</code> (el reporte de cada archivo de workspace, con su <code>file</code>) y
+    <code>unreadable</code> (cada archivo guardado que no se puede leer, con <code>file</code> y
+    <code>reason</code>).
+</p>
 
 <figure class="example">
     <pre><code class="language-bash">mandor validate typo.mandor.yaml --strict --json</code></pre>

@@ -1,4 +1,5 @@
 import { status } from '@mandor/git';
+import { turnOver } from '@mandor/store-fs';
 import { describe, expect, it } from 'vitest';
 
 import { lastFiles, lastSubject } from '../support/repo-history.js';
@@ -10,6 +11,9 @@ const FOLDER = 'workspaces/api-de-pagos/collections/pedidos/collection.yaml';
 
 /** Everything git has to say about the working tree, no matter which side of the index it is on. */
 async function changedFiles(): Promise<string[]> {
+    // A change of shape is answered before its commit, which holds a turn of the repo.
+    await turnOver(repo());
+
     const pending = await status(repo());
 
     return [...pending.staged, ...pending.unstaged, ...pending.untracked].sort();

@@ -10,7 +10,7 @@ describe('the form body a set of rows makes', () => {
                 field: { key: 'a', value: '1', enabled: true, kind: 'text' },
                 degradations: [degradation('pkceAlways')],
             },
-            { degradations: [degradation('fileBodyWithoutFile')] },
+            { degradations: [degradation('audienceNotKept')] },
             {
                 field: { key: 'f', value: 'a.png', enabled: false, kind: 'file' },
                 degradations: [],
@@ -25,7 +25,7 @@ describe('the form body a set of rows makes', () => {
                     { key: 'f', value: 'a.png', enabled: false, kind: 'file' },
                 ],
             },
-            degradations: [degradation('pkceAlways'), degradation('fileBodyWithoutFile')],
+            degradations: [degradation('pkceAlways'), degradation('audienceNotKept')],
         });
     });
 

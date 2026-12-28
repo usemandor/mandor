@@ -26,10 +26,22 @@ describe('the path parameters a server receives', () => {
         ['what would end the path', 'a?b#c', 'a%3Fb%23c'],
     ])('sends %s', async (_case, written, sent) => {
         await fixture.send({
-            url: '{{baseUrl}}/users/{id}/x',
+            url: '{{baseUrl}}/users/:id/x',
             pathParams: [{ key: 'id', value: written, enabled: true }],
         });
 
         expect(fixture.received.at(-1)?.url).toBe(`/users/${sent}/x`);
+    });
+
+    it('sends a `:name` filled from its row, and as written with the row switched off', async () => {
+        await fixture.send({
+            url: '{{baseUrl}}/users/:id/:other/x:batchGet',
+            pathParams: [
+                { key: 'id', value: 'a b', enabled: true },
+                { key: 'other', value: '7', enabled: false },
+            ],
+        });
+
+        expect(fixture.received.at(-1)?.url).toBe('/users/a%20b/:other/x:batchGet');
     });
 });

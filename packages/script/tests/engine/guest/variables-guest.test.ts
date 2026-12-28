@@ -1,3 +1,4 @@
+import { composeScope, resolveText } from '@mandor/vars';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { VARIABLES_GUEST } from '../../../src/engine/guest/variables-guest.js';
@@ -137,7 +138,7 @@ describe('variables of the guest', () => {
             ['replaces every occurrence', '"{{host}}-{{host}}"', 'example.com-example.com'],
             ['leaves an unknown one as it is', '"{{nope}}"', '{{nope}}'],
             ['leaves a secret as it is', '"{{token}}"', '{{token}}'],
-            ['leaves a dynamic name as it is', '"{{$guid}}"', '{{$guid}}'],
+            ['leaves a name nobody computes', '"{{$randomColor}}"', '{{$randomColor}}'],
             ['takes the escape off a literal', '"\\\\{{host}}"', '{{host}}'],
             ['does not match a name with spaces', '"{{ host }}"', '{{ host }}'],
             ['does not match an unclosed one', '"{{host"', '{{host'],
@@ -148,6 +149,16 @@ describe('variables of the guest', () => {
             expect(await lines(`console.log(mandor.variables.replaceIn(${source}));`)).toEqual([
                 expected,
             ]);
+        });
+
+        /** The guest has its own copy of the rule of a send: both answer these alike. */
+        it.each([0, 1, 2, 3, 4, 5])('takes %i backslashes as a send does', async (count) => {
+            const backslashes = '\\'.repeat(count);
+            const template = `${backslashes}{{host}} a${backslashes}{{nope}} ${backslashes}`;
+            const scope = composeScope({ environment: { host: 'example.com' } });
+            const source = `console.log(mandor.variables.replaceIn(${JSON.stringify(template)}));`;
+
+            expect(await lines(source)).toEqual([resolveText(template, scope).text]);
         });
 
         it('reads its argument as text', async () => {
@@ -170,6 +181,81 @@ describe('variables of the guest', () => {
             expect(
                 (await outputOf(wasm, 'mandor.variables.replaceIn("{{host}}");', SNAPSHOT)).effects,
             ).toEqual([]);
+        });
+    });
+
+    describe('the built-in variables in replaceIn', () => {
+        const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u;
+
+        function replaced(text: string): string {
+            return `console.log(mandor.variables.replaceIn(${JSON.stringify(text)}));`;
+        }
+
+        it('writes a uuid, the time in seconds and a number, as a request does', async () => {
+            const before = Math.floor(Date.now() / 1000);
+            const [line = ''] = await lines(replaced('{{$uuid}} {{$timestamp}} {{$randomInt}}'));
+            const [uuid = '', timestamp = '', number = ''] = line.split(' ');
+
+            expect(uuid).toMatch(UUID);
+            expect(Number(timestamp)).toBeGreaterThanOrEqual(before);
+            expect(Number(timestamp)).toBeLessThanOrEqual(Math.floor(Date.now() / 1000));
+            expect(number).toMatch(/^\d{1,4}$/u);
+            expect(Number(number)).toBeLessThanOrEqual(1000);
+        });
+
+        it('writes the uuid of the text under its other names too', async () => {
+            const [line = ''] = await lines(replaced('{{$uuid}} {{$guid}} {{$randomUUID}}'));
+            const [uuid = '', ...others] = line.split(' ');
+
+            expect(uuid).toMatch(UUID);
+            expect(others).toEqual([uuid, uuid]);
+        });
+
+        it('gives way to what the script set under one of those names', async () => {
+            const source = `mandor.variables.set('$guid', 'mine'); ${replaced('{{$guid}}')}`;
+
+            expect(await lines(source)).toEqual(['mine']);
+        });
+
+        it('gives one value to a name within a text, and a new one to the next text', async () => {
+            const [first = '', second = ''] = await lines(
+                replaced('{{$uuid}}|{{$uuid}}') + replaced('{{$uuid}}'),
+            );
+            const [one, again] = first.split('|');
+
+            expect(one).toMatch(UUID);
+            expect(again).toBe(one);
+            expect(second).not.toBe(one);
+        });
+
+        it('names one person across a text, as in a request', async () => {
+            const [line = ''] = await lines(
+                replaced('{{$randomFirstName}}|{{$randomLastName}}|{{$randomFullName}}'),
+            );
+            const [first = '', last = '', full = ''] = line.split('|');
+
+            expect(full).toBe(`${first} ${last}`);
+            expect(first).not.toContain('{{');
+        });
+
+        it('leaves a name it does not have, and an escaped one, as they were written', async () => {
+            expect(await lines(replaced('{{$randomColor}} {{$nope}} \\{{$uuid}}'))).toEqual([
+                '{{$randomColor}} {{$nope}} {{$uuid}}',
+            ]);
+        });
+
+        it('gives way to a variable of that name, as in a request', async () => {
+            expect(
+                await lines(
+                    'mandor.variables.set("$uuid", "mine");' + replaced('{{$uuid}} {{token}}'),
+                ),
+            ).toEqual(['mine {{token}}']);
+        });
+
+        it('leaves no way to the host in the hands of the script', async () => {
+            expect(await lines('console.log(typeof globalThis.mandorDynamicValues);')).toEqual([
+                'undefined',
+            ]);
         });
     });
 });

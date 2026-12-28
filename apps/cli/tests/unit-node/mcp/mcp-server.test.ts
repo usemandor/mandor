@@ -35,6 +35,8 @@ const READS = [
     'get_folder',
     'get_globals',
     'list_graphql_schemas',
+    'list_changes',
+    'get_change',
 ];
 
 /** Reaches the host it is handed to bring work down. */
@@ -50,6 +52,9 @@ const DELETES = [
     'delete_environment',
     'delete_doc',
     'delete_graphql_schema',
+    'restore_change',
+    'empty_origin',
+    'remove_origin',
 ];
 
 const WRITES = [

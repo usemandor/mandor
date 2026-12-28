@@ -66,7 +66,7 @@ function RightHeaderActions(props: Parameters<typeof TabListMenu>[0]) {
  * often as it changed: never. Handing the same layout over again would tear down every panel of
  * every group and take the work inside them with it. For the same reason a click is not a new
  * layout: what it changes — the tab in front, the group in front — is put in front of the grid
- * already built, and only a change of groups, tabs or titles builds it again.
+ * already built, and only a change of groups or tabs builds it again.
  *
  * The tree it draws and the moves it reports are read and written where the session keeps them.
  * A window that carried them through props would be relaying state it never looks at.

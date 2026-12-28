@@ -12,6 +12,7 @@ import {
 import { bodyVerdict } from '../../lib/request-verdict.js';
 import { useBodySchemaGeneration } from '../../hooks/useBodySchemaGeneration.js';
 import { useScriptsBroke } from '../../hooks/useScriptsBroke.js';
+import { useBodyFiles } from '../../hooks/useBodyFiles.js';
 import { RequestBodyEditor } from '../body/RequestBodyEditor.js';
 import { RequestBodySchema } from '../body/RequestBodySchema.js';
 import { RequestMetaPanels } from './RequestMetaPanels.js';
@@ -51,6 +52,7 @@ export function HttpSections({
         [checked, settled],
     );
     const generation = useBodySchemaGeneration(request, onChange, resource);
+    const files = useBodyFiles(resource, body);
     const scriptsBroke = useScriptsBroke(resource);
     const verdicts: Partial<Record<RequestSection, boolean>> = {
         schema: broken.length > 0,
@@ -58,7 +60,7 @@ export function HttpSections({
     };
 
     return (
-        <Tabs onValueChange={setSection} value={section}>
+        <Tabs name="request" onValueChange={setSection} value={section}>
             <RequestSectionStrip
                 request={request}
                 sections={sectionsOf(request)}
@@ -77,6 +79,7 @@ export function HttpSections({
                     body={body}
                     bodySchema={bodySchema}
                     environment={environment}
+                    files={files}
                     modelKey={resource}
                     onChange={(next) => {
                         onChange({ body: next });

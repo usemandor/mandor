@@ -35,7 +35,7 @@ describe('the request as code', () => {
     });
 
     it('copies from a glyph beside the language, and keeps no footer', () => {
-        draw({ state: 'ready', code: 'curl http://x', leftOutFile: null });
+        draw({ state: 'ready', code: 'curl http://x', leftOutFile: null, leftOutAuth: null });
 
         const bar = document.querySelector('[data-part="request-code-bar"]');
         const copy = screen.getByRole('button', { name: 'Copy' });
@@ -85,7 +85,10 @@ describe('the request as code', () => {
     it('shows the code in the one editor of the app and copies it', async () => {
         const onCopy = vi.fn();
 
-        draw({ state: 'ready', code: 'curl http://x', leftOutFile: null }, { onCopy });
+        draw(
+            { state: 'ready', code: 'curl http://x', leftOutFile: null, leftOutAuth: null },
+            { onCopy },
+        );
 
         await waitFor(() => {
             expect(
@@ -99,22 +102,38 @@ describe('the request as code', () => {
     });
 
     it('warns that the secrets were hidden', () => {
-        draw({ state: 'ready', code: 'curl x', leftOutFile: null });
+        draw({ state: 'ready', code: 'curl x', leftOutFile: null, leftOutAuth: null });
 
         expect(screen.getByText(/show as \[redacted\]/)).toBeVisible();
     });
 
     it('names the body file the code leaves out, only when there is one', () => {
-        draw({ state: 'ready', code: 'curl x', leftOutFile: 'payload.bin' });
+        draw({ state: 'ready', code: 'curl x', leftOutFile: 'payload.bin', leftOutAuth: null });
 
         expect(
             screen.getByText('The body file payload.bin is not in the code: add it by hand.'),
         ).toBeVisible();
 
         cleanup();
-        draw({ state: 'ready', code: 'curl x', leftOutFile: null });
+        draw({ state: 'ready', code: 'curl x', leftOutFile: null, leftOutAuth: null });
 
         expect(screen.queryByText(/is not in the code/)).toBeNull();
+    });
+
+    it.each([
+        ['digest', 'Digest'],
+        ['awsv4', 'AWS Signature'],
+    ] as const)('names the %s auth the code leaves out, and still copies', (leftOutAuth, name) => {
+        draw({ state: 'ready', code: 'curl x', leftOutFile: null, leftOutAuth });
+
+        expect(screen.getByText(`${name} auth is not in the code: add it by hand.`)).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Copy' })).toBeEnabled();
+    });
+
+    it('says nothing of the auth when the code carries it', () => {
+        draw({ state: 'ready', code: 'curl x', leftOutFile: null, leftOutAuth: null });
+
+        expect(screen.queryByText(/auth is not in the code/)).toBeNull();
     });
 
     it('tells the failure with the text of its code, and cannot copy', () => {

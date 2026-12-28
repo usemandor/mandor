@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { electronAboutDeps } from '../../src/about/electron-about-deps.js';
-import { openLocalOrigin } from '../../src/origin/open-local-origin.js';
+import { openStartOrigin } from '../../src/origin/open-start-origin.js';
 import { bindRuntimeWindow, closeOriginRuntime } from '../../src/origin/origin-runtime.js';
 import { startHost, type StartHostConfig } from '../../src/runtime/start-host.js';
 import { isInstallRun } from '../../src/update/install-update.js';
@@ -50,11 +50,11 @@ vi.mock('../../src/ipc/trusted-sender-ipc.js', () => ({
 }));
 vi.mock('../../src/log/create-logger.js', () => ({ createLogger: vi.fn(() => doubles.logger) }));
 vi.mock('../../src/notice/raise-notice.js', () => ({ createNoticeOutbox: vi.fn(() => ({})) }));
-vi.mock('../../src/origin/open-local-origin.js', () => ({
-    openLocalOrigin: vi.fn(() => {
+vi.mock('../../src/origin/open-start-origin.js', () => ({
+    openStartOrigin: vi.fn(() => {
         doubles.calls.push('origin');
 
-        return Promise.resolve();
+        return Promise.resolve({ lost: false });
     }),
 }));
 vi.mock('../../src/origin/origin-runtime.js', () => ({
@@ -168,11 +168,11 @@ describe('bringing an app up', () => {
         expect(doubles.calls.slice(0, 5)).toEqual(['limits', 'scheme', 'menu', 'ready', 'origin']);
     });
 
-    it('opens the local origin and then the window, once the app is ready', async () => {
+    it('opens the origin and then the window, once the app is ready', async () => {
         await startHost(CONFIG);
 
         expect(doubles.calls.slice(3)).toEqual(['ready', 'origin', 'window']);
-        expect(openLocalOrigin).toHaveBeenCalledWith(
+        expect(openStartOrigin).toHaveBeenCalledWith(
             expect.objectContaining({ kind: 'sync', repoFolder: 'request' }),
             '/data',
             doubles.logger,
@@ -212,7 +212,7 @@ describe('bringing an app up', () => {
 
         expect(doubles.app.quit).toHaveBeenCalledTimes(1);
         expect(doubles.app.requestSingleInstanceLock).not.toHaveBeenCalled();
-        expect(openLocalOrigin).not.toHaveBeenCalled();
+        expect(openStartOrigin).not.toHaveBeenCalled();
     });
 });
 
@@ -270,7 +270,7 @@ describe('what the app does as the system asks', () => {
     it('writes down a window that could not open again instead of failing loose', async () => {
         await startHost(CONFIG);
         emit('window-all-closed');
-        vi.mocked(openLocalOrigin).mockRejectedValueOnce(new Error('disk is gone'));
+        vi.mocked(openStartOrigin).mockRejectedValueOnce(new Error('disk is gone'));
         emit('activate');
         await vi.waitFor(() => {
             expect(doubles.logger.log).toHaveBeenCalledWith(

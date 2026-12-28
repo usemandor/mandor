@@ -15,11 +15,14 @@ import { useStore } from 'zustand';
 
 import type { AnswerSchema } from '../../../response/ResponseSchema.js';
 import { answerVerdict } from '../lib/compare/answer-verdict.js';
+import { answeredOf } from '../lib/answered.js';
 import { editExampleSchema } from '../lib/example-draft-write.js';
 import { bodyUnread, textOfResponse } from '../lib/example-of.js';
 import { generatedSchema } from '../lib/example-schema.js';
 import { requestsStore } from '../requests-store.js';
 import type { SendEntry } from '../responses.slice.js';
+
+const NOTHING_FOUND: { issues: AnswerSchema['issues']; unapplied?: boolean } = { issues: [] };
 
 /** An example the answer may stand for, with the resource its draft is filed under. */
 type Answer = AnsweringExample & { resource: string };
@@ -44,15 +47,6 @@ function shownAnswers(itemResource: string, request: SendableBase, drafts: Draft
     });
 }
 
-/** The answer of the last send, once it came. */
-function answerOf(entry: SendEntry): HttpResponse | undefined {
-    if (entry.state !== 'done') {
-        return undefined;
-    }
-
-    return entry.response;
-}
-
 /** The examples the answer of the last send may stand for, best fit first; none before it came. */
 function useAnswers(
     resource: string,
@@ -62,16 +56,30 @@ function useAnswers(
     const drafts = useStore(requestsStore, (state) => state.exampleDrafts);
 
     return useMemo(() => {
-        if (request === undefined || entry.state !== 'done') {
+        const answered = answeredOf(entry);
+
+        if (request === undefined || answered === undefined) {
             return [];
         }
 
         return answeringExamples(
             shownAnswers(resource, request, drafts),
-            entry.response.status,
-            entry.query,
+            answered.response.status,
+            answered.query,
         );
     }, [drafts, entry, request, resource]);
+}
+
+/** What the schema says of the answer, once the checker has loaded. */
+function useVerdict(response: HttpResponse | undefined, text: string) {
+    const checked = useSchemaChecker();
+
+    return useMemo(() => {
+        const found =
+            response === undefined || !checked ? undefined : answerVerdict(text, response);
+
+        return found ?? NOTHING_FOUND;
+    }, [checked, response, text]);
 }
 
 /**
@@ -90,14 +98,9 @@ export function useAnswerSchema(
     const [picked, pick] = useResourceSection(resource, '', 'response-example');
     const answers = useAnswers(resource, request, entry);
     const chosen = answers.find((answer) => answer.key === picked) ?? answers[0];
-    const response = answerOf(entry);
+    const response = answeredOf(entry)?.response;
     const text = chosen?.example.schema ?? '';
-    const checked = useSchemaChecker();
-    const issues = useMemo(
-        () =>
-            response === undefined || !checked ? [] : (answerVerdict(text, response)?.issues ?? []),
-        [checked, response, text],
-    );
+    const { issues, unapplied } = useVerdict(response, text);
     // Only an answer an example stands for is read: the body of any other is never parsed.
     const judged = chosen === undefined || response === undefined ? '' : textOfResponse(response);
     const bodyRead = useDraftState(payloadState, judged, resource);
@@ -118,6 +121,7 @@ export function useAnswerSchema(
         chosen: chosen.key,
         examples: answers.map(({ example, key }) => ({ key, name: example.name })),
         generateOff: off.body[bodyRead],
+        incomplete: response.incomplete,
         issues,
         judged,
         modelKey: `${target}#schema`,
@@ -132,6 +136,7 @@ export function useAnswerSchema(
             }
         },
         text,
+        unapplied,
         unread: bodyUnread(response),
     };
 }

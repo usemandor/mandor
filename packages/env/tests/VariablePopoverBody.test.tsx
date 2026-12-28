@@ -210,8 +210,8 @@ describe('the body of the variable popover', () => {
         expect(screen.queryByRole('button', { name: /Create it/ })).toBeNull();
     });
 
-    it('says a dynamic reference is computed, not declared', () => {
-        show('$uuid', environment, vi.fn());
+    it.each(['$uuid', '$guid'])('says %s is computed, not declared', (name) => {
+        show(name, environment, vi.fn());
 
         expect(
             screen.getByText('Mandor computes this value when the message is sent.'),

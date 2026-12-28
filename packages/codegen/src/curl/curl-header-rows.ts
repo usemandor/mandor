@@ -21,6 +21,22 @@ function parseHeader(text: string): [string, string] | null | undefined {
     return text.endsWith(';') ? [text.slice(0, -1).trim(), ''] : undefined;
 }
 
+/** The name of each `-H` with nothing after its colon: curl sends no header of that name. */
+function removedByHeader(args: readonly CurlArg[]): string[] {
+    return args.flatMap(({ name, value }) =>
+        name === 'header' && value !== null && !value.startsWith('@') && parseHeader(value) === null
+            ? [value.slice(0, value.indexOf(':')).trim()]
+            : [],
+    );
+}
+
+/** The headers the command tells curl not to send: by `-H`, or by an empty `-A`. */
+export function removedHeaders(args: readonly CurlArg[]): string[] {
+    const agent = args.findLast((arg) => arg.name === 'user-agent')?.value;
+
+    return [...removedByHeader(args), ...(agent === '' ? ['User-Agent'] : [])];
+}
+
 function addHeader(text: string, found: Rows): void {
     if (text.startsWith('@')) {
         found.notices.push({ code: 'headerFile', subject: text.slice(1) });
@@ -45,9 +61,14 @@ function addUserAgent(value: string, found: Rows): void {
     found.rows.push(row('User-Agent', value));
 }
 
-// `;auto` asks curl to set the referer again on each redirect; the header is the address alone.
+// `;auto` asks curl to set the referer again on each redirect; the header is the address alone,
+// and with none curl sends no header.
 function addReferer(value: string, found: Rows): void {
-    found.rows.push(row('Referer', value.replace(/;auto$/, '')));
+    const address = value.replace(/;auto$/, '');
+
+    if (address !== '') {
+        found.rows.push(row('Referer', address));
+    }
 }
 
 // A cookie of `-b` joins the Cookie header already written, because a request sends one.
@@ -83,12 +104,16 @@ const HEADER_OF_OPTION: ReadonlyMap<string, (value: string, found: Rows) => void
     ['range', addRange],
 ]);
 
-/** The headers of `-H`, `-A`, `-e`, `-b` and `-r`, in the order the command wrote them. */
+/**
+ * The headers of `-H`, `-A`, `-e`, `-b` and `-r`, in the order the command wrote them. The
+ * last four options are named as the header they write, which a `-H` that removes it wins over.
+ */
 export function headerRowsOf(args: readonly CurlArg[]): Rows {
     const found: Rows = { rows: [], notices: [] };
+    const dropped = new Set(removedByHeader(args).map((name) => name.toLowerCase()));
 
     for (const { name, value } of args) {
-        if (value !== null) {
+        if (value !== null && (name === 'header' || !dropped.has(name))) {
             HEADER_OF_OPTION.get(name)?.(value, found);
         }
     }

@@ -8,6 +8,8 @@ describe('the environment state a window starts with', () => {
         expect(initialEnvSlice()).toEqual({
             activeEnvironmentIds: {},
             environments: [],
+            onDisk: [],
+            pending: [],
             error: null,
             folderChains: {},
             defaultEnvironmentIds: {},

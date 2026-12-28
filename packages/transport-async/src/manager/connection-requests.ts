@@ -50,7 +50,8 @@ export type OpenConnectionRequest = {
  */
 export type SendConnectionRequest = {
     connectionId: string;
-    data: string;
+    /** Text, or the bytes of a binary message. */
+    data: string | Uint8Array;
     origin?: string | undefined;
     /** The named event the frame is emitted to; required by the transports that speak names. */
     event?: string | undefined;
@@ -58,6 +59,8 @@ export type SendConnectionRequest = {
     expectAck?: { timeoutMs: number } | undefined;
     /** The caller read the frame against a schema and found it wanting. */
     schemaUnmet?: boolean | undefined;
+    /** The caller could not read the frame against its schema: it says neither way. */
+    schemaUnchecked?: boolean | undefined;
     /** The text is a JSON payload: a transport of typed arguments sends the value it spells. */
     json?: boolean | undefined;
 };

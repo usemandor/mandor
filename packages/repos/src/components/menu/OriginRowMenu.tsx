@@ -1,6 +1,7 @@
-import { CloseIcon, ConnectIcon, DeleteIcon, RenameIcon } from '@mandor/icons';
+import { CloseIcon, ConnectIcon, DeleteIcon, HistoryIcon, RenameIcon } from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
 import type { Origin } from '@mandor/schema';
+import { openChanges } from '@mandor/shell';
 import { IconButton, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@mandor/ui';
 
 type OriginRowMenuProps = {
@@ -31,6 +32,15 @@ export function OriginRowMenu({
                 <IconButton icon="more-horizontal" label={messages('rowOptions')} size="sm" />
             </MenuTrigger>
             <MenuContent>
+                <MenuItem
+                    onSelect={() => {
+                        openChanges(origin.id);
+                    }}
+                >
+                    <HistoryIcon />
+                    {messages('changes')}
+                </MenuItem>
+                <MenuSeparator />
                 <RenameItem onSelect={onRename} remote={remote} />
                 <CheckItem onSelect={onCheck} remote={remote} />
                 <PartingLine shown={remote} />

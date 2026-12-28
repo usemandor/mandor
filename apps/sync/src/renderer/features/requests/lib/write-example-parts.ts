@@ -1,7 +1,7 @@
-import { itemPartsOf, loadCollection } from '@mandor/collections';
+import { itemPartsOf, loadCollection, readItemFile, writeItemFile } from '@mandor/collections';
 import type { ErrorCode } from '@mandor/ipc';
-import type { RequestItem } from '@mandor/schema';
-import { bridge } from '@mandor/shell';
+import type { RequestItem, SendableItem } from '@mandor/schema';
+import { followingMoves } from '@mandor/shell';
 
 import { requestsStore } from '../requests-store.js';
 
@@ -28,6 +28,36 @@ function patchWindow(itemResource: string, parts: ExampleParts): void {
     }
 }
 
+/** The request as its file has it now, or why there is nothing to write on. */
+async function requestOnDisk(
+    parts: Parameters<typeof readItemFile>[0],
+): Promise<ExamplesWritten | { disk: SendableItem; fields: object }> {
+    const read = await readItemFile(parts);
+
+    if (read === null) {
+        return NOT_THERE;
+    }
+
+    if (!read.ok) {
+        return refusedWith(read.error.code);
+    }
+
+    const disk = requestOf(read.value);
+
+    return disk === null ? refusedWith('fs-read') : { disk, fields: read.value };
+}
+
+/** What goes back to the file: its examples, and what it takes to write them. */
+function fieldsOf(read: object, disk: SendableItem, { examples }: ExampleParts) {
+    return {
+        examples: examples.length === 0 ? undefined : examples,
+        kind: disk.kind,
+        name: disk.name,
+        // An old file kept a schema per status here; its examples were read carrying them.
+        ...(Object.hasOwn(read, 'responseSchemas') && { responseSchemas: undefined }),
+    };
+}
+
 /** When the last change asked of each request is over, well or badly. */
 const TURNS = new Map<string, Promise<unknown>>();
 
@@ -35,7 +65,19 @@ const TURNS = new Map<string, Promise<unknown>>();
 export type ExampleWriter = (
     itemResource: string,
     change: (parts: ExampleParts) => ExampleParts | null,
-) => Promise<ErrorCode | null>;
+) => Promise<ExamplesWritten>;
+
+/**
+ * Whether the file took the change. Not written and no code is a request that was never filed or
+ * was taken away meanwhile: whoever asked for that already said so.
+ */
+export type ExamplesWritten = { written: boolean; code: ErrorCode | null };
+
+const NOT_THERE: ExamplesWritten = { written: false, code: null };
+
+function refusedWith(code: ErrorCode): ExamplesWritten {
+    return { written: false, code };
+}
 
 /**
  * Runs `work` once every change asked before it on any of those requests is over: a change reads
@@ -48,7 +90,8 @@ export async function inExampleTurn<T>(
     work: (write: ExampleWriter) => Promise<T>,
 ): Promise<T> {
     const before = items.flatMap((item) => TURNS.get(item) ?? []);
-    const turn = Promise.allSettled(before).then(() => work(writeInTurn));
+    // Followed from now: a request moved while this waits its turn is written where it went.
+    const turn = followingMoves(() => Promise.allSettled(before).then(() => work(writeInTurn)));
     const over = Promise.allSettled([turn]);
 
     for (const item of items) {
@@ -70,66 +113,51 @@ export async function inExampleTurn<T>(
  * examples to `change`, and writes back only them. A change that answers `null` found the file
  * without what it was for: nothing is written, and that is what is answered. The request draft in
  * the window and the file's other keys are not its business. Once it is written the tree is read
- * again, so the examples under the request are the ones now on disk. Answers the code of the
- * refusal, or nothing once it is written.
+ * again, so the examples under the request are the ones now on disk.
  */
 export function writeExampleParts(
     itemResource: string,
     change: (parts: ExampleParts) => ExampleParts | null,
-): Promise<ErrorCode | null> {
+): Promise<ExamplesWritten> {
     return inExampleTurn([itemResource], (write) => write(itemResource, change));
 }
 
 async function writeInTurn(
     itemResource: string,
     change: (parts: ExampleParts) => ExampleParts | null,
-): Promise<ErrorCode | null> {
+): Promise<ExamplesWritten> {
     const parts = itemPartsOf(itemResource);
 
     if (parts === null) {
-        return null;
+        return NOT_THERE;
     }
 
-    const read = await bridge.collections.readItem({
-        path: parts.path,
-        workspaceId: parts.workspaceId,
-    });
+    const found = await requestOnDisk(parts);
 
-    if (!read.ok) {
-        return read.error.code;
+    if ('written' in found) {
+        return found;
     }
 
-    const disk = requestOf(read.value);
-
-    if (disk === null) {
-        return 'fs-read';
-    }
-
+    const { disk, fields } = found;
     const next = change({ examples: disk.examples });
 
     if (next === null) {
-        return 'not-found';
+        return refusedWith('not-found');
     }
 
-    const written = await bridge.collections.writeItem({
-        fields: {
-            examples: next.examples.length === 0 ? undefined : next.examples,
-            kind: disk.kind,
-            name: disk.name,
-            // An old file kept a schema per status here; its examples were read carrying them.
-            ...(Object.hasOwn(read.value, 'responseSchemas') && { responseSchemas: undefined }),
-        },
-        path: parts.path,
-        workspaceId: parts.workspaceId,
-    });
+    const written = await writeItemFile({ fields: fieldsOf(fields, disk, next), ...parts });
+
+    if (written === null) {
+        return NOT_THERE;
+    }
 
     if (!written.ok) {
-        return written.error.code;
+        return refusedWith(written.error.code);
     }
 
     patchWindow(itemResource, next);
     // The tree lists the examples under their request, and a write of the window is not one it hears.
     await loadCollection(parts.workspaceId, [parts.path]);
 
-    return null;
+    return { written: true, code: null };
 }

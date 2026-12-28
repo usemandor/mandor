@@ -1,4 +1,5 @@
 import { parseWith } from '../format/parse-with.js';
+import type { BinaryEncoding } from './binary-encoding.js';
 import { ownEventOf } from './event-of-message.js';
 import type { MessagePayloadType } from './message-payload-type.js';
 import type { SocketIoMessageItem } from './socketio-message-item.js';
@@ -10,6 +11,7 @@ export type CreateSocketIoMessageItemInput = {
     payload?: string | undefined;
     description?: string | undefined;
     payloadType?: MessagePayloadType | undefined;
+    binaryEncoding?: BinaryEncoding | undefined;
     schema?: string | undefined;
 };
 

@@ -11,6 +11,15 @@ afterEach(cleanup);
 
 const SCHEMA = '{"type": "object", "properties": {"id": {"type": "string"}}}';
 
+/** A loop through a `$id` read against another is not seen before the checker runs out of stack. */
+const NEVER_ENDS = JSON.stringify({
+    $ref: 'https://example.com/dir/a',
+    $defs: {
+        a: { $id: 'https://example.com/dir/a', $ref: 'b' },
+        b: { $id: 'https://example.com/dir/b', $ref: 'a' },
+    },
+});
+
 /** The answer `{"id": 2}` came with a 401 and was set against the schema given. */
 function answeredAgainst(schema: string) {
     const example = {
@@ -116,6 +125,14 @@ describe('the Schema tab of an example (ExampleSchema)', () => {
         draw({ comparison: compareExample(example, response, SCHEMA), text: SCHEMA });
 
         expect(screen.getByText('The received body was not checked')).toBeVisible();
+    });
+
+    it('says a schema that could not be applied left the body unchecked', () => {
+        draw({ comparison: answeredAgainst(NEVER_ENDS), text: NEVER_ENDS });
+
+        expect(
+            screen.getByText('The received body could not be checked against this schema'),
+        ).toBeVisible();
     });
 
     it('writes the options of the schema into its text', () => {

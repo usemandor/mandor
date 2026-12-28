@@ -1,5 +1,7 @@
 import {
     collectionItemMark,
+    directionBody,
+    directionOfBody,
     type CollectionItem,
     effectiveItemKind,
     itemBodyProblem,
@@ -49,6 +51,7 @@ function itemNode(
             kind: itemKindOf(item),
             label: item.name,
             ...(mark === undefined ? {} : { mark }),
+            ...directionBody(directionOfBody(item.body)),
             ...noteWith(itemNoteOf(item, rules.unkept), rules.unnamed.get(id)),
         },
         [],

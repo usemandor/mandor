@@ -15,3 +15,12 @@
     --vscode-editor-background: transparent;
     --vscode-editorGutter-background: transparent;
 }
+
+/*
+ * Monaco gives its moving parts `contain: strict`. The style containment in it only scopes CSS
+ * counters and quotes, which an editor has none of, and the style engine keeps the scope of such
+ * an element after it is gone: every editor ever built would stay counted.
+ */
+.monaco-editor [style*='contain: strict'] {
+    contain: size layout paint !important;
+}

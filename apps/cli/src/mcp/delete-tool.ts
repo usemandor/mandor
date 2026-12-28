@@ -17,7 +17,7 @@ import { z } from 'zod';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { toolArguments } from './input-schema.js';
 import { type McpContext, servedWorkspaces } from './mcp-context.js';
-import { connectionIdPlace, nodePlaceOf } from './node-place.js';
+import { connectionIdPlace, writtenNodePlace } from './node-place.js';
 import { jsonResult } from './tool-result.js';
 import { type Committed, committedWrite, inRepoTurns } from './written-in-repo.js';
 import { TOOL_HINTS } from './tool-hints.js';
@@ -52,7 +52,7 @@ type Doomed = {
 };
 
 async function itemDoomed(found: readonly FoundWorkspace[], entry: Entry): Promise<Doomed> {
-    const place = nodePlaceOf(found, entry.id);
+    const place = await writtenNodePlace(found, entry.id);
     const { repo, workspace } = place.found;
 
     if (await isFolder(repo.root, workspace.id, place.path)) {
@@ -61,6 +61,7 @@ async function itemDoomed(found: readonly FoundWorkspace[], entry: Entry): Promi
 
     return {
         ...entry,
+        id: place.id,
         found: place.found,
         file: itemFile(repo.root, workspace.id, place.path),
         paths: nodePlaces(repo.root, workspace.id, place.path),
@@ -175,14 +176,14 @@ async function deleteAll(
     context: McpContext,
     { items = [], connections = [] }: z.infer<typeof INPUT>,
 ): Promise<CallToolResult> {
-    assertOnce([...items, ...connections]);
-
     const found = await servedWorkspaces(context);
     const doomed = [
         ...(await Promise.all(items.map((entry) => itemDoomed(found, entry)))),
         ...connections.map((entry) => connectionDoomed(found, entry)),
     ];
     const roots = doomed.map((each) => each.found.repo.root);
+
+    assertOnce(doomed);
 
     return inRepoTurns(context.ended, roots, () => deletedAll(doomed));
 }

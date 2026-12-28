@@ -78,6 +78,25 @@ function writeObject(
     }
 }
 
+/** The value as the written file reads back: a map keeps the order of its keys, new ones last. */
+export function writtenOrder(current: unknown, next: unknown): unknown {
+    if (sameValue(current, next)) {
+        return current;
+    }
+
+    if (!isObject(current) || !isObject(next)) {
+        return next;
+    }
+
+    const keys = [...new Set([...Object.keys(current), ...Object.keys(next)])];
+
+    return Object.fromEntries(
+        keys
+            .filter((key) => Object.hasOwn(next, key))
+            .map((key) => [key, writtenOrder(ownValue(current, key), next[key])]),
+    );
+}
+
 /**
  * Brings the document to the merged value by touching only what changed, so the comments, the
  * order and the style of everything else survive. A list that changed is replaced whole: the

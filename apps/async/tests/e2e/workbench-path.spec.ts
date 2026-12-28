@@ -8,7 +8,7 @@ import { createEvent, openEvent } from './support/collection-event.js';
 import { createConnection, expectFirstRun } from './support/first-run.js';
 import { launch, makeSandbox, type Sandbox } from './support/launch-app.js';
 import { seedDoc } from './support/seed-doc.js';
-import { dragToGroup, windowShape } from './support/window-shape.js';
+import { dragToGroup, windowShape } from '../../../../packages/shell/tests/support/window-shape.js';
 
 const CONNECTION = 'Echo';
 const DOC = 'notes.md';
@@ -86,11 +86,11 @@ async function sendAndSeeEcho(page: Page, inbound: number): Promise<void> {
 
 /** Folds the section and opens it again, which is what reads the docs folder a second time. */
 async function reopenDocsSection(page: Page): Promise<void> {
-    const section = page.getByRole('button', { exact: true, name: 'Docs' });
+    const section = page.getByRole('button', { exact: true, name: 'Documents' });
 
     await section.click();
     await section.click();
-    await expect(page.getByRole('option', { name: DOC_TITLE })).toBeVisible();
+    await expect(page.getByRole('treeitem', { name: DOC_TITLE })).toBeVisible();
 }
 
 /**
@@ -139,7 +139,7 @@ async function arrangeWorkbench(page: Page, sandbox: Sandbox, url: string): Prom
     await sendAndSeeEcho(page, 1);
     await seedDoc(sandbox.repoRoot, DOC, `# ${DOC}\n`);
     await reopenDocsSection(page);
-    await page.getByRole('option', { name: DOC_TITLE }).click({ modifiers: ['Alt'] });
+    await page.getByRole('treeitem', { name: DOC_TITLE }).click({ modifiers: ['Alt'] });
     await expect(page.locator('.dv-groupview')).toHaveCount(2);
     await expectNoModalWhileArranging(page);
     await dragToGroup(page, CONNECTION, 1);

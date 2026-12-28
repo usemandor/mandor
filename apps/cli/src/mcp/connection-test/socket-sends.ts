@@ -2,7 +2,12 @@ import { randomUUID } from 'node:crypto';
 
 import { type OpenedSocket, resolveWsSend, textContract } from '@mandor/runner';
 import { resolveWsOperation } from '@mandor/runner/ws-operation';
-import { type GraphqlBlock, type MessagePayloadType, resolvedSocketio } from '@mandor/schema';
+import {
+    type GraphqlBlock,
+    type MessagePayloadType,
+    resolvedSocketio,
+    sentBinaryEncoding,
+} from '@mandor/schema';
 import { wireJson } from '@mandor/validate';
 
 import type { Target } from './connection-target.js';
@@ -39,6 +44,7 @@ async function sendFrame(
     const { place, open, connection, scripts } = target;
     const json = frame.payloadType === 'json';
     const schema = json && frame.schema.trim() !== '' ? frame.schema : undefined;
+    const binary = sentBinaryEncoding(frame.payloadType, frame.binaryEncoding);
     const request = await resolveWsSend(
         place,
         {
@@ -48,6 +54,7 @@ async function sendFrame(
             origin: name,
             itemPath: path,
             ...(json ? { asJson: true } : {}),
+            ...(binary === undefined ? {} : { binary }),
             ...(schema === undefined ? {} : { schema }),
             ...(frame.event === undefined ? {} : { event: frame.event }),
             ...(frame.expectAck === true
@@ -62,7 +69,8 @@ async function sendFrame(
 
     const { withheld, data } = request;
 
-    return schema === undefined
+    // Only a JSON payload has a schema, and it travels as text.
+    return schema === undefined || typeof data !== 'string'
         ? { withheld }
         : { withheld, contract: await textContract(schema, data) };
 }

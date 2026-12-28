@@ -17,6 +17,7 @@ export { WindowControls } from './components/title-bar/WindowControls.js';
 export { bridge } from './bridge.js';
 export { fireAndForget } from './fire-and-forget.js';
 export { FaultBoundary } from './components/fault/FaultBoundary.js';
+export { IncomingMessageMark } from './components/message/IncomingMessageMark.js';
 export { rootErrorOptions, watchRendererFaults } from './fault/root-error-options.js';
 export {
     availableCommands,
@@ -52,23 +53,52 @@ export { useUnfoldSection } from './hooks/useUnfoldSection.js';
 export { useCopyText } from './hooks/useCopyText.js';
 export { useMarkedCopy } from './hooks/useMarkedCopy.js';
 export { useFailureToast } from './hooks/useFailureToast.js';
+export { useDeletedTitle } from './hooks/useDeletedTitle.js';
+export { useGoBack, type WayBack } from './hooks/useGoBack.js';
+export { useUndoToast, type Removal } from './hooks/useUndoToast.js';
+export { PinMark } from './components/pins/PinMark.js';
+export { WorkspacePins } from './components/pins/WorkspacePins.js';
+export { PinMenuItem } from './components/pins/PinMenuItem.js';
+export { usePinnedKeys } from './hooks/usePinnedKeys.js';
+export { pinsStore } from './pins/pins-store.js';
+export { reloadPins } from './pins/load-pins.js';
+export { createPinnedOrder } from './tree/pinned-order.js';
 export { useRepoChanged } from './hooks/useRepoChanged.js';
 export { listenRepoChanges } from './repo/repo-change-feed.js';
 export { useShortcuts } from './hooks/useShortcuts.js';
 export { movedResource } from './resource/resource-move.js';
 export { registerResourceMove } from './resource/resource-move-registry.js';
 export { syncNoticeOf, type SyncNotice } from './sync-notice.js';
-export { createPendingWrites, settlePendingWrites } from './writes/pending-writes.js';
+export { createAheadQueue, type AheadQueue } from './writes/ahead-queue.js';
+export {
+    createPendingWrites,
+    settlePendingWrites,
+    settleTypedWrites,
+} from './writes/pending-writes.js';
+export {
+    aheadRows,
+    drawnRows,
+    rowAdded,
+    rowGone,
+    rowPatched,
+    type AheadRows,
+    type RowChange,
+} from './writes/row-changes.js';
+export { writeAhead, type AheadList, type AheadStep } from './writes/write-ahead.js';
+export { followingMoves } from './writes/kept-moves.js';
+export { followWrite, onceOnDisk } from './writes/once-on-disk.js';
 export { createLatestRead } from './repo/latest-read.js';
 export { createLatestReadPerKey } from './repo/latest-read-per-key.js';
-export { createLatestWorkspaceRead } from './repo/latest-workspace-read.js';
+export { createLandedRead, createLatestWorkspaceRead } from './repo/latest-workspace-read.js';
 export { otherWorkspaceIsOpen } from './workspace/other-workspace-is-open.js';
 export { forgetScripts, onScriptsForgotten } from './script/forget-scripts.js';
 export { onApprovalsChange, trustWorkspace } from './script/trust-workspace.js';
 export { saveOnClose } from './writes/save-on-close.js';
 export { selectConflictFor, selectConflicts } from './conflicts.slice.js';
-export { conflictIdOf, conflictResource, conflictTabId } from './conflict/conflict-resource.js';
-export { openConflict } from './conflict/open-conflict.js';
+export { CONFLICTS_TAB_KIND, openConflicts } from './conflict/open-conflicts.js';
+export { CHANGES_TAB_KIND, openChanges } from './changes/open-changes.js';
+export { ConflictMenuItem } from './components/conflict/ConflictMenuItem.js';
+export { EntityConflictMark } from './components/conflict/EntityConflictMark.js';
 export {
     selectActiveGroup,
     selectActiveTabId,
@@ -120,3 +150,28 @@ export { useTabStrip } from './hooks/useTabStrip.js';
 export type { Tab } from './tab/tab.js';
 export { tabPreferences, type TabPreferences } from './tab/tab-preferences.js';
 export { askBeforeLosing, type TabSaveOutcome, type UnsavedAsk } from './tab/unsaved-question.js';
+
+/** What the trees of the lateral share: paths, moves by drag or keys, and changes drawn ahead. */
+export { cutPath, isWithin, treeNodeAt, siblingsIn, type PathNode } from './tree/tree-paths.js';
+export { keyAfter, spotHolds, type SpotRule, type TreeSpot } from './tree/tree-spot.js';
+export { spotOfDrop, type TreeDrop } from './tree/spot-of-drop.js';
+export { spotOfKey, type KeyStep, type TreeKeypress } from './tree/spot-of-key.js';
+export { treeItemMode } from './tree/tree-item-mode.js';
+export { topmostNodes } from './tree/topmost-nodes.js';
+export { actedPaths } from './tree/acted-paths.js';
+export { focusedPathOf } from './tree/focused-path.js';
+export { useTreeRenameKey } from './tree/useTreeRenameKey.js';
+export { useTreeMoveKeys, type TreeMoves } from './tree/useTreeMoveKeys.js';
+export { useTreeRowDrag, type RowDropMark, type TreeRowDrag } from './tree/useTreeRowDrag.js';
+export {
+    buildsOn,
+    changedPaths,
+    leftPath,
+    madePath,
+    rewrittenPath,
+    type ChangeKind,
+    type Changes,
+    type TreeChange,
+} from './tree/tree-change.js';
+export { applyChange, type TreeWords } from './tree/apply-change.js';
+export { drawnChanges, type PendingOf } from './tree/drawn-changes.js';

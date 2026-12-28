@@ -29,8 +29,8 @@ describe('listOrNone', () => {
 
 describe('distinct', () => {
     it('says each loss once, in the order it was first said', () => {
-        const a = degradation('circularSchema', { name: 'a' });
-        const b = degradation('circularSchema', { name: 'b' });
+        const a = degradation('bodyTypeEmpty', { name: 'a' });
+        const b = degradation('bodyTypeEmpty', { name: 'b' });
         const c = degradation('pkceAlways');
 
         expect(distinct([b, a, { ...b }, a, c])).toEqual([b, a, c]);

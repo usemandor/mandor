@@ -86,6 +86,8 @@ Told only when there is something to say:
 
 - `undocumentedFields`: came, and the schema does not name them. Add them, or fix the server.
 - `sentBody`: the body you sent breaks `bodySchema`. Right only if you sent it wrong on purpose.
+  With a `note` and no differences it could not be checked (it nests too deep, or the schema could
+  not be applied): that is not a pass, say so.
 - On a write: `schemaErrors` (that schema is no JSON Schema) and `exampleMismatches` (an example
   does not meet its own schema). Saved as sent: fix it now.
 

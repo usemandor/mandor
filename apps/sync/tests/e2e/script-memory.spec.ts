@@ -186,18 +186,21 @@ function scriptThreads(): number {
 }
 
 /**
- * Opens the script of the day's request in its editor, and closes it with its tab: a section once
- * open stays mounted while the tab lives, so going to another one keeps the editor.
+ * Opens the script of the day's request in its editor. One thread, however many times the editor
+ * opened: a closed one never leaves its own behind.
  */
-async function openAndCloseTheScript(): Promise<void> {
+async function openTheScript(): Promise<void> {
     await openItem(page, 'pedida');
     await openSection(page, 'Scripts');
     await openSection(page, 'Before the request');
     await expect(
         page.locator('[data-part="event-script"] .monaco-editor').filter({ visible: true }),
     ).toHaveCount(1);
-    // One thread, however many times the editor opened: a closed one never leaves its own behind.
     await expect.poll(scriptThreads).toBe(1);
+}
+
+async function openAndCloseTheScript(): Promise<void> {
+    await openTheScript();
 
     const tab = page.getByRole('tab', { name: /pedida$/u });
 
@@ -326,5 +329,13 @@ test('a ninth chain waits for a worker and cancels, and main keeps up', async ()
 /** The service weighs megabytes: a window that closed its last script carries none of them. */
 test('the script service stops when no script editor is open', async () => {
     await expectBackAfterRounds({ app, page, until, noDrift }, openAndCloseTheScript, 5);
+    await expect.poll(scriptThreads, { timeout: 60_000 }).toBe(0);
+});
+
+/** Nobody looks at the editor from another section of the same request, so nothing serves it. */
+test('the script service stops when another section of the request is open', async () => {
+    await openTheScript();
+    await openSection(page, 'Headers');
+    await expect(page.locator('[data-part="event-script"]')).toHaveCount(0);
     await expect.poll(scriptThreads, { timeout: 60_000 }).toBe(0);
 });

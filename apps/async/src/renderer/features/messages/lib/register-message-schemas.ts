@@ -1,5 +1,5 @@
 import { collectionStore, itemPartsOf, itemResource } from '@mandor/collections';
-import type { ChangedEntity, CollectionNode } from '@mandor/schema';
+import { type ChangedEntity, inboundCandidates } from '@mandor/schema';
 import {
     fireAndForget,
     listenRepoChanges,
@@ -19,22 +19,35 @@ import { MESSAGE_KINDS } from './message-kinds.js';
 /**
  * Teaches the activity timeline which message owns a channel or an event, and what schema it
  * carries. An event the transport named is looked for among the Socket.IO messages, and a
- * channel the payload names among the others. Only the messages of the workspace in front
- * answer, those of another stay held and say nothing here. They are read on demand —
- * the first inbound frame of a channel pays one read per message until the channel answers — and
- * what was read stays in the store, so the second frame of the same channel asks nothing. One no
- * message declares is remembered as silence until the tree changes, an item is written or a file
- * changes on disk; a search that one of those caught halfway looked at the old tree, so it is not
- * remembered. A message held whose file changed on disk is let go of, or read again if a tab
- * shows it.
+ * channel the payload names among the others, those the server sends before the rest. Only the
+ * messages of the workspace in front answer, those of another stay held and say nothing here.
+ * They are read on demand — the first inbound frame of a channel pays one read per message until
+ * the channel answers — and which one answered is remembered, so the second frame of the same
+ * channel asks nothing. Both that and the silence of a channel no message declares last until
+ * the tree changes, an item is written or a file changes on disk; a search that one of those
+ * caught halfway looked at the old tree, so it is not remembered. A message held whose file
+ * changed on disk is let go of, or read again if a tab shows it.
  */
 export function registerMessageSchemas(): () => void {
     const missing = new Set<string>();
+    /** What was asked and the resource of the message that answered it. */
+    const owners = new Map<string, string>();
     let changes = 0;
 
     function forget(): void {
         changes += 1;
         missing.clear();
+        owners.clear();
+    }
+
+    function remember(asked: string, resource: string | undefined): void {
+        if (resource === undefined) {
+            missing.add(asked);
+
+            return;
+        }
+
+        owners.set(asked, resource);
     }
 
     const stops = [
@@ -55,24 +68,25 @@ export function registerMessageSchemas(): () => void {
                 const kind: MessageKind = named ? 'socketio' : 'message';
                 const workspaceId = shellStore.getState().activeWorkspaceId ?? '';
                 const asked = `${workspaceId}:${kind}:${channel}`;
-                const loaded = answering(workspaceId, kind, channel);
+                const owner = heldAt(owners.get(asked));
 
-                if (loaded !== undefined) {
-                    return loaded.schema;
+                if (answers(owner, kind, channel)) {
+                    return owner.schema;
                 }
 
+                // A message no file says yet answers from what is held of it.
                 if (missing.has(asked)) {
-                    return undefined;
+                    return answering(workspaceId, kind, channel)?.schema;
                 }
 
                 const before = changes;
-                const read = await readUntil(workspaceId, kind, channel);
+                const found = await readUntil(workspaceId, kind, channel);
 
-                if (read === undefined && changes === before) {
-                    missing.add(asked);
+                if (changes === before) {
+                    remember(asked, found);
                 }
 
-                return read?.schema;
+                return (heldAt(found) ?? answering(workspaceId, kind, channel))?.schema;
             },
         }),
     ];
@@ -118,7 +132,15 @@ function refreshHeld(changes: readonly ChangedEntity[]): void {
     }
 }
 
-function answers(message: HeldMessage | undefined, kind: MessageKind, channel: string): boolean {
+function heldAt(resource: string | undefined): HeldMessage | undefined {
+    return resource === undefined ? undefined : messagesStore.getState().messages[resource];
+}
+
+function answers(
+    message: HeldMessage | undefined,
+    kind: MessageKind,
+    channel: string,
+): message is HeldMessage {
     return message?.kind === kind && MESSAGE_KINDS[kind].address(message) === channel;
 }
 
@@ -136,33 +158,21 @@ function answering(
     return held?.[1];
 }
 
-/** Reads the messages of the kind one by one until one owns the channel. */
+/** Reads the messages of the kind one by one until one owns the channel, and says which. */
 async function readUntil(
     workspaceId: string,
     kind: MessageKind,
     channel: string,
-): Promise<HeldMessage | undefined> {
-    for (const path of pathsOf(collectionStore.getState().nodes, kind)) {
+): Promise<string | undefined> {
+    for (const { path } of inboundCandidates(collectionStore.getState().nodes, kind)) {
         const resource = itemResource(originName(), workspaceId, path);
 
         await loadMessage(resource);
 
-        const message = messagesStore.getState().messages[resource];
-
-        if (answers(message, kind, channel)) {
-            return message;
+        if (answers(heldAt(resource), kind, channel)) {
+            return resource;
         }
     }
 
     return undefined;
-}
-
-function pathsOf(nodes: readonly CollectionNode[], kind: MessageKind): string[] {
-    return nodes.flatMap((node) => {
-        if (node.kind !== 'item') {
-            return pathsOf(node.children, kind);
-        }
-
-        return node.itemKind === kind ? [node.path] : [];
-    });
 }

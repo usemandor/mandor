@@ -4,31 +4,46 @@ import type { MergeTrees, TreeBlobs } from '@mandor/git';
 
 import { isFolderFile } from '../conflict/folder-files.js';
 
-/** A node of the collections that one side took from one path to another. */
+/** A node of the collections or of the docs that one side took from one path to another. */
 type Move = { from: string; to: string };
 
-/** The files of the collections start this deep: what lies above is the collections' own. */
-const NODE_DEPTH = 5;
+/** A tree of a workspace whose nodes move: how deep its files start, and what one of them is. */
+type Tree = { depth: number; extension: string; item: string; folder: string };
+
+/** By the directory of the tree. What lies above `depth` is the tree's own. */
+const TREES: ReadonlyMap<string, Tree> = new Map([
+    ['collections', { depth: 5, extension: '.yaml', item: 'item', folder: 'folder' }],
+    ['docs', { depth: 4, extension: '.md', item: 'doc', folder: 'docfolder' }],
+]);
+
+/** A file of a folder is one level below the folder, which is at the least one below its tree. */
+const FOLDER_FILE_DEPTH = 5;
 
 /**
- * What a file of the collections is, wherever it lies: an item is its file name and a folder is
+ * What a file of a tree is, wherever it lies: an item or a doc is its file name and a folder is
  * the name of its directory, whichever of its two shapes the file has. Anything else is nobody
  * that moves.
  */
 function identityOf(path: string): string | null {
     const parts = path.split('/');
-    const [top, workspaceId = '', tree] = parts;
+    const [top, workspaceId = '', directory = ''] = parts;
     const name = parts.at(-1) ?? '';
+    const tree = TREES.get(directory);
 
-    if (top !== 'workspaces' || tree !== 'collections' || parts.length < NODE_DEPTH) {
+    if (top !== 'workspaces' || tree === undefined || parts.length < tree.depth) {
         return null;
     }
 
     if (isFolderFile(path)) {
-        return `${workspaceId}/folder/${parts.at(-2) ?? ''}`;
+        return folderIdentity(parts, `${workspaceId}/${tree.folder}`);
     }
 
-    return name.endsWith('.yaml') ? `${workspaceId}/item/${name}` : null;
+    return name.endsWith(tree.extension) ? `${workspaceId}/${tree.item}/${name}` : null;
+}
+
+/** A folder is told by the name of its directory; the file of a tree's own top is no folder. */
+function folderIdentity(parts: readonly string[], under: string): string | null {
+    return parts.length < FOLDER_FILE_DEPTH ? null : `${under}/${parts.at(-2) ?? ''}`;
 }
 
 /** The files `side` has and `base` had not, by what they are. */

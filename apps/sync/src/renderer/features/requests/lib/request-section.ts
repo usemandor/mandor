@@ -12,7 +12,6 @@ export const DEFAULT_REQUEST_SECTION = 'params';
 export const REQUEST_SECTIONS = [
     'doc',
     'params',
-    'path',
     'auth',
     'headers',
     'schema',
@@ -31,7 +30,6 @@ export const GRAPHQL_REQUEST_SECTIONS = [
     'doc',
     'query',
     'params',
-    'path',
     'auth',
     'headers',
     'schema',
@@ -49,11 +47,6 @@ type KindSections<K extends SendableKind> = {
     shown: Partial<Record<RequestSection, (item: SendableOf<K>) => boolean>>;
 };
 
-/** The path is what the url asks for: with none, the tab would only be an empty room. */
-function asksPath(item: SendableItem): boolean {
-    return item.pathParams.length > 0;
-}
-
 /**
  * When a section has something to say; one not named always has. The scripts are always there,
  * to be written. The schema of an HTTP request is the shape a json body promises, so it stands
@@ -61,12 +54,11 @@ function asksPath(item: SendableItem): boolean {
  * hides what was written. The schema of a GraphQL request is where it is chosen: always there.
  */
 const KIND_SECTIONS: { [K in SendableKind]: KindSections<K> } = {
-    graphql: { all: GRAPHQL_REQUEST_SECTIONS, first: 'query', shown: { path: asksPath } },
+    graphql: { all: GRAPHQL_REQUEST_SECTIONS, first: 'query', shown: {} },
     request: {
         all: REQUEST_SECTIONS,
         first: DEFAULT_REQUEST_SECTION,
         shown: {
-            path: asksPath,
             schema: (item) => item.body.type === 'json' || (item.bodySchema ?? '').trim() !== '',
         },
     },
@@ -88,7 +80,12 @@ export function defaultSectionOf(item: SendableItem): RequestSection {
     return KIND_SECTIONS[item.kind].first;
 }
 
+/** A section that became part of another one: whoever remembers it lands on that one. */
+const MOVED: Readonly<Record<string, RequestSection>> = { path: 'params' };
+
 /** The section to draw: the one the window remembers, or the default of its kind when it is gone. */
 export function openSectionOf(remembered: string, item: SendableItem): RequestSection {
-    return sectionsOf(item).find((section) => section === remembered) ?? defaultSectionOf(item);
+    const wanted = MOVED[remembered] ?? remembered;
+
+    return sectionsOf(item).find((section) => section === wanted) ?? defaultSectionOf(item);
 }

@@ -15,12 +15,15 @@ import {
 } from './client-network.js';
 import { credentialsAsHeader } from '../url/url-credentials.js';
 import { cutAfterGoodbye } from './cut-after-goodbye.js';
+import { hearEngineRefusals } from './engine-refusals.js';
 import { pollingAgentOf } from './polling-agent-of.js';
 import { baseAgentOf } from './prepared-agent-of.js';
 import { proxyAgentOf } from './proxy-agent-of.js';
 import { queryAgentOf, withoutQuery } from './query-agent-of.js';
-import { refuseForeignPackets } from './refuse-foreign-packets.js';
+import { endUnreadableFrames, refuseForeignPackets } from './refuse-foreign-packets.js';
+import { SocketIoRefusedError } from './socketio-refused-error.js';
 import { dropStalledUpgrade, type EngineHolder } from './stalled-upgrade.js';
+import { keepWrittenNumbers } from './written-numbers.js';
 
 /** How the bytes travel underneath the Socket.IO protocol. */
 export type EngineTransport = 'websocket-only' | 'polling-only' | 'polling-then-upgrade';
@@ -55,6 +58,8 @@ export type SocketIoDialOptions = {
 
 type Listener = (...args: never[]) => void;
 
+type AnyListener = (event: string | number, ...args: unknown[]) => void;
+
 /** What the client asks of a socket, whichever version dialled it. */
 export type DialedSocket = {
     /**
@@ -62,7 +67,8 @@ export type DialedSocket = {
      * emitter takes it: the typed `on` of the v4 client asks the same of each reserved event.
      */
     on(event: string, listener: Listener): unknown;
-    onAny: (listener: (event: string, ...args: unknown[]) => void) => unknown;
+    /** A server may name an event with a number, which arrives as one. */
+    onAny: (listener: AnyListener) => unknown;
     emit: (event: string, ...args: unknown[]) => unknown;
     connect: () => unknown;
     disconnect: () => unknown;
@@ -101,6 +107,7 @@ const DIALS: Record<SocketIoVersion, Dial> = {
         const connect = socket.connect.bind(socket);
 
         dropStalledUpgrade(socket.io);
+        keepWrittenNumbers(socket.io);
 
         return Object.assign(socket, {
             abort: cutAfterGoodbye(socket.io, dialing.abort),
@@ -108,6 +115,7 @@ const DIALS: Record<SocketIoVersion, Dial> = {
             connect: () => {
                 connect();
                 refuseForeignPackets(socket.io.engine);
+                hearEngineRefusals(socket.io.engine);
             },
         });
     },
@@ -180,12 +188,14 @@ function sharedOptionsOf(
     };
 }
 
-/** An event packet: the v2 client hands `onevent` only those, and always with their data. */
-type V2Packet = { data: unknown[] };
-
-type AnyListener = (event: string, ...args: unknown[]) => void;
+/**
+ * An event packet, the only kind the v2 client hands `onevent`. Its parser lets through no name
+ * but a string or a number, and one with no data is refused at the engine.
+ */
+type V2Packet = { data: [string | number, ...unknown[]] };
 
 type V2Socket = Omit<DialedSocket, 'abort' | 'onAny'> & {
+    readonly connected: boolean;
     readonly io: EngineHolder;
     onevent: (packet: V2Packet) => void;
 };
@@ -208,16 +218,16 @@ function dialV2(uri: string, options: SocketIoDialOptions): DialedSocket {
     const deliver = socket.onevent.bind(socket);
 
     dropStalledUpgrade(socket.io);
+    keepWrittenNumbers(socket.io);
+    endUnreadableFrames(socket.io);
 
     const abort = cutAfterGoodbye(socket.io, dialing.abort);
 
     socket.onevent = (packet) => {
         const [event, ...args] = packet.data;
 
-        if (typeof event === 'string') {
-            for (const listener of anyListeners) {
-                listener(event, ...args);
-            }
+        for (const listener of anyListeners) {
+            listener(event, ...args);
         }
 
         deliver(packet);
@@ -225,16 +235,11 @@ function dialV2(uri: string, options: SocketIoDialOptions): DialedSocket {
 
     return {
         on: (event, listener) => {
-            if (event !== 'connect_error') {
-                return socket.on(event, listener);
+            if (event === 'connect_error') {
+                return hearV2Failures(socket, listener);
             }
 
-            // v2 hands a failed attempt over as whatever the engine said: often a bare string.
-            return socket.on(event, (failure: unknown) => {
-                (listener as (error: Error) => void)(
-                    failure instanceof Error ? failure : new Error(String(failure)),
-                );
-            });
+            return socket.on(event, listener);
         },
         onAny: (listener) => {
             anyListeners.push(listener);
@@ -243,6 +248,7 @@ function dialV2(uri: string, options: SocketIoDialOptions): DialedSocket {
         connect: () => {
             socket.connect();
             refuseForeignPackets(socket.io.engine);
+            hearEngineRefusals(socket.io.engine);
         },
         disconnect: () => socket.disconnect(),
         removeAllListeners: () => {
@@ -252,4 +258,23 @@ function dialV2(uri: string, options: SocketIoDialOptions): DialedSocket {
         },
         abort,
     };
+}
+
+/**
+ * The failed attempts of a v2 socket, as errors: the engine hands over whatever it said, often a
+ * bare string, and a server that turns the socket down from its namespace says it as an `error`
+ * the client would sit on until its handshake ran out.
+ */
+function hearV2Failures(socket: V2Socket, listener: Listener): unknown {
+    const failed = listener as (error: Error) => void;
+
+    socket.on('error', (said: unknown) => {
+        if (!socket.connected) {
+            failed(said instanceof Error ? said : new SocketIoRefusedError(said));
+        }
+    });
+
+    return socket.on('connect_error', (failure: unknown) => {
+        failed(failure instanceof Error ? failure : new Error(String(failure)));
+    });
 }

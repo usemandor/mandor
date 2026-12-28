@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { contentOf, labelledOf } from '../../../src/openapi/export/response-content.js';
-import { asWritten } from '../../../src/openapi/export/schema-components.js';
+import { asWritten } from '@mandor/interop-core';
 
 const ANSWER = { name: 'Done', status: '200', contentType: 'application/json', body: '{}' };
 

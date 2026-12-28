@@ -23,10 +23,10 @@ describe('httpBodyOf', () => {
         expect(httpBodyOf({ type: 'multipart-form', data })).toEqual(
             bodyNode('multipart-form', {
                 rows: [
-                    { name: 'a', value: '1', description: '', disabled: false, file: '' },
+                    { name: 'a', value: '1', description: '', disabled: false },
                     { name: 'photo', value: '', description: '', disabled: true, file: './x.png' },
                     { name: 'empty', value: '', description: '', disabled: false, file: '' },
-                    { name: '', value: '', description: '', disabled: false, file: '' },
+                    { name: '', value: '', description: '', disabled: false },
                 ],
             }),
         );
@@ -34,7 +34,7 @@ describe('httpBodyOf', () => {
             httpBodyOf({ type: 'form-urlencoded', data: [{ name: 'a', value: ['b'] }] }),
         ).toEqual(
             bodyNode('form-urlencoded', {
-                rows: [{ name: 'a', value: 'b', description: '', disabled: false, file: '' }],
+                rows: [{ name: 'a', value: 'b', description: '', disabled: false }],
             }),
         );
     });

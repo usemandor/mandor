@@ -5,7 +5,8 @@ import { useInboundVerdict } from './useInboundVerdict.js';
 
 /**
  * Why a frame did not meet the schema its item promised, or nothing when it did: the seal main
- * stamped on the frame that left, or the first refusal of the one that arrived.
+ * stamped on the frame that left, or the first refusal of the one that arrived. A frame that left
+ * without being checked says that, and no more.
  */
 export function useUnmetReason(entry: ConnectionMessageEntry): string | undefined {
     const messages = useMessages('connections');
@@ -21,5 +22,9 @@ export function useUnmetReason(entry: ConnectionMessageEntry): string | undefine
         return `${title} · ${route === '' ? reason : `${route}: ${reason}`}`;
     }
 
-    return entry.detail.schemaUnmet === true ? title : undefined;
+    if (entry.detail.schemaUnmet === true) {
+        return title;
+    }
+
+    return entry.detail.schemaUnchecked === true ? messages('schemaUncheckedTitle') : undefined;
 }

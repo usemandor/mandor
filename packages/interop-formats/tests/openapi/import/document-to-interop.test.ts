@@ -123,14 +123,14 @@ describe('an OpenAPI document as the shared model', () => {
         });
     });
 
-    it('keeps the sections it does not import, and says so beside the circular schema it left', async () => {
+    it('names the sections it does not import', async () => {
         const document = await documentToInterop(fixtureText('sample-3.1.yaml'));
 
         expect(Object.keys(document.extras)).toEqual(['webhooks', 'x-internal']);
         expect(document.notes).toEqual([
-            degradation('circularSchema', { name: 'Node' }),
-            degradation('sectionKept', { key: 'webhooks' }),
-            degradation('sectionKept', { key: 'x-internal' }),
+            degradation('sectionDropped', { key: 'webhooks' }),
+            degradation('sectionDropped', { key: 'x-internal' }),
+            degradation('documentVersionDropped', { version: '2.0.0' }),
         ]);
     });
 

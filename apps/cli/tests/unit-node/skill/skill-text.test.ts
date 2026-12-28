@@ -5,12 +5,14 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
+import { CURL_USAGE } from '../../../src/cli/curl-usage.js';
+import { RUN_USAGE } from '../../../src/cli/run-usage.js';
+import { SEND_USAGE } from '../../../src/cli/send-usage.js';
 import {
     IMPORT_USAGE,
     LIST_USAGE,
     MAIN_USAGE,
     MCP_USAGE,
-    RUN_USAGE,
     SCHEMA_USAGE,
     VALIDATE_USAGE,
 } from '../../../src/cli/usage.js';
@@ -27,6 +29,7 @@ const SKILL_DIR = fileURLToPath(
 
 /** The help of each command: what the reference of the CLI is held against. */
 const USAGES: Record<string, string> = {
+    curl: CURL_USAGE,
     export: EXPORT_USAGE,
     import: IMPORT_USAGE,
     init: INIT_USAGE,
@@ -34,6 +37,7 @@ const USAGES: Record<string, string> = {
     mcp: MCP_USAGE,
     run: RUN_USAGE,
     schema: SCHEMA_USAGE,
+    send: SEND_USAGE,
     tool: TOOL_USAGE,
     validate: VALIDATE_USAGE,
 };

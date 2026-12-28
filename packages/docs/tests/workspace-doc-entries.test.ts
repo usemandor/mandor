@@ -15,8 +15,8 @@ function say(key: string): string {
 describe('the docs the search of a workspace finds', () => {
     it('are the docs the store holds, under the origin and workspace it is asked for', () => {
         const docs = [
-            { name: 'k3m9x2q7a4bd.md', title: 'Pedidos' },
-            { name: 'p8w2n5c7e1fg.md', title: 'Eventos' },
+            { name: 'k3m9x2q7a4bd.md', title: 'Pedidos', folder: [] },
+            { name: 'p8w2n5c7e1fg.md', title: 'Eventos', folder: ['Guides'] },
         ];
 
         docsStore.setState({ docs });

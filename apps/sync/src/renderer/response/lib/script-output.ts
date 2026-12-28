@@ -14,6 +14,8 @@ export type ScriptOutput = {
     destinationMoved: boolean;
     /** Where a redirect stopped, because going on would have taken a secret along. */
     heldAt?: string | undefined;
+    /** Where a redirect led that is not http(s), and so was not followed. */
+    redirectNotFollowed?: string | undefined;
 };
 
 const NO_OUTPUT: ScriptOutput = {
@@ -36,7 +38,6 @@ export function joinedScriptOutput(
     push: RequestScriptOutput,
 ): ScriptOutput {
     const output = before ?? NO_OUTPUT;
-    const heldAt = push.heldAt ?? output.heldAt;
 
     return {
         logs: [...output.logs, ...push.logs],
@@ -46,6 +47,7 @@ export function joinedScriptOutput(
         errors: push.error === undefined ? output.errors : [...output.errors, push.error],
         withheld: [...new Set([...output.withheld, ...push.withheld])],
         destinationMoved: output.destinationMoved || push.destinationMoved,
-        ...(heldAt === undefined ? {} : { heldAt }),
+        heldAt: push.heldAt ?? output.heldAt,
+        redirectNotFollowed: push.redirectNotFollowed ?? output.redirectNotFollowed,
     };
 }

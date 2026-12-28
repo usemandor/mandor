@@ -5,7 +5,9 @@ import type { DiagnosticsOf, EditorFix, FixesOf } from '@mandor/ui';
 /** The name each app goes by, as a mark says it. */
 const APP_NAME: Readonly<Record<Dialect, string>> = {
     bruno: 'Bruno',
+    cryptojs: 'CryptoJS',
     insomnia: 'Insomnia',
+    node: 'Node',
     postman: 'Postman',
 };
 
@@ -17,12 +19,13 @@ function markKeyOf(translatable: boolean): string {
 }
 
 /**
- * Marks where a script names the API of Postman, Insomnia or Bruno, in the words of the window.
- * Such a name does not exist when the script runs, so the mark is an error, converted or not.
+ * Marks where a script names the API of Postman, Insomnia or Bruno, or signs with a library that
+ * does not come along, in the words of the window. Such a name does not exist when the script
+ * runs, so the mark is an error, converted or not.
  */
-export function foreignMarksOf(say: Translator): DiagnosticsOf {
+export function foreignMarksOf(say: Translator, secrets?: ReadonlySet<string>): DiagnosticsOf {
     return (text) =>
-        foreignUsesOf(text).map(({ dialect, from, to, translatable }) => ({
+        foreignUsesOf(text, secrets).map(({ dialect, from, to, translatable }) => ({
             from,
             message: say(markKeyOf(translatable), { app: APP_NAME[dialect] }),
             severity: 'error',
@@ -35,15 +38,15 @@ export function foreignMarksOf(say: Translator): DiagnosticsOf {
  * and those lines alone after it, when there is more to convert than them. Lines with nothing to
  * convert get no bulb.
  */
-export function conversionsOf(say: Translator): FixesOf {
+export function conversionsOf(say: Translator, secrets?: ReadonlySet<string>): FixesOf {
     return (text, lines) => {
-        const here = translateScript(text, lines).edits;
+        const here = translateScript(text, lines, secrets).edits;
 
         if (here.length === 0) {
             return [];
         }
 
-        const whole = translateScript(text).edits;
+        const whole = translateScript(text, undefined, secrets).edits;
         const script: EditorFix = { edits: whole, title: say('collections:script.convert.script') };
         const line: EditorFix = { edits: here, title: say('collections:script.convert.line') };
 

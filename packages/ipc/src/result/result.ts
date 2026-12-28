@@ -12,6 +12,8 @@ export type Err = {
     error: {
         code: ErrorCode;
         message: string;
+        /** What the other side answered, in its own words: the screen shows it as it came. */
+        answer?: string | undefined;
     };
 };
 

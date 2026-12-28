@@ -30,7 +30,10 @@ const GROUPINGS: Readonly<Record<InteropScope, Grouping>> = {
     },
 };
 
-/** A branch wears the glyph of what it holds; one of connections wears no protocol's mark. */
+/** The branches whose first node may be a folder of them, so their glyph is named here. */
+const BRANCH_ICONS: Partial<Record<BesideBranch, ChoiceNode['icon']>> = { docs: 'doc' };
+
+/** Any other wears the glyph of what it holds; one of connections wears no protocol's mark. */
 function branchIconOf(first: ChoiceNode | undefined): ChoiceNode['icon'] {
     if (first?.transport !== undefined) {
         return 'connection';
@@ -66,7 +69,7 @@ export function besideBranches(
         .filter(({ children }) => children.length > 0)
         .map(({ branch, children }) => ({
             children,
-            icon: branchIconOf(children[0]),
+            icon: BRANCH_ICONS[branch] ?? branchIconOf(children[0]),
             id: `beside/${branch}`,
             label: words[branch],
             // With nothing under it to pick, the branch is barred too, and its nodes say why.

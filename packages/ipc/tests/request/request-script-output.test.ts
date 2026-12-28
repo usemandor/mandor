@@ -24,6 +24,7 @@ describe('the push of request:script-output', () => {
             ...push,
             phase: 'response',
             heldAt: 'https://other.test/next',
+            redirectNotFollowed: 'miapp://cb',
             error: { message: 'no token', errorName: 'Error', level: 'request', name: 'List' },
         };
 

@@ -4,41 +4,47 @@ import {
     closeSession,
     conclude,
     drainJobs,
-    isPending,
     newSession,
     start,
-    trapped,
     type RunOptions,
     type RunResult,
     type Session,
 } from './session.js';
+import { newLoop, step } from './script-loop.js';
 import type { WasmModule } from './wasm-module.js';
 
+/** What a thrown cause that is none of the script's comes to: a trap of the instance. */
+function trapped(cause: unknown): RunResult {
+    return {
+        ok: false,
+        error: { message: String(cause), errorName: 'EngineTrap' },
+        fault: 'trap',
+    };
+}
+
 /**
- * Lets the script go on while it waits for main: as long as a send is unanswered and the script
- * has not ended, it waits for one answer, hands it to the guest and runs the jobs that follow.
- * The time of the wait is not time of the script: the clock counts only where the guest runs.
+ * Lets the script go on while it waits: for main to answer a send, or for a timer of its own to
+ * come due, and runs the jobs that follow each. The wait for a send is not time of the script;
+ * that for a timer is.
  */
 async function pump(
     session: Session,
     handle: Parameters<typeof conclude>[1],
 ): Promise<RunResult | undefined> {
-    const { bridge, context } = session;
-    let early = drainJobs(session);
+    const early = drainJobs(session);
 
-    while (
-        early === undefined &&
-        !session.clock.exceeded &&
-        bridge !== undefined &&
-        bridge.pending > 0 &&
-        isPending(context, handle)
-    ) {
-        if (await bridge.next()) {
-            early = drainJobs(session);
-        }
+    if (early !== undefined) {
+        return early;
     }
 
-    return early;
+    const loop = newLoop(session, handle);
+    let ended: RunResult | undefined;
+
+    while (ended === undefined && !session.clock.exceeded && (await step(loop))) {
+        ended = drainJobs(session);
+    }
+
+    return ended;
 }
 
 async function evaluate(session: Session, source: string): Promise<RunResult> {

@@ -20,9 +20,13 @@ type Head = {
 
 const CRLF = 2;
 
-function linesBytes(headers: readonly (readonly [string, string])[]): number {
+/** A request is written one byte a character; a response head was read as UTF-8. */
+function linesBytes(
+    headers: readonly (readonly [string, string])[],
+    encoding: 'latin1' | 'utf8',
+): number {
     return headers.reduce(
-        (sum, [name, value]) => sum + Buffer.byteLength(`${name}: ${value}`) + CRLF,
+        (sum, [name, value]) => sum + Buffer.byteLength(`${name}: ${value}`, encoding) + CRLF,
         CRLF,
     );
 }
@@ -45,9 +49,11 @@ export function headSizesOf(
     const statusLine = `HTTP/1.1 ${String(head.status)} ${head.statusText}`;
 
     return {
-        headerBytes: Buffer.byteLength(statusLine) + CRLF + linesBytes(head.headers),
+        headerBytes: Buffer.byteLength(statusLine) + CRLF + linesBytes(head.headers, 'utf8'),
         requestHeaderBytes:
-            Buffer.byteLength(requestLine) + CRLF + linesBytes([...added, ...request.headers]),
+            Buffer.byteLength(requestLine) +
+            CRLF +
+            linesBytes([...added, ...request.headers], 'latin1'),
         requestBodyBytes: bodyBytes,
     };
 }

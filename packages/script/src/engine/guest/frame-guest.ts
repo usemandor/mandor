@@ -24,12 +24,12 @@ const DESCRIBE_WITH = String.raw`(toText, encode) => (thrown) => {
 export const DESCRIBE_THROWN = `(${DESCRIBE_WITH})(String, JSON.stringify)`;
 
 /**
- * The guest that ends the run: it reads a thrown value as `show` writes any other, so a throw of
+ * The guest that ends the run: it reads a thrown value as `display` writes any other, so a throw of
  * what is no error reads as a case says it, and builds the one JSON text the host reads. `run` is
  * what the frame calls with the script. Needs `I`, `OUT`, `ARGS`, `RESCUE`, `PENDING_MESSAGE`,
- * `show` and `reportUnattended`.
+ * `display` and `reportUnattended`.
  */
-export const FRAME_GUEST = `const describe = (${DESCRIBE_WITH})(show, I.stringify);
+export const FRAME_GUEST = `const describe = (${DESCRIBE_WITH})(display, I.stringify);
 function finish(failed, thrown) {
     const result = { effects: OUT.effects, logs: OUT.logs, tests: OUT.tests };
 
@@ -38,11 +38,21 @@ function finish(failed, thrown) {
     }
 
     reportUnattended();
+    result.unhandled = OUT.unhandled;
 
     return I.stringify(result);
 }
 
 let ended = null;
+
+// A callback the script left behind that throws is the error of the script, as in Node.
+function abort(thrown) {
+    ended = { failed: true, thrown };
+}
+
+function failing() {
+    return ended !== null && ended.failed;
+}
 
 // The promise of the run never settles: the host asks for the output once nothing can move, with no
 // job left and no send unanswered, so what hangs from a send or a case nobody awaited is in it. A
@@ -57,7 +67,9 @@ I.define(globalThis, RESCUE, { value: conclude });
 
 return function run(user) {
     const end = (failed, thrown) => {
-        ended = { failed, thrown };
+        if (!failing()) {
+            ended = { failed, thrown };
+        }
     };
 
     I.then(user(...ARGS), () => end(false), (thrown) => end(true, thrown));

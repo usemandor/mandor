@@ -3,14 +3,11 @@ import type { HttpResponse, RequestLine } from '@mandor/schema';
 import { fireAndForget } from '@mandor/shell';
 
 import type { SendEntry } from '../responses.slice.js';
+import { answeredOf } from './answered.js';
 
-/** Keeping the answer is offered once there is one: a send that is done. */
+/** Keeping the answer is offered once there is one, whole or cut. */
 export function keepWhenDone(entry: SendEntry, keep: () => void): (() => void) | undefined {
-    if (entry.state !== 'done') {
-        return undefined;
-    }
-
-    return keep;
+    return answeredOf(entry) === undefined ? undefined : keep;
 }
 
 /**
@@ -26,9 +23,13 @@ export function keepResponse(
         return undefined;
     }
 
+    const answered = answeredOf(entry);
+
+    if (answered === undefined) {
+        return undefined;
+    }
+
     return keepWhenDone(entry, () => {
-        if (entry.state === 'done') {
-            fireAndForget(save(resource, entry.response, entry.query));
-        }
+        fireAndForget(save(resource, answered.response, answered.query));
     });
 }

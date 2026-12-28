@@ -79,9 +79,21 @@ describe('listing the clashes the open origin keeps', () => {
                     sections: ['method'],
                     source: 'merge',
                     at: AT,
+                    place: {},
+                    method: 'PATCH',
+                    open: 1,
                 },
             ],
         });
+    });
+
+    it('names the workspace a clash sits in', async () => {
+        await keep(ITEM, request('PATCH'));
+        await writeFile(join(root, 'workspaces/pagos/workspace.yaml'), 'name: Tienda\n', 'utf8');
+
+        const answer = await list();
+
+        expect(answer.ok && answer.value[0]?.place).toEqual({ workspace: 'Tienda' });
     });
 
     it('drops a record with no question left, deletes it and says the list changed', async () => {
@@ -110,8 +122,18 @@ describe('opening one clash', () => {
 
         const answer = await read({ id: conflictId(ITEM) });
 
-        expect(answer.ok && answer.value.conflicts.map((each) => each.id)).toEqual(['method']);
+        expect(answer.ok && answer.value.units.map((each) => each.id)).toEqual(['method']);
         expect(answer.ok && answer.value.name).toBe('Login');
+        expect(JSON.stringify(answer)).not.toContain('asks');
+    });
+
+    it('answers with the result as it stands with the sides picked', async () => {
+        await keep(ITEM, request('PATCH'));
+
+        const answer = await read({ id: conflictId(ITEM), picks: { method: 'theirs' } });
+        const url = answer.ok && answer.value.result.find((part) => part.name === 'url');
+
+        expect(url).toMatchObject({ lines: [{ text: 'PUT /login' }] });
     });
 
     it('counts what was edited after the provisional version, and a clash with nothing left is gone', async () => {
@@ -148,10 +170,18 @@ describe('closing one clash', () => {
     const close = (channel: Channel, payload: unknown): Promise<Result<unknown>> =>
         ipc.call(channel, payload) as Promise<Result<unknown>>;
 
-    it('keeps this copy: the file stays and the record goes', async () => {
+    it('writes the side picked and takes the record away', async () => {
         await keep(ITEM, request('PATCH'));
 
-        await expect(close(CHANNELS.conflictKeepMine, { id: conflictId(ITEM) })).resolves.toEqual({
+        const opened = await read({ id: conflictId(ITEM) });
+        const stamp = opened.ok ? (opened.value.units[0]?.stamp ?? '') : '';
+        const payload = {
+            id: conflictId(ITEM),
+            picks: { method: 'ours' },
+            seen: { method: stamp },
+        };
+
+        await expect(close(CHANNELS.conflictResolve, payload)).resolves.toEqual({
             ok: true,
             value: {},
         });
@@ -163,22 +193,26 @@ describe('closing one clash', () => {
         await keep(ITEM, request('PATCH'));
 
         await expect(
-            close(CHANNELS.conflictResolve, { id: conflictId(ITEM), choices: {}, seen: {} }),
+            close(CHANNELS.conflictResolve, { id: conflictId(ITEM), picks: {}, seen: {} }),
         ).resolves.toMatchObject({ ok: false, error: { code: 'conflict-open' } });
         expect((await listConflicts(root)).conflicts).toHaveLength(1);
     });
 
     it('refuses an id the repo keeps no clash of', async () => {
         await expect(
-            close(CHANNELS.conflictKeepMine, { id: conflictId('workspaces/pagos/other.yaml') }),
+            close(CHANNELS.conflictResolve, {
+                id: conflictId('workspaces/pagos/other.yaml'),
+                picks: {},
+                seen: {},
+            }),
         ).resolves.toMatchObject({ ok: false, error: { code: 'bad-request' } });
     });
 
-    it('refuses an answer that is neither a side nor a text', async () => {
+    it('refuses a pick that names no side', async () => {
         await expect(
             close(CHANNELS.conflictResolve, {
                 id: 'a',
-                choices: { method: { pick: 'base' } },
+                picks: { method: 'base' },
                 seen: {},
             }),
         ).resolves.toMatchObject({ ok: false, error: { code: 'bad-request' } });

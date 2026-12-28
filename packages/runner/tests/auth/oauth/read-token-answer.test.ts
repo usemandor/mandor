@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { requestClientCredentials } from '../../../src/auth/oauth/client-credentials.js';
 import { requestRefresh } from '../../../src/auth/oauth/refresh-grant.js';
@@ -51,7 +51,10 @@ describe('a token the server refuses', () => {
         ['a 400', 400, REASON, 'HTTP 400: invalid_client, Unknown client'],
         ['a 200 that says error', 200, REASON, 'HTTP 200: invalid_client, Unknown client'],
         ['a 201 that says error', 201, REASON, 'HTTP 201: invalid_client, Unknown client'],
-        ['a 500 that says nothing', 500, '{"message":"broken"}', 'HTTP 500'],
+        ['a 500 with a message', 500, '{"message":"broken"}', 'HTTP 500: broken'],
+        ['a nested message', 400, '{"error":{"message":"bad key"}}', 'HTTP 400: bad key'],
+        ['plain text', 401, 'who are you', 'HTTP 401: who are you'],
+        ['a 502 that says nothing', 502, '', 'HTTP 502'],
         ['a page', 400, '<h1>bad</h1>', 'HTTP 400'],
     ])('says why on %s', async (_what, status, body, said) => {
         await expect(granted(status, body)).rejects.toMatchObject({
@@ -97,6 +100,19 @@ describe('a token the server refuses', () => {
         expect(refused).not.toContain('the-client-secret');
         expect(refused.length).toBeLessThanOrEqual('AuthTokenError: '.length + 300);
         expect(refused).toContain('invalid_client');
+    });
+
+    it.each([307, 308])('says where a %i redirects, and does not follow it', async (status) => {
+        const moved = vi.fn(() =>
+            Promise.resolve(
+                new Response(null, { status, headers: { location: 'https://new.example/t?a=1' } }),
+            ),
+        );
+
+        await expect(requestClientCredentials(AUTH, undefined, moved)).rejects.toMatchObject({
+            message: `HTTP ${String(status)}: the endpoint redirects to https://new.example/t, which is not followed`,
+        });
+        expect(moved).toHaveBeenCalledTimes(1);
     });
 
     it('still takes a refused refresh token for a permission that is gone', async () => {

@@ -1,4 +1,9 @@
-import { chooseByKey, type FormatDocument, type KeyHandlers } from '@mandor/interop-core';
+import {
+    chooseByKey,
+    optionalField,
+    type FormatDocument,
+    type KeyHandlers,
+} from '@mandor/interop-core';
 import type { SendableBody, RequestLine } from '@mandor/schema';
 
 /** What a row says beyond its key and value: that it is switched off, and what it is for. */
@@ -38,6 +43,7 @@ const BODIES: KeyHandlers<'type', SendableBody, FormatDocument | undefined> = {
                 key: field.key,
                 type: field.kind,
                 [VALUE_KEYS[field.kind]]: field.value,
+                ...optionalField('contentType', field.contentType ?? ''),
                 ...rowMarksOf(field),
             })),
     }),

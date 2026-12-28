@@ -1,6 +1,5 @@
-import type { InteropChannel } from '@mandor/interop-core';
+import { asRecord, recordAt, textAt, type InteropChannel } from '@mandor/interop-core';
 
-import { asRecord, recordAt, textAt } from '../document/node-access.js';
 import { unknownKeys } from '../document/unknown-keys.js';
 import { HTTP_METHODS } from '../http-methods.js';
 

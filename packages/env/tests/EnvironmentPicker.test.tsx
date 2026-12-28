@@ -134,25 +134,28 @@ describe('the environment picker', () => {
         expect(screen.getByRole('button', { name: 'Environment: none' })).toBeVisible();
     });
 
-    it('names the default of the workspace as such while nobody chose', async () => {
+    it('checks the default of the workspace while nobody chose, and lists it once', async () => {
         await show({ listed: [local, staging], byDefault: 'local' });
-        openMenu('Local (default)');
+        openMenu('Local');
 
-        expect(marked()).toEqual(['Default: Local']);
+        expect(marked()).toEqual(['Local']);
+        expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+            'Local',
+            'Staging',
+            'Manage environments',
+        ]);
     });
 
-    it('says that taking the choice away leaves the default of the workspace', async () => {
+    it('follows the default of the workspace again once it is picked', async () => {
         const save = spyOnSave();
 
         await show({ listed: [local, staging], byDefault: 'local', chosen: 'staging' });
         openMenu('Staging');
 
-        expect(screen.queryByRole('menuitem', { name: 'No environment' })).toBeNull();
-
-        await choose('Default: Local');
+        await choose('Local');
 
         expect(save).toHaveBeenCalledWith({ environmentId: null, workspaceId: 'payments' });
-        expect(screen.getByRole('button', { name: 'Local (default)' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Local' })).toBeVisible();
     });
 
     it('creates an environment in the active workspace when there is none to offer', async () => {
@@ -162,7 +165,12 @@ describe('the environment picker', () => {
         openMenu('Environment: none');
         await choose('Create environment');
 
-        expect(create).toHaveBeenCalledWith('payments', 'New environment');
+        expect(create).toHaveBeenCalledWith(
+            'payments',
+            'New environment',
+            expect.any(String),
+            expect.any(Function),
+        );
     });
 
     it('offers no creation once there is one to choose', async () => {
@@ -172,20 +180,22 @@ describe('the environment picker', () => {
         expect(screen.queryByRole('menuitem', { name: 'Create environment' })).toBeNull();
     });
 
-    it('opens the environment it just created in the dialog that manages them', async () => {
-        vi.spyOn(envStore.getState(), 'create').mockResolvedValue(staging.id);
+    it('opens the dialog on the one being created, before main answers', async () => {
+        const create = vi
+            .spyOn(envStore.getState(), 'create')
+            .mockReturnValue(new Promise(() => undefined));
 
         await show({ listed: [] });
         openMenu('Environment: none');
         await choose('Create environment');
 
         expect(await screen.findByRole('dialog', { name: 'Environments' })).toBeVisible();
-        expect(managedEnvironmentsStore.getState().environmentId).toBe(staging.id);
+        expect(managedEnvironmentsStore.getState().environmentId).toBe(create.mock.calls[0]?.[2]);
     });
 
     it('manages the environments in a dialog, opened on the one that rules', async () => {
         await show({ listed: [local, staging], byDefault: 'staging' });
-        openMenu('Staging (default)');
+        openMenu('Staging');
         await choose('Manage environments');
 
         expect(screen.getByRole('dialog', { name: 'Environments' })).toBeVisible();

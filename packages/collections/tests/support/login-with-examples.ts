@@ -48,6 +48,6 @@ export function declareRequestWithExamples(examples: ItemExamplesLogic | undefin
         component: SendIcon,
         examples,
         id: 'request',
-        newLabel: 'collections:newItem',
+        newLabel: 'requests:newRequest',
     });
 }

@@ -1,24 +1,14 @@
 import type { ActivityRecord } from '@mandor/ipc';
+import { inboundAddressOf, SOCKETIO_MESSAGE_ITEM_KIND } from '@mandor/schema';
 import { loadSchemaChecker, validateTemplateText, type TemplateIssue } from '@mandor/validate';
 
 import { inboundSchemas } from './inbound-schema.js';
-import { eventNameOf } from './lib/event-name.js';
-import { isParsablePayload } from './lib/parsable-payload.js';
 
 /**
  * One verdict per entry, held by the entry itself: it lasts as long as the activity keeps the
  * entry, however many that is, and goes with it.
  */
 const VERDICTS = new WeakMap<{ id: string }, TemplateIssue[]>();
-
-/**
- * What an inbound frame must look like before the judge reads it: text JSON within the limit.
- * Both views that judge — the row and the schema mark of the filter — ask this first, so a
- * frame is either judged by both or by neither.
- */
-export function judgeable(record: ActivityRecord): boolean {
-    return record.direction === 'in' && isParsablePayload(record.data);
-}
 
 /** The verdict an entry was given, for the views that open it after the row judged it. */
 export function inboundVerdictOf(entry: { id: string }): TemplateIssue[] | undefined {
@@ -41,16 +31,16 @@ export async function judgeInbound(
     }
 
     const schemas = inboundSchemas();
-    // The event the transport named, else the one the payload names.
-    const channel = record.event ?? eventNameOf(record.data);
+    const asked = inboundAddressOf(record);
 
-    if (schemas === undefined || channel === null) {
+    if (schemas === undefined || asked === null) {
         VERDICTS.set(entry, []);
 
         return [];
     }
 
-    const schema = await schemas.schemaForChannel(channel, record.event !== undefined);
+    const named = asked.kind === SOCKETIO_MESSAGE_ITEM_KIND;
+    const schema = await schemas.schemaForChannel(asked.channel, named);
 
     if (schema === undefined || schema.trim() === '') {
         VERDICTS.set(entry, []);

@@ -1,9 +1,18 @@
 import type { ErrorCode } from '@mandor/ipc';
 import type { CollectionNode } from '@mandor/schema';
 
+import type { PendingChange } from './lib/drawn-tree.js';
+
 export type CollectionSlice = {
-    /** The tree of the open workspace: structure, names and order, and no item bodies. */
+    /**
+     * The tree on screen, of the open workspace: structure, names and order, and no item bodies.
+     * It is `read` with the `pending` changes of that workspace done on it.
+     */
     nodes: CollectionNode[];
+    /** The tree as main last read it off the disk. */
+    read: CollectionNode[];
+    /** The changes painted that main has not confirmed; each goes as soon as it is settled. */
+    pending: PendingChange[];
     /**
      * The workspace whose tree `nodes` is, once its read landed. Until then a path the tree does
      * not hold is one not read yet, and no tab may call it gone.
@@ -34,13 +43,13 @@ export type CollectionSlice = {
     deleting: string[] | null;
     /** What the last write or read was refused with, until whoever draws it has said so. */
     error: ErrorCode | null;
-    /** The section each tab of a folder shows, by the id of the tab: a view, never a file. */
-    folderSections: Record<string, string>;
 };
 
 export function initialCollectionSlice(): CollectionSlice {
     return {
         nodes: [],
+        read: [],
+        pending: [],
         treeOf: null,
         reading: false,
         folded: {},
@@ -50,6 +59,5 @@ export function initialCollectionSlice(): CollectionSlice {
         selected: [],
         deleting: null,
         error: null,
-        folderSections: {},
     };
 }

@@ -15,6 +15,8 @@ const rowSchema = z
         disabled: z.boolean().nullish(),
         type: maybeText,
         fileName: maybeText,
+        // The type of a text part of a multipart body; older files hold a boolean here.
+        multiline: z.unknown().optional(),
     })
     .loose();
 

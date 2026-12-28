@@ -8,6 +8,7 @@ import type {
 } from './snippet-request.js';
 import { isContentType, withContentType } from './content-type-header.js';
 import { fileNameOf } from './file-name-of.js';
+import { partTypeOf } from './part-type-of.js';
 
 /** What a body adds: the lines that define it, the arguments that send it, and its headers. */
 type Written = { lines: string[]; arguments: string[]; headers: SnippetHeader[] };
@@ -55,13 +56,20 @@ function encodedOf(text: string): string {
         : '';
 }
 
+/** The third of a part, when its field names a type. */
+function typeItem(field: SnippetFormField): string {
+    const type = partTypeOf(field);
+
+    return type === undefined ? '' : `, ${quote(type)}`;
+}
+
 /** A text field has no file name, so the library sends it as a plain part; a file is opened. */
 const PART_OF_FIELD: Readonly<
     Record<SnippetFormField['kind'], (field: SnippetFormField) => string>
 > = {
-    text: ({ name, value }) => `(${quote(name)}, (None, ${quote(value)}))`,
-    file: ({ name, value }) =>
-        `(${quote(name)}, (${quote(fileNameOf(value))}, open(${quote(value)}, "rb")))`,
+    text: (field) => `(${quote(field.name)}, (None, ${quote(field.value)}${typeItem(field)}))`,
+    file: (field) =>
+        `(${quote(field.name)}, (${quote(fileNameOf(field.value))}, open(${quote(field.value)}, "rb")${typeItem(field)}))`,
 };
 
 function listOf(name: string, items: string[]): string[] {

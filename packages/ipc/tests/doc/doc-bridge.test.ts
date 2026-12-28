@@ -18,10 +18,14 @@ describe('the doc bridge', () => {
         });
         expect(Object.keys(bridge.doc).sort()).toEqual([
             'create',
+            'createFolder',
             'delete',
+            'deleteFolder',
             'list',
+            'move',
             'read',
             'rename',
+            'renameFolder',
             'revert',
             'write',
         ]);

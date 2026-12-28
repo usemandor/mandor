@@ -1,4 +1,4 @@
-import { AddIcon, EnvironmentIcon, NoneIcon, SettingsIcon } from '@mandor/icons';
+import { AddIcon, NoneIcon, SettingsIcon } from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
 import { fireAndForget, shellStore, useShellStore } from '@mandor/shell';
 import {
@@ -14,13 +14,15 @@ import { useStore } from 'zustand';
 
 import { envStore } from '../../env-store.js';
 import { useEnvironments } from '../../hooks/useEnvironments.js';
+import { addEnvironment } from '../../lib/pending-environment-write.js';
 import { openManagedEnvironments } from '../../managed-environments.js';
 import { EnvironmentChoices } from './EnvironmentChoices.js';
 
 /**
  * The environment of the window, beside the settings in the title bar of both apps: it names the
- * one in force, offers the others, takes the choice away and opens the dialog that manages them.
- * With none in force it is only its icon.
+ * one in force, offers the others and opens the dialog that manages them. The default of the
+ * workspace is one line like any other, checked while it rules; without a default, a line takes
+ * the choice away. With none in force it is only its icon.
  *
  * It is also what brings them in: it stays in the title bar for as long as the window is on a
  * workspace, so whatever reads the environments elsewhere — a connection, its settings, the
@@ -40,7 +42,6 @@ export function EnvironmentPicker() {
     // With none chosen, the default of the workspace rules.
     const fallback = options.find((environment) => environment.id === defaultId);
     const ruling = chosen ?? fallback;
-    const defaultNamed = fallback && messages('defaultNamed', { name: fallback.name });
 
     function choose(environmentId: string | null): void {
         const workspaceId = shellStore.getState().activeWorkspaceId;
@@ -48,6 +49,11 @@ export function EnvironmentPicker() {
         if (workspaceId !== null) {
             fireAndForget(envStore.getState().setActive(workspaceId, environmentId));
         }
+    }
+
+    /** Picking the default follows it, so the window moves with it when the workspace changes it. */
+    function pick(environmentId: string): void {
+        choose(environmentId === fallback?.id ? null : environmentId);
     }
 
     function create(): void {
@@ -58,16 +64,7 @@ export function EnvironmentPicker() {
         }
 
         // The new one opens at once in the dialog that manages them, empty as it is.
-        fireAndForget(
-            envStore
-                .getState()
-                .create(workspaceId, messages('defaultName'))
-                .then((createdId) => {
-                    if (createdId !== null) {
-                        openManagedEnvironments(workspaceId, createdId);
-                    }
-                }),
-        );
+        openManagedEnvironments(workspaceId, addEnvironment(workspaceId, messages('defaultName')));
     }
 
     function manage(): void {
@@ -78,25 +75,23 @@ export function EnvironmentPicker() {
         }
     }
 
+    // With no workspace there is nothing to choose: the icon alone, and no menu behind it.
+    if (workspaceId === null) {
+        return <IconButton disabled icon="environment" label={messages('triggerNone')} />;
+    }
+
     return (
         <Menu checkable>
-            <EnvironmentTrigger
-                disabled={workspaceId === null}
-                label={chosen?.name ?? defaultNamed}
-            />
+            <EnvironmentTrigger label={ruling?.name} />
             <MenuContent>
-                <ClearChoiceLine
-                    checked={chosen === undefined}
-                    fallbackName={fallback?.name}
+                <NoneLine
+                    checked={ruling === undefined}
+                    offered={fallback === undefined}
                     onClear={() => {
                         choose(null);
                     }}
                 />
-                <EnvironmentChoices
-                    onChange={choose}
-                    options={options}
-                    value={chosen?.id ?? null}
-                />
+                <EnvironmentChoices onChange={pick} options={options} value={ruling?.id ?? null} />
                 <MenuSeparator />
                 <EnvironmentCreate empty={options.length === 0} onCreate={create} />
                 <MenuItem onSelect={manage}>
@@ -109,22 +104,17 @@ export function EnvironmentPicker() {
 }
 
 type EnvironmentTriggerProps = {
-    disabled: boolean;
     /** What rules, as it reads; none leaves only the icon. */
     label: string | undefined;
 };
 
-function EnvironmentTrigger({ disabled, label }: EnvironmentTriggerProps) {
+function EnvironmentTrigger({ label }: EnvironmentTriggerProps) {
     const messages = useMessages('environment');
 
     if (label === undefined) {
         return (
             <MenuTrigger>
-                <IconButton
-                    disabled={disabled}
-                    icon="environment"
-                    label={messages('triggerNone')}
-                />
+                <IconButton icon="environment" label={messages('triggerNone')} />
             </MenuTrigger>
         );
     }
@@ -132,30 +122,25 @@ function EnvironmentTrigger({ disabled, label }: EnvironmentTriggerProps) {
     return <MenuButton icon="environment" label={label} variant="ghost" />;
 }
 
-type ClearChoiceLineProps = {
+type NoneLineProps = {
     checked: boolean;
-    /** The default of the workspace, which stays ruling once nothing is chosen. */
-    fallbackName: string | undefined;
+    /** Not where the workspace has a default: with nothing chosen, that one rules. */
+    offered: boolean;
     onClear: () => void;
 };
 
-/** The line that takes the choice away, saying what that leaves in force. */
-function ClearChoiceLine({ checked, fallbackName, onClear }: ClearChoiceLineProps) {
+/** The line that leaves the window with no environment. */
+function NoneLine({ checked, offered, onClear }: NoneLineProps) {
     const messages = useMessages('environment');
 
-    if (fallbackName === undefined) {
-        return (
-            <MenuItem checked={checked} onSelect={onClear}>
-                <NoneIcon />
-                {messages('none')}
-            </MenuItem>
-        );
+    if (!offered) {
+        return null;
     }
 
     return (
         <MenuItem checked={checked} onSelect={onClear}>
-            <EnvironmentIcon />
-            {messages('defaultChoice', { name: fallbackName })}
+            <NoneIcon />
+            {messages('none')}
         </MenuItem>
     );
 }

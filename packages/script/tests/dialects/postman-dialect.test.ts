@@ -9,7 +9,21 @@ function translated(source: string): string {
 
 describe('POSTMAN_DIALECT', () => {
     it('reads the roots of Postman, old and new', () => {
-        expect(POSTMAN_DIALECT.roots).toEqual(['pm', 'postman']);
+        expect(POSTMAN_DIALECT.roots).toEqual([
+            'pm',
+            'postman',
+            'data',
+            'environment',
+            'globals',
+            'iteration',
+            'request',
+            'responseBody',
+            'responseCode',
+            'responseCookies',
+            'responseHeaders',
+            'responseTime',
+            'tests',
+        ]);
     });
 
     it.each(['environment', 'variables', 'collectionVariables', 'globals'])(
@@ -123,16 +137,22 @@ describe('POSTMAN_DIALECT', () => {
     });
 
     it.each([
-        'pm.expect(a).to.not.be.empty;',
-        'pm.expect(a).to.equal(1).and.oneOf([1]);',
+        'pm.expect(a).to.not.be.frozen;',
+        'pm.expect(a).to.equal(1).and.increase(b);',
         'pm.expect(a).to["ke" + "ys"]("b");',
-        'pm.expect.fail("no");',
         'pm.response.to.have.status(200).and.be.empty;',
     ])('leaves marked a whole chain with a word mandor has not: %s', (source) => {
         expect(translateScript(source)).toMatchObject({
             text: source,
             untranslated: [{ translatable: false }],
         });
+    });
+
+    it('writes the fail of expect, and the chai words mandor has', () => {
+        expect(translated('pm.expect.fail("no");')).toBe('mandor.expect.fail("no");');
+        expect(translated('pm.expect(a).to.not.be.empty.and.be.oneOf([1]);')).toBe(
+            'mandor.expect(a).to.not.be.empty.and.be.oneOf([1]);',
+        );
     });
 
     it('writes a chain that goes on past its calls with words mandor has', () => {

@@ -161,6 +161,11 @@ Read what one takes: mandor tool &lt;name&gt; --help
   import_document           Import a document
   list_origins              List origins
   add_origin                Add an origin
+  list_changes              List changes
+  get_change                Get one change
+  restore_change            Restore a change
+  empty_origin              Empty an origin
+  remove_origin             Remove an origin
   get_folder                Read a collection or folder
   update_folder             Update a collection or folder
   create_workspace          Create a workspace
@@ -264,7 +269,11 @@ Input, a JSON object:
     <code>--batch</code> corre muchas llamadas en un solo arranque, mucho más rápido que un comando
     por cada una. Cada línea del archivo es <code>{"tool": "&lt;nombre&gt;", "input": {…}}</code>.
     Las líneas corren en orden, cada una se responde con una línea, y una que falle deja correr las
-    demás. Cada escritura es su propio commit, como si fuera sola.
+    demás. Lo que escriben las líneas se guarda en el historial de cada origen una sola vez, al
+    acabar el lote, también si lo cortan Ctrl+C o <code>--stop-on-error</code>: cada escritura
+    responde <code>"commitPending": true</code> en vez de guardarse sola. Si el proceso muere, en
+    ese momento no se guarda nada y nada se pierde: lo guarda el siguiente comando, o la app al
+    abrirse.
 </p>
 
 <figure class="example">

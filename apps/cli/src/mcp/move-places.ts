@@ -21,7 +21,7 @@ export async function kindOf({ found, path, id }: NodePlace): Promise<NodeKind> 
     return 'item';
 }
 
-/** The path of the group a move lands in: empty for the top level, which the workspace id names. */
+/** The path of the group a move lands in: empty for the top level, which the workspace names. */
 export async function targetPath(
     context: McpContext,
     place: NodePlace,
@@ -29,7 +29,7 @@ export async function targetPath(
 ): Promise<string> {
     const { workspace } = place.found;
 
-    if (parent === workspace.id) {
+    if (parent === workspace.id || parent === workspace.name) {
         return '';
     }
 

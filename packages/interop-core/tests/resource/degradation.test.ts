@@ -4,8 +4,8 @@ import { degradation, degradationSchema } from '../../src/resource/degradation.j
 
 describe('a degradation', () => {
     it('is a code and the values its phrase needs, never the phrase', () => {
-        expect(degradation('circularSchema', { name: 'Pedido' })).toEqual({
-            code: 'circularSchema',
+        expect(degradation('bodyTypeEmpty', { name: 'Pedido' })).toEqual({
+            code: 'bodyTypeEmpty',
             values: { name: 'Pedido' },
         });
     });

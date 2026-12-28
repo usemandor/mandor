@@ -11,6 +11,7 @@ import {
     openingSettled,
     openOriginRuntime,
 } from '../../src/origin/origin-runtime.js';
+import { announceCommitted } from '../../src/repo/commit-events.js';
 import { flushCommits, hasPendingCommit } from '../../src/repo/commit-scheduler.js';
 import {
     announceConflictRecorded,
@@ -216,6 +217,19 @@ describe('the clashes the window hears about', () => {
         unbind();
 
         expect(sent).toEqual([{ channel: CHANNELS.conflictChanged, message: {} }]);
+    });
+
+    it('tells the window the history moved, only for the origin that is open', () => {
+        const sent: Sent[] = [];
+        const unbind = bindRuntimeWindow(target(sent));
+
+        openOriginRuntime(runtimeOrigin(repo), logger);
+        announceCommitted('/another-repo');
+        announceCommitted(repo.root());
+        unbind();
+        announceCommitted(repo.root());
+
+        expect(sent).toEqual([{ channel: CHANNELS.changesMoved, message: {} }]);
     });
 
     it('says nothing of a file outside the shape of a repo', () => {

@@ -3,12 +3,14 @@ import {
     readSecret,
     systemNetworkFor,
     systemOAuthAccess,
+    systemOpenDialog,
     systemSaveDialog,
     type AppHandlerContext,
     type AppHandlers,
 } from '@mandor/host';
 import { CHANNELS } from '@mandor/ipc';
 
+import { registerBodyFilesHandlers } from './body-files/body-files.handlers.js';
 import { registerCodegenHandlers } from './codegen/codegen.handlers.js';
 import { createCookieJarStore } from './cookies/cookie-jar-store.js';
 import { registerCookiesHandlers } from './cookies/cookies.handlers.js';
@@ -77,6 +79,11 @@ const graphqlHandlers: AppHandlers = (ipc, context) => [
 /** The cookies the servers set, listed and edited, per environment. */
 const cookiesHandlers: AppHandlers = (ipc) => [registerCookiesHandlers(ipc, cookieJars)];
 
+/** The files a body sends: chosen on this machine, or kept in the workspace. */
+const bodyFilesHandlers: AppHandlers = (ipc) => [
+    registerBodyFilesHandlers(ipc, { choose: systemOpenDialog([]) }),
+];
+
 /** A curl command read into a request, and a request written as code. */
 const codegenHandlers: AppHandlers = (ipc, context) => [
     registerCodegenHandlers(ipc, {
@@ -91,5 +98,6 @@ export const SYNC_HANDLERS: readonly AppHandlers[] = [
     historyHandlers,
     graphqlHandlers,
     cookiesHandlers,
+    bodyFilesHandlers,
     codegenHandlers,
 ];

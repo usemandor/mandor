@@ -27,6 +27,8 @@ const wsClosureSchema = z.object({
 
 /** Main pushes one of these every time a socket changes state; `attempt` marks a retry push. */
 export type WsStatePush = {
+    /** What the server answered to the attempt `reason` speaks of, when it said anything. */
+    answer?: string | undefined;
     attempt?: number | undefined;
     /** How the socket the retry push follows ended: its close code and the reason it came with. */
     closure?: WsClosure | undefined;
@@ -43,6 +45,7 @@ export type WsStatePush = {
 };
 
 export const wsStatePushSchema = z.object({
+    answer: z.string().optional(),
     attempt: z.number().optional(),
     closure: wsClosureSchema.optional(),
     connectionId: slugSchema,

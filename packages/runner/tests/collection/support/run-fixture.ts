@@ -16,6 +16,7 @@ import {
     type CollectionRunDeps,
     type CollectionRunInput,
 } from '../../../src/collection/run-collection.js';
+import { type LooseSend, sendLoose } from '../../../src/collection/send-loose.js';
 import type { EnvironmentPlace } from '../../../src/environment/environment-scope.js';
 import { approvedScripts } from '../../request/support/approved-scripts.js';
 import {
@@ -51,6 +52,11 @@ export type RunFixture = {
         ask: RunAsk,
         options?: { signal?: AbortSignal; deps?: Partial<CollectionRunDeps> },
     ) => ReturnType<typeof runCollection>;
+    /** Sends a request that is in no collection, against the local environment unless told. */
+    loose: (
+        ask: Partial<LooseSend> & Pick<LooseSend, 'request'>,
+        place?: Partial<EnvironmentPlace>,
+    ) => ReturnType<typeof sendLoose>;
     stop: () => Promise<void>;
 };
 
@@ -126,6 +132,13 @@ export async function startRunFixture({ route }: RunServer = {}): Promise<RunFix
                 place,
                 { workspaceId: WORKSPACE, environmentId: 'local', ...ask },
                 options.signal ?? new AbortController().signal,
+            ),
+        loose: (ask, over = {}) =>
+            sendLoose(
+                deps,
+                { ...place, ...over },
+                { workspaceId: WORKSPACE, environmentId: 'local', ...ask },
+                new AbortController().signal,
             ),
         stop: () => server.stop(),
     };

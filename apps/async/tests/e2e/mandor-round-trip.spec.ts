@@ -23,7 +23,7 @@ const HOLDS = [
     'environments/Producción.yaml',
     'environments/Pruebas.yaml',
     'docs/Léeme de la pasarela.md',
-    'docs/guia-de-uso.md',
+    'docs/Guías/guia-de-uso.md',
     'graphql-schemas/Pasarela.yaml',
     'graphql-schemas/Pasarela.graphql',
 ];

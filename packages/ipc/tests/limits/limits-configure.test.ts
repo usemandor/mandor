@@ -10,6 +10,7 @@ const SHIPPED = {
     schemaMb: 16,
     searchFileMb: 1,
     searchResults: 500,
+    compareMb: 2,
 };
 
 function takes(change: Record<string, unknown>): boolean {

@@ -7,7 +7,8 @@ export { authTemplates } from './auth/auth-templates.js';
 export { effectiveAuth } from './auth/effective-auth.js';
 
 export { computeDynamicValues } from './dynamic/compute-dynamic-values.js';
-export { DYNAMIC_NAMES } from './dynamic/dynamic-names.js';
+export { BUILT_IN_NAMES, DYNAMIC_NAMES, isDynamicName } from './dynamic/dynamic-names.js';
+export { POSTMAN_DYNAMIC_NAMES } from './dynamic/postman-dynamic-names.js';
 export { openVariable } from './display/open-variable.js';
 export { templateStretches, type TemplateTone } from './display/template-stretches.js';
 export { chainValues, type ChainLevelValues } from './resolution/chain-values.js';
@@ -20,6 +21,7 @@ export {
 } from './resolution/resolve-text.js';
 export { resolveTemplates } from './resolution/resolve-templates.js';
 export { valueWriter, type ValueWriter } from './resolution/value-writer.js';
+export { emptyPathRow, withRowsOfPath } from './path/path-rows.js';
 export { assertSafeAuthority } from './resolution/assert-safe-authority.js';
 export { sameDestination } from './resolution/same-destination.js';
 export { trimHeaderValue } from './resolution/trim-header-value.js';
@@ -37,7 +39,13 @@ export {
     type VariableTrace,
 } from './resolution/trace-variable.js';
 
-export { mapPathPlaceholders, pathPlaceholdersOf } from './path/path-placeholders.js';
+export {
+    colonPathOfBraces,
+    mapPathPlaceholders,
+    pathPlaceholdersOf,
+    pathPlaceholderSpotsOf,
+    type PathSpot,
+} from './path/path-placeholders.js';
 export { encodePathValue } from './path/path-value-text.js';
 
 export { urlWithQuery, type QueryPairs } from './query/url-with-query.js';

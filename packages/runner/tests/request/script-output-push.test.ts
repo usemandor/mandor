@@ -41,6 +41,7 @@ describe('scriptOutputPush', () => {
         const push = scriptOutputPush(AT, output, {
             guarded: GUARDED,
             heldAt: 'https://b.test/next',
+            redirectNotFollowed: 'miapp://cb',
         });
 
         expect(push).toEqual({
@@ -53,6 +54,7 @@ describe('scriptOutputPush', () => {
             withheld: ['token'],
             destinationMoved: true,
             heldAt: 'https://b.test/next',
+            redirectNotFollowed: 'miapp://cb',
             error,
         });
         expect(push).not.toHaveProperty('effects');

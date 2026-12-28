@@ -1,4 +1,4 @@
-import type { ErrorCode } from '@mandor/ipc';
+import type { CodegenSnippet, ErrorCode } from '@mandor/ipc';
 import type { SnippetTarget } from '@mandor/schema';
 import { fireAndForget } from '@mandor/shell';
 import { useEffect, useState } from 'react';
@@ -8,7 +8,7 @@ import { snippetInputOf } from '../lib/send-input.js';
 
 export type SnippetState =
     | { state: 'loading' }
-    | { state: 'ready'; code: string; leftOutFile: string | null }
+    | ({ state: 'ready' } & CodegenSnippet)
     | { state: 'failed'; error: ErrorCode };
 
 type UseRequestSnippetInput = {
@@ -33,7 +33,7 @@ async function snippetOf(resource: string, target: SnippetTarget): Promise<Snipp
         const result = await syncBridge.codegen.snippet({ ...input, target });
 
         return result.ok
-            ? { code: result.value.code, leftOutFile: result.value.leftOutFile, state: 'ready' }
+            ? { ...result.value, state: 'ready' }
             : { error: result.error.code, state: 'failed' };
     } catch {
         return UNKNOWN;

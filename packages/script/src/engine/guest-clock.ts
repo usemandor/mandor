@@ -4,6 +4,8 @@ export type GuestClock = {
     /** For the interrupt handler of the runtime: true once the guest has used up its time. */
     interrupt(): boolean;
     readonly exceeded: boolean;
+    /** Counts time the script spent waiting on a timer of its own. */
+    spend(ms: number): void;
 };
 
 /**
@@ -38,6 +40,10 @@ export function newGuestClock(
             over = over || elapsed() > limitMs;
 
             return over;
+        },
+        spend(ms) {
+            spent += ms;
+            over = over || spent > limitMs;
         },
         get exceeded() {
             return over;

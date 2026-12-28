@@ -48,14 +48,16 @@ function useMenuFromKeys(pill: RefObject<HTMLSpanElement | null>): void {
 
 /**
  * What a tab asks of the wrapper dockview draws around it: the menu asked for from the keys, and
- * coming into view when it is put in front, however far along the strip it was.
+ * coming into view when it is in front of its group, however far along the strip it is. The group
+ * being worked in makes no difference: a strip that only brought it in once its group was worked
+ * in would move from under the press that chose that group.
  */
-export function useTabWrapper(pill: RefObject<HTMLSpanElement | null>, active: boolean): void {
+export function useTabWrapper(pill: RefObject<HTMLSpanElement | null>, front: boolean): void {
     useMenuFromKeys(pill);
 
     useEffect(() => {
-        if (active) {
+        if (front) {
             wrapperOf(pill)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         }
-    }, [active, pill]);
+    }, [front, pill]);
 }

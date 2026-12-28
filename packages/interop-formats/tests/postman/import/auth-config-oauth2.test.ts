@@ -114,3 +114,54 @@ describe('authConfigOf: oauth2', () => {
         expect(result.degradations).toEqual(notes);
     });
 });
+
+describe('authConfigOf: an oauth2 that only holds a token already given', () => {
+    function held(extras: Record<string, unknown>) {
+        return authConfigOf(scheme('oauth2', { accessToken: 'abc', ...extras }), 'request');
+    }
+
+    it.each([[{}], [{ headerPrefix: 'Bearer', addTokenTo: 'header', grant_type: 'implicit' }]])(
+        'sends it as a bearer token: %j',
+        (extras) => {
+            expect(held(extras)).toEqual({
+                auth: { type: 'bearer', token: 'abc' },
+                degradations: [],
+            });
+        },
+    );
+
+    it.each([
+        ['Token', 'Token abc'],
+        ['', 'abc'],
+    ])('sends it in the header behind the prefix %j', (headerPrefix, value) => {
+        expect(held({ headerPrefix })).toEqual({
+            auth: { type: 'apikey', name: 'Authorization', value, in: 'header' },
+            degradations: [],
+        });
+    });
+
+    it('sends it as a parameter when the collection asks for it in the url', () => {
+        expect(held({ addTokenTo: 'queryParams', headerPrefix: 'Bearer' })).toEqual({
+            auth: { type: 'apikey', name: 'access_token', value: 'abc', in: 'query' },
+            degradations: [],
+        });
+    });
+
+    it('keeps the flow when there are addresses, and says what of the token it loses', () => {
+        const result = authConfigOf(
+            oauth({
+                accessToken: 'abc',
+                grant_type: 'authorization_code_with_pkce',
+                headerPrefix: 'Token',
+                addTokenTo: 'queryParams',
+            }),
+            'request',
+        );
+
+        expect(result.auth).toMatchObject({ type: 'oauth2-code-pkce' });
+        expect(result.degradations).toEqual([
+            degradation('tokenPrefixNotKept', { prefix: 'Token' }),
+            degradation('tokenPlaceNotKept'),
+        ]);
+    });
+});

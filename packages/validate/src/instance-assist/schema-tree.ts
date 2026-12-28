@@ -9,6 +9,9 @@ export type SchemaObject = Record<string, unknown>;
 /** The keywords whose schemas all describe the same value, beside the one that holds them. */
 const APPLICATORS = ['allOf', 'anyOf', 'oneOf', 'then', 'else'] as const;
 
+/** Which of the schemas written in a schema it applies beside itself, references aside. */
+export type Beside = (schema: SchemaObject) => SchemaObject[];
+
 /** The keywords that point at a schema written elsewhere in the document. */
 const REFERENCES = ['$ref', '$dynamicRef'] as const;
 
@@ -120,35 +123,42 @@ export function referencedBy(root: SchemaObject, schema: SchemaObject): SchemaOb
     return REFERENCES.flatMap((keyword) => targetOf(root, schema[keyword]));
 }
 
-function gather(root: SchemaObject, schema: SchemaObject, seen: Set<SchemaObject>): void {
+/** Every schema of every applicator, whatever the value is. */
+function everyApplicator(schema: SchemaObject): SchemaObject[] {
+    return APPLICATORS.flatMap((keyword) => objectsOf(schema[keyword]));
+}
+
+function gather(
+    root: SchemaObject,
+    schema: SchemaObject,
+    seen: Set<SchemaObject>,
+    beside: Beside,
+): void {
     if (seen.has(schema)) {
         return;
     }
 
     seen.add(schema);
 
-    const members = [
-        ...APPLICATORS.flatMap((keyword) => objectsOf(schema[keyword])),
-        ...referencedBy(root, schema),
-    ];
-
-    members.forEach((member) => {
-        gather(root, member, seen);
+    [...beside(schema), ...referencedBy(root, schema)].forEach((member) => {
+        gather(root, member, seen, beside);
     });
 }
 
 /**
  * The schemas that describe one value: the ones given, and every schema they apply beside
  * themselves — through `allOf`, `anyOf`, `oneOf`, `then`, `else` and the references — each once.
+ * Who holds the value says which of the written ones apply to it.
  */
 export function expandedSchemas(
     root: SchemaObject,
     schemas: readonly SchemaObject[],
+    beside: Beside = everyApplicator,
 ): SchemaObject[] {
     const seen = new Set<SchemaObject>();
 
     schemas.forEach((schema) => {
-        gather(root, schema, seen);
+        gather(root, schema, seen, beside);
     });
 
     return [...seen];

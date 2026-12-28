@@ -10,6 +10,7 @@ import {
     collectionsFile,
     folderDir,
     folderFile,
+    isLevelFile,
     itemFile,
 } from '../../src/collection/collection-path.js';
 
@@ -43,4 +44,17 @@ describe('where the collection lives', () => {
             expect(itemFile(ROOT, 'pagos', route)).not.toBe(under('pedidos', file));
         },
     );
+});
+
+describe('the files the tree keeps about its levels', () => {
+    it.each([COLLECTIONS_FILE, COLLECTION_DEFINITION_FILE, FOLDER_FILE])(
+        'tells %s from an item, wherever it lies',
+        (file) => {
+            expect(isLevelFile(under('pedidos', file))).toBe(true);
+        },
+    );
+
+    it('takes any other file as an item', () => {
+        expect(isLevelFile(under('pedidos', 'crear.yaml'))).toBe(false);
+    });
 });

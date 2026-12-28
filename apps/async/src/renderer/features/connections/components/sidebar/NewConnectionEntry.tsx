@@ -26,9 +26,7 @@ export function NewConnectionEntry() {
         fireAndForget(
             startConnection({
                 name: messages('newConnection'),
-                notify: (code) => {
-                    notifyFailure(code);
-                },
+                notify: notifyFailure,
                 scope,
                 transport,
             }),

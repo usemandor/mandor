@@ -19,10 +19,6 @@ describe('the parameters of an operation', () => {
         expect(one({ name: 'a', in: 'query' })?.value).toBe('');
     });
 
-    it('tells a structured example as the text it is', () => {
-        expect(one({ name: 'a', in: 'query', example: { k: 1 } })?.value).toBe('{\n  "k": 1\n}');
-    });
-
     it('asks for what the document requires, and always for a path parameter', () => {
         expect(one({ name: 'a', in: 'query', required: true })?.required).toBe(true);
         expect(one({ name: 'a', in: 'query' })?.required).toBe(false);

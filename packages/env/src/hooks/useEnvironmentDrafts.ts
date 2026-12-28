@@ -6,8 +6,6 @@ import { scheduleRowWrite } from '../lib/environment-row-write.js';
 type EnvironmentDrafts = {
     /** Writes what was typed in a row, and holds it until its file does. */
     change: (next: Environment) => void;
-    /** Forgets what a row held: one just made under an id that was used before starts clean. */
-    drop: (environmentId: string) => void;
     /** A row as it reads: what was typed and is on its way, over what the store holds. */
     shownOf: (stored: Environment | undefined) => Environment | undefined;
 };
@@ -37,9 +35,6 @@ export function useEnvironmentDrafts(workspaceId: string): EnvironmentDrafts {
                     current.get(next.id) === next ? without(current, next.id) : current,
                 );
             });
-        },
-        drop: (environmentId) => {
-            setDrafts((current) => without(current, environmentId));
         },
         shownOf: (stored) => {
             if (stored === undefined) {

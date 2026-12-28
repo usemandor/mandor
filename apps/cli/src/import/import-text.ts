@@ -28,10 +28,22 @@ function wordsOf(code: string): string {
     return code.replaceAll(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
 }
 
-function degradationText({ code, values }: Degradation): string {
-    const filled = Object.entries(values).map(([name, value]) => `${name}: ${value}`);
+/** What of the document a class of loss names, after how many it is. */
+function namedText({ named, more }: Degradation['values']): string {
+    if (named === undefined) {
+        return '';
+    }
 
-    return filled.length === 0 ? wordsOf(code) : `${wordsOf(code)} (${filled.join(', ')})`;
+    return more === undefined ? `: ${named}` : `: ${named}; and ${more} more`;
+}
+
+function degradationText({ code, values }: Degradation): string {
+    const filled = Object.entries(values)
+        .filter(([name]) => name !== 'named' && name !== 'more')
+        .map(([name, value]) => `${name}: ${value}`);
+    const said = filled.length === 0 ? wordsOf(code) : `${wordsOf(code)} (${filled.join(', ')})`;
+
+    return `${said}${namedText(values)}`;
 }
 
 function headerOf(report: ImportReport, output: Output): string {
@@ -99,6 +111,23 @@ function partRows(entries: readonly ReportedEntry[]): [string, string][] {
         );
 }
 
+/** How many scripts of another app go in, and which still name its API. */
+function scriptLines({ scripts }: ImportReport, output: Output): string[] {
+    if (scripts === undefined) {
+        return [];
+    }
+
+    const title = scripts.converted
+        ? 'Left to convert by hand:'
+        : "They use another app's API (--convert-scripts rewrites what it can):";
+    const rows = scripts.foreign.map(({ name, uses }): [string, string] => [name, uses.join(', ')]);
+
+    return [
+        `  Scripts from another app: ${String(scripts.brought)}. Mandor runs them once you approve them in the app.`,
+        ...section(output.paint('yellow', title), rows, output),
+    ];
+}
+
 function closingLines(report: ImportReport, output: Output): string[] {
     const secrets = report.secretsWithoutValue;
     const lines: string[] = [];
@@ -129,6 +158,7 @@ export function importText(report: ImportReport, output: Output): string {
         ...section(output.paint('yellow', 'Kept out:'), keptOutRows(entries), output),
         ...section('Entered in part:', partRows(entries), output),
         ...section(output.paint('red', 'Not written:'), failedRows(entries), output),
+        ...scriptLines(report, output),
         ...closingLines(report, output),
     ];
 

@@ -25,6 +25,10 @@ function rowOf(row: Row): InsomniaRow {
         disabled: row.disabled === true,
         type: row.type ?? '',
         fileName: row.fileName ?? '',
+        ...(row.value === undefined || row.value === null ? { bare: true } : {}),
+        ...(typeof row.multiline === 'string' && row.multiline !== ''
+            ? { contentType: row.multiline }
+            : {}),
     };
 }
 

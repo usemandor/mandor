@@ -40,12 +40,28 @@ describe('what a send says to a reader who cannot see the half', () => {
         );
     });
 
+    it('says why a cut send failed, not that a response was received', () => {
+        const entry: SendEntry = {
+            error: 'request-timeout',
+            response: httpResponseWith({ incomplete: true }),
+            state: 'failed',
+        };
+
+        render(<SendAnnouncement entry={entry} />, { wrapper: AppProviders });
+
+        expect(screen.getByRole('status')).toHaveTextContent(
+            'The request ran out of time before the whole answer came.',
+        );
+    });
+
     it('says why the send failed', () => {
         render(<SendAnnouncement entry={{ error: 'request-timeout', state: 'failed' }} />, {
             wrapper: AppProviders,
         });
 
-        expect(screen.getByRole('status')).toHaveTextContent('The server did not answer in time.');
+        expect(screen.getByRole('status')).toHaveTextContent(
+            'The request ran out of time before the whole answer came.',
+        );
     });
 
     /** A reader announces a change in a region it already knew, and misses one that appears full. */

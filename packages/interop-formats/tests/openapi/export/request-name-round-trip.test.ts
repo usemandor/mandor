@@ -1,4 +1,5 @@
 import {
+    recordAt,
     importPlan,
     type ExistingResource,
     type ImportResource,
@@ -9,7 +10,6 @@ import type { CollectionItem } from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
 import { openapiFormat } from '../../../src/index.js';
-import { recordAt } from '../../../src/openapi/document/node-access.js';
 import { documentsOf } from '../../../src/openapi/export/documents-of.js';
 import { readBack } from '../../conformance/support/read-back.js';
 

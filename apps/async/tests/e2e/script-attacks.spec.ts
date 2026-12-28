@@ -37,7 +37,11 @@ import {
 import { startAttackEvil, type AttackEvil } from './support/attack-evil.js';
 import { expectFirstRun } from './support/first-run.js';
 import { launch, makeSandbox, type Sandbox } from './support/launch-app.js';
-import { addOrigin, LOCAL, switchToOrigin } from './support/origin-flow.js';
+import {
+    addOrigin,
+    LOCAL,
+    switchToOrigin,
+} from '../../../../packages/repos/tests/support/origin-doors.js';
 
 // One app and one hostile origin run through every test: each one starts where the last one left.
 test.describe.configure({ mode: 'serial' });

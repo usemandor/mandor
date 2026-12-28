@@ -106,6 +106,7 @@ export function ExamplePanel() {
                     method={sendableItemMark(parent)}
                     onCancel={cancel}
                     onSend={send}
+                    path={{ onValueChange: () => undefined, rows: request.pathParams }}
                     requestName={place.name ?? parent.name}
                     sending={sending}
                     url={composeUrlOf(parent.url, request.query)}

@@ -79,7 +79,7 @@ describe('the console panel', () => {
         writeConsole([{ level: 'log', text: 'hola' }]);
         draw();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Ajustes de la consola' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Opciones de la consola' }));
         fireEvent.click(screen.getByRole('switch', { name: 'Mostrar la hora de cada entrada' }));
 
         // The settings stay open over the console, which hides it from the accessible tree.

@@ -15,7 +15,9 @@ export function ItemTabMark() {
 
     return (
         <>
-            <ItemProvider value={{ resource, saved: item?.mark }}>{leaf?.mark}</ItemProvider>
+            <ItemProvider value={{ direction: item?.direction, resource, saved: item?.mark }}>
+                {leaf?.mark}
+            </ItemProvider>
             <ItemConflictMark tabId={tabId} />
         </>
     );

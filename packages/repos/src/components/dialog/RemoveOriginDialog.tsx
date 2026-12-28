@@ -10,8 +10,8 @@ type RemoveOriginDialogProps = {
 
 /**
  * Taking an origin off the list takes its copy off this machine, so the dialog asks for the
- * name typed by hand, like everything that cannot be undone. Emptying keeps the origin; this
- * does not.
+ * name typed by hand, like everything that cannot be undone. Emptying keeps the origin and its
+ * history; this does not.
  */
 export function RemoveOriginDialog({ origin, onCancel, onConfirm }: RemoveOriginDialogProps) {
     return (

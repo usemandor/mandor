@@ -18,6 +18,9 @@ const BIG_BODY_BYTES = 3 * 1024 * 1024;
 /** What `/answer` sends: the weight of a typical JSON response, small next to `/big`. */
 const ANSWER_BYTES = 4 * 1024;
 
+/** What `/events` streams before it goes quiet without ever ending. */
+const EVENTS = 'data: {"step":1}\n\ndata: {"step":2}\n\n';
+
 /** How long `/slow` waits before it answers; the test cuts the send long before. */
 const SLOW_MS = 30_000;
 
@@ -31,6 +34,8 @@ export type LocalHttpServer = {
     authorizations: string[];
     /** Every request that reached the echo, in order. */
     echoes: Echoed[];
+    /** How many streams of `/events` have left the server, so a test cuts one that arrived. */
+    streams: () => number;
     /** How every POST that reached `/graphql` came: its verb, its type and what it asked back. */
     graphqlArrivals: GraphqlArrival[];
     /** The query of every POST that reached `/graphql`, in order. */
@@ -87,6 +92,7 @@ type Seen = {
     graphqlArrivals: GraphqlArrival[];
     graphqlQueries: string[];
     pets: string[];
+    streams: number;
     tokens: number;
     users: string[];
 };
@@ -133,6 +139,11 @@ function route(request: IncomingMessage, response: ServerResponse, seen: Seen): 
     } else if (pathname === '/big') {
         response.setHeader('Content-Type', 'text/plain');
         response.end(Buffer.alloc(BIG_BODY_BYTES, 'x'));
+    } else if (pathname === '/events') {
+        response.writeHead(200, { 'Content-Type': 'text/event-stream' });
+        response.write(EVENTS, () => {
+            seen.streams += 1;
+        });
     } else if (pathname === '/slow') {
         // timing-policy: a route that answers late is what the cancel cases run against; closing drops it.
         const timer = setTimeout(() => response.end('late'), SLOW_MS);
@@ -147,8 +158,8 @@ function route(request: IncomingMessage, response: ServerResponse, seen: Seen): 
 
 /**
  * A server on a free port of this machine for the sends of a test to land on: an echo of what it
- * was sent with two cookies, a redirect to the echo, a body too big for memory, a slow one that a
- * test aborts, a GraphQL endpoint with a small schema, a token endpoint that counts its grants and
+ * was sent with two cookies, a redirect to the echo, a body too big for memory, a slow one and a
+ * stream that never ends for a test to abort, a GraphQL endpoint with a small schema, a token endpoint that counts its grants and
  * a login that sets a cookie and redirects to where it is echoed, and an answer of a fixed weight
  * that counts its asks. Each test starts its own and closes it.
  */
@@ -160,6 +171,7 @@ export async function startLocalHttpServer(): Promise<LocalHttpServer> {
         graphqlArrivals: [],
         graphqlQueries: [],
         pets: [],
+        streams: 0,
         tokens: 0,
         users: [],
     };
@@ -189,6 +201,7 @@ export async function startLocalHttpServer(): Promise<LocalHttpServer> {
         origin: `http://127.0.0.1:${String(port)}`,
         pets: seen.pets,
         port,
+        streams: () => seen.streams,
         tokenRequests: () => seen.tokens,
         users: seen.users,
     };

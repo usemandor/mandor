@@ -102,9 +102,13 @@ describe('the curl and the code of the panel of a request', () => {
     it('opens the request as code in cURL, and copies what the dialog shows', async () => {
         draw();
         const writeText = vi.fn(() => Promise.resolve());
-        const snippet = vi
-            .spyOn(syncBridge.codegen, 'snippet')
-            .mockResolvedValue(success({ code: "curl 'http://localhost/a'", leftOutFile: null }));
+        const snippet = vi.spyOn(syncBridge.codegen, 'snippet').mockResolvedValue(
+            success({
+                code: "curl 'http://localhost/a'",
+                leftOutFile: null,
+                leftOutAuth: null,
+            }),
+        );
 
         stubClipboard(writeText);
         fireEvent.click(await screen.findByRole('button', { name: 'Code' }));
@@ -127,7 +131,7 @@ describe('the curl and the code of the panel of a request', () => {
         draw();
         const snippet = vi
             .spyOn(syncBridge.codegen, 'snippet')
-            .mockResolvedValue(success({ code: 'x', leftOutFile: null }));
+            .mockResolvedValue(success({ code: 'x', leftOutFile: null, leftOutAuth: null }));
 
         fireEvent.click(await screen.findByRole('button', { name: 'Code' }));
         await screen.findByRole('dialog', { name: 'Request as code' });
@@ -148,7 +152,7 @@ describe('the curl and the code of the panel of a request', () => {
     it('says so when the clipboard refuses the code', async () => {
         draw();
         vi.spyOn(syncBridge.codegen, 'snippet').mockResolvedValue(
-            success({ code: 'x', leftOutFile: null }),
+            success({ code: 'x', leftOutFile: null, leftOutAuth: null }),
         );
         stubClipboard(() => Promise.reject(new Error('denied')));
 

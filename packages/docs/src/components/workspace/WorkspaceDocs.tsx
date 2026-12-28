@@ -85,7 +85,7 @@ export function WorkspaceDocs(): null {
             return;
         }
 
-        notifyFailure(error);
+        notifyFailure(error, docsStore.getState().errorDetail);
         docsStore.getState().setError(null);
     }, [error]);
 

@@ -6,6 +6,7 @@ import {
     type SendableOf,
 } from '@mandor/schema';
 
+import { shownPathRows } from './path-rows.js';
 import type { RequestSection } from './request-section.js';
 
 type SectionMarks = { broken?: boolean; filled?: boolean };
@@ -29,7 +30,8 @@ const FILLED: Fills<SendableBase> = {
     auth: hasOwnAuth,
     doc: (request) => (request.description ?? '').trim() !== '',
     headers: (request) => enabledIn(request.headers) > 0,
-    params: (request) => enabledIn(request.query) > 0,
+    params: (request) =>
+        enabledIn(request.query) > 0 || shownPathRows(request.url, request.pathParams).length > 0,
     scripts: (request) => hasOwnScripts(request.scripts),
 };
 
@@ -64,8 +66,8 @@ const JUDGED: ReadonlySet<RequestSection> = new Set(['schema', 'scripts']);
 /**
  * What a section tells from the strip without being opened: that it holds something, as a
  * quiet green dot. Whether what was typed is on the file yet is the tab of the request's to
- * say — the draft is of the whole item, and never of one section. Settings and the path say
- * nothing about content: they always have a value. The schema says, besides, whether the body
+ * say — the draft is of the whole item, and never of one section. Settings say nothing about
+ * content: they always have a value. The schema says, besides, whether the body
  * breaks it, and the scripts whether one of them stopped: then the dot is the broken one.
  */
 export function marksOf(

@@ -16,12 +16,12 @@ import {
 import type { McpServer } from '@modelcontextprotocol/server';
 import type { z } from 'zod';
 
-import { APP_LABELS, APP_OF_KIND } from '../repos/app-names.js';
+import { APP_LABELS, APP_OF_KIND, KIND_OF_APP } from '../repos/app-names.js';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { asRead } from './as-read.js';
 import { namedEnvironment } from './environment-tools.js';
 import type { McpContext } from './mcp-context.js';
-import { findWorkspace, KIND_OF_APP, originRepo } from './served-workspace.js';
+import { findWorkspace, originRepo } from './served-workspace.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
 import { validated } from './validated.js';

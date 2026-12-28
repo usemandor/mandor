@@ -1,5 +1,6 @@
 import {
     folderOfResource,
+    ItemPlaceContext,
     KEY_HEADER_NAMES,
     KeyValueTable,
     keyValueLinesOf,
@@ -7,6 +8,7 @@ import {
     scheduleFolderSettingsWrite,
     type KeyValueColumns,
     useFolderChain,
+    useRulingEnvironment,
 } from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
 import { useFailureToast, useTab } from '@mandor/shell';
@@ -28,6 +30,7 @@ export function FolderHeaders(): ReactNode {
     const workspaceId = place?.workspaceId ?? null;
     const path = place?.path ?? null;
     const own = useFolderChain(workspaceId, path)[0];
+    const { environment, declare } = useRulingEnvironment(workspaceId);
     const [columns, setColumns] = useRemembered<KeyValueColumns>(
         'shown-columns:folder-headers',
         OPENING_COLUMNS,
@@ -44,24 +47,27 @@ export function FolderHeaders(): ReactNode {
             className="grid min-h-0 content-start gap-gap-group p-pad-panel"
             data-part="folder-headers"
         >
-            <KeyValueTable
-                columns={columns}
-                environment={undefined}
-                keySuggestions={KEY_HEADER_NAMES}
-                lines={keyValueLinesOf(headers)}
-                onColumnsChange={setColumns}
-                onLinesChange={(lines) => {
-                    scheduleFolderSettingsWrite(
-                        workspaceId,
-                        path,
-                        { headers: requestLinesOf(lines, headers) },
-                        notifyFailure,
-                    );
-                }}
-                onVariablesChange={() => undefined}
-                title={labels('headers')}
-                typed
-            />
+            <ItemPlaceContext value={path}>
+                <KeyValueTable
+                    columns={columns}
+                    environment={environment}
+                    headers
+                    keySuggestions={KEY_HEADER_NAMES}
+                    lines={keyValueLinesOf(headers)}
+                    onColumnsChange={setColumns}
+                    onLinesChange={(lines) => {
+                        scheduleFolderSettingsWrite(
+                            workspaceId,
+                            path,
+                            { headers: requestLinesOf(lines, headers) },
+                            notifyFailure,
+                        );
+                    }}
+                    onVariablesChange={declare}
+                    title={labels('headers')}
+                    typed
+                />
+            </ItemPlaceContext>
         </div>
     );
 }

@@ -18,7 +18,8 @@ mandor export --id &lt;id&gt; --format &lt;format&gt; [options]</code></pre>
     La <a href="{{docs}}cli/addresses.html">dirección</a> nombra un workspace, colección, carpeta o
     request. Un workspace sale con sus conexiones, entornos y docs; una parte sale sola, y un
     OpenAPI lista sus entornos como servidores. El documento va a la salida estándar, y todo lo que
-    se avisa va a la salida de error.
+    se avisa va a la salida de error. Lo que el formato no puede escribir de lo que escribiste, como
+    los scripts o algunos ejemplos, se avisa ahí con los requests en los que ocurre.
 </p>
 
 <h2 id="formats">Formatos</h2>
@@ -165,7 +166,8 @@ mandor export --id &lt;id&gt; --format &lt;format&gt; [options]</code></pre>
             <td>
                 <code>keep</code> deja <code>{{name}}</code> y lo declara en los servidores;
                 <code>resolve</code> escribe su valor del primer <code>--env</code>, o del entorno
-                por defecto.
+                por defecto. Un <code>{{name}}</code> de la ruta con fila propia en
+                <strong>Path</strong> sigue siendo un parámetro, con ese valor como ejemplo.
             </td>
         </tr>
         <tr>

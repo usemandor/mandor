@@ -1,3 +1,5 @@
+import type { Pick } from '../text/compose-text.js';
+import { KeptRows } from '../value/kept-rows.js';
 import type {
     Decide,
     Decision,
@@ -11,6 +13,15 @@ export const NO_DECISION: Decide = () => undefined;
 
 function valueOf(side: Side): unknown {
     return side === null ? undefined : side.value;
+}
+
+/** The value a pick of sides gives. Where both cannot be kept, asking for them keeps ours. */
+export function pickedValue(conflict: MergeConflict, pick: Pick): unknown {
+    if (pick !== 'both') {
+        return valueOf(conflict[pick]);
+    }
+
+    return conflict.pair === undefined ? valueOf(conflict.ours) : new KeptRows(conflict.pair);
 }
 
 /** Only free text can be written; a value or a row is picked from what the sides have. */
@@ -27,8 +38,12 @@ function writtenText(conflict: MergeConflict, decision: Decision): string | unde
 export function settleConflict(conflict: MergeConflict, decide: Decide): MergeResult {
     const decision = decide(conflict);
 
+    if (decision !== undefined && 'hold' in decision) {
+        return { value: decision.hold, conflicts: [conflict] };
+    }
+
     if (decision !== undefined && 'pick' in decision) {
-        return { value: valueOf(conflict[decision.pick]), conflicts: [] };
+        return { value: pickedValue(conflict, decision.pick), conflicts: [] };
     }
 
     const text = decision === undefined ? undefined : writtenText(conflict, decision);

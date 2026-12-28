@@ -33,6 +33,11 @@ description: Las tools de MCP que listan, leen, crean, mueven y borran coleccion
 
 <!-- tool:list_items -->
 
+<p>
+    Sin <code>under</code> lista como mucho 500 items: quedan todas las carpetas,
+    <code>itemsOmitted</code> cuenta el resto y una carpeta lista los suyos con <code>under</code>.
+</p>
+
 <h3 id="list_items-example">Ejemplo</h3>
 
 <figure class="example">
@@ -136,6 +141,21 @@ description: Las tools de MCP que listan, leen, crean, mueven y borran coleccion
     "pathParams": [{"key":"id","value":"{{orderId}}","enabled":true}],
     "settings": {}
   }
+}</code></pre>
+</figure>
+
+<p>
+    Con <code>"as": "curl"</code> un request llega como comando curl, listo para una terminal. Un
+    secreto queda como <code>{{name}}</code>.
+</p>
+
+<figure class="example">
+    <figcaption><code>get_item</code></figcaption>
+    <pre><code class="language-json">{"id":"e7a7w4vx403y/5b9z7tf3dec0/fzb75gtkm513/1vdnzt933q6h","as":"curl","environment":"Local"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "e7a7w4vx403y/5b9z7tf3dec0/fzb75gtkm513/1vdnzt933q6h",
+  "hash": "dfa15cdbab9bb404",
+  "curl": "curl --url 'http://127.0.0.1:4010/orders/ord_1001' \\\n  -H 'Authorization: Bearer {{token}}'"
 }</code></pre>
 </figure>
 

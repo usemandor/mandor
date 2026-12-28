@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 
+import { hashOfBody, type SendBody } from '../request/streamed-body.js';
 import type { DigestChallenge } from './digest-challenge.js';
 
 /** What the answer is worked out from: the request, the pair, and the nonce of the client. */
@@ -7,7 +8,7 @@ export type DigestAsked = {
     method: string;
     /** The path and query of the request, as the request line carries them. */
     uri: string;
-    body: Uint8Array | undefined;
+    body: SendBody | undefined;
     username: string;
     password: string;
     cnonce: string;
@@ -41,26 +42,35 @@ function quoted(text: string): string {
 }
 
 /** What the challenge decides of the answer: its realm and nonce, the protection, the session. */
-type Answer = { realm: string; nonce: string; qop: string | undefined; session: boolean };
+type Answer = {
+    realm: string;
+    nonce: string;
+    qop: string | undefined;
+    session: boolean;
+    /** Only `auth-int` covers the body. */
+    coversBody: boolean;
+};
 
 function answerOf(challenge: DigestChallenge, named: string): Answer {
     const offered = (challenge['qop'] ?? '').split(',').map((word) => word.trim());
 
+    const qop = QOP_PREFERENCE.find((known) => offered.includes(known));
+
     return {
         realm: challenge['realm'] ?? '',
         nonce: challenge['nonce'] ?? '',
-        qop: QOP_PREFERENCE.find((qop) => offered.includes(qop)),
+        qop,
         session: named.endsWith('-SESS'),
+        coversBody: qop === 'auth-int',
     };
 }
 
-function responseOf(hash: Hash, asked: DigestAsked, answer: Answer): string {
+function responseOf(hash: Hash, asked: DigestAsked, answer: Answer, bodyHash: string): string {
     const { realm, nonce, qop } = answer;
     const userKey = hash(`${asked.username}:${realm}:${asked.password}`);
     const key = answer.session ? hash(`${userKey}:${nonce}:${asked.cnonce}`) : userKey;
     const target = `${asked.method}:${asked.uri}`;
-    const integrity = qop === 'auth-int';
-    const part = hash(integrity ? `${target}:${hash(asked.body ?? new Uint8Array())}` : target);
+    const part = hash(answer.coversBody ? `${target}:${bodyHash}` : target);
 
     return qop === undefined
         ? hash(`${key}:${nonce}:${part}`)
@@ -96,10 +106,10 @@ function fieldsOf(
  * when the server offers no `qop`. MD5, SHA-256 and SHA-512-256 are known, each with its `-sess`
  * form; an algorithm outside them gets no answer, and the 401 stays as it came.
  */
-export function digestAuthorization(
+export async function digestAuthorization(
     asked: DigestAsked,
     challenge: DigestChallenge,
-): string | undefined {
+): Promise<string | undefined> {
     const named = (challenge['algorithm'] ?? 'MD5').toUpperCase();
     const hashName = HASH_OF_ALGORITHM[named.replace(/-SESS$/, '')];
 
@@ -117,7 +127,11 @@ export function digestAuthorization(
         password: utf8Bytes(asked.password),
     };
     const answer = answerOf(challenge, named);
-    const response = responseOf(hash, sent, answer);
+    // A streamed body is read again to be hashed, so only when the answer covers it.
+    const bodyHash = answer.coversBody
+        ? await hashOfBody(asked.body ?? new Uint8Array(), hashName)
+        : '';
+    const response = responseOf(hash, sent, answer, bodyHash);
 
     return `Digest ${fieldsOf(sent, challenge, answer, response).join(', ')}`;
 }

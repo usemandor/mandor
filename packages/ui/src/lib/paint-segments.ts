@@ -19,6 +19,8 @@ export type InputSegment = {
     tone?: InputSegmentTone | undefined;
     /** The variable the stretch names, when the stretch is a token a pointer can land on. */
     name?: string | undefined;
+    /** The path param the stretch names, in the url of a request that fills them. */
+    param?: string | undefined;
     /** What a hover over the token may say before a richer surface opens. */
     title?: string | undefined;
 };
@@ -49,21 +51,7 @@ export function paintSegments(node: HTMLElement, segments: readonly InputSegment
             continue;
         }
 
-        const token = document.createElement('span');
-
-        token.dataset['part'] = VARIABLE_TOKEN_PART;
-        token.dataset['tone'] = segment.tone;
-
-        if (segment.name) {
-            token.dataset['variable'] = segment.name;
-        }
-
-        if (segment.title !== undefined) {
-            token.title = segment.title;
-        }
-
-        token.append(document.createTextNode(segment.text));
-        fill.append(token);
+        fill.append(tokenOf(segment, segment.tone));
     }
 
     if (holdsAlready(node, fill)) {
@@ -71,6 +59,47 @@ export function paintSegments(node: HTMLElement, segments: readonly InputSegment
     }
 
     node.replaceChildren(fill);
+}
+
+/** The token of a painted field that holds a caret, or has it at one of its two ends. */
+export function tokenAt(node: HTMLElement, offset: number): HTMLElement | undefined {
+    let from = 0;
+
+    for (const child of node.childNodes) {
+        const to = from + (child.textContent?.length ?? 0);
+
+        if (child instanceof HTMLElement && offset >= from && offset <= to) {
+            return child;
+        }
+
+        from = to;
+    }
+
+    return undefined;
+}
+
+/** The span a stretch with a tone is painted as, saying what it names. */
+function tokenOf(segment: InputSegment, tone: InputSegmentTone): HTMLElement {
+    const token = document.createElement('span');
+
+    token.dataset['part'] = VARIABLE_TOKEN_PART;
+    token.dataset['tone'] = tone;
+
+    if (segment.name) {
+        token.dataset['variable'] = segment.name;
+    }
+
+    if (segment.param !== undefined) {
+        token.dataset['pathParam'] = segment.param;
+    }
+
+    if (segment.title !== undefined) {
+        token.title = segment.title;
+    }
+
+    token.append(document.createTextNode(segment.text));
+
+    return token;
 }
 
 function holdsAlready(node: HTMLElement, fill: DocumentFragment): boolean {

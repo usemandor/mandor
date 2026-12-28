@@ -88,6 +88,25 @@ describe('the workspaces an agent makes', () => {
         expect(await handed.refusal('create_workspace', args)).toContain('the other app');
         await handed.close();
     });
+
+    it('names a folder handed to the server by the name in its mandor.yaml, and lists it', async () => {
+        const handed = await startMcpSession(fixture.appData, { repos: [fixture.root] });
+        const name = (await loadRepo(fixture.root)).repo?.name ?? '';
+        const { origins } = await handed.json(
+            'list_origins',
+            {},
+            z.object({ origins: z.array(z.record(z.string(), z.string())) }),
+        );
+        const made = await handed.json(
+            'create_workspace',
+            { origin: name, app: 'request', name: 'Store API' },
+            HASHED,
+        );
+
+        expect(origins).toEqual([{ app: 'request', name, kind: 'folder', folder: fixture.root }]);
+        expect((await onDisk(fixture.root, made.id)).name).toBe('Store API');
+        await handed.close();
+    });
 });
 
 describe('the changes an agent makes to a workspace', () => {

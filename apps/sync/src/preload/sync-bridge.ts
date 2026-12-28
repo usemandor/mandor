@@ -1,5 +1,6 @@
 import type { BridgeKit } from '@mandor/host/bridge-kit';
 import type {
+    BodyFilesArea,
     CodegenArea,
     CookiesArea,
     CoreBridge,
@@ -8,6 +9,7 @@ import type {
     RequestArea,
 } from '@mandor/ipc';
 
+import { createBodyFilesBridge } from './body-files-bridge.js';
 import { createCodegenBridge } from './codegen-bridge.js';
 import { createCookiesBridge } from './cookies-bridge.js';
 import { createGraphqlBridge } from './graphql-bridge.js';
@@ -21,6 +23,7 @@ export type SyncBridge = CoreBridge & {
     graphql: GraphqlArea;
     cookies: CookiesArea;
     codegen: CodegenArea;
+    bodyFiles: BodyFilesArea;
 };
 
 /** The core as the host built it, and the areas of Sync beside it. */
@@ -32,5 +35,6 @@ export function syncBridgeOf(core: CoreBridge, kit: BridgeKit): SyncBridge {
         graphql: createGraphqlBridge(kit),
         cookies: createCookiesBridge(kit),
         codegen: createCodegenBridge(kit),
+        bodyFiles: createBodyFilesBridge(kit),
     };
 }

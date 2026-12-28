@@ -31,6 +31,9 @@ export const POSTMAN_LOSSES: readonly LossRow[] = [
     row(`${REQUEST}.operationId`, { note: 'operationIdDropped' }),
     ...ofRequest('body.fields[].value', { degradation: 'fileFieldToCopy' }),
     ...ofRequest('body.file', { degradation: 'fileToCopy' }),
+    // Which file a person chose is said by no format: the same advice asks them to choose again.
+    ...ofRequest('body.fields[].local', { degradation: 'fileFieldToCopy' }),
+    ...ofRequest('body.local', { degradation: 'fileToCopy' }),
     ...ofRequest('graphql.operationName', { note: 'operationNameDropped' }),
     row(`${REQUEST}.auth.prefix`, { note: 'authDetailsDropped' }),
     row(`${REQUEST}.auth.in`, { note: 'authDetailsDropped' }),

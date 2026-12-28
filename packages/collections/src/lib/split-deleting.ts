@@ -1,9 +1,9 @@
 import type { CollectionItemExample, CollectionItemNode, CollectionNode } from '@mandor/schema';
+import { topmostNodes } from '@mandor/shell';
 
 import { exampleRowParts } from './example-row-id.js';
 import { isGroup } from './group-nodes.js';
 import { nodeAt } from './node-at.js';
-import { topmostNodes } from './topmost-nodes.js';
 
 /** An example waiting to be deleted, and the item it hangs from. */
 export type DoomedExample = { example: CollectionItemExample; item: CollectionItemNode };

@@ -53,10 +53,11 @@ describe('what a run points at', () => {
         );
     });
 
-    it('is never a whole workspace', async () => {
-        await expect(runTarget(found, { address: 'Payments', id: null })).rejects.toThrow(
-            '"Payments" is a workspace: name a collection, folder or request in it.',
-        );
+    it('is the whole workspace when only it is named', async () => {
+        await expect(runTarget(found, { address: 'Payments', id: null })).resolves.toMatchObject({
+            path: '',
+            asked: 'Payments',
+        });
     });
 
     it('is never a place of Realtime, whose messages go over a connection in the app', async () => {

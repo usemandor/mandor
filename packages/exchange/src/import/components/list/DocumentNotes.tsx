@@ -37,14 +37,50 @@ export function DocumentNotes({ id }: DocumentNotesProps) {
                 />
             </PopoverTrigger>
             <PopoverPanel align="end" label={label}>
-                <ul className="flex flex-col gap-gap-control leading-normal">
+                <ul className="flex max-h-80 flex-col gap-gap-control overflow-auto leading-normal">
                     {notes.map((note) => (
                         <li key={JSON.stringify(note)}>
                             {messages(`loss.${note.code}`, lossValues(note.values))}
+                            <LossNames values={note.values} />
                         </li>
                     ))}
                 </ul>
             </PopoverPanel>
         </Popover>
     );
+}
+
+type LossNamesProps = {
+    values: Degradation['values'];
+};
+
+/** Which things are lost, under what says of which class they are, and how many are not named. */
+function LossNames({ values }: LossNamesProps) {
+    const { named, more } = values;
+
+    if (named === undefined) {
+        return null;
+    }
+
+    return (
+        <p className="text-text-secondary wrap-break-word">
+            {named}
+            <LossMore more={more} />
+        </p>
+    );
+}
+
+type LossMoreProps = {
+    more: string | undefined;
+};
+
+/** How many of the class are not named; nothing when all of them are. */
+function LossMore({ more }: LossMoreProps) {
+    const messages = useMessages('import');
+
+    if (more === undefined) {
+        return null;
+    }
+
+    return <span className="block">{messages('lossMore', { count: Number(more) })}</span>;
 }

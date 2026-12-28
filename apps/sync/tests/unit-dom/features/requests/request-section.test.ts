@@ -47,7 +47,6 @@ describe('the sections of a request', () => {
         expect(REQUEST_SECTIONS).toEqual([
             'doc',
             'params',
-            'path',
             'auth',
             'headers',
             'schema',
@@ -75,7 +74,7 @@ describe('the sections of a request', () => {
         expect(sectionsOf({ ...PLAIN, bodySchema: '  ' })).not.toContain('schema');
     });
 
-    it('leaves out the path when the url asks for none, and always has the scripts', () => {
+    it('keeps the path inside the params, and always has the scripts', () => {
         expect(sectionsOf(PLAIN)).toEqual([
             'doc',
             'params',
@@ -85,7 +84,7 @@ describe('the sections of a request', () => {
             'scripts',
             'settings',
         ]);
-        expect(sectionsOf(WITH_PATH)).toContain('path');
+        expect(sectionsOf(WITH_PATH)).toEqual(sectionsOf(PLAIN));
         expect(sectionsOf(WITH_EXAMPLES)).toEqual(sectionsOf(PLAIN));
         expect(sectionsOf(WITH_SCRIPTS)).toEqual(sectionsOf(PLAIN));
     });
@@ -93,6 +92,7 @@ describe('the sections of a request', () => {
     it('draws the remembered section, or the first one when it is gone', () => {
         expect(openSectionOf('headers', PLAIN)).toBe('headers');
         expect(openSectionOf('path', PLAIN)).toBe('params');
+        expect(openSectionOf('path', GRAPHQL)).toBe('params');
         expect(openSectionOf('nonsense', PLAIN)).toBe('params');
     });
 });
@@ -103,7 +103,6 @@ describe('the sections of a GraphQL request', () => {
             'doc',
             'query',
             'params',
-            'path',
             'auth',
             'headers',
             'schema',

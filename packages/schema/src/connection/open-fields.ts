@@ -35,7 +35,12 @@ function headersOf(lines: readonly RequestLine[]): Record<string, string> {
 
 /** The params travel as the wire needs them: what they say, and whether they are on. */
 export function openParamsOf(lines: readonly RequestLine[]): RequestLine[] {
-    return lines.map((line) => ({ enabled: line.enabled, key: line.key, value: line.value }));
+    return lines.map((line) => ({
+        enabled: line.enabled,
+        key: line.key,
+        value: line.value,
+        ...(line.bare === true ? { bare: true } : {}),
+    }));
 }
 
 function templateOf({ auth, headers, params, url }: Connection): OpenTemplate {

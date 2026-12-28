@@ -1,4 +1,9 @@
-import { type InteropOperation, isRecord } from '@mandor/interop-core';
+import {
+    type ImportResource,
+    type InteropDocument,
+    type InteropOperation,
+    isRecord,
+} from '@mandor/interop-core';
 
 import { domainOfTag } from '../document/group-tag.js';
 
@@ -19,6 +24,25 @@ export function operationGroupOf(operation: InteropOperation): string | undefine
     }
 
     return tags.find((tag) => !tag.includes(':') && tag.trim() !== '');
+}
+
+/** The folder of a group: its doc is what the tags of the document say of it. */
+export function folderResourceOf(
+    name: string,
+    route: string,
+    document: InteropDocument,
+): ImportResource {
+    const description = document.groups?.find((group) => group.path[0] === name)?.description;
+
+    return {
+        place: 'folder',
+        itemKind: null,
+        route,
+        name,
+        fields: { name, ...(description === undefined ? {} : { description }) },
+        origin: { kind: 'asyncapi', sourceId: document.sourceId },
+        degradations: [],
+    };
 }
 
 /** The plain tags left once one opened the folder: the item keeps them. */

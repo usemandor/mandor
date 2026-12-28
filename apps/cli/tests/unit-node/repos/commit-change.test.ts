@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { initRepo } from '@mandor/git';
 import { createWorkspace, workspaceDir, writeRepoTree } from '@mandor/store-fs';
@@ -92,5 +92,27 @@ describe('saving a change in the history of its origin', () => {
 
         expect(outcome.committed).toBe(false);
         expect(outcome.error).toContain('index.lock');
+    });
+});
+
+describe('a change that sits beside a value typed into a secret', () => {
+    /** An import saves the whole workspace: an environment edited by hand travels with it. */
+    it('leaves that file out of the commit and takes the rest', async () => {
+        await initRepo(root);
+        await writeImportAndNeighbour();
+        const environment = join(workspaceDir(root, 'payments'), 'environments', 'dev.yaml');
+
+        await mkdir(dirname(environment), { recursive: true });
+        await writeFile(
+            environment,
+            'id: dev\nname: Dev\nvariables:\n  - name: TOKEN\n    value: abc\n    enabled: true\n    secret: true\n',
+        );
+
+        await expect(commitChange(origin, [FOLDER], IMPORT)).resolves.toEqual({
+            committed: true,
+        });
+        expect(git('log', '-p')).not.toContain('abc');
+        expect(git('show', '--stat', '--format=', 'HEAD')).toContain('imported.yaml');
+        expect(git('status', '--porcelain', '--untracked-files=all')).toContain('dev.yaml');
     });
 });

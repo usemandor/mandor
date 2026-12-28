@@ -98,7 +98,7 @@ describe('what a snippet never says', () => {
     it.each(SNIPPET_TARGETS)('keeps a secret in a path parameter out of %s', async (target) => {
         const { code } = await codeOf(
             harness.ipc(),
-            { url: 'http://api.test/items/{id}', pathParams: [line('id', '{{token}}')] },
+            { url: 'http://api.test/items/:id', pathParams: [line('id', '{{token}}')] },
             target,
         );
 

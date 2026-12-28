@@ -55,6 +55,29 @@ Give the url of the remote that copy pushes to, or a bare repository. Ask which.
 
 Server started with `--repo` or `--origin` serves only that: no list, no add.
 
+## History
+
+Each origin keeps every change. Person asks what changed, or wants something back:
+
+```json list_changes
+{ "app": "request", "origin": "Local" }
+```
+
+`show`: `deleted` or `mine`. `query`: words of a title or a name. Next page: pass back `next` as `from`.
+
+- `get_change` with a `change` id: its files. With `file`: that one before and after.
+- `restore_change` with a `change` id: takes it back as a new change; `file` for one of them.
+  `blocked`: say what `blocks` says. A name taken: `rename: true`, after asking.
+
+## Empty or remove an origin
+
+Only when the person asks, with the name they gave.
+
+- `empty_origin`: every workspace and the global variables out, for everyone who syncs it. `confirm`: the exact name.
+  `restore_change` on that change brings them back.
+- `remove_origin`: off this machine; what was synced stays at its url. Refused: `Local`, the one
+  open in the app, or work not synced. Tell the person; never work around it.
+
 ## Workspaces
 
 `create_workspace`, `update_workspace` (name, `auth`, `defaultEnvironment`), `delete_workspace`.

@@ -16,6 +16,7 @@ function composer(event: Partial<ComposerEvent>) {
                 connectionId="alpha"
                 environment={undefined}
                 event={{ ...EVENT, ...event }}
+                onBinaryEncodingChange={() => undefined}
                 onPayloadChange={() => undefined}
                 onPayloadTypeChange={() => undefined}
                 onVariablesChange={() => undefined}

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { curlCommandOf } from '../../src/snippet/curl-command.js';
 import type { SnippetRequest, SnippetSettings } from '../../src/snippet/snippet-request.js';
 import { parsedOf, row } from '../curl/parsed-of.js';
+import { TYPED_FORM } from './typed-form.js';
 
 /** A request that kept no setting of its own: what the app does by default stays unsaid. */
 const PLAIN: SnippetSettings = {};
@@ -208,5 +209,77 @@ describe('a request copied as curl for cmd', () => {
             method: 'QUERY',
             body: { type: 'json', content: JSON_TEXT },
         });
+    });
+});
+
+/** What curl does differently from the app when the request is left to its defaults. */
+describe('a curl command that sends what the app sends', () => {
+    const get: SnippetRequest = { ...postJson, headers: [], body: { type: 'none' } };
+
+    function urlencodedCommand(fields: [string, string][]): string {
+        return curlCommandOf(
+            { ...postJson, headers: [], body: { type: 'urlencoded', fields } },
+            'bash',
+            PLAIN,
+        );
+    }
+
+    /** Curl takes what comes before the `=` as already encoded. */
+    it('encodes the name of a urlencoded field', () => {
+        const code = urlencodedCommand([['a b&c', '1']]);
+
+        expect(code).toContain("--data-urlencode 'a%20b%26c=1'");
+        expect(parsedOf(code).request.body).toMatchObject({
+            type: 'urlencoded',
+            fields: [row('a b&c', '1')],
+        });
+    });
+
+    /** `--data-urlencode` drops the `=` of a pair with no name. */
+    it('writes a pair with no name whole', () => {
+        const code = urlencodedCommand([['', 'é x']]);
+
+        expect(code).toContain("--data-raw '=%C3%A9%20x'");
+        expect(parsedOf(code).request.body).toMatchObject({
+            type: 'text',
+            content: '=%C3%A9%20x',
+        });
+    });
+
+    /** With `-X HEAD` curl waits for a body that never comes. */
+    it('asks for HEAD with --head, and says it with -X only when there is a body to send', () => {
+        const head = curlCommandOf({ ...get, method: 'HEAD' }, 'bash', PLAIN);
+        const loaded = curlCommandOf({ ...postJson, method: 'HEAD' }, 'bash', PLAIN);
+
+        expect(head).toContain('--head');
+        expect(head).not.toContain('-X');
+        expect(parsedOf(head).request.method).toBe('HEAD');
+        expect(loaded).toContain("-X 'HEAD'");
+        expect(loaded).not.toContain('--head');
+    });
+
+    it('quotes a file path that -F would cut at a ; or a comma, and is read back whole', () => {
+        const fields = [{ name: 'f', value: 'data/a;b,c.txt', kind: 'file' }] as const;
+        const code = curlCommandOf(
+            { ...postJson, headers: [], body: { type: 'form', fields: [...fields] } },
+            'bash',
+            PLAIN,
+        );
+
+        expect(code).toContain(`-F 'f=@"data/a;b,c.txt"'`);
+        // The path stays behind, as in every import: what is read whole is the name it is told by.
+        expect(parsedOf(code)).toMatchObject({
+            request: { body: { type: 'form', fields: [{ key: 'f', value: '', kind: 'file' }] } },
+            notices: [{ code: 'formFileCopy', subject: 'a;b,c.txt' }],
+        });
+    });
+});
+
+describe('the type a form field names', () => {
+    it('is said on its part', () => {
+        const code = curlCommandOf(TYPED_FORM, 'bash', PLAIN);
+
+        expect(code).toContain('-F \'data="{}";type=application/json\'');
+        expect(code).toContain("-F 'pic=@img/me.png;type=image/x-me'");
     });
 });

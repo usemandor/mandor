@@ -30,6 +30,11 @@ work syncs to with `--repo <dir>`.
 - `mandor run <address>` runs a collection, a folder or a request. The address joins the names the
   app shows with `/`: `"Payments/Orders/Create order"`. A name keeps its own `/`, as in
   `"Payments/Orders/GET /orders/{id}"`. `--id <id>` names it by the id `ls` prints instead.
+- `mandor send <url | curl …>` sends a request without creating anything, with `--workspace` and
+  `--env` for its variables, and `--save` keeps it. The options of Mandor go before the curl;
+  `--out <file>`, or curl's `-o`, writes the body as it arrived.
+- `mandor curl <address>` prints a saved request as a curl command. Every secret stays as
+  `{{name}}`.
 - `mandor import <file> --workspace <name>` brings an OpenAPI, Postman, Insomnia, Bruno, HAR or
   AsyncAPI document into a workspace, as the app does: its collections, with the environments and
   the connections it carries. Run it again and it updates what it wrote, and tells apart what it
@@ -62,6 +67,8 @@ The main options of `run`:
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `--env <name>`                           | Resolve against this environment, by name or id                                                                                                                                                                     |
 | `--var <name=value>`                     | Set a variable for the run, above what the files give; repeatable                                                                                                                                                   |
+| `--file <field>=<path>`                  | Send this file in that form field; repeatable                                                                                                                                                                       |
+| `--body-file <path>`                     | Send this file as the binary body                                                                                                                                                                                   |
 | `--tags <list>`, `--exclude-tags <list>` | Run only, or leave out, the requests with these tags                                                                                                                                                                |
 | `--bail`                                 | Stop at the first request that does not pass                                                                                                                                                                        |
 | `--strict`                               | Fail a request no test checked when it answers 400 or more, with GraphQL errors, or with a GraphQL answer too large to check (over 16 MiB); and any answer that differs from its example, in body or `Content-Type` |
@@ -70,13 +77,17 @@ The main options of `run`:
 | `--json`                                 | Print the run as one JSON document, for a program                                                                                                                                                                   |
 | `--out <dir>`, `--reporter <json,junit>` | Write `mandor-results.json` and `mandor-junit.xml` for CI                                                                                                                                                           |
 
+A workspace carries no files: a file field and a binary body travel without one, and each person
+chooses it in the app. A run on the same machine takes what was chosen there; a CI job names it
+with `--file` or `--body-file`, and a request with a file nobody chose fails naming the field.
+
 A run holds each answer to the example of its status, and tells in the terminal, `--json` and
 JUnit, only when there is something to say: what differs, the fields the schema does not name, the
 documented headers that did not come and a body sent that breaks its schema. Only `--strict` fails a
 request for it, and only for what differs.
 
-`mandor run --help`, `mandor ls --help`, `mandor import --help`, `mandor validate --help` and
-`mandor schema --help` list every option.
+`mandor run --help`, `mandor send --help`, `mandor curl --help`, `mandor ls --help`,
+`mandor import --help`, `mandor validate --help` and `mandor schema --help` list every option.
 
 ## Every tool from the terminal
 

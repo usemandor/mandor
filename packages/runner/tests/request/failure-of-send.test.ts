@@ -16,6 +16,9 @@ const CODE_OF_REASON: [SyncSendReason, ErrorCode][] = [
     ['timeout-connect', 'request-timeout'],
     ['timeout-total', 'request-timeout'],
     ['tls', 'request-tls'],
+    ['tls-client-cert', 'network-tls-client-cert'],
+    ['tls-passphrase', 'network-tls-passphrase'],
+    ['tls-ciphers', 'network-tls-ciphers'],
     ['http-version', 'request-http-version'],
     ['dns', 'request-unreachable'],
     ['refused', 'request-unreachable'],
@@ -26,6 +29,16 @@ const CODE_OF_REASON: [SyncSendReason, ErrorCode][] = [
     ['redirect-scheme', 'request-redirect'],
     ['redirect-limit', 'request-redirect'],
     ['proxy-scheme', 'network-proxy'],
+    ['proxy-auth', 'network-proxy-auth'],
+    ['proxy-refused', 'network-proxy-refused'],
+    ['proxy-failed', 'network-proxy-failed'],
+    ['proxy-cut', 'network-proxy-failed'],
+    ['proxy-url', 'network-proxy-url'],
+    ['tls-plain', 'network-tls-plain'],
+    ['tls-client-required', 'network-tls-client-required'],
+    ['tls-versions', 'network-tls-version-range'],
+    ['tls-mismatch', 'network-tls-mismatch'],
+    ['tls-authority', 'network-tls-authority'],
     ['too-large', 'request-too-large'],
     ['scheme', 'request-failed'],
     ['unknown', 'request-failed'],
@@ -41,6 +54,7 @@ describe('the code a failed send comes back with', () => {
     it.each<[SyncSendReason, ErrorCode]>([
         ['closed', 'request-closed-unsure'],
         ['timeout-total', 'request-timeout-unsure'],
+        ['proxy-cut', 'request-closed-unsure'],
     ])(
         'names `%s` as %s when the send wrote, for the server may have applied it',
         (reason, code) => {
@@ -50,7 +64,9 @@ describe('the code a failed send comes back with', () => {
         },
     );
 
-    it.each(CODE_OF_REASON.filter(([reason]) => reason !== 'closed' && reason !== 'timeout-total'))(
+    const UNSURE: SyncSendReason[] = ['closed', 'timeout-total', 'proxy-cut'];
+
+    it.each(CODE_OF_REASON.filter(([reason]) => !UNSURE.includes(reason)))(
         'names `%s` as %s whether the send wrote or not: it never reached the server',
         (reason, code) => {
             expect(failureOfSend(new SyncSendError(reason, 'boom'), sendReasonOf, WRITTEN)).toEqual(

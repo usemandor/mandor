@@ -1,54 +1,22 @@
 import { describe, expect, it } from 'vitest';
 
 import { csharpCommandOf } from '../../src/snippet/csharp-command.js';
-import type { SnippetRequest } from '../../src/snippet/snippet-request.js';
-
-const get: SnippetRequest = {
-    method: 'GET',
-    url: 'https://h.example.test/s?q=a%20b',
-    headers: [['Accept', 'application/json']],
-    body: { type: 'none' },
-};
-
-const SEND = [
-    '',
-    'using (var response = await client.SendAsync(request))',
-    '{',
-    '    response.EnsureSuccessStatusCode();',
-    '    var body = await response.Content.ReadAsStringAsync();',
-    '    Console.WriteLine(body);',
-    '}',
-];
-
-/** The program around the properties of the request message. */
-function programOf(method: string, url: string, properties: string[]): string {
-    return [
-        'using System.Net.Http.Headers;',
-        '',
-        'var client = new HttpClient();',
-        'var request = new HttpRequestMessage',
-        '{',
-        `    Method = new HttpMethod(${method}),`,
-        `    RequestUri = new Uri(${url}),`,
-        ...properties,
-        '};',
-        ...SEND,
-    ].join('\n');
-}
+import { get, programOf, typed } from './csharp-program.js';
+import { TYPED_FORM } from './typed-form.js';
 
 describe('the C# a request is copied as', () => {
     it('writes a GET with its headers and nothing else', () => {
         expect(csharpCommandOf(get)).toBe(
-            programOf('"GET"', '"https://h.example.test/s?q=a%20b"', [
-                '    Headers =',
-                '    {',
-                '        { "Accept", "application/json" },',
-                '    },',
-            ]),
+            programOf(
+                '"GET"',
+                '"https://h.example.test/s?q=a%20b"',
+                [],
+                ['request.Headers.TryAddWithoutValidation("Accept", "application/json");'],
+            ),
         );
     });
 
-    it('writes no Headers block when the request has none', () => {
+    it('adds no header when the request has none', () => {
         expect(csharpCommandOf({ ...get, headers: [] })).toBe(
             programOf('"GET"', '"https://h.example.test/s?q=a%20b"', []),
         );
@@ -69,13 +37,15 @@ describe('the C# a request is copied as', () => {
         });
 
         expect(code).toBe(
-            programOf('"GET"', '"https://h.example.test/s?q=a%20b"', [
-                '    Headers =',
-                '    {',
-                String.raw`        { "x\"); evil(\"", "v" },`,
-                String.raw`        { "X-Tail", "ends\\" },`,
-                '    },',
-            ]),
+            programOf(
+                '"GET"',
+                '"https://h.example.test/s?q=a%20b"',
+                [],
+                [
+                    String.raw`request.Headers.TryAddWithoutValidation("x\"); evil(\"", "v");`,
+                    String.raw`request.Headers.TryAddWithoutValidation("X-Tail", "ends\\");`,
+                ],
+            ),
         );
     });
 
@@ -92,7 +62,7 @@ describe('the C# a request is copied as', () => {
         );
     });
 
-    it('sends a text body as typed, with its content type parsed whole', () => {
+    it('sends a text body as typed, with its content type as written', () => {
         const code = csharpCommandOf({
             ...get,
             method: 'POST',
@@ -105,15 +75,12 @@ describe('the C# a request is copied as', () => {
         });
 
         expect(code).toBe(
-            programOf('"POST"', '"https://h.example.test/s?q=a%20b"', [
-                String.raw`    Content = new StringContent("{\"a\":1}")`,
-                '    {',
-                '        Headers =',
-                '        {',
-                '            ContentType = MediaTypeHeaderValue.Parse("application/json; charset=utf-8"),',
-                '        },',
-                '    },',
-            ]),
+            programOf(
+                '"POST"',
+                '"https://h.example.test/s?q=a%20b"',
+                [String.raw`    Content = new StringContent("{\"a\":1}"),`],
+                typed('application/json; charset=utf-8'),
+            ),
         );
     });
 
@@ -130,19 +97,15 @@ describe('the C# a request is copied as', () => {
         });
 
         expect(code).toBe(
-            programOf('"POST"', '"https://h.example.test/s?q=a%20b"', [
-                '    Headers =',
-                '    {',
-                '        { "X-A", "1" },',
-                '    },',
-                '    Content = new StringContent("abc")',
-                '    {',
-                '        Headers =',
-                '        {',
-                '            ContentType = MediaTypeHeaderValue.Parse("application/vnd.api+json"),',
-                '        },',
-                '    },',
-            ]),
+            programOf(
+                '"POST"',
+                '"https://h.example.test/s?q=a%20b"',
+                ['    Content = new StringContent("abc"),'],
+                [
+                    'request.Headers.TryAddWithoutValidation("X-A", "1");',
+                    ...typed('application/vnd.api+json'),
+                ],
+            ),
         );
     });
 
@@ -210,18 +173,17 @@ describe('the C# a request is copied as', () => {
         });
 
         expect(code).toBe(
-            programOf('"POST"', '"https://h.example.test/s?q=a%20b"', [
-                '    Content = new FormUrlEncodedContent(new List<KeyValuePair<string, string>>',
-                '    {',
-                '        new KeyValuePair<string, string>("a", "1"),',
-                '    })',
-                '    {',
-                '        Headers =',
-                '        {',
-                '            ContentType = MediaTypeHeaderValue.Parse("application/x-www-form-urlencoded; charset=utf-8"),',
-                '        },',
-                '    },',
-            ]),
+            programOf(
+                '"POST"',
+                '"https://h.example.test/s?q=a%20b"',
+                [
+                    '    Content = new FormUrlEncodedContent(new List<KeyValuePair<string, string>>',
+                    '    {',
+                    '        new KeyValuePair<string, string>("a", "1"),',
+                    '    }),',
+                ],
+                typed('application/x-www-form-urlencoded; charset=utf-8'),
+            ),
         );
     });
 
@@ -252,6 +214,7 @@ describe('the C# a request is copied as', () => {
         );
     });
 
+    /** .NET refuses a quote in the name of a part: it goes encoded, as the app sends it. */
     it('keeps a hostile form name, value, path and file name inside their literals', () => {
         const code = csharpCommandOf({
             ...get,
@@ -260,7 +223,7 @@ describe('the C# a request is copied as', () => {
             body: {
                 type: 'form',
                 fields: [
-                    { name: 'n"); evil("', value: 'two\nlines', kind: 'text' },
+                    { name: 'n\\"); evil("', value: 'two\nlines', kind: 'text' },
                     { name: 'f', value: 'dir/we"ird\\na"me.txt', kind: 'file' },
                 ],
             },
@@ -270,10 +233,44 @@ describe('the C# a request is copied as', () => {
             programOf('"POST"', '"https://h.example.test/s?q=a%20b"', [
                 '    Content = new MultipartFormDataContent',
                 '    {',
-                String.raw`        { new StringContent("two\nlines"), "n\"); evil(\"" },`,
-                String.raw`        { new StreamContent(File.OpenRead("dir/we\"ird\\na\"me.txt")), "f", "na\"me.txt" },`,
+                String.raw`        { new StringContent("two\nlines"), "n\\%22); evil(%22" },`,
+                String.raw`        { new StreamContent(File.OpenRead("dir/we\"ird\\na\"me.txt")), "f", "na%22me.txt" },`,
                 '    },',
             ]),
         );
+    });
+
+    /** .NET keeps these on the content: with no body to carry them it gets an empty one. */
+    it('sets content headers on the content, with an empty one when there is no body', () => {
+        const code = csharpCommandOf({
+            ...get,
+            headers: [
+                ['Content-Language', 'es'],
+                ['expires', 'manana'],
+            ],
+        });
+
+        expect(code).toBe(
+            programOf(
+                '"GET"',
+                '"https://h.example.test/s?q=a%20b"',
+                ['    Content = new ByteArrayContent(Array.Empty<byte>()),'],
+                [
+                    'request.Content.Headers.TryAddWithoutValidation("Content-Language", "es");',
+                    'request.Content.Headers.TryAddWithoutValidation("expires", "manana");',
+                ],
+            ),
+        );
+    });
+});
+
+describe('the type a form field names', () => {
+    it('is said on its part', () => {
+        const code = csharpCommandOf(TYPED_FORM);
+
+        expect(code).toContain(
+            'System.Net.Http.Headers.MediaTypeHeaderValue.Parse("application/json")',
+        );
+        expect(code).toContain('System.Net.Http.Headers.MediaTypeHeaderValue.Parse("image/x-me")');
     });
 });

@@ -17,7 +17,7 @@ const STARTS: Record<string, number> = { auth: 240, body: 160, headers: 80, para
 function strip(value: string, onValueChange = vi.fn()): ReactElement {
     return (
         <TooltipProvider>
-            <Tabs onValueChange={onValueChange} value={value}>
+            <Tabs name="sections" onValueChange={onValueChange} value={value}>
                 <TabsStrip>
                     <TabsList label="Secciones">
                         {SECTIONS.map(([id, label]) => (

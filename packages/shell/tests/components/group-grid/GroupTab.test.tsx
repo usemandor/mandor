@@ -31,12 +31,10 @@ const KIND: TabKindSpec = {
 
 declareTabKindSpec(KIND);
 
-function draw(stale: string, active: boolean) {
+function draw(stale: string, container?: HTMLElement) {
     const api = {
         group: { id: 'group' },
         id: 'tab',
-        isActive: active,
-        onDidActiveChange: () => ({ dispose: () => undefined }),
         setTitle: vi.fn(function hold(next: string) {
             api.title = next;
         }),
@@ -57,6 +55,7 @@ function draw(stale: string, active: boolean) {
                 </GroupGridContext>
             </TooltipProvider>
         </MessagesProvider>,
+        container === undefined ? {} : { container },
     );
 
     return api;
@@ -71,10 +70,33 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
+describe('the tab its group has in front', () => {
+    /**
+     * A strip with more tabs than room has to show the one in front, in the group being worked
+     * in and in the others: left out of view, the next press on that strip scrolls it in from
+     * under the pointer and the click is lost.
+     */
+    it('comes into view although the window is on another group', () => {
+        const wrapper = document.body.appendChild(document.createElement('div'));
+        const scrolled = vi.spyOn(wrapper, 'scrollIntoView');
+
+        wrapper.className = 'dv-tab';
+        shellStore.getState().openTab(ROOT_GROUP_ID, {
+            id: 'tab',
+            kind: 'sample',
+            resource: 'mandor://demo/payments/connection/tab',
+        });
+        draw('First', wrapper.appendChild(document.createElement('div')));
+
+        expect(scrolled).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' });
+        wrapper.remove();
+    });
+});
+
 describe('the title the tab says of itself', () => {
     it('hands the wrapper the name it just read, so the two never disagree', () => {
         name = 'Echo';
-        const api = draw('New connection', true);
+        const api = draw('New connection');
 
         act(() => {
             notify();
@@ -86,7 +108,7 @@ describe('the title the tab says of itself', () => {
 
     it('hands the wrapper the word for untitled while the kind has no name to give', () => {
         name = '';
-        const api = draw('mandor://demo/payments/connection/tab', true);
+        const api = draw('mandor://demo/payments/connection/tab');
 
         expect(api.setTitle).toHaveBeenCalledWith('Sin título');
         expect(api.title).toBe('Sin título');
@@ -94,7 +116,7 @@ describe('the title the tab says of itself', () => {
 
     it('says nothing when the wrapper already agrees', () => {
         name = 'Echo';
-        const api = draw('Echo', true);
+        const api = draw('Echo');
 
         act(() => {
             notify();
@@ -113,13 +135,13 @@ describe('the close of a tab', () => {
 
     /** The tab in front keeps no close at rest either: the strip at rest shows only names. */
     it('waits for a hover, on the tab in front too', () => {
-        draw('Echo', true);
+        draw('Echo');
 
         expect(closeState()).toContain('invisible');
     });
 
     it('waits for a hover on the tabs behind', () => {
-        draw('Echo', false);
+        draw('Echo');
 
         expect(closeState()).toContain('invisible');
     });
@@ -148,21 +170,21 @@ describe('a tab opened only to look at it', () => {
 
     it('says so on the pill, for the stylesheet to write it in italics', () => {
         look();
-        draw('First', true);
+        draw('First');
 
         expect(pill()).toHaveAttribute('data-preview');
     });
 
     it('is kept by a double click on it', () => {
         look();
-        draw('First', true);
+        draw('First');
         fireEvent.doubleClick(pill());
 
         expect(pill()).not.toHaveAttribute('data-preview');
     });
 
     it('says nothing on a kept tab', () => {
-        draw('First', true);
+        draw('First');
 
         expect(pill()).not.toHaveAttribute('data-preview');
     });

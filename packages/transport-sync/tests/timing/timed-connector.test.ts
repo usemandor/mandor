@@ -133,6 +133,22 @@ describe('timedConnector', () => {
         expect(await dialed(origin)).toContain(address);
     });
 
+    /** Node reads them at the upgrade, inside a socket event: a throw there would end the process. */
+    it('answers with the error of TLS settings node cannot read, instead of throwing', async () => {
+        const server = await startEchoServer({ https: true });
+        const connector = timedConnector({ verify: false, ciphers: 'NADA' }, 2_000, phases());
+
+        closers.push(() => server.close());
+
+        const failed = await new Promise<Error | null>((resolve) => {
+            connector(targetOf(new URL(server.origin)), (...answer) => {
+                resolve(answer[0]);
+            });
+        });
+
+        expect(failed).toMatchObject({ code: 'ERR_SSL_NO_CIPHER_MATCH' });
+    });
+
     it('fails with the connect timeout when the server never completes the connection', async () => {
         const server = await startSilentServer();
 

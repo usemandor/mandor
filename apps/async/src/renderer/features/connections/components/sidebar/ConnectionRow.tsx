@@ -2,15 +2,18 @@ import { useMessages } from '@mandor/i18n';
 import type { Connection } from '@mandor/schema';
 import { InlineNameInput, ListRow, RowActions, RowLabel } from '@mandor/ui';
 import {
+    EntityConflictMark,
     fireAndForget,
     originName,
     selectFrontResource,
     shellStore,
+    useFailureToast,
     useShellStore,
 } from '@mandor/shell';
 import { useStore } from 'zustand';
 
 import { connectionsStore } from '../../connections-store.js';
+import { connectionEntity } from '../../lib/connection-entity.js';
 import { connectionResource } from '../../lib/connection-resource.js';
 import { openConnection } from '../../lib/open-connection.js';
 import { renameConnection } from '../../lib/rename-connection.js';
@@ -35,6 +38,7 @@ type ConnectionRowProps = {
  * list and its options for no one to read, and the row already has the shape a row has.
  */
 export function ConnectionRow({ connection, scope }: ConnectionRowProps) {
+    const notifyFailure = useFailureToast();
     const renaming = useStore(connectionsStore, (state) => state.renaming === connection.id);
     const resource = connectionResource(originName(), scope.workspaceId, connection.id);
     const revealed = useShellStore((state) => state.revealing === resource);
@@ -48,7 +52,7 @@ export function ConnectionRow({ connection, scope }: ConnectionRowProps) {
         }
 
         connectionsStore.getState().upsertConnection({ ...connection, name });
-        fireAndForget(renameConnection(scope, connection, name));
+        fireAndForget(renameConnection(scope, connection, name, notifyFailure));
         connectionsStore.getState().setRenaming(null);
 
         return true;
@@ -75,6 +79,7 @@ export function ConnectionRow({ connection, scope }: ConnectionRowProps) {
                 onCommit={commitRename}
                 renaming={renaming}
             />
+            <EntityConflictMark entity={connectionEntity(scope.workspaceId, connection.id)} />
             <RowActions>
                 <ConnectionRowMenu
                     connection={connection}

@@ -1,12 +1,15 @@
 import { access } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 
 import { GitError } from '../git/git-error.js';
 import { run } from '../git/run.js';
 import { commitIn } from './ensure-identity.js';
+import { holdBack, stagedUnder } from './held-back.js';
+import { literally } from './literally.js';
 import { pathParts } from './path-parts.js';
 import { pathsOf } from './paths-of.js';
 import { stageFiles } from './stage-files.js';
+import { trackedUnder } from './tracked-under.js';
 import { withPathspec } from './with-pathspec.js';
 
 /** What git starts its word with when it made a commit: `[branch 1a2b3c4] message`. */
@@ -15,8 +18,8 @@ const SAVED = /^\[/mu;
 /**
  * Saves only the paths a write touched, in one commit. Whatever else the tree holds stays
  * as the user left it: a neighbour being edited must never ride along under another's message.
- * Returns whether a commit was made — a write that changed nothing leaves no commit saying
- * it did.
+ * A file under them that holds the value of a secret is left out, whoever wrote it. Returns
+ * whether a commit was made — a write that changed nothing leaves no commit saying it did.
  *
  * Git takes `.git/index.lock` for it and refuses a second writer that meets it there: the caller
  * runs the writes of one repo one at a time, and a writer of another process is waited for.
@@ -32,9 +35,10 @@ export async function commitPaths(
         await stageFiles(root, part);
     }
 
-    const parts = pathParts([...live, ...(await stagedRemovals(root, paths, live))]);
+    const removed = await stagedRemovals(root, paths, live);
+    const parts = await fitParts(root, [...live, ...removed]);
 
-    if (!(await holdsChanges(root, parts))) {
+    if (parts.length === 0) {
         return false;
     }
 
@@ -47,7 +51,7 @@ export async function commitPaths(
     }
 
     // Another process can have saved the same change between the look above and this commit.
-    if (await holdsChanges(root, parts)) {
+    if ((await stagedUnder(root, parts)).length > 0) {
         throw new GitError('git-failed', said);
     }
 
@@ -66,7 +70,7 @@ async function stagedRemovals(
     const staged = new Set(live);
     const removed: string[] = [];
 
-    for (const part of pathParts(paths.filter((path) => !staged.has(path)))) {
+    for (const part of pathParts(paths.filter((path) => !staged.has(path)).map(literally))) {
         const args = ['diff', '--cached', '--name-only', '--no-renames', '--diff-filter=D', '-z'];
 
         removed.push(...pathsOf(await run([...args, '--', ...part], root)));
@@ -75,15 +79,40 @@ async function stagedRemovals(
     return removed;
 }
 
-/** Whether the index holds something of these paths that the last commit does not. */
-async function holdsChanges(root: string, parts: readonly string[][]): Promise<boolean> {
-    for (const part of parts) {
-        if ((await run(['diff', '--cached', '--name-only', '--', ...part], root)) !== '') {
-            return true;
-        }
+/**
+ * What the commit names: the places with something to save or, when one of the files under them
+ * holds the value of a secret, every other file by its name. None when nothing is to be saved.
+ */
+async function fitParts(root: string, places: readonly string[]): Promise<string[][]> {
+    const named = pathParts(places.map(literally));
+    const staged = await stagedUnder(root, named);
+
+    if (staged.length === 0) {
+        return [];
     }
 
-    return false;
+    const held = await holdBack(root, staged);
+
+    if (held.size === 0) {
+        return pathParts(holding(places, staged).map(literally));
+    }
+
+    return pathParts(staged.filter((path) => !held.has(path)).map(literally));
+}
+
+/**
+ * The places with one of `files` in them: git refuses a whole commit that names any other, as a
+ * folder left empty is.
+ */
+function holding(places: readonly string[], files: readonly string[]): string[] {
+    // Asked only with something to save: the root of the repo always has one of it.
+    const held = new Set<string>(['.']);
+
+    for (const file of files) {
+        addWithFolders(held, file);
+    }
+
+    return places.filter((place) => held.has(placeOf(place)));
 }
 
 /**
@@ -99,17 +128,12 @@ export async function livePaths(root: string, paths: readonly string[]): Promise
     return paths.filter((path, index) => present[index] === true || tracked.has(spelled(path)));
 }
 
-/**
- * The files git holds under these paths and every folder above them. Asked a part of the list at
- * a time: a process for each path would hold the turn of the repo for seconds after a big delete.
- */
+/** The files git holds under these paths and every folder above them. */
 async function trackedPlaces(root: string, paths: readonly string[]): Promise<Set<string>> {
     const places = new Set<string>();
 
-    for (const part of pathParts(paths)) {
-        for (const file of pathsOf(await run(['ls-files', '-z', '--', ...part], root))) {
-            addWithFolders(places, file);
-        }
+    for (const file of await trackedUnder(root, paths)) {
+        addWithFolders(places, file);
     }
 
     return places;
@@ -127,6 +151,11 @@ function addWithFolders(places: Set<string>, file: string): void {
 /** A path as git lists it: forward slashes, whatever the system that wrote it down. */
 function spelled(path: string): string {
     return path.replaceAll('\\', '/');
+}
+
+/** A place as the folders of a file name it: no `./` before it and no slash after, `.` the root. */
+function placeOf(path: string): string {
+    return posix.normalize(spelled(path)).replace(/(?<=.)\/$/u, '');
 }
 
 function onDisk(path: string): Promise<boolean> {

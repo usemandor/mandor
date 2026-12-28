@@ -213,8 +213,8 @@ describe('mandor.response.to', () => {
         ['a word after a measure', 'mandor.response.to.have.responseTime.bellow(9)', 'bellow'],
         [
             'a word after a measure that was called',
-            'mandor.response.to.have.responseTime(5).and.within(1, 9)',
-            'within',
+            'mandor.response.to.have.responseTime(5).and.change(1)',
+            'change',
         ],
     ])('throws on a word it has not, and names it: %s', async (_name, statement, word) => {
         expect(await answerTo(wasm, statement)).toBe(`Error: mandor.response.to has no "${word}"`);

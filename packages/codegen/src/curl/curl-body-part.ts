@@ -19,3 +19,9 @@ export type BodyPart = DataPart | FormPart;
 export function isFormPart(part: BodyPart): part is FormPart {
     return part.kind === 'form' || part.kind === 'form-string';
 }
+
+/**
+ * A file the command names, which curl would read: `field` for one of a form. Its `as` says how
+ * it may be handed back: its bytes where it is sent, or its text, read into the command.
+ */
+export type CurlFile = { field: string | null; path: string; as: 'bytes' | 'text' };

@@ -12,6 +12,14 @@ import type { WorkspaceScope } from './workspace-scope.js';
 /** The list on screen is the one of the open workspace, as it was asked for last. */
 const ask = createLatestWorkspaceRead();
 
+/** The ids of one workspace main is still making or deleting. */
+function onTheirWay(workspaceId: string, kind: 'born' | 'gone'): Set<string> {
+    const { pending } = connectionsStore.getState();
+    const mine = pending.filter((each) => each.workspaceId === workspaceId && each.kind === kind);
+
+    return new Set(mine.map(({ id }) => id));
+}
+
 /**
  * Loads the connections of an opened workspace, replacing the list of the previous one. `shown` is
  * what the window held when the list was asked for: what was written, created or removed since is
@@ -34,12 +42,17 @@ export async function loadConnections(
 
 function showNewer(
     scope: WorkspaceScope,
-    read: readonly Connection[],
+    listed: readonly Connection[],
     shown: readonly Connection[],
 ): void {
     const store = connectionsStore.getState();
     const held = store.connections;
-    const born = held.filter((now) => !holds(shown, now) && !holds(read, now));
+    const coming = onTheirWay(scope.workspaceId, 'born');
+    const going = onTheirWay(scope.workspaceId, 'gone');
+    const read = listed.filter((each) => !going.has(each.id));
+    const born = held.filter(
+        (now) => !holds(read, now) && (!holds(shown, now) || coming.has(now.id)),
+    );
     const kept = read.filter((each) => !holds(shown, each) || holds(held, each));
 
     for (const gone of shown.filter((each) => !holds(read, each) && !holds(born, each))) {

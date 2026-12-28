@@ -12,6 +12,15 @@ export type OpenTarget = {
     groupId?: string;
 };
 
+/** Takes the tab of a connection away, wherever it sits. */
+export function closeConnection(connectionId: string): void {
+    const group = selectGroupOfTab(shellStore.getState(), connectionId);
+
+    if (group !== null) {
+        shellStore.getState().closeTab(group, connectionId);
+    }
+}
+
 /**
  * Shows a connection in the centre. One connection is one resource, so a second tab of it would
  * be the same view twice: the tab that already holds it is focused instead, wherever it sits.

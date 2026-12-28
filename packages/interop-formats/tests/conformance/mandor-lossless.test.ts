@@ -56,6 +56,19 @@ function secretValuePaths(data: WorkspaceData): string[] {
         .map(({ path }) => path);
 }
 
+/**
+ * The paths an older version wrote in the sample of Request, in a form and in a binary body, of a
+ * request and of its examples. No file travels: the own format reads the field and drops them.
+ */
+const OLD_PATHS: Readonly<Partial<Record<WorkspaceKind, readonly string[]>>> = {
+    sync: [
+        'collections[0].folders[0].items[5].body.body.fields[1].value',
+        'collections[0].folders[0].items[6].body.body.file',
+        'collections[0].items[0].body.examples[7].request.body.fields[1].value',
+        'collections[0].items[0].body.examples[8].request.body.file',
+    ],
+};
+
 describe.each(SAMPLES)('the own format of $app', ({ app, data }) => {
     const format = mandorFormatFor(app);
 
@@ -63,10 +76,11 @@ describe.each(SAMPLES)('the own format of $app', ({ app, data }) => {
         expect(variablesOf(data).some(({ variable }) => variable.value === SECRET)).toBe(true);
     });
 
-    it('gives back the workspace it was given, leaf by leaf, but for the value of a secret', async () => {
+    it('gives back the workspace it was given but for secret values and paths of files', async () => {
         const back = await readBack(format, app, data);
+        const lost = [...(OLD_PATHS[app] ?? []), ...secretValuePaths(data)];
 
-        expect(leafDifferences(data, back)).toEqual(secretValuePaths(data));
+        expect(leafDifferences(data, back)).toEqual(lost);
     });
 
     it('gives a secret back with its name and its mark, and no value', async () => {
@@ -85,9 +99,14 @@ describe.each(SAMPLES)('the own format of $app', ({ app, data }) => {
 
         expect(lost).toEqual([
             'docs',
-            ...data.docs.flatMap((_, d) =>
-                ['body', 'name', 'text', 'title'].map((key) => `docs[${String(d)}].${key}`),
-            ),
+            ...data.docs.flatMap((doc, d) => {
+                const keys = ['body', 'name', 'text', 'title'].map(
+                    (key) => `docs[${String(d)}].${key}`,
+                );
+                const filed = doc.folder?.map((_, f) => `docs[${String(d)}].folder[${String(f)}]`);
+
+                return [...keys, ...(filed ?? [])].toSorted();
+            }),
         ]);
     });
 });

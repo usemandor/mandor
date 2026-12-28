@@ -140,25 +140,25 @@ describe('the connections of this app as somewhere an item can go', () => {
 
     /** A new connection is born in the transport asked for and opens its tab, like the sidebar's. */
     it('makes a connection of the transport asked for and opens its tab', async () => {
-        const create = vi
-            .spyOn(asyncBridge.connection, 'create')
-            .mockResolvedValue(
-                success({ ...fakeConnection('gamma', 'New connection'), transport: 'graphql' }),
-            );
+        const create = vi.spyOn(asyncBridge.connection, 'create');
+        const target = await connectionOutbound().createTarget(
+            'graphql',
+            'New connection',
+            () => undefined,
+        );
+        const id = create.mock.calls[0]?.[0].id ?? '';
 
-        expect(
-            await connectionOutbound().createTarget('graphql', 'New connection', () => undefined),
-        ).toEqual({
-            id: 'gamma',
+        expect(target).toEqual({
+            id,
             live: false,
             name: 'New connection',
             transport: 'graphql',
-            url: 'ws://127.0.0.1:8080/gamma',
+            url: '',
         });
         expect(create).toHaveBeenCalledWith(
             expect.objectContaining({ transport: 'graphql', workspaceId: 'events' }),
         );
-        expect(selectGroupOfTab(shellStore.getState(), 'gamma')).not.toBeNull();
+        expect(selectGroupOfTab(shellStore.getState(), id)).not.toBeNull();
     });
 
     /** A sheet hands the item to a connection that has no tab yet. */
@@ -178,6 +178,6 @@ describe('the connections of this app as somewhere an item can go', () => {
         expect(
             await connectionOutbound().createTarget('graphql', 'New connection', notify),
         ).toBeNull();
-        expect(notify).toHaveBeenCalledWith('fs-write');
+        expect(notify).toHaveBeenCalledWith('fs-write', undefined);
     });
 });

@@ -1,6 +1,6 @@
-import { AddIcon } from '@mandor/icons';
+import { AddIcon, HistoryIcon } from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
-import { useDeclaredList } from '@mandor/shell';
+import { openChanges, useDeclaredList } from '@mandor/shell';
 import { Button, PageActions } from '@mandor/ui';
 import { Fragment } from 'react';
 
@@ -22,6 +22,14 @@ export function WorkspaceActions({ canCreate, onNew }: WorkspaceActionsProps) {
 
     return (
         <PageActions>
+            <Button
+                onClick={() => {
+                    openChanges();
+                }}
+            >
+                <HistoryIcon size="sm" />
+                {messages('changes')}
+            </Button>
             {makers.map((action) => (
                 <Fragment key={action.id}>{action.content}</Fragment>
             ))}

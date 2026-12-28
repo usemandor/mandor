@@ -19,6 +19,15 @@ let root: string;
 const SCHEMA =
     '{"properties":{"id":{"type":"number"}},"required":["id"],"additionalProperties":false}';
 
+/** A loop through a `$id` read against another is not seen before the checker runs out of stack. */
+const NEVER_ENDS = JSON.stringify({
+    $ref: 'https://example.com/dir/a',
+    $defs: {
+        a: { $id: 'https://example.com/dir/a', $ref: 'b' },
+        b: { $id: 'https://example.com/dir/b', $ref: 'a' },
+    },
+});
+
 /** The socket opened against the environment `local`, with its secrets on. */
 const LOCAL = { environmentId: 'local', secretsOff: null } as const;
 
@@ -98,6 +107,16 @@ describe('a send of a message', () => {
     ])('marks nothing when it cannot judge $template against $schema', async (written) => {
         const sent = await resolveWsSend(place(), sendOf(written), LOCAL);
 
+        expect(sent.schemaUnmet).toBeUndefined();
+    });
+
+    it.each([
+        ['nests too deep', '{"type":"array"}', `${'['.repeat(101)}${']'.repeat(101)}`],
+        ['the checker fails on', NEVER_ENDS, '{}'],
+    ])('says a message that %s was not checked', async (_, schema, template) => {
+        const sent = await resolveWsSend(place(), sendOf({ schema, template }), LOCAL);
+
+        expect(sent.schemaUnchecked).toBe(true);
         expect(sent.schemaUnmet).toBeUndefined();
     });
 

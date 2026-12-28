@@ -46,13 +46,14 @@ describe('the entry that makes a collection', () => {
         fireEvent.click(screen.getByRole('button', { name: 'New collection' }));
 
         await waitFor(() => {
-            expect(collectionStore.getState().renaming).toBe('new-collection');
+            expect(create).toHaveBeenCalledWith({
+                workspaceId: 'events',
+                parent: '',
+                id: expect.any(String) as string,
+                name: 'New collection',
+            });
         });
-        expect(create).toHaveBeenCalledWith({
-            workspaceId: 'events',
-            parent: '',
-            name: 'New collection',
-        });
+        expect(collectionStore.getState().renaming).toBe(create.mock.calls[0]?.[0].id);
     });
 
     it('waits for a workspace before it can be used', () => {

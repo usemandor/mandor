@@ -1,3 +1,6 @@
+// eslint-disable-next-line no-restricted-imports -- the test takes the engine away to see the program bring it
+import { setFlagsFromString } from 'node:v8';
+
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import manifest from '../../package.json' with { type: 'json' };
@@ -47,6 +50,21 @@ describe('the program', () => {
         await expect(import('../../src/mandor.js')).rejects.toThrow('exit 0');
         expect(written.join('')).toBe(`${manifest.version}\n`);
         expect(process.listenerCount('SIGINT')).toBe(listeners);
+    });
+
+    /** A pattern of a schema someone else wrote is judged, and never for ever. */
+    it('turns on the linear regex engine before it runs anything', async () => {
+        vi.resetModules();
+        vi.spyOn(process.stdout, 'write').mockImplementation(keptWrite([]));
+        vi.spyOn(process, 'exit').mockImplementation((code) => {
+            throw new Error(`exit ${String(code)}`);
+        });
+        process.argv = [ARGV[0] ?? 'node', 'mandor', '--version'];
+        setFlagsFromString('--no-enable-experimental-regexp-engine');
+
+        expect(() => new RegExp('only-the-linear-engine', 'l')).toThrow(SyntaxError);
+        await expect(import('../../src/mandor.js')).rejects.toThrow('exit 0');
+        expect(new RegExp('only-the-linear-engine', 'l').flags).toBe('l');
     });
 
     /** A reader that leaves early, as `mandor ls | head -1` does, closes the pipe: no crash. */

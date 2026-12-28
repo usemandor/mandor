@@ -16,6 +16,7 @@ import {
     type HandlerIpc,
     nameOnDisk,
     rememberText,
+    directlyIn,
     reportUnreadable,
     reshapeRepo,
     rootedHandler,
@@ -57,7 +58,7 @@ export function registerConnectionHandlers(ipc: HandlerIpc, reporting: Unreadabl
 
 const createChannel = rootedHandler(
     connectionCreateRequestSchema,
-    (root, { workspaceId, name, url, transport, headers }) =>
+    (root, { workspaceId, name, url, transport, headers, id = newId() }) =>
         reshapeRepo(
             {
                 root,
@@ -66,7 +67,7 @@ const createChannel = rootedHandler(
             },
             () =>
                 writeConnection(root, workspaceId, {
-                    id: newId(),
+                    id,
                     name,
                     url,
                     ...(transport === undefined ? {} : { transport }),
@@ -79,7 +80,7 @@ function listChannel({ notices, logger }: UnreadableDeps) {
     return rootedHandler(connectionListRequestSchema, async (root, { workspaceId }) => {
         const { connections, warnings } = await readConnections(root, workspaceId);
 
-        reportUnreadable(notices, logger, warnings, connectionsDir(root, workspaceId));
+        reportUnreadable(notices, logger, warnings, directlyIn(connectionsDir(root, workspaceId)));
 
         for (const { id } of connections) {
             const text = await readTextOrNull(connectionFile(root, workspaceId, id));
@@ -142,13 +143,14 @@ const deleteChannel = rootedHandler(
     async (root, { workspaceId, connectionId }): Promise<Empty> => {
         const path = placeOf(root, workspaceId, connectionId);
 
-        await reshapeRepo(
-            {
-                root,
-                paths: [path],
-                change: { kind: 'delete-connection', name: await nameOnDisk(root, path) },
-            },
-            () => dropConnection(root, workspaceId, connectionId),
+        // Read in its turn: a change asked after this one must not take a turn ahead of it.
+        const change = async (): Promise<RepoChange> => ({
+            kind: 'delete-connection',
+            name: await nameOnDisk(root, path),
+        });
+
+        await reshapeRepo({ root, paths: [path], change }, () =>
+            dropConnection(root, workspaceId, connectionId),
         );
 
         return {};

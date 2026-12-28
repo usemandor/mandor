@@ -21,6 +21,16 @@ describe('how a field line holds a text longer than its box', () => {
         expect(rule).toMatch(/overflow:\s*hidden/);
     });
 
+    /** The line around a variable is drawn past the text: clipped at the text, it would be cut off. */
+    it('leaves room for the line around a variable without growing', async () => {
+        const css = await cssOf('runtime.css');
+        const field = declarationsFor(css, "[data-part='editable']");
+
+        expect(declarationsFor(css, "[data-part='variable-token']")).toMatch(/border:\s*1px/);
+        expect(field).toMatch(/padding-block:\s*1px/);
+        expect(field).toMatch(/margin-block:\s*-1px/);
+    });
+
     it('ends a placeholder that does not fit in an ellipsis, never cut mid-letter', async () => {
         const rule = declarationsFor(
             await cssOf('runtime.css'),

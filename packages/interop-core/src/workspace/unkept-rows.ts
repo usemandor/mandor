@@ -11,9 +11,10 @@ const lineSchema = z
         required: z.boolean().optional().catch(undefined),
         schema: z.string().default('').catch(''),
         kind: z.string().optional().catch(undefined),
+        contentType: z.string().default('').catch(''),
         explode: z.boolean().optional().catch(undefined),
     })
-    .catch({ key: '', value: '', enabled: true, description: '', schema: '' });
+    .catch({ key: '', value: '', enabled: true, description: '', schema: '', contentType: '' });
 
 const linesSchema = z.array(lineSchema).default([]).catch([]);
 

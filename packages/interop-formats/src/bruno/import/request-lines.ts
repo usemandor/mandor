@@ -9,6 +9,7 @@ export function linesOf(rows: readonly BrunoRow[]): RequestLine[] {
         key: row.name,
         value: row.value,
         enabled: !row.disabled,
+        ...(row.bare === true ? { bare: true } : {}),
         ...optionalField('description', row.description),
     }));
 }

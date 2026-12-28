@@ -1,11 +1,13 @@
 import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { conflictId, listConflicts } from '@mandor/store-fs';
+import { readParts, readClash } from '@mandor/merge';
+import { conflictId, listConflicts, everyTurnOver } from '@mandor/store-fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { clashOfRecord } from '../../src/conflict/clash-of-record.js';
 import { ConflictOpenError } from '../../src/conflict/conflict-open-error.js';
-import { keepMine, resolveConflict } from '../../src/conflict/resolve-conflict.js';
+import { resolveConflict } from '../../src/conflict/resolve-conflict.js';
 import { flushCommits } from '../../src/repo/commit-scheduler.js';
 import { onConflictsChanged } from '../../src/repo/conflict-events.js';
 import { guardedWrite } from '../../src/repo/guarded-write.js';
@@ -34,17 +36,22 @@ vi.mock('../../src/origin/origin-runtime.js', () => ({ announceImport, requestSy
 
 let machines: TwoMachines;
 
+/** Each side names a key of its own in the body, so there both can be kept. */
+function bodyNaming(user: string): string[] {
+    return ['{', `  "${user}": true,`, '  "pass": "b",', '  "x": 1', '}'];
+}
+
+const MINE = clashedRequest({ accept: 'text/html', content: bodyNaming('ana') });
+const THEIRS = clashedRequest({ accept: 'text/csv', content: bodyNaming('bea') });
+
 // Every test starts from the same two edits; only the merge, which leaves state in memory for
 // the copy it ran on, is done per test.
 const seeded = machinesOf({ ...SEED, [ITEM]: clashedRequest({}) }, (built) =>
-    diverged(
-        built,
-        { [ITEM]: clashedRequest({ accept: 'text/html', user: 'ana' }) },
-        { [ITEM]: clashedRequest({ accept: 'text/csv', user: 'bea' }) },
-    ),
+    diverged(built, { [ITEM]: MINE }, { [ITEM]: THEIRS }),
 );
 
 afterEach(async () => {
+    await everyTurnOver();
     forgetTexts(machines.mine.root);
     vi.unstubAllEnvs();
     announceImport.mockClear();
@@ -78,10 +85,7 @@ function stepOf(): ReturnType<typeof syncStep> {
     return syncStep(origin, deps);
 }
 
-const ANSWERS = {
-    'headers/Accept#1': { pick: 'theirs' },
-    'body/content': { text: '{ "user": "both" }\n' },
-} as const;
+const ANSWERS = { 'headers/Accept#1': 'theirs', 'body/content#0': 'both' } as const;
 
 describe('resolving a clash with the answers of a person (resolve-conflict)', () => {
     it('writes the answers, drops the record, commits in the act and lets the sync go on', async () => {
@@ -93,7 +97,7 @@ describe('resolving a clash with the answers of a person (resolve-conflict)', ()
         stop();
 
         expect(await textOf(ITEM)).toContain('value: text/csv');
-        expect(await textOf(ITEM)).toContain('{ "user": "both" }');
+        expect(await textOf(ITEM)).toMatch(/"ana": true,\s+"bea": true,/u);
         expect((await listConflicts(machines.mine.root)).conflicts).toEqual([]);
         expect(await pending(machines.mine.root)).toBe('');
         expect(changed).toEqual([machines.mine.root]);
@@ -113,11 +117,33 @@ describe('resolving a clash with the answers of a person (resolve-conflict)', ()
         ]);
     });
 
+    /** The page shows this reading as «Result»: the file has to come out line for line as it. */
+    it.each([
+        { 'headers/Accept#1': 'ours', 'body/content#0': 'ours' },
+        { 'headers/Accept#1': 'theirs', 'body/content#0': 'theirs' },
+        ANSWERS,
+    ] as const)('leaves on disk what the reading with those picks showed: %o', async (picks) => {
+        const id = await clashed();
+        const { root } = machines.mine;
+        const [kept] = (await listConflicts(root)).conflicts;
+        const shown =
+            kept &&
+            (await clashOfRecord(root, kept.record, (sides) => readClash(sides, picks)))?.reading
+                .result;
+
+        await answer(id, picks);
+
+        const written = readParts(ITEM, await textOf(ITEM));
+
+        // The name heads the page instead of being a part of it.
+        expect(shown).toEqual(written.filter((part) => part.name !== 'name'));
+    });
+
     it('refuses while a question has no answer, and changes nothing', async () => {
         const id = await clashed();
         const before = await textOf(ITEM);
 
-        await expect(answer(id, { 'headers/Accept#1': { pick: 'theirs' } })).rejects.toBeInstanceOf(
+        await expect(answer(id, { 'headers/Accept#1': 'theirs' })).rejects.toBeInstanceOf(
             ConflictOpenError,
         );
 
@@ -163,13 +189,13 @@ describe('resolving a clash with the answers of a person (resolve-conflict)', ()
 
         const again: Record<string, string> = {
             ...seen,
-            'body/content': (await stampsOf(root, id))['body/content'] ?? '',
+            'body/content#0': (await stampsOf(root, id))['body/content#0'] ?? '',
         };
 
         await resolveConflict(root, id, ANSWERS, again);
 
         expect(again['headers/Accept#1']).toBe(seen['headers/Accept#1']);
-        expect(await textOf(ITEM)).toContain('{ "user": "both" }');
+        expect(await textOf(ITEM)).toContain('"eva": true,');
     });
 
     /** Read as gone, a file that cannot be read now would be written over or deleted. */
@@ -198,12 +224,11 @@ describe('resolving a clash with the answers of a person (resolve-conflict)', ()
 
     it('only drops the record of a clash whose questions were answered by hand', async () => {
         const id = await clashed();
-        const theirs = clashedRequest({ accept: 'text/csv', user: 'bea' });
 
-        await writeFile(join(machines.mine.root, ITEM), theirs, 'utf8');
+        await writeFile(join(machines.mine.root, ITEM), THEIRS, 'utf8');
         await answer(id, {});
 
-        expect(await textOf(ITEM)).toBe(theirs);
+        expect(await textOf(ITEM)).toBe(THEIRS);
         expect((await listConflicts(machines.mine.root)).conflicts).toEqual([]);
         expect(requestSync).toHaveBeenCalledTimes(1);
     });
@@ -241,34 +266,5 @@ describe('the window after a clash is resolved', () => {
 
         expect(await textOf(ITEM)).toContain('value: text/csv');
         expect(await textOf(ITEM)).toContain('name: Login nuevo');
-    });
-});
-
-describe('keeping this copy as it is (keep-mine)', () => {
-    it('leaves the file, drops the record and lets the sync go on', async () => {
-        const id = await clashed();
-        const before = await textOf(ITEM);
-
-        await keepMine(machines.mine.root, id);
-
-        expect(await textOf(ITEM)).toBe(before);
-        expect((await listConflicts(machines.mine.root)).conflicts).toEqual([]);
-        expect(requestSync).toHaveBeenCalledTimes(1);
-    });
-
-    it('sends the merge once the clash is closed', async () => {
-        const id = await clashed();
-
-        await expect(stepOf()).resolves.toBe('conflict');
-        await keepMine(machines.mine.root, id);
-        await expect(stepOf()).resolves.toBe('clean');
-
-        expect((await bareLog(machines.bare))[0]).toBe('merge changes of Team');
-    });
-
-    it('refuses an id the repo keeps no clash of', async () => {
-        await clashed();
-
-        await expect(keepMine(machines.mine.root, 'nothing')).rejects.toThrow();
     });
 });

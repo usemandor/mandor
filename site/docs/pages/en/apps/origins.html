@@ -229,7 +229,9 @@ description: Keep workspaces on your computer or share them through an address. 
         <tr>
             <td><strong>Empty</strong></td>
             <td>
-                Removes every workspace in it. The origin stays in the list. It cannot be undone.
+                Removes every workspace in it and its global variables. The origin stays in the
+                list. You can restore them from <strong>Changes</strong>; the value of a secret does
+                not come back with them.
             </td>
         </tr>
         <tr>
@@ -243,7 +245,10 @@ description: Keep workspaces on your computer or share them through an address. 
 
 <aside class="warning">
     <strong>Warning</strong>
-    <p>Emptying a shared origin removes its workspaces for everyone once it syncs.</p>
+    <p>
+        Emptying a shared origin removes its workspaces and global variables for everyone once it
+        syncs.
+    </p>
 </aside>
 
 <h2 id="next">Next step</h2>

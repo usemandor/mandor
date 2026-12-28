@@ -61,6 +61,13 @@ description: The MCP tools an agent uses to see origins and workspaces, add one,
     <code>url</code>; an added one has the address of its repository.
 </p>
 
+<p>
+    A server started with <code>--repo</code> lists those folders instead, each with
+    <code>"kind": "folder"</code> and its <code>folder</code>. Wherever a tool asks for an
+    <code>origin</code> there, the folder as written and the name in its <code>mandor.yaml</code>,
+    the one <code>mandor init</code> gave it, both name it.
+</p>
+
 <!-- tool:list_origins -->
 
 <h3 id="list_origins-example">Example</h3>
@@ -138,6 +145,108 @@ description: The MCP tools an agent uses to see origins and workspaces, add one,
         </tbody>
     </table>
 </div>
+
+<h2 id="list_changes">list_changes</h2>
+
+<p>
+    Each origin keeps its history. Use it to know what changed, who and when, or to find what was
+    deleted.
+</p>
+
+<!-- tool:list_changes -->
+
+<h3 id="list_changes-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>list_changes</code></figcaption>
+    <pre><code class="language-json">{"app":"request","origin":"Team","show":"deleted"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "changes": [
+    {
+      "id": "9f2c1ab4",
+      "title": "Delete workspace Shop",
+      "author": "Ana",
+      "at": "2026-12-27T15:04:05+00:00",
+      "unsynced": true
+    }
+  ],
+  "next": null,
+  "pending": 1
+}</code></pre>
+</figure>
+
+<h2 id="get_change">get_change</h2>
+
+<p>One change in detail. Pass <code>file</code> to read one file before and after.</p>
+
+<!-- tool:get_change -->
+
+<h3 id="get_change-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>get_change</code></figcaption>
+    <pre><code class="language-json">{"app":"request","origin":"Team","change":"9f2c1ab4"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "9f2c1ab4",
+  "title": "Delete item Create order",
+  "files": [
+    {"file":0,"kind":"request","mark":"deleted","name":"Create order","added":0,"removed":12}
+  ]
+}</code></pre>
+</figure>
+
+<h2 id="restore_change">restore_change</h2>
+
+<p>
+    Takes a change back without rewriting history: what is restored is a new change. What holds the
+    same place or name today is not written over; <code>rename</code> brings under a free name what
+    would clash. A copy of an environment whose secret values cannot be taken out of it stays out,
+    and <code>left</code> names it.
+</p>
+
+<!-- tool:restore_change -->
+
+<h3 id="restore_change-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>restore_change</code></figcaption>
+    <pre><code class="language-json">{"app":"request","origin":"Team","change":"9f2c1ab4"}</code></pre>
+    <pre class="output"><code class="language-json">{"status":"done","committed":true}</code></pre>
+</figure>
+
+<h2 id="empty_origin">empty_origin</h2>
+
+<p>
+    Leaves an origin with no workspace and no global variable. It asks for the name of the origin
+    again, and <code>restore_change</code> on that change brings them back.
+</p>
+
+<!-- tool:empty_origin -->
+
+<h3 id="empty_origin-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>empty_origin</code></figcaption>
+    <pre><code class="language-json">{"app":"request","origin":"Team","confirm":"Team"}</code></pre>
+    <pre class="output"><code class="language-json">{"emptied":"Team","committed":true}</code></pre>
+</figure>
+
+<h2 id="remove_origin">remove_origin</h2>
+
+<p>
+    Takes an origin off the app. What exists only on this machine would be lost, so the tool refuses
+    and says how much it is.
+</p>
+
+<!-- tool:remove_origin -->
+
+<h3 id="remove_origin-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>remove_origin</code></figcaption>
+    <pre><code class="language-json">{"app":"request","origin":"Team"}</code></pre>
+    <pre class="output"><code class="language-json">{"removed":"Team"}</code></pre>
+</figure>
 
 <h2 id="create_workspace">create_workspace</h2>
 

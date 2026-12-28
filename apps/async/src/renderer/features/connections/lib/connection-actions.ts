@@ -78,6 +78,7 @@ export function connectionActions(input: ConnectionActionsInput): {
             }),
             expectAck: input.composerEvent?.expectAck,
             payloadType: input.payloadType,
+            binaryEncoding: input.composerEvent?.binaryEncoding,
             schema: schemaToCheck(input),
             scope: input.scope,
         });

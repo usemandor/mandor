@@ -38,9 +38,8 @@ description: Corre una colección, carpeta o request de Mandor Request desde una
 </figure>
 <p>
     Pon entre comillas una dirección con espacios. Un nombre conserva su propio <code>/</code>, como
-    en <code>"Payments/Orders/GET /orders/{id}"</code>. Un workspace solo no basta: nombra dentro de
-    él una colección, carpeta o request. Si dos cosas comparten nombre, usa <code>--id</code> con el
-    id de <code>ls</code>.
+    en <code>"Payments/Orders/GET /orders/{id}"</code>. Un workspace nombrado solo corre todas sus
+    colecciones. Si dos cosas comparten nombre, usa <code>--id</code> con el id de <code>ls</code>.
 </p>
 
 <h2 id="run">Corre una colección</h2>
@@ -52,12 +51,12 @@ description: Corre una colección, carpeta o request de Mandor Request desde una
     <pre><code class="language-bash">mandor run "Payments/Orders" --env Local --var token=demo-token</code></pre>
     <pre class="output"><code>Payments  environment Local · 3 requests
 
-✓ GET     Orders › List orders  200 OK  114 ms
+✓ GET     Orders › List orders  200 OK  114 ms, server 91 ms
     ✓ answers 200
     ✓ lists orders
-✓ POST    Orders › Create order  201 Created  19 ms
+✓ POST    Orders › Create order  201 Created  19 ms, server 15 ms
     ✓ creates the order
-○ GET     Orders › Get order  200 OK  9 ms
+○ GET     Orders › Get order  200 OK  9 ms, server 7 ms
 
   Requests  3 passed  0 failed  3 total
      Tests  3 passed  0 failed  3 total
@@ -76,13 +75,13 @@ description: Corre una colección, carpeta o request de Mandor Request desde una
     <pre><code class="language-bash">mandor run "Payments/Orders" --env Local</code></pre>
     <pre class="output"><code>Payments  environment Local · 3 requests
 
-✓ GET     Orders › List orders  200 OK  114 ms
+✓ GET     Orders › List orders  200 OK  114 ms, server 91 ms
     ✓ answers 200
     ✓ lists orders
-✗ POST    Orders › Create order  401 Unauthorized  20 ms
+✗ POST    Orders › Create order  401 Unauthorized  20 ms, server 16 ms
     ✗ creates the order
       AssertionError: expected 401 to equal 201
-○ GET     Orders › Get order  200 OK  10 ms
+○ GET     Orders › Get order  200 OK  10 ms, server 8 ms
 
 Failures
 
@@ -99,6 +98,13 @@ Failures
 ✗ Failed</code></pre>
 </figure>
 
+<p>
+    Cada línea dice el tiempo del request y, aparte, el del servidor. Una redirección se dice debajo
+    de su request, con el status y el método con el que siguió. Una causa que comparten varios
+    requests, como una variable que ningún entorno define, se escribe una vez y se cuenta en los
+    fallos.
+</p>
+
 <h2 id="secrets">Pasa secretos por el entorno del proceso</h2>
 <p>
     Una variable también puede venir de <code>MANDOR_VAR_&lt;NAME&gt;</code>: el nombre en
@@ -113,16 +119,22 @@ Failures
     <pre><code class="language-bash">MANDOR_VAR_TOKEN=demo-token mandor run "Payments/Orders" --env Local</code></pre>
 </figure>
 
+<p>
+    Lo que nada define sale como está escrito, y el reporte dice cuál bajo el request:
+    <code>undefined variables: org, :orderId</code>. Un secreto sin valor se dice aparte, como
+    <code>secrets withheld</code>.
+</p>
+
 <h2 id="part">Corre una parte de la colección</h2>
 <p>Da una dirección más larga, o filtra por etiquetas:</p>
 <figure class="example">
     <pre><code class="language-bash">mandor run "Payments/Orders" --env Local --tags smoke</code></pre>
     <pre class="output"><code>Payments  environment Local · 2 requests
 
-✓ GET     Orders › List orders  200 OK  124 ms
+✓ GET     Orders › List orders  200 OK  124 ms, server 99 ms
     ✓ answers 200
     ✓ lists orders
-○ GET     Orders › Get order  200 OK  10 ms
+○ GET     Orders › Get order  200 OK  10 ms, server 8 ms
 
   Requests  2 passed  0 failed  2 total
      Tests  2 passed  0 failed  2 total
@@ -140,20 +152,25 @@ Failures
 <h2 id="strict">Falla lo que ningún test comprobó</h2>
 <p>
     Por defecto solo hacen fallar la corrida un test fallido o un request que no se pudo enviar. Con
-    <code>--strict</code> fallan además un request que ningún test comprobó y que responde 400 o
-    más, o con errores de GraphQL; y cualquier request cuya respuesta
-    <a href="{{docs}}cli/tests-contract.html#contract">difiere de su ejemplo</a>.
+    <code>--strict</code> fallan además: un request que ningún test comprobó y que responde 400 o
+    más, o con errores de GraphQL; una respuesta que
+    <a href="{{docs}}cli/tests-contract.html#contract">difiere de su ejemplo</a>
+    (<code>contract</code>); una que tenía schema y no se juzgó (<code>contract-unchecked</code>);
+    un status sin ejemplo cuando otros del request sí tienen schema
+    (<code>contract-undocumented</code>); y un 2xx a un body que <code>bodySchema</code> rechaza
+    (<code>contract-sent-body</code>). Un request que no documenta nada, un ejemplo sin schema y un
+    header que falta no hacen fallar nada.
 </p>
 <figure class="example">
     <pre><code class="language-bash">mandor run "Payments/Orders" --env Local --strict --var orderId=ord_9999 --var token=demo-token</code></pre>
     <pre class="output"><code>Payments  environment Local · 3 requests
 
-✓ GET     Orders › List orders  200 OK  127 ms
+✓ GET     Orders › List orders  200 OK  127 ms, server 102 ms
     ✓ answers 200
     ✓ lists orders
-✓ POST    Orders › Create order  201 Created  24 ms
+✓ POST    Orders › Create order  201 Created  24 ms, server 19 ms
     ✓ creates the order
-✗ GET     Orders › Get order  404 Not Found  10 ms
+✗ GET     Orders › Get order  404 Not Found  10 ms, server 8 ms
     HTTP 404, no test checked it
 
 Failures
@@ -196,12 +213,12 @@ mandor run "Payments/Orders" --repo . --env Local --reporter junit --out reports
     <pre class="output"><code>Payments  environment Local · 1 request
 
 ✗ GET     Orders › List orders  —  36 ms
-    request-tls: self-signed certificate; if the root CA is installed locally, try running Node.js with --use-system-ca
+    network-tls-authority: no trusted authority signed the server certificate, add its authority in Settings or with --cacert: self-signed certificate
 
 Failures
 
 ✗ GET     Orders › List orders
-    request-tls: self-signed certificate; if the root CA is installed locally, try running Node.js with --use-system-ca
+    network-tls-authority: no trusted authority signed the server certificate, add its authority in Settings or with --cacert: self-signed certificate
 
   Requests  0 passed  1 failed  1 total
      Tests  0 passed  0 failed  0 total
@@ -213,7 +230,7 @@ Failures
     <pre><code class="language-bash">mandor run "Payments/Orders/List orders" --env Local --var baseUrl=https://127.0.0.1:4012 --cacert ca.pem</code></pre>
     <pre class="output"><code>Payments  environment Local · 1 request
 
-✓ GET     Orders › List orders  200 OK  187 ms
+✓ GET     Orders › List orders  200 OK  187 ms, server 150 ms
     ✓ answers 200
     ✓ lists orders
 

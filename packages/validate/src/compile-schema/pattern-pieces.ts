@@ -1,0 +1,25 @@
+/**
+ * The pieces of a pattern, one at a time: an escape, a whole class, the opening of a group, a
+ * closing, a bar, a quantifier with its lazy mark, or one character. The classes come whole so
+ * that what is written inside one says nothing about groups.
+ */
+export const PIECES =
+    /\\k<|\\[1-9]|\\[^]|\[(?:\\[^]|[^\]\\])*\]|\(\?[=!]|\((?:\?(?:<[=!]|<[^>]*>|:))?|\)|\||\{\d+(?:,\d*)?\}\??|[*+]\??|\?\??|[^]/g;
+
+export type Piece =
+    'backreference' | 'lookahead' | 'open' | 'close' | 'bar' | 'many' | 'optional' | 'atom';
+
+/** The first kind whose test the piece passes; anything else is one atom. */
+const KIND_OF_PIECE: readonly [RegExp, Piece][] = [
+    [/^\\(?:k<|[1-9])/, 'backreference'],
+    [/^\(\?[=!]/, 'lookahead'],
+    [/^\(/, 'open'],
+    [/^\)$/, 'close'],
+    [/^\|$/, 'bar'],
+    [/^(?:[*+]|\{\d)/, 'many'],
+    [/^\?/, 'optional'],
+];
+
+export function kindOf(piece: string): Piece {
+    return KIND_OF_PIECE.find(([test]) => test.test(piece))?.[1] ?? 'atom';
+}

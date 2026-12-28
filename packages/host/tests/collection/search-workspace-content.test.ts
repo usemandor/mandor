@@ -51,6 +51,14 @@ describe('searching the content of a workspace', () => {
         expect(hits).toHaveLength(2);
     });
 
+    it('names a doc inside a folder by its file, the way every link does', async () => {
+        await write('docs/guias/api/deep.md', 'token\n');
+
+        await expect(search('token')).resolves.toMatchObject({
+            hits: [{ line: 1, resource: 'mandor://local/api/doc/deep.md', source: 'doc' }],
+        });
+    });
+
     /** The editor opens a doc on its body, so a line number counts from there and not from the title. */
     it('counts the lines of a doc from its body, and never finds the title it keeps in front', async () => {
         await write(

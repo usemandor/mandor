@@ -15,6 +15,7 @@
         "@jitl/quickjs-singlefile-cjs-release-sync": "0.32.0",
         "@mandor/schema": "0.0.0",
         "@mandor/validate": "0.0.0",
+        "@mandor/vars": "0.0.0",
         "acorn": "8.19.2",
         "acorn-walk": "8.3.5",
         "magic-string": "1.4.5",

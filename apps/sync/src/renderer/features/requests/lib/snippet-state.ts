@@ -1,4 +1,4 @@
-import type { ErrorCode } from '@mandor/ipc';
+import type { CodegenSnippet, ErrorCode } from '@mandor/ipc';
 
 import type { SnippetState } from '../hooks/useRequestSnippet.js';
 
@@ -18,4 +18,13 @@ export function snippetLeftOutFile(snippet: SnippetState | null): string | null 
     }
 
     return snippet.leftOutFile;
+}
+
+/** The auth the code could not carry, said under it; nothing until the code is there. */
+export function snippetLeftOutAuth(snippet: SnippetState | null): CodegenSnippet['leftOutAuth'] {
+    if (snippet?.state !== 'ready') {
+        return null;
+    }
+
+    return snippet.leftOutAuth;
 }

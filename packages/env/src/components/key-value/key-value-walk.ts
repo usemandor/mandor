@@ -1,5 +1,7 @@
-import { caretOffsetIn, holdText, placeCaretAt, restoreHeldText } from '@mandor/ui';
+import { caretOffsetIn, holdText, isEscapeSpent, placeCaretAt, restoreHeldText } from '@mandor/ui';
 import type { KeyboardEvent } from 'react';
+
+import { hasLineBeyond } from './caret-line.js';
 
 /** The editable line a cell holds; every cell of this table edits in place. */
 function editableOf(cell: HTMLElement | null | undefined): HTMLElement | null {
@@ -110,9 +112,18 @@ function walkColumns(cell: HTMLElement, step: number): void {
     }
 }
 
-/** Across the rows the browser would scroll the page, so the walk keeps the key. */
+/**
+ * Across the rows the browser would scroll the page, so the walk keeps the key; inside a cell open
+ * over several lines the key is the caret's until its first or last one.
+ */
 function rowsBy(step: number): (walk: Walk) => void {
     return (walk) => {
+        const line = editableOf(walk.cell);
+
+        if (line !== null && hasLineBeyond(line, step)) {
+            return;
+        }
+
         walk.event.preventDefault();
         walkRows(walk, step);
     };
@@ -143,18 +154,43 @@ function writableColumns(row: HTMLElement | null): string[] {
     );
 }
 
-/** The cell the tabulator lands on: the one after, or the one before with Shift. */
+/** Where the tabulator stops in a cell: its line, and the list beside it when it has one. */
+function stopsOf(cell: HTMLElement): HTMLElement[] {
+    const stops = [
+        editableOf(cell),
+        cell.querySelector<HTMLElement>('[data-part="select-trigger"]'),
+    ];
+
+    return stops.filter((stop) => stop !== null);
+}
+
+/** A line takes the caret at its end; anything else takes the focus. */
+function focusStop(stop: HTMLElement): void {
+    stop.focus();
+
+    if (stop.dataset['part'] === 'editable') {
+        placeCaretAt(stop, stop.textContent.length);
+    }
+}
+
+/** The stop of the table a step away from the line of `cell`. */
+function stopBeside(cell: HTMLElement, step: number): HTMLElement | undefined {
+    const strip = cell.closest<HTMLElement>('[data-part="key-value-rows"]');
+    const stops = Array.from(
+        strip?.querySelectorAll<HTMLElement>('[data-kv-row] [data-kv-cell]') ?? [],
+    ).flatMap(stopsOf);
+
+    return stops[stops.indexOf(editableOf(cell) ?? cell) + step];
+}
+
+/** The stop the tabulator lands on: the one after, or the one before with Shift. */
 function tab({ cell, event, reach }: Walk): void {
     const step = event.shiftKey ? -1 : 1;
-    const strip = cell.closest<HTMLElement>('[data-part="key-value-rows"]');
-    const cells = Array.from(
-        strip?.querySelectorAll<HTMLElement>('[data-kv-row] [data-kv-cell]') ?? [],
-    ).filter((each) => editableOf(each) !== null);
-    const next = cells[cells.indexOf(cell) + step];
+    const next = stopBeside(cell, step);
 
     if (next !== undefined) {
         event.preventDefault();
-        focusCellOf(next);
+        focusStop(next);
 
         return;
     }
@@ -170,9 +206,12 @@ function tab({ cell, event, reach }: Walk): void {
     }
 }
 
-/** What the reader wrote since starting on the line goes, and the line stays. */
+/**
+ * What the reader wrote since starting on the line goes, and the line stays; an Escape that
+ * already closed a panel hanging over the line costs it nothing.
+ */
 function escape({ event }: Walk): void {
-    if (restoreHeldText(event.currentTarget)) {
+    if (!isEscapeSpent(event.nativeEvent) && restoreHeldText(event.currentTarget)) {
         event.preventDefault();
     }
 }

@@ -10,6 +10,8 @@
         "typecheck": "tsc --noEmit -p tsconfig.json"
     },
     "dependencies": {
+        "@mandor/schema": "0.0.0",
+        "@mandor/validate": "0.0.0",
         "node-diff3": "4.0.0",
         "yaml": "2.9.1"
     },

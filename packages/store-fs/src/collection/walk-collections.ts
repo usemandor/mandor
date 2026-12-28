@@ -3,18 +3,20 @@ import {
     type CollectionItem,
     type FolderSettings,
     parseCollectionItem,
+    parseCollectionsFile,
+    parseFolderSettings,
     reconciledOrder,
 } from '@mandor/schema';
 
+import { fileStampOf } from '../disk/file-stamp.js';
 import type { LoadWarning } from '../disk/load-warning.js';
 import { nameOfYaml } from '../disk/name-of-yaml.js';
-import { readDocument } from '../disk/read-document.js';
+import { parsedRead } from '../disk/read-document.js';
 import { readTextOrNull } from '../disk/read-text.js';
 import { collectionEntries } from './collection-entries.js';
-import { type CollectionLevel, levelOf } from './collection-level.js';
-import { collectionDir, folderDir, itemFile } from './collection-path.js';
-import { readCollectionsFile } from './read-collections-file.js';
-import { emptyFolderSettings, readFolderFile } from './read-folder-settings.js';
+import { type CollectionLevel, levelFile, levelOf } from './collection-level.js';
+import { collectionDir, collectionsFile, folderDir, itemFile } from './collection-path.js';
+import { emptyFolderSettings } from './read-folder-settings.js';
 
 /** A collection or a folder as the walk meets it. */
 export type WalkedLevel = {
@@ -25,9 +27,21 @@ export type WalkedLevel = {
     settings: FolderSettings;
 };
 
+/** What was made of items before, by their files: those are not read or parsed again. */
+export type KeptMakes<T> = {
+    /** What was made of a file whose stamp says it was not written since: it is not even read. */
+    unwritten: (path: string, stamp: string) => T | undefined;
+    /** Holds on to the stamp of a file just listed, once it can tell the next write apart. */
+    trust: (path: string, stamp: string) => void;
+    of: (path: string, text: string) => T | undefined;
+    /** Answers what is to be held of what was just made. */
+    keep: (path: string, text: string, made: T) => T;
+};
+
 /** What a walk makes of each thing it meets. What it makes `null` of is held by nobody. */
 export type WalkMakers<T> = {
     item: (path: string, item: CollectionItem) => T | null;
+    kept?: KeptMakes<T>;
     /** A level is made after everything it holds, which comes in its order. */
     level: (level: WalkedLevel, held: T[]) => T | null;
 };
@@ -73,8 +87,9 @@ export async function walkCollections<T>(
  * that lost its folder is a shape the workspace does not draw, so it is named in a warning and
  * left out, like an unreadable one.
  */
-async function standingIn<T>({ root, warnings, workspaceId }: Walk<T>): Promise<string[]> {
-    const { order } = await readCollectionsFile(root, workspaceId);
+async function standingIn<T>(walk: Walk<T>): Promise<string[]> {
+    const { root, warnings, workspaceId } = walk;
+    const order = await orderIn(walk);
     const { folders, items } = await collectionEntries(collectionDir(root, workspaceId));
 
     warnings.push(
@@ -82,6 +97,15 @@ async function standingIn<T>({ root, warnings, workspaceId }: Walk<T>): Promise<
     );
 
     return reconciledOrder(order, folders);
+}
+
+/** The order of the top level: none without its file, or with one nobody can read, warned of. */
+async function orderIn<T>(walk: Walk<T>): Promise<readonly string[]> {
+    const source = collectionsFile(walk.root, walk.workspaceId);
+    const text = await textOf(walk, source);
+    const file = text === null ? undefined : saidBy(walk, source, text, parseCollectionsFile);
+
+    return file?.order ?? [];
 }
 
 /** The warning of an item with no collection above it, with the name it carries when it has one. */
@@ -95,9 +119,41 @@ async function looseItem(file: string): Promise<LoadWarning> {
     };
 }
 
+/** The text of a file, or `null` without one. One the disk does not give is named in a warning. */
+async function textOf<T>({ warnings }: Walk<T>, file: string): Promise<string | null> {
+    try {
+        return await readTextOrNull(file);
+    } catch (error) {
+        warnings.push({ path: file, message: String(error) });
+
+        return null;
+    }
+}
+
+/** What a text says, or nothing when it cannot be read, which is warned of. */
+function saidBy<T, V>(
+    walk: Walk<T>,
+    file: string,
+    text: string,
+    parse: (input: unknown) => V,
+): V | undefined {
+    const read = parsedRead(file, text, parse);
+
+    if (!read.ok) {
+        walk.warnings.push(read.warning);
+
+        return undefined;
+    }
+
+    return read.value;
+}
+
 async function madeOfLevel<T>(walk: Walk<T>, path: string): Promise<T | null> {
     const { make, root, workspaceId } = walk;
-    const file = await readFolderFile(root, workspaceId, path);
+    const source = levelFile(root, workspaceId, path);
+    const text = await textOf(walk, source);
+    // No file is no fault: the group is what its directory says.
+    const file = text === null ? undefined : saidBy(walk, source, text, parseFolderSettings);
     const settings = file ?? emptyFolderSettings(root, workspaceId, path);
     const held = await heldIn(walk, path, settings.order);
 
@@ -120,16 +176,45 @@ async function heldIn<T>(walk: Walk<T>, path: string, order: readonly string[]):
     return made.filter((each) => each !== null);
 }
 
-/** An item nobody can read is left out and named in a warning, never guessed at. */
 async function madeOfItem<T>(walk: Walk<T>, path: string): Promise<T | null> {
-    const { make, root, warnings, workspaceId } = walk;
-    const read = await readDocument(itemFile(root, workspaceId, path), parseCollectionItem);
+    const file = itemFile(walk.root, walk.workspaceId, path);
+    const { kept } = walk.make;
 
-    if (!read.ok) {
-        warnings.push(read.warning);
+    if (kept === undefined) {
+        return madeOfFile(walk, path, file);
+    }
 
+    // Asked before the file is read: a write in between leaves a stamp that is already old.
+    const stamp = await fileStampOf(file);
+    const standing = stamp === undefined ? undefined : kept.unwritten(path, stamp.key);
+
+    if (standing !== undefined) {
+        return standing;
+    }
+
+    const made = await madeOfFile(walk, path, file);
+
+    if (stamp?.isSettled === true) {
+        kept.trust(path, stamp.key);
+    }
+
+    return made;
+}
+
+/** An item nobody can read is left out and named in a warning, never guessed at. */
+async function madeOfFile<T>(walk: Walk<T>, path: string, file: string): Promise<T | null> {
+    const text = await textOf(walk, file);
+
+    if (text === null) {
         return null;
     }
 
-    return make.item(path, read.value);
+    return walk.make.kept?.of(path, text) ?? madeAnew(walk, path, file, text);
+}
+
+function madeAnew<T>(walk: Walk<T>, path: string, file: string, text: string): T | null {
+    const item = saidBy(walk, file, text, parseCollectionItem);
+    const made = item === undefined ? null : walk.make.item(path, item);
+
+    return made === null ? null : (walk.make.kept?.keep(path, text, made) ?? made);
 }

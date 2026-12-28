@@ -23,6 +23,13 @@ export function docTabTitle(resource: string): string | null {
     return docs.find((doc) => doc.name === name)?.title ?? '';
 }
 
+/** Whether the list holds the doc of the resource, so a tab on it has something to read. */
+export function isDocListed(resource: string): boolean {
+    const name = docNameOf(resource);
+
+    return docsStore.getState().docs.some((doc) => doc.name === name);
+}
+
 /** The titles of the doc tabs follow the list: a rename, or the list landing, shows at once. */
 export function subscribeDocTitles(onChange: () => void): () => void {
     return docsStore.subscribe(onChange);
@@ -39,14 +46,6 @@ export function docPreviewTitle(resource: string, translate: Translator): string
     return translate('docs:previewTitle', {
         name: title === '' ? translate('shell:untitled') : title,
     });
-}
-
-/**
- * What was the tab's own goes with it: how it was showing the file, which side and one pane or
- * two.
- */
-export function closeDocTab(tabId: string): void {
-    docsStore.getState().releaseView(tabId);
 }
 
 /**

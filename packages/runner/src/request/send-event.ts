@@ -1,14 +1,18 @@
-import type { RequestSendRequest, Result } from '@mandor/ipc';
-import type { HttpResponse } from '@mandor/schema';
+import type { RequestSendRequest, SendResult } from '@mandor/ipc';
+import type { SendBody } from '@mandor/transport-sync';
 
 import type { BodyHold } from './body-holds.js';
+import type { Unfilled } from './unfilled-names.js';
 
-/** What left the machine: the request after its variables were resolved, and its body bytes. */
+/**
+ * What left the machine: the request after its variables were resolved, and its body. A big one
+ * is not held: it says where it is read from again.
+ */
 export type SentRequest = {
     method: string;
     url: string;
     headers: [string, string][];
-    bytes: Uint8Array | undefined;
+    bytes: SendBody | undefined;
 };
 
 /**
@@ -21,7 +25,9 @@ export type SendEvent = {
     input: RequestSendRequest;
     startedAt: Date;
     sent: SentRequest | undefined;
-    outcome: Result<HttpResponse>;
+    /** The names it left written for want of a value; absent when it was never resolved. */
+    unfilled?: Unfilled | undefined;
+    outcome: SendResult;
     /** What keeps the bodies of the send, until the watcher is done: one it stores goes in too. */
     hold?: BodyHold | undefined;
 };

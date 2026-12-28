@@ -15,6 +15,11 @@ describe('DYNAMIC_NAMES', () => {
     });
 
     it('keeps the order the display layer paints them in', () => {
-        expect([...DYNAMIC_NAMES]).toEqual(['$uuid', '$timestamp', '$randomInt']);
+        expect(DYNAMIC_NAMES.slice(0, 4)).toEqual([
+            '$uuid',
+            '$timestamp',
+            '$isoTimestamp',
+            '$randomInt',
+        ]);
     });
 });

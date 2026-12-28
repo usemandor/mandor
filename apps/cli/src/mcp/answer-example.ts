@@ -1,5 +1,6 @@
 import { textContract } from '@mandor/runner';
 import {
+    bodyTextOf,
     exampleKey,
     exampleKeys,
     type HttpResponse,
@@ -49,7 +50,9 @@ const EXCHANGE_HEADERS = new Set([
 ]);
 
 /** The body as the text an example holds, or why it holds none. */
-function textOf(body: HttpResponse['body']): { text: string } | { reason: string } {
+function textOf(response: HttpResponse): { text: string } | { reason: string } {
+    const { body } = response;
+
     if (body === null) {
         return { text: '' };
     }
@@ -58,11 +61,11 @@ function textOf(body: HttpResponse['body']): { text: string } | { reason: string
         return { reason: 'The body is too large: it went to disk, and an example holds text.' };
     }
 
-    if (body.encoding === 'base64') {
-        return { reason: 'The body is not text, and an example holds text.' };
-    }
+    const text = bodyTextOf(response);
 
-    return { text: body.text.replace(/^\u{FEFF}/u, '') };
+    return text === undefined
+        ? { reason: 'The body is not text, and an example holds text.' }
+        : { text };
 }
 
 function keptHeaders(headers: HttpResponse['headers']): HttpResponse['headers'] | null {
@@ -121,7 +124,7 @@ async function written(
     { id, expectedHash, ...asked }: Read,
     got: HttpResponse,
 ) {
-    const body = textOf(got.body);
+    const body = textOf(got);
 
     if ('reason' in body) {
         return { saved: false, reason: body.reason };
@@ -144,7 +147,10 @@ async function written(
     return {
         saved: true,
         ...example,
-        ...(schema === undefined ? {} : { contract: await textContract(schema, body.text) }),
+        // Part of a body is not judged against the schema of the whole.
+        ...(schema === undefined || got.incomplete
+            ? {}
+            : { contract: await textContract(schema, body.text) }),
     };
 }
 

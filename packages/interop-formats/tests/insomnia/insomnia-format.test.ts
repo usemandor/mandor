@@ -46,6 +46,7 @@ describe('insomniaFormat', () => {
             lineRequired: 'lineDetailsDropped',
             pathParamDescription: 'pathParamDetailsDropped',
             pathParamOff: 'pathParamDetailsDropped',
+            fileFieldContentType: 'fileFieldTypeDropped',
         });
     });
 

@@ -4,6 +4,9 @@ import type { ComponentProps, ReactElement } from 'react';
 import { addsToControl } from './adds-to-control.js';
 import { focusShowsOn } from './focus-shows-on.js';
 
+/** A text the control cuts is read, not explained: it comes sooner than what a button does. */
+const CUT_TEXT_DELAY_MS = 400;
+
 type TooltipProps = {
     children: ReactElement;
     content: string;
@@ -30,8 +33,12 @@ export function Tooltip({ children, content, onOpenChange, open, whenCut = false
     const held = open === undefined ? {} : { open };
     const heard = onOpenChange === undefined ? {} : { onOpenChange };
 
+    const read = whenCut ? { delayDuration: CUT_TEXT_DELAY_MS } : {};
+
     return (
-        <TooltipPrimitive.Root {...held} {...heard}>
+        // A text that repeats a cut one goes with the pointer: held open under it, it would lie over
+        // the row beside and take the click aimed there.
+        <TooltipPrimitive.Root {...held} {...heard} {...read} disableHoverableContent={whenCut}>
             <TooltipPrimitive.Trigger asChild>
                 <HeardControl whenCut={whenCut}>{children}</HeardControl>
             </TooltipPrimitive.Trigger>

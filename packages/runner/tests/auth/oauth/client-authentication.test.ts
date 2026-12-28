@@ -1,6 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
-import { clientAuthenticationOf } from '../../../src/auth/oauth/client-authentication.js';
+import {
+    clientAuthenticationOf,
+    oauthClientOf,
+} from '../../../src/auth/oauth/client-authentication.js';
+import {
+    forgetSessionSecrets,
+    rememberSessionSecrets,
+    sessionSecrets,
+} from '../../../src/secret/session-secrets.js';
 
 const SERVER = { issuer: 'https://idp.example', token_endpoint: 'https://idp.example/token' };
 const CLIENT = { client_id: 'client' };
@@ -71,5 +79,43 @@ describe('clientAuthenticationOf', () => {
         const pair = Buffer.from('mi-app-7f3a:aB_c-9.x~Z ñ+:%').toString('base64');
 
         expect(headers.get('authorization')).toBe(`Basic ${pair}`);
+    });
+});
+
+describe('a client missing its id or its secret', () => {
+    afterEach(() => {
+        forgetSessionSecrets();
+    });
+
+    it('is refused without an id, in words of the app', () => {
+        expect(() => oauthClientOf({ clientId: '' })).toThrow('the client id is empty');
+        expect(oauthClientOf({ clientId: 'c' })).toEqual({ client_id: 'c' });
+    });
+
+    it.each(['basic', 'body'] as const)(
+        'still asks with an empty secret, %s',
+        async (clientAuth) => {
+            const { body, headers } = await apply({
+                type: 'oauth2-client-credentials',
+                tokenUrl: 't',
+                clientId: 'client',
+                clientSecret: '',
+                clientAuth,
+            });
+
+            expect(body.has('client_secret')).toBe(false);
+            expect(headers.get('authorization') ?? body.get('client_id')).toBe(
+                clientAuth === 'basic' ? `Basic ${btoa('client:')}` : 'client',
+            );
+        },
+    );
+
+    it('hides the header of a marked secret too, for the server that echoes it', async () => {
+        rememberSessionSecrets(['marked']);
+        await apply({ ...CODE, clientSecret: 'marked' });
+        await apply({ ...CODE, clientSecret: 'by-hand' });
+
+        expect(sessionSecrets()).toContain(btoa('client:marked'));
+        expect(sessionSecrets()).not.toContain(btoa('client:by-hand'));
     });
 });

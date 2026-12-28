@@ -101,3 +101,13 @@ describe('the notices of the window', () => {
         expect(shellStore.getState()).toMatchObject({ notices: [], noticesOpen: false });
     });
 });
+
+describe('a notice that says where something stands', () => {
+    it('stays one row in the centre, uncounted', () => {
+        const notice = { key: 'k', replaces: true, title: '1 file', tone: 'warning' } as const;
+        const rows = noticesWith(noticesWith([], notice, 1), { ...notice, title: '2 files' }, 2);
+
+        expect(rows).toHaveLength(1);
+        expect(rows[0]).toMatchObject({ count: 1, title: '2 files' });
+    });
+});

@@ -45,7 +45,7 @@ describe('requestResourceOf', () => {
         ).toBe(true);
         expect(resource.fields).toMatchObject({
             method: 'POST',
-            url: 'https://api.test/{species}/pets',
+            url: 'https://api.test/:species/pets',
             description: 'Alta',
             headers: [
                 { key: 'Accept', value: 'application/json', enabled: true },
@@ -117,5 +117,19 @@ describe('requestResourceOf', () => {
         });
 
         expect(resource.fields['query']).toMatchObject([{ key: 'q', value }]);
+    });
+});
+
+describe('a segment Bruno names a path param after', () => {
+    it('is that param whole, and keeps its value', () => {
+        const resource = resourceOf({
+            url: 'https://api.test/:file.json',
+            pathParams: [rowOf('file.json', 'z')],
+        });
+
+        expect(resource.fields).toMatchObject({
+            url: 'https://api.test/:file_json',
+            pathParams: [{ key: 'file_json', value: 'z' }],
+        });
     });
 });

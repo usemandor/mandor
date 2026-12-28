@@ -8,6 +8,17 @@ contract: [design-api.md](design-api.md#mandor-owns-the-contract).
 - `import_document`; CLI `mandor import openapi.yaml --workspace Payments --json`.
 - Into Request: OpenAPI, Postman, Insomnia, Bruno, HAR. Into Realtime: AsyncAPI. `.mandor.yaml`:
   refused, the person imports it in the app.
+- A whole contract into a workspace of its own (environments per server, `{{baseUrl}}`, workspace
+  auth): `newWorkspace` instead of `workspace`, its name or `""` for the document's; CLI
+  `--new-workspace [name]`. Two origins would take it: add `origin`.
+- Scripts of another app (Postman, Insomnia, Bruno) come in as written: `convertScripts: true`
+  converts them; `scripts` of the answer names what is left to do by hand.
+- An AsyncAPI server with no WebSocket or Socket.IO transport stays out and is named; the rest
+  comes in.
+- AsyncAPI brings every message of every operation and of its `reply`: those the server sends are
+  saved with `direction: "incoming"`.
+- A channel parameter or a server variable with no default enters as `{{name}}`: give it a value in
+  an environment before sending.
 
 1. Dry run. Writes nothing.
 

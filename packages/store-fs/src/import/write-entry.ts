@@ -1,5 +1,11 @@
 import type { ImportPlanEntry, ResourcePlace } from '@mandor/interop-core';
-import { collectionPlace, itemBodyProblem, slugSchema, withExamplesApart } from '@mandor/schema';
+import {
+    collectionPlace,
+    itemBodyProblem,
+    slugSchema,
+    withExamplesApart,
+    withFileIds,
+} from '@mandor/schema';
 
 import { holderOf } from '../collection/collection-level.js';
 import { removeCollectionNode } from '../collection/remove-collection-node.js';
@@ -16,6 +22,7 @@ import { writeFolderEntry } from './write-folder-entry.js';
 import { writeGraphqlSchemaEntry } from './write-graphql-schema-entry.js';
 import { writeWorkspaceEntry } from './write-workspace-entry.js';
 import { writeGlobalsEntry } from './write-globals-entry.js';
+import { type ImportedDocs, importedDocs } from './imported-docs.js';
 import { ImportItemInvalidError } from './import-item-invalid-error.js';
 import type { WritableEntry } from './writable-entry.js';
 
@@ -29,16 +36,19 @@ export async function writeEntry(
     root: string,
     workspaceId: string,
     entry: WritableEntry,
-    overEdits = false,
+    { overEdits = false, docs = importedDocs(root, workspaceId) }: WriteOptions = {},
 ): Promise<void> {
-    await WRITERS[entry.place](root, workspaceId, entry, overEdits);
+    await WRITERS[entry.place](root, workspaceId, entry, { overEdits, docs });
 }
+
+/** What the writes of one import share, and whether they go over what a person set. */
+export type WriteOptions = { overEdits?: boolean; docs?: ImportedDocs };
 
 type EntryWriter = (
     root: string,
     workspaceId: string,
     entry: WritableEntry,
-    overEdits: boolean,
+    options: Required<WriteOptions>,
 ) => Promise<void>;
 
 async function writeItemOf(root: string, workspaceId: string, entry: WritableEntry): Promise<void> {
@@ -47,7 +57,7 @@ async function writeItemOf(root: string, workspaceId: string, entry: WritableEnt
     const name = resource.name;
     const kind = itemKindOf(entry);
     const { tags, body: fields } = tagsApart(resource.fields);
-    const body = withExamplesApart(fields);
+    const body = withFileIds(withExamplesApart(fields));
     const problem = itemBodyProblem(kind, body);
 
     // A plan built by hand skips the reader, so what is written is checked here, before anything is.
@@ -114,11 +124,13 @@ function neverRemoved(_root: string, _workspaceId: string, route: string): Promi
 
 /** Who writes each place an import lands on. */
 const WRITERS: Record<ResourcePlace, EntryWriter> = {
-    collection: writeCollectionEntry,
+    collection: (root, ws, entry, { overEdits }) =>
+        writeCollectionEntry(root, ws, entry, overEdits),
     connection: writeConnectionEntry,
-    doc: writeDocEntry,
-    environment: writeEnvironmentEntry,
-    folder: writeFolderEntry,
+    doc: (root, ws, entry, { docs }) => writeDocEntry(root, ws, entry, docs),
+    environment: (root, ws, entry, { overEdits }) =>
+        writeEnvironmentEntry(root, ws, entry, overEdits),
+    folder: (root, ws, entry, { overEdits }) => writeFolderEntry(root, ws, entry, overEdits),
     globals: writeGlobalsEntry,
     'graphql-schema': writeGraphqlSchemaEntry,
     item: writeItemOf,

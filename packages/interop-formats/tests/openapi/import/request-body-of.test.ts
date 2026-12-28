@@ -80,3 +80,20 @@ describe('the body type an OpenAPI media type becomes', () => {
         expect(requestBodyTypeOf(undefined)).toEqual({ body: { type: 'none' }, degradations: [] });
     });
 });
+
+describe('a list in a form sample', () => {
+    /** A long number is held apart from its digits, and is still one value of the name. */
+    it('sends each long number once, and a list of objects as one value', () => {
+        const sample = '{"ids":[12345678901234567890,2],"lines":[{"a":1}]}';
+        const mapped = requestBodyTypeOf(body('application/x-www-form-urlencoded', sample));
+
+        expect(mapped.body).toEqual({
+            type: 'urlencoded',
+            fields: [
+                { key: 'ids', value: '12345678901234567890', enabled: true },
+                { key: 'ids', value: '2', enabled: true },
+                { key: 'lines', value: '[\n  {\n    "a": 1\n  }\n]', enabled: true },
+            ],
+        });
+    });
+});

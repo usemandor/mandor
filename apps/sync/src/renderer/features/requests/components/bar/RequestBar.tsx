@@ -1,4 +1,4 @@
-import { AddressField } from '@mandor/env';
+import { AddressField, type PathField } from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
 import { CloseIcon, SendIcon } from '@mandor/icons';
 import type { Environment, GraphqlBlock, Variable } from '@mandor/schema';
@@ -20,6 +20,8 @@ type RequestBarProps = {
     onVariablesChange: (variables: readonly Variable[]) => void;
     /** What a GraphQL request sends: it says beside the send which of its operations runs. */
     operation?: GraphqlBlock | undefined;
+    /** The path of the request: the url paints and opens the names it fills. */
+    path?: PathField | undefined;
     /** The request the bar is of: what is read of its text is read at once for another one. */
     resource: string;
     /** A send is in flight: the button that sent is the one that cuts it. */
@@ -43,6 +45,7 @@ export function RequestBar({
     onUrl,
     onVariablesChange,
     operation,
+    path,
     resource,
     sending,
     url,
@@ -63,6 +66,7 @@ export function RequestBar({
                     onPasteText={onPasteText}
                     onUndo={onUndo}
                     onVariablesChange={onVariablesChange}
+                    path={path}
                     value={url}
                 />
             </AddressBar>

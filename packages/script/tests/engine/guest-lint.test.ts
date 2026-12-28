@@ -1,7 +1,8 @@
 import { SCRIPT_EVENTS } from '@mandor/schema';
 import { Linter } from 'eslint';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
+import { loadOptionalGuest } from '../../src/engine/optional-loader.js';
 import { SCRIPT_FIRST_LINE, scriptSourceOf } from '../../src/engine/script-source.js';
 import { inputOf } from './guest/support.js';
 
@@ -37,9 +38,12 @@ const GUEST_FIRST_LINE = SCRIPT_FIRST_LINE + 4;
 
 const linter = new Linter({ configType: 'flat' });
 
+/** A script that names every optional piece of the guest, so that the whole of it is linted. */
+const ALL_PIECES = '/* crypto TextEncoder URL setTimeout queueMicrotask structuredClone */';
+
 /** What the linter says about the guest of one event, as `rule: message` lines. */
 function findingsOf(event: (typeof SCRIPT_EVENTS)[number]): string[] {
-    const source = scriptSourceOf({ ...inputOf(''), event });
+    const source = scriptSourceOf({ ...inputOf(ALL_PIECES), event });
     const lines = source.split('\n');
     const messages = linter.verify(source, [
         { languageOptions: { ecmaVersion: 2024, sourceType: 'script' }, rules: RULES },
@@ -53,10 +57,14 @@ function findingsOf(event: (typeof SCRIPT_EVENTS)[number]): string[] {
         );
 }
 
+beforeAll(async () => {
+    await loadOptionalGuest(ALL_PIECES);
+});
+
 describe('the assembled guest', () => {
     it('parses for every event', () => {
         const fatal = SCRIPT_EVENTS.flatMap((event) =>
-            linter.verify(scriptSourceOf({ ...inputOf(''), event }), [
+            linter.verify(scriptSourceOf({ ...inputOf(ALL_PIECES), event }), [
                 { languageOptions: { ecmaVersion: 2024 } },
             ]),
         );

@@ -5,16 +5,27 @@ import {
     type InteropPayloadSchema,
     isRecord,
 } from '@mandor/interop-core';
-import type { MessagePayloadType } from '@mandor/schema';
+import { BINARY_ENCODINGS, type MessagePayloadType } from '@mandor/schema';
 
 import { CONTENT_TYPES, payloadTypeOfContent } from '../document/content-types.js';
 import { stripParserNotes } from '../document/parser-notes.js';
-import { PAYLOAD_BESIDE, textOfSample } from '../document/payload-samples.js';
+import { ENCODING_BESIDE, PAYLOAD_BESIDE, textOfSample } from '../document/payload-samples.js';
+import { plainExtras, plainSchema } from '../document/schema-format.js';
 import { unknownKeys } from '../document/unknown-keys.js';
 
 // `$ref` is how the source document pointed at content held elsewhere; the content arrives
 // resolved, and where it used to live is addressing, not something the item should keep.
-const KNOWN = ['payload', 'name', 'examples', 'headers', 'messageId', '$ref', PAYLOAD_BESIDE];
+// `schemaFormat` is the older specification's word for how the payload is written: it goes with it.
+const KNOWN = [
+    'payload',
+    'schemaFormat',
+    'name',
+    'examples',
+    'messageId',
+    '$ref',
+    PAYLOAD_BESIDE,
+    ENCODING_BESIDE,
+];
 
 /** What an example says of itself beside the payload: one with nothing else shows no payload. */
 const EXAMPLE_NOTES = new Set(['headers', 'name', 'summary']);
@@ -49,13 +60,20 @@ export function messageOf(
             payload === undefined
                 ? undefined
                 : claimPayloadSchema(payloadSchemas, name, {
-                      text: JSON.stringify(stripParserNotes(payload.json()), null, 2),
+                      text: schemaText(payload.json(), rawMessage),
                       extras: {},
                   }),
         headers: undefined,
         examples,
-        extras: rawMessage === undefined ? {} : extrasOf(rawMessage, type),
+        ...encodingBeside(rawMessage),
+        extras: rawMessage === undefined ? {} : plainExtras(extrasOf(rawMessage, type)),
     };
+}
+
+function schemaText(json: unknown, rawMessage: Record<string, unknown> | undefined): string {
+    const schema = plainSchema(stripParserNotes(json), rawMessage?.['schemaFormat']);
+
+    return JSON.stringify(schema, null, 2);
 }
 
 /** The name a message says, or the key it is written under. */
@@ -82,6 +100,15 @@ function extrasOf(
     return extras['contentType'] === CONTENT_TYPES[type]
         ? Object.fromEntries(Object.entries(extras).filter(([key]) => key !== 'contentType'))
         : extras;
+}
+
+/** How the bytes of a binary message are written, which the standard has no field for. */
+function encodingBeside(
+    rawMessage: Record<string, unknown> | undefined,
+): Pick<InteropMessage, 'binaryEncoding'> {
+    const said = BINARY_ENCODINGS.find((each) => each === rawMessage?.[ENCODING_BESIDE]);
+
+    return said === undefined ? {} : { binaryEncoding: said };
 }
 
 /** The text of a payload no example could say, which is what the item opens with. */

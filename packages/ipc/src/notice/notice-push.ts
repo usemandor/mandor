@@ -8,10 +8,13 @@ import { resultSchema } from '../result/result-schema.js';
  * with the first module that has something to say.
  */
 export const noticeCodeSchema = z.enum([
+    'files-held-back',
+    'files-held-back-unnamed',
     'files-unreadable',
     'files-unreadable-unnamed',
     'keychain-missing',
     'main-fault',
+    'origin-not-reopened',
     'update-failed',
     'window-restarted',
 ]);

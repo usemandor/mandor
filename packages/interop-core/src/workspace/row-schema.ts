@@ -1,14 +1,29 @@
 import type { KeyValueMeta } from '@mandor/schema';
 
+import { exactJsonText } from '../format/exact-json-text.js';
+import { type ExactNumber, isExactNumber, longNumberOf } from '../format/exact-number.js';
+
 type ValueType = NonNullable<KeyValueMeta['type']>;
+
+/** A whole number as JSON writes one. */
+const INTEGER = /^-?\d+$/u;
 
 /** A typed value reads as the type of its row; one that does not read stays as it was written. */
 const READ: Readonly<Record<ValueType, (text: string) => unknown>> = {
     boolean: (text) => (text === 'true' || text === 'false' ? text === 'true' : text),
-    integer: (text) => (Number.isInteger(Number(text)) ? Number(text) : text),
-    number: (text) => (Number.isFinite(Number(text)) ? Number(text) : text),
+    integer: (text) => {
+        const long = INTEGER.test(text) ? longNumberOf(text) : undefined;
+
+        return long ?? numberOf(text, Number.isInteger);
+    },
+    number: (text) => longNumberOf(text) ?? numberOf(text, Number.isFinite),
     string: (text) => text,
 };
+
+/** The number a text says, when a double holds it and it is one of the type; else the text. */
+function numberOf(text: string, isOfType: (value: number) => boolean): number | string {
+    return isOfType(Number(text)) && isExactNumber(text) ? Number(text) : text;
+}
 
 /** How a type says a bound: by the value of a number, by the length of a text. */
 type BoundNames = {
@@ -76,7 +91,7 @@ export function schemaOfMeta(meta: KeyValueMeta | undefined): string | undefined
         ...(meta.deprecated === true ? { deprecated: true } : {}),
     };
 
-    return Object.keys(schema).length === 0 ? undefined : JSON.stringify(schema);
+    return Object.keys(schema).length === 0 ? undefined : exactJsonText(schema);
 }
 
 /** The default and the allowed values, each read as the type of the row. */
@@ -93,7 +108,7 @@ function valuesOf({ type, default: fallback = '', enumValues = '' }: KeyValueMet
     };
 }
 
-function boundsOf({ type, min, max }: KeyValueMeta): Record<string, number> {
+function boundsOf({ type, min, max }: KeyValueMeta): Record<string, number | ExactNumber> {
     const names = type === undefined ? undefined : BOUNDS[type];
 
     if (names === undefined) {
@@ -110,10 +125,16 @@ function boundOf(
     names: BoundNames,
     { index, strict, inward }: (typeof SIDES)[number],
     text = '',
-): [string, number] | undefined {
+): [string, number | ExactNumber] | undefined {
     const [, mark = '', bare = ''] = /^([<>]=?)?\s*(.*)$/su.exec(text.trim()) ?? [];
     const { key, step } = keyOf(names, index, mark === strict ? inward : 0);
     const value = Number(bare) + step;
+    // A bound that steps inward is computed; any other is the number typed, every digit of it.
+    const long = step === 0 ? longNumberOf(bare) : undefined;
+
+    if (long !== undefined) {
+        return [key, long];
+    }
 
     return bare === '' || !names.reads(value) ? undefined : [key, value];
 }

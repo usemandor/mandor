@@ -2,11 +2,11 @@ import { useMessages } from '@mandor/i18n';
 import { shellStore } from '@mandor/shell';
 import type { Environment, Variable } from '@mandor/schema';
 import type { VariableScope } from '@mandor/vars';
-import { Popover, PopoverPanel } from '@mandor/ui';
 import type { ReactNode } from 'react';
 
 import type { HoverGrace } from '../../hooks/useHoverGrace.js';
 import { openManagedEnvironments } from '../../managed-environments.js';
+import { TokenPopover } from './TokenPopover.js';
 import { VariablePopoverBody } from './VariablePopoverBody.js';
 
 type VariablePopoverProps = {
@@ -15,19 +15,19 @@ type VariablePopoverProps = {
     onVariablesChange: (variables: readonly Variable[]) => void;
     /** What the field resolves against: the popover says which level gives the value. */
     scope: VariableScope;
+    /** The panel was left from the keyboard: the field takes the focus back. */
+    onLeave?: (() => void) | undefined;
 };
 
 /**
- * The popover of one variable: it hangs from the token the pointer is on, reads and edits
- * the variable in place, and offers the declaration it is missing right there. It never
- * takes the focus on opening — the surface under it is still being typed into — and it stays
- * while the pointer crosses to it. Once the focus is in it (the user asked for it by creating
- * the variable, or by clicking the value) it stays for as long as the focus does, wherever the
- * pointer goes. The way into every variable of the workspace is its own.
+ * The popover of one variable: it reads and edits the variable in place, and offers the
+ * declaration it is missing right there. The way into every variable of the workspace is
+ * its own.
  */
 export function VariablePopover({
     environment,
     hover,
+    onLeave,
     onVariablesChange,
     scope,
 }: VariablePopoverProps): ReactNode {
@@ -39,61 +39,27 @@ export function VariablePopover({
     }
 
     return (
-        <Popover
-            anchor={hover.anchor}
+        <TokenPopover
+            hover={hover}
             key={token.name}
-            modal={false}
-            onOpenChange={(open) => {
-                if (!open) {
-                    hover.close();
-                }
-            }}
-            open
+            label={messages('popover', { name: `{{${token.name}}}` })}
+            onLeave={onLeave}
         >
-            <PopoverPanel
-                autofocus={false}
-                label={messages('popover', { name: `{{${token.name}}}` })}
-            >
-                <div
-                    data-part="variable-popover"
-                    onBlur={(event) => {
-                        // Moving between the controls of the panel is still being inside it.
-                        if (event.currentTarget.contains(event.relatedTarget)) {
-                            return;
-                        }
+            <VariablePopoverBody
+                environment={environment}
+                name={token.name}
+                onSeeAll={() => {
+                    const workspaceId = shellStore.getState().activeWorkspaceId;
 
-                        hover.hold(false);
+                    if (workspaceId !== null) {
+                        openManagedEnvironments(workspaceId, environment?.id ?? null);
+                    }
 
-                        // A pointer still over the panel has not left it: its leave will say so.
-                        if (!event.currentTarget.matches(':hover')) {
-                            hover.schedule();
-                        }
-                    }}
-                    onFocus={() => {
-                        hover.hold(true);
-                    }}
-                    onPointerEnter={hover.cancel}
-                    onPointerLeave={hover.schedule}
-                >
-                    <VariablePopoverBody
-                        environment={environment}
-                        name={token.name}
-                        onSeeAll={() => {
-                            const workspaceId = shellStore.getState().activeWorkspaceId;
-
-                            if (workspaceId !== null) {
-                                openManagedEnvironments(workspaceId, environment?.id ?? null);
-                            }
-
-                            hover.close();
-                        }}
-                        onVariablesChange={onVariablesChange}
-                        scope={scope}
-                    />
-                </div>
-            </PopoverPanel>
-        </Popover>
+                    hover.close();
+                }}
+                onVariablesChange={onVariablesChange}
+                scope={scope}
+            />
+        </TokenPopover>
     );
 }
-
-/** Opens every variable of the workspace on screen, standing on the environment in force. */

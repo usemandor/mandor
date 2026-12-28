@@ -20,14 +20,18 @@ const VALUES = ['', '1', '2', 'x&y', '{{v}}', 'a=b', '%20', '+', 'ñ', 'c#', '{{
 
 /** The rows of a request: repeated keys, rows switched off, and what the bar never shows. */
 const rowsArbitrary: fc.Arbitrary<RequestLine[]> = fc.array(
-    fc.record({
-        description: fc.constantFrom(undefined, 'uno', 'dos'),
-        enabled: fc.boolean(),
-        key: fc.constantFrom(...KEYS),
-        required: fc.constantFrom(undefined, true),
-        schema: fc.constantFrom(undefined, '{"type":"string"}'),
-        value: fc.constantFrom(...VALUES),
-    }),
+    fc
+        .record({
+            bare: fc.constantFrom(undefined, true),
+            description: fc.constantFrom(undefined, 'uno', 'dos'),
+            enabled: fc.boolean(),
+            key: fc.constantFrom(...KEYS),
+            required: fc.constantFrom(undefined, true),
+            schema: fc.constantFrom(undefined, '{"type":"string"}'),
+            value: fc.constantFrom(...VALUES),
+        })
+        // A pair with a value has its `=`: no row says it is bare and holds one.
+        .map((row) => (row.value === '' ? row : { ...row, bare: undefined })),
     { maxLength: 7 },
 );
 
@@ -82,6 +86,7 @@ function splitAnew(text: string): { query: RequestLine[]; url: string } {
             const equals = pair.indexOf('=');
 
             return {
+                ...(equals === -1 ? { bare: true } : {}),
                 enabled: true,
                 key: equals === -1 ? pair : pair.slice(0, equals),
                 value: equals === -1 ? '' : pair.slice(equals + 1),
@@ -222,7 +227,7 @@ describe('the rows the url bar leaves', () => {
                 expect(query).toHaveLength(rows.length);
                 rows.forEach((each, at) => {
                     expect(query[at]).toEqual(
-                        each === row ? { ...row, value: `${row.value}z` } : each,
+                        each === row ? { ...row, bare: undefined, value: `${row.value}z` } : each,
                     );
                 });
             }),

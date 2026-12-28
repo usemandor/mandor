@@ -57,6 +57,7 @@ Acotados, ninguno crece sin tope. Los **decidir** se preguntan antes de tocar.
 | **Comprobar**, Realtime: en el compositor, seleccionar todo y pegar con la API de Playwright dejó un `"}` sobrante y el payload salió como texto; puede ser solo de la prueba                               | medio |
 | Interfaz: la pestaña inactiva de un grupo sin foco casi no se lee                                                                                                                                           | bajo  |
 | Interfaz: la última pestaña queda pegada al botón `+`                                                                                                                                                       | bajo  |
+| `mandor export` y `export_document` no dicen que un AsyncAPI deja fuera credenciales y ajustes de conexión: solo tienen la nota general de servidores, que se calla. Falta una nota propia                  | bajo  |
 
 ## 4. Documentación pública atrasada
 
@@ -75,16 +76,15 @@ cliente de escritorio trata los sockets como algo que se prueba, solo como algo 
 
 Ordenado por valor sobre costo.
 
-| Hueco                                                                  | App      | Quién se acerca                                                                  | Por qué ayuda                                                                                                                                                                     |
-| ---------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Versiones y restaurar de un origen                                     | las dos  | Postman lo tiene en su nube; Bruno y Yaak enseñan git crudo (rama, commit, push) | Debajo hay git y el usuario no ve qué cambió una sincronización ni puede volver atrás. Es la ventaja ya pagada que no se enseña. Sin vocabulario de git: «versiones», «restaurar» |
-| Varias conexiones como distintos usuarios en una sola línea de tiempo  | Realtime | Nadie; `wsdirector` lo hace por CLI y sin Socket.IO                              | Salas, presencia y chat se prueban viendo «A envía, B recibe». Hoy son pestañas sueltas                                                                                           |
-| Escenario: enviar A, esperar un mensaje que cumple X en N ms, enviar C | Realtime | Postman no corre scripts en WebSocket; Apidog lo anuncia y su FAQ lo niega       | Es la prueba natural de un socket. Los scripts de hoy son de conexión, no de mensaje. Abre runner y CI                                                                            |
-| Importar los marcos WebSocket de un HAR                                | Realtime | Nadie. Chrome y Firefox ya los exportan en `_webSocketMessages`                  | Una sesión real del navegador pasa a colección. Barato: el importador de HAR existe                                                                                               |
-| Mismo request contra dos entornos, con diff de las respuestas          | Request  | Nadie en los clientes grandes; Yaak guarda historial sin comparar                | «¿Qué cambió entre staging y producción?» se resuelve hoy pegando JSON en otra herramienta                                                                                        |
-| Grabar una sesión y servirla como servidor falso local                 | Realtime | Mockoon simula WebSocket sin Socket.IO ni AsyncAPI; Microcks pide contenedores   | El frontend trabaja sin backend, desde lo que el socket ya dijo                                                                                                                   |
-| Decodificar marcos binarios (protobuf, msgpack) con su esquema         | Realtime | Apidog decodifica msgpack en bodies HTTP; en marcos, solo crudo                  | Hoy se lee hex y se adivina                                                                                                                                                       |
-| Marcar en vivo el marco que viola el AsyncAPI                          | Realtime | Sin comprobar                                                                    | Deriva de contrato a la vista, sin escribir un test                                                                                                                               |
+| Hueco                                                                  | App      | Quién se acerca                                                                | Por qué ayuda                                                                                          |
+| ---------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| Varias conexiones como distintos usuarios en una sola línea de tiempo  | Realtime | Nadie; `wsdirector` lo hace por CLI y sin Socket.IO                            | Salas, presencia y chat se prueban viendo «A envía, B recibe». Hoy son pestañas sueltas                |
+| Escenario: enviar A, esperar un mensaje que cumple X en N ms, enviar C | Realtime | Postman no corre scripts en WebSocket; Apidog lo anuncia y su FAQ lo niega     | Es la prueba natural de un socket. Los scripts de hoy son de conexión, no de mensaje. Abre runner y CI |
+| Importar los marcos WebSocket de un HAR                                | Realtime | Nadie. Chrome y Firefox ya los exportan en `_webSocketMessages`                | Una sesión real del navegador pasa a colección. Barato: el importador de HAR existe                    |
+| Mismo request contra dos entornos, con diff de las respuestas          | Request  | Nadie en los clientes grandes; Yaak guarda historial sin comparar              | «¿Qué cambió entre staging y producción?» se resuelve hoy pegando JSON en otra herramienta             |
+| Grabar una sesión y servirla como servidor falso local                 | Realtime | Mockoon simula WebSocket sin Socket.IO ni AsyncAPI; Microcks pide contenedores | El frontend trabaja sin backend, desde lo que el socket ya dijo                                        |
+| Decodificar marcos binarios (protobuf, msgpack) con su esquema         | Realtime | Apidog decodifica msgpack en bodies HTTP; en marcos, solo crudo                | Hoy se lee hex y se adivina                                                                            |
+| Marcar en vivo el marco que viola el AsyncAPI                          | Realtime | Sin comprobar                                                                  | Deriva de contrato a la vista, sin escribir un test                                                    |
 
 ### Lo que otros ya tienen
 
@@ -110,8 +110,20 @@ Cada uno entra solo cuando cumple su criterio.
 | Temas de interfaz    | Uso diario de las dos apps. Uno por PR sobre los tokens de `packages/ui/src/styles/` |
 | gRPC                 | El puerto de transporte aguantó dos añadidos. Entra en Realtime                      |
 | MQTT, STOMP          | Igual. Uno por PR                                                                    |
+| Importar un `.env`   | Se decide dónde vive su vista previa; el alcance está debajo                         |
 | Plugins de terceros  | Existe una segunda implementación real de un transporte                              |
 | Colaboración en vivo | Nunca mientras el trinquete siga en pie                                              |
+
+**Importar un `.env`**: se carga o se pega una vez, nunca se lee en vivo.
+
+- Entra en entornos y globales, y en colecciones y carpetas. No crea variables de workspace.
+- Una vista previa elige qué entra. Lo que parece clave llega marcado como secreto; en una colección o
+  una carpeta, que no guardan secretos, llega sin elegir y se puede mandar a un entorno.
+- `${HOST}` entra como `{{HOST}}`. Volver a cargarlo actualiza y añade; no borra ni quita la marca de
+  secreto.
+- CLI: `mandor run --env-file <ruta>`, sin guardar nada. Sin herramienta en el MCP: lo carga la persona.
+- Abierto: los entornos se editan en un diálogo, y un diálogo nunca abre otro. O la vista previa es un
+  paso dentro de ese diálogo, o los entornos pasan a ser una pestaña.
 
 **Scripts, fuera de v1**: `setNextRequest`, datasets, visualizador, módulos, `unset`, scripts de
 workspace, scripts por mensaje en Realtime.

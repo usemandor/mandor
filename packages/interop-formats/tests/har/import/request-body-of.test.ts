@@ -68,7 +68,7 @@ describe('requestBodyOf of a multipart body', () => {
         });
     });
 
-    it('keeps the text rows and names the files by their file name', () => {
+    it('keeps the text rows, and a file row with no file, naming the one it had', () => {
         const fields = [
             { key: 'title', value: 'Logo', enabled: true, kind: 'text' as const },
             { key: 'file', value: 'C:\\pics\\logo.png', enabled: true, kind: 'file' as const },
@@ -79,14 +79,14 @@ describe('requestBodyOf of a multipart body', () => {
                 type: 'form',
                 fields: [
                     { key: 'title', value: 'Logo', enabled: true, kind: 'text' },
-                    { key: 'file', value: 'logo.png', enabled: true, kind: 'file' },
+                    { key: 'file', value: '', enabled: true, kind: 'file' },
                 ],
             },
             degradations: [degradation('fileFieldToCopy', { name: 'logo.png', key: 'file' })],
         });
     });
 
-    it('says the content type of a row it does not keep', () => {
+    it('keeps the content type a row names, on a text and on a file', () => {
         const fields = [
             {
                 key: 'a',
@@ -103,28 +103,22 @@ describe('requestBodyOf of a multipart body', () => {
                 contentType: 'image/png',
             },
         ];
-        const { degradations } = requestBodyOf(bodyOf('multipart/form-data', { fields }));
+        const result = requestBodyOf(bodyOf('multipart/form-data', { fields }));
 
-        expect(degradations).toContainEqual(
-            degradation('fieldContentTypeNotKept', { contentType: 'text/plain', key: 'a' }),
-        );
-        expect(degradations).toContainEqual(
-            degradation('fieldContentTypeNotKept', { contentType: 'image/png', key: 'f' }),
-        );
+        expect(result.body).toMatchObject({
+            fields: [{ contentType: 'text/plain' }, { contentType: 'image/png' }],
+        });
+        expect(result.degradations).toEqual([
+            degradation('fileFieldToCopy', { name: 'x.png', key: 'f' }),
+        ]);
     });
 
-    it('leaves out a file row whose name no path can hold', () => {
-        const fields = [
-            { key: 'empty', value: '', enabled: true, kind: 'file' as const },
-            { key: 'up', value: '..', enabled: true, kind: 'file' as const },
-        ];
+    it('keeps a file row that names no file, with nothing to advise', () => {
+        const fields = [{ key: 'empty', value: '', enabled: true, kind: 'file' as const }];
 
         expect(requestBodyOf(bodyOf('multipart/form-data', { fields }))).toEqual({
-            body: { type: 'form', fields: [] },
-            degradations: [
-                degradation('fileFieldNoName', { key: 'empty' }),
-                degradation('fileFieldNoName', { key: 'up' }),
-            ],
+            body: { type: 'form', fields },
+            degradations: [],
         });
     });
 });

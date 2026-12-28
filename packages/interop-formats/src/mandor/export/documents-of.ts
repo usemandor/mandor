@@ -3,6 +3,7 @@ import {
     type WorkspaceData,
     type WorkspaceFolderNode,
     wholeFile,
+    withoutFiles,
 } from '@mandor/interop-core';
 import {
     BUNDLE_FORMAT,
@@ -57,7 +58,9 @@ function graphqlSchemaOf(schema: SavedGraphqlSchema): Document {
 }
 
 function itemOf(item: CollectionItem): Document {
-    return { kind: item.kind, name: item.name, ...present({ tags: item.tags }), body: item.body };
+    const body = withoutFiles(item.body);
+
+    return { kind: item.kind, name: item.name, ...present({ tags: item.tags }), body };
 }
 
 /** A collection or a folder: what it declares of itself, then what hangs from it. */
@@ -90,7 +93,12 @@ function bundleOf(data: WorkspaceData, app: WorkspaceKind): Document {
         },
         environments: data.environments.map(environmentOf),
         collections: data.collections.map(levelOf),
-        docs: data.docs.map((doc) => ({ name: doc.name, title: doc.title, text: doc.text })),
+        docs: data.docs.map(({ name, title, text, folder }) => ({
+            name,
+            title,
+            text,
+            ...present({ folder }),
+        })),
         // Only Realtime has connections: a workspace without any writes no key for them, nor for
         // GraphQL schemas when it keeps none.
         ...present({

@@ -29,6 +29,34 @@ describe('an answer against what its request documents', () => {
         );
     });
 
+    it.each([
+        ['iso-8859-1', 'base64', Buffer.from('{"id":1,"name":"año"}', 'latin1')],
+        ['utf-16', 'base64', Buffer.from('\uFEFF{"id":1,"name":"año"}', 'utf16le')],
+        ['utf-16le', 'utf8', Buffer.from('{"id":1,"name":"Ada"}', 'utf16le')],
+        ['iso-2022-jp', 'utf8', Buffer.from('{"id":1,"name":"\u001B$BF|\u001B(B"}', 'latin1')],
+    ] as const)('reads a body in the charset declared: %s', async (charset, encoding, bytes) => {
+        const body =
+            encoding === 'utf8'
+                ? { kind: 'inline' as const, encoding, text: bytes.toString('utf8') }
+                : { kind: 'inline' as const, encoding, data: bytes.toString('base64') };
+        const headers: [string, string][] = [
+            ['content-type', `application/json; charset=${charset}`],
+        ];
+        const contract = await responseContract(item([example()]), answered('', { body, headers }));
+
+        expect(contract).toEqual({ result: 'matches', example: 'OK' });
+    });
+
+    it('does not judge bytes that are not text in the charset declared, or in utf-8', async () => {
+        const data = Buffer.from('{"id":1,"name":"año"}', 'latin1').toString('base64');
+        const contract = await responseContract(
+            item([example()]),
+            answered('', { body: { kind: 'inline', encoding: 'base64', data } }),
+        );
+
+        expect(contract).toMatchObject({ result: 'unchecked', note: 'The body is not text.' });
+    });
+
     it('names the whole body when the value itself is refused', async () => {
         const contract = await responseContract(item([example()]), answered('[1]'));
 
@@ -135,11 +163,11 @@ describe('an answer that cannot be checked', () => {
 
     it.each([
         [
-            'is too large and went to disk',
+            'went to disk and no file answers for it',
             answered(null, {
                 body: { kind: 'stored', ref: 'r', bytes: 9, contentType: 'application/json' },
             }),
-            'too large',
+            'cannot be read',
         ],
         [
             'is not text',

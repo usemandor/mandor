@@ -95,8 +95,10 @@ describe('a batch of calls', () => {
             [2, true],
             [3, true],
         ]);
-        expect(answers(run.out)[1]?.value).toMatchObject({ committed: true });
-        expect(lastCommit(fixture.root)).toContain('Empty');
+        expect(answers(run.out)[1]?.value).toMatchObject({
+            committed: false,
+            commitPending: true,
+        });
         expect(run.err).toBe('');
     });
 

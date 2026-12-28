@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { sendWithCookies } from '../../src/cookie/send-with-cookies.js';
 import type { SyncRequest } from '../../src/request/sync-request.js';
+import { sendRequest } from '../../src/send/send-request.js';
 import { at, headerOf, memoryJar, request, response } from '../support/cookie-fixtures.js';
+import { startRawServer } from '../support/raw-server.js';
 
 describe('sendWithCookies', () => {
     it('sends the request as it is when there is no jar', async () => {
@@ -58,6 +60,28 @@ describe('sendWithCookies', () => {
         expect(seen[0]?.headers.filter(([key]) => key.toLowerCase() === 'cookie')).toEqual([
             ['Cookie', 'mine=1; sid=abc'],
         ]);
+    });
+
+    it('hands the jar a Set-Cookie one character a byte, as the server wrote it', async () => {
+        const jar = memoryJar();
+        const written = Buffer.from('a=ñ😀');
+        const server = await startRawServer(
+            Buffer.concat([
+                Buffer.from('HTTP/1.1 200 OK\r\nContent-Length: 0\r\nSet-Cookie: '),
+                written,
+                Buffer.from('\r\n\r\n'),
+            ]),
+        );
+
+        const answer = await sendRequest(
+            request(server.url, { cookies: jar }),
+            new AbortController().signal,
+        );
+
+        await server.close();
+
+        expect(jar.stored).toEqual([[server.url, [written.toString('latin1')]]]);
+        expect(answer.headers).toContainEqual(['Set-Cookie', 'a=ñ😀']);
     });
 
     it('hands cookies.store an empty list when the answer sets nothing', async () => {

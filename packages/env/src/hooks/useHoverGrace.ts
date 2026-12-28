@@ -11,7 +11,7 @@ type Owner = { close: () => void };
 let shown: Owner | null = null;
 
 /** Where a press still belongs to the popover: inside its own panel. */
-const PANEL = '[data-part="variable-popover"]';
+const PANEL = '[data-part="variable-popover"], [data-part="suggest-list"]';
 
 /**
  * Closes the popover on a press anywhere outside it and when the window loses the focus, as
@@ -42,8 +42,13 @@ function useDismissOutside(open: boolean, dismiss: () => void): void {
     }, [open, dismiss]);
 }
 
-/** The variable token the pointer is on, with the rect it stood in when it was found. */
-type HoverToken = EditorVariableHover;
+/** The token a panel speaks for, with the rect it stood in when it was found. */
+type HoverToken = EditorVariableHover & {
+    /** It names a path param of the url, not a variable. */
+    param?: boolean;
+    /** The keyboard asked for the panel: it takes the focus as it opens. */
+    focus?: boolean;
+};
 
 /** What a popover hangs from: the token it speaks for, where it stood, and the grace around it. */
 export type HoverGrace = {

@@ -1,6 +1,5 @@
 import { originName, shellStore, shownTabId } from '@mandor/shell';
 
-import { collectionStore } from '../collection-store.js';
 import { FOLDER_TAB_KIND } from '../folder-section-declarations.js';
 import { folderResource } from './folder-resource.js';
 
@@ -18,15 +17,14 @@ export function openFolderTab(workspaceId: string, path: string, section?: strin
     const resource = folderResource(originName(), workspaceId, path);
     const id = shownTabId(FOLDER_TAB_KIND, resource, folderTabId(workspaceId, path));
 
-    if (section !== undefined) {
-        collectionStore.setState((state) => ({
-            folderSections: { ...state.folderSections, [id]: section },
-        }));
-    }
-
     shell.openTab(shell.activeGroupId, {
         id,
         kind: FOLDER_TAB_KIND,
         resource,
     });
+
+    // After the tab is in the grid: opening one lets go of the sections nothing shows.
+    if (section !== undefined) {
+        shell.setSection(resource, section);
+    }
 }

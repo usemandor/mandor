@@ -1,5 +1,4 @@
-import { itemPartsOf } from '@mandor/collections';
-import { bridge } from '@mandor/shell';
+import { itemPartsOf, readItemFile } from '@mandor/collections';
 
 import { requestsStore } from '../requests-store.js';
 
@@ -25,10 +24,7 @@ export async function reloadRequest(resource: string): Promise<void> {
         return;
     }
 
-    const result = await bridge.collections.readItem({
-        path: parts.path,
-        workspaceId: parts.workspaceId,
-    });
+    const result = await readItemFile(parts);
 
     if (requestsStore.getState().requests[resource] !== shown) {
         await reloadRequest(resource);
@@ -36,7 +32,7 @@ export async function reloadRequest(resource: string): Promise<void> {
         return;
     }
 
-    if (!result.ok) {
+    if (result?.ok !== true) {
         return;
     }
 

@@ -1,11 +1,11 @@
-import type { ListedDoc } from '@mandor/ipc';
+import type { FiledDoc } from '@mandor/schema';
 import type { SearchEntry } from '@mandor/shell';
 
 import { docResource } from './doc-resource.js';
 
-/** The searchable envelope of the docs: one entry per doc of the workspace, named by its title. */
+/** The searchable envelope of the docs: one entry per doc, in reading order, named by its title. */
 export function docEntries(
-    docs: readonly ListedDoc[],
+    docs: readonly FiledDoc[],
     origin: string,
     workspaceId: string,
 ): SearchEntry[] {
@@ -14,6 +14,6 @@ export function docEntries(
         resource: docResource(origin, workspaceId, doc.name),
         source: 'doc' as const,
         tags: [],
-        trail: '',
+        trail: doc.folder.join(' / '),
     }));
 }

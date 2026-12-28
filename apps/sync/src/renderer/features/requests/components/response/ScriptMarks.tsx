@@ -7,8 +7,8 @@ import type { ScriptOutput } from '../../../../response/lib/script-output.js';
 type ScriptMarksProps = { output: ScriptOutput | undefined; workspaceId: string | undefined };
 
 /**
- * What the scripts changed on the way out that asks something of the reader, each on a line of
- * its own; nothing when they changed nothing. A destination a script moved is told by the console.
+ * What the send did otherwise than written that asks something of the reader, each on a line of its
+ * own: scripts left out, a redirect not followed. A destination a script moved is told by the console.
  */
 export function ScriptMarks({ output, workspaceId }: ScriptMarksProps) {
     if (output === undefined) {
@@ -19,6 +19,7 @@ export function ScriptMarks({ output, workspaceId }: ScriptMarksProps) {
         <div className="flex min-w-0 shrink-0 flex-col px-pad-panel" data-part="script-marks">
             <SkippedMark scripts={output.skipped} workspaceId={workspaceId} />
             <HeldMark held={output.heldAt !== undefined} />
+            <NotFollowedMark to={output.redirectNotFollowed} />
         </div>
     );
 }
@@ -61,6 +62,21 @@ function HeldMark({ held }: { held: boolean }) {
     return (
         <ScriptMark>
             <ScriptMarkText>{labels('redirectHeld')}</ScriptMarkText>
+        </ScriptMark>
+    );
+}
+
+/** A redirect to what is not HTTP, as the sign-in of a mobile app ends: the answer is the 3xx. */
+function NotFollowedMark({ to }: { to: string | undefined }) {
+    const labels = useMessages('requests');
+
+    if (to === undefined) {
+        return null;
+    }
+
+    return (
+        <ScriptMark>
+            <ScriptMarkText>{labels('redirectNotFollowed', { to })}</ScriptMarkText>
         </ScriptMark>
     );
 }

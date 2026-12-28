@@ -7,6 +7,7 @@ import type {
 
 import { groupTagOf } from '../document/group-tag.js';
 import { nameBeside, transportBeside } from '../document/transport-beside.js';
+import { writtenAddress } from './channel-address.js';
 import { messagesOfDocument, type WrittenMessages } from './document-messages.js';
 import { channelServersOf, serversOfDocument } from './document-servers.js';
 import { pointerOf } from './pointer-of.js';
@@ -33,7 +34,7 @@ export function trafficOfDocument(ir: InteropDocument): {
         messages: messagesOfDocument(ir),
         servers: serversOfDocument(ir.servers),
     };
-    const { components } = traffic.messages;
+    const { components, schemas } = traffic.messages;
 
     return {
         channels: Object.fromEntries(
@@ -42,7 +43,10 @@ export function trafficOfDocument(ir: InteropDocument): {
         operations: Object.fromEntries(
             ir.operations.map((operation) => [operation.name, operationOf(operation, traffic)]),
         ),
-        components: components.size === 0 ? {} : { messages: Object.fromEntries(components) },
+        components: {
+            ...(components.size === 0 ? {} : { messages: Object.fromEntries(components) }),
+            ...(Object.keys(schemas).length === 0 ? {} : { schemas }),
+        },
     };
 }
 
@@ -50,7 +54,7 @@ function channelOf(channel: InteropChannel, traffic: Traffic): Record<string, un
     const messages = traffic.messages.channels.get(channel.name);
 
     return {
-        address: channel.address,
+        ...writtenAddress(channel.address),
         ...(channel.description === undefined ? {} : { description: channel.description }),
         ...channelServersOf(channel.servers, traffic.servers),
         ...(messages === undefined ? {} : { messages: Object.fromEntries(messages) }),

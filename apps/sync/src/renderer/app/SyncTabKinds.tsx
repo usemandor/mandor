@@ -1,7 +1,7 @@
 import { FolderTabKind, ItemTabKind } from '@mandor/collections';
 import { DocPreviewTabKind, DocTabKind } from '@mandor/docs';
 import { registerSettingsSurface } from '@mandor/prefs';
-import { ConflictTabKind, OriginsTabKind, switchOriginTo } from '@mandor/repos';
+import { ChangesTabKind, ConflictsTabKind, OriginsTabKind, switchOriginTo } from '@mandor/repos';
 import { EmptyGroup } from '@mandor/shell';
 import { UpdatesStatus } from '@mandor/updates';
 import { adoptOrigin, WorkspacesTabKind } from '@mandor/workspace';
@@ -33,7 +33,8 @@ export function SyncTabKinds() {
 
     return (
         <>
-            <ConflictTabKind />
+            <ChangesTabKind />
+            <ConflictsTabKind />
             <DocTabKind />
             <DocPreviewTabKind />
             <ItemTabKind />

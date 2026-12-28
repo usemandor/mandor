@@ -46,11 +46,45 @@ async function storedBody(
     return { kind: 'stored', ref, bytes: bytes.length, contentType };
 }
 
+/**
+ * A body that was read while it went out is read once more into the store. A file that changed
+ * since leaves the entry without it: what it holds now is not what left.
+ */
+async function streamedBody(
+    store: BodyStore,
+    body: Exclude<NonNullable<SentRequest['bytes']>, Uint8Array>,
+    contentType: string,
+): Promise<ResponseBody | null> {
+    const hash = createHash('sha256');
+    const spill = await diskBodySpill(store.root, store.hold);
+
+    try {
+        for await (const piece of body.chunks()) {
+            hash.update(piece);
+            await spill.write(piece);
+        }
+
+        const ref = hash.digest('hex');
+
+        await spill.finish(ref);
+
+        return { kind: 'stored', ref, bytes: body.byteLength, contentType };
+    } catch {
+        await spill.abort();
+
+        return null;
+    }
+}
+
 async function requestBodyOf(store: BodyStore, sent: SentRequest): Promise<ResponseBody | null> {
     const { bytes } = sent;
 
-    if (bytes === undefined || bytes.length === 0) {
+    if (bytes === undefined || bytes.byteLength === 0) {
         return null;
+    }
+
+    if (!(bytes instanceof Uint8Array)) {
+        return streamedBody(store, bytes, contentTypeOf(sent.headers));
     }
 
     if (bytes.length > HISTORY_INLINE_BYTES) {
@@ -78,21 +112,30 @@ async function responseBodyOf(
         : body;
 }
 
+async function keptResponse(store: BodyStore, response: HttpResponse): Promise<HttpResponse> {
+    return { ...response, body: await responseBodyOf(store, response) };
+}
+
 async function outcomeOf(store: BodyStore, event: RecordedSend): Promise<HistoryEntry['outcome']> {
     const { outcome } = event;
 
-    if (!outcome.ok) {
-        return { kind: 'failure', code: outcome.error.code, message: outcome.error.message };
+    if (outcome.ok) {
+        return { kind: 'response', response: await keptResponse(store, outcome.value) };
     }
 
-    const body = await responseBodyOf(store, outcome.value);
+    const { code, message } = outcome.error;
+    const failed = { kind: 'failure', code, message } as const;
 
-    return { kind: 'response', response: { ...outcome.value, body } };
+    if (outcome.response === undefined) {
+        return failed;
+    }
+
+    return { ...failed, response: await keptResponse(store, outcome.response) };
 }
 
 /**
- * The entry of a send that ended: the request as it left, resolved, and the response or the
- * reason there was none. The template is not kept, because HAR and the comparison need what
+ * The entry of a send that ended: the request as it left, resolved, and the response, or the
+ * reason it failed with what arrived of one. The template is not kept, because HAR and the comparison need what
  * went out. Bodies past the inline limit go to the store of bodies and stay here by reference.
  */
 export async function historyEntryOf(root: string, event: RecordedSend): Promise<HistoryEntry> {

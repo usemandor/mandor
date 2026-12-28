@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { RequestBody } from '../../src/request/request-body.js';
 import type { RequestItem } from '../../src/request/request-item.js';
 import type { SendableBody } from '../../src/request/sendable-body.js';
 import { createRequestItem } from '../../src/index.js';
@@ -177,5 +178,43 @@ describe('requestItemBody', () => {
         const written = { ...request, settings: { ...request.settings, validateTls: false } };
 
         expect(requestItemBody(written)['settings']).toEqual({ validateTls: false });
+    });
+});
+
+describe('the query of the file', () => {
+    it('keeps a value with no name and the mark of a name with no equals sign', () => {
+        const query = [
+            { bare: true, enabled: true, key: 'wsdl', value: '' },
+            { enabled: true, key: '', value: 'c' },
+            { enabled: true, key: '', value: '' },
+        ];
+        const written = requestItemBody({ ...createRequestItem({ name: 'r' }), query });
+
+        expect(written['query']).toEqual(query.slice(0, 2));
+    });
+
+    it('writes no empty file of a binary body, in the request or in an example', () => {
+        const binary = { type: 'binary', file: '', local: { id: 'b1' } } as const;
+        const written = { type: 'binary', local: { id: 'b1' } };
+        const example = { name: 'Ok', status: '200', contentType: 'text/plain', body: 'done' };
+        const request = createRequestItem({ name: 'crear pedido' });
+        const body = requestItemBody({
+            ...request,
+            body: binary,
+            examples: [{ ...example, request: { body: binary } }, example],
+        });
+
+        expect(body['body']).toStrictEqual(written);
+        expect(body['examples']).toStrictEqual([
+            { ...example, request: { body: written } },
+            example,
+        ]);
+    });
+
+    it('keeps the path an older release wrote in a binary body', () => {
+        const request = createRequestItem({ name: 'crear pedido' });
+        const legacy: RequestBody = { type: 'binary', file: 'files/a.png' };
+
+        expect(requestItemBody({ ...request, body: legacy })['body']).toEqual(legacy);
     });
 });

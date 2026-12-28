@@ -84,6 +84,7 @@ function source(fields: Partial<ReportSource> = {}): ReportSource {
             { place: 'item', route: 'shop/broken', ok: false, reason: 'disk full' },
         ],
         held: new Map(),
+        converted: false,
         commit: { committed: true },
         ...fields,
     };

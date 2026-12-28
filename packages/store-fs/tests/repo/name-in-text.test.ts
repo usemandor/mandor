@@ -33,6 +33,10 @@ describe('the visible name a file of the repo carries (name-in-text)', () => {
         expect(nameInText(path, 'name: String\n')).toBe('');
     });
 
+    it('reads the name of a folder of docs from its file', () => {
+        expect(nameInText(`${WS}/docs/guias/folder.yaml`, 'name: Guías\n')).toBe('Guías');
+    });
+
     it('reads the title of a doc from its front matter', () => {
         const text = '---\ntitle: Notas\n---\n# Otra cosa\n';
 

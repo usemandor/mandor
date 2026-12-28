@@ -6,6 +6,7 @@ import { listOrigins, repoFile, type StoredOrigin } from '@mandor/store-fs';
 import { UsageError } from '../cli/usage-error.js';
 import type { AppName } from './app-names.js';
 import { NoOriginError } from './no-origin-error.js';
+import type { WriteBatch } from './write-batch.js';
 
 /**
  * The folder each app keeps its data in, inside the one of the system: Electron names it after
@@ -29,6 +30,8 @@ export type KnownRepo = {
      * is not: git there belongs to whoever runs the CLI, as the job of a CI.
      */
     commits: boolean;
+    /** The batch whose end saves what is written here; with none, each write saves itself. */
+    batch?: WriteBatch | undefined;
 };
 
 export type RepoAsk = {

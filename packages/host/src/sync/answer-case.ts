@@ -1,7 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-import { blobText, indexAsDisk } from '@mandor/git';
+import { blobText, indexAsDisk, sideChange } from '@mandor/git';
 import { mergeFile } from '@mandor/merge';
 import type { ConflictRecord } from '@mandor/schema';
 import { atomicWrite, entityOfPath, removeRepoFile } from '@mandor/store-fs';
@@ -31,6 +31,14 @@ function textOf(root: string, held: Held | undefined): Promise<string | null> {
     return held === undefined ? Promise.resolve(null) : blobText(root, held.id);
 }
 
+/** Who made each side of a file that clashed, as far as the history tells. */
+async function authorsOf(root: string, each: MergeCase): Promise<ConflictRecord['by']> {
+    const ours = await sideChange(root, each.ours?.path ?? each.path, 'HEAD');
+    const theirs = await sideChange(root, each.theirs?.path ?? each.path, 'MERGE_HEAD');
+
+    return { ...(ours === null ? {} : { ours }), ...(theirs === null ? {} : { theirs }) };
+}
+
 /** Merges the three texts of a file. It only reads, so every answer is known before any write. */
 export async function answerCase(root: string, each: MergeCase): Promise<Answer> {
     const { path } = each;
@@ -51,7 +59,9 @@ export async function answerCase(root: string, each: MergeCase): Promise<Answer>
         return { ...answer, ask: 'own' };
     }
 
-    const record = { path, source: 'merge', base, theirs, at: new Date().toISOString() } as const;
+    const at = new Date().toISOString();
+    const by = await authorsOf(root, each);
+    const record = { path, source: 'merge', base, theirs, at, by } as const;
 
     return { ...answer, ask: record };
 }

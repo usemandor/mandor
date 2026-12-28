@@ -7,6 +7,7 @@ export {
     rememberSessionSecrets,
     sessionSecrets,
 } from './secret/session-secrets.js';
+export { hiddenBody } from './secret/hidden-body.js';
 export {
     answerRedactor,
     redactAnswer,
@@ -75,7 +76,8 @@ export {
     requestOptionsOf,
     type TokenFetch,
 } from './auth/oauth/authorization-server-of.js';
-export { clientAuthenticationOf } from './auth/oauth/client-authentication.js';
+export { askedFor } from './auth/oauth/asked-for.js';
+export { clientAuthenticationOf, oauthClientOf } from './auth/oauth/client-authentication.js';
 export { redirectAnswerOf } from './auth/oauth/provider-answer.js';
 export { readTokenAnswer } from './auth/oauth/read-token-answer.js';
 export { resolvedOAuth } from './auth/oauth/resolved-oauth.js';
@@ -106,6 +108,7 @@ export { diskBodySpill } from './request/disk-body-spill.js';
 export { type DispatchContext, dispatchItem } from './request/dispatch-item.js';
 export { failureOfSend, graphqlPayloadCode } from './request/failure-of-send.js';
 export type { HttpSendRequest } from './request/http-send.js';
+export type { FileSupply, GivenFiles } from './request/body-file-bytes.js';
 export type { ResolvedBody, ResolvedBodyOf } from './request/request-templates.js';
 export type { SendGuard } from './request/guarded-resolution.js';
 export { questionGuard } from './request/question-guard.js';
@@ -113,6 +116,8 @@ export { resolvedRequestOf, resolveRequest } from './request/resolve-request.js'
 export type { ResolvedRequest } from './request/resolved-request.js';
 export { decodedBytes, encodingOf } from './request/response-of.js';
 export { textContract } from './request/response-contract.js';
+export { REGEX_FLAGS } from './request/regex-flags.js';
+export { writtenNames } from './request/written-names.js';
 export { type WrittenWarnings, writtenWarnings } from './request/written-warnings.js';
 export { responsesInFlight } from './request/responses-in-flight.js';
 export type { SendEvent, SendObserver, SentRequest } from './request/send-event.js';
@@ -134,6 +139,8 @@ export {
     type CollectionRunDeps,
     type CollectionRunInput,
 } from './collection/run-collection.js';
+export type { RequestRan } from './collection/run-request.js';
+export { type ArrivedBody, type LooseSend, sendLoose } from './collection/send-loose.js';
 export { keptBy, underTarget, type TagFilter } from './collection/run-targets.js';
 export {
     type BeforeConnect,
@@ -157,6 +164,7 @@ export {
     resolveWsOpen,
     type SecretsOff,
 } from './socket/resolve-ws-open.js';
+export { PayloadUnreadableError } from './socket/payload-unreadable-error.js';
 export { resolveWsSend, type SentThrough } from './socket/resolve-ws-send.js';
 export {
     newScriptEvents,
@@ -170,3 +178,7 @@ export type {
     SocketStartOperation,
 } from './socket/socket-requests.js';
 export { type SetByScripts, socketScope } from './socket/socket-scope.js';
+
+/** The request as code: what a send of it would be, written and never sent. */
+export { codeOfRequest } from './codegen/code-of-request.js';
+export { waitingFilesOf } from './codegen/waiting-files.js';

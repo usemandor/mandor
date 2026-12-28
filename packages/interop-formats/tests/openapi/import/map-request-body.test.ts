@@ -6,6 +6,22 @@ function bodyOf(content: Record<string, unknown>, required?: boolean) {
     return requestBodyOf({ requestBody: { required, content } }, {});
 }
 
+describe('the types the parts of a multipart body are declared with', () => {
+    it('reads each part that names one type, and no list nor range of them', () => {
+        const encoding = {
+            data: { contentType: 'application/json' },
+            photo: { contentType: 'image/png, image/jpeg' },
+            any: { contentType: 'image/*' },
+            loose: { style: 'form' },
+        };
+
+        expect(bodyOf({ 'multipart/form-data': { encoding } })?.partTypes).toEqual({
+            data: 'application/json',
+        });
+        expect(bodyOf({ 'multipart/form-data': {} })).not.toHaveProperty('partTypes');
+    });
+});
+
 describe('the body of a request', () => {
     it('is absent when the operation sends none, or says nothing about it', () => {
         expect(requestBodyOf({}, {})).toBeUndefined();

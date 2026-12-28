@@ -2,7 +2,9 @@ import {
     claimRoute,
     collectionResourceOf,
     inSequence,
+    filesLeftBehind,
     fingerprintOf,
+    withoutFiles,
     type ImportResource,
     type TreeWalk,
 } from '@mandor/interop-core';
@@ -24,7 +26,8 @@ function bodyWithoutTags(body: BundleItem['body']): BundleItem['body'] {
 }
 
 function itemOf(item: BundleItem, route: string, sourceId: string): ImportResource {
-    const body = bodyWithoutTags(item.body);
+    const held = bodyWithoutTags(item.body);
+    const body = withoutFiles(held);
     const fields = item.tags.length === 0 ? body : { ...body, tags: item.tags };
 
     return {
@@ -34,7 +37,7 @@ function itemOf(item: BundleItem, route: string, sourceId: string): ImportResour
         name: item.name,
         fields,
         origin: mandorOrigin(sourceId, fingerprintOf({ name: item.name, ...fields })),
-        degradations: [],
+        degradations: filesLeftBehind(held),
     };
 }
 

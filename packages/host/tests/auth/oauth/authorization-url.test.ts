@@ -57,6 +57,10 @@ describe('authorizationUrlOf', () => {
         ).toThrow(expect.objectContaining({ code: 'auth-token-failed' }));
     });
 
+    it('sends no scope when it holds nothing', () => {
+        expect(authorizationUrlOf({ ...BASE, scope: '  ' }).searchParams.has('scope')).toBe(false);
+    });
+
     it('refuses what is not a url', () => {
         expect(() => authorizationUrlOf({ ...BASE, authorizationUrl: 'nope' })).toThrow(
             expect.objectContaining({ code: 'auth-token-failed' }),

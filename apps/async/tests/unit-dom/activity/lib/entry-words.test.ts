@@ -42,6 +42,10 @@ describe('the words of an entry', () => {
         expect(words.hint).toBe('Recibido · DeviceLogin');
     });
 
+    it('shows no name for an event the server named with nothing', () => {
+        expect(hintOf(messageEntryOf({ event: '' }))).toBe('Recibido');
+    });
+
     it('leaves the name out when the frame has none', () => {
         expect(hintOf(messageEntryOf({ direction: 'out' }))).toBe('Enviado');
     });

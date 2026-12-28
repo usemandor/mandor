@@ -26,6 +26,7 @@ import {
 } from '../environment/environment-scope.js';
 import type { ScriptVariablesPlace } from '../script/script-place-key.js';
 import { variableSnapshot } from '../script/variable-snapshot.js';
+import { signingScopeOf } from '../script/signing-scope.js';
 import { applyScriptEffects, noEffects } from './apply-script-effects.js';
 import type { SendGuard } from './guarded-resolution.js';
 import { requestPhoto } from './request-photo.js';
@@ -146,6 +147,7 @@ function runBefore(
     return runSendChain(deps, {
         ...run,
         secretNames: scope.secretNames,
+        signing: (set) => signingScopeOf(scope, set),
         list: requestScripts(scope.chain, input.request, 'onBeforeRequest'),
         snapshot: photoOf(scope, script, input.request, done),
         advance: (_snapshot, effects) => {

@@ -1,15 +1,18 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import type { DocNode } from '@mandor/schema';
+import { shellStore } from '@mandor/shell';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { DocRow } from '../src/components/sidebar/DocRow.js';
+import { DocsSidebar } from '../src/components/sidebar/DocsSidebar.js';
 import { docsStore } from '../src/docs-store.js';
 
 import { AppProviders } from './support/app-providers.js';
+import { docNode } from './support/doc-tree.js';
 
-function row(): void {
-    render(<DocRow name="readme.md" title="readme" workspaceId="events" />, {
-        wrapper: AppProviders,
-    });
+/** The tree of one line, which is how a row is drawn: it reads where it stands from the tree. */
+function row(node: DocNode = docNode('readme.md', 'readme')): void {
+    docsStore.getState().setTree([node]);
+    render(<DocsSidebar />, { wrapper: AppProviders });
 }
 
 function openMenu(): void {
@@ -21,6 +24,14 @@ function openMenu(): void {
 
 beforeEach(() => {
     docsStore.getState().reset();
+    shellStore.getState().reset();
+    shellStore.setState({ activeWorkspaceId: 'events' });
+});
+
+afterEach(() => {
+    cleanup();
+
+    shellStore.getState().reset();
 });
 
 describe('what a row of the list offers', () => {
@@ -30,6 +41,7 @@ describe('what a row of the list offers', () => {
 
         expect(await screen.findByRole('menuitem', { name: 'Rename' })).toBeVisible();
         expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+            'Pin',
             'Rename',
             'Delete',
         ]);
@@ -40,7 +52,7 @@ describe('what a row of the list offers', () => {
         openMenu();
         fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete' }));
 
-        expect(docsStore.getState().deleting).toBe('readme.md');
+        expect(docsStore.getState().deleting).toEqual(['readme.md']);
     });
 
     it('puts the field on the row it was opened from', async () => {
@@ -52,10 +64,8 @@ describe('what a row of the list offers', () => {
     });
 
     it('says a doc nothing could be read from has no name', () => {
-        render(<DocRow name="enorme.md" title="" workspaceId="events" />, {
-            wrapper: AppProviders,
-        });
+        row(docNode('enorme.md', ''));
 
-        expect(screen.getByRole('option', { name: /Untitled/u })).toBeInTheDocument();
+        expect(screen.getByRole('treeitem', { name: /Untitled/u })).toBeInTheDocument();
     });
 });

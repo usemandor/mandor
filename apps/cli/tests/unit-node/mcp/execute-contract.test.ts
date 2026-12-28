@@ -99,4 +99,24 @@ describe('what a sent request documents', () => {
         expect(answer.text).toContain('[redacted]');
         expect(answer.text).not.toContain(SECRET);
     });
+
+    it('answers what arrived of a response that was cut, and keeps it, judged by nothing', async () => {
+        await fixture.request(
+            'orders/broken',
+            documented({ type: 'object' }, { url: '{{baseUrl}}/cut' }),
+        );
+
+        const answer = await session.call('send_request', {
+            id: 'payments/orders/broken',
+            saveExample: { name: 'Cut' },
+        });
+
+        expect(JSON.parse(answer.text)).toMatchObject({
+            passed: false,
+            error: { code: 'request-closed' },
+            response: { status: 200, incomplete: true, body: { text: '{"half":' } },
+            savedExample: { saved: true },
+        });
+        expect(answer.text).not.toContain('"contract"');
+    });
 });

@@ -44,4 +44,10 @@ describe('the files under a target that could not be read', () => {
 
         expect(unreadableUnder(warnings, PLACE, 'orders')).toEqual([]);
     });
+
+    it('never count the order of the top level, even under a collection called like it', () => {
+        const warnings = [warning('collections', 'unexpected end')];
+
+        expect(unreadableUnder(warnings, PLACE, 'collections')).toEqual([]);
+    });
 });

@@ -1,4 +1,10 @@
-import { type CompiledSchema, type SchemaIssue, undocumentedFields } from '@mandor/validate';
+import {
+    type CompiledSchema,
+    type SchemaIssue,
+    type UncheckedPattern,
+    uncheckedPatterns,
+    undocumentedFields,
+} from '@mandor/validate';
 
 import { answerRedactor, redactAnswer } from '../secret/redact-message.js';
 
@@ -80,4 +86,24 @@ export function undocumentedOf(schema: CompiledSchema, value: unknown): Undocume
     const more = found.length - told.length;
 
     return { undocumentedFields: told, ...(more === 0 ? {} : { undocumentedMore: more }) };
+}
+
+/** The patterns of a schema no value was checked against, told up to the same ceiling. */
+export type UncheckedPatterns = { uncheckedPatterns?: UncheckedPattern[]; uncheckedMore?: number };
+
+export function uncheckedOf(schema: string): UncheckedPatterns {
+    const found = uncheckedPatterns(schema);
+
+    if (found.length === 0) {
+        return {};
+    }
+
+    const hide = answerRedactor();
+    const told = found.slice(0, TOLD).map(({ field, pattern }) => ({
+        field: field === '' ? WHOLE_BODY : hide(field),
+        pattern: hide(pattern),
+    }));
+    const more = found.length - told.length;
+
+    return { uncheckedPatterns: told, ...(more === 0 ? {} : { uncheckedMore: more }) };
 }

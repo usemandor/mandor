@@ -54,7 +54,7 @@ export function noticesWith(
     const next: Notice = {
         action: request.action,
         at,
-        count: (present?.count ?? 0) + 1,
+        count: request.replaces === true ? 1 : (present?.count ?? 0) + 1,
         detail: request.detail,
         id: present?.id ?? `notice-${String(issued)}`,
         key,

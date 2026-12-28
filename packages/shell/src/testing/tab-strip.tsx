@@ -18,7 +18,6 @@ export function TabStripOf({ children, groupId }: TabStripOfProps) {
 }
 
 type TabOfProps = {
-    active?: boolean;
     groupId?: string;
     onClose?: (groupId: string, tabId: string) => void;
     resources?: ResourceIndex;
@@ -36,7 +35,6 @@ function noClose(): void {
  * on its tab.
  */
 export function TabOf({
-    active = true,
     groupId = ROOT_GROUP_ID,
     onClose = noClose,
     resources = {},
@@ -47,8 +45,6 @@ export function TabOf({
         const panel = {
             group: { id: groupId },
             id: tab.id,
-            isActive: active,
-            onDidActiveChange: () => ({ dispose: () => undefined }),
             setTitle: (next: string) => {
                 panel.title = next;
                 setTitle(next);
@@ -57,7 +53,7 @@ export function TabOf({
         };
 
         return panel;
-    }, [active, groupId, tab.id]);
+    }, [groupId, tab.id]);
 
     return (
         <GroupGridContext value={{ onCloseTab: onClose, resources }}>

@@ -52,7 +52,7 @@ beforeEach(() => {
     unregister = declareItemKind({
         id: 'message',
         component: SendIcon,
-        newLabel: 'collections:newItem',
+        newLabel: 'requests:newRequest',
     });
 });
 
@@ -76,6 +76,7 @@ describe('the four things the row menu does', () => {
 
         await waitFor(() => {
             expect(create).toHaveBeenCalledWith({
+                id: expect.any(String) as string,
                 name: 'New folder',
                 parent: 'pedidos',
                 workspaceId: 'events',
@@ -90,12 +91,13 @@ describe('the four things the row menu does', () => {
 
         await renderTree();
         openRowMenu('Pedidos');
-        fireEvent.click(await screen.findByRole('menuitem', { name: 'New item' }));
+        fireEvent.click(await screen.findByRole('menuitem', { name: 'New request' }));
 
         await waitFor(() => {
             expect(create).toHaveBeenCalledWith({
+                id: expect.any(String) as string,
                 itemKind: 'message',
-                name: 'New item',
+                name: 'New request',
                 parent: 'pedidos',
                 workspaceId: 'events',
             });

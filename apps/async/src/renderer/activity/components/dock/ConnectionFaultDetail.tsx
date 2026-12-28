@@ -30,14 +30,14 @@ export function ConnectionFaultDetail({ entry }: ConnectionFaultDetailProps) {
                 data-part="activity-detail"
             >
                 <p className="text-sm text-text-error">{errorMessages(fault.code)}</p>
-                <FaultMessage message={fault.message} />
+                <FaultMessage message={fault.answer ?? fault.message} />
                 <ConnectWithoutScripts fault={fault} />
             </div>
         </>
     );
 }
 
-/** What the transport said, word for word, to be read and copied as it came. */
+/** What the server or the transport said, word for word, to be read and copied as it came. */
 function FaultMessage({ message }: { message: string | undefined }) {
     if (message === undefined || message === '') {
         return null;

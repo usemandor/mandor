@@ -17,7 +17,7 @@ let undo: (() => void)[] = [];
 function leaf(release?: (resource: string) => void) {
     return {
         component: SendIcon,
-        newLabel: 'collections:newItem',
+        newLabel: 'requests:newRequest',
         ...(release === undefined ? {} : { release }),
     };
 }

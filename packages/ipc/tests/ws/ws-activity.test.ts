@@ -31,6 +31,17 @@ describe('ws:activity push', () => {
         expect(wsActivityPushSchema.parse(push)).toEqual(push);
     });
 
+    /** The name is the server's to choose: one that did not fit would take its whole batch with it. */
+    it('takes a frame that travelled under an empty event name', () => {
+        const push = {
+            connectionId: 'gateway',
+            environmentId: null,
+            records: [{ direction: 'in', data: 'x', at: 1_700_000_000_000, event: '' }],
+        };
+
+        expect(wsActivityPushSchema.parse(push)).toEqual(push);
+    });
+
     /** Main sends only the tail of a flood, and says how many frames of its front stayed behind. */
     it('carries how many frames main left behind, a positive whole number', () => {
         const push = {
@@ -88,6 +99,7 @@ describe('ws:activity push', () => {
                     replyTo: '6',
                     timedOut: true,
                     schemaUnmet: true,
+                    schemaUnchecked: true,
                     elapsedMs: 40,
                 },
             ],

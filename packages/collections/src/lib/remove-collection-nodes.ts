@@ -1,37 +1,29 @@
 import type { CollectionNode } from '@mandor/schema';
 
-import { bridge, settlePendingWrites } from '@mandor/shell';
-import { collectionStore } from '../collection-store.js';
+import { bridge, fireAndForget, reloadPins } from '@mandor/shell';
 
 import { blankItemTabs } from './blank-item-tabs.js';
-import { loadCollection } from './load-collection.js';
+import { writeAhead } from './write-ahead.js';
 
 /**
- * Takes nodes and everything under them out of the workspace, and blanks whatever showed them.
- * One after another, because each is a write of its own on disk; the first refusal stops the
- * rest, and the tree is read again either way, so it shows exactly what went and what stayed.
+ * Takes nodes and everything under them out of the workspace: off the tree at once, and off the
+ * disk one after another, each a write of its own. The tabs of each are blanked as main takes it;
+ * the first refusal stops the rest, and what did not go comes back. True when all of them went.
  */
 export async function removeCollectionNodes(
     workspaceId: string,
     nodes: readonly CollectionNode[],
-): Promise<void> {
-    // What a tab of a folder typed reaches its file before the folder goes.
-    await settlePendingWrites();
-
-    for (const node of nodes) {
-        const result = await bridge.collections.delete({ workspaceId, path: node.path });
-
-        if (!result.ok) {
-            collectionStore.getState().setError(result.error.code);
-
-            break;
-        }
-
-        blankItemTabs(workspaceId, node);
-    }
-
-    await loadCollection(
+): Promise<boolean> {
+    return writeAhead(
         workspaceId,
-        nodes.map(({ path }) => path),
+        nodes.map((node) => ({
+            change: { kind: 'remove', path: node.path },
+            write: () => bridge.collections.delete({ workspaceId, path: node.path }),
+            written: () => {
+                blankItemTabs(workspaceId, node);
+                // Read again, so the pin of what went is forgotten with it.
+                fireAndForget(reloadPins(workspaceId));
+            },
+        })),
     );
 }

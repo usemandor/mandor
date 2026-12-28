@@ -4,6 +4,7 @@ import { writeItem } from '@mandor/store-fs';
 
 import type { CollectionRunEvent } from '../../src/collection/collection-run.js';
 import { approvedScripts } from '../request/support/approved-scripts.js';
+import { SECRET } from '../request/support/send-fixture.js';
 import { startRunFixture, WORKSPACE, type RunFixture } from './support/run-fixture.js';
 
 /** Approvals that let no script run, as a run the person did not open to scripts. */
@@ -161,6 +162,23 @@ describe('what comes back beside the step of a request', () => {
         await fixture.run({ path: 'orders/list' });
 
         expect(finished()?.response).toBeNull();
+    });
+
+    /** The step failed, and what did arrive is still there to read, secrets hidden as ever. */
+    it('hands what arrived of an answer that was cut', async () => {
+        await fixture.request('orders/list', {
+            name: 'List',
+            url: '{{baseUrl}}/partial?t={{token}}',
+        });
+
+        const run = await fixture.run({ path: 'orders/list' });
+
+        expect(run).toMatchObject({
+            ok: true,
+            value: { steps: [{ error: { code: 'request-closed' }, passed: false }] },
+        });
+        expect(finished()?.response).toMatchObject({ status: 200, incomplete: true });
+        expect(JSON.stringify(finished()?.response)).not.toContain(SECRET);
     });
 
     /** Not approved, a script does not run and is told: its tests were never checked. */

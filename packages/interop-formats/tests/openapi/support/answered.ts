@@ -1,8 +1,7 @@
-import { documentYamlOf, type InteropResponseExample } from '@mandor/interop-core';
+import { recordAt, documentYamlOf, type InteropResponseExample } from '@mandor/interop-core';
 
 import { irToDocument } from '../../../src/openapi/export/interop-to-document.js';
 import { documentToInterop } from '../../../src/openapi/import/document-to-interop.js';
-import { recordAt } from '../../../src/openapi/document/node-access.js';
 
 import { documentOf, httpOf, operationOf } from './paths-document.js';
 

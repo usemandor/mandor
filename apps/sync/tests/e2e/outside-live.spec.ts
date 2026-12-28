@@ -191,7 +191,7 @@ test('a doc made outside is listed, and its open tab reads each new text', async
     await createDoc(place.root, place.workspaceId, { name, title: 'guia-agente' });
     await writeDoc(place.root, place.workspaceId, name, '# Primera version');
 
-    const option = page.getByRole('option', { name: 'guia-agente' });
+    const option = page.getByRole('treeitem', { name: 'guia-agente' });
 
     await expect(option).toBeVisible();
     await option.click();

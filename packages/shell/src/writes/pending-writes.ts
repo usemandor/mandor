@@ -1,5 +1,7 @@
 import { fireAndForget } from '../fire-and-forget.js';
 import { onOriginLeft } from '../origin/origin-scope.js';
+import { allAheadSent } from './ahead-queue.js';
+import { holdPaths } from './kept-moves.js';
 
 /** How long the typing has to stop before an edit goes to disk. */
 const QUIET = 400;
@@ -7,8 +9,19 @@ const QUIET = 400;
 /** Every kind of edit on its way to disk, so the window can send them all out at once. */
 const KINDS = new Set<() => Promise<void>>();
 
-/** With no timer, what waits is held: only a flush or the next edit of its key sends it. */
-type Waiting<Value> = { timer: ReturnType<typeof setTimeout> | undefined; value: Value };
+/**
+ * With no timer, what waits is held: only a flush or the next edit of its key sends it. `release`
+ * lets go of the path its key was typed on.
+ */
+type Waiting<Value> = {
+    timer: ReturnType<typeof setTimeout> | undefined;
+    value: Value;
+    release: () => void;
+};
+
+function nothingHeld(): void {
+    // Nothing was taken for it.
+}
 
 /** The edits of one kind of file on their way to disk, one per key. */
 export type PendingWrites<Key extends string, Value> = {
@@ -45,8 +58,10 @@ export function createPendingWrites<Key extends string, Value>(
     /** The write of each key that left and has not been answered: a flush waits for it too. */
     const leaving = new Map<Key, Promise<void>>();
 
-    const send = (key: Key, value: Value): Promise<void> => {
+    const send = (key: Key, { release, value }: Waiting<Value>): Promise<void> => {
         const sent: Promise<void> = write(key, value).finally(() => {
+            release();
+
             if (leaving.get(key) === sent) {
                 leaving.delete(key);
             }
@@ -57,13 +72,19 @@ export function createPendingWrites<Key extends string, Value>(
         return sent;
     };
 
-    const cancel = (key: Key): void => {
+    const taken = (key: Key): Waiting<Value> | undefined => {
         const waiting = pending.get(key);
 
         if (waiting !== undefined) {
             clearTimeout(waiting.timer);
             pending.delete(key);
         }
+
+        return waiting;
+    };
+
+    const cancel = (key: Key): void => {
+        taken(key)?.release();
     };
 
     const flushWhere = async (match: (key: Key) => boolean): Promise<void> => {
@@ -71,11 +92,11 @@ export function createPendingWrites<Key extends string, Value>(
         const gone = [...leaving].filter(([key]) => match(key)).map(([, sent]) => sent);
 
         for (const [key] of due) {
-            cancel(key);
+            taken(key);
         }
 
         // Each write leaves now, in this same turn: the window may be gone before the next one.
-        await Promise.all([...gone, ...due.map(([key, { value }]) => send(key, value))]);
+        await Promise.all([...gone, ...due.map(([key, waiting]) => send(key, waiting))]);
     };
 
     KINDS.add(() => flushWhere(() => true));
@@ -89,18 +110,20 @@ export function createPendingWrites<Key extends string, Value>(
 
     return {
         schedule: (key, value) => {
-            cancel(key);
+            // Typed on the path it was first typed on, however many times it is typed again.
+            const release = taken(key)?.release ?? holdPaths();
 
             const timer = setTimeout(() => {
                 pending.delete(key);
-                fireAndForget(send(key, value));
+                fireAndForget(send(key, { release, timer, value }));
             }, quiet);
 
-            pending.set(key, { timer, value });
+            pending.set(key, { release, timer, value });
         },
+        // What was refused waits with no date: it holds no move back.
         hold: (key, value) => {
             cancel(key);
-            pending.set(key, { timer: undefined, value });
+            pending.set(key, { release: nothingHeld, timer: undefined, value });
         },
         waiting: (key) => pending.get(key)?.value,
         cancel,
@@ -111,8 +134,17 @@ export function createPendingWrites<Key extends string, Value>(
 
 /**
  * Writes now every edit still waiting for its pause, of every kind, and answers once main has
- * them: the window is about to close, or to leave its origin, and nothing typed may stay behind.
+ * them.
+ */
+export async function settleTypedWrites(): Promise<void> {
+    await Promise.all([...KINDS].map((settle) => settle()));
+}
+
+/**
+ * The same, and every change of a list or a tree still waiting to be sent: the window is about to
+ * close, or to leave its origin, and nothing asked for may stay behind.
  */
 export async function settlePendingWrites(): Promise<void> {
-    await Promise.all([...KINDS].map((settle) => settle()));
+    // What was typed leaves in this same turn: the window may be gone before the next one.
+    await Promise.all([settleTypedWrites(), allAheadSent()]);
 }

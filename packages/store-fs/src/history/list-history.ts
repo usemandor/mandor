@@ -1,6 +1,7 @@
 import { SEGMENT, type HistoryEntry } from '@mandor/schema';
 
 import { entriesOrNone, namesOrNone } from '../disk/directory-entries.js';
+import { inGroups } from '../disk/in-groups.js';
 import type { LoadWarning } from '../disk/load-warning.js';
 import { historiesDir, historyDir, historyEntryFile, isHistoryFileName } from './history-path.js';
 import { readHistoryFile, readHistoryFileSpelling } from './read-history-entry.js';
@@ -27,7 +28,7 @@ export async function readHistoryFiles(
     names: readonly string[],
 ): Promise<ListedHistory> {
     const paths = names.map((name) => historyEntryFile(root, workspaceId, name));
-    const reads = await Promise.all(paths.map(readHistoryFile));
+    const reads = await inGroups(paths, readHistoryFile);
 
     return {
         entries: reads.filter((read) => read.ok).map((read) => read.entry),
@@ -51,7 +52,7 @@ export async function historySpelling(
 
     const names = await historyFileNames(root, workspaceId);
     const paths = names.map((name) => historyEntryFile(root, workspaceId, name));
-    const found = await Promise.all(paths.map((path) => readHistoryFileSpelling(path, words)));
+    const found = await inGroups(paths, (path) => readHistoryFileSpelling(path, words));
 
     return found.flat();
 }
@@ -66,13 +67,11 @@ export async function shapeHistoryFiles<T>(
     names: readonly string[],
     shape: (entry: HistoryEntry) => T,
 ): Promise<T[]> {
-    const shaped = await Promise.all(
-        names.map(async (name) => {
-            const read = await readHistoryFile(historyEntryFile(root, workspaceId, name));
+    const shaped = await inGroups(names, async (name) => {
+        const read = await readHistoryFile(historyEntryFile(root, workspaceId, name));
 
-            return read.ok ? [shape(read.entry)] : [];
-        }),
-    );
+        return read.ok ? [shape(read.entry)] : [];
+    });
 
     return shaped.flat();
 }

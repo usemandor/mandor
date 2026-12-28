@@ -9,6 +9,7 @@ import { DocPreviewTabKind, DocTabKind } from '../src/index.js';
 import { docsStore } from '../src/docs-store.js';
 
 import { AppProviders } from './support/app-providers.js';
+import { docNode } from './support/doc-tree.js';
 
 const README = 'mandor://local-apis/events/doc/readme.md';
 const TEXT = '# Readme\n';
@@ -41,6 +42,7 @@ beforeEach(() => {
     vi.restoreAllMocks();
     vi.useFakeTimers();
     docsStore.getState().reset();
+    shellStore.getState().reset();
     docsStore.getState().setText(README, TEXT);
     unregister = [render(<DocTabKind />).unmount, render(<DocPreviewTabKind />).unmount];
 });
@@ -68,8 +70,6 @@ describe('writing in a doc', () => {
         await type('# Readme, leído y escrito\n');
 
         expect(JSON.stringify(shellStore.getState().grid)).not.toContain('preview');
-
-        shellStore.getState().reset();
     });
 
     /** There is no saving in this app: the pause in the typing is what puts the file on disk. */
@@ -138,7 +138,7 @@ describe('writing in a doc', () => {
     });
 
     it('names the preview after the title of the doc it is showing', () => {
-        docsStore.getState().setDocs([{ name: 'readme.md', title: 'readme' }]);
+        docsStore.getState().setTree([docNode('readme.md', 'readme')]);
 
         expect(tabKindOf('doc-preview').title(README, translatorIn())).toBe('readme (preview)');
     });

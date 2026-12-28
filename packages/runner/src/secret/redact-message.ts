@@ -97,7 +97,10 @@ function spellsAny(message: unknown, reach: Reach): boolean {
     }
 
     if (typeof message === 'object' && message !== null) {
-        return Object.values(message).some((value: unknown) => spellsAny(value, reach));
+        return (
+            (isBytesRecord(message) && spellsText(reach, textOfBytes(message.data))) ||
+            Object.values(message).some((value: unknown) => spellsAny(value, reach))
+        );
     }
 
     return false;
@@ -113,13 +116,38 @@ function redactAgainst(message: unknown, reach: Reach): unknown {
     }
 
     if (typeof message === 'object' && message !== null) {
-        return Object.fromEntries(
+        const copy = Object.fromEntries(
             Object.entries(message).map(([name, value]: [string, unknown]) => [
                 name,
                 redactAgainst(value, reach),
             ]),
         );
+
+        return isBytesRecord(message) ? { ...copy, data: hiddenBytes(message.data, reach) } : copy;
     }
 
     return message;
+}
+
+/** A frame of bytes as the activity records it: its bytes written in base64. */
+function isBytesRecord(message: object): message is { binary: true; data: string } {
+    return (
+        'binary' in message &&
+        message.binary === true &&
+        'data' in message &&
+        typeof message.data === 'string'
+    );
+}
+
+/** No spelling of a value lines up with base64, so the bytes are read decoded. */
+function textOfBytes(data: string): string {
+    return Buffer.from(data, 'base64').toString('utf8');
+}
+
+function hiddenBytes(data: string, reach: Reach): string {
+    const text = textOfBytes(data);
+
+    return spellsText(reach, text)
+        ? Buffer.from(hideSpellings(reach, text)).toString('base64')
+        : data;
 }

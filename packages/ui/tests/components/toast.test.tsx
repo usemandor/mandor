@@ -157,8 +157,8 @@ describe('the toast channel', () => {
     });
 
     /**
-     * One action at most, and the toast carries it as a secondary button under its text; never a
-     * link, and never a second row of buttons.
+     * One action at most, and the toast carries it as a link beside its text; never a
+     * filled button, and never a second row of buttons.
      */
     it('runs the single action of a notice', () => {
         const onSelect = vi.fn();
@@ -170,7 +170,7 @@ describe('the toast channel', () => {
         fireEvent.click(action);
 
         expect(onSelect).toHaveBeenCalledOnce();
-        expect(action).toHaveAttribute('data-variant', 'secondary');
+        expect(action).toHaveAttribute('data-variant', 'link');
     });
 
     it('refuses to raise a notice outside a provider', () => {

@@ -141,6 +141,11 @@ function kindOf(speech: Speech, type: unknown): GraphqlFrameKind | undefined {
         : undefined;
 }
 
+/** The operation a frame names: no operation of ours is told by an empty one. */
+function operationIdOf(id: unknown): string | undefined {
+    return typeof id === 'string' && id !== '' ? id : undefined;
+}
+
 /** What a text frame says in this protocol, or nothing when it is not a frame the protocol says. */
 export function readFrame(speech: Speech, text: string): GraphqlEvent | undefined {
     const frame = parseFrame(text);
@@ -152,7 +157,7 @@ export function readFrame(speech: Speech, text: string): GraphqlEvent | undefine
 
     return {
         kind,
-        operationId: typeof frame['id'] === 'string' ? frame['id'] : undefined,
+        operationId: operationIdOf(frame['id']),
         payload: frame['payload'],
     };
 }

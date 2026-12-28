@@ -2,6 +2,7 @@ import { createContext, type KeyboardEvent, useContext } from 'react';
 
 import type { Environment, Variable } from '@mandor/schema';
 
+import type { FileChoices } from '../../lib/file-choices.js';
 import type { ScriptValuesPlace } from '../../lib/script-variables.js';
 import type {
     KeyValueAutoLine,
@@ -25,6 +26,12 @@ export type KeyValueTableContextValue = {
     dragId: string | undefined;
     editLine: (id: string, part: Partial<KeyValueLine>) => void;
     environment: Environment | undefined;
+    /** Where the files of a multipart part are chosen; without it their value is text. */
+    files?: FileChoices | undefined;
+    /** Gives a line the first part, and adds a line like it for each of the others. */
+    fillLine: (id: string, parts: readonly Partial<KeyValueLine>[]) => void;
+    /** Whether the keys are read and not written, with no empty row and no way to drop one. */
+    fixedKeys: boolean;
     /** The rows the app adds by itself; nothing given, nothing shown. */
     autoLines?: readonly KeyValueAutoLine[] | undefined;
     /** The owner of the auto rows hears their ways in. */
@@ -34,6 +41,8 @@ export type KeyValueTableContextValue = {
     /** The names the key cell suggests while a header is being written. */
     keySuggestions?: readonly string[] | undefined;
     lines: readonly KeyValueLine[];
+    /** Whether the lines are the parts of a multipart body. */
+    multipart: boolean;
     moveLine: (id: string, toIndex: number) => void;
     onColumnsChange: (columns: KeyValueColumns) => void;
     onToggleAuto: () => void;
@@ -49,7 +58,8 @@ export type KeyValueTableContextValue = {
     /** The strip of rows, so a drag measures where the pointer lands. */
     rowsRef: React.RefObject<HTMLTableSectionElement | null>;
     setDragId: (id: string | undefined) => void;
-    spawnLine: (cell: KeyValueCell, value: string) => void;
+    /** Makes a line out of what one cell of the empty row took, with what else was chosen there. */
+    spawnLine: (cell: KeyValueCell, value: string, part?: Partial<KeyValueLine>) => void;
     /** Whether the table is too narrow for the description, which goes under key and value. */
     stacked: boolean;
     /** Whether the rows the app adds are being read; hidden by default. */

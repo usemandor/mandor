@@ -174,6 +174,31 @@ describe('the inbound schemas of the messages feature', () => {
         off();
     });
 
+    it('asks the message the server sends before the one of the client', async () => {
+        const off = register();
+
+        collectionStore
+            .getState()
+            .setNodes([PEDIDO, { ...PEDIDO, path: 'llega', direction: 'incoming' }]);
+        held('llega', {
+            kind: 'message',
+            name: 'Llega',
+            channel: 'pedidos.creado',
+            schema: '{"type": "null"}',
+        });
+
+        const asked = [1, 2].map(async () =>
+            inboundSchemas()?.schemaForChannel('pedidos.creado', false),
+        );
+
+        await expect(Promise.all(asked)).resolves.toEqual(['{"type": "null"}', '{"type": "null"}']);
+        await expect(inboundSchemas()?.schemaForChannel('pedidos.creado', false)).resolves.toBe(
+            '{"type": "null"}',
+        );
+
+        off();
+    });
+
     /** What was read in one workspace stays held, and says nothing about another. */
     it('answers only with the messages of the workspace in front', async () => {
         const off = register();

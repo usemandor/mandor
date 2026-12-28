@@ -14,6 +14,7 @@ import {
     type VariableScope,
 } from '@mandor/vars';
 
+import { headersWithAuth } from './headers-with-auth.js';
 import type { HttpSendRequest } from './http-send.js';
 import {
     type EnvironmentPlace,
@@ -36,12 +37,14 @@ import {
     requestTemplates,
     resolvedBody,
     resolvedPairs,
+    resolvedQuery,
     resolvedText,
     type ResolvedBody,
 } from './request-templates.js';
 import { sentHeaders } from './request-photo.js';
 import type { ResolvedRequest } from './resolved-request.js';
 import { sentUrlOf } from './sent-url.js';
+import { type Unfilled, unfilledNamesOf } from './unfilled-names.js';
 import { wireSettingsOf, type WireSettings } from './wire-settings.js';
 
 /** A request with nothing left to resolve but the files its body names, and how to send it. */
@@ -54,36 +57,6 @@ export type WireRequest = WireSettings & {
     guarded?: GuardedRequest | undefined;
 };
 
-function isCookie([name]: [string, string]): boolean {
-    return name.toLowerCase() === 'cookie';
-}
-
-/**
- * The headers of the request with the ones the auth produces beside them. The header written
- * by hand wins over the one the auth would add, whatever the case. Cookies ride one `Cookie`
- * header, every row the user wrote and the ones of an API key: HTTP/2 joins two of them with a
- * comma, and the server reads it as part of the first value.
- */
-function headersWithAuth(written: [string, string][], parts: AuthParts): [string, string][] {
-    const writtenNames = new Set(written.map(([name]) => name.toLowerCase()));
-    const authHeaders = parts.headers.filter(([name]) => !writtenNames.has(name.toLowerCase()));
-    const authCookies = parts.cookies.map(([name, value]) => `${name}=${value}`);
-
-    const rows = written.filter(isCookie);
-
-    if (authCookies.length === 0 && rows.length < 2) {
-        return [...written, ...authHeaders];
-    }
-
-    const cookies = [...rows.map(([, value]) => value), ...authCookies];
-
-    return [
-        ...written.filter((header) => !isCookie(header)),
-        ['Cookie', cookies.filter((value) => value !== '').join('; ')],
-        ...authHeaders,
-    ];
-}
-
 type ResolveOptions = {
     /** Stops the wait for an OAuth2 token, which may be a person at a browser. */
     signal?: AbortSignal | undefined;
@@ -91,6 +64,8 @@ type ResolveOptions = {
     auth?: 'apply' | 'skip';
     /** A send of the person: the scripts it ran and the values they set. Absent: no level `script`. */
     guard?: SendGuard | undefined;
+    /** Told the names the request leaves written for want of a value, before anything refuses. */
+    onUnfilled?: ((unfilled: Unfilled) => void) | undefined;
 };
 
 const NO_AUTH_PARTS: AuthParts = { headers: [], query: [], cookies: [], subprotocols: [] };
@@ -104,6 +79,7 @@ type Resolution = {
     /** The headers that leave, the inherited ones merged and the deleted ones out. */
     headers: RequestLine[];
     values: Record<string, string>;
+    missing: ReturnType<typeof resolveTemplates>['missing'];
     guarded?: GuardedTemplates | undefined;
 };
 
@@ -126,15 +102,21 @@ function resolutionOf(
     const templates = requestTemplates({ ...request, headers });
 
     if (guard === undefined) {
-        return { scope, composed, headers, values: resolveTemplates(templates, composed).values };
+        const { values, missing } = resolveTemplates(templates, composed);
+
+        return { scope, composed, headers, values, missing };
     }
 
     const guarded = guardedResolution(guard, templates, headers);
+    const { values, missing } = guarded.resolved;
 
-    return { scope, composed, headers, values: guarded.resolved.values, guarded };
+    return { scope, composed, headers, values, missing, guarded };
 }
 
-type AuthOf = Pick<Awaited<ReturnType<typeof resolveAuth>>, 'parts' | 'carriesSecret' | 'withheld'>;
+type AuthOf = Pick<
+    Awaited<ReturnType<typeof resolveAuth>>,
+    'parts' | 'carriesSecret' | 'withheld' | 'missing'
+>;
 
 /**
  * The auth of the request. A send whose destination a script moved resolves it with secrets off
@@ -193,19 +175,34 @@ export async function resolvedRequestOf(
             itemParentOf(input.itemPath),
         ));
     const resolution = resolutionOf(scope, request, options.guard);
-    const { parts, carriesSecret, withheld } = await authOf(place, input, resolution, options);
+    const { parts, carriesSecret, withheld, missing } = await authOf(
+        place,
+        input,
+        resolution,
+        options,
+    );
 
     if (parts.subprotocols.length > 0) {
         return failure('bad-request', 'a subprotocol does not apply to an http request');
     }
 
     const { values, headers, guarded } = resolution;
+
+    options.onUnfilled?.(
+        unfilledNamesOf({
+            request,
+            values,
+            missing: [...resolution.missing, ...(missing ?? [])],
+            secretNames: scope.secretNames,
+        }),
+    );
+
     const { encodeUrl } = effectiveRequestSettings(request.settings);
     const url = sentUrlOf({
         url: resolvedText(values, 'url'),
         path: resolvedPairs('path', request.pathParams, values),
         query: {
-            written: resolvedPairs('query', request.query, values),
+            written: resolvedQuery(request.query, values),
             literal: parts.query,
             encode: encodeUrl,
         },

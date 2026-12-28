@@ -33,11 +33,8 @@ const config: KnipConfig = {
             // The update test waits for the NSIS installer to end by asking Windows for its tasks.
             ignoreBinaries: ['tasklist'],
             ignoreDependencies: [
-                // External in main: node loads it from the asar. electron-vite leaves out of the
-                // main bundle every name the manifest of the app lists, and the transport that
-                // main bundles requires `ws` at run time. The updater of the host is the same.
+                // External in main: node loads it from the asar, for the host that main bundles.
                 'electron-updater',
-                'ws',
             ],
         },
         'apps/sync': {

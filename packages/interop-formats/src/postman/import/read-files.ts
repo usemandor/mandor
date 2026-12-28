@@ -4,6 +4,8 @@ import {
     type InteropDocument,
     type InteropFile,
     type InteropRead,
+    maskNumbers,
+    type NumberMask,
     withDocumentNotes,
     withoutByteOrderMark,
 } from '@mandor/interop-core';
@@ -16,8 +18,19 @@ import { globalsResourceOf } from './globals-resource.js';
 import { collectionResourcesOf } from './import-resources.js';
 import { uniqueName } from './unique-name.js';
 
-function ofKind(documents: readonly PostmanDocument[], kind: PostmanKind): InteropDocument[] {
-    return documents.filter((document) => document.kind === kind).map(documentToInterop);
+/** A file of Postman as it was parsed, with the way back to the digits of its long numbers. */
+type Parsed = { document: PostmanDocument; restore: NumberMask['restore'] };
+
+function parsedFileOf(file: InteropFile): Parsed {
+    const mask = maskNumbers(withoutByteOrderMark(file).text);
+
+    return { document: parsePostmanDocument(mask.text), restore: mask.restore };
+}
+
+function ofKind(parsed: readonly Parsed[], kind: PostmanKind): InteropDocument[] {
+    return parsed
+        .filter(({ document }) => document.kind === kind)
+        .map(({ document, restore }) => restore(documentToInterop(document)));
 }
 
 /** Two collections of one name would file in the same directory: the later takes `(2)`. */
@@ -31,7 +44,7 @@ function namedApart(collections: readonly InteropDocument[]): InteropDocument[] 
 }
 
 function readPostman(files: readonly InteropFile[]): InteropRead {
-    const documents = files.map((file) => parsePostmanDocument(withoutByteOrderMark(file).text));
+    const documents = files.map(parsedFileOf);
     const collections = namedApart(ofKind(documents, 'collection'));
     const environments = ofKind(documents, 'environment');
     const globals = ofKind(documents, 'globals');

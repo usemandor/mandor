@@ -1,4 +1,5 @@
 import {
+    type BinaryEncoding,
     type CollectionItem,
     type ConnectionTransport,
     eventOfMessage,
@@ -15,12 +16,13 @@ import {
 import { fileExists, isFolder, itemFile, readHashed } from '@mandor/store-fs';
 
 import type { FoundWorkspace } from '../../repos/repo-workspaces.js';
-import { nodePlaceOf } from '../node-place.js';
+import { writtenNodePlace } from '../node-place.js';
 
 /** A saved message as it goes over a socket: its text, and what a Socket.IO adds to it. */
 export type SavedFrame = {
     payload: string;
     payloadType: MessagePayloadType;
+    binaryEncoding?: BinaryEncoding | undefined;
     schema: string;
     event?: string;
     expectAck?: boolean;
@@ -39,9 +41,9 @@ const SENDABLE: Record<ConnectionTransport, Sendable> = {
         kind: MESSAGE_ITEM_KIND,
         noun: 'messages (create_message)',
         content: (item) => {
-            const { payload, payloadType, schema = '' } = parseMessageItem(item);
+            const { payload, payloadType, binaryEncoding, schema = '' } = parseMessageItem(item);
 
-            return { frame: { payload, payloadType, schema } };
+            return { frame: { payload, payloadType, binaryEncoding, schema } };
         },
     },
     socketio: {
@@ -49,12 +51,13 @@ const SENDABLE: Record<ConnectionTransport, Sendable> = {
         noun: 'Socket.IO messages (create_socketio_message)',
         content: (item) => {
             const message = parseSocketIoMessageItem(item);
-            const { payload, payloadType, schema = '', expectAck } = message;
+            const { payload, payloadType, binaryEncoding, schema = '', expectAck } = message;
 
             return {
                 frame: {
                     payload,
                     payloadType,
+                    binaryEncoding,
                     schema,
                     event: eventOfMessage(message),
                     expectAck: expectAck?.enabled === true,
@@ -72,17 +75,20 @@ const SENDABLE: Record<ConnectionTransport, Sendable> = {
 /** A workspace, and the transport of the connection of it that is tested. */
 export type SendsOf = { found: FoundWorkspace; transport: ConnectionTransport };
 
-async function plannedSend({ found, transport }: SendsOf, id: string): Promise<PlannedSend> {
+async function plannedSend({ found, transport }: SendsOf, written: string): Promise<PlannedSend> {
     const { root } = found.repo;
     const workspaceId = found.workspace.id;
+    const inside = [workspaceId, found.workspace.name].some((head) =>
+        written.startsWith(`${head}/`),
+    );
 
-    if (!id.startsWith(`${workspaceId}/`)) {
+    if (!inside) {
         throw new Error(
-            `"${id}" is not saved in the workspace of this connection, "${found.workspace.name}": send ids that list_items gives there.`,
+            `"${written}" is not saved in the workspace of this connection, "${found.workspace.name}": send ids that list_items gives there.`,
         );
     }
 
-    const { path } = nodePlaceOf([found], id);
+    const { path, id } = await writtenNodePlace([found], written);
     const file = itemFile(root, workspaceId, path);
 
     if ((await isFolder(root, workspaceId, path)) || !(await fileExists(file))) {

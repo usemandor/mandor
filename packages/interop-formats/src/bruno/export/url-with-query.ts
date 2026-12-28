@@ -1,4 +1,4 @@
-import { type RequestLine, sentPairTemplateOf } from '@mandor/schema';
+import { isSentQueryRow, queryValueOf, type RequestLine, sentPairTemplateOf } from '@mandor/schema';
 
 type Address = {
     url: string;
@@ -14,8 +14,8 @@ type Address = {
 export function urlWithQuery({ url, query, encodeUrl }: Address): string {
     const pair = sentPairTemplateOf(encodeUrl);
     const sent = query
-        .filter((line) => line.key !== '' && line.enabled)
-        .map((line) => pair(line.key, line.value));
+        .filter(isSentQueryRow)
+        .map((line) => pair(line.key, queryValueOf(line, line.value)));
 
     if (sent.length === 0) {
         return url;

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { CHANNELS, type OpenedOrigin, type Result } from '@mandor/ipc';
 import { type Origin, REPO_FORMAT } from '@mandor/schema';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { rememberOrigin, type StoredOrigin } from '@mandor/store-fs';
+import { readActiveOrigin, rememberOrigin, type StoredOrigin } from '@mandor/store-fs';
 
 import { activeOriginRoot } from '../../src/origin/active-origin.js';
 
@@ -138,6 +138,27 @@ describe('switching the origin from the renderer', () => {
     });
 });
 
+describe('the origin the next start goes back to', () => {
+    function active(): Promise<unknown> {
+        return fixture.ipc.call(CHANNELS.originActive);
+    }
+
+    it('is kept once a switch goes well, and named to a window that asks', async () => {
+        await expect(active()).resolves.toEqual({ ok: true, value: { id: null } });
+        await switchTo({ id: 'local' });
+
+        expect(await readActiveOrigin(fixture.userData)).toBe('local');
+        await expect(active()).resolves.toEqual({ ok: true, value: { id: 'local' } });
+    });
+
+    it('stays as it was when a switch is refused', async () => {
+        await switchTo({ id: 'local' });
+        await switchTo({ id: 'nowhere' });
+
+        expect(await readActiveOrigin(fixture.userData)).toBe('local');
+    });
+});
+
 describe('the state of the open origin from the renderer', () => {
     it('is nothing while no origin is open', async () => {
         await expect(fixture.ipc.call(CHANNELS.originState)).resolves.toEqual({
@@ -159,6 +180,7 @@ describe('the state of the open origin from the renderer', () => {
 describe('the disposer of the origin handlers', () => {
     it('leaves no channel registered', () => {
         expect(fixture.ipc.registered()).toEqual([
+            CHANNELS.originActive,
             CHANNELS.originAdd,
             CHANNELS.originCheck,
             CHANNELS.originEmpty,

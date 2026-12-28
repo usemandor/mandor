@@ -23,8 +23,12 @@ export type TreeLineScope = {
     onPress: (activation: RowActivation) => void;
     /** The chevron of the line was pressed: open it if it is folded, fold it if it is open. */
     onToggle: () => void;
+    /** Which of its siblings the line is, from one. */
+    position: number;
     /** Absent in a tree that takes no selection, so the line says nothing about it. */
     selected: boolean | undefined;
+    /** How many siblings there are, itself counted, drawn or not. */
+    setSize: number;
     /** The one line of the tree the tabulator lands on. */
     tabStop: boolean;
 };

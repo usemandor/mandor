@@ -1,7 +1,7 @@
 /**
  * Where a shortcut listens. `window` steps aside while something is being typed, which is what
- * almost every shortcut wants; `editing` keeps working inside a text field, for the few that
- * belong to the field itself.
+ * most shortcuts want; `editing` keeps working inside a text field, for the ones that belong to
+ * the field itself and for those an editor or a browser would answer while writing.
  */
 type ShortcutScope = 'editing' | 'window';
 
@@ -10,6 +10,11 @@ export type Shortcut = {
     combination: string;
     command: string;
     scope: ShortcutScope;
+    /**
+     * It acts on the tabs: the field it is pressed in is left first, so it hands over what it
+     * holds as it would for a click on a tab, and a dialog in front of them keeps it.
+     */
+    onTabs?: true;
 };
 
 /**
@@ -30,23 +35,23 @@ export const DEFAULT_SHORTCUTS: readonly Shortcut[] = [
     { combination: '$mod+Comma', command: 'shell.openSettings', scope: 'editing' },
     { combination: '$mod+Backslash', command: 'group.splitRight', scope: 'window' },
     { combination: '$mod+Shift+Backslash', command: 'group.splitDown', scope: 'window' },
-    { combination: '$mod+Shift+KeyW', command: 'group.close', scope: 'window' },
+    { combination: '$mod+Shift+KeyW', command: 'group.close', scope: 'editing', onTabs: true },
     { combination: '$mod+KeyM', command: 'group.toggleMaximized', scope: 'window' },
     // The console comes out from inside a field too: it is where a send or a script just wrote.
     // Postman's own key, so the hand that knows it finds it here.
     { combination: '$mod+Alt+KeyC', command: 'shell.toggleConsole', scope: 'editing' },
     // Postman's key for its two-pane view, so the hand that knows it finds it here.
     { combination: '$mod+Alt+KeyV', command: 'shell.togglePaneLayout', scope: 'window' },
-    { combination: '$mod+Digit1', command: 'group.focus.1', scope: 'window' },
-    { combination: '$mod+Digit2', command: 'group.focus.2', scope: 'window' },
-    { combination: '$mod+Digit3', command: 'group.focus.3', scope: 'window' },
-    { combination: '$mod+Digit4', command: 'group.focus.4', scope: 'window' },
-    { combination: '$mod+Digit5', command: 'group.focus.5', scope: 'window' },
-    { combination: '$mod+Digit6', command: 'group.focus.6', scope: 'window' },
-    { combination: '$mod+Digit7', command: 'group.focus.7', scope: 'window' },
-    { combination: '$mod+Digit8', command: 'group.focus.8', scope: 'window' },
-    { combination: '$mod+Digit9', command: 'group.focus.9', scope: 'window' },
-    { combination: '$mod+KeyW', command: 'tab.close', scope: 'window' },
+    { combination: '$mod+Digit1', command: 'group.focus.1', scope: 'editing', onTabs: true },
+    { combination: '$mod+Digit2', command: 'group.focus.2', scope: 'editing', onTabs: true },
+    { combination: '$mod+Digit3', command: 'group.focus.3', scope: 'editing', onTabs: true },
+    { combination: '$mod+Digit4', command: 'group.focus.4', scope: 'editing', onTabs: true },
+    { combination: '$mod+Digit5', command: 'group.focus.5', scope: 'editing', onTabs: true },
+    { combination: '$mod+Digit6', command: 'group.focus.6', scope: 'editing', onTabs: true },
+    { combination: '$mod+Digit7', command: 'group.focus.7', scope: 'editing', onTabs: true },
+    { combination: '$mod+Digit8', command: 'group.focus.8', scope: 'editing', onTabs: true },
+    { combination: '$mod+Digit9', command: 'group.focus.9', scope: 'editing', onTabs: true },
+    { combination: '$mod+KeyW', command: 'tab.close', scope: 'editing', onTabs: true },
     { combination: '$mod+Alt+KeyW', command: 'tab.closeOthers', scope: 'window' },
     { combination: '$mod+KeyK KeyU', command: 'tab.closeSaved', scope: 'window' },
     { combination: '$mod+KeyK $mod+KeyW', command: 'tab.closeAll', scope: 'window' },
@@ -55,8 +60,8 @@ export const DEFAULT_SHORTCUTS: readonly Shortcut[] = [
     { combination: '$mod+KeyK Shift+Enter', command: 'tab.pin', scope: 'window' },
     { combination: '$mod+Alt+ArrowRight', command: 'tab.moveAside', scope: 'window' },
     { combination: '$mod+Alt+Backslash', command: 'tab.openAside', scope: 'window' },
-    { combination: '$mod+Shift+KeyT', command: 'tab.reopen', scope: 'window' },
-    { combination: '$mod+Shift+KeyA', command: 'tab.search', scope: 'window' },
+    { combination: '$mod+Shift+KeyT', command: 'tab.reopen', scope: 'editing', onTabs: true },
+    { combination: '$mod+Shift+KeyA', command: 'tab.search', scope: 'editing', onTabs: true },
     // Going from tab to tab is not editing the field the focus is in, so it works from inside one.
     { combination: '$mod+PageDown', command: 'tab.next', scope: 'editing' },
     { combination: '$mod+PageUp', command: 'tab.previous', scope: 'editing' },

@@ -28,6 +28,8 @@ function hold(...variables: Variable[]): void {
         envStore.setState({
             activeEnvironmentIds: { alpha: 'staging' },
             environments: [staging(variables)],
+            // As a read leaves it: what is drawn over while a write is on its way.
+            onDisk: [staging(variables)],
             readWorkspaceId: 'alpha',
         });
     });

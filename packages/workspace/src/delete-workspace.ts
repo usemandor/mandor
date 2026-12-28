@@ -8,6 +8,7 @@ import { workspacesStore } from './workspaces-store.js';
 export function deleteWorkspace(
     workspace: ListedWorkspace,
     onFailure: (code: ErrorCode) => void,
+    onDeleted?: () => void,
 ): void {
     fireAndForget(
         bridge.workspace.delete({ id: workspace.id }).then((result) => {
@@ -23,6 +24,7 @@ export function deleteWorkspace(
 
             workspacesStore.getState().setWorkspaces(kept);
             leaveWorkspace(workspace.id, kept);
+            onDeleted?.();
         }),
     );
 }

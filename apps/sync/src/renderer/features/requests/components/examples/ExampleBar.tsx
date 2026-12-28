@@ -1,4 +1,4 @@
-import { AddressField } from '@mandor/env';
+import { AddressField, type PathField } from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
 import type { Environment } from '@mandor/schema';
 import { AddressBar, MethodMark, Tooltip } from '@mandor/ui';
@@ -13,6 +13,8 @@ type ExampleBarProps = {
     onCancel?: (() => void) | undefined;
     /** Sends the example. Undefined while it cannot be sent: the button is not drawn then. */
     onSend?: (() => void) | undefined;
+    /** The path of the example: it tones the names the url leaves to be filled. */
+    path?: PathField | undefined;
     /** What the request the example hangs from is called: where method and url are edited. */
     requestName: string;
     sending?: boolean | undefined;
@@ -30,6 +32,7 @@ export function ExampleBar({
     method,
     onCancel,
     onSend,
+    path,
     requestName,
     sending = false,
     url,
@@ -53,6 +56,7 @@ export function ExampleBar({
                             label={labels('url')}
                             onChange={() => undefined}
                             onVariablesChange={() => undefined}
+                            path={path}
                             value={url}
                         />
                     </AddressBar>

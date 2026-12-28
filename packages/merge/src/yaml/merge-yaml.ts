@@ -20,7 +20,7 @@ type ReadSide = { document: Document; value: unknown };
  * A side that parses and unfolds. The parser refuses to unfold aliases past what a file of
  * values could mean, which a few lines can ask for: that side cannot be read either.
  */
-function readable(text: string): ReadSide | undefined {
+export function readable(text: string): ReadSide | undefined {
     const document = parseYaml(text);
 
     if (document.errors.length > 0) {

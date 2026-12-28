@@ -17,11 +17,15 @@ export { comparisonOf, type RuleComparison } from './validate-value/rule-compari
 export { laidOutJson, type JsonIndent } from './json-layout/laid-out-json.js';
 export { nestsTooDeep } from './json-nesting/json-nesting.js';
 export { schemaFromValue } from './schema-from-value/schema-from-value.js';
-export { withSchemaToValue } from './schema-to-value/load-schema-to-value.js';
+export { loadSchemaToValue, withSchemaToValue } from './schema-to-value/load-schema-to-value.js';
 export { validateTemplateText, type TemplateIssue } from './validate-template/validate-template.js';
 export { maskedTemplates, templateRanges } from './template-mask/template-mask.js';
 export { rangeOfPointer, type TextRange } from './text-range/range-of-pointer.js';
-export { uncheckedPatternRanges } from './compile-schema/unchecked-patterns.js';
+export {
+    uncheckedPatternRanges,
+    uncheckedPatterns,
+    type UncheckedPattern,
+} from './compile-schema/unchecked-patterns.js';
 export { placesIn, type PointerPlace } from './text-range/pointer-places.js';
 export {
     schemaStrictnessOf,

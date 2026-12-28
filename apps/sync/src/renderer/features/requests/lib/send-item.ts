@@ -34,9 +34,20 @@ async function outcomeOf(input: RequestSendRequest): Promise<SendOutcome> {
 
         const result = await syncBridge.request.send(input);
 
-        return result.ok
-            ? { query: input.request.query, response: result.value, state: 'done' }
-            : { error: result.error.code, message: result.error.message, state: 'failed' };
+        const { query } = input.request;
+
+        if (result.ok) {
+            return { query, response: result.value, state: 'done' };
+        }
+
+        const { response } = result;
+        const failed = {
+            error: result.error.code,
+            message: result.error.message,
+            state: 'failed',
+        } as const;
+
+        return response === undefined ? failed : { ...failed, query, response };
     } catch (error) {
         waiting.delete(input.sendId);
 

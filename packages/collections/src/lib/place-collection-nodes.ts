@@ -1,97 +1,78 @@
 import { childPath, type CollectionNode, collectionPlace } from '@mandor/schema';
 
-import { bridge, settlePendingWrites } from '@mandor/shell';
+import { bridge, type TreeSpot } from '@mandor/shell';
 import { collectionStore } from '../collection-store.js';
 
-import type { CollectionSpot } from './collection-spot.js';
-import { loadCollection } from './load-collection.js';
 import { moveItemTabs } from './move-item-tabs.js';
+import type { TreeStep } from './tree-writes.js';
+import { writeAhead } from './write-ahead.js';
 
 /** Where a node was, and where it is now. */
 type Moved = { from: string; to: string };
 
 /**
- * Puts nodes where a drag or a keypress left them, one after another in the same spot, so they
- * land together and in the order they had. The first refusal stops the rest, and the tree is read
- * again either way, so it shows exactly what moved and what stayed.
+ * Puts nodes where a drag or a keypress left them, all at once on screen and one after another
+ * on disk, in the same spot, so they land together and in the order they had. The first refusal
+ * stops the rest, and what did not move goes back.
  */
 export async function placeCollectionNodes(
     workspaceId: string,
     nodes: readonly CollectionNode[],
-    spot: CollectionSpot,
+    spot: TreeSpot,
 ): Promise<void> {
     const moved: Moved[] = [];
+    const selected = collectionStore.getState().selected;
+    const steps = nodes.map((node) => placing(workspaceId, node, spot, moved));
 
-    for (const node of nodes) {
-        const to = await placeCollectionNode(workspaceId, node, spot);
-
-        if (to === null) {
-            break;
-        }
-
-        moved.push({ from: node.path, to });
-    }
-
-    followSelection(moved);
-    await loadCollection(
-        workspaceId,
-        nodes.flatMap(({ path }) => [path, landingOf(path, spot)]),
+    followSelection(
+        selected,
+        nodes.map(({ path }) => ({ from: path, to: landingOf(path, spot) })),
     );
+
+    if (!(await writeAhead(workspaceId, steps))) {
+        followSelection(selected, moved);
+    }
 }
 
-function landingOf(path: string, { parent }: CollectionSpot): string {
+function landingOf(path: string, { parent }: TreeSpot): string {
     return childPath(parent, collectionPlace(path).name);
 }
 
 /**
  * Staying among the same siblings is an order and nothing else, so it goes through the channel
  * that writes one file; changing folder carries the node and settles where it lands in the same
- * call, never in a second one. Answers the path the node landed on, or `null` when refused.
+ * call, never in a second one.
  */
-async function placeCollectionNode(
+function placing(
     workspaceId: string,
     node: CollectionNode,
-    spot: CollectionSpot,
-): Promise<string | null> {
+    spot: TreeSpot,
+    moved: Moved[],
+): TreeStep {
     const { parent, name } = collectionPlace(node.path);
     const { before } = spot;
-    const to = landingOf(node.path, spot);
+    const from = node.path;
+    const to = landingOf(from, spot);
 
-    // What a tab of a folder typed reaches its file on the path it had, before the path changes.
-    await settlePendingWrites();
+    return {
+        change: { kind: 'place', from, to, parent: spot.parent, before },
+        write: () =>
+            parent === spot.parent
+                ? bridge.collections.reorder({ workspaceId, parent, name, before })
+                : bridge.collections.move({ workspaceId, from, kind: node.kind, to, before }),
+        written: () => {
+            moved.push({ from, to });
 
-    const result =
-        parent === spot.parent
-            ? await bridge.collections.reorder({ workspaceId, parent, name, before })
-            : await bridge.collections.move({
-                  workspaceId,
-                  from: node.path,
-                  kind: node.kind,
-                  to,
-                  before,
-              });
-
-    if (!result.ok) {
-        collectionStore.getState().setError(result.error.code);
-
-        return null;
-    }
-
-    if (to !== node.path) {
-        moveItemTabs(workspaceId, node, to);
-    }
-
-    return to;
+            if (to !== from) {
+                moveItemTabs(workspaceId, node, to);
+            }
+        },
+    };
 }
 
-/**
- * Taken before the move, taken after it: whatever sat at or under a path that moved follows it.
- * It happens before the tree is read again, which lets go of every path the new tree lacks.
- */
-function followSelection(moved: readonly Moved[]): void {
-    const { selected, setSelected } = collectionStore.getState();
-
-    setSelected(selected.map((path) => movedPath(path, moved)));
+/** Whatever was taken at or under a path that moves follows it. */
+function followSelection(selected: readonly string[], moved: readonly Moved[]): void {
+    collectionStore.getState().setSelected(selected.map((path) => movedPath(path, moved)));
 }
 
 function movedPath(path: string, moved: readonly Moved[]): string {

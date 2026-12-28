@@ -179,6 +179,20 @@ description: El reporte de terminal, los campos del JSON, el archivo JUnit y los
                 <td>Desde su primer script hasta el último, en milisegundos.</td>
             </tr>
             <tr>
+                <td><code>serverMs</code></td>
+                <td>
+                    El tiempo del intercambio con el servidor, solo, en milisegundos. Falta si no
+                    llegó respuesta.
+                </td>
+            </tr>
+            <tr>
+                <td><code>redirects</code></td>
+                <td>
+                    Solo si hubo redirecciones: cada salto con <code>status</code>,
+                    <code>from</code>, <code>to</code> y el <code>method</code> con el que siguió.
+                </td>
+            </tr>
+            <tr>
                 <td><code>tests</code></td>
                 <td>
                     Cada uno con <code>name</code>, <code>passed</code> y, si falló,
@@ -204,8 +218,9 @@ description: El reporte de terminal, los campos del JSON, el archivo JUnit y los
                 <td><code>failure</code></td>
                 <td>
                     Por qué no pasó: <code>error</code>, <code>tests</code>, <code>status</code>,
-                    <code>graphql-errors</code>, <code>graphql-unread</code> o
-                    <code>contract</code>. <code>null</code> si pasó.
+                    <code>graphql-errors</code>, <code>graphql-unread</code>, <code>contract</code>,
+                    <code>contract-unchecked</code>, <code>contract-undocumented</code> o
+                    <code>contract-sent-body</code>. <code>null</code> si pasó.
                 </td>
             </tr>
             <tr>
@@ -224,6 +239,21 @@ description: El reporte de terminal, los campos del JSON, el archivo JUnit y los
             <tr>
                 <td><code>operationName</code></td>
                 <td>Solo en GraphQL: la operación que corrió.</td>
+            </tr>
+            <tr>
+                <td><code>secretsWithheld</code></td>
+                <td>
+                    Solo cuando hay: secretos que salieron como <code>{{nombre}}</code>, porque el
+                    destino se movió o nada les dio valor.
+                </td>
+            </tr>
+            <tr>
+                <td><code>undefinedVariables</code></td>
+                <td>
+                    Solo cuando hay: lo que nada define y por eso salió como está escrito, un
+                    <code>{{nombre}}</code> o un <code>:nombre</code> de la ruta. Nombres, nunca
+                    valores.
+                </td>
             </tr>
             <tr>
                 <td><code>scriptsSkipped</code></td>

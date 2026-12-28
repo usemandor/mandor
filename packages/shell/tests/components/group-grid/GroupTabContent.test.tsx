@@ -42,6 +42,25 @@ function Counted() {
     );
 }
 
+/** A body with a box that scrolls, as a page or a table is. */
+function Scrolled() {
+    return (
+        <div data-part="scrolled">
+            <p>A page taller than its tab</p>
+        </div>
+    );
+}
+
+function page(): HTMLElement {
+    const box = screen.getByText('A page taller than its tab').parentElement;
+
+    if (box === null) {
+        throw new Error('The page has no box.');
+    }
+
+    return box;
+}
+
 let panel = panelVisibility(true);
 
 function contentFor(resource: string, kind = 'sample', onCloseTab = vi.fn()): ReactNode {
@@ -78,6 +97,13 @@ beforeEach(() => {
             closable: true,
             icon: 'doc',
             id: 'counted',
+            title: (resource) => resource,
+        }),
+        declareTabKindSpec({
+            body: <Scrolled />,
+            closable: true,
+            icon: 'doc',
+            id: 'scrolled',
             title: (resource) => resource,
         }),
     ];
@@ -159,5 +185,20 @@ describe('what a group shows for its tab in front', () => {
         });
 
         expect(screen.getByRole('button', { name: 'pressed 1' })).toBeTruthy();
+    });
+
+    it('gives a body its scroll back when another tab stops covering it', () => {
+        view(contentFor('mandor://a', 'scrolled'));
+        page().scrollTop = 300;
+        fireEvent.scroll(page());
+
+        act(() => {
+            panel.show(false);
+        });
+        act(() => {
+            panel.show(true);
+        });
+
+        expect(page().scrollTop).toBe(300);
     });
 });

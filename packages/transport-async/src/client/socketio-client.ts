@@ -1,7 +1,10 @@
 import { namespacedUrl } from '../url/namespaced-url.js';
 import { DEFAULT_HANDSHAKE_TIMEOUT_MS } from './client-network.js';
-import { socketFailureReasonOf } from './socket-failure-reason.js';
+import { assertSendable } from './assert-sendable.js';
+import { assertUsableCertificate } from './assert-usable-certificate.js';
+import { socketFailureReasonOf, type SocketFailureReason } from './socket-failure-reason.js';
 import { emittedArguments } from './socketio-payload.js';
+import { assertEventFree } from './socketio-reserved-events.js';
 import { SocketIoSendError } from './socketio-send-error.js';
 import type { AsyncClientEvents, AsyncClientSend } from './async-client.js';
 import { dialSocketIo, type DialedSocket, type SocketIoDialOptions } from './socketio-dial.js';
@@ -9,6 +12,7 @@ import { argumentsOf, arrivedSizeOf, messageOf } from './socketio-message.js';
 import { WsClientError } from './ws-client-error.js';
 import type { WsClientState } from './ws-client-state.js';
 import type { WsMessage } from './ws-message.js';
+import { writtenNumberOf } from './written-numbers.js';
 
 /** How an ending nobody asked for arrives on the timeline: the way a hangup would. */
 const HANGUP_CLOSE_CODE = 1006;
@@ -52,6 +56,9 @@ export class SocketIoClient {
         this.setState('connecting');
 
         const { namespace, ...dial } = this.options;
+
+        this.assertDialable();
+
         const socket = dialSocketIo(namespacedUrl(this.url, namespace), dial);
 
         this.socket = socket;
@@ -68,16 +75,19 @@ export class SocketIoClient {
         });
         // Every named event the server sends enters the same report; the reserved ones do not
         // pass through here — they have their own listeners above.
-        socket.onAny((event: string, ...raw: unknown[]) => {
+        socket.onAny((event: string | number, ...raw: unknown[]) => {
             const args = argumentsOf(raw);
 
-            this.report({ ...messageOf(args), event }, args);
+            // The server may name an event with a number, which the client hands over as one.
+            const named = writtenNumberOf(event) ?? String(event);
+
+            this.report({ ...messageOf(args), event: named }, args);
         });
 
         socket.connect();
     }
 
-    send(data: string, send?: AsyncClientSend): void {
+    send(data: string | Uint8Array, send?: AsyncClientSend): void {
         if (this.current !== 'open' || this.socket === undefined) {
             throw new WsClientError('send', this.current);
         }
@@ -87,6 +97,8 @@ export class SocketIoClient {
         if (send?.event === undefined || send.event === '') {
             throw new SocketIoSendError();
         }
+
+        assertEventFree(this.options.version ?? 'v4', send.event);
 
         const args = emittedArguments(data, send);
 
@@ -101,6 +113,17 @@ export class SocketIoClient {
         this.socket.emit(send.event, ...args, (...reply: unknown[]) => {
             this.report({ ...messageOf(reply), event: send.event, replyTo: id }, reply);
         });
+    }
+
+    /** A header or a certificate that cannot be used ends the attempt here, before any dial. */
+    private assertDialable(): void {
+        try {
+            assertSendable(this.options.headers);
+            assertUsableCertificate(this.url, this.options.tls);
+        } catch (error) {
+            this.setState('closed');
+            throw error;
+        }
     }
 
     close(): void {
@@ -215,11 +238,11 @@ export class SocketIoClient {
             return;
         }
 
-        const oversize = oversizeOf(detail);
+        const breach = breachOf(reason, detail);
 
-        if (oversize !== undefined) {
+        if (breach !== undefined) {
             this.setState('error');
-            this.events.onError(oversize);
+            this.events.onError(breach);
         }
 
         this.setState('closed');
@@ -239,13 +262,20 @@ export class SocketIoClient {
     }
 }
 
+/** The endings of a live socket that say why: what the server sent ended it. */
+const BREACHES: ReadonlySet<SocketFailureReason> = new Set(['too-large', 'protocol', 'foreign']);
+
 /**
- * The error a websocket raised for a frame past the limit, which the protocol hands over as the
- * detail of its ending. Any other drop stays a quiet close: the line went, and nothing else says
- * why.
+ * The error behind an ending of the protocol, when it says why: a frame past the limit or out of
+ * the rules, which it hands over as the detail, or a packet it cannot read. Any other drop stays
+ * a quiet close: the line went, and nothing else says why.
  */
-function oversizeOf(detail: unknown): Error | undefined {
-    if (detail instanceof Error && socketFailureReasonOf(detail) === 'too-large') {
+function breachOf(reason: string, detail: unknown): Error | undefined {
+    if (reason === 'parse error') {
+        return Object.assign(new Error(reason), { code: 'parser error' });
+    }
+
+    if (detail instanceof Error && BREACHES.has(socketFailureReasonOf(detail))) {
         return detail;
     }
 

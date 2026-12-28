@@ -1,4 +1,4 @@
-import { type RequestSendRequest, type Result, success } from '@mandor/ipc';
+import { type RequestSendRequest, type Result, type SendResult, success } from '@mandor/ipc';
 import { declaredTypeOf, httpSendOf, type HttpResponse } from '@mandor/schema';
 
 import type { OAuthAccess } from '../auth/oauth/token-for.js';
@@ -6,7 +6,7 @@ import type { CookieJars } from '../cookies/cookie-jars.js';
 import type { EnvironmentPlace } from '../environment/environment-scope.js';
 import { bodyHold, type BodyHold } from './body-holds.js';
 import { dispatchItem } from './dispatch-item.js';
-import { failureOfSend } from './failure-of-send.js';
+import { failureOfSend, withCutResponse } from './failure-of-send.js';
 import { graphqlVerdictOf } from './graphql-verdict.js';
 import type { HttpSendRequest } from './http-send.js';
 import type { SendGuard } from './guarded-resolution.js';
@@ -19,6 +19,7 @@ import { limitsOf } from '../script/run-chain.js';
 import { scriptPlaceOf } from '../script/script-place.js';
 import type { SendObserver, SentRequest } from './send-event.js';
 import type { SyncTransport } from './sync-transport.js';
+import type { Unfilled } from './unfilled-names.js';
 import { writesOf } from './writes-of.js';
 
 /**
@@ -48,6 +49,7 @@ export type SendItemDeps = SendScripts & {
 type Trace = {
     signal: AbortSignal;
     sent: SentRequest | undefined;
+    unfilled?: Unfilled;
     /** The root whose store the bodies of the send go to, and are read from. */
     bodies: string;
     hold: BodyHold;
@@ -88,6 +90,9 @@ async function dispatch(
         onGuarded: (guarded: SendMarks['guarded']) => {
             trace.guarded = guarded;
         },
+        onUnfilled: (unfilled: Unfilled) => {
+            trace.unfilled = unfilled;
+        },
     };
 
     try {
@@ -102,6 +107,7 @@ async function dispatch(
         }
 
         trace.heldAt = dispatched.value.response.heldAt;
+        trace.redirectNotFollowed = dispatched.value.response.redirectNotFollowed;
 
         const { bodyType, response, url } = dispatched.value;
         const answer = httpResponseOf(response, new Date(), url);
@@ -109,7 +115,7 @@ async function dispatch(
         // Read here, while the send still holds the file of a body it spilled.
         return success({
             ...answer,
-            ...(await graphqlVerdictOf(trace.bodies, answer.body, bodyType)),
+            ...(await graphqlVerdictOf(trace.bodies, answer, bodyType)),
         });
     } finally {
         // What a 3xx or a failed send set before it died is the jar's all the same. A jar that
@@ -216,18 +222,21 @@ export async function sendItem(
     place: EnvironmentPlace,
     input: RequestSendRequest,
     signal: AbortSignal,
-): Promise<Result<HttpResponse>> {
+): Promise<SendResult> {
     const startedAt = new Date();
     const bodies = deps.bodiesRoot ?? place.root;
     const trace: Trace = { signal, sent: undefined, bodies, hold: bodyHold(bodies), writes: true };
-    let outcome: Result<HttpResponse>;
+    let outcome: SendResult;
 
     try {
         const http = { ...input, request: httpSendOf(input.request) };
 
         outcome = await sendWithScripts(deps, place, http, trace);
     } catch (error) {
-        outcome = failureOfSend(error, deps.transport.sendReasonOf, { writes: trace.writes });
+        const { sendReasonOf, cutResponseOf } = deps.transport;
+        const refused = failureOfSend(error, sendReasonOf, { writes: trace.writes });
+
+        outcome = withCutResponse(refused, cutResponseOf(error), trace.sent?.url);
     }
 
     try {
@@ -236,6 +245,7 @@ export async function sendItem(
             input,
             startedAt,
             sent: trace.sent,
+            unfilled: trace.unfilled,
             outcome,
             hold: trace.hold,
         });

@@ -127,8 +127,10 @@ function actionsFor(
             set({
                 activeOriginId: null,
                 activeWorkspaceId: null,
+                changesOriginId: null,
                 closedTabs: [],
                 conflicts: [],
+                shownConflict: null,
                 maximizedGroupId: null,
                 openedTabId: null,
                 parked: {},

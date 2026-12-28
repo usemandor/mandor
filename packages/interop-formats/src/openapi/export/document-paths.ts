@@ -1,4 +1,6 @@
 import {
+    asWritten,
+    type Hoisted,
     type InteropDocument,
     type InteropHttpOperation,
     type InteropOperation,
@@ -16,7 +18,6 @@ import { responsesOf } from './document-responses.js';
 import { serversOfDocument } from './document-servers.js';
 import { bodyExample } from './example-value.js';
 import { operationIds } from './operation-ids.js';
-import { asWritten, type Hoisted } from './schema-components.js';
 
 /**
  * The operations as the paths of the document, grouped under the route each one travels, in the
@@ -140,12 +141,26 @@ function requestBodyOf(body: InteropRequestBody, hoisted: Hoisted): Record<strin
     return {
         ...(body.required ? { required: true } : {}),
         content: {
-            [body.contentType]: bodyMediaTypeOf(
-                schema === undefined ? undefined : hoisted(schema),
-                writableExample(bodyExample(body, schema), schema),
-            ),
+            [body.contentType]: {
+                ...bodyMediaTypeOf(
+                    schema === undefined ? undefined : hoisted(schema),
+                    writableExample(bodyExample(body, schema), schema),
+                ),
+                ...encodingOf(body.partTypes),
+            },
         },
     };
+}
+
+/** How each part of a multipart body is encoded: the type it declares. */
+function encodingOf(partTypes: Record<string, string> | undefined): Record<string, unknown> {
+    if (partTypes === undefined) {
+        return {};
+    }
+
+    const parts = Object.entries(partTypes).map(([name, contentType]) => [name, { contentType }]);
+
+    return { encoding: Object.fromEntries(parts) };
 }
 
 /**

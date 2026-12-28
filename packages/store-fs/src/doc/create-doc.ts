@@ -1,11 +1,17 @@
 import { mkdir, open } from 'node:fs/promises';
+import { join } from 'node:path';
 
+import { assertDocName } from '@mandor/schema';
+
+import { NameTakenError } from '../collection/name-taken-error.js';
+import { fileExists } from '../disk/file-exists.js';
 import { writeRefusal } from '../disk/write-refusal.js';
 import { docTextWith } from './doc-text-with.js';
-import { docFile, docsDir } from './doc-path.js';
+import { placeInLevel } from './doc-order.js';
+import { docFile, docFolderDir, docsDir } from './doc-path.js';
 
-/** What the caller chose before the doc existed: the file it is stored in, and its title. */
-type NewDoc = { name: string; title: string };
+/** What the caller chose before the doc existed: its file, its title and the folder it goes in. */
+type NewDoc = { name: string; title: string; folder?: string | undefined };
 
 /**
  * Makes one doc with its title and nothing else. The body is born empty because the editor is
@@ -18,10 +24,18 @@ type NewDoc = { name: string; title: string };
  *
  * The exclusive flag is what refuses, not a look before the write: between a look and a write
  * another window can create the same name, and the answer to that has to be the same refusal.
+ * The look before it is for the same name in another folder, where the flag does not reach.
  */
 export async function createDoc(root: string, workspaceId: string, doc: NewDoc): Promise<void> {
-    const { name, title } = doc;
-    const path = docFile(root, workspaceId, name);
+    const { name, title, folder = '' } = doc;
+
+    assertDocName(name);
+
+    const path = join(docFolderDir(root, workspaceId, folder), name);
+
+    if (await fileExists(docFile(root, workspaceId, name))) {
+        throw new NameTakenError(name);
+    }
 
     await mkdir(docsDir(root, workspaceId), { recursive: true });
 
@@ -36,4 +50,6 @@ export async function createDoc(root: string, workspaceId: string, doc: NewDoc):
     } catch (error) {
         throw writeRefusal(error, name);
     }
+
+    await placeInLevel({ root, workspaceId, folder }, name);
 }

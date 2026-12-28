@@ -75,6 +75,15 @@ describe('bodyDocumentOf', () => {
         });
     });
 
+    it('writes a file field with no file chosen as a file with no paths', () => {
+        const fields = [{ key: 'avatar', value: '', enabled: true, kind: 'file' as const }];
+
+        expect(bodyDocumentOf({ type: 'form', fields }).body).toEqual({
+            type: 'multipart-form',
+            data: [{ name: 'avatar', type: 'file', value: [] }],
+        });
+    });
+
     it('writes the file of a binary body as the one selected', () => {
         expect(bodyDocumentOf({ type: 'binary', file: 'data.bin' })).toEqual({
             kind: 'http',

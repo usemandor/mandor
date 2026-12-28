@@ -65,6 +65,11 @@ export function useSaveTo(asking: SaveToAsking): SaveTo {
 
         const made = await makePlace(workspaceId, parent, word);
 
+        // The place chosen never got there: the gesture that asked for it already said so.
+        if (made === null) {
+            return null;
+        }
+
         if (!made.ok) {
             notifyFailure(made.error.code);
 
@@ -85,6 +90,10 @@ export function useSaveTo(asking: SaveToAsking): SaveTo {
         }
 
         const saved = await saveLooseRequest({ name, parent, resource: asking.resource });
+
+        if (saved === null) {
+            return;
+        }
 
         if (!saved.ok) {
             notifyFailure(saved.error.code);

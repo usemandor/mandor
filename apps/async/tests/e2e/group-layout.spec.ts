@@ -9,7 +9,10 @@ import {
 import { readStartup } from '../../../../packages/host/tests/support/startup-line.js';
 import { createConnection, expectFirstRun } from './support/first-run.js';
 import { launch, makeSandbox } from './support/launch-app.js';
-import { dragToRightEdge, windowShape } from './support/window-shape.js';
+import {
+    dragToRightEdge,
+    windowShape,
+} from '../../../../packages/shell/tests/support/window-shape.js';
 
 /** A URL nothing answers on. These tabs are here to be arranged, never to be dialled. */
 const NOWHERE = 'wss://127.0.0.1:9/socket';

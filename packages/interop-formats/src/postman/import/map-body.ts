@@ -14,6 +14,8 @@ type Row = NonNullable<PostmanBody['formdata']>[number];
 const RAW_TYPES = new Map([
     ['json', 'application/json'],
     ['xml', 'application/xml'],
+    ['html', 'text/html'],
+    ['javascript', 'application/javascript'],
 ]);
 
 const BUILDERS = new Map<string, (body: PostmanBody) => InteropRequestBody>([
@@ -81,11 +83,13 @@ function formdataBody(body: PostmanBody): InteropRequestBody {
     return bodyOf('multipart/form-data', '', { fields: (body.formdata ?? []).flatMap(formRows) });
 }
 
+function typed(row: Row): { contentType?: string } {
+    return row.contentType ? { contentType: row.contentType } : {};
+}
+
 function formRows(row: Row): InteropBodyField[] {
     if (row.type !== 'file') {
-        const text = textRow(row);
-
-        return [row.contentType ? { ...text, contentType: row.contentType } : text];
+        return [{ ...textRow(row), ...typed(row) }];
     }
 
     const sources = Array.isArray(row.src) ? row.src : [row.src ?? ''];
@@ -96,6 +100,7 @@ function formRows(row: Row): InteropBodyField[] {
         enabled: row.disabled !== true,
         kind: 'file',
         ...described(row.description),
+        ...typed(row),
     }));
 }
 

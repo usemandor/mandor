@@ -66,11 +66,16 @@ describe('the request as code, as the dialog asks for it', () => {
         expect(result.current).toEqual({ state: 'loading' });
 
         await act(async () => {
-            slow.release(success({ code: 'fetch(x)', leftOutFile: 'a.bin' }));
+            slow.release(success({ code: 'fetch(x)', leftOutFile: 'a.bin', leftOutAuth: 'awsv4' }));
             await slow.answer;
         });
 
-        expect(result.current).toEqual({ state: 'ready', code: 'fetch(x)', leftOutFile: 'a.bin' });
+        expect(result.current).toEqual({
+            state: 'ready',
+            code: 'fetch(x)',
+            leftOutFile: 'a.bin',
+            leftOutAuth: 'awsv4',
+        });
         expect(snippet).toHaveBeenCalledWith({
             environmentId: 'env-1',
             itemPath: 'crear-pedido',
@@ -95,16 +100,21 @@ describe('the request as code, as the dialog asks for it', () => {
         expect(result.current).toEqual({ state: 'loading' });
 
         await act(async () => {
-            second.release(success({ code: 'php', leftOutFile: null }));
+            second.release(success({ code: 'php', leftOutFile: null, leftOutAuth: null }));
             await second.answer;
         });
         await act(async () => {
-            first.release(success({ code: 'curl', leftOutFile: null }));
+            first.release(success({ code: 'curl', leftOutFile: null, leftOutAuth: null }));
             await first.answer;
         });
 
         expect(snippet).toHaveBeenCalledTimes(2);
-        expect(result.current).toEqual({ state: 'ready', code: 'php', leftOutFile: null });
+        expect(result.current).toEqual({
+            state: 'ready',
+            code: 'php',
+            leftOutFile: null,
+            leftOutAuth: null,
+        });
     });
 
     it('drops an answer that comes after the dialog closed, and asks again when it reopens', async () => {
@@ -112,14 +122,14 @@ describe('the request as code, as the dialog asks for it', () => {
         const snippet = vi
             .spyOn(syncBridge.codegen, 'snippet')
             .mockReturnValueOnce(late.answer)
-            .mockResolvedValue(success({ code: 'again', leftOutFile: null }));
+            .mockResolvedValue(success({ code: 'again', leftOutFile: null, leftOutAuth: null }));
 
         const { rerender, result } = snippetHook({ open: true, target: 'curl' });
 
         rerender({ open: false, target: 'curl' });
 
         await act(async () => {
-            late.release(success({ code: 'late', leftOutFile: null }));
+            late.release(success({ code: 'late', leftOutFile: null, leftOutAuth: null }));
             await late.answer;
         });
 
@@ -128,7 +138,12 @@ describe('the request as code, as the dialog asks for it', () => {
         rerender({ open: true, target: 'curl' });
 
         await waitFor(() => {
-            expect(result.current).toEqual({ state: 'ready', code: 'again', leftOutFile: null });
+            expect(result.current).toEqual({
+                state: 'ready',
+                code: 'again',
+                leftOutFile: null,
+                leftOutAuth: null,
+            });
         });
         expect(snippet).toHaveBeenCalledTimes(2);
     });
@@ -137,13 +152,18 @@ describe('the request as code, as the dialog asks for it', () => {
         const second = gate();
 
         vi.spyOn(syncBridge.codegen, 'snippet')
-            .mockResolvedValueOnce(success({ code: 'first', leftOutFile: null }))
+            .mockResolvedValueOnce(success({ code: 'first', leftOutFile: null, leftOutAuth: null }))
             .mockReturnValueOnce(second.answer);
 
         const { rerender, result } = snippetHook({ open: true, target: 'curl' });
 
         await waitFor(() => {
-            expect(result.current).toEqual({ state: 'ready', code: 'first', leftOutFile: null });
+            expect(result.current).toEqual({
+                state: 'ready',
+                code: 'first',
+                leftOutFile: null,
+                leftOutAuth: null,
+            });
         });
 
         rerender({ open: false, target: 'curl' });

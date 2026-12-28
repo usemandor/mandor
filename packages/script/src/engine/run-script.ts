@@ -1,4 +1,4 @@
-import type { ScriptError } from '@mandor/schema';
+import type { ScriptError, ScriptNotice } from '@mandor/schema';
 import { loadSchemaChecker } from '@mandor/validate';
 import { z } from 'zod';
 
@@ -10,7 +10,10 @@ import {
 import type { EngineFault, SendLink } from '../contract/worker-message.js';
 import { SCRIPT_LIMITS } from '../limits/script-limits.js';
 
+import { withForeignHint } from './foreign-hint.js';
 import { parseJson, parseThrown, type LineWindow } from './parse-thrown.js';
+import { loadOptionalGuest } from './optional-loader.js';
+import { unhandledNotice, unhandledSchema } from './unhandled-notice.js';
 import { runSource } from './run-source.js';
 import { RESCUE, SCRIPT_FIRST_LINE, scriptSourceOf } from './script-source.js';
 import { isOutOfMemory, type RunResult } from './session.js';
@@ -26,10 +29,13 @@ export type ScriptRunResult =
     | { ok: true; output: ScriptRunOutput; fault?: EngineFault }
     | { ok: false; error: ScriptError; fault: EngineFault };
 
-/** What the guest ends on: the output of the run, with the error still as the text it made. */
+/**
+ * What the guest ends on: the output of the run, with the error still as the text it made and the
+ * rejections nobody waited for as it found them.
+ */
 const guestOutputSchema = scriptRunOutputSchema
     .omit({ error: true })
-    .extend({ error: z.string().optional() });
+    .extend({ error: z.string().optional(), unhandled: z.array(unhandledSchema).optional() });
 
 function failed(error: ScriptError): ScriptRunOutput {
     return { effects: [], logs: [], tests: [], error };
@@ -39,7 +45,7 @@ function failed(error: ScriptError): ScriptRunOutput {
  * What the guest ended on. A script that caught the error of the memory used up is still a fault:
  * the instance is not fit.
  */
-function resultOf(text: string, span: LineWindow): ScriptRunResult {
+function resultOf(text: string, span: LineWindow, name: string): ScriptRunResult {
     const parsed = guestOutputSchema.safeParse(parseJson(text));
 
     if (!parsed.success) {
@@ -52,7 +58,9 @@ function resultOf(text: string, span: LineWindow): ScriptRunResult {
         };
     }
 
-    const { error, ...rest } = parsed.data;
+    const { error, unhandled = [], ...output } = parsed.data;
+    const notices: ScriptNotice[] = unhandled.map((one) => unhandledNotice(one, span, name));
+    const rest = { ...output, logs: [...output.logs, ...notices] };
 
     if (error === undefined) {
         return { ok: true, output: rest };
@@ -70,9 +78,9 @@ function spanOf(input: ScriptRunInput): LineWindow {
 }
 
 /** What an engine run came to, as the result of a script. */
-function fromRun(result: RunResult, span: LineWindow): ScriptRunResult {
+function fromRun(result: RunResult, span: LineWindow, name: string): ScriptRunResult {
     if (result.ok) {
-        const read = resultOf(result.value, span);
+        const read = resultOf(result.value, span, name);
 
         return result.fault === undefined ? read : { fault: result.fault, ...read };
     }
@@ -80,6 +88,11 @@ function fromRun(result: RunResult, span: LineWindow): ScriptRunResult {
     return result.fault === undefined
         ? { ok: true, output: failed(result.error) }
         : { ok: false, error: result.error, fault: result.fault };
+}
+
+/** The run with what it made out of a secret beside its output, for main to hide. */
+function withDerived(run: ScriptRunResult, derived: string[]): ScriptRunResult {
+    return run.ok && derived.length > 0 ? { ...run, output: { ...run.output, derived } } : run;
 }
 
 /** How a script runs: over what it may send, and for how long. */
@@ -103,12 +116,19 @@ export async function runScript(
     { link, runMs = SCRIPT_LIMITS.runMs, memoryBytes }: ScriptRunOptions = {},
 ): Promise<ScriptRunResult> {
     const lines = spanOf(input);
-    const options = { lines, rescue: `${RESCUE}()`, link, memoryBytes };
+    const optional = await loadOptionalGuest(input.source);
+    const extras = optional?.optionalRunOf(input);
+    const hosts = extras?.hosts ?? [];
+    const options = { lines, rescue: `${RESCUE}()`, link, memoryBytes, hosts };
 
     // The checker of JSON Schema weighs two megabytes: only a script that names jsonSchema loads it.
     if (input.source.includes('jsonSchema')) {
         await loadSchemaChecker();
     }
 
-    return fromRun(await runSource(wasm, scriptSourceOf(input), runMs, options), lines);
+    const ran = await runSource(wasm, scriptSourceOf(input), runMs, options);
+    const read = fromRun(ran, lines, input.snapshot.info.name);
+    const run = withDerived(read, extras?.derived() ?? []);
+
+    return run.ok ? { ...run, output: await withForeignHint(run.output, input.source) } : run;
 }

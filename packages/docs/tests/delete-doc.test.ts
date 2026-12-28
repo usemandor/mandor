@@ -1,16 +1,22 @@
-import { failure, success } from '@mandor/ipc';
+import { failure, success, type Empty, type Result } from '@mandor/ipc';
 import { bridge, shellStore } from '@mandor/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { docsStore } from '../src/docs-store.js';
-import { deleteDoc } from '../src/lib/delete-doc.js';
+import { deleteDocLines } from '../src/lib/delete-doc.js';
 import { scheduleDocWrite } from '../src/lib/pending-doc-write.js';
 
+import { docNode } from './support/doc-tree.js';
+
+/** What the store says the workspace lists, by file. */
+function listed(): string[] {
+    return docsStore.getState().docs.map((doc) => doc.name);
+}
+
 const README = 'mandor://local-apis/events/doc/readme.md';
-const BOTH = [
-    { name: 'readme.md', title: 'readme' },
-    { name: 'guia.md', title: 'guia' },
-];
+const README_LINE = docNode('readme.md', 'readme');
+const GUIDE_LINE = docNode('guia.md', 'guia');
+const BOTH = [README_LINE, GUIDE_LINE];
 
 beforeEach(() => {
     vi.restoreAllMocks();
@@ -18,7 +24,7 @@ beforeEach(() => {
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
-    docsStore.getState().setDocs(BOTH);
+    docsStore.getState().setTree(BOTH);
     docsStore.getState().setText(README, '# Readme\n');
 });
 
@@ -27,28 +33,44 @@ afterEach(() => {
     shellStore.getState().reset();
 });
 
+/** Reaches `close-doc-tabs`: the tabs of a doc go with it. */
 describe('deleting one doc', () => {
     it('asks disk for that file, lists the folder again and lets go of its text', async () => {
         const remove = vi.spyOn(bridge.doc, 'delete').mockResolvedValue(success({}));
 
-        vi.spyOn(bridge.doc, 'list').mockResolvedValue(
-            success([{ name: 'guia.md', title: 'guia' }]),
-        );
+        vi.spyOn(bridge.doc, 'list').mockResolvedValue(success([GUIDE_LINE]));
 
-        await deleteDoc('events', 'readme.md');
+        await deleteDocLines('events', [README_LINE]);
 
         expect(remove).toHaveBeenCalledWith({ workspaceId: 'events', name: 'readme.md' });
-        expect(docsStore.getState().docs).toEqual([{ name: 'guia.md', title: 'guia' }]);
+        expect(listed()).toEqual(['guia.md']);
         expect(docsStore.getState().texts[README]).toBeUndefined();
     });
 
     it('says what disk refused and leaves the list as it was', async () => {
         vi.spyOn(bridge.doc, 'delete').mockResolvedValue(failure('fs-write', 'no'));
+        vi.spyOn(bridge.doc, 'list').mockResolvedValue(success(BOTH));
 
-        await deleteDoc('events', 'readme.md');
+        await deleteDocLines('events', [README_LINE]);
 
         expect(docsStore.getState().error).toBe('fs-write');
-        expect(docsStore.getState().docs).toEqual(BOTH);
+        expect(listed()).toEqual(['readme.md', 'guia.md']);
+    });
+
+    it('takes the row off the list before main answers', async () => {
+        const { promise, resolve } = Promise.withResolvers<Result<Empty>>();
+
+        vi.spyOn(bridge.doc, 'delete').mockReturnValue(promise);
+        vi.spyOn(bridge.doc, 'list').mockResolvedValue(success([GUIDE_LINE]));
+
+        const deleted = deleteDocLines('events', [README_LINE]);
+
+        expect(listed()).toEqual(['guia.md']);
+
+        resolve(success({}));
+        await deleted;
+
+        expect(listed()).toEqual(['guia.md']);
     });
 });
 
@@ -57,7 +79,7 @@ describe('deleting a doc with a write still waiting', () => {
 
     beforeEach(() => {
         vi.useFakeTimers();
-        vi.spyOn(bridge.doc, 'list').mockResolvedValue(success([]));
+        vi.spyOn(bridge.doc, 'list').mockResolvedValue(success(BOTH));
     });
 
     /** A write creates the file it does not find: the deleted doc would be back. */
@@ -71,7 +93,7 @@ describe('deleting a doc with a write still waiting', () => {
         });
         scheduleDocWrite(README, '# Typed\n', vi.fn());
 
-        await deleteDoc('events', 'readme.md');
+        await deleteDocLines('events', [README_LINE]);
         await vi.advanceTimersByTimeAsync(AFTER_THE_PAUSE);
 
         expect(write).not.toHaveBeenCalled();
@@ -83,7 +105,7 @@ describe('deleting a doc with a write still waiting', () => {
         vi.spyOn(bridge.doc, 'delete').mockResolvedValue(failure('fs-write', 'no'));
         scheduleDocWrite(README, '# Typed\n', vi.fn());
 
-        await deleteDoc('events', 'readme.md');
+        await deleteDocLines('events', [README_LINE]);
         await vi.advanceTimersByTimeAsync(AFTER_THE_PAUSE);
 
         expect(write).toHaveBeenCalledExactlyOnceWith({

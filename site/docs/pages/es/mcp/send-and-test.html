@@ -125,6 +125,44 @@ description: Deja que un agente de IA envíe requests, corra colecciones y prueb
 }</code></pre>
 </figure>
 
+<h3 id="send-curl">Enviar un curl sin guardarlo</h3>
+<p>
+    <code>curl</code> va en lugar de <code>id</code>: una url o un comando curl, que se envía sin
+    guardar nada, con las variables de un <code>workspace</code> si se nombra uno. Nunca nombra un
+    archivo, y un secreto solo va a un destino que un entorno nombra. Para guardarlo, usa
+    <code>create_request</code>.
+</p>
+<figure class="example">
+    <figcaption><code>send_request</code></figcaption>
+    <pre><code class="language-json">{"curl":"curl http://127.0.0.1:4010/health"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "method": "GET",
+  "status": 200,
+  "durationMs": 27,
+  "serverMs": 14,
+  "tests": [],
+  "logs": [],
+  "error": null,
+  "verified": false,
+  "failure": null,
+  "scriptsSkipped": false,
+  "passed": true,
+  "request": {
+    "method": "GET",
+    "url": "http://127.0.0.1:4010/health",
+    "headers": [["accept","*/*"],["user-agent","Mandor/1.0"]],
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "statusText": "OK",
+    "headers": [["content-type","application/json"]],
+    "body": {"text":"{\"status\":\"ok\"}","bytes":15,"truncated":false}
+  },
+  "warnings": []
+}</code></pre>
+</figure>
+
 <h3 id="send-save">Guarda la respuesta como ejemplo</h3>
 <p>
     Envía y guarda en un paso. <code>savedExample</code> dice si se guardó y si el body cumple el
@@ -215,13 +253,28 @@ description: Deja que un agente de IA envíe requests, corra colecciones y prueb
                 <td><code>failure</code></td>
                 <td>
                     <code>error</code>, <code>tests</code>, <code>status</code>,
-                    <code>graphql-errors</code>, <code>graphql-unread</code>,
-                    <code>contract</code> o <code>null</code>.
+                    <code>graphql-errors</code>, <code>graphql-unread</code>, <code>contract</code>,
+                    <code>contract-unchecked</code>, <code>contract-undocumented</code>,
+                    <code>contract-sent-body</code> o <code>null</code>.
                 </td>
             </tr>
             <tr>
                 <td><code>status</code>, <code>durationMs</code></td>
                 <td>Estado de la respuesta y tiempo, en milisegundos.</td>
+            </tr>
+            <tr>
+                <td><code>serverMs</code></td>
+                <td>
+                    El tiempo del intercambio con el servidor, solo; <code>durationMs</code> cuenta
+                    también los scripts.
+                </td>
+            </tr>
+            <tr>
+                <td><code>redirects</code></td>
+                <td>
+                    Solo si hubo redirecciones: cada salto con <code>status</code>,
+                    <code>from</code>, <code>to</code> y el <code>method</code> con el que siguió.
+                </td>
             </tr>
             <tr>
                 <td><code>tests</code>, <code>logs</code></td>
@@ -245,8 +298,17 @@ description: Deja que un agente de IA envíe requests, corra colecciones y prueb
                 <td><code>secretsWithheld</code></td>
                 <td>
                     Secretos que salieron como <code>{{nombre}}</code> en vez de su valor, porque
-                    <code>variables</code> o un script movieron el destino.
-                    <code>secretsHint</code> dice qué hacer.
+                    <code>variables</code> o un script movieron el destino, o porque nada les dio
+                    valor. <code>secretsHint</code> dice qué hacer.
+                </td>
+            </tr>
+            <tr>
+                <td><code>undefinedVariables</code></td>
+                <td>
+                    Lo que nada define y por eso salió como está escrito: un
+                    <code>{{nombre}}</code> de la URL, la query, los headers, el body o la auth, y
+                    un <code>:nombre</code> de la ruta sin valor. Solo nombres, y solo cuando hay
+                    algo que decir.
                 </td>
             </tr>
             <tr>
@@ -257,7 +319,8 @@ description: Deja que un agente de IA envíe requests, corra colecciones y prueb
                 <td><code>response</code></td>
                 <td>
                     Texto del estado, headers y body, cortado a 32 KB. Un body que no es texto o es
-                    muy grande lo dice en <code>omitted</code>.
+                    muy grande lo dice en <code>omitted</code>. Si el envío falló después de llegar
+                    el status, trae lo que llegó, con <code>incomplete</code> en <code>true</code>.
                 </td>
             </tr>
         </tbody>
@@ -445,7 +508,15 @@ description: Deja que un agente de IA envíe requests, corra colecciones y prueb
     llegue nada), <code>condition</code> (se cumplió <code>waitFor</code>), <code>closed</code>,
     <code>timeout</code>, <code>cancelled</code>, <code>max-messages</code> (100 frames) o
     <code>max-bytes</code> (64 KB). <code>failure</code> es <code>error</code>, <code>send</code>,
-    <code>ack</code>, <code>tests</code>, <code>wait</code> o <code>null</code>.
+    <code>ack</code>, <code>tests</code>, <code>contract</code> (solo con <code>strict</code>),
+    <code>wait</code> o <code>null</code>.
+</p>
+
+<p>
+    Un frame que llega se revisa contra el schema del mensaje guardado dueño de su evento
+    (Socket.IO) o canal, como lo hace la actividad de la app, y lleva <code>contract</code> con el
+    nombre de ese mensaje y el resultado. Un mensaje guardado como entrante se pregunta antes que
+    los demás. Con <code>strict</code>, algo enviado o recibido que difiere hace fallar la prueba.
 </p>
 
 <h2 id="verdict">Lee el veredicto</h2>

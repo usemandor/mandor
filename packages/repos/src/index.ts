@@ -1,7 +1,8 @@
 // The only barrel in the package. It states the public API and nothing else: inside the
 // package every module imports the file that defines the symbol.
 
-export { ConflictTabKind } from './ConflictTabKind.js';
+export { ChangesTabKind } from './ChangesTabKind.js';
+export { ConflictsTabKind } from './ConflictsTabKind.js';
 export { ConflictToasts } from './components/notice/ConflictToasts.js';
 export { OriginFailureToast } from './components/notice/OriginFailureToast.js';
 export { EmptyOriginDialog } from './components/dialog/EmptyOriginDialog.js';

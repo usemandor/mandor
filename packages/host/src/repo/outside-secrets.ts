@@ -2,19 +2,20 @@ import { environmentSecretKey } from '@mandor/runner';
 import type { ChangedEntity, Variable } from '@mandor/schema';
 import {
     entityOfPath,
+    holdsNoSecretValue,
+    holdsSecretValue,
     keepSecrets,
+    marksNoSecret,
     readEnvironment,
     readGlobals,
-    readTextOrNull,
     writeEnvironment,
     writeGlobals,
 } from '@mandor/store-fs';
 import { globalsSecretKey } from '@mandor/vars';
-import { join } from 'node:path';
 
 import { keepSecretsAt } from '../secret/keep-environment-secrets.js';
+import { announceHeldBack } from './commit-events.js';
 import { hasPendingCommit } from './commit-scheduler.js';
-import { marksASecret } from './marks-a-secret.js';
 
 /** Where the values of the secrets of an origin go: the store of this machine, under the origin. */
 export type SecretsHome = { userDataDir: string; repo: string };
@@ -22,15 +23,14 @@ export type SecretsHome = { userDataDir: string; repo: string };
 /** A file whose secrets travel without their values, as read, and how to take them out of it. */
 type Spot = {
     variables: readonly Variable[];
-    /** Keeps every secret value in the store first, and only then rewrites the file without them. */
-    takeOut: () => Promise<void>;
+    /**
+     * Keeps every secret value in the store first, and only then rewrites the file without them.
+     * `null` for a copy of an environment: rewriting it would write over the one it copies.
+     */
+    takeOut: (() => Promise<void>) | null;
 };
 
 type SpotOf = (root: string, entity: ChangedEntity, home: SecretsHome) => Promise<Spot | null>;
-
-function holdsSecretValue(variables: readonly Variable[]): boolean {
-    return variables.some((variable) => variable.secret && variable.value !== '');
-}
 
 async function environmentSpot(
     root: string,
@@ -43,6 +43,12 @@ async function environmentSpot(
 
     const { workspaceId, id: environmentId } = entity;
     const environment = await readEnvironment(root, workspaceId, environmentId);
+
+    // Named after another id than the one it carries: somebody copied that environment.
+    if (environment.id !== environmentId) {
+        return { variables: environment.variables, takeOut: null };
+    }
+
     const keep = keepSecretsAt({
         userDataDir: home.userDataDir,
         root,
@@ -79,19 +85,13 @@ const SPOTS: Partial<Record<ChangedEntity['area'], SpotOf>> = {
     globals: globalsSpot,
 };
 
-/**
- * Whether a file that does not read may be committed: not one that marks a variable as secret,
- * nor one the disk does not give, since neither says which of its values must stay here. A path
- * that is not there holds nothing, and its removal is committed as any other.
- */
-async function marksNoSecret(root: string, path: string): Promise<boolean> {
-    try {
-        const text = await readTextOrNull(join(root, path));
+/** A file nothing rewrites: it goes as it is or stays out, and the person hears which. */
+async function strayGoes(root: string, path: string): Promise<boolean> {
+    const goes = await holdsNoSecretValue(root, path);
 
-        return text === null || !marksASecret(text);
-    } catch {
-        return false;
-    }
+    announceHeldBack(root, path, !goes);
+
+    return goes;
 }
 
 /**
@@ -100,7 +100,8 @@ async function marksNoSecret(root: string, path: string): Promise<boolean> {
  * it, as a save of the window does: it is the one thing that never reaches the origin, whoever
  * wrote it. Answers whether the path may be committed. A file that does not read as what it claims
  * to be and marks a variable as secret stays out of every commit until it reads, and so does a
- * value the store could not take: each waits for the next edit.
+ * value the store could not take: each waits for the next edit. Any other file that holds such a
+ * value, a copy made by hand included, is left as it is and out of the history, and said so.
  *
  * Runs in the turn of the repo, as the commit of the path does.
  */
@@ -113,7 +114,7 @@ export async function takeOutSecretValues(
     const spotOf = entity === null ? undefined : SPOTS[entity.area];
 
     if (entity === null || spotOf === undefined) {
-        return true;
+        return strayGoes(root, path);
     }
 
     const spot = await spotOf(root, entity, home).catch(() => null);
@@ -124,6 +125,10 @@ export async function takeOutSecretValues(
 
     if (!holdsSecretValue(spot.variables)) {
         return true;
+    }
+
+    if (spot.takeOut === null) {
+        return strayGoes(root, path);
     }
 
     try {

@@ -25,8 +25,10 @@ export {
 } from './ir/interop-document.js';
 export { chooseByKey, type KeyHandlers } from './choose/choose-by-key.js';
 export { authNamed, type AuthMapping } from './import/auth-of-scheme.js';
-export { binaryBodyOf, fileRowOf } from './import/file-body-of.js';
-export { formBodyOf, type BodyMapping, type FormRow } from './import/form-body-of.js';
+export { batchName } from './import/batch-name.js';
+export { binaryBodyOf, fileRowOf, filesLeftBehind } from './import/file-body-of.js';
+export { filesNamedIn, withoutFiles } from './workspace/without-files.js';
+export { formBodyOf, textRowOf, type BodyMapping, type FormRow } from './import/form-body-of.js';
 export { type VariablePlace, variablesOf } from './import/variables-of.js';
 export { ownScriptsOf } from './import/own-scripts-of.js';
 export {
@@ -48,7 +50,7 @@ export { treeResourcesOf, type TreeMakers, type TreeWalk } from './import/tree-r
 export { summaryOfName } from './workspace/summary-of-name.js';
 export { operationIdOfRoute } from './workspace/operation-id-of-route.js';
 export { collectionsToWrite } from './workspace/collections-to-write.js';
-export { colonPathOf } from './export/colon-path-of.js';
+export { writtenAddressOf, writtenPairOf } from './export/written-address.js';
 export { concreteAuthOf } from './export/concrete-auth-of.js';
 export { listedRows } from './export/listed-rows.js';
 export { describedRowsOf, namedRowsOf } from './export/named-rows-of.js';
@@ -56,9 +58,12 @@ export { variablesOverGlobals } from './export/variables-over-globals.js';
 export { SUBPROTOCOL_HEADER, websocketHeaderRows } from './export/websocket-header-rows.js';
 export { loopbackRedirectOf } from './export/loopback-redirect-of.js';
 export { withoutEmpty } from './export/without-empty.js';
-export { pathParamsOf } from './import/path-params-of.js';
+export { pathParamsOf, readablePathParams } from './import/path-params-of.js';
+export { readableBracedPath, readableColonPath } from './import/readable-path-names.js';
+export { colonPathOfBraces, pathPlaceholdersOf } from '@mandor/vars';
 export { firstNameThat, namedApart } from './import/named-apart.js';
 export { TAG_SEPARATOR, tagPathOf } from './workspace/tag-paths.js';
+export { templatedUrlOf } from './workspace/templated-url.js';
 export { websocketConnectionOf } from './import/websocket-connection.js';
 export {
     definedOnly,
@@ -76,21 +81,48 @@ export {
 export { urlProtocolOf } from './ir/url-protocol.js';
 export { listDocuments } from './document/list-documents.js';
 export type { ListedDocument, ListedFile } from './document/list-documents.js';
-export { textFault } from './document/text-fault.js';
+export { soleTextFault, textFault } from './document/text-fault.js';
 export type { TextFault } from './document/text-fault.js';
 export { documentRootOf } from './format/document-root.js';
 export { mediaTypeOf, PLAIN_BODY_TYPES, plainWordOf } from './format/media-type-of.js';
 export { isTransmissionHeader } from './format/transmission-headers.js';
 export { cookieOfSetCookie, saysCookie, setCookieOf } from './format/set-cookie.js';
+export { mandorDynamic, withDynamicFields, withTheirDynamics } from './format/dynamic-fields.js';
 export { documentJsonOf } from './format/document-json.js';
 export { documentYamlOf } from './format/document-yaml.js';
 export { textOfPath } from './format/text-of-path.js';
 export { exactJsonOf } from './format/exact-json.js';
+export { exactJsonText } from './format/exact-json-text.js';
+export { ExactNumber, longNumberOf } from './format/exact-number.js';
+export { maskNumbers, type NumberMask } from './format/exact-numbers.js';
+export { exactParse } from './format/exact-parse.js';
 export { parsedSchema } from './format/parsed-schema.js';
 export { writableExample } from './workspace/writable-example.js';
 export { claimPayloadSchema } from './ir/claim-payload-schema.js';
 export { irDiff } from './ir/ir-diff.js';
 export { isRecord } from './ir/is-record.js';
+export { asRecord, firstText, listAt, recordAt, textAt } from './json-schema/node-access.js';
+export {
+    mapSubschemas,
+    pointerOf,
+    referencesOf,
+    stepText,
+    withReferences,
+    type Schema,
+} from './json-schema/schema-walk.js';
+export { loopsIn, targetOf } from './json-schema/reference-loops.js';
+export { unrolledSizes } from './json-schema/unrolled.js';
+export { type Described } from './json-schema/painted-schema.js';
+export { shortSchema } from './json-schema/short-schema.js';
+export { followedSchemaText, selfContained } from './json-schema/self-contained.js';
+export {
+    asWritten,
+    canonical,
+    COMPONENTS,
+    freeName,
+    schemaComponents,
+    type Hoisted,
+} from './json-schema/schema-components.js';
 export { FormatInputError } from './format/format-input-error.js';
 export { ImportOtherAppError } from './format/import-other-app-error.js';
 export type {
@@ -163,6 +195,7 @@ export {
     type ImportPlanEntry,
     type ImportPlanEntryClass,
 } from './plan/import-plan.js';
+export { broughtScriptsOf, scriptsBrought } from './plan/scripts-brought.js';
 export {
     collectionHomes,
     type ArrivingCollection,
@@ -173,3 +206,5 @@ export { withFreeRoutes } from './plan/with-free-routes.js';
 export { withNamesApart } from './plan/with-names-apart.js';
 export { sourceKey } from './plan/source-key.js';
 export { leaveOutUnstored, type FolderSetting } from './plan/leave-out-unstored.js';
+
+// Only core takes variables from vars: a format reads the table through here.

@@ -1,4 +1,5 @@
-import { success, type ListedDoc } from '@mandor/ipc';
+import { success } from '@mandor/ipc';
+import type { DocNode } from '@mandor/schema';
 import { bridge, shellStore } from '@mandor/shell';
 import { cleanup, act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -8,6 +9,7 @@ import { DocsSidebar } from '../src/components/sidebar/DocsSidebar.js';
 import { docsStore } from '../src/docs-store.js';
 
 import { AppProviders } from './support/app-providers.js';
+import { docNode } from './support/doc-tree.js';
 
 beforeEach(() => {
     vi.restoreAllMocks();
@@ -16,10 +18,7 @@ beforeEach(() => {
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
     vi.spyOn(bridge.doc, 'list').mockResolvedValue(
-        success([
-            { name: 'notas.md', title: 'notas' },
-            { name: 'readme.md', title: 'readme' },
-        ]),
+        success([docNode('notas.md', 'notas'), docNode('readme.md', 'readme')]),
     );
 });
 
@@ -37,17 +36,17 @@ describe('the docs the window keeps', () => {
 
         const unfolded = render(<DocsSidebar />, { wrapper: AppProviders });
 
-        await screen.findByRole('option', { name: 'readme' });
+        await screen.findByRole('treeitem', { name: 'readme' });
         unfolded.unmount();
         render(<DocsSidebar />, { wrapper: AppProviders });
 
-        expect(screen.getAllByRole('option')).toHaveLength(2);
+        expect(screen.getAllByRole('treeitem')).toHaveLength(2);
         expect(bridge.doc.list).toHaveBeenCalledTimes(1);
     });
 
     /** Nothing watches the folder: unfolding the section is how a note written elsewhere arrives. */
     it('reads the folder again when the section unfolds, and keeps the list until it answers', async () => {
-        let answer: (docs: ListedDoc[]) => void = () => undefined;
+        let answer: (docs: DocNode[]) => void = () => undefined;
 
         render(
             <>
@@ -56,7 +55,7 @@ describe('the docs the window keeps', () => {
             </>,
             { wrapper: AppProviders },
         );
-        await screen.findByRole('option', { name: 'readme' });
+        await screen.findByRole('treeitem', { name: 'readme' });
         vi.mocked(bridge.doc.list).mockImplementationOnce(
             () =>
                 new Promise((resolve) => {
@@ -74,17 +73,17 @@ describe('the docs the window keeps', () => {
         act(() => {
             shellStore.getState().setPanels({ collapsedSections: [] });
         });
-        expect(screen.getAllByRole('option')).toHaveLength(2);
+        expect(screen.getAllByRole('treeitem')).toHaveLength(2);
 
         act(() => {
             answer([
-                { name: 'notas.md', title: 'notas' },
-                { name: 'nueva.md', title: 'nueva' },
-                { name: 'readme.md', title: 'readme' },
+                docNode('notas.md', 'notas'),
+                docNode('nueva.md', 'nueva'),
+                docNode('readme.md', 'readme'),
             ]);
         });
 
-        expect(await screen.findByRole('option', { name: 'nueva' })).toBeInTheDocument();
+        expect(await screen.findByRole('treeitem', { name: 'nueva' })).toBeInTheDocument();
         expect(bridge.doc.list).toHaveBeenCalledTimes(2);
     });
 
@@ -98,8 +97,8 @@ describe('the docs the window keeps', () => {
             { wrapper: AppProviders },
         );
 
-        const note = await screen.findByRole('option', { name: 'readme' });
+        const note = await screen.findByRole('treeitem', { name: 'readme' });
 
-        expect(note.querySelector('svg')).toHaveAttribute('width', '14');
+        expect(note.querySelector('svg')).toHaveAttribute('width', '16');
     });
 });

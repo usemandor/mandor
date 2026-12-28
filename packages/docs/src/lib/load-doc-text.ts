@@ -1,6 +1,6 @@
 import type { ResourceUri } from '@mandor/schema';
 
-import { bridge } from '@mandor/shell';
+import { bridge, shellStore } from '@mandor/shell';
 import { docsStore } from '../docs-store.js';
 
 import { docNameOf, docWorkspaceOf } from './doc-resource.js';
@@ -16,6 +16,11 @@ import { flushPendingDocWrite } from './pending-doc-write.js';
  * first, and if disk refuses it, what was typed is shown instead of what the file holds.
  */
 export async function loadDocText(resource: ResourceUri): Promise<void> {
+    // The tab of a deleted doc stays, struck through: there is no file to read.
+    if (shellStore.getState().resources[resource]?.missing === true) {
+        return;
+    }
+
     if (!docsStore.getState().beginRead(resource)) {
         return;
     }

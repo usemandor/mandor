@@ -80,7 +80,7 @@ async function folderRead(
         Object.keys(FOLDER_READ.shape),
     );
 
-    return { id, hash, folder };
+    return { id: place.id, hash, folder };
 }
 
 /** Refuses a setting of Request on a collection of Realtime, saying what one of its own holds. */
@@ -156,7 +156,7 @@ async function folderUpdated(
 
             await writeFolderSettings(repo.root, workspace.id, place.path, keys);
 
-            return { id, hash: (await held(place)).hash, name };
+            return { id: place.id, hash: (await held(place)).hash, name };
         },
     });
 }

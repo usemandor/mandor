@@ -29,7 +29,7 @@ afterEach(() => {
 });
 
 /** What each edit made from the tree leaves as it was, which is all that is not read again. */
-const EDITS: [string, () => Promise<void>, string[]][] = [
+const EDITS: [string, () => Promise<unknown>, string[]][] = [
     [
         'making a folder',
         () => createCollectionNode(WORKSPACE, { parent: 'pedidos', itemKind: null, name: 'Nueva' }),

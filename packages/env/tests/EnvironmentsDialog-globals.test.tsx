@@ -42,7 +42,7 @@ function open(environmentId: string | null): void {
 beforeEach(() => {
     vi.useFakeTimers();
     envStore.getState().reset();
-    envStore.setState({ environments: [LOCAL], globals: [HOST] });
+    envStore.setState({ environments: [LOCAL], onDisk: [LOCAL], globals: [HOST] });
     shellStore.setState({ activeWorkspaceId: 'payments' });
     vi.spyOn(bridge.environment, 'list').mockResolvedValue(success([LOCAL]));
 });
@@ -70,6 +70,7 @@ describe('the globals in the environments dialog', () => {
         envStore.setState({
             activeEnvironmentIds: { payments: 'local' },
             environments: [LOCAL, OTHER],
+            onDisk: [LOCAL, OTHER],
         });
 
         const { showScriptVariables } = envStore.getState();
@@ -134,6 +135,6 @@ describe('the default environment of a workspace', () => {
             await vi.advanceTimersByTimeAsync(0);
         });
 
-        expect(screen.getByRole('button', { name: /Local \(default\)/ })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Local' })).toBeInTheDocument();
     });
 });

@@ -24,7 +24,11 @@ export const INSOMNIA_SYNC_LOSSES: readonly LossRow[] = [
     row(`${REQUEST}.pathParams[].description`, { note: 'pathParamDetailsDropped' }),
     row(`${REQUEST}.pathParams[].enabled`, { note: 'pathParamDetailsDropped' }),
     row(`${REQUEST}.body.fields[].value`, { degradation: 'fileFieldToCopy' }),
+    row(`${REQUEST}.body.fields[].contentType`, { note: 'fileFieldTypeDropped' }),
     row(`${REQUEST}.body.file`, { degradation: 'fileToCopy' }),
+    // Which file a person chose is said by no format: the same advice asks them to choose again.
+    row(`${REQUEST}.body.fields[].local`, { degradation: 'fileFieldToCopy' }),
+    row(`${REQUEST}.body.local`, { degradation: 'fileToCopy' }),
     row(`${REQUEST}.auth.in`, { note: 'authDetailsDropped' }),
     row(`${REQUEST}.auth.name`, { note: 'authDetailsDropped' }),
     row(`${REQUEST}.bodySchema`, { note: 'schemasDropped' }),

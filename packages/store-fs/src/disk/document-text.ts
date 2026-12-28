@@ -4,8 +4,16 @@ import { withAliasesWrittenOut } from './aliases-written-out.js';
 import { quoteBlankTexts } from './blank-text.js';
 import { nodeWith } from './node-with.js';
 
-/** No wrapping, two spaces. A wrapped value turns one edited field into a multi-line diff. */
-const STRINGIFY: ToStringOptions = { lineWidth: 0, indent: 2 };
+/**
+ * No wrapping, two spaces. A wrapped value turns one edited field into a multi-line diff. A text in
+ * double quotes stays on its line, breaks written as `\n`: broken over several, the library loses
+ * spaces and line breaks of texts that have lines of nothing but those.
+ */
+const STRINGIFY: ToStringOptions = {
+    lineWidth: 0,
+    indent: 2,
+    doubleQuotedMinMultiLineLength: Number.MAX_SAFE_INTEGER,
+};
 
 /**
  * The text a document has once `changes` are in it. Changes go into the loaded tree instead of

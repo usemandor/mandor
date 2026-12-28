@@ -11,7 +11,13 @@ describe('messageFieldsBody', () => {
             schema: '',
         });
 
-        expect(Object.keys(body)).toEqual(['payload', 'payloadType', 'schema', 'description']);
+        expect(Object.keys(body)).toEqual([
+            'payload',
+            'payloadType',
+            'binaryEncoding',
+            'schema',
+            'description',
+        ]);
         expect(body['payload']).toBeUndefined();
         expect(body['schema']).toBeUndefined();
     });

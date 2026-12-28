@@ -22,8 +22,13 @@ const MERGERS = new Map<string, Merger>([
     ['md', mergeMarkdown],
 ]);
 
-function extensionOf(path: string): string {
+export function extensionOf(path: string): string {
     return (/\.([^./\\]+)$/u.exec(path)?.[1] ?? '').toLowerCase();
+}
+
+/** Whether the two sides moved, and not the same way: else the text of one is the answer. */
+export function movedApart({ base, ours, theirs }: FileSides): boolean {
+    return ours !== theirs && base !== theirs && base !== ours;
 }
 
 /**
@@ -34,12 +39,8 @@ function extensionOf(path: string): string {
 export function mergeFileWith(input: FileInput, decide: Decide): FileMerge {
     const { base, ours, theirs } = input;
 
-    if (ours === theirs || base === theirs) {
-        return { text: ours, conflicts: [] };
-    }
-
-    if (base === ours) {
-        return { text: theirs, conflicts: [] };
+    if (!movedApart(input)) {
+        return { text: base === ours ? theirs : ours, conflicts: [] };
     }
 
     const merger = MERGERS.get(extensionOf(input.path));

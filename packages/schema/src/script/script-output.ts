@@ -39,13 +39,22 @@ const SCRIPT_NOTICE_CODES = [
     'script-too-large',
     'secret-unreadable',
     'sends-dropped',
+    'signed-dynamic-value',
     'socket-sends-cap',
+    'unhandled-rejection',
+    'unhandled-rejection-unplaced',
     'variables-full',
 ] as const;
 
+/** The notices of something a script did wrong: the rest only tell. */
+const FAILED_NOTICES: ReadonlySet<string> = new Set([
+    'unhandled-rejection',
+    'unhandled-rejection-unplaced',
+]);
+
 export const scriptNoticeSchema = z
     .object({
-        level: z.literal('warn'),
+        level: z.enum(['warn', 'error']),
         notice: z.enum(SCRIPT_NOTICE_CODES),
         params: z.record(z.string(), z.union([z.string(), z.number()])).optional(),
     })
@@ -58,7 +67,9 @@ export function scriptNotice(
     notice: ScriptNotice['notice'],
     params?: ScriptNotice['params'],
 ): ScriptNotice {
-    return params === undefined ? { level: 'warn', notice } : { level: 'warn', notice, params };
+    const level = FAILED_NOTICES.has(notice) ? 'error' : 'warn';
+
+    return params === undefined ? { level, notice } : { level, notice, params };
 }
 
 /** One line of the console of the scripts: what a script wrote, or what main says of the run. */

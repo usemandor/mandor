@@ -1,7 +1,7 @@
 import { FolderSection, FolderSectionBody } from '@mandor/collections';
 import { FolderDocs } from '@mandor/docs';
 import { useMessages } from '@mandor/i18n';
-import { BracesIcon, DocIcon } from '@mandor/icons';
+import { BracesIcon, MarkdownIcon } from '@mandor/icons';
 
 import { ConnectionFolderVariables } from '../features/connections/index.js';
 
@@ -18,7 +18,7 @@ export function AsyncFolderSections() {
 
     return (
         <>
-            <FolderSection icon={DocIcon} id="docs" label={messages('folderDocs')}>
+            <FolderSection icon={MarkdownIcon} id="docs" label={messages('folderDocs')}>
                 <FolderSectionBody>
                     <FolderDocs />
                 </FolderSectionBody>

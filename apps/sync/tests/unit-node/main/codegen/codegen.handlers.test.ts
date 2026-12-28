@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { closeRepo } from '@mandor/host/testing';
 import { CHANNELS } from '@mandor/ipc';
 import { createRequestItem, createSendableItem } from '@mandor/schema';
+import { grantLocalFile } from '@mandor/store-fs';
 import { describe, expect, it } from 'vitest';
 
 import { codeOf, payload, useCodegenHarness } from './support/codegen-harness.js';
@@ -65,6 +66,54 @@ describe('writing a request as code', () => {
         );
 
         expect(leftOutFile).toBe('a/b.png');
+    });
+
+    it('names the file chosen on this computer for the request, never where it is', async () => {
+        const local = { id: 'f1' };
+        const fields = [{ enabled: true, key: 'photo', value: '', kind: 'file', local } as const];
+        const path = join(harness.root(), 'private-folder', 'tea.png');
+
+        await grantLocalFile(harness.root(), {
+            workspaceId: 'payments',
+            itemPath: 'orders/list',
+            id: 'f1',
+            path,
+        });
+
+        const { code } = await codeOf(
+            harness.ipc(),
+            { method: 'POST', url: 'http://api.test/', body: { type: 'form', fields } },
+            'curl',
+        );
+
+        expect(code).toContain('tea.png');
+        expect(code).not.toContain('private-folder');
+    });
+
+    it.each([
+        ['digest', { type: 'digest', username: 'ada', password: 'x' }],
+        ['awsv4', { type: 'awsv4', accessKeyId: 'id', secretAccessKey: 'key' }],
+    ] as const)(
+        'says that a %s auth is not in the code: only the send applies it',
+        async (scheme, auth) => {
+            const { leftOutAuth } = await codeOf(
+                harness.ipc(),
+                { url: 'http://api.test/', auth },
+                'curl',
+            );
+
+            expect(leftOutAuth).toBe(scheme);
+        },
+    );
+
+    it('leaves nothing to say about an auth the code carries', async () => {
+        const { leftOutAuth } = await codeOf(
+            harness.ipc(),
+            { url: 'http://api.test/', auth: { type: 'bearer', token: 'abc' } },
+            'curl',
+        );
+
+        expect(leftOutAuth).toBeNull();
     });
 
     it('asks curl to skip the certificate check when the request does', async () => {

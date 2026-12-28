@@ -8,6 +8,15 @@ const SCHEMA = JSON.stringify({
     type: 'object',
 });
 
+/** A loop through a `$id` read against another is not seen before the checker runs out of stack. */
+const NEVER_ENDS = JSON.stringify({
+    $ref: 'https://example.com/dir/a',
+    $defs: {
+        a: { $id: 'https://example.com/dir/a', $ref: 'b' },
+        b: { $id: 'https://example.com/dir/b', $ref: 'a' },
+    },
+});
+
 function answer(body: string) {
     return httpResponseWith({ body: textBody(body) });
 }
@@ -37,6 +46,10 @@ describe('the first rule an answer still breaks (firstViolation)', () => {
             path: '$',
             rule: { keyword: 'required', params: { property: 'id' } },
         });
+    });
+
+    it('says the answer went unchecked instead of finding it keeps the schema', () => {
+        expect(firstViolation(NEVER_ENDS, answer('{}'))).toBe('unchecked');
     });
 
     it('finds nothing when the answer keeps the schema, or there is no schema', () => {

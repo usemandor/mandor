@@ -31,7 +31,11 @@ const MESSAGES: readonly CollectionItem[] = [
         schema: jsonText({ type: 'object', properties: { id: { type: 'integer' } } }),
     }),
     message('saludo', [], { payload: 'hola, ñandú', payloadType: 'text' }),
-    message('imagen', ['binario'], { payload: 'iVBORw0KGgo=', payloadType: 'binary' }),
+    message('imagen', ['binario'], {
+        payload: 'iVBORw0KGgo=',
+        payloadType: 'binary',
+        binaryEncoding: 'base64',
+    }),
     socketIoMessage('anunciar-pedido', ['vivo'], {
         event: 'pedido:nuevo',
         payload: jsonText({ id: 1 }),
@@ -41,8 +45,9 @@ const MESSAGES: readonly CollectionItem[] = [
         expectAck: { enabled: true, timeoutMs: 2500 },
     }),
     socketIoMessage('saludar', [], {
-        payload: 'hola',
-        payloadType: 'text',
+        payload: 'de ad be ef',
+        payloadType: 'binary',
+        binaryEncoding: 'hex',
         expectAck: { enabled: false, timeoutMs: 1000 },
     }),
 ];
@@ -124,7 +129,13 @@ const NOTICES: WorkspaceFolderNode = {
     name: 'Avisos',
     settings: { variables: [], headers: [] },
     folders: [],
-    items: [message('aviso', [], { payload: 'hay pedidos', payloadType: 'text' })],
+    items: [
+        message('aviso', [], {
+            payload: 'hay pedidos',
+            payloadType: 'binary',
+            binaryEncoding: 'text',
+        }),
+    ],
 };
 
 /**
@@ -168,6 +179,7 @@ export const FULL_ASYNC_WORKSPACE: WorkspaceData = {
             title: 'guia-de-uso',
             text: '# Guía\n\n1. Uno\n2. Dos\n',
             body: '# Guía\n\n1. Uno\n2. Dos\n',
+            folder: ['Guías'],
         },
     ],
     collections: [ORDERS, NOTICES],

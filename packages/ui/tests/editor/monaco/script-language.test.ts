@@ -115,6 +115,27 @@ describe('the life of the service of scripts', () => {
         expect(service.dispose).toHaveBeenCalledOnce();
     });
 
+    /** A written script keeps its document for its history, with nobody on screen to read it. */
+    it('stops once no editor shows a script, though its document is kept', async () => {
+        const { load, service } = mount();
+        const model = modelOf('script');
+        const shown = editor.create(document.createElement('div'), { model });
+
+        await settled();
+        shown.dispose();
+        vi.advanceTimersByTime(IDLE_MS);
+        await settled();
+
+        expect(service.forget).toHaveBeenCalledWith(model.uri);
+        expect(service.dispose).toHaveBeenCalledOnce();
+
+        const again = editor.create(document.createElement('div'), { model });
+
+        expect(load).toHaveBeenCalledTimes(2);
+
+        again.dispose();
+    });
+
     it('stays up for a script opened in the pause, and comes up again after it stopped', async () => {
         const { load, service } = mount();
 

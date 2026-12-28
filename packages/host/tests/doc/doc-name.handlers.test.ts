@@ -2,7 +2,14 @@ import { rm } from 'node:fs/promises';
 
 import { initRepo } from '@mandor/git';
 import { CHANNELS, type Empty, type Result } from '@mandor/ipc';
-import { createWorkspace, listDocs, readDoc, writeRepoTree, writeDoc } from '@mandor/store-fs';
+import {
+    createWorkspace,
+    listDocs,
+    readDoc,
+    writeRepoTree,
+    writeDoc,
+    everyTurnOver,
+} from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { registerDocHandlers } from '../../src/doc/doc.handlers.js';
@@ -35,6 +42,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+    await everyTurnOver();
     dispose();
     setActiveOrigin(null);
 

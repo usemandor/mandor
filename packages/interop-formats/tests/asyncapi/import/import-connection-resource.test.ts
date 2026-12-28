@@ -100,7 +100,7 @@ describe('connectionResourceOf', () => {
     });
 
     it('says that a protocol nobody dials here enters as a websocket', () => {
-        expect(resourceOf({ protocol: 'mqtt', url: 'mqtt://a.test' }).degradations).toEqual([
+        expect(resourceOf({ protocol: 'mqtt', url: 'wss://a.test' }).degradations).toEqual([
             degradation('protocolAsWebsocket', { protocol: 'mqtt' }),
         ]);
     });
@@ -131,7 +131,12 @@ describe('connectionResourceOf', () => {
         });
 
         expect(resource.fields).toMatchObject({ url: 'wss://a.test/{{sala}}' });
-        expect(resource.degradations).toEqual([]);
+        expect(resource.degradations).toEqual([
+            degradation('serverVariablesFilled', {
+                server: 'produccion',
+                values: 'sala = {{sala}}',
+            }),
+        ]);
     });
 
     /** The parser says the address of a server with its protocol, and nobody dials `socket.io://`. */

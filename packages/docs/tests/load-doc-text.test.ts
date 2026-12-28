@@ -1,5 +1,5 @@
 import { failure, success } from '@mandor/ipc';
-import { bridge } from '@mandor/shell';
+import { bridge, shellStore } from '@mandor/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { docResource } from '../src/lib/doc-resource.js';
@@ -12,6 +12,7 @@ const NOTAS = docResource('local', 'events', 'notas.md');
 beforeEach(() => {
     vi.restoreAllMocks();
     docsStore.getState().reset();
+    shellStore.getState().reset();
 });
 
 afterEach(() => {
@@ -58,6 +59,20 @@ describe('bringing the text of a doc into the window', () => {
         expect(docsStore.getState().texts[NOTAS]).toBe('tecleado');
         expect(refused).toHaveBeenCalledWith('fs-write');
         expect(read).not.toHaveBeenCalled();
+    });
+
+    /** The tab of a deleted doc stays, struck through: there is no file left to ask for. */
+    it('reads nothing and says nothing for a doc that was deleted', async () => {
+        const read = vi.spyOn(bridge.doc, 'read').mockResolvedValue(failure('fs-read', 'ENOENT'));
+        const shell = shellStore.getState();
+
+        shell.openTab(shell.activeGroupId, { id: 'doc-1', kind: 'doc', resource: NOTAS });
+        shell.removeResource(NOTAS);
+
+        await loadDocText(NOTAS);
+
+        expect(read).not.toHaveBeenCalled();
+        expect(docsStore.getState().error).toBeNull();
     });
 
     /** A tab that waits for a text that will never come would stay blank without a word. */

@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { GRAPHQL_INSPECT_BYTES } from '../../src/request/graphql-verdict.js';
+import { READ_BACK_BYTES } from '../../src/request/stored-text.js';
 import { SPILL_BYTES } from '../../src/request/body-limits.js';
 
 import { startRunFixture, type RunFixture } from './support/run-fixture.js';
@@ -17,7 +17,7 @@ function failedAnswerOf(bytes: number): string {
 
 /** What each url answers: a body past the limit of reading, and one that is stored but read. */
 const BODIES: Record<string, string> = {
-    '/too-large': failedAnswerOf(GRAPHQL_INSPECT_BYTES),
+    '/too-large': failedAnswerOf(READ_BACK_BYTES),
     '/stored': failedAnswerOf(2 * SPILL_BYTES),
 };
 

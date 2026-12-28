@@ -12,17 +12,12 @@ describe('the conflict bridge of the preload', () => {
 
         await bridge.list();
         await bridge.read({ id: 'a' });
-        await bridge.resolve({ id: 'a', choices: { one: { pick: 'ours' } }, seen: { one: 's' } });
-        await bridge.keepMine({ id: 'a' });
+        await bridge.resolve({ id: 'a', picks: { one: 'ours' }, seen: { one: 's' } });
 
         expect(ipc.calls).toEqual([
             [CHANNELS.conflictList, undefined],
             [CHANNELS.conflictRead, { id: 'a' }],
-            [
-                CHANNELS.conflictResolve,
-                { id: 'a', choices: { one: { pick: 'ours' } }, seen: { one: 's' } },
-            ],
-            [CHANNELS.conflictKeepMine, { id: 'a' }],
+            [CHANNELS.conflictResolve, { id: 'a', picks: { one: 'ours' }, seen: { one: 's' } }],
         ]);
     });
 

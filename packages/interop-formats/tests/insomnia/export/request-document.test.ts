@@ -53,7 +53,7 @@ describe('requestDocumentOf', () => {
     it('writes a path parameter as :name in the url and keeps its value beside it', () => {
         const document = requestDocumentOf(
             requestOf('uno', {
-                url: '{{baseUrl}}/pets/{id}/photos/{photo-id}?x={y}',
+                url: '{{baseUrl}}/pets/:id/photos/:photo-id?x={y}',
                 pathParams: [
                     { key: 'id', value: '7', enabled: true },
                     { key: 'photo-id', value: '2', enabled: true },
@@ -75,7 +75,7 @@ describe('requestDocumentOf', () => {
     it('writes a path value decoded', () => {
         const document = requestDocumentOf(
             requestOf('uno', {
-                url: '{{baseUrl}}/pets/{id}',
+                url: '{{baseUrl}}/pets/:id',
                 pathParams: [{ key: 'id', value: 'grupo%2Fapi %ZZ {{x}}', enabled: true }],
             }),
             ['Tienda'],

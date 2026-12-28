@@ -54,6 +54,19 @@ describe('a workspace read by what a person would call things (snapshotOf)', () 
         expect(snapshot['workspace.yaml']).toContain('<environments/Producción>');
     });
 
+    it('reads the folders of docs by name, and their order file as part of the whole', () => {
+        const filed = (folder) =>
+            snapshotOf({
+                'docs/docs.yaml': `order:\n  - ${folder}\n`,
+                [`docs/${folder}/folder.yaml`]: 'name: Guías\n',
+                [`docs/${folder}/guia.md`]: 'Read the docs first.\n',
+            });
+
+        expect(filed('f2')).toEqual(filed('f1'));
+        expect(filed('f1')['docs/docs.yaml']).toContain('<docs/Guías>');
+        expect(filed('f1')['docs/Guías/guia.md']).toBe('Read the docs first.\n');
+    });
+
     it('leaves out what every import writes anew: the document an item came from and its hash', () => {
         const snapshot = snapshotOf(workspace(FIRST));
 

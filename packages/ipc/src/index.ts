@@ -80,7 +80,13 @@ export {
 
 export { docCreateRequestSchema, docCreateResultSchema } from './doc/doc-create.js';
 export { docDeleteRequestSchema } from './doc/doc-delete.js';
-export { docListRequestSchema, docListResultSchema, type ListedDoc } from './doc/doc-list.js';
+export { docListRequestSchema, docListResultSchema } from './doc/doc-list.js';
+export {
+    docFolderCreateRequestSchema,
+    docFolderDeleteRequestSchema,
+    docFolderRenameRequestSchema,
+} from './doc/doc-folder.js';
+export { docMoveRequestSchema, type DocMoveRequest } from './doc/doc-move.js';
 export { docReadRequestSchema, docReadResultSchema } from './doc/doc-read.js';
 export { docRenameRequestSchema } from './doc/doc-rename.js';
 export { docRevertRequestSchema, docRevertResultSchema } from './doc/doc-revert.js';
@@ -165,6 +171,7 @@ export {
 export type { ImportPlan } from '@mandor/interop-core';
 
 export { type OpenedOrigin } from './origin/opened-origin.js';
+export { originActiveResultSchema, type ActiveOrigin } from './origin/origin-active.js';
 export {
     originAddRequestSchema,
     originAddResultSchema,
@@ -176,6 +183,43 @@ export {
     type OriginCheck,
 } from './origin/origin-check.js';
 export { originEmptyRequestSchema } from './origin/origin-empty.js';
+export { type ChangeTitle } from './changes/change-title.js';
+export {
+    changesListRequestSchema,
+    changesListResultSchema,
+    type ChangeList,
+    type ChangeSummary,
+    type ChangesListRequest,
+} from './changes/changes-list.js';
+export {
+    changeReadRequestSchema,
+    changeReadResultSchema,
+    type ChangeDetail,
+    type ChangeFile,
+} from './changes/change-read.js';
+export {
+    changeDiffRequestSchema,
+    changeDiffResultSchema,
+    type ChangeDiff,
+    type ChangeDiffPart,
+    type ChangeDiffRequest,
+    type ChangeDiffRow,
+    type ChangeDiffView,
+} from './changes/change-diff.js';
+export {
+    changesRestoreRequestSchema,
+    changeUndoRequestSchema,
+    changeUndoResultSchema,
+    type ChangesRestoreRequest,
+    type DeletedThing,
+    type UndoAnswer,
+    type UndoBlock,
+} from './changes/change-undo.js';
+export {
+    changesPendingRequestSchema,
+    changesPendingResultSchema,
+    type ChangesPending,
+} from './changes/changes-pending.js';
 export { originRemoveRequestSchema } from './origin/origin-remove.js';
 export {
     originRenameRequestSchema,
@@ -201,6 +245,13 @@ export {
 } from './secret/secret-reveal.js';
 export { secretSetRequestSchema } from './secret/secret-set.js';
 
+export { pinSetRequestSchema, type PinSetRequest } from './pins/pin-set.js';
+export {
+    pinsLoadRequestSchema,
+    pinsLoadResultSchema,
+    type PinsLoadRequest,
+} from './pins/pins-load.js';
+export { pinsSchema, type PinArea, type Pins } from './pins/pins-schema.js';
 export { sessionLoadRequestSchema, sessionLoadResultSchema } from './session/session-load.js';
 export { sessionSaveRequestSchema } from './session/session-save.js';
 export { menuEditPushSchema, type MenuEditPush } from './menu/menu-edit.js';
@@ -338,14 +389,19 @@ export { conflictChangedPushSchema } from './conflict/conflict-changed.js';
 export {
     conflictReadRequestSchema,
     conflictReadResultSchema,
+    type ConflictAuthor,
     type ConflictDetail,
-    type ConflictItem,
-    type ConflictSide,
+    type ConflictUnit,
 } from './conflict/conflict-detail.js';
 export {
-    conflictKeepMineRequestSchema,
+    type ConflictLine,
+    type ConflictPart,
+    type ConflictPick,
+    type ConflictResultPart,
+    type ConflictRow,
+} from './conflict/conflict-reading.js';
+export {
     conflictResolveRequestSchema,
-    type ConflictChoice,
     type ConflictResolveRequest,
 } from './conflict/conflict-resolve.js';
 export { conflictListResultSchema, type ConflictSummary } from './conflict/conflict-summary.js';
@@ -425,6 +481,7 @@ export {
 } from './request/request-body-save.js';
 export { requestCancelRequestSchema } from './request/request-cancel.js';
 export {
+    type SendResult,
     requestSendRequestSchema,
     requestSendResultSchema,
     type RequestSendRequest,
@@ -462,6 +519,23 @@ export {
     type CodegenSnippet,
     type CodegenSnippetRequest,
 } from './codegen/codegen-snippet.js';
+export type { BodyFilesArea } from './body-files/body-files-area.js';
+export {
+    bodyFilesCheckRequestSchema,
+    bodyFilesCheckResultSchema,
+    type BodyFilesCheckRequest,
+} from './body-files/body-files-check.js';
+export {
+    bodyFilesForgetRequestSchema,
+    bodyFilesForgetResultSchema,
+    type BodyFilesForgetRequest,
+} from './body-files/body-files-forget.js';
+export {
+    bodyFilesPickRequestSchema,
+    bodyFilesPickResultSchema,
+    type BodyFilesPickRequest,
+    type ChosenFile,
+} from './body-files/body-files-pick.js';
 export type { CookiesArea } from './cookies/cookies-area.js';
 export { cookiesClearRequestSchema } from './cookies/cookies-clear.js';
 export { cookiesDeleteRequestSchema } from './cookies/cookies-delete.js';

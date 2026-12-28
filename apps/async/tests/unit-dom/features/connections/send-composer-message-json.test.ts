@@ -39,4 +39,16 @@ describe('what a send says of the payload it carries', () => {
         expect(sent.mock.calls[1]?.[0]).not.toHaveProperty('asJson');
         expect(sent.mock.calls[2]?.[0]).not.toHaveProperty('asJson');
     });
+
+    /** Naming how the bytes are written is what makes the frame a binary one. */
+    it('names how a binary payload is written, text when nothing says', () => {
+        sent.mockClear();
+        sendComposerMessage({ ...INPUT, payloadType: 'binary' });
+        sendComposerMessage({ ...INPUT, payloadType: 'binary', binaryEncoding: 'base64' });
+        sendComposerMessage({ ...INPUT, payloadType: 'text', binaryEncoding: 'base64' });
+
+        expect(sent).toHaveBeenNthCalledWith(1, expect.objectContaining({ binary: 'text' }));
+        expect(sent).toHaveBeenNthCalledWith(2, expect.objectContaining({ binary: 'base64' }));
+        expect(sent.mock.calls[2]?.[0]).not.toHaveProperty('binary');
+    });
 });

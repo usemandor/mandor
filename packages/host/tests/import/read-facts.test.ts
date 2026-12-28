@@ -75,12 +75,12 @@ describe('what a read says of its document', () => {
     it('says once each thing the app will not keep as it came', () => {
         const noted: ImportResource = {
             ...collection,
-            degradations: [{ code: 'circularSchema', values: {} }],
+            degradations: [{ code: 'channelParametersFilled', values: {} }],
         };
         const notes = notesOf(readOf(noted, noted), 'collection', KEEPS);
 
         expect(notes.map((note) => note.code)).toEqual([
-            'circularSchema',
+            'channelParametersFilled',
             'collectionKeepsNoDescription',
         ]);
     });

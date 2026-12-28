@@ -71,3 +71,29 @@ export function tabStopOf(
 
     return focusedIndex ?? takenIndex ?? drawn[0] ?? -1;
 }
+
+/** Where a line stands among the ones beside it: which of them it is, and how many they are. */
+export type TreePlace = {
+    position: number;
+    /** Shared by the siblings, and whole once the last of them is walked. */
+    siblings: { readonly size: number };
+};
+
+/**
+ * The place of every line among its siblings, in one walk of the tree. Only the lines on screen
+ * are drawn, so a reader of the screen cannot count a set and each line says its own.
+ */
+export function placesOf(lines: readonly TreeLine[]): TreePlace[] {
+    // The set of siblings still open at each level: a shallower line closes the deeper ones.
+    const open: ({ size: number } | undefined)[] = [];
+
+    return lines.map(({ level }) => {
+        open.length = level + 1;
+
+        const siblings = (open[level] ??= { size: 0 });
+
+        siblings.size += 1;
+
+        return { position: siblings.size, siblings };
+    });
+}

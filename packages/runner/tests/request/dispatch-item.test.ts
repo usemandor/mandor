@@ -8,6 +8,7 @@ import { dispatchItem, type DispatchContext } from '../../src/request/dispatch-i
 import type { SentRequest } from '../../src/request/send-event.js';
 import { contextOf as contextWith, inputOf, SIGNAL } from './support/dispatch-fixture.js';
 import { BIG, startSendFixture, type SendFixture } from './support/send-fixture.js';
+import { heldOf } from './support/streamed.js';
 
 let fixture: SendFixture;
 
@@ -130,7 +131,7 @@ describe('taking a request from its variables to the wire', () => {
 
         expect(told).toHaveLength(1);
         expect(told[0]).toMatchObject({ method: 'POST', url: `${fixture.origin}/echo` });
-        expect(new TextDecoder().decode(told[0]?.bytes)).toBe('hi');
+        expect(new TextDecoder().decode(heldOf(told[0]?.bytes))).toBe('hi');
     });
 
     it('sends a GraphQL body as JSON, with the types it implies beside the defaults', async () => {

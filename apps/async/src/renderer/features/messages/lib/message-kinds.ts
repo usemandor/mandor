@@ -1,6 +1,6 @@
 import {
     type CollectionItem,
-    eventOfMessage,
+    INBOUND_ADDRESS,
     type MessageItem,
     messageItemBody,
     ownEventOf,
@@ -40,7 +40,7 @@ function unlessBlank(value: string): string | undefined {
 
 export const MESSAGE_KINDS: Readonly<Record<MessageKind, MessageRules>> = {
     message: {
-        address: (message) => message.channel,
+        address: INBOUND_ADDRESS.message,
         awaits: () => false,
         body: messageItemBody,
         changed: (value) => ({ channel: unlessBlank(value) }),
@@ -52,7 +52,7 @@ export const MESSAGE_KINDS: Readonly<Record<MessageKind, MessageRules>> = {
         written: (message) => message.channel ?? '',
     },
     socketio: {
-        address: eventOfMessage,
+        address: INBOUND_ADDRESS.socketio,
         awaits: (message) => message.expectAck?.enabled === true,
         body: socketIoMessageItemBody,
         changed: (value) => ({ event: unlessBlank(value) }),

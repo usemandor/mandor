@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { CliIo } from '../../../src/cli/cli-io.js';
 import { runMandor } from '../../../src/cli/run-mandor.js';
-import { RUN_USAGE } from '../../../src/cli/usage.js';
+import { RUN_USAGE } from '../../../src/cli/run-usage.js';
 import { runReportSchema } from '../../../src/report/json-report.js';
 import {
     type CliFixture,
@@ -46,8 +46,9 @@ describe('mandor run', () => {
         await expect(runMandor(io)).resolves.toBe(0);
         expect(urls()).toEqual(['/echo?step=create', '/echo?step=list']);
         expect(out.text()).toMatch(
-            /^Payments {2}environment Local · 2 requests\n\n○ POST {4}Orders › Create {2}200 OK {2}\d+ ms\n○ GET {5}Orders › List {2}200 OK/u,
+            /^Payments {2}environment Local · 2 requests\n\n○ POST {4}Orders › Create {2}200 OK {2}\d+ ms, server \d+ ms\n/u,
         );
+        expect(out.text()).toMatch(/\n○ GET {5}Orders › List {2}200 OK/u);
         expect(out.text()).toContain('  Requests  2 passed  0 failed  2 total\n');
         expect(out.text()).toContain('○ 2 not verified: no test checked them.\n');
         expect(out.text()).toMatch(/\n✓ Passed\n$/u);
@@ -231,7 +232,14 @@ describe('mandor run', () => {
         const { io, err } = run(['Payments/Drafts']);
 
         await expect(runMandor(io)).resolves.toBe(2);
-        expect(err.text()).toContain('holds no request');
+        expect(err.text()).toContain('Payments/Drafts holds no request to send.');
+    });
+
+    it('names what the person wrote when the tags leave nothing', async () => {
+        const { io, err } = run(['Payments/Orders', '--tags', 'absent']);
+
+        await expect(runMandor(io)).resolves.toBe(2);
+        expect(err.text()).toContain('No request at Payments/Orders matches the tags.');
     });
 
     it('exits 1 when a file the run needs cannot be read', async () => {

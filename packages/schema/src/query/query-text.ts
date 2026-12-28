@@ -1,4 +1,5 @@
 import { decodedEscapes, literalEscapes } from '../escape/percent-escapes.js';
+import type { RequestLine } from '../request/request-line.js';
 import { scanTemplate, type TemplateSegment } from '../resolution/scan-template.js';
 
 /** What a query row already says in the spelling of a url: an escape of a byte, or a `+`. */
@@ -85,14 +86,31 @@ function sentTemplate(text: string, encode: (literal: string) => string): string
         .join('');
 }
 
+/** Whether a query row goes out: switched on, with a name, or a value that has none. */
+export function isSentQueryRow(line: Pick<RequestLine, 'enabled' | 'key' | 'value'>): boolean {
+    return line.enabled && (line.key !== '' || line.value !== '');
+}
+
+/** The value of a row as its pair carries it: nothing at all for a name written with no `=`. */
+export function queryValueOf(
+    line: Pick<RequestLine, 'bare' | 'value'>,
+    resolved: string,
+): string | null {
+    return line.bare === true && line.value === '' ? null : resolved;
+}
+
 /** A query row written into a url kept in a file: as it is sent, its placeholders left in. */
-export function encodeQueryPairTemplate(name: string, value: string): string {
-    return `${sentTemplate(name, encodeQueryName)}=${sentTemplate(value, encodeQueryValue)}`;
+export function encodeQueryPairTemplate(name: string, value: string | null): string {
+    const written = sentTemplate(name, encodeQueryName);
+
+    return value === null ? written : `${written}=${sentTemplate(value, encodeQueryValue)}`;
 }
 
 /** A query row written into a url kept in a file with encoding off: as typed, placeholders left in. */
-function typedQueryPairTemplate(name: string, value: string): string {
-    return `${sentTemplate(name, typedUrlText)}=${sentTemplate(value, typedUrlText)}`;
+function typedQueryPairTemplate(name: string, value: string | null): string {
+    const written = sentTemplate(name, typedUrlText);
+
+    return value === null ? written : `${written}=${sentTemplate(value, typedUrlText)}`;
 }
 
 /** How a row of the url kept in a file is written, so the file says what is sent. */

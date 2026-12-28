@@ -267,3 +267,33 @@ describe('the cost of giving the new lines an identity', () => {
         expect(readsOf(400)).toBeLessThan(readsOf(100) * 5);
     });
 });
+
+describe('a part that sends a file, in the bulk text', () => {
+    const PHOTO = line('0', 'upload', '', { kind: 'file', local: { id: 'f1' } });
+    const SCAN = line('1', 'upload', '', { kind: 'file', local: { id: 'f2' } });
+    const OLD = line('2', 'doc', 'files/aa/c.png', { kind: 'file' });
+
+    it('is said without the file chosen on this computer', () => {
+        expect(bulkTextOf([PHOTO, SCAN, OLD])).toBe('upload:\nupload:\ndoc:files/aa/c.png');
+    });
+
+    it('keeps each field through a change of another line and of its own key', () => {
+        const renamed = linesOfBulk('upload:\nscan:', [PHOTO, SCAN]);
+        const written = linesOfBulk('upload:\nscan:\nnote:x', renamed.lines, renamed.memory).lines;
+
+        expect(written).toMatchObject([
+            { local: { id: 'f1' }, name: 'upload', value: '' },
+            { local: { id: 'f2' }, name: 'scan', value: '' },
+            { name: 'note', value: 'x' },
+        ]);
+    });
+
+    it('takes no path written over a file part', () => {
+        const written = linesOfBulk('upload:files/bb/d.png\ndoc:other.png', [PHOTO, OLD]).lines;
+
+        expect(written).toMatchObject([
+            { local: { id: 'f1' }, value: '' },
+            { value: 'files/aa/c.png' },
+        ]);
+    });
+});

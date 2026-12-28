@@ -6,7 +6,10 @@ import {
     formBodyOf,
     type FormRow,
     isRecord,
+    exactJsonText,
+    exactParse,
     optionalField,
+    textRowOf,
 } from '@mandor/interop-core';
 import type { RequestBody } from '@mandor/schema';
 
@@ -79,16 +82,13 @@ function form(body: InsomniaBody): BodyMapping {
 
 function formRow(row: InsomniaRow): FormRow {
     if (row.type !== 'file') {
-        return {
-            field: {
-                key: row.name,
-                value: row.value,
-                enabled: !row.disabled,
-                kind: 'text',
-                ...optionalField('description', row.description),
-            },
-            degradations: [],
-        };
+        return textRowOf({
+            key: row.name,
+            value: row.value,
+            enabled: !row.disabled,
+            ...optionalField('description', row.description),
+            ...optionalField('contentType', row.contentType ?? ''),
+        });
     }
 
     return fileRowOf(
@@ -129,12 +129,12 @@ function graphql(body: InsomniaBody): BodyMapping {
 }
 
 function variablesText(variables: unknown): string {
-    return variables === undefined ? '' : JSON.stringify(variables, null, 2);
+    return variables === undefined ? '' : exactJsonText(variables, '  ');
 }
 
 function jsonOf(text: string): unknown {
     try {
-        return JSON.parse(text) as unknown;
+        return exactParse(text);
     } catch {
         return undefined;
     }

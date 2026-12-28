@@ -77,7 +77,7 @@ async function requestSeenWith(sent: SentRequest | undefined) {
     return spied.runs.at(0)?.snapshot.request;
 }
 
-function sentOf(url: string, bytes?: Uint8Array): SentRequest {
+function sentOf(url: string, bytes?: SentRequest['bytes']): SentRequest {
     return { method: 'GET', url, headers: [], bytes };
 }
 
@@ -128,5 +128,44 @@ describe('the body of the request a script of an answer is given', () => {
             type: 'binary',
             text: '',
         });
+    });
+});
+
+describe('a body that was read while it went out', () => {
+    async function* pieces() {
+        yield await Promise.resolve(new TextEncoder().encode('one '));
+        yield new TextEncoder().encode('two');
+    }
+
+    async function bodySeenOf(byteLength: number, chunks: () => AsyncIterable<Uint8Array>) {
+        const sent = sentOf('http://a.test/x', { byteLength, chunks });
+
+        return (await requestSeenWith(sent))?.body;
+    }
+
+    it('is read again for the script, when a script may hold it', async () => {
+        await expect(bodySeenOf(7, pieces)).resolves.toMatchObject({ text: 'one two' });
+    });
+
+    it('is told as too big without being read, past what a script may hold', async () => {
+        function never(): never {
+            throw new Error('nobody reads it');
+        }
+
+        const body = await bodySeenOf(100 * 1024 * 1024, never);
+
+        expect(body).toMatchObject({ text: '' });
+        expect(body).toHaveProperty('overBytes');
+    });
+
+    it('is left empty once its file no longer gives it', async () => {
+        function broken(): never {
+            throw new Error('the file changed');
+        }
+
+        const body = await bodySeenOf(7, broken);
+
+        expect(body).toMatchObject({ text: '' });
+        expect(body).not.toHaveProperty('overBytes');
     });
 });

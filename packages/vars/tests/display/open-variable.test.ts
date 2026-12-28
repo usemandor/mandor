@@ -44,6 +44,11 @@ describe('reading the variable being written', () => {
         expect(openVariable('\\{{first {{second')).toBe('second');
     });
 
+    it('reads the name after an even run of backslashes, which escapes nothing', () => {
+        expect(openVariable('C:\\\\{{di')).toBe('di');
+        expect(openVariable('C:\\\\\\{{di')).toBeNull();
+    });
+
     /** The braces may already carry their close: the name is what the caret has written. */
     it('reads the name only up to the offset it is told', () => {
         expect(openVariable('{{deviceType}}', 9)).toBe('deviceT');

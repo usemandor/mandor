@@ -35,7 +35,7 @@ describe('connection persistence', () => {
         const stored: Connection[] = [];
         const persist = vi.spyOn(asyncBridge.connection, 'create').mockImplementation((input) => {
             const created: Connection = {
-                id: input.name,
+                id: input.id ?? input.name,
                 name: input.name,
                 transport: 'websocket',
                 url: input.url,
@@ -52,15 +52,21 @@ describe('connection persistence', () => {
             Promise.resolve(success([...stored])),
         );
 
-        await createConnection(SCOPE, {
-            name: 'gateway',
-            url: 'wss://example.test/socket',
-            headers: [{ key: 'Authorization', value: 'Bearer token', enabled: true }],
-        });
+        await createConnection(
+            SCOPE,
+            {
+                ...connection('gateway'),
+                url: 'wss://example.test/socket',
+                headers: [{ key: 'Authorization', value: 'Bearer token', enabled: true }],
+            },
+            vi.fn(),
+        );
 
         expect(persist).toHaveBeenCalledWith({
             workspaceId: SCOPE.workspaceId,
+            id: 'gateway',
             name: 'gateway',
+            transport: 'websocket',
             url: 'wss://example.test/socket',
             headers: [{ key: 'Authorization', value: 'Bearer token', enabled: true }],
         });

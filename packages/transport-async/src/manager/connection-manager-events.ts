@@ -7,6 +7,8 @@ export type SocketClosure = { code: number; reason: string };
 
 /** Mirrors the `WsStatePush` of `@mandor/ipc` field for field. */
 export type ConnectionStatePush = {
+    /** What the server answered to the attempt `reason` speaks of, when it said anything. */
+    answer?: string;
     attempt?: number;
     /** How the socket the retry push follows ended. Only a retry push says it. */
     closure?: SocketClosure;

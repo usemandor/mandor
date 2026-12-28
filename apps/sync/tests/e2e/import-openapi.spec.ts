@@ -57,7 +57,7 @@ async function requestFile(name: string): Promise<string> {
 /** The pet the server knows, asked for by the imported request with its path filled in. */
 async function sendPetSeven(): Promise<void> {
     await page.getByRole('treeitem', { name: 'Get a pet' }).click();
-    await openSection(page, 'Path');
+    await openSection(page, 'Params');
     await typeInto(pathValueOf(page, 'petId'), '7');
     await page.getByRole('button', { name: 'Send' }).click();
 }

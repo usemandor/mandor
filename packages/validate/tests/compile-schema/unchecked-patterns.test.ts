@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { uncheckedPatternRanges } from '../../src/compile-schema/unchecked-patterns.js';
+import {
+    uncheckedPatternRanges,
+    uncheckedPatterns,
+} from '../../src/compile-schema/unchecked-patterns.js';
 
 /** The stretch of the text that `written` takes, the first time it is there. */
 function rangeOf(text: string, written: string): { from: number; to: number } {
@@ -45,5 +48,31 @@ describe('where a schema writes the patterns no check reads', () => {
         const text = '{"pattern": "^(a|aa){1,40}$", "pattern": "^a$"}';
 
         expect(uncheckedPatternRanges(text)).toEqual([]);
+    });
+});
+
+/** Neither engine can be trusted with it: it backtracks, and the linear one reads no look ahead. */
+const LEFT_OUT = '^(?=.)([a-z]+-?)+$';
+
+describe('the patterns a schema writes that no value is checked against', () => {
+    it('names each with the field of a value it would have judged', () => {
+        const text = JSON.stringify({
+            properties: {
+                slug: { type: 'string', pattern: LEFT_OUT },
+                id: { type: 'string', pattern: '^[0-9]+$' },
+                tags: { items: { allOf: [{ pattern: LEFT_OUT }] } },
+                meta: { patternProperties: { [LEFT_OUT]: { type: 'number' } } },
+            },
+        });
+
+        expect(uncheckedPatterns(text)).toEqual([
+            { field: '/slug', pattern: LEFT_OUT },
+            { field: '/tags/*', pattern: LEFT_OUT },
+            { field: '/meta/*', pattern: LEFT_OUT },
+        ]);
+    });
+
+    it('names none for a text with no schema to read', () => {
+        expect(uncheckedPatterns('')).toEqual([]);
     });
 });

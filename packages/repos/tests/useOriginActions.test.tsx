@@ -2,7 +2,7 @@ import { MessagesProvider } from '@mandor/i18n';
 import { success } from '@mandor/ipc';
 import type { FakeBridge } from '@mandor/ipc/testing';
 import { createOrigin } from '@mandor/schema';
-import { ToastProvider } from '@mandor/ui';
+import { ToastProvider, TooltipProvider } from '@mandor/ui';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -16,9 +16,11 @@ const TEAM = createOrigin({ id: 'team', name: 'Team', url: 'https://github.com/t
 function Wrapper({ children }: { children: ReactNode }) {
     return (
         <MessagesProvider preferences={{ language: 'en' }}>
-            <ToastProvider messages={{ close: 'Close', label: 'Notice', region: 'Notices' }}>
-                {children}
-            </ToastProvider>
+            <TooltipProvider>
+                <ToastProvider messages={{ close: 'Close', label: 'Notice', region: 'Notices' }}>
+                    {children}
+                </ToastProvider>
+            </TooltipProvider>
         </MessagesProvider>
     );
 }

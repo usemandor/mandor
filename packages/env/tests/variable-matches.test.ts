@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { DYNAMIC_NAMES } from '@mandor/vars';
+
 import { variableMatches } from '../src/lib/variable-matches.js';
 
 const NAMES = ['baseUrl', 'deviceType', 'device_key'];
@@ -23,5 +25,18 @@ describe('the names a query could still become', () => {
 
     it('offers nothing when nothing is being written', () => {
         expect(variableMatches(null, NAMES)).toEqual([]);
+    });
+
+    it('offers the generated names once the query starts with their mark', () => {
+        expect(variableMatches('$randomE', NAMES)).toEqual(['$randomEmail']);
+        expect(variableMatches('$', NAMES)).toEqual([...DYNAMIC_NAMES]);
+    });
+
+    it('keeps the generated names out of a query without the mark', () => {
+        expect(variableMatches('', NAMES).filter((name) => name.startsWith('$'))).toEqual([]);
+    });
+
+    it('lists a declared name once when a generated one is spelt like it', () => {
+        expect(variableMatches('$uu', ['$uuid'])).toEqual(['$uuid']);
     });
 });

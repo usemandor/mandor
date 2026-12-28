@@ -15,7 +15,9 @@ function scope(overrides: Partial<TreeLineScope>): TreeLineScope {
         onKeyDown: () => undefined,
         onPress: () => undefined,
         onToggle: () => undefined,
+        position: 1,
         selected: undefined,
+        setSize: 1,
         tabStop: false,
         ...overrides,
     };

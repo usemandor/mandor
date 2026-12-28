@@ -15,11 +15,11 @@ const PAGE = '[data-part="doc-page"]';
 
 /** Folds the section and opens it again, which is what reads the docs folder a second time. */
 async function openSeededDoc(page: Page): Promise<void> {
-    const section = page.getByRole('button', { exact: true, name: 'Docs' });
+    const section = page.getByRole('button', { exact: true, name: 'Documents' });
 
     await section.click();
     await section.click();
-    await page.getByRole('option', { name: DOC_TITLE }).click();
+    await page.getByRole('treeitem', { name: DOC_TITLE }).click();
     await expect(page.locator(MARKDOWN)).toBeVisible();
 }
 
@@ -44,7 +44,7 @@ async function enlargeNote(page: Page, repoRoot: string): Promise<void> {
 /** The window that comes back reads the note at the size it was left at, until the zero. */
 async function findNoteEnlarged(page: Page): Promise<void> {
     await expectFirstRun(page);
-    await page.getByRole('option', { name: DOC_TITLE }).click();
+    await page.getByRole('treeitem', { name: DOC_TITLE }).click();
     await expect(page.locator(MARKDOWN)).toHaveCSS('zoom', '1.1');
     await page.locator(PAGE).hover();
     await page.keyboard.press('Control+0');

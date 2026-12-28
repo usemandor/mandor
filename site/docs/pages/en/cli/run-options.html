@@ -61,8 +61,9 @@ mandor run --id &lt;id&gt; [options]</code></pre>
             <td>
                 Also fails a request no test checked when it answers 400 or more, with errors of
                 GraphQL or with a GraphQL answer too large to check, and any request whose answer
-                differs from its example, in body or <code>Content-Type</code>. Not with
-                <code>--no-scripts</code>.
+                differs from its example, in body or <code>Content-Type</code>, had a schema and was
+                not judged, has a status with no example while others have a schema, or is a 2xx to
+                a body its <code>bodySchema</code> refuses. Not with <code>--no-scripts</code>.
             </td>
         </tr>
         <tr>
@@ -87,6 +88,24 @@ mandor run --id &lt;id&gt; [options]</code></pre>
             <td>
                 Sets a variable for this run, above every value the files give. A script that sets
                 the same name wins over it.
+            </td>
+        </tr>
+        <tr>
+            <td><code>--file &lt;field&gt;=&lt;path&gt;</code></td>
+            <td>Repeatable, also for a field with several files</td>
+            <td>The file you chose in the app</td>
+            <td>
+                Sends this file in the form field of that name, in every request that has it. A
+                field no request of the run has is refused.
+            </td>
+        </tr>
+        <tr>
+            <td><code>--body-file &lt;path&gt;</code></td>
+            <td>One file</td>
+            <td>The file you chose in the app</td>
+            <td>
+                Sends this file as the binary body. It is refused when no request of the run has
+                one.
             </td>
         </tr>
         <tr>
@@ -167,6 +186,12 @@ mandor run --id &lt;id&gt; [options]</code></pre>
     of the report off.
 </p>
 
+<h2 id="files">Files</h2>
+<p>
+    A file never comes with the workspace: each person chooses their own in the app. Where nobody
+    chose one, as in a CI job, name it with <code>--file</code> or <code>--body-file</code>.
+</p>
+
 <h2 id="errors">Errors of the command</h2>
 <p>
     A command that is wrong sends nothing, prints one message followed by
@@ -207,15 +232,7 @@ mandor run --id &lt;id&gt; [options]</code></pre>
                     they do not run.
                 </td>
             </tr>
-            <tr>
-                <td>
-                    <code
-                        >error: "Payments" is a workspace: name a collection, folder or request in
-                        it.</code
-                    >
-                </td>
-                <td>Add the collection, as in <code>Payments/Orders</code>.</td>
-            </tr>
+
             <tr>
                 <td>
                     <code>error: No environment is named "Prod". The workspace has: Local.</code>

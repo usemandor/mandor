@@ -178,6 +178,20 @@ description: The terminal report, the fields of the JSON, the JUnit file and the
                 <td>From its first script to the last, in milliseconds.</td>
             </tr>
             <tr>
+                <td><code>serverMs</code></td>
+                <td>
+                    The time of the exchange with the server alone, in milliseconds. Absent when no
+                    answer came.
+                </td>
+            </tr>
+            <tr>
+                <td><code>redirects</code></td>
+                <td>
+                    Only when it was redirected: each hop with <code>status</code>,
+                    <code>from</code>, <code>to</code> and the <code>method</code> it went on with.
+                </td>
+            </tr>
+            <tr>
                 <td><code>tests</code></td>
                 <td>
                     Each with <code>name</code>, <code>passed</code> and, when it failed,
@@ -203,8 +217,10 @@ description: The terminal report, the fields of the JSON, the JUnit file and the
                 <td><code>failure</code></td>
                 <td>
                     Why it did not pass: <code>error</code>, <code>tests</code>,
-                    <code>status</code>, <code>graphql-errors</code>, <code>graphql-unread</code> or
-                    <code>contract</code>. <code>null</code> when it passed.
+                    <code>status</code>, <code>graphql-errors</code>, <code>graphql-unread</code>,
+                    <code>contract</code>, <code>contract-unchecked</code>,
+                    <code>contract-undocumented</code> or <code>contract-sent-body</code>.
+                    <code>null</code> when it passed.
                 </td>
             </tr>
             <tr>
@@ -223,6 +239,20 @@ description: The terminal report, the fields of the JSON, the JUnit file and the
             <tr>
                 <td><code>operationName</code></td>
                 <td>Only for GraphQL: the operation that ran.</td>
+            </tr>
+            <tr>
+                <td><code>secretsWithheld</code></td>
+                <td>
+                    Only when there are any: secrets that went as <code>{{name}}</code>, because the
+                    destination moved or nothing gave them a value.
+                </td>
+            </tr>
+            <tr>
+                <td><code>undefinedVariables</code></td>
+                <td>
+                    Only when there are any: what nothing defines and so went as written, a
+                    <code>{{name}}</code> or a <code>:name</code> of the path. Names, never values.
+                </td>
             </tr>
             <tr>
                 <td><code>scriptsSkipped</code></td>

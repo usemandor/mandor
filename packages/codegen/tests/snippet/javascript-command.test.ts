@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { javascriptCommandOf } from '../../src/snippet/javascript-command.js';
 import type { SnippetRequest } from '../../src/snippet/snippet-request.js';
+import { TYPED_FORM } from './typed-form.js';
 
 const get: SnippetRequest = {
     method: 'GET',
@@ -182,5 +183,40 @@ describe('the JavaScript a request is copied as', () => {
         );
 
         expect(code).toContain('    "Accept": "text/html, application/json"');
+    });
+});
+
+/** axios wraps in quotes a JSON body it cannot parse, and trims one it can. */
+describe('an axios body that axios would rewrite', () => {
+    const KEEP = 'transformRequest: [(data) => data]';
+
+    function axiosOf(text: string, contentType = 'application/json', client = 'axios' as const) {
+        const body = { type: 'text', contentType, text } as const;
+
+        return javascriptCommandOf({ ...get, method: 'POST', headers: [], body }, client);
+    }
+
+    it('is sent as written', () => {
+        for (const text of ['{"a":1', '{"a": {{x}}}', '', ' {"a":1}\n']) {
+            expect(axiosOf(text)).toContain(KEEP);
+        }
+    });
+
+    it('adds nothing when axios would send it as it is', () => {
+        expect(axiosOf('{"a":1}')).not.toContain(KEEP);
+        expect(axiosOf('hola', 'text/plain')).not.toContain(KEEP);
+    });
+});
+
+describe('the type a form field names', () => {
+    it('is said on its part', () => {
+        const code = javascriptCommandOf(TYPED_FORM, 'fetch');
+
+        expect(code).toContain(
+            'form.append("data", new Blob(["{}"], { type: "application/json" }));',
+        );
+        expect(code).toContain(
+            'form.append("pic", await openAsBlob("img/me.png", { type: "image/x-me" }), "me.png");',
+        );
     });
 });

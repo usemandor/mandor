@@ -17,6 +17,7 @@ export function useAppliedLimits(values: ResolvedPreferenceValues): void {
     const searchFileMb = values['limits.searchFileMb'];
     const searchResults = values['limits.searchResults'];
     const markdownKb = values['limits.markdownKb'];
+    const compareMb = values['limits.compareMb'];
 
     useEffect(() => {
         setDrawnMarkdownLimit(Number(markdownKb) * KIB_BYTES);
@@ -30,10 +31,19 @@ export function useAppliedLimits(values: ResolvedPreferenceValues): void {
             schemaMb: Number(schemaMb),
             searchFileMb: Number(searchFileMb),
             searchResults: Number(searchResults),
+            compareMb: Number(compareMb),
         });
 
         if (choice.success) {
             fireAndForget(bridge.limits.configure(choice.data));
         }
-    }, [importFileMb, importBatchMb, importReadSeconds, schemaMb, searchFileMb, searchResults]);
+    }, [
+        importFileMb,
+        importBatchMb,
+        importReadSeconds,
+        schemaMb,
+        searchFileMb,
+        searchResults,
+        compareMb,
+    ]);
 }

@@ -14,6 +14,7 @@ import {
     tabKind,
 } from '@mandor/shell';
 
+import { docPathOf } from './doc-nodes.js';
 import { openDoc } from './open-doc.js';
 
 /** A resource that lives in a workspace, which is the only kind a link of a doc can name. */
@@ -71,7 +72,7 @@ function partsOrNull(uri: string): ResourceUriParts | null {
 async function docOnDisk(parts: WorkspaceParts): Promise<boolean> {
     const docs = await bridge.doc.list({ workspaceId: parts.workspace });
 
-    return docs.ok && docs.value.some((doc) => doc.name === parts.path);
+    return docs.ok && docPathOf(docs.value, parts.path) !== null;
 }
 
 async function itemOnDisk(parts: WorkspaceParts): Promise<boolean> {

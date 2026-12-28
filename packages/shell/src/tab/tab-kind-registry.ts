@@ -50,6 +50,12 @@ export type TabKindLogic = {
      */
     release?: ((tabId: string, resource: Tab['resource']) => void) | undefined;
     /**
+     * Whether what the resource names is there to be read. A tab marked as looking at nothing loses
+     * the mark when this turns true again: a deletion taken back, or a file that came back from
+     * outside. Asked again when the titles move.
+     */
+    present?: ((resource: Tab['resource']) => boolean) | undefined;
+    /**
      * False for a kind whose thing lives only while its tab is open: once the tab leaves, what it
      * held is let go, and reopening it would bring back a tab with nothing in it.
      */

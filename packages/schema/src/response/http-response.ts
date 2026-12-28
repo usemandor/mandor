@@ -77,6 +77,7 @@ export const httpResponseSchema = z
                     status: z.number().int(),
                     from: z.string(),
                     to: z.string(),
+                    method: z.string().optional(),
                     strippedHeaders: z.array(z.string()),
                 })
                 .strict(),
@@ -93,6 +94,11 @@ export const httpResponseSchema = z
          * `errors`: nobody checked it, which is not the same as having no errors.
          */
         graphqlUninspected: z.literal(true).optional(),
+        /**
+         * Set when the send failed once the head had arrived: the body is what came of it, not all
+         * the server had to send. Such a response is never judged nor taken as an answer.
+         */
+        incomplete: z.literal(true).optional(),
     })
     .strict();
 

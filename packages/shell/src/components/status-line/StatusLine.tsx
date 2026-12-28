@@ -1,9 +1,10 @@
 import { Icon, type IconName } from '@mandor/icons';
 import { SIDEBAR_WIDTH } from '@mandor/ipc';
 import { useMessages } from '@mandor/i18n';
-import { Badge, IconButton, StatusText } from '@mandor/ui';
+import { Badge, Button, IconButton, StatusText } from '@mandor/ui';
 import { Fragment } from 'react';
 
+import { openConflicts } from '../../conflict/open-conflicts.js';
 import { useShellStore } from '../../hooks/useShellStore.js';
 import { useStatusItems } from '../../status/status-item-registry.js';
 import { type SyncNotice, syncNoticeOf } from '../../sync-notice.js';
@@ -27,6 +28,13 @@ const STATUS_LOOK: Readonly<Record<SyncNotice | 'ready', StatusLook>> = {
     syncFailed: { glyph: 'error', spins: false, tone: 'error' },
 };
 
+/** The standings that lead somewhere when pressed; the rest only say how things are. */
+const STANDING_ACTIONS: Partial<Record<SyncNotice | 'ready', () => void>> = {
+    syncConflict: () => {
+        openConflicts();
+    },
+};
+
 /**
  * The row inside the bottom zone. At its start, the switch of the lateral. At its end, whether
  * the open origin keeps in step with its remote, said in its few words — it works, it failed,
@@ -43,8 +51,10 @@ export function StatusLine() {
     const sidebarWidth = useShellStore((state) => state.panels.sidebarWidth);
     const shownWidth = useShellStore((state) => state.panels.shownSidebarWidth);
     const setPanels = useShellStore((state) => state.setPanels);
-    const notice = useShellStore((state) => syncNoticeOf(state.syncState)) ?? 'ready';
-    const look = STATUS_LOOK[notice];
+    const sync = useShellStore((state) => syncNoticeOf(state.syncState));
+    const waiting = useShellStore((state) => state.conflicts.length > 0);
+    // A clash waits for a person whether or not the origin keeps in step with a remote.
+    const notice = sync ?? (waiting ? 'syncConflict' : 'ready');
     const statusItems = useStatusItems();
     const hidden = sidebarWidth === 0;
 
@@ -72,19 +82,7 @@ export function StatusLine() {
                 size="xs"
             />
             <div className="ms-auto flex items-center gap-gap-control">
-                <StatusText>
-                    <Badge tone={look.tone}>
-                        <span
-                            aria-hidden="true"
-                            className="flex shrink-0 items-center"
-                            data-glyph={look.glyph}
-                            data-spin={look.spins ? '' : undefined}
-                        >
-                            <Icon name={look.glyph} size="sm" />
-                        </span>
-                        {messages(notice)}
-                    </Badge>
-                </StatusText>
+                <SyncStanding notice={notice} />
                 {statusItems.map((item) => (
                     <Fragment key={item.id}>{item.content}</Fragment>
                 ))}
@@ -92,5 +90,53 @@ export function StatusLine() {
                 <PaneLayoutToggle />
             </div>
         </div>
+    );
+}
+
+type StandingProps = { notice: SyncNotice | 'ready' };
+
+/**
+ * How the origin stands, said aloud when it changes. The live region holds the button and never
+ * the other way round: a button takes no name from a region inside it.
+ */
+function SyncStanding({ notice }: StandingProps) {
+    return (
+        <StatusText>
+            <StandingAction notice={notice} />
+        </StatusText>
+    );
+}
+
+/** The pill as a button when there is somewhere to go from it. */
+function StandingAction({ notice }: StandingProps) {
+    const open = STANDING_ACTIONS[notice];
+
+    if (open === undefined) {
+        return <StandingPill notice={notice} />;
+    }
+
+    return (
+        <Button onClick={open} size="sm" variant="ghost">
+            <StandingPill notice={notice} />
+        </Button>
+    );
+}
+
+function StandingPill({ notice }: StandingProps) {
+    const messages = useMessages('shell');
+    const look = STATUS_LOOK[notice];
+
+    return (
+        <Badge tone={look.tone}>
+            <span
+                aria-hidden="true"
+                className="flex shrink-0 items-center"
+                data-glyph={look.glyph}
+                data-spin={look.spins ? '' : undefined}
+            >
+                <Icon name={look.glyph} size="sm" />
+            </span>
+            {messages(notice)}
+        </Badge>
     );
 }

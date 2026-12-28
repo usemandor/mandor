@@ -1,38 +1,15 @@
+import { backtracksLittle } from './bounded-backtracking.js';
+import { kindOf, type Piece, PIECES } from './pattern-pieces.js';
+
 // Most patterns read the same with or without `u`; a property escape, a code point escape or a
 // character past U+FFFF does not, and keeps it.
 export const NEEDS_UNICODE = /\\[pP]\{|\\u\{|[\uD800-\uDFFF]/;
-
-/**
- * The pieces of a pattern, one at a time: an escape, a whole class, the opening of a group, a
- * closing, a bar, a quantifier with its lazy mark, or one character. The classes come whole so
- * that what is written inside one says nothing about groups.
- */
-const PIECES =
-    /\\k<|\\[1-9]|\\[^]|\[(?:\\[^]|[^\]\\])*\]|\(\?[=!]|\((?:\?(?:<[=!]|<[^>]*>|:))?|\)|\||\{\d+(?:,\d*)?\}\??|[*+]\??|\?\??|[^]/g;
-
-type Piece =
-    'backreference' | 'lookahead' | 'open' | 'close' | 'bar' | 'many' | 'optional' | 'atom';
-
-/** The first kind whose test the piece passes; anything else is one atom. */
-const KIND_OF_PIECE: readonly [RegExp, Piece][] = [
-    [/^\\(?:k<|[1-9])/, 'backreference'],
-    [/^\(\?[=!]/, 'lookahead'],
-    [/^\(/, 'open'],
-    [/^\)$/, 'close'],
-    [/^\|$/, 'bar'],
-    [/^(?:[*+]|\{\d)/, 'many'],
-    [/^\?/, 'optional'],
-];
 
 /** A group as the walk finds it: whether something inside it repeats, or chooses. */
 type Group = { repeats: boolean; chooses: boolean };
 
 /** The group being read, the ones around it, the group that just closed, and the verdict so far. */
 type Walk = { top: Group; outer: Group[]; closed: Group | null; risky: boolean };
-
-function kindOf(piece: string): Piece {
-    return KIND_OF_PIECE.find(([test]) => test.test(piece))?.[1] ?? 'atom';
-}
 
 function open(walk: Walk): void {
     walk.outer.push(walk.top);
@@ -116,10 +93,11 @@ function builtToBacktrack(pattern: string): boolean {
 
 /**
  * Whether a pattern is written the way an exponential pattern is: built to backtrack, or read
- * with `u`, which no engine but the backtracking one takes.
+ * with `u`, which no engine but the backtracking one takes, and not held within bounds by how it
+ * is written.
  */
 function writtenRisky(pattern: string): boolean {
-    return builtToBacktrack(pattern) || NEEDS_UNICODE.test(pattern);
+    return builtToBacktrack(pattern) || (NEEDS_UNICODE.test(pattern) && !backtracksLittle(pattern));
 }
 
 /**

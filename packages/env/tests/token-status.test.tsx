@@ -187,20 +187,21 @@ describe('TokenStatus while a person signs in at the browser', () => {
     });
 });
 
-describe('TokenStatus when the server refuses the token', () => {
-    it('shows what the server said under the words of the failure', async () => {
+describe('TokenStatus when no token comes', () => {
+    it.each([
+        ['auth-token-failed', 'HTTP 401: invalid_client'],
+        ['request-unreachable', 'idp.example.com: getaddrinfo ENOTFOUND idp.example.com'],
+    ] as const)('shows under the words of %s what came with it', async (code, message) => {
         vi.spyOn(bridge.auth, 'tokenStatus').mockResolvedValue(
             success({ state: 'none', expiresAt: null }),
         );
-        vi.spyOn(bridge.auth, 'tokenFetch').mockResolvedValue(
-            failure('auth-token-failed', 'HTTP 401: invalid_client'),
-        );
+        vi.spyOn(bridge.auth, 'tokenFetch').mockResolvedValue(failure(code, message));
 
         show();
         await settle();
         fireEvent.click(screen.getByRole('button', { name: 'Get token' }));
         await settle();
 
-        expect(screen.getAllByText('HTTP 401: invalid_client')).not.toHaveLength(0);
+        expect(screen.getAllByText(message)).not.toHaveLength(0);
     });
 });

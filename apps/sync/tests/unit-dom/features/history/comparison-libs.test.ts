@@ -31,6 +31,18 @@ describe('the answer of a stored send', () => {
         expect(answerOf(entryOf(ID_A))?.status).toBe(200);
         expect(answerOf(failedEntryOf(ID_A))).toBeNull();
     });
+
+    it('is what arrived of the response of a send that failed after its head', () => {
+        const answered = entryOf(ID_A);
+        const { outcome } = answered;
+        const response = outcome.kind === 'response' ? outcome.response : undefined;
+        const cut = {
+            ...answered,
+            outcome: { kind: 'failure', code: 'request-closed', message: 'cut', response } as const,
+        };
+
+        expect(answerOf(cut)).toBe(response);
+    });
 });
 
 describe('putting two sends in order', () => {

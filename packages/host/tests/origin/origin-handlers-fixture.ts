@@ -2,7 +2,7 @@ import { mkdtemp, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createScriptVariables, type ScriptVariables } from '@mandor/runner';
-import { rememberOrigin } from '@mandor/store-fs';
+import { rememberOrigin, everyTurnOver } from '@mandor/store-fs';
 
 import { setActiveOrigin } from '../../src/origin/active-origin.js';
 import { closeOriginRuntime, openingSettled } from '../../src/origin/origin-runtime.js';
@@ -85,6 +85,8 @@ export async function setupOriginHandlers(localRepo: RepoCopy): Promise<OriginHa
 
 export async function teardownOriginHandlers(fixture: OriginHandlersFixture): Promise<void> {
     fixture.dispose();
+    // A change of shape is answered before its commit, which holds a turn of the repo.
+    await everyTurnOver();
     // What the origin started as it opened may still run git in the folder about to go.
     await openingSettled();
     closeOriginRuntime();

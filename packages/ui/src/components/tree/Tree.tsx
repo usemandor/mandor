@@ -1,10 +1,10 @@
-import { Children, useRef, type PropsWithChildren } from 'react';
+import { Children, useMemo, useRef, type PropsWithChildren } from 'react';
 
 import { useRowWindow } from '../../hooks/useRowWindow.js';
 import { scaleTokenValues } from '../../styles/token-scale-values.js';
 
 import type { TreeHandlers } from './tree-actions.js';
-import { tabStopOf, type TreeLine } from './tree-line.js';
+import { placesOf, tabStopOf, type TreeLine } from './tree-line.js';
 import { lineScopeOf, type TreeDrawing } from './tree-drawing.js';
 import { TreeLineProvider } from './tree-scope.js';
 import { useTreeCommands } from './useTreeCommands.js';
@@ -93,6 +93,7 @@ export function Tree({
         selected: taken,
     });
     const rows = Children.toArray(children);
+    const places = useMemo(() => placesOf(lines), [lines]);
     const takenIds = new Set(taken);
     const drawing: TreeDrawing = {
         chevrons,
@@ -100,6 +101,7 @@ export function Tree({
         commands,
         focus,
         lines,
+        places,
         selected: selected === undefined ? undefined : takenIds,
         tabStop: tabStopOf(
             lines,

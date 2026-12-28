@@ -34,7 +34,7 @@ describe('scanning a template', () => {
     it('treats an escaped placeholder as the literal without the backslash', () => {
         expect(scanTemplate('Bearer \\{{token}}')).toEqual([
             { kind: 'literal', text: 'Bearer ' },
-            { kind: 'literal', text: '{{token}}' },
+            { kind: 'literal', text: '{{token}}', escaped: true },
         ]);
     });
 
@@ -53,6 +53,27 @@ describe('scanning a template', () => {
         expect(scanTemplate('id: {{$uuid}}')).toEqual([
             { kind: 'literal', text: 'id: ' },
             { kind: 'variable', name: '$uuid', index: 4 },
+        ]);
+    });
+});
+
+describe('backslashes before a placeholder', () => {
+    /** JSON writes one backslash as two: a Windows path before a variable escapes nothing. */
+    it.each([2, 4])('reads %i of them as text before a variable', (count) => {
+        const slashes = '\\'.repeat(count);
+
+        expect(scanTemplate(`C:${slashes}{{dir}}`)).toEqual([
+            { kind: 'literal', text: `C:${slashes}` },
+            { kind: 'variable', name: 'dir', index: 2 + count },
+        ]);
+    });
+
+    it.each([1, 3, 5])('takes one of %i of them to escape the braces', (count) => {
+        const kept = '\\'.repeat(count - 1);
+
+        expect(scanTemplate(`${kept}\\{{dir}}`)).toEqual([
+            ...(kept === '' ? [] : [{ kind: 'literal', text: kept }]),
+            { kind: 'literal', text: '{{dir}}', escaped: true },
         ]);
     });
 });

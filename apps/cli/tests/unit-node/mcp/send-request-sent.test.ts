@@ -28,6 +28,9 @@ const SENT = z.object({
         .optional(),
 });
 
+/** Past the size a file is held up to: it is read while it goes out. */
+const BIG = 2 * 1024 * 1024;
+
 let fixture: CliFixture;
 let session: McpSession;
 
@@ -86,7 +89,7 @@ describe('the request send_request says left', () => {
         await fixture.request('orders/list', {
             name: 'List',
             method: 'POST',
-            url: '{{baseUrl}}/orders/{key}',
+            url: '{{baseUrl}}/orders/:key',
             pathParams: [{ enabled: true, key: 'key', value: '{{token}}' }],
             query: [{ enabled: true, key: 'key', value: '{{token}}' }],
             headers: [{ enabled: true, key: 'x-key', value: '{{token}}' }],
@@ -145,6 +148,47 @@ describe('the request send_request says left', () => {
         const sent = await sentOf();
 
         expect(sent?.body).toEqual({ omitted: 'binary', bytes: 3 });
+    });
+
+    it('says of a big file only the size of what left', async () => {
+        await writeFile(join(fixture.root, 'big.bin'), Buffer.alloc(BIG, 'a'));
+        await fixture.request('orders/list', {
+            name: 'List',
+            method: 'POST',
+            url: '{{baseUrl}}/orders',
+            body: { type: 'binary', file: 'big.bin' },
+        });
+
+        const sent = await sentOf();
+
+        expect(sent?.body).toEqual({ omitted: 'binary', bytes: BIG });
+    });
+
+    it('shows of a form with a big file what was typed, with the size that left', async () => {
+        await writeFile(join(fixture.root, 'big.bin'), Buffer.alloc(BIG, 'a'));
+        await fixture.request('orders/list', {
+            name: 'List',
+            method: 'POST',
+            url: '{{baseUrl}}/orders',
+            body: {
+                type: 'form',
+                fields: [
+                    { enabled: true, key: 'token', value: '{{token}}', kind: 'text' },
+                    { enabled: true, key: 'photo', value: 'big.bin', kind: 'file' },
+                ],
+            },
+        });
+
+        const sent = await sentOf({ variables: { token: SECRET } });
+
+        const body = z
+            .object({ text: z.string(), bytes: z.number(), truncated: z.literal(true) })
+            .parse(sent?.body);
+
+        expect(body.text).toContain('filename="big.bin"');
+        expect(body.text).toContain('[redacted]');
+        expect(body.text).not.toContain('aaaaaaaa');
+        expect(body.bytes).toBeGreaterThan(BIG);
     });
 
     it('says nothing was sent when the request was refused before leaving', async () => {

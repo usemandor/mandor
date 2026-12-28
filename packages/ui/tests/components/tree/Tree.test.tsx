@@ -8,6 +8,13 @@ import { allByPart } from '../../../src/testing/by-part.js';
 import { FilesTree, focusedOn, row, selectedNames } from './files-tree.js';
 
 /** Every key and click below reaches the tree through useTreeCommands, one table of commands. */
+/** Which of its siblings a line says it is, and how many they are. */
+function placeOf(name: string): (string | null)[] {
+    const line = row(name);
+
+    return [line.getAttribute('aria-posinset'), line.getAttribute('aria-setsize')];
+}
+
 /** The click on the mark of a line, which is the gutter the tree reserves for it. */
 function pressGutter(name: string): void {
     allByPart('row-gutter', row(name)).forEach((gutter) => {
@@ -31,6 +38,43 @@ describe('a tree', () => {
         expect(row('created')).toHaveAttribute('aria-level', '2');
         expect(row('created')).not.toHaveAttribute('aria-expanded');
         expect(row('created')).toHaveAttribute('aria-selected', 'false');
+    });
+
+    /** Only the lines on screen are drawn: a reader counts a set by what each line says. */
+    it('says where each line stands among its siblings, folded or not', () => {
+        render(<FilesTree />);
+
+        expect(placeOf('orders')).toEqual(['1', '3']);
+        expect(placeOf('paid')).toEqual(['2', '2']);
+        expect(placeOf('users')).toEqual(['2', '3']);
+        expect(placeOf('signed-up')).toEqual(['1', '1']);
+        expect(placeOf('readme')).toEqual(['3', '3']);
+
+        focusedOn('orders');
+        fireEvent.keyDown(row('orders'), { key: 'ArrowLeft' });
+
+        expect(placeOf('orders')).toEqual(['1', '3']);
+        expect(placeOf('readme')).toEqual(['3', '3']);
+    });
+
+    it('counts the siblings it does not draw', () => {
+        const lines = Array.from({ length: 2500 }, (_, index) => ({
+            id: String(index),
+            level: 1,
+        }));
+
+        render(
+            <Tree label="Archivos" lines={lines} onExpandedChange={vi.fn()}>
+                {lines.map((line) => (
+                    <TreeRow key={line.id}>
+                        <RowLabel>{line.id}</RowLabel>
+                    </TreeRow>
+                ))}
+            </Tree>,
+        );
+
+        expect(screen.getAllByRole('treeitem').length).toBeLessThan(lines.length);
+        expect(placeOf('0')).toEqual(['1', '2500']);
     });
 
     it('opens with the tab stop on the first line taken', () => {

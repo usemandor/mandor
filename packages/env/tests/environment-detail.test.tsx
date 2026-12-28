@@ -27,6 +27,7 @@ function Wrapper({ children }: { children: ReactNode }) {
 function openWith(variables: Variable[] = []): void {
     envStore.setState({
         environments: [createEnvironment({ id: 'local', name: 'Local', variables })],
+        onDisk: [createEnvironment({ id: 'local', name: 'Local', variables })],
     });
     render(
         <EnvironmentsDialog

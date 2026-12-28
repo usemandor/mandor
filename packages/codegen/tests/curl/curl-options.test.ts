@@ -29,8 +29,8 @@ describe('the options the reader knows', () => {
     });
 
     it('lets pass what changes nothing of the request, and flags what it cannot keep', () => {
-        expect(CURL_OPTIONS.get('silent')?.kind).toBe('silent');
-        expect(CURL_OPTIONS.get('output')).toMatchObject({ kind: 'silent', takesValue: true });
+        expect(CURL_OPTIONS.get('silent')?.kind).toBe('inert');
+        expect(CURL_OPTIONS.get('output')).toMatchObject({ kind: 'unheeded', takesValue: true });
         expect(CURL_OPTIONS.get('proxy')).toMatchObject({ kind: 'unsupported', takesValue: true });
     });
 

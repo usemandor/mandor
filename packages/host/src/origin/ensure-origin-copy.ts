@@ -1,9 +1,8 @@
-import { stat } from 'node:fs/promises';
-
 import { cloneOrigin, GitError } from '@mandor/git';
 import type { StoredOrigin } from '@mandor/store-fs';
 
 import { originAccess } from './origin-access.js';
+import { hasOriginCopy } from './origin-copy.js';
 import { OriginUnreachableError } from './origin-unreachable-error.js';
 
 /**
@@ -13,7 +12,7 @@ import { OriginUnreachableError } from './origin-unreachable-error.js';
  * an origin for the first time is there to sign in to it.
  */
 export async function ensureOriginCopy(userDataDir: string, origin: StoredOrigin): Promise<void> {
-    if (origin.kind === 'local' || (await exists(origin.root))) {
+    if (origin.kind === 'local' || (await hasOriginCopy(origin))) {
         return;
     }
 
@@ -28,11 +27,4 @@ export async function ensureOriginCopy(userDataDir: string, origin: StoredOrigin
 
         throw error;
     }
-}
-
-function exists(path: string): Promise<boolean> {
-    return stat(path).then(
-        () => true,
-        () => false,
-    );
 }

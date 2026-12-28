@@ -14,7 +14,8 @@ const SCHEMES: Record<SocketTransport, readonly string[]> = {
  * speaks — a websocket and a GraphQL socket dial ws(s), Socket.IO dials http(s) — and anything else (`file:`,
  * `javascript:`) never touches a socket. An empty host never survives the parse: both schemes of
  * each transport are special, so the WHATWG parser itself throws. The url is not repaired: a user
- * who typed the wrong scheme sees an error.
+ * who typed the wrong scheme sees an error. Only its fragment is left out, which never travels
+ * and `ws` refuses to dial.
  */
 export function assertSocketUrl(transport: SocketTransport, value: string): URL {
     let url: URL;
@@ -28,6 +29,8 @@ export function assertSocketUrl(transport: SocketTransport, value: string): URL 
     if (!SCHEMES[transport].includes(url.protocol)) {
         throw new SocketUrlError('scheme', `refused the scheme ${url.protocol} for ${transport}`);
     }
+
+    url.hash = '';
 
     return url;
 }

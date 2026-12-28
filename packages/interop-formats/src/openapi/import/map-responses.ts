@@ -1,11 +1,21 @@
-import { isRecord, type InteropResponseExample } from '@mandor/interop-core';
+import {
+    asRecord,
+    firstText,
+    recordAt,
+    textAt,
+    followedSchemaText,
+    isRecord,
+    type InteropResponseExample,
+} from '@mandor/interop-core';
 
-import { asRecord, firstText, recordAt, textAt } from '../document/node-access.js';
 import { answersNamed } from '../export/document-responses.js';
 import { phraseOfStatus } from '../export/status-phrases.js';
+import { AS_FOLLOWED, describedBy, type Written } from './as-written.js';
 import { exampleText } from './example-text.js';
-import { sampleOf } from './map-request-body.js';
+import { mediaText } from './json-text.js';
 import { headerLabels, headersShown } from './response-headers.js';
+import { ANSWERED, sampleOf } from './sample-of.js';
+import { isXmlType, xmlSample } from './xml-sample.js';
 
 type MediaEntry = [contentType: string, media: unknown];
 
@@ -20,26 +30,50 @@ type MediaEntry = [contentType: string, media: unknown];
 export function responsesOf(
     operation: Record<string, unknown>,
     document: Record<string, unknown>,
-    named: (key: string, contentType: string) => string | undefined = () => undefined,
+    writtenAt: (key: string) => Written = () => AS_FOLLOWED,
 ): InteropResponseExample[] {
     return Object.entries(recordAt(operation, 'responses')).flatMap(([key, response]) => {
+        const written = writtenAt(key);
         const textOf: SchemaText = (contentType, media) =>
-            named(key, contentType) ?? schemaTextOf(media);
+            written.named(contentType) ??
+            followedSchemaText(recordAt(media, 'schema'), written.root, 2);
 
-        return examplesUnder(key, asRecord(response), { document, textOf });
+        return examplesUnder(key, asRecord(response), { document, written, textOf });
     });
+}
+
+type Reading = { document: Record<string, unknown>; written: Written; textOf: SchemaText };
+
+/** A value of a response as the text of its type. */
+function bodyText(
+    value: unknown,
+    contentType: string,
+    media: Record<string, unknown>,
+    { document, written }: Reading,
+): string {
+    if (isXmlType(contentType) && typeof value !== 'string') {
+        const declared = written.schema(contentType) ?? recordAt(media, 'schema');
+
+        const xml = xmlSample(declared, written.root ?? document, { value, ...ANSWERED });
+
+        return xml ?? exampleText(value);
+    }
+
+    return mediaText(value, contentType, recordAt(media, 'schema'), document);
 }
 
 function examplesUnder(
     key: string,
     response: Record<string, unknown>,
-    reading: { document: Record<string, unknown>; textOf: SchemaText },
+    reading: Reading,
 ): InteropResponseExample[] {
     const content = Object.entries(recordAt(response, 'content'));
-    const shown = content.flatMap(([contentType, media]) =>
-        shownOf(key, contentType, asRecord(media), reading.textOf),
-    );
-    const bodies = shown.length > 0 ? shown : madeUpOf(key, content, reading);
+    // Each type the response offers is an answer of its own, shown or made up from its schema.
+    const bodies = content.flatMap(([contentType, media]) => {
+        const shown = shownOf(key, contentType, asRecord(media), reading);
+
+        return shown.length > 0 ? shown : madeUpOf(key, [contentType, media], reading);
+    });
     const examples = [...bodies, ...bodylessOf(key, response, bodies)];
 
     return described(
@@ -114,15 +148,15 @@ function shownOf(
     key: string,
     contentType: string,
     media: Record<string, unknown>,
-    textOf: SchemaText,
+    reading: Reading,
 ): InteropResponseExample[] {
-    const schema = textOf(contentType, media);
+    const schema = reading.textOf(contentType, media);
 
     return examplesOf(media).map(({ name, value, description }) => ({
         name: name ?? key,
         status: statusOf(key),
         contentType,
-        body: exampleText(value),
+        body: bodyText(value, contentType, media, reading),
         ...(description !== undefined && { description }),
         ...(schema !== undefined && { schema }),
     }));
@@ -142,42 +176,24 @@ function examplesOf(media: Record<string, unknown>): Shown[] {
     return media['example'] === undefined ? named : [{ value: media['example'] }];
 }
 
-/** The answer of the first media type with a schema, as the schema describes it; named by its key. */
+/** The answer of a media type that shows none, as its schema describes it; named by its key. */
 function madeUpOf(
     key: string,
-    content: readonly MediaEntry[],
-    { document, textOf }: { document: Record<string, unknown>; textOf: SchemaText },
+    [contentType, media]: MediaEntry,
+    reading: Reading,
 ): InteropResponseExample[] {
-    for (const [contentType, media] of content) {
-        const schema = asRecord(media)['schema'];
-        const text = textOf(contentType, asRecord(media));
+    const schema = asRecord(media)['schema'];
+    const text = reading.textOf(contentType, asRecord(media));
 
-        if (isRecord(schema) && text !== undefined) {
-            const body = exampleText(sampleOf(schema, document));
-
-            return [{ name: key, status: statusOf(key), contentType, body, schema: text }];
-        }
+    if (!isRecord(schema) || text === undefined) {
+        return [];
     }
 
-    return [];
-}
+    const followed = { schema, root: reading.document };
+    const made = isXmlType(contentType)
+        ? undefined
+        : sampleOf(followed, describedBy(reading.written, contentType), ANSWERED);
+    const body = bodyText(made, contentType, asRecord(media), reading);
 
-/**
- * The schema of a media type as the JSON text the example keeps. The empty schema the export
- * leaves where it had none says nothing. The document arrives with its references followed; one
- * that points back at itself stays a reference, and the text keeps it.
- */
-function schemaTextOf(media: Record<string, unknown>): string | undefined {
-    const schema = media['schema'];
-
-    return isRecord(schema) && Object.keys(schema).length > 0 ? safeJson(schema) : undefined;
-}
-
-/** A schema with a loop in it cannot be told as text: it says nothing rather than fail the import. */
-function safeJson(schema: Record<string, unknown>): string | undefined {
-    try {
-        return JSON.stringify(schema, null, 2);
-    } catch {
-        return undefined;
-    }
+    return [{ name: key, status: statusOf(key), contentType, body, schema: text }];
 }

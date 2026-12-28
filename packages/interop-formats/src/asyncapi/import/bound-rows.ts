@@ -42,11 +42,22 @@ function rowsOf(schema: unknown): RequestLine[] {
     }));
 }
 
+/** The value a row starts with is the one the schema writes, in the order a sample reads it. */
 function saidBy(property: unknown): Pick<RequestLine, 'value' | 'description'> {
-    const { default: value, description } = isRecord(property) ? property : {};
+    const written = isRecord(property) ? property : {};
+    const { const: fixed, default: preset, examples, enum: choices, description } = written;
+    const value = [fixed, preset, firstOf(examples), firstOf(choices)].find(isScalar);
 
     return {
-        value: ['string', 'number', 'boolean'].includes(typeof value) ? String(value) : '',
+        value: value === undefined ? '' : String(value),
         ...(typeof description === 'string' ? { description } : {}),
     };
+}
+
+function isScalar(value: unknown): value is string | number | boolean {
+    return ['string', 'number', 'boolean'].includes(typeof value);
+}
+
+function firstOf(list: unknown): unknown {
+    return Array.isArray(list) ? list[0] : undefined;
 }

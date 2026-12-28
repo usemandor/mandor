@@ -78,6 +78,33 @@ describe('registering GraphQL requests from an agent', () => {
         expect(lastCommit(fixture.root)).toBe('create item Hero');
     });
 
+    /** The `schema` of a GraphQL request is the id of a saved one, never a JSON Schema. */
+    it('checks the query against the saved schema it names, not the id as a schema', async () => {
+        const saved = await session.json(
+            'save_graphql_schema',
+            { workspace: WORKSPACE, name: 'Heroes', sdl: 'type Query { hero: String }\n' },
+            WRITTEN,
+        );
+        const written = await session.json(
+            'create_graphql_request',
+            {
+                parent: 'payments/orders',
+                name: 'Wrong',
+                graphql: { query: 'query { villain }' },
+                schema: saved.id,
+            },
+            WRITTEN.extend({
+                schemaErrors: z.unknown().optional(),
+                queryErrors: z.array(z.object({ line: z.number(), error: z.string() })),
+            }),
+        );
+
+        expect(written.schemaErrors).toBeUndefined();
+        expect(written.queryErrors).toEqual([
+            { line: 1, error: expect.stringContaining('villain') as string },
+        ]);
+    });
+
     it('lists it and reads it back as a GraphQL request, with its operation', async () => {
         const { id } = await created();
         const listed = await session.call('list_items', { under: 'payments/orders' });

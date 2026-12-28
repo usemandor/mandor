@@ -21,9 +21,9 @@ async function editDoc(page: Page, repoRoot: string): Promise<void> {
 
     await mkdir(docDir, { recursive: true });
     await writeFile(docPath, '# Initial Sync note', 'utf8');
-    await page.getByRole('button', { name: 'Docs', exact: true }).click();
-    await page.getByRole('button', { name: 'Docs', exact: true }).click();
-    await page.getByRole('option', { name: DOC_TITLE }).click();
+    await page.getByRole('button', { name: 'Documents', exact: true }).click();
+    await page.getByRole('button', { name: 'Documents', exact: true }).click();
+    await page.getByRole('treeitem', { name: DOC_TITLE }).click();
     await page.getByRole('button', { name: 'Edit', exact: true }).click();
     await editorLines(page, 'doc-tab').click();
     await page.keyboard.press('ControlOrMeta+a');
@@ -50,7 +50,9 @@ test('creates the Sync origin and restores a document written through its render
         running = reopened.app;
 
         await expect(second.getByRole('button', { name: 'Personal', exact: true })).toBeVisible();
-        await second.getByRole('option', { name: DOC_TITLE }).click();
+        await second.getByRole('treeitem', { name: DOC_TITLE }).click();
+        // The tab comes back on the side it was left, the editor: the page is asked for.
+        await second.getByRole('button', { name: 'Read', exact: true }).click();
         await expect(
             second.getByRole('heading', { name: 'Persisted by Mandor Request' }),
         ).toBeVisible();

@@ -1,6 +1,6 @@
-import type { KeyValueMeta } from '@mandor/schema';
+import type { KeyValueMeta, LocalFile } from '@mandor/schema';
 
-import type { EntryLine } from '../../lib/entry-line.js';
+import { type EntryLine, nextLineId } from '../../lib/entry-line.js';
 
 /** A line of a key-value table: everything an entry line keeps, plus what the columns add. */
 export type KeyValueLine = EntryLine & {
@@ -18,7 +18,16 @@ export type KeyValueLine = EntryLine & {
      * offers the mark; a line marked in any other one is data waiting for its owner.
      */
     secret?: boolean | undefined;
+    /** What the part of a multipart body is; a line of any other table says nothing. */
+    kind?: KeyValuePart | undefined;
+    /** The type a part of a multipart body is sent as. */
+    contentType?: string | undefined;
+    /** The file of this computer a part sends, instead of a path as its value. */
+    local?: LocalFile | undefined;
 };
+
+/** What a part of a multipart body is. */
+export type KeyValuePart = 'file' | 'text';
 
 /** A row the app adds by itself and nobody edits: what goes out either way, said plainly. */
 export type KeyValueAutoLine = {
@@ -39,22 +48,26 @@ export type KeyValueAutoLine = {
 
 /** The columns a table shows, beside the key every row always carries. */
 export type KeyValueColumns = {
+    /** Only a table of the parts of a multipart body has it. */
+    contentType?: boolean | undefined;
     description: boolean;
     value: boolean;
 };
 
-export type KeyValueCell = 'description' | 'key' | 'value';
+export type KeyValueCell = 'contentType' | 'description' | 'key' | 'value';
 
 /** The cells of a row, in the order the grid lays them out: the key never moves. */
 export function cellColumnsOf(columns: KeyValueColumns): readonly KeyValueCell[] {
     return [
         'key',
         ...(columns.value ? (['value'] as const) : []),
+        ...(columns.contentType === true ? (['contentType'] as const) : []),
         ...(columns.description ? (['description'] as const) : []),
     ];
 }
 
 const PATCH_OF_CELL: Readonly<Record<KeyValueCell, (value: string) => Partial<KeyValueLine>>> = {
+    contentType: (value) => ({ contentType: value }),
     description: (value) => ({ description: value }),
     key: (value) => ({ name: value }),
     value: (value) => ({ value }),
@@ -90,4 +103,36 @@ export function moveKeyValueLine(
     const without = lines.filter((line) => line.id !== id);
 
     return [...without.slice(0, bound), carried, ...without.slice(bound)];
+}
+
+/**
+ * The lines with the line of `id` taking the first part, and a line like it after it for each of
+ * the others: what several files chosen at once in one cell become.
+ */
+export function filledKeyValueLines(
+    lines: readonly KeyValueLine[],
+    id: string,
+    parts: readonly Partial<KeyValueLine>[],
+): readonly KeyValueLine[] {
+    const at = lines.findIndex((line) => line.id === id);
+    const line = lines[at];
+    const [first, ...others] = parts;
+
+    if (line === undefined || first === undefined) {
+        return lines;
+    }
+
+    const next = Number(nextLineId(lines));
+    const { contentType, disabled, kind, name } = line;
+    const added = others.map((part, index) => ({
+        contentType,
+        disabled,
+        id: String(next + index),
+        kind,
+        name,
+        value: '',
+        ...part,
+    }));
+
+    return [...lines.slice(0, at), { ...line, ...first }, ...added, ...lines.slice(at + 1)];
 }

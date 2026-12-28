@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { curlUrl, isAddress, urlQueryRows } from '../../src/curl/curl-url.js';
+import { parsedOf } from './parsed-of.js';
 
 describe('the URL of a curl command', () => {
     it('adds http when the scheme is missing, as curl does', () => {
@@ -114,7 +115,7 @@ describe('the params of --url-query', () => {
     it('reads a name and a value, a bare name, and the plus that asks for no encoding', () => {
         expect(urlQueryRows([arg('a=b c'), arg('d'), arg('+e=f=g')])).toEqual([
             { key: 'a', value: 'b c', enabled: true },
-            { key: 'd', value: '', enabled: true },
+            { key: 'd', value: '', enabled: true, bare: true },
             { key: 'e', value: 'f=g', enabled: true },
         ]);
     });
@@ -129,5 +130,29 @@ describe('the params of --url-query', () => {
 
     it('takes nothing from another option', () => {
         expect(urlQueryRows([arg('a=b', 'header'), arg(null)])).toEqual([]);
+    });
+});
+
+describe('a pasted query with names alone and values alone', () => {
+    const bare = (key: string) => ({ bare: true, enabled: true, key, value: '' });
+    const line = (key: string, value: string) => ({ enabled: true, key, value });
+
+    it.each([
+        [
+            'its URL',
+            "'h.test/x?a&b=&=c&&d#e'",
+            [bare('a'), line('b', ''), line('', 'c'), bare('d')],
+        ],
+        ['the data -G moves there', 'h.test -G -d wsdl -d =c', [bare('wsdl'), line('', 'c')]],
+        [
+            '--url-query',
+            "h.test --url-query wsdl --url-query +raw --url-query '=c' --url-query a=1",
+            [bare('wsdl'), bare('raw'), line('', 'c'), line('a', '1')],
+        ],
+    ])('keeps them as written from %s, with nothing to say', (_name, command, query) => {
+        const parsed = parsedOf(`curl ${command}`);
+
+        expect(parsed.request.query).toEqual(query);
+        expect(parsed.notices).toEqual([]);
     });
 });

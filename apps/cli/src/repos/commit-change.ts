@@ -1,24 +1,17 @@
-import { commitMessage, commitPaths, GitError, type RepoChange } from '@mandor/git';
+import { commitMessage, commitPaths, type RepoChange } from '@mandor/git';
 
 import type { KnownRepo } from './known-repos.js';
+import { refusalOf } from './refusal-of.js';
 
-/** Whether a change went to the history of its origin, and why not when git refused. */
-export type CommitOutcome = { committed: boolean; error?: string | undefined };
-
-/** What each refusal of git means to the person who ran the import. */
-const REFUSALS: Record<GitError['code'], (detail: string) => string> = {
-    'git-missing': () => 'git is not on this machine',
-    'git-not-a-repo': () => 'the origin keeps no history',
-    'git-failed': (detail) => detail.split('\n')[0] ?? detail,
+/**
+ * Whether a change went to the history of its origin, why not when git refused, and whether it
+ * waits for the batch it is part of to end.
+ */
+export type CommitOutcome = {
+    committed: boolean;
+    error?: string | undefined;
+    pending?: true | undefined;
 };
-
-function refusalOf(error: unknown): string {
-    if (error instanceof GitError) {
-        return REFUSALS[error.code](error.detail);
-    }
-
-    return error instanceof Error ? error.message : String(error);
-}
 
 /**
  * Saves a change the CLI wrote in an origin of the app in its history, as one commit, under the
@@ -27,7 +20,8 @@ function refusalOf(error: unknown): string {
  * holds stays as it was. It never sends anything: the app does, with the access it keeps. A
  * folder handed with `--repo` is left to whoever runs the CLI. A refusal is told, and the files
  * stay written: the likeliest is the app open and saving at that moment, and the app saves what
- * it sees changed outside it.
+ * it sees changed outside it. A value typed into a secret is never committed: its file stays
+ * pending, and the app takes the value out before it saves it.
  */
 export async function commitChange(
     repo: KnownRepo,
@@ -39,7 +33,9 @@ export async function commitChange(
     }
 
     try {
-        return { committed: await commitPaths(repo.root, [...paths], commitMessage(change)) };
+        const committed = await commitPaths(repo.root, [...paths], commitMessage(change));
+
+        return { committed };
     } catch (error) {
         return { committed: false, error: refusalOf(error) };
     }

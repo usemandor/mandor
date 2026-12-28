@@ -75,6 +75,19 @@ describe('committing paths that are no longer on disk', () => {
         expect(await run(['status', '--porcelain'], root)).toBe('');
     });
 
+    /** An emptied origin keeps its folder of workspaces, with nothing git knows in it. */
+    it('saves the rest beside a folder that holds nothing', async () => {
+        await mkdir(join(root, 'emptied'));
+        await writeFile(join(root, 'gone.yaml'), 'name: fuera\n', 'utf8');
+        await commitAll(root, 'add item');
+        await rm(join(root, 'gone.yaml'));
+
+        await expect(commitPaths(root, ['gone.yaml', 'emptied'], 'delete item')).resolves.toBe(
+            true,
+        );
+        expect(await run(['status', '--porcelain'], root)).toBe('');
+    });
+
     it('makes no commit of a path git never knew, and asks nothing when all are there', async () => {
         await expect(commitPaths(root, ['never-was.yaml'], 'delete item')).resolves.toBe(false);
 

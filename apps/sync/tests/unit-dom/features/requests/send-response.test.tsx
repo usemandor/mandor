@@ -47,7 +47,9 @@ describe('the response beside a request, with its ResponseActions', () => {
     it('says why the send ended, in red, and shows no response under it', () => {
         draw({ error: 'request-timeout', state: 'failed' });
 
-        expect(screen.getByRole('status')).toHaveTextContent('The server did not answer in time.');
+        expect(screen.getByRole('status')).toHaveTextContent(
+            'The request ran out of time before the whole answer came.',
+        );
         expect(screen.queryByText('HTTP/2')).toBeNull();
         expect(summary()).toHaveAttribute('data-fault', 'true');
     });
@@ -81,6 +83,16 @@ describe('the response beside a request, with its ResponseActions', () => {
             'The request was cancelled before it finished.',
         );
         expect(summary()).toHaveAttribute('data-fault', 'false');
+    });
+
+    it('shows what arrived of a cut response under why it was cut', () => {
+        const response = httpResponseWith({ body: textBody('half'), incomplete: true });
+
+        draw({ error: 'request-closed', response, state: 'failed' });
+
+        expect(document.querySelector('[data-part="send-failure"]')).not.toBeNull();
+        expect(screen.getByText('200')).toBeVisible();
+        expect(screen.getAllByRole('tab')).toHaveLength(3);
     });
 
     it('draws the answer with the views of a response once the send is done', () => {

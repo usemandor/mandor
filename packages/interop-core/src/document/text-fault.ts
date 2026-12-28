@@ -1,6 +1,8 @@
 import { printParseErrorCode, visit } from 'jsonc-parser';
 import { parseDocument } from 'yaml';
 
+import type { InteropFile } from '../format/interop-format.js';
+
 /** Where a text stops being readable: in which syntax, whether it merely ends too soon, and where. */
 export type TextFault = { syntax: 'json' | 'yaml'; cut: boolean; line: number };
 
@@ -79,4 +81,14 @@ export function textFault(text: string): TextFault | undefined {
     const { offset, cut } = STOPS[syntax](body, end, error.pos[0]);
 
     return { syntax, cut, line: lineOf(body, Math.min(offset, end)) };
+}
+
+/**
+ * Where the one text of a document stops being readable. Several files are a folder, where which of
+ * them the person meant is not known: nothing is said of them.
+ */
+export function soleTextFault(files: readonly InteropFile[]): TextFault | undefined {
+    const [only, ...more] = files;
+
+    return only === undefined || more.length > 0 ? undefined : textFault(only.text);
 }

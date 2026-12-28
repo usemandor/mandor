@@ -56,6 +56,14 @@ describe('the junit report', () => {
         );
     });
 
+    it('writes the first lines of a long console and how many more there are', () => {
+        const logs = Array.from({ length: 60 }, () => ({ level: 'log' as const, text: 'tick' }));
+        const report = junitReport({ ...RUN, steps: [{ ...PASSED, logs }], unreadable: [] });
+
+        expect(report.match(/\[log\] tick/g)).toHaveLength(50);
+        expect(report).toContain('… 10 more lines; the JSON report holds them all\n');
+    });
+
     it('tells a failed test as a failure, and a request with no answer as an error', () => {
         const text = junitReport(RUN);
 

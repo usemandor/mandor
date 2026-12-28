@@ -12,6 +12,7 @@ import {
     saveItem,
     subscribeItemTitles,
 } from './item-tab-kind.js';
+import { isInTree } from './lib/is-in-tree.js';
 import { itemTabTrail } from './lib/item-tab-trail.js';
 import { itemTitle } from './lib/item-title.js';
 
@@ -33,6 +34,7 @@ export function ItemTabKind() {
             dirty={isItemDirty}
             icon="file"
             id={ITEM_TAB_KIND}
+            present={isInTree}
             release={releaseItem}
             save={saveItem}
             section={COLLECTIONS_SECTION_ID}

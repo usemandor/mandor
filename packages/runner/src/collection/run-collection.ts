@@ -1,13 +1,9 @@
 import { type Err, failure, type RequestScriptOutput, type Result, success } from '@mandor/ipc';
 import { readCollectionTree } from '@mandor/store-fs';
 
-import { memoryCookieJars } from '../cookies/memory-cookie-jars.js';
-import type { NetworkFor } from '../network/network-for.js';
 import type { EnvironmentPlace } from '../environment/environment-scope.js';
-import { responsesInFlight } from '../request/responses-in-flight.js';
 import { scriptPlaceOf } from '../script/script-place.js';
-import type { SendItemDeps } from '../request/send-item.js';
-import { scriptVariablesHolding, type ScriptVariables } from '../script/script-variables.js';
+import { scriptVariablesHolding } from '../script/script-variables.js';
 import { redactMessage } from '../secret/redact-message.js';
 import {
     type CollectionRun,
@@ -15,17 +11,16 @@ import {
     collectionRunSchema,
     type CollectionRunStep,
 } from './collection-run.js';
+import { misnamedFiles } from './misnamed-files.js';
+import { requestRun, type RunSendDeps } from './request-run.js';
 import { type RequestRun, runRequest } from './run-request.js';
 import { openRunScratch, type RunScratch } from './run-scratch.js';
 import { type RunTarget, runTargets, type TagFilter } from './run-targets.js';
 import { unreadableAbove } from './unreadable-chain.js';
 import { unreadableUnder } from './unreadable-under.js';
 
-/** What a run asks of whoever runs it: the scripts, the network, the transport and the log. */
-export type CollectionRunDeps = Pick<
-    SendItemDeps,
-    'scripts' | 'logger' | 'networkFor' | 'transport' | 'oauth' | 'warn' | 'afterSend'
-> & {
+/** What a run asks of whoever runs it: what its sends take, and who is told. */
+export type CollectionRunDeps = RunSendDeps & {
     /** Told as each request starts and as it ends, so a terminal can draw the run live. */
     onEvent: (event: CollectionRunEvent) => void;
 };
@@ -35,6 +30,8 @@ export type CollectionRunInput = {
     workspaceId: string;
     /** The collection, folder or request to run, by its place in the collections. */
     path: string;
+    /** The target as the person wrote it, which a refusal names; without it, its place. */
+    asked?: string | undefined;
     environmentId: string | null;
     /** Sends without running any script; the values the run is handed still resolve. */
     skipScripts?: boolean | undefined;
@@ -142,46 +139,6 @@ function runOf(
 }
 
 /**
- * The network of the machine trusting any certificate: a run told `insecure` dials so whatever it
- * sends, its requests, the tokens they ask for and the sends of its scripts.
- */
-function insecureOf(networkFor: NetworkFor): NetworkFor {
-    return async (url) => ({ ...(await networkFor(url)), insecure: true });
-}
-
-/** The sends of one run: its values, its jars, its scripts in flight and its own store of bodies. */
-function requestRun(
-    deps: CollectionRunDeps,
-    place: EnvironmentPlace,
-    input: CollectionRunInput,
-    parts: Pick<RequestRun, 'signal' | 'told'> & { variables: ScriptVariables; bodies: string },
-): RequestRun {
-    const { told, variables, bodies, signal } = parts;
-
-    return {
-        deps: {
-            ...deps,
-            networkFor: input.insecure === true ? insecureOf(deps.networkFor) : deps.networkFor,
-            scriptVariables: variables,
-            inFlight: responsesInFlight(),
-            cookieJars: memoryCookieJars(),
-            bodiesRoot: bodies,
-            tell: (output) => {
-                told.set(output.sendId, [...(told.get(output.sendId) ?? []), output]);
-            },
-        },
-        place: { ...place, asked: input.variables },
-        workspaceId: input.workspaceId,
-        environmentId: input.environmentId,
-        skipScripts: input.skipScripts === true,
-        strict: input.strict === true,
-        contract: input.contract === true,
-        told,
-        signal,
-    };
-}
-
-/**
  * Why a run sends nothing at all: the tree does not hold its target, the tags it was handed leave
  * the target no request, or the target holds none. A run of nothing must not pass as green; one
  * whose files did not load runs, and fails for them.
@@ -191,9 +148,11 @@ function refusalOf(
     unreadable: CollectionRun['unreadable'],
     input: CollectionRunInput,
 ): Err | null {
+    const asked = input.asked ?? input.path;
+
     if (!found) {
         return unreadable.length === 0
-            ? failure('not-found', `The collections hold nothing at ${input.path}.`)
+            ? failure('not-found', `The collections hold nothing at ${asked}.`)
             : null;
     }
 
@@ -202,14 +161,14 @@ function refusalOf(
     }
 
     if (input.tags !== undefined) {
-        return failure('not-found', `No request at ${input.path} matches the tags.`);
+        return failure('not-found', `No request at ${asked} matches the tags.`);
     }
 
-    return failure('not-found', `${input.path} holds no request to send.`);
+    return failure('not-found', `${asked} holds no request to send.`);
 }
 
 /**
- * Runs a collection, a folder or one request of a workspace, request after request in the order
+ * Runs a whole workspace, a collection, a folder or one request of it, request after request in the order
  * the tree shows, and answers what each one did. A run is a world of its own: what its scripts set
  * reaches the requests after them and no other run, its cookies live in memory, and the big bodies
  * it spills go to a folder that goes with it. What it tells hides every secret of the session and
@@ -234,7 +193,9 @@ export async function runCollection(
         input.variables ?? {},
     );
 
-    const refused = refusalOf({ found, targets }, unreadable, input);
+    const refused =
+        refusalOf({ found, targets }, unreadable, input) ??
+        (unreadable.length === 0 ? await misnamedFiles(at, targets, place.files?.given) : null);
 
     if (refused !== null) {
         return refused;

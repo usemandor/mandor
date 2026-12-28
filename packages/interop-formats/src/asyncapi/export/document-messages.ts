@@ -4,10 +4,16 @@ import {
     type InteropMessage,
     type InteropOperation,
     type InteropPayloadSchema,
+    exactJsonText,
+    exactParse,
+    type Hoisted,
+    isRecord,
+    schemaComponents,
 } from '@mandor/interop-core';
 
 import { CONTENT_TYPE_SAID } from '../document/content-types.js';
-import { samplesOfTexts } from '../document/payload-samples.js';
+import { ENCODING_BESIDE, samplesOfTexts } from '../document/payload-samples.js';
+import { withSchemaPlaces } from '../document/schema-places.js';
 import { pointerOf } from './pointer-of.js';
 
 type Message = Record<string, unknown>;
@@ -18,6 +24,8 @@ export type WrittenMessages = {
     channels: ReadonlyMap<string, ReadonlyMap<string, Message>>;
     /** The messages several operations say word for word, written once. */
     components: ReadonlyMap<string, Message>;
+    /** The models the schemas of the messages carried, each written once for all of them. */
+    schemas: Record<string, unknown>;
     /** The pointer to the message of every operation that carries one. */
     pointers: ReadonlyMap<InteropOperation, string>;
 };
@@ -32,11 +40,17 @@ export type WrittenMessages = {
 export function messagesOfDocument(
     ir: Pick<InteropDocument, 'operations' | 'payloadSchemas'>,
 ): WrittenMessages {
+    const models = schemaComponents();
     const bodies = new Map(
         ir.operations.flatMap((operation) =>
             operation.message === undefined
                 ? []
-                : [[operation, bodyOf(operation.message, ir.payloadSchemas)] as const],
+                : [
+                      [
+                          operation,
+                          bodyOf(operation.message, ir.payloadSchemas, models.hoisted),
+                      ] as const,
+                  ],
         ),
     );
     const components = sharedMessages(bodies);
@@ -54,7 +68,7 @@ export function messagesOfDocument(
         );
     }
 
-    return { channels, components, pointers };
+    return { channels, components, schemas: models.components(), pointers };
 }
 
 /** Adds a message to the ones a channel offers and says the alias it answers to there. */
@@ -117,7 +131,7 @@ function nameOf(operation: InteropOperation): string {
 }
 
 function sameWords(left: Message, right: Message | undefined): boolean {
-    return JSON.stringify(left) === JSON.stringify(right);
+    return exactJsonText(left) === exactJsonText(right);
 }
 
 /**
@@ -125,20 +139,33 @@ function sameWords(left: Message, right: Message | undefined): boolean {
  * whatever else it carried. The schema travels as the object the format wants; text that does
  * not parse arrives empty rather than half-written.
  */
-function bodyOf(message: InteropMessage, schemas: Record<string, InteropPayloadSchema>): Message {
+function bodyOf(
+    message: InteropMessage,
+    schemas: Record<string, InteropPayloadSchema>,
+    hoisted: Hoisted,
+): Message {
     const { payloadSchema, payloadType: type = 'json' } = message;
+    const payload = schemas[payloadSchema ?? '']?.text;
 
     return {
-        ...(payloadSchema === undefined ? {} : { payload: schemaOf(schemas[payloadSchema]?.text) }),
+        ...(payloadSchema === undefined ? {} : { payload: written(schemaOf(payload), hoisted) }),
         ...CONTENT_TYPE_SAID[type],
+        ...(message.binaryEncoding === undefined
+            ? {}
+            : { [ENCODING_BESIDE]: message.binaryEncoding }),
         ...samplesOfTexts(message.examples, type),
-        ...message.extras,
+        ...withSchemaPlaces(message.extras, hoisted),
     };
+}
+
+/** A schema with its definitions gone to the components of the document, which can name them. */
+function written(schema: unknown, hoisted: Hoisted): unknown {
+    return isRecord(schema) ? hoisted(schema) : schema;
 }
 
 function schemaOf(text = '{}'): unknown {
     try {
-        return JSON.parse(text) as unknown;
+        return exactParse(text);
     } catch {
         return {};
     }

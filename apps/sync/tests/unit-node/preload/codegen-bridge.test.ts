@@ -25,7 +25,10 @@ describe('the codegen bridge', () => {
     });
 
     it('asks for a snippet on its own channel', async () => {
-        const answer = { ok: true, value: { code: 'curl x', leftOutFile: null } };
+        const answer = {
+            ok: true,
+            value: { code: 'curl x', leftOutFile: null, leftOutAuth: null },
+        };
         const ipc = spyBridgeIpc({ [CHANNELS.codegenSnippet]: answer });
         const bridge = createCodegenBridge(bridgeKitOf(ipc));
 

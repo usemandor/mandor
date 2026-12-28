@@ -1,4 +1,5 @@
 import { run } from '../git/run.js';
+import { literally } from './literally.js';
 
 /**
  * Takes one file back to the text of the last commit that holds it. It is the second level of
@@ -13,5 +14,5 @@ import { run } from '../git/run.js';
  * It takes the same lock a commit takes: the caller runs it in the turn of the other writes.
  */
 export async function restoreFile(root: string, path: string): Promise<void> {
-    await run(['checkout', 'HEAD', '--', path], root);
+    await run(['checkout', 'HEAD', '--', literally(path)], root);
 }

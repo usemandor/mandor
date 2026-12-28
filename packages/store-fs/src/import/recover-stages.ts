@@ -1,11 +1,12 @@
 import { lstat, mkdir, rm } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 
 import { namesOrNone } from '../disk/directory-entries.js';
 import { isMissing } from '../disk/is-missing.js';
 import { importStagesDir } from '../repo/repo-path.js';
 import { HELD_REMOVAL, LANDING_DISK, type LandingDisk } from './landing-disk.js';
 import { journalFile, readJournal, type LandingPlace } from './landing-journal.js';
+import { isBeingPut } from './stage-owner.js';
 
 /** Undoes the landings a cut left half way and removes the stages. Run when an origin opens. */
 export async function recoverStages(root: string): Promise<void> {
@@ -27,7 +28,8 @@ export async function recoverStages(root: string): Promise<void> {
 
 /**
  * One stage: what it began to land is undone and then it goes. One whose journal this version
- * cannot read stays, since it may hold the only copy of a file.
+ * cannot read stays, since it may hold the only copy of a file, and so does one that has not
+ * begun to land while another process still puts it together.
  */
 export async function recoverStage(dir: string, disk: LandingDisk = LANDING_DISK): Promise<void> {
     if (!(await isFolder(dir))) {
@@ -38,7 +40,7 @@ export async function recoverStage(dir: string, disk: LandingDisk = LANDING_DISK
 
     const places = await readJournal(dir);
 
-    if (places === 'unknown') {
+    if (places === 'unknown' || (places === undefined && isBeingPut(basename(dir)))) {
         return;
     }
 

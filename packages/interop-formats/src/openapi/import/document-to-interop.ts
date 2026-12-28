@@ -1,13 +1,21 @@
-import { type InteropDocument, type InteropGroup, nameOr } from '@mandor/interop-core';
+import {
+    asRecord,
+    listAt,
+    recordAt,
+    textAt,
+    type InteropDocument,
+    type InteropGroup,
+    nameOr,
+} from '@mandor/interop-core';
 
 import { documentSourceId } from '../document/document-source-id.js';
-import { asRecord, listAt, recordAt, textAt } from '../document/node-access.js';
 import { parseOpenapiDocument } from '../document/parse-openapi-document.js';
 import { channelsOf } from './map-channels.js';
 import { operationsOf } from './map-operations.js';
 import { securityNamesOf, securitySchemesOf } from './map-security.js';
 import { serversOf } from './map-servers.js';
 import { rootExtrasOf } from './root-extras.js';
+import { unheldPartsOf } from './unheld-parts.js';
 
 /**
  * An OpenAPI or Swagger document in, the shared intermediate model out. Everything the pipeline
@@ -21,6 +29,7 @@ export async function documentToInterop(text: string): Promise<InteropDocument> 
     const name = nameOr(String(info['title']).trim(), 'OpenAPI');
     const description = textAt(info, 'description');
     const groups = groupsOf(document);
+    const operations = operationsOf(document, declared);
 
     return {
         name,
@@ -29,10 +38,10 @@ export async function documentToInterop(text: string): Promise<InteropDocument> 
         servers: serversOf(document),
         security: securitySchemesOf(recordAt(document, 'components')),
         channels: channelsOf(document),
-        operations: operationsOf(document, declared),
+        operations,
         defaultSecurity: securityNamesOf(document['security']),
         payloadSchemas: {},
-        notes: [...notes, ...root.notes],
+        notes: [...notes, ...root.notes, ...unheldPartsOf(document, operations)],
         extras: root.extras,
         ...(groups.length === 0 ? {} : { groups }),
     };

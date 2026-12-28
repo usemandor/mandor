@@ -2,16 +2,17 @@
  * The promises of the script, watched so a rejection nobody attends is said and not lost: the
  * engine tells nobody about them. `then` notes that somebody attends to the promise, and watches
  * the one it makes; `constructor` is not the one the engine knows, so `await` asks `then` too.
- * The promise of an `async` function is made inside the engine and nothing here sees it until
- * somebody attends to it. What is rejected and unattended when the run ends is an error of the
- * console; attending to it later is no error. Needs `I`, `OUT`, `show` and `cut`.
+ * The promise of an `async` function is made inside the engine, so the script is written to hand
+ * it over (`watchAsync`). What is rejected and unattended when the run ends is told to the host,
+ * with where it was thrown and where it was made; attending to it later is no error. Needs `I`,
+ * `OUT`, `WATCH_NAME`, `display` and `cut`.
  */
 export const PROMISE_GUEST = String.raw`
 const WATCHED = new I.WeakMap();
 const REJECTED = [];
 
 function watch(promise) {
-    const record = { attended: false, reason: undefined };
+    const record = { attended: false, reason: undefined, made: new I.Error().stack };
 
     I.mapSet(WATCHED, promise, record);
     I.then(promise, undefined, (reason) => {
@@ -66,12 +67,25 @@ I.define(I.Promise.prototype, 'then', {
 });
 I.define(globalThis, 'Promise', { value: ScriptPromise });
 
+I.define(globalThis, WATCH_NAME, { value: watch });
+
+// The stack of what was thrown, when it has one that can be read.
+function stackOf(reason) {
+    try {
+        return typeof reason.stack === 'string' ? reason.stack : '';
+    } catch {
+        return '';
+    }
+}
+
 function reportUnattended() {
     for (let index = 0; index < REJECTED.length; index += 1) {
         const record = REJECTED[index];
 
         if (!record.attended) {
-            I.push(OUT.logs, { level: 'error', text: cut(show(record.reason)) });
+            const stack = stackOf(record.reason) + record.made;
+
+            I.push(OUT.unhandled, { message: cut(display(record.reason)), stack });
         }
     }
 }

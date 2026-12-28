@@ -15,6 +15,7 @@ describe('the limits bridge of the preload', () => {
             schemaMb: 16,
             searchFileMb: 1,
             searchResults: 500,
+            compareMb: 2,
         };
 
         await createLimitsBridge(createBridgeCall(ipc)).configure(limits);

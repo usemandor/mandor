@@ -153,9 +153,24 @@ export {
     websocketOptionsSchema,
 } from './connection/websocket-options.js';
 
-export { assertDocName, isDocName } from './doc/doc-name.js';
+export { assertDocName, DOC_EXTENSION, isDocName } from './doc/doc-name.js';
 export { docNameSchema } from './doc/doc-name-schema.js';
-export { docFileName, docTitle } from './doc/doc-title.js';
+export { byDocTitle, docFileName, docTitle } from './doc/doc-title.js';
+export { arrangedDocs, type ArrangedEntry } from './doc/arranged-docs.js';
+export {
+    docLevelSchema,
+    DOCS_ORDER_FILE,
+    parseDocLevel,
+    type DocLevel,
+} from './doc/doc-level-file.js';
+export {
+    docNodeSchema,
+    docPlace,
+    docsInTree,
+    docsOfTree,
+    type DocNode,
+    type FiledDoc,
+} from './doc/doc-node.js';
 
 export { createEnvironment } from './environment/create-environment.js';
 export { environmentSchema } from './environment/environment-schema.js';
@@ -190,6 +205,13 @@ export { newId } from './id/new-id.js';
 export { slugify } from './id/slugify.js';
 export { withinBytes } from './id/within-bytes.js';
 
+export { binaryBytesOf } from './message/binary-bytes.js';
+export {
+    BINARY_ENCODINGS,
+    type BinaryEncoding,
+    sentBinaryEncoding,
+    storedBinaryEncoding,
+} from './message/binary-encoding.js';
 export { createMessageItem } from './message/create-message-item.js';
 export {
     directionBody,
@@ -200,6 +222,15 @@ export {
 export { createSocketIoMessageItem } from './message/create-socketio-message-item.js';
 export { keysLeftByRetype } from './message/keys-left-by-retype.js';
 export { eventOfMessage, ownEventOf } from './message/event-of-message.js';
+export { eventNameOf, isParsablePayload } from './message/inbound-frame.js';
+export {
+    INBOUND_ADDRESS,
+    type InboundCandidate,
+    inboundCandidates,
+    type InboundKind,
+    inboundAddressOf,
+    judgeableFrame,
+} from './message/inbound-message.js';
 export { messageItemBody } from './message/message-item-body.js';
 export { messageItemSchema } from './message/message-item-schema.js';
 export { MESSAGE_ITEM_KIND } from './message/message-item-kind.js';
@@ -271,6 +302,8 @@ export {
     requestSettingsSchema,
 } from './request/request-item-schema.js';
 export type { RequestItem, SendableBase } from './request/request-item.js';
+export { type LocalFile, localFileSchema } from './request/local-file.js';
+export { withFileIds } from './request/with-file-ids.js';
 export type { RequestBody, RequestBodyOf, RequestFormField } from './request/request-body.js';
 export { bodyContentType } from './request/body-content-type.js';
 export { bodyAccept, GRAPHQL_RESPONSE_ACCEPT } from './request/body-accept.js';
@@ -338,7 +371,8 @@ export {
     type HttpResponse,
     type ResponseCookie,
 } from './response/http-response.js';
-export { charsetOf, declaredTypeOf } from './response/declared-charset.js';
+export { bodyTextOf } from './response/body-text.js';
+export { charsetOf, declaredAsUtf8, declaredTypeOf } from './response/declared-charset.js';
 export { httpStatusSchema } from './response/http-status.js';
 export { HTTP_STATUS_PHRASES } from './response/http-status-phrases.js';
 export { type ResponseBody } from './response/response-body.js';
@@ -448,6 +482,9 @@ export {
     readQueryText,
     sentPairTemplateOf,
     typedUrlText,
+    isSentQueryRow,
+    queryValueOf,
 } from './query/query-text.js';
 
+export { isEscaped } from './resolution/is-escaped.js';
 export { scanTemplate, type TemplateSegment } from './resolution/scan-template.js';

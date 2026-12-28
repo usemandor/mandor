@@ -9,11 +9,11 @@ import {
     WarningIcon,
     type IconComponent,
 } from '@mandor/icons';
+import { ActivityMark, type ActivityTone } from '@mandor/ui';
 
 import type { ActivityEntry } from '../../activity-entry.js';
 import { entrySortOf, type EntrySort } from '../../lib/entry-sort.js';
 import { ActivityHint } from './ActivityHint.js';
-import { ActivityMark, type ActivityTone } from './ActivityMark.js';
 
 const MARK_OF_SORT: Record<EntrySort, { Glyph: IconComponent; tone: ActivityTone }> = {
     'broken-script': { Glyph: ErrorIcon, tone: 'failed' },

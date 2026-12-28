@@ -12,12 +12,11 @@ const closed = vi.fn<(groupId: string, tabId: string) => void>();
 
 let undo: () => void = () => undefined;
 
-function draw(active: boolean): void {
+function draw(): void {
     render(
         <MessagesProvider preferences={{ language: 'es' }}>
             <TooltipProvider>
                 <TabOf
-                    active={active}
                     groupId="group"
                     onClose={closed}
                     tab={{
@@ -60,14 +59,14 @@ afterEach(() => {
 
 describe('the pointer and the keys on a tab', () => {
     it('closes the tab with a click of the middle button', () => {
-        draw(false);
+        draw();
         fireEvent(pill(), new MouseEvent('auxclick', { bubbles: true, button: 1 }));
 
         expect(closed).toHaveBeenCalledWith('group', 'tab');
     });
 
     it('keeps the middle button from starting the scroll of the window', () => {
-        draw(false);
+        draw();
 
         const press = new MouseEvent('mousedown', { bubbles: true, button: 1, cancelable: true });
 
@@ -79,14 +78,14 @@ describe('the pointer and the keys on a tab', () => {
 
     /** Shift+F10 and the menu key fire on the element that holds the focus: the wrapper. */
     it('opens its menu from the keyboard, on the wrapper dockview focuses', async () => {
-        draw(true);
+        draw();
         fireEvent.contextMenu(screen.getByRole('tab', { name: 'First' }));
 
         expect(await screen.findByRole('menu')).toBeVisible();
     });
 
     it('shows its whole name when pointed at, in the tooltip and not a native title', async () => {
-        draw(true);
+        draw();
 
         const head = screen.getByText('First');
 

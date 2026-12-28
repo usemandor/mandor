@@ -125,6 +125,38 @@ describe('the environments the window shows when files change under it', () => {
         });
     });
 
+    /** Emptying an origin takes its workspaces and its globals at once. */
+    it('lets go of the globals of the origin once the window holds no workspace', async () => {
+        await mounted();
+        envStore.setState({ globals: [HOST] });
+        vi.spyOn(bridge.globals, 'read').mockResolvedValue(success({ variables: [] }));
+
+        act(() => {
+            shellStore.setState({ activeWorkspaceId: null });
+        });
+
+        await waitFor(() => {
+            expect(envStore.getState().globals).toEqual([]);
+        });
+    });
+
+    it('reads the globals that changed with no workspace on screen', async () => {
+        shellStore.setState({ activeWorkspaceId: null });
+        render(<Harness />);
+        await waitFor(() => {
+            expect(envStore.getState().globals).toEqual([]);
+        });
+        vi.spyOn(bridge.globals, 'read').mockResolvedValue(success({ variables: [HOST] }));
+
+        act(() => {
+            (bridge as FakeBridge).emitRepoChanged({ changes: [{ area: 'globals' }] });
+        });
+
+        await waitFor(() => {
+            expect(envStore.getState().globals).toEqual([HOST]);
+        });
+    });
+
     it('reads them again when the file of the workspace changed', async () => {
         await mounted();
 

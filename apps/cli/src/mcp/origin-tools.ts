@@ -1,21 +1,20 @@
-import { listOrigins } from '@mandor/store-fs';
+import { listOrigins, loadRepo } from '@mandor/store-fs';
 import type { CallToolResult, McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
 import { addOrigin } from '../repos/add-origin.js';
-import type { AppName } from '../repos/app-names.js';
+import { type AppName, KIND_OF_APP } from '../repos/app-names.js';
+import { SERVES_FOLDERS } from '../repos/found-origin.js';
 import { userDataOf } from '../repos/known-repos.js';
 import { NoOriginError } from '../repos/no-origin-error.js';
+import { APP } from './app-input.js';
 import { toolArguments } from './input-schema.js';
-import { type McpContext, NO_ORIGIN_YET } from './mcp-context.js';
+import { type McpContext, NO_ORIGIN_YET, servedRepos } from './mcp-context.js';
+import { folderName } from './served-workspace.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
 
 const APPS: readonly AppName[] = ['request', 'realtime'];
-
-const APP = z
-    .enum(['request', 'realtime'])
-    .describe('request: HTTP and GraphQL requests; realtime: WebSocket and Socket.IO.');
 
 const LIST_INPUT = toolArguments({ app: APP.optional() });
 
@@ -31,17 +30,34 @@ const ADD_INPUT = toolArguments({
         ),
 });
 
-/** A server told to serve some folders only has no business with the list of the machine. */
-const SERVES_FOLDERS =
-    'This server serves only the folders it was started with, not the origins of this machine.';
-
 /** One told to serve a single origin would add one it then does not serve. */
 const SERVES_ONE =
     'This server serves a single origin, so an origin added here would not be served. The person adds it in the Mandor app.';
 
+/** The folders the server was started with, each as the origin it stands for. */
+async function folderOrigins(context: McpContext, asked: AppName | undefined): Promise<object[]> {
+    const repos = await servedRepos(context);
+    const listed = await Promise.all(
+        repos.map(async (repo) => {
+            const kinds = new Set((await loadRepo(repo.root)).workspaces.map(({ kind }) => kind));
+            const apps = APPS.filter((app) => kinds.has(KIND_OF_APP[app]));
+            const [app] = apps;
+            const row = { name: await folderName(repo), kind: 'folder', folder: repo.origin };
+
+            if (asked !== undefined && apps.length > 0 && !apps.includes(asked)) {
+                return [];
+            }
+
+            return [app === undefined ? row : { app, ...row }];
+        }),
+    );
+
+    return listed.flat();
+}
+
 async function origins(context: McpContext, asked: AppName | undefined): Promise<CallToolResult> {
     if (context.repos.length > 0) {
-        throw new Error(SERVES_FOLDERS);
+        return jsonResult({ origins: await folderOrigins(context, asked) });
     }
 
     const apps = asked === undefined ? APPS : [asked];
@@ -102,7 +118,7 @@ export function registerOriginTools(server: McpServer, context: McpContext): voi
         {
             title: 'List origins',
             description:
-                'The origins of Mandor on this machine, the places its workspaces live: app, name, kind and url. Local is the one with no url.',
+                'The origins of Mandor on this machine, the places its workspaces live: app, name, kind and url. Local is the one with no url. A server kept to some folders lists those folders instead.',
             inputSchema: LIST_INPUT,
             annotations: TOOL_HINTS.read,
         },

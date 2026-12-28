@@ -4,6 +4,7 @@
 /// The kit of a handler: what any handler of main needs, wherever the app that registers it is.
 export type { ChooseSavePath } from './export/choose-save-path.js';
 export { systemSaveDialog } from './export/system-save-dialog.js';
+export { systemOpenDialog } from './import/system-open-dialog.js';
 export { failureOf } from './ipc/failure-of.js';
 export { rootedHandler } from './ipc/rooted-handler.js';
 export { checkedRequest, type ToldAt } from './ipc/checked-request.js';
@@ -22,7 +23,7 @@ export { readSecret } from './origin/secret-store.js';
 export { systemNetworkFor } from './network/system-network-for.js';
 export { systemOAuthAccess } from './auth/oauth/system-oauth-access.js';
 
-export { reportUnreadable, type UnreadableDeps } from './notice/unreadable-files.js';
+export { directlyIn, reportUnreadable, type UnreadableDeps } from './notice/unreadable-files.js';
 export type { AppHandlerContext, AppHandlers } from './runtime/handler-deps.js';
 export { failToStart } from './runtime/fail-to-start.js';
 export { startHost, type StartHostConfig } from './runtime/start-host.js';

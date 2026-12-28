@@ -1,3 +1,5 @@
+import { isEscaped } from '@mandor/schema';
+
 const OPENING = /\{\{/g;
 
 /** The characters that close the question: the token ends, another one starts, or a line does. */
@@ -15,7 +17,7 @@ export function openVariable(template: string, end: number = template.length): s
     let start = -1;
 
     for (const match of template.matchAll(OPENING)) {
-        if (match.index + 2 <= end && template[match.index - 1] !== '\\') {
+        if (match.index + 2 <= end && !isEscaped(template, match.index)) {
             start = match.index;
         }
     }

@@ -1,4 +1,5 @@
 import {
+    BINARY_ENCODINGS,
     directionBody,
     directionOfBody,
     MESSAGE_DIRECTIONS,
@@ -26,6 +27,12 @@ const SHARED_FIELDS = {
         .enum(MESSAGE_PAYLOAD_TYPES)
         .optional()
         .describe('json when a new message names none.'),
+    binaryEncoding: z
+        .enum(BINARY_ENCODINGS)
+        .optional()
+        .describe(
+            'How the payload of a binary message is written: text (sent as UTF-8, the default), base64 or hex. Other payload types ignore it.',
+        ),
     schema: z
         .string()
         .nullable()

@@ -28,6 +28,21 @@ describe('a text and what its control already says', () => {
         expect(addsToControl(controlOf(words), whenCut)).toBe(adds);
     });
 
+    it('measures the line of text a control holds, not the box around it', () => {
+        render(
+            <div data-testid="cell">
+                <span data-part="editable">Importar</span>
+            </div>,
+        );
+
+        const line = screen.getByText('Importar');
+
+        vi.spyOn(line, 'clientWidth', 'get').mockReturnValue(100);
+        vi.spyOn(line, 'scrollWidth', 'get').mockReturnValue(101);
+
+        expect(addsToControl(screen.getByTestId('cell'), true)).toBe(true);
+    });
+
     it.each([
         ['nothing over the open list of the control', true, false],
         ['something once the list is closed', false, true],

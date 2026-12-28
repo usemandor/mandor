@@ -24,6 +24,31 @@ describe('why a socket could not open', () => {
         expect(WS_FAILURE_CODE['too-large']).toBe('ws-message-too-large');
     });
 
+    it('has words for what answers without speaking the protocol, and for who breaks it', () => {
+        expect(WS_FAILURE_CODE.foreign).toBe('ws-open-not-socketio');
+        expect(WS_FAILURE_CODE.protocol).toBe('ws-protocol-error');
+    });
+
+    it('names an unusable client certificate and its passphrase as a send does', () => {
+        expect(WS_FAILURE_CODE['tls-client-cert']).toBe('network-tls-client-cert');
+        expect(WS_FAILURE_CODE['tls-passphrase']).toBe('network-tls-passphrase');
+    });
+
+    it('names what stopped at the proxy as a send does', () => {
+        expect(WS_FAILURE_CODE['proxy-auth']).toBe('network-proxy-auth');
+        expect(WS_FAILURE_CODE['proxy-refused']).toBe('network-proxy-refused');
+        expect(WS_FAILURE_CODE['proxy-failed']).toBe('network-proxy-failed');
+        expect(WS_FAILURE_CODE['proxy-url']).toBe('network-proxy-url');
+    });
+
+    it('names why the TLS handshake failed as a send does', () => {
+        expect(WS_FAILURE_CODE['tls-plain']).toBe('network-tls-plain');
+        expect(WS_FAILURE_CODE['tls-client-required']).toBe('network-tls-client-required');
+        expect(WS_FAILURE_CODE['tls-versions']).toBe('network-tls-version-range');
+        expect(WS_FAILURE_CODE['tls-mismatch']).toBe('network-tls-mismatch');
+        expect(WS_FAILURE_CODE['tls-authority']).toBe('network-tls-authority');
+    });
+
     it('refuses a reason the transport never names', () => {
         expect(wsFailureReasonSchema.safeParse('sleepy').success).toBe(false);
     });

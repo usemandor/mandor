@@ -17,6 +17,12 @@ export type ConflictSummary = {
     sections: string[];
     source: 'write' | 'merge';
     at: string;
+    /** The names of the workspace and the collection it sits in, when it sits in one. */
+    place: { workspace?: string | undefined; collection?: string | undefined };
+    /** The method of a request. */
+    method?: string | undefined;
+    /** How many things there are to answer in it. */
+    open: number;
 };
 
 export const conflictSummarySchema = z
@@ -27,6 +33,11 @@ export const conflictSummarySchema = z
         sections: z.array(z.string()),
         source: z.enum(['write', 'merge']),
         at: z.iso.datetime(),
+        place: z
+            .object({ workspace: z.string().optional(), collection: z.string().optional() })
+            .strict(),
+        method: z.string().optional(),
+        open: z.number().int().positive(),
     })
     .strict() satisfies z.ZodType<ConflictSummary>;
 

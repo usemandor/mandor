@@ -23,7 +23,11 @@ description: What makes a mandor run pass or fail: tests, unverified requests an
 <p>
     With <code>--strict</code>, a request with no test also fails when it answers 400 or more, with
     GraphQL errors, or with a GraphQL answer too large to check. And any request, tested or not,
-    fails when its answer differs from <a href="#contract">its example</a>.
+    fails when its answer differs from <a href="#contract">its example</a> (<code>contract</code>),
+    had a schema and was not judged (<code>contract-unchecked</code>; a <code>HEAD</code> is not
+    asked), has a status with no example while others have a schema
+    (<code>contract-undocumented</code>), or is a 2xx to a body its <code>bodySchema</code> refuses
+    (<code>contract-sent-body</code>). A 4xx to a body broken on purpose does not fail for that.
 </p>
 
 <h2 id="no-scripts">Send without tests</h2>
@@ -38,9 +42,9 @@ description: What makes a mandor run pass or fail: tests, unverified requests an
     <pre class="output">
 Payments  environment Local · 3 requests
 
-○ GET     Orders › List orders  200 OK  31 ms
-○ POST    Orders › Create order  401 Unauthorized  11 ms
-○ GET     Orders › Get order  200 OK  9 ms
+○ GET     Orders › List orders  200 OK  31 ms, server 25 ms
+○ POST    Orders › Create order  401 Unauthorized  11 ms, server 9 ms
+○ GET     Orders › Get order  200 OK  9 ms, server 7 ms
 
   Requests  3 passed  0 failed  3 total
      Tests  0 passed  0 failed  0 total
@@ -59,10 +63,10 @@ Scripts were skipped: no test ran.
     <pre class="output">
 Payments  environment Local · 3 requests
 
-✓ GET     Orders › List orders  200 OK  126 ms
+✓ GET     Orders › List orders  200 OK  126 ms, server 101 ms
     ✓ answers 200
     ✓ lists orders
-✗ POST    Orders › Create order  401 Unauthorized  26 ms
+✗ POST    Orders › Create order  401 Unauthorized  26 ms, server 21 ms
     ✗ creates the order
       AssertionError: expected 401 to equal 201
 
@@ -94,12 +98,12 @@ Stopped at the first request that did not pass (--bail).</pre>
     <pre class="output">
 Payments  environment Local · 3 requests
 
-✓ GET     Orders › List orders  200 OK  135 ms
+✓ GET     Orders › List orders  200 OK  135 ms, server 108 ms
     ✓ answers 200
     ✓ lists orders
-✓ POST    Orders › Create order  201 Created  55 ms
+✓ POST    Orders › Create order  201 Created  55 ms, server 44 ms
     ✓ creates the order
-○ GET     Orders › Get order  200 OK  14 ms
+○ GET     Orders › Get order  200 OK  14 ms, server 11 ms
     contract /total: must be integer (got 129.9)
     contract /currency: must have required property 'currency' (got missing)
     not in the schema: /customer, /status
@@ -120,7 +124,7 @@ Payments  environment Local · 3 requests
     <pre class="output">
 Payments  environment Local · 1 request
 
-✗ GET     Orders › Get order  200 OK  61 ms
+✗ GET     Orders › Get order  200 OK  61 ms, server 49 ms
     The answer differs from what the request documents
     contract /total: must be integer (got 129.9)
     contract /currency: must have required property 'currency' (got missing)

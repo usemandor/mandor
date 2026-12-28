@@ -11,6 +11,8 @@ export type HostHint = Words & {
     /** The name of the environment the send resolved against; null when none was. */
     chosen: string | null;
     available: readonly string[];
+    /** How to name a workspace, on a send that has none: there is no environment to choose. */
+    join?: string;
 };
 
 /** The words of the tools of an agent. */
@@ -50,8 +52,12 @@ export function hostVariables(url: string): string[] {
  * What to do about it. The only environment of a workspace is not picked for the person: with no
  * default it may well be one nobody meant to send to.
  */
-function advice({ chosen, available, choose, hand }: HostHint): string {
+function advice({ chosen, available, choose, hand, join }: HostHint): string {
     const [first, ...rest] = available;
+
+    if (join !== undefined) {
+        return `With no workspace there are no variables: ${join}, or ${hand}.`;
+    }
 
     if (chosen !== null) {
         return `The environment "${chosen}" gives none: set it there (a secret is read from MANDOR_VAR_<NAME>), or ${hand}.`;

@@ -39,6 +39,9 @@ describe('refusing the packets the library throws on', () => {
         ['message', '4'],
         ['message', '4/chat'],
         ['message', '4/chat,12'],
+        ['message', '2'],
+        ['message', '2/chat,7'],
+        ['message', '51-'],
     ])('turns a %s packet that is not it into an unreadable one: %s', (type, data) => {
         expect(heard(type, data)).toEqual({ type: 'error', data: 'parser error' });
     });

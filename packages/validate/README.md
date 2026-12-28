@@ -27,7 +27,7 @@ El validador es [`json-schema-library`](https://github.com/sagold/json-schema-li
 
 Lo estricto de un esquema vive en su texto. `schemaStrictnessOf` lee si sus objetos rechazan claves no declaradas (`closed`) y si todas sus claves son obligatorias (`required`), cada uno `all`, `none` o `some`. `withClosedObjects` escribe o quita `unevaluatedProperties: false` en cada objeto que declara claves (`additionalProperties: false` si `$schema` nombra un draft anterior a 2019-09); nunca en una rama de `allOf`, `anyOf`, `oneOf` o de una condición, ni en una definición a la que una rama se refiere, porque rechazaría las claves de sus hermanas: cierra el objeto que las aplica. `withAllRequired` lista o retira en `required` las claves de `properties`. Los dos editan con `modify` de `jsonc-parser`: conservan comentarios, orden y sangría.
 
-`schemaFromValue` crea un esquema inicial conservador de tipos y forma; no deduce `format` ni `pattern`. `schemaToValue` hace lo contrario con `json-schema-faker`: respeta `format`, `pattern`, `enum` y `examples`, no adivina por el nombre de una propiedad, y un esquema ilegible da `{}`. Cada llamada dibuja un cuerpo distinto; `seed` repite el mismo.
+`schemaFromValue` crea un esquema inicial conservador de tipos y forma; no deduce `format` ni `pattern`. `schemaToValue` hace lo contrario con `json-schema-faker`: respeta `format`, `pattern`, `enum` y `examples`, no adivina por el nombre de una propiedad, y un esquema ilegible da `{}`. Un `oneOf` se cumple por una sola rama: se rellena una y, si otra aún la acepta, una propiedad de esa otra recibe lo que rechaza. Cada llamada dibuja un cuerpo distinto; `seed` repite el mismo. Los pisos de lista se recortan a 64 y los de texto a 1024, y un schema cuyos pisos se multiplican por encima de 10 000 valores da `{}`: un cuerpo de ejemplo no cuelga a quien lo pide.
 
 ## Uso y cambios
 
@@ -52,6 +52,7 @@ Todas estas exportaciones salen de [`src/index.ts`](src/index.ts):
 | `withClosedObjects(text, closed)`, `withAllRequired(text, required)` | Texto del esquema; el mismo texto con la regla escrita o quitada. Un texto ilegible vuelve igual.                          |
 | `schemaFromValue(value, { required }?)`                              | Texto JSON Schema con tipos y propiedades inferidas del valor. En un arreglo no vacío usa el primer elemento para `items`. |
 | `schemaToValue(schema, { seed }?)`                                   | Texto JSON Schema; un cuerpo JSON que lo cumple. Con `seed`, siempre el mismo.                                             |
+| `loadSchemaToValue()`, `withSchemaToValue(run)`                      | Cargan el generador aparte de quien importa el paquete; el segundo corre ya si está, y si no, cuando llega.                |
 
 ```ts
 import { compileSchema, validateValue } from '@mandor/validate';

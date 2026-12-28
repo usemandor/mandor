@@ -1,5 +1,7 @@
 import { ownScriptsOrNothing } from '../script/own-scripts.js';
+import type { RequestExample } from './request-example.js';
 import type { RequestItem, SendableBase } from './request-item.js';
+import type { RequestLine } from './request-line.js';
 import type { SendableBody } from './sendable-body.js';
 
 /** The lines somebody sends, named only: a row half typed is not a line of the file yet. */
@@ -14,13 +16,39 @@ function namedOrNothing<T extends { key: string }>(lines: readonly T[]): T[] | u
     return kept.length === 0 ? undefined : kept;
 }
 
+/** A query keeps a value with no name as well: `=c` is sent. */
+function queryOrNothing(lines: readonly RequestLine[]): RequestLine[] | undefined {
+    const kept = lines.filter((line) => line.key !== '' || line.value !== '');
+
+    return kept.length === 0 ? undefined : kept;
+}
+
 /** A body made of fields keeps the named ones: a half typed field is not in the file. */
 function withNamedFields<Body extends { fields: readonly { key: string }[] }>(body: Body): Body {
     return { ...body, fields: named(body.fields) };
 }
 
+/** Only an older version wrote a path in a binary body: with none, the file has no key for it. */
+function withoutEmptyFile(body: SendableBody): object {
+    if (!('file' in body)) {
+        return body;
+    }
+
+    const { file, ...rest } = body;
+
+    return file === '' ? rest : body;
+}
+
+function writtenExample<B extends SendableBody>(example: RequestExample<B>): object {
+    const body = example.request?.body;
+
+    return body === undefined
+        ? example
+        : { ...example, request: { ...example.request, body: withoutEmptyFile(body) } };
+}
+
 /** What the file keeps of the body. No body leaves the key out. */
-function bodyOf(body: SendableBody): SendableBody | undefined {
+function bodyOf(body: SendableBody): object | undefined {
     if (body.type === 'none') {
         return undefined;
     }
@@ -29,7 +57,7 @@ function bodyOf(body: SendableBody): SendableBody | undefined {
         return withNamedFields(body);
     }
 
-    return body;
+    return withoutEmptyFile(body);
 }
 
 /** The keys of the file that say where any sendable item goes, before what it sends. */
@@ -38,7 +66,7 @@ export function addressBody(
 ): Record<string, unknown> {
     return {
         url: item.url === '' ? undefined : item.url,
-        query: namedOrNothing(item.query),
+        query: queryOrNothing(item.query),
         headers: namedOrNothing(item.headers),
         pathParams: namedOrNothing(item.pathParams),
     };
@@ -51,7 +79,7 @@ export function closingBody<B extends SendableBody>(
     const { examples, settings, description } = item;
 
     return {
-        examples: examples.length === 0 ? undefined : examples,
+        examples: examples.length === 0 ? undefined : examples.map(writtenExample),
         settings,
         description,
         scripts: ownScriptsOrNothing(item.scripts),

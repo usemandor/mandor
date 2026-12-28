@@ -2,6 +2,7 @@ import { type CollectionRun, redactedText } from '@mandor/runner';
 
 import type { Output } from '../cli/cli-io.js';
 import { RUN_SECRETS_HINT } from '../run/secrets-hint.js';
+import { byCause } from './cause-of.js';
 import { scriptsSkippedOf } from './scripts-skipped-of.js';
 import { failureText, markOf } from './terminal-step.js';
 
@@ -36,9 +37,9 @@ function durationText(ms: number): string {
 
 /** The requests that failed, told again, and the files that could not be read; none if all passed. */
 function failures(run: CollectionRun, output: Output): string {
-    const failed = run.steps
-        .filter((step) => !step.passed)
-        .map((step) => failureText(step, output));
+    const failed = byCause(run.steps.filter((step) => !step.passed)).map((steps) =>
+        failureText(steps, output),
+    );
     const unreadable = run.unreadable.map(
         (each) =>
             `${markOf(false, output)} ${redactedText(each.name)}  ` +

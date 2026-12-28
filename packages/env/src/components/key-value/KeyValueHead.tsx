@@ -12,6 +12,7 @@ type KeyValueHeadProps = {
 
 /** The name each column of the head carries, from the messages of the environment namespace. */
 const HEAD_LABELS = {
+    contentType: 'keyValueColumnContentType',
     description: 'keyValueColumnDescription',
     key: 'keyValueColumnKey',
     value: 'keyValueColumnValue',
@@ -28,7 +29,7 @@ export function KeyValueHead({ columns }: KeyValueHeadProps): ReactNode {
     return (
         <TableHead>
             <TableHeaderCell column="handle">
-                <span className="sr-only">{messages('keyValueDrag')}</span>
+                <LeadName name={messages('keyValueDrag')} />
             </TableHeaderCell>
             <CheckHead />
             {cellColumnsOf(columns).map((cell) => (
@@ -53,7 +54,18 @@ function CheckHead() {
 
     return (
         <TableHeaderCell column="check">
-            <span className="sr-only">{messages('entrySends')}</span>
+            <LeadName name={messages('entrySends')} />
         </TableHeaderCell>
     );
+}
+
+/** What a leading column holds, named for a screen reader; where the keys are given, nothing. */
+function LeadName({ name }: { name: string }) {
+    const { fixedKeys } = useKeyValueTable();
+
+    if (fixedKeys) {
+        return null;
+    }
+
+    return <span className="sr-only">{name}</span>;
 }

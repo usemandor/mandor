@@ -28,9 +28,13 @@ let unregister: (() => void)[] = [];
 
 /** The mark of the test kind: the item it is drawn for, and what the tree read off its file. */
 function SavedMark() {
-    const { resource, saved } = useItem();
+    const { direction, resource, saved } = useItem();
 
-    return <i data-resource={resource}>{saved}</i>;
+    return (
+        <i data-direction={direction} data-resource={resource}>
+            {saved}
+        </i>
+    );
 }
 
 beforeEach(() => {
@@ -44,7 +48,7 @@ beforeEach(() => {
     unregister = [
         render(<ItemTabKind />).unmount,
         render(
-            <ItemKind component={SendIcon} kind="request" newLabel="collections:newItem">
+            <ItemKind component={SendIcon} kind="request" newLabel="requests:newRequest">
                 <ItemMark>
                     <SavedMark />
                 </ItemMark>
@@ -90,6 +94,40 @@ describe('the mark an item wears (ItemMark, and ItemTabMark on its tab)', () => 
 
         expect(screen.getByText('POST')).toHaveAttribute('data-resource', LOGIN);
     });
+
+    it.each(['row', 'tab'])(
+        'is told on the %s which way the tree says the item goes',
+        async (where) => {
+            const incoming: CollectionNode[] = NODES.map((node) => ({
+                ...node,
+                direction: 'incoming',
+            }));
+
+            vi.spyOn(bridge.collections, 'tree').mockResolvedValue(success(incoming));
+            collectionStore.getState().setNodes(incoming);
+            shellStore.getState().openTab(shellStore.getState().activeGroupId, {
+                id: 'login',
+                kind: ITEM_TAB_KIND,
+                resource: LOGIN,
+            });
+
+            render(
+                where === 'row' ? (
+                    <CollectionSidebar />
+                ) : (
+                    <DrawnTabPart
+                        kind={ITEM_TAB_KIND}
+                        part="indicator"
+                        resource={LOGIN}
+                        tabId="login"
+                    />
+                ),
+                { wrapper: AppProviders },
+            );
+
+            expect(await screen.findByText('POST')).toHaveAttribute('data-direction', 'incoming');
+        },
+    );
 
     it('leaves a tab without a mark when nobody gave its kind one', () => {
         unregister.pop()?.();

@@ -4,19 +4,24 @@ import type { CollectionNode } from '@mandor/schema';
 import { InlineNameInput, RowActions, RowLabel, TreeRow } from '@mandor/ui';
 import { type ReactNode, useState } from 'react';
 import { useStore } from 'zustand';
-import { fireAndForget, originName, selectConflictFor, useShellStore } from '@mandor/shell';
+import {
+    EntityConflictMark,
+    fireAndForget,
+    originName,
+    PinMark,
+    treeItemMode,
+} from '@mandor/shell';
 
 import { collectionStore } from '../../collection-store.js';
 import { useCollectionDrag } from '../../hooks/useCollectionDrag.js';
+import { useDrawnCollections } from '../../hooks/useDrawnCollections.js';
 import { useItemLeaf } from '../../hooks/useItemLeaf.js';
 import { ItemProvider } from '../../item-context.js';
 import { cancelNaming } from '../../lib/cancel-naming.js';
-import { collectionItemMode } from '../../lib/collection-item-mode.js';
 import { itemResource } from '../../lib/item-resource.js';
 import { renameCollectionNode } from '../../lib/rename-collection-node.js';
 import { CollectionFoldFolders } from './CollectionFoldFolders.js';
 import { CollectionRowMenu } from './CollectionRowMenu.js';
-import { ConflictMark } from './ConflictMark.js';
 import { isGroup } from '../../lib/group-nodes.js';
 
 type CollectionRowProps = {
@@ -40,7 +45,7 @@ function RowGlyph({ node, workspaceId }: { node: CollectionNode; workspaceId: st
     if (isGroup(node)) {
         const Glyph = GROUP_GLYPHS[node.kind];
 
-        return <Glyph size="sm" />;
+        return <Glyph size="md" />;
     }
 
     if (leaf?.mark !== undefined) {
@@ -48,14 +53,16 @@ function RowGlyph({ node, workspaceId }: { node: CollectionNode; workspaceId: st
 
         return (
             <span className="flex shrink-0 items-center" data-part="collection-row-mark">
-                <ItemProvider value={{ resource, saved: node.mark }}>{leaf.mark}</ItemProvider>
+                <ItemProvider value={{ direction: node.direction, resource, saved: node.mark }}>
+                    {leaf.mark}
+                </ItemProvider>
             </span>
         );
     }
 
     const Glyph = leaf?.component ?? FileIcon;
 
-    return <Glyph size="sm" />;
+    return <Glyph size="md" />;
 }
 
 /**
@@ -69,14 +76,9 @@ function RowGlyph({ node, workspaceId }: { node: CollectionNode; workspaceId: st
  */
 export function CollectionRow({ expanded, level, node, workspaceId }: CollectionRowProps) {
     const renaming = useStore(collectionStore, (state) => state.renaming === node.path);
-    const nodes = useStore(collectionStore, (state) => state.nodes);
-    const clashing = useShellStore(
-        (state) =>
-            selectConflictFor(state, { area: 'collections', path: node.path, workspaceId }) !==
-            undefined,
-    );
+    const nodes = useDrawnCollections();
     const [element, setElement] = useState<HTMLDivElement | null>(null);
-    const mode = collectionItemMode(nodes, node, expanded === false);
+    const mode = treeItemMode(nodes, node, expanded === false);
     const drop = useCollectionDrag(renaming ? null : element, { level, mode, node, workspaceId });
 
     return (
@@ -91,7 +93,10 @@ export function CollectionRow({ expanded, level, node, workspaceId }: Collection
             <TreeRow>
                 <RowGlyph node={node} workspaceId={workspaceId} />
                 <RowName node={node} renaming={renaming} workspaceId={workspaceId} />
-                <ClashMark clashing={clashing} />
+                <EntityConflictMark
+                    entity={{ area: 'collections', path: node.path, workspaceId }}
+                />
+                <PinMark area="collections" pinKey={node.path} />
                 <RowActions>
                     <CollectionFoldFolders node={node} workspaceId={workspaceId} />
                     <CollectionRowMenu node={node} workspaceId={workspaceId} />
@@ -142,12 +147,4 @@ function RowName({
     }
 
     return <RowLabel>{node.name}</RowLabel>;
-}
-
-function ClashMark({ clashing }: { clashing: boolean }) {
-    if (clashing) {
-        return <ConflictMark />;
-    }
-
-    return null;
 }

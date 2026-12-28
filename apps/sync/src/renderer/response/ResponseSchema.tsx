@@ -2,6 +2,7 @@ import { useMessages, useSchemaWords } from '@mandor/i18n';
 import type { SchemaIssue } from '@mandor/validate';
 import { EditorRailPalette, SchemaPane, type EditorOptions } from '@mandor/ui';
 
+import { useUncheckedNote } from './hooks/useUncheckedNote.js';
 import { SchemaNote } from './SchemaNote.js';
 
 /**
@@ -17,6 +18,8 @@ export type AnswerSchema = {
     generateOff?: string | undefined;
     /** The rules of the schema the answer broke. */
     issues: readonly SchemaIssue[];
+    /** The body of the answer did not arrive whole, so no rule was set against it. */
+    incomplete?: boolean | undefined;
     /** The body of the answer, read for what came where a rule broke. */
     judged: string;
     /** Who owns the text: the schema of the example is one document in every view of it. */
@@ -27,6 +30,8 @@ export type AnswerSchema = {
     onGenerate: () => void;
     /** The schema as text; empty while the example has none. */
     text: string;
+    /** The schema could not be applied to the body of the answer: it says neither way. */
+    unapplied?: boolean | undefined;
     /** The body of the answer was not read, so no rule was set against it. */
     unread?: boolean | undefined;
 };
@@ -82,6 +87,7 @@ export function ResponseSchema({
     chosen,
     examples,
     generateOff,
+    incomplete,
     issues,
     judged,
     modelKey,
@@ -90,11 +96,12 @@ export function ResponseSchema({
     onGenerate,
     status,
     text,
+    unapplied,
     unread,
 }: ResponseSchemaProps) {
     const labels = useMessages('requests');
     const schemaWords = useSchemaWords();
-    const unchecked = unread ? labels('exampleBodyUnchecked') : undefined;
+    const unchecked = useUncheckedNote({ incomplete, unapplied, unread });
 
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="response-schema">

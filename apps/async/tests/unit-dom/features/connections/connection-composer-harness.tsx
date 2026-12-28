@@ -29,6 +29,7 @@ function Harness({
             environment={environment}
             event={live}
             onVariablesChange={() => undefined}
+            onBinaryEncodingChange={() => undefined}
             onPayloadChange={
                 onPayloadChange ??
                 ((payload) => {

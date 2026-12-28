@@ -34,7 +34,7 @@ beforeEach(() => {
     unregister = declareItemKind({
         id: 'message',
         component: SendIcon,
-        newLabel: 'collections:newItem',
+        newLabel: 'requests:newRequest',
     });
 });
 

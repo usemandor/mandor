@@ -9,10 +9,12 @@ import {
     LIST_USAGE,
     MAIN_USAGE,
     MCP_USAGE,
-    RUN_USAGE,
     SCHEMA_USAGE,
     VALIDATE_USAGE,
 } from '../../../apps/cli/src/cli/usage.ts';
+import { CURL_USAGE } from '../../../apps/cli/src/cli/curl-usage.ts';
+import { RUN_USAGE } from '../../../apps/cli/src/cli/run-usage.ts';
+import { SEND_USAGE } from '../../../apps/cli/src/cli/send-usage.ts';
 import { EXPORT_USAGE } from '../../../apps/cli/src/export/export-usage.ts';
 import { INIT_USAGE } from '../../../apps/cli/src/init/init-usage.ts';
 import { TOOL_USAGE } from '../../../apps/cli/src/tool/tool-usage.ts';
@@ -42,6 +44,8 @@ const COMMANDS = [
     ['init', 'cli/init.html', INIT_USAGE],
     ['run', 'cli/run-options.html', RUN_USAGE],
     ['ls', 'cli/ls.html', LIST_USAGE],
+    ['send', 'cli/send.html', SEND_USAGE],
+    ['curl', 'cli/curl.html', CURL_USAGE],
     ['import', 'cli/import.html', IMPORT_USAGE],
     ['export', 'cli/export.html', EXPORT_USAGE],
     ['validate', 'cli/validate.html', VALIDATE_USAGE],

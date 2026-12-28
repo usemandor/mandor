@@ -8,7 +8,7 @@ import { lastCommit, type McpSession, startMcpSession } from '../support/mcp-ses
 
 const WRITTEN = z.object({ name: z.string(), title: z.string(), hash: z.string() });
 const READ = WRITTEN.extend({ text: z.string() });
-const LISTED = z.object({ docs: z.array(WRITTEN) });
+const LISTED = z.object({ id: z.string(), docs: z.array(WRITTEN.extend({ id: z.string() })) });
 
 let fixture: CliFixture;
 let session: McpSession;
@@ -44,13 +44,24 @@ describe('the docs an agent writes', () => {
             '---\ntitle: Getting started\n---\n# Hello\n\nAsk for a token.\n',
         );
         expect(await session.json('list_docs', { workspace: WORKSPACE }, LISTED)).toEqual({
-            docs: [{ name, title: 'Getting started', hash }],
+            id: `${WORKSPACE}/_docs`,
+            docs: [{ id: `${WORKSPACE}/_docs/${name}`, name, title: 'Getting started', hash }],
         });
         expect(await session.json('get_doc', { workspace: WORKSPACE, name }, READ)).toMatchObject({
             title: 'Getting started',
             hash,
         });
         expect(lastCommit(fixture.root)).toBe('create doc Getting started');
+    });
+
+    it('keeps the title asked for over one the text opens with', async () => {
+        const { name } = await session.json(
+            'create_doc',
+            { workspace: WORKSPACE, title: 'Asked', text: '---\ntitle: Other\n---\nBody.\n' },
+            WRITTEN,
+        );
+
+        expect(await textOf(name)).toBe('---\ntitle: Asked\n---\nBody.\n');
     });
 
     it('changes the text under the title it has', async () => {

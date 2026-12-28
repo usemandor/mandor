@@ -1,6 +1,8 @@
 import { bridge, fireAndForget, shellStore, useShellStore } from '@mandor/shell';
 import { useEffect } from 'react';
 
+import { conflictsPageStore } from '../lib/conflicts-page-store.js';
+
 /**
  * Keeps the list of clashes the open origin holds for a person: the answer of main when the
  * origin opens, and again every time main says the list changed. Only the newest question is
@@ -24,6 +26,7 @@ export function useConflictFeed(): void {
                 bridge.conflict.list().then((answer) => {
                     if (alive && turn === asked && answer.ok) {
                         shellStore.getState().setConflicts(answer.value);
+                        conflictsPageStore.getState().see(answer.value);
                     }
                 }),
             );

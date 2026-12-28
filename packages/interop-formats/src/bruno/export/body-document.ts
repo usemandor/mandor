@@ -21,10 +21,10 @@ function raw(type: 'json' | 'text' | 'xml'): (body: { content: string }) => Body
     return (body) => http({ type, data: body.content });
 }
 
-/** What a field of a form says of its value: a text is written as is, a file by the path it names. */
+/** What a field of a form says of its value: a text as is, a file by the paths it names, or none. */
 const FIELD_VALUES = {
     text: (value: string) => value,
-    file: (value: string) => [value],
+    file: (value: string) => (value === '' ? [] : [value]),
 };
 
 /** One handler per body type: a type added to the schema must add its row here. */
@@ -43,6 +43,7 @@ const BODIES: KeyHandlers<'type', SendableBody, BodyDocument> = {
                     name: field.key,
                     type: field.kind,
                     value: FIELD_VALUES[field.kind](field.value),
+                    ...optionalField('contentType', field.contentType ?? ''),
                     ...optionalField('description', field.description ?? ''),
                     ...(field.enabled ? {} : { disabled: true }),
                 })),

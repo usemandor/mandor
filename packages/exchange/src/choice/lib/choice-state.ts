@@ -4,6 +4,8 @@ import type { ConnectionTransport } from '@mandor/schema';
 /** One line of a tree the user chooses from: its name, what hangs below it, and whether it can be chosen. */
 export type ChoiceNode = {
     children: ChoiceNode[];
+    /** A message the server sends: its line wears the mark of what comes in, not the glyph. */
+    direction?: 'incoming' | undefined;
     /** The glyph of the line; null draws none. */
     icon: IconName | null;
     /** The transport whose colour the glyph wears, when the line is a connection or a message. */

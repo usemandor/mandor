@@ -38,10 +38,10 @@ describe('bodyOfBru', () => {
         expect(bodyOfBru('multipartForm', { multipartForm: rows })).toEqual(
             bodyNode('multipart-form', {
                 rows: [
-                    { name: 'a', value: '1', description: '', disabled: false, file: '' },
+                    { name: 'a', value: '1', description: '', disabled: false },
                     { name: 'f', value: '', description: '', disabled: true, file: 'x.png' },
                     { name: 'g', value: '', description: '', disabled: false, file: '' },
-                    { name: '', value: '', description: '', disabled: false, file: '' },
+                    { name: '', value: '', description: '', disabled: false },
                 ],
             }),
         );
@@ -49,11 +49,26 @@ describe('bodyOfBru', () => {
             bodyOfBru('formUrlEncoded', { formUrlEncoded: [{ name: 'a', value: 'b' }] }),
         ).toEqual(
             bodyNode('form-urlencoded', {
-                rows: [{ name: 'a', value: 'b', description: '', disabled: false, file: '' }],
+                rows: [{ name: 'a', value: 'b', description: '', disabled: false }],
             }),
         );
         expect(bodyOfBru('multipartForm', {})).toEqual(bodyNode('multipart-form'));
         expect(bodyOfBru('formUrlEncoded', {})).toEqual(bodyNode('form-urlencoded'));
+    });
+
+    it('reads the content type a field of a multipart names, and none from an empty one', () => {
+        const rows = [
+            { name: 'a', value: '{}', contentType: 'application/json' },
+            { name: 'b', value: '1', contentType: '' },
+        ];
+
+        expect(bodyOfBru('multipartForm', { multipartForm: rows })?.rows).toMatchObject([
+            { name: 'a', contentType: 'application/json' },
+            { name: 'b' },
+        ]);
+        expect(bodyOfBru('multipartForm', { multipartForm: rows })?.rows[1]).not.toHaveProperty(
+            'contentType',
+        );
     });
 
     it('reads the file a file body sends: the one marked as selected, or the first', () => {

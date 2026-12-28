@@ -57,7 +57,7 @@ export async function saveResponseAsExample(
     }
 
     let kept = '';
-    const code = await writeExampleParts(itemResource, (disk) => {
+    const { code, written } = await writeExampleParts(itemResource, (disk) => {
         const example = keptExample(hidden.value, query);
 
         kept = uniqueExampleName(disk.examples, example.name);
@@ -65,7 +65,7 @@ export async function saveResponseAsExample(
         return { examples: [...disk.examples, { ...example, name: kept }] };
     });
 
-    if (code === null) {
+    if (written) {
         collectionStore.getState().openExamples(parts.workspaceId, parts.path, true);
         openNewExample(
             exampleResource(originName(), parts.workspaceId, parts.path, exampleKey(kept)),

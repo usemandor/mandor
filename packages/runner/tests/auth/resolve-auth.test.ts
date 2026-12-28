@@ -184,4 +184,10 @@ describe('resolveAuth', () => {
             await server.close();
         }
     });
+
+    it('names what nothing defines in a credential', async () => {
+        const { missing } = await resolveOwn({ type: 'bearer', token: '{{nobody}}' });
+
+        expect(missing?.map(({ name }) => name)).toEqual(['nobody']);
+    });
 });

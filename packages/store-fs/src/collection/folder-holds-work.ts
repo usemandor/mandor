@@ -1,6 +1,8 @@
 import { readdir } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 
+import { DOC_EXTENSION } from '@mandor/schema';
+
 import { isMissing } from '../disk/is-missing.js';
 import { COLLECTION_EXTENSION } from './collection-path.js';
 
@@ -18,13 +20,16 @@ async function namesBelow(folder: string): Promise<string[]> {
 }
 
 /**
- * Whether the folder a folder file names holds a file of the tree besides that one: an item, or
- * something further down. What the system or a broken write left there is no work of anyone.
+ * Whether the folder a folder file names holds a file of the tree besides that one: an item, a
+ * doc, or something further down. What the system or a broken write left there is no work of anyone.
  */
 export async function folderHoldsWork(root: string, folderFile: string): Promise<boolean> {
     const file = join(root, folderFile);
     const names = await namesBelow(dirname(file));
     const own = basename(file);
 
-    return names.some((name) => name !== own && name.endsWith(COLLECTION_EXTENSION));
+    return names.some(
+        (name) =>
+            name !== own && (name.endsWith(COLLECTION_EXTENSION) || name.endsWith(DOC_EXTENSION)),
+    );
 }

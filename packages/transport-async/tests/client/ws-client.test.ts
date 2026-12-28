@@ -29,6 +29,17 @@ describe('WsClient', () => {
         watched.client.dispose();
     });
 
+    it('dials an address written with a fragment, which never travels', async () => {
+        server = await startEchoServer();
+        const watched = watchWsClient(`${server.url}/#sala`);
+
+        watched.client.open();
+        await watched.opened;
+
+        expect(watched.states).toEqual(['connecting', 'open']);
+        watched.client.dispose();
+    });
+
     it('sends text and receives the echo as a text message', async () => {
         server = await startEchoServer();
         const watched = watchWsClient(server.url);

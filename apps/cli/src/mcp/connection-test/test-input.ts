@@ -40,6 +40,12 @@ export const TEST_INPUT = toolArguments({
         .describe(
             'Ids of saved items of the same workspace, sent in this order once it is open: messages for websocket, Socket.IO messages for socketio, operations for graphql.',
         ),
+    strict: z
+        .boolean()
+        .optional()
+        .describe(
+            'Also fails the test when something sent or received differs from the schema of its message.',
+        ),
     waitFor: WAIT_FOR.optional().describe(
         'When to stop listening, checked once everything was sent: incoming messages, or results of operations for graphql.',
     ),

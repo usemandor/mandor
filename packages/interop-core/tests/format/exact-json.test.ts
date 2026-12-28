@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { exactJsonOf } from '../../src/format/exact-json.js';
+import { ExactNumber } from '../../src/format/exact-number.js';
 
 describe('the value of a JSON text', () => {
     it('is what the text says', () => {
@@ -25,10 +26,11 @@ describe('the value of a JSON text', () => {
         expect(exactJsonOf('{"constructor":1}')).toEqual({ constructor: 1 });
     });
 
-    it('is none when a number would lose digits', () => {
-        expect(exactJsonOf('{"id":9223372036854775807}')).toBeUndefined();
-        expect(exactJsonOf('[0.12345678901234567890]')).toBeUndefined();
-        expect(exactJsonOf('1e999')).toBeUndefined();
+    it('holds as written a number that would lose digits', () => {
+        expect(exactJsonOf('{"id":9223372036854775807}')).toEqual({
+            id: new ExactNumber('9223372036854775807'),
+        });
+        expect(exactJsonOf('1e999')).toEqual(new ExactNumber('1e999'));
         expect(exactJsonOf('{"id":"9223372036854775807"}')).toEqual({ id: '9223372036854775807' });
     });
 });

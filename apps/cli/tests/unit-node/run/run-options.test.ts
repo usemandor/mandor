@@ -10,6 +10,8 @@ describe('the options of mandor run', () => {
             id: null,
             env: null,
             vars: [],
+            files: [],
+            bodyFile: null,
             tags: [],
             excludeTags: [],
             bail: false,
@@ -29,6 +31,7 @@ describe('the options of mandor run', () => {
     it('reads every option, the repeatable ones in the order written, the lists split on commas', () => {
         const options = runOptions([
             ...['--id', 'payments/orders', '--env', 'Staging', '--var', 'a=1', '--var', 'b=2'],
+            ...['--file', 'a=x.png', '--file', 'b=y', '--body-file', 'z.bin'],
             ...['--tags', 'smoke,fast', '--tags', 'orders', '--exclude-tags', 'slow'],
             ...['--bail', '--no-scripts', '--insecure', '--cacert', 'ca.pem', '--cacert', 'b.pem'],
             ...['--json', '--reporter', 'json', '--reporter', 'junit'],
@@ -40,6 +43,8 @@ describe('the options of mandor run', () => {
             id: 'payments/orders',
             env: 'Staging',
             vars: ['a=1', 'b=2'],
+            files: ['a=x.png', 'b=y'],
+            bodyFile: 'z.bin',
             tags: ['smoke', 'fast', 'orders'],
             excludeTags: ['slow'],
             bail: true,

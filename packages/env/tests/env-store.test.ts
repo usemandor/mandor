@@ -36,8 +36,8 @@ function bridge(): FakeBridge {
             },
         },
         environment: {
-            create: ({ name }) => {
-                const environment = createEnvironment({ id: slugify(name), name });
+            create: ({ name, id = slugify(name) }) => {
+                const environment = createEnvironment({ id, name });
 
                 environments.push(environment);
 
@@ -80,7 +80,7 @@ describe('the environment store', () => {
         const store = createEnvStore(bridge());
 
         await store.getState().load(WORKSPACE_ID);
-        await store.getState().create(WORKSPACE_ID, 'Local');
+        await store.getState().create(WORKSPACE_ID, 'Local', 'local');
         expect(store.getState().environments.map((entry) => entry.name)).toEqual(['Local']);
 
         await store.getState().update(WORKSPACE_ID, 'local', { name: 'Development' });
@@ -104,7 +104,7 @@ describe('the environment store', () => {
         const store = createEnvStore(fake);
 
         await store.getState().load(WORKSPACE_ID);
-        await store.getState().create(WORKSPACE_ID, 'Local');
+        await store.getState().create(WORKSPACE_ID, 'Local', 'local');
 
         expect(store.getState().activeEnvironmentIds[WORKSPACE_ID]).toBe('local');
     });
@@ -179,7 +179,7 @@ describe('the environment store', () => {
         const store = createEnvStore(bridge());
 
         await store.getState().load(WORKSPACE_ID);
-        await store.getState().create(WORKSPACE_ID, 'Local');
+        await store.getState().create(WORKSPACE_ID, 'Local', 'local');
         await store.getState().setVariables(WORKSPACE_ID, 'local', [
             { name: 'baseUrl', value: 'http://localhost:81/', enabled: true, secret: false },
             { name: 'token', value: '', enabled: true, secret: true },

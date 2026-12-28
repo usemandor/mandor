@@ -1,5 +1,5 @@
 import { failure, success } from '@mandor/ipc';
-import { createPendingWrites } from '@mandor/shell';
+import { createPendingWrites, followWrite } from '@mandor/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { asyncBridge } from '../../../src/renderer/app/async-bridge.js';
@@ -71,6 +71,28 @@ describe('rewriting the item a composer came from', () => {
         stop();
 
         expect(heard.mock.calls).toEqual([[RESOURCE, 'connection']]);
+    });
+
+    it('writes where the item went when it was moved while it was read', async () => {
+        const moved = 'archivo/saludo';
+
+        readItem.mockImplementation(() => {
+            followWrite({
+                workspaceId: 'events',
+                holdsUp: () => false,
+                pathAfter: (path) => path,
+                move: {
+                    movedTo: (path) => (path === 'message/saludo' ? moved : path),
+                    isLeftAt: () => false,
+                },
+            })(true);
+
+            return Promise.resolve(success({ kind: 'message', name: 'saludo' }));
+        });
+
+        await rewriteItem(RESOURCE, (current) => current);
+
+        expect(writeItem).toHaveBeenCalledWith(expect.objectContaining({ path: moved }));
     });
 
     it('says why the file could not be written', async () => {

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { powershellCommandOf } from '../../src/snippet/powershell-command.js';
 import type { SnippetRequest } from '../../src/snippet/snippet-request.js';
+import { TYPED_FORM } from './typed-form.js';
 
 const get: SnippetRequest = {
     method: 'GET',
@@ -96,7 +97,7 @@ describe('the PowerShell a request is copied as', () => {
 
         expect(code).toBe(
             [
-                '$form = @{',
+                '$form = [ordered]@{',
                 "    'a' = @('1', '2')",
                 "    'doc' = Get-Item -LiteralPath 'my ''report''.pdf'",
                 '}',
@@ -122,6 +123,18 @@ describe('the PowerShell a request is copied as', () => {
         expect(code).toContain(
             "    'doc' = @((Get-Item -LiteralPath 'a.pdf'), (Get-Item -LiteralPath 'b.pdf'))",
         );
+    });
+
+    /** .NET throws on a quote in the name of a part: it goes encoded, as the app sends it. */
+    it('encodes the quote of a field name', () => {
+        const code = powershellCommandOf({
+            ...get,
+            method: 'POST',
+            headers: [],
+            body: { type: 'form', fields: [{ name: 'q"n', value: '1', kind: 'text' }] },
+        });
+
+        expect(code).toContain("    'q%22n' = '1'");
     });
 
     /** A hashtable refuses a key it already holds, whatever its case: one header, its values joined. */
@@ -151,6 +164,81 @@ describe('the PowerShell a request is copied as', () => {
 
         expect(code).toBe(
             "$response = Invoke-WebRequest -Uri 'https://h.example.test/s?q=a%20b' -CustomMethod 'QUERY' -ContentType 'application/json' -Body '{\"a\":1}'",
+        );
+    });
+
+    /** A hashtable takes `id` and `ID` for one key and does not parse. */
+    it('writes a form whose names differ only in case with a dictionary that tells them apart', () => {
+        const code = powershellCommandOf({
+            ...get,
+            method: 'POST',
+            headers: [],
+            body: {
+                type: 'form',
+                fields: [
+                    { name: 'id', value: '1', kind: 'text' },
+                    { name: 'ID', value: '2', kind: 'text' },
+                ],
+            },
+        });
+
+        expect(code).toContain(
+            [
+                '$form = [System.Collections.Specialized.OrderedDictionary]::new()',
+                "$form.Add('id', '1')",
+                "$form.Add('ID', '2')",
+            ].join('\n'),
+        );
+    });
+});
+
+describe('the type a form field names', () => {
+    it('is said on its part', () => {
+        const code = powershellCommandOf(TYPED_FORM);
+
+        expect(code).toContain(' = [System.Net.Http.MultipartFormDataContent]::new()');
+        expect(code).toContain(
+            ".Headers.ContentType = [System.Net.Http.Headers.MediaTypeHeaderValue]::Parse('application/json')",
+        );
+        expect(code).toContain(
+            ".Headers.ContentType = [System.Net.Http.Headers.MediaTypeHeaderValue]::Parse('image/x-me')",
+        );
+        expect(code).toContain('-Body ');
+    });
+});
+
+describe('a form PowerShell cannot take from a hashtable', () => {
+    function formOf(fields: Extract<SnippetRequest['body'], { type: 'form' }>['fields']) {
+        return powershellCommandOf({
+            ...get,
+            method: 'POST',
+            headers: [],
+            body: { type: 'form', fields },
+        });
+    }
+
+    it('keeps every value of a name given twice beside a name that differs only in case', () => {
+        const code = formOf([
+            { name: 'id', value: '1', kind: 'text' },
+            { name: 'id', value: 'a.pdf', kind: 'file' },
+            { name: 'ID', value: '2', kind: 'text' },
+        ]);
+
+        expect(code).toContain("$form.Add('id', @('1', (Get-Item -LiteralPath 'a.pdf')))");
+        expect(code).toContain("$form.Add('ID', '2')");
+    });
+
+    /** Built by hand, a part is told only what `-Form` would have said of it. */
+    it('gives an untyped file the type of bytes and an untyped text none', () => {
+        const code = formOf([
+            { name: 'meta', value: '{}', kind: 'text', contentType: 'application/json' },
+            { name: 'note', value: 'hi', kind: 'text' },
+            { name: 'doc', value: 'a.bin', kind: 'file' },
+        ]);
+
+        expect(code).not.toContain('$part2.Headers.ContentType');
+        expect(code).toContain(
+            "$part3.Headers.ContentType = [System.Net.Http.Headers.MediaTypeHeaderValue]::Parse('application/octet-stream')",
         );
     });
 });

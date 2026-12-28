@@ -1,12 +1,13 @@
 import {
     type BodyMapping,
     degradation,
+    fileRowOf,
     formBodyOf,
     type FormRow,
     type InteropBodyField,
     type InteropRequestBody,
 } from '@mandor/interop-core';
-import { bodyFilePathSchema, type RequestBody, type RequestFormField } from '@mandor/schema';
+import type { RequestBody, RequestFormField } from '@mandor/schema';
 
 import { baseMime, isTextMime } from './text-mime.js';
 
@@ -17,8 +18,7 @@ const NONE: RequestBody = { type: 'none' };
 /**
  * The body a recorded request carried, as Mandor holds it. What has no body type of its own
  * enters as text and says so; bytes enter empty, and the one who saw them says so (the extras
- * of the operation). A file of a form is named by its file name alone and has to be copied to
- * the repo root, since the body reads files from there.
+ * of the operation). A file of a form enters as its field with no file, to be chosen in the app.
  */
 export function requestBodyOf(body: InteropRequestBody | undefined): BodyMapping {
     if (body === undefined) {
@@ -87,15 +87,7 @@ function form(fields: readonly InteropBodyField[]): BodyMapping {
 }
 
 function formRow(row: InteropBodyField): FormRow {
-    const kept =
-        row.contentType === undefined
-            ? []
-            : [
-                  degradation('fieldContentTypeNotKept', {
-                      contentType: row.contentType,
-                      key: row.key,
-                  }),
-              ];
+    const typed = row.contentType === undefined ? {} : { contentType: row.contentType };
 
     if (row.kind === 'text') {
         const field: RequestFormField = {
@@ -103,21 +95,11 @@ function formRow(row: InteropBodyField): FormRow {
             value: row.value,
             enabled: row.enabled,
             kind: 'text',
+            ...typed,
         };
 
-        return { field, degradations: kept };
+        return { field, degradations: [] };
     }
 
-    const name = row.value.replace(/^.*[\\/]/su, '');
-
-    if (!bodyFilePathSchema.safeParse(name).success) {
-        return {
-            degradations: [...kept, degradation('fileFieldNoName', { key: row.key })],
-        };
-    }
-
-    return {
-        field: { key: row.key, value: name, enabled: row.enabled, kind: 'file' },
-        degradations: [...kept, degradation('fileFieldToCopy', { name, key: row.key })],
-    };
+    return fileRowOf({ key: row.key, source: row.value, enabled: row.enabled, ...typed }, []);
 }

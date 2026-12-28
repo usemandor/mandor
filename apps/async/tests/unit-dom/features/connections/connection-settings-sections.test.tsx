@@ -143,6 +143,27 @@ describe('the sections of the settings dialog, one by one', () => {
         });
     });
 
+    it('the headers section takes a bulk text without the space after each colon', () => {
+        const onConnectionChange = vi.fn();
+
+        draw(
+            <SettingsHeadersSection
+                connection={connectionOf({ headers: [] })}
+                environment={ENVIRONMENT}
+                onConnectionChange={onConnectionChange}
+                onVariablesChange={() => undefined}
+            />,
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'Edición masiva' }));
+        fireEvent.change(screen.getByRole('textbox', { name: 'Edición masiva de pares' }), {
+            target: { value: 'X-Tenant: acme' },
+        });
+
+        expect(onConnectionChange).toHaveBeenCalledWith({
+            headers: [{ key: 'X-Tenant', value: 'acme', enabled: true }],
+        });
+    });
+
     it('the retry section shows the policy a default connection comes back by', () => {
         const connection = connectionOf({});
 

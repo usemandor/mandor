@@ -8,6 +8,8 @@ const OPTIONS = {
     id: { type: 'string' },
     env: { type: 'string' },
     var: { type: 'string', multiple: true },
+    file: { type: 'string', multiple: true },
+    'body-file': { type: 'string' },
     tags: { type: 'string', multiple: true },
     'exclude-tags': { type: 'string', multiple: true },
     bail: { type: 'boolean' },
@@ -29,6 +31,10 @@ export type RunOptions = {
     id: string | null;
     env: string | null;
     vars: string[];
+    /** `<field>=<path>` of the files of form fields, as written. */
+    files: string[];
+    /** The file of a binary body, as written. */
+    bodyFile: string | null;
     /** Run only the requests that wear one of these tags; empty runs them all. */
     tags: string[];
     /** Leave out the requests that wear one of these tags. */
@@ -74,6 +80,8 @@ export function runOptions(args: readonly string[]): RunOptions {
         id: textOf(values.id),
         env: textOf(values.env),
         vars: listOf(values.var),
+        files: listOf(values.file),
+        bodyFile: textOf(values['body-file']),
         tags: commaListOf(values.tags),
         excludeTags: commaListOf(values['exclude-tags']),
         bail: values.bail === true,

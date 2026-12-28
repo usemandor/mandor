@@ -162,8 +162,9 @@ export function guardedResolution(
 ): GuardedTemplates {
     const scope = variableScopeOf(guard.scope, guard.script);
     const written = wroteAny(guard.applied);
+    const asWritten = !written && Object.keys(guard.script).length === 0;
 
-    if (!written && Object.keys(guard.script).length === 0) {
+    if (asWritten && guard.scope.naming === undefined) {
         const resolved = resolveTemplates(templates, scope);
         const verdict: GuardVerdict = {
             sendOff: false,

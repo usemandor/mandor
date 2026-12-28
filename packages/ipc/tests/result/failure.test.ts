@@ -9,4 +9,9 @@ describe('failure', () => {
             error: { code: 'git-missing', message: 'no git on PATH' },
         });
     });
+
+    it('carries an answer only when there is one', () => {
+        expect(failure('ws-open-rejected', 'closed', 'HTTP 401').error.answer).toBe('HTTP 401');
+        expect(failure('ws-open-rejected', 'closed', undefined).error).not.toHaveProperty('answer');
+    });
 });

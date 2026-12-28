@@ -12,6 +12,7 @@ const rowSchema = z.object({
     value: z.union([z.string(), z.array(z.string())]).nullish(),
     enabled: flag,
     type: text,
+    contentType: text,
 });
 
 export type BruRow = z.output<typeof rowSchema>;

@@ -43,7 +43,6 @@ function reader(outcome: 'ok' | 'broken'): HopParts['reader'] {
                       sizes: { transferredBytes: 2, bodyBytes: 2, decoded: true },
                   })
                 : Promise.reject(new Error('the body was broken')),
-        abort: () => Promise.resolve(),
     };
 }
 
@@ -65,18 +64,51 @@ describe('settleHop', () => {
         expect(hop.closed()).toBe(true);
     });
 
-    it('aborts the reader, keeps the error and closes the dispatcher when the hop died', async () => {
+    it('throws what arrived with the error when the hop died past its head', async () => {
         const hop = agent();
         const handler = new RawResponseHandler();
 
+        handler.onResponseStart({ rawHeaders: [] }, 200, [], 'OK');
+
         await expect(
             settleHop(
-                { agent: hop, reader: reader('broken'), handler, phases: phases() },
+                { agent: hop, reader: reader('ok'), handler, phases: phases() },
                 request,
                 new Error('socket died'),
             ),
-        ).rejects.toThrow('socket died');
+        ).rejects.toMatchObject({
+            why: { message: 'socket died' },
+            response: { status: 200, sizes: { bodyBytes: 2 } },
+        });
         expect(hop.closed()).toBe(true);
+    });
+
+    it('keeps nothing of a hop that died after an interim head alone', async () => {
+        const handler = new RawResponseHandler();
+        const died = new Error('socket died');
+
+        handler.onResponseStart({ rawHeaders: [] }, 103, [], 'Early Hints');
+
+        await expect(
+            settleHop(
+                { agent: agent(), reader: reader('ok'), handler, phases: phases() },
+                request,
+                died,
+            ),
+        ).rejects.toBe(died);
+    });
+
+    it('keeps the failure of a body that could not be read', async () => {
+        const handler = new RawResponseHandler();
+
+        handler.onResponseStart({ rawHeaders: [] }, 200, [], 'OK');
+
+        await expect(
+            settleHop(
+                { agent: agent(), reader: reader('broken'), handler, phases: phases() },
+                request,
+            ),
+        ).rejects.toThrow('the body was broken');
     });
 
     it('fails when the response ended without a head', async () => {

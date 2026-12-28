@@ -27,6 +27,17 @@ describe('the names of the docs of a workspace', () => {
         await expect(docNames(root, 'w1')).resolves.toEqual(['guide.md']);
     });
 
+    it('are counted in folders too, once each', async () => {
+        const docs = join(root, 'workspaces', 'w1', 'docs');
+
+        await mkdir(join(docs, 'guias', 'api'), { recursive: true });
+        await writeFile(join(docs, 'guide.md'), '# Guide', 'utf8');
+        await writeFile(join(docs, 'guias', 'guide.md'), '# Guide', 'utf8');
+        await writeFile(join(docs, 'guias', 'api', 'auth.md'), '# Auth', 'utf8');
+
+        await expect(docNames(root, 'w1')).resolves.toEqual(['guide.md', 'auth.md']);
+    });
+
     it('are none before anyone writes a doc', async () => {
         await expect(docNames(root, 'w1')).resolves.toEqual([]);
     });

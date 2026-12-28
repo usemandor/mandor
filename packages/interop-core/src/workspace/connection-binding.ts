@@ -1,5 +1,7 @@
 import type { Connection, RequestLine } from '@mandor/schema';
 
+import { exactJsonText } from '../format/exact-json-text.js';
+import { exactParse } from '../format/exact-parse.js';
 import { isRecord } from '../ir/is-record.js';
 import { declaredSchemaOf } from './row-schema.js';
 
@@ -18,7 +20,7 @@ export function wsBindingOf(carriers: readonly Bound[]): Record<string, unknown>
         return {};
     }
 
-    const same = others.every((each) => JSON.stringify(each) === JSON.stringify(first));
+    const same = others.every((each) => exactJsonText(each) === exactJsonText(first));
 
     return same ? { bindings: { ws: { ...first, bindingVersion: '0.1.0' } } } : {};
 }
@@ -46,7 +48,7 @@ function objectOf(rows: readonly RequestLine[] = []): Record<string, unknown> | 
 }
 
 function propertyOf(row: RequestLine): Record<string, unknown> {
-    const declared: unknown = JSON.parse(declaredSchemaOf(row) ?? '{}');
+    const declared = exactParse(declaredSchemaOf(row) ?? '{}');
 
     return {
         type: 'string',

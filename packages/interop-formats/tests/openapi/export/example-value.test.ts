@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { bodyExample, exampleValue } from '../../../src/openapi/export/example-value.js';
+import { documentJsonOf } from '@mandor/interop-core';
+import {
+    bodyExample,
+    exampleValue,
+    typedExample,
+} from '../../../src/openapi/export/example-value.js';
 
 describe('the value an example travels as, read the other way', () => {
     it.each([['application/json'], ['application/x-www-form-urlencoded'], ['multipart/form-data']])(
@@ -19,10 +24,11 @@ describe('the value an example travels as, read the other way', () => {
         expect(exampleValue('sin json', 'application/json')).toBe('sin json');
     });
 
-    it('keeps as text the JSON with a number that would lose digits', () => {
-        const long = '{"id":9223372036854775807}';
+    it('holds the structure of a JSON whose numbers a double would change, its digits apart', () => {
+        const value = exampleValue('{"id":9223372036854775807,"e":1e400}', 'application/json');
 
-        expect(exampleValue(long, 'application/json')).toBe(long);
+        expect(value).toHaveProperty('id');
+        expect(documentJsonOf(value)).toBe('{\n  "id": 9223372036854775807,\n  "e": 1e400\n}\n');
     });
 
     it('keeps the plain text of every other content type as written', () => {
@@ -60,5 +66,22 @@ describe('the example of a form', () => {
         };
 
         expect(bodyExample(body, schema)).toEqual({ count: 2, sent: true, tags: [1, 2] });
+    });
+});
+
+describe('the example of a long number', () => {
+    it.each(['integer', 'number'])('is a number where the schema says %s', (type) => {
+        const example = typedExample('9223372036854775807', { type });
+
+        expect(documentJsonOf({ example })).toBe('{\n  "example": 9223372036854775807\n}\n');
+    });
+
+    it('is the number of each field of a form that asks for one', () => {
+        const form = bodyExample(
+            { value: '{"id":"9223372036854775807"}', contentType: 'multipart/form-data' },
+            { type: 'object', properties: { id: { type: 'integer' } } },
+        );
+
+        expect(documentJsonOf(form)).toBe('{\n  "id": 9223372036854775807\n}\n');
     });
 });

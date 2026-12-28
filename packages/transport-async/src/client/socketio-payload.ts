@@ -25,7 +25,12 @@ function asWritten(_key: string, value: unknown, { source }: { source: string })
  * not the string that spells it. Text that does not read as JSON leaves as the text it is:
  * nothing blocks the person, and a broken payload is a legitimate thing to send.
  */
-export function emittedPayload(data: string, send: AsyncClientSend): unknown {
+export function emittedPayload(data: string | Uint8Array, send: AsyncClientSend): unknown {
+    // Socket.IO tells bytes from a value by their class: a `Buffer` over them, not a copy.
+    if (typeof data !== 'string') {
+        return Buffer.from(data.buffer, data.byteOffset, data.byteLength);
+    }
+
     if (send.json !== true) {
         return data;
     }
@@ -41,11 +46,18 @@ export function emittedPayload(data: string, send: AsyncClientSend): unknown {
  * Whether an emission carries no argument: nothing written, or a JSON payload that is all space.
  * Spaces written as text are the text, and leave as they are.
  */
-export function emitsNothing(data: string, send: Pick<AsyncClientSend, 'json'>): boolean {
+export function emitsNothing(
+    data: string | Uint8Array,
+    send: Pick<AsyncClientSend, 'json'>,
+): boolean {
+    if (typeof data !== 'string') {
+        return data.length === 0;
+    }
+
     return (send.json === true ? data.trim() : data) === '';
 }
 
 /** The arguments of an emission: none for a blank message, the one payload for any other. */
-export function emittedArguments(data: string, send: AsyncClientSend): unknown[] {
+export function emittedArguments(data: string | Uint8Array, send: AsyncClientSend): unknown[] {
     return emitsNothing(data, send) ? [] : [emittedPayload(data, send)];
 }

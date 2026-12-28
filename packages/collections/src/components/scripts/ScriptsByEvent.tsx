@@ -72,7 +72,7 @@ export function ScriptsByEvent<Event extends ScriptEvent>(props: ScriptsByEventP
     const open = events.find((each) => each === remembered) ?? events[0];
 
     return (
-        <Tabs onValueChange={setOpen} orientation="fit" value={open}>
+        <Tabs name={STRIP} onValueChange={setOpen} orientation="fit" value={open}>
             <TabsStrip>
                 <TabsList label={labels(LIST_LABEL_OF[place.level])}>
                     {events.map((each) => {

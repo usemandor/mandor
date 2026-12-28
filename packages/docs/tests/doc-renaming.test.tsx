@@ -8,6 +8,7 @@ import { DocsSidebar } from '../src/components/sidebar/DocsSidebar.js';
 import { docsStore } from '../src/docs-store.js';
 
 import { AppProviders } from './support/app-providers.js';
+import { docNode } from './support/doc-tree.js';
 
 const README = 'mandor://local-apis/events/doc/readme.md';
 
@@ -20,12 +21,12 @@ async function renderList(): Promise<void> {
         { wrapper: AppProviders },
     );
 
-    await screen.findByRole('option', { name: 'readme' });
+    await screen.findByRole('treeitem', { name: 'readme' });
 }
 
 /** Row actions live behind a menu, so a test opens the one of the row it means. */
 function openRowMenu(name: string): void {
-    const row = screen.getByRole('option', { name });
+    const row = screen.getByRole('treeitem', { name });
 
     fireEvent.pointerDown(within(row).getByRole('button', { name: 'Row options' }), {
         button: 0,
@@ -48,10 +49,7 @@ beforeEach(() => {
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
     vi.spyOn(bridge.doc, 'list').mockResolvedValue(
-        success([
-            { name: 'k3m9x2q7a4bd.md', title: 'notas' },
-            { name: 'readme.md', title: 'readme' },
-        ]),
+        success([docNode('k3m9x2q7a4bd.md', 'notas'), docNode('readme.md', 'readme')]),
     );
 });
 
@@ -67,8 +65,8 @@ describe('the list of docs', () => {
     it('calls each doc by its title and never by the file it lives in', async () => {
         await renderList();
 
-        expect(screen.getByRole('option', { name: 'notas' })).toBeVisible();
-        expect(screen.queryByRole('option', { name: 'k3m9x2q7a4bd.md' })).toBeNull();
+        expect(screen.getByRole('treeitem', { name: 'notas' })).toBeVisible();
+        expect(screen.queryByRole('treeitem', { name: 'k3m9x2q7a4bd.md' })).toBeNull();
         expect(screen.queryByText('k3m9x2q7a4bd', { exact: false })).toBeNull();
     });
 });
@@ -105,21 +103,18 @@ describe('renaming a doc in place', () => {
         vi.spyOn(bridge.doc, 'read').mockResolvedValue(success('# Readme'));
 
         await renderList();
-        fireEvent.click(screen.getByRole('option', { name: 'readme' }));
+        fireEvent.click(screen.getByRole('treeitem', { name: 'readme' }));
 
         expect(selectTabs(shellStore.getState()).map((tab) => tab.resource)).toEqual([README]);
 
         vi.mocked(bridge.doc.list).mockResolvedValue(
-            success([
-                { name: 'k3m9x2q7a4bd.md', title: 'notas' },
-                { name: 'readme.md', title: 'Guía' },
-            ]),
+            success([docNode('k3m9x2q7a4bd.md', 'notas'), docNode('readme.md', 'Guía')]),
         );
         openRowMenu('readme');
         fireEvent.click(await screen.findByRole('menuitem', { name: 'Rename' }));
         type('Guía');
 
-        expect(await screen.findByRole('option', { name: 'Guía' })).toBeVisible();
+        expect(await screen.findByRole('treeitem', { name: 'Guía' })).toBeVisible();
         expect(selectTabs(shellStore.getState()).map((tab) => tab.resource)).toEqual([README]);
     });
 

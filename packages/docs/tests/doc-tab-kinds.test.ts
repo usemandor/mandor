@@ -2,13 +2,15 @@ import { translatorIn } from '@mandor/shell/testing/tab-kind';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
-    closeDocTab,
     docPreviewTitle,
     docTabTitle,
+    isDocListed,
     releaseDoc,
     subscribeDocTitles,
 } from '../src/doc-tab-kinds.js';
 import { docsStore } from '../src/docs-store.js';
+
+import { docNode } from './support/doc-tree.js';
 
 const README = 'mandor://local-apis/events/doc/k3m9x2q7a4bd.md';
 
@@ -17,8 +19,16 @@ afterEach(() => {
 });
 
 describe('what the shell asks of the tabs of a doc', () => {
+    it('holds the doc of a tab only while the list has it', () => {
+        expect(isDocListed(README)).toBe(false);
+
+        docsStore.getState().setTree([docNode('k3m9x2q7a4bd.md', 'Léeme')]);
+
+        expect(isDocListed(README)).toBe(true);
+    });
+
     it('names the tab after the title of the doc, and the preview after the same title', () => {
-        docsStore.getState().setDocs([{ name: 'k3m9x2q7a4bd.md', title: 'Léeme' }]);
+        docsStore.getState().setTree([docNode('k3m9x2q7a4bd.md', 'Léeme')]);
 
         expect(docTabTitle(README)).toBe('Léeme');
         expect(docPreviewTitle(README, translatorIn())).toContain('Léeme');
@@ -32,7 +42,7 @@ describe('what the shell asks of the tabs of a doc', () => {
     });
 
     it('goes back to naming nothing when the workspace changes', () => {
-        docsStore.getState().setDocs([{ name: 'k3m9x2q7a4bd.md', title: 'Léeme' }]);
+        docsStore.getState().setTree([docNode('k3m9x2q7a4bd.md', 'Léeme')]);
         docsStore.getState().forgetDocs();
 
         expect(docTabTitle(README)).toBeNull();
@@ -40,7 +50,7 @@ describe('what the shell asks of the tabs of a doc', () => {
 
     /** The last segment of the resource is a file, and no file is drawn. */
     it('calls nameless a doc the list that landed does not hold', () => {
-        docsStore.getState().setDocs([]);
+        docsStore.getState().setTree([]);
 
         expect(docTabTitle(README)).toBe('');
         expect(docPreviewTitle(README, translatorIn())).not.toContain('k3m9x2q7a4bd');
@@ -50,21 +60,18 @@ describe('what the shell asks of the tabs of a doc', () => {
         const changed = vi.fn();
         const stop = subscribeDocTitles(changed);
 
-        docsStore.getState().setDocs([{ name: 'k3m9x2q7a4bd.md', title: 'Léeme' }]);
+        docsStore.getState().setTree([docNode('k3m9x2q7a4bd.md', 'Léeme')]);
         stop();
-        docsStore.getState().setDocs([]);
+        docsStore.getState().setTree([]);
 
         expect(changed).toHaveBeenCalledTimes(1);
     });
 
-    it('lets go of how the tab showed the file and of the text, on the way out', () => {
+    it('lets go of the text on the way out', () => {
         docsStore.getState().setText(README, '# Readme\n');
-        docsStore.getState().setView('doc-1', { mode: 'write' });
 
-        closeDocTab('doc-1');
         releaseDoc('doc-1', README);
 
         expect(docsStore.getState().texts).toEqual({});
-        expect(docsStore.getState().views).toEqual({});
     });
 });

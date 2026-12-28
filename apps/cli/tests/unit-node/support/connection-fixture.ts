@@ -63,6 +63,7 @@ export const REPORT = z.object({
             timedOut: z.boolean().optional(),
             message: z.string().optional(),
             operationId: z.string().optional(),
+            contract: z.object({ message: z.string(), result: z.string() }).optional(),
         }),
     ),
     passed: z.boolean(),

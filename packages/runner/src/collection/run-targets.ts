@@ -41,9 +41,12 @@ function walked(nodes: readonly CollectionNode[], above: readonly string[]): Wal
     });
 }
 
+/** The target that is the whole workspace: every collection is under it. */
+const WHOLE = '';
+
 /** Whether a path is the target or below it; a sibling whose name starts the same is not. */
 export function underTarget(path: string, target: string): boolean {
-    return path === target || path.startsWith(`${target}/`);
+    return target === WHOLE || path === target || path.startsWith(`${target}/`);
 }
 
 /** Whether a request with `tags` is one the filter keeps. */
@@ -54,7 +57,8 @@ export function keptBy(filter: TagFilter, tags: readonly string[]): boolean {
 }
 
 /**
- * The requests a run sends when pointed at a collection, a folder or one request: those under it
+ * The requests a run sends when pointed at a workspace (`''`), a collection, a folder or one
+ * request: those under it
  * that the tags keep, in the order the tree shows them. An item of another kind is not sent.
  */
 export function runTargets(
@@ -65,7 +69,7 @@ export function runTargets(
     const all = walked(nodes, []);
 
     return {
-        found: all.some(({ id }) => id === target),
+        found: target === WHOLE || all.some(({ id }) => id === target),
         targets: all
             .filter((node) => node.request && underTarget(node.id, target))
             .filter((node) => keptBy(tags, node.tags))

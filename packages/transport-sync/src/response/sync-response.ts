@@ -25,6 +25,8 @@ export type SyncResponse = {
      * Absent when nothing was held.
      */
     heldAt?: string;
+    /** Where the 3xx of the answer led that is no http(s) destination, and so was not followed. */
+    redirectNotFollowed?: string;
     /** Absent when the connection could not be seen, as through a proxy tunnel. */
     network?: SyncNetwork;
 };

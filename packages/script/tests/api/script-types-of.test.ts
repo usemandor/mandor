@@ -68,6 +68,16 @@ const params = new URLSearchParams('a=1');
 console.log(params.get('a'), atob(btoa('x')), [...params.keys()]);
 const response = await mandor.sendRequest({ url: 'https://example.com', headers: { a: 1 } });
 mandor.variables.set('status', response.status);
+const signature = mandor.crypto.hmac('sha256', '{{secret}}', 'x').base64;
+const url = new URL('/a', 'https://example.com');
+url.searchParams.append('sig', signature);
+const bytes = new TextEncoder().encode(new TextDecoder().decode(crypto.getRandomValues(new Uint8Array(4))));
+const key = await crypto.subtle.importKey('raw', bytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+const signed = await crypto.subtle.sign('HMAC', key, bytes);
+const every = setInterval((value) => value, 1, 2);
+setTimeout(() => clearInterval(every), 1);
+queueMicrotask(() => clearTimeout(1));
+console.log(structuredClone({ a: 1 }).a.toFixed(), signed.byteLength, crypto.randomUUID(), URL.canParse('x'), url.href);
 `,
     onResponse: `
 const response = await mandor.sendRequest({ url: 'https://example.com' });

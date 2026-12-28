@@ -13,6 +13,8 @@ const CLASH: ConflictSummary = {
     name: 'Get users',
     sections: ['method'],
     source: 'merge',
+    place: {},
+    open: 1,
 };
 
 beforeEach(() => {
@@ -32,7 +34,7 @@ describe('the clashes listed with the origins (ConflictList)', () => {
         expect(screen.queryByRole('region', { name: 'Changes waiting for an answer' })).toBeNull();
     });
 
-    it('lists each clash with a way to its tab, and the way opens it', () => {
+    it('lists each clash with a way to the page, opened on it', () => {
         render(<ConflictList conflicts={[CLASH]} />, { wrapper: Wrapper });
 
         const list = screen.getByRole('region', { name: 'Changes waiting for an answer' });
@@ -42,9 +44,8 @@ describe('the clashes listed with the origins (ConflictList)', () => {
 
         fireEvent.click(within(list).getByRole('button', { name: 'Resolve' }));
 
-        expect(selectTabs(shellStore.getState()).map((tab) => tab.id)).toEqual([
-            `conflict:${CLASH.id}`,
-        ]);
+        expect(selectTabs(shellStore.getState()).map((tab) => tab.id)).toEqual(['conflicts']);
+        expect(shellStore.getState().shownConflict).toBe(CLASH.id);
     });
 
     it('calls a clash whose file carries no name an unnamed file', () => {

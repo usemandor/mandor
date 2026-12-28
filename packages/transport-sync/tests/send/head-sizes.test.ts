@@ -37,6 +37,13 @@ describe('headSizesOf', () => {
         expect(sizes.requestBodyBytes).toBe(7);
     });
 
+    it('counts a request header value one byte a character, as it is written', () => {
+        const sizes = headSizesOf(request({ headers: [['x', 'Ã±']] }), head);
+
+        // "x: Ã±\r\n" is 7 bytes on the wire: the two bytes of one ñ.
+        expect(sizes.requestHeaderBytes).toBe(25 + 14 + 7 + 2);
+    });
+
     it('counts multibyte header values by their utf-8 bytes', () => {
         const sizes = headSizesOf(request(), { ...head, headers: [['x', 'ñ']] });
 

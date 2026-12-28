@@ -83,6 +83,13 @@ describe('resolveText', () => {
         expect(result).toEqual({ text: '{{token}}', used: [], missing: [] });
     });
 
+    /** `C:\\{{host}}` is how JSON writes a backslash before a variable. */
+    it('resolves a placeholder after an even run of backslashes, which stay as written', () => {
+        const json = '{"ruta": "C:\\\\{{host}}"}';
+
+        expect(resolveText(json, scope).text).toBe(json.replace('{{host}}', 'env.example.com'));
+    });
+
     it('does not resolve a placeholder with spaces inside the braces', () => {
         const result = resolveText('{{ host }}', scope);
 

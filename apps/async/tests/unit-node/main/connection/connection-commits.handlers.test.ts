@@ -4,6 +4,7 @@ import { promisify } from 'node:util';
 
 import { flushAllCommits } from '@mandor/host';
 import { closeRepo, openRepo, silentReporting, spyIpc, type IpcSpy } from '@mandor/host/testing';
+import { turnOver } from '@mandor/store-fs';
 import { CHANNELS, type Result } from '@mandor/ipc';
 import type { Connection } from '@mandor/schema';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -23,7 +24,10 @@ let ipc: IpcSpy;
 let dispose: () => void;
 let root: string;
 
+/** A change of shape is answered before its commit: a look at the history waits for its turns. */
 async function git(args: string[]): Promise<string[]> {
+    await turnOver(root);
+
     const { stdout } = await exec('git', args, { cwd: root });
 
     return stdout.split('\n').filter((line) => line !== '');

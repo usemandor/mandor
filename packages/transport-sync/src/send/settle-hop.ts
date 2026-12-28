@@ -1,5 +1,6 @@
 import { errors, type Dispatcher } from 'undici';
 
+import { CutResponseError } from './cut-response-error.js';
 import { responseOf, type AnsweredRequest } from './hop-response.js';
 import type { RawResponseHandler } from './response-handler.js';
 import type { BodyReader } from '../body/read-body.js';
@@ -9,7 +10,7 @@ import type { SyncResponse } from '../response/sync-response.js';
 /** The live pieces of one dispatch: what reads the body, what read the head, what carries the timings. */
 export type HopParts = {
     agent: Pick<Dispatcher, 'close'>;
-    reader: Pick<BodyReader, 'abort' | 'finish'> | undefined;
+    reader: Pick<BodyReader, 'finish'> | undefined;
     handler: RawResponseHandler;
     phases: ConnectionPhases;
 };
@@ -20,30 +21,33 @@ export type HopOutcome = {
 };
 
 /**
- * Ends one dispatch: drains or discards the body, closes the dispatcher either way, and answers
- * with the response of the hop or re-raises the error that killed it. The reader never outlives
- * its dispatcher: a body left open by an error is aborted before the promise settles.
+ * Ends one dispatch: reads what is left of the body, closes the dispatcher either way, and answers
+ * with the response of the hop. One that failed once its head had arrived throws a
+ * `CutResponseError` with what there is of the response; before that, the error alone.
  */
 export async function settleHop(
     parts: HopParts,
     request: AnsweredRequest,
     error?: Error,
 ): Promise<HopOutcome> {
-    const { agent, handler, phases } = parts;
+    const { agent, reader, handler, phases } = parts;
 
     try {
-        if (error !== undefined) {
-            await parts.reader?.abort();
-            throw error;
-        }
-
-        const body = await parts.reader?.finish();
+        // An interim head, a 100 or a 103, is no response: nothing of it is kept.
+        const body = handler.head.status < 200 ? undefined : await reader?.finish();
+        const failed = error ?? body?.failure;
 
         if (body === undefined) {
-            throw new Error('the response ended without a head');
+            throw failed ?? new Error('the response ended without a head');
         }
 
-        return { response: responseOf(handler, phases, body, request), phases };
+        const response = responseOf(handler, phases, body, request);
+
+        if (failed !== undefined) {
+            throw new CutResponseError(failed, response);
+        }
+
+        return { response, phases };
     } finally {
         await agent.close().catch(unlessDestroyed);
     }

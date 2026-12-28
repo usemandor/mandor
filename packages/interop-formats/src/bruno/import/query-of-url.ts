@@ -1,3 +1,4 @@
+import { writtenPairOf } from '@mandor/interop-core';
 import { encodeQueryPairTemplate, readQueryText } from '@mandor/schema';
 
 import type { BrunoRow, BrunoSettings } from '../document/bruno-tree.js';
@@ -5,14 +6,9 @@ import type { BrunoRow, BrunoSettings } from '../document/bruno-tree.js';
 export type UrlQuery = { url: string; rows: BrunoRow[] };
 
 function pairOf(part: string): BrunoRow {
-    const cut = part.indexOf('=');
+    const { key, value, bare } = writtenPairOf(part);
 
-    return {
-        name: cut < 0 ? part : part.slice(0, cut),
-        value: cut < 0 ? '' : part.slice(cut + 1),
-        description: '',
-        disabled: false,
-    };
+    return { name: key, value, description: '', disabled: false, ...(bare ? { bare } : {}) };
 }
 
 type Matches = (row: BrunoRow, pair: BrunoRow) => boolean;
@@ -37,9 +33,12 @@ function says(row: BrunoRow, pair: BrunoRow): boolean {
 
 /** The listed row as Bruno sends it: spelled as the url, unless its own text sends those bytes. */
 function asInUrl(row: BrunoRow, pair: BrunoRow): BrunoRow {
-    const same = encodeQueryPairTemplate(row.name, row.value) === `${pair.name}=${pair.value}`;
+    const bare = pair.bare === true;
+    const sent = encodeQueryPairTemplate(row.name, bare && row.value === '' ? null : row.value);
+    const same = sent === (bare ? pair.name : `${pair.name}=${pair.value}`);
+    const spelled = same ? row : { ...row, name: pair.name, value: pair.value };
 
-    return same ? row : { ...row, name: pair.name, value: pair.value };
+    return bare ? { ...spelled, bare } : spelled;
 }
 
 /** Whether `pair` found a row nobody had taken, and took it. */

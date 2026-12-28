@@ -1,14 +1,15 @@
-import { isRecord } from '@mandor/interop-core';
-
 import {
     mapSubschemas,
     referencesOf,
     type Schema,
     withReferences,
-} from '../document/schema-walk.js';
+    COMPONENTS,
+    freeName,
+    isRecord,
+} from '@mandor/interop-core';
+
 import { signatures } from './model-signatures.js';
 import { hasAddress, labelOf, modelTitle, titleName } from './model-titles.js';
-import { COMPONENTS, freeName } from './schema-components.js';
 import { mapSchemaSlots, type MapSlot, type Paths } from './schema-slots.js';
 
 type Signature = (node: unknown) => number;

@@ -28,6 +28,15 @@ export function settingsBesideOf(connection: Connection): BesideSettings {
     };
 }
 
+/** Whether an entry of the handshake auth, switched on or off, holds a value of its own. */
+export function holdsHandshakeValue(options: SocketIo): boolean {
+    const { auth = {}, disabledAuth = {} } = options ?? {};
+
+    return [...Object.values(auth), ...Object.values(disabledAuth)].some(
+        (value) => value !== '' && !REFERENCE.test(value),
+    );
+}
+
 /** The handshake auth goes by the names of its entries: of a value, only the variable it names. */
 function socketioBesideOf(options: SocketIo): SocketIo {
     if (options === undefined || Object.keys(options).length === 0) {

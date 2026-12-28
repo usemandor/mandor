@@ -1,4 +1,4 @@
-import { ROOT_GROUP_ID, success } from '@mandor/ipc';
+import { failure, ROOT_GROUP_ID, success } from '@mandor/ipc';
 import type { FakeBridge } from '@mandor/ipc/testing';
 import { selectTabs, shellStore } from '@mandor/shell';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -102,6 +102,28 @@ describe('one entry of the collection', () => {
         // The section reads the collection: what the store holds is what the row draws.
         rerender({ ...ECHO, name: 'Echo bis' });
         expect(screen.getByRole('option', { name: 'Echo bis' })).toBeVisible();
+    });
+
+    it('takes the old name back when refused, and hands the typed one in the notice', async () => {
+        const notify = vi.fn();
+
+        vi.spyOn(fakeBridge.connection, 'update').mockResolvedValue(failure('fs-write', 'no'));
+        render(<ConnectionRow connection={ECHO} scope={SCOPE} />, {
+            wrapper: ({ children }) => <AppProviders onNotify={notify}>{children}</AppProviders>,
+        });
+        openRowMenu();
+        fireEvent.click(await screen.findByRole('menuitem', { name: 'Rename' }));
+
+        const field = screen.getByRole('textbox', { name: 'Connection name' });
+
+        field.textContent = 'Echo bis';
+        fireEvent.input(field);
+        fireEvent.keyDown(field, { key: 'Enter' });
+
+        await waitFor(() => {
+            expect(notify).toHaveBeenCalledWith(expect.objectContaining({ detail: 'Echo bis' }));
+        });
+        expect(connectionsStore.getState().connections[0]?.name).toBe('Echo');
     });
 
     /** An empty name is no name: the row keeps the field open instead of going blank. */

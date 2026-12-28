@@ -5,6 +5,7 @@ import { commitAll } from '@mandor/git';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StoredOrigin } from '@mandor/store-fs';
 
+import { onHistoryMoved } from '../../src/repo/commit-events.js';
 import { scheduleCommit } from '../../src/repo/commit-scheduler.js';
 import { syncStep, type SyncStepDeps } from '../../src/sync/sync-step.js';
 import { bareLog, type BareOrigin } from '../support/bare-origin.js';
@@ -146,6 +147,21 @@ describe('one step of the synchronization of an origin', () => {
 
         await expect(syncStep(mine, deps)).resolves.toBe('conflict');
         expect(await bareLog(bare)).toEqual(before);
+    });
+
+    it('says the history moved when something was sent or brought, and not otherwise', async () => {
+        const moved: string[] = [];
+        const stop = onHistoryMoved((root) => moved.push(root));
+
+        await syncStep(mine, depsOf());
+        expect(moved).toEqual([]);
+
+        await commit(yours, 'b.txt', 'b\n');
+        await syncStep({ ...mine, root: yours }, depsOf());
+        await syncStep(mine, depsOf());
+        stop();
+
+        expect(moved).toEqual([yours, mine.root]);
     });
 
     it('throws what git refused, for the loop to decide when to try again', async () => {

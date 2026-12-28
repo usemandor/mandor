@@ -41,7 +41,9 @@ export function ItemTab() {
 
     return (
         <div className="flex h-full min-h-0 flex-1 flex-col" data-part="item-tab">
-            <ItemProvider value={{ resource, saved: item.mark }}>{leaf.body}</ItemProvider>
+            <ItemProvider value={{ direction: item.direction, resource, saved: item.mark }}>
+                {leaf.body}
+            </ItemProvider>
         </div>
     );
 }

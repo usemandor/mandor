@@ -6,6 +6,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 import { mandorPlugin } from './tools/eslint-rules/mandor-plugin.js';
+import { RESTRICTED_SYNTAX } from './tools/eslint-rules/restricted-syntax.js';
 import { workspacePackages } from './tools/workspace/workspace-packages.mjs';
 
 /** A ceiling on the code of a file, comments and blank lines left out of the count. */
@@ -81,32 +82,7 @@ const houseRules = {
             ],
         },
     ],
-    'no-restricted-syntax': [
-        'error',
-        {
-            selector: 'ExportDefaultDeclaration',
-            message:
-                'Named exports only: a default export hides the symbol name from the importer.',
-        },
-        {
-            // A type that holds a function drawing a node hides the tree: whoever reads the
-            // declaration cannot see what is drawn, only that something will be. The part is a
-            // child of the component that declares it, and reads its context through a hook.
-            selector:
-                ':matches(TSFunctionType, TSMethodSignature) > TSTypeAnnotation > TSTypeReference[typeName.name=/^(ReactNode|ReactElement)$/]',
-            message:
-                'What is drawn is declared as a child, not as a function that draws: write the part in the tree and read its context with a hook.',
-        },
-        {
-            // A function of the module is declared as one: it reads as a function, is there
-            // before the line that uses it, and names itself in a stack trace. An arrow stays for
-            // a value typed by what it must be (`const handler: Handler = …`) and for callbacks.
-            selector:
-                ':matches(Program, ExportNamedDeclaration) > VariableDeclaration[kind="const"] > VariableDeclarator:not([id.typeAnnotation]) > ArrowFunctionExpression.init',
-            message:
-                'A function of the module is a function declaration: write `function name(…)`, not `const name = (…) =>`.',
-        },
-    ],
+    'no-restricted-syntax': ['error', ...RESTRICTED_SYNTAX],
 };
 
 // eslint-config-prettier also resets two rules that only fight Prettier under options not used

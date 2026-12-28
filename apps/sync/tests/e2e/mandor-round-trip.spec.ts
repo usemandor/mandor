@@ -21,7 +21,7 @@ const HOLDS = [
     'environments/Producción.yaml',
     'environments/Pruebas.yaml',
     'docs/Léeme de la tienda.md',
-    'docs/guia-de-uso.md',
+    'docs/Guías/guia-de-uso.md',
     'graphql-schemas/Tienda.yaml',
     'graphql-schemas/Tienda.graphql',
 ];

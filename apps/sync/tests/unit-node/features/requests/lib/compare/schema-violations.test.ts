@@ -8,6 +8,15 @@ const SCHEMA = JSON.stringify({
     type: 'object',
 });
 
+/** A loop through a `$id` read against another is not seen before the checker runs out of stack. */
+const NEVER_ENDS = JSON.stringify({
+    $ref: 'https://example.com/dir/a',
+    $defs: {
+        a: { $id: 'https://example.com/dir/a', $ref: 'b' },
+        b: { $id: 'https://example.com/dir/b', $ref: 'a' },
+    },
+});
+
 describe('the rules an answer breaks under its schema (schemaViolations)', () => {
     it('breaks nothing without a schema, nor without a body', () => {
         expect(schemaViolations(undefined, '{"a":1}')).toEqual([]);
@@ -40,6 +49,13 @@ describe('the rules an answer breaks under its schema (schemaViolations)', () =>
         expect(schemaViolations(SCHEMA, '{"ok":true}')).toEqual([
             expect.objectContaining({ keyword: 'required', path: '' }),
         ]);
+    });
+
+    it('answers that nothing was checked when the schema could not be applied', () => {
+        expect(schemaViolations(NEVER_ENDS, '{}')).toBeNull();
+        expect(
+            schemaViolations('{"type":"array"}', `${'['.repeat(101)}${']'.repeat(101)}`),
+        ).toBeNull();
     });
 
     it('answers why a schema cannot be read, and checks against nothing', () => {

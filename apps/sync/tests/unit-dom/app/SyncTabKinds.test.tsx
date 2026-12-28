@@ -18,7 +18,7 @@ describe('the sync tab kinds', () => {
         unregister = render(<SyncTabKinds />, { wrapper: AppProviders }).unmount;
 
         expect(tabKind('doc')).toBeDefined();
-        expect(tabKind('conflict')).toBeDefined();
+        expect(tabKind('conflicts')).toBeDefined();
         expect(tabKind('settings')).toBeUndefined();
         expect(tabKind('environment')).toBeUndefined();
         expect(windowSurface('settings')).toBeDefined();

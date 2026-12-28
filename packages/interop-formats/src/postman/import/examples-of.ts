@@ -7,7 +7,7 @@ import {
 } from '@mandor/schema';
 
 import { requestBodyOf } from './request-body-of.js';
-import { requestLinesOf } from './request-lines-of.js';
+import { requestLinesOf, withRawType } from './request-lines-of.js';
 
 type ExampleMapping = { example: RequestExample<SendableBody>; degradations: Degradation[] };
 
@@ -20,9 +20,11 @@ function exampleOf(
     }
 
     const body = requestBodyOf(sentWith.requestBody);
+    const lines = requestLinesOf(sentWith.parameters);
     const request = exampleOverrides(parent, {
         ...parent,
-        ...requestLinesOf(sentWith.parameters),
+        ...lines,
+        headers: withRawType(lines.headers, sentWith.requestBody),
         body: body.body,
         auth: sentWith.auth ?? parent.auth,
         description: sentWith.description ?? parent.description,

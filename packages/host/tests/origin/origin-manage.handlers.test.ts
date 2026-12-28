@@ -6,7 +6,14 @@ import { initRepo as initGitRepo } from '@mandor/git';
 import { CHANNELS, type OriginCheck, type Result } from '@mandor/ipc';
 import type { Origin } from '@mandor/schema';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { inTurn, rememberOrigin, turnsAsked, type StoredOrigin } from '@mandor/store-fs';
+import {
+    inTurn,
+    rememberOrigin,
+    turnsAsked,
+    type StoredOrigin,
+    readActiveOrigin,
+    writeActiveOrigin,
+} from '@mandor/store-fs';
 
 import { activeOriginRoot, setActiveOrigin } from '../../src/origin/active-origin.js';
 import { openOriginRuntime } from '../../src/origin/origin-runtime.js';
@@ -129,6 +136,16 @@ describe('removing an origin from the renderer', () => {
 
         expect(scriptVariables.values(gone)).toEqual({});
         expect(scriptVariables.values(kept)).toEqual({ token: 'tk' });
+    });
+
+    it('forgets it as the origin to start in', async () => {
+        const stored = teamOrigin('https://github.com/org/team.git');
+
+        await rememberOrigin(fixture.userData, stored);
+        await writeActiveOrigin(fixture.userData, 'team');
+        await expect(remove({ id: 'team' })).resolves.toEqual({ ok: true, value: {} });
+
+        expect(await readActiveOrigin(fixture.userData)).toBeNull();
     });
 
     it('leaves the origin first when the window is working in it', async () => {

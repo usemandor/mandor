@@ -54,6 +54,8 @@ export type WorkspaceDoc = {
     text: string;
     /** The text without its front matter: what a person reads. */
     body: string;
+    /** The titles of the folders it is in, outermost first; absent at the top. */
+    folder?: readonly string[] | undefined;
 };
 
 /**

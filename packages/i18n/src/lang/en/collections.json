@@ -1,5 +1,4 @@
 {
-    "conflictMark": "Conflict",
     "delete": "Delete",
     "deleteBody": "\"{{name}}\" and everything inside it leave the workspace. Tabs looking at it stay open, pointing at nothing.",
     "deleteCancel": "Cancel",
@@ -24,13 +23,11 @@
     "itemActions": "More actions",
     "newCollection": "New collection",
     "newFolder": "New folder",
-    "newItem": "New item",
     "openBeside": "Open to the side",
     "openExample": "Open",
     "reading": "Reading collections",
     "rename": "Rename",
     "renameField": "New name",
-    "resolveConflict": "Resolve conflict",
     "rowOptions": "Row options",
     "script": {
         "editor": "Script",
@@ -39,7 +36,22 @@
                 "log": "Writes a line to the Console.",
                 "info": "Writes an informational line to the Console.",
                 "warn": "Writes a warning to the Console.",
-                "error": "Writes an error to the Console."
+                "error": "Writes an error to the Console.",
+                "debug": "Writes a line to the Console, as log does.",
+                "dirxml": "Writes a line to the Console, as log does.",
+                "dir": "Writes one value to the Console.",
+                "trace": "Writes a line to the Console that starts with Trace.",
+                "assert": "Writes an error when the condition does not hold. The script goes on.",
+                "table": "Writes a list or an object as a table of text.",
+                "group": "Indents the lines that follow, until groupEnd.",
+                "groupCollapsed": "Indents the lines that follow, as group does.",
+                "groupEnd": "Ends the last group.",
+                "count": "Writes how many times it was called with this label.",
+                "countReset": "Starts a count again.",
+                "time": "Starts a timer.",
+                "timeLog": "Writes how long a timer has run.",
+                "timeEnd": "Writes how long a timer ran and ends it.",
+                "clear": "Does nothing: the Console keeps what was written."
             },
             "atob": "Decodes a base64 text.",
             "btoa": "Encodes a text as base64.",
@@ -50,7 +62,7 @@
                 "has": "Whether the variable exists.",
                 "replaceIn": "Resolves the variables of a text. A secret stays as text."
             },
-            "test": "Declares a test: it passes if its function does not throw.",
+            "test": "Declares a test: it passes if its function does not throw. A function that takes done passes when it calls done().",
             "expect": "Asserts something about a value inside a test.",
             "request": {
                 "url": "The URL of the request. Writable before it is sent.",
@@ -60,13 +72,17 @@
                     "get": "The value of a request header.",
                     "has": "Whether the request carries the header.",
                     "set": "Sets or changes a request header.",
-                    "delete": "Removes a request header."
+                    "delete": "Removes a request header.",
+                    "forEach": "Calls a function with each header: its value and its name.",
+                    "toObject": "The request headers as an object. A name that repeats holds the list of its values."
                 },
                 "query": {
                     "get": "The value of a query parameter.",
                     "has": "Whether the query carries the parameter.",
                     "set": "Sets or changes a query parameter.",
-                    "delete": "Removes a query parameter."
+                    "delete": "Removes a query parameter.",
+                    "forEach": "Calls a function with each query parameter: its value and its name.",
+                    "toObject": "The query parameters as an object. A name that repeats holds the list of its values."
                 }
             },
             "response": {
@@ -76,7 +92,9 @@
                 "json": "The body of the response read as JSON.",
                 "headers": {
                     "get": "The value of a response header.",
-                    "has": "Whether the response carries the header."
+                    "has": "Whether the response carries the header.",
+                    "forEach": "Calls a function with each header of the response: its value and its name.",
+                    "toObject": "The response headers as an object. A name that repeats holds the list of its values."
                 },
                 "to": "Assertions about the response, in the words of Postman: status, header, body…"
             },
@@ -90,7 +108,28 @@
             "socket": {
                 "send": "Sends a message through the connection."
             },
-            "sendRequest": "Sends another request and waits for its response. Its variables are not resolved and it follows no redirects."
+            "sendRequest": "Sends another request and waits for its response. Its variables are not resolved and it follows no redirects.",
+            "crypto": {
+                "hash": "The digest of a text or bytes. A secret written as its name in double braces is filled in out of reach of the script.",
+                "hmac": "Signs a text or bytes with a key. A secret written as its name in double braces is filled in out of reach of the script.",
+                "randomUUID": "A new random UUID.",
+                "getRandomValues": "Fills an array of integers with random values.",
+                "subtle": {
+                    "digest": "The SHA digest of the bytes.",
+                    "importKey": "An HMAC key out of its bytes.",
+                    "sign": "Signs the bytes with an HMAC key.",
+                    "verify": "Whether the signature is the one of the bytes."
+                }
+            },
+            "URL": "Reads or builds a URL.",
+            "TextEncoder": "Turns a text into UTF-8 bytes.",
+            "TextDecoder": "Turns UTF-8 bytes into a text.",
+            "setTimeout": "Calls a function after a wait. The wait counts against the time of the script.",
+            "clearTimeout": "Cancels a setTimeout.",
+            "setInterval": "Calls a function again and again until it is cleared or the script runs out of time.",
+            "clearInterval": "Cancels a setInterval.",
+            "queueMicrotask": "Calls a function once the code that runs now ends.",
+            "structuredClone": "A deep copy of a value."
         },
         "param": {
             "console": {
@@ -105,6 +144,48 @@
                 },
                 "error": {
                     "values": "Values to write, separated by a space."
+                },
+                "debug": {
+                    "values": "Values to write, separated by a space."
+                },
+                "dirxml": {
+                    "values": "Values to write, separated by a space."
+                },
+                "dir": {
+                    "value": "Value to write."
+                },
+                "trace": {
+                    "values": "Values to write, separated by a space."
+                },
+                "assert": {
+                    "condition": "What should hold.",
+                    "values": "Values to write when it does not."
+                },
+                "table": {
+                    "data": "List or object with the rows.",
+                    "columns": "Columns to show; all of them when not given."
+                },
+                "group": {
+                    "label": "Title of the group."
+                },
+                "groupCollapsed": {
+                    "label": "Title of the group."
+                },
+                "count": {
+                    "label": "Name of the count."
+                },
+                "countReset": {
+                    "label": "Name of the count."
+                },
+                "time": {
+                    "label": "Name of the timer."
+                },
+                "timeLog": {
+                    "label": "Name of the timer.",
+                    "values": "Values to write after the time."
+                },
+                "timeEnd": {
+                    "label": "Name of the timer."
                 }
             },
             "atob": {
@@ -136,7 +217,8 @@
                 "body": "Function of the test; it can be async."
             },
             "expect": {
-                "actual": "Value the assertion is about."
+                "actual": "Value the assertion is about.",
+                "message": "Text put before the error."
             },
             "request": {
                 "headers": {
@@ -152,6 +234,9 @@
                     },
                     "delete": {
                         "name": "Name of the header."
+                    },
+                    "forEach": {
+                        "body": "Function called for each one."
                     }
                 },
                 "query": {
@@ -167,6 +252,9 @@
                     },
                     "delete": {
                         "name": "Name of the parameter."
+                    },
+                    "forEach": {
+                        "body": "Function called for each one."
                     }
                 }
             },
@@ -177,6 +265,9 @@
                     },
                     "has": {
                         "name": "Name of the header."
+                    },
+                    "forEach": {
+                        "body": "Function called for each one."
                     }
                 }
             },
@@ -186,59 +277,212 @@
                 }
             },
             "sendRequest": {
-                "options": "URL, method, headers and body of the request."
+                "options": "URL, method, headers and body of the request.",
+                "callback": "Called with the error and the response, as in Postman."
+            },
+            "crypto": {
+                "hash": {
+                    "algorithm": "md5, sha1, sha256, sha384 or sha512.",
+                    "data": "Text, bytes or a digest."
+                },
+                "hmac": {
+                    "algorithm": "md5, sha1, sha256, sha384 or sha512.",
+                    "key": "Text, bytes or a digest.",
+                    "data": "Text, bytes or a digest."
+                },
+                "getRandomValues": {
+                    "array": "Array of integers to fill."
+                },
+                "subtle": {
+                    "digest": {
+                        "algorithm": "SHA-1, SHA-256, SHA-384 or SHA-512.",
+                        "data": "Bytes to digest."
+                    },
+                    "importKey": {
+                        "format": "Always raw.",
+                        "keyData": "Bytes of the key.",
+                        "algorithm": "HMAC with its hash.",
+                        "extractable": "Whether the key can be taken out.",
+                        "usages": "sign, verify or both."
+                    },
+                    "sign": {
+                        "algorithm": "HMAC.",
+                        "key": "Key of importKey.",
+                        "data": "Bytes to sign."
+                    },
+                    "verify": {
+                        "algorithm": "HMAC.",
+                        "key": "Key of importKey.",
+                        "signature": "Signature to check.",
+                        "data": "Bytes that were signed."
+                    }
+                }
+            },
+            "URL": {
+                "url": "Text of the URL.",
+                "base": "URL a relative one starts from."
+            },
+            "TextDecoder": {
+                "label": "Encoding: only UTF-8.",
+                "options": "How bytes that are no UTF-8 are read."
+            },
+            "setTimeout": {
+                "callback": "Function to call.",
+                "delay": "Milliseconds to wait.",
+                "values": "Values the function takes."
+            },
+            "clearTimeout": {
+                "id": "What setTimeout gave back."
+            },
+            "setInterval": {
+                "callback": "Function to call.",
+                "delay": "Milliseconds between calls.",
+                "values": "Values the function takes."
+            },
+            "clearInterval": {
+                "id": "What setInterval gave back."
+            },
+            "queueMicrotask": {
+                "callback": "Function to call."
+            },
+            "structuredClone": {
+                "value": "Value to copy."
             }
         },
         "assertion": {
             "not": "Negates what follows.",
             "chain": "Only reads well: it does not change the assertion.",
+            "deep": "What follows compares objects and lists by their content.",
+            "nested": "What follows reads a property by its path: a.b[0].c.",
+            "own": "What follows looks only at own properties.",
+            "ordered": "members must also come in that order.",
+            "any": "keys asks for at least one of them.",
+            "all": "keys asks for every one of them.",
+            "itself": "respondTo looks at the value itself, not at its prototype.",
             "equal": "Equal with ===.",
             "eql": "Deeply equal: objects and lists by their content.",
             "include": "Contains the text, the list item or the pairs of the object.",
-            "match": "The text matches the regular expression.",
             "a": "Is of that type: string, number, object, array, null…",
-            "an": "Is of that type: string, number, object, array, null…",
-            "property": "Has the property and, if given, with that value.",
-            "lengthOf": "Has that length.",
-            "above": "Is a greater number.",
-            "below": "Is a smaller number.",
+            "lengthOf": "Has that length, or that size for a Map or a Set; read, asserts on the length: length.above(2).",
+            "match": "The text matches the regular expression.",
+            "string": "The text contains that text.",
+            "property": "Has the property and, if given, with that value; what follows is about its value.",
+            "ownProperty": "Has that own property and, if given, with that value.",
+            "keys": "Has exactly those keys; with include, at least those.",
+            "members": "The list has the same items; with include, at least those.",
+            "oneOf": "Is one of the values of the list.",
+            "instanceof": "Is an instance of that constructor.",
+            "throw": "The function throws; with a class, an error or a message, that one.",
+            "respondTo": "Has a method of that name.",
+            "satisfy": "The function answers true for the value.",
+            "above": "Is greater.",
+            "least": "Is greater or equal.",
+            "below": "Is smaller.",
+            "most": "Is smaller or equal.",
+            "within": "Is between both, the ends included.",
+            "closeTo": "Is that number, give or take the delta.",
+            "ok": "Is truthy.",
             "true": "Is true.",
             "false": "Is false.",
             "null": "Is null.",
             "undefined": "Is undefined.",
+            "NaN": "Is NaN.",
+            "empty": "Has nothing: a text, a list, a Map, a Set or an object.",
+            "finite": "Is a finite number.",
             "exist": "Is neither null nor undefined."
         },
         "assertionParam": {
             "equal": {
-                "expected": "Expected value."
+                "expected": "Expected value.",
+                "message": "Text put before the error."
             },
             "eql": {
-                "expected": "Expected value."
+                "expected": "Expected value.",
+                "message": "Text put before the error."
             },
             "include": {
-                "item": "Text, item or pairs it must contain."
-            },
-            "match": {
-                "pattern": "Regular expression."
+                "item": "Text, item or pairs it must contain.",
+                "message": "Text put before the error."
             },
             "a": {
-                "type": "Name of the type."
+                "type": "Name of the type.",
+                "message": "Text put before the error."
             },
-            "an": {
-                "type": "Name of the type."
+            "lengthOf": {
+                "length": "Expected length.",
+                "message": "Text put before the error."
+            },
+            "match": {
+                "pattern": "Regular expression.",
+                "message": "Text put before the error."
+            },
+            "string": {
+                "text": "Text it must contain.",
+                "message": "Text put before the error."
             },
             "property": {
                 "name": "Name of the property.",
-                "value": "Value it must have; optional."
+                "value": "Value it must have; optional.",
+                "message": "Text put before the error."
             },
-            "lengthOf": {
-                "length": "Expected length."
+            "ownProperty": {
+                "name": "Name of the property.",
+                "value": "Value it must have; optional.",
+                "message": "Text put before the error."
+            },
+            "keys": {
+                "keys": "Names of the keys, or one list or object with them."
+            },
+            "members": {
+                "members": "Items of the list.",
+                "message": "Text put before the error."
+            },
+            "oneOf": {
+                "values": "List of the values it may be.",
+                "message": "Text put before the error."
+            },
+            "instanceof": {
+                "type": "Constructor.",
+                "message": "Text put before the error."
+            },
+            "throw": {
+                "error": "Class or error it must throw; optional.",
+                "matcher": "Text or regular expression the message must meet; optional.",
+                "message": "Text put before the error."
+            },
+            "respondTo": {
+                "method": "Name of the method.",
+                "message": "Text put before the error."
+            },
+            "satisfy": {
+                "matcher": "Function of the value.",
+                "message": "Text put before the error."
             },
             "above": {
-                "limit": "Number it must exceed."
+                "limit": "Number or date it must exceed.",
+                "message": "Text put before the error."
+            },
+            "least": {
+                "limit": "Lowest number or date it may be.",
+                "message": "Text put before the error."
             },
             "below": {
-                "limit": "Number it must stay under."
+                "limit": "Number or date it must stay under.",
+                "message": "Text put before the error."
+            },
+            "most": {
+                "limit": "Highest number or date it may be.",
+                "message": "Text put before the error."
+            },
+            "within": {
+                "start": "Lower end.",
+                "finish": "Upper end.",
+                "message": "Text put before the error."
+            },
+            "closeTo": {
+                "expected": "Expected number.",
+                "delta": "How far it may be.",
+                "message": "Text put before the error."
             }
         },
         "responseAssertion": {

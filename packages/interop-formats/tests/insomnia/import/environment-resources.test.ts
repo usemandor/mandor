@@ -74,7 +74,7 @@ describe('the base environment of a document: the variables of its collection', 
         const document = documentNode({
             base: environmentIn('Base', {
                 owner: '{{ _.base }}/owner',
-                id: '{% uuid %}',
+                id: '{% faker "x" %}',
                 'bad name': 'x',
                 limits: { page: 20 },
                 list: [1],
@@ -86,17 +86,34 @@ describe('the base environment of a document: the variables of its collection', 
 
         expect(mapped.variables).toMatchObject([
             { name: 'owner', value: '{{base}}/owner' },
-            { name: 'id', value: '{% uuid %}' },
+            { name: 'id', value: '{% faker "x" %}' },
+            { name: 'limits.page', value: '20' },
             { name: 'nothing', value: '' },
         ]);
         expect(collection?.degradations).toEqual([
             degradation('variableNameUnusable', { name: 'bad name' }),
-            degradation('variableIsObject', { name: 'limits' }),
             degradation('variableIsObject', { name: 'list' }),
-            degradation('templateUnsupported', { template: '{% uuid %}' }),
+            degradation('templateUnsupported', { template: '{% faker "x" %}' }),
         ]);
         expect(
             mapped.variables.every((variable) => plainVariableSchema.safeParse(variable).success),
         ).toBe(true);
+    });
+});
+
+describe('the nested data of an environment', () => {
+    it('enters leaf by leaf, each under the path that names it', () => {
+        const data = { api: { host: 'h', deep: { port: 8 } }, 'a b': { c: '1' }, list: [1] };
+
+        expect(baseVariablesOf(documentNode({ base: environmentIn('Base', data) }))).toEqual({
+            variables: [
+                { name: 'api.host', value: 'h', enabled: true, secret: false },
+                { name: 'api.deep.port', value: '8', enabled: true, secret: false },
+            ],
+            degradations: [
+                degradation('variableNameUnusable', { name: 'a b.c' }),
+                degradation('variableIsObject', { name: 'list' }),
+            ],
+        });
     });
 });

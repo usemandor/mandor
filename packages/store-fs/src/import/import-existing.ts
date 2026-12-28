@@ -7,12 +7,12 @@ import {
     type ResourcePlace,
     workspaceFingerprint,
 } from '@mandor/interop-core';
-import type { Connection, Environment } from '@mandor/schema';
+import { type Connection, docsInTree, type Environment } from '@mandor/schema';
 
 import { listConnections } from '../connection/list-connections.js';
 import { MAX_FILE_BYTES } from '../disk/read-file-text.js';
-import { listDocs } from '../doc/list-docs.js';
-import { readDoc } from '../doc/read-doc.js';
+import { readDocAt } from '../doc/read-doc.js';
+import { readDocTree } from '../doc/read-doc-tree.js';
 import { listEnvironments } from '../environment/list-environments.js';
 import { listSavedGraphqlSchemas } from '../saved-graphql-schema/list-saved-graphql-schemas.js';
 import { readSavedGraphqlSchema } from '../saved-graphql-schema/read-saved-graphql-schema.js';
@@ -113,14 +113,14 @@ function connectionOf(connection: Connection): ExistingResource {
 
 /** Every note, with the hash of what it says: one already there word for word is not brought. */
 async function docsOf(root: string, workspaceId: string): Promise<ExistingResource[]> {
-    const docs = await listDocs(root, workspaceId);
+    const docs = docsInTree(await readDocTree(root, workspaceId));
 
     return Promise.all(
-        docs.map(async ({ name, title }) => ({
+        docs.map(async ({ name, title, path }) => ({
             place: 'doc' as const,
             route: name,
             name: title,
-            fingerprint: await textFingerprint(root, workspaceId, name),
+            fingerprint: await textFingerprint(root, workspaceId, path),
         })),
     );
 }
@@ -128,10 +128,10 @@ async function docsOf(root: string, workspaceId: string): Promise<ExistingResour
 async function textFingerprint(
     root: string,
     workspaceId: string,
-    name: string,
+    path: string,
 ): Promise<string | undefined> {
     try {
-        return fingerprintOf({ text: await readDoc(root, workspaceId, name) });
+        return fingerprintOf({ text: await readDocAt(root, workspaceId, path) });
     } catch {
         return undefined;
     }

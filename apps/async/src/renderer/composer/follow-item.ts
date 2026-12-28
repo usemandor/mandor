@@ -1,8 +1,7 @@
-import { itemNameOf, itemPartsOf } from '@mandor/collections';
+import { itemNameOf, itemPartsOf, readItemFile } from '@mandor/collections';
 import type { ChangedEntity, CollectionItemFields } from '@mandor/schema';
 import { settlePendingWrites } from '@mandor/shell';
 
-import { asyncBridge } from '../app/async-bridge.js';
 import { composedKindNamed } from './composed-kind.js';
 import { type Composer, COMPOSERS } from './composers.js';
 
@@ -55,12 +54,9 @@ export async function followItem(resource: string): Promise<void> {
 
     await settlePendingWrites();
 
-    const result = await asyncBridge.collections.readItem({
-        path: parts.path,
-        workspaceId: parts.workspaceId,
-    });
+    const result = await readItemFile(parts);
 
-    if (result.ok) {
+    if (result?.ok === true) {
         for (const composer of Object.values(COMPOSERS)) {
             bringUp(composer, resource, result.value);
         }

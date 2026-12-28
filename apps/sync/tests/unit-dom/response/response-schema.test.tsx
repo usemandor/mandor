@@ -14,7 +14,7 @@ const SCHEMA = '{"type": "object", "properties": {"id": {"type": "string"}}}';
 function brokenBy(value: unknown): SchemaIssue[] {
     const compiled = compileSchema(SCHEMA);
 
-    return compiled.ok ? validateValue(compiled.schema, value) : [];
+    return (compiled.ok ? validateValue(compiled.schema, value) : null) ?? [];
 }
 
 function draw(props: Partial<ComponentProps<typeof ResponseSchema>> = {}) {
@@ -69,6 +69,15 @@ describe('the schema an answer answers to (ResponseSchema)', () => {
         draw({ judged: '', unread: true });
 
         expect(screen.getByText('The received body was not checked')).toBeVisible();
+    });
+
+    /** The words are those of `useUncheckedNote`, which both Schema views ask. */
+    it('says the schema could not check the received body', () => {
+        draw({ unapplied: true });
+
+        expect(
+            screen.getByText('The received body could not be checked against this schema'),
+        ).toBeVisible();
     });
 
     it('is written where it is read, and written again from the response', async () => {

@@ -59,7 +59,9 @@ tree, uncommitted changes included.
   the test pins. Its examples
   stay the ones it went out with; only an open revision follows the conformance sample.
 - `verify` = format → generated sources up to date → design → guards → plans → lint →
-  dependency boundaries → unused code and dependencies → duplicated code → types → tests → build.
+  dependency boundaries → unused code and dependencies → duplicated code → types → tests → coverage → build.
+  A step that fails does not stop the rest: the last line names every one there is to fix, so fix
+  them together and run again only the tests they can affect.
   Tests run DOM and runtime integration projects without coverage, then the pure packages' own
   tests with V8 coverage and the same package thresholds, in a Node whose optimizing compilers
   are off: optimized code does not count calls, so a hot function would drop out of a later
@@ -188,7 +190,8 @@ by something.
 `schema-depends-on-nothing` · `ipc-is-types-only` · `ui-knows-no-domain` ·
 `pure-packages-have-no-runtime-host` · `store-fs-does-not-run-git` ·
 `merge-touches-neither-git-nor-disk` · `vars-imports-only-schema` · `validate-imports-only-itself`
-· `interop-imports-only-schema-and-itself` · `formats-do-not-import-formats` ·
+· `interop-imports-only-schema-and-itself` ·
+`asyncapi-imports-only-schema-itself-and-the-sample-generator` · `formats-do-not-import-formats` ·
 `a-format-library-stays-in-its-format` · `listing-a-format-loads-no-parser` · `transport-stays-a-leaf` ·
 `features-do-not-import-features` · `shell-knows-no-feature-and-no-host` · `host-has-no-renderer`
 · `host-names-no-format` · `no-app-type-choice-outside-apps` · `runner-names-the-transport-it-is-handed`

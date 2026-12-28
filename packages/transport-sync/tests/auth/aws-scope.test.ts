@@ -31,3 +31,28 @@ describe('the region and service of an AWS host', () => {
         });
     });
 });
+
+describe('the hosts AWS names another way', () => {
+    it.each([
+        ['abc.lambda-url.eu-west-1.on.aws', 'eu-west-1', 'lambda'],
+        ['bedrock-runtime.us-west-2.amazonaws.com', 'us-west-2', 'bedrock'],
+        ['abc.appsync-api.eu-west-1.amazonaws.com', 'eu-west-1', 'appsync'],
+        ['email.eu-west-1.amazonaws.com', 'eu-west-1', 'ses'],
+        ['s3.dualstack.eu-west-1.amazonaws.com', 'eu-west-1', 's3'],
+        ['bucket.s3.dualstack.eu-west-1.amazonaws.com', 'eu-west-1', 's3'],
+        ['bucket.s3.eu-west-1.amazonaws.com', 'eu-west-1', 's3'],
+        ['bucket.s3-accelerate.amazonaws.com', 'us-east-1', 's3'],
+        ['punto-123456789012.s3-accesspoint.eu-west-1.amazonaws.com', 'eu-west-1', 's3'],
+        ['123456789012.s3-control.eu-west-1.amazonaws.com', 'eu-west-1', 's3'],
+        ['abc123.us-east-2.aoss.amazonaws.com', 'us-east-2', 'aoss'],
+        ['search-x.us-east-2.es.amazonaws.com', 'us-east-2', 'es'],
+        [
+            'bucket--use1-az4--x-s3.s3express-use1-az4.us-east-1.amazonaws.com',
+            'us-east-1',
+            's3express',
+        ],
+        ['s3express-control.us-east-1.amazonaws.com', 'us-east-1', 's3express'],
+    ])('reads %s', (host, region, service) => {
+        expect(awsScopeOf(host, undefined, undefined)).toEqual({ region, service });
+    });
+});

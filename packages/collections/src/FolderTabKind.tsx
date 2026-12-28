@@ -6,6 +6,7 @@ import { FolderTab } from './components/folder/FolderTab.js';
 import { FOLDER_TAB_KIND } from './folder-section-declarations.js';
 import { subscribeItemTitles } from './item-tab-kind.js';
 import { folderTitle } from './lib/folder-title.js';
+import { isInTree } from './lib/is-in-tree.js';
 
 /**
  * The tab of a collection or a folder, in both apps. It has nothing to save: what its sections
@@ -17,6 +18,7 @@ export function FolderTabKind() {
             closable
             icon="folder"
             id={FOLDER_TAB_KIND}
+            present={isInTree}
             section={COLLECTIONS_SECTION_ID}
             subscribeTitles={subscribeItemTitles}
             title={folderTitle}

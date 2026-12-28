@@ -61,6 +61,11 @@ function locationOf(location: string, from: URL): URL {
     }
 }
 
+/** Whether a location, read against the URL that answered it, is one a hop may land on. */
+export function leadsToHttp(location: string, from: string): boolean {
+    return FOLLOWED_SCHEMES.includes(new URL(location, from).protocol);
+}
+
 /** Resolves the location against the previous URL and refuses what must never become a request. */
 function targetOf(previous: SyncRequest, location: string): URL {
     const to = locationOf(location, new URL(previous.url));

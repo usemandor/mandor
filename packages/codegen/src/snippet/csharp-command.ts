@@ -6,7 +6,9 @@ import type {
     SnippetRequest,
 } from './snippet-request.js';
 import { isContentType } from './content-type-header.js';
-import { fileNameOf } from './file-name-of.js';
+import { fileNameOf, partNameOf } from './file-name-of.js';
+import { partTypeOf } from './part-type-of.js';
+import { goesAsLatin1 } from './latin-header.js';
 
 /** The escapes C# names; every other control character goes as \uXXXX. */
 const NAMED_ESCAPES: Readonly<Record<string, string | undefined>> = {
@@ -44,53 +46,35 @@ function quote(text: string): string {
     return `"${Array.from(text, escaped).join('')}"`;
 }
 
-/** HttpClient refuses both on the request: the content carries them, or computes them. */
-function isContentHeader([name]: SnippetHeader): boolean {
-    return ['content-type', 'content-length'].includes(name.toLowerCase());
-}
+/** The content of one part, under the type its field names, if it names one. */
+function partContent(content: string, field: SnippetFormField): string {
+    const type = partTypeOf(field);
 
-/** The initializer that gives the content its type; Parse takes `; charset=…`, the constructor throws. */
-function contentTypeInit(contentType: string | undefined): string[] {
-    if (contentType === undefined) {
-        return [];
-    }
-
-    return [
-        '    {',
-        '        Headers =',
-        '        {',
-        `            ContentType = MediaTypeHeaderValue.Parse(${quote(contentType)}),`,
-        '        },',
-        '    }',
-    ];
+    return type === undefined
+        ? content
+        : `${content} { Headers = { ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse(${quote(type)}) } }`;
 }
 
 /** A text goes as typed; a file is opened from the path the field names. */
 const PART_OF_FIELD: Readonly<
     Record<SnippetFormField['kind'], (field: SnippetFormField) => string>
 > = {
-    text: ({ name, value }) => `        { new StringContent(${quote(value)}), ${quote(name)} },`,
-    file: ({ name, value }) =>
-        `        { new StreamContent(File.OpenRead(${quote(value)})), ${quote(name)}, ${quote(fileNameOf(value))} },`,
+    text: (field) =>
+        `        { ${partContent(`new StringContent(${quote(field.value)})`, field)}, ${quote(partNameOf(field.name))} },`,
+    file: (field) =>
+        `        { ${partContent(`new StreamContent(File.OpenRead(${quote(field.value)}))`, field)}, ${quote(partNameOf(field.name))}, ${quote(partNameOf(fileNameOf(field.value)))} },`,
 };
 
 /**
- * What a body writes as `Content`, given the Content-Type the request set itself. A list of pairs,
- * not a dictionary, which throws on a name given twice. The multipart content writes its own
- * header, with its own boundary.
+ * What a body writes as `Content`. A list of pairs, not a dictionary, which throws on a name
+ * given twice. The multipart content writes its own header, with its own boundary.
  */
 const CONTENT_OF_BODY: {
-    [T in SnippetBody['type']]: (
-        body: SnippetBodyOf<T>,
-        contentType: string | undefined,
-    ) => string[];
+    [T in SnippetBody['type']]: (body: SnippetBodyOf<T>) => string[];
 } = {
     none: () => [],
-    text: (body, contentType) => [
-        `    Content = new StringContent(${quote(body.text)})`,
-        ...contentTypeInit(contentType ?? body.contentType),
-    ],
-    urlencoded: (body, contentType) => [
+    text: (body) => [`    Content = new StringContent(${quote(body.text)})`],
+    urlencoded: (body) => [
         '    Content = new FormUrlEncodedContent(new List<KeyValuePair<string, string>>',
         '    {',
         ...body.fields.map(
@@ -98,7 +82,6 @@ const CONTENT_OF_BODY: {
                 `        new KeyValuePair<string, string>(${quote(name)}, ${quote(value)}),`,
         ),
         '    })',
-        ...contentTypeInit(contentType),
     ],
     form: (body) => [
         '    Content = new MultipartFormDataContent',
@@ -108,25 +91,103 @@ const CONTENT_OF_BODY: {
     ],
 };
 
+/** The type the content goes out with: the request's, else the one its text came with. */
+const TYPE_OF_BODY: {
+    [T in SnippetBody['type']]: (
+        body: SnippetBodyOf<T>,
+        named: string | undefined,
+    ) => string | undefined;
+} = {
+    none: (_body, named) => named,
+    text: (body, named) => named ?? body.contentType,
+    urlencoded: (_body, named) => named,
+    form: () => undefined,
+};
+
+function typeOf<T extends SnippetBody['type']>(
+    type: T,
+    body: SnippetBodyOf<T>,
+    named: string | undefined,
+): string | undefined {
+    return TYPE_OF_BODY[type](body, named);
+}
+
+/** Content headers with no body to carry them get an empty one. */
 function contentOf<T extends SnippetBody['type']>(
     type: T,
     body: SnippetBodyOf<T>,
-    contentType: string | undefined,
+    carries: boolean,
 ): string[] {
-    const lines = CONTENT_OF_BODY[type](body, contentType);
+    const written = CONTENT_OF_BODY[type](body);
+    const empty = written.length === 0 && carries;
+    const lines = empty ? ['    Content = new ByteArrayContent(Array.Empty<byte>())'] : written;
     const last = lines.length - 1;
 
     return lines.map((line, index) => (index === last ? `${line},` : line));
 }
 
-function headerLines(headers: SnippetHeader[]): string[] {
-    if (headers.length === 0) {
+/** The headers .NET keeps on the content of a message, and refuses on the message itself. */
+const CONTENT_HEADERS = /* @__PURE__ */ new Set([
+    'allow',
+    'content-disposition',
+    'content-encoding',
+    'content-language',
+    'content-length',
+    'content-location',
+    'content-md5',
+    'content-range',
+    'content-type',
+    'expires',
+    'last-modified',
+]);
+
+function isContentHeader([name]: SnippetHeader): boolean {
+    return CONTENT_HEADERS.has(name.toLowerCase());
+}
+
+/** Added without .NET's check: a value it cannot read would throw, and the app sends it. */
+function addedTo(target: string): (header: SnippetHeader) => string {
+    return ([name, value]) => `${target}.TryAddWithoutValidation(${quote(name)}, ${quote(value)});`;
+}
+
+/** The type of the request takes the place of the one the content came with. */
+function typeLines(contentType: string | undefined): string[] {
+    if (contentType === undefined) {
         return [];
     }
 
-    const lines = headers.map(([name, value]) => `        { ${quote(name)}, ${quote(value)} },`);
+    return [
+        'request.Content.Headers.Remove("Content-Type");',
+        addedTo('request.Content.Headers')(['Content-Type', contentType]),
+    ];
+}
 
-    return ['    Headers =', '    {', ...lines, '    },'];
+/**
+ * The content headers added by hand: the type goes apart, and HttpClient counts the length of
+ * what it sends.
+ */
+function carriedOf(headers: SnippetHeader[]): SnippetHeader[] {
+    return headers.filter(
+        (header) =>
+            isContentHeader(header) &&
+            !isContentType(header) &&
+            header[0].toLowerCase() !== 'content-length',
+    );
+}
+
+/** HttpClient refuses a header past ASCII unless it is told how to write it. */
+function clientLines(values: string[]): string[] {
+    if (!goesAsLatin1(values.join(''))) {
+        return ['var client = new HttpClient();'];
+    }
+
+    return [
+        'var handler = new SocketsHttpHandler',
+        '{',
+        '    RequestHeaderEncodingSelector = (_, _) => System.Text.Encoding.Latin1,',
+        '};',
+        'var client = new HttpClient(handler);',
+    ];
 }
 
 /**
@@ -134,21 +195,23 @@ function headerLines(headers: SnippetHeader[]): string[] {
  * puts header names, urlencoded fields and multipart names raw inside `"…"`, so a header name of a
  * collection someone else wrote closes the literal and becomes code when the copied program runs.
  */
-export function csharpCommandOf(request: SnippetRequest): string {
-    const contentType = request.headers.find(isContentType)?.[1];
-    const headers = request.headers.filter((header) => !isContentHeader(header));
+export function csharpCommandOf({ method, url, headers, body }: SnippetRequest): string {
+    const own = headers.filter((header) => !isContentHeader(header));
+    const carried = carriedOf(headers);
+    const contentType = typeOf(body.type, body, headers.find(isContentType)?.[1]);
+    const carries = carried.length > 0 || contentType !== undefined;
 
     return [
-        'using System.Net.Http.Headers;',
-        '',
-        'var client = new HttpClient();',
+        ...clientLines([...headers.map(([, value]) => value), contentType ?? '']),
         'var request = new HttpRequestMessage',
         '{',
-        `    Method = new HttpMethod(${quote(request.method)}),`,
-        `    RequestUri = new Uri(${quote(request.url)}),`,
-        ...headerLines(headers),
-        ...contentOf(request.body.type, request.body, contentType),
+        `    Method = new HttpMethod(${quote(method)}),`,
+        `    RequestUri = new Uri(${quote(url)}),`,
+        ...contentOf(body.type, body, carries),
         '};',
+        ...own.map(addedTo('request.Headers')),
+        ...typeLines(contentType),
+        ...carried.map(addedTo('request.Content.Headers')),
         '',
         'using (var response = await client.SendAsync(request))',
         '{',

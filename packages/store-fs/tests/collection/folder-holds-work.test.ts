@@ -32,6 +32,12 @@ describe('whether a folder holds work (folder-holds-work)', () => {
         await expect(folderHoldsWork(root, FOLDER)).resolves.toBe(true);
     });
 
+    it('counts a doc', async () => {
+        await put('notes.md');
+
+        await expect(folderHoldsWork(root, FOLDER)).resolves.toBe(true);
+    });
+
     it('counts neither its own file nor what is no file of the tree', async () => {
         await put('folder.yaml');
         await put('.DS_Store');

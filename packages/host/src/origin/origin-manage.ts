@@ -13,11 +13,12 @@ import {
 } from '@mandor/ipc';
 import { LOCAL_ORIGIN_ID, splitOriginUrl, type Origin } from '@mandor/schema';
 import {
+    forgetActiveOrigin,
     forgetOrigin,
-    inTurn,
     rememberOrigin,
     type StoredOrigin,
     toOrigin,
+    inRepoTurn,
 } from '@mandor/store-fs';
 
 import { failureOf } from '../ipc/failure-of.js';
@@ -106,6 +107,7 @@ export async function removeOrigin(deps: OriginHandlerDeps, raw: unknown): Promi
         await takeAway(origin.root);
         await clearSecret(deps.userDataDir, originSecretKey(origin.id));
         await forgetOrigin(deps.userDataDir, origin.id);
+        await forgetActiveOrigin(deps.userDataDir, origin.id);
         deps.scriptVariables.clear({ origin: origin.id });
 
         return success({});
@@ -119,7 +121,7 @@ export async function removeOrigin(deps: OriginHandlerDeps, raw: unknown): Promi
  * comes after finds it gone. Nothing is committed to a history that is not there.
  */
 function takeAway(root: string): Promise<void> {
-    return inTurn(root, async () => {
+    return inRepoTurn(root, async () => {
         forgetHistory(root);
 
         // Windows holds the handles of git and of the watcher a moment after they close.

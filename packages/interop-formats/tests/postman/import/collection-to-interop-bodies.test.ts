@@ -22,7 +22,7 @@ describe('collectionToInterop: the bodies of the fixture', () => {
     it('maps the bodies of every mode', () => {
         expect(bodyOf('Users / Create user')).toMatchObject({
             contentType: 'application/json',
-            value: '{"id":"{{$guid}}","email":"{{$randomEmail}}"}',
+            value: '{"id":"{{$guid}}","email":"{{$randomColor}}"}',
         });
         expect(
             bodyOf('Users / Upload')?.fields?.map((field) => [field.key, field.kind, field.value]),

@@ -1,4 +1,4 @@
-import { failure, ROOT_GROUP_ID, success } from '@mandor/ipc';
+import { failure, ROOT_GROUP_ID, success, type Empty, type Result } from '@mandor/ipc';
 import { selectGroupOfTab, shellStore } from '@mandor/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -32,10 +32,17 @@ describe('deleting a connection', () => {
         expect(remove).toHaveBeenCalledWith({ connectionId: 'echo', workspaceId: 'events' });
     });
 
-    it('takes the connection out of the window, and its tab with it, once main answers', async () => {
-        vi.spyOn(asyncBridge.connection, 'delete').mockResolvedValue(success({}));
+    it('takes the connection out of the window, and its tab with it, before main answers', async () => {
+        const answer = Promise.withResolvers<Result<Empty>>();
 
-        await deleteConnection(SCOPE, 'echo');
+        vi.spyOn(asyncBridge.connection, 'delete').mockReturnValue(answer.promise);
+
+        const deleted = deleteConnection(SCOPE, 'echo');
+
+        expect(connectionsStore.getState().connections).toEqual([]);
+        expect(selectGroupOfTab(shellStore.getState(), 'echo')).toBeNull();
+        answer.resolve(success({}));
+        await deleted;
 
         expect(connectionsStore.getState().connections).toEqual([]);
         expect(selectGroupOfTab(shellStore.getState(), 'echo')).toBeNull();
@@ -50,9 +57,25 @@ describe('deleting a connection', () => {
         expect(connectionsStore.getState().connections).toEqual([]);
     });
 
-    /** A collection that forgets a connection the disk still holds is worse than a slow one. */
-    it('keeps the connection and its tab when main refuses, and says why on the connection', async () => {
+    it('keeps what is live of it until main took the deletion', async () => {
+        const answer = Promise.withResolvers<Result<Empty>>();
+
+        vi.spyOn(asyncBridge.connection, 'delete').mockReturnValue(answer.promise);
+        connectionsStore.getState().setConnectionState('echo', 'open');
+
+        const deleted = deleteConnection(SCOPE, 'echo');
+
+        expect(connectionsStore.getState().states['echo']).toBe('open');
+        answer.resolve(success({}));
+        await deleted;
+        expect(connectionsStore.getState().states['echo']).toBeUndefined();
+    });
+
+    it('puts the connection and its tab back when main refuses, and says why on the connection', async () => {
         vi.spyOn(asyncBridge.connection, 'delete').mockResolvedValue(failure('unknown', 'locked'));
+        vi.spyOn(asyncBridge.connection, 'list').mockResolvedValue(
+            success([fakeConnection('echo', 'Echo')]),
+        );
 
         await deleteConnection(SCOPE, 'echo');
 
@@ -99,6 +122,7 @@ describe('deleting a connection with a write still waiting', () => {
 
             return Promise.resolve(failure('unknown', 'locked'));
         });
+        vi.spyOn(asyncBridge.connection, 'list').mockResolvedValue(success([echo]));
         scheduleConnectionWrite(SCOPE, echo, { name: 'Typed', url: 'ws://typed' });
 
         await deleteConnection(SCOPE, 'echo');

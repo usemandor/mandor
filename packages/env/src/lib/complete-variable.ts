@@ -1,3 +1,4 @@
+import { isEscaped } from '@mandor/schema';
 import { insertPlainText, rangeOfOffsets } from '@mandor/ui';
 
 const OPENING = /\{\{/g;
@@ -23,7 +24,7 @@ export function completeVariable(node: HTMLElement, name: string, end?: number):
     let start = -1;
 
     for (const match of text.matchAll(OPENING)) {
-        if (match.index + 2 <= stop && text[match.index - 1] !== '\\') {
+        if (match.index + 2 <= stop && !isEscaped(text, match.index)) {
             start = match.index;
         }
     }

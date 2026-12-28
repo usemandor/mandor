@@ -19,6 +19,8 @@ Many commands in a row: install it, `npx` starts slower. `mandor <command> --hel
 | Names and ids of everything                     | `mandor ls`                        |
 | Create, edit, delete, read one thing            | `mandor tool <name>`               |
 | Send and test a request, a folder, a collection | `mandor run`                       |
+| Send a url or a curl, saving nothing            | `mandor send`                      |
+| A saved request as a curl command               | `mandor curl`                      |
 | Send Realtime messages                          | `mandor tool test_connection`      |
 | Bring an OpenAPI, Postman, AsyncAPI... in       | `mandor import`                    |
 | Write openapi.json, asyncapi.json, Postman...   | `mandor export`                    |
@@ -79,6 +81,40 @@ mandor tool --batch calls.jsonl
 mandor tool --batch calls.jsonl --stop-on-error
 ```
 
+## Try without saving: `mandor send`
+
+```sh
+mandor send https://api.example.com/health
+mandor send --workspace Payments --env Local '{{baseUrl}}/orders' --json
+mandor send --var token=$API_TOKEN curl -X POST https://api.example.com/orders -d 'sku=tea'
+mandor send --save "Payments/Orders/List orders" https://api.example.com/orders
+mandor send --out report.pdf https://api.example.com/report
+```
+
+- Options of Mandor first; from the first other word on, it is the curl, with or without `curl`.
+  A whole command in quotes, or `-` to read it from stdin. One of Mandor written after the url
+  sends nothing (exit 2).
+- `--workspace` and `--env` give `{{variables}}`; `--var` sets one. `--origin` and `--repo` as in
+  the other commands.
+- `--save` keeps the request as written; it keeps no file, and warns of each one. `--out`, or
+  curl's `-o`, writes the body as it arrived.
+- An option of curl that would change the send or its output and is not followed (`-i`, `-f`,
+  `--retry`, `-w`) is named in `warnings`.
+- Exit 0 means a whole answer came, at any status: read the status.
+- `-d @file` and `-F field=@file` are read here. Through `mandor tool send_request` with `curl`
+  no file is ever read.
+
+## A request as curl: `mandor curl`
+
+```sh
+mandor curl "Payments/Orders/Create order" --env Staging
+mandor curl --id payments/orders/create --var sku=tea
+```
+
+Sends nothing. Variables resolved, inherited auth written, every secret left as `{{name}}`.
+A body or field that waits for a file is said on stderr: the command does not carry it.
+`--repo` and `--origin` pick where it reads.
+
 ## Test: `mandor run`
 
 Request only. Runs scripts and tests, in the order of the app.
@@ -91,9 +127,14 @@ mandor run Payments --strict --out reports --reporter junit
 ```
 
 - `--strict` always, to say "checked": it fails a request with no test that answers 400 or more, and
-  any answer that differs from its example, in body or `Content-Type`.
+  any answer that differs from its example, was not judged against its schema, has a status with no
+  example while others have a schema, or accepts a body `bodySchema` refuses.
+- A workspace alone (`mandor run Payments`) runs every collection of it.
 - `--var name=value`: for this run only, above every other value. It takes a secret too, and prints it
   nowhere; but it stays in the history of the shell. Better `MANDOR_VAR_<NAME>`.
+- Files: none travel in a workspace. A run takes the ones the person picked in the app on that
+  machine; with no app, the person names them: `--file <field>=<path>`, `--body-file <path>`. Never
+  pick one yourself: ask which. A field or a body that no request of the run has: exit 2.
 - `--no-scripts`: no test runs; nothing is checked. Not with `--strict`.
 - `--json`: read `passed`, `totals`, `steps`, `unreadable`, `stopped`. Never read the drawn report.
 - `--cacert ca.pem`: private authority. `--insecure`: only if the person asks.
@@ -107,11 +148,15 @@ In a pipeline: [ci.md](ci.md).
 mandor import openapi.yaml --workspace Payments --dry-run --json
 mandor import openapi.yaml --workspace Payments
 mandor import ./bruno-collection --workspace Payments --prune
+mandor import openapi.yaml --new-workspace Payments
 ```
 
-The workspace has to be there: `mandor tool create_workspace`. Same document again: updates what it
-wrote, leaves what a person edited. `--prune` also removes what the document no longer has: look at
-`--dry-run` first.
+`--workspace` takes one that is there. `--new-workspace [name]` makes one from the document: an
+environment per server, requests on `{{baseUrl}}`, the auth on the workspace; a new API from a
+whole contract goes this way. Same document again, with `--workspace`: updates what it wrote,
+leaves what a person edited. `--prune` also removes what the document no longer has: look at
+`--dry-run` first. Scripts of another app (Postman, Insomnia, Bruno) come in as they were and the
+report says which use its API; `--convert-scripts` rewrites them and lists what is left.
 
 ## Take out: `mandor export`
 
@@ -137,6 +182,7 @@ mandor export "Payments/Orders" --format openapi --out openapi.json --check
 
 ```sh
 mandor validate shop.mandor.yaml --strict --json
+mandor validate ./collections
 mandor schema --out workspace.schema.json
 ```
 

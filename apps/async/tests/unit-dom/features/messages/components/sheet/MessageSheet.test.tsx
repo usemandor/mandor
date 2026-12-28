@@ -82,6 +82,18 @@ describe('the sheet of a message (SheetPage, SheetHeader, SheetName, SheetOrigin
         expect(byPart('sheet-origin')).toHaveTextContent('channel pedidos');
     });
 
+    it('heads a message the server sends with the mark of what comes in', () => {
+        messagesStore.getState().setMessage(RESOURCE, FULL);
+        drawItem(RESOURCE, <MessageSheet />, 'incoming');
+
+        expect(
+            within(byPart('sheet-header')).getByRole('img', {
+                name: 'Sent by the server over WebSocket',
+            }),
+        ).toHaveClass('text-text-iris');
+        expect(byPart('sheet-header').querySelector('[data-part="transport-logo"]')).toBeNull();
+    });
+
     it('puts the first paragraph under the name and the rest in a part of its own', () => {
         draw(FULL);
 

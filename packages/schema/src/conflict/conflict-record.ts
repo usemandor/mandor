@@ -35,6 +35,11 @@ const repoPathSchema = z.string().refine(staysInRepo, {
     error: 'A conflict path is relative to the repo and stays inside it',
 });
 
+/** Who last changed the file on one side, and when. A machine with no name leaves only when. */
+const changeSchema = z
+    .object({ author: z.string().optional(), at: z.iso.datetime({ offset: true }) })
+    .strict();
+
 /**
  * One clash waiting for a person. It keeps the two texts the file was merged from and nothing
  * else: «mine» is the file on disk, so a copy of it would only be able to go stale. The record
@@ -54,6 +59,11 @@ export const conflictRecordSchema = z
          * other side keeps: they go and come back with the answer.
          */
         folders: z.record(repoPathSchema, z.string()).optional(),
+        /** Who made each side and when, when a merge could tell. */
+        by: z
+            .object({ ours: changeSchema.optional(), theirs: changeSchema.optional() })
+            .strict()
+            .optional(),
     })
     .strict();
 

@@ -68,13 +68,7 @@ describe('requestBodyOf', () => {
             type: 'form',
             fields: [
                 { key: 'a', value: '1', enabled: true, kind: 'text', description: 'La A' },
-                {
-                    key: 'f',
-                    value: 'f.png',
-                    enabled: true,
-                    kind: 'file',
-                    description: 'El archivo',
-                },
+                { key: 'f', value: '', enabled: true, kind: 'file', description: 'El archivo' },
             ],
         });
     });
@@ -93,6 +87,7 @@ describe('requestBodyOf', () => {
                 value: 'C:\\Users\\ana\\avatar.png',
                 enabled: true,
                 kind: 'file' as const,
+                contentType: 'image/png',
             },
             { key: 'cv', value: '../up/cv.pdf', enabled: false, kind: 'file' as const },
             { key: 'empty', value: '', enabled: true, kind: 'file' as const },
@@ -102,16 +97,27 @@ describe('requestBodyOf', () => {
         expect(result.body).toEqual({
             type: 'form',
             fields: [
-                { key: 'name', value: 'ana', enabled: true, kind: 'text' },
-                { key: 'avatar', value: 'avatar.png', enabled: true, kind: 'file' },
-                { key: 'cv', value: 'cv.pdf', enabled: false, kind: 'file' },
+                {
+                    key: 'name',
+                    value: 'ana',
+                    enabled: true,
+                    kind: 'text',
+                    contentType: 'text/plain',
+                },
+                {
+                    key: 'avatar',
+                    value: '',
+                    enabled: true,
+                    kind: 'file',
+                    contentType: 'image/png',
+                },
+                { key: 'cv', value: '', enabled: false, kind: 'file' },
+                { key: 'empty', value: '', enabled: true, kind: 'file' },
             ],
         });
         expect(result.degradations).toEqual([
-            degradation('fieldContentTypeNotKept', { contentType: 'text/plain', key: 'name' }),
             degradation('fileFieldToCopy', { name: 'avatar.png', key: 'avatar' }),
             degradation('fileFieldToCopy', { name: 'cv.pdf', key: 'cv' }),
-            degradation('fileFieldWithoutFile', { key: 'empty' }),
         ]);
         expect(requestBodyOf(body('multipart/form-data')).body).toEqual({
             type: 'form',
@@ -119,16 +125,16 @@ describe('requestBodyOf', () => {
         });
     });
 
-    it('names the file of a binary body, or enters with no body when there is none', () => {
+    it('leaves the file of a binary body to be chosen, naming the one it had', () => {
         expect(
             requestBodyOf(body('application/octet-stream', { value: '/home/ana/data.bin' })),
         ).toEqual({
-            body: { type: 'binary', file: 'data.bin' },
+            body: { type: 'binary', file: '' },
             degradations: [degradation('fileToCopy', { name: 'data.bin' })],
         });
         expect(requestBodyOf(body('application/octet-stream', { value: '/home/ana/' }))).toEqual({
-            body: { type: 'none' },
-            degradations: [degradation('fileBodyWithoutFile')],
+            body: { type: 'binary', file: '' },
+            degradations: [],
         });
     });
 

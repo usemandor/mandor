@@ -4,6 +4,7 @@ import { scopeToOrigin } from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import { initialCollectionSlice, type CollectionSlice } from './collection.slice.js';
+import { drawnTree, type PendingChange } from './lib/drawn-tree.js';
 import { exampleItemPaths, groupPaths } from './lib/group-nodes.js';
 import { childrenAt } from './lib/node-at.js';
 import { holdsRow } from './lib/holds-row.js';
@@ -15,6 +16,9 @@ type CollectionActions = {
     /** Opens the name field of a row made a moment ago, the one field Escape can take back. */
     nameJustMade: (path: string) => void;
     openExamples: (workspaceId: string, path: string, open: boolean) => void;
+    /** Paints changes main has not confirmed, and lets go of them once it has or will not. */
+    paint: (changes: readonly PendingChange[]) => void;
+    drop: (changes: readonly PendingChange[]) => void;
     reset: () => void;
     setDeleting: (paths: readonly string[] | null) => void;
     setError: (error: ErrorCode | null) => void;
@@ -63,6 +67,22 @@ function closedUnder(
         },
         folded: { ...state.folded, [workspaceId]: unionOf(folded, groupPaths(nodes)) },
     };
+}
+
+/**
+ * The tree on screen after what it is drawn from changed. It lets go of whatever it no longer
+ * holds: a path deleted or moved away, or an example dropped from its item, stays out of the
+ * selection, so no key pressed afterwards acts on a ghost.
+ */
+function redrawn(
+    state: CollectionSlice,
+    changed: Partial<Pick<CollectionSlice, 'pending' | 'read' | 'treeOf'>>,
+): Partial<CollectionSlice> {
+    const { pending, read, treeOf } = { ...state, ...changed };
+    const nodes = drawnTree(read, treeOf, pending);
+    const selected = state.selected.filter((path) => holdsRow(nodes, path));
+
+    return { nodes, pending, read, selected, treeOf };
 }
 
 function actionsFor(set: CollectionStoreApi['setState']): CollectionActions {
@@ -117,17 +137,24 @@ function actionsFor(set: CollectionStoreApi['setState']): CollectionActions {
         setError: (error) => {
             set({ error });
         },
-        /**
-         * A new read of the tree lets go of whatever it no longer holds. A path deleted or moved
-         * away, or an example dropped from its item, stays out of the selection, so no key
-         * pressed afterwards acts on a ghost.
-         */
         setNodes: (nodes, treeOf) => {
             set((state) => ({
-                nodes: [...nodes],
-                treeOf: treeOf ?? null,
-                selected: state.selected.filter((path) => holdsRow(nodes, path)),
+                ...redrawn(state, { read: [...nodes], treeOf: treeOf ?? null }),
+                // A name field left open is of the tree it was opened in, not of the one coming.
+                ...(state.treeOf === null || state.treeOf === (treeOf ?? null)
+                    ? {}
+                    : { justMade: false, renaming: null }),
             }));
+        },
+        paint: (changes) => {
+            set((state) => redrawn(state, { pending: [...state.pending, ...changes] }));
+        },
+        drop: (changes) => {
+            set((state) =>
+                redrawn(state, {
+                    pending: state.pending.filter((each) => !changes.includes(each)),
+                }),
+            );
         },
         setReading: (reading) => {
             set({ reading });

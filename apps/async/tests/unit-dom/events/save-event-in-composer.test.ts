@@ -83,6 +83,27 @@ describe('saving the event in the composer', () => {
         });
     });
 
+    it('writes how the bytes of a binary payload are written, and only of a binary one', async () => {
+        composerEventsStore.getState().setPayload('alpha', '00 ff');
+        composerEventsStore.getState().select('alpha', {
+            event: '',
+            eventName: 'saludo',
+            eventResource: RESOURCE,
+            payload: '00 ff',
+            payloadType: 'binary',
+            schema: '',
+        });
+        composerEventsStore.getState().setBinaryEncoding('alpha', 'hex');
+
+        expect(await saveEventInComposer('message', 'alpha')).toBeNull();
+
+        composerEventsStore.getState().setPayloadType('alpha', 'text');
+
+        expect(await saveEventInComposer('message', 'alpha')).toBeNull();
+        expect(writeItem.mock.calls[0]?.[0].fields).toMatchObject({ binaryEncoding: 'hex' });
+        expect(writeItem.mock.calls[1]?.[0].fields).toHaveProperty('binaryEncoding', undefined);
+    });
+
     it('keeps unsaved what was typed while the write was on its way', async () => {
         composerEventsStore.getState().select('alpha', {
             event: '',

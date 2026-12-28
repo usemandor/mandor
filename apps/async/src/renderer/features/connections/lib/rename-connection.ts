@@ -3,6 +3,9 @@ import type { Connection } from '@mandor/schema';
 import { asyncBridge } from '../../../app/async-bridge.js';
 import { connectionsStore } from '../connections-store.js';
 
+import type { ConnectionRefused } from './create-connection.js';
+import { connectionBeingMade } from './pending-connection-write.js';
+
 import type { WorkspaceScope } from './workspace-scope.js';
 
 /**
@@ -14,7 +17,13 @@ export async function renameConnection(
     scope: WorkspaceScope,
     connection: Connection,
     name: string,
+    refused?: ConnectionRefused,
 ): Promise<void> {
+    // Nothing is written over a connection before its file is there; refused, it left already.
+    if ((await connectionBeingMade(scope, connection.id)) === false) {
+        return;
+    }
+
     const result = await asyncBridge.connection.update({
         ...scope,
         changes: { name },
@@ -34,4 +43,5 @@ export async function renameConnection(
     }
 
     store.setConnectionError(connection.id, result.error.code);
+    refused?.(result.error.code, name);
 }

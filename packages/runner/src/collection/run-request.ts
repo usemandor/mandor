@@ -1,39 +1,48 @@
 import { runOperationName } from '@mandor/graphql';
-import { type RequestScriptOutput, type Result, success } from '@mandor/ipc';
+import type { RequestScriptOutput, Result, SendResult } from '@mandor/ipc';
 import {
     GRAPHQL_REQUEST_ITEM_KIND,
     type HttpResponse,
-    parseSendableItem,
     REQUEST_ITEM_KIND,
     type SendableItem,
     type SendableKind,
     type SendableOf,
 } from '@mandor/schema';
-import { readItem } from '@mandor/store-fs';
 
 import type { EnvironmentPlace } from '../environment/environment-scope.js';
-import { failureOfRun } from '../failure/failure-of-run.js';
 import { SEND_END_CODES } from '../request/request-scripts.js';
 import { limitsOf } from '../script/run-chain.js';
 import { scriptPlaceOf } from '../script/script-place.js';
 import { responseContract, type ResponseContract } from '../request/response-contract.js';
 import type { SendObserver, SentRequest } from '../request/send-event.js';
+import { toldNames } from '../request/told-names.js';
+import type { Unfilled } from '../request/unfilled-names.js';
 import { sendItem, type SendItemDeps } from '../request/send-item.js';
 import { chainFailure } from '../script/chain-failure.js';
-import { redactAnswer, redactMessage } from '../secret/redact-message.js';
+import { hiddenBody } from '../secret/hidden-body.js';
+import { answerRedactor, redactAnswer, redactMessage } from '../secret/redact-message.js';
 import {
     collectionRunStepSchema,
     type CollectionRunStep,
     type RequestAnswer,
     requestAnswerSchema,
 } from './collection-run.js';
+import { type ContractFailure, contractFailureOf } from './contract-failure.js';
+import { exchangeOf } from './exchange-of.js';
+import { type RequestSource, storedSource } from './request-source.js';
 import type { RunTarget } from './run-targets.js';
 import { stepVerdict } from './step-verdict.js';
 import { withoutRoot } from './without-root.js';
 
+/** The answer with its body searched for secrets in the text it reads as, whatever its charset. */
+function hiddenAsRead(answer: HttpResponse): HttpResponse {
+    return { ...answer, ...hiddenBody(answer, answerRedactor()) };
+}
+
 /** What every request of one run is sent with, and where what its scripts said is gathered. */
 export type RequestRun = {
-    deps: SendItemDeps;
+    /** Every run keeps its bodies in a store of its own. */
+    deps: SendItemDeps & { bodiesRoot: string };
     place: EnvironmentPlace;
     workspaceId: string;
     environmentId: string | null;
@@ -49,32 +58,22 @@ export type RequestRun = {
 
 type StepError = CollectionRunStep['error'];
 
-/**
- * The request a target names, read from its file with its kind: one that does not hold a request
- * sent over HTTP is a refusal.
- */
-async function requestOf(run: RequestRun, id: string): Promise<Result<SendableItem>> {
-    try {
-        return success(parseSendableItem(await readItem(run.place.root, run.workspaceId, id)));
-    } catch (error) {
-        return failureOfRun(error);
-    }
-}
-
 /** What a send came to: the answer, and the request that was read to send it, when it was read. */
 type Sent = {
-    answer: Result<HttpResponse>;
+    answer: SendResult;
     item: SendableItem | null;
     /** What left, when the run checks contracts and something did. */
     request?: SentRequest | undefined;
+    /** The names it left written for want of a value. */
+    unfilled?: Unfilled | undefined;
 };
 
 /**
  * Sends the request of a target, then waits for the scripts of its answer: the send lets them run
  * on, and what they test belongs to this request, not to the next.
  */
-async function sentOf(run: RequestRun, target: RunTarget, sendId: string): Promise<Sent> {
-    const read = await requestOf(run, target.id);
+async function sentOf(run: RequestRun, source: RequestSource, sendId: string): Promise<Sent> {
+    const read = await source.read();
 
     if (!read.ok) {
         return { answer: read, item: null };
@@ -83,15 +82,17 @@ async function sentOf(run: RequestRun, target: RunTarget, sendId: string): Promi
     const input = {
         sendId,
         workspaceId: run.workspaceId,
-        itemPath: target.id,
+        itemPath: source.itemPath,
         environmentId: run.environmentId,
         request: read.value,
         ...(run.skipScripts ? { skipScripts: true } : {}),
     };
 
     let request: SentRequest | undefined;
+    let unfilled: Unfilled | undefined;
     const afterSend: SendObserver = async (event) => {
         request = event.sent;
+        unfilled = event.unfilled;
         await run.deps.afterSend?.(event);
     };
 
@@ -103,7 +104,7 @@ async function sentOf(run: RequestRun, target: RunTarget, sendId: string): Promi
         run.signal,
     );
 
-    return { answer, item: read.value, request };
+    return { answer, item: read.value, request, unfilled };
 }
 
 /** The operation each kind of request runs: a request of HTTP none, GraphQL the one its query names. */
@@ -129,6 +130,11 @@ function operationNameOf(item: SendableItem | null): { operationName?: string } 
     return operationName === undefined ? {} : { operationName };
 }
 
+/** What came back: the answer, or what arrived of one the send failed on. */
+function responseIn(answer: SendResult): HttpResponse | undefined {
+    return answer.ok ? answer.value : answer.response;
+}
+
 /** Why a request did not pass beside its tests: no answer, or a script of its answer that ended. */
 function errorOf(answer: Result<HttpResponse>, outputs: readonly RequestScriptOutput[]): StepError {
     if (!answer.ok) {
@@ -144,23 +150,29 @@ function errorOf(answer: Result<HttpResponse>, outputs: readonly RequestScriptOu
     return chainFailure(ended, SEND_END_CODES).error;
 }
 
-/** The secrets the send left as `{{name}}`, once each: its step has no key when it left none. */
-function withheldOf(outputs: readonly RequestScriptOutput[]): { secretsWithheld?: string[] } {
-    const names = [...new Set(outputs.flatMap((output) => output.withheld))];
+/** Where the redirect led that the send did not follow; its step has no key when it had none. */
+function notFollowedOf(outputs: readonly RequestScriptOutput[]): { redirectNotFollowed?: string } {
+    const to = outputs.find((output) => output.redirectNotFollowed)?.redirectNotFollowed;
 
-    return names.length === 0 ? {} : { secretsWithheld: names };
+    return to === undefined ? {} : { redirectNotFollowed: to };
 }
 
+/** What the answer says of the contract of its request, and how it falls short of it. */
+type Checked = {
+    told: { contract?: ResponseContract };
+    failure: ContractFailure | null;
+};
+
 /** The answer against what its request documents, when the run checks it and one came. */
-async function contractOf(
-    run: RequestRun,
-    { answer, item, request }: Sent,
-): Promise<{ contract?: ResponseContract }> {
+async function contractOf(run: RequestRun, { answer, item, request }: Sent): Promise<Checked> {
     if (!run.contract || item === null || !answer.ok) {
-        return {};
+        return { told: {}, failure: null };
     }
 
-    return { contract: await responseContract(item, answer.value, request) };
+    const contract = await responseContract(item, answer.value, request, run.deps.bodiesRoot);
+    const failure = contractFailureOf({ item, status: answer.value.status, contract });
+
+    return { told: { contract }, failure };
 }
 
 /** One request of a run as it ended: its step, told, and what came back beside it. */
@@ -171,10 +183,14 @@ export type RequestRan = { step: CollectionRunStep } & RequestAnswer;
  * secret of the session is hidden in the step and in the answer beside it, however the server
  * wrote it back, and no folder of the machine is named in the step.
  */
-export async function runRequest(run: RequestRun, target: RunTarget): Promise<RequestRan> {
+export async function runRequest(
+    run: RequestRun,
+    target: RunTarget,
+    source: RequestSource = storedSource(run.place.root, run.workspaceId, target.id),
+): Promise<RequestRan> {
     const sendId = crypto.randomUUID();
     const started = performance.now();
-    const ran = await sentOf(run, target, sendId);
+    const ran = await sentOf(run, source, sendId);
     const { answer, item } = ran;
     const checked = await contractOf(run, ran);
     const outputs = run.told.get(sendId) ?? [];
@@ -187,7 +203,7 @@ export async function runRequest(run: RequestRun, target: RunTarget): Promise<Re
         status: answer.ok ? answer.value.status : null,
         graphqlErrors: answer.ok ? answer.value.graphqlErrors : undefined,
         graphqlUninspected: answer.ok && answer.value.graphqlUninspected === true,
-        differs: checked.contract?.result === 'differs',
+        contract: checked.failure,
         strict: run.strict,
     });
 
@@ -196,9 +212,14 @@ export async function runRequest(run: RequestRun, target: RunTarget): Promise<Re
     const step = {
         ...target,
         ...operationNameOf(item),
-        ...withheldOf(outputs),
+        ...toldNames(
+            outputs.flatMap((output) => output.withheld),
+            ran.unfilled,
+        ),
+        ...notFollowedOf(outputs),
         status: answer.ok ? answer.value.status : null,
         durationMs: Math.round(performance.now() - started),
+        ...exchangeOf(answer),
         tests,
         logs: outputs.flatMap((output) => output.logs),
         error:
@@ -207,13 +228,14 @@ export async function runRequest(run: RequestRun, target: RunTarget): Promise<Re
                 : { code: error.code, message: withoutRoot(error.message, place) },
         verified: verdict.verified,
         failure: verdict.failure,
-        ...checked,
+        ...checked.told,
         scriptsSkipped: run.skipScripts,
         passed: verdict.failure === null,
     };
 
+    const came = responseIn(answer);
     const answered = {
-        response: answer.ok ? answer.value : null,
+        response: came === undefined ? null : hiddenAsRead(came),
         skippedScripts: outputs.flatMap((output) => output.skipped),
     };
 

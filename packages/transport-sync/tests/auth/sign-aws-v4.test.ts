@@ -73,6 +73,19 @@ describe('signing a request with AWS Signature Version 4', () => {
         expect(headerOf(signed, 'authorization')).toContain(`Signature=${signature}`);
     });
 
+    it.each(['s3-outposts', 's3-object-lambda', 's3express'])(
+        'sends the payload hash in a header for %s, as for S3',
+        (service) => {
+            const signed = signAwsV4(
+                request('https://h.example.com/a'),
+                { accessKeyId: 'AK', secretAccessKey: 'SK', region: 'r', service },
+                new Date('2026-01-02T03:04:05Z'),
+            );
+
+            expect(headerOf(signed, 'x-amz-content-sha256')).toBe(EMPTY_HASH);
+        },
+    );
+
     it('signs the session token of temporary keys and sends it beside them', () => {
         const signed = signAwsV4(
             request('https://sqs.eu-west-1.amazonaws.com/'),
@@ -144,5 +157,58 @@ describe('signing a request with AWS Signature Version 4', () => {
         expect(
             unsigned.headers.filter(([name]) => name.toLowerCase() === 'x-amz-content-sha256'),
         ).toEqual([['X-Amz-Content-Sha256', 'UNSIGNED-PAYLOAD']]);
+    });
+});
+
+/** The vectors of the AWS Signature Version 4 test suite, which `curl --aws-sigv4` gives too. */
+describe('the canonical path and headers of a service that is not S3', () => {
+    const VANILLA = '5fa00fa31553b73ebf1942676e86291e8372ff2a2260956d9b8aae1d763fbf31';
+    const SLASHES = '9a624bd73a37c9a373b5312afbebe7a714a789de108f0bdfe846570885f57e84';
+    const WHEN = new Date('2015-08-30T12:36:00Z');
+    const SUITE = {
+        accessKeyId: 'AKIDEXAMPLE',
+        secretAccessKey: 'wJalrXUtnFEMI/K7MDENG+bPxRfiCYEXAMPLEKEY',
+        region: 'us-east-1',
+        service: 'service',
+    };
+
+    function signatureOf(path: string, headers: [string, string][] = [], now = WHEN): string {
+        const sent = request(`https://example.amazonaws.com${path}`, { headers });
+        const authorization = headerOf(signAwsV4(sent, SUITE, now), 'authorization') ?? '';
+
+        return authorization.replace(/^.*Signature=/u, '');
+    }
+
+    it.each([
+        ['/', VANILLA],
+        ['//', VANILLA],
+        ['/./', VANILLA],
+        ['/example/..', VANILLA],
+        ['/example1/example2/../..', VANILLA],
+        ['//example//', SLASHES],
+        ['/example/', SLASHES],
+    ])('signs %s with its slashes and dots resolved', (path, signature) => {
+        expect(signatureOf(path)).toBe(signature);
+    });
+
+    it('signs the time written by hand, once', () => {
+        const headers: [string, string][] = [['x-amz-date', '20150830T123600Z']];
+        const later = new Date('2026-01-02T03:04:05Z');
+        const sent = request('https://example.amazonaws.com/', { headers });
+        const signed = signAwsV4(sent, SUITE, later);
+
+        expect(signed.headers.filter(([name]) => name.toLowerCase() === 'x-amz-date')).toEqual(
+            headers,
+        );
+        expect(signatureOf('/', headers, later)).toBe(VANILLA);
+    });
+
+    it('sends the session token written by hand, once, over the one of the auth', () => {
+        const headers: [string, string][] = [['X-Amz-Security-Token', 'mine']];
+        const sent = request('https://example.amazonaws.com/', { headers });
+        const signed = signAwsV4(sent, { ...SUITE, sessionToken: 'theirs' }, WHEN);
+        const tokens = signed.headers.filter(([name]) => /security-token/iu.test(name));
+
+        expect(tokens).toEqual(headers);
     });
 });

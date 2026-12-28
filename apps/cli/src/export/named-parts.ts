@@ -3,6 +3,7 @@ import {
     besideKindOf,
     type InteropFormat,
     type InteropScope,
+    type OutlineNode,
     type WorkspaceData,
     workspaceOutline,
 } from '@mandor/interop-core';
@@ -58,11 +59,21 @@ export function refuseNoPlaceBeside(
     }
 }
 
+/** The nodes a person names: a folder of docs is named by what it holds. */
+function namedNodes(nodes: readonly OutlineNode[]): OutlineNode[] {
+    return nodes.flatMap((node) => {
+        if (node.kind === 'docFolder') {
+            return namedNodes(node.children);
+        }
+
+        return [node];
+    });
+}
+
 /** Refuses what was named and the format would leave out without a word: the dialog of the app bars it. */
 export function refuseNoPlace(format: InteropFormat, data: WorkspaceData, named: NamedParts): void {
-    const barred = workspaceOutline(data, format.unwritten, format.unkept).filter(
-        ({ reason }) => reason !== undefined,
-    );
+    const outline = workspaceOutline(data, format.unwritten, format.unkept);
+    const barred = namedNodes(outline).filter(({ reason }) => reason !== undefined);
 
     for (const kind of KINDS.filter((each) => named[each].length > 0)) {
         const labels = barred

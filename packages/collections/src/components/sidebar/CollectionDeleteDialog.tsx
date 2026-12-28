@@ -1,7 +1,7 @@
 import { useMessages } from '@mandor/i18n';
 import { ConfirmDialog } from '@mandor/ui';
 import { useStore } from 'zustand';
-import { fireAndForget } from '@mandor/shell';
+import { fireAndForget, useDeletedTitle, useUndoToast } from '@mandor/shell';
 
 import { collectionStore } from '../../collection-store.js';
 import { deleteQuestion } from '../../lib/delete-question.js';
@@ -21,6 +21,8 @@ export function CollectionDeleteDialog({ workspaceId }: CollectionDeleteDialogPr
     const nodes = useStore(collectionStore, (state) => state.nodes);
     const doomed = splitDeleting(nodes, deleting ?? []);
     const count = doomed.nodes.length + doomed.examples.length;
+    const deletedTitle = useDeletedTitle();
+    const tellDeleted = useUndoToast();
 
     function close(): void {
         collectionStore.getState().setDeleting(null);
@@ -35,7 +37,20 @@ export function CollectionDeleteDialog({ workspaceId }: CollectionDeleteDialogPr
             onCancel={close}
             onConfirm={() => {
                 close();
-                fireAndForget(removeDoomedRows(workspaceId, doomed));
+                fireAndForget(
+                    removeDoomedRows(workspaceId, doomed).then((removed) => {
+                        if (removed) {
+                            tellDeleted({
+                                title: deletedTitle(doomed.nodes.map((node) => node.name)),
+                                things: doomed.nodes.map(({ path }) => ({
+                                    area: 'collections',
+                                    workspaceId,
+                                    path,
+                                })),
+                            });
+                        }
+                    }),
+                );
             }}
             onOpenChange={(open) => {
                 if (!open) {

@@ -18,7 +18,8 @@ mandor export --id &lt;id&gt; --format &lt;format&gt; [options]</code></pre>
     The <a href="{{docs}}cli/addresses.html">address</a> names a workspace, collection, folder or
     request. A workspace goes with its connections, environments and docs; a part of it goes alone,
     and an OpenAPI lists its environments as servers. The document goes to standard output, and
-    everything that is told goes to standard error.
+    everything that is told goes to standard error. What the format cannot write of what you wrote,
+    such as the scripts or some of the examples, is told there with the requests it happens to.
 </p>
 
 <h2 id="formats">Formats</h2>
@@ -165,7 +166,8 @@ mandor export --id &lt;id&gt; --format &lt;format&gt; [options]</code></pre>
             <td>
                 <code>keep</code> leaves <code>{{name}}</code> and declares it in the servers;
                 <code>resolve</code> writes its value from the first <code>--env</code>, or the
-                default environment.
+                default environment. A <code>{{name}}</code> of the path with a row of its own in
+                <strong>Path</strong> stays a parameter, with that value as its example.
             </td>
         </tr>
         <tr>

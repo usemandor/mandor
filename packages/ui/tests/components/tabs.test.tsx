@@ -6,7 +6,7 @@ import { Button, Tabs, TabsList, TabsPanel, TabsStrip, TabsTab } from '../../src
 
 function sections(value: string, onValueChange = vi.fn()): ReactElement {
     return (
-        <Tabs onValueChange={onValueChange} value={value}>
+        <Tabs name="sections" onValueChange={onValueChange} value={value}>
             <TabsStrip>
                 <TabsList label="Secciones">
                     <TabsTab label="Descripción" value="description" />
@@ -38,10 +38,8 @@ describe('the sections of a panel', () => {
     });
 
     /**
-     * A section holds an editor, and the draft of an editor lives in the editor. Taking the
-     * section away once it has been open would take what somebody wrote in it. One nobody has
-     * opened holds nothing yet, and is not drawn: a window with many tabs builds no editor
-     * nobody looks at.
+     * Outside a tab, as in a dialog, nothing remembers a section taken away: once open it stays,
+     * with what was written in it. Inside a tab only the open one is drawn: tabs-in-a-tab.test.
      */
     it('draws a section the first time it opens, and keeps it after', () => {
         const { rerender } = render(sections('payload'));
@@ -80,7 +78,7 @@ describe('the sections of a panel', () => {
     /** The actions of the panel live beside the sections, not inside a section of their own. */
     it('draws what applies to the panel in the strip and outside the list', () => {
         render(
-            <Tabs onValueChange={vi.fn()} value="payload">
+            <Tabs name="sections" onValueChange={vi.fn()} value="payload">
                 <TabsStrip>
                     <TabsList label="Secciones">
                         <TabsTab label="Payload" value="payload" />
@@ -106,7 +104,7 @@ describe('the sections of a panel', () => {
 
     it('marks a dirty section with a dot, and stays quiet on a clean one', () => {
         render(
-            <Tabs onValueChange={vi.fn()} value="payload">
+            <Tabs name="sections" onValueChange={vi.fn()} value="payload">
                 <TabsStrip>
                     <TabsList label="Secciones">
                         <TabsTab dirty label="Descripción" value="description" />
@@ -130,7 +128,7 @@ describe('what a section says before it is opened', () => {
         filled?: boolean;
     }): void {
         render(
-            <Tabs onValueChange={vi.fn()} value="a">
+            <Tabs name="sections" onValueChange={vi.fn()} value="a">
                 <TabsStrip>
                     <TabsList label="Secciones">
                         <TabsTab label="Cabeceras" value="a" {...props} />

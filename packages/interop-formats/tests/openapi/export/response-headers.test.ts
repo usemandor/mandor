@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { recordAt } from '../../../src/openapi/document/node-access.js';
+import { recordAt } from '@mandor/interop-core';
 import { headersOfResponse } from '../../../src/openapi/export/response-headers.js';
 import { documentAnswering, exampleOf, responsesIn, roundTripped } from '../support/answered.js';
 import { errorsOf } from '../support/strictly-valid.js';

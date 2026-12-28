@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { recordAt } from '../../../src/openapi/document/node-access.js';
+import { recordAt } from '@mandor/interop-core';
 import { errorsOf } from '../support/strictly-valid.js';
 import { requestItem, workspaceOf, writtenDocument } from '../support/workspace-round-trip.js';
 

@@ -142,3 +142,89 @@ describe('exampleBodyOf', () => {
         });
     });
 });
+
+describe('postDataBodyOf: a recorded body as each browser writes it', () => {
+    function fieldsOf(mimeType: string, more: { text?: string; params?: { name: string }[] }) {
+        return postDataBodyOf({ mimeType, ...more }).body?.fields;
+    }
+
+    function textField(key: string, value: string) {
+        return { key, value, enabled: true, kind: 'text' };
+    }
+
+    it('reads urlencoded rows from the text, which Chrome leaves encoded in the params', () => {
+        const fields = fieldsOf('application/x-www-form-urlencoded', {
+            text: 'q=a%20b&plus=1%2B1+2',
+            params: [{ name: 'q' }, { name: 'plus' }],
+        });
+
+        expect(fields).toEqual([textField('q', 'a b'), textField('plus', '1+1 2')]);
+    });
+
+    it('reads the parts of a multipart body from the text when Firefox writes no params', () => {
+        const text = [
+            '--XY',
+            'Content-Disposition: form-data; name="title"',
+            '',
+            'two',
+            'lines',
+            '--XY',
+            'Content-Disposition: form-data; name="up"; filename="a.png"',
+            'Content-Type: image/png',
+            '',
+            'bytes',
+            '--XY--',
+            '',
+        ].join('\r\n');
+
+        for (const mimeType of ['multipart/form-data; boundary=XY', 'multipart/form-data']) {
+            expect(fieldsOf(mimeType, { text, params: [] })).toEqual([
+                textField('title', 'two\r\nlines'),
+                {
+                    key: 'up',
+                    value: 'a.png',
+                    enabled: true,
+                    kind: 'file',
+                    contentType: 'image/png',
+                },
+            ]);
+        }
+    });
+
+    it('reads a boundary in quotes and parts ended by a bare line feed', () => {
+        const text = '--a b\nContent-Disposition: form-data; name=n\n\n1\n--a b--\n';
+
+        expect(fieldsOf('multipart/form-data; boundary="a b"', { text })).toEqual([
+            textField('n', '1'),
+        ]);
+    });
+
+    it('leaves out a part with no name', () => {
+        const text = '--XY\nContent-Disposition: form-data\n\n1\n--XY--\n';
+
+        expect(fieldsOf('multipart/form-data; boundary=XY', { text })).toEqual([]);
+    });
+
+    it('has no rows for a text that holds no part', () => {
+        expect(fieldsOf('multipart/form-data', { text: 'nothing of the kind' })).toEqual([]);
+    });
+});
+
+describe('postDataBodyOf: a multipart body cut short', () => {
+    /** A HAR keeps what the browser had: a long body may end before its closing line. */
+    it('keeps the last part with no closing line and drops one cut inside its heads', () => {
+        const text = [
+            '--XY',
+            'Content-Disposition: form-data; name="whole"',
+            '',
+            'kept',
+            '--XY',
+            'Content-Disposition: form-data; name="cut"',
+        ].join('\r\n');
+        const { body } = postDataBodyOf({ mimeType: 'multipart/form-data; boundary=XY', text });
+
+        expect(body?.fields).toEqual([
+            { key: 'whole', value: 'kept', enabled: true, kind: 'text' },
+        ]);
+    });
+});

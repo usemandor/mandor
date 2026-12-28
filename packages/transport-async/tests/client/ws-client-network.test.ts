@@ -182,8 +182,8 @@ describe('the network a websocket dials through', () => {
         proxied.client.open();
 
         await vi.waitFor(() => {
-            expect(plain.errors.map(socketFailureReasonOf)).toEqual(['tls']);
-            expect(proxied.errors.map(socketFailureReasonOf)).toEqual(['refused']);
+            expect(plain.errors.map(socketFailureReasonOf)).toEqual(['tls-plain']);
+            expect(proxied.errors.map(socketFailureReasonOf)).toEqual(['proxy-failed']);
         });
         plain.client.dispose();
         proxied.client.dispose();

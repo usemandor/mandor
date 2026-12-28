@@ -35,6 +35,7 @@ describe('merging free text by lines', () => {
                 ours: { value: 'a\nmine\nc' },
                 theirs: { value: 'a\ntheirs\nc' },
                 proposed: 'a\nmine\nc',
+                texts: { base: 'a\nb\nc', ours: 'a\nmine\nc', theirs: 'a\ntheirs\nc' },
             },
         ]);
     });
@@ -60,16 +61,17 @@ describe('merging free text by lines', () => {
 
     /**
      * The match of lines grows faster than the pairs of equal lines it walks: a long JSON body,
-     * all `{`, `},` and the same keys, held the process for minutes. Past the budget the text is
-     * one question, ours proposed, even where the lines would have joined.
+     * all `{`, `},` and the same keys, held the process for minutes. When both sides changed both
+     * ends nothing can be set aside, and past the budget the text is one question, ours proposed.
      */
     it('asks about the whole text when its lines repeat past what a merge can afford', () => {
         const base = Array.from({ length: 1_000 }, () => 'x').join('\n');
-        const result = mergeText(base, `top\n${base}`, `${base}\nend`, ['body']);
+        const mine = `top\n${base}\nmine`;
+        const result = mergeText(base, mine, `head\n${base}\nend`, ['body']);
 
-        expect(result.value).toBe(`top\n${base}`);
+        expect(result.value).toBe(mine);
         expect(result.conflicts).toEqual([
-            expect.objectContaining({ shape: 'text', path: ['body'], proposed: `top\n${base}` }),
+            expect.objectContaining({ shape: 'text', path: ['body'], proposed: mine }),
         ]);
     });
 
@@ -87,6 +89,39 @@ describe('merging free text by lines', () => {
         expect(mergeText('a\nb\nc', 'a\nb\nC', 'A\nb\nc', []).value).toBe('A\nb\nC');
         expect(mergeText('a\nb', 'a\nb\n', 'A\nb', []).value).toBe('A\nb\n');
         expect(mergeText('a\nb\n', 'a\nb\n', 'a\nb\nc\n', []).value).toBe('a\nb\nc\n');
+    });
+});
+
+describe('a long text of repeated lines', () => {
+    /** Three thousand lines that are all one of two, changed here and there by each side. */
+    function braces(changes: Readonly<Record<number, string>> = {}): string {
+        return Array.from(
+            { length: 3000 },
+            (_, at) => changes[at] ?? (at % 2 === 0 ? '{' : '},'),
+        ).join('\n');
+    }
+
+    it('joins two changes that sit far apart without asking', () => {
+        const merged = mergeText(
+            braces(),
+            braces({ 10: '"mine": 1,' }),
+            braces({ 2900: '"theirs": 2,' }),
+            [],
+        );
+
+        expect(merged.conflicts).toEqual([]);
+        expect(merged.value).toBe(braces({ 10: '"mine": 1,', 2900: '"theirs": 2,' }));
+    });
+
+    it('joins them in whichever order they come', () => {
+        const merged = mergeText(
+            braces(),
+            braces({ 2900: '"mine": 1,' }),
+            braces({ 10: '"theirs": 2,' }),
+            [],
+        );
+
+        expect(merged.value).toBe(braces({ 2900: '"mine": 1,', 10: '"theirs": 2,' }));
     });
 });
 

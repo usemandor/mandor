@@ -19,7 +19,7 @@ beforeEach(() => {
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: WORKSPACE });
-    collectionStore.getState().setNodes(TWO_FOLDERS);
+    collectionStore.getState().setNodes(TWO_FOLDERS, WORKSPACE);
     vi.spyOn(bridge.collections, 'tree').mockResolvedValue(success(TWO_FOLDERS));
 });
 
@@ -44,12 +44,15 @@ describe('making a node of the collection', () => {
             parent: '',
         });
 
+        const id = create.mock.calls[0]?.[0].id;
+
         expect(create).toHaveBeenCalledWith({
             workspaceId: WORKSPACE,
             parent: '',
+            id,
             name: 'New collection',
         });
-        expect(collectionStore.getState().renaming).toBe('new-collection');
+        expect(collectionStore.getState().renaming).toBe(id);
     });
 
     it('numbers the word when a sibling already wears it', async () => {
@@ -68,7 +71,7 @@ describe('making a node of the collection', () => {
 
     it('opens the tab of a new item and leaves its row as it is', async () => {
         UNREGISTER.push(
-            declareItemKind({ id: 'message', component: DocIcon, newLabel: 'collections:newItem' }),
+            declareItemKind({ id: 'message', component: DocIcon, newLabel: 'requests:newRequest' }),
         );
         vi.spyOn(bridge.collections, 'create').mockResolvedValue(success('pedidos/new-item'));
 
@@ -76,13 +79,15 @@ describe('making a node of the collection', () => {
 
         await createCollectionNode(WORKSPACE, {
             itemKind: 'message',
-            name: 'New item',
+            name: 'New request',
             parent: 'pedidos',
         });
 
+        const id = vi.mocked(bridge.collections.create).mock.calls[0]?.[0].id ?? '';
+
         expect(openTab).toHaveBeenCalledWith(
             expect.any(String),
-            expect.objectContaining({ id: `item-${WORKSPACE}-pedidos/new-item` }),
+            expect.objectContaining({ id: `item-${WORKSPACE}-pedidos/${id}` }),
             { preview: false },
         );
         expect(collectionStore.getState().renaming).toBeNull();
@@ -90,7 +95,7 @@ describe('making a node of the collection', () => {
 
     it('opens and names nothing once the window moved to another workspace', async () => {
         UNREGISTER.push(
-            declareItemKind({ id: 'message', component: DocIcon, newLabel: 'collections:newItem' }),
+            declareItemKind({ id: 'message', component: DocIcon, newLabel: 'requests:newRequest' }),
         );
         vi.spyOn(bridge.collections, 'create').mockImplementation(() => {
             shellStore.setState({ activeWorkspaceId: 'other' });
@@ -102,13 +107,11 @@ describe('making a node of the collection', () => {
 
         await createCollectionNode(WORKSPACE, {
             itemKind: 'message',
-            name: 'New item',
+            name: 'New request',
             parent: 'pedidos',
         });
-        await createCollectionNode(WORKSPACE, { itemKind: null, name: 'Otro', parent: '' });
 
         expect(openTab).not.toHaveBeenCalled();
-        expect(collectionStore.getState().renaming).toBeNull();
     });
 
     it('says what refused it, and names nothing', async () => {

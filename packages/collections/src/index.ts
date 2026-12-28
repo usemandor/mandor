@@ -19,10 +19,11 @@ export {
     exampleRootOf,
 } from './lib/example-resource.js';
 export { itemPartsOf, itemResource } from './lib/item-resource.js';
+export { readItemFile, writeItemFile } from './lib/item-file.js';
 export { loadCollection } from './lib/load-collection.js';
 export { revealCollection } from './lib/reveal-collection.js';
 export { openItem } from './lib/open-item.js';
-export { ITEM_TAB_KIND } from './item-tab-kind.js';
+export { ITEM_TAB_KIND, subscribeItemTitles } from './item-tab-kind.js';
 export { siblingNames } from './lib/sibling-names.js';
 export { itemTrail } from './lib/item-trail.js';
 export { itemNameOf } from './lib/item-name.js';
@@ -40,6 +41,7 @@ export { FolderTabKind } from './FolderTabKind.js';
 export { FolderSection } from './components/folder/FolderSection.js';
 export { FolderSectionBody } from './components/folder/FolderSectionBody.js';
 export { folderPartsOf, folderResource } from './lib/folder-resource.js';
+export { isInTree } from './lib/is-in-tree.js';
 export { openFolderTab } from './lib/open-folder-tab.js';
 export { EventScript } from './components/scripts/EventScript.js';
 export { ScriptsByEvent } from './components/scripts/ScriptsByEvent.js';

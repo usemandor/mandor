@@ -20,6 +20,10 @@ export function schemaCheckOf(schemaText: string, dataText: string): string {
     if (compiled.ok) {
         const issues = validateValue(compiled.schema, JSON.parse(dataText));
 
+        if (issues === null) {
+            return JSON.stringify({ issues: ['data could not be checked against the schema'] });
+        }
+
         return JSON.stringify({
             issues: issues.map(({ path, message }) => `data${path} ${message}`),
         });

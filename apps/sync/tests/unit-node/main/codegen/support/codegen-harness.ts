@@ -106,6 +106,7 @@ export async function codeOf(ipc: IpcSpy, request: RequestParts, target: Snippet
     const answer = (await ipc.call(CHANNELS.codegenSnippet, payload(request, target))) as Result<{
         code: string;
         leftOutFile: string | null;
+        leftOutAuth: string | null;
     }>;
 
     if (!answer.ok) {

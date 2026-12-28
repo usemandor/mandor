@@ -1,9 +1,14 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
+import { turnOver } from '@mandor/store-fs';
+
 const exec = promisify(execFile);
 
+/** A change of shape is answered before its commit: a look at the history waits for its turns. */
 async function git(root: string, args: string[]): Promise<string[]> {
+    await turnOver(root);
+
     const { stdout } = await exec('git', args, { cwd: root });
 
     return stdout.split('\n').filter((line) => line !== '');

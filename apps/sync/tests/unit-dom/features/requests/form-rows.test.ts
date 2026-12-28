@@ -14,7 +14,14 @@ const FIELDS: RequestFormField[] = [
 describe('the fields of a form body, as the editor draws them and as the disk keeps them', () => {
     it('one identity per position, with the kind of value each one carries', () => {
         expect(formRowsOf(FIELDS)).toEqual([
-            { disabled: false, id: '0', kind: 'file', name: 'avatar', value: 'a.png' },
+            {
+                description: 'The picture',
+                disabled: false,
+                id: '0',
+                kind: 'file',
+                name: 'avatar',
+                value: 'a.png',
+            },
             { disabled: true, id: '1', kind: 'text', name: 'name', value: 'Ada' },
         ]);
     });

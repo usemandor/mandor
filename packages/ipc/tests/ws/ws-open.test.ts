@@ -21,6 +21,19 @@ describe('ws:open payload', () => {
         });
     });
 
+    it('keeps the mark of a param written with no equals sign', () => {
+        const param = { bare: true, enabled: true, key: 'wsdl', value: '' };
+        const parsed = wsOpenRequestSchema.parse({
+            connectionId: 'gateway',
+            workspaceId: 'payments',
+            environmentId: null,
+            template: { url: 'wss://echo.local', params: [param] },
+            transport: 'websocket',
+        });
+
+        expect(parsed.template.params).toEqual([param]);
+    });
+
     /** Resolved output must never be accepted from the renderer. */
     it('rejects the old payload carrying a resolved url', () => {
         const result = wsOpenRequestSchema.safeParse({

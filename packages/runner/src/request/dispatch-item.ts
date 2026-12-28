@@ -10,6 +10,7 @@ import type {
 import type { HttpSendRequest } from './http-send.js';
 import type { OAuthAccess } from '../auth/oauth/token-for.js';
 import type { DialNetwork, NetworkFor } from '../network/network-for.js';
+import { cookieText } from '../cookies/cookie-bytes.js';
 import type { EnvironmentPlace } from '../environment/environment-scope.js';
 import { SPILL_BYTES } from './body-limits.js';
 import type { BodyHold } from './body-holds.js';
@@ -19,6 +20,7 @@ import { requestBodyBytes } from './request-body-bytes.js';
 import { resolveRequest } from './resolve-request.js';
 import type { SentRequest } from './send-event.js';
 import type { SyncTransport } from './sync-transport.js';
+import type { Unfilled } from './unfilled-names.js';
 
 /** What dispatching needs of whoever sends: where the request is resolved and how it reaches the network. */
 export type DispatchContext = {
@@ -40,6 +42,8 @@ export type DispatchContext = {
     guard?: SendGuard | undefined;
     /** Told what the guard left the send with once it is resolved: what it withheld, and why. */
     onGuarded?: ((guarded: GuardedRequest | undefined) => void) | undefined;
+    /** Told the names the request left written for want of a value. */
+    onUnfilled?: ((unfilled: Unfilled) => void) | undefined;
 };
 
 /** What a caller that is not a send changes of how the answer is held; each one is optional. */
@@ -123,6 +127,7 @@ export async function dispatchItem(
         networkFor: context.networkFor,
         oauth: context.oauth,
         guard: context.guard,
+        onUnfilled: context.onUnfilled,
     });
 
     if (!resolved.ok) {
@@ -140,13 +145,16 @@ export async function dispatchItem(
     // The lines the body implies, then the defaults the send lays down itself, ride beside what
     // the user wrote, each only where nothing earlier named it; the history shows them, because
     // they are part of what leaves.
-    const encoded = await requestBodyBytes(context.place.root, body, headers);
+    const { workspaceId, itemPath } = input;
+    const files = { ...context.place.files, root: context.place.root, workspaceId, itemPath };
+    const encoded = await requestBodyBytes(files, body, headers);
     const sent = { ...encoded, headers: withSendDefaults(encoded.headers) };
 
     // The first hop's jar cookies are part of what leaves: the history shows them as it shows the rest.
+    const jarred = (await cookies?.header(rest.url)) ?? null;
     const leaving = context.transport.withCookieHeader(
         sent.headers,
-        (await cookies?.header(rest.url)) ?? null,
+        jarred === null ? null : cookieText(jarred),
     );
 
     // Told as it leaves: what only describes the connection is the transport's to write.

@@ -138,6 +138,7 @@ export const FULL_SYNC_WORKSPACE: WorkspaceData = {
             title: 'guia-de-uso',
             text: '# Guía\n\n1. Uno\n2. Dos\n',
             body: '# Guía\n\n1. Uno\n2. Dos\n',
+            folder: ['Guías'],
         },
     ],
     collections: [STORE, UTILITIES],

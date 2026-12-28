@@ -80,7 +80,7 @@ describe('the sync application', () => {
 
         expect(byPart('app-shell')).toBeVisible();
         expect(byPart('titlebar')).toHaveTextContent('Local');
-        expect(byPart('sidebar')).toHaveTextContent('Docs');
+        expect(byPart('sidebar')).toHaveTextContent('Documentos');
         // A window with no session opens on an empty centre, which is what it has to show.
         expect(byPart('workbench')).toBeVisible();
         expect(byPart('status-bar')).toHaveTextContent('Listo');
@@ -108,7 +108,7 @@ describe('the sync application', () => {
         expect(screen.getByRole('option', { name: 'Requests' })).toBeVisible();
 
         // The settings are of the window, not of the test: they close before the next one opens.
-        fireEvent.click(screen.getByRole('button', { name: 'Cerrar ajustes' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Cerrar configuración' }));
 
         expect(screen.queryByRole('dialog', { name: 'General' })).toBeNull();
     });

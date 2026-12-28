@@ -51,14 +51,24 @@
     top: calc(-1 * var(--focus-ring-width));
 }
 
-/* Una celda con controles propios —el ojo de un secreto, la vuelta de lo que puso un script—
-   termina siempre donde empiezan las acciones de su fila: debajo de ellas no se podrían pulsar, y
-   apartarse solo al llegar el puntero los movería justo cuando se va a por ellos. */
+/* Una celda con controles propios —el ojo de un secreto, el archivo de un campo, la vuelta de lo
+   que puso un script— termina siempre donde empiezan las acciones de su fila: debajo de ellas no
+   se podrían pulsar, y apartarse solo al llegar el puntero los movería justo cuando se va a por
+   ellos. */
 [data-part='table']
     [data-part='key-value-cell']:has(
         [data-part='secret-field'],
+        [data-part='file-field'],
         [data-part='key-value-override']
-    ):has(+ [data-part='table-row-actions']) {
+    ):has(+ [data-part='table-row-actions']),
+/* Estrecha, la descripción baja a su línea y el valor es lo último de la suya. */
+[data-kv-stacked]
+    [data-part='table']
+    [data-part='key-value-cell']:has(
+        [data-part='secret-field'],
+        [data-part='file-field'],
+        [data-part='key-value-override']
+    ):has(+ [data-kv-cell='description'] + [data-part='table-row-actions']) {
     --table-cell-covered: var(--table-row-actions-width, 0px);
 }
 
@@ -67,6 +77,43 @@
 [data-part='key-value-table'] [data-part='input']:focus-within,
 [data-part='key-value-table'] [data-focus-frame]:has(:focus-visible) {
     border-color: transparent;
+}
+
+/* En reposo cada celda es una línea, y lo que no cabe termina en puntos suspensivos. La que tiene
+   el foco se abre en todas las líneas de su texto, hasta diez: de ahí en adelante se desplaza. */
+[data-part='key-value-table'] [data-kv-cell]:not([data-kv-grown]) [data-part='editable'] {
+    text-overflow: ellipsis;
+}
+
+[data-part='key-value-table'] [data-kv-grown] [data-part='input'] {
+    block-size: auto;
+    min-block-size: var(--mandor-height-field);
+    padding-block: calc((var(--mandor-height-field) - var(--mandor-text-sm-line)) / 2 - 1px);
+}
+
+[data-part='key-value-table'] [data-kv-grown] [data-part='editable'] {
+    max-block-size: calc(10 * var(--mandor-text-sm-line) + 2px);
+    overflow-wrap: anywhere;
+    overflow-y: auto;
+    white-space: pre-wrap;
+}
+
+/* Mientras sigue abierta conserva el ancho con el que se abrió, aunque el foco ya se haya ido: si
+   sus líneas cambiaran al pulsar en otra fila, esa fila se movería bajo el puntero. */
+[data-part='table'] tr:has(> [data-kv-grown]) > :has(+ [data-part='table-row-actions']) {
+    --table-cell-covered: var(--table-row-actions-width, 0px);
+}
+
+/* La fila crece hacia abajo: lo demás que hay en ella se queda en su primera línea. */
+[data-part='table'] tr:has(> [data-kv-grown]) > td {
+    align-items: flex-start;
+}
+
+[data-part='table'] tr:has(> [data-kv-grown]) > :is([data-lead], [data-part='table-row-actions']) {
+    align-items: center;
+    align-self: start;
+    block-size: var(--mandor-height-control);
+    inset-block-end: auto;
 }
 
 /* El campo se lee sobre el blanco de la tabla, no sobre el fondo propio de un campo suelto. */

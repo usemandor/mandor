@@ -2,11 +2,14 @@ import { readFile } from 'node:fs/promises';
 
 import { charsetOf, type HttpResponse, type ResponseBody } from '@mandor/schema';
 import { bodyFile } from '@mandor/store-fs';
+import type { SendBody } from '@mandor/transport-sync';
 
 import { answerRedactor } from '../secret/redact-message.js';
 import { type ChainSnapshot, limitsOf } from '../script/run-chain.js';
 import { variableSnapshot } from '../script/variable-snapshot.js';
+import { signingScopeOf } from '../script/signing-scope.js';
 import type { SendGuard } from './guarded-resolution.js';
+import { wholeOf } from './joined-body.js';
 import { requestScripts, type SendScripts } from './request-scripts.js';
 import { decodedBytes } from './response-of.js';
 import { runSendChain, varsOf, type ScriptsOutput, type SendRun } from './send-chain.js';
@@ -30,6 +33,19 @@ function readBytes(bytes: Uint8Array, maxBytes: number, declaredType = ''): Read
 
     try {
         return { text: new TextDecoder(charsetOf(declaredType), { fatal: true }).decode(bytes) };
+    } catch {
+        return {};
+    }
+}
+
+/** A streamed body is read only when a script may hold it, and left empty once its file changed. */
+async function sentRead(body: SendBody, maxBytes: number): Promise<ReadBody> {
+    if (body instanceof Uint8Array || body.byteLength > maxBytes) {
+        return body instanceof Uint8Array ? readBytes(body, maxBytes) : { overBytes: maxBytes };
+    }
+
+    try {
+        return readBytes(await wholeOf(body), maxBytes);
     } catch {
         return {};
     }
@@ -83,16 +99,16 @@ function sentBody(type: string, { text = '', overBytes }: ReadBody, hide: Hide) 
 }
 
 /** What left, with every secret of this moment hidden: a script reads the request, never a key. */
-function sentPhoto(
+async function sentPhoto(
     sent: SentRequest,
     bodyType: string,
     { maxBytes, hide }: { maxBytes: number; hide: Hide },
-): NonNullable<ChainSnapshot['request']> {
+): Promise<NonNullable<ChainSnapshot['request']>> {
     const query = URL.canParse(sent.url) ? [...new URL(sent.url).searchParams] : [];
     const body =
         sent.bytes === undefined
             ? {}
-            : { body: sentBody(bodyType, readBytes(sent.bytes, maxBytes), hide) };
+            : { body: sentBody(bodyType, await sentRead(sent.bytes, maxBytes), hide) };
 
     return {
         url: hide(sent.url),
@@ -143,7 +159,7 @@ export async function scriptsOnResponse(
     const request =
         answered.sent === undefined
             ? {}
-            : { request: sentPhoto(answered.sent, applied.request.body.type, limit) };
+            : { request: await sentPhoto(answered.sent, applied.request.body.type, limit) };
     const response = responsePhoto(answered.response, answered.body, hide);
     const set: Record<string, string> = {};
 
@@ -163,5 +179,6 @@ export async function scriptsOnResponse(
             return photo();
         },
         secretNames: scope.secretNames,
+        signing: (set) => signingScopeOf(scope, set),
     });
 }

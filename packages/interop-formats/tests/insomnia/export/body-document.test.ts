@@ -163,14 +163,14 @@ describe('bodyDocumentOf', () => {
             type: 'form',
             fields: [
                 { key: 'n', value: 'ana', enabled: true, kind: 'text', description: 'Nombre' },
-                { key: 'f', value: 'a.png', enabled: true, kind: 'file', description: 'Foto' },
+                { key: 'f', value: '', enabled: true, kind: 'file', description: 'Foto' },
             ],
         },
-        { type: 'binary', file: 'data.bin' },
+        { type: 'binary', file: '' },
         { type: 'graphql', query: '{ a }', variables: '{\n  "x": 1\n}', operationName: 'Op' },
         { type: 'graphql', query: '{ a }', variables: 'not json' },
         { type: 'graphql', query: '{ a }', variables: '' },
-    ])('reads back as the same body when the import reads what it wrote: %j', (body) => {
+    ])('reads back as the same body, which names no file, when the import reads it: %j', (body) => {
         const read = requestBodyOf(insomniaBodyOf(bodyDocumentOf(body)));
 
         expect(read.body).toEqual(body);

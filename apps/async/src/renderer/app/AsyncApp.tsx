@@ -25,6 +25,7 @@ import {
     useShellStore,
     useShortcuts,
     useWindowReady,
+    WorkspacePins,
 } from '@mandor/shell';
 import { AppBody, AppShell, SidePanel, StatusBar, TooltipProvider, Workbench } from '@mandor/ui';
 import { adoptOrigin, openNewWorkspace, openWorkspacesTab } from '@mandor/workspace';
@@ -70,6 +71,7 @@ export function AsyncApp() {
                 <EnvironmentFailures />
                 <WorkspaceCollection />
                 <WorkspaceDocs />
+                <WorkspacePins />
                 <WorkspaceConnections />
                 <AppShell>
                     <AsyncTitleBar

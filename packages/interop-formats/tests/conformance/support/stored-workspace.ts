@@ -21,7 +21,7 @@ import {
 } from '@mandor/schema';
 import { z } from 'zod';
 
-const docFieldsSchema = z.object({ text: z.string() });
+const docFieldsSchema = z.object({ text: z.string(), folder: z.array(z.string()).optional() });
 
 /** The block a doc opens with to say its title, which is not what it says. */
 const FRONT_MATTER = /^---\n[\s\S]*?\n---\n/u;
@@ -143,9 +143,10 @@ export function workspaceOfPlan(name: string, plan: ImportPlan): WorkspaceData {
             variableSchema.array().parse(fields['variables'] ?? []),
         ),
         docs: placed(written, 'doc').map(({ fields, name: title, route }) => {
-            const { text } = docFieldsSchema.parse(fields);
+            const { text, folder } = docFieldsSchema.parse(fields);
+            const filed = folder === undefined ? {} : { folder };
 
-            return { name: route, title, text, body: text.replace(FRONT_MATTER, '') };
+            return { name: route, title, text, body: text.replace(FRONT_MATTER, ''), ...filed };
         }),
         collections: placed(written, 'collection').map((collection) => levelOf(collection, below)),
         graphqlSchemas: placed(written, 'graphql-schema').map(({ fields, route }) =>

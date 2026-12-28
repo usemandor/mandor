@@ -32,6 +32,7 @@ function readMessage(item: CollectionItem): Held {
     const message = parseMessageItem(item);
 
     return {
+        binaryEncoding: message.binaryEncoding,
         event: '',
         payload: message.payload,
         payloadType: message.payloadType,
@@ -43,6 +44,7 @@ function readSocketIoMessage(item: CollectionItem): Held {
     const message = parseSocketIoMessageItem(item);
 
     return {
+        binaryEncoding: message.binaryEncoding,
         event: ownEventOf(message) ?? '',
         expectAck: message.expectAck,
         payload: message.payload,

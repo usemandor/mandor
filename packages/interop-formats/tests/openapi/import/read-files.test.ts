@@ -37,9 +37,9 @@ describe('reading an OpenAPI import', () => {
         const collection = read.resources.find(({ place }) => place === 'collection');
 
         expect(collection?.degradations.map(({ code }) => code)).toEqual([
-            'circularSchema',
-            'sectionKept',
-            'sectionKept',
+            'sectionDropped',
+            'sectionDropped',
+            'documentVersionDropped',
             'onlyFirstServer',
             'serverVariablesFilled',
         ]);

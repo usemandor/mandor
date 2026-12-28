@@ -112,9 +112,10 @@ describe('a pattern no engine reads in time for every text', () => {
     });
 
     it('leaves the flags to the names patternProperties match beside it', () => {
-        expect(
-            withPatternFlags({ pattern: '^\\p{L}+$', patternProperties: { '^x-': {} } }),
-        ).toEqual({ patternProperties: { '^x-': {} }, regexFlags: '' });
+        expect(withPatternFlags({ pattern: '\\p{L}+', patternProperties: { '^x-': {} } })).toEqual({
+            patternProperties: { '^x-': {} },
+            regexFlags: '',
+        });
     });
 });
 

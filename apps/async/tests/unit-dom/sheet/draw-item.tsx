@@ -6,18 +6,28 @@ import type { PropsWithChildren } from 'react';
 import { AppProviders } from '../support/app-providers.js';
 
 type InItemProps = PropsWithChildren<{
+    direction?: 'incoming' | undefined;
     resource: string;
 }>;
 
-function InItem({ children, resource }: InItemProps) {
+function InItem({ children, direction, resource }: InItemProps) {
     return (
-        <ItemProvider value={{ resource, saved: undefined }}>
+        <ItemProvider value={{ direction, resource, saved: undefined }}>
             <TabProvider value={{ resource, tabId: resource }}>{children}</TabProvider>
         </ItemProvider>
     );
 }
 
 /** Draws something inside the tab of an item, as the window draws its sheet. */
-export function drawItem(resource: string, body: PropsWithChildren['children']): void {
-    render(<InItem resource={resource}>{body}</InItem>, { wrapper: AppProviders });
+export function drawItem(
+    resource: string,
+    body: PropsWithChildren['children'],
+    direction?: 'incoming',
+): void {
+    render(
+        <InItem direction={direction} resource={resource}>
+            {body}
+        </InItem>,
+        { wrapper: AppProviders },
+    );
 }

@@ -54,10 +54,13 @@ function rowKept(row: Row): unknown {
     return row.kind === 'file' ? { ...kept, value: posix.basename(row.value) } : kept;
 }
 
-/** A body as another format keeps it. */
+/**
+ * A body as another format keeps it: none has where to say which slot holds the file each person
+ * chooses, and the import names it again.
+ */
 function bodyKept({ file, fields, ...body }: Body = { type: 'none' }): unknown {
     return {
-        ...body,
+        ...Object.fromEntries(Object.entries(body).filter(([key]) => key !== 'local')),
         ...(file === undefined ? {} : { file: posix.basename(file) }),
         ...(fields === undefined ? {} : { fields: fields.map(rowKept) }),
     };

@@ -175,7 +175,8 @@ async function readTheTimeline(page: Page): Promise<void> {
 
 /** The export door, in the menu of the collection: the tree offers everything marked, and the marked is written where the dialog answers. */
 async function bringDocumentBackOut(page: Page, exportsDir: string): Promise<string> {
-    const collection = page.getByRole('treeitem', { level: 1 }).first();
+    const collections = page.locator('[data-part="collection-tree"]');
+    const collection = collections.getByRole('treeitem', { level: 1 }).first();
 
     await collection.getByRole('button', { name: 'Row options' }).click();
     await page.getByRole('menuitem', { name: 'Export…' }).click();

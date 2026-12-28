@@ -45,7 +45,7 @@ describe('requestResourceOf', () => {
         ).toBe(true);
         expect(resource.fields).toMatchObject({
             method: 'POST',
-            url: 'https://api.test/{species}/pets',
+            url: 'https://api.test/:species/pets',
             description: 'Alta',
             headers: [
                 { key: 'Accept', value: 'application/json', enabled: true },
@@ -73,8 +73,8 @@ describe('requestResourceOf', () => {
 
     it('says what it could not hold, each sentence once, auth and body first', () => {
         const resource = resourceOf({
-            url: '{% uuid %}/pets',
-            headers: [rowOf('X-Id', '{% uuid %}')],
+            url: '{% cookie %}/pets',
+            headers: [rowOf('X-Id', '{% cookie %}')],
             body: { mimeType: 'application/vnd.api+json', text: '{}', fileName: '', params: [] },
             authentication: { type: 'ntlm' },
         });
@@ -82,7 +82,7 @@ describe('requestResourceOf', () => {
         expect(resource.degradations).toEqual([
             degradation('authNoEquivalentRequest', { type: 'ntlm' }),
             degradation('bodyTypeAsText', { type: 'application/vnd.api+json' }),
-            degradation('templateUnsupported', { template: '{% uuid %}' }),
+            degradation('templateUnsupported', { template: '{% cookie %}' }),
         ]);
         expect(resource.fields['auth']).toEqual({ type: 'none' });
     });
@@ -195,5 +195,19 @@ describe('requestResourceOf: what a row says of itself', () => {
             { key: 'a%2Bb', value: 'c%2Bd%20e' },
             { key: 't', value: "{% base64 'x+y' %}%2B{{z}}" },
         ]);
+    });
+});
+
+describe('a segment Insomnia names a path param after', () => {
+    it('is that param whole, and keeps its value', () => {
+        const resource = resourceOf({
+            url: 'https://api.test/:file.json',
+            pathParameters: [rowOf('file.json', 'z')],
+        });
+
+        expect(resource.fields).toMatchObject({
+            url: 'https://api.test/:file_json',
+            pathParams: [{ key: 'file_json', value: 'z' }],
+        });
     });
 });

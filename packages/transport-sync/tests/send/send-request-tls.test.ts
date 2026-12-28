@@ -45,7 +45,7 @@ describe('sendRequest TLS and proxy over the wire', () => {
         expect(response.network?.tls?.protocol).toMatch(/^TLSv1/);
         expect(response.network?.tls?.cipher).not.toBe('');
     });
-    it('fails a self-signed server with tls when verify asks the system store', async () => {
+    it('fails a self-signed server with tls-authority when verify asks the system store', async () => {
         server = await startEchoServer({ https: true });
         const error = await sendRequest(
             request(`${server.origin}/`, { tls: { verify: true } }),
@@ -53,7 +53,7 @@ describe('sendRequest TLS and proxy over the wire', () => {
         ).catch((caught: unknown) => caught);
 
         expect(error).toBeInstanceOf(SyncSendError);
-        expect((error as SyncSendError).reason).toBe('tls');
+        expect((error as SyncSendError).reason).toBe('tls-authority');
     });
     it('keeps verify of one request from leaking into the next', async () => {
         server = await startEchoServer({ https: true });
@@ -69,7 +69,7 @@ describe('sendRequest TLS and proxy over the wire', () => {
             new AbortController().signal,
         ).catch((caught: unknown) => caught);
 
-        expect((strict as SyncSendError).reason).toBe('tls');
+        expect((strict as SyncSendError).reason).toBe('tls-authority');
     });
     it('answers a server that demands a client certificate when the request carries one', async () => {
         const pair = new URL('.', import.meta.url);

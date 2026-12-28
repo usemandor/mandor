@@ -29,8 +29,8 @@ function asked(overrides: Partial<Parameters<typeof digestAuthorization>[0]> = {
 }
 
 describe('answering a Digest challenge', () => {
-    it('answers the RFC 2617 example with its documented response', () => {
-        expect(digestAuthorization(asked(), RFC_2617)).toBe(
+    it('answers the RFC 2617 example with its documented response', async () => {
+        expect(await digestAuthorization(asked(), RFC_2617)).toBe(
             'Digest username="Mufasa", realm="testrealm@host.com", ' +
                 'nonce="dcd98b7102dd2f0e8b11d0f600bfb0c093", uri="/dir/index.html", ' +
                 'response="6629fae49393a05397450978507c4ef1", qop=auth, nc=00000001, ' +
@@ -38,8 +38,8 @@ describe('answering a Digest challenge', () => {
         );
     });
 
-    it('answers the SHA-256 example of RFC 7616 with its documented response', () => {
-        const answer = digestAuthorization(
+    it('answers the SHA-256 example of RFC 7616 with its documented response', async () => {
+        const answer = await digestAuthorization(
             asked({
                 password: 'Circle of Life',
                 cnonce: 'f2/wE4q74E6zIJEtWaHKaf5wv/H5QzzpXusqGemxURZJ',
@@ -59,8 +59,8 @@ describe('answering a Digest challenge', () => {
         expect(answer).toContain('algorithm=SHA-256');
     });
 
-    it('answers a challenge without qop the way RFC 2069 did, with no count or cnonce', () => {
-        const answer = digestAuthorization(asked(), { realm: 'r', nonce: 'n' });
+    it('answers a challenge without qop the way RFC 2069 did, with no count or cnonce', async () => {
+        const answer = await digestAuthorization(asked(), { realm: 'r', nonce: 'n' });
         const expected = md5(`${md5('Mufasa:r:Circle Of Life')}:n:${md5('GET:/dir/index.html')}`);
 
         expect(answer).toBe(
@@ -68,8 +68,8 @@ describe('answering a Digest challenge', () => {
         );
     });
 
-    it('hashes the session key once more for a -sess algorithm', () => {
-        const answer = digestAuthorization(asked(), {
+    it('hashes the session key once more for a -sess algorithm', async () => {
+        const answer = await digestAuthorization(asked(), {
             realm: 'r',
             nonce: 'n',
             qop: 'auth',
@@ -81,8 +81,8 @@ describe('answering a Digest challenge', () => {
         expect(answer).toContain(`response="${expected}"`);
     });
 
-    it('hashes the body into the answer when the server only offers auth-int', () => {
-        const answer = digestAuthorization(
+    it('hashes the body into the answer when the server only offers auth-int', async () => {
+        const answer = await digestAuthorization(
             asked({ method: 'POST', body: new TextEncoder().encode('hi') }),
             { realm: 'r', nonce: 'n', qop: 'auth-int' },
         );
@@ -95,8 +95,8 @@ describe('answering a Digest challenge', () => {
         expect(answer).toContain('qop=auth-int');
     });
 
-    it('hashes an empty body for auth-int, and answers an empty realm the server left out', () => {
-        const answer = digestAuthorization(asked(), { nonce: 'n', qop: 'auth-int' });
+    it('hashes an empty body for auth-int, and answers an empty realm the server left out', async () => {
+        const answer = await digestAuthorization(asked(), { nonce: 'n', qop: 'auth-int' });
         const part = md5(`GET:/dir/index.html:${md5('')}`);
         const expected = md5(
             `${md5('Mufasa::Circle Of Life')}:n:00000001:0a4f113b:auth-int:${part}`,
@@ -106,17 +106,19 @@ describe('answering a Digest challenge', () => {
         expect(answer).toContain(`response="${expected}"`);
     });
 
-    it('answers an empty nonce the server left out', () => {
-        expect(digestAuthorization(asked(), { realm: 'r' })).toContain('nonce=""');
+    it('answers an empty nonce the server left out', async () => {
+        expect(await digestAuthorization(asked(), { realm: 'r' })).toContain('nonce=""');
     });
 
-    it('escapes the quotes and backslashes of a username', () => {
-        expect(digestAuthorization(asked({ username: 'a"b\\c' }), RFC_2617)).toContain(
+    it('escapes the quotes and backslashes of a username', async () => {
+        expect(await digestAuthorization(asked({ username: 'a"b\\c' }), RFC_2617)).toContain(
             'username="a\\"b\\\\c"',
         );
     });
 
-    it('answers nothing to an algorithm it does not know', () => {
-        expect(digestAuthorization(asked(), { ...RFC_2617, algorithm: 'SHA-1' })).toBeUndefined();
+    it('answers nothing to an algorithm it does not know', async () => {
+        expect(
+            await digestAuthorization(asked(), { ...RFC_2617, algorithm: 'SHA-1' }),
+        ).toBeUndefined();
     });
 });

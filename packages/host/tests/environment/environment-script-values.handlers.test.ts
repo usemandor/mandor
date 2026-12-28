@@ -6,7 +6,7 @@ import { initRepo } from '@mandor/git';
 import { CHANNELS } from '@mandor/ipc';
 import { createScriptVariables, type ScriptVariables } from '@mandor/runner';
 import { createEnvironment, type Variable } from '@mandor/schema';
-import { createWorkspace, writeEnvironment, writeRepoTree } from '@mandor/store-fs';
+import { createWorkspace, writeEnvironment, writeRepoTree, everyTurnOver } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { registerEnvironmentHandlers } from '../../src/environment/environment.handlers.js';
@@ -67,6 +67,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+    await everyTurnOver();
     dispose();
     setActiveOrigin(null);
     await rm(root, { recursive: true, force: true });

@@ -11,11 +11,14 @@ description: mandor validate revisa un archivo .mandor.yaml contra el formato, c
 
 <h2 id="syntax">Sintaxis</h2>
 
-<pre><code class="language-bash">mandor validate &lt;file&gt; [options]</code></pre>
+<pre><code class="language-bash">mandor validate &lt;path&gt; [options]</code></pre>
 
 <p>
-    Lee solo ese archivo, como lo leen las apps: no envía, escribe ni abre nada. Lo que pasa aquí se
-    importa.
+    Con un archivo, lee solo ese, como lo leen las apps. Con una carpeta, revisa cada archivo
+    <code>*.mandor.yaml</code>, <code>*.mandor.yml</code> y <code>*.mandor.json</code> que hay
+    debajo y, en una carpeta donde Mandor guarda workspaces (tiene un <code>mandor.yaml</code>),
+    dice qué archivos guardados no se pueden leer. No envía, escribe ni abre nada. Lo que pasa aquí
+    se importa.
 </p>
 
 <h2 id="options">Opciones</h2>
@@ -130,8 +133,9 @@ broken.mandor.yaml has 2 errors.</pre>
 <h2 id="errors">Errores y códigos de salida</h2>
 
 <p>
-    <code>0</code> el archivo es válido, con avisos o sin ellos; <code>1</code> tiene un error;
-    <code>2</code> el comando está mal o el archivo no se puede leer.
+    <code>0</code> todo lo revisado es válido, con avisos o sin ellos; <code>1</code> algo tiene un
+    error o no se puede leer en la carpeta; <code>2</code> el comando está mal, la ruta no se puede
+    leer o la carpeta no tiene nada que revisar.
 </p>
 
 <div class="table-wrap">
@@ -150,9 +154,19 @@ broken.mandor.yaml has 2 errors.</pre>
                 <td>Revisa la ruta.</td>
             </tr>
             <tr>
-                <td><code>error: validate takes one file: the workspace file to check.</code></td>
+                <td><code>error: validate takes one file or folder: what to check.</code></td>
                 <td><code>2</code></td>
-                <td>Pasa un archivo.</td>
+                <td>Pasa una ruta.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code
+                        >error: validate found nothing to check in "reports": no *.mandor.yaml file
+                        and no mandor.yaml.</code
+                    >
+                </td>
+                <td><code>2</code></td>
+                <td>Nombra un archivo, o una carpeta que tenga alguno.</td>
             </tr>
         </tbody>
     </table>

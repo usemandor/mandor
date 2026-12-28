@@ -76,8 +76,11 @@ export async function addOrigin(page: Page, input: { name: string; url: string }
     await dialog.getByRole('textbox', { name: 'URL' }).fill(input.url);
     await dialog.getByRole('button', { exact: true, name: 'Añadir' }).click();
 
+    // By its whole name: what another row says of itself may carry the same word.
     await expect(
-        page.locator('[data-part="origin-row"]').filter({ hasText: input.name }),
+        page.locator('[data-part="origin-row"]').filter({
+            has: page.getByText(input.name, { exact: true }),
+        }),
     ).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();

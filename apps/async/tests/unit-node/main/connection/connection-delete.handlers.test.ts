@@ -1,6 +1,7 @@
 import { rm } from 'node:fs/promises';
 
 import { status } from '@mandor/git';
+import { turnOver, everyTurnOver } from '@mandor/store-fs';
 import { CHANNELS, type Empty, type Result } from '@mandor/ipc';
 import type { Connection } from '@mandor/schema';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -27,6 +28,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+    await everyTurnOver();
     dispose();
     closeRepo();
 
@@ -72,6 +74,7 @@ describe('deleting a connection from the renderer', () => {
     it('leaves nothing pending behind it', async () => {
         await remove({ ...WORKSPACE, connectionId: ecoId });
 
+        await turnOver(root);
         await expect(status(root)).resolves.toMatchObject({ clean: true });
     });
 

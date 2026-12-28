@@ -1,4 +1,4 @@
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 import { segmentsOf } from '@mandor/schema';
 
@@ -17,6 +17,13 @@ export const COLLECTION_DEFINITION_FILE = 'collection.yaml';
 
 /** The file of a folder: its visible name and the order of its children. */
 export const FOLDER_FILE = 'folder.yaml';
+
+/** Whether a file is one the tree keeps about its levels, the top one included, not an item. */
+export function isLevelFile(path: string): boolean {
+    const name = basename(path);
+
+    return name === COLLECTIONS_FILE || name === COLLECTION_DEFINITION_FILE || name === FOLDER_FILE;
+}
 
 /** Where the reusable work of a workspace lives. Folders are directories, items are files. */
 export function collectionDir(root: string, workspaceId: string): string {

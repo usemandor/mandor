@@ -65,13 +65,14 @@ describe.each(LAYOUTS)('readFiles: a collection in the layout "%s"', (layout) =>
         expect(created.fields).toMatchObject({ method: 'POST', body: { type: 'json' } });
         expect(JSON.stringify(created.fields['body'])).toContain('Rex');
         expect(photo.fields).toMatchObject({
-            url: '{{baseUrl}}/pets/{id}/photo',
+            url: '{{baseUrl}}/pets/:id/photo',
             pathParams: [{ key: 'id', value: '7', enabled: true }],
             body: {
                 type: 'form',
                 fields: [
                     { key: 'caption', value: 'Rex', kind: 'text' },
-                    { key: 'photo', value: 'rex.png', kind: 'file' },
+                    // The path Bruno wrote stays behind: no file travels.
+                    { key: 'photo', value: '', kind: 'file' },
                 ],
             },
         });

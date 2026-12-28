@@ -10,12 +10,14 @@ describe('the origin bridge of the preload', () => {
         const ipc = spyBridgeIpc();
         const bridge = createOriginBridge(createBridgeCall(ipc), ipc);
 
+        await bridge.active();
         await bridge.add({ name: 'Local work', url: 'C:/repos/local' });
         await bridge.empty({ id: 'local' });
         await bridge.list();
         await bridge.switch({ id: 'local' });
 
         expect(ipc.calls).toEqual([
+            [CHANNELS.originActive, undefined],
             [CHANNELS.originAdd, { name: 'Local work', url: 'C:/repos/local' }],
             [CHANNELS.originEmpty, { id: 'local' }],
             [CHANNELS.originList, undefined],

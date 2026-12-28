@@ -245,6 +245,15 @@ description: The JSON mandor prints with --json for ls, import, validate and too
                 <td>Names of secrets whose values were left out.</td>
             </tr>
             <tr>
+                <td><code>scripts</code></td>
+                <td>
+                    Only when another app’s scripts go in: <code>brought</code>, how many;
+                    <code>converted</code>, whether <code>--convert-scripts</code> was given;
+                    <code>foreign</code>, each <code>name</code> with the <code>uses</code> of that
+                    app’s API left.
+                </td>
+            </tr>
+            <tr>
                 <td><code>committed</code></td>
                 <td>Whether the change went to the history of the origin.</td>
             </tr>
@@ -257,6 +266,12 @@ description: The JSON mandor prints with --json for ls, import, validate and too
 </div>
 
 <h2 id="validate"><code>mandor validate</code></h2>
+<p>
+    Given a folder, the document carries <code>reportVersion</code>, <code>valid</code>,
+    <code>files</code> (the report of each workspace file, with its <code>file</code>) and
+    <code>unreadable</code> (each stored file that cannot be read, with <code>file</code> and
+    <code>reason</code>).
+</p>
 
 <figure class="example">
     <pre><code class="language-bash">mandor validate typo.mandor.yaml --strict --json</code></pre>

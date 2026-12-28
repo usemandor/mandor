@@ -35,10 +35,15 @@ describe('why a socket could not open', () => {
         ['dns', systemError('getaddrinfo EAI_AGAIN nowhere.invalid', 'EAI_AGAIN')],
         ['refused', systemError('connect ECONNREFUSED 127.0.0.1:1', 'ECONNREFUSED')],
         ['timeout', systemError('connect ETIMEDOUT 10.0.0.1:443', 'ETIMEDOUT')],
-        ['tls', systemError('self-signed certificate', 'DEPTH_ZERO_SELF_SIGNED_CERT')],
-        ['tls', systemError('unable to verify', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE')],
+        ['tls-authority', systemError('self-signed certificate', 'DEPTH_ZERO_SELF_SIGNED_CERT')],
+        ['tls-authority', systemError('unable to verify', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE')],
         ['tls', systemError('altname', 'ERR_TLS_CERT_ALTNAME_INVALID')],
-        ['tls', systemError('wrong version number', 'ERR_SSL_WRONG_VERSION_NUMBER')],
+        ['tls-plain', systemError('wrong version number', 'ERR_SSL_WRONG_VERSION_NUMBER')],
+        ['tls-plain', systemError('write EPROTO: wrong version number', 'EPROTO')],
+        ['tls-client-required', systemError('alert', 'ERR_SSL_TLSV13_ALERT_CERTIFICATE_REQUIRED')],
+        ['tls-versions', systemError('no protocols', 'ERR_SSL_NO_PROTOCOLS_AVAILABLE')],
+        ['tls-mismatch', systemError('alert', 'ERR_SSL_TLSV1_ALERT_PROTOCOL_VERSION')],
+        ['tls-mismatch', systemError('alert', 'ERR_SSL_SSL/TLS_ALERT_HANDSHAKE_FAILURE')],
         ['tls', systemError('write EPROTO', 'EPROTO')],
         ['refused', systemError('connect ENETUNREACH 10.0.0.1:443', 'ENETUNREACH')],
         ['refused', systemError('connect EHOSTUNREACH 10.0.0.1:443', 'EHOSTUNREACH')],
@@ -117,6 +122,25 @@ describe('why a socket could not open', () => {
                 systemError('Max payload size exceeded', 'WS_ERR_UNSUPPORTED_MESSAGE_LENGTH'),
             ),
         ).toBe('too-large');
+    });
+
+    it.each(['WS_ERR_INVALID_UTF8', 'WS_ERR_EXPECTED_MASK', 'WS_ERR_INVALID_OPCODE'])(
+        'reads %s as a broken protocol',
+        (code) => {
+            expect(socketFailureReasonOf(systemError('Invalid WebSocket frame', code))).toBe(
+                'protocol',
+            );
+        },
+    );
+
+    /** A server that is not Socket.IO, or one of the version before. */
+    it.each([
+        systemError('server error', 'parser error'),
+        new Error(
+            'It seems you are trying to reach a Socket.IO server in v2.x with a v3.x client, but they are not compatible',
+        ),
+    ])('reads what is no Socket.IO as foreign: %s', (error) => {
+        expect(socketFailureReasonOf(error)).toBe('foreign');
     });
 
     /** The code is the system's, not ours: a name every object answers to is still unknown. */

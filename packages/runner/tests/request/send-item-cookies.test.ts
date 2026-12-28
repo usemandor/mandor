@@ -76,6 +76,33 @@ describe('sending with the cookie jar of the environment', () => {
         expect(fixture.sends.at(-1)?.headers).toContainEqual(['Cookie', 'sid=abc']);
     });
 
+    it('gives a cookie back with the bytes of its server, and shows it as text', async () => {
+        await fixture.stop();
+        fixture = await startSendFixture(undefined, {
+            route: (request, response) => {
+                if (request.url !== '/named') {
+                    return false;
+                }
+
+                // Node writes a head with no body one byte a character.
+                response.writeHead(204, {
+                    'set-cookie': Buffer.from('name=ñ😀').toString('latin1'),
+                });
+                response.end();
+
+                return true;
+            },
+        });
+
+        await fixture.send({ url: '{{baseUrl}}/named' });
+        await fixture.send({ url: '{{baseUrl}}/echo' });
+
+        expect(fixture.received.at(-1)?.headers.cookie).toBe(
+            Buffer.from('name=ñ😀').toString('latin1'),
+        );
+        expect(fixture.sends.at(-1)?.headers).toContainEqual(['Cookie', 'name=ñ😀']);
+    });
+
     it('leaves the jar out of a send whose request does, and carries it again in the next', async () => {
         await fixture.send({ url: '{{baseUrl}}/login' });
         await fixture.send({ url: '{{baseUrl}}/echo', settings: { useCookieJar: false } });

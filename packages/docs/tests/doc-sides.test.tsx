@@ -1,5 +1,5 @@
-import { success } from '@mandor/ipc';
-import { bridge, tabKindOf } from '@mandor/shell';
+import { ROOT_GROUP_ID, success } from '@mandor/ipc';
+import { bridge, shellStore } from '@mandor/shell';
 import { DrawnTabPart } from '@mandor/shell/testing/tab-kind';
 import { settleEditorRuntime } from '@mandor/ui/testing/editors-in';
 import { act, render, screen } from '@testing-library/react';
@@ -35,6 +35,7 @@ function onDisk(text: string): void {
 beforeEach(() => {
     vi.restoreAllMocks();
     docsStore.getState().reset();
+    shellStore.getState().reset();
     unregister = render(<DocTabKind />).unmount;
 });
 
@@ -80,6 +81,7 @@ describe('the side a doc opens on', () => {
     /** The doc made a minute ago is a doc with text in it now (saved to disk), and opens the way that one does. */
     it('opens the page on a doc that was written into and closed', async () => {
         onDisk('');
+        shellStore.getState().openTab(ROOT_GROUP_ID, { id: TAB, kind: 'doc', resource: README });
 
         const { unmount } = openTab();
 
@@ -89,8 +91,9 @@ describe('the side a doc opens on', () => {
             docsStore.getState().setText(README, '# Lo primero');
         });
         unmount();
-        tabKindOf('doc').closed?.(TAB);
-        tabKindOf('doc').release?.(TAB, README);
+        act(() => {
+            shellStore.getState().closeTab(ROOT_GROUP_ID, TAB);
+        });
         onDisk('# Lo primero');
         openTab();
 

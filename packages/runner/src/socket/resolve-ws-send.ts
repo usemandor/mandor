@@ -1,9 +1,10 @@
 import type { EnvironmentPlace } from '../environment/environment-scope.js';
 import type { WsSendRequest } from '@mandor/ipc';
-import { itemParentOf } from '@mandor/schema';
+import { binaryBytesOf, type BinaryEncoding, itemParentOf } from '@mandor/schema';
 import { compileSchema, loadSchemaChecker, validateValue } from '@mandor/validate';
 import { resolveText, type VariableScope } from '@mandor/vars';
 
+import { PayloadUnreadableError } from './payload-unreadable-error.js';
 import type { SecretsOff } from './resolve-ws-open.js';
 import type { SocketSendRequest } from './socket-requests.js';
 import { type SetByScripts, socketScope } from './socket-scope.js';
@@ -42,18 +43,21 @@ export async function resolveWsSend(
     const scope = await socketScope(place, at, scriptValues);
     const withheld = new Set<string>();
     const message = resolverOf(scope, socket.secretsOff, withheld)(input.template);
+    const data = wireOf(message, input.binary);
+    // Only a payload that says its own text can be read against the schema of its item.
+    const written = (input.binary ?? 'text') === 'text';
 
     // The mark of the frame is the checker's answer, so the frame waits for it the first time.
     await loadSchemaChecker();
 
     return {
         connectionId: input.connectionId,
-        data: message,
+        data,
         origin: input.origin ?? undefined,
         event: input.event,
         expectAck: input.expectAck,
         ...(input.asJson === true ? { json: true } : {}),
-        ...(schemaUnmetOf(input.schema, message) ? { schemaUnmet: true } : {}),
+        ...(written ? schemaMarkOf(input.schema, message) : {}),
         ...withheldIn(withheld),
     };
 }
@@ -85,14 +89,33 @@ export function withheldIn(names: ReadonlySet<string>): Withheld {
     return names.size === 0 ? {} : { withheld: [...names] };
 }
 
+/** The text of the frame, or the bytes it says when the message is binary. */
+function wireOf(message: string, binary: BinaryEncoding | undefined): string | Uint8Array {
+    if (binary === undefined) {
+        return message;
+    }
+
+    const bytes = binaryBytesOf(message, binary);
+
+    if (bytes === null) {
+        throw new PayloadUnreadableError(binary);
+    }
+
+    return bytes;
+}
+
+/** What the frame carries of its schema: that it broke it, or that nothing checked it. */
+type SchemaMark = { schemaUnmet?: true; schemaUnchecked?: true };
+
 /**
- * Whether the frame as it truly leaves —every value resolved, secrets included— breaks the
- * schema its item promised. A body that cannot be read as JSON, and a schema that cannot be
- * read as one, mark nothing: the renderer already said its part while the payload was typed.
+ * The frame as it truly leaves —every value resolved, secrets included— against the schema its
+ * item promised. A body that cannot be read as JSON, and a schema that cannot be read as one,
+ * mark nothing: the renderer already said its part while the payload was typed. A frame the
+ * checker could not judge says so, instead of passing for one that meets its schema.
  */
-function schemaUnmetOf(schema: string | undefined, text: string): boolean {
+function schemaMarkOf(schema: string | undefined, text: string): SchemaMark {
     if (schema === undefined || schema.trim() === '') {
-        return false;
+        return {};
     }
 
     let value: unknown;
@@ -100,14 +123,20 @@ function schemaUnmetOf(schema: string | undefined, text: string): boolean {
     try {
         value = JSON.parse(text);
     } catch {
-        return false;
+        return {};
     }
 
     const compiled = compileSchema(schema);
 
     if (!compiled.ok) {
-        return false;
+        return {};
     }
 
-    return validateValue(compiled.schema, value).length > 0;
+    const issues = validateValue(compiled.schema, value);
+
+    if (issues === null) {
+        return { schemaUnchecked: true };
+    }
+
+    return issues.length > 0 ? { schemaUnmet: true } : {};
 }

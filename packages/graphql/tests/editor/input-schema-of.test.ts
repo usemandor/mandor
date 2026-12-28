@@ -72,7 +72,7 @@ function verdictsOf(argument: string, type: string, value: unknown): [boolean, b
         throw new Error(`the schema of ${type} does not compile`);
     }
 
-    const marked = validateValue(compiled.schema, { v: value }).length > 0;
+    const marked = validateValue(compiled.schema, { v: value })?.length !== 0;
     const refused = graphqlSync({ schema: SCHEMA, source: query, variableValues: { v: value } });
 
     return [marked, (refused.errors?.length ?? 0) > 0];

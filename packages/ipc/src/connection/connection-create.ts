@@ -19,6 +19,8 @@ export const connectionCreateRequestSchema = z.object({
     transport: connectionTransportSchema.optional(),
     url: connectionUrlSchema,
     headers: connectionFieldsSchema.shape.headers.optional(),
+    /** Drawn by a window that painted it before asking; main draws one when there is none. */
+    id: slugSchema.optional(),
 });
 
 export type ConnectionCreateRequest = z.infer<typeof connectionCreateRequestSchema>;

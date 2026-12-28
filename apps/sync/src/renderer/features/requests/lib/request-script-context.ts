@@ -1,8 +1,12 @@
 import type { ListedVariable } from '@mandor/env';
-import type { HttpResponse, RequestExample, RequestLine } from '@mandor/schema';
+import {
+    bodyTextOf,
+    type HttpResponse,
+    type RequestExample,
+    type RequestLine,
+} from '@mandor/schema';
 import { sampleOf, sentHeaderNames, type ScriptContext } from '@mandor/script';
 
-import { readableText } from '../../../response/lib/body-bytes.js';
 import type { SendEntry } from '../responses.slice.js';
 
 /** What a place of Request knows that the editor of its scripts completes with. */
@@ -25,15 +29,9 @@ export function answerOf(entry: SendEntry): HttpResponse | undefined {
     return entry.response;
 }
 
-/** The text of an answer while it stays in memory as text; a stored or binary one is no sample. */
-function textOf(response: HttpResponse | undefined): string | undefined {
-    const body = response?.body;
-
-    if (body?.kind !== 'inline' || body.encoding !== 'utf8') {
-        return undefined;
-    }
-
-    return readableText(body.text);
+/** The text of an answer in memory; one on disk, or that reads as none, is no sample. */
+function answerText(response: HttpResponse | undefined): string | undefined {
+    return response === undefined ? undefined : bodyTextOf(response);
 }
 
 /**
@@ -44,7 +42,7 @@ function textOf(response: HttpResponse | undefined): string | undefined {
 export function requestScriptContextOf(place: RequestScriptPlace): ScriptContext {
     return {
         headers: sentHeaderNames(place.headers ?? []),
-        sample: sampleOf(place.example?.body) ?? sampleOf(textOf(place.response)),
+        sample: sampleOf(place.example?.body) ?? sampleOf(answerText(place.response)),
         variables: place.variables,
     };
 }

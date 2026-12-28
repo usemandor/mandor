@@ -21,6 +21,7 @@ function Payload({ connectionId }: Held) {
             connectionId={connectionId}
             environment={undefined}
             event={event}
+            onBinaryEncodingChange={() => undefined}
             onPayloadChange={(payload) => {
                 composerEventsStore.getState().setPayload(connectionId, payload);
             }}

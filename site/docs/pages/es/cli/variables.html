@@ -22,7 +22,7 @@ description: Da variables a una corrida con --var o MANDOR_VAR_, elige el entorn
     <pre class="output">
 Payments  environment Local · 1 request
 
-○ GET     Orders › Get order  200 OK  34 ms
+○ GET     Orders › Get order  200 OK  34 ms, server 27 ms
 
   Requests  1 passed  0 failed  1 total
      Tests  0 passed  0 failed  0 total
@@ -65,7 +65,7 @@ Run "mandor run --help" for its options.</pre>
     <pre class="output">
 Payments  environment Local · 1 request
 
-○ GET     Orders › Get order  200 OK  35 ms
+○ GET     Orders › Get order  200 OK  35 ms, server 28 ms
 
   Requests  1 passed  0 failed  1 total
      Tests  0 passed  0 failed  0 total
@@ -90,7 +90,7 @@ Payments  environment Local · 1 request
     <pre class="output">
 Payments  environment Local · 1 request
 
-○ GET     Orders › Get order  200 OK  30 ms
+○ GET     Orders › Get order  200 OK  30 ms, server 24 ms
 
   Requests  1 passed  0 failed  1 total
      Tests  0 passed  0 failed  0 total
@@ -116,7 +116,7 @@ Payments  environment Local · 1 request
     <pre class="output">
 Payments  environment Local · 1 request
 
-✗ POST    Orders › Create order  401 Unauthorized  119 ms
+✗ POST    Orders › Create order  401 Unauthorized  119 ms, server 95 ms
     ✗ creates the order
       AssertionError: expected 401 to equal 201
 
@@ -138,7 +138,7 @@ Failures
     <pre class="output">
 Payments  environment Local · 1 request
 
-✓ POST    Orders › Create order  201 Created  133 ms
+✓ POST    Orders › Create order  201 Created  133 ms, server 106 ms
     ✓ creates the order
 
   Requests  1 passed  0 failed  1 total

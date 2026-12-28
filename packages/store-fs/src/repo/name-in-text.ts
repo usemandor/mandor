@@ -1,3 +1,5 @@
+import { isDocName } from '@mandor/schema';
+
 import { nameOfYaml } from '../disk/name-of-yaml.js';
 import { titleOfDoc } from '../doc/doc-parts.js';
 import { entityOfPath, type FileEntity } from './entity-of-path.js';
@@ -12,7 +14,9 @@ const NAME_IN_TEXT: { [A in Area]: (text: string, entity: EntityOf<A>) => string
     globals: () => 'Globals',
     workspace: (text) => nameOfYaml(text),
     collections: (text) => nameOfYaml(text),
-    doc: (text, entity) => titleOfDoc(text, entity.name),
+    // The other file of the docs is the yaml of a level.
+    doc: (text, entity) =>
+        isDocName(entity.name) ? titleOfDoc(text, entity.name) : nameOfYaml(text),
     environment: (text) => nameOfYaml(text),
     connection: (text) => nameOfYaml(text),
     'graphql-schema': (text) => nameOfYaml(text),

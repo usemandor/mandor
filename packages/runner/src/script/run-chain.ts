@@ -12,6 +12,7 @@ import { sortEntries, type ChainEntry, type ScriptApprovals } from './chain-entr
 import { outputOfRun, redactedResult, type ChainLogger, type ChainResult } from './chain-output.js';
 import { markedSecretValues, rememberSessionSecrets } from '../secret/session-secrets.js';
 import type { ScriptSender } from './run-on-worker.js';
+import { namesSigning, type SigningLevels } from './signing-scope.js';
 import type { ScriptVariablesPlace } from './script-place-key.js';
 import type { ScriptVariables } from './script-variables.js';
 import type { ScriptChain, ScriptChainOptions } from './start-script-worker.js';
@@ -33,6 +34,8 @@ export type ChainRun = {
     generation?: number | undefined;
     /** The names the person marked secret: what a script sets under one never leaves in clear. */
     secretNames: readonly string[];
+    /** What `mandor.crypto` resolves against, given what the scripts set so far. */
+    signing?: ((set: Readonly<Record<string, string>>) => SigningLevels) | undefined;
     /** Answers a `sendRequest`; without it a script that sends is cut. */
     send?: ScriptSender | undefined;
 };
@@ -100,10 +103,14 @@ function endOf(step: Step, error: ScriptError | undefined): ScriptError | undefi
 async function runOne(step: Step, entry: ChainEntry, snapshot: ChainSnapshot): Promise<Ran> {
     const { run, deps, generation } = step;
     const info = { event: entry.event, name: entry.name };
+    const signing = namesSigning(entry.source)
+        ? run.signing?.(deps.variables.values(run.place))
+        : null;
     const input: ScriptRunInput = {
         event: entry.event,
         source: entry.source,
         snapshot: { ...snapshot, info },
+        ...(signing ? { signing } : {}),
     };
     const outcome = await step.chain.run(JSON.stringify(input), step.signal);
     const output = clampOutput(outputOfRun(outcome, entry, deps.logger), entry.event, {
@@ -111,6 +118,9 @@ async function runOne(step: Step, entry: ChainEntry, snapshot: ChainSnapshot): P
         ...step.limits,
     });
     const error = endOf(step, output.error);
+
+    // Learnt at once: whatever shows from here on, this script's console too, goes without them.
+    rememberSessionSecrets(output.derived ?? []);
     const { logs, tests } = output;
 
     if (error !== undefined) {

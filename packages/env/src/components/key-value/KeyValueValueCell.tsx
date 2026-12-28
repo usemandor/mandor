@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { SecretField } from '../field/SecretField.js';
 import { VariableInput } from '../field/VariableInput.js';
 import { useKeyValueTable } from './key-value-context.js';
+import { KeyValueFileCell } from './KeyValueFileCell.js';
 import type { KeyValueLine } from './key-value-line.js';
 
 type KeyValueValueCellProps = {
@@ -20,6 +21,10 @@ type KeyValueValueCellProps = {
 export function KeyValueValueCell({ line }: KeyValueValueCellProps): ReactNode {
     const messages = useMessages('environment');
     const table = useKeyValueTable();
+
+    if (table.files !== undefined && line.kind === 'file') {
+        return <KeyValueFileCell files={table.files} line={line} />;
+    }
 
     if (line.secret === true && table.secretable) {
         return (

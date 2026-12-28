@@ -125,6 +125,11 @@ function schemeOf(auth: ConcreteAuth): InteropSecurityScheme | null {
     return chooseByKey(SCHEMES, auth.type, auth);
 }
 
+/** Whether a document has a scheme that says this auth. */
+export function speaksScheme(auth: ConcreteAuth): boolean {
+    return schemeOf(auth) !== null;
+}
+
 /** One word of the scope, one scope of the flow, kept empty: the names are the document's. */
 function scopesOf(scope: string | undefined): Record<string, string> {
     return Object.fromEntries(

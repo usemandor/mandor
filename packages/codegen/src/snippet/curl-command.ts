@@ -1,4 +1,4 @@
-import { QUOTE_OF_SHELL, type CurlShell } from './curl-quote.js';
+import { HEADER_QUOTE_OF_SHELL, QUOTE_OF_SHELL, type CurlShell } from './curl-quote.js';
 import type {
     SnippetBody,
     SnippetBodyOf,
@@ -8,18 +8,60 @@ import type {
     SnippetSettings,
 } from './snippet-request.js';
 import { isContentType } from './content-type-header.js';
+import { partTypeOf } from './part-type-of.js';
 
 type Quote = (text: string) => string;
 
 /** What ends a line the command goes on after. */
 const CONTINUATION: Readonly<Record<CurlShell, string>> = { bash: ' \\', cmd: ' ^' };
 
+/** What makes curl cut a path given to `-F`, or take it as quoted. */
+const CUTS_PATH = /[;,"]/;
+
+/** Between double quotes curl takes a text whole, a `\\` or a `"` behind a backslash. */
+function quoted(text: string): string {
+    return `"${text.replace(/[\\"]/g, '\\$&')}"`;
+}
+
+function formPath(path: string): string {
+    return CUTS_PATH.test(path) ? quoted(path) : path;
+}
+
+/**
+ * Curl encodes only what follows the `=`, so the name goes encoded. With no name it would drop
+ * the `=`, so that pair is written whole.
+ */
+function urlencodedLine([name, value]: [string, string], quote: Quote): string {
+    if (name === '') {
+        return `--data-raw ${quote(`=${encodeURIComponent(value)}`)}`;
+    }
+
+    return `--data-urlencode ${quote(`${encodeURIComponent(name)}=${value}`)}`;
+}
+
+/** `--form-string` takes no `type=`: a text that names one goes by `-F`, between quotes. */
+function textLine(field: SnippetFormField, quote: Quote): string {
+    const { name, value } = field;
+    const type = partTypeOf(field);
+
+    return type === undefined
+        ? `--form-string ${quote(`${name}=${value}`)}`
+        : `-F ${quote(`${name}=${quoted(value)};type=${type}`)}`;
+}
+
+function fileLine(field: SnippetFormField, quote: Quote): string {
+    const type = partTypeOf(field);
+    const modifier = type === undefined ? '' : `;type=${type}`;
+
+    return `-F ${quote(`${field.name}=@${formPath(field.value)}${modifier}`)}`;
+}
+
 /** A text is sent as is; a file is read by curl from the path the field names. */
 const FORM_LINE: Readonly<
     Record<SnippetFormField['kind'], (field: SnippetFormField, quote: Quote) => string>
 > = {
-    text: ({ name, value }, quote) => `--form-string ${quote(`${name}=${value}`)}`,
-    file: ({ name, value }, quote) => `-F ${quote(`${name}=@${value}`)}`,
+    text: textLine,
+    file: fileLine,
 };
 
 /** Curl calls any data a form; a text says what it is unless the request already did. */
@@ -46,8 +88,7 @@ const BODY_LINES: {
 } = {
     none: () => [],
     text: (body, quote) => [`--data-raw ${quote(body.text)}`],
-    urlencoded: (body, quote) =>
-        body.fields.map(([name, value]) => `--data-urlencode ${quote(`${name}=${value}`)}`),
+    urlencoded: (body, quote) => body.fields.map((field) => urlencodedLine(field, quote)),
     form: (body, quote) => body.fields.map((field) => FORM_LINE[field.kind](field, quote)),
 };
 
@@ -76,8 +117,15 @@ const IMPLIED_METHOD: Readonly<Record<SnippetBody['type'], string>> = {
     form: 'POST',
 };
 
-function methodLines({ body, method }: SnippetRequest, quote: Quote): string[] {
-    return method.toUpperCase() === IMPLIED_METHOD[body.type] ? [] : [`-X ${quote(method)}`];
+/** A HEAD said with `-X` waits for a body that never comes: `--head` does not, and takes none. */
+function methodLines({ body, method }: SnippetRequest, quote: Quote, sends: boolean): string[] {
+    const upper = method.toUpperCase();
+
+    if (upper === 'HEAD' && !sends) {
+        return ['--head'];
+    }
+
+    return upper === IMPLIED_METHOD[body.type] ? [] : [`-X ${quote(method)}`];
 }
 
 /** Brackets or braces after the host: curl would expand them as ranges, instead of sending them. */
@@ -121,12 +169,13 @@ export function curlCommandOf(
 ): string {
     const quote = QUOTE_OF_SHELL[shell];
     const headers = headersOf(request.body.type, request.body, request.headers);
+    const data = bodyLinesOf(request.body.type, request.body, quote);
     const lines = [
         `curl --url ${quote(request.url)}`,
         ...globLines(request),
-        ...methodLines(request, quote),
-        ...headers.map((header) => headerLine(header, quote)),
-        ...bodyLinesOf(request.body.type, request.body, quote),
+        ...methodLines(request, quote, data.length > 0),
+        ...headers.map((header) => headerLine(header, HEADER_QUOTE_OF_SHELL[shell])),
+        ...data,
         ...settingLines(settings),
     ];
 

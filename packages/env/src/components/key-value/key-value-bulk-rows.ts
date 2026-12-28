@@ -15,17 +15,26 @@ type BulkRow = RequestLine & { line: KeyValueLine };
 /** What the bulk text remembers from one change of it to the next. */
 export type BulkMemory = TextMemory<BulkRow>;
 
+/** What the text of a table is read as: the lines of headers have no space at their edges. */
+export type BulkReading = { headers?: boolean | undefined };
+
+/** The name or the value of a header, without the space around it: RFC 9110 §5.5. */
+function edgedOf(part: string, { headers }: BulkReading): string {
+    return headers === true ? part.trim() : part;
+}
+
 /** The pair one bulk line spells. A line that carries no `:` keeps its value empty. */
-function lineOfBulkRow(row: string): { disabled: boolean; key: string; value: string } {
+function lineOfBulkRow(
+    row: string,
+    reading: BulkReading,
+): { disabled: boolean; key: string; value: string } {
     const disabled = row.startsWith('//');
     const clean = disabled ? row.slice(2) : row;
     const at = clean.indexOf(':');
+    const key = at === -1 ? clean : clean.slice(0, at);
+    const value = at === -1 ? '' : clean.slice(at + 1);
 
-    return {
-        disabled,
-        key: at === -1 ? clean : clean.slice(0, at),
-        value: at === -1 ? '' : clean.slice(at + 1),
-    };
+    return { disabled, key: edgedOf(key, reading), value: edgedOf(value, reading) };
 }
 
 /** How the bulk text spells a line: `key:value`, commented with `//` when it is disabled. */
@@ -60,12 +69,15 @@ function isBulkRow(row: RequestLine): row is BulkRow {
 /** The line a matched row says: the line it was, or the same one when the text changed nothing. */
 function spelledLine(row: BulkRow): KeyValueLine {
     const { line } = row;
+    // The file of a part is only chosen in its field: no text writes a path into it.
+    const sameValue = line.kind === 'file' || line.value === row.value;
 
-    if (line.name === row.key && line.value === row.value && line.disabled === !row.enabled) {
+    if (line.name === row.key && sameValue && line.disabled === !row.enabled) {
         return line;
     }
 
-    const written = { ...line, disabled: !row.enabled, name: row.key, value: row.value };
+    const value = sameValue ? line.value : row.value;
+    const written = { ...line, disabled: !row.enabled, name: row.key, value };
 
     if (line.required === row.required && line.schema === row.schema) {
         return written;
@@ -77,9 +89,10 @@ function spelledLine(row: BulkRow): KeyValueLine {
 
 /** What a line says, whole: the owner makes its lines again on every write, so none is the same object. */
 function sayingOf(line: KeyValueLine): string {
-    const { description, disabled, meta, name, required, schema, secret, value } = line;
+    const { contentType, description, disabled, kind, meta, name, required, schema, secret } = line;
+    const pair = [name, line.value, disabled, description, meta, required, schema, secret];
 
-    return JSON.stringify([name, value, disabled, description, meta, required, schema, secret]);
+    return JSON.stringify([...pair, kind, contentType, line.local?.id]);
 }
 
 /** Whether a line of the table still says what the last change of the text left in it. */
@@ -150,6 +163,7 @@ export function linesOfBulk(
     text: string,
     previous: readonly KeyValueLine[],
     memory: BulkMemory = { gone: [] },
+    reading: BulkReading = {},
 ): { lines: KeyValueLine[]; memory: BulkMemory } {
     const { head, middle, tail } = unchangedEdges(text, previous.map(bulkSpellingOf), '\n');
     const tailFrom = previous.length - tail;
@@ -158,7 +172,7 @@ export function linesOfBulk(
         .map((row) => row.trim())
         .filter((row) => row !== '')
         .map((row) => {
-            const { disabled, key, value } = lineOfBulkRow(row);
+            const { disabled, key, value } = lineOfBulkRow(row, reading);
 
             return { enabled: !disabled, key, value };
         });

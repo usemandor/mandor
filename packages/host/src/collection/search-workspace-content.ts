@@ -172,7 +172,8 @@ function resourcePlace(base: string, file: string): Place | null {
     const path = relative(base, file).split(sep).join('/');
 
     if (path.startsWith('docs/') && path.endsWith('.md')) {
-        return { path: path.slice(5), source: 'doc' };
+        // A doc is told by its file name, whichever folder holds it.
+        return { path: path.slice(path.lastIndexOf('/') + 1), source: 'doc' };
     }
 
     if (!path.startsWith('collections/')) {

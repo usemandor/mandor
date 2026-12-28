@@ -5,7 +5,7 @@ import { initRepo, status } from '@mandor/git';
 import { CHANNELS, type Result } from '@mandor/ipc';
 import { createScriptVariables } from '@mandor/runner';
 import type { Workspace } from '@mandor/schema';
-import { inTurn, writeRepoTree } from '@mandor/store-fs';
+import { inTurn, writeRepoTree, turnOver, everyTurnOver } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { setActiveOrigin } from '../../src/origin/active-origin.js';
@@ -34,6 +34,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+    await everyTurnOver();
     dispose();
     setActiveOrigin(null);
 
@@ -70,6 +71,7 @@ describe('renaming a workspace from the renderer', () => {
                 ok: true,
                 value: { id: created.value.id, kind: 'async', name: 'Pagos' },
             });
+            await turnOver(root);
             await expect(status(root)).resolves.toMatchObject({ clean: true });
         }
     });
@@ -98,6 +100,7 @@ describe('deleting a workspace from the renderer', () => {
 
             expect(result).toEqual({ ok: true, value: {} });
             await expect(exists('workspaces', created.value.id)).resolves.toBe(false);
+            await turnOver(root);
             await expect(status(root)).resolves.toMatchObject({ clean: true });
         }
     });

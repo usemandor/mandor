@@ -10,7 +10,9 @@ import type {
 import { heldOf, type HeldSecrets } from '@mandor/store-fs';
 
 import { APP_OF_KIND, type AppName } from '../repos/app-names.js';
+import type { CommitOutcome } from '../repos/commit-change.js';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
+import { type ScriptsReport, scriptsReport } from './scripts-report.js';
 
 /**
  * Why an entry stayed out of the workspace: edited by a person since the last import, its place
@@ -46,10 +48,14 @@ export type ImportReport = {
     entries: ReportedEntry[];
     /** The secrets the document brought whose values stay out: the CLI has no store for them. */
     secretsWithoutValue: string[];
+    /** The scripts of another app that go in; absent when there are none. */
+    scripts?: ScriptsReport;
     /** Whether the change went to the history of the origin. */
     committed: boolean;
     /** Why it did not, when git was asked and refused. */
     commitError?: string;
+    /** Set in a `--batch`, whose end saves it. */
+    commitPending?: true;
 };
 
 export type ReportSource = {
@@ -60,7 +66,9 @@ export type ReportSource = {
     /** What the write answered, entry by entry; none on a dry run. */
     applied: readonly AppliedResource[] | null;
     held: HeldSecrets;
-    commit: { committed: boolean; error?: string | undefined };
+    /** Whether the scripts were converted before the plan was made. */
+    converted: boolean;
+    commit: CommitOutcome;
 };
 
 /**
@@ -149,6 +157,7 @@ export function importReport(source: ReportSource): ImportReport {
     const { found, plan, applied, commit } = source;
     const byKey = applied === null ? null : new Map(applied.map((each) => [keyOf(each), each]));
     const { workspace, repo } = found;
+    const scripts = scriptsReport(plan.entries, source.converted);
 
     return {
         document: source.document,
@@ -162,7 +171,9 @@ export function importReport(source: ReportSource): ImportReport {
         dryRun: applied === null,
         entries: plan.entries.map((entry) => reportedOf(entry, byKey)),
         secretsWithoutValue: secretsWithoutValue(plan, source.held),
+        ...(scripts === undefined ? {} : { scripts }),
         committed: commit.committed,
         ...(commit.error === undefined ? {} : { commitError: commit.error }),
+        ...(commit.pending === undefined ? {} : { commitPending: commit.pending }),
     };
 }

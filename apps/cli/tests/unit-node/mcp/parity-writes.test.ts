@@ -42,7 +42,7 @@ const LINES = [{ key: 'page', value: '1', enabled: false, description: 'Page.', 
 /** A value for every field of a request the tools write, as far from a default as it goes. */
 const REQUEST = {
     method: 'PUT',
-    url: '{{baseUrl}}/orders/{id}',
+    url: '{{baseUrl}}/orders/:id',
     query: LINES,
     headers: [{ key: 'X-Trace', value: '{{trace}}', enabled: true, required: true }],
     pathParams: [{ key: 'id', value: '7', enabled: true, schema: '{"type":"integer"}' }],
@@ -139,6 +139,9 @@ const MESSAGE = {
     direction: 'incoming',
 };
 
+/** Only a binary payload says how it is written: any other keeps no `binaryEncoding`. */
+const BINARY = { payload: 'de ad be ef', payloadType: 'binary', binaryEncoding: 'hex' };
+
 const GRAPHQL = {
     query: 'query Me { me { id } }',
     variables: '{\n  "a": 1\n}',
@@ -179,14 +182,19 @@ const SENT: Sent[] = [
         what: 'a WebSocket message',
         keys: Object.keys(messageItemSchema.shape),
         skip: [],
-        sent: { ...MESSAGE, channel: 'rooms' },
+        sent: { ...MESSAGE, ...BINARY, channel: 'rooms' },
         write: (sent) => itemWritten('create_message', 'Chat', sent),
     },
     {
         what: 'a Socket.IO message',
         keys: Object.keys(socketIoMessageItemSchema.shape),
         skip: [],
-        sent: { ...MESSAGE, event: 'room:join', expectAck: { enabled: true, timeoutMs: 500 } },
+        sent: {
+            ...MESSAGE,
+            ...BINARY,
+            event: 'room:join',
+            expectAck: { enabled: true, timeoutMs: 500 },
+        },
         write: (sent) => itemWritten('create_socketio_message', 'Chat', sent),
     },
     {

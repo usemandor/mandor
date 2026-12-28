@@ -64,6 +64,37 @@ describe('a run that checks what each request documents', () => {
         });
     });
 
+    it('names what else a strict run holds against an answer', async () => {
+        await fixture.request('orders/kept', {
+            ...documented('method'),
+            method: 'POST',
+            body: { type: 'json', content: '{"total":"ten"}' },
+            bodySchema: '{"type":"object","properties":{"total":{"type":"integer"}}}',
+        });
+        await fixture.request('orders/broken', {
+            url: '{{baseUrl}}/echo',
+            examples: [
+                {
+                    name: 'Made',
+                    status: '201',
+                    contentType: '',
+                    body: '',
+                    schema: '{"type":"object"}',
+                },
+            ],
+        });
+
+        const run = await fixture.run({ path: 'orders', contract: true, strict: true });
+
+        expect(run).toMatchObject({
+            ok: true,
+            value: {
+                steps: [{ failure: 'contract-sent-body' }, { failure: 'contract-undocumented' }],
+                passed: false,
+            },
+        });
+    });
+
     it('says nothing of a contract unless asked, strict or not', async () => {
         const run = await fixture.run({ path: 'orders', strict: true });
         const value = run.ok ? run.value : undefined;

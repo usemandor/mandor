@@ -1,10 +1,11 @@
 /**
  * `sendRequest({ url, method, headers, body })`: a promise for the answer, which main fetches. The
  * guest only builds the text it sends and reads the text main answers with: a failed request
- * rejects with the reason, and an answer is a `response` like the one of `onResponse`. A send nobody awaits is watched like
- * any promise of the script. The way out
+ * rejects with the reason, and an answer is a `response` like the one of `onResponse`. A callback
+ * is called as Postman calls it, `(error, response)`, and the promise then ends when it does. A
+ * send nobody awaits is watched like any promise of the script. The way out
  * is held here and removed from the global before the script runs, so the script has no access
- * to it but through this function. Needs `I`, `SEND_NAME`, `sendPayload`, `newResponse` and `watch`.
+ * to it but through this function. Needs `I`, `SEND_NAME`, `sendPayload`, `newResponse`, `follow` and `watch`.
  */
 export const SEND_GUEST = String.raw`
 const HOST_SEND = globalThis[SEND_NAME];
@@ -21,7 +22,7 @@ function answerOf(reply) {
     return newResponse(answer);
 }
 
-function sendRequest(options) {
+function sendNow(options) {
     return watch(new I.Promise((resolve, reject) => {
         try {
             if (HOST_SEND === undefined) {
@@ -43,5 +44,17 @@ function sendRequest(options) {
             reject(thrown);
         }
     }));
+}
+
+function sendRequest(options, callback) {
+    const sent = sendNow(options);
+
+    if (typeof callback !== 'function') {
+        return sent;
+    }
+
+    const called = (response) => follow(I.resolve(callback(null, response)), () => response);
+
+    return watch(follow(sent, called, (error) => callback(error)));
 }
 `;

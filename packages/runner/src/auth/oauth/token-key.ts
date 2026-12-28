@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto';
 
 import type { OAuth2ClientCredentials, OAuth2CodePkce } from '@mandor/schema';
 
+import { askedFor } from './asked-for.js';
+
 export type TokenKeyInput = {
     flow: 'oauth2-client-credentials' | 'oauth2-code-pkce';
     tokenUrl: string;
@@ -22,8 +24,8 @@ export function tokenKey(input: TokenKeyInput): string {
         input.flow,
         input.tokenUrl,
         input.clientId,
-        input.scope ?? '',
-        input.audience ?? '',
+        askedFor(input.scope) ?? '',
+        askedFor(input.audience) ?? '',
         input.workspaceId,
         input.environmentId ?? '',
     ];

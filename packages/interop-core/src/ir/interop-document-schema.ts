@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { degradationSchema } from '../resource/degradation.js';
 
-import { CONNECTION_TRANSPORTS, MESSAGE_PAYLOAD_TYPES } from '@mandor/schema';
+import { CONNECTION_TRANSPORTS, BINARY_ENCODINGS, MESSAGE_PAYLOAD_TYPES } from '@mandor/schema';
 
 import {
     INTEROP_DIRECTIONS,
@@ -47,6 +47,7 @@ const interopMessageSchema = z
         name: z.string().optional(),
         payload: z.string().optional(),
         payloadType: z.enum(MESSAGE_PAYLOAD_TYPES).optional(),
+        binaryEncoding: z.enum(BINARY_ENCODINGS).optional(),
         payloadSchema: line.optional(),
         headers: z.record(z.string(), z.string()).optional(),
         examples: z.array(z.string()),
@@ -59,6 +60,7 @@ const interopOperationSchema = z
         name: line,
         channel: line,
         direction: z.enum(INTEROP_DIRECTIONS),
+        reply: z.boolean().optional(),
         message: interopMessageSchema.optional(),
         transport: z.enum(CONNECTION_TRANSPORTS).optional(),
         event: line.optional(),

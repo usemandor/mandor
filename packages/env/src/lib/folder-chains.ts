@@ -1,5 +1,5 @@
 import type { FolderChainLevel } from '@mandor/schema';
-import { bridge } from '@mandor/shell';
+import { bridge, onceOnDisk } from '@mandor/shell';
 
 import { envStore } from '../env-store.js';
 import { withTyped } from './typed-chain-edits.js';
@@ -57,9 +57,12 @@ async function readChain(
     workspaceId: string,
     parentPath: string | null,
 ): Promise<void> {
-    const result = await bridge.collections.chain({ workspaceId, parentPath });
+    // A folder still on its way is read once it is there, and where it ended up.
+    const result = await onceOnDisk(workspaceId, parentPath ?? '', (now) =>
+        bridge.collections.chain({ workspaceId, parentPath: now === '' ? null : now }),
+    );
 
-    if (result.ok) {
+    if (result?.ok) {
         keep(key, result.value);
     }
 }

@@ -110,4 +110,9 @@ describe('reading a frame', () => {
     it('takes a name that is not text as no name', () => {
         expect(readFrame(MODERN, '{"type":"next","id":7}')).toEqual({ kind: 'next' });
     });
+
+    /** No operation of ours has an empty id, and a record that named one did not cross to the window. */
+    it('takes an empty name as no name', () => {
+        expect(readFrame(MODERN, '{"type":"complete","id":""}')).toEqual({ kind: 'complete' });
+    });
 });

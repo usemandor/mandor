@@ -2,59 +2,60 @@ import { changedEntitySchema, type ChangedEntity } from '@mandor/schema';
 import { z } from 'zod';
 
 import { resultSchema } from '../result/result-schema.js';
+import {
+    conflictPartSchema,
+    conflictPickSchema,
+    conflictResultPartSchema,
+    type ConflictPart,
+    type ConflictResultPart,
+} from './conflict-reading.js';
 
-/** One side of a question: a value that crossed as JSON, or nothing when it is not there. */
-export type ConflictSide = { value: unknown } | null;
+/** Who made a side and when, as far as it is known. */
+export type ConflictAuthor = { author?: string | undefined; at: string };
 
-/** A question the merge could not answer by itself, as `@mandor/merge` words it. */
-export type ConflictItem = {
-    /** The path of the question joined with `/`; empty for the whole file. */
-    id: string;
-    path: string[];
-    shape: 'value' | 'row' | 'text' | 'file';
-    base: ConflictSide;
-    ours: ConflictSide;
-    theirs: ConflictSide;
-    /** Only for a text: the merge by lines, with this side in the chunks that clash. */
-    proposed?: string | undefined;
-    /** What the question asks, in short: it is another one once any of its sides is another. */
-    stamp: string;
-};
+/**
+ * One thing to answer in a clash. The stamp is what it asks, in short: it is another one once any
+ * of its sides is another, and an answer given over the old one answers nothing.
+ */
+export type ConflictUnit = { id: string; stamp: string };
 
-const sideSchema = z.object({ value: z.json() }).strict().nullable();
-
-export const conflictItemSchema = z
-    .object({
-        id: z.string(),
-        path: z.array(z.string()),
-        shape: z.enum(['value', 'row', 'text', 'file']),
-        base: sideSchema,
-        ours: sideSchema,
-        theirs: sideSchema,
-        proposed: z.string().optional(),
-        stamp: z.string(),
-    })
-    .strict() satisfies z.ZodType<ConflictItem>;
-
-/** A clash opened: the questions left to answer, worked out from the file as it is now. */
+/** A clash opened, worked out from the file as it is now. */
 export type ConflictDetail = {
     id: string;
     entity: ChangedEntity;
     name: string;
-    conflicts: ConflictItem[];
+    /** Set when one side deleted the file the other one changed: the side that deleted. */
+    gone?: 'ours' | 'theirs' | undefined;
+    ours?: ConflictAuthor | undefined;
+    theirs?: ConflictAuthor | undefined;
+    parts: ConflictPart[];
+    units: ConflictUnit[];
+    /** The file as it will be written with the sides picked so far. */
+    result: ConflictResultPart[];
 };
+
+const authorSchema = z
+    .object({ author: z.string().optional(), at: z.iso.datetime({ offset: true }) })
+    .strict();
 
 const conflictDetailSchema = z
     .object({
         id: z.string().min(1),
         entity: changedEntitySchema,
         name: z.string(),
-        conflicts: z.array(conflictItemSchema),
+        gone: z.enum(['ours', 'theirs']).optional(),
+        ours: authorSchema.optional(),
+        theirs: authorSchema.optional(),
+        parts: z.array(conflictPartSchema),
+        units: z.array(z.object({ id: z.string(), stamp: z.string() }).strict()),
+        result: z.array(conflictResultPartSchema),
     })
     .strict() satisfies z.ZodType<ConflictDetail>;
 
-/** A clash is opened by the id its row carries. */
-export const conflictReadRequestSchema = z.object({ id: z.string().min(1) }).strict();
+/** A clash is opened by the id its row carries, with the sides picked so far. */
+export const conflictReadRequestSchema = z
+    .object({ id: z.string().min(1), picks: z.record(z.string(), conflictPickSchema).optional() })
+    .strict();
 
 export type ConflictReadRequest = z.infer<typeof conflictReadRequestSchema>;
 

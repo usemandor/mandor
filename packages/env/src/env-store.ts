@@ -1,9 +1,11 @@
 import type { CoreBridge, EnvironmentChanges } from '@mandor/ipc';
-import type { Environment, Variable } from '@mandor/schema';
+import type { Variable } from '@mandor/schema';
 import {
     bridge as rendererBridge,
+    createLandedRead,
     createLatestReadPerKey,
     createLatestWorkspaceRead,
+    fireAndForget,
     scopeToOrigin,
 } from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
@@ -11,29 +13,31 @@ import { createStore, type StoreApi } from 'zustand/vanilla';
 import {
     changedActive,
     initialEnvSlice,
+    listOnDisk,
     refusedRead,
     secretWritesAfter,
     type EnvSlice,
 } from './env.slice.js';
+import { environmentListActions, type EnvironmentListActions } from './environment-list-actions.js';
 import { scriptVariableActions, type ScriptVariableActions } from './script-variable-actions.js';
 
 type EnvActions = {
     /** Lets go of the code of the last failure, once it was told. */
     clearError: () => void;
-    /** The id of the environment it made, or null when the bridge refused. */
-    create: (workspaceId: string, name: string) => Promise<string | null>;
     load: (workspaceId: string) => Promise<void>;
-    /** Answers whether the environment is deleted. */
-    remove: (workspaceId: string, environmentId: string) => Promise<boolean>;
+    /** Lets go of what was read of a workspace, once the window holds none. */
+    release: () => void;
     reset: () => void;
-    setActive: (workspaceId: string, environmentId: string | null) => Promise<void>;
     /** The whole list of variables of one environment, as a field or a dialog leaves it. */
     setVariables: (
         workspaceId: string,
         environmentId: string,
         variables: readonly Variable[],
     ) => Promise<boolean>;
-    /** Answers whether the change is written and the list read again. */
+    /**
+     * A new name is on the list at once. Answers whether the change is written and the list read
+     * again.
+     */
     update: (
         workspaceId: string,
         environmentId: string,
@@ -44,87 +48,69 @@ type EnvActions = {
      * previous list back and keeps the code. Answers whether it is written.
      */
     setGlobals: (variables: readonly Variable[]) => Promise<boolean>;
-    /** The environment that rules a workspace when nobody chose one; null takes it away. */
-    setDefault: (workspaceId: string, environmentId: string | null) => Promise<void>;
 };
 
-type EnvStore = EnvActions & EnvSlice & ScriptVariableActions;
+type EnvStore = EnvActions & EnvironmentListActions & EnvSlice & ScriptVariableActions;
 export type EnvStoreApi = StoreApi<EnvStore>;
+
+/** The globals of the origin on their own, for a window with no workspace to load. */
+async function readGlobals(
+    bridge: CoreBridge,
+    latest: () => boolean,
+    set: EnvStoreApi['setState'],
+): Promise<void> {
+    const read = await bridge.globals.read({});
+
+    if (latest()) {
+        set({ globals: read.ok ? read.value.variables : [] });
+    }
+}
 
 function actionsFor(
     bridge: CoreBridge,
     set: EnvStoreApi['setState'],
     get: () => EnvStore,
-): EnvActions & ScriptVariableActions {
+): EnvActions & EnvironmentListActions & ScriptVariableActions {
     const scripted = scriptVariableActions(bridge, set, get);
     // The list, the active ones and the variables on screen are of the open workspace.
     const ask = createLatestWorkspaceRead();
     const askList = createLatestReadPerKey();
 
+    const readList = createLandedRead();
+
     /**
-     * Reads again the list of a workspace after writing to it, and answers it. It reaches the
-     * screen only while that workspace is the one read: a field writes a while after it is typed
-     * in, so its write may land once the window holds another.
+     * Reads again the list of a workspace after writing to it. It reaches the screen only while
+     * that workspace is the one read: a field writes a while after it is typed in, so its write
+     * may land once the window holds another.
      */
-    const reload = async (workspaceId: string): Promise<Environment[] | null> => {
-        const latest = askList(workspaceId);
-        const result = await bridge.environment.list({ workspaceId });
+    const reload = (workspaceId: string) => {
+        // A load still on its way learns that its list is older than this one.
+        askList(workspaceId);
 
-        if (!result.ok) {
-            set({ error: result.error.code });
+        return readList(
+            workspaceId,
+            () => bridge.environment.list({ workspaceId }),
+            (result) => {
+                if (!result.ok) {
+                    set({ error: result.error.code });
 
-            return null;
-        }
+                    return;
+                }
 
-        if (latest() && workspaceId === get().readWorkspaceId) {
-            set({ environments: result.value, error: null });
-        }
-
-        return result.value;
+                if (workspaceId === get().readWorkspaceId) {
+                    set((state) => listOnDisk(state, workspaceId, result.value));
+                }
+            },
+        );
     };
 
-    const setActive = async (workspaceId: string, environmentId: string | null): Promise<void> => {
-        const result = await bridge.environment.saveActive({ workspaceId, environmentId });
+    const listed = environmentListActions({ bridge, set, get, reload });
 
-        if (!result.ok) {
-            set({ error: result.error.code });
-
-            return;
-        }
-
-        set((state) => ({
-            activeEnvironmentIds: changedActive(
-                state.activeEnvironmentIds,
-                workspaceId,
-                environmentId,
-            ),
-            error: null,
-        }));
-    };
-
-    const actions: EnvActions & ScriptVariableActions = {
+    const actions: EnvActions & EnvironmentListActions & ScriptVariableActions = {
         ...scripted,
+        ...listed.actions,
         clearError: () => {
-            set({ error: null });
-        },
-        create: async (workspaceId, name) => {
-            const result = await bridge.environment.create({ workspaceId, name });
-
-            if (!result.ok) {
-                set({ error: result.error.code });
-
-                return null;
-            }
-
-            const listed = await reload(workspaceId);
-            const chosen = get().activeEnvironmentIds[workspaceId];
-
-            // A choice naming an environment that is gone is no choice: the new one takes it.
-            if (listed !== null && !listed.some((each) => each.id === chosen)) {
-                await setActive(workspaceId, result.value.id);
-            }
-
-            return result.value.id;
+            set({ error: null, errorDetail: undefined });
         },
         load: async (workspaceId) => {
             const latest = ask(workspaceId);
@@ -158,7 +144,7 @@ function actionsFor(
 
             set({
                 readWorkspaceId: workspaceId,
-                environments: outdated ? get().environments : listed.value,
+                ...listOnDisk(get(), workspaceId, outdated ? get().onDisk : listed.value),
                 activeEnvironmentIds: active.value,
                 defaultEnvironmentIds: changedActive(
                     get().defaultEnvironmentIds,
@@ -170,28 +156,18 @@ function actionsFor(
                 error: null,
             });
         },
-        remove: async (workspaceId, environmentId) => {
-            const result = await bridge.environment.delete({ workspaceId, environmentId });
+        release: () => {
+            // A load still on its way is older than this, and would bring the list back.
+            const latest = ask('');
 
-            if (!result.ok) {
-                set({ error: result.error.code });
-
-                return false;
-            }
-
-            // Main forgot what scripts set in it, and here it would come back with its id.
-            await Promise.all([reload(workspaceId), scripted.readScriptVariables(workspaceId)]);
-
-            if (environmentId === get().activeEnvironmentIds[workspaceId]) {
-                await setActive(workspaceId, null);
-            }
-
-            return true;
+            scripted.dropScriptVariables(get().readWorkspaceId ?? '');
+            set({ environments: [], onDisk: [], readWorkspaceId: null });
+            // The globals are of the origin and stay, read again: emptying it takes them.
+            fireAndForget(readGlobals(bridge, latest, set));
         },
         reset: () => {
             set({ ...initialEnvSlice(), ...actions }, true);
         },
-        setActive,
         setVariables: (workspaceId, environmentId, variables) =>
             actions.update(workspaceId, environmentId, { variables: [...variables] }),
         setGlobals: async (variables) => {
@@ -218,43 +194,7 @@ function actionsFor(
 
             return true;
         },
-        setDefault: async (workspaceId, environmentId) => {
-            const result = await bridge.environment.saveDefault({ workspaceId, environmentId });
-
-            if (!result.ok) {
-                set({ error: result.error.code });
-
-                return;
-            }
-
-            set((state) => ({
-                defaultEnvironmentIds: changedActive(
-                    state.defaultEnvironmentIds,
-                    workspaceId,
-                    environmentId,
-                ),
-                error: null,
-            }));
-        },
-        update: async (workspaceId, environmentId, changes) => {
-            const result = await bridge.environment.update({ workspaceId, environmentId, changes });
-
-            if (!result.ok) {
-                set({ error: result.error.code });
-
-                return false;
-            }
-
-            set((state) => ({ secretWrites: secretWritesAfter(state, changes.variables) }));
-
-            // A value written by hand takes the place of what a script set under its name.
-            const [listed] = await Promise.all([
-                reload(workspaceId),
-                scripted.readScriptVariables(workspaceId),
-            ]);
-
-            return listed !== null;
-        },
+        update: listed.update,
     };
 
     return actions;

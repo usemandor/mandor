@@ -132,9 +132,8 @@ describe('what the connection app declares for the whole window', () => {
 
 describe('closing the tab of a live connection', () => {
     beforeEach(() => {
-        openTab();
-
         act(() => {
+            openTab();
             connectionsStore.getState().setConnectionState('alpha', 'open');
             activityStore
                 .getState()

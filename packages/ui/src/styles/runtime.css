@@ -80,6 +80,11 @@ textarea,
 }
 
 [data-part='activity-viewport'],
+[data-part='change-files-viewport'],
+[data-part='change-lines-viewport'],
+[data-part='change-rows-viewport'],
+[data-part='conflict-files-viewport'],
+[data-part='conflict-lines-viewport'],
 [data-part='console-entries-viewport'],
 [data-part='docs-entries-viewport'],
 [data-part='docs-types-viewport'],
@@ -90,6 +95,11 @@ textarea,
 }
 
 [data-part='activity-window'],
+[data-part='change-files-window'],
+[data-part='change-lines-window'],
+[data-part='change-rows-window'],
+[data-part='conflict-files-window'],
+[data-part='conflict-lines-window'],
 [data-part='console-entries-window'],
 [data-part='docs-entries-window'],
 [data-part='docs-types-window'],
@@ -104,7 +114,10 @@ textarea,
  * caret and never spills past the edge. Nothing draws a bar on a field one line tall.
  */
 [data-part='editable'] {
+    /* The line around a variable stands one pixel past the text: room for it, taken from no one. */
+    margin-block: -1px;
     overflow: hidden;
+    padding-block: 1px;
 }
 
 [data-part='editable'][data-placeholder]:empty {
@@ -118,15 +131,18 @@ textarea,
 }
 
 /**
- * A variable inside a field is a pill in the line the field already has: the padding is part
- * of the text, so the caret walks into it and out of it without a jump, and the tone the
- * declaration earns is the only thing the pill adds. The pointer may land on one to open the
- * variable it names, so the pill takes the cursor of something reachable.
+ * A variable inside a field is a pill in the line the field already has: the padding and the line
+ * around it are part of the text, so the caret walks into it and out of it without a jump. A faint
+ * veil and a thin line set it apart whatever its tone, and the tone says how it is declared. The
+ * pointer may land on one to open the variable it names, so the pill takes the cursor of something
+ * reachable.
  */
 [data-part='variable-token'] {
-    border-radius: var(--mandor-radius-sm);
+    background: var(--surface-veil);
+    border: 1px solid var(--border-chrome);
+    border-radius: var(--mandor-radius-lg);
     cursor: pointer;
-    padding-inline: calc(var(--mandor-space-base) / 2);
+    padding-inline: calc(var(--mandor-space-base) / 4);
 }
 
 /* A field that is read and not written still names its variables, quieter, and reaches none. */
@@ -137,20 +153,18 @@ textarea,
 
 [data-part='variable-token'][data-tone='resolved'],
 [data-part='variable-token'][data-tone='secret'] {
-    background: var(--surface-chrome-control);
     color: var(--text-variable);
 }
 
 [data-part='variable-token'][data-tone='empty'],
 [data-part='variable-token'][data-tone='open'] {
-    background: var(--surface-chrome-control);
     color: var(--text-secondary);
 }
 
 [data-part='variable-token'][data-tone='missing'] {
+    background: color-mix(in srgb, var(--border-error) 5%, transparent);
+    border-color: color-mix(in srgb, var(--border-error) 35%, transparent);
     color: var(--text-error);
-    text-decoration: underline wavy var(--border-error);
-    text-underline-offset: 2px;
 }
 
 /**
@@ -603,6 +617,12 @@ textarea,
     z-index: -1;
 }
 
+/* The guide reaches one pixel into the line under it; the last one has none, and that pixel
+   would give a tree its own scrollbar. */
+[data-part='tree-line'][data-level]:last-child::before {
+    inset-block-end: 0;
+}
+
 /* The line of a folder is born in the folder itself, the way the explorer of VS Code and the
    sidebar of Postman draw it: the row stretches the guide to its own column — open, so the
    line runs from the folder's own top to the last descendant, and folded, so the column still
@@ -753,17 +773,17 @@ textarea,
  * tint over the whole row when it goes inside the folder: the mark is drawn over what is
  * already there and moves nothing, so the tree under the pointer stays where the eye left it.
  */
-[data-part='collection-row'][data-drop] {
+:is([data-part='collection-row'], [data-part='doc-row'])[data-drop] {
     position: relative;
 }
 
 /* Both marks stand inside the box the row lights, not across the whole lateral. The tint goes
    under the row, which is why the line around it starts a stacking context of its own. */
-[data-part='collection-row'][data-drop='inside'] {
+:is([data-part='collection-row'], [data-part='doc-row'])[data-drop='inside'] {
     isolation: isolate;
 }
 
-[data-part='collection-row'][data-drop='inside']::before {
+:is([data-part='collection-row'], [data-part='doc-row'])[data-drop='inside']::before {
     background: var(--surface-accent-tint);
     border-radius: var(--mandor-radius-xl);
     content: '';
@@ -777,8 +797,8 @@ textarea,
     z-index: -1;
 }
 
-[data-part='collection-row'][data-drop='above']::after,
-[data-part='collection-row'][data-drop='below']::after {
+:is([data-part='collection-row'], [data-part='doc-row'])[data-drop='above']::after,
+:is([data-part='collection-row'], [data-part='doc-row'])[data-drop='below']::after {
     background: var(--solid-accent);
     content: '';
     height: 2px;
@@ -790,11 +810,11 @@ textarea,
     position: absolute;
 }
 
-[data-part='collection-row'][data-drop='above']::after {
+:is([data-part='collection-row'], [data-part='doc-row'])[data-drop='above']::after {
     top: 0;
 }
 
-[data-part='collection-row'][data-drop='below']::after {
+:is([data-part='collection-row'], [data-part='doc-row'])[data-drop='below']::after {
     bottom: 0;
 }
 
@@ -1262,6 +1282,12 @@ textarea,
     inset-inline: auto var(--mandor-corner-gap);
 }
 
+/* A notice of one line is as low as a header, and the round of a menu would take half its side: it
+   has the one of a tab, and none in the compact density, where panels have none. */
+[data-part='toast'] {
+    border-radius: min(var(--mandor-radius-xl), var(--mandor-radius-panel));
+}
+
 @keyframes mandor-toast-in {
     from {
         opacity: 0;
@@ -1361,6 +1387,11 @@ textarea,
     transition: inline-size var(--mandor-duration-slow) linear;
 }
 
+/* A count of what is done, which the green says the way a finished row does. */
+[data-part='progress-line'][data-tone='success']::-webkit-progress-value {
+    background-color: var(--color-solid-success);
+}
+
 [data-part='toast'][data-state='open'] {
     animation: mandor-toast-in var(--mandor-duration-slow) var(--mandor-ease-out);
 }
@@ -1390,4 +1421,37 @@ textarea,
     field-sizing: content;
     font-weight: 550;
     min-width: 64px;
+}
+
+/* A compared line says its side in the number of an added or removed one, and in the highlight. */
+[data-part='diff-gutter'] {
+    color: var(--color-text-disabled);
+}
+
+[data-part='diff-line'][data-tone='added'] [data-part='diff-gutter'] {
+    color: var(--color-text-success);
+}
+
+[data-part='diff-line'][data-tone='removed'] [data-part='diff-gutter'] {
+    color: var(--color-text-error);
+}
+
+[data-part='diff-line'] mark {
+    background-color: transparent;
+}
+
+[data-part='diff-line'][data-tone='added'] mark {
+    background-color: color-mix(in oklab, var(--color-solid-success) 30%, transparent);
+}
+
+[data-part='diff-line'][data-tone='removed'] mark {
+    background-color: color-mix(in oklab, var(--color-solid-error) 30%, transparent);
+}
+
+[data-part='diff-line'][data-tone='mine'] mark {
+    background-color: color-mix(in oklab, var(--color-solid-info) 30%, transparent);
+}
+
+[data-part='diff-line'][data-tone='theirs'] mark {
+    background-color: color-mix(in oklab, var(--color-text-iris) 30%, transparent);
 }

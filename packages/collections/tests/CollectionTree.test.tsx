@@ -62,7 +62,7 @@ describe('the collection in the sidebar', () => {
     it('draws every node beside the small glyph of its kind', async () => {
         const glyphs = (await renderTree()).map((node) => node.querySelector(':scope > svg'));
 
-        expect(glyphs.map((glyph) => glyph?.getAttribute('width'))).toEqual(Array(6).fill('14'));
+        expect(glyphs.map((glyph) => glyph?.getAttribute('width'))).toEqual(Array(6).fill('16'));
     });
 
     it('folds a folder away when it is clicked, and leaves its children out of the tree', async () => {

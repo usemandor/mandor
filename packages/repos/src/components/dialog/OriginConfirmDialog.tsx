@@ -2,17 +2,20 @@ import { useMessages } from '@mandor/i18n';
 import type { Origin } from '@mandor/schema';
 import { ConfirmDialog } from '@mandor/ui';
 
+import { useOriginStake } from '../../hooks/useOriginStake.js';
+import { ASKS_NAME, ORIGIN_BODY, type OriginAction } from '../../lib/origin-question.js';
+
 type OriginConfirmDialogProps = {
-    action: 'empty' | 'remove';
+    action: OriginAction;
     origin: Origin | null;
     onCancel: () => void;
     onConfirm: (origin: Origin) => void;
 };
 
 /**
- * The question both irreversible things done to an origin ask the same way: the name typed by
- * hand, like everything that cannot be undone. The action picks the words; open while an
- * origin is named, closed when none is.
+ * The question both things that take work out of an origin ask: what goes, said with its
+ * numbers, and the name typed by hand only for what cannot be taken back. The action picks the
+ * words; open while an origin is named and what it holds has been read.
  */
 export function OriginConfirmDialog({
     action,
@@ -21,29 +24,31 @@ export function OriginConfirmDialog({
     onConfirm,
 }: OriginConfirmDialogProps) {
     const messages = useMessages('origins');
+    const stake = useOriginStake(origin);
+
+    if (origin === null || stake === null) {
+        return null;
+    }
 
     return (
-        // modal-policy: irreversible-confirmation
+        // modal-policy: irreversible-confirmation — removing is; emptying is asked the same way.
         <ConfirmDialog
             cancelLabel={messages('cancel')}
-            confirmLabel={
-                origin === null ? '' : messages(`${action}Confirm`, { name: origin.name })
-            }
-            confirmationName={origin?.name}
-            description={origin === null ? '' : messages(`${action}Body`, { name: origin.name })}
+            confirmLabel={messages(`${action}Confirm`, { name: origin.name })}
+            confirmationLabel={messages('removeAsk', { name: origin.name })}
+            confirmationName={ASKS_NAME[action] ? origin.name : undefined}
+            description={ORIGIN_BODY[action](messages, { origin, stake })}
             onCancel={onCancel}
             onConfirm={() => {
-                if (origin !== null) {
-                    onConfirm(origin);
-                }
+                onConfirm(origin);
             }}
             onOpenChange={(open) => {
                 if (!open) {
                     onCancel();
                 }
             }}
-            open={origin !== null}
-            title={origin === null ? '' : messages(`${action}Title`, { name: origin.name })}
+            open
+            title={messages(`${action}Title`, { name: origin.name })}
         />
     );
 }

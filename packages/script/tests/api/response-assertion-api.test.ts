@@ -36,7 +36,9 @@ describe('RESPONSE_ASSERTION_API', () => {
     });
 
     it('explains the chain words as expect does, and each other word with its own text', () => {
-        const chain = RESPONSE_ASSERTION_API.filter(({ kind }) => kind === 'chain');
+        const chain = RESPONSE_ASSERTION_API.filter(
+            ({ kind }) => kind === 'chain' || kind === 'modifier',
+        );
         const rest = RESPONSE_ASSERTION_API.filter((word) => !chain.includes(word));
 
         expect(new Set(chain.map(({ docKey }) => docKey))).toEqual(

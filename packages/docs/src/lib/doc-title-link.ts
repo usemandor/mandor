@@ -1,4 +1,4 @@
-import type { ListedDoc } from '@mandor/ipc';
+import { docsOfTree, type FiledDoc } from '@mandor/schema';
 import { bridge, originName, shellStore } from '@mandor/shell';
 
 import { docsStore } from '../docs-store.js';
@@ -63,7 +63,7 @@ function sameTitle(left: string, right: string): boolean {
 
 /** The first reading of a link that names a doc of the list. */
 function namedIn(
-    docs: readonly ListedDoc[],
+    docs: readonly FiledDoc[],
     href: string,
 ): { name: string; section: string | null } | undefined {
     for (const { title, section } of readingsOf(href)) {
@@ -90,7 +90,7 @@ export async function openDocLinked(href: string, aside: boolean): Promise<LinkR
     }
 
     const docs = await bridge.doc.list({ workspaceId });
-    const named = docs.ok ? namedIn(docs.value, href) : undefined;
+    const named = docs.ok ? namedIn(docsOfTree(docs.value), href) : undefined;
 
     if (named === undefined) {
         return 'linkMissing';

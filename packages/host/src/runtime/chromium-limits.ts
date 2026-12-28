@@ -1,3 +1,5 @@
+import { REGEX_FLAGS } from '@mandor/runner';
+
 /** The slice of Electron's command line these limits touch. Structural, so a test can watch it. */
 type CommandLine = {
     appendSwitch: (name: string, value?: string) => void;
@@ -17,20 +19,11 @@ const MAX_OLD_SPACE_MB = 512;
 // socket delivering thousands of messages a minute allocates exactly that kind of garbage.
 const MAX_SEMI_SPACE_MB = 16;
 
-// A pattern with a quantifier inside a quantifier backtracks exponentially, and the schemas that
-// check every frame and payload come with the documents a user imports. Past a number of
-// backtracks V8 reads the regex again with its linear engine, which answers the same in time
-// proportional to the text. It takes no pattern read with `u`; `@mandor/validate` drops that flag
-// where the pattern does not need it. The engine on its own is what lets `@mandor/validate` ask
-// whether it reads a pattern, and leave out the risky ones it does not.
-//
-// Main does not get it. Electron reads `--js-flags` for main only from the command line it was
-// launched with, and setting a flag on main's V8 at run time makes every isolate started after
-// it, the import worker among them, kill the process. In main `@mandor/validate` finds no linear
-// engine and leaves the risky patterns out instead.
-export const REGEX_FLAGS =
-    '--enable-experimental-regexp-engine --enable-experimental-regexp-engine-on-excessive-backtracks';
-
+// The windows take the flags of the linear regex engine; main does not get them. Electron reads
+// `--js-flags` for main only from the command line it was launched with, and setting a flag on
+// main's V8 at run time makes every isolate started after it, the import worker among them, kill
+// the process. In main `@mandor/validate` finds no linear engine and leaves the risky patterns out
+// instead.
 const V8_FLAGS = [
     `--max-old-space-size=${String(MAX_OLD_SPACE_MB)}`,
     `--max-semi-space-size=${String(MAX_SEMI_SPACE_MB)}`,

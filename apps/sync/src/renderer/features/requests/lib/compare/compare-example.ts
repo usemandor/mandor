@@ -23,6 +23,8 @@ export type ExampleComparison = {
     /** Why the schema could not be read, when it could not; the answer was checked against nothing. */
     schemaError?: string;
     statusDiffers: boolean;
+    /** The schema could not be applied to the body: it says neither way. */
+    unapplied: boolean;
     /** The body of the answer was not read, so nothing is said of it: see `bodyUnread`. */
     unread: boolean;
     /** Whether the shape, the content or the status differ: accepting the answer mends these, not the schema. */
@@ -64,8 +66,9 @@ export function compareExample(
         quiet: !unread && differences + changes === 0,
         received: response,
         schema: schemaText,
-        ...(!Array.isArray(checked) && { schemaError: checked.error }),
+        ...(checked !== null && !Array.isArray(checked) && { schemaError: checked.error }),
         statusDiffers,
+        unapplied: checked === null && !unread,
         unread,
         valuesDiffer: differences + changes > 0,
         violations,
@@ -81,4 +84,15 @@ export function violationsAgainst(
     schema: string | undefined,
 ): SchemaIssue[] {
     return comparison !== undefined && comparison.schema === schema ? comparison.violations : [];
+}
+
+/** What of the answer a schema was not set against: said of that schema, not of one typed since. */
+export function uncheckedOf(
+    comparison: ExampleComparison | undefined,
+    schema: string | undefined,
+): { unread: boolean; unapplied: boolean } {
+    return {
+        unread: comparison?.unread === true,
+        unapplied: comparison?.unapplied === true && comparison.schema === schema,
+    };
 }

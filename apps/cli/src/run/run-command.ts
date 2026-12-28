@@ -1,8 +1,8 @@
-import { type CollectionRun, runCollection, type TagFilter } from '@mandor/runner';
+import { type CollectionRun, type FileSupply, runCollection, type TagFilter } from '@mandor/runner';
 
 import type { CliIo } from '../cli/cli-io.js';
 import { EXIT_CODE } from '../cli/exit-code.js';
-import { RUN_USAGE } from '../cli/usage.js';
+import { RUN_USAGE } from '../cli/run-usage.js';
 import { UsageError } from '../cli/usage-error.js';
 import { reportPlan } from '../report/report-plan.js';
 import { type TerminalRun, terminalRun } from '../report/terminal-run.js';
@@ -12,6 +12,7 @@ import { knownRepos } from '../repos/known-repos.js';
 import { repoWorkspaces } from '../repos/repo-workspaces.js';
 import { identifiedRun } from './identified-run.js';
 import { caFiles } from './ca-files.js';
+import { givenFiles } from './given-files.js';
 import { runDeps } from './run-deps.js';
 import { runEnvironment } from './run-environment.js';
 import { type RunOptions, runOptions } from './run-options.js';
@@ -30,11 +31,13 @@ type Prepared = {
     values: RunValues;
     caPaths: string[];
     host: HostHint;
+    files: FileSupply;
 };
 
 /** Everything a run needs before its first request: its target, environment and values. */
 async function prepared(io: CliIo, options: RunOptions): Promise<Prepared> {
     const caPaths = await caFiles(options.cacerts);
+    const files = await givenFiles(options);
     const repos = await knownRepos({
         appData: io.appData,
         apps: ['request'],
@@ -58,6 +61,7 @@ async function prepared(io: CliIo, options: RunOptions): Promise<Prepared> {
         values,
         caPaths,
         host: hostHint(resolved, RUN_WORDS),
+        files,
     };
 }
 
@@ -73,7 +77,7 @@ function tagsOf({ tags, excludeTags }: RunOptions): TagFilter | undefined {
 async function collectionRun(
     io: CliIo,
     terminal: TerminalRun | null,
-    { target, chosen, values, caPaths, host, options }: Prepared & { options: RunOptions },
+    { target, chosen, values, caPaths, host, files, options }: Prepared & { options: RunOptions },
 ): Promise<CollectionRun> {
     const { repo, workspace } = target.found;
     const deps = runDeps(io, {
@@ -88,10 +92,17 @@ async function collectionRun(
     });
     const result = await runCollection(
         deps,
-        { root: repo.root, repo: repo.id, readSecret: values.readSecret, handed: values.handed },
+        {
+            root: repo.root,
+            repo: repo.id,
+            readSecret: values.readSecret,
+            handed: values.handed,
+            files,
+        },
         {
             workspaceId: workspace.id,
             path: target.path,
+            asked: target.asked,
             environmentId: chosen,
             skipScripts: !options.scripts,
             bail: options.bail,

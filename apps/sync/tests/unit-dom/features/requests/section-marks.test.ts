@@ -22,6 +22,18 @@ describe('what the strip says about each section', () => {
         });
     });
 
+    it('counts the path with the query: a name in the url, or a row that keeps a value', () => {
+        const bare = httpItem({ name: 'path' });
+
+        expect(marksOf({ ...bare, url: '/a/:id' }, 'params')).toEqual({ filled: true });
+        expect(marksOf({ ...bare, pathParams: [line('id', true)] }, 'params')).toEqual({
+            filled: false,
+        });
+        expect(
+            marksOf({ ...bare, pathParams: [{ ...line('id', true), value: '7' }] }, 'params'),
+        ).toEqual({ filled: true });
+    });
+
     it('marks a body, an auth and a description only when they hold something', () => {
         const empty = httpItem({ name: 'empty' });
         const full = {
@@ -48,7 +60,6 @@ describe('what the strip says about each section', () => {
 
         expect(marksOf(request, 'scripts')).toEqual({ broken: false, filled: false });
         expect(marksOf(request, 'settings')).toEqual({});
-        expect(marksOf(request, 'path')).toEqual({});
     });
 
     it('scripts hold a dot too with a script the person wrote, and not with an empty map', () => {

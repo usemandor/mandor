@@ -20,6 +20,11 @@ export const asyncapiFormat: InteropFormat = {
     unwritten: { graphql: 'noGraphqlSockets', operation: 'noGraphqlOperations' },
     unkept: {
         asServer: { connection: 'connectionAsServer' },
+        connectionLost: {
+            auth: 'connectionAuthDropped',
+            credentials: 'connectionCredentialsDropped',
+            dialing: 'connectionDialingDropped',
+        },
         docs: 'docInDescription',
         writesScripts: false,
         collection: { variables: 'noVariables', items: 'collectionNameAsFolder' },

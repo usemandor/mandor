@@ -11,6 +11,8 @@ import {
  */
 export type OutlineNode = {
     children: OutlineNode[];
+    /** A message the server sends, which wears the mark of what comes in. */
+    direction?: 'incoming' | undefined;
     id: string;
     kind: OutlineKind;
     label: string;

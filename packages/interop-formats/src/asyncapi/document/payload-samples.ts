@@ -1,4 +1,4 @@
-import { exactJsonOf } from '@mandor/interop-core';
+import { exactJsonOf, maskNumbers } from '@mandor/interop-core';
 import type { MessagePayloadType } from '@mandor/schema';
 
 /**
@@ -7,6 +7,9 @@ import type { MessagePayloadType } from '@mandor/schema';
  * text, as `10.00` or an id of 64 bits.
  */
 export const PAYLOAD_BESIDE = 'x-mandor-payload';
+
+/** How the bytes of a binary message are written, which the standard has no field for. */
+export const ENCODING_BESIDE = 'x-mandor-binary-encoding';
 
 /** How the text of an object or a list opens: an example that is that text is no JSON string. */
 const OPENS_STRUCTURE = /^\s*[[{]/u;
@@ -17,9 +20,14 @@ const STRING_OR_SPACES = /("(?:[^"\\]|\\.)*")|\s+/gu;
 /** What a document says for the text of a payload; none when it could not say it exactly. */
 const VALUE_OF_TEXT: Readonly<Record<MessagePayloadType, (text: string) => unknown>> = {
     binary: String,
-    json: exactJsonOf,
+    json: wholeJsonOf,
     text: String,
 };
+
+/** A JSON text with a number a double cannot hold stays beside, as the text it is. */
+function wholeJsonOf(text: string): unknown {
+    return maskNumbers(text).text === text ? exactJsonOf(text) : undefined;
+}
 
 /** What a message says of its samples: the value of each as an example, or its text beside them. */
 export function samplesOfTexts(

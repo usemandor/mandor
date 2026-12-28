@@ -14,10 +14,11 @@ import {
 
 const NAMES = [COLLECTION_DEFINITION_FILE, FOLDER_FILE];
 
-/** The files that give the folders of the tree their names, as git is asked for them. */
-export const FOLDER_FILE_PATHSPECS = NAMES.map(
-    (name) => `:(glob)workspaces/*/collections/**/${name}`,
-);
+/** The files that give the folders of the trees their names, as git is asked for them. */
+export const FOLDER_FILE_PATHSPECS = [
+    ...NAMES.map((name) => `:(glob)workspaces/*/collections/**/${name}`),
+    `:(glob)workspaces/*/docs/**/${FOLDER_FILE}`,
+];
 
 export function isFolderFile(path: string): boolean {
     return NAMES.includes(basename(path));

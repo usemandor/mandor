@@ -3,10 +3,10 @@ import { join } from 'node:path';
 
 import { commitAll, initRepo } from '@mandor/git';
 import type { Workspace } from '@mandor/schema';
-import { writeRepoTree } from '@mandor/store-fs';
+import { inTurn, writeRepoTree } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { listedWorkspace, listedWorkspaces } from '../../src/workspace/listed-workspace.js';
+import { listedWorkspaces, madeWorkspace } from '../../src/workspace/listed-workspace.js';
 import { copiedRepo } from '../support/copied-repo.js';
 
 let root: string;
@@ -33,25 +33,43 @@ async function put(...segments: string[]): Promise<void> {
     await writeFile(file, 'name: x\n', 'utf8');
 }
 
+async function listedOne() {
+    const [listed] = await listedWorkspaces(root, [WORKSPACE]);
+
+    return listed;
+}
+
 describe('a workspace as the list shows it', () => {
     it('tells what it holds and when it was last committed', async () => {
         await put('environments', 'e1.yaml');
         await put('docs', 'guide.md');
         await commitAll(root, 'work');
 
-        const listed = await listedWorkspace(root, WORKSPACE);
+        const listed = await listedOne();
 
         expect(listed).toMatchObject({
             ...WORKSPACE,
             contents: { collections: 0, connections: 0, docs: 1, environments: 1 },
         });
-        expect(Date.parse(listed.modifiedAt ?? '')).not.toBeNaN();
+        expect(Date.parse(listed?.modifiedAt ?? '')).not.toBeNaN();
     });
 
     it('has no date before anything of it is committed', async () => {
-        await expect(listedWorkspace(root, WORKSPACE)).resolves.toMatchObject({
-            modifiedAt: null,
-        });
+        await expect(listedOne()).resolves.toMatchObject({ modifiedAt: null });
+    });
+
+    it('tells of one just made without waiting for what is being committed', async () => {
+        const commit = Promise.withResolvers<undefined>();
+        const held = inTurn(root, () => commit.promise);
+
+        await put('docs', 'guide.md');
+
+        const made = await madeWorkspace(root, WORKSPACE);
+
+        commit.resolve(undefined);
+        await held;
+        expect(made).toMatchObject({ ...WORKSPACE, contents: { docs: 1 } });
+        expect(Date.parse(made.modifiedAt ?? '')).not.toBeNaN();
     });
 
     /** A file where a folder should be: the count fails, the list does not. */

@@ -46,6 +46,7 @@ export function defaultAuth(): CoreBridge['auth'] {
 
 export function defaultOrigin(stateHandlers: Set<OriginStateHandler>): CoreBridge['origin'] {
     return {
+        active: () => Promise.resolve(success({ id: null })),
         add: (input) =>
             Promise.resolve(
                 success(
@@ -124,6 +125,10 @@ export function defaultDoc(): CoreBridge['doc'] {
         rename: () => Promise.resolve(success({})),
         write: () => Promise.resolve(success({})),
         revert: () => Promise.resolve(success('')),
+        createFolder: () => Promise.resolve(success({})),
+        renameFolder: () => Promise.resolve(success({})),
+        deleteFolder: () => Promise.resolve(success({})),
+        move: () => Promise.resolve(success({})),
     };
 }
 

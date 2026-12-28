@@ -30,6 +30,18 @@ const NUMERIC_ESCAPES: readonly { lead: RegExp; letter: number; radix: number }[
 
 const LAST_CODE_POINT = 0x10ffff;
 
+/** An escape that writes one byte: bash puts it in the string as it is. */
+const BYTE_ESCAPE = /\\(?:x([0-9a-fA-F]{1,2})|([0-7]{1,3}))/y;
+
+/** How many bytes the character that starts with each leading byte of UTF-8 takes. */
+const UTF8_LENGTHS: readonly { from: number; to: number; length: number }[] = [
+    { from: 0xc2, to: 0xdf, length: 2 },
+    { from: 0xe0, to: 0xef, length: 3 },
+    { from: 0xf0, to: 0xf4, length: 4 },
+];
+
+const UTF8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+
 function numericEscape(rest: string): Escape | null {
     for (const { lead, letter, radix } of NUMERIC_ESCAPES) {
         const match = lead.exec(rest);
@@ -57,15 +69,69 @@ function escapeOf(rest: string): Escape {
     return numericEscape(rest) ?? { value: `\\${rest.charAt(0)}`, length: 1 };
 }
 
-/** One letter of a `$'…'` body: what a backslash and its escape mean, or the letter itself. */
+function singleEscapeAt(text: string, index: number): Escape {
+    const escape = escapeOf(text.slice(index + 1));
+
+    return { value: escape.value, length: 1 + escape.length };
+}
+
+/** The byte an escape at `index` writes, and how long the escape is; null for anything else. */
+function byteAt(text: string, index: number): { byte: number; length: number } | null {
+    BYTE_ESCAPE.lastIndex = index;
+
+    const match = BYTE_ESCAPE.exec(text);
+
+    if (match === null) {
+        return null;
+    }
+
+    const [escape, hex, octal = ''] = match;
+    const byte = hex === undefined ? Number.parseInt(octal, 8) : Number.parseInt(hex, 16);
+
+    return { byte: byte & 0xff, length: escape.length };
+}
+
+function decodedUtf8(bytes: number[]): string | null {
+    try {
+        return UTF8.decode(new Uint8Array(bytes));
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * The character that several byte escapes write together, or null when they write none: a high
+ * byte on its own stays the letter of that number, which is how Firefox copies it.
+ */
+function utf8At(text: string, index: number): Escape | null {
+    const first = byteAt(text, index)?.byte ?? 0;
+    const size = UTF8_LENGTHS.find(({ from, to }) => first >= from && first <= to)?.length ?? 0;
+    const bytes: number[] = [];
+    let length = 0;
+
+    while (bytes.length < size) {
+        const next = byteAt(text, index + length);
+
+        if (next === null) {
+            return null;
+        }
+
+        bytes.push(next.byte);
+        length += next.length;
+    }
+
+    const value = size === 0 ? null : decodedUtf8(bytes);
+
+    return value === null ? null : { value, length };
+}
+
+/** One letter of a `$'…'` body: what a backslash and its escapes mean, or the letter itself. */
 function letterAt(text: string, index: number): Escape {
     if (text.charAt(index) !== '\\') {
         return { value: text.charAt(index), length: 1 };
     }
 
-    const escape = escapeOf(text.slice(index + 1));
-
-    return { value: escape.value, length: 1 + escape.length };
+    return utf8At(text, index) ?? singleEscapeAt(text, index);
 }
 
 /** Reads the body of a `$'…'` string from just after its opening, or null when it never closes. */

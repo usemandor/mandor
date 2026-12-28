@@ -168,6 +168,12 @@ description: Create a request in Mandor Request, paste it as curl, choose the me
     The response half says what happened, with the detail of the failure below it, and offers
     <strong>View in console</strong> and <strong>View in history</strong>.
 </p>
+<p>
+    If the status and the headers had already arrived when the send failed, the response stays below
+    the message with the body received up to then. It is not whole, so it is not checked against the
+    schema and no script test runs. You can copy it, save it as an example and find it again in the
+    history.
+</p>
 <div class="table-wrap">
     <table>
         <thead>
@@ -191,7 +197,7 @@ description: Create a request in Mandor Request, paste it as curl, choose the me
                 </td>
             </tr>
             <tr>
-                <td><code>The server did not answer in time.</code></td>
+                <td><code>The request ran out of time before the whole answer came.</code></td>
                 <td>Raise <strong>Timeout</strong>, or check the server.</td>
             </tr>
             <tr>

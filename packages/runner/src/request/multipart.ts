@@ -1,6 +1,10 @@
 import { randomBytes } from 'node:crypto';
 import { extname } from 'node:path';
 
+import type { SendBody } from '@mandor/transport-sync';
+
+import { joinedBody, spells } from './joined-body.js';
+
 /** What a file of a form goes as, by its extension; any other goes as bare bytes. */
 const TYPE_OF_EXTENSION = new Map([
     ['.csv', 'text/csv'],
@@ -23,8 +27,9 @@ const TYPE_OF_EXTENSION = new Map([
 ]);
 
 /** One part of a form: a field of text, or a file under the name it is sent with. */
-export type MultipartPart =
-    { name: string; text: string } | { name: string; filename: string; bytes: Uint8Array };
+export type MultipartPart = { name: string; type?: string | undefined } & (
+    { text: string } | { filename: string; bytes: SendBody }
+);
 
 /** A field name as the head of a part holds it: its line breaks as CRLF, then escaped. */
 function fieldName(name: string): string {
@@ -36,21 +41,34 @@ function fileName(name: string): string {
     return name.replaceAll('\r', '%0D').replaceAll('\n', '%0A').replaceAll('"', '%22');
 }
 
+/** The type a field names for its part, on one line; none when it names nothing. */
+function namedType(type: string | undefined): string | undefined {
+    const named = type?.trim() ?? '';
+
+    return named === '' ? undefined : named.replaceAll('\r', '%0D').replaceAll('\n', '%0A');
+}
+
+function typeOfFile(filename: string): string {
+    return TYPE_OF_EXTENSION.get(extname(filename).toLowerCase()) ?? 'application/octet-stream';
+}
+
+function typeLine(type: string | undefined): string {
+    return type === undefined ? '' : `\r\nContent-Type: ${type}`;
+}
+
 /** The head of a part and what it carries, which goes byte for byte. */
-function contentOf(part: MultipartPart): [string, Uint8Array] {
+function contentOf(part: MultipartPart): [string, SendBody] {
     const disposition = `Content-Disposition: form-data; name="${fieldName(part.name)}"`;
 
+    const named = namedType(part.type);
+
     if ('text' in part) {
-        return [disposition, Buffer.from(part.text)];
+        return [`${disposition}${typeLine(named)}`, Buffer.from(part.text)];
     }
 
-    const type =
-        TYPE_OF_EXTENSION.get(extname(part.filename).toLowerCase()) ?? 'application/octet-stream';
+    const type = typeLine(named ?? typeOfFile(part.filename));
 
-    return [
-        `${disposition}; filename="${fileName(part.filename)}"\r\nContent-Type: ${type}`,
-        part.bytes,
-    ];
+    return [`${disposition}; filename="${fileName(part.filename)}"${type}`, part.bytes];
 }
 
 /** What RFC 2046 §5.1.1 takes for a boundary: up to 70 of these, not ending in a space. */
@@ -63,15 +81,23 @@ function newBoundary(): string {
 }
 
 /** Whether a written boundary can delimit these parts: well formed, and in none of them. */
-function holds(boundary: string, parts: readonly (readonly [string, Uint8Array])[]): boolean {
-    const delimiter = `--${boundary}`;
+async function holds(
+    boundary: string,
+    parts: readonly (readonly [string, SendBody])[],
+): Promise<boolean> {
+    if (!BOUNDARY.test(boundary)) {
+        return false;
+    }
 
-    return (
-        BOUNDARY.test(boundary) &&
-        !parts.some(([head, content]) =>
-            [Buffer.from(head), Buffer.from(content)].some((bytes) => bytes.includes(delimiter)),
-        )
-    );
+    const delimiter = Buffer.from(`--${boundary}`);
+
+    for (const [head, content] of parts) {
+        if (Buffer.from(head).includes(delimiter) || (await spells(content, delimiter))) {
+            return false;
+        }
+    }
+
+    return true;
 }
 
 /** The written type with this boundary: the one it named is replaced, a missing one is added. */
@@ -87,23 +113,23 @@ function typeWith(written: string, boundary: string): string {
  * A `multipart/form-data` body, written here and not by `FormData`: that one rewrites the line
  * breaks of a text field and sends every file without a type.
  */
-export function multipartOf(
+export async function multipartOf(
     parts: readonly MultipartPart[],
     written = 'multipart/form-data',
-): { bytes: Uint8Array; contentType: string } {
+): Promise<{ bytes: SendBody; contentType: string }> {
     const contents = parts.map(contentOf);
     const named = BOUNDARY_PARAMETER.exec(written);
     const wanted = named?.[2] ?? named?.[3];
-    const kept = wanted !== undefined && holds(wanted, contents);
+    const kept = wanted !== undefined && (await holds(wanted, contents));
     const boundary = kept ? wanted : newBoundary();
-    const chunks = contents.flatMap(([head, content]) => [
+    const pieces = contents.flatMap(([head, content]) => [
         Buffer.from(`--${boundary}\r\n${head}\r\n\r\n`),
         content,
         Buffer.from('\r\n'),
     ]);
 
     return {
-        bytes: new Uint8Array(Buffer.concat([...chunks, Buffer.from(`--${boundary}--\r\n`)])),
+        bytes: joinedBody([...pieces, Buffer.from(`--${boundary}--\r\n`)]),
         contentType: kept ? written : typeWith(written, boundary),
     };
 }

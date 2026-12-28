@@ -9,6 +9,11 @@ import { TabsScopeProvider, type TabsOrientation } from './tabs-scope.js';
 type TabsLayout = TabsOrientation | 'fit';
 
 type TabsProps = PropsWithChildren<{
+    /**
+     * What tells this strip apart from the others a tab draws at once: inside a tab, each section
+     * files what it remembers under this name and its own.
+     */
+    name: string;
     onValueChange: (value: string) => void;
     /**
      * Side by side over the panels (the default), in a column beside them, or in that column only
@@ -53,12 +58,18 @@ const ROOT_OF: Readonly<Record<TabsOrientation, string>> = {
  * Standing in a column, the sections are walked with the arrows up and down, and the list says so
  * to whoever reads it aloud.
  */
-export function Tabs({ children, onValueChange, orientation = 'horizontal', value }: TabsProps) {
+export function Tabs({
+    children,
+    name,
+    onValueChange,
+    orientation = 'horizontal',
+    value,
+}: TabsProps) {
     const root = useRef<HTMLDivElement>(null);
     const standing = ORIENTATION_OF[useFitDirection(root, SPLIT_OF[orientation], COLUMN_ROOM)];
     const scope = useMemo(
-        () => ({ choose: onValueChange, open: value, orientation: standing }),
-        [onValueChange, standing, value],
+        () => ({ choose: onValueChange, name, open: value, orientation: standing }),
+        [name, onValueChange, standing, value],
     );
 
     return (

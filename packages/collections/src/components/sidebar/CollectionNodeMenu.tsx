@@ -1,14 +1,13 @@
-import { DeleteIcon, FolderIcon, RenameIcon, WarningIcon } from '@mandor/icons';
+import { DeleteIcon, FolderIcon, RenameIcon } from '@mandor/icons';
 import { useMessages, useTranslator } from '@mandor/i18n';
 import type { CollectionNode } from '@mandor/schema';
-import { fireAndForget, openConflict, selectConflictFor, useShellStore } from '@mandor/shell';
+import { actedPaths, ConflictMenuItem, fireAndForget, PinMenuItem } from '@mandor/shell';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@mandor/ui';
 import type { ReactElement } from 'react';
 
 import { CollectionRowProvider } from '../../collection-row-context.js';
 import { collectionStore } from '../../collection-store.js';
 import { itemLeaves } from '../../item-leaf-registry.js';
-import { actedPaths } from '../../lib/acted-paths.js';
 import { createCollectionNode } from '../../lib/create-collection-node.js';
 import { isGroup } from '../../lib/group-nodes.js';
 import { CollectionRowActions } from './CollectionRowActions.js';
@@ -44,9 +43,6 @@ export function CollectionNodeMenu({
     workspaceId,
 }: CollectionNodeMenuProps) {
     const messages = useMessages('collections');
-    const conflict = useShellStore((state) =>
-        selectConflictFor(state, { area: 'collections', path: node.path, workspaceId }),
-    );
 
     function create(itemKind: string | null, name: string): void {
         collectionStore.getState().fold(workspaceId, node.path, false);
@@ -58,9 +54,12 @@ export function CollectionNodeMenu({
             <Menu>
                 <MenuTrigger>{children}</MenuTrigger>
                 <MenuContent>
-                    <ConflictItem conflict={conflict} />
+                    <ConflictMenuItem
+                        entity={{ area: 'collections', path: node.path, workspaceId }}
+                    />
                     <CreateItems create={create} node={node} />
                     <CollectionSectionLines node={node} workspaceId={workspaceId} />
+                    <PinItem node={node} workspaceId={workspaceId} />
                     <MenuItem
                         onSelect={() => {
                             onReachRow?.();
@@ -89,25 +88,19 @@ export function CollectionNodeMenu({
     );
 }
 
-function ConflictItem({ conflict }: { conflict: Parameters<typeof openConflict>[0] | undefined }) {
-    const messages = useMessages('collections');
-
-    if (conflict === undefined) {
+/** Only a collection stands where it can be pinned. */
+function PinItem({ node, workspaceId }: NodeProps) {
+    if (node.kind !== 'collection') {
         return null;
     }
 
     return (
-        <>
-            <MenuItem
-                onSelect={() => {
-                    openConflict(conflict);
-                }}
-            >
-                <WarningIcon />
-                {messages('resolveConflict')}
-            </MenuItem>
-            <MenuSeparator />
-        </>
+        <PinMenuItem
+            area="collections"
+            name={node.name}
+            pinKey={node.path}
+            workspaceId={workspaceId}
+        />
     );
 }
 

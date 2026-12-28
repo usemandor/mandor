@@ -56,7 +56,7 @@ describe('mandor schema', () => {
 
     it('is listed in the help of the program, beside validate', () => {
         expect(MAIN_USAGE).toContain('schema [--out]');
-        expect(MAIN_USAGE).toContain('validate <file>');
+        expect(MAIN_USAGE).toContain('validate <path>');
     });
 
     it.each([

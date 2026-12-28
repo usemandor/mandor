@@ -15,8 +15,8 @@ describe('what the root of the document carries beyond what is mapped', () => {
 
         expect(extras).toEqual({ webhooks: { paid: {} }, 'x-internal': true });
         expect(notes).toEqual([
-            degradation('sectionKept', { key: 'webhooks' }),
-            degradation('sectionKept', { key: 'x-internal' }),
+            degradation('sectionDropped', { key: 'webhooks' }),
+            degradation('sectionDropped', { key: 'x-internal' }),
         ]);
     });
 

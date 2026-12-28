@@ -1,6 +1,7 @@
 import { type CollectionRunEvent, redactedText } from '@mandor/runner';
 
 import type { Output } from '../cli/cli-io.js';
+import { causeOf } from './cause-of.js';
 import { LiveLine } from './live-line.js';
 import { methodText, terminalStep, TRAIL } from './terminal-step.js';
 
@@ -16,6 +17,8 @@ export type TerminalRun = {
 };
 
 type Started = Extract<CollectionRunEvent, { kind: 'started' }>;
+
+type Ended = Exclude<CollectionRunEvent, Started>;
 
 function headingText(heading: RunHeading, total: number, output: Output): string {
     const environment =
@@ -39,6 +42,7 @@ function flightText(event: Started): string {
  */
 export function terminalRun(output: Output, heading: RunHeading): TerminalRun {
     const live = new LiveLine(output);
+    const causes = new Set<string>();
     let headed = false;
 
     function started(event: Started): void {
@@ -50,6 +54,17 @@ export function terminalRun(output: Output, heading: RunHeading): TerminalRun {
         live.show(flightText(event));
     }
 
+    function ended(step: Ended['step']): void {
+        const cause = causeOf(step);
+
+        live.clear();
+        terminalStep(step, output, cause !== null && causes.has(cause));
+
+        if (cause !== null) {
+            causes.add(cause);
+        }
+    }
+
     return {
         onEvent: (event) => {
             if (event.kind === 'started') {
@@ -58,8 +73,7 @@ export function terminalRun(output: Output, heading: RunHeading): TerminalRun {
                 return;
             }
 
-            live.clear();
-            terminalStep(event.step, output);
+            ended(event.step);
         },
         interrupt: () => {
             live.clear();

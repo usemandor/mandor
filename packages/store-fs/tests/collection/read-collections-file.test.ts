@@ -6,7 +6,12 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { collectionsFile } from '../../src/collection/collection-path.js';
 import { readCollectionsFile } from '../../src/collection/read-collections-file.js';
-import { createCollection, createWorkspace, writeRepoTree } from '../../src/index.js';
+import {
+    createCollection,
+    createWorkspace,
+    readCollectionTree,
+    writeRepoTree,
+} from '../../src/index.js';
 
 let root: string;
 
@@ -42,5 +47,33 @@ describe('the arrangement of the top level (read-collections-file)', () => {
         await writeFile(collectionsFile(root, WORKSPACE), 'order: [unclosed\n', 'utf8');
 
         expect(await readCollectionsFile(root, WORKSPACE)).toEqual(NOBODY_ARRANGED);
+    });
+});
+
+describe('an arrangement of the top level nobody can read (read-collection-tree)', () => {
+    async function twoCollections(): Promise<void> {
+        await createCollection(root, WORKSPACE, { id: 'pedidos', name: 'Pedidos' });
+        await createCollection(root, WORKSPACE, { id: 'pagos', name: 'Pagos' });
+    }
+
+    it('is named in the warnings of the tree, whose collections still stand', async () => {
+        const file = collectionsFile(root, WORKSPACE);
+
+        await twoCollections();
+        await writeFile(file, 'order: [unclosed\n', 'utf8');
+
+        const { nodes, warnings } = await readCollectionTree(root, WORKSPACE);
+
+        expect(warnings.map(({ path }) => path)).toEqual([file]);
+        expect(nodes.map(({ path }) => path)).toEqual(['pagos', 'pedidos']);
+    });
+
+    it('is no fault when there is no file at all', async () => {
+        await twoCollections();
+        await rm(collectionsFile(root, WORKSPACE));
+
+        const { warnings } = await readCollectionTree(root, WORKSPACE);
+
+        expect(warnings).toEqual([]);
     });
 });

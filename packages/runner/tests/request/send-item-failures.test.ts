@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { startSendFixture, type Route, type SendFixture } from './support/send-fixture.js';
+import {
+    BIG,
+    SECRET,
+    startSendFixture,
+    type Route,
+    type SendFixture,
+} from './support/send-fixture.js';
 
 let fixture: SendFixture;
 
@@ -151,5 +157,36 @@ describe('a send that ran out of time after it connected', () => {
         const answer = await fixture.send({ url: '{{baseUrl}}/slow', settings: SHORT });
 
         expect(answer).toMatchObject({ ok: false, error: { code: 'request-timeout' } });
+    });
+});
+
+describe('a send cut once the head of the response had arrived', () => {
+    it('keeps what came of the response beside the error, marked as not whole', async () => {
+        const answer = await fixture.send({ url: '{{baseUrl}}/partial' });
+
+        expect(answer).toMatchObject({
+            ok: false,
+            error: { code: 'request-closed' },
+            response: {
+                status: 200,
+                body: { kind: 'inline', encoding: 'utf8', text: `${SECRET} then` },
+                incomplete: true,
+            },
+        });
+    });
+
+    it('leaves a big one on disk', async () => {
+        const answer = await fixture.send({ url: '{{baseUrl}}/partial-big' });
+
+        expect(answer).toMatchObject({
+            ok: false,
+            response: { body: { kind: 'stored', bytes: BIG.byteLength }, incomplete: true },
+        });
+    });
+
+    it('brings no response when the head never came', async () => {
+        const answer = await fixture.send({ url: 'http://127.0.0.1:1/x' });
+
+        expect(answer).not.toHaveProperty('response');
     });
 });

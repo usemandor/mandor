@@ -16,7 +16,8 @@ const line = z.string().regex(/\S/);
 
 const interopParameterSchema = z
     .object({
-        name: line,
+        // A query pair may be a value alone (`=c`), so only the other places ask for a name.
+        name: z.string(),
         in: z.enum(INTEROP_PARAMETER_PLACES),
         required: z.boolean(),
         value: z.string(),
@@ -24,8 +25,13 @@ const interopParameterSchema = z
         enabled: z.boolean().optional(),
         description: z.string().optional(),
         explode: z.boolean().optional(),
+        bare: z.boolean().optional(),
     })
-    .strict() satisfies z.ZodType<InteropParameter>;
+    .strict()
+    .refine((parameter) => parameter.in === 'query' || /\S/.test(parameter.name), {
+        path: ['name'],
+        error: 'a parameter outside the query has a name',
+    }) satisfies z.ZodType<InteropParameter>;
 
 const interopRequestBodySchema = z
     .object({
@@ -35,6 +41,7 @@ const interopRequestBodySchema = z
         required: z.boolean(),
         fields: z.array(interopBodyFieldSchema).optional(),
         variables: z.string().optional(),
+        partTypes: z.record(z.string(), z.string()).optional(),
     })
     .strict() satisfies z.ZodType<InteropRequestBody>;
 

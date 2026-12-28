@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
 import { cloneRepo, commitAll, fetchRemote, pushBranch } from '@mandor/git';
+import { turnOver } from '@mandor/store-fs';
 import { afterAll, beforeAll, vi } from 'vitest';
 
 import { bareOrigin, publishMandorRepo, type BareOrigin } from '../support/bare-origin.js';
@@ -151,6 +152,9 @@ export async function parentsOfHead(root: string): Promise<number> {
 
 /** The state of the tree, in the porcelain format: empty when nothing is pending. */
 export async function pending(root: string): Promise<string> {
+    // A change of shape is answered before its commit, which holds a turn of the repo.
+    await turnOver(root);
+
     const { stdout } = await exec('git', ['status', '--porcelain'], { cwd: root });
 
     return stdout;

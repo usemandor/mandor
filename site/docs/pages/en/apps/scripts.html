@@ -96,8 +96,16 @@ description: Short JavaScript that runs around a request or a connection: test t
 
 <p>
     <code>console</code>, <code>atob</code>, <code>btoa</code>, <code>URLSearchParams</code> and one
-    object, <code>mandor</code>. There is no <code>require</code>, <code>import</code>,
-    <code>fetch</code> or timers, and no access to your files.
+    object, <code>mandor</code>. Also, as in Node, <code>crypto</code>, <code>URL</code>,
+    <code>TextEncoder</code>, <code>TextDecoder</code>, <code>structuredClone</code>,
+    <code>setTimeout</code> and <code>setInterval</code>. There is no <code>require</code>,
+    <code>import</code> or <code>fetch</code>, and no access to your files.
+</p>
+
+<p>
+    <code>mandor.crypto.hash</code> and <code>mandor.crypto.hmac</code> sign a request. The text is
+    filled as the request is sent, and <code>{{name}}</code> signs with a secret that the script
+    never reads.
 </p>
 
 <table class="options">

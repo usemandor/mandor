@@ -12,9 +12,9 @@ import {
 } from '@mandor/validate';
 import { z } from 'zod';
 
-import { differencesOf, undocumentedOf, WHOLE_BODY } from './contract-differences.js';
+import { differencesOf, uncheckedOf, undocumentedOf, WHOLE_BODY } from './contract-differences.js';
 import { missingHeaders, typeDifference } from './header-contract.js';
-import { type Judged, judgedText } from './judged-body.js';
+import { type Judged, judgedAnswer, judgedText } from './judged-body.js';
 import type { SentRequest } from './send-event.js';
 import { sentBodyContract } from './sent-body.js';
 
@@ -28,6 +28,14 @@ const differenceSchema = z
     .object({ field: z.string(), expected: z.string(), got: z.string() })
     .strict();
 
+/** The patterns no engine checked, and the field each would have judged. */
+const uncheckedShape = {
+    uncheckedPatterns: z
+        .array(z.object({ field: z.string(), pattern: z.string() }).strict())
+        .optional(),
+    uncheckedMore: z.number().int().positive().optional(),
+};
+
 export const responseContractSchema = z
     .object({
         result: z.enum(CONTRACT_RESULTS),
@@ -40,6 +48,7 @@ export const responseContractSchema = z
         /** The fields that came and the schema does not name; the answer may match all the same. */
         undocumentedFields: z.array(z.string()).optional(),
         undocumentedMore: z.number().int().positive().optional(),
+        ...uncheckedShape,
         /** The headers the example documents that did not come; alone they change no result. */
         missingHeaders: z.array(z.string()).optional(),
         /** How the body that left breaks the schema of its request; it changes no result. */
@@ -47,6 +56,9 @@ export const responseContractSchema = z
             .object({
                 differences: z.array(differenceSchema),
                 more: z.number().int().positive().optional(),
+                ...uncheckedShape,
+                /** Why the body was not judged: it is neither the shape asked nor another. */
+                note: z.string().optional(),
             })
             .strict()
             .optional(),
@@ -55,9 +67,17 @@ export const responseContractSchema = z
 
 export type ResponseContract = z.infer<typeof responseContractSchema>;
 
+function shaped(example: RequestExample): boolean {
+    return (example.schema ?? '').trim() !== '';
+}
+
+/** Whether a request wrote the shape of any of its answers. */
+export function documentsAShape(item: SendableItem): boolean {
+    return item.examples.some(shaped);
+}
+
 /** The examples of the status the answer came with, the ones that wrote a shape first. */
 function exampleFor(item: SendableItem, status: number): RequestExample | undefined {
-    const shaped = (example: RequestExample) => (example.schema ?? '').trim() !== '';
     const answers = [...item.examples]
         .sort((one, other) => Number(shaped(other)) - Number(shaped(one)))
         .map((example, at) => ({ example, key: String(at) }));
@@ -65,37 +85,34 @@ function exampleFor(item: SendableItem, status: number): RequestExample | undefi
     return answeringExamples(answers, status, item.query)[0]?.example;
 }
 
-function judged(response: HttpResponse): Judged {
-    const { body } = response;
+type Verdict = Omit<ResponseContract, 'example'>;
 
-    if (body === null) {
-        return { empty: true };
-    }
-
-    if (body.kind === 'stored') {
-        return { unchecked: 'The body is too large to be judged: it went to disk.' };
-    }
-
-    if (body.encoding === 'base64') {
-        return { unchecked: 'The body is not text.' };
-    }
-
-    return judgedText(body.text);
-}
+const PARTLY_CHECKED = 'What was checked matches; the patterns listed were not.';
 
 /**
- * The issues of a value against a schema, or none that can be told: a schema that refers to
- * itself for ever overflows the checker, and that is an answer about it, not a failed run.
+ * The verdict of the issues a body gave, with what was left out of the check: a body that broke
+ * nothing that was looked at does not match while something was not.
  */
-function issuesOf(judge: () => SchemaIssue[]): SchemaIssue[] | null {
-    try {
-        return judge();
-    } catch {
-        return null;
-    }
-}
+function verdictOfIssues(
+    issues: SchemaIssue[],
+    { value, note }: { value: unknown; note?: string },
+    text: string,
+): Verdict {
+    const left = uncheckedOf(text);
+    const told = { ...(note === undefined ? {} : { note }), ...left };
 
-type Verdict = Omit<ResponseContract, 'example'>;
+    if (issues.length > 0) {
+        return { result: 'differs', ...told, ...differencesOf(issues, value) };
+    }
+
+    if (left.uncheckedPatterns === undefined) {
+        return { result: 'matches', ...told };
+    }
+
+    const partly = note === undefined ? PARTLY_CHECKED : `${note} ${PARTLY_CHECKED}`;
+
+    return { result: 'unchecked', ...told, note: partly };
+}
 
 /** The verdict of a schema that can be read on a body that can be judged. */
 async function verdictOf(
@@ -117,18 +134,15 @@ async function verdictOf(
         return { result: 'differs', differences: [difference] };
     }
 
-    const issues = issuesOf(() => validateValue(compiled.schema, body.value));
+    const issues = validateValue(compiled.schema, body.value);
 
     if (issues === null) {
         return { result: 'unchecked', note: 'The schema could not be applied to the answer.' };
     }
 
-    const note = body.note === undefined ? {} : { note: body.note };
     const extra = undocumentedOf(compiled.schema, body.value);
 
-    return issues.length === 0
-        ? { result: 'matches', ...note, ...extra }
-        : { result: 'differs', ...note, ...differencesOf(issues, body.value), ...extra };
+    return { ...verdictOfIssues(issues, body, text), ...extra };
 }
 
 /** A text —a frame on its way out— against the schema written for it. */
@@ -140,11 +154,17 @@ export async function textContract(schema: string, text: string): Promise<Verdic
         : verdictOf(schema, body);
 }
 
+/** Whether the request asks with HEAD, whose answer carries no body to have a shape. */
+export function asksWithHead(item: SendableItem): boolean {
+    return 'method' in item && item.method.toUpperCase() === 'HEAD';
+}
+
 /** What the body of an answer says of the schema its example wrote. */
 async function bodyVerdict(
     item: SendableItem,
     example: RequestExample,
     response: HttpResponse,
+    root: string | undefined,
 ): Promise<Verdict> {
     const schema = example.schema ?? '';
 
@@ -152,11 +172,11 @@ async function bodyVerdict(
         return { result: 'no-schema' };
     }
 
-    if ('method' in item && item.method.toUpperCase() === 'HEAD') {
+    if (asksWithHead(item)) {
         return { result: 'unchecked', note: 'A HEAD answer carries no body.' };
     }
 
-    const body = judged(response);
+    const body = await judgedAnswer(response, root);
 
     return 'unchecked' in body
         ? { result: 'unchecked', note: body.unchecked }
@@ -179,12 +199,13 @@ function withHeaders(verdict: Verdict, example: RequestExample, response: HttpRe
  * The answer of a send against the example its request documents for that status: the body by the
  * schema of the example, with the validator of the app, and its content type by the one the example
  * declares. A documented header that did not come is named; no header value is compared. The whole
- * body is judged, not the part of it an agent is shown.
+ * body is judged, not the part of it an agent is shown, and one that went to disk is read back.
  */
 export async function responseContract(
     item: SendableItem,
     response: HttpResponse,
     sent?: SentRequest,
+    root?: string,
 ): Promise<ResponseContract> {
     const sentBody = await sentBodyContract(item, sent);
     const beside = sentBody === undefined ? {} : { sentBody };
@@ -194,7 +215,7 @@ export async function responseContract(
         return { result: 'undocumented', ...beside };
     }
 
-    const verdict = await bodyVerdict(item, example, response);
+    const verdict = await bodyVerdict(item, example, response, root);
 
     return { ...withHeaders(verdict, example, response), example: example.name, ...beside };
 }

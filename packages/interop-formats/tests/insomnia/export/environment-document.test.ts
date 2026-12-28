@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { environmentsDocumentOf } from '../../../src/insomnia/export/environment-document.js';
+import {
+    dataOf,
+    environmentsDocumentOf,
+} from '../../../src/insomnia/export/environment-document.js';
 import { insomniaIdOf } from '../../../src/insomnia/export/insomnia-id.js';
 import { PROD, SECRET_VALUE } from '../support/sample-workspace.js';
 
@@ -47,5 +50,22 @@ describe('environmentsDocumentOf', () => {
         );
 
         expect(JSON.stringify(document)).not.toContain(SECRET_VALUE);
+    });
+});
+
+describe('a variable named with dots', () => {
+    function variable(name: string) {
+        return { name, value: name, enabled: true, secret: false };
+    }
+
+    it('leaves as nested data, which is how Insomnia holds it', () => {
+        const names = ['api.host', 'api.port', 'flat', 'flat.not', 'odd..dot'];
+
+        expect(dataOf(names.map(variable))).toEqual({
+            api: { host: 'api.host', port: 'api.port' },
+            flat: 'flat',
+            'flat.not': 'flat.not',
+            'odd..dot': 'odd..dot',
+        });
     });
 });

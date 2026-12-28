@@ -1,5 +1,5 @@
 import type { ErrorCode } from '@mandor/ipc';
-import { bridge, createPendingWrites } from '@mandor/shell';
+import { bridge, createPendingWrites, onceOnDisk } from '@mandor/shell';
 
 import type { TypedChainEdit } from '../env.slice.js';
 import { chainKey, reloadFolderChains } from './folder-chains.js';
@@ -44,7 +44,10 @@ export function scheduleFolderSettingsWrite(
  */
 function inTurn(key: string, write: SettingsWrite): Promise<void> {
     const go = (): Promise<void> => writeNow(key, write);
-    const turn = (LAST_WRITE.get(key) ?? Promise.resolve()).then(go, go).finally(() => {
+    const last = LAST_WRITE.get(key);
+    // With none before it, it starts as it is asked: what its folder waits for is what is on its
+    // way right now.
+    const turn = (last === undefined ? go() : last.then(go, go)).finally(() => {
         if (LAST_WRITE.get(key) === turn) {
             LAST_WRITE.delete(key);
         }
@@ -57,11 +60,14 @@ function inTurn(key: string, write: SettingsWrite): Promise<void> {
 
 async function writeNow(key: string, write: SettingsWrite): Promise<void> {
     const { workspaceId, path, edit, onRefused } = write;
-    const result = await bridge.collections.writeSettings({
-        workspaceId,
-        path,
-        patch: editForFile(edit),
-    });
+    const result = await onceOnDisk(workspaceId, path, (now) =>
+        bridge.collections.writeSettings({ workspaceId, path: now, patch: editForFile(edit) }),
+    );
+
+    // The folder never got there: what was typed stays, and whoever lost it already said so.
+    if (result === null) {
+        return;
+    }
 
     if (!result.ok) {
         onRefused(result.error.code);

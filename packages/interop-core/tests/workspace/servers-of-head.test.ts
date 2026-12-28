@@ -24,6 +24,22 @@ describe('the servers one head stands for', () => {
         ]);
     });
 
+    /** A path opens with its own slash: one left at the end of the server would be written twice. */
+    it('leaves no slash at the end of a server, in its url or in the value that ends it', () => {
+        const [whole] = serversOf([environment([variable('baseUrl', 'http://x.test/api//')])]);
+        const [filled] = serversOf(
+            [environment([variable('baseUrl', 'http://x.test/')])],
+            '{{baseUrl}}',
+            true,
+        );
+        const [named] = serversOf([environment([variable('host', 'x.test/')])], 'https://{{host}}');
+
+        expect(whole?.variables).toEqual({});
+        expect(whole?.url).toBe('http://x.test/api');
+        expect(filled?.url).toBe('http://x.test');
+        expect(named?.variables).toEqual({ host: { default: 'x.test' } });
+    });
+
     it('answers no environment server when none gives the variable a value', () => {
         const off = environment([variable('baseUrl', 'http://127.0.0.1', { enabled: false })]);
         const empty = environment([variable('baseUrl', '')]);

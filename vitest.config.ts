@@ -233,6 +233,8 @@ export default defineConfig({
             // What falls short is what a reader needs; a file at full coverage is noise.
             reporter: [['text', { skipFull: true }]],
             thresholds: coverageThresholds(),
+            // A test that fails hides nothing else: what is not covered is told in the same run.
+            reportOnFailure: true,
         },
         // How many files run at once. The default leaves one core free, which on a two-core
         // machine leaves one worker: the suite runs one file at a time while half the machine

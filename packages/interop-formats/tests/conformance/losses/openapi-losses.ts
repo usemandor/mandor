@@ -22,7 +22,15 @@ const GRAPHQL_AS_POST = [
 ] as const;
 
 /** What a form field says beyond its name and its value. */
-const FIELD_DETAILS = ['description', 'enabled', 'meta', 'required', 'schema', 'value'] as const;
+const FIELD_DETAILS = [
+    'description',
+    'enabled',
+    'local',
+    'meta',
+    'required',
+    'schema',
+    'value',
+] as const;
 
 /** What an example says that an answer of the document has no place for. */
 const EXAMPLE_DETAILS = ['cookies', 'request'] as const;
@@ -49,12 +57,20 @@ export const OPENAPI_LOSSES: readonly LossRow[] = [
     row(`${REQUEST}.url`, { note: 'baseUrlReplaced' }),
     row(`${REQUEST}.headers`, { note: 'headersInEachOperation' }),
     row(`${REQUEST}.headers[+]`, { note: 'headersInEachOperation' }),
+    // A parameter has no way to say its pair is written with no `=`.
+    row(`${REQUEST}.query[].bare`, { note: 'lineDetailsDropped' }),
     ...PARAMETERS.flatMap((table) => [
         row(`${REQUEST}.${table}[].enabled`, { note: 'rowsOnWhenRequired' }),
         row(`${REQUEST}.${table}[].meta`, { note: 'lineDetailsDropped' }),
         // A variable where the schema takes a number or a boolean is no example of it.
         row(`${REQUEST}.${table}[].value`, { note: 'unresolvedExamples' }),
     ]),
+    // A parameter of the path is a text to a document while its row names no schema.
+    row(
+        `${REQUEST}.pathParams[].schema`,
+        { filledIn: 'textOfThePath' },
+        ({ was, now }) => was === undefined && now === '{"type":"string"}',
+    ),
     row(`${REQUEST}.auth`, { note: 'authNotWritten' }),
     row(`${REQUEST}.auth`, { note: 'authInEachOperation' }),
     row(`${REQUEST}.auth.prefix`, { note: 'authDetailsDropped' }),

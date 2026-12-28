@@ -1,6 +1,5 @@
-import { type InteropSecurityScheme, isRecord } from '@mandor/interop-core';
+import { listAt, recordAt, type InteropSecurityScheme, isRecord } from '@mandor/interop-core';
 
-import { listAt, recordAt } from '../document/node-access.js';
 import { unknownKeys } from '../document/unknown-keys.js';
 
 /**

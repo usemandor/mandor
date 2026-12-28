@@ -136,7 +136,7 @@ async function importOpenApi(page: Page, server: LocalHttpServer, repoRoot: stri
     await expectEnvironmentOnDisk(await environmentsDir(repoRoot, 'Tienda'), server.origin);
 
     await openRequest(page, 'pets', /Get a pet/u);
-    await openSection(page, 'Path');
+    await openSection(page, 'Params');
     await typeInto(pathValueOf(page, 'petId'), '7');
     await page.getByRole('button', { name: 'Send' }).click();
 

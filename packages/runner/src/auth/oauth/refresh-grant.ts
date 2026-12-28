@@ -8,7 +8,7 @@ import {
     requestOptionsOf,
     type TokenFetch,
 } from './authorization-server-of.js';
-import { clientAuthenticationOf } from './client-authentication.js';
+import { clientAuthenticationOf, oauthClientOf } from './client-authentication.js';
 import { readTokenAnswer } from './read-token-answer.js';
 import { storedTokenOf, type StoredToken } from './stored-token.js';
 import { tokenFailure } from './token-failure.js';
@@ -26,7 +26,7 @@ export async function requestRefresh(
 ): Promise<StoredToken | null> {
     try {
         const endpoint = authorizationServerOf({ tokenUrl: auth.tokenUrl });
-        const client = { client_id: auth.clientId };
+        const client = oauthClientOf(auth);
         const response = await refreshTokenGrantRequest(
             endpoint.server,
             client,

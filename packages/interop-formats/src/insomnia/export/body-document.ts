@@ -1,10 +1,13 @@
 import {
     chooseByKey,
     describedRowsOf,
+    optionalField,
+    exactJsonOf,
+    exactJsonText,
     type FormatDocument,
     type KeyHandlers,
 } from '@mandor/interop-core';
-import type { SendableBody } from '@mandor/schema';
+import type { RequestFormField, SendableBody } from '@mandor/schema';
 
 function textBody(mimeType: string): (body: { content: string }) => FormatDocument {
     return (body) => ({ mimeType, text: body.content });
@@ -19,17 +22,18 @@ function variablesOf(text: string): { variables?: unknown } {
         return {};
     }
 
-    try {
-        return { variables: JSON.parse(text) as unknown };
-    } catch {
-        return { variables: text };
-    }
+    const variables = exactJsonOf(text);
+
+    return { variables: variables === undefined ? text : variables };
 }
 
 /** What a field of a form says of its value: a text is written as is, a file by the path it names. */
 const FIELD_VALUES = {
-    text: (value: string) => ({ value }),
-    file: (value: string) => ({ value: '', type: 'file', fileName: value }),
+    text: ({ value, contentType }: RequestFormField) => ({
+        value,
+        ...optionalField('multiline', contentType ?? ''),
+    }),
+    file: ({ value }: RequestFormField) => ({ value: '', type: 'file', fileName: value }),
 };
 
 /** One handler per body type: a type added to the schema must add its row here. */
@@ -48,7 +52,7 @@ const BODIES: KeyHandlers<'type', SendableBody, FormatDocument | undefined> = {
             .filter((field) => field.key !== '')
             .map((field) => ({
                 name: field.key,
-                ...FIELD_VALUES[field.kind](field.value),
+                ...FIELD_VALUES[field.kind](field),
                 ...(field.description === undefined || field.description === ''
                     ? {}
                     : { description: field.description }),
@@ -58,7 +62,7 @@ const BODIES: KeyHandlers<'type', SendableBody, FormatDocument | undefined> = {
     binary: (body) => ({ mimeType: 'application/octet-stream', fileName: body.file }),
     graphql: (body) => ({
         mimeType: 'application/graphql',
-        text: JSON.stringify({
+        text: exactJsonText({
             query: body.query,
             ...variablesOf(body.variables),
             ...(body.operationName === undefined ? {} : { operationName: body.operationName }),

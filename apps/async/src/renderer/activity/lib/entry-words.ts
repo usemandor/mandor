@@ -47,7 +47,8 @@ function nameOf(
 ): string | undefined {
     const candidates =
         record.event === undefined ? [record.origin ?? written] : [record.origin, record.event];
-    const names = [...new Set(candidates)].filter((name) => name !== undefined);
+    // An event the server named with nothing is still an event, and has no words to show.
+    const names = [...new Set(candidates)].filter((name) => name !== undefined && name !== '');
 
     if (names.length > 0) {
         return names.join(' · ');

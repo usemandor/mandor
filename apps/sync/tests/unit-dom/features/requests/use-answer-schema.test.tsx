@@ -1,6 +1,7 @@
 import { exampleResource, itemResource } from '@mandor/collections';
 import { REQUEST_ITEM_KIND, type RequestExample, type SendableOf } from '@mandor/schema';
 import { shellStore } from '@mandor/shell';
+import { loadSchemaChecker } from '@mandor/validate';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -38,6 +39,22 @@ const REQUEST: SendableOf<'request'> = {
     settings: { followRedirects: true, maxRedirects: 5, timeoutMs: 30000, validateTls: true },
     url: '',
 };
+/** A loop through a `$id` read against another is not seen before the checker runs out of stack. */
+const UNAPPLIABLE: SendableOf<'request'> = {
+    ...REQUEST,
+    examples: [
+        {
+            ...LIST,
+            schema: JSON.stringify({
+                $ref: 'https://example.com/dir/a',
+                $defs: {
+                    a: { $id: 'https://example.com/dir/a', $ref: 'b' },
+                    b: { $id: 'https://example.com/dir/b', $ref: 'a' },
+                },
+            }),
+        },
+    ],
+};
 const PAGED_RESOURCE = exampleResource('Local', 'local', 'pedidos', 'Paginado');
 
 function done(body: string, paginate: boolean, status = 200): SendEntry {
@@ -48,8 +65,8 @@ function done(body: string, paginate: boolean, status = 200): SendEntry {
     };
 }
 
-function answer(entry: SendEntry) {
-    return renderHook(() => useAnswerSchema(ITEM, REQUEST, entry), {
+function answer(entry: SendEntry, request = REQUEST) {
+    return renderHook(() => useAnswerSchema(ITEM, request, entry), {
         wrapper: ({ children }: PropsWithChildren) => <AppProviders>{children}</AppProviders>,
     }).result;
 }
@@ -137,6 +154,24 @@ describe('the schema an answer answers to (useAnswerSchema)', () => {
         const result = answer({ query: [], response, state: 'done' });
 
         expect(result.current).toMatchObject({ issues: [], unread: true });
+    });
+
+    it('sets no rule against a body that did not arrive whole, and says it', async () => {
+        await loadSchemaChecker();
+
+        const response = httpResponseWith({ body: textBody('{}'), incomplete: true });
+        const result = answer({ error: 'request-closed', response, state: 'failed' });
+
+        expect(result.current).toMatchObject({ incomplete: true, issues: [] });
+    });
+
+    it('says a schema that could not be applied left the body unchecked', async () => {
+        await loadSchemaChecker();
+
+        const response = httpResponseWith({ body: textBody('{}'), status: 200 });
+        const result = answer({ query: [], response, state: 'done' }, UNAPPLIABLE);
+
+        expect(result.current).toMatchObject({ issues: [], unapplied: true });
     });
 
     it('has no schema before the answer came, nor for a status no example has', () => {

@@ -71,6 +71,15 @@ describe('the composer events store', () => {
         });
     });
 
+    it('marks the event dirty when the writing of its bytes changes', () => {
+        composerEventsStore.getState().setBinaryEncoding('alpha', 'hex');
+
+        expect(composerEventsStore.getState().byConnection['alpha']).toMatchObject({
+            binaryEncoding: 'hex',
+            dirty: true,
+        });
+    });
+
     it('keeps free text as a draft whose format is the schema default', () => {
         composerEventsStore.getState().setPayload('alpha', 'hola');
 

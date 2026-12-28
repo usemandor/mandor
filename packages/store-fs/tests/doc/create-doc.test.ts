@@ -61,6 +61,12 @@ describe('creating a doc of a workspace', () => {
         expect(await readDoc(root, WORKSPACE, DOC)).toBe('# Lo que ya estaba\n');
     });
 
+    it('passes on as it came a failure that is not a name taken', async () => {
+        await expect(
+            createDoc(root, WORKSPACE, { name: DOC, title: 'Notas', folder: 'nope' }),
+        ).rejects.toMatchObject({ code: 'ENOENT' });
+    });
+
     it('refuses a name that could reach out of the folder', async () => {
         await expect(
             createDoc(root, WORKSPACE, { name: '../fuera.md', title: 'Fuera' }),

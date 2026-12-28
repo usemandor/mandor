@@ -1,6 +1,7 @@
 import { ItemPlaceContext } from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
 import {
+    type BinaryEncoding,
     type ConnectionTransport,
     type Environment,
     itemParentOf,
@@ -36,6 +37,7 @@ type ConnectionStripProps = {
     environment: Environment | undefined;
     /** The event the composer holds. A connection with none shows no strip at all. */
     event: ComposerEvent | undefined;
+    onBinaryEncodingChange: (binaryEncoding: BinaryEncoding) => void;
     onDescriptionChange: (description: string) => void;
     onExpectAckChange: (enabled: boolean) => void;
     onPayloadChange: (payload: string) => void;
@@ -50,8 +52,8 @@ type ConnectionStripProps = {
 };
 
 /**
- * The strip of the item: what it is for, and what is being sent. Every section stays mounted,
- * so reading the description never costs the event that was half written next to it. Sending
+ * The strip of the item: what it is for, and what is being sent. What is half written in one
+ * section is found again, so reading the description never costs the event next to it. Sending
  * leads the rail of every section, so it is one button wherever the person is reading. The
  * configuration of the connection is not a section here anymore: it is
  * reached from the row of the collection, which is where the connection is found.
@@ -61,6 +63,7 @@ export function ConnectionStrip({
     description,
     environment,
     event,
+    onBinaryEncodingChange,
     onDescriptionChange,
     onExpectAckChange,
     onPayloadChange,
@@ -105,7 +108,7 @@ export function ConnectionStrip({
 
     return (
         <div className="flex h-full min-h-0 flex-col" data-part="connection-strip">
-            <Tabs onValueChange={onSectionChange} value={open}>
+            <Tabs name="connection" onValueChange={onSectionChange} value={open}>
                 <TabsStrip>
                     <TabsList label={messages('sections')}>
                         <TabsTab label={messages('description')} value="description" />
@@ -133,6 +136,7 @@ export function ConnectionStrip({
                             connectionId={connectionId}
                             environment={environment}
                             event={event}
+                            onBinaryEncodingChange={onBinaryEncodingChange}
                             onPayloadChange={onPayloadChange}
                             onPayloadTypeChange={onPayloadTypeChange}
                             onVariablesChange={onVariablesChange}

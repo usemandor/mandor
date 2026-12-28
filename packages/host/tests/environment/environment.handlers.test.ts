@@ -6,7 +6,7 @@ import { initRepo, status } from '@mandor/git';
 import { CHANNELS, type Result } from '@mandor/ipc';
 import { createScriptVariables } from '@mandor/runner';
 import type { Environment } from '@mandor/schema';
-import { createWorkspace, writeRepoTree } from '@mandor/store-fs';
+import { createWorkspace, writeRepoTree, everyTurnOver } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { registerEnvironmentHandlers } from '../../src/environment/environment.handlers.js';
@@ -71,6 +71,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+    await everyTurnOver();
     dispose();
     setActiveOrigin(null);
 
@@ -175,5 +176,22 @@ describe('listing environments with a file nobody can read', () => {
         await ipc.call(CHANNELS.environmentList, { workspaceId: 'pagos' });
 
         expect(window.sent.at(-1)?.[1]).toMatchObject({ params: { count: 1, names: ['Otro'] } });
+    });
+});
+
+describe('making an environment the window already shows', () => {
+    it('files it under the id the window drew', async () => {
+        await expect(
+            create({ workspaceId: 'pagos', name: 'Qa', id: 'q4v8n2k7m5hd' }),
+        ).resolves.toMatchObject({ ok: true, value: { id: 'q4v8n2k7m5hd', name: 'Qa' } });
+    });
+
+    it('refuses an id already taken, and leaves that environment as it was', async () => {
+        await expect(
+            create({ workspaceId: 'pagos', name: 'Otro', id: prodId }),
+        ).resolves.toMatchObject({ ok: false });
+        await expect(
+            ipc.call(CHANNELS.environmentList, { workspaceId: 'pagos' }),
+        ).resolves.toMatchObject({ ok: true, value: [{ id: prodId, name: 'Prod' }] });
     });
 });

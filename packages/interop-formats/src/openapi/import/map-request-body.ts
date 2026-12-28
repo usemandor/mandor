@@ -1,8 +1,15 @@
-import type { InteropRequestBody } from '@mandor/interop-core';
-import { sample } from 'openapi-sampler';
+import {
+    asRecord,
+    recordAt,
+    followedSchemaText,
+    type InteropRequestBody,
+} from '@mandor/interop-core';
 
-import { asRecord, recordAt } from '../document/node-access.js';
+import { AS_FOLLOWED, describedBy, type Written } from './as-written.js';
 import { exampleText } from './example-text.js';
+import { mediaText } from './json-text.js';
+import { sampleOf, SENT } from './sample-of.js';
+import { isXmlType, xmlSample } from './xml-sample.js';
 
 // The type a body is read as when the operation offers several, most readable first.
 const PREFERENCE: ((type: string) => boolean)[] = [
@@ -14,23 +21,26 @@ const PREFERENCE: ((type: string) => boolean)[] = [
     (type) => type.startsWith('multipart/form-data'),
 ];
 
+/** The type an item starts with: the preferred of the ones offered, else the first. */
+export function takenTypeOf(types: readonly string[]): string | undefined {
+    return PREFERENCE.map((matches) => types.find((type) => matches(type.toLowerCase())))
+        .concat(types)
+        .find((type) => type !== undefined);
+}
+
 /**
- * The body an operation sends, in the one type the item starts with: the preferred of the types
- * it offers, else the first. The sample is the document's own example, else one made from the
- * schema, else nothing: an invented value would pass for the API's.
+ * The body an operation sends, in the one type the item starts with. The sample is the
+ * document's own example, else one made from the schema, else nothing: an invented value would
+ * pass for the API's.
  */
 export function requestBodyOf(
     operation: Record<string, unknown>,
     document: Record<string, unknown>,
-    named: (contentType: string) => string | undefined = () => undefined,
+    written: Written = AS_FOLLOWED,
 ): InteropRequestBody | undefined {
     const body = recordAt(operation, 'requestBody');
     const types = Object.keys(recordAt(body, 'content'));
-    const contentType = PREFERENCE.map((matches) =>
-        types.find((type) => matches(type.toLowerCase())),
-    )
-        .concat(types)
-        .find((type) => type !== undefined);
+    const contentType = takenTypeOf(types);
 
     if (contentType === undefined) {
         return undefined;
@@ -41,47 +51,60 @@ export function requestBodyOf(
 
     return {
         contentType,
-        value: exampleText(valueOf(media, schema, document)),
-        schema: textOfSchema(contentType, schema, named),
+        value: valueOf(media, { contentType, schema, document, written }),
+        // The example keeps the names the body takes from the components, when it can.
+        schema: written.named(contentType) ?? followedSchemaText(schema, written.root),
         required: body['required'] === true,
+        ...partTypesOf(recordAt(media, 'encoding')),
     };
 }
 
-function textOfSchema(
-    contentType: string,
-    schema: Record<string, unknown>,
-    named: (contentType: string) => string | undefined,
-): string | undefined {
-    const bundled = named(contentType);
+/** A list or a range says what the API accepts, not the type a part is sent as. */
+const ONE_TYPE = /^[^,*]+\/[^,*]+$/u;
 
-    if (bundled !== undefined) {
-        return bundled;
-    }
+/** The parts whose encoding names one type to send them as. */
+function partTypesOf(encoding: Record<string, unknown>): { partTypes?: Record<string, string> } {
+    const typed = Object.keys(encoding).flatMap((name) => {
+        const contentType = recordAt(encoding, name)['contentType'];
 
-    return Object.keys(schema).length > 0 ? JSON.stringify(schema) : undefined;
+        return typeof contentType === 'string' && ONE_TYPE.test(contentType)
+            ? [[name, contentType] as const]
+            : [];
+    });
+
+    return typed.length === 0 ? {} : { partTypes: Object.fromEntries(typed) };
 }
 
-function valueOf(
-    media: Record<string, unknown>,
-    schema: Record<string, unknown>,
-    document: Record<string, unknown>,
-): unknown {
+type Reading = {
+    contentType: string;
+    schema: Record<string, unknown>;
+    document: Record<string, unknown>;
+    written: Written;
+};
+
+/** The text the body starts with, written in the type it goes as. */
+function valueOf(media: Record<string, unknown>, reading: Reading): string {
+    const { contentType, schema, document, written } = reading;
     const named = Object.values(recordAt(media, 'examples')).map(
         (example) => asRecord(example)['value'],
     );
     const given = [media['example'], named[0]].find((value) => value !== undefined);
 
-    return given ?? (Object.keys(schema).length > 0 ? sampleOf(schema, document) : undefined);
+    if (isXmlType(contentType) && typeof given !== 'string') {
+        const declared = written.schema(contentType) ?? schema;
+        const xml = xmlSample(declared, written.root ?? document, { value: given, ...SENT });
+
+        return xml ?? exampleText(given);
+    }
+
+    // An example of null is an example: only its absence asks for a sample.
+    const value = given === undefined ? sampled(reading) : given;
+
+    return mediaText(value, contentType, schema, document);
 }
 
-/** A schema that points outside the document cannot be followed, and has no sample to give. */
-export function sampleOf(
-    schema: Record<string, unknown>,
-    document: Record<string, unknown>,
-): unknown {
-    try {
-        return sample(schema, { quiet: true }, document);
-    } catch {
-        return undefined;
-    }
+function sampled({ contentType, schema, document, written }: Reading): unknown {
+    return Object.keys(schema).length > 0
+        ? sampleOf({ schema, root: document }, describedBy(written, contentType), SENT)
+        : undefined;
 }

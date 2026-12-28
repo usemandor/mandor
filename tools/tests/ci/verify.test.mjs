@@ -54,19 +54,24 @@ describe('verification blocks with visible progress', () => {
         ]);
     });
 
-    it('returns the failing child exit code and leaves later blocks unstarted', async () => {
+    it('runs the blocks behind one that fails, names each to fix and returns the first exit code', async () => {
         const lines = [];
         const status = await runVerification(
-            [record('first'), step('broken', 'process.exit(7);'), record('unreached')],
+            [
+                record('first'),
+                step('broken', 'process.exit(7);'),
+                record('behind'),
+                step('worse', 'process.exit(3);'),
+            ],
             { cwd: root, log: (line) => lines.push(line) },
         );
 
         expect(status).toBe(7);
-        expect(readFileSync(join(root, 'order'), 'utf8')).toBe('first\n');
+        expect(readFileSync(join(root, 'order'), 'utf8')).toBe('first\nbehind\n');
         expect(lines).toContainEqual(
             expect.stringMatching(/^\[verify\] failed broken \(exit 7; \d+\.\d+s\)$/u),
         );
-        expect(lines).not.toContain('[verify] start unreached');
+        expect(lines.at(-1)).toBe('[verify] to fix: broken, worse');
     });
 
     /** The child waits for the progress message itself, so the test never guesses how long it takes. */
@@ -116,7 +121,7 @@ describe('the table of a verification in the summary of the run', () => {
     it('lists each block that ran, how it ended and how long it took', async () => {
         const summary = join(root, 'summary.md');
         const status = await runVerification(
-            [record('first'), step('broken', 'process.exit(7);'), record('unreached')],
+            [record('first'), step('broken', 'process.exit(7);'), record('behind')],
             { cwd: root, log: () => undefined, summaryFile: summary },
         );
         const table = readFileSync(summary, 'utf8');
@@ -125,7 +130,7 @@ describe('the table of a verification in the summary of the run', () => {
         expect(table).toContain('| Step | Result | Seconds |');
         expect(table).toMatch(/^\| first \| done \| \d+\.\d \|$/mu);
         expect(table).toMatch(/^\| broken \| failed \(exit 7\) \| \d+\.\d \|$/mu);
-        expect(table).not.toContain('unreached');
+        expect(table).toMatch(/^\| behind \| done \| \d+\.\d \|$/mu);
     });
 
     it('adds to the summary a step already wrote, and never replaces it', async () => {
@@ -196,12 +201,14 @@ describe('the two complete halves of verification', () => {
             });
 
             expect(existsSync(join(root, 'commands'))).toBe(true);
-            expect(readFileSync(join(root, 'commands'), 'utf8')).toBe('run:test\nrun:build\n');
-            expect(stdout).toContain('[verify] start test');
+            expect(readFileSync(join(root, 'commands'), 'utf8')).toBe(
+                'run:test:unit\nrun:test:coverage\nrun:build\n',
+            );
+            expect(stdout).toContain('[verify] start test:unit');
             expect(stdout).toMatch(/\[verify\] done build \(\d+\.\d+s\)/u);
             // The summary of the step is the one the environment names, and it lists both blocks.
             expect(readFileSync(summary, 'utf8')).toMatch(
-                /\| test \| done \|[\s\S]*\| build \| done \|/u,
+                /\| test:unit \| done \|[\s\S]*\| build \| done \|/u,
             );
         },
     );
@@ -216,7 +223,10 @@ describe('the two complete halves of verification', () => {
         expect([...verificationSteps('tests', npm), ...verificationSteps('build', npm)]).toEqual(
             testsBuild,
         );
-        expect(verificationSteps('tests', npm).map((each) => each.name)).toEqual(['test']);
+        expect(verificationSteps('tests', npm).map((each) => each.name)).toEqual([
+            'test:unit',
+            'test:coverage',
+        ]);
         expect(verificationSteps('build', npm).map((each) => each.name)).toEqual(['build']);
         expect(verificationSteps('all', npm).map((each) => each.name)).toEqual([
             'format:check',
@@ -231,12 +241,17 @@ describe('the two complete halves of verification', () => {
             'unused',
             'duplicates',
             'typecheck',
-            'test',
+            'test:unit',
+            'test:coverage',
             'build',
         ]);
         expect(checks[0]?.name).toBe('format:check');
         expect(checks.at(-1)?.name).toBe('typecheck');
-        expect(testsBuild.map((each) => each.name)).toEqual(['test', 'build']);
+        expect(testsBuild.map((each) => each.name)).toEqual([
+            'test:unit',
+            'test:coverage',
+            'build',
+        ]);
         expect(checks.every((each) => each.args[0] === npm)).toBe(true);
         expect(checks.find((each) => each.name === 'tokens')?.args).toEqual([
             npm,

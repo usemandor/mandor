@@ -2,10 +2,11 @@ import { z } from 'zod';
 
 import { isUnreadableSchema } from '../format/parsed-schema.js';
 import type { OutlineLoss } from './outline-kind.js';
-import { holdsUnsaidHeader } from './unkept-headers.js';
+import { holdsUnsaidHeader, isParameterHeader } from './unkept-headers.js';
 import { EXAMPLE_HOLDS, exampleSchema } from './unkept-examples.js';
 import { type Line, type Parts, partsSchema, text } from './unkept-rows.js';
 import { holdsUnwrittenExample } from './unkept-unresolved.js';
+import { holdsNameApart, holdsRewrittenBody } from './unkept-written.js';
 
 /**
  * What a request holds that a format may have no place for, each one a thing the format either
@@ -22,6 +23,7 @@ const REQUEST_DETAILS = [
     'authValues',
     'bodyFile',
     'bodyOptional',
+    'bodyText',
     'cookieSameSite',
     'exampleAuth',
     'exampleBodyless',
@@ -32,6 +34,7 @@ const REQUEST_DETAILS = [
     'exampleTransmission',
     'exampleTypeHeader',
     'exampleTypeUnsaid',
+    'fileFieldContentType',
     'formFieldUnsaid',
     'graphqlSchema',
     'headerNotParameter',
@@ -44,6 +47,7 @@ const REQUEST_DETAILS = [
     'operationName',
     'pathParamDescription',
     'pathParamOff',
+    'repeatedNameApart',
     'rowsOnOff',
     'schemaUnreadable',
     'summary',
@@ -59,6 +63,7 @@ const requestSchema = z
     .object({
         bodyRequired: z.boolean().optional().catch(undefined),
         bodySchema: text,
+        url: text,
         schema: text,
         summary: text,
         operationId: text,
@@ -117,7 +122,10 @@ const HOLDS: Readonly<Record<RequestDetail, (held: Held) => boolean>> = {
     authValues: (held) => held.auth.type !== '' && held.auth.type !== 'none',
     bodyFile: (held) => held.body.type === 'binary',
     bodyOptional: (held) => held.bodyRequired === false,
+    bodyText: holdsRewrittenBody,
     ...EXAMPLE_HOLDS,
+    fileFieldContentType: (held) =>
+        held.body.fields.some(({ kind, contentType }) => kind === 'file' && contentType !== ''),
     formFieldUnsaid: (held) =>
         held.body.fields.some((field) => isUnsaidField(field, held.bodySchema !== '')),
     graphqlSchema: (held) => held.schema !== '',
@@ -135,8 +143,9 @@ const HOLDS: Readonly<Record<RequestDetail, (held: Held) => boolean>> = {
         ),
     pathParamOff: (held) =>
         partsOf(held).some(({ pathParams }) => pathParams.some(({ enabled }) => !enabled)),
+    repeatedNameApart: holdsNameApart,
     rowsOnOff: (held) =>
-        [...held.query, ...held.headers].some(
+        [...held.query, ...held.headers.filter(isParameterHeader)].some(
             ({ enabled, required }) => enabled !== (required === true),
         ),
     schemaUnreadable: (held) => schemaTextsOf(held).some(isUnreadableSchema),

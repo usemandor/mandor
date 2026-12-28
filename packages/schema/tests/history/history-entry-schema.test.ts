@@ -40,6 +40,20 @@ describe('historyEntrySchema', () => {
         expect(historyEntrySchema.parse(parsed)).toEqual(parsed);
     });
 
+    it('reads a failure with what arrived of its response, a proxy cut included', () => {
+        const failed = {
+            ...entry,
+            outcome: {
+                kind: 'failure',
+                code: 'network-proxy',
+                message: 'cut',
+                response: { ...response, incomplete: true },
+            },
+        };
+
+        expect(historyEntrySchema.parse(failed)).toEqual(failed);
+    });
+
     it('reads the send of a GraphQL request with the operation it ran, and writes it back', () => {
         const sent = {
             ...entry,

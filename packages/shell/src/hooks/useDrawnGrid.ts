@@ -35,7 +35,7 @@ type DrawnGrid = {
 };
 
 /**
- * Draws the tree in the view: built again when its groups, tabs or titles change, and only
+ * Draws the tree in the view: built again when its groups or tabs change, and only
  * pointed into when what changed is the tab or the group in front. Answers the empty groups the
  * build left, and the structure it was built from for whoever must follow a build.
  */
@@ -46,7 +46,7 @@ export function useDrawnGrid(
     const [blanks, setBlanks] = useState<EmptyGroupHost[]>([]);
     const translate = useTranslator();
     const titleOf = (tab: Tab): string => tabTitleOf(tab, translate);
-    const structure = gridStructureOf(shown, titleOf);
+    const structure = gridStructureOf(shown);
     const pointing = gridPointingOf(shown, activeGroupId);
     // A new list on every render names the same groups: the text of it is what changes.
     const named = JSON.stringify(names);

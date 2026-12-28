@@ -3,6 +3,7 @@ import type { AppName } from '../repos/app-names.js';
 import { knownRepos, type KnownRepo } from '../repos/known-repos.js';
 import { NoOriginError } from '../repos/no-origin-error.js';
 import { type FoundWorkspace, repoWorkspaces } from '../repos/repo-workspaces.js';
+import type { WriteBatch } from '../repos/write-batch.js';
 import type { McpAllow } from './mcp-options.js';
 
 /** What the server was started with: where it reads, what it serves and what it may do. */
@@ -20,6 +21,8 @@ export type McpContext = {
      * Ctrl+C: a write that has not taken its turn by then never starts.
      */
     ended: AbortSignal;
+    /** Set for a `--batch`: its writes are saved together when it ends. */
+    batch?: WriteBatch | undefined;
 };
 
 /** What an agent is told while the machine has no origin: only the person can open the app. */
@@ -32,12 +35,14 @@ export async function servedRepos(
     apps: readonly AppName[] = ['request', 'realtime'],
 ): Promise<KnownRepo[]> {
     try {
-        return await knownRepos({
+        const repos = await knownRepos({
             appData: context.io.appData,
             apps,
             repos: context.repos,
             origin: context.origin,
         });
+
+        return repos.map((repo) => ({ ...repo, batch: context.batch }));
     } catch (error) {
         if (error instanceof NoOriginError) {
             throw new Error(NO_ORIGIN_YET, { cause: error });

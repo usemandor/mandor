@@ -1,4 +1,8 @@
-import { isTransmissionHeader, type InteropResponseExample } from '@mandor/interop-core';
+import {
+    exactJsonText,
+    isTransmissionHeader,
+    type InteropResponseExample,
+} from '@mandor/interop-core';
 
 /** An example of a response with the name the document files its values under. */
 export type LabelledResponse = { response: InteropResponseExample; label: string };
@@ -78,7 +82,7 @@ function headerOf({ name, lines }: Header, answers: number): Record<string, unkn
     }
 
     const [first, ...others] = new Map(
-        [...values.values()].map((value) => [JSON.stringify(value), value]),
+        [...values.values()].map((value) => [exactJsonText(value), value]),
     ).values();
 
     if (values.size === answers && others.length === 0) {

@@ -2,8 +2,12 @@ import type { DegradationCode, OutlineLoss } from '@mandor/interop-core';
 
 import type { Change } from './keyed-differences.js';
 
-/** What says a loss: the note the person reads before the document leaves, or the degradation the import answers with. */
-export type Answer = { note: OutlineLoss } | { degradation: DegradationCode };
+/**
+ * What says a difference: the note the person reads before the document leaves, the degradation the
+ * import answers with, or what the format writes on its own, which takes nothing from anybody.
+ */
+export type Answer =
+    { note: OutlineLoss } | { degradation: DegradationCode } | { filledIn: string };
 
 /** What a row asks of a difference besides its place: which entry went, or what came. */
 export type ChangeTest = (change: Change) => boolean;

@@ -12,7 +12,6 @@
     },
     "dependencies": {
         "@atlaskit/pragmatic-drag-and-drop": "4.0.1",
-        "@atlaskit/pragmatic-drag-and-drop-hitbox": "3.0.0",
         "@mandor/i18n": "0.0.0",
         "@mandor/icons": "0.0.0",
         "@mandor/ipc": "0.0.0",

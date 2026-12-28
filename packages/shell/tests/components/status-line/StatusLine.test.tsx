@@ -1,10 +1,10 @@
-import { SIDEBAR_WIDTH } from '@mandor/ipc';
+import { SIDEBAR_WIDTH, type ConflictSummary } from '@mandor/ipc';
 import { MessagesProvider } from '@mandor/i18n';
 import { TooltipProvider } from '@mandor/ui';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { shellStore, StatusItem } from '../../../src/index.js';
+import { selectActiveTabId, shellStore, StatusItem } from '../../../src/index.js';
 import { StatusLine } from '../../../src/components/status-line/StatusLine.js';
 
 function draw() {
@@ -23,6 +23,17 @@ afterEach(() => {
 
     shellStore.getState().reset();
 });
+
+const CLASH: ConflictSummary = {
+    id: 'a',
+    entity: { area: 'repo' },
+    name: 'guia',
+    sections: [],
+    source: 'merge',
+    at: '2026-12-27T00:00:00Z',
+    place: {},
+    open: 1,
+};
 
 describe('the line of status', () => {
     it('carries the switch of the sidebar ahead of the status itself', () => {
@@ -52,6 +63,33 @@ describe('the line of status', () => {
 
         expect(status).toHaveTextContent(text);
         expect(status.textContent).not.toMatch(/git|commit|push|merge|rama|remoto|repositorio/i);
+    });
+
+    it('takes to the conflicts page from the words that say there are clashes', () => {
+        draw();
+        act(() => {
+            shellStore.getState().setSyncState({ state: 'conflict', busy: false });
+        });
+
+        act(() => {
+            fireEvent.click(screen.getByRole('button', { name: 'Hay conflictos' }));
+        });
+
+        expect(selectActiveTabId(shellStore.getState())).toBe('conflicts');
+    });
+
+    /** A clash waits for a person whether or not the origin keeps in step with a remote. */
+    it.each(['clean', 'local-only'] as const)('says the clashes of a %s origin', (state) => {
+        draw();
+        act(() => {
+            shellStore.getState().setSyncState({ state, busy: false });
+            shellStore.getState().setConflicts([CLASH]);
+        });
+
+        const button = screen.getByRole('button', { name: 'Hay conflictos' });
+
+        // The live region holds the button: inside it, a browser leaves the button without a name.
+        expect(screen.getByRole('status')).toContainElement(button);
     });
 
     /** Each standing reads twice: by the tint of the pill and by the glyph before the words. */

@@ -1,19 +1,17 @@
-import { readFile } from 'node:fs/promises';
-
 import { graphqlErrorsOf } from '@mandor/graphql';
-import type { HttpResponse, ResponseBody, SendableBody } from '@mandor/schema';
-import { bodyFile } from '@mandor/store-fs';
+import {
+    bodyTextOf,
+    type HttpResponse,
+    type ResponseBody,
+    type SendableBody,
+} from '@mandor/schema';
 
-/**
- * The most of a stored body that is read to look for `errors`: what a schema may weigh too.
- * `graphqlErrorsOf` parses the whole text, so past this the memory it costs is not paid.
- */
-export const GRAPHQL_INSPECT_BYTES = 16 * 1_048_576;
+import { storedText, type Unread } from './stored-text.js';
+
+type Stored = Extract<ResponseBody, { kind: 'stored' }>;
 
 /** What a GraphQL answer says of itself beside its status: its errors, or that nobody read it. */
 type GraphqlVerdict = Pick<HttpResponse, 'graphqlErrors' | 'graphqlUninspected'>;
-
-const STRICT_UTF8 = new TextDecoder('utf-8', { fatal: true });
 
 function errorsIn(text: string): GraphqlVerdict {
     const errors = graphqlErrorsOf(text);
@@ -21,58 +19,39 @@ function errorsIn(text: string): GraphqlVerdict {
     return errors === null ? {} : { graphqlErrors: errors };
 }
 
-/** What a stored body holds, or null when its file cannot be read. */
-async function storedBytes(root: string, ref: string): Promise<Buffer | null> {
-    try {
-        return await readFile(bodyFile(root, ref));
-    } catch {
-        return null;
-    }
-}
-
-function textOf(bytes: Uint8Array): string | null {
-    try {
-        return STRICT_UTF8.decode(bytes);
-    } catch {
-        return null;
-    }
-}
+const UNREAD_VERDICTS: Record<Unread, GraphqlVerdict> = {
+    'too-large': { graphqlUninspected: true },
+    gone: { graphqlUninspected: true },
+    'not-text': {},
+};
 
 /**
- * A stored body is read from its file up to `GRAPHQL_INSPECT_BYTES`, so the same answer says the
- * same whether it spilled or not. A body past that, or a file that is gone, was not checked; one
- * that is not text has no `errors` to find, as an inline body that is not text has none.
+ * A body past what is read back, or a file that is gone, was not checked; one that is not text has
+ * no `errors` to find, as an inline body that is not text has none.
  */
-async function storedVerdict(
-    root: string,
-    body: Extract<ResponseBody, { kind: 'stored' }>,
-): Promise<GraphqlVerdict> {
-    if (body.bytes > GRAPHQL_INSPECT_BYTES) {
-        return { graphqlUninspected: true };
+async function storedVerdict(root: string, body: Stored): Promise<GraphqlVerdict> {
+    const read = await storedText(root, body);
+
+    if ('text' in read) {
+        return errorsIn(read.text);
     }
 
-    const bytes = await storedBytes(root, body.ref);
-
-    if (bytes === null) {
-        return { graphqlUninspected: true };
-    }
-
-    const text = textOf(bytes);
-
-    return text === null ? {} : errorsIn(text);
+    return UNREAD_VERDICTS[read.unread];
 }
 
 /**
  * What a GraphQL server said inside its 200: it answers a failed operation with one, so the
  * status cannot tell, and the `errors` of the body can. Only a body sent as GraphQL is read, and
- * only when it is text. A body too big to read is marked so, never passed as clean; a file that
- * cannot be read does not throw, because the answer came.
+ * only when it reads as text in the charset its type declares. A body too big to read is marked
+ * so, never passed as clean; a file that cannot be read does not throw, because the answer came.
  */
 export async function graphqlVerdictOf(
     root: string,
-    body: ResponseBody | null,
+    answer: Pick<HttpResponse, 'body' | 'headers'>,
     sent: SendableBody['type'],
 ): Promise<GraphqlVerdict> {
+    const { body } = answer;
+
     if (sent !== 'graphql' || body === null) {
         return {};
     }
@@ -81,9 +60,7 @@ export async function graphqlVerdictOf(
         return storedVerdict(root, body);
     }
 
-    if (body.encoding !== 'utf8') {
-        return {};
-    }
+    const text = bodyTextOf(answer);
 
-    return errorsIn(body.text);
+    return text === undefined ? {} : errorsIn(text);
 }

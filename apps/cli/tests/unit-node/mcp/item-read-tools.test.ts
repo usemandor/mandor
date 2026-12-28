@@ -2,6 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 import { contentHashOf, itemFile } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { z } from 'zod';
 
 import { type CliFixture, seedOrders, startCliFixture, WORKSPACE } from '../support/cli-fixture.js';
 import { type McpSession, startMcpSession } from '../support/mcp-session.js';
@@ -128,5 +129,49 @@ describe('reading the collections of a workspace', () => {
         const answer = await session.call('get_item', { id: 'payments/../../etc' });
 
         expect(answer.isError).toBe(true);
+    });
+});
+
+describe('reading a request as curl', () => {
+    const CURL = z.object({
+        id: z.string(),
+        hash: z.string(),
+        curl: z.string(),
+        leftOut: z.array(z.string()).optional(),
+    });
+
+    it('writes it with its variables resolved and every secret left as its name', async () => {
+        await fixture.request('orders/signed', {
+            url: '{{baseUrl}}/signed',
+            headers: [{ key: 'X-Token', value: '{{token}}', enabled: true }],
+        });
+
+        const id = 'payments/orders/signed';
+        const read = await session.json('get_item', { id, as: 'curl' }, CURL);
+
+        expect(read.curl).toContain(`${fixture.origin}/signed`);
+        expect(read.curl).toContain('X-Token: {{token}}');
+        expect(read.leftOut).toBeUndefined();
+        expect(fixture.received).toEqual([]);
+    });
+
+    it('says which body waits for a file', async () => {
+        await fixture.request('orders/upload', {
+            url: '{{baseUrl}}/upload',
+            body: { type: 'binary', file: '' },
+        });
+
+        const args = { id: 'payments/orders/upload', as: 'curl' };
+        const read = await session.json('get_item', args, CURL);
+
+        expect(read.leftOut).toEqual(['The body waits for a file: the command names none.']);
+    });
+
+    it.each([
+        [{ id: 'payments/orders/create', as: 'curl', fields: ['url'] }, 'pass one'],
+        [{ id: 'payments/orders/create', environment: 'Local' }, 'goes with "as"'],
+        [{ id: 'payments/orders/create', as: 'curl', environment: 'Prod' }, 'No environment'],
+    ])('refuses %j', async (args, reason) => {
+        expect(await session.refusal('get_item', args)).toContain(reason);
     });
 });

@@ -205,4 +205,16 @@ describe('the import dialog with documents (DocumentList, DocumentRow, LineMark,
         });
         expect(pedidos.getAttribute('aria-checked')).toBe('true');
     });
+
+    it('names what is lost under the note, and how many more there are', async () => {
+        const values = { count: '12', named: 'create: text/xml; list: text/csv', more: '10' };
+
+        await openDialog([importRow('Pedidos', { notes: [{ code: 'bodyTypesDropped', values }] })]);
+        fireEvent.click(screen.getByRole('button', { name: '1 note' }));
+
+        await waitFor(() => {
+            expect(screen.getByText('create: text/xml; list: text/csv')).toBeVisible();
+        });
+        expect(screen.getByText('and 10 more')).toBeVisible();
+    });
 });

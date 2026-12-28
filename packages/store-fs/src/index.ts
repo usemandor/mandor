@@ -9,6 +9,7 @@ export {
     collectionsFile,
     folderDir,
     folderFile,
+    isLevelFile,
     itemFile,
 } from './collection/collection-path.js';
 export {
@@ -27,6 +28,13 @@ export { readGlobals } from './globals/read-globals.js';
 export { globalsTextWith, writeGlobals } from './globals/write-globals.js';
 export { createCollectionItem } from './collection/create-collection-item.js';
 export { moveCollectionNode } from './collection/move-collection-node.js';
+export {
+    forgetLocalFile,
+    grantLocalFile,
+    localFileSource,
+    type GrantPlace,
+    type LocalFileGrant,
+} from './body-file/local-grants.js';
 export { reorderCollectionNode } from './collection/reorder-collection-node.js';
 export { NameTakenError } from './collection/name-taken-error.js';
 export { RootItemError } from './collection/root-item-error.js';
@@ -42,8 +50,13 @@ export {
 export { removeCollectionNode } from './collection/remove-collection-node.js';
 export { removeRepoFile } from './collection/remove-repo-file.js';
 export { folderHoldsWork } from './collection/folder-holds-work.js';
-export { COLLECTION_DEFINITION_FILE, FOLDER_FILE } from './collection/collection-path.js';
+export {
+    COLLECTION_DEFINITION_FILE,
+    COLLECTIONS_FILE,
+    FOLDER_FILE,
+} from './collection/collection-path.js';
 export { readCollectionsOf, readCollectionTree } from './collection/read-collection-tree.js';
+export { distrustListed, forgetListedItems } from './collection/listed-items.js';
 export { readItem } from './collection/read-item.js';
 export { editItem, type ItemEdit } from './collection/edit-item.js';
 export { isFolder, itemPlace, nodePlaces, orderPlace } from './collection/collection-places.js';
@@ -80,6 +93,7 @@ export { type Hashed, readHashed } from './disk/read-hashed.js';
 export { unchangedText } from './disk/unchanged-text.js';
 export { inTurnAcrossProcesses } from './disk/across-processes.js';
 export { everyTurnOver, inTurn, turnOver, turnsAsked } from './disk/in-turn.js';
+export { inRepoTurn } from './repo/in-repo-turn.js';
 export { isMissing } from './disk/is-missing.js';
 export type { DiskChange } from './disk/disk-change.js';
 export { entriesOrNone } from './disk/directory-entries.js';
@@ -99,7 +113,24 @@ export { cookieJarFile } from './cookies/cookie-jar-path.js';
 export { createDoc } from './doc/create-doc.js';
 export { deleteDoc } from './doc/delete-doc.js';
 export { docParts, titleOfDoc } from './doc/doc-parts.js';
-export { docFile, docRepoPath, docsDir } from './doc/doc-path.js';
+export { readDocAt } from './doc/read-doc.js';
+export {
+    docFile,
+    docFolderDir,
+    docLevelFile,
+    docPlaces,
+    docRepoPath,
+    docsDir,
+    folderOfDoc,
+} from './doc/doc-path.js';
+export { readDocTree } from './doc/read-doc-tree.js';
+export { orderDocLevel } from './doc/doc-order.js';
+export { createDocFolder } from './doc/create-doc-folder.js';
+export { renameDocFolder } from './doc/rename-doc-folder.js';
+export { deleteDocFolder } from './doc/delete-doc-folder.js';
+export { moveDocNode, type DocMove } from './doc/move-doc-node.js';
+export { FolderIntoItselfError } from './doc/folder-into-itself-error.js';
+export { readDocLevel } from './doc/doc-level.js';
 export { docTextWith } from './doc/doc-text-with.js';
 export { listDocs } from './doc/list-docs.js';
 export { readDoc } from './doc/read-doc.js';
@@ -113,6 +144,8 @@ export {
     readActiveEnvironments,
     writeActiveEnvironments,
 } from './environment/active-environments.js';
+export { pinsFile, readPins, writePins } from './pins/pins-file.js';
+export { pinTargets, type PinTargets } from './pins/pin-targets.js';
 export { deleteEnvironment } from './environment/delete-environment.js';
 export { type EnvironmentPatch, environmentTextWith } from './environment/environment-text-with.js';
 export { listEnvironments } from './environment/list-environments.js';
@@ -169,14 +202,24 @@ export {
 export { readHistoryEntry } from './history/read-history-entry.js';
 export { removeHistoryFiles } from './history/remove-history-files.js';
 
-export { entityOfPath } from './repo/entity-of-path.js';
+export { entityOfPath, type FileEntity } from './repo/entity-of-path.js';
+export { holdsNoSecretValue, holdsSecretValue, marksNoSecret } from './repo/fit-for-history.js';
+export { saysSecret, strayName, textHoldsSecret } from './repo/stray-secrets.js';
+export { readAnyText } from './repo/read-any-text.js';
+export { inGroups } from './disk/in-groups.js';
 export { repoRelative } from './repo/repo-relative.js';
+export { marksASecret } from './repo/marks-a-secret.js';
 export { nameInText } from './repo/name-in-text.js';
 export { writeRepoTree } from './repo/write-repo-tree.js';
 export { emptyRepo } from './repo/empty-repo.js';
 export { loadRepo } from './repo/load-repo.js';
 export { mandorDir, globalsFile, repoFile } from './repo/repo-path.js';
 export { migrateRepoFormat, needsFormatMigration } from './repo/migrate-repo-format.js';
+export {
+    forgetActiveOrigin,
+    readActiveOrigin,
+    writeActiveOrigin,
+} from './origin/active-origin-file.js';
 export { originRootBeside } from './origin/origin-root.js';
 export { forgetOrigin, listOrigins, rememberOrigin } from './origin/origins.js';
 export { type OriginsWatcher, watchOrigins } from './origin/watch-origins.js';
@@ -193,6 +236,7 @@ export {
     type WorkspaceCounts,
 } from './workspace/count-workspace-contents.js';
 export { createWorkspace } from './workspace/create-workspace.js';
+export { freeWorkspaceName } from './workspace/free-workspace-name.js';
 export { deleteWorkspace } from './workspace/delete-workspace.js';
 export { listWorkspaces } from './workspace/list-workspaces.js';
 export { renameWorkspace } from './workspace/rename-workspace.js';
@@ -211,6 +255,7 @@ export {
     type StagedImport,
 } from './import/stage-import-plan.js';
 export { landStage } from './import/land-stage.js';
+export { stageNewWorkspace } from './import/stage-workspace.js';
 export { placesOf } from './import/staged-places.js';
 export { recoverStages } from './import/recover-stages.js';
 export { WorkspaceGoneError } from './import/workspace-gone-error.js';

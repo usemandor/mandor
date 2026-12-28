@@ -142,6 +142,14 @@ describe('a format with no place for what is named', () => {
             'openapi has no place for the environment "Bare". A server is an environment with a value for what goes before the path of a request.',
         );
         expect(refused(openapi, environment)).not.toThrow();
+        const filed = {
+            ...DATA,
+            docs: DATA.docs.slice(0, 1).map((one) => ({ ...one, folder: ['Guides'] })),
+        };
+
+        expect(() => {
+            refuseNoPlace(postman, filed, doc);
+        }).toThrow('postman has no place for the doc "Errors".');
         // What nobody named goes as it always did: the format leaves it out, and that is no mistake.
         expect(refused(openapi, NOBODY)).not.toThrow();
     });

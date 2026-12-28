@@ -64,7 +64,7 @@ describe('importResourcesOf: the collection as the resources of a workspace', ()
         const parsed = requestItemSchema.safeParse({ ...item.fields, name: item.name });
 
         expect(parsed.success).toBe(true);
-        expect(item.fields['url']).toBe('{{base}}/users/{id}');
+        expect(item.fields['url']).toBe('{{base}}/users/:id');
         expect(item.fields['pathParams']).toEqual([{ key: 'id', value: '7', enabled: true }]);
         expect(item.fields['headers']).toEqual([
             { key: 'X-Trace', value: '1', enabled: false },

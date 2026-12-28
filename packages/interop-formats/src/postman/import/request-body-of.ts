@@ -18,6 +18,8 @@ const BUILDERS = new Map<string, Builder>([
     ['application/json', text('json')],
     ['application/xml', text('xml')],
     ['text/plain', text('text')],
+    ['text/html', text('text')],
+    ['application/javascript', text('text')],
     ['application/x-www-form-urlencoded', urlencoded],
     ['multipart/form-data', form],
     ['application/octet-stream', binary],
@@ -64,17 +66,10 @@ function form(body: InteropRequestBody): BodyMapping {
 }
 
 function formRow(row: InteropBodyField): FormRow {
-    const degradations =
-        row.contentType === undefined
-            ? []
-            : [
-                  degradation('fieldContentTypeNotKept', {
-                      contentType: row.contentType,
-                      key: row.key,
-                  }),
-              ];
-
-    const described = row.description === undefined ? {} : { description: row.description };
+    const said = {
+        ...(row.description === undefined ? {} : { description: row.description }),
+        ...(row.contentType === undefined ? {} : { contentType: row.contentType }),
+    };
 
     if (row.kind === 'text') {
         return {
@@ -83,16 +78,13 @@ function formRow(row: InteropBodyField): FormRow {
                 value: row.value,
                 enabled: row.enabled,
                 kind: 'text',
-                ...described,
+                ...said,
             },
-            degradations,
+            degradations: [],
         };
     }
 
-    return fileRowOf(
-        { key: row.key, source: row.value, enabled: row.enabled, ...described },
-        degradations,
-    );
+    return fileRowOf({ key: row.key, source: row.value, enabled: row.enabled, ...said }, []);
 }
 
 function binary(body: InteropRequestBody): BodyMapping {

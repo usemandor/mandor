@@ -203,6 +203,26 @@ description: Cómo un agente de IA crea y cambia requests HTTP de Mandor Request
     ><code class="language-json">{"id":"e7a7w4vx403y/kkr115sdk5kr/m82t06nbzdcg","hash":"…","name":"Create order","committed":true,"schemaErrors":[{"at":"/bodySchema","error":"Invalid schema found at #/type: Keyword 'type' is not a valid JSON Schema type - received 'objekt'. Expected one of null, boolean, number, integer, string, object, array"}]}</code></pre>
 </figure>
 
+<p>
+    Lo mismo con un request que nombra lo que nada define. Se guarda como vino, y
+    <code>undefinedVariables</code> nombra lo que ningún entorno, global ni carpeta del workspace
+    da, y cada <code>:nombre</code> de la ruta sin valor. Un nombre que escribe tal cual un script
+    previo al envío del request o de sus carpetas no se cuenta; otro script todavía puede darle
+    valor:
+</p>
+<figure class="example">
+    <figcaption><code>create_request</code></figcaption>
+    <pre
+        class="output"
+    ><code class="language-json">{"id":"e7a7w4vx403y/kkr115sdk5kr/m82t06nbzdcg","hash":"…","name":"Get order","committed":true,"undefinedVariables":["tenant",":orderId"]}</code></pre>
+</figure>
+
+<p>
+    La consulta de un request GraphQL se revisa contra el schema guardado para él. Lo que no valida
+    llega en <code>queryErrors</code>, con <code>line</code>, <code>column</code> y
+    <code>error</code>, y el request se guarda igual.
+</p>
+
 <h2 id="next">Siguiente paso</h2>
 
 <p>

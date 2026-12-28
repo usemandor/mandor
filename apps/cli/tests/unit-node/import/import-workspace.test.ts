@@ -36,7 +36,7 @@ describe('the workspace an import lands in', () => {
     /** An import writes: two workspaces with the name are never guessed between. */
     it('lists each workspace a name matches by its id, with its app and origin', () => {
         expect(() => importWorkspace([PAYMENTS, WORK], 'Payments')).toThrow(
-            '"Payments" names 2 workspaces. Name one by its id, with --origin too when two share it:\n' +
+            '"Payments" names 2 workspaces. Name one by its id, with the origin too when two share it (--origin, or origin from an agent):\n' +
                 '  --workspace payments  (Payments · Request · Local)\n' +
                 '  --workspace billing  (Payments · Request · Work)',
         );

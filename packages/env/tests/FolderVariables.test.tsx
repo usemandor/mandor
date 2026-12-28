@@ -62,6 +62,7 @@ async function show(
 ): Promise<void> {
     envStore.setState({
         environments: [PROD, DEV, STAGE],
+        onDisk: [PROD, DEV, STAGE],
         activeEnvironmentIds: { events: 'prod' },
         folderChains: { [chainKey('events', 'pedidos')]: chainOf(level, name) },
     });

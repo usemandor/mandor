@@ -77,7 +77,7 @@ describe('the side the rails of the window stand on', () => {
         store({});
         drawWindow();
         openRailMenu();
-        fireEvent.click(await screen.findByRole('menuitem', { name: 'Ajustes del editor…' }));
+        fireEvent.click(await screen.findByRole('menuitem', { name: 'Configuración del editor…' }));
 
         expect(settingsDialogStore.getState().open).toBe(true);
         expect(settingsDialogStore.getState().section).toBe('general');

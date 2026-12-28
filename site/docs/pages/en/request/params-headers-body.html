@@ -68,6 +68,11 @@ description: Query and path parameters, the headers Mandor adds by itself and ho
         </tbody>
     </table>
 </div>
+<p>
+    Several can share one segment, such as <code>{from},{to}</code> or <code>{name}.{ext}</code>,
+    and each has its row. A name is letters, numbers, <code>_</code> and <code>-</code>. A segment
+    holds parameters only when it opens with one: <code>things:batch</code> stays as it is written.
+</p>
 
 <h2 id="headers">Headers</h2>
 <p>

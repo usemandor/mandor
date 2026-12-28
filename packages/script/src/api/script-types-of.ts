@@ -1,14 +1,9 @@
+import type { ApiEntry, ApiParameter } from './api-entry.js';
 import { ASSERTION_API, type AssertionWord } from './assertion-api.js';
+import { VALUE_TYPES } from './standard-types.js';
 import { RESPONSE_ASSERTION_API } from './response-assertion-api.js';
 import { sampleTypeOf, type ScriptContext } from './script-context.js';
-import {
-    API_BY_EVENT,
-    SCRIPT_API,
-    isStandardName,
-    type ApiEntry,
-    type ApiParameter,
-    type ScriptEvent,
-} from './script-api.js';
+import { API_BY_EVENT, SCRIPT_API, type ScriptEvent } from './script-api.js';
 
 /** Says what one name of the API does, in the language of the window. */
 export type DescribeApi = (docKey: string) => string;
@@ -103,7 +98,7 @@ function memberOf(path: readonly string[], key: string, node: ApiNode, printing:
 
     const doc = docOf(printing.describe, entry.docKey, entry.parameters, INDENT);
 
-    if (entry.signature.startsWith('(')) {
+    if (entry.signature.startsWith('(') || entry.signature.startsWith('<')) {
         return `${doc}${INDENT}${key}${entry.signature};`;
     }
 
@@ -112,13 +107,24 @@ function memberOf(path: readonly string[], key: string, node: ApiNode, printing:
     return `${doc}${INDENT}${readonly}${key}: ${entry.signature};`;
 }
 
+/** The lists of lines, which `for of` walks too: a symbol is no name of the API. */
+const WALKED_OBJECTS: ReadonlySet<string> = new Set([
+    'mandor.request.headers',
+    'mandor.request.query',
+    'mandor.response.headers',
+]);
+
+const ITERATOR_MEMBER = `${INDENT}[Symbol.iterator](): IterableIterator<[string, string]>;`;
+
 /** The interface of the object at `path`, with one member per name under it. */
 function interfaceOf(path: readonly string[], node: ApiNode, printing: Printing): string {
     const members = [...node.children].map(([step, child]) =>
         memberOf(path, step, child, printing),
     );
 
-    return `interface ${interfaceName(path)} {\n${members.join('\n')}\n}`;
+    const walked = WALKED_OBJECTS.has(path.join('.')) ? [ITERATOR_MEMBER] : [];
+
+    return `interface ${interfaceName(path)} {\n${[...members, ...walked].join('\n')}\n}`;
 }
 
 /** The interfaces of every object under `node`, at any depth, its own left out. */
@@ -137,6 +143,7 @@ const ASSERTION_MEMBER: Record<
     (word: AssertionWord, type: string) => string
 > = {
     chain: ({ name }, type) => `readonly ${name}: ${type};`,
+    modifier: ({ name }, type) => `readonly ${name}: ${type};`,
     flag: ({ name }, type) => `readonly ${name}: ${type};`,
     verb: ({ name, signature = '' }) => `${name}${signature};`,
     measure: ({ name, signature = '' }) => `readonly ${name}: ${signature};`,
@@ -159,18 +166,6 @@ function assertionInterfaceOf(
     return `interface ${type} {\n${members.join('\n')}\n}`;
 }
 
-const SEARCH_PARAMS_MEMBERS = `    append(name: string, value: unknown): void;
-    delete(name: string, value?: unknown): void;
-    get(name: string): string | null;
-    getAll(name: string): string[];
-    has(name: string, value?: unknown): boolean;
-    set(name: string, value: unknown): void;
-    toString(): string;
-    entries(): IterableIterator<[string, string]>;
-    keys(): IterableIterator<string>;
-    values(): IterableIterator<string>;
-    [Symbol.iterator](): IterableIterator<[string, string]>;`;
-
 /** A name of JavaScript the guest gives: an object, a function or a class. */
 function standardOf(step: string, node: ApiNode, describe: DescribeApi): string[] {
     const { entry } = node;
@@ -187,11 +182,11 @@ function standardOf(step: string, node: ApiNode, describe: DescribeApi): string[
 
     const doc = docOf(describe, entry.docKey, entry.parameters, '');
 
-    if (entry.signature.startsWith('new ')) {
+    if (entry.members !== undefined) {
         const constructor = entry.signature.slice('new '.length).replace(/\): \w+$/, ')');
 
         return [
-            `declare class ${step} {\n${docOf(describe, entry.docKey, entry.parameters, INDENT)}${INDENT}constructor${constructor};\n${SEARCH_PARAMS_MEMBERS}\n}`,
+            `declare class ${step} {\n${docOf(describe, entry.docKey, entry.parameters, INDENT)}${INDENT}constructor${constructor};\n${entry.members}\n}`,
         ];
     }
 
@@ -213,8 +208,8 @@ export function scriptTypesOf(
     context: ScriptContext,
 ): string {
     const { members, requestWrites } = API_BY_EVENT[event];
-    const standard = treeOf(SCRIPT_API.filter(({ owner }) => isStandardName(owner)));
-    const everyMember = treeOf(SCRIPT_API.filter(({ owner }) => !isStandardName(owner)));
+    const standard = treeOf(SCRIPT_API.filter(({ scope }) => scope === 'global'));
+    const everyMember = treeOf(SCRIPT_API.filter(({ scope }) => scope === 'mandor'));
     const shown = new Map(
         [...everyMember.children].filter(([step]) => members.some((member) => member === step)),
     );
@@ -231,6 +226,7 @@ export function scriptTypesOf(
 
     return [
         ...[...standard.children].flatMap(([step, node]) => standardOf(step, node, describe)),
+        ...VALUE_TYPES,
         assertionInterfaceOf('Assertion', ASSERTION_API, describe),
         assertionInterfaceOf('ResponseAssertion', RESPONSE_ASSERTION_API, describe),
         `type MandorSample = ${sampleTypeOf(context.sample)};`,

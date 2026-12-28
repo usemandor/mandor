@@ -1,11 +1,13 @@
 import { ItemBody, ItemKind, ItemMark } from '@mandor/collections';
 import type { IconComponent } from '@mandor/icons';
+import type { ConnectionTransport } from '@mandor/schema';
 import { useFailureToast } from '@mandor/shell';
 import { Card } from '@mandor/ui';
 
 import type { MessageKind } from '../../composer/composed-kind.js';
 import { openEventInComposer } from '../../events/open-event-in-composer.js';
 import { SocketIoGlyph, WebSocketGlyph } from './components/mark/MessageGlyphs.js';
+import { MessageMark } from './components/mark/MessageMark.js';
 import { MessageSheet } from './components/sheet/MessageSheet.js';
 import { messagesStore } from './messages-store.js';
 
@@ -21,28 +23,36 @@ export function MessageItemKinds() {
                 glyph={WebSocketGlyph}
                 kind="message"
                 newLabel="messages:newMessage"
+                transport="websocket"
             />
             <MessageKindDeclaration
                 glyph={SocketIoGlyph}
                 kind="socketio"
                 newLabel="messages:newSocketIoMessage"
+                transport="socketio"
             />
         </>
     );
 }
 
 type MessageKindDeclarationProps = {
-    /** What its row, its tab and the entry that makes one wear. */
+    /** What the entry that makes one wears, and its row and its tab unless it comes in. */
     glyph: IconComponent;
     kind: MessageKind;
     newLabel: string;
+    transport: ConnectionTransport;
 };
 
 /**
  * Choosing a message mounts it on an open connection that sends its kind, and only when none
  * takes it does it fall through to a tab of its own.
  */
-function MessageKindDeclaration({ glyph: Glyph, kind, newLabel }: MessageKindDeclarationProps) {
+function MessageKindDeclaration({
+    glyph: Glyph,
+    kind,
+    newLabel,
+    transport,
+}: MessageKindDeclarationProps) {
     const notifyFailure = useFailureToast();
 
     return (
@@ -61,7 +71,9 @@ function MessageKindDeclaration({ glyph: Glyph, kind, newLabel }: MessageKindDec
                 </Card>
             </ItemBody>
             <ItemMark>
-                <Glyph size="sm" />
+                <MessageMark transport={transport}>
+                    <Glyph size="md" />
+                </MessageMark>
             </ItemMark>
         </ItemKind>
     );

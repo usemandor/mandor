@@ -16,6 +16,7 @@ describe('the limits that can stop somebody', () => {
         expect(Object.fromEntries(LIMIT_PREFERENCES.map(({ key }) => [key, values[key]]))).toEqual({
             'activity.maxMb': '2',
             'history.maxBodyMb': '1024',
+            'limits.compareMb': '2',
             'limits.formatMb': '5',
             'limits.hexMb': '1',
             'limits.importBatchMb': '1024',

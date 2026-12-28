@@ -1,23 +1,25 @@
 import { createHash } from 'node:crypto';
 
-/** root → repo path → what is noted of it, or `null` when the path is not there. */
-type Notes = Map<string, Map<string, string | null>>;
+import { keptOf, type KeptText, textOfKept } from './kept-text.js';
+
+/** root → repo path → what is noted of it. */
+type Notes<T> = Map<string, Map<string, T>>;
 
 /** What the window read or wrote: the base its next write is merged from. */
-const inWindow: Notes = new Map();
+const inWindow: Notes<KeptText> = new Map();
 
 /**
  * What main last left on disk or handed out, as a mark of its text: the watcher says nothing of
  * it, and main keeps no copy of every file an origin brings.
  */
-const onDisk: Notes = new Map();
+const onDisk: Notes<string | null> = new Map();
 
 function markOf(text: string | null): string | null {
     return text === null ? null : createHash('sha256').update(text).digest('base64');
 }
 
-function textsOf(notes: Notes, root: string): Map<string, string | null> {
-    const texts = notes.get(root) ?? new Map<string, string | null>();
+function textsOf<T>(notes: Notes<T>, root: string): Map<string, T> {
+    const texts = notes.get(root) ?? new Map<string, T>();
 
     notes.set(root, texts);
 
@@ -31,7 +33,7 @@ function textsOf(notes: Notes, root: string): Map<string, string | null> {
  * version it edited, and it does not have to.
  */
 export function rememberText(root: string, path: string, text: string | null): void {
-    textsOf(inWindow, root).set(path, text);
+    textsOf(inWindow, root).set(path, keptOf(text));
     rememberLeft(root, path, text);
 }
 
@@ -49,7 +51,9 @@ export function rememberLeft(root: string, path: string, text: string | null): v
  * and `undefined` when it never heard of it — the one case where nothing can have been missed.
  */
 export function windowText(root: string, path: string): string | null | undefined {
-    return inWindow.get(root)?.get(path);
+    const kept = inWindow.get(root)?.get(path);
+
+    return kept === undefined ? undefined : textOfKept(kept);
 }
 
 /**
@@ -101,14 +105,19 @@ export function rememberGone(root: string, paths: readonly string[]): void {
     }
 }
 
-/** What the window believes of every file at or under `places`. */
-export function windowTextsUnder(
+/** What the window believes of every file at or under `places`, each text made as it is asked. */
+export function* windowTextsUnder(
     root: string,
     places: readonly string[],
-): [string, string | null][] {
+): Generator<[string, string | null]> {
     const at = new Set(places);
+    const held = [...textsOf(inWindow, root)].filter(
+        ([path]) => at.has(path) || liesUnder(path, at),
+    );
 
-    return [...textsOf(inWindow, root)].filter(([path]) => at.has(path) || liesUnder(path, at));
+    for (const [path, kept] of held) {
+        yield [path, textOfKept(kept)];
+    }
 }
 
 /** Whether a folder above `path` is one of `folders`. */

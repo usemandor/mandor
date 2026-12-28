@@ -3,7 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { urlOf } from '../../../src/postman/import/map-url.js';
 
 describe('urlOf', () => {
-    it('splits the query and the hash off, and turns :id into {id} with its value', () => {
+    it('reads each of the params a segment writes, as a send fills them', () => {
+        const { parameters } = urlOf({ raw: 'http://h/m/:a,:b.json' });
+
+        expect(parameters.map(({ name }) => name)).toEqual(['a', 'b']);
+    });
+
+    it('splits the query and the hash off, and keeps :id as written, with its value', () => {
         const parts = urlOf({
             raw: '{{base}}/users/:id?verbose=true#top',
             query: [{ key: 'verbose', value: 'true' }],
@@ -11,7 +17,7 @@ describe('urlOf', () => {
         });
 
         expect(parts).toEqual({
-            url: '{{base}}/users/{id}',
+            url: '{{base}}/users/:id',
             hash: 'top',
             parameters: [
                 { name: 'id', in: 'path', required: true, enabled: true, value: '7' },
@@ -59,7 +65,7 @@ describe('urlOf', () => {
             path: ['v1', ':id'],
         });
 
-        expect(parts.url).toBe('https://api.example.com:8443/v1/{id}');
+        expect(parts.url).toBe('https://api.example.com:8443/v1/:id');
         expect(parts.parameters).toEqual([
             { name: 'id', in: 'path', required: true, enabled: true, value: '' },
         ]);
@@ -79,11 +85,11 @@ describe('urlOf', () => {
     it('asks for a path variable once, however many times the path names it', () => {
         const parts = urlOf({ raw: 'h/:a/x/:a' });
 
-        expect(parts.url).toBe('h/{a}/x/{a}');
+        expect(parts.url).toBe('h/:a/x/:a');
         expect(parts.parameters).toHaveLength(1);
     });
 
-    it('keeps a disabled query row, and leaves out one with no key', () => {
+    it('keeps a disabled query row, and leaves out one with neither name nor value', () => {
         const parts = urlOf({
             raw: 'h?a=1',
             query: [
@@ -95,7 +101,8 @@ describe('urlOf', () => {
         });
 
         expect(parts.parameters).toEqual([
-            { name: 'a', in: 'query', required: false, enabled: false, value: '' },
+            { name: 'a', in: 'query', required: false, enabled: false, value: '', bare: true },
+            { name: '', in: 'query', required: false, enabled: true, value: 'x' },
         ]);
     });
 
@@ -115,5 +122,17 @@ describe('urlOf', () => {
 
     it('answers an empty address for no url at all', () => {
         expect(urlOf(undefined)).toEqual({ url: '', parameters: [] });
+    });
+});
+
+describe('a segment the document names a variable after', () => {
+    it.each([
+        ['{{base}}/:file.json', 'file.json', '{{base}}/:file_json', 'file_json'],
+        ['{{base}}/:user.id/x', 'user.id', '{{base}}/:user_id/x', 'user_id'],
+        ['{{base}}/:1', '1', '{{base}}/:_1', '_1'],
+    ])('is that variable whole in %s, and sends its value', (raw, key, url, name) => {
+        const parts = urlOf({ raw, variable: [{ key, value: 'z' }] });
+
+        expect(parts).toMatchObject({ url, parameters: [{ name, value: 'z' }] });
     });
 });

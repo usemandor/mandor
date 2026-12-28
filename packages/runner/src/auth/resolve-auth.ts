@@ -33,6 +33,8 @@ export type ResolvedAuth = {
     carriesSecret: boolean;
     /** The secret names left as `{{name}}`, when it resolved with secrets off. */
     withheld?: string[];
+    /** The names nothing gave a value, each with the field that wrote it; absent when none. */
+    missing?: { name: string; field: string }[];
 };
 
 export type ResolveAuthInput = {
@@ -113,13 +115,14 @@ export async function resolveAuth(input: ResolveAuthInput): Promise<ResolvedAuth
 
     const fetched = token !== undefined && token !== REDACTED;
 
-    const { withheld } = resolved;
+    const { withheld, missing } = resolved;
 
     return {
         parts,
         from: effective.from,
         carriesSecret: usedSecret || fetched,
         ...(withheld === undefined ? {} : { withheld }),
+        ...(missing.length === 0 ? {} : { missing }),
     };
 }
 

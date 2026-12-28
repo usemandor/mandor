@@ -1,5 +1,5 @@
 {
-    "heading": "Docs",
+    "heading": "Documents",
     "linkInvalid": "That link does not name anything Mandor can open.",
     "linkMissing": "Mandor found nothing at that link.",
     "linkOtherRepo": "That link belongs to another of your origins, so it was left alone.",
@@ -13,6 +13,7 @@
     "deleteCancel": "Cancel",
     "deleteConfirm": "Delete",
     "rename": "Rename",
+    "copyMark": "Another document uses the same file name",
     "renameField": "New name",
     "rowOptions": "Row options",
     "splitHandle": "Editor width",
@@ -44,5 +45,13 @@
     "diagramDrawing": "Drawing the diagram…",
     "diagramFailed": "The diagram could not be drawn:",
     "diagramStale": "The diagram has an error; the last good version is shown:",
-    "folderDescription": "Folder description"
+    "folderDescription": "Folder description",
+    "newFolder": "New folder",
+    "deleteFolderTitle": "Delete the folder",
+    "deleteEmptyFolderBody": "\"{{name}}\" leaves the workspace. It holds no docs.",
+    "deleteFolderBody_one": "\"{{name}}\" and the {{count, number}} doc inside it leave the workspace. Tabs looking at it stay open, pointing at nothing.",
+    "deleteFolderBody_other": "\"{{name}}\" and the {{count, number}} docs inside it leave the workspace. Tabs looking at them stay open, pointing at nothing.",
+    "deleteManyTitle": "Delete from the documents",
+    "deleteManyBody_one": "{{count, number}} entry and everything inside it leaves the workspace. Tabs looking at it stay open, pointing at nothing.",
+    "deleteManyBody_other": "{{count, number}} entries and everything inside them leave the workspace. Tabs looking at them stay open, pointing at nothing."
 }

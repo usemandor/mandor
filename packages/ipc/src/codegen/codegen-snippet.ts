@@ -13,9 +13,16 @@ export const codegenSnippetRequestSchema = requestSendRequestSchema
     .extend({ target: snippetTargetSchema })
     .strict();
 
-/** `leftOutFile` is the file of a binary body, which the snippet does not read. */
+/**
+ * What the code does not carry: `leftOutFile` is the file of a binary body, which the snippet does
+ * not read; `leftOutAuth` is an auth only the send can apply, so no written header holds it.
+ */
 const codegenSnippetSchema = z
-    .object({ code: z.string(), leftOutFile: z.string().nullable() })
+    .object({
+        code: z.string(),
+        leftOutFile: z.string().nullable(),
+        leftOutAuth: z.enum(['digest', 'awsv4']).nullable(),
+    })
     .strict();
 
 export const codegenSnippetResultSchema = resultSchema(codegenSnippetSchema);

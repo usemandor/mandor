@@ -8,11 +8,11 @@ import {
     listOrNone,
     ownScriptsOf,
     variablesOf,
+    withDynamicFields,
 } from '@mandor/interop-core';
 import type { AuthConfig, RequestScripts, Variable } from '@mandor/schema';
 
 import { authAt } from './auth-at.js';
-import { withDynamicFields } from './dynamic-variables.js';
 
 /** The root of a collection or one of its folders, as the intermediate document says it. */
 export type DocumentLevel = {

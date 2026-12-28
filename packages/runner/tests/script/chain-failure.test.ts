@@ -10,6 +10,12 @@ describe('the failure a chain of scripts ends with', () => {
         ['a level alone', { level: 'folder' }, 'folder: boom'],
         ['a name alone', { name: 'Orders' }, 'Orders: boom'],
         ['no script at all', {}, 'boom'],
+        [
+            'the line it stopped at',
+            { level: 'request', name: 'Echo', line: 3 },
+            'request Echo, line 3: boom',
+        ],
+        ['a line with no name', { line: 3 }, 'line 3: boom'],
     ])(
         'names the script that ended the chain, as far as it is known: %s',
         (_known, where, message) => {

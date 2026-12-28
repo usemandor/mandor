@@ -1,5 +1,7 @@
 import type { RequestLine } from '@mandor/schema';
 
+import { readableColonPath } from './readable-path-names.js';
+
 /**
  * One path parameter a document declares: its name and the value it keeps apart, and what it
  * says of itself when the format has a place for it: a note, and whether it is switched off.
@@ -10,12 +12,6 @@ export type PathParamRow = {
     description?: string | undefined;
     disabled?: boolean | undefined;
 };
-
-export type PathParams = { url: string; lines: RequestLine[] };
-
-function escaped(name: string): string {
-    return name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
 
 function lineOf(row: PathParamRow): RequestLine {
     return {
@@ -29,23 +25,28 @@ function lineOf(row: PathParamRow): RequestLine {
 }
 
 /**
- * Insomnia and Bruno write a path parameter `:name` in the url and keep its value apart; Mandor
- * writes `{name}` and keeps the value in `pathParams`. Only the names the request declares are
- * rewritten: a `:` anywhere else in a url is a port or part of the text.
+ * The path parameters Insomnia and Bruno keep apart from the url, which writes them `:name` as
+ * Mandor does, as the rows of a request. One with no name is no row.
  */
-export function pathParamsOf(url: string, rows: readonly PathParamRow[]): PathParams {
-    const named = rows.filter((row) => row.name !== '');
-    const rewritten = named.reduce(
-        (text, row) =>
-            text.replace(
-                new RegExp(`(^|/):${escaped(row.name)}(?=[/?#]|$)`, 'g'),
-                (_, lead: string) => `${lead}{${row.name}}`,
-            ),
+export function pathParamsOf(rows: readonly PathParamRow[]): RequestLine[] {
+    return rows.filter((row) => row.name !== '').map(lineOf);
+}
+
+/**
+ * Those rows beside their url, a segment a row is named after whole made one Mandor reads, in the
+ * url and in the row at once.
+ */
+export function readablePathParams(
+    url: string,
+    rows: readonly PathParamRow[],
+): { url: string; pathParams: RequestLine[] } {
+    const readable = readableColonPath(
         url,
+        rows.map(({ name }) => name),
     );
 
     return {
-        url: rewritten,
-        lines: named.map(lineOf),
+        url: readable.url,
+        pathParams: pathParamsOf(rows.map((row) => ({ ...row, name: readable.named(row.name) }))),
     };
 }

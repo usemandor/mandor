@@ -1,6 +1,7 @@
 import {
     CHANNELS,
     emptyResultSchema,
+    originActiveResultSchema,
     originAddResultSchema,
     originCheckResultSchema,
     originListResultSchema,
@@ -21,6 +22,7 @@ import { subscribe } from '../subscribe.js';
  */
 export function createOriginBridge(call: BridgeCall, ipc: BridgeIpc): CoreBridge['origin'] {
     return {
+        active: () => call(CHANNELS.originActive, originActiveResultSchema),
         add: (input) => call(CHANNELS.originAdd, originAddResultSchema, input),
         check: (input) => call(CHANNELS.originCheck, originCheckResultSchema, input),
         empty: (input) => call(CHANNELS.originEmpty, emptyResultSchema, input),

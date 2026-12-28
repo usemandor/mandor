@@ -1,30 +1,31 @@
+import type { DocNode } from '@mandor/schema';
 import { bridge } from '@mandor/shell';
 
-import { docsStore } from '../docs-store.js';
-
-import { loadDocs } from './load-docs.js';
+import { writeDocsAhead } from './doc-list.js';
 
 /**
- * Gives one doc another title. The file stays where it is, so its tabs do not move and nothing
- * closes: they read the new title off the list the moment it lands.
+ * Gives a doc or a folder another name, on screen at once. Nothing moves on disk, so tabs do not
+ * move and nothing closes: they read the new title off the tree. A name disk refuses goes back to
+ * the one it was, and the notice keeps what was typed.
  *
- * A title that did not change is not sent: the same word again is nothing to do, and asking main
- * to do it would only write the file for no reason.
+ * A name that did not change is not sent: the same word again is nothing to do.
  */
-export async function renameDoc(workspaceId: string, name: string, title: string): Promise<void> {
-    const current = docsStore.getState().docs.find((doc) => doc.name === name);
-
-    if (current?.title === title) {
+export async function renameDocLine(
+    workspaceId: string,
+    node: DocNode,
+    title: string,
+): Promise<void> {
+    if (node.title === title) {
         return;
     }
 
-    const result = await bridge.doc.rename({ workspaceId, name, title });
-
-    if (!result.ok) {
-        docsStore.getState().setError(result.error.code);
-
-        return;
-    }
-
-    await loadDocs(workspaceId);
+    await writeDocsAhead(workspaceId, [
+        {
+            change: { kind: 'rename', path: node.path, name: title },
+            write: () =>
+                'name' in node
+                    ? bridge.doc.rename({ workspaceId, name: node.name, title })
+                    : bridge.doc.renameFolder({ workspaceId, folder: node.path, name: title }),
+        },
+    ]);
 }

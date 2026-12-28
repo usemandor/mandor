@@ -1,5 +1,6 @@
-import { success } from '@mandor/ipc';
+import { success, type Empty, type Result } from '@mandor/ipc';
 import type { FakeBridge } from '@mandor/ipc/testing';
+import type { Connection } from '@mandor/schema';
 import { bridge, shellStore } from '@mandor/shell';
 import { act, cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -13,6 +14,8 @@ import {
     scheduleConnectionWrite,
     settlePendingConnectionWrites,
 } from '../../../../src/renderer/features/connections/lib/pending-connection-write.js';
+import { createConnection } from '../../../../src/renderer/features/connections/lib/create-connection.js';
+import { deleteConnection } from '../../../../src/renderer/features/connections/lib/delete-connection.js';
 import { reloadConnections } from '../../../../src/renderer/features/connections/lib/reload-connections.js';
 
 import { AppProviders } from '../../support/app-providers.js';
@@ -122,6 +125,25 @@ describe('reading the connections again because their files changed on disk', ()
         await reread;
 
         expect(connectionsStore.getState().connections).toEqual([born, ECHO]);
+    });
+
+    it('keeps one still on its way, and leaves out one still on its way out', async () => {
+        const born = fakeConnection('born', 'Born');
+        const made = Promise.withResolvers<Result<Connection>>();
+        const gone = Promise.withResolvers<Result<Empty>>();
+
+        vi.spyOn(asyncBridge.connection, 'create').mockReturnValue(made.promise);
+        vi.spyOn(asyncBridge.connection, 'delete').mockReturnValue(gone.promise);
+        connectionsStore.getState().setConnections([ECHO]);
+        const creating = createConnection(SCOPE, born, vi.fn());
+        const deleting = deleteConnection(SCOPE, ECHO.id);
+
+        await reloadConnections(SCOPE);
+
+        expect(connectionsStore.getState().connections).toEqual([born]);
+        made.resolve(success(born));
+        gone.resolve(success({}));
+        await Promise.all([creating, deleting]);
     });
 
     it('keeps what is live as it was', async () => {

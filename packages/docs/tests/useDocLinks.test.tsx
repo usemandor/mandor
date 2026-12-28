@@ -7,6 +7,7 @@ import { docsStore } from '../src/docs-store.js';
 import { useDocLinks } from '../src/hooks/useDocLinks.js';
 
 import { AppProviders } from './support/app-providers.js';
+import { docNode } from './support/doc-tree.js';
 
 beforeEach(() => {
     vi.restoreAllMocks();
@@ -15,10 +16,7 @@ beforeEach(() => {
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
     vi.spyOn(bridge.doc, 'list').mockResolvedValue(
-        success([
-            { name: 'readme.md', title: 'readme' },
-            { name: 'd1a2.md', title: 'Guía de inicio' },
-        ]),
+        success([docNode('readme.md', 'readme'), docNode('d1a2.md', 'Guía de inicio')]),
     );
 });
 

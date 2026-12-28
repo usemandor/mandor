@@ -57,7 +57,8 @@ async function expectEvent(page: Page, name: string): Promise<void> {
  * run's environment names, which is what makes the written file readable by the test.
  */
 async function exportCollection(page: Page, name: string, exportsDir: string): Promise<string> {
-    const collection = page.getByRole('treeitem', { level: 1 }).first();
+    const collections = page.locator('[data-part="collection-tree"]');
+    const collection = collections.getByRole('treeitem', { level: 1 }).first();
 
     await collection.getByRole('button', { name: 'Row options' }).click();
     await page.getByRole('menuitem', { name: 'Export…' }).click();
@@ -91,13 +92,17 @@ async function bringDocumentBack(page: Page, from: string, text: string): Promis
     await expectEvent(page, 'avisos/salientes');
 }
 
-/** What the written file has to say: the format, the addresses, and the arrow that comes back. */
+/**
+ * What the written file has to say: the format, the addresses, and both arrows. What the server
+ * sends came in marked as incoming, so it leaves as a `send` of the server again.
+ */
 function expectDocumentCarries(text: string): void {
     expect(text).toContain('asyncapi: 3.0.0');
     expect(text).toContain('address: recibos/salientes');
     expect(text).toContain('address: avisos/salientes');
     expect(text).toContain('action: receive');
-    expect(text).not.toContain('action: send');
+    expect(text).toContain('address: pedidos/entrantes');
+    expect(text).toContain('action: send');
 }
 
 test('a document the workspace holds comes back with nothing lost', async () => {

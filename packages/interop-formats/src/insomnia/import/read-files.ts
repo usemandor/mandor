@@ -1,5 +1,6 @@
 import {
     FormatInputError,
+    maskNumbers,
     nameOr,
     namedApart,
     withoutByteOrderMark,
@@ -12,8 +13,15 @@ import { collectionResourcesOf } from './collection-resources.js';
 import { connectionResourcesOf } from './connection-resources.js';
 import { workspaceResourcesOf } from './environment-resources.js';
 
+/** What one file says, the digits of its long numbers back. */
+function documentsOf(file: InteropFile) {
+    const mask = maskNumbers(withoutByteOrderMark(file).text);
+
+    return mask.restore(parseInsomniaDocument(mask.text));
+}
+
 function readInsomnia(files: readonly InteropFile[]): InteropRead {
-    const parsed = files.flatMap((file) => parseInsomniaDocument(withoutByteOrderMark(file).text));
+    const parsed = files.flatMap(documentsOf);
     const [first] = parsed;
 
     if (first === undefined) {

@@ -100,9 +100,8 @@ describe('the kind of tab of a folder', () => {
         openFolderTab('events', 'pedidos/altas', 'variables');
 
         expect(selectTabs(shellStore.getState()).map((tab) => tab.resource)).toEqual([ALTAS]);
-        expect(
-            collectionStore.getState().folderSections[folderTabId('events', 'pedidos/altas')],
-        ).toBe('variables');
+        // By what the tab shows, which is what the session saves.
+        expect(shellStore.getState().sections[ALTAS]).toBe('variables');
     });
 });
 
@@ -115,6 +114,7 @@ describe('the tab of a folder', () => {
         fireEvent.mouseDown(screen.getByRole('tab', { name: 'Variables' }));
 
         expect(screen.getByText('the variables')).toBeVisible();
+        expect(shellStore.getState().sections[ALTAS]).toBe('variables');
     });
 
     it('stays open and says so once its group is gone', () => {

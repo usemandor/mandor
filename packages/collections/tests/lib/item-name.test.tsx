@@ -44,9 +44,9 @@ describe('the name an item goes by', () => {
     });
 
     it('is nobody for a resource that is not an item', () => {
-        expect(
-            nameOnTree(treeNamed('Entrar'), formatResourceUri({ name: 'settings', scope: 'app' })),
-        ).toBeNull();
+        const tree = { nodes: treeNamed('Entrar'), read: [], pending: [] };
+
+        expect(nameOnTree(tree, formatResourceUri({ name: 'settings', scope: 'app' }))).toBeNull();
     });
 
     it('follows a rename while a view is looking', () => {

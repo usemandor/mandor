@@ -3,6 +3,7 @@ import {
     importPlan,
     leaveOutUnstored,
     resourcesInScope,
+    scriptsBrought,
     sourceKey,
     withNamesApart,
     type ArrivingCollection,
@@ -18,7 +19,6 @@ import type { ImportDoor, ImportRow } from '@mandor/ipc';
 import { newId } from '@mandor/schema';
 import type { ImportKeeps } from '@mandor/store-fs';
 
-import { scriptsBrought } from './scripts-brought.js';
 import type { Standing, Standings } from './standings.js';
 
 /** How many distinct notes a row keeps: past these it says no more. */

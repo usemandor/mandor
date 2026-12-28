@@ -35,6 +35,13 @@ describe('why a frame did not meet its schema', () => {
         expect(result.current).toBe('No cumple su schema');
     });
 
+    it('says a frame left unchecked, which is not to say it met its schema', () => {
+        const entry = messageEntryOf({ direction: 'out', schemaUnchecked: true }, 'reason-blind');
+        const { result } = renderHook(() => useUnmetReason(entry), { wrapper: Wrapper });
+
+        expect(result.current).toBe('Sin revisar contra su schema');
+    });
+
     it('says nothing of a frame that owes nothing', () => {
         const entry = messageEntryOf({ direction: 'out' }, 'reason-none');
         const { result } = renderHook(() => useUnmetReason(entry), { wrapper: Wrapper });

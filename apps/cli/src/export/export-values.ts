@@ -35,11 +35,15 @@ export function exportValues(
 
     const [named] = envs;
     const asked = data.environments.find(({ id, name }) => id === named || name === named);
+    const serving = data.environments.filter(
+        ({ id, name }) => envs.includes(id) || envs.includes(name),
+    );
     const writer = valueWriter({
         environments: data.environments,
         environmentId:
             named === undefined ? effectiveEnvironment(null, workspace) : (asked?.id ?? null),
         globals: data.globals,
+        serving: named === undefined ? undefined : serving.map(({ id }) => id),
     });
 
     return {

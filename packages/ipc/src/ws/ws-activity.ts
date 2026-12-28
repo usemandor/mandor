@@ -49,6 +49,8 @@ export type ActivityRecord = {
     timedOut?: boolean | undefined;
     /** Whether the frame left without meeting the schema its item promised. */
     schemaUnmet?: boolean | undefined;
+    /** Whether nothing could check the frame that left against its schema. */
+    schemaUnchecked?: boolean | undefined;
     /** How long the answer took, measured from the emission it answers. */
     elapsedMs?: number | undefined;
     /**
@@ -71,11 +73,13 @@ const activityRecordSchema = z.object({
     binary: z.boolean().optional(),
     at: z.number().int().nonnegative(),
     origin: entityNameSchema.optional(),
-    event: z.string().min(1).optional(),
+    // What the server names an event is its own: nothing at all is a name too.
+    event: z.string().optional(),
     id: z.string().min(1).optional(),
     replyTo: z.string().min(1).optional(),
     timedOut: z.boolean().optional(),
     schemaUnmet: z.boolean().optional(),
+    schemaUnchecked: z.boolean().optional(),
     elapsedMs: z.number().int().nonnegative().optional(),
     args: z.number().int().nonnegative().optional(),
     lateReply: z.boolean().optional(),

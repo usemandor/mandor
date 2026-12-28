@@ -46,8 +46,8 @@ describe('the operations of an OpenAPI document', () => {
             responses: [],
             security: null,
         });
-        expect(post?.http?.security).toEqual([]);
-        expect(remove?.http?.security).toEqual(['key']);
+        expect(post?.http.security).toEqual([]);
+        expect(remove?.http.security).toEqual(['key']);
     });
 
     it('reads the `query` operation of a 3.2 document as a QUERY, with its body', () => {

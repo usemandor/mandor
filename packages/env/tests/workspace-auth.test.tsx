@@ -126,4 +126,33 @@ describe('the auth of the open workspace', () => {
             auth: { type: 'basic', username: 'ana', password: '' },
         });
     });
+
+    it('declares in the environment in force a name its auth leaves unknown', async () => {
+        const update = vi
+            .spyOn(bridge.environment, 'update')
+            .mockResolvedValue(success({ id: 'dev', name: 'dev', variables: [] }));
+
+        vi.spyOn(bridge.auth, 'read').mockResolvedValue(
+            success({ auth: { type: 'basic', username: '{{nobody}}', password: '' } }),
+        );
+        vi.spyOn(bridge.environment, 'list').mockResolvedValue(
+            success([{ id: 'dev', name: 'dev', variables: [] }]),
+        );
+        vi.spyOn(bridge.environment, 'loadActive').mockResolvedValue(success({ payments: 'dev' }));
+        render(<Page />, { wrapper: Wrapper });
+        await openFromMenu();
+
+        fireEvent.pointerOver(document.querySelector('[data-variable="nobody"]') ?? document.body);
+        await act(() => vi.advanceTimersByTimeAsync(AFTER_DEBOUNCE));
+        fireEvent.click(screen.getByRole('button', { name: 'Create it in dev' }));
+        await act(() => vi.advanceTimersByTimeAsync(AFTER_DEBOUNCE));
+
+        expect(update).toHaveBeenCalledWith({
+            workspaceId: 'payments',
+            environmentId: 'dev',
+            changes: {
+                variables: [{ name: 'nobody', value: '', enabled: true, secret: false }],
+            },
+        });
+    });
 });

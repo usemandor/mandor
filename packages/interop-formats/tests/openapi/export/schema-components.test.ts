@@ -1,7 +1,10 @@
-import { documentYamlOf, type InteropResponseExample } from '@mandor/interop-core';
+import {
+    documentYamlOf,
+    type InteropResponseExample,
+    schemaComponents,
+} from '@mandor/interop-core';
 import { describe, expect, it } from 'vitest';
 
-import { schemaComponents } from '../../../src/openapi/export/schema-components.js';
 import { irToDocument } from '../../../src/openapi/export/interop-to-document.js';
 import { documentToInterop } from '../../../src/openapi/import/document-to-interop.js';
 import { documentOf, httpOf, operationOf } from '../support/paths-document.js';

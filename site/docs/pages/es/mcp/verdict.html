@@ -45,7 +45,10 @@ description: passed, verified, failure y contract: qué significa cada campo de 
             </tr>
             <tr>
                 <td><code>error</code></td>
-                <td><code>code</code> y <code>message</code> cuando no llegó respuesta.</td>
+                <td>
+                    <code>code</code> y <code>message</code> cuando no llegó respuesta, o solo parte
+                    de ella.
+                </td>
             </tr>
             <tr>
                 <td><code>contract</code></td>
@@ -62,8 +65,17 @@ description: passed, verified, failure y contract: qué significa cada campo de 
                 <td><code>secretsWithheld</code></td>
                 <td>
                     Secretos que salieron como <code>{{nombre}}</code> en vez de su valor, porque
-                    <code>variables</code> o un script movieron el destino.
-                    <code>secretsHint</code> dice qué hacer.
+                    <code>variables</code> o un script movieron el destino, o porque nada les dio
+                    valor. <code>secretsHint</code> dice qué hacer.
+                </td>
+            </tr>
+            <tr>
+                <td><code>undefinedVariables</code></td>
+                <td>
+                    Lo que nada define y por eso salió como está escrito: un
+                    <code>{{nombre}}</code> de la URL, la query, los headers, el body o la auth, y
+                    un <code>:nombre</code> de la ruta sin valor. Solo nombres, y solo cuando hay
+                    algo que decir.
                 </td>
             </tr>
             <tr>
@@ -77,6 +89,35 @@ description: passed, verified, failure y contract: qué significa cada campo de 
             <tr>
                 <td><code>logs</code></td>
                 <td>Lo que escribieron los scripts con <code>console</code>.</td>
+            </tr>
+            <tr>
+                <td><code>serverMs</code></td>
+                <td>
+                    El tiempo del intercambio con el servidor, solo; <code>durationMs</code> cuenta
+                    también los scripts.
+                </td>
+            </tr>
+            <tr>
+                <td><code>redirects</code></td>
+                <td>
+                    Solo si hubo redirecciones: cada salto con <code>status</code>,
+                    <code>from</code>, <code>to</code> y el <code>method</code> con el que siguió.
+                </td>
+            </tr>
+            <tr>
+                <td><code>logsOmitted</code></td>
+                <td>
+                    Líneas de la consola que quedaron fuera: pasadas 200 o 32 KB en
+                    <code>send_request</code>, y 50 o 16 KB por request en
+                    <code>run_collection</code>. La última que se ve puede venir cortada.
+                </td>
+            </tr>
+            <tr>
+                <td><code>requestsOmitted</code></td>
+                <td>
+                    Solo en <code>run_collection</code>: requests que quedaron fuera pasados 100;
+                    los fallidos se conservan primero. <code>totals</code> los cuenta todos.
+                </td>
             </tr>
         </tbody>
     </table>
@@ -126,6 +167,21 @@ description: passed, verified, failure y contract: qué significa cada campo de 
                     <code>Content-Type</code>.
                 </td>
                 <td>Lee <code>contract.differences</code>.</td>
+            </tr>
+            <tr>
+                <td><code>contract-unchecked</code></td>
+                <td>Strict, había schema y no se juzgó.</td>
+                <td>Lee <code>contract</code>. No es un aprobado.</td>
+            </tr>
+            <tr>
+                <td><code>contract-undocumented</code></td>
+                <td>Strict, un status sin ejemplo cuando otros tienen schema.</td>
+                <td>Agrega el ejemplo de ese status.</td>
+            </tr>
+            <tr>
+                <td><code>contract-sent-body</code></td>
+                <td>Strict, un 2xx a un body que <code>bodySchema</code> rechaza.</td>
+                <td>Corrige el servidor o el schema.</td>
             </tr>
         </tbody>
     </table>

@@ -3,6 +3,7 @@ import { dirname } from 'node:path';
 
 import { type CollectionNode, collectionPlace, type CollectionPlace } from '@mandor/schema';
 
+import { moveLocalGrants } from '../body-file/local-grants.js';
 import { fileExists } from '../disk/file-exists.js';
 import { renameWithRetry } from '../disk/rename-with-retry.js';
 import { fileOfLevel, holderOf, levelOf } from './collection-level.js';
@@ -60,6 +61,7 @@ export async function moveCollectionNode(
     await renameWithRetry(place(root, workspaceId, move.from), arrival);
     await redefineLevel(root, workspaceId, move);
     await moveOrders(root, workspaceId, move, { source, target });
+    await moveLocalGrants(root, workspaceId, move.from, move.to);
 }
 
 type Places = { source: CollectionPlace; target: CollectionPlace };

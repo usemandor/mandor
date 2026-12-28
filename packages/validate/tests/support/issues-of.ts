@@ -18,5 +18,11 @@ export function issuesOf(schema: unknown, value: unknown): SchemaIssue[] {
         throw new Error(`the schema of this test has to compile: ${JSON.stringify(result)}`);
     }
 
-    return validateValue(result.schema, value);
+    const issues = validateValue(result.schema, value);
+
+    if (issues === null) {
+        throw new Error('the value of this test has to be checked');
+    }
+
+    return issues;
 }

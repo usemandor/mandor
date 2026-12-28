@@ -61,7 +61,6 @@ describe('entityOfPath', () => {
         `${WS}/notes.txt`,
         `${WS}/workspace.yaml/extra`,
         `${WS}/collections`,
-        `${WS}/docs/sub/a.md`,
         `${WS}/docs/a.txt`,
         `${WS}/collections/Pedidos/crear.yaml`,
         `${WS}/collections/pedidos/crear.json`,
@@ -79,5 +78,25 @@ describe('entityOfPath', () => {
         `${WS}/__proto__/x.yaml`,
     ])('names nothing for `%s`', (path) => {
         expect(entityOfPath(path)).toBeNull();
+    });
+});
+
+describe('a file of the docs, at any depth', () => {
+    it('is the doc it is, told by its name, and a level file of a folder is of the docs too', () => {
+        const doc = { area: 'doc', workspaceId: 'w1', name: 'a.md' };
+
+        expect(entityOfPath('workspaces/w1/docs/guias/api/a.md')).toEqual(doc);
+        expect(entityOfPath('workspaces/w1/docs/docs.yaml')).toEqual({ ...doc, name: 'docs.yaml' });
+        expect(entityOfPath('workspaces/w1/docs/guias/folder.yaml')).toEqual({
+            ...doc,
+            name: 'folder.yaml',
+        });
+    });
+
+    it('is nothing when its place is not one of the docs', () => {
+        expect(entityOfPath('workspaces/w1/docs')).toBeNull();
+        expect(entityOfPath('workspaces/w1/docs/folder.yaml')).toBeNull();
+        expect(entityOfPath('workspaces/w1/docs/guias/docs.yaml')).toBeNull();
+        expect(entityOfPath('workspaces/w1/docs/Con Espacios/a.md')).toBeNull();
     });
 });

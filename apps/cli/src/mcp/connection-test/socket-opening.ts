@@ -57,7 +57,9 @@ function failureOf(error: unknown, signal: AbortSignal): OpenFailure {
     }
 
     if (error instanceof SocketOpenError) {
-        return { reason: error.reason, message: error.message, closure: error.closure };
+        const message = error.answer ?? error.message;
+
+        return { reason: error.reason, message, closure: error.closure };
     }
 
     return { reason: 'invalid', message: error instanceof Error ? error.message : String(error) };
