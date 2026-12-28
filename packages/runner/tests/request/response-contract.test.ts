@@ -199,14 +199,11 @@ describe('an answer that cannot be checked', () => {
         },
     );
 
-    /** A loop through a `$id` read against another is not seen before the checker runs into it. */
+    /** A recursive reference to itself is not seen before the checker runs into it. */
     it('says so for a schema the checker runs out of stack on', async () => {
         const schema = JSON.stringify({
-            $ref: 'https://example.com/dir/a',
-            $defs: {
-                a: { $id: 'https://example.com/dir/a', $ref: 'b' },
-                b: { $id: 'https://example.com/dir/b', $ref: 'a' },
-            },
+            $schema: 'https://json-schema.org/draft/2019-09/schema',
+            $recursiveRef: '#',
         });
         const contract = await responseContract(item([example({ schema })]), answered('{}'));
 

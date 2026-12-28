@@ -188,6 +188,9 @@ describe('a named schema that is no object', () => {
     it('is kept as written among the definitions', () => {
         const { text } = resolvedSchema('{"$ref":"Any"}', new Map([['Any', 'true']]));
 
-        expect(JSON.parse(text)).toEqual({ $ref: '#/$defs/Any', $defs: { Any: true } });
+        expect(JSON.parse(text)).toEqual({
+            $ref: 'mandor://model/Any/',
+            $defs: { Any: { $id: 'mandor://model/Any/', allOf: [true] } },
+        });
     });
 });

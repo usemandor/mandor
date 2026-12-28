@@ -1,6 +1,7 @@
 import { parse, printParseErrorCode, type ParseError } from 'jsonc-parser';
 
 import { compiledSchema, type CompiledSchema } from '../compiled-schema/compiled-schema.js';
+import { namingModels } from '../named-schemas/model-address.js';
 import { schemaPlacesOf } from '../schema-places/schema-places.js';
 import { loadedSchemaChecker, loadSchemaChecker } from '../schema-checker/schema-checker.js';
 
@@ -62,7 +63,7 @@ export function compileSchema(source: string): CompileSchemaResult {
     const node = nodeFor(checker, flagged);
 
     if (typeof node === 'string') {
-        return { ok: false, message: node };
+        return { ok: false, message: namingModels(node) };
     }
 
     const schema = compiledSchema(source, { node, places: schemaPlacesOf(flagged) });

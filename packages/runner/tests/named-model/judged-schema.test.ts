@@ -8,8 +8,8 @@ describe('a schema as it is checked', () => {
         const { text, missing } = judgedSchema('{"$ref": "Order"}', models);
 
         expect(JSON.parse(text)).toEqual({
-            $ref: '#/$defs/Order',
-            $defs: { Order: { type: 'object' } },
+            $ref: 'mandor://model/Order/',
+            $defs: { Order: { $id: 'mandor://model/Order/', type: 'object' } },
         });
         expect(missing).toBeUndefined();
     });

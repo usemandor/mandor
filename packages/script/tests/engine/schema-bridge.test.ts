@@ -7,13 +7,10 @@ import { newWasmModule, type WasmModule } from '../../src/engine/wasm-module.js'
 
 const SCHEMA = '{"type":"object","required":["id"],"properties":{"id":{"type":"number"}}}';
 
-/** A loop through a `$id` read against another is not seen before the checker runs out of stack. */
+/** A recursive reference to itself is not seen before the checker runs out of stack. */
 const NEVER_ENDS = JSON.stringify({
-    $ref: 'https://example.com/dir/a',
-    $defs: {
-        a: { $id: 'https://example.com/dir/a', $ref: 'b' },
-        b: { $id: 'https://example.com/dir/b', $ref: 'a' },
-    },
+    $schema: 'https://json-schema.org/draft/2019-09/schema',
+    $recursiveRef: '#',
 });
 
 // The checker is there before any test runs: a read before it loads is what the double answers.

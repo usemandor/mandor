@@ -1,3 +1,5 @@
+import { namingModels } from '../named-schemas/model-address.js';
+
 /**
  * The facts one refusal is worded from: what the checker reported, the part of the schema that
  * refused, and the value it refused.
@@ -71,7 +73,7 @@ function dependencyOf(refusal: Refusal): Params {
 
 /** What each rule says it asked and what it got. A rule absent here says nothing more. */
 export const PARAMS_OF_KEYWORD: Partial<Record<string, (refusal: Refusal) => Params>> = {
-    $ref: (refusal) => ({ ref: textOf(refusal.data['ref']) }),
+    $ref: (refusal) => ({ ref: namingModels(textOf(refusal.data['ref'])) }),
     additionalItems: (refusal) => ({ index: textOf(refusal.data['key']) }),
     additionalProperties: (refusal) => ({
         property: textOf(refusal.data['property'] ?? refusal.data['key']),

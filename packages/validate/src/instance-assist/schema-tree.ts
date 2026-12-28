@@ -1,6 +1,7 @@
 import { parse, type JSONPath } from 'jsonc-parser';
 
 import { nameRegex } from '../compile-schema/pattern-risk.js';
+import { resourcesOf } from '../schema-resources/schema-resources.js';
 import { isRecord } from '../validate-value/schema-issue.js';
 
 /** One schema object of a document. A boolean schema says nothing a writer could be offered. */
@@ -38,15 +39,6 @@ export function recordOf(value: unknown): SchemaObject {
     return isRecord(value) ? value : {};
 }
 
-/** One token of a JSON Pointer, as the key it names. */
-function unescaped(token: string): string {
-    try {
-        return decodeURIComponent(token).replaceAll('~1', '/').replaceAll('~0', '~');
-    } catch {
-        return token;
-    }
-}
-
 function stepInto(at: unknown, token: number | string): unknown {
     if (Array.isArray(at)) {
         const items: unknown[] = at;
@@ -62,65 +54,11 @@ export function valueAt(value: unknown, path: JSONPath): unknown {
     return path.reduce<unknown>(stepInto, value);
 }
 
-/** Every object of the document, the root first. */
-function objectsIn(value: unknown): SchemaObject[] {
-    if (Array.isArray(value)) {
-        const items: unknown[] = value;
-
-        return items.flatMap(objectsIn);
-    }
-
-    return isRecord(value) ? [value, ...Object.values(value).flatMap(objectsIn)] : [];
-}
-
-/** A URI as written, read against the `$id` of the document when it has one. */
-function absolute(uri: string, base: unknown): string {
-    return typeof base === 'string' && URL.canParse(uri, base) ? new URL(uri, base).href : uri;
-}
-
-/** The schema of the document a `$id` names, the document itself when it names none. */
-function resourceOf(root: SchemaObject, id: string): SchemaObject | undefined {
-    if (id === '') {
-        return root;
-    }
-
-    const named = absolute(id, root['$id']);
-
-    return objectsIn(root).find(
-        ({ $id }) => typeof $id === 'string' && absolute($id, root['$id']) === named,
-    );
-}
-
-/**
- * The schema a reference of the document reaches, inside it only: by pointer or by anchor, after
- * the `$id` it names if it names one.
- */
-function targetOf(root: SchemaObject, reference: unknown): SchemaObject[] {
-    if (typeof reference !== 'string') {
-        return [];
-    }
-
-    const [id = '', fragment = ''] = reference.split('#');
-    const resource = resourceOf(root, id);
-
-    if (resource === undefined) {
-        return [];
-    }
-
-    if (fragment.length === 0 || fragment.startsWith('/')) {
-        const tokens = fragment.split('/').slice(1).map(unescaped);
-
-        return objectsOf(valueAt(resource, tokens));
-    }
-
-    return objectsIn(resource).filter(
-        (each) => each['$anchor'] === fragment || each['$dynamicAnchor'] === fragment,
-    );
-}
-
-/** The schemas a schema refers to. */
+/** The schemas a schema refers to, inside its document only. */
 export function referencedBy(root: SchemaObject, schema: SchemaObject): SchemaObject[] {
-    return REFERENCES.flatMap((keyword) => targetOf(root, schema[keyword]));
+    const resources = resourcesOf(root);
+
+    return REFERENCES.flatMap((keyword) => resources.targetsOf(schema, schema[keyword]));
 }
 
 /** Every schema of every applicator, whatever the value is. */

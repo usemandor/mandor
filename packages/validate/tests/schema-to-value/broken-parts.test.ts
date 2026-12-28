@@ -8,17 +8,17 @@ beforeAll(async () => {
 });
 
 describe('a sample of a schema with a part nothing can judge', () => {
-    /** A loop through two `$id`s overflows the checker, which then says nothing of the value. */
+    /** A recursive reference to itself overflows the checker, which then says nothing of the value. */
     it('keeps what was drawn of a schema the checker fails on', () => {
         const loop = JSON.stringify({
-            $ref: 'https://example.com/dir/a',
-            $defs: {
-                a: { $id: 'https://example.com/dir/a', $ref: 'b' },
-                b: { $id: 'https://example.com/dir/b', $ref: 'a' },
-            },
+            $schema: 'https://json-schema.org/draft/2019-09/schema',
+            type: 'object',
+            required: ['a'],
+            properties: { a: { const: 1 } },
+            not: { $recursiveRef: '#' },
         });
 
-        expect(schemaToValue(loop, { seed: 1 })).toBe('{}');
+        expect(JSON.parse(schemaToValue(loop, { seed: 1 }))).toEqual({ a: 1 });
     });
 
     it.each(['true', '5', '"text"', '[1]'])(

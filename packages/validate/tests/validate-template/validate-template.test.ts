@@ -126,11 +126,8 @@ describe('a payload nested past what a document is read at', () => {
 describe('a schema the checker fails on', () => {
     it('marks nothing, since nothing was seen', () => {
         const loop = JSON.stringify({
-            $ref: 'https://example.com/dir/a',
-            $defs: {
-                a: { $id: 'https://example.com/dir/a', $ref: 'b' },
-                b: { $id: 'https://example.com/dir/b', $ref: 'a' },
-            },
+            $schema: 'https://json-schema.org/draft/2019-09/schema',
+            $recursiveRef: '#',
         });
 
         expect(validateTemplateText(loop, '{}')).toEqual([]);
