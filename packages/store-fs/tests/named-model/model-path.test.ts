@@ -4,10 +4,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import {
     folderOfModel,
+    modelFile,
     modelLevelFile,
     modelPlaces,
     modelRepoPath,
 } from '../../src/named-model/model-path.js';
+import { readModelAt } from '../../src/named-model/read-model.js';
 import { modelTextWith } from '../../src/named-model/write-model.js';
 import { modelsWorkspace } from './models-workspace.js';
 
@@ -30,6 +32,12 @@ describe('where the files of the models are', () => {
             join(root, 'workspaces', 'w1', 'models', 'models.yaml'),
         );
         expect(modelPlaces(root, 'w1', 'sales')).toEqual(['workspaces/w1/models/sales']);
+        expect(modelFile(root, 'w1', 'Order')).toBe(
+            join(root, 'workspaces', 'w1', 'models', 'sales', 'Order.model.yaml'),
+        );
+        await expect(readModelAt(root, 'w1', 'sales/Order.model.yaml')).resolves.toBe(
+            'schema: ""\n',
+        );
     });
 });
 

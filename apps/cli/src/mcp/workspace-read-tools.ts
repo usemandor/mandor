@@ -23,13 +23,14 @@ import { z } from 'zod';
 import { APP_OF_KIND } from '../repos/app-names.js';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { unreadableField, unreadableFiles } from '../repos/unreadable-files.js';
-import { listedDocs } from './doc-listing.js';
 import { toolArguments } from './input-schema.js';
+import { listedLines } from './line-listing.js';
 import { type McpContext, servedWorkspaces } from './mcp-context.js';
 import { nodeIdOf } from './node-place.js';
 import { findWorkspace } from './served-workspace.js';
 import { offers } from './app-tools.js';
 import { jsonResult } from './tool-result.js';
+import { DOC_LINES } from './tree-lines.js';
 import { assertApp } from './workspace-app.js';
 import { TOOL_HINTS } from './tool-hints.js';
 
@@ -113,7 +114,7 @@ async function connections(context: McpContext, written: string): Promise<CallTo
 }
 
 async function docs(context: McpContext, written: string): Promise<CallToolResult> {
-    return jsonResult(await listedDocs(await findWorkspace(context, written)));
+    return jsonResult(await listedLines(await findWorkspace(context, written), DOC_LINES));
 }
 
 async function doc(context: McpContext, written: string, name: string): Promise<CallToolResult> {

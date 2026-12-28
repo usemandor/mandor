@@ -1,6 +1,6 @@
 /**
  * The folders of the docs and their order as an agent sets them, with the tools that set them for
- * collections: doc-node, doc-node-id, doc-listing, doc-folder-tools and move-docs.
+ * collections: line-id, line-listing, line-folder-tools and move-lines.
  */
 import { execFileSync } from 'node:child_process';
 import { copyFile, mkdir, writeFile } from 'node:fs/promises';

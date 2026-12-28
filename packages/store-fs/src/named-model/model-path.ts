@@ -9,9 +9,14 @@ import {
 } from '../tree/tree-path.js';
 import { modelsSpace } from './models-space.js';
 
+/** The file of a model, in whichever folder holds it. */
+export function modelFile(root: string, workspaceId: string, name: string): string {
+    return treeFile(modelsSpace(root, workspaceId), modelFileName(name));
+}
+
 /** The file of a model, as the history spells it: from the repo, with forward slashes. */
 export function modelRepoPath(root: string, workspaceId: string, name: string): string {
-    return posixRelative(root, treeFile(modelsSpace(root, workspaceId), modelFileName(name)));
+    return posixRelative(root, modelFile(root, workspaceId, name));
 }
 
 /** The folder that holds a model now, by the ids of its path; empty is the top. */

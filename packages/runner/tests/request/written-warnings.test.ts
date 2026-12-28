@@ -6,7 +6,11 @@ import { GRAPHQL_REQUEST_ITEM_KIND } from '@mandor/schema';
 import { writeSavedGraphqlSchema } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { writtenWarnings } from '../../src/request/written-warnings.js';
+import {
+    modelsCalledBy,
+    writtenSchemaWarnings,
+    writtenWarnings,
+} from '../../src/request/written-warnings.js';
 
 const ORDER = JSON.stringify({
     type: 'object',
@@ -151,5 +155,38 @@ describe('what a write says of a query of GraphQL', () => {
 
     it('says nothing of a schema nobody saved', async () => {
         await expect(written('query { nope }', 'gone')).resolves.toEqual({});
+    });
+});
+
+describe('schemas written on their own, such as those of models', () => {
+    it('says of each why it is no schema or which model is not there', async () => {
+        const written = [
+            { at: '/bad', text: '{"type": "nope"}' },
+            { at: '/call', text: '{"$ref": "Order"}' },
+            { at: '/later', text: '{{shape}}' },
+        ];
+
+        const empty = { root: tmpdir(), workspaceId: 'w1' };
+
+        await expect(writtenSchemaWarnings(empty, written)).resolves.toEqual({
+            schemaErrors: [{ at: '/bad', error: expect.any(String) as string }],
+            missingModels: [{ at: '/call', name: 'Order' }],
+        });
+    });
+});
+
+describe('the models an item calls', () => {
+    it('are told once each, from its body and its examples', () => {
+        const order = '{"$ref": "Order"}';
+        const examples = [
+            example({ schema: '{"items": {"$ref": "Line"}}' }),
+            example({ schema: order }),
+        ];
+
+        expect(modelsCalledBy({ kind: 'request', body: { bodySchema: order, examples } })).toEqual([
+            'Line',
+            'Order',
+        ]);
+        expect(modelsCalledBy({ kind: 'request', body: {} })).toEqual([]);
     });
 });

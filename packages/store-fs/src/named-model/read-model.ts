@@ -5,8 +5,9 @@ import type { NamedSchemas } from '@mandor/validate';
 
 import { inGroups } from '../disk/in-groups.js';
 import { readDocument } from '../disk/read-document.js';
+import { readFileText } from '../disk/read-file-text.js';
 import { treeFilePaths } from '../tree/tree-entries.js';
-import { folderOfTreeFile, treeDir } from '../tree/tree-path.js';
+import { folderOfTreeFile, treeDir, treeFileAt } from '../tree/tree-path.js';
 import { readModelDocument } from './model-document.js';
 import { modelsSpace } from './models-space.js';
 
@@ -19,6 +20,15 @@ export async function readModel(root: string, workspaceId: string, name: string)
     const folder = folderOfTreeFile(space, modelFileName(name));
 
     return { name, folder, ...value };
+}
+
+/** The text of the file of a line of the tree, a second file of one name included. */
+export async function readModelAt(
+    root: string,
+    workspaceId: string,
+    path: string,
+): Promise<string> {
+    return readFileText(treeFileAt(modelsSpace(root, workspaceId), path));
 }
 
 /** The file that claims each name: the first one in claim order. */

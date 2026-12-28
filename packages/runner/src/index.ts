@@ -119,7 +119,13 @@ export { textContract } from './request/response-contract.js';
 export { calledModels } from './named-model/called-models.js';
 export { REGEX_FLAGS } from './request/regex-flags.js';
 export { writtenNames } from './request/written-names.js';
-export { type WrittenWarnings, writtenWarnings } from './request/written-warnings.js';
+export {
+    modelsCalledBy,
+    type SchemaWarnings,
+    writtenSchemaWarnings,
+    type WrittenWarnings,
+    writtenWarnings,
+} from './request/written-warnings.js';
 export { responsesInFlight } from './request/responses-in-flight.js';
 export type { SendEvent, SendObserver, SentRequest } from './request/send-event.js';
 export { sendItem, type SendItemDeps } from './request/send-item.js';

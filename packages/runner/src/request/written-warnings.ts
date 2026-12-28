@@ -2,6 +2,7 @@ import { effectiveItemKind, GRAPHQL_REQUEST_ITEM_KIND } from '@mandor/schema';
 import {
     compileSchema,
     loadSchemaChecker,
+    namedRefsIn,
     type NamedSchemas,
     resolvedSchema,
     type UncheckedPattern,
@@ -23,12 +24,19 @@ import { type QueryError, type WrittenPlace, writtenQueryErrors } from './writte
 export type WrittenWarnings = {
     schemaErrors?: { at: string; error: string }[];
     uncheckedPatterns?: ({ at: string } & UncheckedPattern)[];
-    missingModels?: { at: string; name: string }[];
+    /** `similar` is a model there is whose name is close to the one written. */
+    missingModels?: { at: string; name: string; similar?: string }[];
     /** The models that are there and nothing was judged by. */
     uncheckedModels?: { at: string; name: string; reason: string }[];
     exampleMismatches?: ({ example: string } & ContractDifferences)[];
     queryErrors?: QueryError[];
 };
+
+/** What is wrong with schemas as written, whatever holds them. */
+export type SchemaWarnings = Pick<
+    WrittenWarnings,
+    'schemaErrors' | 'uncheckedPatterns' | 'missingModels' | 'uncheckedModels'
+>;
 
 /** An item as it was written: its kind says what each of its fields holds. */
 export type WrittenBody = { kind: string; body: Record<string, unknown> };
@@ -79,6 +87,13 @@ function writtenSchemas(item: WrittenBody): { at: string; text: string }[] {
 }
 
 type Written = { at: string; text: string };
+
+/** The models the schemas of an item call by name, once each, in the order of the alphabet. */
+export function modelsCalledBy(item: WrittenBody): string[] {
+    const names = writtenSchemas(readAs(item)).flatMap(({ text }) => namedRefsIn(text));
+
+    return [...new Set(names)].toSorted((one, other) => one.localeCompare(other));
+}
 
 function schemaErrorsOf(written: readonly Written[], models: NamedSchemas) {
     return written.flatMap(({ at, text }) => {
@@ -133,8 +148,29 @@ async function mismatchOf({ name, schema, body }: Example, models: NamedSchemas)
 }
 
 /** Without the lists that are empty: a write with nothing to say says nothing. */
-function told(warnings: Required<WrittenWarnings>): WrittenWarnings {
+function told(warnings: Required<WrittenWarnings> | Required<SchemaWarnings>): WrittenWarnings {
     return Object.fromEntries(Object.entries(warnings).filter(([, found]) => found.length > 0));
+}
+
+function schemaWarningsOf(written: readonly Written[], models: NamedSchemas) {
+    return {
+        schemaErrors: schemaErrorsOf(written, models),
+        uncheckedPatterns: uncheckedPatternsOf(written, models),
+        ...modelWarningsOf(written, models),
+    };
+}
+
+/** What to say of schemas written on their own, such as those of models. */
+export async function writtenSchemaWarnings(
+    { root, workspaceId }: Pick<WrittenPlace, 'root' | 'workspaceId'>,
+    written: readonly Written[],
+): Promise<SchemaWarnings> {
+    await loadSchemaChecker();
+
+    const judged = written.filter(({ text }) => judgeable(text));
+    const texts = judged.map(({ text }) => text);
+
+    return told(schemaWarningsOf(judged, await calledModels(root, workspaceId, texts)));
 }
 
 export async function writtenWarnings(
@@ -151,9 +187,7 @@ export async function writtenWarnings(
     );
 
     return told({
-        schemaErrors: schemaErrorsOf(written, models),
-        uncheckedPatterns: uncheckedPatternsOf(written, models),
-        ...modelWarningsOf(written, models),
+        ...schemaWarningsOf(written, models),
         exampleMismatches: mismatches.flat(),
         queryErrors: await writtenQueryErrors(item.body, place),
     });

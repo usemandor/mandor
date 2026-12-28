@@ -1,3 +1,4 @@
+import { modelsCalledBy } from '@mandor/runner';
 import { collectionItemFields, effectiveItemKind, parseCollectionItem } from '@mandor/schema';
 import { fileExists, isFolder, itemFile, readHashed } from '@mandor/store-fs';
 import type { CallToolResult, McpServer } from '@modelcontextprotocol/server';
@@ -151,7 +152,10 @@ async function item(context: McpContext, input: GetInput): Promise<CallToolResul
     const valid = itemFieldNames(effectiveItemKind(value.kind, value.body));
     const held = collectionItemFields(value);
 
-    return jsonResult({ id: nodeId, hash, item: pickedFields(held, fields, valid) });
+    const models = modelsCalledBy(value);
+    const called = models.length === 0 ? {} : { models };
+
+    return jsonResult({ id: nodeId, hash, item: pickedFields(held, fields, valid), ...called });
 }
 
 /** The tools that read the collections of a workspace: its tree, and one item whole. */
@@ -172,7 +176,7 @@ export function registerItemReadTools(server: McpServer, context: McpContext): v
         {
             title: 'Read an item',
             description:
-                'One request, message or GraphQL operation whole, as its file holds it, with its hash: update_request, update_message, update_graphql_operation and delete_items ask for that hash, so read right before you change. A message the server sends holds `direction: "incoming"`. With "as": "curl", a request comes written as a curl command, its variables resolved and every secret left as `{{name}}`.',
+                'One request, message or GraphQL operation whole, as its file holds it, with its hash: update_request, update_message, update_graphql_operation and delete_items ask for that hash, so read right before you change. A message the server sends holds `direction: "incoming"`. `models` names the models its schemas call: get_model reads one. With "as": "curl", a request comes written as a curl command, its variables resolved and every secret left as `{{name}}`.',
             inputSchema: GET_INPUT,
             annotations: TOOL_HINTS.read,
         },
