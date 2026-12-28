@@ -21,6 +21,13 @@ const GRAPHQL_AS_POST = [
     `${REQUEST}.method`,
 ] as const;
 
+/** A response most operations of a collection answer is written on it, whatever folder had it. */
+const MOVED_UP = [
+    'levels[].settings.responses',
+    'levels[].settings.responses[+]',
+    'items[].body.notInheritedResponses[+]',
+].map((path) => row(path, { filledIn: 'the response moves to the collection' }));
+
 /** What a form field says beyond its name and its value. */
 const FIELD_DETAILS = [
     'description',
@@ -94,7 +101,7 @@ export const OPENAPI_LOSSES: readonly LossRow[] = [
     row(`${REQUEST}.scripts`, { note: 'scriptsNotCarried' }),
     row(`${REQUEST}.examples<order>`, { note: 'exampleDetailsDropped' }),
     row(`${REQUEST}.notInheritedResponses`, { note: 'exampleDetailsDropped' }),
-    row(`${REQUEST}.examples[].headers[].description`, { note: 'exampleDetailsDropped' }),
+    ...MOVED_UP,
     row(`${REQUEST}.examples[].headers[].schema`, { note: 'exampleDetailsDropped' }),
     // The media type of the answer says its type: a header that says more has no other place.
     row(

@@ -75,6 +75,8 @@ export const openapiFormat: InteropFormat = {
         asServer: { environment: 'environmentAsServer', noAddress: 'noServerAddress' },
         docs: 'docInDescription',
         writesScripts: false,
+        // A level has no place for them: each operation points at the component of the ones it takes.
+        responsesOnRequests: true,
         request: REQUEST,
     },
     sniff: sniffSoleFile(sniffOpenapi),
