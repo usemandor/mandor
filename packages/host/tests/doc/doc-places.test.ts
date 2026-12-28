@@ -23,7 +23,7 @@ beforeAll(async () => {
     }
 });
 
-afterAll(() => rm(root, { recursive: true, force: true }));
+afterAll(() => rm(root, { recursive: true, maxRetries: 10, force: true }));
 
 /** The pathspecs of tree-pathspecs, as the docs set them. */
 describe('where the docs keep their order', () => {

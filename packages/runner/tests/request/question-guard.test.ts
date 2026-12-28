@@ -17,7 +17,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 /** The request as a question about it resolves, once scripts set `values` in its environment. */

@@ -30,7 +30,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
     await writesSettled();
-    await rm(userData, { recursive: true, force: true });
+    await rm(userData, { recursive: true, maxRetries: 10, force: true });
 });
 
 /** The values of one more run of the app over the same folder, what it kept already back. */
@@ -210,7 +210,7 @@ describe('a machine that cannot open or keep what scripts set', () => {
     it('says in the log that the file could not be written, and writes it with the next change', async () => {
         const variables = await run();
 
-        await rm(userData, { recursive: true });
+        await rm(userData, { recursive: true, maxRetries: 10 });
         await writeFile(userData, 'a file where the folder was');
         set(variables, HERE, 'a', '1');
         await writesSettled();

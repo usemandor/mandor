@@ -104,7 +104,7 @@ describe('the documents started together', () => {
         const collections = join(root, 'workspaces', 'shop', 'collections');
         const [job] = jobsOf([updating(entryOf(root, 'a'))]);
 
-        await rm(collections, { recursive: true, force: true });
+        await rm(collections, { recursive: true, maxRetries: 10, force: true });
         await writeFile(collections, 'in the way', 'utf8');
         await expect(job?.prepare()).rejects.toThrow('ENOTDIR');
 

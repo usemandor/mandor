@@ -70,7 +70,7 @@ beforeEach(async () => {
 afterEach(async () => {
     dispose();
     closeRepo();
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('a send over a connection that speaks Socket.IO', () => {

@@ -48,8 +48,8 @@ afterEach(async () => {
     dispose();
     setActiveOrigin(null);
 
-    await rm(root, { recursive: true, force: true });
-    await rm(userData, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
+    await rm(userData, { recursive: true, maxRetries: 10, force: true });
 });
 
 /** The file of an environment: named by the id main minted, not by what the user called it. */

@@ -71,8 +71,8 @@ afterEach(async () => {
 
     setActiveOrigin(null);
     forgetSessionSecrets();
-    await rm(root, { recursive: true, force: true });
-    await rm(userDataDir, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
+    await rm(userDataDir, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('the work of the user, handed to the window to edit', () => {

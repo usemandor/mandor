@@ -55,7 +55,7 @@ beforeEach(async () => {
 afterEach(async () => {
     Reflect.deleteProperty(process, 'getSystemVersion');
     forgetSessionSecrets();
-    await rm(dir, { recursive: true, force: true });
+    await rm(dir, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('the About dependencies over the real app', () => {

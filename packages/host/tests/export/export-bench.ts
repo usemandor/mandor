@@ -127,7 +127,7 @@ export async function openBench(
         stop: async () => {
             dispose();
             forgetSessionSecrets();
-            await rm(dir, { recursive: true, force: true });
+            await rm(dir, { recursive: true, maxRetries: 10, force: true });
         },
         suggested,
         pushed,

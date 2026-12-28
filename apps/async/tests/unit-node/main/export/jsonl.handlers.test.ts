@@ -36,7 +36,7 @@ beforeEach(async () => {
 afterEach(async () => {
     dispose();
     forgetSecrets();
-    await rm(dir, { recursive: true, force: true });
+    await rm(dir, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('exporting a batch of records', () => {

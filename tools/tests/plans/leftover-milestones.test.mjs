@@ -31,7 +31,7 @@ function repoWith(folders, table = TABLE) {
 
 afterEach(() => {
     for (const root of roots.splice(0)) {
-        rmSync(root, { recursive: true, force: true });
+        rmSync(root, { recursive: true, maxRetries: 10, force: true });
     }
 });
 

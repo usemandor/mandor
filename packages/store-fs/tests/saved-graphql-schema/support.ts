@@ -19,7 +19,7 @@ export async function repoWithWorkspace(): Promise<string> {
 }
 
 export function removeRepo(root: string): Promise<void> {
-    return rm(root, { recursive: true, force: true });
+    return rm(root, { recursive: true, maxRetries: 10, force: true });
 }
 
 /** Writes one of the two files of a schema by hand, as a pull or a cut write would leave it. */

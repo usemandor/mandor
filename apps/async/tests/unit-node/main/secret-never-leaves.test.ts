@@ -99,7 +99,7 @@ afterEach(async () => {
 
     closeRepo();
     forgetSecrets();
-    await rm(dir, { recursive: true, force: true });
+    await rm(dir, { recursive: true, maxRetries: 10, force: true });
 });
 
 /**

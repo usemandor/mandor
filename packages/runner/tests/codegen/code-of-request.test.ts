@@ -20,7 +20,7 @@ beforeEach(async () => {
     root = await mkdtemp(join(tmpdir(), 'mandor-code-of-'));
 });
 
-afterEach(() => rm(root, { recursive: true, force: true }));
+afterEach(() => rm(root, { recursive: true, maxRetries: 10, force: true }));
 
 function code(fields: Partial<RequestItem>) {
     return codeOf({

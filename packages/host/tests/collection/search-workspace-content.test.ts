@@ -19,7 +19,7 @@ const NOTHING = { hits: [], skipped: 0, truncated: false };
 
 afterEach(async () => {
     setLimitsInForce(null);
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 async function write(path: string, text: string): Promise<string> {
@@ -190,7 +190,10 @@ describe('a disk that changes while the search runs', () => {
         await write('collections/login.yaml', 'url: /token\n');
 
         const found = searchWhile(2, () => {
-            rmSync(join(root, 'workspaces', 'api', 'collections'), { recursive: true });
+            rmSync(join(root, 'workspaces', 'api', 'collections'), {
+                recursive: true,
+                maxRetries: 10,
+            });
         });
 
         await expect(found).resolves.toEqual({ ...NOTHING, hits: [KEPT] });

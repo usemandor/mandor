@@ -13,6 +13,7 @@ const SKIPPED =
 const PAUSED = /\bwaitForTimeout\(/u;
 const BRIDGE_MOCK = /\bvi\.(?:doMock|mock)\(\s*['"][^'"]*(?:bridge|@mandor\/ipc)/u;
 const SHAPED = /^\s*(?:describe|it|test)(?:\.\w+)*\(/mu;
+const GIVES_UP = /\brm(?:Sync)?\((?!.*\bmaxRetries: ).*\brecursive: true\b/u;
 const RUNTIME_EXPECT = /\bexpect(?:\.\w+)*\(/u;
 
 /** The lines of a file, from zero, that the pattern is written on. */
@@ -40,6 +41,13 @@ const LINE_RULES = [
         says:
             'waits by the clock: slow where the machine is fast, flaky where it is slow. Wait for the ' +
             'condition; if time is what is tested, say why on the line above: `// timing-policy: <reason>`.',
+    },
+    {
+        found: linesWith(GIVES_UP),
+        policy: null,
+        says:
+            'clears a folder at the first try: Windows holds a file a moment after its last reader ' +
+            'closed it, and the test fails for its clean-up. Pass `maxRetries: 10`.',
     },
 ];
 

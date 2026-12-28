@@ -18,7 +18,8 @@ async function fileOfItem(root: string): Promise<string> {
     const texts = await Promise.all(
         entries
             .filter((entry) => entry.endsWith('.yaml'))
-            .map((entry) => readFile(join(root, entry), 'utf8')),
+            // One on its way to its name may be gone by now: the next look finds it.
+            .map((entry) => readFile(join(root, entry), 'utf8').catch(() => '')),
     );
 
     return texts.find((text) => text.includes(`name: ${ITEM}`)) ?? '';

@@ -32,8 +32,8 @@ beforeEach(async () => {
 afterEach(async () => {
     dispose();
     closeRepo();
-    await rm(root, { recursive: true, force: true });
-    await rm(outside, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
+    await rm(outside, { recursive: true, maxRetries: 10, force: true });
 });
 
 type Picked = { ok: true; value: { files: { id: string; name: string }[] } };

@@ -21,8 +21,8 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
-    await rm(outside, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
+    await rm(outside, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('what this machine has of the files a request names', () => {

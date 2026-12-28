@@ -29,7 +29,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(base, { recursive: true, force: true });
+    await rm(base, { recursive: true, maxRetries: 10, force: true });
 });
 
 const CHOSEN = { path: '', local: { id: 'f1' }, field: 'doc' };

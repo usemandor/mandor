@@ -51,7 +51,7 @@ afterEach(async () => {
         await clearSecret(userDataDir, key);
     }
 
-    await rm(userDataDir, { recursive: true, force: true });
+    await rm(userDataDir, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('importedSecretsKeeper', () => {

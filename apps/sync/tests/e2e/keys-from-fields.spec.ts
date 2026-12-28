@@ -58,6 +58,6 @@ test('the keys of the tabs answer from the editor and from a field', async () =>
         await expectCloseAsks(page);
     } finally {
         await app.close();
-        await rm(sandbox.root, { force: true, recursive: true });
+        await rm(sandbox.root, { force: true, recursive: true, maxRetries: 10 });
     }
 });

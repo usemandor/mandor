@@ -22,14 +22,14 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 /** The chosen folder goes away half way and a file takes its name. */
 async function* cutByAFile(): AsyncIterable<Entry> {
     yield FILE;
 
-    await rm(folder, { recursive: true });
+    await rm(folder, { recursive: true, maxRetries: 10 });
     await writeFile(folder, '', 'utf8');
 
     throw new Error('the source failed');

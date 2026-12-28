@@ -105,7 +105,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('landStage', () => {
@@ -162,7 +162,7 @@ describe('landStage', () => {
     it('fails by name when the workspace was deleted, and leaves no folder of it', async () => {
         const stage = await armed();
 
-        await rm(join(root, WS), { recursive: true });
+        await rm(join(root, WS), { recursive: true, maxRetries: 10 });
 
         await expect(landStage(root, stage, PLACES)).rejects.toBeInstanceOf(WorkspaceGoneError);
         expect(await fileExists(join(root, WS))).toBe(false);

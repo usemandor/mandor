@@ -54,6 +54,6 @@ describe('the name of the folder an export makes', () => {
 
         expect(long).toBe('漢'.repeat(83));
         expect(dotted).toBe('a'.repeat(249));
-        await rm(folder, { recursive: true, force: true });
+        await rm(folder, { recursive: true, maxRetries: 10, force: true });
     });
 });

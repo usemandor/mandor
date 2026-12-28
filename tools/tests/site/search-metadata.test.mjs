@@ -37,7 +37,7 @@ describe('what each page tells a search engine and a person who cannot see it', 
     });
 
     afterAll(async () => {
-        await rm(outDir, { recursive: true, force: true });
+        await rm(outDir, { recursive: true, maxRetries: 10, force: true });
     });
 
     it('gives every page a title of at most 60 characters', () => {

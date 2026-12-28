@@ -25,7 +25,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('an entry the disk does not take', () => {
@@ -77,7 +77,7 @@ describe('an entry the disk does not take', () => {
                 left -= 1;
 
                 if (left === 0) {
-                    rmSync(docs, { recursive: true, force: true });
+                    rmSync(docs, { recursive: true, maxRetries: 10, force: true });
                     writeFileSync(docs, '');
                 }
             },

@@ -19,7 +19,7 @@ describe('the files a list of paths stands for', () => {
     });
 
     afterEach(() => {
-        rmSync(root, { force: true, recursive: true });
+        rmSync(root, { force: true, recursive: true, maxRetries: 10 });
     });
 
     it('opens a folder into the sources under it', () => {

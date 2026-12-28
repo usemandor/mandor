@@ -63,7 +63,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
     forgetListedItems();
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('listing again a collection that was listed', () => {

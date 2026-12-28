@@ -1,4 +1,4 @@
-import { readdir, readFile, rm } from 'node:fs/promises';
+import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
@@ -30,15 +30,9 @@ async function writeSchema(page: Page, text: string): Promise<void> {
     await page.keyboard.insertText(text);
 }
 
-/** Whether a file the app wrote under the repo already carries the text. */
-async function written(root: string, text: string): Promise<boolean> {
-    const entries = await readdir(root, { recursive: true, withFileTypes: true });
-    const files = entries.filter((entry) => entry.isFile());
-    const texts = await Promise.all(
-        files.map((entry) => readFile(join(entry.parentPath, entry.name), 'utf8')),
-    );
-
-    return texts.some((each) => each.includes(text));
+/** What the app keeps of its window, unsaved text included; nothing while it writes it. */
+function sessionText(root: string): Promise<string> {
+    return readFile(join(root, '.mandor', 'session.yaml'), 'utf8').catch(() => '');
 }
 
 async function showSchema(page: Page): Promise<void> {
@@ -206,8 +200,8 @@ test('the schema survives a relaunch of the app', async () => {
 
         // The save pauses while the typing settles; the relaunch reads the disk after it.
         await expect
-            .poll(() => written(sandbox.repoRoot, 'minimum'), { timeout: 15_000 })
-            .toBe(true);
+            .poll(() => sessionText(sandbox.repoRoot), { timeout: 15_000 })
+            .toContain('minimum');
         await running.close();
 
         const second = await launch(sandbox.userDataDir, sandbox.defaultRepoRoot);

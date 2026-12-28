@@ -49,7 +49,9 @@ describe('committing paths that are no longer on disk', () => {
         );
         await commitAll(root, 'add items');
         await Promise.all(
-            [...files, 'old'].map((path) => rm(join(root, path), { recursive: true })),
+            [...files, 'old'].map((path) =>
+                rm(join(root, path), { recursive: true, maxRetries: 10 }),
+            ),
         );
         vi.mocked(run).mockClear();
 

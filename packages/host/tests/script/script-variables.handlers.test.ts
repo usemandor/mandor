@@ -66,7 +66,7 @@ beforeEach(async () => {
 afterEach(async () => {
     dispose();
     setActiveOrigin(null);
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('clearing what scripts set', () => {
@@ -154,7 +154,7 @@ describe('what scripts set, as a window sees it', () => {
     it('answers a refusal when the environments cannot be read, or no origin is open', async () => {
         const environments = join(root, 'workspaces', 'ws-1', 'environments');
 
-        await rm(environments, { recursive: true, force: true });
+        await rm(environments, { recursive: true, maxRetries: 10, force: true });
         await writeFile(environments, 'not a folder');
         await expect(read()).resolves.toMatchObject({ ok: false });
         setActiveOrigin(null);

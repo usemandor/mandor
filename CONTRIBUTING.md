@@ -252,6 +252,7 @@ Project rules (`tools/eslint-rules/`; the ones about file shape apply to `src/` 
   fails the guards.
 - `.only` fails. A skipped test needs `// skip-policy: <reason>`; a wait on the clock needs
   `// timing-policy: <reason>`. Wait for a condition instead.
+- Clearing a folder passes `maxRetries: 10`: Windows holds a file a moment after its last reader.
 - Every test reaches an assertion. Anything written to `console.error` or `console.warn` fails it.
   In an e2e, the same goes for the console of a window, and for what it throws with nobody to
   catch it: the close of the app fails the test on it.
