@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { IdError } from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
-import { docPlaces, docRepoPath } from '../../src/index.js';
+import { docLevelFile, docPlaces, docRepoPath } from '../../src/index.js';
 
 const ROOT = join('C:', 'repos', 'mi-repo');
 const WORKSPACE = 'eventos-de-pagos';
@@ -14,6 +14,13 @@ describe('naming a doc the way git names it', () => {
         expect(docRepoPath(ROOT, WORKSPACE, 'notas.md')).toBe(
             'workspaces/eventos-de-pagos/docs/notas.md',
         );
+    });
+
+    it('keeps the order of a level in docs.yaml at the top and in folder.yaml below', () => {
+        const docs = join(ROOT, 'workspaces', WORKSPACE, 'docs');
+
+        expect(docLevelFile(ROOT, WORKSPACE, '')).toBe(join(docs, 'docs.yaml'));
+        expect(docLevelFile(ROOT, WORKSPACE, 'guias')).toBe(join(docs, 'guias', 'folder.yaml'));
     });
 
     it('refuses a name that climbs out of the docs folder', () => {

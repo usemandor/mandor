@@ -103,6 +103,14 @@ describe('the history of the models', () => {
         );
     });
 
+    it('names none of a level at a revision the history does not have', async () => {
+        const { root } = await origin();
+
+        await saved(root, { [ORDER]: TYPED });
+
+        await expect(childNames(root, 'no-such-revision', LEVEL)).resolves.toEqual(new Map());
+    });
+
     it('keeps the order of a model under its file name, in the file of its level', () => {
         expect(holderOf(ORDER)).toEqual({ file: LEVEL, list: 'order', key: 'Order.model.yaml' });
         expect(containersOf(`${MODELS}/sales/Order.model.yaml`)).toEqual([

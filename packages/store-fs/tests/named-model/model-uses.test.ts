@@ -63,7 +63,7 @@ describe('where a model is used', () => {
                 'schema:',
                 '  type: object',
                 'list: [null, a]',
-                'responseSchemas: none',
+                "responseSchemas: { '200': { type: object } }",
                 'bodySchema: *call',
                 '',
             ].join('\n'),

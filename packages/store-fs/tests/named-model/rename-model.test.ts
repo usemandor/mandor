@@ -41,6 +41,17 @@ describe('renaming a model', () => {
         expect(await modelUses(workspace.root, 'w1', 'Order')).toEqual([]);
     });
 
+    it('renames one written by hand that no order lists, and leaves the order alone', async () => {
+        const loose = 'schema: \'{"type": "object"}\'\n';
+
+        await workspace.dispose();
+        workspace = await modelsWorkspace({ 'models/Loose.model.yaml': loose });
+        await renameModel(workspace.root, 'w1', 'Loose', 'Tidy');
+
+        expect(await workspace.read('models/Tidy.model.yaml')).toBe(loose);
+        await expect(workspace.read('models/models.yaml')).rejects.toThrow('ENOENT');
+    });
+
     it('changes only the case of a name, and does nothing for the same one', async () => {
         await renameModel(workspace.root, 'w1', 'Order', 'Order');
         await renameModel(workspace.root, 'w1', 'Order', 'ORDER');
