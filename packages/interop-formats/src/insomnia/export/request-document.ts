@@ -19,7 +19,7 @@ import { authDocumentOf } from './auth-document.js';
 import { bodyDocumentOf } from './body-document.js';
 import { insomniaIdOf } from './insomnia-id.js';
 import { queryRowsOf } from './query-rows.js';
-import { withReferences } from './reference-of.js';
+import { withInsomniaVariables } from './reference-of.js';
 import { requestSettingsDocumentOf } from './request-settings-document.js';
 import { scriptsDocumentOf } from './scripts-document.js';
 
@@ -63,7 +63,7 @@ export function requestDocumentOf(
 
     // A script is someone's code: its text leaves untouched, past the references.
     return {
-        ...withReferences(content),
+        ...withInsomniaVariables(content),
         ...requestSettingsDocumentOf(request.settings),
         ...scriptsDocumentOf(request.scripts),
     };

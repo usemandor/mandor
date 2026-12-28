@@ -10,7 +10,7 @@ import { type CollectionItem, type ConcreteAuth, isSentOverHttp } from '@mandor/
 import { authDocumentOf } from './auth-document.js';
 import { dataOf } from './environment-document.js';
 import { insomniaIdOf } from './insomnia-id.js';
-import { withReferences } from './reference-of.js';
+import { withInsomniaVariables } from './reference-of.js';
 import { requestDocumentOf } from './request-document.js';
 import { scriptsDocumentOf } from './scripts-document.js';
 
@@ -43,8 +43,10 @@ export function folderDocumentsOf(
                 id: insomniaIdOf('fld', ...here),
                 ...(description === undefined ? {} : { description }),
             },
-            ...(auth === undefined ? {} : { authentication: withReferences(authDocumentOf(auth)) }),
-            ...listedRows('headers', withReferences(describedRowsOf(headers))),
+            ...(auth === undefined
+                ? {}
+                : { authentication: withInsomniaVariables(authDocumentOf(auth)) }),
+            ...listedRows('headers', withInsomniaVariables(describedRowsOf(headers))),
             ...(variables.length === 0 ? {} : { environment: dataOf(variables) }),
             ...scriptsDocumentOf(folder.settings.scripts),
             children: childrenInOrder<FormatDocument>(folder, {
