@@ -87,17 +87,25 @@ describe('the models offered while a name is written', () => {
         const [money, card] = modelSuggestions(models, '{"$ref": ""}', 10);
 
         expect(money).toEqual({
-            filterText: 'Money Shop',
-            from: 10,
-            insertText: 'Money',
+            filterText: '"Money Shop',
+            from: 9,
+            insertText: '"Money"',
             kind: 'type',
             label: 'Money',
             note: 'Shop',
+            sortText: '!Money',
             summary: 'An amount',
-            to: 10,
+            to: 11,
         });
-        expect(card).toMatchObject({ filterText: 'Card', label: 'Card' });
+        expect(card).toMatchObject({ filterText: '"Card', label: 'Card' });
         expect(card?.summary).toBeUndefined();
+    });
+
+    /** A name still open has no closing quote to replace: the one written closes it. */
+    it('replaces a name still open up to where it stops', () => {
+        const [money] = modelSuggestions(models, '{"$ref": "Mo', 12);
+
+        expect(money).toMatchObject({ from: 9, to: 12 });
     });
 
     it('offers nothing outside the name of another schema', () => {

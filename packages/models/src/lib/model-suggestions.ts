@@ -2,13 +2,7 @@ import type { EditorSuggestion } from '@mandor/ui';
 import { namePlaceAt } from '@mandor/validate';
 
 import type { ModelPlace } from './model-index.js';
-
-/** The first line of what a model says of itself, without the marks of a heading. */
-function summaryOf(description: string | undefined): string | undefined {
-    const line = description?.trim().split('\n', 1)[0]?.replace(/^#+/, '').trim();
-
-    return line === '' ? undefined : line;
-}
+import { modelSummary } from './model-summary.js';
 
 /**
  * The models to choose from while a name is written: each with the first line of its
@@ -26,13 +20,21 @@ export function modelSuggestions(
         return [];
     }
 
+    // Each one writes the quotes too, as the JSON service writes the `#` it offers there: two
+    // ranges that start apart are ranked by how much of each was typed, and that one would lead.
+    const from = place.from - 1;
+    const to = place.to + Number(text.startsWith('"', place.to));
+
     return [...models.values()].map(({ name, folder, description }) => ({
-        ...place,
-        filterText: folder === undefined ? name : `${name} ${folder}`,
-        insertText: name,
+        from,
+        to,
+        filterText: `"${folder === undefined ? name : `${name} ${folder}`}`,
+        insertText: `"${name}"`,
         kind: 'type',
         label: name,
         note: folder,
-        summary: summaryOf(description),
+        // Ahead of that `#`: a model is what is being looked for.
+        sortText: `!${name}`,
+        summary: modelSummary(description),
     }));
 }

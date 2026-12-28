@@ -25,6 +25,8 @@ export type EditorSuggestion = {
     label: string;
     /** Said at the far end of its row: where it comes from. */
     note?: string | undefined;
+    /** Where it sorts among all that is offered there, when not by its label. */
+    sortText?: string | undefined;
     /** Said after the label, in its row: what it is. */
     summary?: string | undefined;
     /** The offset what it replaces ends at, on the line of the caret; with none, the caret. */

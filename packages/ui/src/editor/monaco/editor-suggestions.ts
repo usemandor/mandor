@@ -58,7 +58,7 @@ function labelOf({ label, note, summary }: EditorSuggestion): languages.Completi
 
 function itemOf(suggestion: EditorSuggestion, range: IRange): languages.CompletionItem {
     const rules = RULES_OF[suggestion.kind];
-    const { filterText } = suggestion;
+    const { filterText, sortText } = suggestion;
 
     return {
         ...(suggestion.detail === undefined ? {} : { detail: suggestion.detail }),
@@ -67,6 +67,7 @@ function itemOf(suggestion: EditorSuggestion, range: IRange): languages.Completi
             : { documentation: suggestion.documentation }),
         ...(rules === undefined ? {} : { insertTextRules: rules }),
         ...(filterText === undefined ? {} : { filterText }),
+        ...(sortText === undefined ? {} : { sortText }),
         insertText: suggestion.insertText,
         kind: KIND_OF[suggestion.kind],
         label: labelOf(suggestion),

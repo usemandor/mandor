@@ -90,8 +90,13 @@ describe('the suggestions a caller gives an editor', () => {
             to: 4,
         };
 
+        const last: EditorSuggestion = { insertText: 'aaa', kind: 'other', label: 'aaa', to: 4 };
+
         shown.setPosition(model.getPositionAt(4));
-        suggestModel(model, () => [money]);
+        suggestModel(model, () => [
+            { ...last, from: 1 },
+            { ...money, sortText: '!Money' },
+        ]);
         await askSuggestions(shown);
         await vi.waitFor(() => {
             expect(rowsOf(host).join(' ')).toMatch(/Money.*An amount.*shop/);
