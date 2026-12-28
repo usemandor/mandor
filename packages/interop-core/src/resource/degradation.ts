@@ -37,7 +37,6 @@ export const DEGRADATION_CODES = [
     'dynamicVariableUnsupported',
     'linksDropped',
     'parameterDeprecationDropped',
-    'responseHeaderDetailsDropped',
     'securitiesDropped',
     'tokenPrefixNotKept',
     'tokenPlaceNotKept',

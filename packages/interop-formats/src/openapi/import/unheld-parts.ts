@@ -9,7 +9,6 @@ import {
 } from '@mandor/interop-core';
 
 import { DOCUMENT_VERSION } from '../export/interop-to-document.js';
-import { CONTENT_TYPE, SET_COOKIE } from '../export/response-headers.js';
 import { HTTP_METHODS } from '../http-methods.js';
 import type { HttpOperation } from './map-operations.js';
 import { takenTypeOf } from './map-request-body.js';
@@ -70,7 +69,6 @@ const LOST: readonly (readonly [DegradationCode, (read: Read) => string[]])[] = 
     ['bodyDescriptionDropped', describedBodies],
     ['securitiesDropped', securitiesLeft],
     ['parameterDeprecationDropped', deprecatedParameters],
-    ['responseHeaderDetailsDropped', detailedHeaders],
     ['linksDropped', responseLinks],
 ];
 
@@ -132,34 +130,12 @@ function deprecatedParameters({ parameterOwners }: Read): string[] {
     );
 }
 
-/** Each thing of `field` in each answer of each operation, as `operation: thing (status)`. */
-function ofResponses(
-    { operations }: Read,
-    field: string,
-    lost: (name: string, value: Record<string, unknown>) => boolean,
-): string[] {
+function responseLinks({ operations }: Read): string[] {
     return operations.flatMap(({ name, node }) =>
         Object.entries(recordAt(node, 'responses')).flatMap(([status, response]) =>
-            Object.entries(recordAt(asRecord(response), field))
-                .filter(([key, value]) => lost(key, asRecord(value)))
-                .map(([key]) => `${name}: ${key} (${status})`),
+            Object.keys(recordAt(asRecord(response), 'links')).map(
+                (key) => `${name}: ${key} (${status})`,
+            ),
         ),
     );
-}
-
-/** A response header keeps its name and its value: neither a type other than text nor a word. */
-function detailedHeaders(read: Read): string[] {
-    return ofResponses(read, 'headers', (name, header) => isDetailed(name.toLowerCase(), header));
-}
-
-function isDetailed(name: string, header: Record<string, unknown>): boolean {
-    const plain = name === SET_COOKIE ? ['array', 'string'] : ['string'];
-    const type = recordAt(header, 'schema')['type'];
-    const typed = typeof type === 'string' && !plain.includes(type);
-
-    return name !== CONTENT_TYPE && (typed || (textAt(header, 'description') ?? '') !== '');
-}
-
-function responseLinks(read: Read): string[] {
-    return ofResponses(read, 'links', () => true);
 }

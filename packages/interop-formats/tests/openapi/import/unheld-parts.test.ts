@@ -56,10 +56,6 @@ describe('what a document says that a workspace has no place for', () => {
                 count: '2',
                 named: '/a: page; GET /a: page',
             }),
-            degradation('responseHeaderDetailsDropped', {
-                count: '2',
-                named: 'create: X-Total (200); create: X-Name (200)',
-            }),
             degradation('linksDropped', { count: '1', named: 'create: next (200)' }),
         ]);
     });

@@ -26,13 +26,13 @@ export function documentDescriptionOf({
 }
 
 /**
- * The workspace with what it says of itself. One that says nothing, and holds one collection of
- * its own name, is what an imported document becomes: that collection keeps its description.
+ * The workspace with what it says of itself. One that says nothing and holds one collection is
+ * that collection: what an import kept there of the document is what the workspace says.
  */
 export function describedByItsCollection(workspace: WorkspaceData): WorkspaceData {
     const [only, ...others] = workspace.collections;
-    const said = others.length === 0 && only?.name === workspace.name;
-    const description = workspace.description ?? (said ? only.settings.description : undefined);
+    const said = others.length === 0 ? only?.settings.description : undefined;
+    const description = workspace.description ?? said;
 
     return description === undefined ? workspace : { ...workspace, description };
 }

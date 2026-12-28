@@ -79,8 +79,6 @@
         "pathPartAsVariable": "\"{{braced}}\" es parte de un tramo de la ruta: entra como la variable {{variable}}, sin fila en Path",
         "pathPartAsVariableValued": "\"{{braced}}\" es parte de un tramo de la ruta: entra como la variable {{variable}}, sin fila en Path. El documento le da el valor {{value}}",
         "pkceAlways": "Mandor siempre usa PKCE en el flujo de código de autorización",
-        "responseHeaderDetailsDropped_one": "{{count, number}} header de respuesta pierde su tipo o su descripción",
-        "responseHeaderDetailsDropped_other": "{{count, number}} headers de respuesta pierden su tipo o su descripción",
         "securitiesDropped_one": "{{count, number}} operación nombra más de una seguridad; entra solo la primera",
         "securitiesDropped_other": "{{count, number}} operaciones nombran más de una seguridad; entra solo la primera de cada una",
         "tokenPrefixNotKept": "El prefijo \"{{prefix}}\" del token no se guarda; Mandor lo envía detrás de Bearer",

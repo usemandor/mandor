@@ -79,8 +79,6 @@
         "pathPartAsVariable": "\"{{braced}}\" is part of a segment of the path: it enters as the variable {{variable}}, with no row in Path",
         "pathPartAsVariableValued": "\"{{braced}}\" is part of a segment of the path: it enters as the variable {{variable}}, with no row in Path. The document gives it the value {{value}}",
         "pkceAlways": "Mandor always uses PKCE for the authorization code flow",
-        "responseHeaderDetailsDropped_one": "{{count, number}} response header loses its type or description",
-        "responseHeaderDetailsDropped_other": "{{count, number}} response headers lose their type or description",
         "securitiesDropped_one": "{{count, number}} operation names more than one security scheme; only the first enters",
         "securitiesDropped_other": "{{count, number}} operations name more than one security scheme; only the first of each enters",
         "tokenPrefixNotKept": "The token prefix \"{{prefix}}\" is not kept; Mandor sends it behind Bearer",
