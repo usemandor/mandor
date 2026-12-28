@@ -154,6 +154,14 @@ export {
 } from './connection/websocket-options.js';
 
 export { assertDocName, DOC_EXTENSION, isDocName } from './doc/doc-name.js';
+export {
+    assertModelName,
+    isModelName,
+    MODEL_SUFFIX,
+    modelFileName,
+    modelNameOfFile,
+} from './named-model/model-name.js';
+export { MODELS_ORDER_FILE, parseModelFile, type ModelContent } from './named-model/model-file.js';
 export { docNameSchema } from './doc/doc-name-schema.js';
 export { byDocTitle, docFileName, docTitle } from './doc/doc-title.js';
 export { arrangedDocs, type ArrangedEntry } from './doc/arranged-docs.js';
