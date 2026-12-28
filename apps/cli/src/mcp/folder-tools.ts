@@ -18,6 +18,7 @@ import { createdLineFolder, deletedLineFolder } from './line-folder-tools.js';
 import type { McpContext } from './mcp-context.js';
 import { assertGroup, findNode, type NodePlace } from './node-place.js';
 import { jsonResult } from './tool-result.js';
+import { lineIdWritten } from './line-id.js';
 import { lineTreeOf } from './tree-lines.js';
 import { writtenInRepo } from './written-in-repo.js';
 import { TOOL_HINTS } from './tool-hints.js';
@@ -99,10 +100,13 @@ export function registerFolderTools(server: McpServer, context: McpContext): voi
             inputSchema: toolArguments({ parent: ID, name: NAME, ...FOLDER_SETTINGS }),
             annotations: TOOL_HINTS.write,
         },
-        ({ parent, ...group }) =>
-            lineTreeOf(parent) === undefined
-                ? createdFolder(context, parent, group)
-                : createdLineFolder(context, parent, group),
+        async ({ parent, ...group }) => {
+            const under = await lineIdWritten(context, parent);
+
+            return lineTreeOf(under) === undefined
+                ? createdFolder(context, under, group)
+                : createdLineFolder(context, under, group);
+        },
     );
     server.registerTool(
         'delete_folder',
@@ -113,9 +117,12 @@ export function registerFolderTools(server: McpServer, context: McpContext): voi
             inputSchema: toolArguments({ id: ID }),
             annotations: TOOL_HINTS.remove,
         },
-        ({ id }) =>
-            lineTreeOf(id) === undefined
-                ? emptyFolder(context, id)
-                : deletedLineFolder(context, id),
+        async ({ id }) => {
+            const written = await lineIdWritten(context, id);
+
+            return lineTreeOf(written) === undefined
+                ? emptyFolder(context, written)
+                : deletedLineFolder(context, written);
+        },
     );
 }

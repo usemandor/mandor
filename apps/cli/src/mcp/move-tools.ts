@@ -24,6 +24,7 @@ import {
 } from './move-places.js';
 import { findNode, nodeIdOf } from './node-place.js';
 import { jsonResult } from './tool-result.js';
+import { lineIdWritten } from './line-id.js';
 import { lineTreeOf } from './tree-lines.js';
 import { TOOL_HINTS } from './tool-hints.js';
 import { writtenInRepo } from './written-in-repo.js';
@@ -108,15 +109,19 @@ async function answeredLines(context: McpContext, { id, ...input }: Move): Promi
     return typeof id === 'string' ? { ...rest, ...all[0] } : { ...rest, moved: all };
 }
 
-/** Docs, models and their folders are told by their ids; everything else is of the collections. */
-function answered(context: McpContext, { id, ...input }: Move): Promise<object> {
-    if ([id].flat().some((each) => lineTreeOf(each) !== undefined)) {
-        return answeredLines(context, { id, ...input });
+/** Docs, models and their folders are of their own trees; everything else is of the collections. */
+async function answered(context: McpContext, { id, ...input }: Move): Promise<object> {
+    const written = [id].flat();
+    const ids = await Promise.all(written.map((each) => lineIdWritten(context, each)));
+    const asked = typeof id === 'string' ? ids.join() : ids;
+
+    if (ids.some((each) => lineTreeOf(each) !== undefined)) {
+        return answeredLines(context, { ...input, id: asked });
     }
 
-    return typeof id === 'string'
-        ? moved(context, { ...input, id })
-        : movedMany(context, { ...input, id });
+    return typeof asked === 'string'
+        ? moved(context, { ...input, id: asked })
+        : movedMany(context, { ...input, id: asked });
 }
 
 /** The tool that moves a node to another place of its tree, or reorders it where it is. */

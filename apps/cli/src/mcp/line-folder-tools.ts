@@ -89,7 +89,7 @@ export async function deletedLineFolder(context: McpContext, id: string): Promis
 
                 await lines.deleteFolder(repo.root, workspace.id, path);
 
-                return { deleted: id, name: node.title };
+                return { deleted: lineIdOf(lines, workspace.id, path), name: node.title };
             },
         }),
     );
