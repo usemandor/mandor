@@ -1,3 +1,4 @@
+import { useCalledSchema } from '@mandor/models';
 import type { Environment, RequestItem, SendableOf, Variable } from '@mandor/schema';
 import { useResourceSection } from '@mandor/shell';
 import { Tabs, TabsPanel, useSchemaChecker, useSettledValue } from '@mandor/ui';
@@ -47,9 +48,10 @@ export function HttpSections({
     const written = useMemo(() => ({ body, bodySchema }), [body, bodySchema]);
     // Read once the typing pauses: parsing a body of megabytes at every key lagged it.
     const settled = useSettledValue(written, resource);
+    const judged = useCalledSchema(settled.bodySchema);
     const broken = useMemo(
-        () => (checked ? bodyVerdict(settled.body, settled.bodySchema) : []),
-        [checked, settled],
+        () => (checked ? bodyVerdict(settled.body, judged) : []),
+        [checked, judged, settled.body],
     );
     const generation = useBodySchemaGeneration(request, onChange, resource);
     const files = useBodyFiles(resource, body);

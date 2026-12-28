@@ -1,5 +1,6 @@
 import { type FileChoices, useEditorVariables } from '@mandor/env';
 import { useEditorIssueMessage } from '@mandor/i18n';
+import { useCalledSchema } from '@mandor/models';
 import type { Environment, RequestBody, RequestBodyType, Variable } from '@mandor/schema';
 import { EditorRailFrame, schemaLintOf, type CodeEditorHandle } from '@mandor/ui';
 import { useMemo, useRef, type PropsWithChildren } from 'react';
@@ -42,7 +43,8 @@ export function RequestBodyEditor({
     onVariablesChange,
 }: RequestBodyEditorProps) {
     // The schema is read on every check of the margin; one read per schema written keeps the identity.
-    const schemaLint = useMemo(() => schemaLintOf(bodySchema), [bodySchema]);
+    const judged = useCalledSchema(bodySchema);
+    const schemaLint = useMemo(() => schemaLintOf(judged), [judged]);
     const variables = useEditorVariables({ environment, onVariablesChange });
     // Every mark of the margin is read by whoever writes the body, in their language.
     const issueMessage = useEditorIssueMessage();

@@ -1,3 +1,5 @@
+import { success } from '@mandor/ipc';
+import { bridge, shellStore } from '@mandor/shell';
 import { loadSchemaChecker } from '@mandor/validate';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -118,5 +120,18 @@ describe('judging the frames that arrive', () => {
         }
 
         expect(inboundVerdictOf(first)).toBe(judged);
+    });
+
+    it('judges by the models the schema of the channel calls', async () => {
+        shellStore.setState({ activeWorkspaceId: 'judging' });
+        vi.spyOn(bridge.model, 'schemas').mockResolvedValue(
+            success([{ name: 'Order', schema: SCHEMA }]),
+        );
+        provide('{"$ref": "Order"}');
+
+        const issues = await judgeInbound({ id: 'models' }, recordOf(WRONG));
+
+        expect(issues.map((issue) => issue.path)).toEqual(['/id']);
+        shellStore.getState().reset();
     });
 });

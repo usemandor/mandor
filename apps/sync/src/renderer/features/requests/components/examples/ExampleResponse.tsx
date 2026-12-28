@@ -1,4 +1,5 @@
 import { useEditorIssueMessage, useMessages } from '@mandor/i18n';
+import { useCalledSchema } from '@mandor/models';
 import type { RequestExample } from '@mandor/schema';
 import { fireAndForget } from '@mandor/shell';
 import {
@@ -81,10 +82,11 @@ export function ExampleResponse({
     /** A tab is filled for what holds: of a body that was not read, nothing is known to. */
     const read = comparison?.unread !== true;
     const issueMessage = useEditorIssueMessage();
+    const judged = useCalledSchema(schema.text);
     /** The editor compares these by identity: a new object each render would rebuild it. */
     const bodyOptions = useMemo<EditorOptions>(
-        () => ({ ...OPTIONS, schemaLint: schemaLintOf(schema.text), translate: issueMessage }),
-        [issueMessage, schema.text],
+        () => ({ ...OPTIONS, schemaLint: schemaLintOf(judged), translate: issueMessage }),
+        [issueMessage, judged],
     );
 
     return (

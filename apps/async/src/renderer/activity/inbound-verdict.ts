@@ -1,5 +1,7 @@
 import type { ActivityRecord } from '@mandor/ipc';
+import { calledSchema } from '@mandor/models';
 import { inboundAddressOf, SOCKETIO_MESSAGE_ITEM_KIND } from '@mandor/schema';
+import { shellStore } from '@mandor/shell';
 import { loadSchemaChecker, validateTemplateText, type TemplateIssue } from '@mandor/validate';
 
 import { inboundSchemas } from './inbound-schema.js';
@@ -48,9 +50,9 @@ export async function judgeInbound(
         return [];
     }
 
-    await loadSchemaChecker();
-
-    const issues = validateTemplateText(schema, record.data);
+    const workspaceId = shellStore.getState().activeWorkspaceId ?? '';
+    const [judged] = await Promise.all([calledSchema(workspaceId, schema), loadSchemaChecker()]);
+    const issues = validateTemplateText(judged, record.data);
 
     VERDICTS.set(entry, issues);
 

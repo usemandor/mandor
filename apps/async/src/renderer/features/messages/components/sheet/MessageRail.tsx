@@ -1,4 +1,5 @@
 import { useMessages, useOffReasons } from '@mandor/i18n';
+import { useCalledSchema } from '@mandor/models';
 import { useLimitBytes } from '@mandor/prefs';
 import {
     EditorRailButton,
@@ -100,8 +101,8 @@ function JsonTools({ editor, message, onEdit, resource }: ToolsProps) {
     const off = useOffReasons();
     const toast = useToast();
     const limit = useLimitBytes('limits.formatMb');
-    const schema = message.schema ?? '';
-    const read = useDraftState(schemaState, schema, resource);
+    const judged = useCalledSchema(message.schema);
+    const read = useDraftState(schemaState, judged, resource);
 
     if (payloadLanguage(message.payloadType, message.payload, limit) !== 'jsonc') {
         return null;
@@ -109,7 +110,7 @@ function JsonTools({ editor, message, onEdit, resource }: ToolsProps) {
 
     function generate(): void {
         // The button is off by what was read at the last pause; the click reads the text now.
-        if (schemaState(schema) !== 'ready') {
+        if (schemaState(judged) !== 'ready') {
             return;
         }
 
@@ -119,9 +120,9 @@ function JsonTools({ editor, message, onEdit, resource }: ToolsProps) {
                     onEdit({ payload });
                 },
                 ask: { notify: toast.notify, words: editorWords },
-                generated: schemaToValue(schema),
+                generated: schemaToValue(judged),
                 payload: message.payload,
-                schema,
+                schema: judged,
             });
         });
     }

@@ -9,19 +9,10 @@ import {
     type Variable,
 } from '@mandor/schema';
 import type { TemplateIssue } from '@mandor/validate';
-import {
-    Tabs,
-    TabsList,
-    TabsPanel,
-    TabsStrip,
-    TabsTab,
-    useSchemaChecker,
-    useSettledValue,
-} from '@mandor/ui';
-import { useMemo } from 'react';
+import { Tabs, TabsList, TabsPanel, TabsStrip, TabsTab } from '@mandor/ui';
 
+import { useEventBreaks } from '../../hooks/useEventBreaks.js';
 import { DEFAULT_CONNECTION_SECTION } from '../../lib/connection-section.js';
-import { eventVerdict } from '../../../../outbound/schema-verdict.js';
 import type { ComposerEvent } from '../../../../events/composer-events-store.js';
 import { itemPathOfResource } from '../../../../events/item-path-of-resource.js';
 
@@ -84,13 +75,7 @@ export function ConnectionStrip({
         section === 'description' || section === 'payload' || section === 'schema'
             ? section
             : DEFAULT_CONNECTION_SECTION;
-    const checked = useSchemaChecker();
-    // Read once the typing pauses: parsing a payload of megabytes at every key lagged it.
-    const settled = useSettledValue(event, eventResource);
-    const broken = useMemo(
-        () => (checked ? eventVerdict(settled, payloadType) : []),
-        [checked, settled, payloadType],
-    );
+    const broken = useEventBreaks(event, payloadType);
 
     function send(): void {
         onSend(event === undefined ? '' : event.payload);

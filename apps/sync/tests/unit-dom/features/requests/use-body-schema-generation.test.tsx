@@ -1,4 +1,6 @@
+import { success } from '@mandor/ipc';
 import { createRequestItem, type RequestItem } from '@mandor/schema';
+import { bridge, shellStore } from '@mandor/shell';
 import type { ToastRequest } from '@mandor/ui';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
@@ -6,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useBodySchemaGeneration } from '../../../../src/renderer/features/requests/hooks/useBodySchemaGeneration.js';
 import { AppProviders } from '../../support/app-providers.js';
+import { flush } from '../../support/flush.js';
 
 const SCHEMA =
     '{"type":"object","properties":{"id":{"type":"integer"}},"required":["id"],"additionalProperties":false}';
@@ -131,5 +134,29 @@ describe('the generations between a body and its schema', () => {
 
         expect(result.current.generateSchema?.off).toBe(reason);
         expect(result.current.generateBody?.off).toBeUndefined();
+    });
+});
+
+describe('a schema that calls a model', () => {
+    afterEach(() => {
+        cleanup();
+        shellStore.getState().reset();
+    });
+
+    it('writes the body the model asks for', async () => {
+        shellStore.setState({ activeWorkspaceId: 'generating' });
+        vi.spyOn(bridge.model, 'schemas').mockResolvedValue(
+            success([{ name: 'Order', schema: SCHEMA }]),
+        );
+        const { onChange, result } = generation(json('', '{"$ref": "Order"}'));
+
+        await flush();
+        act(() => {
+            result.current.generateBody?.run();
+        });
+
+        expect(onChange).toHaveBeenCalledWith({
+            body: { content: expect.stringContaining('"id"') as unknown, type: 'json' },
+        });
     });
 });

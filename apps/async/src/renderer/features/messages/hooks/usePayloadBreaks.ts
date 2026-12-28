@@ -1,3 +1,4 @@
+import { useCalledSchema } from '@mandor/models';
 import { useLimitBytes } from '@mandor/prefs';
 import { useSchemaChecker, useSettledValue } from '@mandor/ui';
 import type { TemplateIssue } from '@mandor/validate';
@@ -17,9 +18,17 @@ export function usePayloadBreaks(message: HeldMessage, resource: string): Templa
     const written = useMemo(() => ({ payload, schema }), [payload, schema]);
     // Parsing a body of megabytes at every key lagged the typing.
     const settled = useSettledValue(written, resource);
+    const judged = useCalledSchema(settled.schema);
 
     return useMemo(
-        () => (checked ? schemaVerdict({ ...settled, payloadType: json ? 'json' : 'text' }) : []),
-        [checked, json, settled],
+        () =>
+            checked
+                ? schemaVerdict({
+                      payload: settled.payload,
+                      payloadType: json ? 'json' : 'text',
+                      schema: judged,
+                  })
+                : [],
+        [checked, json, judged, settled.payload],
     );
 }

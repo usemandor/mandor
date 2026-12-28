@@ -1,5 +1,6 @@
 import { exampleResource, itemPartsOf } from '@mandor/collections';
 import { useOffReasons } from '@mandor/i18n';
+import { useCalledSchema } from '@mandor/models';
 import {
     answeringExamples,
     type AnsweringExample,
@@ -100,7 +101,7 @@ export function useAnswerSchema(
     const chosen = answers.find((answer) => answer.key === picked) ?? answers[0];
     const response = answeredOf(entry)?.response;
     const text = chosen?.example.schema ?? '';
-    const { issues, unapplied } = useVerdict(response, text);
+    const { issues, unapplied } = useVerdict(response, useCalledSchema(text));
     // Only an answer an example stands for is read: the body of any other is never parsed.
     const judged = chosen === undefined || response === undefined ? '' : textOfResponse(response);
     const bodyRead = useDraftState(payloadState, judged, resource);

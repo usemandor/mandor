@@ -1,4 +1,5 @@
 import { useEditorIssueMessage, useMessages } from '@mandor/i18n';
+import { useCalledSchema } from '@mandor/models';
 import type { HttpResponse, RequestExample } from '@mandor/schema';
 import { fireAndForget, useFailureToast, useKeepTab } from '@mandor/shell';
 import { useToast } from '@mandor/ui';
@@ -38,6 +39,7 @@ export function useExampleReview(
     const { notify } = useToast();
     const tell = useFailureToast();
     const keep = useKeepTab();
+    const judged = useCalledSchema(options.schema);
 
     function edit(next: (current: RequestExample) => RequestExample): void {
         // Read now, not at render: main answers later, and the person kept typing meanwhile.
@@ -74,7 +76,7 @@ export function useExampleReview(
         }
 
         withSchemaChecker(() => {
-            const left = firstViolation(options.schema, hidden.value);
+            const left = firstViolation(judged, hidden.value);
 
             if (left === 'unchecked') {
                 notify({
