@@ -74,6 +74,6 @@ describe('the tree of the docs of a workspace', () => {
         expect(await tree()).toEqual([]);
         await expect(readDoc(repo.root, WORKSPACE, 'secreto.md')).rejects.toThrow();
 
-        await rm(outside, { recursive: true, force: true });
+        await rm(outside, { recursive: true, maxRetries: 10, force: true });
     });
 });

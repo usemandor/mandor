@@ -1,10 +1,7 @@
-import { importedDocs } from './imported-docs.js';
+import { replaceDocAt } from '../doc/replace-doc.js';
+import { folderTitles } from './folder-titles.js';
+import { importedTrees } from './imported-trees.js';
 import type { WritableEntry } from './writable-entry.js';
-
-/** The titles of the folders a document files a doc under; what is not such a list is the top. */
-function folderTitles(value: unknown): string[] {
-    return Array.isArray(value) ? value.filter((title) => typeof title === 'string') : [];
-}
 
 /**
  * Writes one note of the workspace: the route is the name of its file and `fields.text` is what
@@ -17,13 +14,15 @@ export async function writeDocEntry(
     root: string,
     workspaceId: string,
     entry: WritableEntry,
-    docs = importedDocs(root, workspaceId),
+    { docs } = importedTrees(root, workspaceId),
 ): Promise<void> {
-    const { text, folder: titles } = entry.resource.fields;
+    const { text, folder } = entry.resource.fields;
 
     if (typeof text !== 'string') {
         throw new Error(`the doc ${entry.route} carries no text`);
     }
 
-    await docs.write(entry.route, text, folderTitles(titles));
+    await docs.write(entry.route, folderTitles(folder), ({ path }) =>
+        replaceDocAt(root, workspaceId, path, text),
+    );
 }

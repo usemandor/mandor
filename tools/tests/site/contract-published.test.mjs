@@ -54,7 +54,7 @@ describe('the contract in the built site', () => {
     });
 
     afterAll(async () => {
-        await rm(outDir, { recursive: true, force: true });
+        await rm(outDir, { recursive: true, maxRetries: 10, force: true });
     });
 
     it.each(PUBLISHED_CONTRACT_REVISIONS)(
@@ -163,7 +163,9 @@ describe('the contract a site is given', () => {
     }
 
     afterAll(async () => {
-        await Promise.all(folders.map((folder) => rm(folder, { recursive: true, force: true })));
+        await Promise.all(
+            folders.map((folder) => rm(folder, { recursive: true, maxRetries: 10, force: true })),
+        );
     });
 
     it('serves only the revisions it is told are published, not each folder it finds', async () => {

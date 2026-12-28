@@ -23,7 +23,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
     await fixture.stop();
-    await rm(dir, { recursive: true, force: true });
+    await rm(dir, { recursive: true, maxRetries: 10, force: true });
 });
 
 async function run(...argv: string[]): Promise<TestIo & { code: number }> {

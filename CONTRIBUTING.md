@@ -191,7 +191,7 @@ by something.
 `pure-packages-have-no-runtime-host` · `store-fs-does-not-run-git` ·
 `merge-touches-neither-git-nor-disk` · `vars-imports-only-schema` · `validate-imports-only-itself`
 · `interop-imports-only-schema-and-itself` ·
-`asyncapi-imports-only-schema-itself-and-the-sample-generator` · `formats-do-not-import-formats` ·
+`formats-do-not-import-formats` ·
 `a-format-library-stays-in-its-format` · `listing-a-format-loads-no-parser` · `transport-stays-a-leaf` ·
 `features-do-not-import-features` · `shell-knows-no-feature-and-no-host` · `host-has-no-renderer`
 · `host-names-no-format` · `no-app-type-choice-outside-apps` · `runner-names-the-transport-it-is-handed`
@@ -252,6 +252,7 @@ Project rules (`tools/eslint-rules/`; the ones about file shape apply to `src/` 
   fails the guards.
 - `.only` fails. A skipped test needs `// skip-policy: <reason>`; a wait on the clock needs
   `// timing-policy: <reason>`. Wait for a condition instead.
+- Clearing a folder passes `maxRetries: 10`: Windows holds a file a moment after its last reader.
 - Every test reaches an assertion. Anything written to `console.error` or `console.warn` fails it.
   In an e2e, the same goes for the console of a window, and for what it throws with nobody to
   catch it: the close of the app fails the test on it.

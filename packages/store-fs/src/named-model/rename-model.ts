@@ -16,7 +16,7 @@ import { textWithCallsRenamed } from './renamed-text.js';
 
 /** Writing a new text over a file that called the model, or its old one back. */
 function rewriteOf(calling: CallingFile, from: string, to: string): DiskStep {
-    const text = textWithCallsRenamed(calling.document, calling.calls, from, to);
+    const text = textWithCallsRenamed(calling, from, to);
 
     return {
         file: calling.path,

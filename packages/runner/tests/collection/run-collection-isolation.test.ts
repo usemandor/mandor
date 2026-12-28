@@ -98,7 +98,7 @@ describe('what a run keeps to itself', () => {
             expect(readdirSync(temp)).toEqual([]);
         } finally {
             vi.unstubAllEnvs();
-            await rm(temp, { recursive: true, force: true });
+            await rm(temp, { recursive: true, maxRetries: 10, force: true });
         }
     });
 });

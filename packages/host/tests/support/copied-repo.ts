@@ -24,7 +24,7 @@ export function copiedRepo(build: (root: string) => Promise<void>): RepoCopy {
 
     afterAll(async () => {
         if (built !== null) {
-            await rm(built, { recursive: true, force: true });
+            await rm(built, { recursive: true, maxRetries: 10, force: true });
         }
     });
 

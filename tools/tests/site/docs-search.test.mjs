@@ -22,7 +22,7 @@ afterAll(async () => {
         window.close();
     }
 
-    await rm(outDir, { force: true, recursive: true });
+    await rm(outDir, { force: true, recursive: true, maxRetries: 10 });
 });
 
 function read(file) {

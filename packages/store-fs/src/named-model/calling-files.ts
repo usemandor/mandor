@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 
 import { childPath } from '@mandor/schema';
+import { namedRefsIn } from '@mandor/validate';
 import type { Document } from 'yaml';
 
 import { inGroups } from '../disk/in-groups.js';
@@ -46,33 +47,34 @@ async function schemaFiles(root: string, workspaceId: string): Promise<string[]>
     return found.flat().sort();
 }
 
-/** A file read for its calls; one with no `$ref` written in it is not even parsed. */
-async function refFile(root: string, path: string) {
+/** A file that writes a `$ref`, as it is read. */
+type Referring = { file: string; text: string; document: Document; value: unknown };
+
+/** A file nobody can read, or with no `$ref` written in it, is nobody's caller. */
+async function referringFile(root: string, path: string): Promise<Referring | undefined> {
     const file = join(root, path);
     const text = await readTextOrNull(file);
 
     if (text?.includes('$ref') !== true) {
-        return null;
+        return undefined;
     }
 
     const read = parsedRead(file, text, (input) => input);
 
-    return read.ok ? { file, text, document: read.document, value: read.value } : null;
+    return read.ok ? { file, text, document: read.document, value: read.value } : undefined;
 }
 
-/** A file nobody can read, or that calls no one, is nobody's caller. */
 async function callingFile(root: string, path: string, name: string): Promise<CallingFile[]> {
-    const read = await refFile(root, path);
+    const read = await referringFile(root, path);
 
-    if (read === null) {
+    if (read === undefined) {
         return [];
     }
 
-    const calls = callsTo(read.document, name);
-    const scripts = scriptRefsIn(read.value, name);
+    const { file, text, document, value } = read;
+    const calls = callsTo(document, name);
+    const scripts = scriptRefsIn(value, name);
     const found = calls.length + scripts.length > 0;
-
-    const { file, text, document } = read;
 
     return found ? [{ file, path, text, document, calls, scripts }] : [];
 }
@@ -96,11 +98,35 @@ export type WrittenSchema = { path: string; at: string; text: string };
 export async function writtenRefs(root: string, workspaceId: string): Promise<WrittenSchema[]> {
     const files = await schemaFiles(root, workspaceId);
     const found = await inGroups(files, async (path) => {
-        const read = await refFile(root, path);
-        const texts = read === null ? [] : schemaTextsOf(read.document);
+        const read = await referringFile(root, path);
+        const texts = read === undefined ? [] : schemaTextsOf(read.document);
 
         return texts.map(({ node, at }) => ({ path, at, text: node.value }));
     });
 
     return found.flat();
+}
+
+/** Which of those models a file calls, in a schema or in a script. */
+function calledIn({ document, value }: Referring, names: readonly string[]): string[] {
+    const written = new Set(schemaTextsOf(document).flatMap(({ node }) => namedRefsIn(node.value)));
+
+    return names.filter((name) => written.has(name) || scriptRefsIn(value, name).length > 0);
+}
+
+/** The files that call each of those models, by their path from the repo, each read once. */
+export async function callerPaths(
+    root: string,
+    workspaceId: string,
+    names: readonly string[],
+): Promise<ReadonlyMap<string, readonly string[]>> {
+    const files = await schemaFiles(root, workspaceId);
+    const found = await inGroups(files, async (path) => {
+        const read = await referringFile(root, path);
+
+        return read === undefined ? [] : calledIn(read, names).map((name) => ({ name, path }));
+    });
+    const callers = Map.groupBy(found.flat(), ({ name }) => name);
+
+    return new Map([...callers].map(([name, each]) => [name, each.map(({ path }) => path)]));
 }

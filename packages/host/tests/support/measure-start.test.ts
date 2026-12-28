@@ -79,7 +79,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(dir, { force: true, recursive: true });
+    await rm(dir, { force: true, recursive: true, maxRetries: 10 });
 });
 
 function opened(log: string) {

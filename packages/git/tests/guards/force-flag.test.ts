@@ -22,7 +22,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(planted, { recursive: true, force: true });
+    await rm(planted, { recursive: true, maxRetries: 10, force: true });
 });
 
 function forcingIn(files: SourceFile[]): string[] {

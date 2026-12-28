@@ -72,14 +72,30 @@ function freeName(wanted: string, taken: ReadonlySet<string>): string {
  * A schema that resolves on its own. A model it still cites by its place in the document, as one
  * that holds itself or is too large to write out, goes with it as a definition, under a name no
  * definition has at any depth, so that no name says two things in one schema. Each is taken as
- * the document wrote it, so it goes once, however many others cite it.
+ * the document wrote it, so it goes once, however many others cite it. A reference `called` answers
+ * for is written as it says, and what it leads to stays where it is.
  */
-export function selfContained(schema: Schema, declared: Schema): Schema {
+export function selfContained(
+    schema: Schema,
+    declared: Schema,
+    called: (reference: string) => string | undefined = () => undefined,
+): Schema {
     let taken: Set<string> | undefined;
     const names = new Map<string, string>();
+    const renamed = new Set<string>();
 
     /** Where a reference leads from here on: the definition it got, or where it already led. */
     function placed(reference: string): string {
+        const elsewhere = called(reference);
+
+        if (elsewhere !== undefined) {
+            if (elsewhere !== reference) {
+                renamed.add(reference);
+            }
+
+            return elsewhere;
+        }
+
         const known = names.get(reference);
 
         if (known !== undefined) {
@@ -112,12 +128,14 @@ export function selfContained(schema: Schema, declared: Schema): Schema {
         added.push([name, withReferences(targetOf(reference, declared), placed, [])]);
     }
 
-    return added.length === 0
-        ? schema
-        : {
-              ...written,
-              $defs: { ...asRecord(written['$defs']), ...Object.fromEntries(added) },
-          };
+    if (added.length === 0) {
+        return renamed.size === 0 ? schema : written;
+    }
+
+    return {
+        ...written,
+        $defs: { ...asRecord(written['$defs']), ...Object.fromEntries(added) },
+    };
 }
 
 /**

@@ -12,6 +12,8 @@ const TABLES = ['query', 'headers', 'pathParams', 'body.fields'] as const;
  * an outline note before the export or in a degradation when it is read.
  */
 export const INSOMNIA_SYNC_LOSSES: readonly LossRow[] = [
+    // A document has no place for a model: its models leave with the schemas.
+    row('models', { note: 'schemasDropped' }),
     ...TABLES.flatMap((table) => [
         row(`${REQUEST}.${table}[].meta`, { note: 'lineDetailsDropped' }),
         row(`${REQUEST}.${table}[].required`, { note: 'lineDetailsDropped' }),
@@ -87,6 +89,8 @@ const CONNECTION_TABLES = ['headers', 'params'] as const;
  * their rows and their auth; what only a connection of Mandor holds, and the messages, it says.
  */
 export const INSOMNIA_ASYNC_LOSSES: readonly LossRow[] = [
+    // A document has no place for a model: its models leave with the schemas.
+    row('models', { note: 'schemasDropped' }),
     ...CONNECTION_TABLES.flatMap((table) => [
         row(`connections[].${table}[].meta`, { note: 'lineDetailsDropped' }),
         row(`connections[].${table}[].required`, { note: 'lineDetailsDropped' }),

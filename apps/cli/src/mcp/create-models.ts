@@ -123,9 +123,8 @@ export async function createdModels(context: McpContext, ask: CreateModelsAsk): 
         },
     });
 
-    const schemas = planned.map(({ name, schema }) => ({ at: `/${name}/schema`, text: schema }));
     const place = { root, workspaceId };
-    const warnings = await writtenSchemaWarnings(place, schemas);
+    const warnings = await writtenSchemaWarnings(place, planned);
 
     return { ...written, ...(await withSimilarModels(warnings, place)) };
 }

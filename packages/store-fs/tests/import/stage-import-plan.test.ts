@@ -37,7 +37,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 async function planOf(resources: ImportResource[]): Promise<ImportPlan> {
@@ -110,7 +110,7 @@ describe('a document staged apart and landed whole', () => {
         expect(settled.added).toEqual([join('workspaces/shop/collections', await firstRoute())]);
         expect(await treeOf(root)).toEqual(await treeOf(other));
 
-        await rm(other, { recursive: true, force: true });
+        await rm(other, { recursive: true, maxRetries: 10, force: true });
     });
 
     it('changes a collection that stands, keeping what was saved elsewhere meanwhile', async () => {
@@ -188,7 +188,9 @@ describe('a document staged apart and landed whole', () => {
         const plan = await planOf(FIRST);
 
         await expect(
-            brought(plan, () => rm(join(root, 'workspaces', 'shop'), { recursive: true })),
+            brought(plan, () =>
+                rm(join(root, 'workspaces', 'shop'), { recursive: true, maxRetries: 10 }),
+            ),
         ).rejects.toBeInstanceOf(WorkspaceGoneError);
         expect(Object.keys(await treeOf(root))).not.toContainEqual(
             expect.stringContaining('workspaces/shop'),

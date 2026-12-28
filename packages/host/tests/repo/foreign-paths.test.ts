@@ -29,7 +29,7 @@ describe('the paths of a batch somebody else wrote or took away', () => {
         await commitAll(repo.root(), 'dir');
         rememberText(repo.root(), 'dir/c.yaml', 'c\n');
         rememberGone(repo.root(), ['dir/b.yaml']);
-        await rm(join(repo.root(), 'dir'), { recursive: true });
+        await rm(join(repo.root(), 'dir'), { recursive: true, maxRetries: 10 });
 
         expect(await foreignPaths(repo.root(), ['dir'])).toEqual(['dir/c.yaml', 'dir/a.yaml']);
     });

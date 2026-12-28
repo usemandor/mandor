@@ -231,7 +231,7 @@ describe('following what was deleted without the app, of files nobody opened', (
 
     /** Some systems name only the folder that went. */
     it('takes a deleted folder as every file that was in it', async () => {
-        await rm(join(repo.root(), FOLDER), { recursive: true });
+        await rm(join(repo.root(), FOLDER), { recursive: true, maxRetries: 10 });
 
         expect(await follow([{ kind: 'removed', path: FOLDER }])).toEqual([
             [at('pedidos/alta'), at('pedidos')],
@@ -275,7 +275,7 @@ describe('following what was deleted without the app, of files nobody opened', (
     it('stays quiet about what the app itself removed', async () => {
         await reshapeRepo(
             { root: repo.root(), paths: [FOLDER], change: { kind: 'delete-item', name: 'x' } },
-            () => rm(join(repo.root(), FOLDER), { recursive: true }),
+            () => rm(join(repo.root(), FOLDER), { recursive: true, maxRetries: 10 }),
         );
 
         expect(

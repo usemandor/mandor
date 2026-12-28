@@ -39,7 +39,7 @@ export function modelsOnScreen() {
         await everyTurnOver();
         dispose();
         setActiveOrigin(null);
-        await rm(screen.root, { recursive: true, force: true });
+        await rm(screen.root, { recursive: true, maxRetries: 10, force: true });
     });
 
     /** A call of the window about the workspace of the test. */

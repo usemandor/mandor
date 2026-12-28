@@ -2,6 +2,7 @@ import {
     type FormatFile,
     type WorkspaceData,
     type WorkspaceFolderNode,
+    type WorkspaceModel,
     wholeFile,
     withoutFiles,
 } from '@mandor/interop-core';
@@ -63,6 +64,11 @@ function itemOf(item: CollectionItem): Document {
     return { kind: item.kind, name: item.name, ...present({ tags: item.tags }), body };
 }
 
+/** A model leaves as it is written, comments and all, and says its folders only when it has any. */
+function modelOf({ name, description, schema, folder }: WorkspaceModel): Document {
+    return { name, ...present({ description }), schema, ...present({ folder }) };
+}
+
 /** A collection or a folder: what it declares of itself, then what hangs from it. */
 function levelOf(level: WorkspaceFolderNode): Document {
     const { description, variables, auth, headers, scripts } = level.settings;
@@ -102,6 +108,7 @@ function bundleOf(data: WorkspaceData, app: WorkspaceKind): Document {
         // Only Realtime has connections: a workspace without any writes no key for them, nor for
         // GraphQL schemas when it keeps none.
         ...present({
+            models: data.models?.map(modelOf),
             connections: data.connections.map(connectionOf),
             globals: data.globals.map(variableOf),
             graphqlSchemas: data.graphqlSchemas?.map(graphqlSchemaOf),

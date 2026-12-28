@@ -1,9 +1,10 @@
+import { createModel } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { UsageError } from '../../../src/cli/usage-error.js';
 import { exportFiles } from '../../../src/export/export-files.js';
 import { writtenFormats } from '../../../src/import/app-imports.js';
-import { type CliFixture, startCliFixture } from '../support/cli-fixture.js';
+import { type CliFixture, startCliFixture, WORKSPACE } from '../support/cli-fixture.js';
 import {
     EVERY,
     exportedText,
@@ -73,6 +74,26 @@ describe('the files of an export', () => {
         expect(without).toContain('/orders/list');
         expect(without).not.toContain('/internal/audit');
         expect(without).toContain('Create');
+    });
+
+    it('takes every model with the whole workspace, and part of it the ones it calls', async () => {
+        await createModel(fixture.root, WORKSPACE, { name: 'Order', schema: '{"type":"object"}' });
+        await createModel(fixture.root, WORKSPACE, { name: 'Spare', schema: '{"type":"string"}' });
+        await fixture.request('orders/public/pay', {
+            name: 'Pay',
+            method: 'POST',
+            url: '{{baseUrl}}/pay',
+            body: { type: 'json', content: '{}' },
+            bodySchema: '{"$ref":"Order"}',
+        });
+
+        const whole = await textOf('Payments', 'openapi');
+        const part = await textOf('Payments/Orders/Public', 'openapi');
+
+        expect(whole).toContain('#/components/schemas/Order');
+        expect(whole).toContain('Spare:');
+        expect(part).toContain('#/components/schemas/Order');
+        expect(part).not.toContain('Spare:');
     });
 
     it('is the file of Mandor itself for a whole workspace of Realtime, connections and all', async () => {

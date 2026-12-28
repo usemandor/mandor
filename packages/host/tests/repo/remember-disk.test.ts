@@ -33,7 +33,7 @@ describe('taking the disk as what the window believes', () => {
         rememberText(repo.root(), 'dir/a.yaml', 'a\n');
         rememberText(repo.root(), 'dir', 'x\n');
 
-        await rm(join(repo.root(), 'dir'), { recursive: true, force: true });
+        await rm(join(repo.root(), 'dir'), { recursive: true, maxRetries: 10, force: true });
         await rememberDisk(repo.root(), ['dir']);
 
         expect(diskHolds(repo.root(), 'dir', null)).toBe(true);

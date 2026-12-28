@@ -28,7 +28,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(base, { force: true, recursive: true });
+    await rm(base, { force: true, recursive: true, maxRetries: 10 });
 });
 
 function exists(path: string): Promise<boolean> {

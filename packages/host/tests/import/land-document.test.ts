@@ -5,6 +5,7 @@ import {
     inTurn,
     readCollectionTree,
     readItem,
+    readModelSchemas,
     standingCollections,
     writeItem,
 } from '@mandor/store-fs';
@@ -13,6 +14,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureFormat } from '../interop/fixture-format.js';
 import { tempRepo } from '../repo/support/temp-repo.js';
 import {
+    calledModel,
     deskOf,
     documentText,
     environment,
@@ -135,6 +137,28 @@ describe('writing the documents of the list', () => {
         const { nodes } = await readCollectionTree(repo.root(), 'shop');
 
         expect(nodes.map((node) => node.name)).toEqual(['First', 'Second', 'Third', 'Fourth']);
+    });
+
+    it('tells apart the models of documents landed together, and each request calls its own', async () => {
+        await desk.add({
+            'a.json': documentText('First', [], calledModel('First', 'Pet', { type: 'object' })),
+            'b.json': documentText('Second', [], calledModel('Second', 'Pet', { type: 'string' })),
+        });
+        await desk.start();
+
+        const models = await readModelSchemas(repo.root(), 'shop');
+        const [first, second] = await standingCollections(repo.root(), 'shop');
+        const calls = await Promise.all(
+            [first, second].map(async (collection) => {
+                const item = `${collection?.route ?? ''}/create`;
+                const { body } = await readItem(repo.root(), 'shop', item);
+
+                return body['schema'];
+            }),
+        );
+
+        expect([...models.keys()].sort()).toEqual(['Pet', 'Pet-2']);
+        expect(calls).toEqual(['{"$ref":"Pet"}', '{"$ref":"Pet-2"}']);
     });
 
     it('brings a document in again the way it was asked', async () => {
@@ -262,7 +286,7 @@ describe('writing the documents of the list', () => {
 
     it('does not bring back a workspace or an origin that is gone', async () => {
         await desk.add({ 'one.json': documentText('Orders') });
-        await rm(join(repo.root(), 'workspaces', 'shop'), { recursive: true });
+        await rm(join(repo.root(), 'workspaces', 'shop'), { recursive: true, maxRetries: 10 });
 
         await expect(desk.start()).resolves.toMatchObject([
             { state: 'failed', problem: { code: 'workspace-gone' } },

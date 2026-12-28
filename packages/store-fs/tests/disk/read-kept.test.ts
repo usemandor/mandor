@@ -21,7 +21,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(directory, { recursive: true, force: true });
+    await rm(directory, { recursive: true, maxRetries: 10, force: true });
 });
 
 async function written(file: string, text: string): Promise<string> {

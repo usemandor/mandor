@@ -13,7 +13,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('openStage and dropStage', () => {
@@ -43,7 +43,7 @@ describe('openStage and dropStage', () => {
     });
 
     it('does not make again the folder of a repo that was taken away', async () => {
-        await rm(root, { recursive: true });
+        await rm(root, { recursive: true, maxRetries: 10 });
 
         await expect(openStage(root)).rejects.toThrow('ENOENT');
         await expect(stat(root)).rejects.toThrow('ENOENT');

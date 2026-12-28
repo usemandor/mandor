@@ -149,7 +149,7 @@ export async function stopHarness(harness: Harness): Promise<void> {
     forgetSecrets();
     harness.server.closeAllConnections();
     await new Promise((resolve) => harness.server.close(resolve));
-    await rm(harness.root, { recursive: true, force: true });
+    await rm(harness.root, { recursive: true, maxRetries: 10, force: true });
 }
 
 /** The names of the files the history of the workspace `payments` has on disk. */

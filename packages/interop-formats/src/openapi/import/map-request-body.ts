@@ -48,12 +48,15 @@ export function requestBodyOf(
 
     const media = recordAt(recordAt(body, 'content'), contentType);
     const schema = recordAt(media, 'schema');
+    const named = written.named(contentType);
+    const followed = followedSchemaText(schema, written.root);
 
     return {
         contentType,
         value: valueOf(media, { contentType, schema, document, written }),
-        // The example keeps the names the body takes from the components, when it can.
-        schema: written.named(contentType) ?? followedSchemaText(schema, written.root),
+        // The body calls by name the models it takes from the components, when it takes any.
+        schema: named ?? followed,
+        ...(named !== undefined && { shape: followed }),
         required: body['required'] === true,
         ...partTypesOf(recordAt(media, 'encoding')),
     };

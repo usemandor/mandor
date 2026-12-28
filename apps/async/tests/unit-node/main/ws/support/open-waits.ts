@@ -124,5 +124,5 @@ export async function seedOpenRepo(): Promise<string> {
 }
 
 export async function removeOpenRepo(root: string): Promise<void> {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 }

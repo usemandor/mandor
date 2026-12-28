@@ -17,7 +17,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
     forgetTexts(root);
-    await rm(root, { force: true, recursive: true });
+    await rm(root, { force: true, recursive: true, maxRetries: 10 });
 });
 
 function depsOf(pushed: ChangedEntity[][] = []): ReturnType<typeof stepDepsOf> {

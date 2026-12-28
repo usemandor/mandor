@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { arrangeImportedDocs } from '../../src/import/arrange-imported-docs.js';
+import { docsSpace } from '../../src/doc/docs-space.js';
+import { arrangeImportedTree } from '../../src/import/arrange-imported-tree.js';
 import { freshWorkspace, repo, titled, tree, WORKSPACE, write } from '../doc/docs-fixture.js';
 
 freshWorkspace();
@@ -11,7 +12,7 @@ describe('ordering what an import added', () => {
         await write('a.md', titled('A'));
         await write('b.md', titled('B'));
 
-        await arrangeImportedDocs(repo.root, WORKSPACE, new Set(), ['b.md']);
+        await arrangeImportedTree(docsSpace(repo.root, WORKSPACE), new Set(), ['b.md']);
 
         expect(await tree()).toEqual(['B', 'A']);
     });

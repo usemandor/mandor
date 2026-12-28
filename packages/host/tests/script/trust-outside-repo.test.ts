@@ -99,8 +99,8 @@ beforeEach(async () => {
 afterEach(async () => {
     dispose();
     setActiveOrigin(null);
-    await rm(userData, { recursive: true, force: true });
-    await rm(root, { recursive: true, force: true });
+    await rm(userData, { recursive: true, maxRetries: 10, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('approvals that come inside a repo', () => {

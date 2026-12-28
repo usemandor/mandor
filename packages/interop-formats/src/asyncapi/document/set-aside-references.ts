@@ -1,5 +1,15 @@
-import { isRecord, loopsIn, pointerOf, unrolledSizes } from '@mandor/interop-core';
+import {
+    isRecord,
+    loopsIn,
+    pointerOf,
+    recordAt,
+    type Schema,
+    unrolledSizes,
+} from '@mandor/interop-core';
 import { parse } from 'yaml';
+
+import { isModelSchema } from './model-schemas.js';
+import { plainSchema, writesJsonSchema } from './schema-format.js';
 
 /** What a reference set aside is written under: to the parser it is one more word of a schema. */
 const SET_ASIDE = 'x-mandor-ref';
@@ -18,6 +28,19 @@ const PARTS = [
     /^#\/components\/(server|channel|operation|message)Bindings\/[^/]+$/,
 ];
 
+/** Whether what a reference names is kept by its name there, or read for what it says. */
+type Place = 'outside' | 'kept' | 'read';
+
+/** The keys that open a place; a `ws` binding and a parameter are read to fill rows. */
+const PLACE_UNDER: ReadonlyMap<string, Place> = new Map([
+    ['payload', 'kept'],
+    ['headers', 'kept'],
+    ['key', 'kept'],
+    ['schemas', 'kept'],
+    ['ws', 'read'],
+    ['parameters', 'read'],
+]);
+
 export type SetAside = {
     /** The document as the parser reads it. */
     text: string;
@@ -30,32 +53,40 @@ export type SetAside = {
 /**
  * The parser writes a model out wherever it is named, so models that hold one another never end
  * and models shared layer upon layer double with each layer. The references to those are set
- * aside before it reads, and put back after. None where the document has no such model: it reaches
+ * aside before it reads, and put back after, as are those by which a schema calls a model of
+ * `components`, which keeps its name. None where the document has no such reference: it reaches
  * the parser as it was written.
  */
 export function referencesSetAside(text: string): SetAside | undefined {
-    const declared = written(text);
+    const declared = documentAsWritten(text);
 
     if (declared === undefined) {
         return undefined;
     }
 
     const aside = tooLongToFollow(declared);
+    const namesModel = modelReferences(declared);
     const found = new Set<string>();
 
-    function renamed(node: unknown): unknown {
+    function isAside(reference: string, place: Place): boolean {
+        return aside(reference) || (place === 'kept' && namesModel(reference));
+    }
+
+    function renamed(node: unknown, place: Place): unknown {
         if (Array.isArray(node)) {
-            return node.map(renamed);
+            return node.map((each) => renamed(each, place));
         }
 
         if (!isRecord(node)) {
             return node;
         }
 
+        const here = writesAnotherLanguage(node) ? 'read' : place;
+
         return Object.fromEntries(
             Object.entries(node).map(([key, value]) => {
-                if (key !== '$ref' || typeof value !== 'string' || !aside(value)) {
-                    return [key, renamed(value)];
+                if (key !== '$ref' || typeof value !== 'string' || !isAside(value, here)) {
+                    return [key, renamed(value, placeUnder(key, here))];
                 }
 
                 found.add(value);
@@ -65,16 +96,42 @@ export function referencesSetAside(text: string): SetAside | undefined {
         );
     }
 
-    const cut = JSON.stringify(renamed(declared));
+    const cut = JSON.stringify(renamed(declared, 'outside'));
 
     return found.size > 0 ? { text: cut, declared, restore } : undefined;
+}
+
+function placeUnder(key: string, place: Place): Place {
+    // One that is open stays open, whatever the keys under it are called.
+    if (place !== 'outside') {
+        return place;
+    }
+
+    return PLACE_UNDER.get(key) ?? place;
+}
+
+/** A node that says its schema in a language of its own, where no model is named. */
+function writesAnotherLanguage({ schemaFormat }: Schema): boolean {
+    return schemaFormat !== undefined && !writesJsonSchema(schemaFormat);
+}
+
+/** Which references name, whole, a model of `components`. */
+function modelReferences(declared: Schema): (reference: string) => boolean {
+    const schemas = recordAt(recordAt(declared, 'components'), 'schemas');
+
+    return (reference) => {
+        const [components, section, name = '', ...inside] = pointerOf(reference) ?? [];
+        const whole = components === 'components' && section === 'schemas' && inside.length === 0;
+
+        return whole && Object.hasOwn(schemas, name) && isModelSchema(plainSchema(schemas[name]));
+    };
 }
 
 /**
  * The document as an object; none when it cannot be read, or when an anchor holds itself, and
  * then the parser says what is wrong with it.
  */
-function written(text: string): Record<string, unknown> | undefined {
+export function documentAsWritten(text: string): Record<string, unknown> | undefined {
     try {
         const read: unknown = parse(text, { merge: true });
 

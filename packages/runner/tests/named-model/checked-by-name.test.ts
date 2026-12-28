@@ -30,7 +30,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 function sent(text: string) {
@@ -145,6 +145,20 @@ describe('a schema that calls a model', () => {
         expect(warnings.missingModels).toEqual([{ at: '/bodySchema', name: 'Nobody' }]);
         expect(warnings.exampleMismatches).toMatchObject([{ example: 'ok' }]);
         expect(warnings.schemaErrors).toBeUndefined();
+    });
+
+    it('says nothing wrong of a request for what a model it calls writes wrong', async () => {
+        await createModel(root, 'payments', { name: 'Error', schema: '{"type":"objeto"}' });
+
+        const warnings = await writtenWarnings(
+            { kind: 'request', body: { bodySchema: '{"$ref":"Error"}' } },
+            { root, workspaceId: 'payments' },
+        );
+
+        expect(warnings.schemaErrors).toBeUndefined();
+        expect(warnings.uncheckedModels).toEqual([
+            { at: '/bodySchema', name: 'Error', reason: 'its own schema is wrong' },
+        ]);
     });
 
     it('never passes a value by a model that cannot judge it', async () => {

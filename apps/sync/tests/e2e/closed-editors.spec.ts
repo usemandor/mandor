@@ -91,6 +91,6 @@ test('a closed editor leaves nothing of itself in the window', async () => {
         expect(await scopesHeld(page)).toBe(before);
     } finally {
         await app.close();
-        await rm(sandbox.root, { force: true, recursive: true });
+        await rm(sandbox.root, { force: true, recursive: true, maxRetries: 10 });
     }
 });

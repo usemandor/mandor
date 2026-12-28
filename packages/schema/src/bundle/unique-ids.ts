@@ -9,6 +9,7 @@ type UniqueIdsDocument = {
     connections?: readonly { id: string }[] | undefined;
     graphqlSchemas?: readonly { id: string }[] | undefined;
     docs?: readonly { name: string }[] | undefined;
+    models?: readonly { name: string }[] | undefined;
 };
 
 type UniqueList = {
@@ -20,7 +21,7 @@ type UniqueList = {
 
 /**
  * What names a file on disk: the id of an environment, a connection or a GraphQL schema, and the
- * name of a doc. Two entries with one value are one file, and the second would fall on the first.
+ * name of a doc or of a model. Two entries with one value are one file, and the second would fall on the first.
  */
 const UNIQUE_LISTS: readonly UniqueList[] = [
     {
@@ -39,6 +40,7 @@ const UNIQUE_LISTS: readonly UniqueList[] = [
         values: ({ graphqlSchemas = [] }) => graphqlSchemas.map(({ id }) => id),
     },
     { list: 'docs', field: 'name', values: ({ docs = [] }) => docs.map(({ name }) => name) },
+    { list: 'models', field: 'name', values: ({ models = [] }) => models.map(({ name }) => name) },
 ];
 
 /** One issue for each entry after the first that a value names, at the field of that entry. */

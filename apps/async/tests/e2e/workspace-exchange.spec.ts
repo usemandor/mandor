@@ -159,7 +159,9 @@ async function expectCopyOnDisk(
             const texts = await Promise.all(
                 files
                     .filter((entry) => entry.isFile())
-                    .map((entry) => readFile(join(entry.parentPath, entry.name), 'utf8')),
+                    .map((entry) =>
+                        readFile(join(entry.parentPath, entry.name), 'utf8').catch(() => ''),
+                    ),
             );
             const whole = texts.join('\n');
 

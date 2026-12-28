@@ -158,7 +158,7 @@ describe('reading the reports of a run from disk (reportOf)', () => {
     });
 
     afterEach(async () => {
-        await rm(directory, { recursive: true, force: true });
+        await rm(directory, { recursive: true, maxRetries: 10, force: true });
     });
 
     /** The name of the report is the name of the run: `.vitest/tests.json` is the run `tests`. */
@@ -202,7 +202,7 @@ describe('the command that writes the tables (test-timings.mjs)', () => {
     });
 
     afterEach(async () => {
-        await rm(directory, { recursive: true, force: true });
+        await rm(directory, { recursive: true, maxRetries: 10, force: true });
     });
 
     function run(args, env = {}) {

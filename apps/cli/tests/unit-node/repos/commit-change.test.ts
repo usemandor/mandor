@@ -105,13 +105,13 @@ describe('a change that sits beside a value typed into a secret', () => {
         await mkdir(dirname(environment), { recursive: true });
         await writeFile(
             environment,
-            'id: dev\nname: Dev\nvariables:\n  - name: TOKEN\n    value: abc\n    enabled: true\n    secret: true\n',
+            'id: dev\nname: Dev\nvariables:\n  - name: TOKEN\n    value: hunter-two\n    enabled: true\n    secret: true\n',
         );
 
         await expect(commitChange(origin, [FOLDER], IMPORT)).resolves.toEqual({
             committed: true,
         });
-        expect(git('log', '-p')).not.toContain('abc');
+        expect(git('log', '-p')).not.toContain('hunter-two');
         expect(git('show', '--stat', '--format=', 'HEAD')).toContain('imported.yaml');
         expect(git('status', '--porcelain', '--untracked-files=all')).toContain('dev.yaml');
     });

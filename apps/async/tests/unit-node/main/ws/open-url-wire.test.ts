@@ -92,7 +92,7 @@ beforeEach(async () => {
 afterEach(async () => {
     manager.disposeAll();
     await server.close();
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('the url a connection dials', () => {

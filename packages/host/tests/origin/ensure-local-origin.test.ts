@@ -21,8 +21,8 @@ beforeEach(async () => {
 afterEach(async () => {
     delete process.env['MANDOR_DEFAULT_REPO_ROOT'];
 
-    await rm(base, { recursive: true, force: true });
-    await rm(userData, { recursive: true, force: true });
+    await rm(base, { recursive: true, maxRetries: 10, force: true });
+    await rm(userData, { recursive: true, maxRetries: 10, force: true });
 });
 
 const APP = { kind: 'async', repoFolder: 'realtime' } as const;

@@ -28,7 +28,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
     watcher.dispose();
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 /** Waits well past the window, so a batch that was going to be emitted already was. */
@@ -152,7 +152,7 @@ describe('watching a repo', () => {
      * report a path that belongs to no repo.
      */
     it('stops, and reports nothing outside the repo, once the repo itself is removed', async () => {
-        await rm(root, { recursive: true, force: true });
+        await rm(root, { recursive: true, maxRetries: 10, force: true });
         await settle();
 
         const reported = batches.length;
@@ -167,7 +167,7 @@ describe('watching a repo', () => {
     it('keeps reporting the workspaces once their directory is gone and back', async () => {
         // The directory comes back only once its going was heard: the watch then follows it
         // while it is missing too, whatever the order the events of a fast machine land in.
-        await rm(join(root, 'workspaces'), { recursive: true, force: true });
+        await rm(join(root, 'workspaces'), { recursive: true, maxRetries: 10, force: true });
         await vi.waitFor(() => {
             expect(workspacesReports()).toBeGreaterThan(0);
         }, ARRIVAL);

@@ -31,7 +31,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
     vi.restoreAllMocks();
-    await rm(userData, { recursive: true, force: true });
+    await rm(userData, { recursive: true, maxRetries: 10, force: true });
 });
 
 async function stored(): Promise<Record<string, string>> {

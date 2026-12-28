@@ -1,0 +1,89 @@
+// `keep-called-models.ts`: a model something that stays calls is not removed, whether the plan
+// proposes it or the person ticks it. The whole plan of a second import is in
+// `apps/cli/tests/unit-node/import/reimport-models.test.ts`.
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import type { ImportPlan, ImportPlanEntry } from '@mandor/interop-core';
+
+import {
+    applyImportPlan,
+    createModel,
+    createWorkspace,
+    readModelSchemas,
+    writeRepoTree,
+} from '../../src/index.js';
+import { keepCalledModels, sparingCalledModels } from '../../src/import/keep-called-models.js';
+
+const WORKSPACE = 'api';
+
+let root: string;
+
+beforeEach(async () => {
+    root = await mkdtemp(join(tmpdir(), 'mandor-called-models-'));
+
+    await writeRepoTree(root, 'Demo');
+    await createWorkspace(root, { id: WORKSPACE, name: 'API', kind: 'sync' });
+    await createModel(root, WORKSPACE, { name: 'Order', schema: '{"$ref":"Note"}' });
+    await createModel(root, WORKSPACE, { name: 'Note', schema: '{}' });
+});
+
+afterEach(async () => {
+    await rm(root, { recursive: true, force: true, maxRetries: 10 });
+});
+
+function removal(name: string, selected: boolean): ImportPlanEntry {
+    return { class: 'removal', place: 'model', route: name, name, selected, resource: null };
+}
+
+function planOf(...entries: ImportPlanEntry[]): ImportPlan {
+    return { identity: null, entries };
+}
+
+async function names(): Promise<string[]> {
+    return [...(await readModelSchemas(root, WORKSPACE)).keys()].toSorted((a, b) =>
+        a.localeCompare(b),
+    );
+}
+
+describe('the removal of a model', () => {
+    it('is not proposed while a model that stays calls it', async () => {
+        const plan = planOf(removal('Note', false));
+        const kept = await keepCalledModels(root, WORKSPACE, plan, () => Promise.resolve(plan));
+
+        expect(kept.entries).toEqual([]);
+    });
+
+    it('is proposed along with the one that calls it', async () => {
+        const plan = planOf(removal('Order', false), removal('Note', false));
+        const kept = await keepCalledModels(root, WORKSPACE, plan, () => Promise.resolve(plan));
+
+        expect(kept.entries).toEqual(plan.entries);
+    });
+
+    it('stays undone when the one that calls it was not chosen', async () => {
+        const plan = planOf(removal('Order', false), removal('Note', true));
+
+        await expect(sparingCalledModels(root, WORKSPACE, plan)).resolves.toEqual(
+            planOf(removal('Order', false), removal('Note', false)),
+        );
+        await expect(applyImportPlan(root, WORKSPACE, plan)).resolves.toEqual([
+            expect.objectContaining({ route: 'Order', ok: false, reason: 'excluded' }),
+            expect.objectContaining({ route: 'Note', ok: false, reason: 'excluded' }),
+        ]);
+        await expect(names()).resolves.toEqual(['Note', 'Order']);
+    });
+
+    it('is carried out when both were chosen', async () => {
+        await applyImportPlan(
+            root,
+            WORKSPACE,
+            planOf(removal('Order', true), removal('Note', true)),
+        );
+
+        await expect(names()).resolves.toEqual([]);
+    });
+});

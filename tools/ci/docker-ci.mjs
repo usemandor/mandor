@@ -95,5 +95,5 @@ try {
 
     // The bundle of the history only feeds this run, and the report already copied its
     // metadata: kept, one per run, they pile up by the gigabyte.
-    rmSync(directory, { recursive: true, force: true });
+    rmSync(directory, { recursive: true, maxRetries: 10, force: true });
 }

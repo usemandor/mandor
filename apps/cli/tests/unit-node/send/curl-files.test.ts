@@ -16,7 +16,7 @@ beforeEach(async () => {
     await writeFile(join(dir, 'a.json'), '{\n"a": 1\n}');
 });
 
-afterEach(() => rm(dir, { recursive: true, force: true }));
+afterEach(() => rm(dir, { recursive: true, maxRetries: 10, force: true }));
 
 function read(words: string[], stdin = 'from stdin', commandFromStdin = false) {
     return curlWithFiles(words, readCurl(words), {

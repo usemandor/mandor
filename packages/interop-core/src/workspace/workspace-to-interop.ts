@@ -32,6 +32,7 @@ import { connectionServersOf } from './servers-of-connections.js';
 import { serversOfWorkspace } from './servers-of-workspace.js';
 import { walkedFolders, type WalkedFolder, type WalkedLevel } from './walked-folders.js';
 import { withoutOperations } from './without-operations.js';
+import { documentModelsOf } from './workspace-models.js';
 import type { WorkspaceCollectionSource, WorkspaceData } from './workspace-data.js';
 
 /**
@@ -69,6 +70,7 @@ export function workspaceToIr(source: WorkspaceData): InteropDocument {
         operations,
         defaultSecurity: http?.defaultSecurity ?? [],
         payloadSchemas: schemas,
+        ...documentModelsOf(workspace),
         notes: [],
         extras: {},
         ...(groups.length === 0 ? {} : { groups }),

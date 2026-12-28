@@ -8,7 +8,8 @@ import type {
 
 import { arrangeAdded } from './arrange-added.js';
 import { FolderImportTakenError } from './folder-import-taken-error.js';
-import { type ImportedDocs, importedDocs } from './imported-docs.js';
+import { type ImportedTrees, importedTrees } from './imported-trees.js';
+import { sparingCalledModels } from './keep-called-models.js';
 import { isWritable, type WritableEntry } from './writable-entry.js';
 import { removeEntry, writeEntry } from './write-entry.js';
 
@@ -27,7 +28,7 @@ export type ApplyImportOptions = {
 type Applying = {
     root: string;
     workspaceId: string;
-    docs: ImportedDocs;
+    trees: ImportedTrees;
 } & Required<ApplyImportOptions>;
 
 type Answers = Map<ImportPlanEntry, AppliedResource>;
@@ -44,7 +45,7 @@ function tellNobody(): void {
  * Writes what the user accepted, in an order that cannot orphan anything: the workspace and its
  * environments first, then collections and folders, then their items, all at once, then the
  * order of each holder, the connections, the notes, the removals, and the order of the notes
- * once per level. A conflict
+ * and of the models once per level. A conflict
  * writes nothing and says so, and so does an update the plan marked as changing nothing: its
  * file is left as it is, and it answers `unchanged`. A write or removal that fails answers with
  * its reason and the rest still go. Everything answers as an `AppliedResource`, in the order of
@@ -56,9 +57,9 @@ export async function applyImportPlan(
     plan: ImportPlan,
     { keep = keepNothing, wrote = tellNobody, overEdits = false }: ApplyImportOptions = {},
 ): Promise<AppliedResource[]> {
-    const docs = importedDocs(root, workspaceId);
-    const applying = { root, workspaceId, docs, keep: oneAtATime(keep), wrote, overEdits };
-    const entries = inApplyOrder(plan);
+    const trees = importedTrees(root, workspaceId);
+    const applying = { root, workspaceId, trees, keep: oneAtATime(keep), wrote, overEdits };
+    const entries = inApplyOrder(await sparingCalledModels(root, workspaceId, plan));
     const tree = entries.filter((entry) => turnOf(entry) <= TREE_TURN);
     const rest = entries.filter((entry) => turnOf(entry) > TREE_TURN);
     const holders = tree.filter((entry) => entry.place !== 'item');
@@ -69,7 +70,8 @@ export async function applyImportPlan(
     await atOnce(applying, items, answers);
     await arrange(applying, tree, answers);
     await inTurnEach(applying, rest, answers);
-    await arrangeDocs(applying, entries, answers);
+    await arrangeFiled(applying, 'doc', entries, answers);
+    await arrangeFiled(applying, 'model', entries, answers);
 
     return entries.map((entry) => answers.get(entry)).filter((answer) => answer !== undefined);
 }
@@ -88,6 +90,7 @@ const ORDER: Record<ResourcePlace, number> = {
     workspace: 0,
     globals: 0,
     environment: 1,
+    model: 1,
     collection: 2,
     folder: 3,
     item: 3,
@@ -161,19 +164,23 @@ async function arrange(
     }
 }
 
+/** The tree of the workspace each place filed in folders lands in. */
+const TREE_OF: Record<'doc' | 'model', keyof ImportedTrees> = { doc: 'docs', model: 'models' };
+
 /**
- * Orders the notes as the document writes them; one whose order cannot be written answers with the
- * reason, like any entry the disk does not take.
+ * Orders the notes, or the models, as the document writes them; one whose order cannot be written
+ * answers with the reason, like any entry the disk does not take.
  */
-async function arrangeDocs(
-    { docs }: Applying,
+async function arrangeFiled(
+    { trees }: Applying,
+    place: 'doc' | 'model',
     entries: readonly ImportPlanEntry[],
     answers: Answers,
 ): Promise<void> {
-    const listed = entries.filter((entry) => entry.place === 'doc');
+    const listed = entries.filter((entry) => entry.place === place);
 
     try {
-        await docs.arrange(listed.map((entry) => entry.route));
+        await trees[TREE_OF[place]].arrange(listed.map((entry) => entry.route));
     } catch (error) {
         for (const entry of listed.filter((each) => answers.get(each)?.ok === true)) {
             answers.set(entry, { ...refused(entry, reasonOf(error)), ...codeOf(error) });

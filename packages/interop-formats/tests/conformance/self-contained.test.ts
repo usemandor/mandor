@@ -1,6 +1,7 @@
-// The schema a request, a response or a parameter keeps (`self-contained`) resolves on its own.
+// The schema a request, a response or a parameter keeps calls the models kept beside it by name,
+// and with them it resolves; `selfContained` writes out one that resolves on its own.
 
-import { compileSchema, loadSchemaChecker, validateValue } from '@mandor/validate';
+import { compileSchema, loadSchemaChecker, resolvedSchema, validateValue } from '@mandor/validate';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { documentToInterop } from '../../src/openapi/import/document-to-interop.js';
@@ -63,34 +64,34 @@ function refusedAt(schema: string | undefined, value: unknown): string[] | undef
         : undefined;
 }
 
+/** The schemas an import keeps, each with the models it calls within reach. */
 async function keptSchemas(text: string): Promise<(string | undefined)[]> {
-    const [operation] = (await documentToInterop(text)).operations;
+    const { operations, models = [] } = await documentToInterop(text);
+    const named = new Map(models.map(({ name, schema }) => [name, schema]));
+    const [operation] = operations;
 
-    return [
-        operation?.http?.requestBody?.schema,
-        operation?.http?.responses[0]?.schema,
-        operation?.http?.parameters[0]?.schema,
-    ];
+    const http = operation?.http;
+
+    return [http?.requestBody, http?.responses[0], http?.parameters[0]]
+        .map((holder) => holder?.schema)
+        .map((schema) => (schema === undefined ? undefined : resolvedSchema(schema, named).text));
 }
 
 const GOOD = { first: { label: 'a', next: { label: 'b' } }, count: 1 };
 const BAD = { first: { label: 'a', next: { label: 2 } }, count: 1 };
 
 describe('the schema kept of a model that holds itself', () => {
-    it('resolves on its own in the body and the answer, beside a definition of its name', async () => {
+    it('resolves with its models in the body and the answer, beside a definition of its name', async () => {
         const [body, answer] = await keptSchemas(DOCUMENT);
 
         for (const schema of [body, answer]) {
             expect(schema).not.toContain('#/components/');
             expect(refusedAt(schema, GOOD)).toEqual([]);
             expect(refusedAt(schema, BAD)).not.toEqual([]);
-            expect(JSON.parse(schema ?? '{}')).toMatchObject({
-                $defs: { Wrapper: { $defs: { Node: { type: 'integer' } } } },
-            });
         }
     });
 
-    it('resolves on its own in a parameter', async () => {
+    it('resolves with its models in a parameter', async () => {
         const [, , parameter] = await keptSchemas(DOCUMENT);
 
         expect(refusedAt(parameter, BAD.first)).not.toEqual([]);

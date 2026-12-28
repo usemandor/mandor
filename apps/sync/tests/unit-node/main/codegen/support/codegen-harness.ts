@@ -70,7 +70,7 @@ export function useCodegenHarness(): CodegenHarness {
         dispose();
         closeRepo();
         forgetSecrets();
-        await rm(root, { recursive: true, force: true });
+        await rm(root, { recursive: true, maxRetries: 10, force: true });
     });
 
     return {

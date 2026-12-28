@@ -38,7 +38,7 @@ beforeEach(async () => {
 afterEach(async () => {
     dispose();
     setActiveOrigin(null);
-    await rm(root, { force: true, recursive: true });
+    await rm(root, { force: true, recursive: true, maxRetries: 10 });
 });
 
 async function keep(path: string, onDisk: string): Promise<void> {

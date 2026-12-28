@@ -74,7 +74,7 @@ describe('parseAsyncapiDocument', () => {
             expect(JSON.stringify(raw)).not.toContain('on disk');
             expect(String(payloadRefOf(raw))).toContain('payload.json');
         } finally {
-            await rm(dir, { recursive: true, force: true });
+            await rm(dir, { recursive: true, maxRetries: 10, force: true });
         }
     });
 

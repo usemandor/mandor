@@ -115,7 +115,7 @@ describe('what a write says of a query of GraphQL', () => {
     });
 
     afterEach(async () => {
-        await rm(root, { recursive: true, force: true });
+        await rm(root, { recursive: true, maxRetries: 10, force: true });
     });
 
     function written(query: string, schema = saved) {
@@ -161,16 +161,16 @@ describe('what a write says of a query of GraphQL', () => {
 describe('schemas written on their own, such as those of models', () => {
     it('says of each why it is no schema or which model is not there', async () => {
         const written = [
-            { at: '/bad', text: '{"type": "nope"}' },
-            { at: '/call', text: '{"$ref": "Order"}' },
-            { at: '/later', text: '{{shape}}' },
+            { name: 'Bad', schema: '{"type": "nope"}' },
+            { name: 'Call', schema: '{"$ref": "Order"}' },
+            { name: 'Later', schema: '{{shape}}' },
         ];
 
         const empty = { root: tmpdir(), workspaceId: 'w1' };
 
         await expect(writtenSchemaWarnings(empty, written)).resolves.toEqual({
-            schemaErrors: [{ at: '/bad', error: expect.any(String) as string }],
-            missingModels: [{ at: '/call', name: 'Order' }],
+            schemaErrors: [{ at: '/Bad/schema', error: expect.any(String) as string }],
+            missingModels: [{ at: '/Call/schema', name: 'Order' }],
         });
     });
 });

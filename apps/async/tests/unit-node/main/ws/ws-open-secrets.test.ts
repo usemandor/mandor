@@ -92,7 +92,7 @@ afterEach(async () => {
     dispose();
     closeRepo();
     forgetSecrets();
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('opening a socket with a secret variable', () => {

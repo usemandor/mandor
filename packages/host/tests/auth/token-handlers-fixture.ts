@@ -61,7 +61,7 @@ export function useTokenHandlers(): TokenHandlersContext {
         context.dispose();
         setActiveOrigin(null);
         await context.server.close();
-        await rm(context.root, { recursive: true, force: true });
+        await rm(context.root, { recursive: true, maxRetries: 10, force: true });
     });
 
     return context;

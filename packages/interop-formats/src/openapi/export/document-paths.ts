@@ -16,7 +16,7 @@ import { HTTP_METHODS } from '../http-methods.js';
 import { parametersOfDocument } from './document-parameters.js';
 import { responsesOf } from './document-responses.js';
 import { serversOfDocument } from './document-servers.js';
-import { bodyExample } from './example-value.js';
+import { bodyExample, readSchema } from './example-value.js';
 import { operationIds } from './operation-ids.js';
 
 /**
@@ -137,6 +137,7 @@ function looseOf(extras: Record<string, unknown>): Record<string, unknown> {
 /** The body as the content of one media type: the schema it promises, and the example it sends. */
 function requestBodyOf(body: InteropRequestBody, hoisted: Hoisted): Record<string, unknown> {
     const schema = parsedSchema(body.schema);
+    const read = readSchema(body.schema, hoisted);
 
     return {
         ...(body.required ? { required: true } : {}),
@@ -144,7 +145,7 @@ function requestBodyOf(body: InteropRequestBody, hoisted: Hoisted): Record<strin
             [body.contentType]: {
                 ...bodyMediaTypeOf(
                     schema === undefined ? undefined : hoisted(schema),
-                    writableExample(bodyExample(body, schema), schema),
+                    writableExample(bodyExample(body, read), read),
                 ),
                 ...encodingOf(body.partTypes),
             },

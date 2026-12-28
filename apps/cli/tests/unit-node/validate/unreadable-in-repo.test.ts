@@ -18,7 +18,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
     await fixture.stop();
-    await rm(folder, { recursive: true, force: true });
+    await rm(folder, { recursive: true, maxRetries: 10, force: true });
 });
 
 describe('the stored files of a folder that cannot be read', () => {

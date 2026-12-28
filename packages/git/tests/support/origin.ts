@@ -34,7 +34,7 @@ export const LAYOUT: Record<string, string> = {
 async function put(root: string, files: Record<string, string | null>): Promise<void> {
     for (const [path, text] of Object.entries(files)) {
         if (text === null) {
-            await rm(join(root, path), { recursive: true, force: true });
+            await rm(join(root, path), { recursive: true, maxRetries: 10, force: true });
             continue;
         }
 

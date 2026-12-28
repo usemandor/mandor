@@ -36,8 +36,8 @@ describe('a language added to the site', () => {
     });
 
     afterAll(async () => {
-        await rm(siteDir, { recursive: true, force: true });
-        await rm(outDir, { recursive: true, force: true });
+        await rm(siteDir, { recursive: true, maxRetries: 10, force: true });
+        await rm(outDir, { recursive: true, maxRetries: 10, force: true });
     });
 
     it('gets a folder of its own, its direction, and a place in every head and menu', async () => {

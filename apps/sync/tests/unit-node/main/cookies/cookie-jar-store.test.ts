@@ -14,7 +14,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, maxRetries: 10, force: true });
 });
 
 const STAGING = { workspaceId: 'pagos', environmentId: 'staging' };
@@ -141,7 +141,7 @@ describe('the cookie jars of the app', () => {
         await rm(file);
         await mkdir(file);
         await store.jarOf(place);
-        await rm(file, { recursive: true });
+        await rm(file, { recursive: true, maxRetries: 10 });
         await writeFile(file, text, 'utf8');
 
         await expect(

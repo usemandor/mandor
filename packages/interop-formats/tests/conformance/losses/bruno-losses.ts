@@ -28,6 +28,8 @@ const SETTINGS = [
  * an outline note before the export or in a degradation when it is read.
  */
 export const BRUNO_SYNC_LOSSES: readonly LossRow[] = [
+    // A document has no place for a model: its models leave with the schemas.
+    row('models', { note: 'schemasDropped' }),
     ...HOLDERS.flatMap((holder) =>
         TABLES.flatMap((table) => [
             row(`${holder}.${table}[].meta`, { note: 'lineDetailsDropped' }),
@@ -100,6 +102,8 @@ const CONNECTION_TABLES = ['headers', 'params'] as const;
  * their rows and their auth; what only a connection of Mandor holds, and the messages, it says.
  */
 export const BRUNO_ASYNC_LOSSES: readonly LossRow[] = [
+    // A document has no place for a model: its models leave with the schemas.
+    row('models', { note: 'schemasDropped' }),
     ...CONNECTION_TABLES.flatMap((table) => [
         row(`connections[].${table}[].meta`, { note: 'lineDetailsDropped' }),
         row(`connections[].${table}[].required`, { note: 'lineDetailsDropped' }),

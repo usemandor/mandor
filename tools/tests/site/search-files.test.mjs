@@ -29,7 +29,7 @@ describe('what a search engine reads at the root of the site', () => {
     });
 
     afterAll(async () => {
-        await rm(outDir, { recursive: true, force: true });
+        await rm(outDir, { recursive: true, maxRetries: 10, force: true });
     });
 
     it('lets every crawler read everything, and says where the sitemap is', async () => {

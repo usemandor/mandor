@@ -68,8 +68,8 @@ function notComparable(): boolean {
 
 /**
  * How each place tells that the workspace already holds what an import would write. A note
- * carries no claim, and globals are merged into what is there: neither can be read back whole, so
- * neither is ever told unchanged.
+ * carries no claim, and globals are merged into what is there: neither can be read back whole,
+ * so neither is ever told unchanged.
  */
 const COMPARISONS: Record<ResourcePlace, Comparison> = {
     collection: claimedAsWritten,
@@ -80,6 +80,7 @@ const COMPARISONS: Record<ResourcePlace, Comparison> = {
     globals: notComparable,
     'graphql-schema': claimedAsWritten,
     item: itemAsWritten,
+    model: claimedAsWritten,
     workspace: claimedAsWritten,
 };
 
