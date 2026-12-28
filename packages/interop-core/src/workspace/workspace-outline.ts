@@ -25,6 +25,7 @@ import {
     variablesNoteOf,
     type UnkeptLevels,
 } from './unkept-parts.js';
+import { withTakenResponses } from './with-taken-responses.js';
 import type { WorkspaceData } from './workspace-data.js';
 
 export const outlineNodeSchema: z.ZodType<OutlineNode> = z.lazy(() =>
@@ -78,7 +79,9 @@ export function workspaceOutline(
 ): OutlineNode[] {
     const here = unwrittenIn(data, unwritten, unkept);
 
-    return workspaceNodes(data, here, unkeptIn(data, unkept));
+    const written = unkept.responsesOnRequests === true ? withTakenResponses(data) : data;
+
+    return workspaceNodes(written, here, unkeptIn(data, unkept));
 }
 
 /** An environment: what the format loses of its variables, and what becomes of one it writes as a server. */

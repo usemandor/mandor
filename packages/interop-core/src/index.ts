@@ -159,6 +159,7 @@ export { besideKindOf, type OutlineKind, type OutlineLoss } from './workspace/ou
 export { type UnkeptParts } from './workspace/unkept-parts.js';
 export { type OutlineNode } from './workspace/outline-node.js';
 export { outlineNodeSchema, workspaceOutline } from './workspace/workspace-outline.js';
+export { withTakenResponses } from './workspace/with-taken-responses.js';
 export {
     type WorkspaceCollectionSource,
     type WorkspaceData,

@@ -33,3 +33,14 @@ export function headerWent(name: string): ChangeTest {
 export function headerCame(name: string): ChangeTest {
     return ({ now }: Change) => headerNamesOf(now).some((each) => each.toLowerCase() === name);
 }
+
+/** The names of the responses the levels of the sample hand down. */
+const HANDED_DOWN: ReadonlySet<unknown> = new Set(['SinSesion', 'Prohibido', 'NoEsta', 'Caido']);
+
+/** A difference where all that came are responses a level of the sample hands down. */
+export function cameDownFromALevel({ was, now }: Change): boolean {
+    return (
+        was === undefined &&
+        [now].flat().every((entry) => isRecord(entry) && HANDED_DOWN.has(entry['name']))
+    );
+}
