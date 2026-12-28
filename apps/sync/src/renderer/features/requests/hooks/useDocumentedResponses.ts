@@ -1,35 +1,84 @@
 import { exampleResource, itemPartsOf, openFolderTab } from '@mandor/collections';
 import { useFolderChain } from '@mandor/env';
-import { itemParentOf, type ResponseExample } from '@mandor/schema';
-import { fireAndForget, originName, useFailureToast, useResourceSection } from '@mandor/shell';
+import {
+    itemParentOf,
+    statusMatches,
+    type HttpResponse,
+    type ResponseExample,
+} from '@mandor/schema';
+import { fireAndForget, originName, useResourceSection } from '@mandor/shell';
 import { useMemo } from 'react';
 
 import type {
     DocumentedGroup,
     DocumentedResponses,
+    DocumentedRow,
 } from '../../../response/documented/documented-responses.js';
-import { addExample } from '../lib/add-example.js';
+import { comparedWith } from '../lib/compared-with.js';
 import { inheritedGroups, ownRows } from '../lib/documented-rows.js';
 import { openExample } from '../lib/open-example.js';
 import { setResponseAside } from '../lib/set-response-aside.js';
 import { useRequest } from './useRequest.js';
+import { useWriteOwn } from './useWriteOwn.js';
 
 const NONE: readonly ResponseExample[] = [];
 
-/** The inherited row in sight: the one picked, else the first that counts. */
-function shownOf(groups: readonly DocumentedGroup[], picked: string): DocumentedResponses['shown'] {
+/**
+ * The inherited row in sight: the one picked, else the first that stands for the answer that
+ * came, else the first that counts.
+ */
+function rowInSight(
+    groups: readonly DocumentedGroup[],
+    picked: string,
+    status: number | undefined,
+): { level: string; row: DocumentedRow } | undefined {
     const rows = groups.flatMap((group) => group.rows.map((row) => ({ level: group.name, row })));
-
-    return (
-        rows.find(({ row }) => row.key === picked) ?? rows.find(({ row }) => !row.off) ?? rows[0]
+    const counting = rows.filter(({ row }) => !row.off);
+    const came = counting.find(
+        ({ row }) => status !== undefined && statusMatches(row.example.status, status),
     );
+
+    return rows.find(({ row }) => row.key === picked) ?? came ?? counting[0] ?? rows[0];
+}
+
+/**
+ * The inherited response in sight, set against the answer that came when that answer stands for
+ * it.
+ */
+function useShownResponse(
+    resource: string,
+    groups: readonly DocumentedGroup[],
+    picked: string,
+    response: HttpResponse | undefined,
+): DocumentedResponses['shown'] {
+    const { accept } = useWriteOwn(resource);
+    const shown = rowInSight(groups, picked, response?.status);
+
+    if (shown === undefined || response === undefined) {
+        return shown;
+    }
+
+    const compared = comparedWith(shown.row, response);
+
+    if (compared === undefined) {
+        return shown;
+    }
+
+    const onAccept = (): void => {
+        accept(resource, shown.row.example, response);
+    };
+
+    return { ...shown, compared: { ...compared, onAccept } };
 }
 
 /**
  * What a request says of the responses it may get, its own and those of the levels above it.
  * Nothing while no level hands one down: then its own are only the examples of the tree.
  */
-export function useDocumentedResponses(resource: string): DocumentedResponses | undefined {
+export function useDocumentedResponses(
+    resource: string,
+    response: HttpResponse | undefined,
+): DocumentedResponses | undefined {
     const request = useRequest(resource);
     const parts = itemPartsOf(resource);
     const chain = useFolderChain(parts?.workspaceId ?? null, itemParentOf(parts?.path ?? null));
@@ -41,19 +90,14 @@ export function useDocumentedResponses(resource: string): DocumentedResponses | 
     );
     const own = useMemo(() => ownRows(examples), [examples]);
     const [picked, pick] = useResourceSection(resource, '', 'documented-response');
-    const tell = useFailureToast();
+    const shown = useShownResponse(resource, groups, picked, response);
+    const { told, write } = useWriteOwn(resource);
 
     if (parts === null || groups.length === 0) {
         return undefined;
     }
 
     const { path, workspaceId } = parts;
-
-    function told(code: Parameters<typeof tell>[0] | null): void {
-        if (code !== null) {
-            tell(code);
-        }
-    }
 
     return {
         groups,
@@ -71,14 +115,8 @@ export function useDocumentedResponses(resource: string): DocumentedResponses | 
         onSetAside: (status, off) => {
             fireAndForget(setResponseAside(resource, status, off).then(told));
         },
-        onWriteOwn: (example) => {
-            fireAndForget(
-                addExample(resource, example).then(({ code }) => {
-                    told(code);
-                }),
-            );
-        },
+        onWriteOwn: write,
         own,
-        shown: shownOf(groups, picked),
+        shown,
     };
 }

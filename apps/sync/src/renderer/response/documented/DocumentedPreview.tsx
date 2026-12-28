@@ -1,6 +1,5 @@
 import { useMessages } from '@mandor/i18n';
 import {
-    Button,
     CodeEditor,
     Tabs,
     TabsList,
@@ -11,15 +10,17 @@ import {
     type EditorOptions,
 } from '@mandor/ui';
 
-import { useDocumented } from './documented-context.js';
+import { LentBar } from '../LentBar.js';
 import { ResponseHeaders } from '../ResponseHeaders.js';
-import type { DocumentedRow } from './documented-responses.js';
+import { useDocumented } from './documented-context.js';
+import { DocumentedComparisonView } from './DocumentedComparisonView.js';
+import type { DocumentedComparison, DocumentedRow } from './documented-responses.js';
 
 const OPTIONS: EditorOptions = { lineNumbers: 'on', readOnly: true, wordWrap: 'on' };
 
 /** The inherited response in sight, read only, and the way to write one here instead. */
 export function DocumentedPreview() {
-    const { shown } = useDocumented();
+    const { onWriteOwn, shown } = useDocumented();
 
     if (shown === undefined) {
         return null;
@@ -30,44 +31,34 @@ export function DocumentedPreview() {
             className="flex min-h-0 flex-1 flex-col border-t border-border-subtle"
             data-part="documented-preview"
         >
-            <PreviewSource level={shown.level} row={shown.row} />
-            <PreviewSections row={shown.row} />
-        </div>
-    );
-}
-
-function PreviewSource({ level, row }: { level: string; row: DocumentedRow }) {
-    const messages = useMessages('requests');
-    const { onWriteOwn } = useDocumented();
-
-    return (
-        <div className="flex h-section shrink-0 items-center gap-gap-icon-text px-pad-panel text-xs text-text-secondary">
-            <span className="min-w-0 flex-1 truncate">
-                {messages('requestResponseLent', { name: level })}
-            </span>
-            <Button
-                className="shrink-0 px-0 text-xs"
-                onClick={() => {
-                    onWriteOwn(row.example);
+            <LentBar
+                level={shown.level}
+                onWriteOwn={() => {
+                    onWriteOwn(shown.row.example);
                 }}
-                size="sm"
-                variant="link"
-            >
-                {messages('requestResponseChangeHere')}
-            </Button>
+            />
+            <PreviewSections compared={shown.compared} row={shown.row} />
         </div>
     );
 }
 
-function PreviewSections({ row }: { row: DocumentedRow }) {
+type PreviewSectionsProps = {
+    compared: DocumentedComparison | undefined;
+    row: DocumentedRow;
+};
+
+/** Before a send there is nothing to set against: the differences are not offered. */
+function PreviewSections({ compared, row }: PreviewSectionsProps) {
     const messages = useMessages('requests');
-    const [section, setSection] = useRemembered('documented-section', 'schema');
+    const [chosen, setSection] = useRemembered('documented-section', 'diff');
+    const section = compared === undefined && chosen === 'diff' ? 'schema' : chosen;
 
     return (
         <div className="min-h-0 flex-1">
             <Tabs name="documented" onValueChange={setSection} value={section}>
                 <TabsStrip>
                     <TabsList label={messages('exampleSections')}>
+                        <ComparisonTab compared={compared} />
                         <TabsTab label={messages('exampleSchema')} value="schema" />
                         <TabsTab label={messages('body')} value="body" />
                         <TabsTab
@@ -77,6 +68,7 @@ function PreviewSections({ row }: { row: DocumentedRow }) {
                         />
                     </TabsList>
                 </TabsStrip>
+                <ComparisonSection compared={compared} />
                 <TabsPanel value="schema">
                     <PreviewSchema row={row} />
                 </TabsPanel>
@@ -93,6 +85,28 @@ function PreviewSections({ row }: { row: DocumentedRow }) {
                 </TabsPanel>
             </Tabs>
         </div>
+    );
+}
+
+function ComparisonTab({ compared }: Pick<PreviewSectionsProps, 'compared'>) {
+    const messages = useMessages('requests');
+
+    if (compared === undefined) {
+        return null;
+    }
+
+    return <TabsTab filled={compared.same} label={messages('exampleDiff')} value="diff" />;
+}
+
+function ComparisonSection({ compared }: Pick<PreviewSectionsProps, 'compared'>) {
+    if (compared === undefined) {
+        return null;
+    }
+
+    return (
+        <TabsPanel value="diff">
+            <DocumentedComparisonView {...compared} />
+        </TabsPanel>
     );
 }
 

@@ -25,6 +25,21 @@ export type DocumentedGroup = {
     rows: readonly DocumentedRow[];
 };
 
+/** The answer that came set against the inherited response in sight. */
+export type DocumentedComparison = {
+    expected: string;
+    language: EditorLanguage;
+    /** Takes what came, in a response of the request's own. */
+    onAccept: () => void;
+    received: string;
+    /** Nothing differs: there is nothing to take. */
+    same: boolean;
+    status: number;
+    statusText: string;
+    /** The body that came was not read, so nothing is said of it. */
+    unread: boolean;
+};
+
 /**
  * What a request says of the responses it may get: its own, those it takes from above, and what
  * a person does with them.
@@ -40,5 +55,7 @@ export type DocumentedResponses = {
     onWriteOwn: (example: ResponseExample) => void;
     own: readonly DocumentedRow[];
     /** The inherited response in sight, with the name of the level it comes from. */
-    shown: { level: string; row: DocumentedRow } | undefined;
+    shown:
+        | { compared?: DocumentedComparison | undefined; level: string; row: DocumentedRow }
+        | undefined;
 };

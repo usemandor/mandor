@@ -40,7 +40,7 @@ export function SendResponse({ entry, onClear, resource, schema }: SendResponseP
 
 function SendHalf({ entry, onClear, resource, schema }: SendResponseProps) {
     const answered = answeredOf(entry);
-    const documented = useDocumentedResponses(resource);
+    const documented = useDocumentedResponses(resource, answered?.response);
 
     if (answered !== undefined) {
         return (

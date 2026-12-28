@@ -1,0 +1,27 @@
+import { useMessages } from '@mandor/i18n';
+import { Button } from '@mandor/ui';
+
+type LentBarProps = {
+    /** The level the response is written on. */
+    level: string;
+    onWriteOwn: () => void;
+};
+
+/** Says that what is read below is taken from above, and offers to write one here instead. */
+export function LentBar({ level, onWriteOwn }: LentBarProps) {
+    const labels = useMessages('requests');
+
+    return (
+        <div
+            className="flex h-section shrink-0 items-center gap-gap-icon-text px-pad-panel text-xs text-text-secondary"
+            data-part="lent-bar"
+        >
+            <span className="min-w-0 flex-1 truncate">
+                {labels('requestResponseLent', { name: level })}
+            </span>
+            <Button className="shrink-0 px-0 text-xs" onClick={onWriteOwn} size="sm" variant="link">
+                {labels('requestResponseChangeHere')}
+            </Button>
+        </div>
+    );
+}

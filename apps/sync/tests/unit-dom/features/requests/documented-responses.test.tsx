@@ -12,10 +12,13 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useDocumented } from '../../../../src/renderer/response/documented/documented-context.js';
+import { syncBridge } from '../../../../src/renderer/app/sync-bridge.js';
 import { SendResponse } from '../../../../src/renderer/features/requests/components/response/SendResponse.js';
 import { requestsStore } from '../../../../src/renderer/features/requests/requests-store.js';
+import type { SendEntry } from '../../../../src/renderer/features/requests/responses.slice.js';
 import { AppProviders } from '../../support/app-providers.js';
 import { httpItemFrom } from '../../support/http-item.js';
+import { httpResponseWith, textBody } from '../../support/http-response.js';
 
 const ITEM = itemResource('Local', 'local', 'pedidos/crear');
 const CREATED: ResponseExample = {
@@ -55,10 +58,13 @@ function writes() {
     return vi.spyOn(bridge.collections, 'writeItem').mockResolvedValue(success({}));
 }
 
-async function show(responses: ResponseExample[] = [DENIED]): Promise<void> {
+async function show(
+    responses: ResponseExample[] = [DENIED],
+    entry: SendEntry = { state: 'idle' },
+): Promise<void> {
     vi.spyOn(bridge.collections, 'chain').mockResolvedValue(success(chain(responses)));
     vi.spyOn(bridge.collections, 'readItem').mockResolvedValue(success(FILE));
-    render(<SendResponse entry={{ state: 'idle' }} onClear={vi.fn()} resource={ITEM} />, {
+    render(<SendResponse entry={entry} onClear={vi.fn()} resource={ITEM} />, {
         wrapper: AppProviders,
     });
     await act(() => Promise.resolve());
@@ -88,7 +94,9 @@ afterEach(() => {
 /**
  * The list of what a request may get: `DocumentedView`, `DocumentedList`, `DocumentedResponseRow`
  * and `DocumentedPreview`, fed by `useDocumentedResponses` with the `documented-responses` it
- * returns, which writes through `set-response-aside` and `add-example`.
+ * returns, which writes through `set-response-aside` and `add-example`. The answer that came is
+ * set against one of them by `compared-with`, drawn by `DocumentedComparisonView` under the
+ * `LentBar`, and taken through `useWriteOwn` and `accept-inherited`.
  */
 describe('the responses a request takes from above, on the request', () => {
     it('says the line of a send not made while no level hands one down', async () => {
@@ -146,6 +154,34 @@ describe('the responses a request takes from above, on the request', () => {
         });
         expect(requestsStore.getState().requests[ITEM]?.examples).toHaveLength(2);
         expect(screen.queryByText('Comes from Pedidos')).toBeNull();
+    });
+
+    /** Accepting an inherited one never touches the level: it writes one of the request. */
+    it('compares what came with an inherited one and accepts it as its own', async () => {
+        const write = writes();
+        const level = vi.spyOn(bridge.collections, 'writeSettings');
+
+        vi.spyOn(syncBridge.request, 'hideSecrets').mockImplementation((response) =>
+            Promise.resolve(success(response)),
+        );
+        await show([DENIED], {
+            response: httpResponseWith({ body: textBody('{"error":"token"}'), status: 401 }),
+            state: 'done',
+        });
+        fireEvent.mouseDown(screen.getByRole('tab', { name: 'Expected' }), { button: 0 });
+        await act(() => Promise.resolve());
+
+        expect(screen.getByRole('tab', { name: 'Differences' })).toHaveAttribute(
+            'aria-selected',
+            'true',
+        );
+
+        await press('Accept received');
+
+        expect(write.mock.calls.at(-1)?.[0].fields).toMatchObject({
+            examples: [CREATED, { body: '{"error":"token"}', name: 'Denied', status: '401' }],
+        });
+        expect(level).not.toHaveBeenCalled();
     });
 
     it('refuses to draw a part of it on its own', () => {

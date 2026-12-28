@@ -35,7 +35,7 @@ export function DocumentedResponseRow({
             >
                 {row.example.status}
             </span>
-            <span className={cn('flex min-w-0', inherited && 'text-text-secondary')}>
+            <span className={cn('flex min-w-0 items-center', inherited && 'text-text-secondary')}>
                 <RowLabel>{row.example.name}</RowLabel>
             </span>
             <DocumentedNote row={row} />
