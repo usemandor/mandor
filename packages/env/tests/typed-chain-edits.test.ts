@@ -2,7 +2,7 @@ import type { FolderChainLevel, FolderChainSettings } from '@mandor/schema';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { envStore } from '../src/env-store.js';
-import { chainKey } from '../src/lib/folder-chains.js';
+import { chainKey } from '../src/lib/chain-key.js';
 import { forgetTyped, showTyped, withTyped } from '../src/lib/typed-chain-edits.js';
 
 const KEY = chainKey('events', 'pedidos');
@@ -44,20 +44,47 @@ describe('what is typed in a group and is not on file yet', () => {
         const { folderChains, typedChains } = envStore.getState();
 
         expect(folderChains[OTHER]).toBeUndefined();
-        expect(withTyped(chainOf({}), typedChains[OTHER])).toEqual(chainOf({ auth: BEARER }));
+        expect(withTyped(chainOf({}), 'events', { [KEY]: typedChains[OTHER] ?? {} })).toEqual(
+            chainOf({ auth: BEARER }),
+        );
     });
 
     it('takes a field typed as nothing off the level', () => {
         expect(
-            withTyped(chainOf({ auth: BEARER, scripts: {} }), { auth: null, scripts: null }),
+            withTyped(chainOf({ auth: BEARER, scripts: {} }), 'events', {
+                [KEY]: { auth: null, scripts: null },
+            }),
         ).toEqual(chainOf({}));
     });
 
     it('says nothing over a chain with no levels, or with nothing typed', () => {
         const chain = chainOf({ auth: BEARER });
 
-        expect(withTyped([], { auth: BEARER })).toEqual([]);
-        expect(withTyped(chain, undefined)).toBe(chain);
+        expect(withTyped([], 'events', { [KEY]: { auth: BEARER } })).toEqual([]);
+        expect(withTyped(chain, 'events', {})).toBe(chain);
+        // The same folder path in another workspace is another folder.
+        expect(withTyped(chain, 'other', { [KEY]: { auth: BEARER } })).toBe(chain);
+    });
+
+    /** A request under the folder reads it from further up: it sees the edit at once too. */
+    it('shows on that level in the chain of every folder under it', () => {
+        const under = chainKey('events', 'pedidos/altas');
+        const [group, workspace] = chainOf({});
+        const altas: FolderChainLevel = {
+            level: 'folder',
+            place: { kind: 'folder', path: 'pedidos/altas' },
+            name: 'Altas',
+            settings: {},
+        };
+
+        envStore.setState({ folderChains: { [under]: [altas, ...chainOf({})] } });
+        showTyped(KEY, { auth: BEARER });
+
+        expect(envStore.getState().folderChains[under]).toEqual([
+            altas,
+            { ...group, settings: { auth: BEARER } },
+            workspace,
+        ]);
     });
 
     it('lets go of a field that landed, and holds one typed over since', () => {

@@ -7,7 +7,8 @@ import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { useVariableScope } from '../src/hooks/useVariableScope.js';
-import { chainKey, loadFolderChain, reloadFolderChains } from '../src/lib/folder-chains.js';
+import { chainKey } from '../src/lib/chain-key.js';
+import { loadFolderChain, reloadFolderChains } from '../src/lib/folder-chains.js';
 import { ItemPlaceContext } from '../src/lib/item-place.js';
 import { envStore } from '../src/env-store.js';
 

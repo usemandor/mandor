@@ -4,7 +4,8 @@ import { useEffect } from 'react';
 import { useStore } from 'zustand';
 
 import { envStore } from '../env-store.js';
-import { chainKey, loadFolderChain, NO_CHAIN, reloadFolderChains } from '../lib/folder-chains.js';
+import { chainKey } from '../lib/chain-key.js';
+import { loadFolderChain, NO_CHAIN, reloadFolderChains } from '../lib/folder-chains.js';
 
 /**
  * The chain above a place — every collection and folder, the closest first, and the workspace

@@ -2,6 +2,7 @@ import type { FolderChainLevel, FolderChainSettings } from '@mandor/schema';
 import { bridge, onceOnDisk } from '@mandor/shell';
 
 import { envStore } from '../env-store.js';
+import { chainKey } from './chain-key.js';
 import { withTyped } from './typed-chain-edits.js';
 
 /** One identity for the empty chain, so a field that already showed none does not draw again. */
@@ -9,11 +10,6 @@ export const NO_CHAIN: FolderChainLevel[] = [];
 
 /** One read in flight per place: a second field of the same tab waits for the first answer. */
 const inFlight = new Map<string, Promise<void>>();
-
-/** The key a chain is kept under: the workspace and the folder, never shown to anyone. */
-export function chainKey(workspaceId: string, parentPath: string | null): string {
-    return `${workspaceId}\n${parentPath ?? ''}`;
-}
 
 /**
  * What a collection or a folder says of itself as the window shows it this instant, what is being
@@ -74,15 +70,18 @@ async function readChain(
     );
 
     if (result?.ok) {
-        keep(key, result.value);
+        keep(key, workspaceId, result.value);
     }
 }
 
 /** What was typed and is not on file yet shows over the answer, in the same draw. */
-function keep(key: string, levels: FolderChainLevel[]): void {
+function keep(key: string, workspaceId: string, levels: FolderChainLevel[]): void {
     const read = levels.length === 0 ? NO_CHAIN : levels;
 
     envStore.setState((state) => ({
-        folderChains: { ...state.folderChains, [key]: withTyped(read, state.typedChains[key]) },
+        folderChains: {
+            ...state.folderChains,
+            [key]: withTyped(read, workspaceId, state.typedChains),
+        },
     }));
 }
