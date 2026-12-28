@@ -129,7 +129,7 @@ export { createDocFolder } from './doc/create-doc-folder.js';
 export { renameDocFolder } from './doc/rename-doc-folder.js';
 export { deleteDocFolder } from './doc/delete-doc-folder.js';
 export { moveDocNode, type DocMove } from './doc/move-doc-node.js';
-export { FolderIntoItselfError } from './doc/folder-into-itself-error.js';
+export { FolderIntoItselfError } from './tree/folder-into-itself-error.js';
 export { readDocLevel } from './doc/doc-level.js';
 export { docTextWith } from './doc/doc-text-with.js';
 export { listDocs } from './doc/list-docs.js';

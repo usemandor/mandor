@@ -1,21 +1,6 @@
-import type { Dirent } from 'node:fs';
+import { isDocName } from '@mandor/schema';
 
-import { isDocName, SEGMENT } from '@mandor/schema';
-
-import { entriesOrNone } from '../disk/directory-entries.js';
-
-/** A folder of docs: its name is an id. A link to a folder is not one. */
-export function isDocFolder(entry: Dirent): boolean {
-    return entry.isDirectory() && SEGMENT.test(entry.name);
-}
-
-/**
- * The folders of a level in the order they claim a file name two of them hold: by id, which no
- * title and no saved order changes. A level's own files come before any of its folders.
- */
-export function inClaimOrder<Entry>(entries: readonly Entry[], idOf: (entry: Entry) => string) {
-    return entries.toSorted((one, other) => (idOf(one) < idOf(other) ? -1 : 1));
-}
+import { treeEntries } from '../tree/tree-entries.js';
 
 /**
  * The files that open as a doc and the folders of one directory, read from the names alone.
@@ -23,12 +8,7 @@ export function inClaimOrder<Entry>(entries: readonly Entry[], idOf: (entry: Ent
  * in it— is left out.
  */
 export async function docEntries(dir: string): Promise<{ docs: string[]; folders: string[] }> {
-    const entries = await entriesOrNone(dir);
+    const { files, folders } = await treeEntries(dir, isDocName);
 
-    return {
-        docs: entries
-            .filter((entry) => entry.isFile() && isDocName(entry.name))
-            .map((entry) => entry.name),
-        folders: entries.filter(isDocFolder).map((entry) => entry.name),
-    };
+    return { docs: files, folders };
 }

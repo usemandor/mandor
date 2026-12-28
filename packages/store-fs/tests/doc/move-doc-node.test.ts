@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { createDocFolder, moveDocNode, NameTakenError, readDoc } from '../../src/index.js';
-import { FolderIntoItselfError } from '../../src/doc/folder-into-itself-error.js';
+import { FolderIntoItselfError } from '../../src/tree/folder-into-itself-error.js';
 import {
     freshWorkspace,
     read,
