@@ -77,6 +77,20 @@ describe('a tree', () => {
         expect(placeOf('0')).toEqual(['1', '2500']);
     });
 
+    it('marks the lines beside the guide of the folder that holds what is taken', () => {
+        render(<FilesTree selected={['orders/paid']} />);
+
+        const guideOf = (name: string): string | null =>
+            row(name).closest('[data-part="tree-line"]')?.getAttribute('data-guide') ?? null;
+
+        expect(['orders', 'created', 'paid', 'signed-up'].map(guideOf)).toEqual([
+            null,
+            '1',
+            '1',
+            null,
+        ]);
+    });
+
     it('opens with the tab stop on the first line taken', () => {
         render(<FilesTree selected={['users']} />);
 

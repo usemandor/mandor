@@ -68,6 +68,7 @@
     --color-surface-system-row: var(--surface-system-row);
     --color-surface-tray: var(--surface-tray);
     --color-surface-selected: var(--surface-selected);
+    --color-surface-selected-rest: var(--surface-selected-rest);
     --color-surface-veil: var(--surface-veil);
     --color-surface-chrome-control: var(--surface-chrome-control);
     --color-surface-chrome-control-hover: var(--surface-chrome-control-hover);
