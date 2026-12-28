@@ -62,3 +62,4 @@ export {
     instanceSuggestionsAt,
     type InstanceHover,
 } from './instance-assist/instance-assist.js';
+export { resolvedSchema, type NamedSchemas } from './named-schemas/resolved-schema.js';
