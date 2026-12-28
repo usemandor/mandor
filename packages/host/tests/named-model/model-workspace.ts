@@ -12,6 +12,7 @@ import { spyIpc, type IpcSpy } from '../../src/testing/handler-harness.js';
 import { copiedRepo } from '../support/copied-repo.js';
 
 const WORKSPACE = { workspaceId: 'api-de-pagos' };
+
 export const MODELS = 'workspaces/api-de-pagos/models';
 
 const freshRepo = copiedRepo(async (root) => {

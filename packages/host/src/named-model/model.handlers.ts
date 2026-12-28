@@ -23,6 +23,8 @@ import {
 
 import type { HandlerIpc } from '../ipc/handler-ipc.js';
 import { rootedHandler } from '../ipc/rooted-handler.js';
+import { announceImport } from '../origin/origin-runtime.js';
+import { entitiesOfPaths } from '../repo/entities-of-paths.js';
 import { reshapeRepo } from '../repo/reshape-repo.js';
 import { MODEL_EDIT_HANDLERS } from './model-edit.handlers.js';
 import { modelFailure } from './model-failure.js';
@@ -73,13 +75,23 @@ const deleteModelHandler = rootedHandler(
 
 const renameModelHandler = rootedHandler(
     modelRenameRequestSchema,
-    (root, { workspaceId, name, to }) => {
-        const found = () => modelRenamePlaces(root, workspaceId, name, to);
-        const change: RepoChange = { kind: 'rename-model', name: to };
+    async (root, { workspaceId, name, to }) => {
+        const places: string[] = [];
+        const found = async () => {
+            places.push(...(await modelRenamePlaces(root, workspaceId, name, to)));
 
-        return reshapeRepo({ root, paths: [], found, change }, () =>
+            return places;
+        };
+
+        const change: RepoChange = { kind: 'rename-model', name: to };
+        const renamed = await reshapeRepo({ root, paths: [], found, change }, () =>
             renameModel(root, workspaceId, name, to),
         );
+
+        // Requests, messages and models were rewritten under the window: it reads them again.
+        announceImport(root, entitiesOfPaths(places));
+
+        return renamed;
     },
     modelFailure,
 );
