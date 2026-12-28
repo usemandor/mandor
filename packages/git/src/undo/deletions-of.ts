@@ -1,4 +1,4 @@
-import type { ChangedEntity } from '@mandor/schema';
+import { type ChangedEntity, modelFileName } from '@mandor/schema';
 import { globalsFile } from '@mandor/store-fs';
 
 import { logHistory } from '../history/log-history.js';
@@ -7,7 +7,7 @@ import { literally } from '../repo/literally.js';
 /** A thing the window deletes and can ask to have back; `repo` is all an emptying took. */
 export type DeletedThing = Extract<
     ChangedEntity,
-    { area: 'repo' | 'workspace' | 'collections' | 'doc' | 'environment' | 'connection' }
+    { area: 'repo' | 'workspace' | 'collections' | 'doc' | 'model' | 'environment' | 'connection' }
 >;
 
 type Spot<Area extends DeletedThing['area']> = Extract<DeletedThing, { area: Area }>;
@@ -35,6 +35,15 @@ const PATHSPECS: { [Area in DeletedThing['area']]: (thing: Spot<Area>) => string
         const docs = `:(glob)workspaces/${inPattern(workspaceId)}/docs/**/${inPattern(name)}`;
 
         return [docs, `${docs}/folder.yaml`];
+    },
+    // A model and a folder of models are each told by name, whichever folder holds them.
+    model: ({ workspaceId, name }) => {
+        const models = `:(glob)workspaces/${inPattern(workspaceId)}/models/**/`;
+
+        return [
+            `${models}${inPattern(modelFileName(name))}`,
+            `${models}${inPattern(name)}/folder.yaml`,
+        ];
     },
     environment: ({ workspaceId, id }) => [
         literally(`workspaces/${workspaceId}/environments/${id}.yaml`),

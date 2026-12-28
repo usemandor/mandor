@@ -2,7 +2,14 @@ import type { ChangeFile } from '@mandor/ipc';
 
 /** The kind of thing a group of files is, when it has no name of its own. */
 export type ChangedArea =
-    'collections' | 'connections' | 'docs' | 'environments' | 'globals' | 'schemas' | 'workspace';
+    | 'collections'
+    | 'connections'
+    | 'docs'
+    | 'environments'
+    | 'globals'
+    | 'models'
+    | 'schemas'
+    | 'workspace';
 
 /** One line of what changed: the place of some files, or a file by its place in the change. */
 export type ChangedEntry =
@@ -14,6 +21,8 @@ const AREAS: Readonly<Record<ChangeFile['kind'], ChangedArea>> = {
     collection: 'collections',
     folder: 'collections',
     docFolder: 'docs',
+    model: 'models',
+    modelFolder: 'models',
     request: 'collections',
     connection: 'connections',
     environment: 'environments',

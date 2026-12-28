@@ -6,6 +6,8 @@ export const changedThingSchema = z.enum([
     'collection',
     'folder',
     'docFolder',
+    'model',
+    'modelFolder',
     'request',
     'connection',
     'environment',

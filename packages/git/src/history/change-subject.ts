@@ -26,14 +26,17 @@ const WEIGHT: Record<SubjectKind, number> = {
     collection: 1,
     folder: 2,
     docFolder: 3,
-    request: 4,
-    connection: 5,
-    environment: 6,
-    doc: 7,
-    globals: 8,
-    schema: 9,
-    file: 10,
-    order: 11,
+    modelFolder: 4,
+    // Above a request: renaming a model rewrites those that call it.
+    model: 5,
+    request: 6,
+    connection: 7,
+    environment: 8,
+    doc: 9,
+    globals: 10,
+    schema: 11,
+    file: 12,
+    order: 13,
 };
 
 /** A workspace, collection or folder that arrived or left speaks for all it held. */

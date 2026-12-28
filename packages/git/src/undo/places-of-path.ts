@@ -1,4 +1,4 @@
-import { DOCS_ORDER_FILE } from '@mandor/schema';
+import { DOCS_ORDER_FILE, MODELS_ORDER_FILE } from '@mandor/schema';
 import {
     COLLECTION_DEFINITION_FILE,
     COLLECTIONS_FILE,
@@ -11,10 +11,11 @@ import { CONTAINER_KINDS, fileNameOf, folderOf, subjectKindOf } from '../history
 /** The list that keeps the order of a thing, and the key the thing has in it. */
 export type Holder = { file: string; list: 'workspaces' | 'order'; key: string };
 
-/** The file of the level `depth` folders below the root of the collections or of the docs. */
+/** The file of the level `depth` folders below the root of the collections, docs or models. */
 const LEVEL_FILE: Record<string, (depth: number) => string> = {
     collections: (depth) => [COLLECTIONS_FILE, COLLECTION_DEFINITION_FILE][depth] ?? FOLDER_FILE,
     docs: (depth) => (depth === 0 ? DOCS_ORDER_FILE : FOLDER_FILE),
+    models: (depth) => (depth === 0 ? MODELS_ORDER_FILE : FOLDER_FILE),
 };
 
 /** `workspaces/<id>/<area>` and what follows it. */
@@ -24,6 +25,15 @@ function levelFileOf(segments: readonly string[]): string | null {
     const file = LEVEL_FILE[segments[2] ?? '']?.(segments.length - AREA_DEPTH);
 
     return file === undefined ? null : [...segments, file].join('/');
+}
+
+/** An item is listed by its id; a doc and a model by the name of their file. */
+function keyOf(kind: string | undefined, last: string): string {
+    if (kind === 'model') {
+        return last;
+    }
+
+    return last.replace(/\.yaml$/u, '');
 }
 
 /** Where the order of the thing a file speaks for is kept; null for what keeps none. */
@@ -44,7 +54,7 @@ export function holderOf(path: string): Holder | null {
         return null;
     }
 
-    return { file, list: 'order', key: last.replace(/\.yaml$/u, '') };
+    return { file, list: 'order', key: keyOf(kind, last) };
 }
 
 /** The files of the workspace, the collection and the folders a file is inside, outermost first. */

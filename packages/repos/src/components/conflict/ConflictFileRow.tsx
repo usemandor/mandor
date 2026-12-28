@@ -17,6 +17,7 @@ const KINDS: Readonly<Record<ConflictAreaName, IconName>> = {
     doc: 'markdown',
     environment: 'environment',
     globals: 'globe',
+    model: 'schema',
     'graphql-schema': 'graphql',
     origins: 'cloud',
     repo: 'cloud',

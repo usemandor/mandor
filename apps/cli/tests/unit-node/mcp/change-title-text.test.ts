@@ -21,6 +21,8 @@ describe('the title of a change in words', () => {
         [{ verb: 'mixed', what: null, name: '', count: 3 }, 'Change 3 things'],
         [{ undoes: 'restore', verb: 'create' }, 'Restore workspace Tienda'],
         [{ verb: 'edit', what: 'globals', name: '' }, 'Edit globals'],
+        [{ verb: 'rename', what: 'model', from: 'Old', name: 'New' }, 'Rename model Old to New'],
+        [{ what: 'modelFolder', name: '', count: 2 }, 'Delete 2 model folders'],
     ] as const)('reads %o as %s', (over, text) => {
         expect(changeTitleText({ ...TITLE, ...over })).toBe(text);
     });

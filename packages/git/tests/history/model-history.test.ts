@@ -1,0 +1,130 @@
+import { describe, expect, it } from 'vitest';
+
+import { childNames } from '../../src/history/child-names.js';
+import { listChanges } from '../../src/history/list-changes.js';
+import { readChange } from '../../src/history/read-change.js';
+import { deletionsOf } from '../../src/undo/deletions-of.js';
+import { containersOf, holderOf } from '../../src/undo/places-of-path.js';
+import { origins, saved, WS } from '../support/origin.js';
+
+const origin = origins();
+
+const MODELS = `${WS}/models`;
+const ORDER = `${MODELS}/Order.model.yaml`;
+const LINE = `${MODELS}/Line.model.yaml`;
+const PURCHASE = `${MODELS}/Purchase.model.yaml`;
+const LEVEL = `${MODELS}/models.yaml`;
+const EMPTY = 'schema: ""\n';
+const CALL = 'name: Crear pedido\nurl: /a\nbodySchema: \'{"$ref": "Order"}\'\n';
+const TYPED = 'schema: \'{"type": "object"}\'\n';
+
+const EVERY = { show: 'all', query: '', limit: 10 } as const;
+
+async function newest(root: string) {
+    const [change] = (await listChanges(root, EVERY)).changes;
+
+    return change;
+}
+
+describe('the history of the models', () => {
+    it('names each by its file, also two that say the same', async () => {
+        const { root } = await origin();
+        const id = await saved(root, { [ORDER]: EMPTY, [LINE]: EMPTY });
+        const change = await readChange(root, id);
+
+        expect(change?.title).toMatchObject({ verb: 'create', what: 'model', count: 2 });
+        expect(change?.files.map(({ kind, name }) => [kind, name])).toEqual([
+            ['model', 'Line'],
+            ['model', 'Order'],
+        ]);
+
+        await saved(root, { [LINE]: null });
+
+        expect((await newest(root))?.title).toMatchObject({ verb: 'delete', name: 'Line' });
+        expect(
+            (await listChanges(root, { ...EVERY, query: 'line' })).changes.length,
+        ).toBeGreaterThan(0);
+    });
+
+    it('calls a renamed model a rename, whatever it took along', async () => {
+        const { root } = await origin();
+
+        await saved(root, { [ORDER]: TYPED, [`${WS}/collections/orders/create.yaml`]: CALL });
+        await saved(root, {
+            [ORDER]: null,
+            [PURCHASE]: TYPED,
+            [`${WS}/collections/orders/create.yaml`]: CALL.replace('Order', 'Purchase'),
+        });
+
+        expect((await newest(root))?.title).toMatchObject({
+            verb: 'rename',
+            what: 'model',
+            name: 'Purchase',
+            from: 'Order',
+        });
+    });
+
+    it('keeps a model gone and a different one that came apart', async () => {
+        const { root } = await origin();
+
+        await saved(root, { [ORDER]: TYPED });
+        await saved(root, { [ORDER]: null, [PURCHASE]: EMPTY });
+
+        expect((await newest(root))?.title).toMatchObject({ verb: 'mixed', count: 2 });
+    });
+
+    it('tells a folder of models by its name', async () => {
+        const { root } = await origin();
+        const id = await saved(root, {
+            [`${MODELS}/sales/folder.yaml`]: 'name: Ventas\n',
+            [`${MODELS}/sales/Order.model.yaml`]: TYPED,
+        });
+
+        expect((await readChange(root, id))?.title).toMatchObject({
+            what: 'modelFolder',
+            name: 'Ventas',
+        });
+    });
+
+    it('names what a level of models orders', async () => {
+        const { root } = await origin();
+
+        await saved(root, {
+            [LEVEL]: 'order:\n  - sales\n  - Order.model.yaml\n',
+            [ORDER]: TYPED,
+            [`${MODELS}/sales/folder.yaml`]: 'name: Ventas\n',
+        });
+
+        await expect(childNames(root, 'HEAD', LEVEL)).resolves.toEqual(
+            new Map([
+                ['Order.model.yaml', 'Order'],
+                ['sales', 'Ventas'],
+            ]),
+        );
+    });
+
+    it('keeps the order of a model under its file name, in the file of its level', () => {
+        expect(holderOf(ORDER)).toEqual({ file: LEVEL, list: 'order', key: 'Order.model.yaml' });
+        expect(containersOf(`${MODELS}/sales/Order.model.yaml`)).toEqual([
+            `${WS}/workspace.yaml`,
+            `${MODELS}/sales/folder.yaml`,
+        ]);
+    });
+
+    it('finds what deleted a model and a folder of models', async () => {
+        const { root } = await origin();
+        const folder = `${MODELS}/sales/folder.yaml`;
+
+        await saved(root, { [ORDER]: TYPED, [folder]: 'name: Ventas\n' });
+
+        const gone = await saved(root, { [ORDER]: null, [folder]: null });
+        const thing = { area: 'model', workspaceId: 'shop' } as const;
+
+        await expect(deletionsOf(root, [{ ...thing, name: 'Order' }])).resolves.toEqual(
+            new Map([[gone, [ORDER]]]),
+        );
+        await expect(deletionsOf(root, [{ ...thing, name: 'sales' }])).resolves.toEqual(
+            new Map([[gone, [folder]]]),
+        );
+    });
+});

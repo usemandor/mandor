@@ -15,12 +15,17 @@ export type ChangeUnit = {
     mark: Mark;
     /** The file as it is after the change; the one that left, for a deletion. */
     file: ChangedFile;
-    /** Where it came from, for a move. */
+    /** Where it came from, for a move or a model renamed. */
     from?: ChangedFile | undefined;
 };
 
 /** The levels whose order file changes only because something arrived or left beside it. */
-const LEVELS: ReadonlySet<SubjectKind> = new Set(['collection', 'folder', 'docFolder']);
+const LEVELS: ReadonlySet<SubjectKind> = new Set([
+    'collection',
+    'folder',
+    'docFolder',
+    'modelFolder',
+]);
 
 /** Whether a file is bookkeeping of another one in the same change. */
 function isBookkeeping(file: ChangedFile, files: readonly ChangedFile[]): boolean {
@@ -87,6 +92,37 @@ function paired(files: readonly ChangedFile[]): ChangeUnit[] {
     return units.filter((unit) => !moved.has(unit.file));
 }
 
+/** The model gone whose text is, to the letter, the one that arrived under another name. */
+function formerNameOf(unit: ChangeUnit, units: readonly ChangeUnit[]): ChangeUnit | undefined {
+    if (unit.kind !== 'model' || unit.mark !== 'added') {
+        return undefined;
+    }
+
+    return units.find(
+        (other) =>
+            other.kind === 'model' &&
+            other.mark === 'deleted' &&
+            other.file.before === unit.file.after,
+    );
+}
+
+/**
+ * The file of a model is its name, so renaming one takes a file away and brings another: with
+ * the same text in both, they are one model that changed.
+ */
+function renamedModels(units: readonly ChangeUnit[]): ChangeUnit[] {
+    const former = new Map(units.map((unit) => [unit, formerNameOf(unit, units)]));
+    const taken = new Set(former.values());
+
+    return units
+        .filter((unit) => !taken.has(unit))
+        .map((unit): ChangeUnit => {
+            const was = former.get(unit);
+
+            return was === undefined ? unit : { ...unit, mark: 'modified', from: was.file };
+        });
+}
+
 /**
  * The things one change did. Order files and the other bookkeeping are left out unless there is
  * nothing else, as after a reorder.
@@ -94,5 +130,5 @@ function paired(files: readonly ChangedFile[]): ChangeUnit[] {
 export function changeUnits(files: readonly ChangedFile[]): ChangeUnit[] {
     const told = files.filter((file) => !isBookkeeping(file, files));
 
-    return paired(told.length === 0 ? files : told);
+    return renamedModels(paired(told.length === 0 ? files : told));
 }

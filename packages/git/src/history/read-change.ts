@@ -1,5 +1,5 @@
 import { blobMethods } from './blob-methods.js';
-import { blobNames, type NamedFile } from './blob-names.js';
+import { blobNames, nameKey, type NamedFile } from './blob-names.js';
 import { changeUnits, type ChangeUnit, type Mark } from './change-units.js';
 import { sidesOf } from './change-title.js';
 import type { ChangedFile, HistoryEntry } from './history-entry.js';
@@ -33,7 +33,7 @@ export type ChangeDetail = ChangeSummary & {
 
 /** What `read` says of the text a thing reads by: the one after, or the one it had when it left. */
 function shownIn(read: ReadonlyMap<string, string>, unit: ChangeUnit): string | undefined {
-    const [now] = sidesOf(unit.file).map((side) => read.get(side.blob));
+    const [now] = sidesOf(unit.file).map((side) => read.get(nameKey(side.path, side.blob)));
 
     return now;
 }

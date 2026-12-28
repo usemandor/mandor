@@ -18,6 +18,7 @@ const NAMES = [COLLECTION_DEFINITION_FILE, FOLDER_FILE];
 export const FOLDER_FILE_PATHSPECS = [
     ...NAMES.map((name) => `:(glob)workspaces/*/collections/**/${name}`),
     `:(glob)workspaces/*/docs/**/${FOLDER_FILE}`,
+    `:(glob)workspaces/*/models/**/${FOLDER_FILE}`,
 ];
 
 export function isFolderFile(path: string): boolean {

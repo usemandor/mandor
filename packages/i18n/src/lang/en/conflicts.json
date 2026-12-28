@@ -22,6 +22,7 @@
         "docs": "Docs",
         "environments": "Environments",
         "globals": "Globals",
+        "models": "Models",
         "origin": "Origins",
         "schemas": "Schemas",
         "workspace": "Workspace"

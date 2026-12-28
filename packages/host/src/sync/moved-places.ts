@@ -1,10 +1,11 @@
 import { posix } from 'node:path';
 
 import type { MergeTrees, TreeBlobs } from '@mandor/git';
+import { MODEL_SUFFIX } from '@mandor/schema';
 
 import { isFolderFile } from '../conflict/folder-files.js';
 
-/** A node of the collections or of the docs that one side took from one path to another. */
+/** A node of the collections, the docs or the models that one side took from one path to another. */
 type Move = { from: string; to: string };
 
 /** A tree of a workspace whose nodes move: how deep its files start, and what one of them is. */
@@ -14,13 +15,14 @@ type Tree = { depth: number; extension: string; item: string; folder: string };
 const TREES: ReadonlyMap<string, Tree> = new Map([
     ['collections', { depth: 5, extension: '.yaml', item: 'item', folder: 'folder' }],
     ['docs', { depth: 4, extension: '.md', item: 'doc', folder: 'docfolder' }],
+    ['models', { depth: 4, extension: MODEL_SUFFIX, item: 'model', folder: 'modelfolder' }],
 ]);
 
 /** A file of a folder is one level below the folder, which is at the least one below its tree. */
 const FOLDER_FILE_DEPTH = 5;
 
 /**
- * What a file of a tree is, wherever it lies: an item or a doc is its file name and a folder is
+ * What a file of a tree is, wherever it lies: an item, a doc or a model is its file name and a folder is
  * the name of its directory, whichever of its two shapes the file has. Anything else is nobody
  * that moves.
  */

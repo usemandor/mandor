@@ -22,6 +22,7 @@ const LEVEL_OF: Partial<Record<SubjectKind, readonly string[]>> = {
     collection: [COLLECTION_DEFINITION_FILE],
     folder: [FOLDER_FILE],
     docFolder: [FOLDER_FILE],
+    modelFolder: [FOLDER_FILE],
     // Requests and folders of one level show one name per row.
     request: [FOLDER_FILE],
 };

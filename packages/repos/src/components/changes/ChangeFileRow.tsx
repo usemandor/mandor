@@ -12,6 +12,8 @@ const KINDS: Readonly<Record<ChangeFile['kind'], IconName>> = {
     collection: 'collection',
     folder: 'folder',
     docFolder: 'folder',
+    model: 'schema',
+    modelFolder: 'folder',
     request: 'collection',
     connection: 'connection',
     environment: 'environment',

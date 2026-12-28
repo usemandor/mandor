@@ -1,6 +1,7 @@
 import { posix } from 'node:path';
 
-import { nameInText } from '@mandor/store-fs';
+import { modelNameOfFile } from '@mandor/schema';
+import { entityOfPath, nameInText } from '@mandor/store-fs';
 
 import { runText } from '../git/run.js';
 
@@ -66,6 +67,25 @@ function linesByPath(found: string, tree: string): Map<string, string[]> {
     return files;
 }
 
+/** A level of models orders its files by their names, which their texts do not carry. */
+async function modelNames(
+    root: string,
+    orderPath: string,
+    tree: string,
+): Promise<[string, string][]> {
+    if (entityOfPath(orderPath)?.area !== 'model') {
+        return [];
+    }
+
+    const found = await runText(['ls-tree', '-z', '--name-only', tree], root).catch(() => '');
+
+    return found.split('\0').flatMap((file): [string, string][] => {
+        const name = modelNameOfFile(file);
+
+        return name === undefined ? [] : [[file, name]];
+    });
+}
+
 /**
  * The name of each child a folder orders, by what its order calls it, as `rev` holds them. One
  * call of git reads them all. A child that says no name is not in the answer, and a revision the
@@ -97,5 +117,5 @@ export async function childNames(
         }
     }
 
-    return names;
+    return new Map([...names, ...(await modelNames(root, orderPath, tree))]);
 }
