@@ -13,8 +13,11 @@ beforeAll(async () => {
 
 type Planned = { delay: number; kind: 'timeout' | 'micro' | 'promise' | 'interval' | 'cancelled' };
 
-/** Delays far enough apart that the real timers of Node cannot swap two of them. */
-const DELAYS = [0, 1, 30, 60];
+/**
+ * Delays far enough apart that the real timers of Node cannot swap two of them, nor any of the
+ * three runs of an interval: 30, 60 and 90 are all over long before 150.
+ */
+const DELAYS = [0, 1, 30, 150];
 const KINDS = ['timeout', 'micro', 'promise', 'interval', 'cancelled'] as const;
 
 function randomPlan(length: number): Planned[] {
@@ -50,7 +53,7 @@ plan.forEach(({ delay, kind }, index) => {
     };
     act[kind]();
 });
-await new Promise((done) => setTimeout(done, 400));
+await new Promise((done) => setTimeout(done, 600));
 `;
 
 async function inNode(plan: Planned[]): Promise<string[]> {
