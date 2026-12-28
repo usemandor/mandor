@@ -7,6 +7,7 @@
     "previewTitle": "{{name}} (preview)",
     "editor": "Doc editor",
     "newDoc": "New doc",
+    "foldDocs": "Collapse documents",
     "delete": "Delete",
     "deleteTitle": "Delete the doc",
     "deleteBody": "\"{{name}}\" leaves the workspace. Tabs looking at it stay open, pointing at nothing.",

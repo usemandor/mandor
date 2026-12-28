@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 import { expect, test, type Page } from '@playwright/test';
 
+import { openCollections } from '../../../../packages/shell/tests/support/tree-folders.js';
 import { environmentsDir, itemText, localRepo } from './support/disk-names.js';
 import {
     createWorkspace,
@@ -43,6 +44,7 @@ async function bringDocumentIn(
     await createWorkspace(page, workspace);
     await importDocument(page, text);
 
+    await openCollections(page);
     await expect(page.getByRole('treeitem', { name: /pets/ })).toBeVisible();
     await createEnvironment(page, origin, { token: 't0k' });
     await expectEnvironmentOnDisk(await environmentsDir(localRepo(root), 'Tienda'), origin);
@@ -79,6 +81,7 @@ async function bringBackAndExport(
     await createWorkspace(page, 'Otro');
     await importDocument(page, exported);
 
+    await openCollections(page);
     await expect(page.getByRole('treeitem', { name: /pets/ })).toBeVisible();
     // A collection brings no environment: the one with the token is made again.
     await createEnvironment(page, origin, { token: 't0k' });

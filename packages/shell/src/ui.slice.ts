@@ -2,6 +2,7 @@ import { EMPTY_UI_SESSION, ROOT_GROUP_ID } from '@mandor/ipc';
 
 import type { Layout } from './grid/grid-changes.js';
 import type { Panels } from './grid/panels.js';
+import { initialOpenFoldersSlice, type OpenFoldersSlice } from './sidebar/open-folders.slice.js';
 import type { ClosedTab } from './tab/closed-tabs.js';
 import type { Recency } from './tab/tab-recency.js';
 
@@ -12,49 +13,50 @@ import type { Recency } from './tab/tab-recency.js';
  * written down: a window is reopened showing everything it had, not the one group somebody was
  * reading when they closed it.
  */
-export type UiSlice = Layout & {
-    /**
-     * What left the window, the latest first, for reopening. It lives with the window and not
-     * with the session: an origin opened again starts with nothing to reopen.
-     */
-    closedTabs: readonly ClosedTab[];
-    /** The group whose list of tabs is open, if one is. View state: it is never written down. */
-    listingGroupId: string | null;
-    maximizedGroupId: string | null;
-    panels: Panels;
-    /**
-     * The resource the lateral was asked to show, until the section that lists it has scrolled
-     * to it and let it go. View state: it is never written down.
-     */
-    revealing: string | null;
-    /**
-     * The tab that was just opened, until its parts come in and hear it: the one moment a tab
-     * puts the focus on its first field. Never written down: a tab back with the session was not
-     * just opened.
-     */
-    openedTabId: string | null;
-    /** The order of use of the tabs of each group, for going back to the one used before. */
-    recentTabs: Recency;
-    /**
-     * How far down the order of use a walk with the modifier held has gone, while it lasts. The
-     * order stands still during the walk, so every step goes one further instead of back.
-     */
-    recentWalk: number | null;
-    /**
-     * Which section of a strip each resource was left on, by resource. It lives beside the
-     * index and not inside a feature, so two strips over one item agree without either of
-     * them knowing the other exists, and it is not written down: a window comes back with
-     * every item on the section it opens on.
-     */
-    sections: Record<string, string>;
-    /**
-     * What each open tab holds beyond its place in the arrangement, by tab id — the draft a
-     * composer was left with, for one. Features write it and read it back, and the window
-     * decides nothing about what is inside: it only carries the bag to the session, which is
-     * the one place it is written down.
-     */
-    tabState: Record<string, unknown>;
-};
+export type UiSlice = Layout &
+    OpenFoldersSlice & {
+        /**
+         * What left the window, the latest first, for reopening. It lives with the window and not
+         * with the session: an origin opened again starts with nothing to reopen.
+         */
+        closedTabs: readonly ClosedTab[];
+        /** The group whose list of tabs is open, if one is. View state: it is never written down. */
+        listingGroupId: string | null;
+        maximizedGroupId: string | null;
+        panels: Panels;
+        /**
+         * The resource the lateral was asked to show, until the section that lists it has scrolled
+         * to it and let it go. View state: it is never written down.
+         */
+        revealing: string | null;
+        /**
+         * The tab that was just opened, until its parts come in and hear it: the one moment a tab
+         * puts the focus on its first field. Never written down: a tab back with the session was not
+         * just opened.
+         */
+        openedTabId: string | null;
+        /** The order of use of the tabs of each group, for going back to the one used before. */
+        recentTabs: Recency;
+        /**
+         * How far down the order of use a walk with the modifier held has gone, while it lasts. The
+         * order stands still during the walk, so every step goes one further instead of back.
+         */
+        recentWalk: number | null;
+        /**
+         * Which section of a strip each resource was left on, by resource. It lives beside the
+         * index and not inside a feature, so two strips over one item agree without either of
+         * them knowing the other exists, and it is not written down: a window comes back with
+         * every item on the section it opens on.
+         */
+        sections: Record<string, string>;
+        /**
+         * What each open tab holds beyond its place in the arrangement, by tab id — the draft a
+         * composer was left with, for one. Features write it and read it back, and the window
+         * decides nothing about what is inside: it only carries the bag to the session, which is
+         * the one place it is written down.
+         */
+        tabState: Record<string, unknown>;
+    };
 
 /** A window with one empty group. The root is always there, even with nothing open in it. */
 export function initialLayout(): Layout {
@@ -68,6 +70,7 @@ export function initialLayout(): Layout {
 export function initialUiSlice(): UiSlice {
     return {
         ...initialLayout(),
+        ...initialOpenFoldersSlice(),
         closedTabs: [],
         listingGroupId: null,
         maximizedGroupId: null,

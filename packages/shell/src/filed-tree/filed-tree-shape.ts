@@ -54,6 +54,10 @@ export type FiledTree<N> = FiledConfig<N> & {
     drawn: () => readonly N[];
     /** Puts lines where they were left on the drawn tree. */
     placeDrawn: (workspaceId: string, lines: readonly N[], spot: TreeSpot) => void;
+    /** Opens or closes a folder of a workspace. */
+    fold: (workspaceId: string, path: string, folded: boolean) => void;
+    /** Closes every folder of the tree of a workspace. */
+    foldAll: (workspaceId: string) => void;
     /** Opens the folders that hide a line and takes it alone, so the tree can go to it. */
     showLine: (workspaceId: string, path: string) => void;
 };

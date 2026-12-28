@@ -1,6 +1,7 @@
 import { SidebarSection, SidebarSectionActions, SidebarSectionBody } from '@mandor/shell';
 import { foldWorkspaceDocs } from '../../lib/fold-workspace-docs.js';
 import { DocsSidebar } from './DocsSidebar.js';
+import { FoldDocsEntry } from './FoldDocsEntry.js';
 import { NewDoc } from './NewDoc.js';
 import { NewDocFolder } from './NewDocFolder.js';
 
@@ -24,6 +25,7 @@ export function DocsSection({ order }: DocsSectionProps) {
             <SidebarSectionActions>
                 <NewDocFolder />
                 <NewDoc />
+                <FoldDocsEntry />
             </SidebarSectionActions>
             <SidebarSectionBody>
                 <DocsSidebar />

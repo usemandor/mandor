@@ -11,6 +11,7 @@ import { CollectionRowMenu } from '../src/components/sidebar/CollectionRowMenu.j
 
 import { AppProviders } from './support/app-providers.js';
 import { declareItemKind } from './support/declare-item-kind.js';
+import { openFolders } from './support/open-folders.js';
 
 const WORKSPACE = 'events';
 
@@ -127,12 +128,10 @@ describe('CollectionRowMenu', () => {
         render(<CollectionRowMenu node={FOLDER} workspaceId={WORKSPACE} />, {
             wrapper: AppProviders,
         });
-        collectionStore.getState().fold(WORKSPACE, FOLDER.path, true);
 
         openRowMenu();
         fireEvent.click(screen.getByRole('menuitem', { name: 'New folder' }));
 
-        expect(collectionStore.getState().folded[WORKSPACE]).toEqual([]);
         await waitFor(() => {
             expect(create).toHaveBeenCalledWith({
                 workspaceId: WORKSPACE,
@@ -144,6 +143,7 @@ describe('CollectionRowMenu', () => {
         expect(collectionStore.getState().renaming).toBe(
             `${FOLDER.path}/${create.mock.calls[0]?.[0].id ?? ''}`,
         );
+        expect(openFolders(WORKSPACE)).toContain(FOLDER.path);
     });
 
     it('makes an item of a registered kind under the row, named by its kind', async () => {

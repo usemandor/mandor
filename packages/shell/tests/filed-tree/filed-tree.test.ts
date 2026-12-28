@@ -4,8 +4,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyFiledChange } from '../../src/filed-tree/filed-changes.js';
 import { deleteFiled } from '../../src/filed-tree/filed-delete.js';
 import { makeFiledFolder } from '../../src/filed-tree/filed-folder.js';
+import { filedFolderPaths } from '../../src/filed-tree/filed-folder-paths.js';
 import { filedLines } from '../../src/filed-tree/filed-lines.js';
 import { filedWriter } from '../../src/filed-tree/filed-list.js';
+import { landFiledTree } from '../../src/filed-tree/land-filed-tree.js';
 import type { FiledNode } from '../../src/filed-tree/filed-node.js';
 import { placeFiled } from '../../src/filed-tree/filed-place.js';
 import { pinsStore } from '../../src/pins/pins-store.js';
@@ -21,6 +23,10 @@ function named(node: Page, title: string): Page {
     return { ...node, title };
 }
 
+function opened(): string[] {
+    return [...(shellStore.getState().openFolders['events']?.['docs'] ?? [])].sort();
+}
+
 function titles(nodes: readonly Page[]): string[] {
     return nodes.map((node) => node.title);
 }
@@ -33,15 +39,14 @@ beforeEach(() => {
 
 describe('the lines of a filed tree', () => {
     it('lists what an open folder holds and hides what a closed one does', () => {
-        expect(filedLines(TREE, []).map((line) => [line.id, line.level, line.expanded])).toEqual([
+        const shown = filedLines(TREE, ['guides']);
+
+        expect(shown.map((line) => [line.id, line.level, line.expanded])).toEqual([
             ['intro', 1, undefined],
             ['guides', 1, true],
             ['guides/setup', 2, undefined],
         ]);
-        expect(filedLines(TREE, ['guides']).map((line) => line.expanded)).toEqual([
-            undefined,
-            false,
-        ]);
+        expect(filedLines(TREE, []).map((line) => line.expanded)).toEqual([undefined, false]);
     });
 });
 
@@ -87,13 +92,11 @@ describe('the actions of a filed tree', () => {
         const { store } = fakeFiledTree(TREE);
         const actions = store.getState();
 
-        actions.fold('events', 'guides', true);
         actions.setSelected(['intro']);
         actions.setDeleting(['intro']);
         actions.nameJustMade('intro');
 
         expect(store.getState()).toMatchObject({
-            folded: { events: ['guides'] },
             selected: ['intro'],
             deleting: ['intro'],
             renaming: 'intro',
@@ -101,12 +104,10 @@ describe('the actions of a filed tree', () => {
             listed: true,
         });
 
-        actions.fold('events', 'guides', false);
         actions.setRenaming(null);
         actions.setError('fs-read', 'Intro');
 
         expect(store.getState()).toMatchObject({
-            folded: { events: [] },
             justMade: false,
             error: 'fs-read',
             errorDetail: 'Intro',
@@ -120,11 +121,52 @@ describe('the actions of a filed tree', () => {
     it('opens the folders that hide a line it shows', () => {
         const { store, tree } = fakeFiledTree(TREE);
 
-        store.getState().fold('events', 'guides', true);
         tree.showLine('events', 'guides/setup');
 
-        expect(store.getState().folded['events']).toEqual([]);
+        expect(opened()).toEqual(['guides']);
         expect(store.getState().selected).toEqual(['guides/setup']);
+    });
+
+    it('opens and closes a folder, and closes all of them at once', () => {
+        const { tree } = fakeFiledTree(TREE);
+
+        tree.fold('events', 'guides', false);
+        tree.fold('events', 'guides/deep', false);
+        tree.fold('events', 'guides', true);
+
+        expect(opened()).toEqual(['guides/deep']);
+
+        tree.foldAll('events');
+
+        expect(opened()).toEqual([]);
+    });
+});
+
+describe('a filed tree as disk answers it', () => {
+    const NESTED = [folder('guides', 'Guides', [folder('guides/deep', 'Deep'), SETUP]), INTRO];
+
+    it('names every folder it holds, at every depth', () => {
+        expect(filedFolderPaths(NESTED)).toEqual(['guides', 'guides/deep']);
+    });
+
+    it('forgets the folders left open that are gone, and none while a change is on its way', () => {
+        const { store, tree } = fakeFiledTree(TREE);
+        const filed = { area: tree.area, store };
+
+        tree.fold('events', 'guides', false);
+        tree.fold('events', 'gone', false);
+        store
+            .getState()
+            .setPending([{ workspaceId: 'events', change: { kind: 'remove', path: 'intro' } }]);
+        landFiledTree(filed, 'events', NESTED);
+
+        expect(opened()).toEqual(['gone', 'guides']);
+
+        store.getState().setPending([]);
+        landFiledTree(filed, 'events', NESTED);
+
+        expect(opened()).toEqual(['guides']);
+        expect(store.getState().nodes).toBe(NESTED);
     });
 });
 
@@ -157,6 +199,7 @@ describe('a new folder of a filed tree', () => {
         const born = store.getState().nodes.find((node) => node.title === 'Guides 2');
 
         expect(born).toBeDefined();
+        expect(opened()).toEqual([born?.path]);
         expect(store.getState().renaming).toBe(born?.path);
 
         await made;
@@ -179,14 +222,12 @@ describe('a new folder of a filed tree', () => {
 describe('moving in a filed tree', () => {
     it('takes what was selected and folded along, and puts it back on a refusal', async () => {
         const inner = folder('guides/deep', 'Deep');
-        const { disk, store, tree } = fakeFiledTree([
-            folder('guides', 'Guides', [inner]),
-            folder('other', 'Other'),
-        ]);
+        const onDisk = [folder('guides', 'Guides', [inner]), folder('other', 'Other')];
+        const { disk, read, store, tree } = fakeFiledTree(onDisk);
         const spot = { parent: 'other', before: null };
 
         store.getState().setSelected(['guides/deep']);
-        store.getState().fold('events', 'guides/deep', true);
+        tree.fold('events', 'guides/deep', false);
         await placeFiled(tree, 'events', [inner], spot);
 
         expect(disk.move).toHaveBeenCalledWith({
@@ -196,13 +237,23 @@ describe('moving in a filed tree', () => {
             before: null,
         });
         expect(store.getState().selected).toEqual(['other/deep']);
-        expect(store.getState().folded['events']).toEqual(['other/deep']);
+        expect(opened()).toEqual(['other', 'other/deep']);
+
+        tree.foldAll('events');
+        tree.fold('events', 'guides/deep', false);
 
         store.getState().setSelected(['guides/deep']);
         disk.move.mockResolvedValueOnce(failure('fs-full', 'no') as never);
+        // Disk still holds the folder where it was, and never saw it where it was headed.
+        read.mockImplementationOnce(() => {
+            landFiledTree({ area: tree.area, store }, 'events', onDisk);
+
+            return Promise.resolve(undefined);
+        });
         await placeFiled(tree, 'events', [inner], spot);
 
         expect(store.getState().selected).toEqual(['guides/deep']);
+        expect(opened()).toContain('guides/deep');
     });
 
     it('moves on the drawn tree, pins on top', async () => {

@@ -142,7 +142,6 @@ describe('a filed tree in the lateral', () => {
         const { store } = mount();
 
         act(() => {
-            store.getState().fold('events', 'guides', true);
             shellStore.getState().setRevealing('mandor://o/events/doc/setup');
         });
 

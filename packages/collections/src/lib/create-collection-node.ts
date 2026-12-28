@@ -1,7 +1,8 @@
 import { childPath, type CollectionNode, freeName, newId } from '@mandor/schema';
-import { bridge, otherWorkspaceIsOpen } from '@mandor/shell';
+import { bridge, foldersAbove, otherWorkspaceIsOpen, withFolders } from '@mandor/shell';
 
 import { collectionStore } from '../collection-store.js';
+import { changeCollectionFolders } from './collection-folders.js';
 import { openItem } from './open-item.js';
 import { siblingNames } from './sibling-names.js';
 import { writeAhead } from './write-ahead.js';
@@ -40,6 +41,8 @@ export async function createCollectionNode(
         },
     ]);
 
+    showNew(workspaceId, path, itemKind);
+
     if (itemKind === null) {
         collectionStore.getState().nameJustMade(path);
     }
@@ -55,6 +58,13 @@ function newNode(path: string, name: string, itemKind: string | null): Collectio
     }
 
     return { kind: path.includes('/') ? 'folder' : 'collection', name, path, children: [] };
+}
+
+/** Opens what would hide the row just made; a new collection or folder stands open itself. */
+function showNew(workspaceId: string, path: string, itemKind: string | null): void {
+    const shown = itemKind === null ? [...foldersAbove(path), path] : foldersAbove(path);
+
+    changeCollectionFolders(workspaceId, (open) => withFolders(open, shown));
 }
 
 function openNew(workspaceId: string, path: string, itemKind: string | null): void {

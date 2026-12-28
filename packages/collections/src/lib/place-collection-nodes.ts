@@ -1,14 +1,21 @@
 import { childPath, type CollectionNode, collectionPlace } from '@mandor/schema';
 
-import { bridge, type TreeSpot } from '@mandor/shell';
+import {
+    bridge,
+    foldersAbove,
+    movedFolders,
+    refusedFolders,
+    shellStore,
+    withFolders,
+    type FolderMove,
+    type TreeSpot,
+} from '@mandor/shell';
 import { collectionStore } from '../collection-store.js';
+import { changeCollectionFolders, COLLECTION_TREE } from './collection-folders.js';
 
 import { moveItemTabs } from './move-item-tabs.js';
 import type { TreeStep } from './tree-writes.js';
 import { writeAhead } from './write-ahead.js';
-
-/** Where a node was, and where it is now. */
-type Moved = { from: string; to: string };
 
 /**
  * Puts nodes where a drag or a keypress left them, all at once on screen and one after another
@@ -20,18 +27,30 @@ export async function placeCollectionNodes(
     nodes: readonly CollectionNode[],
     spot: TreeSpot,
 ): Promise<void> {
-    const moved: Moved[] = [];
+    const moved: FolderMove[] = [];
     const selected = collectionStore.getState().selected;
+    const held = shellStore.getState().openFolders[workspaceId]?.[COLLECTION_TREE] ?? [];
     const steps = nodes.map((node) => placing(workspaceId, node, spot, moved));
 
-    followSelection(
-        selected,
-        nodes.map(({ path }) => ({ from: path, to: landingOf(path, spot) })),
-    );
+    const asked = nodes.map(({ path }) => ({ from: path, to: landingOf(path, spot) }));
+
+    followSelection(selected, asked);
+    followFolders(workspaceId, asked);
 
     if (!(await writeAhead(workspaceId, steps))) {
         followSelection(selected, moved);
+        changeCollectionFolders(workspaceId, (open) => refusedFolders(open, held, moved));
     }
+}
+
+/**
+ * A folder stays open wherever it is moved, and the folders it lands in open, so what was moved
+ * is on screen.
+ */
+function followFolders(workspaceId: string, moves: readonly FolderMove[]): void {
+    const landing = moves.flatMap(({ to }) => foldersAbove(to));
+
+    changeCollectionFolders(workspaceId, (open) => withFolders(movedFolders(open, moves), landing));
 }
 
 function landingOf(path: string, { parent }: TreeSpot): string {
@@ -47,7 +66,7 @@ function placing(
     workspaceId: string,
     node: CollectionNode,
     spot: TreeSpot,
-    moved: Moved[],
+    moved: FolderMove[],
 ): TreeStep {
     const { parent, name } = collectionPlace(node.path);
     const { before } = spot;
@@ -71,11 +90,11 @@ function placing(
 }
 
 /** Whatever was taken at or under a path that moves follows it. */
-function followSelection(selected: readonly string[], moved: readonly Moved[]): void {
+function followSelection(selected: readonly string[], moved: readonly FolderMove[]): void {
     collectionStore.getState().setSelected(selected.map((path) => movedPath(path, moved)));
 }
 
-function movedPath(path: string, moved: readonly Moved[]): string {
+function movedPath(path: string, moved: readonly FolderMove[]): string {
     const move = moved.find(({ from }) => path === from || path.startsWith(`${from}/`));
 
     return move === undefined ? path : `${move.to}${path.slice(move.from.length)}`;

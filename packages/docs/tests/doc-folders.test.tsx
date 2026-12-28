@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DocsSection, WorkspaceDocs } from '../src/index.js';
 import { docsStore } from '../src/docs-store.js';
+import { docTree } from '../src/lib/doc-tree.js';
 
 import { AppProviders } from './support/app-providers.js';
 import { docNode, folderNode } from './support/doc-tree.js';
@@ -83,6 +84,7 @@ beforeEach(() => {
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
+    docTree.fold('events', 'guides', false);
     vi.spyOn(bridge.doc, 'list').mockResolvedValue(success(TREE));
 });
 

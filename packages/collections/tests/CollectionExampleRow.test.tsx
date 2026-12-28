@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { collectionStore, CollectionSidebar, WorkspaceCollection } from '../src/index.js';
 
 import { AppProviders } from './support/app-providers.js';
+import { openAlready } from './support/open-folders.js';
 import {
     declareRequestWithExamples,
     EXAMPLE_CREADO,
@@ -67,6 +68,7 @@ beforeEach(() => {
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
+    openAlready(['acceso']);
     vi.spyOn(bridge.collections, 'tree').mockResolvedValue(success(WITH_EXAMPLES));
     spies = exampleSpies();
     undo = declareRequestWithExamples(spies);

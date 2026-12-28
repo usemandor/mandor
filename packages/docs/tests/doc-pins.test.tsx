@@ -63,6 +63,7 @@ beforeEach(() => {
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
+    docTree.fold('events', 'guides', false);
     vi.spyOn(bridge.doc, 'list').mockResolvedValue(success(TREE));
     vi.spyOn(bridge.pins, 'load').mockResolvedValue(
         success({ collections: [], docs: ['notes.md', 'usage.md'], models: [] }),

@@ -241,19 +241,23 @@ describe('the tree of models', () => {
     const press = { altKey: false, keep: false } as never;
 
     it('opens a model, folds a folder and leaves a copy alone', () => {
+        modelTree.fold('events', 'b', false);
+        modelTree.fold('events', 'c', false);
         modelTreeView.activate('events', line(LEAF), press);
         modelTreeView.activate('events', line(FOLDER), press);
 
         expect(open()).toEqual([ORDER]);
-        expect(modelsStore.getState().folded['events']).toEqual(['b']);
+        expect(shellStore.getState().openFolders['events']?.['models']).toEqual(['c']);
         expect(modelTreeView.renamable({ ...LEAF, duplicate: true })).toBe(false);
         expect(modelTree.pins).toBeDefined();
     });
 
     it('closes every folder from the header of the section', () => {
+        modelTree.fold('events', 'b', false);
+
         foldWorkspaceModels();
 
-        expect(modelsStore.getState().folded['events']).toEqual(['b']);
+        expect(shellStore.getState().openFolders['events']?.['models']).toEqual([]);
     });
 
     it('takes back an untouched model on Escape and keeps a written one', async () => {

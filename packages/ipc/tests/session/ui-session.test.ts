@@ -157,6 +157,17 @@ describe('the UI session contract', () => {
         expect(uiSessionSchema.parse(SESSION).tabState).toBeUndefined();
     });
 
+    it('carries the folders left open, and drops them alone when they do not read', () => {
+        const openFolders = { payments: { collections: ['pedidos'] } };
+
+        expect(uiSessionSchema.parse({ ...SESSION, openFolders }).openFolders).toEqual(openFolders);
+        expect(uiSessionSchema.parse({ ...SESSION, openFolders: ['pedidos'] })).toMatchObject({
+            ...SESSION,
+            openFolders: undefined,
+        });
+        expect(uiSessionSchema.parse(SESSION).openFolders).toBeUndefined();
+    });
+
     /** A session written before sections existed opens with everything unfolded, not lost. */
     it('gives an older session an empty list of folded sections', () => {
         const older = {

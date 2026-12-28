@@ -9,6 +9,7 @@ import {
     dropTexts,
     listOf,
 } from '../../../../packages/exchange/tests/support/import-dialog.js';
+import { openCollections } from '../../../../packages/shell/tests/support/tree-folders.js';
 import {
     createWorkspace,
     expectNoReport,
@@ -46,6 +47,8 @@ test('a recording enters as a folder per host and opens no report', async () => 
     await previewImport(page, 'Recorded', 'recorded.har');
 
     await applyImport(page);
+
+    await openCollections(page);
 
     for (const host of ['api.example.test', 'cdn.example.test']) {
         await expect(page.getByRole('treeitem', { exact: true, name: host })).toBeVisible();

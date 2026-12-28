@@ -14,14 +14,3 @@ export function groupPaths(nodes: readonly CollectionNode[]): string[] {
         isGroup(node) ? [node.path, ...groupPaths(node.children)] : [],
     );
 }
-
-/** The path of every item that holds examples, at every depth: the other lines that open. */
-export function exampleItemPaths(nodes: readonly CollectionNode[]): string[] {
-    return nodes.flatMap((node) => {
-        if (isGroup(node)) {
-            return exampleItemPaths(node.children);
-        }
-
-        return node.examples === undefined ? [] : [node.path];
-    });
-}

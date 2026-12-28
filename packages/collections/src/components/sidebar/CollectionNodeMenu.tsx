@@ -45,7 +45,6 @@ export function CollectionNodeMenu({
     const messages = useMessages('collections');
 
     function create(itemKind: string | null, name: string): void {
-        collectionStore.getState().fold(workspaceId, node.path, false);
         fireAndForget(createCollectionNode(workspaceId, { itemKind, name, parent: node.path }));
     }
 

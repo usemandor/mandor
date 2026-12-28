@@ -9,6 +9,7 @@ import {
     applyImport,
     dropTexts,
 } from '../../../../packages/exchange/tests/support/import-dialog.js';
+import { openFolders } from '../../../../packages/shell/tests/support/tree-folders.js';
 import { expectFirstRun } from './support/first-run.js';
 import { launch, makeSandbox } from './support/launch-app.js';
 
@@ -78,6 +79,7 @@ async function bringDocumentIn(page: Page, workspace: string, text: string): Pro
     await createWorkspace(page, workspace);
     await importDocument(page, text);
 
+    await openFolders(page, 'Almacen');
     await expectEvent(page, 'recibos/salientes');
     await expectEvent(page, 'avisos/salientes');
 }
@@ -88,6 +90,7 @@ async function bringDocumentBack(page: Page, from: string, text: string): Promis
     await createWorkspace(page, 'Otro');
     await importDocument(page, text);
 
+    await openFolders(page, 'Almacen');
     await expectEvent(page, 'recibos/salientes');
     await expectEvent(page, 'avisos/salientes');
 }

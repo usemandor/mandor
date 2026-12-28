@@ -17,10 +17,23 @@ export function workspaceSwitchActionsFor(
     set: (partial: Partial<ShellData>) => void,
     persist: () => void,
 ): WorkspaceSwitchActions {
+    function forgetOpenFolders(workspaceId: string): void {
+        const { [workspaceId]: forgotten, ...openFolders } = get().openFolders;
+
+        if (forgotten === undefined) {
+            return;
+        }
+
+        set({ openFolders });
+        persist();
+    }
+
     return {
         forgetWorkspace: (workspaceId) => {
             const { [workspaceId]: forgotten, ...parked } = get().parked;
             const gone = new Set<string>();
+
+            forgetOpenFolders(workspaceId);
 
             if (forgotten === undefined) {
                 return;

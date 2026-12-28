@@ -7,6 +7,7 @@
     "previewTitle": "{{name}} (vista previa)",
     "editor": "Editor de la doc",
     "newDoc": "Nuevo doc",
+    "foldDocs": "Colapsar documentos",
     "delete": "Borrar",
     "deleteTitle": "Borrar doc",
     "deleteBody": "«{{name}}» sale del workspace. Las pestañas que lo miran se quedan abiertas, apuntando a nada.",

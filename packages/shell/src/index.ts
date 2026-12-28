@@ -193,6 +193,7 @@ export { isCopy } from './filed-tree/is-copy.js';
 export { deleteFiled, type FiledHold, type FiledLeaves } from './filed-tree/filed-delete.js';
 export { useDrawnFiled } from './filed-tree/useDrawnFiled.js';
 export { useFiledLines } from './filed-tree/useFiledLines.js';
+export { landFiledTree } from './filed-tree/land-filed-tree.js';
 export { useDoomed } from './filed-tree/useDoomed.js';
 export { FiledTreeView } from './components/filed-tree/FiledTreeView.js';
 export { FiledRow } from './components/filed-tree/FiledRow.js';
@@ -201,6 +202,7 @@ export { FiledRowMenu } from './components/filed-tree/FiledRowMenu.js';
 export { FiledPinMark } from './components/filed-tree/FiledPinMark.js';
 export { FiledCopyMark } from './components/filed-tree/FiledCopyMark.js';
 export { NewFiledButton } from './components/filed-tree/NewFiledButton.js';
+export { FoldAllButton } from './components/sidebar/FoldAllButton.js';
 export { FiledDeleteDialog } from './components/filed-tree/FiledDeleteDialog.js';
 export { workspaceResource } from './resource/workspace-resource.js';
 export {
@@ -209,5 +211,17 @@ export {
     type Description,
 } from './description/description-context.js';
 export { sectionKey } from './sidebar/open-sections.js';
+export { useOpenFolders } from './hooks/useOpenFolders.js';
+export {
+    foldersAbove,
+    movedFolders,
+    refusedFolders,
+    standingFolders,
+    withFolders,
+    withoutBranch,
+    withoutFolder,
+    type FolderMove,
+    type OpenFolders,
+} from './sidebar/open-folders.js';
 export { createHeldWrites } from './writes/held-writes.js';
 export { closeTabsOf, openResourceTab, showTab, tabShowing } from './resource/resource-tabs.js';

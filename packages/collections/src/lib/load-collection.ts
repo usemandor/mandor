@@ -1,8 +1,10 @@
 import { type Result, success } from '@mandor/ipc';
 import type { CollectionNode } from '@mandor/schema';
-import { bridge, createLatestWorkspaceRead } from '@mandor/shell';
+import { bridge, createLatestWorkspaceRead, standingFolders } from '@mandor/shell';
 
 import { collectionStore } from '../collection-store.js';
+import { changeCollectionFolders } from './collection-folders.js';
+import { groupPaths } from './group-nodes.js';
 
 /** What a read brings: the collections named, or the whole tree. */
 type Wanted = ReadonlySet<string> | 'whole';
@@ -113,6 +115,17 @@ function show(workspaceId: string, result: Result<CollectionNode[]>): void {
     }
 
     store.setNodes(result.value, workspaceId);
+    forgetGone(workspaceId, result.value);
+}
+
+/**
+ * The folders left open that the tree no longer holds are forgotten. With a change still on its
+ * way, what disk says is behind what the person did, so nothing is forgotten until a later read.
+ */
+function forgetGone(workspaceId: string, nodes: readonly CollectionNode[]): void {
+    if (collectionStore.getState().pending.length === 0) {
+        changeCollectionFolders(workspaceId, (open) => standingFolders(open, groupPaths(nodes)));
+    }
 }
 
 /** What was not told changed stays as it is on screen when main answers, where it now stands. */

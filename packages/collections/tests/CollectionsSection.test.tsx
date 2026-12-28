@@ -6,6 +6,7 @@ import { collectionStore } from '../src/collection-store.js';
 import { CollectionsSection } from '../src/index.js';
 
 import { AppProviders } from './support/app-providers.js';
+import { openAlready, openFolders } from './support/open-folders.js';
 
 beforeEach(() => {
     shellStore.getState().reset();
@@ -59,6 +60,7 @@ describe('the section of the collection', () => {
                 children: [{ kind: 'folder', name: 'Pagos', path: 'pedidos/pagos', children: [] }],
             },
         ]);
+        openAlready(['pedidos', 'pedidos/pagos']);
         render(
             <>
                 <CollectionsSection order={20} />
@@ -69,6 +71,6 @@ describe('the section of the collection', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Collections' }));
 
-        expect(collectionStore.getState().folded['events']).toEqual(['pedidos', 'pedidos/pagos']);
+        expect(openFolders()).toEqual([]);
     });
 });

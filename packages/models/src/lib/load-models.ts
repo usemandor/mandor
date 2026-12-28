@@ -1,6 +1,6 @@
 import type { Result } from '@mandor/ipc';
 import type { ModelNode } from '@mandor/schema';
-import { bridge, createLandedRead } from '@mandor/shell';
+import { bridge, createLandedRead, landFiledTree } from '@mandor/shell';
 
 import { modelsStore } from '../models-store.js';
 
@@ -14,7 +14,7 @@ export function loadModels(workspaceId: string): Promise<Result<ModelNode[]>> {
         () => bridge.model.list({ workspaceId }),
         (result: Result<ModelNode[]>) => {
             if (result.ok) {
-                modelsStore.getState().setTree(result.value);
+                landFiledTree({ area: 'models', store: modelsStore }, workspaceId, result.value);
             }
         },
     );

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { expect, test, type ElectronApplication, type Locator, type Page } from '@playwright/test';
 
 import { applyImport } from '../../../../packages/exchange/tests/support/import-dialog.js';
+import { openFolders } from '../../../../packages/shell/tests/support/tree-folders.js';
 import { environmentText, localRepo } from './support/disk-names.js';
 import { openWorkspacesPanel } from './support/exchange-flow.js';
 import { dropFixtures, pickerOf, previewImport, typeInto } from './support/import-flow.js';
@@ -79,7 +80,8 @@ test('a collection enters as folders and requests, and opens no report', async (
     await previewImport(page, 'Personal', 'postman-collection.json');
     await applyImport(page);
 
-    // What came in shows open: the folder of the document and what is inside it.
+    // What came in arrives closed: the folder of the document is opened to read what it holds.
+    await openFolders(page, 'Demo API', 'Users');
     await expect(page.getByRole('treeitem', { exact: true, name: 'Admin' })).toBeVisible();
     await expect(page.getByRole('treeitem', { name: 'Get user' })).toBeVisible();
 
@@ -142,10 +144,7 @@ test('the imported request sends with the environment filled in, its scripts wai
 
     const item = page.getByRole('treeitem', { name: 'Get user' });
 
-    if ((await item.count()) === 0) {
-        await page.getByRole('treeitem', { exact: true, name: 'Users' }).click();
-    }
-
+    await openFolders(page, 'Demo API', 'Users');
     await item.click();
     await openSection(page, 'Scripts');
     // The imported script is in the editor of its moment, waiting for approval: nothing runs it.

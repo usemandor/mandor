@@ -18,10 +18,3 @@ export function nodeAt(nodes: readonly CollectionNode[], path: string): Collecti
 
     return null;
 }
-
-/** What a group holds, or nothing when the path names a leaf or no node at all. */
-export function childrenAt(nodes: readonly CollectionNode[], path: string): CollectionNode[] {
-    const node = nodeAt(nodes, path);
-
-    return node !== null && isGroup(node) ? node.children : [];
-}

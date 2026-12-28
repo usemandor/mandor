@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { collectionStore } from '../../src/collection-store.js';
 import { useFollowedLine } from '../../src/hooks/useFollowedLine.js';
+import { openFolders } from '../support/open-folders.js';
 
 const PAGADO = 'mandor://local/events/item/pedidos/2026/pagado';
 const ENVIO = 'mandor://local/events/item/envios/creado';
@@ -26,14 +27,12 @@ afterEach(() => {
 /** The line of the tab in front is the one the tree marks, as an explorer follows the editor. */
 describe('the line the tree follows', () => {
     it('is the line of the tab in front, with its folders open and taken alone', () => {
-        collectionStore.getState().fold('events', 'pedidos', true);
-        collectionStore.getState().fold('events', 'pedidos/2026', true);
         bringToFront('pagado', PAGADO);
 
         const { result } = renderHook(() => useFollowedLine('events'));
 
         expect(result.current).toBe('pedidos/2026/pagado');
-        expect(collectionStore.getState().folded['events']).toEqual([]);
+        expect(openFolders()).toEqual(['pedidos', 'pedidos/2026']);
         expect(collectionStore.getState().selected).toEqual(['pedidos/2026/pagado']);
     });
 

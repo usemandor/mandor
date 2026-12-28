@@ -7,6 +7,7 @@ import { collectionStore } from '../src/collection-store.js';
 import { createCollectionNode } from '../src/lib/create-collection-node.js';
 
 import { declareItemKind } from './support/declare-item-kind.js';
+import { openFolders } from './support/open-folders.js';
 import { TWO_FOLDERS } from './support/two-folders.js';
 
 const WORKSPACE = 'events';
@@ -55,6 +56,20 @@ describe('making a node of the collection', () => {
         expect(collectionStore.getState().renaming).toBe(id);
     });
 
+    it('opens what a new folder sits in, and the folder itself', async () => {
+        const create = vi
+            .spyOn(bridge.collections, 'create')
+            .mockResolvedValue(success('pedidos/new-folder'));
+
+        await createCollectionNode(WORKSPACE, {
+            itemKind: null,
+            name: 'New folder',
+            parent: 'pedidos',
+        });
+
+        expect(openFolders()).toEqual(['pedidos', `pedidos/${create.mock.calls[0]?.[0].id ?? ''}`]);
+    });
+
     it('numbers the word when a sibling already wears it', async () => {
         const create = vi
             .spyOn(bridge.collections, 'create')
@@ -91,6 +106,7 @@ describe('making a node of the collection', () => {
             { preview: false },
         );
         expect(collectionStore.getState().renaming).toBeNull();
+        expect(openFolders()).toEqual(['pedidos']);
     });
 
     it('opens and names nothing once the window moved to another workspace', async () => {

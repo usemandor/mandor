@@ -9,6 +9,7 @@ import {
     applyImport,
     dropTexts,
 } from '../../../../../packages/exchange/tests/support/import-dialog.js';
+import { openCollections } from '../../../../../packages/shell/tests/support/tree-folders.js';
 import { previewImport } from './import-flow.js';
 
 /** The workspaces panel, reached the way a user reaches it: from the menu of the title row. */
@@ -135,6 +136,8 @@ export async function openRequest(page: Page, folder: string, name: RegExp): Pro
     // request. The name is whole-word: the collection the import wrote says the folder's name
     // too, and the row that opens is the folder of one level down.
     const parent = page.getByRole('treeitem', { name: new RegExp(`^${folder}$`) });
+
+    await openCollections(page);
 
     await parent.click();
     await parent.press('ArrowRight');

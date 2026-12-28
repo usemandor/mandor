@@ -11,6 +11,7 @@ import {
     listOf,
 } from '../../../../packages/exchange/tests/support/import-dialog.js';
 import { openSection } from '../../../../packages/ui/tests/support/open-section.js';
+import { openFolders } from '../../../../packages/shell/tests/support/tree-folders.js';
 import { environmentsDir, itemText, localRepo, PERSONAL } from './support/disk-names.js';
 import { expectEnvironmentOnDisk } from './support/exchange-flow.js';
 import { openImportDialog, typeInto } from './support/import-flow.js';
@@ -129,6 +130,7 @@ async function openPrevious(): Promise<void> {
     await dropTexts(page, [{ content: postman('Previo', ['Saludo']), name: 'previo.json' }]);
     await expectRead(page);
     await applyImport(page);
+    await openFolders(page, 'Previo');
     await page.getByRole('treeitem', { name: 'Saludo' }).click();
 }
 
@@ -175,6 +177,7 @@ test('a mixed folder comes in, less what is unmarked, while the work goes on', a
 });
 
 test('a reimport with Update adds what is new and keeps what was edited', async () => {
+    await openFolders(page, 'Pagos');
     await page.getByRole('treeitem', { name: 'Listar pagos' }).click();
     await openSection(page, 'Headers');
     await writeNewRow(page.getByRole('tabpanel', { name: 'Headers' }).first(), 'X-Tag', 'quiet');

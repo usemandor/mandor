@@ -19,7 +19,7 @@ function activate(
     const { node } = line;
 
     if (node.kind === 'folder') {
-        modelsStore.getState().fold(workspaceId, node.path, line.expanded === true);
+        modelTree.fold(workspaceId, node.path, line.expanded === true);
 
         return;
     }

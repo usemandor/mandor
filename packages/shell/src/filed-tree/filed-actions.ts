@@ -7,8 +7,6 @@ import type { FiledSlice } from './filed-slice.js';
 export type FiledActions<N> = {
     setDeleting: (paths: readonly string[] | null) => void;
     setSelected: (paths: readonly string[]) => void;
-    /** Opens or closes a folder of a workspace. */
-    fold: (workspaceId: string, path: string, folded: boolean) => void;
     setTree: (nodes: N[]) => void;
     /** Keeps what waits for main and draws the tree with it. */
     setPending: (pending: readonly PendingOf<TreeChange<N>>[]) => void;
@@ -38,14 +36,6 @@ export function filedActions<N>(set: FiledSet<N>, draw: FiledDrawing<N>): FiledA
         },
         setSelected: (paths) => {
             set({ selected: paths });
-        },
-        fold: (workspaceId, path, folded) => {
-            set((state) => {
-                const rest = (state.folded[workspaceId] ?? []).filter((each) => each !== path);
-                const next = folded ? [...rest, path] : rest;
-
-                return { folded: { ...state.folded, [workspaceId]: next } };
-            });
         },
         setTree: (onDisk) => {
             set((state) => ({ onDisk, ...draw(onDisk, state.pending), listed: true }));

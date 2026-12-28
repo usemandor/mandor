@@ -37,6 +37,14 @@ export const uiSessionSchema = z
         /** The inner section each open resource was left on — `body`, `params`, `schema`… */
         sections: z.record(z.string(), z.string()).optional(),
         parked: z.record(z.string(), parkedSchema).optional(),
+        /**
+         * The folders left open in each tree of the lateral, by workspace id and then by tree; every
+         * other folder stands closed. A value that does not read is dropped alone.
+         */
+        openFolders: z
+            .record(z.string(), z.record(z.string(), z.array(z.string())))
+            .optional()
+            .catch(undefined),
     })
     .strict()
     .superRefine(checkLayout);

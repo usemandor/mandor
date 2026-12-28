@@ -7,6 +7,7 @@ import { collectionStore } from '../src/collection-store.js';
 import { FoldCollectionsEntry } from '../src/components/sidebar/FoldCollectionsEntry.js';
 
 import { AppProviders } from './support/app-providers.js';
+import { openAlready, openFolders } from './support/open-folders.js';
 
 /** A collection with a folder inside, so folding everything reaches more than the first level. */
 const NESTED: CollectionNode[] = [
@@ -55,25 +56,21 @@ afterEach(() => {
 
 describe('the entry that folds every collection', () => {
     it('closes every collection and folder of the workspace, the deep ones as well', () => {
-        collectionStore.getState().fold('events', 'envios', true);
+        openAlready(['envios', 'pedidos', 'pedidos/pagos']);
         mount();
 
         fireEvent.click(screen.getByRole('button', { name: 'Collapse collections' }));
 
-        expect([...(collectionStore.getState().folded['events'] ?? [])].sort()).toEqual([
-            'envios',
-            'pedidos',
-            'pedidos/pagos',
-        ]);
+        expect(openFolders()).toEqual([]);
     });
 
-    it('leaves what another workspace keeps folded as it was', () => {
-        collectionStore.getState().fold('billing', 'facturas', true);
+    it('leaves what another workspace keeps open as it was', () => {
+        openAlready(['facturas'], 'billing');
         mount();
 
         fireEvent.click(screen.getByRole('button', { name: 'Collapse collections' }));
 
-        expect(collectionStore.getState().folded['billing']).toEqual(['facturas']);
+        expect(openFolders('billing')).toEqual(['facturas']);
     });
 
     it('waits for a workspace before it can be used', () => {

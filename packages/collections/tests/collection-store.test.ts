@@ -1,8 +1,10 @@
 import type { CollectionNode } from '@mandor/schema';
+import { shellStore } from '@mandor/shell';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { collectionStore } from '../src/index.js';
 
+import { openAlready, openFolders } from './support/open-folders.js';
 import { TWO_FOLDERS } from './support/two-folders.js';
 
 function item(path: string, examples: boolean): CollectionNode {
@@ -35,12 +37,9 @@ const DEEP: CollectionNode[] = [
     },
 ];
 
-function sorted(paths: readonly string[] | undefined): string[] {
-    return [...(paths ?? [])].sort();
-}
-
 beforeEach(() => {
     collectionStore.getState().reset();
+    shellStore.getState().reset();
 });
 
 describe('what the collection keeps taken (collectionStore)', () => {
@@ -86,7 +85,7 @@ describe('what the collection keeps taken (collectionStore)', () => {
         expect(collectionStore.getState().selected).toEqual(['login:Creado']);
     });
 
-    /** The other way round from the folded ones: an item arrives closed. */
+    /** An item arrives closed, as a folder does. */
     it('writes down the items whose examples someone opened, per workspace, once each', () => {
         collectionStore.getState().openExamples('events', 'login', true);
         collectionStore.getState().openExamples('events', 'login', true);
@@ -100,6 +99,7 @@ describe('what the collection keeps taken (collectionStore)', () => {
 describe('what folding a line closes (collectionStore)', () => {
     beforeEach(() => {
         collectionStore.getState().setNodes(DEEP);
+        openAlready(['acceso', 'acceso/viejos', 'envios', 'envios/rutas']);
 
         for (const path of ['acceso/logout', 'acceso/viejos/login', 'suelto']) {
             collectionStore.getState().openExamples('events', path, true);
@@ -110,36 +110,27 @@ describe('what folding a line closes (collectionStore)', () => {
     it('closes every folder and example under the line it folds, at every depth', () => {
         collectionStore.getState().fold('events', 'acceso', true);
 
-        expect(sorted(collectionStore.getState().folded['events'])).toEqual([
-            'acceso',
-            'acceso/viejos',
-        ]);
+        expect(openFolders()).toEqual(['envios', 'envios/rutas']);
         expect(collectionStore.getState().examplesOpen['events']).toEqual(['suelto']);
 
         collectionStore.getState().fold('events', 'acceso', false);
 
-        expect(collectionStore.getState().folded['events']).toEqual(['acceso/viejos']);
+        expect(openFolders()).toEqual(['acceso', 'envios', 'envios/rutas']);
     });
 
     it('closes the whole tree at once, and nothing of another workspace', () => {
-        collectionStore.getState().fold('billing', 'facturas', true);
+        openAlready(['facturas'], 'billing');
         collectionStore.getState().foldAll('events');
 
-        expect(sorted(collectionStore.getState().folded['events'])).toEqual([
-            'acceso',
-            'acceso/viejos',
-            'envios',
-            'envios/rutas',
-        ]);
-        expect(collectionStore.getState().examplesOpen['events']).toEqual(['suelto']);
-        expect(collectionStore.getState().folded['billing']).toEqual(['facturas']);
+        expect(openFolders()).toEqual([]);
+        expect(collectionStore.getState().examplesOpen['events']).toEqual([]);
+        expect(openFolders('billing')).toEqual(['facturas']);
     });
 
     it('closes what a collection holds and leaves the collection open on its first level', () => {
-        collectionStore.getState().fold('events', 'acceso', true);
         collectionStore.getState().foldInside('events', 'acceso');
 
-        expect(collectionStore.getState().folded['events']).toEqual(['acceso/viejos']);
+        expect(openFolders()).toEqual(['acceso', 'envios', 'envios/rutas']);
         expect(collectionStore.getState().examplesOpen['events']).toEqual(['suelto']);
     });
 

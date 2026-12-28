@@ -1,13 +1,18 @@
 import { childPath } from '@mandor/schema';
 
+import { shellStore } from '../shell-store.js';
+import {
+    foldersAbove,
+    movedFolders,
+    refusedFolders,
+    withFolders,
+    type FolderMove,
+} from '../sidebar/open-folders.js';
 import type { TreeChange } from '../tree/tree-change.js';
 import { cutPath, isWithin, type PathNode } from '../tree/tree-paths.js';
 import type { TreeSpot } from '../tree/tree-spot.js';
 import type { AheadStep } from '../writes/write-ahead.js';
 import type { FiledTree } from './filed-tree-shape.js';
-
-/** Where a line was, and where it is now. */
-type Move = { from: string; to: string };
 
 /**
  * Puts lines where a drag or a keypress left them, all at once on screen and one after another on
@@ -24,7 +29,8 @@ export async function placeFiled<N extends PathNode<N>>(
         from: path,
         to: childPath(spot.parent, cutPath(path).key),
     }));
-    const done: Move[] = [];
+    const done: FolderMove[] = [];
+    const held = shellStore.getState().openFolders[workspaceId]?.[tree.area] ?? [];
 
     follow(tree, workspaceId, moves);
 
@@ -33,10 +39,13 @@ export async function placeFiled<N extends PathNode<N>>(
             .filter((move) => !done.includes(move))
             .map(({ from, to }) => ({ from: to, to: from }));
 
-        follow(tree, workspaceId, back);
+        followSelection(tree, back);
+        shellStore
+            .getState()
+            .changeOpenFolders(workspaceId, tree.area, (open) => refusedFolders(open, held, done));
     }
 
-    function placing(move: Move): AheadStep<TreeChange<N>> {
+    function placing(move: FolderMove): AheadStep<TreeChange<N>> {
         const { from, to } = move;
         const { parent, before } = spot;
 
@@ -50,9 +59,24 @@ export async function placeFiled<N extends PathNode<N>>(
     }
 }
 
-/** What was taken or folded at or under a line that moves follows it. */
-function follow<N>(tree: FiledTree<N>, workspaceId: string, moves: readonly Move[]): void {
-    const { selected, folded, setSelected, fold } = tree.store.getState();
+/**
+ * What was taken or open at or under a line that moves follows it, and the folders it lands in
+ * open, so what was moved is on screen.
+ */
+function follow<N>(tree: FiledTree<N>, workspaceId: string, moves: readonly FolderMove[]): void {
+    const landing = moves.flatMap(({ to }) => foldersAbove(to));
+
+    followSelection(tree, moves);
+    shellStore
+        .getState()
+        .changeOpenFolders(workspaceId, tree.area, (open) =>
+            withFolders(movedFolders(open, moves), landing),
+        );
+}
+
+/** What was taken at or under a line that moves follows it. */
+function followSelection<N>(tree: FiledTree<N>, moves: readonly FolderMove[]): void {
+    const { selected, setSelected } = tree.store.getState();
 
     function movedPath(path: string): string {
         const move = moves.find(({ from }) => isWithin(path, from));
@@ -61,11 +85,4 @@ function follow<N>(tree: FiledTree<N>, workspaceId: string, moves: readonly Move
     }
 
     setSelected(selected.map(movedPath));
-
-    for (const path of folded[workspaceId] ?? []) {
-        if (movedPath(path) !== path) {
-            fold(workspaceId, path, false);
-            fold(workspaceId, movedPath(path), true);
-        }
-    }
 }

@@ -2,7 +2,7 @@ import type { DocNode } from '@mandor/schema';
 import { isCopy, type FiledLine } from '@mandor/shell';
 import type { RowActivation } from '@mandor/ui';
 
-import { docsStore } from '../docs-store.js';
+import { docTree } from './doc-tree.js';
 import { openDoc } from './open-doc.js';
 
 /**
@@ -16,7 +16,7 @@ export function activateDocLine(
     activation: RowActivation,
 ): void {
     if (line.node.kind === 'folder') {
-        docsStore.getState().fold(workspaceId, line.node.path, line.expanded === true);
+        docTree.fold(workspaceId, line.node.path, line.expanded === true);
 
         return;
     }

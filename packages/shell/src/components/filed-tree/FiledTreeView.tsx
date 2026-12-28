@@ -55,7 +55,7 @@ export function FiledTreeView<N extends FiledNode<N>>({
                     tree.store.getState().setDeleting(paths);
                 }}
                 onExpandedChange={(path, expanded) => {
-                    tree.store.getState().fold(workspaceId, path, !expanded);
+                    tree.fold(workspaceId, path, !expanded);
                 }}
                 onRevealed={() => {
                     shellStore.getState().setRevealing(null);
