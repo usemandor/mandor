@@ -92,6 +92,21 @@ describe('a model on disk', () => {
         await expect(createModel(workspace.root, 'w1', { name: 'a b' })).rejects.toThrow('a b');
     });
 
+    it('refuses the second of two windows that take one name at once', async () => {
+        workspace = await modelsWorkspace({});
+
+        const both = await Promise.allSettled([
+            createModel(workspace.root, 'w1', { name: 'Order' }),
+            createModel(workspace.root, 'w1', { name: 'Order' }),
+        ]);
+
+        expect(both.map((each) => each.status).toSorted()).toEqual(['fulfilled', 'rejected']);
+        expect(both).toContainEqual({
+            status: 'rejected',
+            reason: expect.any(NameTakenError) as unknown,
+        });
+    });
+
     it('is written over keeping the comments of its file', async () => {
         workspace = await modelsWorkspace({ 'models/Order.model.yaml': ORDER });
 

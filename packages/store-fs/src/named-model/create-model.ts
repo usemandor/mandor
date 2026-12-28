@@ -1,8 +1,9 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, open } from 'node:fs/promises';
 
 import { assertModelName, childPath, modelFileName } from '@mandor/schema';
 
 import { NameTakenError } from '../collection/name-taken-error.js';
+import { atomicWrite } from '../disk/atomic-write.js';
 import { documentOf } from '../disk/document-of.js';
 import { documentTextWith } from '../disk/document-text.js';
 import { writeRefusal } from '../disk/write-refusal.js';
@@ -44,13 +45,15 @@ export async function createModel(
 
     await mkdir(treeDir(space), { recursive: true });
 
-    try {
-        const file = treeFileAt(space, childPath(folder, fileName));
+    const file = treeFileAt(space, childPath(folder, fileName));
 
-        await writeFile(file, newModelText(model), { flag: 'wx' });
+    try {
+        // The flag claims the name, which another window can take between a look and a write.
+        await (await open(file, 'wx')).close();
     } catch (error) {
         throw writeRefusal(error, name);
     }
 
+    await atomicWrite(file, newModelText(model));
     await placeInTreeLevel(space, folder, fileName);
 }
