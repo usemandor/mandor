@@ -92,26 +92,20 @@ function paired(files: readonly ChangedFile[]): ChangeUnit[] {
     return units.filter((unit) => !moved.has(unit.file));
 }
 
-/** The model gone whose text is, to the letter, the one that arrived under another name. */
-function formerNameOf(unit: ChangeUnit, units: readonly ChangeUnit[]): ChangeUnit | undefined {
-    if (unit.kind !== 'model' || unit.mark !== 'added') {
-        return undefined;
-    }
-
-    return units.find(
-        (other) =>
-            other.kind === 'model' &&
-            other.mark === 'deleted' &&
-            other.file.before === unit.file.after,
-    );
+function modelsMarked(units: readonly ChangeUnit[], mark: Mark): ChangeUnit[] {
+    return units.filter((unit) => unit.kind === 'model' && unit.mark === mark);
 }
 
 /**
  * The file of a model is its name, so renaming one takes a file away and brings another: with
- * the same text in both, they are one model that changed.
+ * the same text, to the letter, in both, they are one model that changed. One for one.
  */
 function renamedModels(units: readonly ChangeUnit[]): ChangeUnit[] {
-    const former = new Map(units.map((unit) => [unit, formerNameOf(unit, units)]));
+    const gone = Map.groupBy(modelsMarked(units, 'deleted'), (unit) => unit.file.before);
+    // Each arrival takes one of those that left with its text, so none is taken twice.
+    const former = new Map(
+        modelsMarked(units, 'added').map((unit) => [unit, gone.get(unit.file.after)?.shift()]),
+    );
     const taken = new Set(former.values());
 
     return units

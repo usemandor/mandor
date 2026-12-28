@@ -90,3 +90,34 @@ describe('reading the log of git', () => {
         expect(parseHistory('')).toEqual([]);
     });
 });
+
+describe('models renamed in one change', () => {
+    const model = (name: string) => `${WS}/models/${name}.model.yaml`;
+
+    it('pairs each arrival with one that left with its text, one for one', () => {
+        const units = changeUnits([
+            file(model('Old'), 'deleted', 'same'),
+            file(model('New'), 'added', 'same'),
+            file(model('Copy'), 'added', 'same'),
+        ]);
+
+        expect(units.map(({ mark, file: { path }, from }) => [mark, path, from?.path])).toEqual([
+            ['modified', model('New'), model('Old')],
+            ['added', model('Copy'), undefined],
+        ]);
+    });
+
+    it('pairs two that say the same with the two that left, in the order they come', () => {
+        const units = changeUnits([
+            file(model('A'), 'deleted', 'same'),
+            file(model('B'), 'deleted', 'same'),
+            file(model('C'), 'added', 'same'),
+            file(model('D'), 'added', 'same'),
+        ]);
+
+        expect(units.map(({ file: { path }, from }) => [path, from?.path])).toEqual([
+            [model('C'), model('A')],
+            [model('D'), model('B')],
+        ]);
+    });
+});
