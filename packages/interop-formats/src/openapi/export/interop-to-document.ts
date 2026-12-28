@@ -2,6 +2,7 @@ import { schemaComponents, type InteropDocument, TAG_SEPARATOR } from '@mandor/i
 
 import { METHODS_SINCE_3_2 } from '../http-methods.js';
 import { pathsOfDocument } from './document-paths.js';
+import { dropSamples } from './drop-samples.js';
 import { sharedResponses } from './shared-responses.js';
 import { securityOfDocument } from './document-security.js';
 import { serversOfDocument } from './document-servers.js';
@@ -44,7 +45,7 @@ export function irToDocument(
         }),
     };
 
-    return {
+    const document = {
         openapi: versionOf(paths),
         info: {
             title: ir.name,
@@ -58,6 +59,10 @@ export function irToDocument(
         ...emptyAside(components, 'components'),
         ...ir.extras,
     };
+
+    dropSamples(document);
+
+    return document;
 }
 
 /**

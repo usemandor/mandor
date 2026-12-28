@@ -4,6 +4,7 @@ import { groupTagOf } from '../document/group-tag.js';
 import { trafficOfDocument } from './document-operations.js';
 import { asyncapiSchemeOf } from './security-scheme-of.js';
 import { serversOfDocument } from './document-servers.js';
+import { dropSamples } from './drop-samples.js';
 
 /** The version the document declares when the workspace says none: the format asks for one. */
 const DOCUMENT_VERSION = '1.0.0';
@@ -19,7 +20,7 @@ export function irToDocument(ir: InteropDocument): Record<string, unknown> {
     const components: Record<string, unknown> = { ...traffic.components, ...security };
     const tags = tagsOf(ir);
 
-    return {
+    const document = {
         asyncapi: '3.0.0',
         info: {
             title: ir.name,
@@ -33,6 +34,10 @@ export function irToDocument(ir: InteropDocument): Record<string, unknown> {
         ...emptyAside(components, 'components'),
         ...ir.extras,
     };
+
+    dropSamples(document);
+
+    return document;
 }
 
 /**
