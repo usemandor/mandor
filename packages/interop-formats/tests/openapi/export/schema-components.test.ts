@@ -237,7 +237,7 @@ describe('the references a schema cannot take to components as they are', () => 
 
         hoist.hoisted({ $ref: '#/$defs/Rol~1Año', $defs: { 'Rol/Año': ROLE } });
 
-        expect(Object.keys(hoist.components())).toEqual(['Rol_A_o']);
+        expect(Object.keys(hoist.components())).toEqual(['Rol_Ano']);
     });
 
     it('reads definitions under the older key, and leaves data that looks like a reference', () => {

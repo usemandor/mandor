@@ -9,7 +9,7 @@ import {
 } from '@mandor/interop-core';
 
 import { signatures } from './model-signatures.js';
-import { hasAddress, labelOf, modelTitle, titleName } from './model-titles.js';
+import { hasAddress, labelOf, modelTitle } from './model-titles.js';
 import { mapSchemaSlots, type MapSlot, type Paths } from './schema-slots.js';
 
 type Signature = (node: unknown) => number;
@@ -124,7 +124,7 @@ function namesOf(
             continue;
         }
 
-        const name = freeName(titleName(title), id, taken);
+        const name = freeName(title, id, taken);
         const [first] = held;
 
         taken.set(name, id);

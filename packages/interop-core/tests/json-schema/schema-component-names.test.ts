@@ -49,4 +49,21 @@ describe('the names of models that reach each other', () => {
 
         expect(hoist.components()).toEqual({ Any: true });
     });
+
+    it('keeps the letters of a name with accents, and its references with it', () => {
+        const hoist = schemaComponents();
+
+        const written = hoist.hoisted({
+            properties: { a: { $ref: '#/$defs/Año' }, b: { $ref: '#/$defs/Ano' } },
+            $defs: { Año: { type: 'integer' }, Ano: { type: 'string' } },
+        });
+
+        expect(Object.keys(hoist.components())).toEqual(['Ano', 'Ano2']);
+        expect(written).toMatchObject({
+            properties: {
+                a: { $ref: '#/components/schemas/Ano' },
+                b: { $ref: '#/components/schemas/Ano2' },
+            },
+        });
+    });
 });
