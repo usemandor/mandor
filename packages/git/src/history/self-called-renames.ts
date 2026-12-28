@@ -1,8 +1,9 @@
 import { basename } from 'node:path/posix';
 
 import { MODEL_SUFFIX } from '@mandor/schema';
-import { selfRenamedText } from '@mandor/store-fs';
+import { selfRenaming } from '@mandor/store-fs';
 
+import { blobIdOf } from '../repo/blob-id.js';
 import { blobText } from '../repo/blob-text.js';
 import type { ChangedFile, HistoryEntry } from './history-entry.js';
 import { subjectKindOf } from './subject-kind.js';
@@ -42,29 +43,33 @@ function workspaceOf(path: string): string {
     return path.split('/').slice(0, 2).join('/');
 }
 
-/** The file that came holding what one that left says once renamed to its name. */
+/**
+ * The file that came holding what one that left says once renamed to its name. Only the one that
+ * left is read: what came is told apart by the id git already gives it.
+ */
 async function renamedOne(
     root: string,
     gone: Sided,
     came: readonly Sided[],
 ): Promise<ChangedFile | undefined> {
-    const before = await blobText(root, gone.blob);
-    const from = nameOf(gone.file.path);
     const near = came.filter(
         ({ file }) =>
             file.renamedFrom === undefined &&
             workspaceOf(file.path) === workspaceOf(gone.file.path),
     );
 
-    for (const { file, blob } of near) {
-        const expected = selfRenamedText(before, from, nameOf(file.path));
-
-        if (expected !== undefined && expected === (await blobText(root, blob))) {
-            return file;
-        }
+    if (near.length === 0) {
+        return undefined;
     }
 
-    return undefined;
+    const renaming = selfRenaming(await blobText(root, gone.blob), nameOf(gone.file.path));
+
+    if (renaming === undefined) {
+        return undefined;
+    }
+
+    return near.find(({ file, blob }) => blobIdOf(renaming(nameOf(file.path)), blob) === blob)
+        ?.file;
 }
 
 /** Marks the file each renamed model that calls itself came to; the others are left as read. */

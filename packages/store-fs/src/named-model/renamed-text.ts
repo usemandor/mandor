@@ -25,17 +25,31 @@ export function textWithCallsRenamed(
 }
 
 /**
- * What the file of a model that calls itself holds once it is renamed: its text changes with its
- * name, so the two are told as one model by this. Undefined for one that does not call itself.
+ * What the file of a model that calls itself holds under another name: its text changes with its
+ * name, so the two are told as one model by this. The file is read once, however many names are
+ * asked. Undefined for one that does not call itself.
  */
-export function selfRenamedText(text: string, from: string, to: string): string | undefined {
+export function selfRenaming(text: string, from: string): ((to: string) => string) | undefined {
     const read = parsedRead('', text, (input) => input);
 
     if (!read.ok) {
         return undefined;
     }
 
-    const calls = callsTo(read.document, from);
+    const { document } = read;
+    const calls = callsTo(document, from);
+    const written = calls.map(({ node }) => ({ node, value: node.value }));
 
-    return calls.length === 0 ? undefined : textWithCallsRenamed(read.document, calls, from, to);
+    if (calls.length === 0) {
+        return undefined;
+    }
+
+    return (to) => {
+        // Each name is asked over what the file says, not over the one asked before.
+        for (const { node, value } of written) {
+            node.value = value;
+        }
+
+        return textWithCallsRenamed(document, calls, from, to);
+    };
 }

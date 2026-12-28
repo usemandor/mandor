@@ -146,7 +146,7 @@ export { ModelRenameError } from './named-model/model-rename-error.js';
 export { ModelMissingError } from './named-model/model-missing-error.js';
 export { modelRenamePlaces } from './named-model/rename-places.js';
 export { type ModelRenamed, renameModel } from './named-model/rename-model.js';
-export { selfRenamedText } from './named-model/renamed-text.js';
+export { selfRenaming } from './named-model/renamed-text.js';
 export {
     type Model,
     readModel,

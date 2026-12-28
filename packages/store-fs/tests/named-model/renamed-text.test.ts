@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { selfRenamedText } from '../../src/named-model/renamed-text.js';
+import { selfRenaming } from '../../src/named-model/renamed-text.js';
 
 const TREE = `# a list
 schema: |-
@@ -8,14 +8,16 @@ schema: |-
 `;
 
 describe('the text of a model that calls itself, once renamed', () => {
-    it('calls itself by its new name and keeps the rest as written', () => {
-        expect(selfRenamedText(TREE, 'Node', 'Link')).toBe(
-            TREE.replace('{"$ref": "Node"}', '{"$ref": "Link"}'),
-        );
+    it('calls itself by its new name and keeps the rest as written, for every name asked', () => {
+        const renaming = selfRenaming(TREE, 'Node');
+
+        for (const name of ['Link', 'Branch']) {
+            expect(renaming?.(name)).toBe(TREE.replace('{"$ref": "Node"}', `{"$ref": "${name}"}`));
+        }
     });
 
     it('is none for a model that does not call itself, or for a file nobody can read', () => {
-        expect(selfRenamedText(TREE, 'Other', 'Link')).toBeUndefined();
-        expect(selfRenamedText('schema: [unclosed', 'Node', 'Link')).toBeUndefined();
+        expect(selfRenaming(TREE, 'Other')).toBeUndefined();
+        expect(selfRenaming('schema: [unclosed', 'Node')).toBeUndefined();
     });
 });

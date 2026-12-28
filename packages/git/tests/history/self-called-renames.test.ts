@@ -1,8 +1,25 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
+import type * as gitRun from '../../src/git/run.js';
 import type { ChangedFile, HistoryEntry } from '../../src/history/history-entry.js';
+import { logHistory } from '../../src/history/log-history.js';
 import { markSelfCalledRenames } from '../../src/history/self-called-renames.js';
 import { blobOf, origins, saved, WS } from '../support/origin.js';
+
+const { asked } = vi.hoisted(() => ({ asked: [] as string[] }));
+
+// Git as it is, with a note of every time it is asked for a text.
+vi.mock('../../src/git/run.js', async (importOriginal) => {
+    const git = await importOriginal<typeof gitRun>();
+
+    function runText(args: string[], root: string): Promise<string> {
+        asked.push(args[0] ?? '');
+
+        return git.runText(args, root);
+    }
+
+    return { ...git, runText };
+});
 
 const origin = origins();
 
@@ -64,5 +81,42 @@ describe('the renames of models that call themselves', () => {
         });
 
         expect(renamedFrom(entry)).toEqual([undefined, undefined, undefined]);
+    });
+});
+
+/** A model that calls itself, told from the others by what it says besides. */
+function numbered(name: string, at: number): string {
+    return `description: número ${String(at)}\n${calling(name)}`;
+}
+
+/** Fifty models in the files of `named`, the same fifty whatever they are called. */
+function fifty(named: string): Record<string, string> {
+    const files = Array.from({ length: 50 }, (_, at) => {
+        const name = `${named}${String(at)}`;
+
+        return [`${WS}/models/${name}.model.yaml`, numbered(name, at)] as const;
+    });
+
+    return Object.fromEntries(files);
+}
+
+describe('an API of models taken away for another', () => {
+    it('reads each model that left once and none of those that came', async () => {
+        const { root } = await origin();
+        const gone = fifty('Node');
+
+        await saved(root, gone);
+
+        const taken = Object.fromEntries(Object.keys(gone).map((path) => [path, null]));
+
+        await saved(root, { ...taken, ...fifty('Link') });
+        asked.length = 0;
+
+        const [entry] = await logHistory(root, ['-1']);
+        const renamed = (entry?.files ?? []).filter((file) => file.renamedFrom !== undefined);
+
+        expect(renamed).toHaveLength(50);
+        expect(asked.filter((verb) => verb === 'cat-file')).toHaveLength(50);
+        expect(asked).toHaveLength(51);
     });
 });
