@@ -37,6 +37,14 @@ const FolderReport = z.strictObject({
     unreadable: z.array(
         z.strictObject({ file: z.string(), name: z.string().optional(), reason: z.string() }),
     ),
+    missingModels: z.array(
+        z.strictObject({
+            file: z.string(),
+            at: z.string(),
+            name: z.string(),
+            similar: z.string().optional(),
+        }),
+    ),
 });
 
 let folder: string;

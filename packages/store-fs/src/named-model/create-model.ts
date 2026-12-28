@@ -7,9 +7,11 @@ import { atomicWrite } from '../disk/atomic-write.js';
 import { documentOf } from '../disk/document-of.js';
 import { documentTextWith } from '../disk/document-text.js';
 import { writeRefusal } from '../disk/write-refusal.js';
-import { placeInTreeLevel } from '../tree/tree-order.js';
+import { treeFileNames } from '../tree/tree-entries.js';
+import { placeAllInTreeLevel, placeInTreeLevel } from '../tree/tree-order.js';
 import { treeDir, treeFileAt } from '../tree/tree-path.js';
-import { isModelNameTaken } from './model-names.js';
+import type { TreeSpace } from '../tree/tree-space.js';
+import { deleteModel } from './delete-model.js';
 import { modelsSpace } from './models-space.js';
 
 type NewModel = {
@@ -26,26 +28,10 @@ function newModelText({ description = '', schema = '' }: NewModel): string {
     return documentTextWith(documentOf(content), {});
 }
 
-/** Makes one model under a name nobody has. The exclusive flag refuses another window's. */
-export async function createModel(
-    root: string,
-    workspaceId: string,
-    model: NewModel,
-): Promise<void> {
+/** Writes the file of a model that no file holds yet; its folder has to be there. */
+async function writeNewModel(space: TreeSpace, model: NewModel): Promise<void> {
     const { name, folder = '' } = model;
-
-    assertModelName(name);
-
-    const space = modelsSpace(root, workspaceId);
-    const fileName = modelFileName(name);
-
-    if (await isModelNameTaken(space, name)) {
-        throw new NameTakenError(name);
-    }
-
-    await mkdir(treeDir(space), { recursive: true });
-
-    const file = treeFileAt(space, childPath(folder, fileName));
+    const file = treeFileAt(space, childPath(folder, modelFileName(name)));
 
     try {
         // The flag claims the name, which another window can take between a look and a write.
@@ -55,5 +41,74 @@ export async function createModel(
     }
 
     await atomicWrite(file, newModelText(model));
-    await placeInTreeLevel(space, folder, fileName);
+}
+
+/** Refuses a name no model can take, or one a model or an earlier one of the batch has. */
+async function assertNamesFree(space: TreeSpace, models: readonly NewModel[]): Promise<void> {
+    const files = await treeFileNames(treeDir(space), space.kind.isFile);
+    const taken = new Set(files.map((file) => file.toLowerCase()));
+
+    for (const { name } of models) {
+        assertModelName(name);
+
+        const file = modelFileName(name).toLowerCase();
+
+        if (taken.has(file)) {
+            throw new NameTakenError(name);
+        }
+
+        taken.add(file);
+    }
+}
+
+/** Each folder takes what arrived in it at the end of its order, in one go. */
+async function placeInLevels(space: TreeSpace, models: readonly NewModel[]): Promise<void> {
+    for (const [folder, held] of Map.groupBy(models, ({ folder = '' }) => folder)) {
+        const keys = held.map(({ name }) => modelFileName(name));
+
+        await placeAllInTreeLevel(space, folder, keys);
+    }
+}
+
+/** Makes one model under a name nobody has. */
+export async function createModel(
+    root: string,
+    workspaceId: string,
+    model: NewModel,
+): Promise<void> {
+    const { name, folder = '' } = model;
+    const space = modelsSpace(root, workspaceId);
+
+    await assertNamesFree(space, [model]);
+    await mkdir(treeDir(space), { recursive: true });
+    await writeNewModel(space, model);
+    await placeInTreeLevel(space, folder, modelFileName(name));
+}
+
+/** Makes many models, all or none. The names there are read once for the whole batch. */
+export async function createModels(
+    root: string,
+    workspaceId: string,
+    models: readonly NewModel[],
+): Promise<void> {
+    const space = modelsSpace(root, workspaceId);
+    const made: NewModel[] = [];
+
+    await assertNamesFree(space, models);
+    await mkdir(treeDir(space), { recursive: true });
+
+    try {
+        for (const model of models) {
+            await writeNewModel(space, model);
+            made.push(model);
+        }
+
+        await placeInLevels(space, models);
+    } catch (error) {
+        for (const { name, folder } of made) {
+            await deleteModel(root, workspaceId, name, folder);
+        }
+
+        throw error;
+    }
 }

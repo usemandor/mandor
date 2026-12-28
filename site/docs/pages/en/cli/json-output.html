@@ -72,7 +72,8 @@ description: The JSON mandor prints with --json for ls, import, validate and too
                 <td><code>origins[].workspaces[]</code></td>
                 <td>
                     <code>id</code>, <code>name</code>, <code>app</code> (<code>request</code> or
-                    <code>realtime</code>) and <code>collections</code>.
+                    <code>realtime</code>), <code>collections</code> and, when it is listed whole
+                    and has any, <code>models</code>, their names.
                 </td>
             </tr>
             <tr>
@@ -270,7 +271,9 @@ description: The JSON mandor prints with --json for ls, import, validate and too
     Given a folder, the document carries <code>reportVersion</code>, <code>valid</code>,
     <code>files</code> (the report of each workspace file, with its <code>file</code>) and
     <code>unreadable</code> (each stored file that cannot be read, with <code>file</code> and
-    <code>reason</code>).
+    <code>reason</code>) and <code>missingModels</code> (each <code>$ref</code> to a model that is
+    not there, with <code>file</code>, <code>at</code>, <code>name</code> and, when one resembles
+    it, <code>similar</code>).
 </p>
 
 <figure class="example">

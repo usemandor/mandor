@@ -1,9 +1,10 @@
+import { createModel } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { CliIo } from '../../../src/cli/cli-io.js';
 import { runMandor } from '../../../src/cli/run-mandor.js';
 import { LIST_USAGE } from '../../../src/cli/usage.js';
-import { type CliFixture, seedOrders, startCliFixture } from '../support/cli-fixture.js';
+import { type CliFixture, seedOrders, startCliFixture, WORKSPACE } from '../support/cli-fixture.js';
 import { type TestIo, testIo } from '../support/test-io.js';
 
 let fixture: CliFixture;
@@ -34,6 +35,20 @@ describe('mandor ls', () => {
                 '│     └─ GET  List  payments/orders/list\n' +
                 '└─ Chat (Realtime)  chat\n',
         );
+    });
+
+    /** with-models and model-names: a workspace listed whole names its models. */
+    it('lists the models of a workspace, and none under an address within it', async () => {
+        await createModel(fixture.root, WORKSPACE, { name: 'Order', schema: '{}', folder: '' });
+        await createModel(fixture.root, WORKSPACE, { name: 'Line', schema: '{}', folder: '' });
+
+        const whole = list(['Payments']);
+        const narrowed = list(['Payments/Orders', '--json']);
+
+        await expect(runMandor(whole.io)).resolves.toBe(0);
+        await expect(runMandor(narrowed.io)).resolves.toBe(0);
+        expect(whole.out.text()).toContain('└─ Models\n      ├─ Line\n      └─ Order\n');
+        expect(narrowed.out.text()).not.toContain('models');
     });
 
     it('lists as JSON with --json', async () => {

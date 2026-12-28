@@ -1,6 +1,7 @@
 import {
     IdError,
     MODEL_SUFFIX,
+    type ModelNode as SchemaModelNode,
     modelNameOfFile,
     MODELS_ORDER_FILE,
     parseModelFile,
@@ -9,14 +10,7 @@ import {
 import { readDocument } from '../disk/read-document.js';
 import type { TreeKind, TreeNode, TreeSpace } from '../tree/tree-space.js';
 
-export type ModelLeaf = {
-    kind: 'model';
-    path: string;
-    name: string;
-    title: string;
-    description?: string | undefined;
-    duplicate?: true | undefined;
-};
+export type ModelLeaf = Extract<SchemaModelNode, { kind: 'model' }>;
 
 export type ModelNode = TreeNode<ModelLeaf>;
 

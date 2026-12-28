@@ -17,7 +17,8 @@ description: mandor validate checks a .mandor.yaml file against the format, with
     Given a file, it reads only that one, the way the apps read it. Given a folder, it checks every
     <code>*.mandor.yaml</code>, <code>*.mandor.yml</code> and <code>*.mandor.json</code> file under
     it and, in a folder where Mandor keeps workspaces (it has a <code>mandor.yaml</code>), tells
-    which stored files cannot be read. Nothing is sent, written or opened. What passes here imports.
+    which stored files cannot be read and every <code>$ref</code> to a model its workspace does not
+    have. Nothing is sent, written or opened. What passes here imports.
 </p>
 
 <h2 id="options">Options</h2>
@@ -36,7 +37,7 @@ description: mandor validate checks a .mandor.yaml file against the format, with
             <td><code>--strict</code></td>
             <td>Switch</td>
             <td>Off</td>
-            <td>A key the format does not list is an error, not a warning.</td>
+            <td>A key the format does not list, or a missing model, is an error, not a warning.</td>
         </tr>
         <tr>
             <td><code>--json</code></td>
@@ -128,6 +129,18 @@ broken.mandor.yaml has 2 errors.</pre>
 </figure>
 
 <p>Each field is in <a href="{{docs}}cli/json-output.html#validate">JSON output</a>.</p>
+
+<p>
+    A call to a model that is not there, in an origin, is told with the file and the place that
+    write it:
+</p>
+
+<figure class="example">
+    <pre><code class="language-bash">mandor validate .</code></pre>
+    <pre class="output wrap">
+workspaces/e7a7w4vx403y/collections/kkr115sdk5kr/m82t06nbzdcg.yaml  warning  /bodySchema  No model is named "Ordr". Did you mean "Order"?
+. is valid.</pre>
+</figure>
 
 <h2 id="errors">Errors and exit codes</h2>
 

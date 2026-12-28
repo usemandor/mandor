@@ -1,10 +1,20 @@
-import type { DocNode } from '@mandor/schema';
-import { createDoc, createDocFolder } from '@mandor/store-fs';
+/**
+ * The folders of the docs and of the models as an id names them: line-id, line-folder-of and the
+ * table of the two trees, tree-lines.
+ */
+import { createDoc, createDocFolder, createModel, createModelFolder } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { docFolderOf, folderPathOf, levelOf } from '../../../src/mcp/doc-folder-of.js';
-import { findDoc } from '../../../src/mcp/doc-node-id.js';
+import { folderPathOf, levelOf, lineFolderOf } from '../../../src/mcp/line-folder-of.js';
+import { findLine } from '../../../src/mcp/line-id.js';
 import { type McpContext, servedWorkspaces } from '../../../src/mcp/mcp-context.js';
+import {
+    DOC_LINES,
+    type LineTree,
+    lineTreeOf,
+    MODEL_LINES,
+    type TreeLine,
+} from '../../../src/mcp/tree-lines.js';
 import { type CliFixture, startCliFixture, WORKSPACE } from '../support/cli-fixture.js';
 import { NOTHING } from '../support/mcp-session.js';
 import { testIo } from '../support/test-io.js';
@@ -27,13 +37,15 @@ beforeEach(async () => {
     await createDocFolder(fixture.root, WORKSPACE, '', { id: 'api', name: 'API' });
     await createDocFolder(fixture.root, WORKSPACE, 'api', { id: 'v2', name: 'Version 2' });
     await createDoc(fixture.root, WORKSPACE, { name: 'intro.md', title: 'Intro' });
+    await createModelFolder(fixture.root, WORKSPACE, '', { id: 'sales', name: 'Sales' });
+    await createModel(fixture.root, WORKSPACE, { name: 'Order', folder: 'sales' });
 });
 
 afterEach(async () => {
     await fixture.stop();
 });
 
-async function folderOf(written: string): Promise<string> {
+async function folderOf(written: string, lines: LineTree = DOC_LINES): Promise<string> {
     const served = await servedWorkspaces(context);
     const found = served.find(({ workspace }) => workspace.id === WORKSPACE);
 
@@ -41,7 +53,7 @@ async function folderOf(written: string): Promise<string> {
         throw new Error('the workspace of the fixture is not served');
     }
 
-    return docFolderOf(context, found, written);
+    return lineFolderOf(context, lines, found, written);
 }
 
 describe('the folder of the docs a write lands in', () => {
@@ -59,14 +71,37 @@ describe('the folder of the docs a write lands in', () => {
     });
 
     it('takes the path of a place found, the top having none', async () => {
-        expect(folderPathOf(await findDoc(context, TOP))).toBe('');
-        expect(folderPathOf(await findDoc(context, `${TOP}/api`))).toBe('api');
+        expect(folderPathOf(await findLine(context, TOP))).toBe('');
+        expect(folderPathOf(await findLine(context, `${TOP}/api`))).toBe('api');
+    });
+});
+
+describe('the folder of the models a write lands in', () => {
+    const models = `${WORKSPACE}/_models`;
+
+    it('is found by its ids or titles, and is never a model or a folder of the docs', async () => {
+        await expect(folderOf(models, MODEL_LINES)).resolves.toBe('');
+        await expect(folderOf(`${models}/Sales`, MODEL_LINES)).resolves.toBe('sales');
+        await expect(folderOf(`${models}/Sales/Order`, MODEL_LINES)).rejects.toThrow(
+            'is a model, not a folder of the models',
+        );
+        await expect(folderOf(`${TOP}/api`, MODEL_LINES)).rejects.toThrow(
+            `or ${models} for the top`,
+        );
+        await expect(findLine(context, `${models}/Nothing`)).rejects.toThrow('list_models');
+    });
+
+    it('is told by the marker of the id, which no collection carries', async () => {
+        expect(lineTreeOf(models)).toBe(MODEL_LINES);
+        expect(lineTreeOf(`${WORKSPACE}/pagos`)).toBeUndefined();
+        expect(lineTreeOf(`${WORKSPACE}/constructor`)).toBeUndefined();
+        await expect(findLine(context, `${WORKSPACE}/pagos`)).rejects.toThrow('is no id of');
     });
 });
 
 describe('what a folder of the tree holds', () => {
-    const inner: DocNode = { kind: 'doc', path: 'a/b/one.md', name: 'one.md', title: 'One' };
-    const tree: DocNode[] = [
+    const inner: TreeLine = { kind: 'doc', path: 'a/b/one.md', name: 'one.md', title: 'One' };
+    const tree: TreeLine[] = [
         {
             kind: 'folder',
             path: 'a',

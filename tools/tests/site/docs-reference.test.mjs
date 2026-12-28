@@ -25,20 +25,6 @@ import { CODES, SITE_DIR } from './support/built-site.mjs';
 import { buildDocsInTemp, docsPagesOf, documentOf } from './support/docs-site.mjs';
 import { pageIn } from './support/search-site.mjs';
 
-/** The pages that hold the reference of the tools, each with the tools it tells. */
-const TOOL_PAGES = [
-    'workspaces',
-    'collections',
-    'requests',
-    'graphql',
-    'examples',
-    'environments',
-    'docs',
-    'connections',
-    'send-and-test',
-    'import-export',
-].map((slug) => `mcp/${slug}.html`);
-
 /** The page of each command and the help it must tell the options of. */
 const COMMANDS = [
     ['init', 'cli/init.html', INIT_USAGE],
@@ -220,8 +206,9 @@ describe.each(CODES)('the reference in %s', (code) => {
     });
 
     it('tells each tool of the server on one page, field by field', async () => {
+        const pages = (await docsPagesOf(outDir, code)).filter((page) => page.startsWith('mcp/'));
         const found = await Promise.all(
-            TOOL_PAGES.map(async (page) => {
+            pages.map(async (page) => {
                 const document = await documentOf(outDir, pageIn(code, page));
 
                 return [...document.querySelectorAll('[data-tool]')].map((node) => ({

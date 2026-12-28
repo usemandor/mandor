@@ -1,47 +1,22 @@
 import { assertModelName, childPath, modelFileName } from '@mandor/schema';
-import { withRefRenamed } from '@mandor/validate';
 
 import { NameTakenError } from '../collection/name-taken-error.js';
 import { applyAllOrNone, type DiskStep } from '../disk/all-or-none.js';
 import { atomicWrite } from '../disk/atomic-write.js';
-import { documentTextWith } from '../disk/document-text.js';
-import { FileReadError } from '../disk/file-read-error.js';
-import { fileExists } from '../disk/file-exists.js';
 import { renameWithRetry } from '../disk/rename-with-retry.js';
+import { renamePin } from '../pins/rename-pin.js';
 import { renameInTreeLevel } from '../tree/tree-order.js';
-import { folderOfTreeFile, posixRelative, treeFileAt, treeLevelFile } from '../tree/tree-path.js';
+import { posixRelative, treeFileAt, treeLevelFile } from '../tree/tree-path.js';
 import { type CallingFile, callingFiles } from './calling-files.js';
 import { isModelNameTaken } from './model-names.js';
 import { type ModelUse, usesOf } from './model-uses.js';
 import { ModelRenameError } from './model-rename-error.js';
-import { modelsSpace } from './models-space.js';
-
-/** The text of a file once its calls to `from` call `to`. */
-function renamedText({ calls, document }: CallingFile, from: string, to: string): string {
-    for (const { node } of calls) {
-        node.value = withRefRenamed(node.value, from, to);
-    }
-
-    return documentTextWith(document, {});
-}
-
-/** The file a model has now, and where its folder is. A model that is not there is refused. */
-async function standingFile(root: string, workspaceId: string, name: string) {
-    const space = modelsSpace(root, workspaceId);
-    const fileName = modelFileName(name);
-    const folder = folderOfTreeFile(space, fileName);
-    const file = treeFileAt(space, childPath(folder, fileName));
-
-    if (!(await fileExists(file))) {
-        throw new FileReadError({ path: file, message: `no model is called ${name}` });
-    }
-
-    return { space, folder, file, fileName };
-}
+import { standingModel } from './standing-model.js';
+import { textWithCallsRenamed } from './renamed-text.js';
 
 /** Writing a new text over a file that called the model, or its old one back. */
 function rewriteOf(calling: CallingFile, from: string, to: string): DiskStep {
-    const text = renamedText(calling, from, to);
+    const text = textWithCallsRenamed(calling.document, calling.calls, from, to);
 
     return {
         file: calling.path,
@@ -79,7 +54,7 @@ export async function renameModel(
         return { renamed: 0, review: [] };
     }
 
-    const { space, folder, file, fileName } = await standingFile(root, workspaceId, from);
+    const { space, folder, file, fileName } = await standingModel(root, workspaceId, from);
     const sameButCase = from.toLowerCase() === to.toLowerCase();
 
     if (!sameButCase && (await isModelNameTaken(space, to))) {
@@ -106,6 +81,9 @@ export async function renameModel(
     if (stopped !== undefined) {
         throw new ModelRenameError(stopped);
     }
+
+    // A pin names a model by its file, as it names a doc.
+    await renamePin(root, workspaceId, { area: 'models', from: fileName, to: toName });
 
     return renamedOf(calling);
 }

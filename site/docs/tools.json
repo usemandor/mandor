@@ -6,10 +6,10 @@
         "list_docs": "Los docs en markdown de un workspace, dentro de sus carpetas y en el orden en que se leen: cada uno con su id, el nombre que recibe get_doc, el título y el hash que pide update_doc. Una carpeta tiene su id, su título y lo que contiene en docs.",
         "get_doc": "El texto markdown de un doc de un workspace, por el nombre que da list_docs, con su título y su hash.",
         "list_items": "El árbol de colecciones, carpetas e items (requests en Request, mensajes y operaciones GraphQL en Realtime) por origen y workspace. Cada nodo tiene el id que reciben las demás tools; un item tiene su tipo y la marca de su método, y `direction: \"incoming\"` cuando es un mensaje que envía el servidor. Sin \"under\", pasados los 500 items las carpetas dicen cuántos de los suyos quedaron fuera (`omitted`, `itemsOmitted` en total).",
-        "get_item": "Un request, mensaje u operación GraphQL completo, como lo guarda su archivo, con su hash: update_request, update_message, update_graphql_operation y delete_items piden ese hash, así que lee justo antes de cambiar. Un mensaje que envía el servidor tiene `direction: \"incoming\"`. Con \"as\": \"curl\", un request llega escrito como un comando curl, con sus variables resueltas y cada secreto como `{{name}}`.",
+        "get_item": "Un request, mensaje u operación GraphQL completo, como lo guarda su archivo, con su hash: update_request, update_message, update_graphql_operation y delete_items piden ese hash, así que lee justo antes de cambiar. Un mensaje que envía el servidor tiene `direction: \"incoming\"`. `models` nombra los modelos que llaman sus schemas: get_model lee uno. Con \"as\": \"curl\", un request llega escrito como un comando curl, con sus variables resueltas y cada secreto como `{{name}}`.",
         "create_collection": "Una colección en la raíz de un workspace, donde van carpetas e items, con sus ajustes si empieza con alguno. Responde con su id y su hash.",
         "create_folder": "Una carpeta dentro de una colección u otra carpeta, con sus ajustes si empieza con alguno. Responde con su id y su hash. Una carpeta de los docs va bajo <workspace id>/_docs o una de sus carpetas, y solo recibe un nombre.",
-        "delete_folder": "Borra una colección o carpeta, de items o de docs, que no contiene nada. Una que aún contiene algo se rechaza: borra antes lo que contiene, con delete_items o delete_doc.",
+        "delete_folder": "Borra una colección o carpeta, de items, docs o modelos, que no contiene nada. Una que aún contiene algo se rechaza: borra antes lo que contiene, con delete_items, delete_doc o delete_model.",
         "create_request": "Un request de HTTP en una colección o carpeta de un workspace de Request. Responde con su id y su hash. Un request de GraphQL es create_graphql_request. También `undefinedVariables`, los nombres que nada define; un script todavía puede darles valor.",
         "update_request": "Cambia solo los campos enviados y conserva el resto; \"examples\" enviado reemplaza la lista completa ([] los quita todos). Se rechaza si el request cambió desde que lo leíste: llama otra vez a get_item y reintenta con el hash nuevo. También `undefinedVariables`, los nombres que nada define; un script todavía puede darles valor.",
         "create_graphql_request": "Un request de GraphQL en una colección o carpeta de un workspace de Request, con su url, headers y operación. Responde con su id y su hash. También `undefinedVariables`, los nombres que nada define; un script todavía puede darles valor.",
@@ -53,7 +53,12 @@
         "get_change": "Qué hizo un cambio: sus archivos con sus marcas y cuentas de líneas. Con file, el texto de ese antes y después. Los valores secretos nunca están.",
         "restore_change": "Vuelve atrás un cambio, entero o un archivo: trae lo que eliminó o revierte lo que editó, como un cambio nuevo encima. No se pisa nada de hoy: si algo lo impide, status es blocked y blocks dice por qué. Una copia de un entorno a la que no se le pueden quitar los valores secretos no vuelve, y left la nombra.",
         "empty_origin": "Quita todos los workspaces de un origen, para todos los que lo sincronizan. Es un cambio en su historia, así que restore_change los trae de vuelta. Solo cuando la persona lo pidió.",
-        "remove_origin": "Quita un origen de la lista de una app, con su copia en esta máquina; lo sincronizado sigue en su url. Se niega con el local, con el abierto en la app y mientras algo suyo no esté sincronizado."
+        "remove_origin": "Quita un origen de la lista de una app, con su copia en esta máquina; lo sincronizado sigue en su url. Se niega con el local, con el abierto en la app y mientras algo suyo no esté sincronizado.",
+        "list_models": "Los modelos de un workspace, JSON Schemas con nombre que cualquier schema llama con {\"$ref\": \"Nombre\"}: dentro de sus carpetas y en su orden, cada uno con su id, nombre, descripción y el hash que pide update_model. Una carpeta tiene su id, su título y lo que contiene en models.",
+        "get_model": "Un modelo de un workspace, por su nombre: su schema, descripción, hash y, cuando algo lo llama, usedByCount y en usedBy los primeros 20 requests, mensajes y modelos que lo hacen.",
+        "create_models": "Crea uno o muchos modelos a la vez, en un solo commit: los tipos de una API van en una llamada, y pueden llamarse entre sí en cualquier orden. Un schema que no se lee se guarda y se dice en schemaErrors, y un nombre que llama y ningún modelo tiene, en missingModels. Un nombre ya tomado no crea ninguno. Las carpetas se crean antes con create_folder bajo <workspace id>/_models.",
+        "update_model": "Cambia solo lo que se envía: el schema, la descripción o, con newName, el nombre. Renombrar reescribe cada schema que llama al modelo (renamed dice cuántos) y deja los scripts como están: reviewCount dice cuántos aún escriben el nombre anterior y review lista los primeros 20.",
+        "delete_model": "Quita un modelo, se use o no: usedByCount dice cuántos lo llaman y usedBy lista los primeros 20, que quedan como estaban. El origen lo conserva en su historial."
     },
     "described": {
         "The workspace, by its name or its id.": "El workspace, por su nombre o su id.",
@@ -148,7 +153,7 @@
         "Markdown, the body of the doc without front matter.": "Markdown, el cuerpo del doc sin front matter.",
         "The file of the doc, as list_docs gives it.": "El archivo del doc, como lo da list_docs.",
         "The hash get_doc or the last write answered.": "El hash que respondió get_doc o la última escritura.",
-        "Where it goes: the id of a collection or folder, or the id of the workspace for the top level, where collections live. A doc or a folder of docs goes to a folder of docs, <workspace id>/_docs being the top.": "A dónde va: el id de una colección o carpeta, o el id del workspace para la raíz, donde viven las colecciones. Un doc o una carpeta de docs va a una carpeta de docs; la raíz es <workspace id>/_docs.",
+        "Where it goes: the id of a collection or folder, or the id of the workspace for the top level, where collections live. A doc, a model or a folder of either goes to a folder of its own tree, <workspace id>/_docs or <workspace id>/_models being the top.": "A dónde va: el id de una colección o carpeta, o el id del workspace para la raíz, donde viven las colecciones. Un doc, un modelo o una carpeta de cualquiera de ellos va a una carpeta de su propio árbol; la raíz es <workspace id>/_docs o <workspace id>/_models.",
         "The hash get_globals or the last write answered.": "El hash que respondió get_globals o la última escritura.",
         "With it, that schema comes with its SDL.": "Con él, ese schema llega con su SDL.",
         "The schema to change; without it a new one is saved.": "El schema que cambiar; sin él se guarda uno nuevo.",
@@ -199,7 +204,7 @@
         "The id of the GraphQL operation, as list_items gives it.": "El id de la operación GraphQL, como lo da list_items.",
         "The headers of the handshake. Lines {key, value, bare? (a query name sent with no =), enabled? (false keeps it unsent), description?, required?, explode? (one item of a list sent by repeating its name), schema? (JSON text), meta?: {type: \"string\"|\"number\"|\"integer\"|\"boolean\", enumValues, default, min, max, required, deprecated}}: the whole list, in order.": "Los headers del handshake. Líneas {key, value, bare? (un nombre de la query que se envía sin =), enabled? (false la conserva sin enviar), description?, required?, explode? (un item de una lista que se envía repitiendo su nombre), schema? (texto JSON), meta?: {type: \"string\"|\"number\"|\"integer\"|\"boolean\", enumValues, default, min, max, required, deprecated}}: la lista completa, en orden.",
         "The id of the collection or folder, as list_items gives it.": "El id de la colección o carpeta, como lo da list_items.",
-        "The collection, folder or item to move, by the id list_items gives, or the doc or folder of docs, by the id list_docs gives; or several ids of one parent, in the order they end in.": "La colección, carpeta o item que se mueve, por el id que da list_items, o el doc o la carpeta de docs, por el id que da list_docs; o varios ids de un mismo padre, en el orden en que quedan.",
+        "The collection, folder or item to move, by the id list_items gives, or the doc, model or folder of either, by the id list_docs or list_models gives; or several ids of one parent, in the order they end in.": "La colección, carpeta o item que se mueve, por el id que da list_items, o el doc, el modelo o la carpeta de cualquiera de ellos, por el id que da list_docs o list_models; o varios ids de un mismo padre, en el orden en que quedan.",
         "Its place among what is there, from 0; of the first one when several. Absent: the end.": "Su lugar entre lo que ya hay, desde 0; el del primero cuando son varios. Si falta: al final.",
         "The id of the saved schema, as list_graphql_schemas gives it.": "El id del schema guardado, como lo da list_graphql_schemas.",
         "The only connections that go as servers of an asyncapi, by name or id. Absent: all of the workspace, and none with \"id\".": "Las únicas conexiones que salen como servidores de un asyncapi, por nombre o id. Si falta: todas las del workspace, y ninguna con \"id\".",
@@ -219,10 +224,18 @@
         "One file of the change, by its index in get_change.": "Un archivo del cambio, por su índice en get_change.",
         "Brings back under a free name what would share one with something of today.": "Trae con un nombre libre lo que compartiría el nombre con algo de hoy.",
         "The exact name of the origin again, once the person asked to empty it.": "El nombre exacto del origen otra vez, cuando la persona pidió vaciarlo.",
-        "The id list_items gives, or list_docs for a folder of the docs.": "El id que da list_items, o list_docs para una carpeta de los docs.",
+        "The id list_items gives, or list_docs or list_models for a folder of docs or of models.": "El id que da list_items, o list_docs o list_models para una carpeta de docs o de modelos.",
         "How the payload of a binary message is written: text (sent as UTF-8, the default), base64 or hex. Other payload types ignore it.": "Cómo está escrito el payload de un mensaje binario: text (se envía como UTF-8, el valor por defecto), base64 o hex. Los demás tipos de payload lo ignoran.",
         "The folder of docs it is born in, by the id list_docs gives. Without it, the top.": "La carpeta de docs donde nace, por el id que da list_docs. Si falta, la raíz.",
-        "Its place among what the folder holds, from 0. Without it, the end of an order.": "Su lugar entre lo que contiene la carpeta, desde 0. Si falta, al final del orden."
+        "Its place among what the folder holds, from 0. Without it, the end of an order.": "Su lugar entre lo que contiene la carpeta, desde 0. Si falta, al final del orden.",
+        "The name of the model, as list_models gives it.": "El nombre del modelo, como lo da list_models.",
+        "The folder of models, by the id list_models or create_folder gives. Absent: top.": "La carpeta de modelos, por el id que da list_models o create_folder. Si falta: la raíz.",
+        "Unique in the workspace: letters, digits, \".\", \"_\" and \"-\", never a dot first.": "Único en el workspace: letras, dígitos, \".\", \"_\" y \"-\", nunca un punto al principio.",
+        "Its JSON Schema, as text. Another model is called by its name alone: {\"$ref\": \"Order\"}.": "Su JSON Schema, como texto. A otro modelo se lo llama por su nombre solo: {\"$ref\": \"Order\"}.",
+        "The hash get_model, list_models or the last write answered.": "El hash que respondió get_model, list_models o la última escritura.",
+        "Lists every place that calls it, not only the first 20.": "Lista todos los sitios que lo llaman, no solo los primeros 20.",
+        "An empty text takes the description away.": "Un texto vacío quita la descripción.",
+        "Renames it and every schema that calls it by the old name.": "Lo renombra, y cada schema que lo llama por el nombre anterior."
     },
     "fields": {
         "name": {
@@ -568,6 +581,14 @@
         "list_changes.from.skip": {
             "en": "How many of the list were already read.",
             "es": "Cuántos de la lista ya se leyeron."
+        },
+        "create_models.models": {
+            "en": "The models to make, one or many.",
+            "es": "Los modelos que crear, uno o varios."
+        },
+        "create_models.models.description": {
+            "en": "What the model is, for whoever calls it.",
+            "es": "Qué es el modelo, para quien lo llama."
         }
     },
     "notes": {}

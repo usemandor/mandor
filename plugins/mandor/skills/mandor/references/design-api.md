@@ -34,9 +34,11 @@ folders → requests with an example per status → tests → export → validat
   `operationId` method and path give one (`patchOrdersById`). Without `summary` the name is used; a
   name that is the route writes none.
 - `name` says what it does (`List roles`), not the route.
-- Shared shapes of a schema: one `$defs` at its root, `$ref` to `#/$defs/Name`. No `$defs` inside `$defs`.
+- A shape two requests share is a model ([models.md](models.md)): `{"$ref": "Name"}`. One used inside
+  a single schema: its `$defs`, `$ref` to `#/$defs/Name`. No `$defs` inside `$defs`.
 - Same method and path twice: only one is written. Keep one request per route, the rest as examples.
-- Validate with an OpenAPI validator. `mandor validate` checks `.mandor.yaml` files only.
+- Validate with an OpenAPI validator. `mandor validate` checks `.mandor.yaml` files and, given the
+  folder of an origin, its unreadable files and missing models.
 
 ## Example
 

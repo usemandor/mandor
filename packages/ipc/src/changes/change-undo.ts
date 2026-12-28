@@ -1,4 +1,4 @@
-import { isDocName, SEGMENT, slugSchema } from '@mandor/schema';
+import { isDocName, isModelName, SEGMENT, slugSchema } from '@mandor/schema';
 import { z } from 'zod';
 
 import { resultSchema } from '../result/result-schema.js';
@@ -34,6 +34,14 @@ const deletedThingSchema = z.discriminatedUnion('area', [
             workspaceId,
             /** The file of a doc, or the folder of docs. */
             name: z.string().refine((name) => isDocName(name) || SEGMENT.test(name)),
+        })
+        .strict(),
+    z
+        .object({
+            area: z.literal('model'),
+            workspaceId,
+            /** The name of a model, or the id of a folder of models. */
+            name: z.string().refine((name) => isModelName(name) || SEGMENT.test(name)),
         })
         .strict(),
     z

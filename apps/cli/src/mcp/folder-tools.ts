@@ -10,21 +10,25 @@ import {
 import type { CallToolResult, McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
-import { createdDocFolder, deletedDocFolder } from './doc-folder-tools.js';
-import { isDocId } from './doc-node-id.js';
 import { createdCollection, createdFolder } from './folder-creation.js';
 import { heldEntries, things } from './held-entries.js';
 import { FOLDER_SETTINGS } from './folder-inputs.js';
 import { toolArguments } from './input-schema.js';
+import { createdLineFolder, deletedLineFolder } from './line-folder-tools.js';
 import type { McpContext } from './mcp-context.js';
 import { assertGroup, findNode, type NodePlace } from './node-place.js';
 import { jsonResult } from './tool-result.js';
+import { lineTreeOf } from './tree-lines.js';
 import { writtenInRepo } from './written-in-repo.js';
 import { TOOL_HINTS } from './tool-hints.js';
 
 const NAME = z.string().describe('The name a person reads in the app.');
 
-const ID = z.string().describe('The id list_items gives, or list_docs for a folder of the docs.');
+const ID = z
+    .string()
+    .describe(
+        'The id list_items gives, or list_docs or list_models for a folder of docs or of models.',
+    );
 
 /** How many entries the directory of a group holds besides the file of its name and order. */
 function heldBy(place: NodePlace): Promise<number> {
@@ -91,24 +95,27 @@ export function registerFolderTools(server: McpServer, context: McpContext): voi
         {
             title: 'Create a folder',
             description:
-                'A folder inside a collection or another folder, with its settings if it starts with any. Answers its id and hash. A folder of the docs goes under <workspace id>/_docs or one of its folders, and takes a name and nothing else.',
+                'A folder inside a collection or another folder, with its settings if it starts with any. Answers its id and hash. A folder of the docs or of the models goes under <workspace id>/_docs or <workspace id>/_models, or one of their folders, and takes a name and nothing else.',
             inputSchema: toolArguments({ parent: ID, name: NAME, ...FOLDER_SETTINGS }),
             annotations: TOOL_HINTS.write,
         },
         ({ parent, ...group }) =>
-            isDocId(parent)
-                ? createdDocFolder(context, parent, group)
-                : createdFolder(context, parent, group),
+            lineTreeOf(parent) === undefined
+                ? createdFolder(context, parent, group)
+                : createdLineFolder(context, parent, group),
     );
     server.registerTool(
         'delete_folder',
         {
             title: 'Delete an empty folder',
             description:
-                'Deletes a collection or folder, of items or of docs, that holds nothing. One that still holds anything is refused: delete what it holds first, with delete_items or delete_doc.',
+                'Deletes a collection or folder, of items, docs or models, that holds nothing. One that still holds anything is refused: delete what it holds first, with delete_items, delete_doc or delete_model.',
             inputSchema: toolArguments({ id: ID }),
             annotations: TOOL_HINTS.remove,
         },
-        ({ id }) => (isDocId(id) ? deletedDocFolder(context, id) : emptyFolder(context, id)),
+        ({ id }) =>
+            lineTreeOf(id) === undefined
+                ? emptyFolder(context, id)
+                : deletedLineFolder(context, id),
     );
 }

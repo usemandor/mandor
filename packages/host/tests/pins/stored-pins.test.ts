@@ -31,6 +31,7 @@ describe('the pins of a workspace', () => {
         await expect(storedPins(root, 'ws')).resolves.toEqual({
             collections: ['pagos'],
             docs: [],
+            models: [],
         });
     });
 
@@ -39,7 +40,11 @@ describe('the pins of a workspace', () => {
         async (text) => {
             await written(text);
 
-            await expect(presentPins(root, 'ws')).resolves.toEqual({ collections: [], docs: [] });
+            await expect(presentPins(root, 'ws')).resolves.toEqual({
+                collections: [],
+                docs: [],
+                models: [],
+            });
         },
     );
 
@@ -51,8 +56,21 @@ describe('the pins of a workspace', () => {
         await expect(presentPins(root, 'ws')).resolves.toEqual({
             collections: ['pagos'],
             docs: ['guias'],
+            models: [],
         });
         await expect(readFile(pinsFile(root, 'ws'), 'utf8')).resolves.toBe(text);
+    });
+
+    it('keeps a model and its folder pinned while their files are there', async () => {
+        await mkdir(join(root, 'workspaces/ws/models/sales'), { recursive: true });
+        await writeFile(join(root, 'workspaces/ws/models/sales/Order.model.yaml'), '', 'utf8');
+        await written('models:\n  - sales\n  - Order.model.yaml\n  - Gone.model.yaml\n');
+
+        await expect(presentPins(root, 'ws')).resolves.toEqual({
+            collections: [],
+            docs: [],
+            models: ['sales', 'Order.model.yaml'],
+        });
     });
 
     it('takes what is gone out of the file, each key against its own list', async () => {
@@ -61,10 +79,12 @@ describe('the pins of a workspace', () => {
         await expect(presentPins(root, 'ws')).resolves.toEqual({
             collections: ['pagos'],
             docs: ['guias'],
+            models: [],
         });
         await expect(storedPins(root, 'ws')).resolves.toEqual({
             collections: ['pagos'],
             docs: ['guias'],
+            models: [],
         });
     });
 });

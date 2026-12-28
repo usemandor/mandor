@@ -3,23 +3,36 @@ import { join } from 'node:path';
 import { readGivenFile } from '../cli/read-given-path.js';
 import { UsageError } from '../cli/usage-error.js';
 import type { UnreadableFile } from '../repos/unreadable-files.js';
+import { type MissingModel, missingModels } from './missing-models.js';
 import { unreadableInRepo } from './unreadable-in-repo.js';
 import { workspaceFilesIn } from './workspace-files.js';
 import { type FileReport, workspaceFileReport } from './workspace-file-report.js';
 
 /**
  * What `mandor validate` finds of a folder, as `--json` prints it: each workspace file in it, by
- * its place, and, in a folder with a `mandor.yaml`, the stored files that cannot be read.
+ * its place, and, in a folder with a `mandor.yaml`, the stored files that cannot be read and the
+ * calls to models that are not there. Those calls are warnings: `--strict` makes them errors.
  */
 export type FolderReport = {
     reportVersion: 1;
     valid: boolean;
     files: (FileReport & { file: string })[];
     unreadable: UnreadableFile[];
+    missingModels: MissingModel[];
 };
 
 /** What the folder is asked about: where it is, as written, and how strict. */
 type Asked = { folder: string; written: string; strict: boolean; signal: AbortSignal };
+
+/** Whether nothing found is an error; a missing model is one only when asked to be strict. */
+function isValid(
+    { files, unreadable, missingModels }: Omit<FolderReport, 'reportVersion' | 'valid'>,
+    strict: boolean,
+): boolean {
+    const failed = unreadable.length + (strict ? missingModels.length : 0);
+
+    return files.every((each) => each.valid) && failed === 0;
+}
 
 /** Everything there is to check in a folder; one with nothing of either kind is a mistake. */
 export async function folderReport(asked: Asked): Promise<FolderReport> {
@@ -41,9 +54,12 @@ export async function folderReport(asked: Asked): Promise<FolderReport> {
         files.push({ file, ...workspaceFileReport(text, strict) });
     }
 
+    // Only a repo has models: `unreadable` is null for a folder that is none.
+    const missing = unreadable === null ? [] : await missingModels(folder);
+
     signal.throwIfAborted();
 
-    const valid = files.every((each) => each.valid) && (unreadable?.length ?? 0) === 0;
+    const found = { files, unreadable: unreadable ?? [], missingModels: missing };
 
-    return { reportVersion: 1, valid, files, unreadable: unreadable ?? [] };
+    return { reportVersion: 1, valid: isValid(found, strict), ...found };
 }

@@ -1,0 +1,185 @@
+<!--
+title: Workspace models over MCP · Mandor Docs
+description: Read, create, rename and delete the models of a workspace over MCP, the JSON Schemas with a name that requests and messages call: every field and real answers.
+-->
+
+<h1>Models</h1>
+
+<p class="lead">Five tools let an agent read and write the models of a workspace.</p>
+
+<p>
+    A model is a JSON Schema with a name. Any schema of its workspace calls it with
+    <code>{"$ref": "Order"}</code>: a body, a header, a parameter, an example, a message or another
+    model. A name is unique in the workspace.
+</p>
+
+<p>
+    Every tool also runs from a terminal with <code>mandor tool &lt;name&gt; '&lt;json&gt;'</code>,
+    with the same input and the same answer. The messages of the program are in English.
+</p>
+
+<p>
+    Every change sends the <code>expectedHash</code> of what you read, so nothing that changed since
+    is overwritten. <code>committed</code> says the change went into the history of the origin.
+</p>
+
+<p>
+    A schema that calls a name no model has is saved all the same: the answer of the write says it
+    in <code>missingModels</code>, with <code>similar</code> when a name resembles it. That holds
+    for every tool that writes a schema, the ones of requests, examples and messages too.
+    <a href="{{docs}}cli/validate.html"><code>mandor validate</code></a> names them all.
+</p>
+
+<h2 id="list_models">list_models</h2>
+
+<p>The models of a workspace, in their folders and their order.</p>
+
+<!-- tool:list_models -->
+
+<h3 id="list_models-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>list_models</code></figcaption>
+    <pre><code class="language-json">{"workspace":"Payments"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "vygz3kwd638a/_models",
+  "models": [
+    { "id": "vygz3kwd638a/_models/Money.model.yaml", "name": "Money", "hash": "ad6e9baa43e4a1ff" },
+    { "id": "vygz3kwd638a/_models/Order.model.yaml", "name": "Order", "hash": "f1a3a1787ae1c1a8" }
+  ]
+}</code></pre>
+</figure>
+
+<h2 id="get_model">get_model</h2>
+
+<p>
+    One model, with its schema and what calls it: <code>usedByCount</code> says how many places do
+    and <code>usedBy</code> lists the first 20, or every one with <code>allUses</code>.
+</p>
+
+<!-- tool:get_model -->
+
+<h3 id="get_model-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>get_model</code></figcaption>
+    <pre><code class="language-json">{"workspace":"Payments","name":"Money"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "vygz3kwd638a/_models/Money.model.yaml",
+  "name": "Money",
+  "hash": "ad6e9baa43e4a1ff",
+  "schema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"amount\": {\n      \"type\": \"number\"\n    }\n  }\n}",
+  "usedByCount": 1,
+  "usedBy": [{ "model": "Order", "at": ["/schema"] }]
+}</code></pre>
+</figure>
+
+<h2 id="create_models">create_models</h2>
+
+<p>
+    One or many in one call and one commit, so the types of an API go together and may call each
+    other. Here one call is misspelt.
+</p>
+
+<!-- tool:create_models -->
+
+<h3 id="create_models-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>create_models</code></figcaption>
+    <pre><code class="language-json">{
+  "workspace": "Payments",
+  "models": [
+    {
+      "name": "Money",
+      "schema": "{\"type\":\"object\",\"properties\":{\"amount\":{\"type\":\"number\"}}}"
+    },
+    {
+      "name": "Order",
+      "schema": "{\"type\":\"object\",\"properties\":{\"total\":{\"$ref\":\"Mony\"}}}"
+    }
+  ]
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "created": [
+    { "id": "vygz3kwd638a/_models/Money.model.yaml", "name": "Money", "hash": "ad6e9baa43e4a1ff" },
+    { "id": "vygz3kwd638a/_models/Order.model.yaml", "name": "Order", "hash": "f8bcc5b9ae89ec6e" }
+  ],
+  "committed": true,
+  "missingModels": [{ "at": "/Order/schema", "name": "Mony", "similar": "Money" }]
+}</code></pre>
+</figure>
+
+<h2 id="update_model">update_model</h2>
+
+<p>
+    Changes the schema, the description or the name. With <code>newName</code>, every schema that
+    calls the model is rewritten; scripts are not, and <code>review</code> lists those that still
+    write the old name, the first 20 of <code>reviewCount</code> unless <code>allUses</code> is
+    sent.
+</p>
+
+<!-- tool:update_model -->
+
+<h3 id="update_model-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>update_model</code></figcaption>
+    <pre><code class="language-json">{
+  "workspace": "Payments",
+  "name": "Money",
+  "expectedHash": "ad6e9baa43e4a1ff",
+  "newName": "Amount"
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "vygz3kwd638a/_models/Amount.model.yaml",
+  "name": "Amount",
+  "hash": "ad6e9baa43e4a1ff",
+  "renamed": 1,
+  "committed": true
+}</code></pre>
+</figure>
+
+<h2 id="delete_model">delete_model</h2>
+
+<p>
+    Takes a model away, used or not. What called it is left as it was, and told as
+    <a href="#get_model"><code>get_model</code></a> tells it.
+</p>
+
+<!-- tool:delete_model -->
+
+<h3 id="delete_model-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>delete_model</code></figcaption>
+    <pre><code class="language-json">{
+  "workspace": "Payments",
+  "name": "Amount",
+  "expectedHash": "ad6e9baa43e4a1ff"
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "deleted": "Amount",
+  "usedByCount": 1,
+  "usedBy": [{ "model": "Order", "at": ["/schema"] }],
+  "committed": true
+}</code></pre>
+</figure>
+
+<h2 id="folders">Folders and order</h2>
+
+<p>
+    Models sit in folders as <a href="{{docs}}mcp/docs.html">docs</a> do.
+    <a href="{{docs}}mcp/collections.html#create_folder"><code>create_folder</code></a> makes one
+    under <code>&lt;workspace id&gt;/_models</code>,
+    <a href="{{docs}}mcp/collections.html#move_node"><code>move_node</code></a> moves and orders,
+    and <a href="{{docs}}mcp/collections.html#delete_folder"><code>delete_folder</code></a> takes an
+    empty one.
+</p>
+
+<h2 id="next">Next step</h2>
+
+<p>
+    Check that nothing is left loose:
+    <a href="{{docs}}cli/validate.html">mandor validate</a>.
+</p>

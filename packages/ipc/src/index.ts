@@ -91,6 +91,38 @@ export { docReadRequestSchema, docReadResultSchema } from './doc/doc-read.js';
 export { docRenameRequestSchema } from './doc/doc-rename.js';
 export { docRevertRequestSchema, docRevertResultSchema } from './doc/doc-revert.js';
 export { docWriteRequestSchema } from './doc/doc-write.js';
+export type { ModelBridge } from './named-model/model-bridge.js';
+export { modelCreateRequestSchema, modelCreateResultSchema } from './named-model/model-create.js';
+export { modelDeleteRequestSchema } from './named-model/model-delete.js';
+export {
+    modelFolderCreateRequestSchema,
+    modelFolderDeleteRequestSchema,
+    modelFolderRenameRequestSchema,
+} from './named-model/model-folder.js';
+export { modelListRequestSchema, modelListResultSchema } from './named-model/model-list.js';
+export { modelMoveRequestSchema, type ModelMoveRequest } from './named-model/model-move.js';
+export {
+    modelReadRequestSchema,
+    modelReadResultSchema,
+    type ModelRead,
+} from './named-model/model-read.js';
+export {
+    modelRenameRequestSchema,
+    modelRenameResultSchema,
+    type ModelRenameAnswer,
+} from './named-model/model-rename.js';
+export { modelRevertRequestSchema } from './named-model/model-revert.js';
+export {
+    modelSchemasRequestSchema,
+    modelSchemasResultSchema,
+    type ModelSchema,
+} from './named-model/model-schemas.js';
+export {
+    modelUsesRequestSchema,
+    modelUsesResultSchema,
+    type ModelUsed,
+} from './named-model/model-uses.js';
+export { modelWriteRequestSchema } from './named-model/model-write.js';
 export type { SavedGraphqlSchemaArea } from './saved-graphql-schema/saved-graphql-schema-area.js';
 export { savedGraphqlSchemaDeleteRequestSchema } from './saved-graphql-schema/saved-graphql-schema-delete.js';
 export {

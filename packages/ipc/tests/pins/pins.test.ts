@@ -20,7 +20,17 @@ describe('pins contract', () => {
     });
 
     it('files only ids among the collections', () => {
-        expect(pinsSchema.safeParse({ collections: ['a.md'], docs: [] }).success).toBe(false);
+        const none = { collections: [], docs: [], models: [] };
+
+        expect(pinsSchema.safeParse({ ...none, collections: ['a.md'] }).success).toBe(false);
+    });
+
+    it('files a model by its file, never among the docs', () => {
+        const none = { collections: [], docs: [], models: [] };
+        const model = ['Order.model.yaml'];
+
+        expect(pinsSchema.safeParse({ ...none, models: model }).success).toBe(true);
+        expect(pinsSchema.safeParse({ ...none, docs: model }).success).toBe(false);
     });
 
     it('asks for one workspace', () => {
@@ -32,7 +42,7 @@ describe('pins contract', () => {
 
         expect(pinsLoadResultSchema.parse(answer)).toEqual({
             ok: true,
-            value: { collections: [], docs: [] },
+            value: { collections: [], docs: [], models: [] },
         });
         await expect(
             defaultPins().set({ workspaceId: 'ws', area: 'docs', key: 'a.md', pinned: true }),

@@ -13,8 +13,8 @@ appears on screen while you work. One workspace belongs to one app.
 | Request  | `request`  | HTTP and GraphQL requests                                  |
 | Realtime | `realtime` | WebSocket, Socket.IO and GraphQL connections, and messages |
 
-Tree: origin → workspace → collection → folder → item. A workspace also holds environments and docs,
-which are read in order and may sit in folders.
+Tree: origin → workspace → collection → folder → item. A workspace also holds environments, docs,
+which are read in order, and models, JSON Schemas with a name. Docs and models may sit in folders.
 
 ## Way in
 
@@ -39,6 +39,7 @@ which are read in order and may sit in folders.
 | Build an API and its documentation, from nothing or from code       | [references/design-api.md](references/design-api.md)         |
 | Requests: url, params, headers, auth, body, settings, moves         | [references/requests.md](references/requests.md)             |
 | Examples and schemas: the contract of each status                   | [references/examples.md](references/examples.md)             |
+| Models: types with a name that any schema calls                     | [references/models.md](references/models.md)                 |
 | Scripts, tests, chaining requests                                   | [references/scripts.md](references/scripts.md)               |
 | Environments, variables, secrets, globals                           | [references/environments.md](references/environments.md)     |
 | Docs and descriptions: getting started, guides                      | [references/docs.md](references/docs.md)                     |
@@ -114,6 +115,7 @@ No permission to send: register all, read back with `get_item`, say **nothing wa
 | Environments        | `list_environments`, `create_environment`, `update_environment`, `delete_environment`    |
 | Globals             | `get_globals`, `update_globals`                                                          |
 | Docs                | `list_docs`, `get_doc`, `create_doc`, `update_doc`, `delete_doc`                         |
+| Models              | `list_models`, `get_model`, `create_models`, `update_model`, `delete_model`              |
 | Connections         | `list_connections`, `create_connection`, `update_connection`                             |
 | Realtime messages   | `create_message`, `update_message`, `create_socketio_message`, `update_socketio_message` |
 | Realtime GraphQL    | `create_graphql_operation`, `update_graphql_operation`                                   |

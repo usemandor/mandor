@@ -73,7 +73,8 @@ description: El JSON que imprime mandor con --json en ls, import, validate y too
                 <td><code>origins[].workspaces[]</code></td>
                 <td>
                     <code>id</code>, <code>name</code>, <code>app</code> (<code>request</code> o
-                    <code>realtime</code>) y <code>collections</code>.
+                    <code>realtime</code>), <code>collections</code> y, cuando se lista entero y
+                    tiene alguno, <code>models</code>, sus nombres.
                 </td>
             </tr>
             <tr>
@@ -273,7 +274,9 @@ description: El JSON que imprime mandor con --json en ls, import, validate y too
     Con una carpeta, el documento trae <code>reportVersion</code>, <code>valid</code>,
     <code>files</code> (el reporte de cada archivo de workspace, con su <code>file</code>) y
     <code>unreadable</code> (cada archivo guardado que no se puede leer, con <code>file</code> y
-    <code>reason</code>).
+    <code>reason</code>) y <code>missingModels</code> (cada <code>$ref</code> a un modelo que no
+    está, con <code>file</code>, <code>at</code>, <code>name</code> y, cuando uno se le parece,
+    <code>similar</code>).
 </p>
 
 <figure class="example">

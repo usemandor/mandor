@@ -7,19 +7,21 @@ import {
     type LoadWarning,
     readCollectionTree,
     repoFile,
+    unreadableModels,
 } from '@mandor/store-fs';
 
 import { type UnreadableFile, unreadableFiles } from '../repos/unreadable-files.js';
 
-/** The files of one workspace that cannot be read: its requests, environments and connections. */
+/** The files of one workspace that cannot be read: requests, environments, connections, models. */
 async function ofWorkspace(root: string, id: string): Promise<LoadWarning[]> {
     const read = await Promise.all([
         readCollectionTree(root, id),
         listEnvironments(root, id),
         listConnections(root, id),
     ]);
+    const models = await unreadableModels(root, id);
 
-    return read.flatMap(({ warnings }) => warnings);
+    return [...read.flatMap(({ warnings }) => warnings), ...models];
 }
 
 async function isRepo(folder: string): Promise<boolean> {

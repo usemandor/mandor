@@ -96,16 +96,33 @@ function modelsMarked(units: readonly ChangeUnit[], mark: Mark): ChangeUnit[] {
     return units.filter((unit) => unit.kind === 'model' && unit.mark === mark);
 }
 
+/** The model that left which one that came was: by the file it names, or else by its text. */
+function formerModels(units: readonly ChangeUnit[]): Map<ChangeUnit, ChangeUnit | undefined> {
+    const left = modelsMarked(units, 'deleted');
+    const byPath = new Map(left.map((unit) => [unit.file.path, unit]));
+    const added = modelsMarked(units, 'added');
+    const named = new Set(added.map((unit) => unit.file.renamedFrom));
+    const byText = Map.groupBy(
+        left.filter((unit) => !named.has(unit.file.path)),
+        (unit) => unit.file.before,
+    );
+
+    // Each arrival takes one of those that left with its text, so none is taken twice.
+    return new Map(
+        added.map((unit) => [
+            unit,
+            byPath.get(unit.file.renamedFrom ?? '') ?? byText.get(unit.file.after)?.shift(),
+        ]),
+    );
+}
+
 /**
  * The file of a model is its name, so renaming one takes a file away and brings another: with
- * the same text, to the letter, in both, they are one model that changed. One for one.
+ * the same text, to the letter, in both, or one that only says its own new name, they are one
+ * model that changed. One for one.
  */
 function renamedModels(units: readonly ChangeUnit[]): ChangeUnit[] {
-    const gone = Map.groupBy(modelsMarked(units, 'deleted'), (unit) => unit.file.before);
-    // Each arrival takes one of those that left with its text, so none is taken twice.
-    const former = new Map(
-        modelsMarked(units, 'added').map((unit) => [unit, gone.get(unit.file.after)?.shift()]),
-    );
+    const former = formerModels(units);
     const taken = new Set(former.values());
 
     return units

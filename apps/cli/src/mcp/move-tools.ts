@@ -9,10 +9,9 @@ import {
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
-import { isDocId } from './doc-node-id.js';
 import { toolArguments } from './input-schema.js';
 import type { McpContext } from './mcp-context.js';
-import { movedDocs } from './move-docs.js';
+import { movedLines } from './move-lines.js';
 import { movedMany } from './move-many.js';
 import {
     assertPlace,
@@ -25,6 +24,7 @@ import {
 } from './move-places.js';
 import { findNode, nodeIdOf } from './node-place.js';
 import { jsonResult } from './tool-result.js';
+import { lineTreeOf } from './tree-lines.js';
 import { TOOL_HINTS } from './tool-hints.js';
 import { writtenInRepo } from './written-in-repo.js';
 
@@ -32,12 +32,12 @@ const MOVE_INPUT = toolArguments({
     id: z
         .union([z.string(), z.array(z.string()).min(1)])
         .describe(
-            'The collection, folder or item to move, by the id list_items gives, or the doc or folder of docs, by the id list_docs gives; or several ids of one parent, in the order they end in.',
+            'The collection, folder or item to move, by the id list_items gives, or the doc, model or folder of either, by the id list_docs or list_models gives; or several ids of one parent, in the order they end in.',
         ),
     parent: z
         .string()
         .describe(
-            'Where it goes: the id of a collection or folder, or the id of the workspace for the top level, where collections live. A doc or a folder of docs goes to a folder of docs, <workspace id>/_docs being the top.',
+            'Where it goes: the id of a collection or folder, or the id of the workspace for the top level, where collections live. A doc, a model or a folder of either goes to a folder of its own tree, <workspace id>/_docs or <workspace id>/_models being the top.',
         ),
     position: z
         .number()
@@ -102,16 +102,16 @@ async function moved(context: McpContext, { id, parent, position }: MoveOne): Pr
 }
 
 /** One id is answered as itself, the way the collections answer a single move. */
-async function answeredDocs(context: McpContext, { id, ...input }: Move): Promise<object> {
-    const { moved: all, ...rest } = await movedDocs(context, { ...input, ids: [id].flat() });
+async function answeredLines(context: McpContext, { id, ...input }: Move): Promise<object> {
+    const { moved: all, ...rest } = await movedLines(context, { ...input, ids: [id].flat() });
 
     return typeof id === 'string' ? { ...rest, ...all[0] } : { ...rest, moved: all };
 }
 
-/** Docs and their folders are told by their ids; everything else is of the collections. */
+/** Docs, models and their folders are told by their ids; everything else is of the collections. */
 function answered(context: McpContext, { id, ...input }: Move): Promise<object> {
-    if ([id].flat().some(isDocId)) {
-        return answeredDocs(context, { id, ...input });
+    if ([id].flat().some((each) => lineTreeOf(each) !== undefined)) {
+        return answeredLines(context, { id, ...input });
     }
 
     return typeof id === 'string'
@@ -126,7 +126,7 @@ export function registerMoveTools(server: McpServer, context: McpContext): void 
         {
             title: 'Move or reorder',
             description:
-                'Moves a collection, folder or item to another collection or folder, or changes its position among its siblings; docs and folders of docs move the same way among folders of docs. Its id changes with its path: the new one is answered. Several ids of one parent move in one call and end in the order written, answered as `moved`: every id of one folder with position 0 sets its whole order.',
+                'Moves a collection, folder or item to another collection or folder, or changes its position among its siblings; docs, models and their folders move the same way among folders of their own tree. Its id changes with its path: the new one is answered. Several ids of one parent move in one call and end in the order written, answered as `moved`: every id of one folder with position 0 sets its whole order.',
             inputSchema: MOVE_INPUT,
             annotations: TOOL_HINTS.write,
         },
