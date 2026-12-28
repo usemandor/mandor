@@ -130,6 +130,19 @@ export { renameDocFolder } from './doc/rename-doc-folder.js';
 export { deleteDocFolder } from './doc/delete-doc-folder.js';
 export { moveDocNode, type DocMove } from './doc/move-doc-node.js';
 export { FolderIntoItselfError } from './tree/folder-into-itself-error.js';
+export { createModel } from './named-model/create-model.js';
+export { deleteModel } from './named-model/delete-model.js';
+export {
+    createModelFolder,
+    deleteModelFolder,
+    moveModelNode,
+    orderModelLevel,
+    readModelTree,
+    renameModelFolder,
+} from './named-model/model-arrangement.js';
+export type { ModelLeaf, ModelNode } from './named-model/models-space.js';
+export { type Model, readModel, readModelSchemas } from './named-model/read-model.js';
+export { type ModelChanges, writeModel } from './named-model/write-model.js';
 export { readDocLevel } from './doc/doc-level.js';
 export { docTextWith } from './doc/doc-text-with.js';
 export { listDocs } from './doc/list-docs.js';

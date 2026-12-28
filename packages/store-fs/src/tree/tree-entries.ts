@@ -1,7 +1,7 @@
 import type { Dirent } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
-import { SEGMENT } from '@mandor/schema';
+import { childPath, SEGMENT } from '@mandor/schema';
 
 import { entriesOrNone } from '../disk/directory-entries.js';
 
@@ -36,15 +36,30 @@ export async function treeEntries(
     };
 }
 
-/** The file names at and below a directory: no file is opened. */
-export async function treeFileNames(
+/**
+ * The files at and below a directory, by their path from it, in the order they claim a name: no
+ * file is opened. A level's own files come before those of its folders.
+ */
+export async function treeFilePaths(
     dir: string,
     isFile: (fileName: string) => boolean,
 ): Promise<string[]> {
     const { files, folders } = await treeEntries(dir, isFile);
     const nested = await Promise.all(
-        folders.map((folder) => treeFileNames(join(dir, folder), isFile)),
+        inClaimOrder(folders, (folder) => folder).map(async (folder) => {
+            const below = await treeFilePaths(join(dir, folder), isFile);
+
+            return below.map((path) => childPath(folder, path));
+        }),
     );
 
     return [...files, ...nested.flat()];
+}
+
+/** The file names at and below a directory. */
+export async function treeFileNames(
+    dir: string,
+    isFile: (fileName: string) => boolean,
+): Promise<string[]> {
+    return (await treeFilePaths(dir, isFile)).map((path) => basename(path));
 }
