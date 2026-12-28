@@ -45,6 +45,15 @@ describe('the resources of a document', () => {
         ]);
     });
 
+    it('keeps the first of two parts with one address, and reaches each of a list', () => {
+        const first = { $id: 'https://x.com/twice', type: 'string' };
+        const allOf = [first, { $id: 'https://x.com/twice' }];
+        const twice = resourcesOf({ allOf });
+
+        expect(twice.targetsOf({}, 'https://x.com/twice')).toEqual([first]);
+        expect(twice.targetsOf({}, '#/allOf')).toEqual(allOf);
+    });
+
     it('is read once', () => {
         expect(resourcesOf(ROOT)).toBe(resources);
     });

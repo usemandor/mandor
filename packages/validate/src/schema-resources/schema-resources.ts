@@ -110,7 +110,7 @@ function anchored(resource: Resource, name: string, reading: Reading): Schema[] 
 /** The schemas a reference written in a resource reaches, inside the document only. */
 function reached(reference: string, from: Resource, reading: Reading): Schema[] {
     const [uri = '', fragment = ''] = reference.split('#');
-    const resource = uri === '' ? from : reading.addresses.get(addressOf(uri, from.base) ?? uri);
+    const resource = uri === '' ? from : reading.addresses.get(String(addressOf(uri, from.base)));
 
     if (resource === undefined) {
         return [];

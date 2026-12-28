@@ -2,7 +2,7 @@ import { assertModelName, childPath, modelFileName } from '@mandor/schema';
 import { withRefRenamed } from '@mandor/validate';
 
 import { NameTakenError } from '../collection/name-taken-error.js';
-import { applyAllOrNone, type Change } from '../disk/all-or-none.js';
+import { applyAllOrNone, type DiskStep } from '../disk/all-or-none.js';
 import { atomicWrite } from '../disk/atomic-write.js';
 import { documentTextWith } from '../disk/document-text.js';
 import { FileReadError } from '../disk/file-read-error.js';
@@ -40,7 +40,7 @@ async function standingFile(root: string, workspaceId: string, name: string) {
 }
 
 /** Writing a new text over a file that called the model, or its old one back. */
-function rewriteOf(calling: CallingFile, from: string, to: string): Change {
+function rewriteOf(calling: CallingFile, from: string, to: string): DiskStep {
     const text = renamedText(calling, from, to);
 
     return {
@@ -92,16 +92,14 @@ export async function renameModel(
         .map((each) => rewriteOf(each, from, to));
     const toName = modelFileName(to);
     const toFile = treeFileAt(space, childPath(folder, toName));
-    const named: Change = {
+    const named: DiskStep = {
         file: posixRelative(root, file),
         apply: () => renameWithRetry(file, toFile),
         revert: () => renameWithRetry(toFile, file),
     };
-    // The last step: there is nothing after it that could ask for it back.
-    const placed: Change = {
+    const placed: DiskStep = {
         file: posixRelative(root, treeLevelFile(space, folder)),
         apply: () => renameInTreeLevel(space, folder, fileName, toName),
-        revert: () => Promise.resolve(),
     };
     const stopped = await applyAllOrNone([rewrites, [named], [placed]]);
 

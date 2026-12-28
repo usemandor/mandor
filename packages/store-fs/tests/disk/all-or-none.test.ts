@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyAllOrNone, type Change } from '../../src/disk/all-or-none.js';
+import { applyAllOrNone, type DiskStep } from '../../src/disk/all-or-none.js';
 
 /** Changes that write down what was done to them; those named `bad` are refused. */
 function recorded(done: string[]) {
-    return (file: string): Change => ({
+    return (file: string): DiskStep => ({
         file,
         apply: () => {
             done.push(`+${file}`);
@@ -41,5 +41,13 @@ describe('changes made all or none', () => {
 
         expect(stopped).toMatchObject({ file: 'bad', left: [] });
         expect(done).toEqual(['+a', '+bad', '+b', '+bad2', '-b', '-a']);
+    });
+
+    it('has nothing to take back of a step that says no way', async () => {
+        const stopped = await applyAllOrNone([
+            [{ file: 'last', apply: () => Promise.resolve() }, recorded([])('bad')],
+        ]);
+
+        expect(stopped).toMatchObject({ file: 'bad', left: [] });
     });
 });

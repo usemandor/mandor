@@ -10,7 +10,7 @@ import type { UncheckedModel } from './unchecked-model.js';
 export type NamedSchemas = ReadonlyMap<string, string>;
 
 /** The draft a schema is judged by, and the address a model declared it with. */
-export type Draft = { name: string; declared: unknown };
+export type JudgedDraft = { name: string; declared: unknown };
 
 /** The models a schema reaches, the references that call one, and those it cannot judge by. */
 export type Reached = {
@@ -18,7 +18,7 @@ export type Reached = {
     refs: NamedRef[];
     unchecked: UncheckedModel[];
     /** The one of the schema, or of the first model that declares one when the schema does not. */
-    draft: Draft | undefined;
+    draft: JudgedDraft | undefined;
 };
 
 /** The value a schema text says, or nothing when it is not JSON: whoever compiles it says so. */
@@ -29,7 +29,7 @@ export function schemaValueOf(text: string): unknown {
     return errors.length === 0 ? value : undefined;
 }
 
-export function declaredDraft(schema: unknown): Draft | undefined {
+export function declaredDraft(schema: unknown): JudgedDraft | undefined {
     const name = draftOf(schema);
 
     return name === undefined
