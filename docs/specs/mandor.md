@@ -326,8 +326,8 @@ workspaces/<id>/
   tiene sí, aunque el único schema sea común. `validate` revisa sus schemas donde están escritos,
   una vez; los usos y el renombrado de un modelo las cuentan, y copiar, mover o duplicar la carpeta
   las lleva. Una cabecera de respuesta guarda nombre, valor y, si se escriben, descripción y schema;
-  la forma `[nombre, valor]` se sigue leyendo. Todavía no tienen pantalla ni viajan a otros
-  formatos, y el archivo de workspace de Mandor admite la clave pero no la escribe ni la importa.
+  la forma `[nombre, valor]` se sigue leyendo. Todavía no tienen pantalla; cómo se importan y
+  exportan, en Intercambio.
 - Escritura atómica (temporal + rename), por turnos por archivo, con vigía que recarga lo escrito
   por fuera. Lectura con `yaml` de eemeli: conserva comentarios.
 - `.mandor/` se ignora desde el `git init`, nunca entra a un commit y, si llega de un remoto, se
@@ -469,7 +469,7 @@ test falla si pierde algo sin declararlo.
   faltarle: el body crece con los modelos, no con los caminos. El que trae el documento no se toca.
   Una cadena larga de modelos entra; la que no puede dice en qué ruta, sin desenrollarla.
 - **Lo que un OpenAPI dice y Mandor no guarda** (versión de `info`, segundo tipo de body o de
-  respuesta, segunda seguridad, tipo y descripción de cabecera de respuesta, `deprecated` de un
+  respuesta, segunda seguridad, `deprecated` de un
   parámetro, descripción del body, `links`) se avisa una vez por clase, con cuántos y, hasta diez,
   cuáles: la operación y qué. Una sección de la raíz que nada lee (`webhooks`, `externalDocs`, una
   extensión) no entra y se nombra, como un server sin transporte en un AsyncAPI (Kafka); el resto sí.
@@ -515,6 +515,25 @@ test falla si pierde algo sin declararlo.
   carpetas anidadas son tags `A / B`, que empiezan por la colección si hay varias, y el import las
   rehace. `auth: none` sale `security: []`. Varios schemas de un código se unen con `anyOf`. Un ejemplo
   que una variable sin resolver deja fuera de su schema no se escribe, y se avisa.
+- **Respuestas comunes al importar y exportar.** El archivo de Mandor lleva `responses` de
+  colección y carpeta y `notInheritedResponses` del request, con sus cabeceras completas; una
+  carpeta o un request que sale solo se lleva escrito en lo que viaja lo que heredaba de un nivel
+  que se queda. Al importar un OpenAPI, una respuesta de `components/responses` que más de la mitad
+  de las operaciones de un nivel llaman con su mismo código se escribe una vez, en la colección o,
+  si no llega, en la carpeta: una por código y nivel, la más usada y, en empate, la primera del
+  documento. Quien declara otra de ese código conserva la suya y quien no declara el código lo lista
+  en `notInheritedResponses`, así cada operación documenta lo que el documento dice de ella. Al
+  exportar, cada una sale una vez en `components/responses` y la llaman con `$ref` las operaciones
+  que la toman; dos distintas con un mismo nombre salen numeradas, y la que ningún request toma no
+  se escribe. La descripción y el schema de una cabecera de respuesta van y vuelven, también si el
+  documento los llama de `components/headers`, que vuelven escritos en su respuesta; una cabecera
+  de texto sin más no guarda schema. Postman, Bruno e Insomnia no tienen dónde declarar una
+  respuesta por carpeta: cada request sale con las que toma, y donde no hay ejemplos se cuenta como
+  cualquier ejemplo perdido. AsyncAPI no las lleva.
+- **Reimportar respuestas comunes.** El mismo documento no escribe nada, una respuesta que cambia
+  cambia una vez y la que se quita se va. Una colección o carpeta que alguien editó queda como
+  está al actualizar, igual que sus demás ajustes, y los requests toman como propias las que el
+  nivel no dice, para no documentar menos que el documento; reemplazar las escribe en su nivel.
 - **Conexiones en AsyncAPI.** Cada una sale como server, con el protocolo de su dirección ya resuelta
   y, sin entorno propio, uno por cada entorno que le dé valor. `x-mandor-connection` guarda la url
   escrita, su entorno, sus variables (de una secreta, solo el nombre) y sus ajustes; headers y query
