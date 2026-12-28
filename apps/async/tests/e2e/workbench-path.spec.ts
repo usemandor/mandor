@@ -84,11 +84,10 @@ async function sendAndSeeEcho(page: Page, inbound: number): Promise<void> {
     );
 }
 
-/** Folds the section and opens it again, which is what reads the docs folder a second time. */
-async function reopenDocsSection(page: Page): Promise<void> {
+/** Opens the section, folded as it ships, which is what reads the docs folder a second time. */
+async function unfoldDocsSection(page: Page): Promise<void> {
     const section = page.getByRole('button', { exact: true, name: 'Documents' });
 
-    await section.click();
     await section.click();
     await expect(page.getByRole('treeitem', { name: DOC_TITLE })).toBeVisible();
 }
@@ -138,7 +137,7 @@ async function arrangeWorkbench(page: Page, sandbox: Sandbox, url: string): Prom
     await dial(page);
     await sendAndSeeEcho(page, 1);
     await seedDoc(sandbox.repoRoot, DOC, `# ${DOC}\n`);
-    await reopenDocsSection(page);
+    await unfoldDocsSection(page);
     await page.getByRole('treeitem', { name: DOC_TITLE }).click({ modifiers: ['Alt'] });
     await expect(page.locator('.dv-groupview')).toHaveCount(2);
     await expectNoModalWhileArranging(page);

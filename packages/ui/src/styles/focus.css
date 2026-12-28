@@ -72,7 +72,8 @@
  * the pointer darkens it, and nothing is drawn around it.
  */
 [data-part='split-handle']:focus-visible::before,
-[data-part='sidebar-handle']:focus-visible::before {
+[data-part='sidebar-handle']:focus-visible::before,
+[data-part='section-line']:focus-visible::before {
     background-color: var(--focus-ring);
 }
 

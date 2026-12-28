@@ -232,20 +232,66 @@ textarea,
 }
 
 /**
- * A section of the lateral is as tall as what it holds, and never more than two fifths of the
- * lateral: past that its body scrolls. The one that fills takes what the others leave, and
- * never less than its header and one row. A folded one is only its header.
+ * A section of the lateral is as tall as what it holds, up to two fifths of the lateral, and gives
+ * way down to its title and two rows before the whole lateral scrolls. The one that fills takes
+ * what the others leave. One the person gave a height keeps it. A folded one is only its header.
  */
 [data-part='sidebar-slot'] {
-    flex: none;
+    --mandor-slot-min: calc(
+        var(--mandor-height-control) + 2 * var(--mandor-height-row) + var(--mandor-gap-control)
+    );
+
+    flex: 0 1 auto;
     max-height: 40%;
-    min-height: 0;
+    min-height: calc-size(max-content, min(size, var(--mandor-slot-min)));
+}
+
+[data-part='sidebar-slot'][data-height] {
+    flex-basis: calc(attr(data-height type(<number>), 0) * 1px);
+    max-height: none;
+    min-height: var(--mandor-slot-min);
 }
 
 [data-part='sidebar-slot'][data-fills='true'] {
     flex: 1 1 0;
     max-height: none;
-    min-height: calc(var(--mandor-height-section) + var(--mandor-height-row));
+    min-height: var(--mandor-slot-min);
+}
+
+[data-part='sidebar-slot'][data-open='false'] {
+    flex: none;
+    min-height: auto;
+}
+
+[data-part='sidebar-slot'] + [data-part='sidebar-slot'] {
+    border-block-start: 1px solid var(--color-border-subtle);
+}
+
+/* The gutter that shares out the height of two sections lies over the line between them and
+   takes no room. */
+[data-part='section-line'] {
+    top: -4px;
+    height: 7px;
+    cursor: row-resize;
+    touch-action: none;
+}
+
+/* Where a dragged title would land: the same line a row dropped among others shows. */
+[data-part='sidebar-slot']:is([data-drop='before'], [data-drop='after'])::after {
+    position: absolute;
+    z-index: var(--mandor-z-splitter);
+    inset-inline: 0;
+    height: 2px;
+    background: var(--solid-accent);
+    content: '';
+}
+
+[data-part='sidebar-slot'][data-drop='before']::after {
+    top: 0;
+}
+
+[data-part='sidebar-slot'][data-drop='after']::after {
+    bottom: 0;
 }
 
 /* An open section that holds rows ends a step below the last one, so it never touches the line
@@ -328,7 +374,8 @@ textarea,
  * the line is there at once: an image, which no transition waits for, over the same blue.
  */
 [data-part='split-handle']::before,
-[data-part='sidebar-handle']::before {
+[data-part='sidebar-handle']::before,
+[data-part='section-line']::before {
     transition:
         background-color var(--mandor-duration-slow) var(--mandor-ease-out),
         width 0s,
@@ -336,19 +383,25 @@ textarea,
 }
 
 [data-part='split-handle']:hover::before,
-[data-part='sidebar-handle']:hover::before {
+[data-part='sidebar-handle']:hover::before,
+[data-part='section-line']:hover::before {
     background-color: var(--color-border-handle);
     transition-delay: var(--mandor-delay-handle);
 }
 
 [data-part='split-handle']:active::before,
-[data-part='sidebar-handle']:active::before {
+[data-part='sidebar-handle']:active::before,
+[data-part='section-line']:active::before {
     background-image: linear-gradient(var(--color-border-handle), var(--color-border-handle));
 }
 
 [data-part='split-handle']:is(:hover, :active)::before,
 [data-part='sidebar-handle']:is(:hover, :active)::before {
     width: var(--mandor-width-handle);
+}
+
+[data-part='section-line']:is(:hover, :focus-visible, :active)::before {
+    height: var(--mandor-width-handle);
 }
 
 [data-direction='column'] > [data-part='split-handle']:is(:hover, :active)::before {

@@ -50,6 +50,8 @@ beforeEach(() => {
     vi.restoreAllMocks();
     docsStore.getState().reset();
     shellStore.getState().reset();
+    // The section ships folded.
+    shellStore.getState().setPanels({ collapsedSections: [] });
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
     vi.spyOn(bridge.doc, 'list').mockResolvedValue(success([README]));

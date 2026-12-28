@@ -85,7 +85,6 @@ describe('the shell store', () => {
             panels: {
                 sidebarWidth: 260,
                 contentSplit: 50,
-                collapsedSections: [],
                 splits: {},
             },
             switchingOrigin: false,

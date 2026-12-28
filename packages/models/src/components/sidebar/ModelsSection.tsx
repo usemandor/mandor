@@ -21,6 +21,7 @@ export function ModelsSection({ order }: ModelsSectionProps) {
             id={MODELS_SECTION_ID}
             onFold={foldWorkspaceModels}
             order={order}
+            startsFolded
             title="models:heading"
         >
             <SidebarSectionActions>

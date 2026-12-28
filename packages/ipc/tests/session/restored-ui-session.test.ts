@@ -39,7 +39,7 @@ describe('restoring a session from disk', () => {
                 ],
                 activeTab: 'create-payment',
             },
-            panels: { ...PANELS, collapsedSections: [], splits: {} },
+            panels: { ...PANELS, splits: {} },
         });
     });
 

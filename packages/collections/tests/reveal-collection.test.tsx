@@ -12,7 +12,7 @@ describe('going to a collection of any workspace (revealCollection)', () => {
     it('brings its workspace on screen and asks the sidebar for its line', () => {
         const { panels, setPanels } = shellStore.getState();
 
-        setPanels({ collapsedSections: [...panels.collapsedSections, 'collections'] });
+        setPanels({ collapsedSections: [...(panels.collapsedSections ?? []), 'collections'] });
         revealCollection('shop', 'orders');
 
         const state = shellStore.getState();

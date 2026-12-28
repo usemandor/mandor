@@ -176,7 +176,7 @@ describe('the UI session contract', () => {
         };
         const parsed = uiSessionSchema.parse(older);
 
-        expect(parsed.panels.collapsedSections).toEqual([]);
+        expect(parsed.panels.collapsedSections).toBeUndefined();
     });
 
     /** The arrangement of each workspace set aside is a grid like the one in front. */

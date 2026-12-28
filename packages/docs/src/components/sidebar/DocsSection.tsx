@@ -20,6 +20,7 @@ export function DocsSection({ order }: DocsSectionProps) {
             id={DOCS_SECTION_ID}
             onFold={foldWorkspaceDocs}
             order={order}
+            startsFolded
             title="docs:heading"
         >
             <SidebarSectionActions>

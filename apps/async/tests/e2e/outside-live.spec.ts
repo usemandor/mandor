@@ -138,6 +138,7 @@ test('a doc, a workspace and an origin made outside are offered by the window', 
 
     const option = page.getByRole('treeitem', { name: 'guia-agente' });
 
+    await page.getByRole('button', { exact: true, name: 'Documents' }).click();
     await expect(option).toBeVisible();
     await option.click();
     await expect(page.getByRole('heading', { name: 'Primera version' })).toBeVisible();

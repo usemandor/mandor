@@ -47,6 +47,7 @@ export { usePaneLayout } from './hooks/usePaneLayout.js';
 export { useWindowReady } from './hooks/useWindowReady.js';
 export { useFollowedResource } from './hooks/useFollowedResource.js';
 export { useResourceSection } from './hooks/useResourceSection.js';
+export { useFoldedSections } from './hooks/useFoldedSections.js';
 export { useShellStore } from './hooks/useShellStore.js';
 export { useSplit } from './hooks/useSplit.js';
 export { useUnfoldSection } from './hooks/useUnfoldSection.js';

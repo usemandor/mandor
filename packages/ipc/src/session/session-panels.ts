@@ -43,10 +43,15 @@ export const panelsSchema = z.preprocess(
                 .max(CONTENT_SPLIT.max)
                 .catch(CONTENT_SPLIT.default),
             /**
-             * Which sections of the sidebar the user folded. Ids of sections nobody registers any
-             * more are kept: a feature that comes back should find its section as it was left.
+             * Which sections of the sidebar the user folded; absent while they stand as the app
+             * ships them. Ids of sections nobody registers any more are kept: a feature that comes
+             * back should find its section as it was left.
              */
-            collapsedSections: z.array(z.string().trim().min(1)).catch([]),
+            collapsedSections: z.array(z.string().trim().min(1)).optional().catch(undefined),
+            /** The order the user left the sections in, top down. */
+            sectionOrder: z.array(z.string().trim().min(1)).optional().catch(undefined),
+            /** The heights the user gave sections by hand; the rest are as tall as they hold. */
+            sectionHeights: z.record(z.string(), z.number().positive()).optional().catch(undefined),
             /** Where the reader left the line of each split, by workspace and kind of surface. */
             splits: z.record(z.string(), z.number().min(0).max(100)).catch({}),
         })

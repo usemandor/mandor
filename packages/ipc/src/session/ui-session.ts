@@ -59,7 +59,6 @@ export const EMPTY_UI_SESSION: UiSession = {
     panels: {
         sidebarWidth: SIDEBAR_WIDTH.default,
         contentSplit: CONTENT_SPLIT.default,
-        collapsedSections: [],
         splits: {},
     },
 };

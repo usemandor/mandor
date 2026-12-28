@@ -14,6 +14,8 @@ export type SidebarSectionLogic = {
      * that folds every section.
      */
     onFold?: () => void;
+    /** Whether the app ships it folded, for whoever has not folded or opened anything yet. */
+    startsFolded?: boolean;
     /** Where the section sits in the sidebar. The shell never learns the list by name. */
     order: number;
     /** A message key, translated on every draw, so the section retitles with the language. */

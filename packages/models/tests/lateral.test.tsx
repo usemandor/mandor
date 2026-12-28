@@ -52,6 +52,8 @@ async function choose(line: RegExp, item: string): Promise<void> {
 
 beforeEach(() => {
     openWorkspace();
+    // The section ships folded.
+    shellStore.getState().setPanels({ collapsedSections: [] });
     vi.spyOn(bridge.model, 'list').mockResolvedValue(success(TREE));
 });
 
