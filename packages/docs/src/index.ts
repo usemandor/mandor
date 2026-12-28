@@ -3,6 +3,7 @@
 
 export { DocCommands } from './components/editor/DocCommands.js';
 export { DocDescription } from './components/surface/DocDescription.js';
+export { GivenDescription } from './components/surface/GivenDescription.js';
 export { DocView } from './components/view/DocView.js';
 export { DocProse } from './components/view/DocProse.js';
 export { WorkspaceDocs } from './components/workspace/WorkspaceDocs.js';

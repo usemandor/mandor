@@ -30,7 +30,7 @@ const GROUPS: Readonly<Record<ConflictAreaName, GroupLook>> = {
     doc: { icon: 'doc', label: 'group.docs' },
     environment: { icon: 'environment', label: 'group.environments' },
     globals: { icon: 'globe', label: 'group.globals' },
-    model: { icon: 'schema', label: 'group.models' },
+    model: { icon: 'model', label: 'group.models' },
     'graphql-schema': { icon: 'graphql', label: 'group.schemas' },
     origins: { icon: 'cloud', label: 'group.origin' },
     repo: { icon: 'cloud', label: 'group.origin' },

@@ -170,7 +170,7 @@ describe('making one doc', () => {
         const made = createDoc('events', 'notas');
 
         shellStore.setState({ activeWorkspaceId: 'other' });
-        docsStore.getState().forgetDocs();
+        docsStore.getState().forgetTree();
 
         expect(titles()).toEqual([]);
         expect(docsStore.getState().renaming).toBeNull();

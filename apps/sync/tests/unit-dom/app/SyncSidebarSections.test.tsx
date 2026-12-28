@@ -52,10 +52,10 @@ afterEach(() => {
 
 describe('the lateral of the sync window', () => {
     /** The lateral of Sync is the collection and the documentation. Connections are of Async. */
-    it('draws its two sections in the order the window gives them, and no connections', async () => {
+    it('draws its three sections in the order the window gives them, and no connections', async () => {
         await renderApp();
 
-        expect(sectionTitles()).toEqual(['Documentos', 'Colecciones']);
+        expect(sectionTitles()).toEqual(['Documentos', 'Colecciones', 'Modelos']);
         expect(
             allByPart('sidebar-slot').find((slot) => slot.dataset['fills'] === 'true'),
         ).toHaveTextContent('Colecciones');

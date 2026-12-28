@@ -1,8 +1,8 @@
+import type { DocNode } from '@mandor/schema';
+import { isCopy, type FiledLine } from '@mandor/shell';
 import type { RowActivation } from '@mandor/ui';
 
 import { docsStore } from '../docs-store.js';
-import type { DocLine } from './doc-lines.js';
-import { isCopy } from './doc-nodes.js';
 import { openDoc } from './open-doc.js';
 
 /**
@@ -12,7 +12,7 @@ import { openDoc } from './open-doc.js';
  */
 export function activateDocLine(
     workspaceId: string,
-    line: DocLine,
+    line: FiledLine<DocNode>,
     activation: RowActivation,
 ): void {
     if (line.node.kind === 'folder') {

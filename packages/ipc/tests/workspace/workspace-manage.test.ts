@@ -34,7 +34,7 @@ describe('the workspace:delete request', () => {
 describe('the workspace:list entry', () => {
     it('counts what the workspace holds, never below nothing', () => {
         const entry = { id: 'pedidos', kind: 'async', name: 'Pedidos', modifiedAt: null };
-        const contents = { collections: 4, connections: 1, docs: 0, environments: 3 };
+        const contents = { collections: 4, connections: 1, docs: 0, environments: 3, models: 0 };
 
         expect(listedWorkspaceSchema.parse({ ...entry, contents }).contents).toEqual(contents);
         expect(

@@ -36,6 +36,8 @@
     "contentsCollections_other": "{{count, number}} colecciones",
     "contentsEnvironments_one": "{{count, number}} entorno",
     "contentsEnvironments_other": "{{count, number}} entornos",
+    "contentsModels_one": "{{count, number}} modelo",
+    "contentsModels_other": "{{count, number}} modelos",
     "contentsDocs_one": "{{count, number}} doc",
     "contentsDocs_other": "{{count, number}} docs"
 }

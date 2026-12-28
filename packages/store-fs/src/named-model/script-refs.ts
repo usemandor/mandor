@@ -20,8 +20,14 @@ function field(value: unknown, key: string): unknown {
  * never run nor read as code, so a name a script builds is not found.
  */
 export function scriptRefsIn(file: unknown, name: string): string[] {
-    const written = callOf(name);
     const scripts = Object.entries(Object(field(file, 'scripts')) as Record<string, unknown>);
+
+    // Most files have none, and a pattern is not built to search nothing.
+    if (scripts.length === 0) {
+        return [];
+    }
+
+    const written = callOf(name);
 
     return scripts
         .filter(([, script]) => written.test(String(field(script, 'source'))))

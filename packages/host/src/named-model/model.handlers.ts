@@ -100,8 +100,8 @@ const listModelsHandler = rootedHandler(modelListRequestSchema, (root, { workspa
     readModelTree(root, workspaceId),
 );
 
-const modelUsesHandler = rootedHandler(modelUsesRequestSchema, (root, { workspaceId, name }) =>
-    modelUses(root, workspaceId, name),
+const modelUsesHandler = rootedHandler(modelUsesRequestSchema, (root, { workspaceId, names }) =>
+    modelUses(root, workspaceId, names),
 );
 
 const modelSchemasHandler = rootedHandler(

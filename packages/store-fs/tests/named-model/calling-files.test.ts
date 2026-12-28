@@ -15,7 +15,7 @@ describe('the files that call a model', () => {
     it('are found in collections, connections and models, in one stable order', async () => {
         workspace = await modelsWorkspace(FILES);
 
-        const found = await callingFiles(workspace.root, 'w1', 'Order');
+        const found = await callingFiles(workspace.root, 'w1', ['Order']);
 
         expect(found.map(({ path }) => path.slice('workspaces/w1/'.length))).toEqual([
             'collections/shop/Loose copy.yaml',

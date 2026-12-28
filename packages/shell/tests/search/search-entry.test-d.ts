@@ -10,7 +10,7 @@ describe('what the search of a workspace is made of', () => {
 
     it('describes an entry by names, never by a value or a path', () => {
         expectTypeOf<SearchEntry['source']>().toEqualTypeOf<
-            'doc' | 'environment' | 'folder' | 'item' | 'variable'
+            'doc' | 'environment' | 'folder' | 'item' | 'model' | 'variable'
         >();
         expectTypeOf<SearchEntry['name']>().toBeString();
         expectTypeOf<SearchEntry['trail']>().toBeString();

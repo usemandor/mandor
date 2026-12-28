@@ -28,11 +28,11 @@ export function usesOf(files: readonly CallingFile[]): ModelUse[] {
     return files.flatMap(usesIn);
 }
 
-/** Where a model is used: every item, connection and model that calls it. */
+/** Where a model, or any of several, is used: every item, connection and model that calls it. */
 export async function modelUses(
     root: string,
     workspaceId: string,
-    name: string,
+    name: string | readonly string[],
 ): Promise<ModelUse[]> {
-    return usesOf(await callingFiles(root, workspaceId, name));
+    return usesOf(await callingFiles(root, workspaceId, [name].flat()));
 }

@@ -76,6 +76,7 @@ export const ICON_NAMES = [
     'loading',
     'markdown',
     'menu',
+    'model',
     'more-horizontal',
     'none',
     'origin-azure',

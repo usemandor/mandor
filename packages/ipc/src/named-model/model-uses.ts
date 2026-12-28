@@ -3,9 +3,10 @@ import { z } from 'zod';
 
 import { resultSchema } from '../result/result-schema.js';
 
+/** Several names are asked at once: the workspace is read once for all of them. */
 export const modelUsesRequestSchema = z.object({
     workspaceId: slugSchema,
-    name: modelNameSchema,
+    names: z.array(modelNameSchema).min(1),
 });
 
 export type ModelUsesRequest = z.infer<typeof modelUsesRequestSchema>;

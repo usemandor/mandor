@@ -6,9 +6,13 @@ import { parsedRead } from '../disk/read-document.js';
 import { claimFollowed } from './claim-followed.js';
 import { type SchemaText, schemaTextsOf } from './schema-texts.js';
 
-/** The schemas of a file that call a model. */
-export function callsTo(document: Document, name: string): SchemaText[] {
-    return schemaTextsOf(document).filter(({ node }) => namedRefsIn(node.value).includes(name));
+/** The schemas of a file that call any of those models. */
+export function callsTo(document: Document, names: readonly string[]): SchemaText[] {
+    const wanted = new Set(names);
+
+    return schemaTextsOf(document).filter(({ node }) =>
+        namedRefsIn(node.value).some((name) => wanted.has(name)),
+    );
 }
 
 /** A file as it was read, by its path from the repo, with its schemas that call a model. */
@@ -44,7 +48,7 @@ export function selfRenaming(
     }
 
     const { document } = read;
-    const calls = callsTo(document, from);
+    const calls = callsTo(document, [from]);
     const written = calls.map(({ node }) => ({ node, value: node.value }));
 
     if (calls.length === 0) {

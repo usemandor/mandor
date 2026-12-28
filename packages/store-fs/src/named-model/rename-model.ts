@@ -61,7 +61,7 @@ export async function renameModel(
         throw new NameTakenError(to);
     }
 
-    const calling = await callingFiles(root, workspaceId, from);
+    const calling = await callingFiles(root, workspaceId, [from]);
     const rewrites = calling
         .filter((each) => each.calls.length > 0)
         .map((each) => rewriteOf(each, from, to));

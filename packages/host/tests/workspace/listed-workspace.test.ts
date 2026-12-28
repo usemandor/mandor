@@ -49,7 +49,7 @@ describe('a workspace as the list shows it', () => {
 
         expect(listed).toMatchObject({
             ...WORKSPACE,
-            contents: { collections: 0, connections: 0, docs: 1, environments: 1 },
+            contents: { collections: 0, connections: 0, docs: 1, environments: 1, models: 0 },
         });
         expect(Date.parse(listed?.modifiedAt ?? '')).not.toBeNaN();
     });

@@ -76,6 +76,7 @@ export { LinkIcon } from './link.js';
 export { LoadingIcon } from './loading.js';
 export { MarkdownIcon } from './markdown.js';
 export { MenuIcon } from './menu.js';
+export { ModelIcon } from './model.js';
 export { MoreHorizontalIcon } from './more-horizontal.js';
 export { NoneIcon } from './none.js';
 export { OriginAzureIcon } from './origin-azure.js';

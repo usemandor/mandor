@@ -6,13 +6,14 @@ import {
 } from '@mandor/collections';
 import { DocsSection, workspaceDocEntries } from '@mandor/docs';
 import { openManagedEnvironments, workspaceEnvironmentEntries } from '@mandor/env';
+import { ModelsSection, workspaceModelEntries } from '@mandor/models';
 
 import { ExampleRowActions, RequestExampleRowActions } from '../features/requests/index.js';
 import { SyncExportAction } from './SyncExportAction.js';
 import { SyncExportLine } from './SyncExportLine.js';
 import { SyncImportAction } from './SyncImportAction.js';
 
-const SEARCH_SOURCES = [workspaceDocEntries, workspaceEnvironmentEntries];
+const SEARCH_SOURCES = [workspaceDocEntries, workspaceModelEntries, workspaceEnvironmentEntries];
 
 /**
  * The lateral of Mandor Request: the collection of the workspace and its documentation, in that
@@ -43,6 +44,7 @@ export function SyncSidebarSections() {
                 </CollectionRowAction>
             </CollectionsSection>
             <DocsSection order={10} />
+            <ModelsSection order={25} />
             <WorkspaceSearch openEnvironment={openManagedEnvironments} sources={SEARCH_SOURCES} />
         </>
     );

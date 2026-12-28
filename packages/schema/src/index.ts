@@ -461,6 +461,7 @@ export { parseResourceUri } from './resource/parse-resource-uri.js';
 export { resourceUriSchema } from './resource/resource-uri-schema.js';
 export { RESOURCE_URI_SCHEME } from './resource/resource-uri-syntax.js';
 export type { ResourceUri, ResourceUriParts } from './resource/resource-uri.js';
+export type { ResourceKind } from './resource/resource-uri-syntax.js';
 
 export { changedEntitySchema, type ChangedEntity } from './repo/changed-entity.js';
 export { createRepo } from './repo/create-repo.js';

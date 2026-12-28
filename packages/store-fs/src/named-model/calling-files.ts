@@ -18,7 +18,7 @@ const HOLDING_FOLDERS = ['collections', 'connections', 'models'];
 
 /**
  * A file that calls a model, with its schemas that do and the places of its scripts that write a
- * call to it. `path` is relative to the repo.
+ * call to it, or to any of the models asked for. `path` is relative to the repo.
  */
 export type CallingFile = {
     file: string;
@@ -64,7 +64,11 @@ async function referringFile(root: string, path: string): Promise<Referring | un
     return read.ok ? { file, text, document: read.document, value: read.value } : undefined;
 }
 
-async function callingFile(root: string, path: string, name: string): Promise<CallingFile[]> {
+async function callingFile(
+    root: string,
+    path: string,
+    names: readonly string[],
+): Promise<CallingFile[]> {
     const read = await referringFile(root, path);
 
     if (read === undefined) {
@@ -72,21 +76,24 @@ async function callingFile(root: string, path: string, name: string): Promise<Ca
     }
 
     const { file, text, document, value } = read;
-    const calls = callsTo(document, name);
-    const scripts = scriptRefsIn(value, name);
+    const calls = callsTo(document, names);
+    const scripts = [...new Set(names.flatMap((name) => scriptRefsIn(value, name)))];
     const found = calls.length + scripts.length > 0;
 
     return found ? [{ file, path, text, document, calls, scripts }] : [];
 }
 
-/** Every file of a workspace with a schema or a script that calls a model. */
+/**
+ * Every file of a workspace with a schema or a script that calls any of those models, each read
+ * once however many are asked.
+ */
 export async function callingFiles(
     root: string,
     workspaceId: string,
-    name: string,
+    names: readonly string[],
 ): Promise<CallingFile[]> {
     const files = await schemaFiles(root, workspaceId);
-    const found = await inGroups(files, (path) => callingFile(root, path, name));
+    const found = await inGroups(files, (path) => callingFile(root, path, names));
 
     return found.flat();
 }

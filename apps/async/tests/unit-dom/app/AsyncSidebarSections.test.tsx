@@ -52,10 +52,10 @@ afterEach(() => {
 
 describe('the lateral of the async window', () => {
     /** Where each section sits is a decision of the app, not of whoever declares it. */
-    it('draws its three sections in the order the window gives them', async () => {
+    it('draws its four sections in the order the window gives them', async () => {
         await renderApp();
 
-        expect(sectionTitles()).toEqual(['Documentos', 'Colecciones', 'Conexiones']);
+        expect(sectionTitles()).toEqual(['Documentos', 'Colecciones', 'Modelos', 'Conexiones']);
     });
 
     /** The searcher is the header of the bar, always unfolded, above every section. */

@@ -5,6 +5,7 @@ import { revealCollection, WorkspaceCollection } from '@mandor/collections';
 import { DocCommands, WorkspaceDocs } from '@mandor/docs';
 import { EnvironmentFailures, ManagedEnvironments, ScriptVariableCommands } from '@mandor/env';
 import { ExchangeCards } from '@mandor/exchange';
+import { WorkspaceModels } from '@mandor/models';
 import { NoticeToasts, openSettings, SettingsDialog } from '@mandor/prefs';
 import {
     ConflictToasts,
@@ -74,6 +75,7 @@ export function SyncApp() {
                 <EnvironmentFailures />
                 <WorkspaceCollection />
                 <WorkspaceDocs />
+                <WorkspaceModels />
                 <WorkspacePins />
                 <AppShell>
                     <SyncTitleBar
