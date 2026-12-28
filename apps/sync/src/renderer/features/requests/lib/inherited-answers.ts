@@ -1,4 +1,9 @@
-import { requestResponses, type FolderChainLevel, type RequestExample } from '@mandor/schema';
+import {
+    exampleKeys,
+    requestResponses,
+    type FolderChainLevel,
+    type RequestExample,
+} from '@mandor/schema';
 
 /** A response of a level above that an answer of the request may stand for. */
 export type InheritedAnswer = { example: RequestExample; key: string; level: string };
@@ -13,9 +18,14 @@ export function inheritedAnswers(
             return [];
         }
 
-        const path = 'path' in from.place ? from.place.path : '';
-        const key = `from:${path}:${example.status}:${example.name}`;
-
-        return [{ example, key, level: from.name }];
+        return [{ example, key: keyOf(from, example), level: from.name }];
     });
+}
+
+/** Its level and its key among those written there: two written alike stay apart. */
+function keyOf(level: FolderChainLevel, example: RequestExample): string {
+    const written = level.settings.responses ?? [];
+    const path = 'path' in level.place ? level.place.path : '';
+
+    return `from:${path}:${exampleKeys(written)[written.indexOf(example)] ?? ''}`;
 }
