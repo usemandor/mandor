@@ -33,7 +33,7 @@ async function hashOf(): Promise<string> {
 }
 
 function childrenOnDisk(): Promise<readonly string[]> {
-    return readFolderSettings(fixture.root, WORKSPACE, 'orders').then(({ order }) => order ?? []);
+    return readFolderSettings(fixture.root, WORKSPACE, 'orders').then(({ order }) => order);
 }
 
 describe('writing a folder that gained children since it was read', () => {
