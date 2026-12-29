@@ -11,6 +11,25 @@ type Asked = {
     stake: ChangesPending;
 };
 
+/**
+ * The sentences of emptying, by who loses with it. One workspace alone is its own sentence: a
+ * plural form also covers 21 in some languages.
+ */
+const EMPTYING = {
+    local: { one: 'emptyOneBody', many: 'emptyBody' },
+    shared: { one: 'emptySharedOneBody', many: 'emptySharedBody' },
+} as const;
+
+type Emptying = (typeof EMPTYING)[keyof typeof EMPTYING];
+
+function countedBody(messages: Messages, words: Emptying, count: number): string {
+    if (count === 1) {
+        return messages(words.one);
+    }
+
+    return messages(words.many, { count });
+}
+
 /** What emptying says it takes: the workspaces it counts, and from whom. */
 function emptyBody(messages: Messages, { origin, stake }: Asked): string {
     const count = stake.workspaces;
@@ -19,11 +38,7 @@ function emptyBody(messages: Messages, { origin, stake }: Asked): string {
         return messages('emptyAllBody');
     }
 
-    if (origin.url === undefined) {
-        return messages('emptyBody', { count });
-    }
-
-    return messages('emptySharedBody', { count });
+    return countedBody(messages, EMPTYING[origin.url === undefined ? 'local' : 'shared'], count);
 }
 
 /** What removing says it takes: the copy, and the changes that exist nowhere else. */

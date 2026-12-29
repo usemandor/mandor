@@ -179,7 +179,7 @@ test('in the smallest window the moments go over the script, which keeps the wid
         BrowserWindow.getAllWindows()[0]?.setSize(1024, 640);
     });
 
-    await expect(page.getByRole('tablist', { name: 'Moment of the send' })).toHaveAttribute(
+    await expect(page.getByRole('tablist', { name: 'Moments of a send' })).toHaveAttribute(
         'aria-orientation',
         'horizontal',
     );

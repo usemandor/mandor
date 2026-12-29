@@ -129,7 +129,7 @@ describe('the headers table of a request', () => {
         draw(REQUEST, onFollow);
 
         fireEvent.click(await screen.findByRole('button', { name: '9 hidden' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Go to Authorization' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Go to Auth' }));
 
         expect(onFollow).toHaveBeenCalledWith('auth');
     });
