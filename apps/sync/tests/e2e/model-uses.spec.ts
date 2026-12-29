@@ -75,6 +75,20 @@ async function openUses(app: ElectronApplication, page: Page): Promise<void> {
     await page.getByRole('tab', { name: /^Used in/u }).click();
 }
 
+/** The name the reference calls is selected: what is typed takes its place. */
+async function expectReferenceTaken(page: Page): Promise<void> {
+    const schema = editorLines(page, 'example-schema').filter({ visible: true });
+
+    await expect(schema).toContainText('cause');
+    await expect(page.locator('[data-part="example-schema"] .monaco-editor')).toHaveClass(
+        /(^| )focused( |$)/u,
+    );
+    await page.keyboard.insertText('Invoice');
+    // The editor writes its own notice inside the line, so the two names are asked apart.
+    await expect(schema).toContainText('"Invoice"');
+    await expect(schema).not.toContainText('Order');
+}
+
 test('a click on a use of a model arrives at the answer that calls it, on its reference', async () => {
     const { defaultRepoRoot, root, userDataDir } = await makeSandbox();
     let running: ElectronApplication | undefined;
@@ -95,17 +109,7 @@ test('a click on a use of a model arrives at the answer that calls it, on its re
         await expect(name).toBeVisible();
         await name.click();
 
-        const schema = editorLines(page, 'example-schema').filter({ visible: true });
-
-        await expect(schema).toContainText('cause');
-        // The name the reference calls is selected: what is typed takes its place.
-        await expect(page.locator('[data-part="example-schema"] .monaco-editor')).toHaveClass(
-            /(^| )focused( |$)/u,
-        );
-        await page.keyboard.insertText('Invoice');
-        // The editor writes its own notice inside the line, so the two names are asked apart.
-        await expect(schema).toContainText('"Invoice"');
-        await expect(schema).not.toContainText('Order');
+        await expectReferenceTaken(page);
     } finally {
         await running?.close();
         await rm(root, { force: true, maxRetries: 10, recursive: true });
