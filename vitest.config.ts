@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import type { Plugin } from 'vite';
 import { configDefaults, defineConfig, type TestProjectInlineConfiguration } from 'vitest/config';
 
-import { timeBudget } from './tools/workspace/coverage-clock.mjs';
+import { coverageRunVariable, timeBudget } from './tools/workspace/coverage-clock.mjs';
+import { coverageNodeFlags } from './tools/workspace/coverage-node-flags.mjs';
 import { packageThresholds } from './tools/workspace/coverage-thresholds.mjs';
 import { isolatedTests } from './tools/workspace/isolated-tests.mjs';
 import { LAZY_LOADS, trackLazyForm } from './tools/workspace/lazy-form.mjs';
@@ -29,6 +30,10 @@ const BUDGET = {
     testTimeout: timeBudget(30_000),
     hookTimeout: timeBudget(30_000),
 } as const;
+
+// V8 flags belong to the process, and Vitest hands its own on to no worker that is one: each worker
+// of the coverage run is started with them, or it stops counting the calls of what gets hot.
+const WORKER_FLAGS = process.env[coverageRunVariable] === '1' ? coverageNodeFlags : [];
 
 // A worker of the window holds jsdom, the editor, the grid and what they leave behind, and grows
 // with every file it runs: one for each core ran a container of six out of memory. The node
@@ -260,6 +265,7 @@ export default defineConfig({
                             // that asks, which costs as much as that process is large, and the
                             // threads of a run are all one.
                             pool: 'forks',
+                            execArgv: WORKER_FLAGS,
                             ...BUDGET,
                             ...STRICT,
                             setupFiles: [

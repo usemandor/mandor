@@ -52,4 +52,21 @@ describe('a commit git does not make', () => {
         await expect(commitPaths(repo.root, ['mine.yaml'], 'second')).rejects.toThrow(GitError);
         await expect(run(['log', '--pretty=%s', '-1'], repo.root)).resolves.toBe('first');
     });
+
+    it('is none of ours, and no failure, when another process saved the change first', async () => {
+        const file = join(repo.root, 'mine.yaml');
+        const real = await vi.importActual<typeof EnsureIdentity>(
+            '../../src/repo/ensure-identity.js',
+        );
+
+        await writeFile(file, 'name: first\n', 'utf8');
+        vi.mocked(commitIn).mockImplementationOnce(async (root, args) => {
+            await run(['commit', '-m', 'theirs'], root);
+
+            return real.commitIn(root, args);
+        });
+
+        await expect(commitPaths(repo.root, ['mine.yaml'], 'ours')).resolves.toBe(false);
+        await expect(run(['log', '--pretty=%s', '-1'], repo.root)).resolves.toBe('theirs');
+    });
 });
