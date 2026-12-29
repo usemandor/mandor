@@ -116,28 +116,28 @@ description: Save, rename and delete the response examples of a request over MCP
     </table>
 </div>
 
-<h2 id="common">Responses of a collection or folder</h2>
+<h2 id="shared">Shared responses</h2>
 <p>
-    A response that every request under a collection or folder may get, such as a 401, is written
-    once. Call <code>save_example</code> or <code>delete_example</code> with the id of the
-    collection or folder and the hash <code>get_folder</code> answers. It has no
-    <code>request</code>.
+    An answer many requests give, such as the same 401, is written once as a
+    <a href="{{docs}}mcp/models.html#save_response">shared response</a>. With <code>shared</code>,
+    <code>save_example</code> makes the example into one of that name, or calls the one that is
+    there; <code>"shared": false</code> gives the request its own copy again.
 </p>
 <figure class="example">
     <figcaption><code>save_example</code></figcaption>
     <pre><code class="language-json">{
-  "id": "e7a7w4vx403y/kkr115sdk5kr",
-  "expectedHash": "5b0c1f7a9d2e4a31",
-  "name": "Unauthorized",
-  "status": "401",
-  "body": "{\"error\":\"token\"}"
+  "id": "e7a7w4vx403y/kkr115sdk5kr/1vdnzt933q6h",
+  "expectedHash": "dfa15cdbab9bb404",
+  "name": "Not found",
+  "shared": "NotFound"
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "e7a7w4vx403y/kkr115sdk5kr/1vdnzt933q6h",
+  "hash": "7b41d0c2a9f36e18",
+  "name": "NotFound",
+  "committed": true
 }</code></pre>
 </figure>
-<p>
-    A request takes these by status code: its own example of a code wins, and so does the closest
-    folder. <code>get_item</code> lists what it takes in <code>inherited</code>. To leave a code
-    out, send <code>notInheritedResponses</code> to <code>update_request</code>.
-</p>
 
 <h2 id="mismatch">An example that breaks its own schema</h2>
 <p>

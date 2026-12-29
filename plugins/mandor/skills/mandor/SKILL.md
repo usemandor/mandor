@@ -81,6 +81,8 @@ Strict. Every job.
 12. **A real answer becomes an example only after its test is green.** Before, you document a
     failure. `saveExample` hides only what a variable marks as secret: an answer with a token the
     server made (login, OAuth) gets `save_example` with an invented value instead.
+13. **A response many requests share is written once,** as a shared response: `save_response`
+    with `addTo`.
 
 ## The cycle
 
@@ -116,6 +118,7 @@ No permission to send: register all, read back with `get_item`, say **nothing wa
 | Globals             | `get_globals`, `update_globals`                                                          |
 | Docs                | `list_docs`, `get_doc`, `create_doc`, `update_doc`, `delete_doc`                         |
 | Models              | `list_models`, `get_model`, `create_models`, `update_model`, `delete_model`              |
+| Shared responses    | `get_response`, `save_response`, `delete_response`                                       |
 | Connections         | `list_connections`, `create_connection`, `update_connection`                             |
 | Realtime messages   | `create_message`, `update_message`, `create_socketio_message`, `update_socketio_message` |
 | Realtime GraphQL    | `create_graphql_operation`, `update_graphql_operation`                                   |

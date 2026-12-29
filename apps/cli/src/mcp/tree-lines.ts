@@ -40,7 +40,7 @@ export type LineTree = {
     /** What the listing calls what the tree holds. */
     leaf: 'doc' | 'model';
     listTool: 'list_docs' | 'list_models';
-    deleteTool: 'delete_doc' | 'delete_model';
+    deleteTool: 'delete_doc' | 'delete_model, delete_response';
     /** What a listing says of a leaf besides its id and hash. */
     told: (line: LeafLine) => object;
     read: (root: string, workspaceId: string) => Promise<TreeLine[]>;
@@ -82,7 +82,7 @@ export const MODEL_LINES: LineTree = {
     marker: '_models',
     leaf: 'model',
     listTool: 'list_models',
-    deleteTool: 'delete_model',
+    deleteTool: 'delete_model, delete_response',
     // A shared response is filed with the models: the status it answers with tells it apart.
     told: ({ name, description, status }) => ({
         name,

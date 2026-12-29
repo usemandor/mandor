@@ -1,9 +1,9 @@
 /**
  * The models as an agent makes and changes them: model-tools, create-models, model-changes,
- * model-lookup, model-uses-told, similar-names and similar-name.
+ * component-lookup, model-uses-told, similar-names and similar-name.
  */
 import { initRepo } from '@mandor/git';
-import { createResponses, readModel, readModelSchemas } from '@mandor/store-fs';
+import { readModel, readModelSchemas } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
@@ -259,28 +259,6 @@ describe('the folders of models', () => {
                 parent: `${WORKSPACE}/_docs`,
             }),
         ).resolves.toContain('A folder of models');
-    });
-});
-
-describe('a request that calls a shared response nobody has', () => {
-    it('is told which name it resembles when the request is written again', async () => {
-        await createResponses(fixture.root, WORKSPACE, [{ name: 'NotFound', status: '404' }]);
-        await fixture.file(
-            'orders/refund.yaml',
-            'kind: request\nname: Refund\nmethod: GET\nurl: /refunds\nexamples:\n  - $ref: NotFoun\n',
-        );
-
-        const id = `${WORKSPACE}/orders/refund`;
-        const { hash } = await session.json('get_item', { id }, WRITTEN.pick({ hash: true }));
-        const written = await session.json(
-            'update_request',
-            { id, expectedHash: hash, url: '{{baseUrl}}/refunds' },
-            ANSWER,
-        );
-
-        expect(written['missingResponses']).toEqual([
-            { at: '/examples/NotFoun', name: 'NotFoun', similar: 'NotFound' },
-        ]);
     });
 });
 

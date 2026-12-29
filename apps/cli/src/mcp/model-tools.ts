@@ -2,12 +2,13 @@ import { readModel } from '@mandor/store-fs';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
+import { deletedComponent } from './component-delete.js';
+import { assertThere, componentAnswer } from './component-lookup.js';
 import { createdModels, FOLDER_OF_MODELS } from './create-models.js';
 import { toolArguments } from './input-schema.js';
 import { listedLines } from './line-listing.js';
 import type { McpContext } from './mcp-context.js';
-import { deletedModel, updatedModel } from './model-changes.js';
-import { assertModelThere, modelAnswer } from './model-lookup.js';
+import { updatedModel } from './model-changes.js';
 import { listedUses, usedBy } from './model-uses-told.js';
 import { findWorkspace } from './served-workspace.js';
 import { jsonResult } from './tool-result.js';
@@ -69,13 +70,15 @@ async function read(context: McpContext, ask: ReadAsk): Promise<object> {
     const { root } = found.repo;
     const workspaceId = found.workspace.id;
 
-    await assertModelThere(found, name);
+    const component = { kind: 'model' as const, name };
+
+    await assertThere(found, component);
 
     const { description, schema } = await readModel(root, workspaceId, name);
     const uses = await usedBy(root, workspaceId, name);
 
     return {
-        ...(await modelAnswer(root, workspaceId, name)),
+        ...(await componentAnswer(root, workspaceId, component)),
         ...(description === undefined ? {} : { description }),
         schema,
         ...listedUses('usedBy', uses, allUses),
@@ -89,7 +92,7 @@ function registerModelReadTools(server: McpServer, context: McpContext): void {
         {
             title: 'List models',
             description:
-                'The models of a workspace, JSON Schemas with a name that any schema calls with {"$ref": "Name"}: nested in their folders and in their order, each with its id, name, description and the hash update_model asks for. A folder has its id, title and what it holds as models.',
+                'The models of a workspace, JSON Schemas with a name that any schema calls with {"$ref": "Name"}: nested in their folders and in their order, each with its id, name, description and the hash update_model asks for. Shared responses are filed with them, each with response, the status it answers with: get_response reads one. A folder has its id, title and what it holds as models.',
             inputSchema: toolArguments({ workspace: WORKSPACE }),
             annotations: TOOL_HINTS.read,
         },
@@ -143,6 +146,6 @@ export function registerModelTools(server: McpServer, context: McpContext): void
             inputSchema: DELETE_INPUT,
             annotations: TOOL_HINTS.remove,
         },
-        async (input) => jsonResult(await deletedModel(context, input)),
+        async (input) => jsonResult(await deletedComponent(context, 'model', input)),
     );
 }

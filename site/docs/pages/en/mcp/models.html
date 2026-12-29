@@ -5,7 +5,9 @@ description: Read, create, rename and delete the models of a workspace over MCP,
 
 <h1>Models</h1>
 
-<p class="lead">Five tools let an agent read and write the models of a workspace.</p>
+<p class="lead">
+    These tools let an agent read and write the models and the shared responses of a workspace.
+</p>
 
 <p>
     A model is a JSON Schema with a name. Any schema of its workspace calls it with
@@ -38,7 +40,10 @@ description: Read, create, rename and delete the models of a workspace over MCP,
 
 <h2 id="list_models">list_models</h2>
 
-<p>The models of a workspace, in their folders and their order.</p>
+<p>
+    The models of a workspace, in their folders and their order. Its shared responses are listed
+    with them.
+</p>
 
 <!-- tool:list_models -->
 
@@ -168,6 +173,106 @@ description: Read, create, rename and delete the models of a workspace over MCP,
   "deleted": "Amount",
   "usedByCount": 1,
   "usedBy": [{ "model": "Order", "at": ["/schema"] }],
+  "committed": true
+}</code></pre>
+</figure>
+
+<h2 id="responses">Shared responses</h2>
+
+<p>
+    An answer many requests give, such as the same 401, is written once as a shared response and
+    filed with the models. A request calls it as one of its examples, and a change to it is a change
+    to all of them. Mandor Realtime keeps none.
+</p>
+
+<h2 id="get_response">get_response</h2>
+
+<p>One shared response, with the requests that call it.</p>
+
+<!-- tool:get_response -->
+
+<h3 id="get_response-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>get_response</code></figcaption>
+    <pre><code class="language-json">{"workspace":"Payments","name":"Unauthorized"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "vygz3kwd638a/_models/Unauthorized.response.yaml",
+  "name": "Unauthorized",
+  "hash": "3c9a1f04b7d2e8a5",
+  "status": "401",
+  "contentType": "application/json",
+  "body": "{\n  \"error\": \"token\"\n}",
+  "usedByCount": 1,
+  "usedBy": [
+    {
+      "id": "vygz3kwd638a/kkr115sdk5kr/1vdnzt933q6h",
+      "name": "Create order",
+      "at": ["examples/Unauthorized"]
+    }
+  ]
+}</code></pre>
+</figure>
+
+<h2 id="save_response">save_response</h2>
+
+<p>
+    Makes a shared response, or changes one. With <code>addTo</code> every request of a collection
+    or folder calls it in the same commit. <code>newName</code> renames it in every request that
+    calls it.
+</p>
+
+<!-- tool:save_response -->
+
+<h3 id="save_response-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>save_response</code></figcaption>
+    <pre><code class="language-json">{
+  "workspace": "Payments",
+  "name": "Unauthorized",
+  "status": "401",
+  "body": "{\"error\":\"token\"}",
+  "addTo": "vygz3kwd638a/kkr115sdk5kr"
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "vygz3kwd638a/_models/Unauthorized.response.yaml",
+  "name": "Unauthorized",
+  "hash": "3c9a1f04b7d2e8a5",
+  "added": 12,
+  "had": 0,
+  "committed": true
+}</code></pre>
+</figure>
+
+<h2 id="delete_response">delete_response</h2>
+
+<p>
+    Takes a shared response away, used or not. The requests that called it keep the call, and are
+    told it is missing.
+</p>
+
+<!-- tool:delete_response -->
+
+<h3 id="delete_response-example">Example</h3>
+
+<figure class="example">
+    <figcaption><code>delete_response</code></figcaption>
+    <pre><code class="language-json">{
+  "workspace": "Payments",
+  "name": "Unauthorized",
+  "expectedHash": "3c9a1f04b7d2e8a5"
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "deleted": "Unauthorized",
+  "usedByCount": 1,
+  "usedBy": [
+    {
+      "id": "vygz3kwd638a/kkr115sdk5kr/1vdnzt933q6h",
+      "name": "Create order",
+      "at": ["examples/Unauthorized"]
+    }
+  ],
   "committed": true
 }</code></pre>
 </figure>

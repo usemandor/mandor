@@ -1,38 +1,30 @@
 import { writtenSchemaWarnings } from '@mandor/runner';
-import { childPath, isModelName, modelFileName } from '@mandor/schema';
 import {
     componentFile,
     componentRenamePlaces,
-    deleteComponent,
-    folderOfComponent,
-    modelLevelFile,
-    modelPlaces,
     readModelSchemas,
     renameComponent,
-    repoRelative,
     unchangedText,
     writeModel,
 } from '@mandor/store-fs';
 
-import { modelNames } from '../named-model/model-names.js';
 import { asRead } from './as-read.js';
 import { brokenByModel } from './broken-by-model.js';
 import type { McpContext } from './mcp-context.js';
-import { assertModelThere, modelAnswer } from './model-lookup.js';
-import { listedUses, toldUses, usedBy } from './model-uses-told.js';
+import {
+    assertFreeName,
+    assertThere,
+    componentAnswer,
+    componentPaths,
+} from './component-lookup.js';
+import type { ComponentTarget } from './component-delete.js';
+import { listedUses, toldUses } from './model-uses-told.js';
 import { laidOut } from './schema-layout.js';
 import { findWorkspace } from './served-workspace.js';
 import { withSimilarNames } from './similar-names.js';
 import { committedWrite, inRepoTurns } from './written-in-repo.js';
 
-type Target = {
-    workspace: string;
-    name: string;
-    expectedHash: string;
-    allUses?: boolean | undefined;
-};
-
-export type ModelUpdateAsk = Target & {
+export type ModelUpdateAsk = ComponentTarget & {
     newName?: string | undefined;
     schema?: string | undefined;
     description?: string | undefined;
@@ -40,31 +32,6 @@ export type ModelUpdateAsk = Target & {
 
 function modelNamed(name: string) {
     return { kind: 'model' as const, name };
-}
-
-/** The pathspecs of the file of a model and of the order of its level. */
-function pathsOf(root: string, workspaceId: string, name: string): string[] {
-    const folder = folderOfComponent(root, workspaceId, modelNamed(name));
-
-    return [
-        ...modelPlaces(root, workspaceId, childPath(folder, modelFileName(name))),
-        repoRelative(root, modelLevelFile(root, workspaceId, folder)),
-    ];
-}
-
-/** Refuses a new name before anything is written: one no model can take, or another's. */
-async function assertFreeName(root: string, workspaceId: string, from: string, to: string) {
-    if (!isModelName(to)) {
-        throw new Error(
-            `"${to}" is no name of a model: letters, digits, ".", "_" and "-", never a dot first.`,
-        );
-    }
-
-    const others = (await modelNames(root, workspaceId)).filter((name) => name !== from);
-
-    if (others.some((name) => name.toLowerCase() === to.toLowerCase())) {
-        throw new Error(`A model is already named "${to}".`);
-    }
 }
 
 /** Renames first, so what is sent is written over the file under its new name. */
@@ -86,7 +53,7 @@ async function changed(root: string, workspaceId: string, ask: ModelUpdateAsk): 
     const review = toldUses(workspaceId, renamed?.review ?? []);
 
     return {
-        ...(await modelAnswer(root, workspaceId, newName)),
+        ...(await componentAnswer(root, workspaceId, modelNamed(newName))),
         ...(renamed === undefined ? {} : { renamed: renamed.renamed }),
         ...listedUses('review', review, ask.allUses),
     };
@@ -132,12 +99,12 @@ export async function updatedModel(context: McpContext, ask: ModelUpdateAsk): Pr
     const renames = newName !== name;
 
     const written = await inRepoTurns(context.ended, [root], async () => {
-        await assertModelThere(found, name);
-        await assertFreeName(root, workspaceId, name, newName);
+        await assertThere(found, modelNamed(name));
+        await assertFreeName(root, workspaceId, modelNamed(name), newName);
 
         const paths = renames
             ? await componentRenamePlaces(root, workspaceId, modelNamed(name), newName)
-            : pathsOf(root, workspaceId, name);
+            : componentPaths(root, workspaceId, modelNamed(name));
 
         return committedWrite({
             repo: found.repo,
@@ -154,35 +121,4 @@ export async function updatedModel(context: McpContext, ask: ModelUpdateAsk): Pr
     });
 
     return { ...written, ...(await warningsOf(root, workspaceId, ask)) };
-}
-
-/** Deletes a model, used or not, and says where it was called from. */
-export async function deletedModel(context: McpContext, ask: Target): Promise<object> {
-    const found = await findWorkspace(context, ask.workspace);
-    const { root } = found.repo;
-    const workspaceId = found.workspace.id;
-    const { name, expectedHash } = ask;
-
-    return inRepoTurns(context.ended, [root], async () => {
-        await assertModelThere(found, name);
-
-        const folder = folderOfComponent(root, workspaceId, modelNamed(name));
-
-        return committedWrite({
-            repo: found.repo,
-            paths: pathsOf(root, workspaceId, name),
-            change: () => ({ kind: 'delete-model', name }),
-            work: async () => {
-                await asRead(name, () =>
-                    unchangedText(componentFile(root, workspaceId, modelNamed(name)), expectedHash),
-                );
-
-                const uses = await usedBy(root, workspaceId, name);
-
-                await deleteComponent(root, workspaceId, modelNamed(name), folder);
-
-                return { deleted: name, ...listedUses('usedBy', uses, ask.allUses) };
-            },
-        });
-    });
 }

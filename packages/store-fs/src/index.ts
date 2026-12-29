@@ -167,6 +167,7 @@ export {
     modelLevelFile,
     modelPlaces,
 } from './named-model/model-path.js';
+export { addResponseToRequests, type ResponseAdded } from './named-response/add-to-requests.js';
 export { createResponses, type NewResponse } from './named-response/create-response.js';
 export {
     readResponse,

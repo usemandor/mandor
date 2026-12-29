@@ -1,0 +1,75 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { addResponseToRequests } from '../../src/named-response/add-to-requests.js';
+import { modelsWorkspace } from '../named-model/models-workspace.js';
+import { RESPONSES } from './shop-responses.js';
+
+const LIST = [
+    '# written by hand',
+    'kind: request',
+    'name: List orders',
+    'method: GET',
+    'url: /orders',
+    '',
+].join('\n');
+
+const NOTE = 'kind: note\nname: A note\n';
+
+const FILES = {
+    ...RESPONSES,
+    'collections/shop/admin/folder.yaml': 'name: Admin\n',
+    'collections/shop/admin/list.yaml': LIST,
+    'collections/shop/admin/note.yaml': NOTE,
+    'collections/other/collection.yaml': 'name: Other\n',
+    'collections/other/list.yaml': LIST,
+};
+
+let workspace: Awaited<ReturnType<typeof modelsWorkspace>>;
+
+beforeEach(async () => {
+    workspace = await modelsWorkspace(FILES);
+});
+
+afterEach(async () => {
+    await workspace.dispose();
+});
+
+describe('a shared response put on many requests', () => {
+    it('is called by every request of a collection, once each', async () => {
+        const { root, read } = workspace;
+
+        await expect(addResponseToRequests(root, 'w1', 'NotFound', 'shop')).resolves.toEqual({
+            added: 1,
+            had: 2,
+        });
+        expect(await read('collections/shop/admin/list.yaml')).toBe(
+            `${LIST}examples:\n  - $ref: NotFound\n`,
+        );
+        expect(await read('collections/shop/admin/note.yaml')).toBe(NOTE);
+        expect(await read('collections/other/list.yaml')).toBe(LIST);
+    });
+
+    it('keeps the examples a request has, and goes after them', async () => {
+        const { root, read } = workspace;
+
+        await expect(addResponseToRequests(root, 'w1', 'Conflict', 'shop/create')).resolves.toEqual(
+            { added: 1, had: 0 },
+        );
+        expect(await read('collections/shop/create.yaml')).toContain(
+            '  - $ref: Gone\n  - $ref: Conflict\n',
+        );
+    });
+
+    it('reaches only what is under the folder that was named', async () => {
+        const { root } = workspace;
+
+        await expect(addResponseToRequests(root, 'w1', 'NotFound', 'shop/admin')).resolves.toEqual({
+            added: 1,
+            had: 0,
+        });
+        await expect(addResponseToRequests(root, 'w1', 'NotFound', 'nowhere')).resolves.toEqual({
+            added: 0,
+            had: 0,
+        });
+    });
+});

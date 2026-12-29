@@ -6,7 +6,8 @@ description: Lee, crea, renombra y borra por MCP los modelos de un workspace, lo
 <h1>Modelos</h1>
 
 <p class="lead">
-    Cinco herramientas dejan a un agente leer y escribir los modelos de un workspace.
+    Estas herramientas dejan a un agente leer y escribir los modelos y las respuestas compartidas de
+    un workspace.
 </p>
 
 <p>
@@ -169,6 +170,106 @@ description: Lee, crea, renombra y borra por MCP los modelos de un workspace, lo
   "deleted": "Amount",
   "usedByCount": 1,
   "usedBy": [{ "model": "Order", "at": ["/schema"] }],
+  "committed": true
+}</code></pre>
+</figure>
+
+<h2 id="responses">Respuestas compartidas</h2>
+
+<p>
+    Una respuesta que dan muchos requests, como el mismo 401, se escribe una sola vez como respuesta
+    compartida y se guarda con los modelos. Un request la llama como uno de sus ejemplos, y
+    cambiarla los cambia a todos. Mandor Realtime no tiene.
+</p>
+
+<h2 id="get_response">get_response</h2>
+
+<p>Una respuesta compartida, con los requests que la llaman.</p>
+
+<!-- tool:get_response -->
+
+<h3 id="get_response-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>get_response</code></figcaption>
+    <pre><code class="language-json">{"workspace":"Payments","name":"Unauthorized"}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "vygz3kwd638a/_models/Unauthorized.response.yaml",
+  "name": "Unauthorized",
+  "hash": "3c9a1f04b7d2e8a5",
+  "status": "401",
+  "contentType": "application/json",
+  "body": "{\n  \"error\": \"token\"\n}",
+  "usedByCount": 1,
+  "usedBy": [
+    {
+      "id": "vygz3kwd638a/kkr115sdk5kr/1vdnzt933q6h",
+      "name": "Create order",
+      "at": ["examples/Unauthorized"]
+    }
+  ]
+}</code></pre>
+</figure>
+
+<h2 id="save_response">save_response</h2>
+
+<p>
+    Crea una respuesta compartida o cambia una. Con <code>addTo</code> todos los requests de una
+    colección o carpeta la llaman en el mismo commit. <code>newName</code> la renombra en cada
+    request que la llama.
+</p>
+
+<!-- tool:save_response -->
+
+<h3 id="save_response-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>save_response</code></figcaption>
+    <pre><code class="language-json">{
+  "workspace": "Payments",
+  "name": "Unauthorized",
+  "status": "401",
+  "body": "{\"error\":\"token\"}",
+  "addTo": "vygz3kwd638a/kkr115sdk5kr"
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "id": "vygz3kwd638a/_models/Unauthorized.response.yaml",
+  "name": "Unauthorized",
+  "hash": "3c9a1f04b7d2e8a5",
+  "added": 12,
+  "had": 0,
+  "committed": true
+}</code></pre>
+</figure>
+
+<h2 id="delete_response">delete_response</h2>
+
+<p>
+    Quita una respuesta compartida, se use o no. Los requests que la llamaban conservan la llamada,
+    y se avisa de que falta.
+</p>
+
+<!-- tool:delete_response -->
+
+<h3 id="delete_response-example">Ejemplo</h3>
+
+<figure class="example">
+    <figcaption><code>delete_response</code></figcaption>
+    <pre><code class="language-json">{
+  "workspace": "Payments",
+  "name": "Unauthorized",
+  "expectedHash": "3c9a1f04b7d2e8a5"
+}</code></pre>
+    <pre class="output"><code class="language-json">{
+  "deleted": "Unauthorized",
+  "usedByCount": 1,
+  "usedBy": [
+    {
+      "id": "vygz3kwd638a/kkr115sdk5kr/1vdnzt933q6h",
+      "name": "Create order",
+      "at": ["examples/Unauthorized"]
+    }
+  ],
   "committed": true
 }</code></pre>
 </figure>
