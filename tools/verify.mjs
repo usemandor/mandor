@@ -5,10 +5,11 @@ import { fileURLToPath } from 'node:url';
 
 /**
  * The blocks of the gate in stages, and each stage in lanes: the lanes of a stage run beside each
- * other, the blocks of a lane one after another. The lint takes longer than every other check put
- * together, so it has a lane of its own and costs the run no more than itself. The tests and the
- * build take every core, so they are a lane alone: beside something else, a test that reads time
- * would read the other's.
+ * other, the blocks of a lane one after another. The lint takes longer than the short checks put
+ * together, so it has a lane of its own and they cost the run nothing. The types come after: they
+ * hold a compiler per core, and beside the lint the two would outgrow the memory. The tests and
+ * the build take every core, so they are a lane alone: beside something else, a test that reads
+ * time would read the other's.
  */
 const CHECKS = [
     [['lint']],
@@ -23,14 +24,14 @@ const CHECKS = [
         ['depcruise'],
         ['unused'],
         ['duplicates'],
-        ['typecheck'],
     ],
 ];
+const TYPES = [[['typecheck']]];
 const TESTS = [[['test:unit'], ['test:coverage']]];
 const BUILD = [[['build']]];
 const SCOPES = {
-    all: [CHECKS, TESTS, BUILD],
-    checks: [CHECKS],
+    all: [CHECKS, TYPES, TESTS, BUILD],
+    checks: [CHECKS, TYPES],
     tests: [TESTS],
     build: [BUILD],
     'tests-build': [TESTS, BUILD],

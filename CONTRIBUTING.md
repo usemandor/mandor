@@ -58,9 +58,9 @@ tree, uncommitted changes included.
   is a new revision, and a test compares each of its files with its `SHA256SUMS`, whose own sha256
   the test pins. Its examples
   stay the ones it went out with; only an open revision follows the conformance sample.
-- `verify` = lint beside the other checks (format → generated sources up to date → design →
-  guards → plans → dependency boundaries → unused code and dependencies → duplicated code →
-  types), then tests → coverage → build, each alone.
+- `verify` = lint beside the short checks (format → generated sources up to date → design →
+  guards → plans → dependency boundaries → unused code and dependencies → duplicated code),
+  then types → tests → coverage → build, each alone.
   A step that fails does not stop the rest: the last line names every one there is to fix, so fix
   them together and run again only the tests they can affect.
   Tests run DOM and runtime integration projects without coverage, then the pure packages' own

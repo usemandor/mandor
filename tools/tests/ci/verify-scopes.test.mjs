@@ -76,18 +76,18 @@ describe('the two complete halves of verification', () => {
 
     it('partitions the whole gate at the typecheck boundary', () => {
         const npm = join(root, 'npm cli.mjs');
-        const [checks] = verificationStages('checks', npm);
+        const checks = verificationStages('checks', npm);
         const testsBuild = verificationStages('tests-build', npm);
 
-        expect([checks, ...testsBuild]).toEqual(verificationStages('all', npm));
+        expect([...checks, ...testsBuild]).toEqual(verificationStages('all', npm));
         // The hosted runs make the build apart from the tests, and `tests-build` is the two in a row.
         expect([...verificationStages('tests', npm), ...verificationStages('build', npm)]).toEqual(
             testsBuild,
         );
         expect(namesOf('tests')).toEqual([[['test:unit', 'test:coverage']]]);
         expect(namesOf('build')).toEqual([[['build']]]);
-        expect(checks.flat().every((each) => each.args[0] === npm)).toBe(true);
-        expect(checks.flat().find((each) => each.name === 'tokens')?.args).toEqual([
+        expect(checks.flat(2).every((each) => each.args[0] === npm)).toBe(true);
+        expect(checks.flat(2).find((each) => each.name === 'tokens')?.args).toEqual([
             npm,
             'run',
             'tokens',
@@ -96,8 +96,8 @@ describe('the two complete halves of verification', () => {
         ]);
     });
 
-    /** The lint takes longer than the rest together; beside it, the others cost the run nothing. */
-    it('checks the lint in a lane of its own, beside every other check', () => {
+    /** Beside the lint the short checks cost nothing; the compilers would take its memory. */
+    it('checks the lint beside the short checks, and the types after both', () => {
         expect(namesOf('checks')).toEqual([
             [
                 ['lint'],
@@ -112,9 +112,9 @@ describe('the two complete halves of verification', () => {
                     'depcruise',
                     'unused',
                     'duplicates',
-                    'typecheck',
                 ],
             ],
+            [['typecheck']],
         ]);
     });
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { poolSize, runPool, valuesOf } from '../../workspace/worker-pool.mjs';
+import { poolSize, runPool, runWithin, valuesOf } from '../../workspace/worker-pool.mjs';
 
 /** A job the test ends when it says so, and that says when it began. */
 function gatedJobs(count, running) {
@@ -87,6 +87,61 @@ describe('the pool of asynchronous jobs (runPool)', () => {
 
     it.each([0, -1, 1.5, Number.NaN])('refuses a pool of size %s', async (size) => {
         await expect(runPool([() => 1], size)).rejects.toThrow(RangeError);
+    });
+});
+
+describe('jobs of different sizes within the memory (runWithin)', () => {
+    /** Each job notes what runs beside it as it starts, then yields so the others can start. */
+    function sized(sizes, started) {
+        const now = new Set();
+
+        return sizes.map((bytes, index) => ({
+            bytes,
+            run: async () => {
+                now.add(index);
+                started.push([...now].toSorted((a, b) => a - b));
+                await Promise.resolve();
+                now.delete(index);
+
+                return index;
+            },
+        }));
+    }
+
+    it('starts the biggest first and beside it only what the memory left holds', async () => {
+        const started = [];
+        const results = await runWithin(sized([1, 3, 1, 3], started), { size: 4, budget: 4 });
+
+        expect(valuesOf(results)).toEqual([0, 1, 2, 3]);
+        expect(started.slice(0, 2)).toEqual([[1], [0, 1]]);
+        expect(Math.max(...started.map((beside) => beside.length))).toBe(2);
+    });
+
+    it('runs no more at once than the size, however small they are', async () => {
+        const started = [];
+
+        await runWithin(sized([1, 1, 1, 1, 1], started), { size: 2, budget: 100 });
+
+        expect(Math.max(...started.map((beside) => beside.length))).toBe(2);
+    });
+
+    it('gives a job bigger than the memory its turn, alone', async () => {
+        const started = [];
+        const results = await runWithin(sized([9, 1], started), { size: 2, budget: 4 });
+
+        expect(valuesOf(results)).toEqual([0, 1]);
+        expect(started).toEqual([[0], [1]]);
+    });
+
+    it('keeps the others going when one fails, and refuses a size there is no pool of', async () => {
+        const jobs = [
+            { bytes: 1, run: () => Promise.reject(new Error('broken')) },
+            { bytes: 1, run: () => 'kept' },
+        ];
+        const results = await runWithin(jobs, { size: 1, budget: 1 });
+
+        expect(results.map((result) => result.status)).toEqual(['rejected', 'fulfilled']);
+        await expect(runWithin([], { size: 0, budget: 1 })).rejects.toThrow(RangeError);
     });
 });
 
