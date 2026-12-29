@@ -35,4 +35,9 @@ describe('an example beside its schema', () => {
         expect(callsModel('{"$ref":"Order"}', 'Line', MODELS)).toBe(true);
         expect(callsModel('{"$ref":"Line"}', 'Order', MODELS)).toBe(false);
     });
+
+    it('counts a call to a model nobody has, which leads no further', () => {
+        expect(callsModel('{"$ref":"Gone"}', 'Gone', MODELS)).toBe(true);
+        expect(callsModel('{"$ref":"Gone"}', 'Line', MODELS)).toBe(false);
+    });
 });

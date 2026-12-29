@@ -2,7 +2,11 @@ import { httpSendOf, SNIPPET_TARGETS } from '@mandor/schema';
 import { writeGlobals } from '@mandor/store-fs';
 import { describe, expect, it } from 'vitest';
 
-import { leftUnfilled, standInOf } from '../../src/codegen/short-secret-stand-ins.js';
+import {
+    hiddenStandIns,
+    leftUnfilled,
+    standInOf,
+} from '../../src/codegen/short-secret-stand-ins.js';
 import { resolvedRequestOf } from '../../src/request/resolve-request.js';
 import { sessionSecrets } from '../../src/secret/session-secrets.js';
 import {
@@ -186,6 +190,15 @@ describe('what stands for a secret while its code is written', () => {
         expect(standInOf(PIN)).toMatch(/^[a-z0-9]{16,}$/u);
         expect(leftUnfilled('long-enough')).toBe('long-enough');
         expect(leftUnfilled(PIN)).toBeUndefined();
+    });
+
+    it('hides from a text only what it stood in, and not a value it left as it was', () => {
+        const { stand, hide } = hiddenStandIns();
+        const long = stand('long-enough') ?? '';
+        const short = stand(PIN) ?? '';
+
+        expect(long).toBe('long-enough');
+        expect(hide(`${long} ${short}`)).toBe('long-enough [redacted]');
     });
 
     it('stands for digits with a number a port can be', () => {
