@@ -104,6 +104,16 @@ function missingValue(text: string, offset: number, name: string): WrittenRefere
     return isData(path) ? undefined : quoting(text, at, `{ "$ref": ${JSON.stringify(name)} }`);
 }
 
+/** Where the value at `path` ends: the edit that wrote it leaves it there to be found. */
+function endOfValue(text: string, path: JSONPath): number {
+    const found = [parseTree(text)]
+        .filter((tree) => tree !== undefined)
+        .map((tree) => findNodeAtLocation(tree, path))
+        .filter((node) => node !== undefined);
+
+    return found.reduce((_, { offset, length }) => offset + length, 0);
+}
+
 /** The reference written into an object or a list that is already there. */
 function inside(text: string, root: Node, offset: number, name: string): WrittenReference {
     if (root.type === 'array') {
@@ -113,12 +123,10 @@ function inside(text: string, root: Node, offset: number, name: string): Written
     }
 
     const inner = findNodeAtOffset(root, offset) ?? root;
-    const path = refPathIn(objectAt(root, inner, offset), name);
+    const path = refPathIn(objectAt(inner, offset), name);
     const next = applyEdits(text, modify(text, path, name, WRITING));
-    const tree = parseTree(next);
-    const value = tree === undefined ? undefined : findNodeAtLocation(tree, path);
 
-    return { text: next, caret: value === undefined ? offset : value.offset + value.length };
+    return { text: next, caret: endOfValue(next, path) };
 }
 
 /**

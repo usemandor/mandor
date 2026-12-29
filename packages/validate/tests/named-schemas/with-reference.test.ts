@@ -71,6 +71,17 @@ describe('writing a reference into a schema', () => {
         expect(written('{"const": fal|se}')).toEqual({ $ref: 'Money', const: false });
     });
 
+    it('writes into the schema around when a value that is data is missing', () => {
+        const { text } = withReferenceAt('{"default": }', 12, 'Money');
+
+        expect(text).toContain('"$ref": "Money"');
+        expect(text).toMatch(/"default":\s*\}/u);
+    });
+
+    it('takes a lone boolean for the schema from outside it too', () => {
+        expect(withReferenceAt('  true\n', 0, 'Money').text).toBe('  { "$ref": "Money" }\n');
+    });
+
     it('writes a name where a discriminator maps to one, and nothing else into it', () => {
         expect(written('{"discriminator": {"mapping": {"a": |}}}')).toEqual({
             discriminator: { mapping: { a: 'Money' } },

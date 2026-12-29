@@ -42,12 +42,13 @@ function endAskedOnce(kinds: readonly Piece[], at: number): number {
 export function leadingLookaheads(pattern: string): Leading {
     const pieces = [...pattern.matchAll(PIECES)];
     const kinds = pieces.map(([piece]) => kindOf(piece));
+    const starts = pieces.map(({ index }) => index);
     const inside: string[] = [];
     let at = 1;
     let end = pattern.startsWith('^') ? endAskedOnce(kinds, at) : -1;
 
     while (end !== -1 && inside.length < MOST) {
-        inside.push(pattern.slice((pieces[at]?.index ?? 0) + '(?='.length, pieces[end]?.index));
+        inside.push(pattern.slice(starts[at], starts[end]).slice('(?='.length));
         at = end + 1;
         end = endAskedOnce(kinds, at);
     }
@@ -56,5 +57,5 @@ export function leadingLookaheads(pattern: string): Leading {
         return { inside, rest: pattern };
     }
 
-    return { inside, rest: `^${pattern.slice(pieces[at]?.index ?? pattern.length)}` };
+    return { inside, rest: `^${pattern.slice(starts[at] ?? pattern.length)}` };
 }

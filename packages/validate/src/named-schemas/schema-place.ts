@@ -65,16 +65,12 @@ function takes(node: Node, offset: number): boolean {
     return node.type === 'object' && node.offset !== offset && !isData(getNodePath(node));
 }
 
-/** The schema object an offset stands inside, the innermost; the whole document from outside. */
-export function objectAt(root: Node, inner: Node, offset: number): Node {
+/** The schema object an offset stands inside, the innermost; the outermost when none takes it. */
+export function objectAt(inner: Node, offset: number): Node {
     let node = inner;
 
     while (node.parent !== undefined && !takes(node, offset)) {
         node = node.parent;
-    }
-
-    if (node.type !== 'object') {
-        return root;
     }
 
     return node;
