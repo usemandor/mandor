@@ -28,6 +28,7 @@ export type ExportFlow = {
     load: (collection?: string) => Promise<void>;
     /** The models the document would call and the workspace does not have. */
     missing: readonly AbsentModel[];
+    missingResponses: readonly AbsentModel[];
     reading: boolean;
     /** Whether each `{{name}}` leaves as its value instead of as it is written. */
     resolve: boolean;
@@ -113,6 +114,7 @@ export function useExportFlow(
             });
         },
         missing: outline.shown?.missing ?? NONE_MISSING,
+        missingResponses: outline.shown?.missingResponses ?? NONE_MISSING,
         reading: outline.reading,
         resolve,
         save: start.start,

@@ -1,5 +1,6 @@
 import {
     missingModelsOf,
+    missingResponsesOf,
     type AbsentModel,
     workspaceOutline,
     type InteropFormat,
@@ -27,6 +28,8 @@ export type ExportReport = {
     partly: LeftOut[];
     /** The calls to models nobody has: the document points at them. Absent when there are none. */
     missingModels?: Missing[];
+    /** The shared responses nobody has, with no example where called. Absent when there are none. */
+    missingResponses?: Missing[];
 };
 
 type Placed = { node: OutlineNode; name: string; inCollection: boolean };
@@ -55,7 +58,11 @@ function byReason(entries: readonly { why: string; name: string }[]): LeftOut[] 
 }
 
 function missing({ name, callers }: AbsentModel): Missing {
-    const all = callers.map(({ path, model }) => `${model ? 'model ' : ''}${path.join('/')}`);
+    const all = callers.map(({ path, model, response }) => {
+        const kind = [model && 'model ', response && 'response '].find(Boolean) ?? '';
+
+        return `${kind}${path.join('/')}`;
+    });
     const calledBy = all.slice(0, NAMES_PER_REASON);
     const more = all.length - calledBy.length;
 
@@ -71,6 +78,7 @@ export function exportReport(data: WorkspaceData, format: InteropFormat): Export
     const outline = workspaceOutline(data, format.unwritten, format.unkept);
     const placed = placedNodes(outline);
     const missingModels = missingModelsOf(data, format.unkept, outline).map(missing);
+    const missingResponses = missingResponsesOf(data, outline).map(missing);
     const barred = placed.flatMap(({ node, name }) =>
         node.reason === undefined || node.reason === '' ? [] : [{ why: node.reason, name }],
     );
@@ -83,5 +91,6 @@ export function exportReport(data: WorkspaceData, format: InteropFormat): Export
         notWritten: byReason(barred),
         partly: byReason(partly),
         ...(missingModels.length === 0 ? {} : { missingModels }),
+        ...(missingResponses.length === 0 ? {} : { missingResponses }),
     };
 }

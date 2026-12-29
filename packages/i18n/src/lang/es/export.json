@@ -86,7 +86,9 @@
     },
     "missingModels_one": "El modelo {{names}} no existe; el archivo sale igual y lo cita.",
     "missingModels_other": "Estos modelos no existen; el archivo sale igual y los cita: {{names}}.",
-    "missingModelsMore": "{{count, number}} más",
+    "missingMore": "{{count, number}} más",
+    "missingResponses_one": "La respuesta {{names}} no existe; donde se usa no hay ejemplo.",
+    "missingResponses_other": "Estas respuestas no existen; donde se usan no hay ejemplo: {{names}}.",
     "run": {
         "count": "{{done, number}} de {{total, number}}",
         "discard": "Descartar",

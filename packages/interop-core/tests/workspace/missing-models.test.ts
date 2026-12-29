@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { missingModelsOf } from '../../src/workspace/missing-models.js';
+import { missingModelsOf, missingResponsesOf } from '../../src/workspace/missing-models.js';
 import type { WorkspaceData, WorkspaceModel } from '../../src/workspace/workspace-data.js';
 import { workspaceOutline } from '../../src/workspace/workspace-outline.js';
 
@@ -74,5 +74,52 @@ describe('the models a document would point at and not have', () => {
         expect(names).not.toContain('Gone');
         expect(names).toContain('Alfa');
         expect(missingIn(workspace(), { ...UNKEPT, namesModels: false })).toEqual([]);
+    });
+});
+
+function calling(name: string, ...names: string[]) {
+    const examples = names.map((each) => ({ $ref: each }));
+
+    return { kind: 'request', name, tags: [], body: { method: 'POST', examples } };
+}
+
+describe('the shared responses a document would call and not have', () => {
+    const data: WorkspaceData = {
+        ...workspace(),
+        responses: [
+            { name: 'Failure', status: '500', contentType: '', body: '', schema: ref('Lost') },
+        ],
+        collections: [
+            {
+                name: 'Orders',
+                settings: SETTINGS,
+                folders: [],
+                items: [calling('create', 'Failure', 'Gone'), calling('list', 'Gone')],
+            },
+        ],
+    };
+
+    it('names each with the requests that call it, and asks nothing of one that is there', () => {
+        const outline = workspaceOutline(data, {}, UNKEPT);
+
+        expect(missingResponsesOf(data, outline)).toEqual([
+            {
+                name: 'Gone',
+                callers: [{ path: ['Orders', 'create'] }, { path: ['Orders', 'list'] }],
+            },
+        ]);
+    });
+
+    it('takes no call to a shared response for a call to a model', () => {
+        const names = missingIn(data).map(({ name }) => name);
+
+        expect(names).not.toContain('Failure');
+        expect(names).not.toContain('Gone');
+    });
+
+    it('tells a shared response apart among those that call a model', () => {
+        expect(missingIn(data)).toEqual([
+            { name: 'Lost', callers: [{ path: ['Failure'], response: true }] },
+        ]);
     });
 });

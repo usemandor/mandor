@@ -1,4 +1,5 @@
 import {
+    answeredExamples,
     type AuthConfig,
     type CollectionItem,
     type ConcreteAuth,
@@ -90,7 +91,7 @@ export function operationOfRequest(
             tags: onceEach([...(folder === null ? [] : [folder.name]), ...item.tags]),
             parameters: parametersOf(request, pathVariables),
             requestBody: requestBodyOf(request),
-            responses: request.examples.map((example) => ({
+            responses: answeredExamples(request.examples).map((example) => ({
                 name: example.name,
                 status: example.status,
                 contentType: example.contentType,

@@ -13,6 +13,7 @@ import {
     queryValueOf,
     type RequestLine,
     inheritedHeaders,
+    answeredExamples,
     parseHttpSend,
     type RequestExample,
     type ResponseCookie,
@@ -114,7 +115,7 @@ function cookieDocumentOf({
 }
 
 function examplesOf(request: HttpSend, chain: readonly WorkspaceFolderNode[]): FormatDocument[] {
-    return request.examples.map((example) => {
+    return answeredExamples(request.examples).map((example) => {
         const code = Number.parseInt(example.status, 10);
         const cookies = example.cookies ?? [];
 

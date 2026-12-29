@@ -169,10 +169,16 @@ export {
     type WorkspaceFolderNode,
     type WorkspaceFolderSettings,
     type WorkspaceModel,
+    type WorkspaceResponse,
 } from './workspace/workspace-data.js';
 export { mapSchemaTexts, schemaTextsIn } from './workspace/schema-texts.js';
 export { modelsCalledBy, withReachedModels } from './workspace/workspace-models.js';
-export { missingModelsOf, type AbsentModel, type ModelCaller } from './workspace/missing-models.js';
+export {
+    missingModelsOf,
+    missingResponsesOf,
+    type AbsentModel,
+    type ModelCaller,
+} from './workspace/missing-models.js';
 export { interopDocumentSchema } from './ir/interop-document-schema.js';
 export { interopHttpOperationSchema } from './ir/interop-http-schema.js';
 

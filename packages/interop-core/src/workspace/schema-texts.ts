@@ -69,15 +69,37 @@ export function schemaTextsIn(value: unknown): string[] {
     return found;
 }
 
+type Refer = (value: unknown, map: MapText) => unknown;
+
+/** What an entry of `examples` says as it is: its call to a shared response names no model. */
+const AS_WRITTEN: ReadonlySet<string> = new Set(['$ref']);
+
+/** An entry of `examples`, whose own call stays. */
+function answering(entry: unknown, map: MapText): unknown {
+    return isRecord(entry)
+        ? changed(entry, (key, each) => (AS_WRITTEN.has(key) ? each : referring(each, map)))
+        : referring(entry, map);
+}
+
+/** What a key holds that is not read as any other: a call, and the examples of a request. */
+const REFERRING_KEYS: ReadonlyMap<string, Refer> = new Map<string, Refer>([
+    ['$ref', (value, map) => (typeof value === 'string' ? map(value) : referring(value, map))],
+    [
+        'examples',
+        (value, map) =>
+            Array.isArray(value)
+                ? listed(value, (entry) => answering(entry, map))
+                : referring(value, map),
+    ],
+]);
+
 function referring(value: unknown, map: MapText): unknown {
     if (Array.isArray(value)) {
         return listed(value, (each) => referring(each, map));
     }
 
     return isRecord(value)
-        ? changed(value, (key, each) =>
-              key === '$ref' && typeof each === 'string' ? map(each) : referring(each, map),
-          )
+        ? changed(value, (key, each) => (REFERRING_KEYS.get(key) ?? referring)(each, map))
         : value;
 }
 
