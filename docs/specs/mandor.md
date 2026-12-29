@@ -1549,9 +1549,9 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
   código de un documento: el fondo es el del panel y el resto del editor es de Mandor. En alto
   contraste el editor usa el suyo y no se ofrece elegir. Es un ajuste de la app: no viaja con el
   workspace.
-- Configuración igual en las dos apps: General (interfaz: idioma, fuente de la aplicación,
+- Configuración igual en las dos apps: General (Aplicación: idioma, fuente de la aplicación,
   preguntar antes de cerrar sin guardar, abrir siempre en pestaña nueva, pestañas cerradas que se
-  recuerdan y posición de los avisos; editor: fuente del editor, tamaño, sangría,
+  recuerdan y posición de los avisos; Editores de código: fuente del editor, tamaño, sangría,
   cierre de llaves, ajuste de línea y lado de la barra de botones), Temas,
   lo propio de cada app (defaults y retención), Límites (los de importar, los de bodies y mensajes y
   los de schemas y búsqueda), Scripts, Proxy, Certificados, Actualizaciones, Atajos y Acerca de.
