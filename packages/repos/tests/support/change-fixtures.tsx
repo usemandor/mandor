@@ -17,6 +17,8 @@ export function titleOf(overrides: Partial<ChangeTitle> = {}): ChangeTitle {
         name: 'Get users',
         from: '',
         count: 1,
+        also: null,
+        more: 0,
         ...overrides,
     };
 }

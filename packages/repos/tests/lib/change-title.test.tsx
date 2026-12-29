@@ -44,6 +44,30 @@ describe('the title of a change (changeTitleOf)', () => {
         expect(title).toContain('3');
     });
 
+    it('counts each kind it wrote, the two that weigh most and how many more', () => {
+        const folders = {
+            verb: 'create',
+            what: 'folder',
+            name: '',
+            count: 2,
+            also: { what: 'request', count: 17 },
+        } as const;
+
+        expect(changeTitleOf(messages, titleOf(folders), 'Team')).toBe(
+            'Create 2 folders and 17 requests',
+        );
+        expect(changeTitleOf(messages, titleOf({ ...folders, count: 1, more: 3 }), 'Team')).toBe(
+            'Create 1 folder, 17 requests and 3 more',
+        );
+        expect(
+            changeTitleOf(
+                messages,
+                titleOf({ ...folders, also: { what: 'globals', count: 1 } }),
+                'Team',
+            ),
+        ).toBe('Create 2 folders and globals');
+    });
+
     it('names the origin that was emptied and both names of a rename', () => {
         expect(changeTitleOf(messages, titleOf({ verb: 'empty' }), 'Team')).toContain('Team');
         expect(
