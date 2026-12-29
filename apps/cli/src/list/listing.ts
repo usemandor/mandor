@@ -17,7 +17,7 @@ export type ListedNode = {
     children?: ListedNode[];
 };
 
-/** A workspace as `ls` gives it, with the app it belongs to, its collections and its models. */
+/** A workspace as `ls` gives it, with the app it belongs to, its collections and its components. */
 export type ListedWorkspace = {
     id: string;
     name: string;
@@ -25,6 +25,8 @@ export type ListedWorkspace = {
     collections: ListedNode[];
     /** The names a `$ref` calls them by; absent when it has none. */
     models?: string[];
+    /** The names of its shared responses; absent when it has none. */
+    responses?: string[];
 };
 
 /** The workspaces of one origin, of both apps. */
@@ -46,7 +48,12 @@ function listedNode(workspaceId: string, node: CollectionNode): ListedNode {
     };
 }
 
-function listedWorkspace({ found, places, models = [] }: AddressTarget): ListedWorkspace {
+function listedWorkspace({
+    found,
+    places,
+    models = [],
+    responses = [],
+}: AddressTarget): ListedWorkspace {
     const { id, name, kind } = found.workspace;
 
     return {
@@ -55,6 +62,7 @@ function listedWorkspace({ found, places, models = [] }: AddressTarget): ListedW
         app: APP_OF_KIND[kind],
         collections: places.flatMap((place) => place.nodes).map((node) => listedNode(id, node)),
         ...(models.length === 0 ? {} : { models }),
+        ...(responses.length === 0 ? {} : { responses }),
     };
 }
 

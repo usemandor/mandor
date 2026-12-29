@@ -1,4 +1,4 @@
-import { createModel } from '@mandor/store-fs';
+import { createModel, createResponses } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { CliIo } from '../../../src/cli/cli-io.js';
@@ -37,7 +37,7 @@ describe('mandor ls', () => {
         );
     });
 
-    /** with-models and model-names: a workspace listed whole names its models. */
+    /** with-components and model-names: a workspace listed whole names its models. */
     it('lists the models of a workspace, and none under an address within it', async () => {
         await createModel(fixture.root, WORKSPACE, { name: 'Order', schema: '{}', folder: '' });
         await createModel(fixture.root, WORKSPACE, { name: 'Line', schema: '{}', folder: '' });
@@ -49,6 +49,30 @@ describe('mandor ls', () => {
         await expect(runMandor(narrowed.io)).resolves.toBe(0);
         expect(whole.out.text()).toContain('└─ Models\n      ├─ Order\n      └─ Line\n');
         expect(narrowed.out.text()).not.toContain('models');
+    });
+
+    it('lists the shared responses after the models, and says none when there are none', async () => {
+        const without = list(['Payments']);
+
+        await expect(runMandor(without.io)).resolves.toBe(0);
+        expect(without.out.text()).not.toContain('Shared responses');
+
+        await createResponses(fixture.root, WORKSPACE, [
+            { name: 'NotAllowed', status: '403', contentType: '', body: '' },
+        ]);
+
+        const whole = list(['Payments']);
+        const narrowed = list(['Payments/Orders', '--json']);
+        const json = list(['Payments', '--json']);
+
+        await expect(runMandor(whole.io)).resolves.toBe(0);
+        await expect(runMandor(narrowed.io)).resolves.toBe(0);
+        await expect(runMandor(json.io)).resolves.toBe(0);
+        expect(whole.out.text()).toContain('└─ Shared responses\n      └─ NotAllowed\n');
+        expect(narrowed.out.text()).not.toContain('responses');
+        expect(JSON.parse(json.out.text())).toMatchObject({
+            origins: [{ workspaces: [{ responses: ['NotAllowed'] }] }],
+        });
     });
 
     it('lists as JSON with --json', async () => {

@@ -8,8 +8,9 @@ export type AddressTarget = {
     found: FoundWorkspace;
     places: Placed[];
     warnings: LoadWarning[];
-    /** The names of its models, when whoever lists the workspace whole tells them too. */
+    /** The names of its models and shared responses, when whoever lists it whole tells them too. */
     models?: string[];
+    responses?: string[];
 };
 
 /** Reads the tree of every workspace the address holds and finds its places in each one. */
