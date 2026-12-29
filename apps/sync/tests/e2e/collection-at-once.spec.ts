@@ -23,7 +23,7 @@ async function expectAll(page: Page): Promise<void> {
     await expect(page.getByRole('treeitem')).toHaveText(['pedidos', 'New collection', ...BORN]);
 }
 
-test('collections asked for one after another each get their own name, and stay', async () => {
+test('collections asked for one after another each get their own name, and stay @sistema', async () => {
     const { defaultRepoRoot, root, userDataDir } = await makeSandbox();
     let running: ElectronApplication | undefined;
 

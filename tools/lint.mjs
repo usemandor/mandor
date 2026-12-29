@@ -8,9 +8,9 @@
  * sources it imports, and hands the memory back when it ends, so the peak follows the largest
  * workspace instead of the size of the tree.
  *
- * Several processes run at once, as many as the cores allow and as the memory holds: each one
- * can grow to the heap of `workspace/lint-heap.mjs`. What each said is printed whole and in order once
- * all have ended, so the output of two never mixes.
+ * Several processes run at once, as many as the cores allow and as the memory holds what each was
+ * measured to grow to; the heap of `workspace/lint-heap.mjs` is only their ceiling. What each said
+ * is printed whole and in order once all have ended, so the output of two never mixes.
  *
  * Every workspace is linted even after one fails, so a run reports every problem it finds; the
  * exit code says whether any did. Arguments after `--` reach every run (`npm run lint -- --fix`).
@@ -18,12 +18,12 @@
 
 import { execFile } from 'node:child_process';
 import { globSync } from 'node:fs';
-import { availableParallelism, totalmem } from 'node:os';
+import { availableParallelism } from 'node:os';
 import { dirname } from 'node:path';
 import { promisify } from 'node:util';
 
-import { LINT_HEAP_BYTES, LINT_NODE_FLAGS } from './workspace/lint-heap.mjs';
-import { poolSize, runPool, valuesOf } from './workspace/worker-pool.mjs';
+import { LINT_NODE_FLAGS } from './workspace/lint-heap.mjs';
+import { runWithin, usableMemory, valuesOf } from './workspace/worker-pool.mjs';
 
 const run = promisify(execFile);
 
@@ -38,11 +38,24 @@ const rest = ['.', '--ignore-pattern', 'packages/**', '--ignore-pattern', 'apps/
 const targets = [...workspaces.map((workspace) => [workspace]), rest];
 const extra = process.argv.slice(2);
 
-/** The memory the process may use: the machine's, or the container's when one limits it (0 if none). */
-const memory = Math.min(totalmem(), process.constrainedMemory() || Infinity);
+const memory = usableMemory();
 
-/** As many runs as cores, and no more than the memory holds a heap for. */
-const size = poolSize({ cores: availableParallelism(), memory, each: LINT_HEAP_BYTES });
+const GIB = 1024 ** 3;
+
+/** Left for what runs beside the lint: the other checks of `verify`, and the system. */
+const SPARE_BYTES = GIB;
+
+/** What a run was measured to grow to, with room over it, where it is more than the usual. */
+const RUN_BYTES = {
+    'apps/async': 3 * GIB,
+    'apps/cli': 2.25 * GIB,
+    'apps/sync': 3 * GIB,
+    'packages/host': 2.25 * GIB,
+};
+const USUAL_BYTES = 1.5 * GIB;
+
+/** As many runs as cores, within the memory. */
+const limits = { size: availableParallelism(), budget: memory - SPARE_BYTES };
 
 /** @returns {Promise<{ name: string, ok: boolean, output: string, seconds: number }>} what one run said */
 async function lint(target) {
@@ -69,9 +82,12 @@ async function lint(target) {
 }
 
 const runs = valuesOf(
-    await runPool(
-        targets.map((target) => () => lint(target)),
-        size,
+    await runWithin(
+        targets.map((target) => ({
+            bytes: RUN_BYTES[target[0]] ?? USUAL_BYTES,
+            run: () => lint(target),
+        })),
+        limits,
     ),
 );
 
@@ -91,6 +107,6 @@ if (failed.length > 0) {
 const slowest = runs.reduce((most, result) => (result.seconds > most.seconds ? result : most));
 
 console.log(
-    `lint: ${String(targets.length)} runs, ${String(size)} at a time, no problem; ` +
+    `lint: ${String(targets.length)} runs, no problem; ` +
         `the slowest, ${slowest.name}, took ${slowest.seconds.toFixed(0)} s.`,
 );

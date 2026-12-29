@@ -1,12 +1,12 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-import { initRepo } from '@mandor/git';
 import { createWorkspace, deleteWorkspace, writeDefaultEnvironment } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { runMandor } from '../../../src/cli/run-mandor.js';
-import { type CliFixture, startCliFixture } from '../support/cli-fixture.js';
+import type { CliFixture } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { REALTIME_SAMPLE } from '../support/realtime-sample.js';
 import { testIo } from '../support/test-io.js';
 
@@ -40,9 +40,10 @@ async function exported(name: string, flags: readonly string[]): Promise<unknown
     return JSON.parse(await readFile(file, 'utf8'));
 }
 
+const committed = committedFixtures('realtime');
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
-    await initRepo(fixture.realtimeRoot);
+    fixture = await committed();
     await seed();
 });
 

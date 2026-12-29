@@ -5,21 +5,21 @@ import { access, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 
-import { initRepo } from '@mandor/git';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { EXIT_CODE } from '../../../src/cli/exit-code.js';
-import { type CliFixture, seedOrders, startCliFixture, WORKSPACE } from '../support/cli-fixture.js';
+import { type CliFixture, seedOrders, WORKSPACE } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { lastCommit } from '../support/mcp-session.js';
 import { captured } from '../support/test-io.js';
 import { runTool, type ToolRun } from '../support/tool-run.js';
 
 let fixture: CliFixture;
 
+const committed = committedFixtures('request', seedOrders);
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
-    await seedOrders(fixture);
-    await initRepo(fixture.root);
+    fixture = await committed();
 });
 
 afterEach(async () => {

@@ -73,6 +73,9 @@ async function createConnectionOf(
     const urlField = page.getByRole('textbox', { name: 'Connection URL' });
 
     await expect(urlField).toBeFocused();
+    // The file first: a rename made while the connection is still being written is undone on
+    // screen by the list the window reads back once it is.
+    await expectNewConnectionOnDisk(repoRoot);
     await page
         .getByRole('option', { name: /New connection/, selected: true })
         .getByRole('button', { name: 'Connection actions' })
@@ -102,6 +105,19 @@ export async function defaultWorkspaceDir(repoRoot: string): Promise<string> {
         await workspaceNamed(diskTree(repoRoot), DEFAULT_WORKSPACE),
         'the workspace of the first run',
     );
+}
+
+/** The connection is written, still under the name it is born with. */
+async function expectNewConnectionOnDisk(repoRoot: string): Promise<void> {
+    const tree = diskTree(repoRoot);
+
+    await expect
+        .poll(async () => {
+            const workspace = await defaultWorkspaceDir(repoRoot).catch(() => '');
+
+            return entityNamed(tree, `${workspace}/connections`, 'New connection');
+        })
+        .not.toBeNull();
 }
 
 /** The change is on disk when the connection of that name carries the url as well. */

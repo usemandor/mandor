@@ -134,7 +134,7 @@ test.afterAll(async () => {
     await expect.poll(() => removeSandbox(sandbox)).toBe(true);
 });
 
-test('an onBeforeConnect script runs in the worker the package loads', async () => {
+test('an onBeforeConnect script runs in the worker the package loads @sistema', async () => {
     await createConnection(page, CONNECTION, echo.url, repoRoot);
     await writeBeforeScript(SCRIPT);
     await page.getByRole('button', { exact: true, name: 'Connect' }).click();
@@ -152,7 +152,7 @@ test('an onBeforeConnect script runs in the worker the package loads', async () 
     await expect(page.getByRole('button', { exact: true, name: 'Connect' })).toBeVisible();
 });
 
-test('opens the installed app on its screen of workspaces', async () => {
+test('opens the installed app on its screen of workspaces @sistema', async () => {
     // The way into the workspaces is the workspace menu of the title row, so the screen is
     // reached the way a user reaches it. The row opens the menu of the origins first and the
     // one of the workspaces second.

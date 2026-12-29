@@ -50,7 +50,7 @@ async function importAndExpectCollection(page: Page): Promise<void> {
     await expect(page.getByRole('treeitem', { name: /Rota/ })).toHaveCount(0);
 }
 
-test('a folder of AsyncAPI documents comes in, and the broken one says why', async () => {
+test('a folder of AsyncAPI documents comes in, and the broken one says why @sistema', async () => {
     const sandbox = await makeSandbox();
     const folder = join(sandbox.root, 'entregas');
     let running: ElectronApplication | undefined;

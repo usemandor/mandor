@@ -39,7 +39,7 @@ function workspaceText(): Promise<string> {
     return readFile(join(place.root, 'workspaces', place.workspaceId, 'workspace.yaml'), 'utf8');
 }
 
-test('the open dialog shows the auth written outside, and the one written over it', async () => {
+test('the open dialog shows the auth written outside, and the one written over it @sistema', async () => {
     const type = page.getByRole('dialog').getByRole('combobox', { name: 'Type' });
 
     await expect(type).toBeVisible();
@@ -54,7 +54,7 @@ test('the open dialog shows the auth written outside, and the one written over i
     await expect(token).toHaveText('agent-again');
 });
 
-test('what the person is typing stays when the auth changes outside', async () => {
+test('what the person is typing stays when the auth changes outside @sistema', async () => {
     await token.click();
     await page.keyboard.press('ControlOrMeta+a');
 

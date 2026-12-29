@@ -53,7 +53,22 @@ export async function createEvent(page: Page, name: string, born = NEW_MESSAGE):
  */
 export async function openEvent(page: Page, name: string): Promise<void> {
     await page.getByRole('treeitem', { name }).click();
+    // The composer stays up while it changes event: the trail above it says which one it holds,
+    // and a Send pressed before that sends the one it held.
+    await expect.poll(() => heldEvent(page)).toContain(name);
     await expect(composerOf(page)).toBeVisible();
+}
+
+/**
+ * What the trail over the composer in front says. Where the transport emits events the name is a
+ * field, which shows it as its placeholder until the message has an event of its own.
+ */
+async function heldEvent(page: Page): Promise<string> {
+    const crumbs = page.locator('[data-part="connection-crumbs"]:visible').first();
+
+    return crumbs.evaluate((trail) =>
+        [trail.textContent, trail.querySelector('input')?.placeholder].join('\n'),
+    );
 }
 
 /** The composer of the connection in front, which is the only one the run can type into. */

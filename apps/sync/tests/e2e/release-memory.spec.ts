@@ -106,11 +106,11 @@ test.afterAll(async () => {
     await rm(sandbox.root, { force: true, maxRetries: 10, recursive: true });
 });
 
-test('closing the last tab of a request lets go of what it loaded', async () => {
+test('closing the last tab of a request lets go of what it loaded @medida', async () => {
     await expectNoGrowth(visitAll);
 });
 
-test('leaving an origin and coming back leaves the window where it was', async () => {
+test('leaving an origin and coming back leaves the window where it was @medida', async () => {
     const bare = await makeSharedRepo(sandbox.root);
     const url = await linkTo(bare, `${sandbox.root}/link`);
 
@@ -126,7 +126,7 @@ test('leaving an origin and coming back leaves the window where it was', async (
     });
 });
 
-test('switching workspace and back leaves the window where it was', async () => {
+test('switching workspace and back leaves the window where it was @medida', async () => {
     await createWorkspaceIn(page, 'Personal', 'Tienda');
     await expectNoGrowth(async () => {
         await page.getByRole('button', { exact: true, name: 'Tienda' }).click();

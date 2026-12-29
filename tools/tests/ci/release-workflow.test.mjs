@@ -50,7 +50,22 @@ describe('the release workflow', () => {
         expect(runs).toContain(`"$GITHUB_REF" != 'refs/heads/main'`);
         expect(checkoutOf(plan).with).toEqual({ 'fetch-depth': 0, 'persist-credentials': false });
         expect(runs).toContain('node tools/publish/release-plan.mjs "$APP" "$CHANNEL" "$VERSION"');
-        expect(build.needs).toBe('plan');
+        expect(build.needs).toEqual(['plan', 'suite']);
+    });
+
+    /** No installer is built from a commit the three systems have not opened whole. */
+    it('builds nothing for an app until the whole suite passed on the commit of the plan', () => {
+        const { suite } = workflow.jobs;
+
+        expect(suite).toEqual({
+            name: 'suite',
+            needs: 'plan',
+            if: build.if,
+            uses: '$/.github/workflows/e2e-full.yml',
+            with: { ref: '${{ needs.plan.outputs.sha }}' },
+        });
+        // A job that needs a failed or skipped one is skipped, unless it says otherwise.
+        expect(build.if).not.toMatch(/always|failure|cancelled/u);
     });
 
     /** The plan says what an app ships: installers go one way, the package of the CLI another. */

@@ -1,11 +1,11 @@
 // A request that names what nothing defines is sent and saved as it came: the answer says which
 // names, never a value, and only when there is something to say.
-import { initRepo } from '@mandor/git';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
 import { runMandor } from '../../../src/cli/run-mandor.js';
-import { type CliFixture, seedOrders, startCliFixture } from '../support/cli-fixture.js';
+import { type CliFixture, seedOrders } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { type McpSession, startMcpSession } from '../support/mcp-session.js';
 import { testIo } from '../support/test-io.js';
 
@@ -31,10 +31,10 @@ const LOOSE = {
 let fixture: CliFixture;
 let session: McpSession;
 
+const committed = committedFixtures('request', seedOrders);
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
-    await seedOrders(fixture);
-    await initRepo(fixture.root);
+    fixture = await committed();
     session = await startMcpSession(fixture.appData, {
         allow: { execute: true, scripts: false, secretsEnv: false },
     });

@@ -164,7 +164,7 @@ async function restoreWorkbench(page: Page, arranged: string[][], url: string): 
     await expectNoModalWhileArranging(page);
 }
 
-test('arranges a connection, a note and the settings across two groups, and finds them again', async () => {
+test('arranges a connection, a note and the settings across two groups, and finds them again @sistema', async () => {
     const sandbox = await makeSandbox();
     const { defaultRepoRoot, userDataDir } = sandbox;
     const echo = await startEchoServer();

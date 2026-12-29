@@ -1,6 +1,6 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
-import { partNamed, partsOf, SECONDS } from './e2e-parts.mjs';
+import { partNamed, partsOf, secondsOf } from './e2e-parts.mjs';
 
 /**
  * Two budgets, and only one of them is an assertion. Each `expect` waits ten seconds, which is
@@ -35,23 +35,96 @@ export const E2E_CONFIG = {
 };
 
 /**
- * The run of one app: all of it, or the part of it that `MANDOR_E2E_SHARD` names (`1/2`, the first
- * of two machines). A part is the spec files `e2e-parts.mjs` deals to it, and not Playwright's
- * `--shard`, which cuts by number of tests: see there.
- *
- * @param {'async' | 'sync'} app
- * @param {NodeJS.ProcessEnv} [env]
- * @param {string | URL} [testDir] where the spec files are read from: relative to where Playwright runs
+ * The cases a run opens and how many windows at a time, by the name `MANDOR_E2E_CASES` gives. A
+ * case tagged `@medida` reads memory or time, which another window beside it would change, so it
+ * runs alone; the rest run three at a time, a file at a time each. `@sistema` is what a case that
+ * leans on the operating system carries: the only ones Windows and macOS open in the merge queue.
  */
-export function e2eConfigOf(app, env = process.env, testDir = E2E_CONFIG.testDir) {
-    const part = env['MANDOR_E2E_SHARD'];
+export const CASE_GROUPS = {
+    todos: {},
+    libre: { grepInvert: /@medida/u, workers: 3 },
+    medida: { grep: /@medida/u },
+    sistema: { grep: /@sistema/u },
+};
 
+/** What the group the environment names changes of the config; no name is every case. */
+function groupOf(name) {
+    if (!Object.hasOwn(CASE_GROUPS, name)) {
+        throw new RangeError(
+            `not a group of cases (${Object.keys(CASE_GROUPS).join(', ')}): ${name}`,
+        );
+    }
+
+    return CASE_GROUPS[name];
+}
+
+const APPS = ['async', 'sync'];
+
+function specsOf(app) {
+    return new URL(`../../apps/${app}/tests/e2e/`, import.meta.url);
+}
+
+/**
+ * Which files a group has cases in. Only the measured cases are few enough to matter: dealt with
+ * every other file, those without one would weigh in the deal and run nothing.
+ */
+const FILES_OF = {
+    todos: () => true,
+    libre: () => true,
+    medida: (app, name) => readFileSync(new URL(name, specsOf(app)), 'utf8').includes('@medida'),
+    sistema: () => true,
+};
+
+/** The spec files of both apps a group runs, each as `app/file`, and what the slow ones cost. */
+function filesOfBoth(cases) {
+    const seconds = {};
+    const files = APPS.flatMap((app) => {
+        for (const [name, measured] of Object.entries(secondsOf(app, cases))) {
+            seconds[`${app}/${name}`] = measured;
+        }
+
+        return readdirSync(specsOf(app))
+            .filter((name) => name.endsWith('.spec.ts') && FILES_OF[cases](app, name))
+            .map((name) => `${app}/${name}`);
+    });
+
+    return { files, seconds };
+}
+
+/**
+ * The spec files of an app in the part named, or all of them when none is. A machine opens both
+ * apps, so the files of the two are dealt together: apart, one machine could get the heaviest of
+ * each.
+ */
+function partOf(app, { part, cases }) {
     if (part === undefined) {
-        return E2E_CONFIG;
+        return {};
     }
 
     const { current, total } = partNamed(part);
-    const files = readdirSync(testDir).filter((name) => name.endsWith('.spec.ts'));
+    const { files, seconds } = filesOfBoth(cases);
+    const mine = partsOf(files, seconds, total)[current - 1].filter((file) =>
+        file.startsWith(`${app}/`),
+    );
 
-    return { ...E2E_CONFIG, testMatch: partsOf(files, SECONDS[app], total)[current - 1] };
+    return { testMatch: mine.map((file) => file.slice(app.length + 1)) };
+}
+
+/**
+ * The run of one app: all of it, or what the environment names of it. `MANDOR_E2E_SHARD` (`1/2`,
+ * the first of two machines) keeps a part of the spec files, dealt by `e2e-parts.mjs` and not by
+ * Playwright's `--shard`, which cuts by number of tests: see there. `MANDOR_E2E_CASES` keeps a
+ * group of the cases in them.
+ *
+ * @param {'async' | 'sync'} app
+ * @param {NodeJS.ProcessEnv} [env]
+ */
+export function e2eConfigOf(app, env = process.env) {
+    const cases = env['MANDOR_E2E_CASES'] ?? 'todos';
+    const chosen = {
+        ...groupOf(cases),
+        ...partOf(app, { part: env['MANDOR_E2E_SHARD'], cases }),
+    };
+
+    return Object.keys(chosen).length === 0 ? E2E_CONFIG : { ...E2E_CONFIG, ...chosen };
 }

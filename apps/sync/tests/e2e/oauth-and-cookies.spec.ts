@@ -11,6 +11,7 @@ import {
     createRequest,
     launchSync,
     responseOf,
+    restOn,
     saveRequest,
 } from './support/send-flow.js';
 import { chooseOnOpenWorkspace } from './support/exchange-flow.js';
@@ -111,7 +112,7 @@ async function openJar(): Promise<ReturnType<Page['getByRole']>> {
     return dialog;
 }
 
-test('a request that inherits asks the server for a token and sends it as a bearer', async () => {
+test('a request that inherits asks the server for a token and sends it as a bearer @sistema', async () => {
     await sendTo('/whoami');
 
     await expect.poll(() => server.authorizations).toEqual(['Bearer tok-1']);
@@ -125,7 +126,7 @@ test('the next send reuses the token while it is valid', async () => {
     expect(server.tokenRequests()).toBe(1);
 });
 
-test('no token is ever written to disk in plain text', async () => {
+test('no token is ever written to disk in plain text @sistema', async () => {
     const entries = await readdir(join(root, 'origins'), { recursive: true });
     const files = entries.filter((entry) => /\.mandor[\\/]tokens[\\/][^\\/]+\.json$/.test(entry));
 
@@ -142,7 +143,10 @@ test('a login sets a cookie, and the hop it redirects to carries it back', async
 
     await expect.poll(answerBody).toContain('"cookie": "sid=e2e-session"');
 
-    await responseOf(page).locator('[data-part="response-network"]').hover();
+    await restOn(
+        responseOf(page).locator('[data-part="response-network"]'),
+        page.locator('[data-part="redirect-hop"]'),
+    );
     await expect(page.locator('[data-part="redirect-hop"]')).toHaveCount(1);
 });
 

@@ -1,15 +1,18 @@
-# The steps of a window: one app, one part of it, opened on the system of the runner, on the build
-# the Linux job made and kept. Every system runs the same steps, so they are written once.
+# The steps of a window: the apps, or one, and a part of their specs, opened on the system of the
+# runner on the build of the run. Every system runs the same steps, so they are written once.
 name: e2e
-description: Opens one part of one app on the build of the run and drives it end to end.
+description: Opens the apps on the build of the run and drives them end to end.
 
 inputs:
     app:
-        description: Which app to open; async or sync.
+        description: Which app to open; async, sync or all.
         required: true
     shard:
-        description: Which part of the app to run, as `1/2` for the first of two; the spec files each part holds are dealt by `tools/workspace/e2e-parts.mjs`.
+        description: Which part of each app to run, as `1/2` for the first of two; the spec files each part holds are dealt by `tools/workspace/e2e-parts.mjs`.
         default: 1/1
+    cases:
+        description: Which cases to open; all, or sistema for those tagged `@sistema`.
+        default: all
 
 runs:
     using: composite
@@ -25,12 +28,17 @@ runs:
           env:
               MANDOR_E2E_APP: ${{ inputs.app }}
               MANDOR_E2E_SHARD: ${{ inputs.shard }}
+              MANDOR_E2E_ASKED: ${{ inputs.cases }}
           run: |
               node -e "
               const whole = (text) => String(Number(text)) === text && Number(text) >= 1;
               const [current, total, ...rest] = process.env.MANDOR_E2E_SHARD.split('/');
-              if (!['async', 'sync'].includes(process.env.MANDOR_E2E_APP)) {
+              if (!['async', 'sync', 'all'].includes(process.env.MANDOR_E2E_APP)) {
                   console.error('Unknown e2e app:', process.env.MANDOR_E2E_APP);
+                  process.exit(1);
+              }
+              if (!['all', 'sistema'].includes(process.env.MANDOR_E2E_ASKED)) {
+                  console.error('Unknown e2e cases:', process.env.MANDOR_E2E_ASKED);
                   process.exit(1);
               }
               if (rest.length > 0 || !whole(current) || !whole(total) || Number(current) > Number(total)) {
@@ -54,29 +62,33 @@ runs:
           with:
               name: build
               path: apps
-        # Each command is literal: the app picks the step and the part travels in the environment,
-        # where the Playwright config of the app reads it (`e2eConfigOf`) and keeps the spec files
-        # of that part: Playwright's own `--shard` cuts by number of tests, not by time.
-        - if: runner.os == 'Linux' && inputs.app == 'async'
+        # Each command is literal: the app picks the step, and the part and the group of cases
+        # travel in the environment, where the Playwright config of the app reads them
+        # (`e2eConfigOf`): Playwright's own `--shard` cuts by number of tests, not by time. Linux
+        # runs twice, three windows at a time and then the cases that measure, alone; the others
+        # run once, one window at a time.
+        - if: inputs.app != 'sync'
           shell: bash
           env:
               MANDOR_E2E_SHARD: ${{ inputs.shard }}
-          run: xvfb-run -a npm run e2e -w apps/async
-        - if: runner.os == 'Linux' && inputs.app == 'sync'
+              MANDOR_E2E_GROUPS: ${{ inputs.cases == 'sistema' && 'sistema' || (runner.os == 'Linux' && 'libre medida' || 'todos') }}
+          run: |
+              display=()
+              if [ "$RUNNER_OS" = Linux ]; then display=(xvfb-run -a); fi
+              for group in $MANDOR_E2E_GROUPS; do
+                  MANDOR_E2E_CASES="$group" "${display[@]}" npm run e2e -w apps/async -- --pass-with-no-tests
+              done
+        - if: inputs.app != 'async'
           shell: bash
           env:
               MANDOR_E2E_SHARD: ${{ inputs.shard }}
-          run: xvfb-run -a npm run e2e -w apps/sync
-        - if: runner.os != 'Linux' && inputs.app == 'async'
-          shell: bash
-          env:
-              MANDOR_E2E_SHARD: ${{ inputs.shard }}
-          run: npm run e2e -w apps/async
-        - if: runner.os != 'Linux' && inputs.app == 'sync'
-          shell: bash
-          env:
-              MANDOR_E2E_SHARD: ${{ inputs.shard }}
-          run: npm run e2e -w apps/sync
+              MANDOR_E2E_GROUPS: ${{ inputs.cases == 'sistema' && 'sistema' || (runner.os == 'Linux' && 'libre medida' || 'todos') }}
+          run: |
+              display=()
+              if [ "$RUNNER_OS" = Linux ]; then display=(xvfb-run -a); fi
+              for group in $MANDOR_E2E_GROUPS; do
+                  MANDOR_E2E_CASES="$group" "${display[@]}" npm run e2e -w apps/sync -- --pass-with-no-tests
+              done
         # A run that fails on one operating system and passes on the others is only diagnosable
         # from the page Playwright saved beside the failure. It goes to the log, where the failing
         # job already is, and not to an artifact someone has to download.

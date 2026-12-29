@@ -43,15 +43,25 @@ function context() {
     };
 }
 
+/**
+ * The tools of a loaded module of the catalog, by their name.
+ *
+ * @param {{ toolCatalog: (asked: object) => Promise<{ name: string }[]> }} catalog
+ */
+export async function toolsOf({ toolCatalog }) {
+    const tools = await toolCatalog(context());
+
+    return new Map(tools.map((tool) => [tool.name, tool]));
+}
+
 async function load() {
     const { module } = await runnerImport(CATALOG, {
         configFile: false,
         logLevel: 'error',
         resolve: { alias: libraryFiles },
     });
-    const tools = await module.toolCatalog(context());
 
-    return new Map(tools.map((tool) => [tool.name, tool]));
+    return toolsOf(module);
 }
 
 /** Every tool of the server by its name, read once. */

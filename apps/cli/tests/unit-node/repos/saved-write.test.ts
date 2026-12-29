@@ -5,10 +5,17 @@ import { dirname, join } from 'node:path';
 
 import { initRepo } from '@mandor/git';
 import { writeRepoTree } from '@mandor/store-fs';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { KnownRepo } from '../../../src/repos/known-repos.js';
 import { savedWrite } from '../../../src/repos/saved-write.js';
+
+// A refused write tries the held lock again after waits that add up to a second and a half.
+// Nothing here lets go of it meanwhile, so each try is made and none is waited for.
+vi.mock('node:timers/promises', async (original) => ({
+    ...(await original<object>()),
+    setTimeout: () => Promise.resolve(),
+}));
 
 const FOLDER = 'workspaces/payments';
 

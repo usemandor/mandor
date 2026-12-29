@@ -4,12 +4,15 @@ import { join } from 'node:path';
 
 import { expect, test, type ElectronApplication, type Locator, type Page } from '@playwright/test';
 
-import { createRequest, launchSync } from './support/send-flow.js';
+import { createRequest, launchSync, restOn } from './support/send-flow.js';
 import { openSection } from '../../../../packages/ui/tests/support/open-section.js';
 
 let root = '';
 let app: ElectronApplication;
 let page: Page;
+
+// The long description is written on the row the first test leaves: a retry has to make it again.
+test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), 'mandor-sync-narrow-'));
@@ -26,7 +29,7 @@ test.afterAll(async () => {
     await rm(root, { force: true, maxRetries: 10, recursive: true });
 });
 
-test('in the smallest window the description of a param goes under key and value', async () => {
+test('in the smallest window the description of a param goes under key and value @sistema', async () => {
     await app.evaluate(({ BrowserWindow }) => {
         BrowserWindow.getAllWindows()[0]?.setSize(1024, 640);
     });
@@ -82,7 +85,7 @@ test('a long description opens over its lines while it is written, and closes af
     await expect(name).toBeFocused();
     await expect.poll(heightOf).toBe(line);
 
-    await description.hover();
+    await restOn(description, page.getByRole('tooltip'));
     await expect(page.getByRole('tooltip')).toHaveText(text);
     await page.screenshot({ path: test.info().outputPath('description-pointed.png') });
     await page.mouse.move(0, 0);
@@ -130,7 +133,7 @@ async function sizeWindow(width: number, height: number): Promise<void> {
 }
 
 /** The kind of a part stands at the end of its key: neither may squeeze the other out. */
-test('the table of a form body stays legible, wide and narrow', async () => {
+test('the table of a form body stays legible, wide and narrow @sistema', async () => {
     await openSection(page, 'Body');
 
     const panel = page.getByRole('tabpanel', { name: 'Body' });
@@ -162,7 +165,7 @@ test('the table of a form body stays legible, wide and narrow', async () => {
 });
 
 /** The commands lie over the end of the head: a table wider than its box pushes them out of it. */
-test('in the smallest window the commands of the head stay whole inside the table', async () => {
+test('in the smallest window the commands of the head stay whole inside the table @sistema', async () => {
     for (const section of ['Params', 'Headers']) {
         await openSection(page, section);
 

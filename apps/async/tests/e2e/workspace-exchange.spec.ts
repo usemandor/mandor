@@ -194,7 +194,7 @@ async function exportAs(
 }
 
 for (const [format, kept] of Object.entries(KEPT)) {
-    test(`a workspace leaves in ${format} and what that format keeps comes back`, async () => {
+    test(`a workspace leaves in ${format} and what that format keeps comes back @sistema`, async () => {
         const sandbox = await makeSandbox();
         const folder = join(sandbox.root, 'exports');
         let running: ElectronApplication | undefined;

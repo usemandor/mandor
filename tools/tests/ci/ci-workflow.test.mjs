@@ -18,7 +18,7 @@ const jobs = Object.entries(workflow.jobs).map(([id, job]) => ({ id, ...job }));
 /** The one check `main` requires of this workflow, by the name it reports under. */
 const REQUIRED = ['gate'];
 
-/** The Linux jobs that check and test, which Windows and macOS wait for beside the build. */
+/** The Linux jobs that check and test, which answer on their own runners. */
 const LINUX = ['checks-linux', 'tests-linux', 'coverage-linux'];
 
 /** The job that reads the scope of the change and makes the build every window opens. */
@@ -36,18 +36,13 @@ function scoped(output) {
     return `needs.build-linux.outputs.${output} == 'true' && ${WHEN_ASKED}`;
 }
 
-/** The same for a system that lists the parts it runs: a job with no part to run is skipped. */
-function listed(output) {
-    return `needs.build-linux.outputs.${output} != '[]' && ${WHEN_ASKED}`;
-}
-
 /** The jobs whose ceiling is not the common one, measured on the hosted runners. */
 const CEILINGS = {
     gate: 2,
     'build-linux': 10,
     'tests-linux': 10,
-    'e2e-windows': 20,
-    'e2e-macos': 20,
+    'e2e-windows': 25,
+    'e2e-macos': 25,
 };
 
 function job(name) {
@@ -88,12 +83,10 @@ describe('the workflow that gates a pull request (ci.yml)', () => {
             expect(jobs.filter((each) => each.name === name)).toHaveLength(1);
         }
 
-        // Only a part of the end-to-end is named after its app and its number, which the file of
-        // `per-app-e2e-workflow` renders and compares with the name the reuse reads.
+        // Only a part of a split job is named after its number, which the file of `e2e-jobs`
+        // renders for the end-to-end and `unit-shards` for the tests.
         for (const each of jobs) {
-            const plain = each.name
-                .replace('${{ matrix.app }}', 'app')
-                .replace('${{ matrix.shard }}', 'shard');
+            const plain = each.name.replace('${{ matrix.shard }}', 'shard');
 
             expect(plain, each.id).not.toContain('${{');
         }
@@ -115,12 +108,11 @@ describe('the workflow that gates a pull request (ci.yml)', () => {
     });
 
     /**
-     * A minute of Windows is billed as two and one of macOS as ten, and most failures fail on
-     * every system alike. Nothing on those systems starts before the build and the three Linux
-     * checks have passed: the jobs name them in `needs` and keep the implicit `success()`, which
-     * no status function in their condition may lift.
+     * The runners are free, so what a run costs is the time until it answers: the other systems
+     * wait for the build they open and for nothing else. They keep the implicit `success()`,
+     * which no status function in their condition may lift.
      */
-    it('starts the other systems only once the build and the Linux checks have passed', () => {
+    it('starts the other systems as soon as the build is there, beside the Linux checks', () => {
         for (const id of [BUILD, ...LINUX]) {
             const linux = workflow.jobs[id];
 
@@ -134,7 +126,7 @@ describe('the workflow that gates a pull request (ci.yml)', () => {
         }
 
         for (const id of ['verify-windows', 'e2e-windows', 'e2e-macos']) {
-            expect(workflow.jobs[id].needs, id).toEqual([BUILD, ...LINUX]);
+            expect(workflow.jobs[id].needs, id).toBe(BUILD);
             expect(workflow.jobs[id], id).not.toHaveProperty('continue-on-error');
 
             for (const status of ['always()', 'failure()', 'cancelled()']) {
@@ -177,7 +169,7 @@ describe('the workflow that gates a pull request (ci.yml)', () => {
 
         expect(linux.steps[scope].run).toContain('node tools/ci/changed-scope.mjs');
         expect(scope).toBeLessThan(install);
-        const names = ['e2e', 'macos', 'verify-windows', 'e2e-linux', 'e2e-windows', 'e2e-macos'];
+        const names = ['e2e', 'verify-windows', 'e2e-windows', 'e2e-macos'];
 
         expect(linux.outputs).toEqual(
             Object.fromEntries(
@@ -244,9 +236,9 @@ describe('the workflow that gates a pull request (ci.yml)', () => {
      * files reach them, and only for the queue or for a pull request that asked with `ci:full`.
      */
     it('opens Windows and macOS only where the change reaches them, and only when asked', () => {
-        expect(workflow.jobs['e2e-linux'].if).toBe("needs.build-linux.outputs.e2e-linux != '[]'");
-        expect(workflow.jobs['e2e-windows'].if).toBe(listed('e2e-windows'));
-        expect(workflow.jobs['e2e-macos'].if).toBe(listed('e2e-macos'));
+        expect(workflow.jobs['e2e-linux'].if).toBe("needs.build-linux.outputs.e2e == 'true'");
+        expect(workflow.jobs['e2e-windows'].if).toBe(scoped('e2e-windows'));
+        expect(workflow.jobs['e2e-macos'].if).toBe(scoped('e2e-macos'));
         expect(workflow.jobs['verify-windows'].if).toBe(scoped('verify-windows'));
     });
 
@@ -294,7 +286,7 @@ describe('the workflow that gates a pull request (ci.yml)', () => {
         expect(windows['runs-on']).toBe('windows-latest');
         expect(commands(windows.steps)).toEqual([
             'npm ci --ignore-scripts',
-            "npx vitest run '--project=node*' --shard=${{ matrix.shard }}/2",
+            "npx vitest run '--project=node*' --shard=${{ matrix.shard }}/2 $(node tools/ci/windows-tests.mjs)",
         ]);
     });
 

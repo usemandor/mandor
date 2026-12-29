@@ -4,9 +4,14 @@ import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 
+import { CASE_GROUPS } from '../../workspace/e2e-config.mjs';
+
 const action = parse(await readFile('.github/actions/e2e/action.yml', 'utf8'));
 const steps = action.runs.steps;
 const runs = steps.map((step) => step.run ?? '').join('\n');
+
+/** The steps that open an app, one for each. */
+const opening = steps.filter((step) => step.run?.includes('npm run e2e -w'));
 
 /** The step that refuses a selection the commands below would not run, and what it is told. */
 function validate(env) {
@@ -14,32 +19,58 @@ function validate(env) {
     const script = validation.run.match(/^node -e "([\s\S]+)"\s*$/u)?.[1];
 
     return spawnSync(process.execPath, ['-e', script], {
-        env: { ...process.env, MANDOR_E2E_APP: 'async', MANDOR_E2E_SHARD: '1/1', ...env },
+        env: {
+            ...process.env,
+            MANDOR_E2E_APP: 'async',
+            MANDOR_E2E_ASKED: 'all',
+            MANDOR_E2E_SHARD: '1/1',
+            ...env,
+        },
         encoding: 'utf8',
     });
 }
 
-describe('the app and the part selected by the shared e2e action', () => {
-    /** One app per runner, so the action has no "both" to fall back on and no default app. */
-    it('opens the one app it is given, with a literal command, on the part it is given', () => {
+describe('the apps, the part and the cases selected by the shared e2e action', () => {
+    it('opens the app it is given, or both one after the other, with a literal command each', () => {
         expect(action.inputs.app).not.toHaveProperty('default');
         expect(action.inputs.shard.default).toBe('1/1');
+        expect(action.inputs.cases.default).toBe('all');
+        expect(opening.map((step) => step.if)).toEqual([
+            "inputs.app != 'sync'",
+            "inputs.app != 'async'",
+        ]);
 
-        for (const app of ['async', 'sync']) {
-            for (const linux of [true, false]) {
-                const prefix = linux ? 'xvfb-run -a ' : '';
-                const step = steps.find(
-                    (each) => each.run === `${prefix}npm run e2e -w apps/${app}`,
-                );
-                const operator = linux ? '==' : '!=';
-
-                expect(step?.if).toBe(`runner.os ${operator} 'Linux' && inputs.app == '${app}'`);
-                expect(step?.env).toEqual({ MANDOR_E2E_SHARD: '${{ inputs.shard }}' });
-                expect(step).not.toHaveProperty('continue-on-error');
-            }
+        for (const [index, app] of ['async', 'sync'].entries()) {
+            expect(opening[index].run).toContain(
+                `npm run e2e -w apps/${app} -- --pass-with-no-tests\n`,
+            );
+            expect(opening[index]).not.toHaveProperty('continue-on-error');
         }
+    });
 
-        expect(steps.filter((step) => step.run?.includes('npm run e2e -w'))).toHaveLength(4);
+    /** Linux opens every case in two runs; the others, in one with every case or the tagged ones. */
+    it('runs a group of cases at a time, under a display on Linux alone', () => {
+        const groups =
+            "${{ inputs.cases == 'sistema' && 'sistema' || (runner.os == 'Linux' && 'libre medida' || 'todos') }}";
+
+        for (const step of opening) {
+            expect(step.env).toEqual({
+                MANDOR_E2E_SHARD: '${{ inputs.shard }}',
+                MANDOR_E2E_GROUPS: groups,
+            });
+            expect(step.run).toContain(
+                'if [ "$RUNNER_OS" = Linux ]; then display=(xvfb-run -a); fi',
+            );
+            expect(step.run).toContain('for group in $MANDOR_E2E_GROUPS; do');
+            expect(step.run).toContain('MANDOR_E2E_CASES="$group" "${display[@]}" npm run');
+        }
+    });
+
+    /** Every name the action loops over is a group the config of the apps knows. */
+    it('names only groups of cases that exist', () => {
+        for (const name of ['libre', 'medida', 'todos', 'sistema']) {
+            expect(CASE_GROUPS).toHaveProperty(name);
+        }
     });
 
     /** The part is the files `e2e-parts.mjs` deals to it: Playwright's own cut by tests would cut it again. */
@@ -55,6 +86,7 @@ describe('the app and the part selected by the shared e2e action', () => {
         ['unknown', false],
         ['', false],
         ["'; process.exit(0); //", false],
+        ['all', true],
     ])('validates the selected app %j without interpolating it into code', (app, valid) => {
         const validation = steps.find((step) => step.env?.MANDOR_E2E_APP !== undefined);
         const result = validate({ MANDOR_E2E_APP: app });
@@ -67,6 +99,19 @@ describe('the app and the part selected by the shared e2e action', () => {
         expect(steps.indexOf(validation)).toBeLessThan(
             steps.findIndex((step) => step.run?.startsWith('npm ci')),
         );
+    });
+
+    it.each([
+        ['all', true],
+        ['sistema', true],
+        ['medida', false],
+        ['', false],
+    ])('validates the selected cases %j without interpolating them into code', (cases, valid) => {
+        const validation = steps.find((step) => step.env?.MANDOR_E2E_APP !== undefined);
+        const result = validate({ MANDOR_E2E_ASKED: cases });
+
+        expect(validation.env.MANDOR_E2E_ASKED).toBe('${{ inputs.cases }}');
+        expect(result.status, result.stderr).toBe(valid ? 0 : 1);
     });
 
     /** A part that Playwright would refuse, or read as another one, must fail before it installs. */

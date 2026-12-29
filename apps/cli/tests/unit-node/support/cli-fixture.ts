@@ -175,15 +175,13 @@ async function serve(
     return { server, origin: `http://127.0.0.1:${String(port)}` };
 }
 
-async function repoAt(root: string): Promise<string> {
+async function repoAt(root: string): Promise<void> {
     await mkdir(root, { recursive: true });
     await writeRepoTree(root, 'Demo');
-
-    return root;
 }
 
-async function requestRepo(root: string, origin: string): Promise<void> {
-    await createWorkspace(root, { id: WORKSPACE, name: 'Payments', kind: 'sync' });
+/** The environment of the workspace of Request: what of a fixture names its server. */
+export async function writeLocalEnvironment(root: string, origin: string): Promise<void> {
     await writeEnvironment(
         root,
         WORKSPACE,
@@ -196,22 +194,34 @@ async function requestRepo(root: string, origin: string): Promise<void> {
             ],
         }),
     );
-    await writeDefaultEnvironment(root, WORKSPACE, 'local');
 }
 
-export async function startCliFixture(): Promise<CliFixture> {
+/** Where the two repos of a fixture lie. */
+type Roots = Pick<CliFixture, 'root' | 'realtimeRoot'>;
+
+/** Writes the two repos as a new machine holds them, the environment of Request at `origin`. */
+async function writeRepos({ root, realtimeRoot }: Roots, origin: string): Promise<void> {
+    await repoAt(root);
+    await repoAt(realtimeRoot);
+    await createWorkspace(root, { id: WORKSPACE, name: 'Payments', kind: 'sync' });
+    await writeLocalEnvironment(root, origin);
+    await writeDefaultEnvironment(root, WORKSPACE, 'local');
+    await createWorkspace(realtimeRoot, { id: 'chat', name: 'Chat', kind: 'async' });
+}
+
+/** A fixture whose repos `lay` leaves on disk. */
+export async function startCliFixture(lay = writeRepos): Promise<CliFixture> {
     const dir = await mkdtemp(join(tmpdir(), 'mandor-cli-'));
     const appData = join(dir, 'app-data');
     const received: Received[] = [];
     const dropped: string[] = [];
     const heard = new EventEmitter();
     const { server, origin } = await serve(received, dropped, heard);
-    const root = await repoAt(join(dir, 'request'));
-    const realtimeRoot = await repoAt(join(dir, 'realtime'));
+    const root = join(dir, 'request');
+    const realtimeRoot = join(dir, 'realtime');
     const local = { id: 'local', name: 'Local', kind: 'local' } as const;
 
-    await requestRepo(root, origin);
-    await createWorkspace(realtimeRoot, { id: 'chat', name: 'Chat', kind: 'async' });
+    await lay({ root, realtimeRoot }, origin);
     await rememberIn(join(appData, '@mandor', 'sync'), { ...local, root });
     await rememberIn(join(appData, '@mandor', 'async'), { ...local, root: realtimeRoot });
 

@@ -195,9 +195,10 @@ async function readJson(file) {
  * Writes the documentation into `outDir`: the pages of each language around the layout, the
  * index of the search of each, the 404 page, `robots.txt`, the sitemap and the shared files.
  *
- * @param {{ siteDir?: string; outDir: string; url?: string }} options
+ * @param {{ siteDir?: string; outDir: string; url?: string; readTools?: typeof toolsByName }} options
  */
-export async function buildDocs({ siteDir = SITE_DIR, outDir, url = DOCS_URL }) {
+export async function buildDocs(options) {
+    const { siteDir = SITE_DIR, outDir, url = DOCS_URL, readTools = toolsByName } = options;
     const docsDir = join(siteDir, 'docs');
     const languages = languagesOf(await readJson(join(siteDir, 'i18n.json')));
     const nav = navOf(await readJson(join(docsDir, 'nav.json')));
@@ -210,7 +211,7 @@ export async function buildDocs({ siteDir = SITE_DIR, outDir, url = DOCS_URL }) 
         written: await writtenOf(docsDir, languages, nav),
         strings: await readJson(join(docsDir, 'strings.json')),
         layout: await readFile(join(docsDir, 'layout.html'), 'utf8'),
-        tools: await toolsByName(),
+        tools: await readTools(),
         texts: await readJson(join(docsDir, 'tools.json')),
     };
     const slugs = [...nav.pages.keys()].filter((slug) => build.written.has(slug));

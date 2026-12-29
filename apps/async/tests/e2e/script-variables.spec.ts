@@ -101,7 +101,7 @@ test.afterAll(async () => {
     await rm(sandbox.root, { force: true, maxRetries: 10, recursive: true });
 });
 
-test('a value a script sets opens that connection, and the environment stays as it was written', async () => {
+test('a value a script sets opens that connection, and the environment stays as it was written @sistema', async () => {
     await expect.poll(() => fileText('environments', ENVIRONMENT)).toContain(WRITTEN);
 
     const written = await fileText('environments', ENVIRONMENT);
@@ -123,7 +123,7 @@ test('its row says a script set another value, and the way back drops it', async
  * A Linux with no keyring has nowhere to keep it: there what a script set goes with the app, as
  * the secrets do. Everywhere else it is back before anything connects.
  */
-test('what a script set is there after closing, where the system has a keychain', async () => {
+test('what a script set is there after closing, where the system has a keychain @sistema', async () => {
     await connectAndLeave();
 
     const backend = await app.evaluate(({ safeStorage }) =>

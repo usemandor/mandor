@@ -155,7 +155,7 @@ async function expectOnDisk(): Promise<void> {
     );
 }
 
-test('a mixed folder comes in, less what is unmarked, while the work goes on', async () => {
+test('a mixed folder comes in, less what is unmarked, while the work goes on @sistema', async () => {
     await openPrevious();
     await chooseFolder();
     await expectFolderListed();
@@ -176,7 +176,7 @@ test('a mixed folder comes in, less what is unmarked, while the work goes on', a
     await expectOnDisk();
 });
 
-test('a reimport with Update adds what is new and keeps what was edited', async () => {
+test('a reimport with Update adds what is new and keeps what was edited @sistema', async () => {
     await openFolders(page, 'Pagos');
     await page.getByRole('treeitem', { name: 'Listar pagos' }).click();
     await openSection(page, 'Headers');

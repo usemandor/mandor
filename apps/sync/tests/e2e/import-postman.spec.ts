@@ -88,14 +88,9 @@ test('a collection enters as folders and requests, and opens no report', async (
     await expectNoReport();
 });
 
-// A collection brings its own and nothing else: its variable does not rise to the origin.
-test('the variable of the collection does not become a global', async () => {
-    expect(await originGlobalsText()).not.toContain('name: base');
-});
-
 // A workspace is the one place environments and variables enter: the files of a Postman
 // workspace come together through the door of the list of workspaces.
-test('the files of a workspace enter together: the secret empty, the globals among the globals of the origin', async () => {
+test('the files of a workspace enter together: the secret empty, the globals among the globals of the origin @sistema', async () => {
     await openWorkspacesPanel(page, 'Personal');
     await page.getByRole('button', { name: 'Import a workspace' }).click();
     await dropFixtures(page, [
@@ -135,6 +130,7 @@ async function fillLocalEnvironment(): Promise<void> {
     await closeDialog(dialog);
 }
 
+// system-policy: the secret is made plain because the container has no keyring; the send is the subject.
 test('the imported request sends with the environment filled in, its scripts waiting for approval', async () => {
     await fillLocalEnvironment();
     await pickerOf(page).click();

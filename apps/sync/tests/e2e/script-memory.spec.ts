@@ -249,7 +249,7 @@ test.afterAll(async () => {
     await rm(sandbox.root, { force: true, maxRetries: 10, recursive: true });
 });
 
-test('a day of sends through a loud chain leaves the window where it started', async () => {
+test('a day of sends through a loud chain leaves the window where it started @medida', async () => {
     const move = async (): Promise<void> => {
         await sendFrom(page, 'pedida', PER_ROUND);
     };
@@ -257,7 +257,7 @@ test('a day of sends through a loud chain leaves the window where it started', a
     await expectBackAfterRounds({ app, page, until, noDrift }, move, SENDS / PER_ROUND);
 });
 
-test('eight bombs at once stay under the ceiling of their workers', async () => {
+test('eight bombs at once stay under the ceiling of their workers @medida', async () => {
     const base = await settledMemory(app, page, until);
 
     for (let index = 1; index <= CHAINS; index += 1) {
@@ -293,7 +293,7 @@ test('eight bombs at once stay under the ceiling of their workers', async () => 
         .toBe(true);
 });
 
-test('a ninth chain waits for a worker and cancels, and main keeps up', async () => {
+test('a ninth chain waits for a worker and cancels, and main keeps up @medida', async () => {
     // Main keeps measuring the histogram it hands back; the handle reads the same one afterwards.
     const lag = await app.evaluateHandle(() => {
         const { monitorEventLoopDelay } = process.getBuiltinModule('node:perf_hooks');
@@ -327,7 +327,7 @@ test('a ninth chain waits for a worker and cancels, and main keeps up', async ()
 });
 
 /** The service weighs megabytes: a window that closed its last script carries none of them. */
-test('the script service stops when no script editor is open', async () => {
+test('the script service stops when no script editor is open @medida', async () => {
     await expectBackAfterRounds({ app, page, until, noDrift }, openAndCloseTheScript, 5);
     await expect.poll(scriptThreads, { timeout: 60_000 }).toBe(0);
 });

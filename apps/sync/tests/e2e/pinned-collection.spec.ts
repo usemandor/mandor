@@ -43,7 +43,7 @@ async function expectPinnedOnTop(page: Page): Promise<void> {
     await expect(rows.first().getByRole('img', { name: 'Pinned' })).toBeVisible();
 }
 
-test('a pinned collection stays on top once the app is opened again', async () => {
+test('a pinned collection stays on top once the app is opened again @sistema', async () => {
     const { defaultRepoRoot, root, userDataDir } = await makeSandbox();
     let running: ElectronApplication | undefined;
 

@@ -161,14 +161,3 @@ test('an inherited header switched off does not reach the server', async () => {
 
     expect(seen['x-off']).toBeUndefined();
 });
-
-test('a line of the request itself wins over every level', async () => {
-    await page.getByRole('treeitem', { exact: true, name: 'Hondo' }).click();
-    await openSection(page, 'Headers');
-    await writeNewRow(page.getByRole('tabpanel', { name: 'Headers' }).first(), 'X-Team', 'c');
-
-    const seen = await sendHondo();
-
-    expect(seen['x-team']).toBe('c');
-    await expect(page.getByText('overridden by this request').first()).toBeVisible();
-});

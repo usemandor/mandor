@@ -5,7 +5,7 @@ import { launch, makeSandbox } from './support/launch-app.js';
 import { speakSpanish } from './support/spanish-flow.js';
 
 /** The settings of Sync are its own: the language chosen there is the one it opens in again. */
-test('changes the language from its settings and keeps it after relaunch', async () => {
+test('changes the language from its settings and keeps it after relaunch @sistema', async () => {
     const sandbox = await makeSandbox();
     let running: ElectronApplication | undefined;
 

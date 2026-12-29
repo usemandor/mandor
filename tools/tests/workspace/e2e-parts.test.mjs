@@ -2,7 +2,7 @@ import { readdirSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_SECONDS, partNamed, partsOf, SECONDS } from '../../workspace/e2e-parts.mjs';
+import { partNamed, partsOf, SECONDS, secondsOf } from '../../workspace/e2e-parts.mjs';
 
 const APPS = ['async', 'sync'];
 
@@ -11,10 +11,6 @@ function specsOf(app) {
     return readdirSync(new URL(`../../../apps/${app}/tests/e2e/`, import.meta.url)).filter((name) =>
         name.endsWith('.spec.ts'),
     );
-}
-
-function secondsOf(app, files) {
-    return files.reduce((sum, file) => sum + (SECONDS[app][file] ?? DEFAULT_SECONDS), 0);
 }
 
 describe('the spec files an app runs, dealt between its machines', () => {
@@ -63,25 +59,21 @@ describe('the spec files an app runs, dealt between its machines', () => {
     });
 
     describe.each(APPS)('the specs of %s', (app) => {
-        it('go to exactly one of the two machines, none left out and none twice', () => {
-            const files = specsOf(app);
-            const dealt = partsOf(files, SECONDS[app], 2).flat();
+        it.each(['libre', 'medida'])(
+            'are timed in the %s table only for files that exist',
+            (cases) => {
+                expect(specsOf(app)).toEqual(
+                    expect.arrayContaining(Object.keys(SECONDS[app][cases])),
+                );
+            },
+        );
 
-            expect(files.length).toBeGreaterThan(0);
-            expect(dealt.sort()).toEqual(files.sort());
-        });
+        it('weigh in a whole run what their two groups weigh together', () => {
+            const total = (cases) =>
+                Object.values(secondsOf(app, cases)).reduce((sum, seconds) => sum + seconds, 0);
 
-        it('are timed in the table only for files that exist', () => {
-            expect(specsOf(app)).toEqual(expect.arrayContaining(Object.keys(SECONDS[app])));
-        });
-
-        it('leave the two machines within a tenth of each other', () => {
-            const files = specsOf(app);
-            const [first, second] = partsOf(files, SECONDS[app], 2).map((part) =>
-                secondsOf(app, part),
-            );
-
-            expect(Math.abs(first - second)).toBeLessThanOrEqual(secondsOf(app, files) / 10);
+            expect(total('todos')).toBe(total('libre') + total('medida'));
+            expect(secondsOf(app, 'sistema')).toEqual(secondsOf(app, 'todos'));
         });
     });
 });

@@ -13,23 +13,23 @@
 
 import { execFileSync } from 'node:child_process';
 
-import { APPS, groupName, jobNames } from './e2e-shards.mjs';
-
 /** The node tests of Windows run in two parts, one job each, and the check is proven by both. */
 export const WINDOWS_VERIFY = ['verify 1/2 (windows-latest)', 'verify 2/2 (windows-latest)'];
 
+/** The one job Windows and macOS each open their windows in: the cases that lean on the system. */
+export const SYSTEM_E2E = {
+    windows: 'e2e system (windows-latest)',
+    macos: 'e2e system (macos-latest)',
+};
+
 /**
  * The checks billed at a multiple, by the name each one is reused under, and the jobs of a run
- * that prove it. An app is proven by every one of its parts, green in the same run: the half that
- * passed says nothing of the one that did not.
+ * that prove it. A check of several jobs is proven by all of them, green in the same run: the half
+ * that passed says nothing of the one that did not.
  */
 const COSTLY_CHECKS = {
     'verify (windows-latest)': WINDOWS_VERIFY,
-    ...Object.fromEntries(
-        ['windows', 'macos'].flatMap((system) =>
-            APPS.map((app) => [groupName(app, system), jobNames(app, system)]),
-        ),
-    ),
+    ...Object.fromEntries(Object.values(SYSTEM_E2E).map((job) => [job, [job]])),
 };
 
 const E2E_TESTS = /^apps\/[^/]+\/tests\/e2e\//u;

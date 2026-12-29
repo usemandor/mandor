@@ -52,7 +52,7 @@ async function expectMenuEdits(app: ElectronApplication, page: Page): Promise<vo
  * menu that reached it untouched would undo nothing and select a handful of lines. What the
  * menu does is what the keyboard does: over the whole document, through its own history.
  */
-test('answers the Edit menu of the window over the whole document', async () => {
+test('answers the Edit menu of the window over the whole document @sistema', async () => {
     const sandbox = await makeSandbox();
     let running: ElectronApplication | undefined;
 

@@ -1,12 +1,12 @@
 import { execFileSync } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
 
-import { initRepo } from '@mandor/git';
 import { itemFile } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { type CliFixture, seedOrders, startCliFixture, WORKSPACE } from '../support/cli-fixture.js';
+import { type CliFixture, seedOrders, WORKSPACE } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { lastCommit, type McpSession, startMcpSession } from '../support/mcp-session.js';
 
 const HASHED = z.object({ id: z.string(), hash: z.string() });
@@ -14,12 +14,11 @@ const HASHED = z.object({ id: z.string(), hash: z.string() });
 let fixture: CliFixture;
 let session: McpSession;
 
+const committed = committedFixtures('both', seedOrders);
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
+    fixture = await committed();
     session = await startMcpSession(fixture.appData);
-    await seedOrders(fixture);
-    await initRepo(fixture.root);
-    await initRepo(fixture.realtimeRoot);
 });
 
 afterEach(async () => {

@@ -1,6 +1,5 @@
 import { execFileSync } from 'node:child_process';
 
-import { initRepo } from '@mandor/git';
 import { parseRequestItem } from '@mandor/schema';
 import {
     listDocs,
@@ -13,7 +12,8 @@ import {
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { type CliFixture, startCliFixture } from '../support/cli-fixture.js';
+import type { CliFixture } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { type McpSession, startMcpSession } from '../support/mcp-session.js';
 
 const MADE = z.object({ id: z.string() });
@@ -22,10 +22,11 @@ const HASHED = z.object({ id: z.string(), hash: z.string() });
 let fixture: CliFixture;
 let session: McpSession;
 
+const committed = committedFixtures('request');
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
+    fixture = await committed();
     session = await startMcpSession(fixture.appData);
-    await initRepo(fixture.root);
 });
 
 afterEach(async () => {

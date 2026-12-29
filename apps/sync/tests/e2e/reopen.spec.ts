@@ -98,7 +98,7 @@ async function start(sandbox: Sandbox): Promise<Running> {
     return launch(sandbox.userDataDir, sandbox.defaultRepoRoot);
 }
 
-test('opens what was left: origin, workspace, tabs, groups and the section of each tab', async () => {
+test('opens what was left: origin, workspace, tabs, groups and the section of each tab @sistema', async () => {
     const sandbox = await makeSandbox();
     let running: Running | undefined;
 
@@ -131,7 +131,7 @@ test('opens what was left: origin, workspace, tabs, groups and the section of ea
     }
 });
 
-test('falls back to Local, and says so, when the origin it was left in cannot be named', async () => {
+test('falls back to Local, and says so, when the origin it was left in cannot be named @sistema', async () => {
     const sandbox = await makeSandbox();
     let running: Running | undefined;
 

@@ -22,7 +22,7 @@ import {
 import { pathValueOf, petstoreAt, typeInto } from './support/import-flow.js';
 import { launch, makeSandbox, type Sandbox } from './support/launch-app.js';
 import { startLocalHttpServer, type LocalHttpServer } from './support/local-http-server.js';
-import { aim, createEnvironment, createRequest, responseOf } from './support/send-flow.js';
+import { aim, createEnvironment, createRequest, responseOf, restOn } from './support/send-flow.js';
 import { openSection } from '../../../../packages/ui/tests/support/open-section.js';
 
 /** The folder of the sandbox the save dialog of the app answers with. */
@@ -35,7 +35,7 @@ const EXPORTS = 'exports';
  * without a report to open — to prove they fit. What the walk breaks gets fixed here: this is
  * where the seams between pieces show up.
  */
-test('a send, its history and three imports fit together end to end', async () => {
+test('a send, its history and three imports fit together end to end @sistema', async () => {
     // Seven paths in one run: the budget of the config counts a single one, not this walk.
     test.setTimeout(300_000);
 
@@ -102,9 +102,11 @@ async function sendFromPersonal(page: Page, server: LocalHttpServer): Promise<vo
     await expect(response.locator('[data-part="response-status"]')).toHaveText('200');
     await openSection(response, 'Headers');
     await expect(response.getByRole('row', { name: /content-type/i })).toBeVisible();
-    await response.locator('[data-part="response-time"]').hover();
+    const lastPhase = page.locator('[data-part="timing-row"]').last();
+
+    await restOn(response.locator('[data-part="response-time"]'), lastPhase);
     // "10 ms" is a time too: only a lone zero means nothing was measured.
-    await expect(page.locator('[data-part="timing-row"]').last()).not.toHaveText(/\D0 ms$/u);
+    await expect(lastPhase).not.toHaveText(/\D0 ms$/u);
 }
 
 /** The window closed and opened again: the send is in the history, and opens with its answer. */

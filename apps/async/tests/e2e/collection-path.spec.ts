@@ -32,7 +32,7 @@ async function keepAndSend(page: Page): Promise<void> {
         'schema-pane-editor',
     ).click();
     await page.keyboard.insertText('{ "id": "{{correlation}}" }');
-    await page.keyboard.press('Control+s');
+    await page.keyboard.press('ControlOrMeta+s');
     await page.getByRole('button', { exact: true, name: 'Send' }).click();
     await expect(page.locator('[data-part="activity-row"][data-direction="in"]')).toHaveCount(1);
 }
@@ -121,7 +121,7 @@ async function exerciseCollection(page: Page, sandbox: Sandbox, url: string): Pr
     await verifyDisk(sandbox);
 }
 
-test('keeps, sends, searches and restores the collection path without exposing resolved values', async () => {
+test('keeps, sends, searches and restores the collection path without exposing resolved values @sistema', async () => {
     const sandbox = await makeSandbox();
     const echo = await startEchoServer();
     let running: ElectronApplication | undefined;

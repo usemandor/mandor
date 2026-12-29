@@ -51,7 +51,7 @@ async function expectStartAndMemory(
         .toEqual([true, true]);
 }
 
-test('brings back the groups, the tabs of each one and the tab each group was showing', async () => {
+test('brings back the groups, the tabs of each one and the tab each group was showing @sistema @medida', async () => {
     const sandbox = await makeSandbox();
     const { defaultRepoRoot, userDataDir } = sandbox;
     let running: ElectronApplication | undefined;

@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process';
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { coverageRunVariable } from '../../workspace/coverage-clock.mjs';
 import { coverageNodeFlags } from '../../workspace/coverage-node-flags.mjs';
 
 // A module of three small functions that call each other, as `resolvedPairs`, `linesTemplates` and
@@ -64,7 +65,31 @@ async function main() {
 main();
 `;
 
+/** What the projects the coverage run measures start their workers with. */
+async function workerFlags() {
+    vi.resetModules();
+
+    const { default: config } = await import('../../../vitest.config.ts');
+
+    return config.test.projects
+        .filter(({ test }) => test.name.startsWith('node-core'))
+        .map(({ test }) => test.execArgv);
+}
+
+afterEach(() => {
+    vi.unstubAllEnvs();
+});
+
 describe('the flags of the coverage run (coverageNodeFlags)', () => {
+    /** A worker is a process of its own, and the runner hands it none of the flags it has. */
+    it('reach every worker of the run that measures, and of no other', async () => {
+        vi.stubEnv(coverageRunVariable, '1');
+        await expect(workerFlags()).resolves.toEqual([coverageNodeFlags, coverageNodeFlags]);
+
+        vi.stubEnv(coverageRunVariable, '');
+        await expect(workerFlags()).resolves.toEqual([[], []]);
+    });
+
     it('keep V8 counting every call of functions that have been hot for hundreds of files', () => {
         const counted = JSON.parse(
             execFileSync(process.execPath, [...coverageNodeFlags, '--eval', PROBE], {

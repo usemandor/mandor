@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { expect, test, type ElectronApplication, type Locator, type Page } from '@playwright/test';
 
 import { diskTree, entityNamed, onDisk } from '../../../../tools/workspace/disk-by-name.mjs';
+import { holdingClipboard } from './support/clipboard-turn.js';
 import { localRepo, PERSONAL, workspaceDir } from './support/disk-names.js';
 import { pickerOf } from './support/import-flow.js';
 import { createEnvironment, createRequest, launchSync } from './support/send-flow.js';
@@ -102,7 +103,7 @@ async function expectWindowed(table: Locator): Promise<void> {
     expect((await drawnIndexes(table)).length).toBeLessThan(DRAWN_AT_MOST);
 }
 
-test('an environment of thousands opens with a screenful of rows, and the arrows walk it', async () => {
+test('an environment of thousands opens with a screenful of rows, and the arrows walk it @medida', async () => {
     await createEnvironment(page, SEED);
     await growEnvironment();
     await pickerOf(page).click();
@@ -128,7 +129,7 @@ async function paste(field: Locator, text: string): Promise<void> {
 }
 
 /** The panel of a request scrolls on its own, not in a dialog: the window finds that box. */
-test('thousands of headers pasted as text come back as a screenful of rows', async () => {
+test('thousands of headers pasted as text come back as a screenful of rows @sistema', async () => {
     await createRequest(page);
     await openSection(page, 'Headers');
 
@@ -137,8 +138,10 @@ test('thousands of headers pasted as text come back as a screenful of rows', asy
     const text = Array.from({ length: COUNT }, (_, index) => `${nameAt(index)}:${String(index)}`);
 
     await panel.getByRole('button', { exact: true, name: 'Bulk edit' }).click();
-    await paste(bulk, text.join('\n'));
-    await expect(bulk).toHaveValue(new RegExp(`${text.at(-1) ?? ''}$`));
+    await holdingClipboard(async () => {
+        await paste(bulk, text.join('\n'));
+        await expect(bulk).toHaveValue(new RegExp(`${text.at(-1) ?? ''}$`));
+    });
     await panel.getByRole('button', { exact: true, name: 'Key-value edit' }).click();
 
     await expectWindowed(panel);

@@ -171,7 +171,7 @@ async function onWorkload(use: (window: Running, echo: EchoServer) => Promise<vo
     }
 }
 
-test('twenty tabs and an hour of messages leave the window where it started', async () => {
+test('twenty tabs and an hour of messages leave the window where it started @medida', async () => {
     await onWorkload(async (window, echo) => {
         const { base, loaded, closed } = await liveThroughTheHour(window, echo);
 
@@ -184,7 +184,7 @@ test('twenty tabs and an hour of messages leave the window where it started', as
     });
 });
 
-test('a tab out of sight and a window at rest cost no more than their budget', async () => {
+test('a tab out of sight and a window at rest cost no more than their budget @medida', async () => {
     await onWorkload(async (window) => {
         const cost = await measureRunningCost(window);
 

@@ -170,7 +170,7 @@ test('a script that never ends does not freeze the window, and the request goes 
     await writeScript(BEFORE, '');
 });
 
-test('a script brought on disk waits for approval, goes out without it, and runs once approved', async () => {
+test('a script brought on disk waits for approval, goes out without it, and runs once approved @sistema', async () => {
     await page.getByRole('treeitem', { name: 'crear pedido' }).click();
     await writeScript(BEFORE, 'console.log("marca uno");');
     await saveRequest(page);
@@ -195,7 +195,7 @@ test('a script brought on disk waits for approval, goes out without it, and runs
     });
 });
 
-test('a text changed on disk again asks again, and the band approves it', async () => {
+test('a text changed on disk again asks again, and the band approves it @sistema', async () => {
     await rewriteOnDisk('marca dos', 'marca tres');
 
     await expect(page.getByText(BAND)).toBeVisible();
@@ -227,7 +227,7 @@ test('switched off, no script runs and the console counts them; on again, they r
     });
 });
 
-test('a trusted workspace runs what arrives on disk, until the settings take the trust back', async () => {
+test('a trusted workspace runs what arrives on disk, until the settings take the trust back @sistema', async () => {
     await rewriteOnDisk('marca tres', 'marca cuatro');
     await page.getByRole('button', { exact: true, name: 'Trust this workspace' }).click();
     await expect(page.getByText(BAND)).toHaveCount(0);

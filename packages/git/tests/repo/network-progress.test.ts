@@ -15,6 +15,7 @@ const calls: string[][] = [];
 vi.mock('simple-git', () => {
     const git = {
         env: () => git,
+        outputHandler: () => git,
         raw: (args: string[]) => {
             calls.push(args);
 

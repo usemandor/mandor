@@ -3,13 +3,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { checksToRun, cliScope, runRange, scopeOf } from '../../ci/changed-scope.mjs';
-import { APPS, shardsOf } from '../../ci/e2e-shards.mjs';
 import { appPaths } from '../../publish/app-paths.mjs';
 
 const ROOT = join(import.meta.dirname, '..', '..', '..');
-
-/** Every part of both apps, the way a system lists what it runs. */
-const ALL = shardsOf(APPS);
 
 describe('what a pull request has to run (scopeOf)', () => {
     /** The public site is built and checked by its own tests; no window of the apps draws it. */
@@ -210,9 +206,9 @@ describe('the range a run reads (runRange)', () => {
             labels,
         );
 
-        expect(checks['e2e-macos']).toEqual(ALL);
+        expect(checks['e2e-macos']).toBe(true);
         expect(
             checksToRun(scopeOf(['packages/ui/src/a.tsx'], labels), new Set(), labels)['e2e-macos'],
-        ).toEqual([]);
+        ).toBe(false);
     });
 });

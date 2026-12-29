@@ -126,6 +126,7 @@ describe('the settings dialog of a connection', () => {
         const view = draw();
 
         expect(screen.getByRole('textbox', { name: 'Subprotocolos' })).toBeVisible();
+        expect(screen.getByRole('option', { name: 'Keepalive' })).toBeVisible();
         view.unmount();
         connectionsStore.getState().reset();
 
@@ -133,6 +134,9 @@ describe('the settings dialog of a connection', () => {
 
         expect(screen.queryByRole('textbox', { name: 'Subprotocolos' })).toBeNull();
         expect(screen.getByRole('textbox', { name: 'Namespace' })).toBeVisible();
+        // Socket.IO negotiates its ping with the server: no beat of ours to set.
+        expect(screen.queryByRole('option', { name: 'Keepalive' })).toBeNull();
+        expect(screen.getByRole('option', { name: 'Reintento' })).toBeVisible();
     });
 
     it('writes the maximum message size in the unit the box shows, and nothing else', () => {

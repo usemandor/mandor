@@ -2,12 +2,12 @@ import { execFileSync } from 'node:child_process';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-import { initRepo } from '@mandor/git';
 import { globalsFile } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { type CliFixture, startCliFixture } from '../support/cli-fixture.js';
+import type { CliFixture } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { lastCommit, type McpSession, startMcpSession } from '../support/mcp-session.js';
 import { SHOP_OPENAPI } from '../support/shop-openapi.js';
 
@@ -15,12 +15,13 @@ let fixture: CliFixture;
 let session: McpSession;
 let spec: string;
 
+const committed = committedFixtures('request');
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
+    fixture = await committed();
     session = await startMcpSession(fixture.appData);
     spec = join(dirname(fixture.root), 'shop.yaml');
 
-    await initRepo(fixture.root);
     await writeFile(spec, SHOP_OPENAPI);
 });
 

@@ -2,12 +2,12 @@ import { execFileSync } from 'node:child_process';
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-import { initRepo } from '@mandor/git';
 import { listOrigins, writeActiveOrigin, writeGlobals } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { type CliFixture, startCliFixture } from '../support/cli-fixture.js';
+import type { CliFixture } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { type McpSession, startMcpSession } from '../support/mcp-session.js';
 
 const WORKSPACES = z.object({
@@ -54,11 +54,12 @@ async function addTeam(): Promise<string> {
     return listed.find((origin) => origin.name === 'Team')?.root ?? '';
 }
 
+const committed = committedFixtures('request');
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
+    fixture = await committed();
     userData = join(fixture.appData, '@mandor', 'sync');
     session = await startMcpSession(fixture.appData);
-    await initRepo(fixture.root);
 });
 
 afterEach(async () => {

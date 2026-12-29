@@ -1279,6 +1279,10 @@ Propuestas que se pensaron, o se empezaron, y no entran. Volver a abrir una pide
 
 Una release sale del botón del workflow `release` (o `gh workflow run release -f app=<request|realtime|cli> -f channel=<beta|stable>`), siempre desde `main`, y nadie la ve hasta que una persona la aprueba. Las apps entregan instaladores; la CLI, un paquete de npm (abajo).
 
+Antes de construir un instalador, la suite e2e completa de las dos apps corre en Linux, Windows y
+macOS sobre el commit del plan (`e2e-full.yml`); sin verde no hay build ni publicación. La CLI no
+abre ventanas y no la espera.
+
 1. **plan**: la versión y las notas salen de los commits que tocan la app o un paquete que ella
    alcanza (`tools/publish/release-plan.mjs`). `feat` sube la minor; `fix` y `build(deps*)`, el
    patch; lo demás no es noticia, y una beta sin noticias se rechaza. Una beta sale de la cabeza de
@@ -1347,7 +1351,9 @@ public`). Al aprobar, la corrida encuentra esos mismos bytes en npm y solo crea 
   `enqueuePullRequest` de GraphQL (`gh pr merge` no encola: pasa por el auto-merge, apagado en el
   repo). La merge queue de GitHub prueba la fusión exacta con Linux, Windows y macOS, y `main`
   solo recibe lo que pasó (ruleset en `.github/rulesets/main.json`; el PR corre Linux, y
-  `ci:full` pide la corrida de la cola).
+  `ci:full` pide la corrida de la cola). En Windows y macOS solo abren la app los casos `@sistema`;
+  la suite entera en los tres corre antes de publicar, una vez por semana y a mano
+  (`e2e-full.yml`).
 - **Rollback**: `feed-rollback` con la app y una release anterior vuelve a ofrecer sus archivos de
   actualización, con la misma aprobación. Quien no actualizó deja de ver la mala; quien ya la
   tiene la conserva hasta la release siguiente, porque el updater nunca baja de versión. La

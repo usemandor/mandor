@@ -4,12 +4,12 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-import { initRepo } from '@mandor/git';
 import { documentRootOf } from '@mandor/interop-core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { runMandor } from '../../../src/cli/run-mandor.js';
-import { type CliFixture, startCliFixture } from '../support/cli-fixture.js';
+import type { CliFixture } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { testIo } from '../support/test-io.js';
 
 const SPEC = `openapi: 3.1.0
@@ -64,10 +64,10 @@ function dangling(node: unknown, root: unknown): string[] {
     return target === undefined || target === null ? [...found, reference] : found;
 }
 
-beforeEach(async () => {
-    fixture = await startCliFixture();
+const committed = committedFixtures('request');
 
-    await initRepo(fixture.root);
+beforeEach(async () => {
+    fixture = await committed();
 });
 
 afterEach(async () => {

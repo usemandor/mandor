@@ -226,7 +226,7 @@ async function expectLongNameGivesWay(page: Page): Promise<void> {
     expect(await titleRow(page)).toEqual({ endsInside: true, searchReads: true });
 }
 
-test('rounds its tabs by a step, draws its bands on the frame and centres the command centre', async () => {
+test('rounds its tabs by a step, draws its bands on the frame and centres the command centre @sistema', async () => {
     const sandbox = await makeSandbox();
     const { app, page } = await launch(sandbox.userDataDir, sandbox.defaultRepoRoot);
 

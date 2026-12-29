@@ -8,11 +8,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
 import type { RequestItem } from '@mandor/schema';
-import { initRepo } from '@mandor/git';
 import { itemFile } from '@mandor/store-fs';
 
 import { echoIn } from '../support/charset-echo.js';
-import { type CliFixture, startCliFixture, WORKSPACE } from '../support/cli-fixture.js';
+import { type CliFixture, WORKSPACE } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { lastCommit, type McpSession, startMcpSession } from '../support/mcp-session.js';
 import { SECRET } from '../support/runs.js';
 
@@ -84,11 +84,13 @@ async function request(route: string, fields: Partial<RequestItem> = {}): Promis
     return `${WORKSPACE}/kept/${name}`;
 }
 
+const committed = committedFixtures('request', (built) =>
+    built.file('kept/collection.yaml', 'name: Kept\n'),
+);
+
 beforeEach(async () => {
     await serve();
-    fixture = await startCliFixture();
-    await fixture.file('kept/collection.yaml', 'name: Kept\n');
-    await initRepo(fixture.root);
+    fixture = await committed();
     session = await startMcpSession(fixture.appData, {
         allow: { execute: true, secretsEnv: true },
         env: { MANDOR_VAR_TOKEN: SECRET },

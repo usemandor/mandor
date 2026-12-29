@@ -27,6 +27,7 @@ async function arrange(page: Page): Promise<void> {
 }
 
 /** One folder left open and one left closed are found the same way by the next run. */
+// system-policy: what the next start reads is the session, which the tagged cases of it prove.
 test('keeps each folder open or closed across closing the app', async () => {
     const sandbox = await makeSandbox();
     let running: Awaited<ReturnType<typeof launch>> | undefined;

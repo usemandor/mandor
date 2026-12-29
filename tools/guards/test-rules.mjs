@@ -6,6 +6,7 @@
  */
 
 import { clockWaitLines } from './clock-waits.mjs';
+import { excused } from './policy.mjs';
 
 const FOCUSED = /\b(?:describe|it|suite|test)\.only\(/u;
 const SKIPPED =
@@ -50,26 +51,6 @@ const LINE_RULES = [
             'closed it, and the test fails for its clean-up. Pass `maxRetries: 10`.',
     },
 ];
-
-/**
- * A policy is written on the line itself or in the comment right above it, with a reason after
- * the colon. The comment may run over several lines; a line of code ends it.
- */
-function excused(lines, index, policy) {
-    const said = new RegExp(`// ${policy}: \\S`, 'u');
-
-    if (said.test(lines[index] ?? '')) {
-        return true;
-    }
-
-    for (let above = index - 1; above >= 0 && /^\s*\/\//u.test(lines[above] ?? ''); above -= 1) {
-        if (said.test(lines[above] ?? '')) {
-            return true;
-        }
-    }
-
-    return false;
-}
 
 function lineProblems(file) {
     const lines = file.text.split('\n');

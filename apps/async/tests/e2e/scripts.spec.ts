@@ -205,7 +205,7 @@ test('a script that fails before connecting keeps the socket shut, and the fault
     await writeScript(BEFORE, '', 'no se conecta');
 });
 
-test('a script changed on disk waits for approval and does not run', async () => {
+test('a script changed on disk waits for approval and does not run @sistema', async () => {
     await writeScript(ON_CONNECT, 'mandor.socket.send("marca uno");');
 
     const file = await connectionFile();

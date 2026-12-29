@@ -74,7 +74,7 @@ function drawnIndexes(dialog: Locator): Promise<number[]> {
         .evaluateAll((rows) => rows.map((row) => Number((row as HTMLElement).dataset['index'])));
 }
 
-test('an environment of thousands opens with a screenful of rows, and the arrows walk it', async () => {
+test('an environment of thousands opens with a screenful of rows, and the arrows walk it @medida', async () => {
     await createEnvironment(page, 'seed', 'seed');
     await growEnvironment();
     await openEnvironments(page);

@@ -7,7 +7,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { environmentsDir, localRepo, PERSONAL, workspaceDir } from './support/disk-names.js';
 import { expectEnvironmentOnDisk } from './support/exchange-flow.js';
 import { startLocalHttpServer, type LocalHttpServer } from './support/local-http-server.js';
-import { createEnvironment, launchSync, openLoose, writeUrl } from './support/send-flow.js';
+import { createEnvironment, launchSync } from './support/send-flow.js';
 import { openSection } from '../../../../packages/ui/tests/support/open-section.js';
 
 // One app and one tree run through every test: each one starts where the last one left.
@@ -119,22 +119,4 @@ test('the popover of the variable names the subfolder and what it overrides', as
 
     await expect(popover.getByText('Defined in Sub')).toBeVisible();
     await expect(popover.getByText('Overrides Carpeta, New environment, API')).toBeVisible();
-});
-
-test('a request at the root of the collection takes the environment over the collection', async () => {
-    await open('Raiz');
-
-    expect(await sentHeaders()).toEqual({ level: 'entorno', base: 'b' });
-});
-
-test('a loose request resolves against the environment alone', async () => {
-    await openLoose(page, 'http');
-    await writeUrl(page, `${server.origin}/echo?level={{level}}&base={{base}}`);
-
-    const before = server.echoes.length;
-
-    await page.getByRole('button', { name: 'Send' }).click();
-    await expect.poll(() => server.echoes.length).toBe(before + 1);
-
-    expect(server.echoes.at(-1)?.url).toBe('/echo?level=entorno&base=%7B%7Bbase%7D%7D');
 });

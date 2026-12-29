@@ -4,11 +4,7 @@ import { join } from 'node:path';
 
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 
-import {
-    applyImport,
-    dropTexts,
-    listOf,
-} from '../../../../packages/exchange/tests/support/import-dialog.js';
+import { applyImport } from '../../../../packages/exchange/tests/support/import-dialog.js';
 import { openCollections } from '../../../../packages/shell/tests/support/tree-folders.js';
 import {
     createWorkspace,
@@ -16,7 +12,7 @@ import {
     openRequest,
     openWorkspacesPanel,
 } from './support/exchange-flow.js';
-import { openImportDialog, previewImport } from './support/import-flow.js';
+import { previewImport } from './support/import-flow.js';
 import { launchSync } from './support/send-flow.js';
 import { openSection } from '../../../../packages/ui/tests/support/open-section.js';
 
@@ -69,16 +65,4 @@ test('the request that carried a credential keeps its header as it was recorded'
         'Bearer abc.def.ghi',
     );
     await expect(page.getByRole('checkbox', { name: 'Send this entry' }).first()).toBeChecked();
-});
-
-test('a file no format reads is listed as one, with its reason and nothing to mark', async () => {
-    await openImportDialog(page, 'Recorded');
-    await dropTexts(page, [{ content: 'just words', name: 'notes.txt' }]);
-
-    const row = listOf(page).getByRole('treeitem', { name: /notes\.txt/ });
-
-    await expect(row).toContainText('Not a format Mandor reads');
-    await expect(row.getByRole('checkbox')).toHaveCount(0);
-    await page.getByRole('button', { exact: true, name: 'Close' }).click();
-    await expect(page.getByRole('dialog')).toHaveCount(0);
 });

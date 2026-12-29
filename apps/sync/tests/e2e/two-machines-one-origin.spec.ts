@@ -37,7 +37,7 @@ const BODY_B = '{"total":2}';
  * this is where the seams between pieces show up. At every stop the page is read for the words
  * the interface must never say.
  */
-test('two machines over one origin come back to a single answer', async () => {
+test('two machines over one origin come back to a single answer @sistema', async () => {
     // Two windows, two syncs and a resolution in one run: the budget of the config counts one path.
     test.setTimeout(600_000);
 
@@ -105,13 +105,19 @@ async function bothEditTheSame(a: Machine, b: Machine, bare: string): Promise<vo
     await expectPlainWords(b.page);
 }
 
-/** The network comes back and the window opens again: both copies changed the same, and it says so. */
+/**
+ * The window opens again, still cut off, and then the network comes back: both copies changed the
+ * same, and it says so. The network waits for the window because a clash kept before the window
+ * listens raises no notice.
+ */
 async function bComesBackWithAClash(b: Machine, bare: string): Promise<void> {
-    await linkTo(bare, b.link);
     await b.app.close();
     Object.assign(b, await launch(b.sandbox.userDataDir, b.sandbox.defaultRepoRoot));
-    // The window opens in the origin it was left in, and opening it is what brings it up to date.
+    // The window opens in the origin it was left in, and opening it is what tries to bring it up to date.
     await expect(b.page.getByRole('button', { exact: true, name: 'Equipo' })).toBeVisible();
+    await expect(statusOf(b.page)).toHaveText('No se pudo sincronizar');
+    await linkTo(bare, b.link);
+    await bringToFront(b.app);
 
     const notice = b.page.getByText('Hay un conflicto en Crear pedido').first();
 

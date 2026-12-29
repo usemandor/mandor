@@ -114,7 +114,7 @@ async function stopTicking(page: Page, server: GraphqlServer): Promise<void> {
     await expect(page.getByRole('list', { name: 'Running operations' })).toHaveCount(0);
 }
 
-test('asks for the schema, suggests from it, groups the answers by operation and stops a subscription', async () => {
+test('asks for the schema, suggests from it, groups the answers by operation and stops a subscription @sistema', async () => {
     const server = await startGraphqlServer();
 
     await inAnApp(server, async (page, repoRoot) => {
@@ -180,7 +180,7 @@ test('keeps an operation written on its sheet and sends it from the connection o
 });
 
 /** As in GraphiQL: the operation the caret was last in goes out, and the button says which. */
-test('names the operation of the document the send runs, and sends that one', async () => {
+test('names the operation of the document the send runs, and sends that one @sistema', async () => {
     const server = await startGraphqlServer();
 
     await inAnApp(server, async (page, repoRoot) => {

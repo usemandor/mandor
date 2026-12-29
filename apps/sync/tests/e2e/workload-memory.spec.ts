@@ -227,7 +227,7 @@ async function onWorkload(use: (window: Running, server: LocalHttpServer) => Pro
     }
 }
 
-test('twenty requests and a day of sends leave nothing behind', async () => {
+test('twenty requests and a day of sends leave nothing behind @medida', async () => {
     await onWorkload(async (window, server) => {
         const { base, warm, loaded, closed } = await liveThroughTheDay(window, server);
         const { page } = window;
@@ -257,7 +257,7 @@ test('twenty requests and a day of sends leave nothing behind', async () => {
     });
 });
 
-test('a tab out of sight and a window at rest cost no more than their budget', async () => {
+test('a tab out of sight and a window at rest cost no more than their budget @medida', async () => {
     await onWorkload(async (window, server) => {
         const cost = await measureRunningCost(window, server);
 

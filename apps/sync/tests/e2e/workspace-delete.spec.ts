@@ -4,7 +4,7 @@ import { launch, makeSandbox } from './support/launch-app.js';
 import { createWorkspace, openWorkspacesPanel } from './support/exchange-flow.js';
 
 /** The open workspace is deleted like any other: the window goes on in the one that is left. */
-test('the workspace that is open can be deleted, and the window moves to another', async () => {
+test('the workspace that is open can be deleted, and the window moves to another @sistema', async () => {
     const { defaultRepoRoot, userDataDir } = await makeSandbox();
     const { app, page } = await launch(userDataDir, defaultRepoRoot);
 

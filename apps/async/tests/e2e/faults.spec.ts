@@ -79,7 +79,7 @@ async function watchReload(app: ElectronApplication, file: string): Promise<void
     );
 }
 
-test('a window whose renderer dies comes back with its tabs, tells so and writes why', async () => {
+test('a window whose renderer dies comes back with its tabs, tells so and writes why @sistema', async () => {
     const sandbox = await makeSandbox();
     let running: ElectronApplication | undefined;
 
@@ -159,7 +159,7 @@ test('an error nobody caught in main raises the main-fault notice, is written, a
  * that passwords and tokens last until Mandor closes. Electron is asked which backend it picked,
  * so a machine with a keyring asserts nothing it cannot see.
  */
-test('a system with no keychain is told its secrets last until Mandor closes', async () => {
+test('a system with no keychain is told its secrets last until Mandor closes @sistema', async () => {
     const sandbox = await makeSandbox();
     let running: ElectronApplication | undefined;
 

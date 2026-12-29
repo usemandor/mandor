@@ -13,17 +13,17 @@
 
 import { execFile } from 'node:child_process';
 import { globSync } from 'node:fs';
-import { availableParallelism, totalmem } from 'node:os';
+import { availableParallelism } from 'node:os';
 import { promisify } from 'node:util';
 
-import { poolSize, runPool, valuesOf } from './workspace/worker-pool.mjs';
+import { poolSize, runPool, usableMemory, valuesOf } from './workspace/worker-pool.mjs';
 
 const run = promisify(execFile);
 
 const TSC = 'node_modules/typescript-native/bin/tsc';
 
-/** What the heaviest project, an app, grows to: its types and everything the process adds. */
-const PROJECT_BYTES = 2.5 * 1024 ** 3;
+/** What the heaviest project, an app, grows to with room over it: measured under 1 GiB. */
+const PROJECT_BYTES = 1.5 * 1024 ** 3;
 
 const projects = [
     'tsconfig.json',
@@ -49,9 +49,11 @@ async function check(project) {
 }
 
 async function checkAll() {
-    // A container is given less than the machine holds, and says how much.
-    const memory = Math.min(totalmem(), process.constrainedMemory() || Infinity);
-    const size = poolSize({ cores: availableParallelism(), memory, each: PROJECT_BYTES });
+    const size = poolSize({
+        cores: availableParallelism(),
+        memory: usableMemory(),
+        each: PROJECT_BYTES,
+    });
     const results = await runPool(
         projects.map((project) => () => check(project)),
         size,

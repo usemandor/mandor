@@ -89,6 +89,7 @@ async function expectReferenceTaken(page: Page): Promise<void> {
     await expect(schema).not.toContainText('Order');
 }
 
+// system-policy: the size only gives the uses room; where the click lands is the subject.
 test('a click on a use of a model arrives at the answer that calls it, on its reference', async () => {
     const { defaultRepoRoot, root, userDataDir } = await makeSandbox();
     let running: ElectronApplication | undefined;

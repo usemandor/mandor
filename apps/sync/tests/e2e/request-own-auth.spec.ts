@@ -89,7 +89,7 @@ async function keptThenInherited(name: string, token: string): Promise<void> {
     await expect(page.getByRole('combobox', { name: 'Type' })).toHaveText('Inherit');
 }
 
-test('the auth chosen for an HTTP request is saved with it', async () => {
+test('the auth chosen for an HTTP request is saved with it @sistema', async () => {
     await writeUrl(page, 'http://localhost/orders');
     await setBearer('token-of-http');
     await saveRequest(page);
@@ -98,7 +98,7 @@ test('the auth chosen for an HTTP request is saved with it', async () => {
     await keptThenInherited('crear pedido', 'token-of-http');
 });
 
-test('a GraphQL request saved nowhere keeps its auth when it is put in a collection', async () => {
+test('a GraphQL request saved nowhere keeps its auth when it is put in a collection @sistema', async () => {
     await openLoose(page, 'graphql');
     await writeUrl(page, 'http://localhost/graphql');
     await setBearer('token-of-graphql');
