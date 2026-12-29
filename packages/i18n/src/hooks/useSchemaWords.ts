@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 
-import { EN_RESOURCE } from '../generated/resources.js';
+import type { EnResource } from '../generated/resources.js';
 import { useEditorIssueMessage } from './useEditorIssueMessage.js';
 import { useMessages } from './useMessages.js';
 
@@ -28,27 +29,26 @@ type SchemaIssueList = {
     title: string;
 };
 
-/** The groups of words of the standard the schema editor says: keywords, types, formats… */
-type SchemaDocGroup = keyof typeof EN_RESOURCE.schema;
-
 /** One word of the standard the schema editor asks to have said: its group and its name. */
 type SchemaDocAsked = { group: string; name: string };
 
 /** The key of one word of the standard among the texts, group and name joined. */
 type SchemaDocKey = {
-    [Group in SchemaDocGroup]: `${Group}.${keyof (typeof EN_RESOURCE.schema)[Group] & string}`;
-}[SchemaDocGroup];
+    [Group in keyof EnResource['schema']]: `${Group}.${keyof EnResource['schema'][Group] & string}`;
+}[keyof EnResource['schema']];
 
-/** Every word of the standard the texts say, by the key they say it by. */
-const DOC_KEYS: ReadonlySet<string> = new Set(
-    Object.entries(EN_RESOURCE.schema).flatMap(([group, said]) =>
-        Object.keys(said).map((name) => `${group}.${name}`),
-    ),
-);
+/** The words of the standard a language says, by group and name. */
+type SaidWords = Readonly<Record<string, Readonly<Record<string, string>>>>;
 
-/** Whether the texts say a word of the standard by this key. */
-function isDocKey(key: string): key is SchemaDocKey {
-    return DOC_KEYS.has(key);
+/** The key of a word of the standard, or nothing when the texts do not say it. */
+function docKeyOf(said: SaidWords, { group, name }: SchemaDocAsked): SchemaDocKey | undefined {
+    const words = Object.hasOwn(said, group) ? said[group] : undefined;
+
+    if (words === undefined || !Object.hasOwn(words, name)) {
+        return undefined;
+    }
+
+    return `${group}.${name}` as SchemaDocKey;
 }
 
 type SchemaWords = {
@@ -92,6 +92,7 @@ type SchemaSettingsWords = {
 export function useSchemaWords(): SchemaWords {
     const words = useMessages('editor');
     const docs = useMessages('schema');
+    const { i18n } = useTranslation('schema');
     const say = useEditorIssueMessage();
 
     return useMemo(
@@ -111,10 +112,11 @@ export function useSchemaWords(): SchemaWords {
                 title: words('schemaIssues', { count: broken.length, subject }),
             }),
             pane: {
-                docs: ({ group, name }) => {
-                    const key = `${group}.${name}`;
+                docs: (asked) => {
+                    const said = i18n.getResourceBundle(i18n.language, 'schema') as SaidWords;
+                    const key = docKeyOf(said, asked);
 
-                    return isDocKey(key) ? docs(key) : undefined;
+                    return key === undefined ? undefined : docs(key);
                 },
                 format: words('format'),
                 formatOff: words('formatOffBlank'),
@@ -133,6 +135,6 @@ export function useSchemaWords(): SchemaWords {
                 uncheckedPattern: words('schemaPatternUnchecked'),
             },
         }),
-        [docs, say, words],
+        [docs, i18n, say, words],
     );
 }

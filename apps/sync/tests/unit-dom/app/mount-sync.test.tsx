@@ -4,6 +4,7 @@ import { act, cleanup, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const spies = vi.hoisted(() => ({
+    loadFirstMessages: vi.fn(() => Promise.resolve()),
     markPointing: vi.fn(() => vi.fn()),
     registerLooseRequests: vi.fn(() => vi.fn()),
     registerShellCommands: vi.fn(() => vi.fn()),
@@ -34,6 +35,7 @@ vi.mock('@mandor/shell', async () => {
     };
 });
 vi.mock('@mandor/prefs', () => ({
+    loadFirstMessages: spies.loadFirstMessages,
     PreferencesApplication: ({ children }: { children: unknown }) => children,
     PreferencesProvider: ({ children }: { children: unknown }) => children,
 }));
@@ -63,6 +65,7 @@ describe('mount-sync', () => {
 
         expect(await screen.findByText('Sync vivo')).toBeTruthy();
         expect(spies.signCreatedStyles).toHaveBeenCalledOnce();
+        expect(spies.loadFirstMessages).toHaveBeenCalledOnce();
         expect(spies.markPointing).toHaveBeenCalledOnce();
         expect(spies.registerLooseRequests).toHaveBeenCalledOnce();
         expect(spies.registerShellCommands).toHaveBeenCalledOnce();

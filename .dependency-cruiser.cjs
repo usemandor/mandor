@@ -180,7 +180,7 @@ module.exports = {
             '^apps/cli/',
             {
                 path: `^packages/(?!(${CLASSES.pure.join('|')})/)`,
-                pathNot: '^packages/i18n/src/(lang/en/export[.]json|given-names[.]ts)$',
+                pathNot: '^packages/i18n/src/(lang/en/export[.]json|generated/given-names[.]ts)$',
             },
         ),
         never(

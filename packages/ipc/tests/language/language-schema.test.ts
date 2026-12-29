@@ -9,6 +9,6 @@ describe('languageSchema', () => {
     });
 
     it('rejects a language nobody translated to', () => {
-        expect(languageSchema.safeParse('fr').success).toBe(false);
+        expect(languageSchema.safeParse('ca').success).toBe(false);
     });
 });

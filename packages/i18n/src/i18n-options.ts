@@ -1,23 +1,29 @@
 import { sizeNameOf } from '@mandor/schema';
-import type { i18n, InitOptions } from 'i18next';
+import type { i18n, InitOptions, ResourceLanguage } from 'i18next';
 
-import { DEFAULT_LANGUAGE, LANGUAGE_CODES, NAMESPACES, RESOURCES } from './generated/resources.js';
+import { LANGUAGE_CODES, NAMESPACES, type Language } from './generated/resources.js';
+
+type TranslatorOptions = {
+    /** The namespace a bare key falls in. */
+    defaultNS: string;
+    language: Language;
+    messages: ResourceLanguage;
+};
 
 /**
- * What every translator of the app starts from: the same resources and the same keys, answering
- * synchronously the moment it is created. Only the language and the namespace a bare key falls
- * in change from one place to another.
+ * What every translator of the app starts from: the messages of its language alone and the same
+ * keys, answering synchronously the moment it is created. Every language says every key, so none
+ * stands behind another.
  */
-export function i18nOptions(language: string, defaultNS: string): InitOptions {
+export function i18nOptions({ defaultNS, language, messages }: TranslatorOptions): InitOptions {
     return {
         defaultNS,
-        fallbackLng: DEFAULT_LANGUAGE,
+        fallbackLng: false,
         initAsync: false,
         interpolation: { escapeValue: false },
         lng: language,
-        nonExplicitSupportedLngs: true,
         ns: [...NAMESPACES],
-        resources: RESOURCES,
+        resources: { [language]: messages },
         supportedLngs: [...LANGUAGE_CODES],
     };
 }

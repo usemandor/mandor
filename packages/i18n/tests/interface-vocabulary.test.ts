@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { RESOURCES } from '../src/generated/resources.js';
+import { LANGUAGE_CODES } from '../src/generated/resources.js';
+import { readLanguage } from '../src/held-messages.js';
 import { INTERFACE_VOCABULARY } from './support/interface-vocabulary.js';
 
 /** No string of the interface leaks a path of this machine. */
@@ -18,12 +19,12 @@ function stringsOf(value: unknown, at: string): [string, string][] {
     return [];
 }
 
+const SAID = (
+    await Promise.all(LANGUAGE_CODES.map(async (code) => stringsOf(await readLanguage(code), code)))
+).flat();
+
 function offenders(matching: RegExp): string[] {
-    return Object.entries(RESOURCES).flatMap(([language, namespaces]) =>
-        stringsOf(namespaces, language)
-            .filter(([, text]) => matching.test(text))
-            .map(([at, text]) => `${at}: ${text}`),
-    );
+    return SAID.filter(([, text]) => matching.test(text)).map(([at, text]) => `${at}: ${text}`);
 }
 
 describe('the interface vocabulary', () => {

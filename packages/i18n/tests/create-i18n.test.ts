@@ -26,7 +26,7 @@ describe('createI18n', () => {
     });
 
     it('falls back to the default language for one it does not speak', () => {
-        expect(createI18n('fr').t('menu:quit')).toBe('Quit');
+        expect(createI18n('ca').t('menu:quit')).toBe('Quit');
     });
 
     it('keeps one instance apart from the next', () => {

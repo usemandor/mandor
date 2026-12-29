@@ -13,18 +13,18 @@ import { focusWindow } from '../../src/window/focus-window.js';
 const doubles = vi.hoisted(() => {
     const calls: string[] = [];
     const listeners = new Map<string, () => void>();
-    const logger = { log: vi.fn() };
     const undo = { window: vi.fn(), handlers: vi.fn(), renderer: vi.fn(), scripts: vi.fn() };
     const created = { window: { id: 'window' }, dispose: undo.window };
 
     return {
         calls,
         listeners,
-        logger,
+        logger: { log: vi.fn() },
         undo,
         created,
         app: {
             commandLine: {},
+            getLocale: vi.fn(() => 'es-PE'),
             getPath: vi.fn(() => '/data'),
             on: vi.fn((name: string, listener: () => void) => {
                 listeners.set(name, listener);
@@ -165,18 +165,18 @@ describe('bringing an app up', () => {
     it('sets the limits, the scheme and the menu before it waits for the app to be ready', async () => {
         await startHost(CONFIG);
 
-        expect(doubles.calls.slice(0, 5)).toEqual(['limits', 'scheme', 'menu', 'ready', 'origin']);
+        expect(doubles.calls.slice(0, 5)).toEqual(['limits', 'scheme', 'menu', 'ready', 'menu']);
     });
 
     it('opens the origin and then the window, once the app is ready', async () => {
         await startHost(CONFIG);
 
-        expect(doubles.calls.slice(3)).toEqual(['ready', 'origin', 'window']);
+        expect(doubles.calls.slice(3)).toEqual(['ready', 'menu', 'origin', 'window']);
         expect(openStartOrigin).toHaveBeenCalledWith(
             expect.objectContaining({ kind: 'sync', repoFolder: 'request' }),
             '/data',
             doubles.logger,
-            'en',
+            'es',
         );
         expect(bindRuntimeWindow).toHaveBeenCalledWith(doubles.created.window, expect.anything());
         expect(createWindow).toHaveBeenCalledWith(

@@ -2,6 +2,7 @@ import { join } from 'node:path';
 
 import { app, ipcMain, protocol } from 'electron';
 
+import { spokenLanguageOf } from '@mandor/i18n';
 import type { WorkspaceKind } from '@mandor/schema';
 
 import { electronAboutDeps } from '../about/electron-about-deps.js';
@@ -86,7 +87,7 @@ export async function startHost(config: StartHostConfig): Promise<void> {
     timeline.mark('host-start');
     applyChromiumLimits(app.commandLine);
     registerRendererScheme(protocol);
-    // The menu speaks the provisional language until the renderer says which one it prefers.
+    // The menu speaks the language of the system until the renderer says which one it prefers.
     const holder = createAppMenuHolder({
         build: (language, updates) =>
             buildAppMenu(config.productName, language, process.platform, updates),
@@ -104,6 +105,8 @@ export async function startHost(config: StartHostConfig): Promise<void> {
 
     await app.whenReady();
     timeline.mark('app-ready');
+    // What the first start writes, the names of the local origin, is said in it.
+    await holder.speak(spokenLanguageOf(app.getLocale()));
     await run(config, { holder, timeline });
 }
 
