@@ -16,7 +16,7 @@ describe('where a schema writes the patterns no check reads', () => {
     it('lands on the text of each one, wherever its schema sits', () => {
         const text = [
             '{',
-            '  "pattern": "^(?=.*[0-9]).{8,}$",',
+            '  "pattern": "^(?=.*.*[0-9]).{8,}$",',
             '  "properties": { "id": { "pattern": "^[0-9]+$" } },',
             '  // the names of the object',
             '  "propertyNames": { "pattern": "^(a|aa){1,40}$" },',
@@ -24,7 +24,7 @@ describe('where a schema writes the patterns no check reads', () => {
         ].join('\n');
 
         expect(uncheckedPatternRanges(text)).toEqual([
-            rangeOf(text, '"^(?=.*[0-9]).{8,}$"'),
+            rangeOf(text, '"^(?=.*.*[0-9]).{8,}$"'),
             rangeOf(text, '"^(a|aa){1,40}$"'),
         ]);
     });

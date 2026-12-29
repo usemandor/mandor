@@ -5,6 +5,8 @@ import {
     inboundAddressOf,
     inboundCandidates,
     type InboundKind,
+    judgeableFrame,
+    MESSAGE_ITEM_KIND,
     type MessageItem,
     parseCollectionItem,
     parseMessageItem,
@@ -23,10 +25,17 @@ export type ArrivedFrame = {
     event?: string | undefined;
 };
 
-/** What a frame says of the schema of the saved message that owns its channel or event. */
-export type ReceivedContract = Awaited<ReturnType<typeof textContract>> & { message: string };
+type Verdict = Awaited<ReturnType<typeof textContract>>;
 
-type Saved = { name: string; address: string | undefined; schema: string };
+/** What a frame says of the schema of the saved message that judges it. */
+export type ReceivedContract =
+    | (Verdict & { message: string })
+    /** It names no channel and meets none of the messages the server sends without one. */
+    | { result: 'unmatched'; tried: number };
+
+type Saved = { name: string; address: string | undefined; incoming: boolean; schema: string };
+
+type SavedOf = (kind: InboundKind) => Promise<Saved[]>;
 
 const READ: Record<InboundKind, (item: CollectionItem) => MessageItem | SocketIoMessageItem> = {
     message: parseMessageItem,
@@ -39,47 +48,119 @@ async function savedMessages({ found }: Target, kind: InboundKind): Promise<Save
     const { nodes } = await readCollectionTree(root, id);
     const saved: Saved[] = [];
 
-    for (const { path } of inboundCandidates(nodes, kind)) {
+    for (const { path, direction } of inboundCandidates(nodes, kind)) {
         const { value } = await readHashed(itemFile(root, id, path), parseCollectionItem);
         const message = READ[kind](value);
         const address = INBOUND_ADDRESS[kind](message);
+        const incoming = direction === 'incoming';
 
-        saved.push({ name: message.name, address, schema: message.schema ?? '' });
+        saved.push({ name: message.name, address, incoming, schema: message.schema ?? '' });
     }
 
     return saved;
 }
 
+async function namedVerdict(
+    { found }: Target,
+    { name, schema }: Saved,
+    data: string,
+): Promise<Verdict & { message: string }> {
+    const models = await calledModels(found.repo.root, found.workspace.id, [schema]);
+
+    return { message: name, ...(await textContract(schema, data, models)) };
+}
+
+function readsAsJson(data: string): boolean {
+    try {
+        JSON.parse(data);
+
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+/** Only a WebSocket has messages with no channel, and only a JSON object is judged by one. */
+function judgedWithoutChannel({ open }: Target, frame: ArrivedFrame): boolean {
+    return open.transport === 'websocket' && judgeableFrame(frame) && readsAsJson(frame.data);
+}
+
+/** A message the server sends on no channel of its own: any frame that names none may be it. */
+function takesAnyFrame({ address, incoming, schema }: Saved): boolean {
+    return (address ?? '') === '' && incoming && schema.trim() !== '';
+}
+
+/**
+ * The one of them a frame meets, as a channel of several messages reads in AsyncAPI. One that
+ * could not be checked is not one it fails.
+ */
+async function amongUnaddressed(
+    target: Target,
+    saved: readonly Saved[],
+    data: string,
+): Promise<ReceivedContract | undefined> {
+    const candidates = saved.filter(takesAnyFrame);
+    const verdicts = await Promise.all(candidates.map((each) => namedVerdict(target, each, data)));
+
+    if (verdicts.length === 0) {
+        return undefined;
+    }
+
+    const met =
+        verdicts.find(({ result }) => result === 'matches') ??
+        verdicts.find(({ result }) => result !== 'differs');
+
+    return met ?? { result: 'unmatched', tried: verdicts.length };
+}
+
+async function contractOf(
+    target: Target,
+    savedOf: SavedOf,
+    frame: ArrivedFrame,
+): Promise<ReceivedContract | undefined> {
+    const asked = inboundAddressOf(frame);
+
+    if (asked === null) {
+        return judgedWithoutChannel(target, frame)
+            ? amongUnaddressed(target, await savedOf(MESSAGE_ITEM_KIND), frame.data)
+            : undefined;
+    }
+
+    const saved = await savedOf(asked.kind);
+    const owner = saved.find(({ address }) => address === asked.channel);
+
+    if (owner === undefined || owner.schema.trim() === '') {
+        return undefined;
+    }
+
+    return namedVerdict(target, owner, frame.data);
+}
+
 /**
  * Each frame that came in against the schema of the message that judges it, by the rule the
- * timeline of the app follows. A frame no message owns, or whose message has no schema, is left
- * without a verdict.
+ * timeline of the app follows; a WebSocket frame that names no channel is read against every
+ * message of the server that has none. A frame nothing documents is left without a verdict.
  */
 export async function receivedContracts(
     target: Target,
     arrived: readonly ArrivedFrame[],
 ): Promise<Map<number, ReceivedContract>> {
-    const read = new Map<InboundKind, Saved[]>();
+    const read = new Map<InboundKind, Promise<Saved[]>>();
     const contracts = new Map<number, ReceivedContract>();
 
+    function savedOf(kind: InboundKind): Promise<Saved[]> {
+        const saved = read.get(kind) ?? savedMessages(target, kind);
+
+        read.set(kind, saved);
+
+        return saved;
+    }
+
     for (const frame of arrived) {
-        const asked = inboundAddressOf(frame);
+        const contract = await contractOf(target, savedOf, frame);
 
-        if (asked === null) {
-            continue;
-        }
-
-        const saved = read.get(asked.kind) ?? (await savedMessages(target, asked.kind));
-        const owner = saved.find(({ address }) => address === asked.channel);
-
-        read.set(asked.kind, saved);
-
-        if (owner !== undefined && owner.schema.trim() !== '') {
-            const { root } = target.found.repo;
-            const models = await calledModels(root, target.found.workspace.id, [owner.schema]);
-            const verdict = await textContract(owner.schema, frame.data, models);
-
-            contracts.set(frame.at, { message: owner.name, ...verdict });
+        if (contract !== undefined) {
+            contracts.set(frame.at, contract);
         }
     }
 

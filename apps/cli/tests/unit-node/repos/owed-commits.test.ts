@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { initRepo } from '@mandor/git';
-import { writeRepoTree } from '@mandor/store-fs';
+import { claimBatch, writeRepoTree } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { commitOwedWrites, oweWrite } from '../../../src/repos/owed-commits.js';
@@ -41,6 +41,21 @@ describe('the writes the history is owed', () => {
         await expect(readFile(join(root, '.mandor', 'owed-commits.json'))).rejects.toThrow(
             'ENOENT',
         );
+    });
+
+    it('leaves to a batch that runs what it wrote, and saves it once it ended', async () => {
+        const release = await claimBatch(root, 'one');
+
+        await writeFile(join(root, 'a.txt'), 'a\n');
+        await oweWrite(root, 'add a', ['a.txt'], 'one');
+        await commitOwedWrites(root);
+
+        expect(git('status', '--porcelain')).toBe('?? a.txt');
+
+        await release();
+        await commitOwedWrites(root);
+
+        expect(git('log', '-1', '--format=%s')).toBe('add a');
     });
 
     it('are not noted when nothing is pending under the places of the write', async () => {

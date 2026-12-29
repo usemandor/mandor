@@ -1,4 +1,4 @@
-import { kindOf, type Piece, PIECES } from './pattern-pieces.js';
+import { DEPTH_OF_PIECE, kindOf, type Piece, PIECES } from './pattern-pieces.js';
 
 /** The most ways the rest of a pattern may multiply what its widest repetition tries. */
 const MAX_WAYS = 128;
@@ -38,8 +38,6 @@ const CHOICE_OF_PIECE: Partial<Record<Piece, (piece: string) => Choice>> = {
     many: repeated,
     optional: twoWays,
 };
-
-const DEPTH_OF_PIECE: Partial<Record<Piece, number>> = { close: -1, lookahead: 1, open: 1 };
 
 /** A bar outside every group: each of its branches starts wherever it likes. */
 function branchesAtTheTop(kinds: readonly Piece[]): boolean {

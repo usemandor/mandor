@@ -63,6 +63,8 @@ describe('what a window may ask of the history', () => {
             name: '',
             from: '',
             count: 4,
+            also: { what: 'folder', count: 2 },
+            more: 1,
         };
 
         expect(changeTitleSchema.safeParse(title).success).toBe(true);

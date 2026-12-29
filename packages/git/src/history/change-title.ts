@@ -1,4 +1,9 @@
-import { changeSubject, type ChangeSubject, type ChangeVerb } from './change-subject.js';
+import {
+    changeSubject,
+    type ChangeSubject,
+    type ChangeVerb,
+    type Tally,
+} from './change-subject.js';
 import { changeUnits, type ChangeUnit } from './change-units.js';
 import { nameKey } from './blob-names.js';
 import type { ChangedFile, HistoryEntry } from './history-entry.js';
@@ -20,7 +25,12 @@ export type ChangeTitle = {
     name: string;
     /** The name it had, for a rename. */
     from: string;
+    /** How many of `what`. */
     count: number;
+    /** The next kind it wrote too; null for one kind alone. */
+    also: Tally | null;
+    /** How many things `what` and `also` leave out. */
+    more: number;
 };
 
 /** The texts whose names the title of a change needs, so they can be read all at once. */
@@ -70,13 +80,13 @@ function namesOf(
 
 export function changeTitle(entry: HistoryEntry, names: ReadonlyMap<string, string>): ChangeTitle {
     const subject = changeSubject(changeUnits(entry.files));
-    const { verb, what, unit, count } = subject;
+    const { verb, what, unit, count, also, more } = subject;
     const undoes = undoneBy(entry.message)?.kind ?? null;
     const { before, name } = namesOf(unit, names);
-    const title = { undoes, verb, what, name, from: '', count };
+    const title = { undoes, verb, what, name, from: '', count, also, more };
 
     if (emptied(entry, subject)) {
-        return { ...title, verb: 'empty', what: null, name: '' };
+        return { ...title, verb: 'empty', what: null, name: '', also: null, more: 0 };
     }
 
     if (verb === 'edit' && before !== '' && name !== before) {

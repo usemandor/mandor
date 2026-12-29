@@ -32,7 +32,15 @@ export const changeTitleSchema = z
         name: z.string(),
         /** The name it had, for a rename. */
         from: z.string(),
+        /** How many of `what`. */
         count: z.number().int().min(0),
+        /** The next kind it wrote too; null for one kind alone. */
+        also: z
+            .object({ what: changedThingSchema, count: z.number().int().min(1) })
+            .strict()
+            .nullable(),
+        /** How many things `what` and `also` leave out. */
+        more: z.number().int().min(0),
     })
     .strict();
 

@@ -9,6 +9,9 @@ export const PIECES =
 export type Piece =
     'backreference' | 'lookahead' | 'open' | 'close' | 'bar' | 'many' | 'optional' | 'atom';
 
+/** How a piece moves the depth of the groups around what follows it. */
+export const DEPTH_OF_PIECE: Partial<Record<Piece, number>> = { close: -1, lookahead: 1, open: 1 };
+
 /** The first kind whose test the piece passes; anything else is one atom. */
 const KIND_OF_PIECE: readonly [RegExp, Piece][] = [
     [/^\\(?:k<|[1-9])/, 'backreference'],

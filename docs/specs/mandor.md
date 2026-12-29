@@ -741,7 +741,8 @@ host ni usuario que empiece con guion.
   flush. Tras un fallo de sincronización, los commits y el intervalo no acortan la espera del
   reintento; el foco de la ventana sí.
 - La historia de un origen se lee por tramos, sin cargarla entera en memoria. El título de un
-  cambio sale de lo que cambió, no del mensaje guardado, así que vale para lo hecho fuera de la app.
+  cambio sale de lo que cambió, no del mensaje guardado, así que vale para lo hecho fuera de la app:
+  con varias clases cuenta las dos de más peso y «y N más».
   Volver atrás es siempre un cambio nuevo encima. Lo eliminado vuelve con su carpeta o colección y
   a su sitio en el orden; lo que hoy ocupa su lugar o su nombre no se pisa: se dice y, para el
   nombre, se ofrece traerlo con otro. Revertir un archivo editado después une los dos textos y, si
@@ -1039,7 +1040,8 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   al disco y no al historial sale con 0 y lo avisa por stderr. En un lote el historial se guarda una vez
   por origen, al acabar, también con Ctrl+C o `--stop-on-error`: cada escritura responde
   `commitPending`, queda debida si el proceso muere y el commit de varias dice
-  `update N files in one batch`.
+  `update N files in one batch`. La app abierta no guarda lo que un lote vivo escribe
+  (`.mandor/batch-<id>.live`); si su proceso muere, lo guarda ella.
 - **`--app request|realtime`** en `mcp` y `tool` deja las tools de esa app y las comunes.
 - **Permiso**: `mcp` y `tool` aceptan `--permission write|send|test|test-secrets`, de fábrica
   `write`: leer y escribir; además enviar; además correr scripts y tests; además leer `MANDOR_VAR_*`.
@@ -1141,7 +1143,8 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
       guardados, devuelve cada marco con su dirección y su tiempo y cierra siempre. Cada marco que
       llega se compara con el schema del mensaje entrante de su canal o evento, con la regla de la
       actividad de la app, y lleva `contract`; con `strict` falla un enviado o un recibido que
-      difiere (`failure: contract`). Responde con el mismo
+      difiere (`failure: contract`). Un marco JSON de WebSocket, sin canal, cumple con cualquiera de
+      los entrantes sin canal, que se nombra, o es `unmatched` y también falla. Responde con el mismo
       veredicto que `send_request`, reuniendo los tests de `onBeforeConnect`, `onConnect` y `onMessage`.
       Sin envíos y con script `onMessage` termina tras 2 s de silencio.
     - Un envío responde `undefinedVariables`, solo nombres y solo cuando hay: lo que nada definió y
@@ -1210,7 +1213,7 @@ defecto: subirlo es decisión suya y nada avisa por hacerlo. Los internos no son
 | Reconexión                              | 500 ms a 8 s, 5 intentos, cuenta a cero tras 5 s abierta; agotados, la conexión se abre otra vez al volver la red                                                                                              |
 | `content-encoding` apilados             | 5                                                                                                                                                                                                              |
 | Respuesta de token OAuth                | 1 MiB                                                                                                                                                                                                          |
-| ReDoS en `pattern`                      | motor lineal de V8 en las ventanas y la CLI; patrón que no acepta queda fuera y el veredicto lo dice. Con `u`, solo si va anclado en `^` y repite sin tope una vez. Main sin motor lineal                      |
+| ReDoS en `pattern`                      | motor lineal de V8 en las ventanas y la CLI; lo que no acepta queda fuera y el veredicto lo dice, salvo `(?=…)` y `(?!…)` tras `^` de coste acotado. Con `u`, anclado en `^` y una repetición sin tope         |
 | Cabeceras sensibles en historial        | en claro, como Postman                                                                                                                                                                                         |
 | Borrar workspace                        | borra su historial y sus bodies                                                                                                                                                                                |
 | YAML con millones de nodos              | sin tope: leerlo cuesta ~500 B de memoria por byte en main; quien escribe en el repo ya es de confianza                                                                                                        |

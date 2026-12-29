@@ -33,9 +33,37 @@ const VERBS: Record<ChangeTitle['verb'], string> = {
 /** A change that took another one back says so instead of what it wrote. */
 const UNDONE: Record<UndoKind, string> = { restore: 'Restore', revert: 'Revert' };
 
-function subjectText({ what, name, count }: ChangeTitle): string {
+/** What there is one set of, so a list says it with no number. */
+const UNCOUNTED: ReadonlySet<Kind> = new Set(['globals', 'order']);
+
+/** One kind as a list counts it: «1 folder», «17 items», «globals». */
+function counted(what: Kind, count: number): string {
+    const words = KINDS[what][count > 1 ? 1 : 0];
+
+    return UNCOUNTED.has(what) ? words : `${String(count)} ${words}`;
+}
+
+/** Several kinds: the two that weigh most, and how many things more. */
+function listText(
+    what: Kind,
+    { count, more }: ChangeTitle,
+    also: NonNullable<ChangeTitle['also']>,
+): string {
+    const first = counted(what, count);
+    const second = counted(also.what, also.count);
+
+    return more > 0 ? `${first}, ${second} and ${String(more)} more` : `${first} and ${second}`;
+}
+
+function subjectText(title: ChangeTitle): string {
+    const { what, name, count, also } = title;
+
     if (what === null) {
         return `${String(count)} things`;
+    }
+
+    if (also !== null) {
+        return listText(what, title, also);
     }
 
     const [one, several] = KINDS[what];

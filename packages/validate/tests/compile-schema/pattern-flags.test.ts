@@ -90,7 +90,7 @@ describe('the flags each pattern of a schema is read with', () => {
 describe('a pattern no engine reads in time for every text', () => {
     it('is left out of the schema the checker reads, wherever it sits', () => {
         const read = withPatternFlags({
-            pattern: '^(?=.*[0-9]).{8,}$',
+            pattern: '^(?=.*.*[0-9]).{8,}$',
             properties: { id: { pattern: '^[0-9]+$' } },
             propertyNames: { pattern: '^(a|aa){1,40}$' },
         });

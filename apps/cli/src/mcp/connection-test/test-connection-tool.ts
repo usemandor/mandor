@@ -30,7 +30,10 @@ const DESCRIPTION = [
     'A message with a schema answers `contract`: whether what left meets it. A frame that arrived',
     'answers `contract` too, against the saved message that owns its event (Socket.IO) or the',
     '`event` its JSON names (WebSocket, by `channel`), as the timeline of the app marks it: one',
-    'with `direction: "incoming"` before the rest, named in `contract.message`.',
+    'with `direction: "incoming"` before the rest, named in `contract.message`. A WebSocket JSON',
+    'object with no `event` is read against every `incoming` message with no `channel`:',
+    '`contract.message` names the one it meets, and `unmatched` says it met none of the `tried`',
+    '(with "strict" that fails as a difference does).',
     'A saved message with `direction: "incoming"` is one the server sends: it is sent all the',
     'same when "send" names it, as the app does, so name it only to send it on purpose.',
 ].join(' ');

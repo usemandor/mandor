@@ -1,5 +1,5 @@
 import { status, type RepoChange } from '@mandor/git';
-import { isWriteTemporary, inRepoTurn } from '@mandor/store-fs';
+import { heldByBatches, inRepoTurn, isWriteTemporary } from '@mandor/store-fs';
 import { rm } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 
@@ -84,14 +84,18 @@ export function sweepLeftovers(root: string, home: SecretsHome): Promise<void> {
             }
         }
 
-        const { groups, rest } = await importedGroups(root, paths);
+        // What a batch still writes is no half imported collection: it waits with the rest.
+        const held = new Set(await heldByBatches(root, paths));
+        const free = paths.filter((path) => !held.has(path));
+        const { groups, rest } = await importedGroups(root, free);
+        const together = [...rest, ...held];
 
         for (const group of groups) {
             oweCommit(root, { ...group, home });
         }
 
-        if (rest.length > 0) {
-            owedTo(root).add({ ...outsideCommit(root, rest, home), home });
+        if (together.length > 0) {
+            owedTo(root).add({ ...outsideCommit(root, together, home), home });
         }
     });
 }

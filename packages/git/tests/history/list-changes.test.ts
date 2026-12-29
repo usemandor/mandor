@@ -39,7 +39,7 @@ describe('the titles of the changes', () => {
         });
     });
 
-    it('counts several of one kind and names the request of a change that also wrote a doc', async () => {
+    it('counts several of one kind, and each kind of a change that wrote more than one', async () => {
         const { root } = await origin();
 
         await saved(root, {
@@ -49,7 +49,8 @@ describe('the titles of the changes', () => {
         expect((await newest(root))?.title).toMatchObject({
             verb: 'edit',
             what: 'request',
-            name: 'Crear pedido',
+            count: 1,
+            also: { what: 'doc', count: 1 },
         });
 
         await saved(root, {
@@ -83,7 +84,12 @@ describe('the titles of the changes', () => {
         const { root } = await origin();
 
         await saved(root, { [CREATE]: null, [QA]: 'name: QA\nvariables: []\n' });
-        expect((await newest(root))?.title).toMatchObject({ verb: 'mixed', count: 2 });
+        expect((await newest(root))?.title).toMatchObject({
+            verb: 'mixed',
+            what: 'request',
+            count: 1,
+            also: { what: 'environment', count: 1 },
+        });
 
         await saved(
             root,

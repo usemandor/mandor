@@ -67,6 +67,11 @@
         "restore": "Restaurar {{what}}",
         "revert": "Revertir {{what}}"
     },
+    "listed": {
+        "one": "1 {{what}}",
+        "two": "{{first}} y {{second}}",
+        "more": "{{first}}, {{second}} y {{more, number}} más"
+    },
     "kind": {
         "workspace_one": "workspace",
         "workspace_other": "{{count, number}} workspaces",

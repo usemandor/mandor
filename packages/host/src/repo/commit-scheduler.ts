@@ -25,10 +25,14 @@ const RETRY_MS = [2000, 10_000, 30_000];
  */
 type Fit = (paths: readonly string[]) => Promise<readonly string[]>;
 
+/** Which of the paths of a commit are not to go yet: whoever writes them has not ended. */
+type Later = (paths: readonly string[]) => Promise<readonly string[]>;
+
 /** Everything one key has gathered while it waited: its paths, and how it will be named. */
 type Pending = {
     change: CommitName;
     fit?: Fit | undefined;
+    later?: Later | undefined;
     paths: Set<string>;
     /** Empty for a key that failed past its tries and waits for the next flush. */
     timer: ReturnType<typeof setTimeout> | null;
@@ -50,6 +54,7 @@ export type CommitRequest = {
     paths: string[];
     change: CommitName;
     fit?: Fit | undefined;
+    later?: Later | undefined;
 };
 
 /**
@@ -58,7 +63,7 @@ export type CommitRequest = {
  * will name the commit: the last write is the one the history should read.
  */
 export function scheduleCommit(request: CommitRequest, quietMs = COMMIT_QUIET_MS): void {
-    const { root, key, paths, change, fit } = request;
+    const { root, key, paths, change, fit, later } = request;
     const keys = keysOf(root);
     const earlier = keys.get(key);
 
@@ -69,6 +74,7 @@ export function scheduleCommit(request: CommitRequest, quietMs = COMMIT_QUIET_MS
     keys.set(key, {
         change,
         fit,
+        later,
         paths: new Set([...(earlier?.paths ?? []), ...paths]),
         timer: setTimeout(() => {
             void commitKey(root, key);
@@ -81,8 +87,8 @@ export function scheduleCommit(request: CommitRequest, quietMs = COMMIT_QUIET_MS
  * Commits now, in a turn of the repo the caller holds. What git refuses waits under its key and
  * is tried again, like any other commit.
  */
-export function commitHeld({ root, key, paths, change, fit }: CommitRequest): Promise<void> {
-    return land(root, key, { change, fit, paths: new Set(paths), timer: null, tries: 0 });
+export function commitHeld({ root, key, paths, ...named }: CommitRequest): Promise<void> {
+    return land(root, key, { ...named, paths: new Set(paths), timer: null, tries: 0 });
 }
 
 /** Whether `key` is waiting for its calm: an edit of the app that has not landed yet. */
@@ -173,8 +179,12 @@ async function commit(root: string, key: string, entry: Pending): Promise<void> 
 
     due.add(own);
 
+    // Asked before anything is staged: what has to wait is not written down again and again.
+    // With nothing to ask, the commit takes its turn at once, ahead of what comes after it.
+    const waits = entry.later !== undefined && (await entry.later([...paths])).length > 0;
+
     // A commit of many files has git write them down in parts, so a save waits for one of them.
-    if (fit !== undefined && paths.size > 1) {
+    if (fit !== undefined && paths.size > 1 && !waits) {
         await stagedApart(root, {
             paths: () => (due.has(own) ? fit([...paths]) : Promise.resolve([])),
             still: (part) => (due.has(own) ? fit(part) : Promise.resolve([])),
@@ -192,7 +202,11 @@ async function commit(root: string, key: string, entry: Pending): Promise<void> 
 
 /** Makes the commit of one entry, in the turn of the repo. */
 async function land(root: string, key: string, entry: Pending): Promise<void> {
-    let paths: readonly string[] = [...entry.paths];
+    let paths = await readyOf(root, key, entry);
+
+    if (paths.length === 0) {
+        return;
+    }
 
     try {
         // What may go can have changed since it was asked for.
@@ -206,31 +220,50 @@ async function land(root: string, key: string, entry: Pending): Promise<void> {
     }
 }
 
+/** What of an entry may land now; the rest waits under its key and is asked again after a calm. */
+async function readyOf(root: string, key: string, entry: Pending): Promise<readonly string[]> {
+    const paths = [...entry.paths];
+    const held = new Set(await entry.later?.(paths));
+
+    if (held.size > 0) {
+        keep(root, key, { ...entry, paths: held }, COMMIT_QUIET_MS);
+    }
+
+    return paths.filter((path) => !held.has(path));
+}
+
 /**
- * What git refused goes back to its key, joined with whatever the key gathered meanwhile, and is
- * tried again after a while: the origin that keeps a single copy has no synchronization to flush
- * it, and an edit would wait out of every commit until the next one of its key.
+ * What git refused goes back to its key and is tried again after a while: the origin that keeps a
+ * single copy has no synchronization to flush it, and an edit would wait out of every commit until
+ * the next one of its key.
  */
 function giveBack(root: string, key: string, entry: Pending): void {
-    const newer = keysOf(root).get(key);
     const tries = entry.tries + 1;
 
+    keep(root, key, { ...entry, tries }, RETRY_MS[tries - 1]);
+}
+
+/**
+ * Puts an entry back under its key, joined with whatever the key gathered meanwhile, to be tried
+ * after `wait`; with none, at the next flush.
+ */
+function keep(root: string, key: string, entry: Pending, wait: number | undefined): void {
+    const newer = keysOf(root).get(key);
+
+    // What the key gathered meanwhile names the commit: the last write is the one history reads.
     keysOf(root).set(key, {
-        change: newer?.change ?? entry.change,
-        fit: newer?.fit ?? entry.fit,
+        ...entry,
+        ...(newer && { change: newer.change, fit: newer.fit, later: newer.later }),
         paths: new Set([...entry.paths, ...(newer?.paths ?? [])]),
-        timer: newer?.timer ?? retryTimer(root, key, tries),
-        tries,
+        timer: newer?.timer ?? timerOf(root, key, wait),
     });
 }
 
-function retryTimer(
+function timerOf(
     root: string,
     key: string,
-    tries: number,
+    wait: number | undefined,
 ): ReturnType<typeof setTimeout> | null {
-    const wait = RETRY_MS[tries - 1];
-
     if (wait === undefined) {
         return null;
     }
