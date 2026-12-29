@@ -1,0 +1,19 @@
+{
+    "descriptionEditor": "Beschreibungseditor",
+    "graphqlOperation": "GraphQL-Operation",
+    "websocketMessage": "WebSocket-Nachricht",
+    "socketioMessage": "Socket.IO-Nachricht",
+    "payloadTypeBinary": "Binär",
+    "payloadTypeJson": "JSON",
+    "payloadTypeLabel": "Payload-Typ",
+    "payloadTypeText": "Text",
+    "schemaEditor": "Schema-Editor",
+    "schemaPaneGenerate": "Aus Body generieren",
+    "generateFromSchema": "Aus Schema generieren",
+    "binaryEncodingBase64": "Base64",
+    "binaryEncodingHex": "Hex",
+    "binaryEncodingLabel": "Binärdaten als",
+    "binaryEncodingText": "Text (UTF-8)",
+    "binaryUnreadableBase64": "Das ist kein Base64 und wird deshalb nicht gesendet.",
+    "binaryUnreadableHex": "Das ist kein Hex und wird deshalb nicht gesendet."
+}

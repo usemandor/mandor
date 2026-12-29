@@ -4,6 +4,7 @@
  * language it was saved in.
  */
 export const GIVEN_EXAMPLE_NAMES: readonly string[] = [
+    'Neues Beispiel',
     'New example',
     'Nuevo ejemplo',
     'Nouvel exemple',
