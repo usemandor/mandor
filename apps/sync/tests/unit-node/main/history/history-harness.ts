@@ -93,7 +93,8 @@ async function seedOrigin(root: string, baseUrl: string): Promise<void> {
     );
 }
 
-export async function startHarness(): Promise<Harness> {
+/** `secret` is what this machine keeps for `token`. */
+export async function startHarness(secret: string = SECRET): Promise<Harness> {
     const root = await mkdtemp(join(tmpdir(), 'mandor-history-handlers-'));
     const arrived: string[] = [];
     const { server, origin } = await startEcho(arrived);
@@ -119,7 +120,7 @@ export async function startHarness(): Promise<Harness> {
     openRepo(root);
 
     const stopRequests = registerRequestHandlers(redactingIpc(ipc), {
-        ...testDialing(() => Promise.resolve(SECRET)),
+        ...testDialing(() => Promise.resolve(secret)),
         cookieJars: createCookieJarStore(),
         chooseSavePath: () => Promise.resolve(null),
         afterSend: createSendRecorder(context, retention),
@@ -127,7 +128,9 @@ export async function startHarness(): Promise<Harness> {
         scriptVariables: context.scriptVariables,
         logger: context.logger,
     });
-    const stopHistory = registerHistoryHandlers(redactingIpc(ipc), retention);
+    const stopHistory = registerHistoryHandlers(redactingIpc(ipc), retention, () =>
+        Promise.resolve(secret),
+    );
 
     return {
         root,

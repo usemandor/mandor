@@ -607,5 +607,6 @@ export {
     type HistoryConfigureRequest,
 } from './history/history-configure.js';
 export { historyDeleteRequestSchema, type HistoryDeleteRequest } from './history/history-delete.js';
+export { historyDraftResultSchema, type HistoryDraft } from './history/history-draft.js';
 export { historyListRequestSchema, historyListResultSchema } from './history/history-list.js';
 export { historyReadRequestSchema, historyReadResultSchema } from './history/history-read.js';

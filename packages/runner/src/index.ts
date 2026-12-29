@@ -129,6 +129,7 @@ export {
     writtenWarnings,
 } from './request/written-warnings.js';
 export { responsesInFlight } from './request/responses-in-flight.js';
+export { type NamedSecret, namedSecretsOf } from './request/named-secrets.js';
 export type { SendEvent, SendObserver, SentRequest } from './request/send-event.js';
 export { sendItem, type SendItemDeps } from './request/send-item.js';
 export type { SyncTransport } from './request/sync-transport.js';

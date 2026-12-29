@@ -1,4 +1,4 @@
-import type { HistoryEntry } from '@mandor/schema';
+import { createSendableItem, type HistoryEntry } from '@mandor/schema';
 
 import type { HistoryArea } from '../history/history-area.js';
 import { success } from '../result/success.js';
@@ -11,6 +11,13 @@ export function defaultHistory(): HistoryArea {
     return {
         list: () => Promise.resolve(success({ entries: [] })),
         read: () => Promise.resolve(success(emptyEntry())),
+        draft: () =>
+            Promise.resolve(
+                success({
+                    item: createSendableItem({ kind: 'request', name: '' }),
+                    files: [],
+                }),
+            ),
         remove: () => Promise.resolve(success({})),
         configure: () => Promise.resolve(success({})),
         onAppended: () => () => undefined,

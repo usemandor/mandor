@@ -12,6 +12,7 @@ import {
 
 import { historyGraphqlOf } from './history-graphql-of.js';
 import { HISTORY_INLINE_BYTES } from './history-limits.js';
+import { namedRequest } from './named-request.js';
 
 /** A send that left the machine: the only kind that has a request to remember. */
 export type RecordedSend = SendEvent & { sent: SentRequest };
@@ -136,10 +137,12 @@ async function outcomeOf(store: BodyStore, event: RecordedSend): Promise<History
 /**
  * The entry of a send that ended: the request as it left, resolved, and the response, or the
  * reason it failed with what arrived of one. The template is not kept, because HAR and the comparison need what
- * went out. Bodies past the inline limit go to the store of bodies and stay here by reference.
+ * went out. Where it carried a secret of a variable, it says the name of the variable. Bodies past
+ * the inline limit go to the store of bodies and stay here by reference.
  */
 export async function historyEntryOf(root: string, event: RecordedSend): Promise<HistoryEntry> {
-    const { input, sent } = event;
+    const { input } = event;
+    const sent = namedRequest(event.sent, event.secrets ?? []);
     const store = { root, hold: event.hold };
     const graphql = historyGraphqlOf(input.request);
 

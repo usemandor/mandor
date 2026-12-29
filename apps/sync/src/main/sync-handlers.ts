@@ -66,7 +66,9 @@ const requestHandlers: AppHandlers = (ipc, context) => [
 ];
 
 /** What was sent and what came back, listed, read and deleted. */
-const historyHandlers: AppHandlers = (ipc) => [registerHistoryHandlers(ipc, historyRetention)];
+const historyHandlers: AppHandlers = (ipc, context) => [
+    registerHistoryHandlers(ipc, historyRetention, (key) => readSecret(context.userDataDir, key)),
+];
 
 /** The schema of the server a GraphQL request points at, kept and asked for. */
 const graphqlHandlers: AppHandlers = (ipc, context) => [

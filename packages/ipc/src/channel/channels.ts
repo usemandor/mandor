@@ -157,6 +157,7 @@ export const CHANNELS = {
     requestSendLog: 'request:send-log',
     historyList: 'history:list',
     historyRead: 'history:read',
+    historyDraft: 'history:draft',
     historyDelete: 'history:delete',
     historyConfigure: 'history:configure',
     historyAppended: 'history:appended',

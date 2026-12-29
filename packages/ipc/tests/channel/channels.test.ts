@@ -167,6 +167,7 @@ const BRIDGE_METHODS: Record<ChannelKey, (bridge: WholeBridge) => unknown> = {
     requestSendLog: (bridge) => bridge.request.onSendLog,
     historyList: (bridge) => bridge.history.list,
     historyRead: (bridge) => bridge.history.read,
+    historyDraft: (bridge) => bridge.history.draft,
     historyDelete: (bridge) => bridge.history.remove,
     historyConfigure: (bridge) => bridge.history.configure,
     historyAppended: (bridge) => bridge.history.onAppended,
