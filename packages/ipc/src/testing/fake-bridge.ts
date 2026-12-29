@@ -69,6 +69,7 @@ import { defaultHistory } from './default-history.js';
 import { defaultRequest } from './default-request.js';
 import { defaultCodegen } from './default-codegen.js';
 import { defaultModel } from './default-model.js';
+import { defaultResponse } from './default-response.js';
 import { defaultSavedGraphqlSchemas } from './default-saved-graphql-schemas.js';
 
 /** The schemas area seeded with what a test needs, for tests that put it on the window double. */
@@ -147,6 +148,7 @@ export function createFakeBridge(overrides: FakeBridgeOverrides = {}): FakeBridg
         export: { ...defaultExport(), ...overrides.export },
         doc: { ...defaultDoc(), ...overrides.doc },
         model: { ...defaultModel(), ...overrides.model },
+        response: { ...defaultResponse(), ...overrides.response },
         savedGraphqlSchemas: {
             ...defaultSavedGraphqlSchemas(),
             ...overrides.savedGraphqlSchemas,

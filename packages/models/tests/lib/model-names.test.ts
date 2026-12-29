@@ -16,7 +16,13 @@ import { modelNameOf, modelResource, modelWorkspaceOf } from '../../src/lib/mode
 import { nameRefusal } from '../../src/lib/name-refusal.js';
 import { usesOutside } from '../../src/lib/uses-outside.js';
 import { workspaceModelEntries } from '../../src/lib/workspace-model-entries.js';
-import { folderNode, modelNode, openWorkspace, resourceOf } from '../support/model-tree.js';
+import {
+    folderNode,
+    modelNode,
+    openWorkspace,
+    resourceOf,
+    responseNode,
+} from '../support/model-tree.js';
 
 const COPY: ModelNode = { ...modelNode('Order', 'b'), duplicate: true } as ModelNode;
 const TREE = [modelNode('Order'), folderNode('b', 'Billing', [COPY, modelNode('Money', 'b')])];
@@ -119,6 +125,17 @@ describe('what is asked before deleting', () => {
             'no model',
         );
         expect(deleteModelQuestion(TREE, 0, messages).body).toContain('2 entries');
+    });
+
+    it('counts in requests what only shared responses are used by', () => {
+        const errors = folderNode('f', 'Errors', [responseNode('Denied', '401', 'f')]);
+        const mixed = folderNode('g', 'Both', [responseNode('Gone'), modelNode('Line', 'g')]);
+
+        expect(deleteModelQuestion([errors], 2, messages).body).toContain('2 requests');
+        expect(deleteModelQuestion([responseNode('Denied')], 1, messages).body).toContain(
+            '1 request,',
+        );
+        expect(deleteModelQuestion([mixed], 2, messages).body).toContain('2 places');
     });
 
     it('counts the things outside what is deleted, each once', () => {

@@ -8,6 +8,7 @@ import {
 import { useEffect, useEffectEvent, useRef } from 'react';
 import { useStore } from 'zustand';
 
+import { useSharedNotice } from '../../hooks/useSharedNotice.js';
 import { useStaleNotice } from '../../hooks/useStaleNotice.js';
 import { loadModels } from '../../lib/load-models.js';
 import { refreshModels } from '../../lib/refresh-models.js';
@@ -27,6 +28,7 @@ export function WorkspaceModels(): null {
     const listed = useRef<string | null | undefined>(undefined);
 
     useStaleNotice();
+    useSharedNotice();
 
     useEffect(() => {
         let active = true;
@@ -55,7 +57,9 @@ export function WorkspaceModels(): null {
     }, [workspaceId, unfolded]);
 
     useRepoChanged(
-        (entity) => entity.area === 'model' && entity.workspaceId === workspaceId,
+        (entity) =>
+            (entity.area === 'model' || entity.area === 'response') &&
+            entity.workspaceId === workspaceId,
         (changes) => {
             if (workspaceId !== null) {
                 refreshModels(workspaceId, changes);

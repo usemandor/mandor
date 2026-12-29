@@ -175,7 +175,12 @@ export {
     type SharedResponse,
     withResponsesOnDisk,
 } from './named-response/read-response.js';
-export { type ResponseChanges, writeResponse } from './named-response/write-response.js';
+export {
+    type ResponseChanges,
+    responseTextWith,
+    writeResponse,
+} from './named-response/write-response.js';
+export { removeResponseFromRequests } from './named-response/remove-from-requests.js';
 export { responseUses } from './named-response/response-uses.js';
 export { readDocLevel } from './doc/doc-level.js';
 export { docTextWith } from './doc/doc-text-with.js';

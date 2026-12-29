@@ -5,7 +5,7 @@ import {
     modelFolderRenameRequestSchema,
     modelMoveRequestSchema,
 } from '@mandor/ipc';
-import { modelNameOfFile } from '@mandor/schema';
+import { modelNameOfFile, responseNameOfFile } from '@mandor/schema';
 import {
     createModelFolder,
     deleteModelFolder,
@@ -16,6 +16,18 @@ import {
 import { treeHandlers } from '../tree/tree-handlers.js';
 import { modelFailure } from './model-failure.js';
 import { holderName, levelPlace, linePlace } from './model-places.js';
+
+/** A model or a shared response goes by the name of its file; a folder is neither. */
+function movedLeafOf(key: string) {
+    const model = modelNameOfFile(key);
+    const response = responseNameOfFile(key);
+
+    if (model !== undefined) {
+        return { kind: 'move-model' as const, name: model };
+    }
+
+    return response === undefined ? undefined : { kind: 'move-response' as const, name: response };
+}
 
 const handlers = treeHandlers({
     requests: {
@@ -29,14 +41,7 @@ const handlers = treeHandlers({
     renameFolder: renameModelFolder,
     deleteFolder: deleteModelFolder,
     moveNode: moveModelNode,
-    movedLeaf: (_root, _workspaceId, { key }) => {
-        // A model goes by the name of its file.
-        const name = modelNameOfFile(key);
-
-        return Promise.resolve(
-            name === undefined ? undefined : { kind: 'move-model' as const, name },
-        );
-    },
+    movedLeaf: (_root, _workspaceId, { key }) => Promise.resolve(movedLeafOf(key)),
     onError: modelFailure,
 });
 

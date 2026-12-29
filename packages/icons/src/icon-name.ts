@@ -95,6 +95,7 @@ export const ICON_NAMES = [
     'record',
     'refresh',
     'rename',
+    'response',
     'save',
     'schema',
     'search',

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { componentName } from '../../src/json-schema/component-name.js';
+import { componentName } from '../../src/id/component-name.js';
 
 describe('the name a component is written with', () => {
     it('takes the letters without their accents', () => {
@@ -19,5 +19,6 @@ describe('the name a component is written with', () => {
 
     it('names what says nothing a component can hold', () => {
         expect(componentName('¿?')).toBe('Schema');
+        expect(componentName('¿?', 'Response')).toBe('Response');
     });
 });

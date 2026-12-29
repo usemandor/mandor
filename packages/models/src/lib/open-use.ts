@@ -2,6 +2,7 @@ import type { ModelUseActions } from '../model-use-actions.js';
 import { arriveAt } from './arrive-at.js';
 import type { UseTarget } from './model-use-groups.js';
 import { openModel } from './open-model.js';
+import { openResponse } from './open-response.js';
 import type { UseSpot } from './spot-of-pointer.js';
 
 type Opening = { actions: ModelUseActions; aside: boolean; workspaceId: string };
@@ -31,6 +32,7 @@ const OPENERS: Openers = {
     connection: ({ id }, { actions, aside, workspaceId }, spot) =>
         actions.onOpenConnection?.({ workspaceId, id, section: spot?.section, aside }),
     model: ({ name }, { aside, workspaceId }) => openModel(name, { workspaceId, aside }),
+    response: ({ name }, { aside, workspaceId }) => openResponse(name, { workspaceId, aside }),
 };
 
 /**

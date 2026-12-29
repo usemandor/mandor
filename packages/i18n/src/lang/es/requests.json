@@ -308,5 +308,16 @@
     "saveResponseAsExample": "Guardar response como ejemplo",
     "openAsRequest": "Abrir como request",
     "generateFromResponse": "Generar desde la response",
-    "responseSchemaExample": "Example del schema"
+    "responseSchemaExample": "Example del schema",
+    "shareExample": "Compartir",
+    "emptyExample": "Vacío",
+    "sharedResponses": "Compartidas",
+    "alreadyThere": "Ya está",
+    "inSome": "En {{had, number}} de {{total, number}}",
+    "filterShared": "Filtrar respuestas",
+    "addToAll": "Añadir ejemplo a todos",
+    "addedToAll_one": "Ejemplo añadido a {{count, number}} request",
+    "addedToAll_other": "Ejemplo añadido a {{count, number}} requests",
+    "detachExample": "Separar",
+    "shareChangesRequest": "Este ejemplo cambia el request: no puede compartirse, porque una respuesta compartida solo dice la respuesta"
 }

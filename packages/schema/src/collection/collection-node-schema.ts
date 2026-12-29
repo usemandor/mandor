@@ -40,6 +40,7 @@ export const collectionNodeSchema: z.ZodType<CollectionNode> = z.lazy(() =>
                                 key: z.string(),
                                 name: z.string(),
                                 mark: z.string().optional(),
+                                shared: z.boolean().optional(),
                             })
                             .strict(),
                     )

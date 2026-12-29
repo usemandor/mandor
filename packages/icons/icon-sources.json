@@ -568,6 +568,15 @@
                 "license": "CC-BY-4.0"
             }
         },
+        "response": {
+            "state": "approved",
+            "source": {
+                "origin": "codicons",
+                "id": "arrow-circle-left",
+                "sha256": "112e210d8628ce2a14e31a8c09de68703e92ef7030157d8f9fba43e24fd73b7a",
+                "license": "CC-BY-4.0"
+            }
+        },
         "schema": {
             "state": "approved",
             "source": {

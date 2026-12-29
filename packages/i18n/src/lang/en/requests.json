@@ -308,5 +308,16 @@
     "saveResponseAsExample": "Save response as example",
     "openAsRequest": "Open as request",
     "generateFromResponse": "Generate from the response",
-    "responseSchemaExample": "Example of the schema"
+    "responseSchemaExample": "Example of the schema",
+    "shareExample": "Share",
+    "emptyExample": "Empty",
+    "sharedResponses": "Shared",
+    "alreadyThere": "Already there",
+    "inSome": "In {{had, number}} of {{total, number}}",
+    "filterShared": "Filter responses",
+    "addToAll": "Add example to all",
+    "addedToAll_one": "Example added to {{count, number}} request",
+    "addedToAll_other": "Example added to {{count, number}} requests",
+    "detachExample": "Detach",
+    "shareChangesRequest": "This example changes the request, so it cannot be shared: a shared response says the answer and no more"
 }

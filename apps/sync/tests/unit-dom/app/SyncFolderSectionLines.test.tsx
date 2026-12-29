@@ -3,7 +3,7 @@ import { success } from '@mandor/ipc';
 import { PreferencesProvider } from '@mandor/prefs';
 import type * as Repos from '@mandor/repos';
 import { bridge, selectTabs, shellStore } from '@mandor/shell';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SyncApp } from '../../../src/renderer/app/SyncApp.js';
@@ -66,5 +66,61 @@ describe('the menu of a collection in Mandor Request', () => {
         expect(opened?.resource).toContain('tienda');
         expect(shellStore.getState().sections[opened?.resource ?? '']).toBe('auth');
         expect(screen.queryByRole('dialog')).toBeNull();
+    });
+});
+
+describe('the menu of a collection and of a folder where there are shared responses', () => {
+    const request = (path: string) => ({
+        itemKind: 'request',
+        kind: 'item' as const,
+        name: path,
+        path: `tienda/${path}`,
+        tags: [],
+    });
+
+    beforeEach(() => {
+        const folder = {
+            children: [request('pedidos/crear')],
+            kind: 'folder' as const,
+            name: 'Pedidos',
+            path: 'tienda/pedidos',
+        };
+
+        vi.spyOn(bridge.collections, 'tree').mockResolvedValue(
+            success([{ kind: 'collection', name: 'Tienda', path: 'tienda', children: [folder] }]),
+        );
+        vi.spyOn(bridge.model, 'list').mockResolvedValue(
+            success([
+                {
+                    kind: 'response',
+                    name: 'Denied',
+                    path: 'Denied',
+                    status: '401',
+                    title: 'Denied',
+                },
+            ]),
+        );
+    });
+
+    it('both offer to add one to all their requests', async () => {
+        await renderApp();
+        fireEvent.click(await screen.findByRole('treeitem', { name: /Tienda/u }));
+
+        for (const row of [/Tienda/u, /Pedidos/u]) {
+            const options = within(await screen.findByRole('treeitem', { name: row }));
+
+            fireEvent.pointerDown(options.getByRole('button', { name: 'Row options' }), {
+                button: 0,
+                ctrlKey: false,
+            });
+
+            expect(
+                await screen.findByRole('menuitem', { name: 'Add example to all' }),
+            ).toBeVisible();
+            fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+            await waitFor(() => {
+                expect(screen.queryByRole('menu')).toBeNull();
+            });
+        }
     });
 });

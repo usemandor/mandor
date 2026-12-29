@@ -29,3 +29,13 @@ export function openWorkspace(tree: ModelNode[] = []): void {
     vi.spyOn(bridge.model, 'list').mockResolvedValue(success(tree));
     modelsStore.getState().setTree(tree);
 }
+
+export function responseNode(name: string, status = '401', folder = ''): ModelNode {
+    const path = folder === '' ? `${name}.response.yaml` : `${folder}/${name}.response.yaml`;
+
+    return { kind: 'response', path, name, title: name, status };
+}
+
+export function responseResourceOf(name: string): string {
+    return `mandor://local-apis/events/response/${name}`;
+}

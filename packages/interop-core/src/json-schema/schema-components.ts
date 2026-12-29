@@ -1,8 +1,9 @@
+import { componentName } from '@mandor/schema';
+
 import { exactJsonText } from '../format/exact-json-text.js';
 import type { InteropModel } from '../ir/interop-document.js';
 import { isRecord } from '../ir/is-record.js';
 
-import { componentName } from './component-name.js';
 import { pointerOf, type Schema, referencesOf, withReferences } from './schema-walk.js';
 import { type Definition, definitionsOf, keyOf, ownerOf } from './local-definitions.js';
 import { modelNodes, withModelsAt } from './model-nodes.js';

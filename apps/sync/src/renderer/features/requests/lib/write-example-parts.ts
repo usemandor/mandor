@@ -1,11 +1,13 @@
 import { itemPartsOf, loadCollection, readItemFile, writeItemFile } from '@mandor/collections';
 import type { ErrorCode } from '@mandor/ipc';
+import { noteShared, writeSharedResponse } from '@mandor/models';
 import type { RequestItem, SendableItem } from '@mandor/schema';
 import { followingMoves } from '@mandor/shell';
 
 import { requestsStore } from '../requests-store.js';
 
 import { requestOf } from './load-request.js';
+import { settleShared, type SettledExamples } from './settle-shared.js';
 
 /** The parts of a request that belong to its examples; the rest of the file is not touched. */
 export type ExampleParts = Pick<RequestItem, 'examples'>;
@@ -56,6 +58,26 @@ function fieldsOf(read: object, disk: SendableItem, { examples }: ExampleParts) 
         // An old file kept a schema per status here; its examples were read carrying them.
         ...(Object.hasOwn(read, 'responseSchemas') && { responseSchemas: undefined }),
     };
+}
+
+/** Puts on the shared responses what the change says of them; answers the first refusal. */
+async function writeShared(
+    workspaceId: string,
+    { detached, written }: SettledExamples,
+): Promise<ErrorCode | null> {
+    for (const { answer, name } of written) {
+        const code = await writeSharedResponse(workspaceId, name, answer);
+
+        if (code !== null) {
+            return code;
+        }
+    }
+
+    for (const name of detached) {
+        noteShared({ kind: 'detached', name });
+    }
+
+    return null;
 }
 
 /** When the last change asked of each request is over, well or badly. */
@@ -111,7 +133,8 @@ export async function inExampleTurn<T>(
  * The one place that writes the examples of a request, each with the schema of its answer. It
  * reads the file fresh, so what another view saved a moment ago is not stepped on, hands the
  * examples to `change`, and writes back only them. A change that answers `null` found the file
- * without what it was for: nothing is written, and that is what is answered. The request draft in
+ * without what it was for: nothing is written, and that is what is answered. What it says of a
+ * shared response goes to the response, which the file only names. The request draft in
  * the window and the file's other keys are not its business. Once it is written the tree is read
  * again, so the examples under the request are the ones now on disk.
  */
@@ -139,13 +162,31 @@ async function writeInTurn(
     }
 
     const { disk, fields } = found;
-    const next = change({ examples: disk.examples });
+    const changed = change({ examples: disk.examples });
 
-    if (next === null) {
+    if (changed === null) {
         return refusedWith('not-found');
     }
 
-    const written = await writeItemFile({ fields: fieldsOf(fields, disk, next), ...parts });
+    const settled = settleShared(disk.examples, changed.examples);
+    const next = { examples: settled.examples };
+    const refused = await writeShared(parts.workspaceId, settled);
+
+    if (refused !== null) {
+        return refusedWith(refused);
+    }
+
+    return filed(itemResource, parts, fieldsOf(fields, disk, next), next);
+}
+
+/** Puts the examples in the file of the request, and shows them as it holds them. */
+async function filed(
+    itemResource: string,
+    parts: Parameters<typeof readItemFile>[0],
+    fields: ReturnType<typeof fieldsOf>,
+    next: ExampleParts,
+): Promise<ExamplesWritten> {
+    const written = await writeItemFile({ fields, ...parts });
 
     if (written === null) {
         return NOT_THERE;

@@ -39,7 +39,7 @@ describe('a shared response put on many requests', () => {
         const { root, read } = workspace;
 
         await expect(addResponseToRequests(root, 'w1', 'NotFound', 'shop')).resolves.toEqual({
-            added: 1,
+            paths: ['shop/admin/list'],
             had: 2,
         });
         expect(await read('collections/shop/admin/list.yaml')).toBe(
@@ -53,7 +53,7 @@ describe('a shared response put on many requests', () => {
         const { root, read } = workspace;
 
         await expect(addResponseToRequests(root, 'w1', 'Conflict', 'shop/create')).resolves.toEqual(
-            { added: 1, had: 0 },
+            { paths: ['shop/create'], had: 0 },
         );
         expect(await read('collections/shop/create.yaml')).toContain(
             '  - $ref: Gone\n  - $ref: Conflict\n',
@@ -64,11 +64,11 @@ describe('a shared response put on many requests', () => {
         const { root } = workspace;
 
         await expect(addResponseToRequests(root, 'w1', 'NotFound', 'shop/admin')).resolves.toEqual({
-            added: 1,
+            paths: ['shop/admin/list'],
             had: 0,
         });
         await expect(addResponseToRequests(root, 'w1', 'NotFound', 'nowhere')).resolves.toEqual({
-            added: 0,
+            paths: [],
             had: 0,
         });
     });

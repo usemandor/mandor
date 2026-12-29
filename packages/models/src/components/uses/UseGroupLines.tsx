@@ -1,10 +1,15 @@
 import { useMessages } from '@mandor/i18n';
-import { CollectionIcon, ConnectionIcon, ModelIcon } from '@mandor/icons';
+import { CollectionIcon, ConnectionIcon, ModelIcon, ResponseIcon } from '@mandor/icons';
 
 import type { UseGroup } from '../../lib/model-use-groups.js';
 import { UseRow } from './UseRow.js';
 
-const GLYPHS = { collection: CollectionIcon, connections: ConnectionIcon, models: ModelIcon };
+const GLYPHS = {
+    collection: CollectionIcon,
+    connections: ConnectionIcon,
+    models: ModelIcon,
+    responses: ResponseIcon,
+};
 
 type UseGroupLinesProps = { group: UseGroup };
 
@@ -16,6 +21,7 @@ export function UseGroupLines({ group }: UseGroupLinesProps) {
         collection: group.title,
         connections: messages('groupConnections'),
         models: messages('groupModels'),
+        responses: messages('groupResponses'),
     };
 
     return (

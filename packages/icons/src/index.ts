@@ -95,6 +95,7 @@ export { PulseIcon } from './pulse.js';
 export { RecordIcon } from './record.js';
 export { RefreshIcon } from './refresh.js';
 export { RenameIcon } from './rename.js';
+export { ResponseIcon } from './response.js';
 export { SaveIcon } from './save.js';
 export { SchemaIcon } from './schema.js';
 export { SearchIcon } from './search.js';

@@ -4,13 +4,13 @@ import type { RowActivation } from '@mandor/ui';
 
 import { modelsStore } from '../models-store.js';
 import { deleteModelLines } from './delete-model.js';
+import { LEAF_KINDS } from './leaf-kinds.js';
 import { modelLineOf } from './model-line-of.js';
-import { modelResource } from './model-resource.js';
+import type { ComponentKind, ComponentLeaf } from './model-nodes.js';
 import { modelTree } from './model-tree.js';
-import { openModel } from './open-model.js';
 import { renameModelLine } from './rename-model.js';
 
-/** A folder opens or closes, a model opens its tab, beside with Alt. A copy opens nothing. */
+/** A folder opens or closes, a component opens its tab, beside with Alt. A copy opens nothing. */
 function activate(
     workspaceId: string,
     line: FiledLine<ModelNode>,
@@ -28,8 +28,24 @@ function activate(
         return;
     }
 
-    openModel(node.name, { workspaceId, aside: activation.altKey, preview: !activation.keep });
+    const { open } = LEAF_KINDS[node.kind];
+
+    open(node.name, { workspaceId, aside: activation.altKey, preview: !activation.keep });
 }
+
+/** Whether a component made a moment ago is as it was born. */
+const UNTOUCHED: Record<ComponentKind, (workspaceId: string, node: ComponentLeaf) => boolean> = {
+    model: (workspaceId, node) => {
+        const resource = LEAF_KINDS.model.resourceOf(originName(), workspaceId, node.name);
+
+        return (modelsStore.getState().texts[resource]?.schema ?? '') === '';
+    },
+    response: (workspaceId, node) => {
+        const resource = LEAF_KINDS.response.resourceOf(originName(), workspaceId, node.name);
+
+        return (modelsStore.getState().answers[resource]?.body ?? '') === '';
+    },
+};
 
 /** Whether a line made a moment ago still holds nothing of anybody. */
 function isUntouched(workspaceId: string, node: ModelNode): boolean {
@@ -37,14 +53,12 @@ function isUntouched(workspaceId: string, node: ModelNode): boolean {
         return node.children.length === 0;
     }
 
-    const resource = modelResource(originName(), workspaceId, node.name);
-
-    return (modelsStore.getState().texts[resource]?.schema ?? '') === '';
+    return UNTOUCHED[node.kind](workspaceId, node);
 }
 
 /**
- * Escape on the name field. A model or folder made a moment ago with nothing in it is taken back,
- * tab and all; any other field only closes.
+ * Escape on the name field. A component or folder made a moment ago with nothing in it is taken
+ * back, tab and all; any other field only closes.
  */
 async function cancelNaming(workspaceId: string, node: ModelNode): Promise<void> {
     const store = modelsStore.getState();
@@ -56,8 +70,8 @@ async function cancelNaming(workspaceId: string, node: ModelNode): Promise<void>
         return;
     }
 
-    if (node.kind === 'model') {
-        closeTabsOf(modelResource(originName(), workspaceId, node.name));
+    if (node.kind !== 'folder') {
+        closeTabsOf(LEAF_KINDS[node.kind].resourceOf(originName(), workspaceId, node.name));
     }
 
     await deleteModelLines(workspaceId, [node]);

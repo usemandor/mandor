@@ -1,28 +1,31 @@
 import type { ModelNode } from '@mandor/schema';
-import { bridge, fireAndForget } from '@mandor/shell';
+import { fireAndForget } from '@mandor/shell';
 import { useEffect, useState } from 'react';
 
-import { modelsWithin } from '../lib/model-nodes.js';
+import { componentUses, type ComponentNames } from '../lib/component-uses.js';
+import { modelsWithin, responsesWithin } from '../lib/model-nodes.js';
 import { usesOutside } from '../lib/uses-outside.js';
 
-/** In how many places the models about to be deleted are used, outside those deleted. */
+/** In how many places the components about to be deleted are used, outside those deleted. */
 export function useDoomedUses(workspaceId: string, doomed: readonly ModelNode[]): number {
-    const names = doomed.flatMap(modelsWithin).map((model) => model.name);
-    const asked = names.join('\n');
+    const names: ComponentNames = {
+        models: doomed.flatMap(modelsWithin).map((model) => model.name),
+        responses: doomed.flatMap(responsesWithin).map((response) => response.name),
+    };
+    const asked = JSON.stringify(names);
     const [used, setUsed] = useState({ asked: '', count: 0 });
 
     useEffect(() => {
         let active = true;
+        const wanted = JSON.parse(asked) as ComponentNames;
 
-        if (asked !== '') {
-            const wanted = asked.split('\n');
-
+        if (wanted.models.length + wanted.responses.length > 0) {
             fireAndForget(
-                bridge.model.uses({ workspaceId, names: wanted }).then((result) => {
-                    const uses = result.ok ? result.value : [];
-
+                componentUses(workspaceId, wanted).then((uses) => {
                     if (active) {
-                        setUsed({ asked, count: usesOutside(uses, wanted) });
+                        const count = usesOutside(uses, wanted.models, wanted.responses);
+
+                        setUsed({ asked, count });
                     }
                 }),
             );

@@ -28,6 +28,8 @@ export type CollectionItemExample = {
     name: string;
     /** The status code of the example, so its row can wear it. */
     mark?: string | undefined;
+    /** Said of one that calls a shared response, which its name names. */
+    shared?: boolean | undefined;
 };
 
 export type CollectionItemNode = CollectionNodeBase & {

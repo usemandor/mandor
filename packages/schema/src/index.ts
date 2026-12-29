@@ -171,6 +171,7 @@ export {
     responseFileName,
     responseNameOfFile,
 } from './named-response/response-name.js';
+export { responseFileNameSchema } from './named-response/response-name-schema.js';
 export { parseResponseFile, type ResponseContent } from './named-response/response-file.js';
 export {
     answeredExamples,
@@ -222,6 +223,7 @@ export {
 export { type Globals, globalsSchema, parseGlobals } from './globals/globals-schema.js';
 export { REPO_FORMAT } from './repo/repo-format.js';
 
+export { componentName } from './id/component-name.js';
 export { fitsFileName } from './id/fits-file-name.js';
 export { IdError } from './id/id-error.js';
 export { assertSegment, segmentsOf } from './id/path-id.js';

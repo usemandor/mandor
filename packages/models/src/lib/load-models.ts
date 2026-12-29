@@ -4,8 +4,9 @@ import { bridge, createLandedRead, landFiledTree } from '@mandor/shell';
 
 import { modelsStore } from '../models-store.js';
 import { isModelLeaf } from './model-nodes.js';
+import { responsesListed } from './response-listing.js';
 
-/** The shared responses are filed with the models; the window lists none of them. */
+/** The shared responses are filed with the models; a window with no tab for them lists none. */
 function withoutResponses(nodes: readonly ModelNode[]): ModelNode[] {
     return nodes.flatMap((node): ModelNode[] => {
         if (node.kind === 'folder') {
@@ -26,7 +27,7 @@ export function loadModels(workspaceId: string): Promise<Result<ModelNode[]>> {
         () => bridge.model.list({ workspaceId }),
         (result: Result<ModelNode[]>) => {
             if (result.ok) {
-                const listed = withoutResponses(result.value);
+                const listed = responsesListed() ? result.value : withoutResponses(result.value);
 
                 landFiledTree({ area: 'models', store: modelsStore }, workspaceId, listed);
             }

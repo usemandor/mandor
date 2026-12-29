@@ -12,6 +12,7 @@ import type { LoadWarning } from '../disk/load-warning.js';
 import type { CollectionLevel } from './collection-level.js';
 import { collectionDir } from './collection-path.js';
 import { nodeListingOf } from './listed-items.js';
+import { markShared } from './mark-shared.js';
 import {
     walkCollections,
     type Walked,
@@ -56,7 +57,7 @@ export async function readCollectionTree(
 ): Promise<ListedCollection> {
     const { made, warnings } = await listed(root, workspaceId, () => true);
 
-    return { nodes: made, warnings };
+    return { nodes: await markShared(root, workspaceId, made), warnings };
 }
 
 /** The same for the collections wanted, of those that stand. */
@@ -67,7 +68,7 @@ export async function readCollectionsOf(
 ): Promise<ListedPart> {
     const { made, standing, warnings } = await listed(root, workspaceId, isWanted);
 
-    return { standing, nodes: made, warnings };
+    return { standing, nodes: await markShared(root, workspaceId, made), warnings };
 }
 
 /** A walk for the lateral, which parses only the items whose text is not the one last listed. */

@@ -4,8 +4,8 @@ import type { ModelNode } from '@mandor/schema';
 import { ConflictMenuItem, FiledRowMenu, fireAndForget, isCopy } from '@mandor/shell';
 import { MenuItem } from '@mandor/ui';
 
-import { duplicateModel } from '../../lib/duplicate-model.js';
-import { modelEntity } from '../../lib/model-entity.js';
+import { LEAF_KINDS } from '../../lib/leaf-kinds.js';
+import { componentEntity } from '../../lib/model-entity.js';
 import { modelTreeView } from '../../lib/model-tree-view.js';
 
 type ModelRowMenuProps = { node: ModelNode; workspaceId: string };
@@ -30,14 +30,14 @@ export function ModelRowMenu({ node, workspaceId }: ModelRowMenuProps) {
 function DuplicateItem({ node, workspaceId }: ModelRowMenuProps) {
     const messages = useMessages('models');
 
-    if (node.kind !== 'model' || isCopy(node)) {
+    if (node.kind === 'folder' || isCopy(node)) {
         return null;
     }
 
     return (
         <MenuItem
             onSelect={() => {
-                fireAndForget(duplicateModel(workspaceId, node));
+                fireAndForget(LEAF_KINDS[node.kind].duplicate(workspaceId, node));
             }}
         >
             <DuplicateIcon />
@@ -47,9 +47,9 @@ function DuplicateItem({ node, workspaceId }: ModelRowMenuProps) {
 }
 
 function ModelClashItem({ node, workspaceId }: ModelRowMenuProps) {
-    if (node.kind !== 'model') {
+    if (node.kind === 'folder') {
         return null;
     }
 
-    return <ConflictMenuItem entity={modelEntity(workspaceId, node.name)} />;
+    return <ConflictMenuItem entity={componentEntity(node.kind, workspaceId, node.name)} />;
 }

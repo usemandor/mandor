@@ -24,6 +24,7 @@ import {
 import type { HandlerIpc } from '../ipc/handler-ipc.js';
 import { rootedHandler } from '../ipc/rooted-handler.js';
 import { announceImport } from '../origin/origin-runtime.js';
+import { RESPONSE_HANDLERS } from '../named-response/response.handlers.js';
 import { entitiesOfPaths } from '../repo/entities-of-paths.js';
 import { reshapeRepo } from '../repo/reshape-repo.js';
 import { MODEL_EDIT_HANDLERS } from './model-edit.handlers.js';
@@ -124,6 +125,8 @@ const HANDLERS = [
     [CHANNELS.modelSchemas, modelSchemasHandler],
     ...MODEL_EDIT_HANDLERS,
     ...MODEL_TREE_HANDLERS,
+    // Filed with the models, and moved and foldered by the channels above.
+    ...RESPONSE_HANDLERS,
 ] as const;
 
 /**

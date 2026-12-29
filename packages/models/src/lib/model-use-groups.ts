@@ -10,7 +10,8 @@ export type UseTarget =
     | { kind: 'item'; path: string; itemKind: string | undefined }
     | { kind: 'folder'; path: string }
     | { kind: 'connection'; id: string }
-    | { kind: 'model'; name: string };
+    | { kind: 'model'; name: string }
+    | { kind: 'response'; name: string };
 
 /** One thing that uses the model, with every place in it. */
 export type UseLine = {
@@ -23,7 +24,7 @@ export type UseLine = {
 
 export type UseGroup = {
     key: string;
-    kind: 'collection' | 'connections' | 'models';
+    kind: 'collection' | 'connections' | 'models' | 'responses';
     /** The name of the collection; the other groups are named by the window. */
     title: string;
     lines: UseLine[];
@@ -139,6 +140,20 @@ function modelUse(_use: ModelUsed, entity: Of<'model'>, facts: UseFacts): Placed
     };
 }
 
+/** A shared response calls a model from its schema, or names one in what it answers. */
+function responseUse(use: ModelUsed, entity: Of<'response'>): Placed {
+    return {
+        group: { key: 'responses', kind: 'responses', title: '' },
+        line: {
+            key: `r:${entity.name}`,
+            name: entity.name,
+            mark: undefined,
+            places: use.at.map(whereOfUse),
+            target: { kind: 'response', name: entity.name },
+        },
+    };
+}
+
 type Placer<Area extends ChangedEntity['area']> = (
     use: ModelUsed,
     entity: Of<Area>,
@@ -150,6 +165,7 @@ const PLACERS: { [Area in ChangedEntity['area']]?: Placer<Area> } = {
     collections: itemUse,
     connection: connectionUse,
     model: modelUse,
+    response: responseUse,
 };
 
 function placed(use: ModelUsed, facts: UseFacts): Placed | undefined {

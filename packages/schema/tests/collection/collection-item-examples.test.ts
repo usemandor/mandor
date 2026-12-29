@@ -18,6 +18,15 @@ describe('the examples an item lists in the tree', () => {
         expect(collectionItemExamples(item)).toBeUndefined();
     });
 
+    it('says which of them call a shared response', () => {
+        const item = requestWith([{ $ref: 'NotFound' }, { name: 'OK', status: '200' }]);
+
+        expect(collectionItemExamples(item)).toEqual([
+            { key: 'NotFound', name: 'NotFound', shared: true },
+            { key: 'OK', name: 'OK', mark: '200' },
+        ]);
+    });
+
     it('lists those of a GraphQL request as those of any request', () => {
         const item = parseCollectionItem({
             kind: 'graphql',

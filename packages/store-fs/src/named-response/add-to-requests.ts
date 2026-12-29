@@ -18,8 +18,8 @@ import { readTextOrNull } from '../disk/read-text.js';
 /** The kinds of item that answer with examples. */
 const ANSWERING: ReadonlySet<string> = new Set([REQUEST_ITEM_KIND, GRAPHQL_REQUEST_ITEM_KIND]);
 
-/** How many requests now call the response, and how many already did. */
-export type ResponseAdded = { added: number; had: number };
+/** The requests that call the response since, and how many already did. */
+export type ResponseAdded = { paths: string[]; had: number };
 
 function isAt(path: string, under: string): boolean {
     return path === under || path.startsWith(`${under}/`);
@@ -83,7 +83,7 @@ export async function addResponseToRequests(
     const written = await inGroups(paths, (path) =>
         called(itemFile(root, workspaceId, path), name),
     );
-    const added = written.filter(Boolean).length;
+    const added = paths.filter((_, index) => written[index] === true);
 
-    return { added, had: paths.length - added };
+    return { paths: added, had: paths.length - added.length };
 }

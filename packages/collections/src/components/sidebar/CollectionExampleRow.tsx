@@ -1,4 +1,5 @@
 import { useMessages } from '@mandor/i18n';
+import { LinkIcon } from '@mandor/icons';
 import type { CollectionItemExample, CollectionItemNode } from '@mandor/schema';
 import { InlineNameInput, RowActions, RowLabel, TreeRow } from '@mandor/ui';
 import { useState } from 'react';
@@ -55,6 +56,7 @@ export function CollectionExampleRow({
             <TreeRow>
                 <ExampleMark example={example} node={node} workspaceId={workspaceId} />
                 <ExampleName example={example} node={node} workspaceId={workspaceId} />
+                <SharedMark example={example} />
                 <RowActions>
                     <CollectionExampleMenu
                         example={example}
@@ -88,6 +90,26 @@ function ExampleCode({ code, node }: { code: string | undefined; node: Collectio
     }
 
     return <span className="text-2xs text-text-secondary tabular-nums">{code ?? ''}</span>;
+}
+
+/** The link at the end of an example that calls a shared response; the actions come over it. */
+function SharedMark({ example }: { example: CollectionItemExample }) {
+    const messages = useMessages('collections');
+
+    if (example.shared !== true) {
+        return null;
+    }
+
+    return (
+        <span
+            aria-label={messages('sharedExample')}
+            className="flex shrink-0 items-center text-text-secondary"
+            data-part="collection-example-shared"
+            role="img"
+        >
+            <LinkIcon size="md" />
+        </span>
+    );
 }
 
 function ExampleName({ example, node, workspaceId }: ExamplePartProps) {

@@ -1,6 +1,7 @@
 import type { ModelNode } from '@mandor/schema';
 import { isCopy, type SearchEntry } from '@mandor/shell';
 
+import { isModelLeaf } from './model-nodes.js';
 import { modelResource } from './model-resource.js';
 
 /** The searchable envelope of the models: one entry per model, in order, under its folders. */
@@ -15,7 +16,7 @@ export function modelEntries(
             return modelEntries(node.children, origin, workspaceId, [...trail, node.title]);
         }
 
-        if (isCopy(node)) {
+        if (!isModelLeaf(node) || isCopy(node)) {
             return [];
         }
 
