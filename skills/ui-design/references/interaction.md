@@ -31,8 +31,9 @@ Elegir por la pregunta, en este orden; la primera que encaja gana:
 
 ## Menús y desplegables
 
-- Filas de la altura de control, texto base, icono opcional a la izquierda y atajo a la derecha
-  en el tono terciario.
+- Filas de la altura de control, texto base, icono a la izquierda y atajo a la derecha en el tono
+  terciario.
+- En un menú, todas las opciones llevan icono o ninguna lo lleva.
 - La fila resaltada (puntero o flechas) toma el gris de selección; la opción elegida de un
   desplegable lleva un check, no un color.
 - Grupos con su nombre en el paso suelo y una línea tenue entre grupos.

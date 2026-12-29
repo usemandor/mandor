@@ -1,4 +1,10 @@
-import { DeleteIcon, DuplicateIcon, RenameIcon } from '@mandor/icons';
+import {
+    DeleteIcon,
+    DuplicateIcon,
+    OpenIcon,
+    RenameIcon,
+    SplitHorizontalIcon,
+} from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
 import type { CollectionItemExample, CollectionItemNode } from '@mandor/schema';
 import {
@@ -78,6 +84,7 @@ export function CollectionExampleMenu({ example, node, workspaceId }: Collection
                                 });
                             }}
                         >
+                            <OpenIcon />
                             {messages('openExample')}
                         </MenuItem>
                         <MenuItem
@@ -88,6 +95,7 @@ export function CollectionExampleMenu({ example, node, workspaceId }: Collection
                                 });
                             }}
                         >
+                            <SplitHorizontalIcon />
                             {messages('openBeside')}
                         </MenuItem>
                         <MenuItem

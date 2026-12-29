@@ -472,6 +472,15 @@
                 "license": "CC-BY-4.0"
             }
         },
+        "open": {
+            "state": "approved",
+            "source": {
+                "origin": "codicons",
+                "id": "go-to-file",
+                "sha256": "052ac34ba3254f734a9584882cb7cf308a51f5b6cec670d359efdef42974fe19",
+                "license": "CC-BY-4.0"
+            }
+        },
         "origin-azure": {
             "state": "approved",
             "source": {

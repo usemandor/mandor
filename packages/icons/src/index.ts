@@ -79,6 +79,7 @@ export { MenuIcon } from './menu.js';
 export { ModelIcon } from './model.js';
 export { MoreHorizontalIcon } from './more-horizontal.js';
 export { NoneIcon } from './none.js';
+export { OpenIcon } from './open.js';
 export { OriginAzureIcon } from './origin-azure.js';
 export { OriginBitbucketIcon } from './origin-bitbucket.js';
 export { OriginGithubIcon } from './origin-github.js';

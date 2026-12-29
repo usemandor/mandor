@@ -79,6 +79,7 @@ export const ICON_NAMES = [
     'model',
     'more-horizontal',
     'none',
+    'open',
     'origin-azure',
     'origin-bitbucket',
     'origin-github',
