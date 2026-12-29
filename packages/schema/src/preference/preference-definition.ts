@@ -28,13 +28,18 @@ export type ChoicePreference = PreferenceBase & {
     values: readonly string[];
 };
 
-/** A preference written by hand, up to a length; empty is a value like any other. */
-export type TextPreference = PreferenceBase & {
+/**
+ * A font family picked from the ones installed on the machine, kept by its name up to a length;
+ * empty is the font of the product. A name the machine lacks is a value like any other.
+ */
+export type FontPreference = PreferenceBase & {
+    /** Whether the list puts the families of fixed width first, under their own title. */
+    fixedFirst: boolean;
     maxLength: number;
-    type: 'text';
+    type: 'font';
 };
 
-export type PreferenceDefinition = ChoicePreference | TextPreference;
+export type PreferenceDefinition = ChoicePreference | FontPreference;
 
 /** The two values of a switch, in the order a reader says them. */
 export const SWITCH_VALUES = ['on', 'off'] as const;

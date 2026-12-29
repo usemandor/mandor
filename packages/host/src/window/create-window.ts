@@ -40,7 +40,6 @@ export function createWindow(options: CreateWindowOptions, cspNonce: string): Cr
     app.setAppUserModelId(options.appId);
 
     const releaseCsp = applyCspHeaders(session.defaultSession.webRequest, options.mode, cspNonce);
-    const releasePermissions = denyUnusedPermissions(session.defaultSession);
 
     const window = new BrowserWindow({
         ...WINDOW_SIZE,
@@ -60,6 +59,12 @@ export function createWindow(options: CreateWindowOptions, cspNonce: string): Cr
             ...RENDERER_LIMITS,
         },
     });
+
+    // Set before the first load, so no page is answered by Electron's own «yes to all».
+    const releasePermissions = denyUnusedPermissions(
+        session.defaultSession,
+        (contents) => contents === window.webContents,
+    );
 
     guardNavigation(window, options.entryUrl);
 

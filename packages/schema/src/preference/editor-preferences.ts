@@ -5,13 +5,14 @@ export const EDITOR_PREFERENCES = [
     {
         // Empty writes in the mono type of the product; a family the system lacks falls back to it.
         defaultValue: '',
+        fixedFirst: true,
         helpKey: 'preferences:editorFontFamilyHelp',
         key: 'editor.fontFamily',
         labelKey: 'preferences:editorFontFamily',
         maxLength: 200,
         scope: 'app',
         section: 'editor',
-        type: 'text',
+        type: 'font',
     },
     {
         defaultValue: '12',

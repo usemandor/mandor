@@ -1549,14 +1549,23 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
   código de un documento: el fondo es el del panel y el resto del editor es de Mandor. En alto
   contraste el editor usa el suyo y no se ofrece elegir. Es un ajuste de la app: no viaja con el
   workspace.
-- Configuración igual en las dos apps: General (interfaz: idioma, preguntar antes de cerrar sin guardar,
-  abrir siempre en pestaña nueva, pestañas cerradas que se recuerdan, posición de los avisos; editor:
-  fuente, tamaño, sangría, cierre de llaves, ajuste de línea y lado de la barra de botones), Temas,
+- Configuración igual en las dos apps: General (interfaz: idioma, fuente de la aplicación,
+  preguntar antes de cerrar sin guardar, abrir siempre en pestaña nueva, pestañas cerradas que se
+  recuerdan y posición de los avisos; editor: fuente del editor, tamaño, sangría,
+  cierre de llaves, ajuste de línea y lado de la barra de botones), Temas,
   lo propio de cada app (defaults y retención), Límites (los de importar, los de bodies y mensajes y
   los de schemas y búsqueda), Scripts, Proxy, Certificados, Actualizaciones, Atajos y Acerca de.
   Acerca de no lleva título: la marca y el nombre de la app lo encabezan, debajo versión, runtimes,
   sistema y arquitectura, copiar informe, copiar diagnóstico, reportar un problema, sitio y
   licencias.
+- Fuentes: un desplegable con búsqueda sobre las instaladas (`queryLocalFonts`, permiso
+  `local-fonts` solo para la ventana), cada nombre en su letra y las de símbolos en la de la
+  interfaz; la lista se pide al abrirlo, se suelta al cerrarlo y solo dibuja las filas a la
+  vista. La primera opción, «La de Mandor», es la de fábrica. La del editor pone primero las de
+  ancho fijo; la de la aplicación cambia la ventana y los documentos leídos, no editores ni
+  código, y va delante de Inter y de las de cada escritura. Un nombre guardado que no está
+  instalado, también escrito a mano antes, sigue valiendo y se ve tal cual. Si el sistema no da
+  la lista, quedan la de Mandor y la actual.
 - Copiar diagnóstico (Acerca de, las dos apps): main compone el texto al pedirlo y la ventana solo
   lo lleva al portapapeles. Lleva versión, runtimes, sistema, idioma, canal de actualización y las
   últimas 200 líneas de `mandor.log`. Quita los secretos de la sesión, también los marcados

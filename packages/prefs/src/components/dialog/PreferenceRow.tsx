@@ -1,9 +1,10 @@
 import type { PreferenceDefinition, PreferenceKey } from '@mandor/schema';
 import { useTranslator } from '@mandor/i18n';
-import { Input, Select, SettingRow, Switch } from '@mandor/ui';
+import { Select, SettingRow, Switch } from '@mandor/ui';
 import type { ComponentType } from 'react';
 
 import { preferenceOptionLabel } from '../../lib/preference-option-key.js';
+import { FontPicker } from '../font/FontPicker.js';
 
 type PreferenceRowProps = {
     /** One of the definitions the schema declares, so its key is one the store knows. */
@@ -18,7 +19,7 @@ type ControlProps = PreferenceRowProps & { label: string };
 const CONTROLS: Record<PreferenceDefinition['type'], ComponentType<ControlProps>> = {
     select: PreferenceSelect,
     switch: PreferenceSwitch,
-    text: PreferenceText,
+    font: FontPicker,
 };
 
 /** One preference as a row of the settings: its name and meaning, and the control beside them. */
@@ -68,22 +69,6 @@ function PreferenceSwitch({ definition, label, onValueChange, value }: ControlPr
             onCheckedChange={(next) => {
                 onValueChange(definition.key, next ? 'on' : 'off');
             }}
-        />
-    );
-}
-
-/** A value written by hand, kept as it is typed; empty says the default of the app. */
-function PreferenceText({ definition, label, onValueChange, value }: ControlProps) {
-    const translate = useTranslator();
-
-    return (
-        <Input
-            label={label}
-            onValueChange={(next) => {
-                onValueChange(definition.key, next);
-            }}
-            placeholder={translate(`${definition.labelKey}Placeholder`)}
-            value={value}
         />
     );
 }

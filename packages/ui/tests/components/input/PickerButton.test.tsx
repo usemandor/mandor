@@ -5,6 +5,7 @@ import { PickerButton } from '../../../src/components/input/PickerButton.js';
 import { Popover } from '../../../src/components/popover/Popover.js';
 import { PopoverPanel } from '../../../src/components/popover/PopoverPanel.js';
 import { PopoverTrigger } from '../../../src/components/popover/PopoverTrigger.js';
+import { SettingRow } from '../../../src/components/settings/SettingRow.js';
 import { byPart } from '../../../src/testing/by-part.js';
 
 describe('the trigger of a list drawn by its owner', () => {
@@ -15,6 +16,18 @@ describe('the trigger of a list drawn by its owner', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Dracula' }));
 
         expect(onClick).toHaveBeenCalledOnce();
+    });
+
+    it('takes the name and the help of the setting it stands in', () => {
+        render(
+            <SettingRow help="The letter of the window." label="Font">
+                <PickerButton>Verdana</PickerButton>
+            </SettingRow>,
+        );
+
+        expect(screen.getByRole('button', { name: 'Font' })).toHaveAccessibleDescription(
+            'The letter of the window.',
+        );
     });
 
     it('opens a list as tall and as wide as its room, and says that it did', () => {

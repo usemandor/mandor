@@ -12,6 +12,7 @@ type WindowDouble = {
     openHandler: ((details: { url: string }) => { action: string }) | null;
     show: Mock<() => void>;
     loadURL: Mock<(url: string) => Promise<void>>;
+    webContents?: object;
 };
 
 const electron = vi.hoisted(() => {
@@ -40,6 +41,7 @@ const electron = vi.hoisted(() => {
                     double.contents[event] = listener;
                 },
             };
+            double.webContents = this.webContents;
             windows.push(double);
         }
 
@@ -62,7 +64,13 @@ const electron = vi.hoisted(() => {
         app: { setAppUserModelId: vi.fn() },
         shell: { openExternal: vi.fn() },
         webRequest: { onHeadersReceived: vi.fn() },
-        permissions: { setPermissionRequestHandler: vi.fn(), setPermissionCheckHandler: vi.fn() },
+        permissions: {
+            setPermissionRequestHandler: vi.fn(),
+            setPermissionCheckHandler:
+                vi.fn<
+                    (check: ((contents: unknown, permission: string) => boolean) | null) => void
+                >(),
+        },
     };
 });
 
@@ -222,5 +230,15 @@ describe('what the window leaves on the session', () => {
         expect(electron.webRequest.onHeadersReceived).toHaveBeenLastCalledWith(null);
         expect(electron.permissions.setPermissionRequestHandler).toHaveBeenLastCalledWith(null);
         expect(electron.permissions.setPermissionCheckHandler).toHaveBeenLastCalledWith(null);
+    });
+
+    it('answers for the installed fonts only to the window it opened', () => {
+        createWindow(OPTIONS, 'bm9uY2U');
+
+        const check = electron.permissions.setPermissionCheckHandler.mock.lastCall?.[0];
+        const own = electron.windows.at(-1)?.webContents;
+
+        expect(check?.(own, 'local-fonts')).toBe(true);
+        expect(check?.({}, 'local-fonts')).toBe(false);
     });
 });

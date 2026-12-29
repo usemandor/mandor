@@ -89,6 +89,7 @@ textarea,
 [data-part='docs-entries-viewport'],
 [data-part='docs-types-viewport'],
 [data-part='example-diff-viewport'],
+[data-part='font-list-viewport'],
 [data-part='log-lines-viewport'],
 [data-part='schema-issues-viewport'] {
     height: attr(data-total-size type(<length>), 0px);
@@ -104,6 +105,7 @@ textarea,
 [data-part='docs-entries-window'],
 [data-part='docs-types-window'],
 [data-part='example-diff-lines'],
+[data-part='font-list-window'],
 [data-part='log-lines-window'],
 [data-part='schema-issues-window'] {
     transform: translateY(attr(data-offset type(<length>), 0px));
@@ -1539,6 +1541,19 @@ textarea,
 [data-part='popover-panel'][data-shape='choice'] {
     width: var(--radix-popover-trigger-width);
     max-height: min(var(--radix-popover-content-available-height, 12.5rem), 26rem);
+}
+
+/*
+ * The list of fonts is empty when it opens and fills afterwards, so its panel asks for its room
+ * from the start: near the foot of the window it opens upwards instead of squeezed to a line.
+ */
+[data-part='popover-panel'][data-shape='choice']:has([data-part='font-choices']) {
+    min-height: 15rem;
+}
+
+/* A name written in its own font, handed to the element by `faceRef`. */
+[data-face] {
+    font-family: var(--face), var(--mandor-font-ui);
 }
 
 /* A colour that arrives while the app runs, handed to the element by `inkRef`. */

@@ -53,13 +53,10 @@ describe('the type of each script', () => {
         const css = await cssOf('scripts.css');
         const ui = declarationsOf(ruleOf(css, UNTRACKED_RULE).body)['mandor-font-ui'];
 
-        expect(ui?.split(',').map((font) => font.trim())).toEqual([
-            "'Inter Variable'",
-            'var(--mandor-font-script)',
-            'ui-sans-serif',
-            'system-ui',
-            'sans-serif',
-        ]);
+        expect(ui?.replaceAll(/\s+/g, ' ').trim()).toBe(
+            "var(--mandor-font-chosen, 'Inter Variable'), 'Inter Variable', " +
+                'var(--mandor-font-script), ui-sans-serif, system-ui, sans-serif',
+        );
         expect(stacksOf(css).length).toBeGreaterThanOrEqual(8);
         expect(stacksOf(css).filter((stack) => stack.includes('Inter'))).toEqual([]);
     });

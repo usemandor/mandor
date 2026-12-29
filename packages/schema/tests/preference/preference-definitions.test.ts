@@ -119,6 +119,18 @@ describe('PREFERENCE_DEFINITIONS', () => {
         });
     });
 
+    it('picks the two fonts apart: the editor by fixed width first, the window as one list', () => {
+        const fonts = PREFERENCE_DEFINITIONS.filter((definition) => definition.type === 'font');
+
+        expect(fonts.map(({ fixedFirst, key, section }) => ({ fixedFirst, key, section }))).toEqual(
+            [
+                { fixedFirst: false, key: 'appearance.fontFamily', section: 'interface' },
+                { fixedFirst: true, key: 'editor.fontFamily', section: 'editor' },
+            ],
+        );
+        expect(fonts.map(({ defaultValue }) => defaultValue)).toEqual(['', '']);
+    });
+
     /** The corners a window has, the one notices stood in until there was a choice first. */
     it('offers the four corners for the notices, one for each window of an app', () => {
         expect(

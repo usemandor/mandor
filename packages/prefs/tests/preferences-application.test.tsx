@@ -153,6 +153,23 @@ describe('preferences application', () => {
         expect(onSeen).toHaveBeenCalledExactlyOnceWith('es', 'dark');
     });
 
+    it('puts the font saved for the window ahead of its own', () => {
+        window.localStorage.setItem(
+            'mandor.preferences',
+            JSON.stringify({ 'appearance.fontFamily': 'Verdana' }),
+        );
+
+        render(
+            <PreferencesProvider>
+                <PreferencesApplication />
+            </PreferencesProvider>,
+        );
+
+        expect(document.documentElement.style.getPropertyValue('--mandor-font-chosen')).toBe(
+            '"Verdana"',
+        );
+    });
+
     it('tells main what the person chose about the updates, when it mounts and at each change', async () => {
         const configure = vi.spyOn(windowBridge().update, 'configure').mockResolvedValue({
             ok: true,

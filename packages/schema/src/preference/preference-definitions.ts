@@ -20,6 +20,18 @@ export const PREFERENCE_DEFINITIONS = [
         type: 'select',
         values: INTERFACE_LANGUAGES.map(({ code }) => code),
     },
+    {
+        // The window around the editors; empty keeps the type of the product.
+        defaultValue: '',
+        fixedFirst: false,
+        helpKey: 'preferences:appFontFamilyHelp',
+        key: 'appearance.fontFamily',
+        labelKey: 'preferences:appFontFamily',
+        maxLength: 200,
+        scope: 'app',
+        section: 'interface',
+        type: 'font',
+    },
     ...INTERFACE_PREFERENCES,
     ...EDITOR_PREFERENCES,
     {

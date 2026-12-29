@@ -456,8 +456,8 @@ export {
 export {
     acceptsPreferenceValue,
     type ChoicePreference,
+    type FontPreference,
     type PreferenceDefinition,
-    type TextPreference,
 } from './preference/preference-definition.js';
 export {
     INTERFACE_LANGUAGES,

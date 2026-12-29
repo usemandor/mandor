@@ -1,19 +1,21 @@
 import { MessagesProvider } from '@mandor/i18n';
 import { textDirectionOf } from '@mandor/schema';
-import { bridge, fireAndForget } from '@mandor/shell';
-import { setTextZoom, TextDirection, watchTextZoom } from '@mandor/ui';
-import { useEffect, useLayoutEffect, type PropsWithChildren } from 'react';
+import { TextDirection } from '@mandor/ui';
+import { useLayoutEffect, type PropsWithChildren } from 'react';
 
 import { EditorRailPreferences } from './EditorRailPreferences.js';
+import { useAppearanceInMain } from './hooks/useAppearanceInMain.js';
 import { useAppliedCodePreferences } from './hooks/useAppliedCodePreferences.js';
+import { useApplicationFont } from './hooks/useApplicationFont.js';
 import { useAppliedEditorThemes } from './hooks/useAppliedEditorThemes.js';
 import { useAppliedLimits } from './hooks/useAppliedLimits.js';
 import { useAppliedTabPreferences } from './hooks/useAppliedTabPreferences.js';
 import { useInstallChannel } from './hooks/useInstallChannel.js';
+import { useKeptTextZoom } from './hooks/useKeptTextZoom.js';
+import { useRootData } from './hooks/useRootData.js';
 import { useScriptLimitsInMain } from './hooks/useScriptLimitsInMain.js';
 import { useUpdatesInMain } from './hooks/useUpdatesInMain.js';
 import { usePreferences } from './preferences-context.js';
-import { readTextZoom, writeTextZoom } from './text-zoom-storage.js';
 import { useAppliedTheme } from './theme/useAppliedTheme.js';
 
 type PreferencesApplicationProps = PropsWithChildren;
@@ -22,73 +24,25 @@ export function PreferencesApplication({ children }: PreferencesApplicationProps
     const { values, writePreference } = usePreferences();
     const language = values['appearance.language'];
     const direction = textDirectionOf(language);
-    const density = values['appearance.density'];
-    const motion = values['appearance.motion'];
     const { source, theme } = useAppliedTheme();
 
     useAppliedTabPreferences(values);
     useAppliedCodePreferences(values);
+    useApplicationFont(values['appearance.fontFamily']);
+    useKeptTextZoom();
     useAppliedEditorThemes(values);
     useAppliedLimits(values);
     useInstallChannel(writePreference);
     useScriptLimitsInMain(values);
     useUpdatesInMain(values);
 
-    // The size the reader left the text at comes back with the window, before its first paint, and
-    // is kept at every change. It belongs to the window for as long as it is open: deps stay empty.
-    useLayoutEffect(() => {
-        setTextZoom(readTextZoom());
-
-        return watchTextZoom(writeTextZoom);
-    }, []);
-
-    // Before the first paint, so a window that is not drawn in the theme of the reader never
-    // flashes the one of the system first. The theme is always named, the system's included: the
-    // stylesheets keep following the system only for the instant before the preferences load.
-    useLayoutEffect(() => {
-        const root = document.documentElement;
-
-        root.dataset['theme'] = theme;
-
-        return () => {
-            root.removeAttribute('data-theme');
-        };
-    }, [theme]);
-
-    // Before the first paint too: the compact density moves every panel, so drawing the window
-    // comfortable first would make it jump.
-    useLayoutEffect(() => {
-        const root = document.documentElement;
-
-        root.dataset['density'] = density;
-
-        return () => {
-            root.removeAttribute('data-density');
-        };
-    }, [density]);
-
-    // Before the first paint as well, so a layer opened at once already moves as chosen. Following
-    // the system names nothing: the stylesheets then read what the system asks for.
-    useLayoutEffect(() => {
-        const root = document.documentElement;
-
-        if (motion === 'system') {
-            root.removeAttribute('data-motion');
-        } else {
-            root.dataset['motion'] = motion;
-        }
-
-        return () => {
-            root.removeAttribute('data-motion');
-        };
-    }, [motion]);
-
-    // Main draws what the window cannot reach: its frame, its menus, its native dialogs. It follows
-    // the system unless the reader holds a theme, and the window reads the system's appearance
-    // from it, so nothing but `system` is ever sent while the system picks.
-    useEffect(() => {
-        fireAndForget(bridge.app.configureAppearance({ source }));
-    }, [source]);
+    // The theme is always named, the system's included: the stylesheets keep following the system
+    // only for the instant before the preferences load. The density moves every panel, and a
+    // layer opened at once already has to move as chosen; following the system names no motion.
+    useAppearanceInMain(source);
+    useRootData('theme', theme);
+    useRootData('density', values['appearance.density']);
+    useRootData('motion', values['appearance.motion'], 'system');
 
     // What language the window is being read in, and which way it runs, said where anything can
     // read it: a screen reader pronounces the page by it, the editor picks its own messages off

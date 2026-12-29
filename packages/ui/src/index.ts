@@ -73,6 +73,8 @@ export { tokenAt, type InputSegment } from './lib/paint-segments.js';
 export type { PasteAround } from './lib/text-around-selection.js';
 export { SearchInput } from './components/input/SearchInput.js';
 export { PickerButton } from './components/input/PickerButton.js';
+export { faceRef } from './lib/face-ref.js';
+export { fontFamilyList, quotedFamily } from './lib/font-family.js';
 export { CodeSample, type CodeSpan } from './components/editor/CodeSample.js';
 export { ColorDots } from './components/editor/ColorDots.js';
 export { Textarea } from './components/input/Textarea.js';
