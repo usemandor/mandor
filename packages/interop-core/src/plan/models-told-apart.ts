@@ -17,8 +17,12 @@ type Names = ReadonlyMap<string, string>;
 /** What each model of one source is called where it lands, and which ones are there already. */
 type Told = { names: Names; reused: ReadonlySet<string> };
 
-/** The first of `name`, `name-2`, `name-3`… that no model holds and no other model brought. */
-function freeName(name: string, held: ReadonlySet<string>, brought: ReadonlySet<string>): string {
+/** The first of `name`, `name-2`, `name-3`… that nothing holds and no other one brought. */
+export function freeName(
+    name: string,
+    held: Pick<ReadonlySet<string>, 'has'>,
+    brought: ReadonlySet<string>,
+): string {
     let wanted = name;
 
     for (

@@ -28,7 +28,7 @@ import { assertApp } from './workspace-app.js';
 import { committedWrite, inRepoTurns } from './written-in-repo.js';
 
 /** What a shared response answers, as an agent sends it: the fields of an example's response. */
-export type AnswerSent = Omit<ExampleSent, 'name' | 'newName' | 'request' | 'shared'>;
+type AnswerSent = Omit<ExampleSent, 'name' | 'newName' | 'request' | 'shared'>;
 
 export type ResponseSaveAsk = AnswerSent & {
     workspace: string;

@@ -4,7 +4,7 @@ import type { ExistingResource } from '../resource/existing-resource.js';
 import type { ImportResource } from '../resource/import-resource.js';
 import { responseFingerprint } from '../resource/response-resource.js';
 import { homesByKey } from './aligned-by-key.js';
-import { rehashed } from './models-told-apart.js';
+import { freeName, rehashed } from './models-told-apart.js';
 import { sourceKey } from './source-key.js';
 
 /** What a document calls a shared response, and what it is called where it lands. */
@@ -28,21 +28,6 @@ function sameOne(name: string, said: string, taken: Ground['taken']): string | u
     const numbered = new RegExp(`^${name.replaceAll('.', '\\.')}(-\\d+)?$`, 'i');
 
     return [...taken.values()].find((each) => numbered.test(each.name) && each.said === said)?.name;
-}
-
-/** The first of `name`, `name-2`, `name-3`… that no response holds and no other one brought. */
-function freeName(name: string, held: Ground['taken'], brought: ReadonlySet<string>): string {
-    let wanted = name;
-
-    for (
-        let count = 2;
-        held.has(wanted.toLowerCase()) || (wanted !== name && brought.has(wanted.toLowerCase()));
-        count += 1
-    ) {
-        wanted = `${name}-${String(count)}`;
-    }
-
-    return wanted;
 }
 
 /**

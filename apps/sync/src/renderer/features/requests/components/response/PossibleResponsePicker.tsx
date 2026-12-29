@@ -10,10 +10,7 @@ type PossibleResponsePickerProps = {
     shown: PossibleResponse;
 };
 
-/**
- * The example in sight as the pill its status wears in an answer, and the rest behind it, under
- * the name of where they are written.
- */
+/** The example in sight as the pill its status wears in an answer, and the rest behind it. */
 export function PossibleResponsePicker({
     onChoose,
     responses,
