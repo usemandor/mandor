@@ -431,31 +431,31 @@
     }
 
     & :is(.hljs-doctag, .hljs-keyword, .hljs-template-tag) {
-        color: var(--code-word);
+        color: var(--code-word, var(--markdown-fg));
     }
 
     & :is(.hljs-title, .hljs-title.function_) {
-        color: var(--code-fn);
+        color: var(--code-fn, var(--markdown-fg));
     }
 
     & :is(.hljs-type, .hljs-title.class_, .hljs-built_in, .hljs-symbol) {
-        color: var(--code-type);
+        color: var(--code-type, var(--markdown-fg));
     }
 
     & :is(.hljs-literal, .hljs-variable.language_) {
-        color: var(--code-const);
+        color: var(--code-const, var(--markdown-fg));
     }
 
     & .hljs-number {
-        color: var(--code-number);
+        color: var(--code-number, var(--markdown-fg));
     }
 
     & .hljs-operator {
-        color: var(--code-op);
+        color: var(--code-op, var(--markdown-fg));
     }
 
     & .hljs-attr {
-        color: var(--code-key);
+        color: var(--code-key, var(--markdown-fg));
     }
 
     &
@@ -466,52 +466,52 @@
             .hljs-selector-id,
             .hljs-tag .hljs-attr
         ) {
-        color: var(--code-attribute);
+        color: var(--code-attribute, var(--markdown-fg));
     }
 
     & .hljs-property {
-        color: var(--code-var);
+        color: var(--code-var, var(--markdown-fg));
     }
 
     & :is(.hljs-variable, .hljs-template-variable) {
-        color: var(--code-variable);
+        color: var(--code-variable, var(--markdown-fg));
     }
 
     & .hljs-regexp {
-        color: var(--code-regexp);
+        color: var(--code-regexp, var(--markdown-fg));
     }
 
     & :is(.hljs-string, .hljs-meta .hljs-string) {
-        color: var(--code-string);
+        color: var(--code-string, var(--markdown-fg));
     }
 
     & :is(.hljs-comment, .hljs-formula) {
-        color: var(--code-comment);
+        color: var(--code-comment, var(--markdown-fg));
     }
 
     & .hljs-code {
-        color: var(--code-raw);
+        color: var(--code-raw, var(--markdown-fg));
     }
 
     & :is(.hljs-name, .hljs-selector-tag, .hljs-selector-pseudo) {
-        color: var(--code-tag);
+        color: var(--code-tag, var(--markdown-fg));
     }
 
     & .hljs-quote {
-        color: var(--code-quote);
+        color: var(--code-quote, var(--markdown-fg));
     }
 
     & .hljs-meta {
-        color: var(--code-fn);
+        color: var(--code-fn, var(--markdown-fg));
     }
 
     & .hljs-section {
-        color: var(--code-heading);
+        color: var(--code-heading, var(--markdown-fg));
         font-weight: 700;
     }
 
     & .hljs-bullet {
-        color: var(--code-list);
+        color: var(--code-list, var(--markdown-fg));
     }
 
     & .hljs-emphasis {
