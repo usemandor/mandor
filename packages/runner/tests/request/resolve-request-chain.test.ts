@@ -104,6 +104,23 @@ describe('a request resolves with the chain of its folder', () => {
         ]);
     });
 
+    it('resolves a request saved nowhere against the environment alone', async () => {
+        await writeEnvironment(
+            root,
+            'payments',
+            createEnvironment({
+                id: 'local',
+                name: 'Local',
+                variables: [{ name: 'level', value: 'entorno', enabled: true, secret: false }],
+            }),
+        );
+
+        expect(await headersOf(null)).toEqual([
+            ['X-Level', 'entorno'],
+            ['X-Base', '{{base}}'],
+        ]);
+    });
+
     it('keeps hidden a folder value that names a secret of the environment', async () => {
         await writeTreeFile(
             'orders/today/folder.yaml',

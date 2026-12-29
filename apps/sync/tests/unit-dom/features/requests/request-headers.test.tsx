@@ -185,4 +185,22 @@ describe('the headers table of a request', () => {
 
         expect(screen.getByText('Pedidos')).toBeVisible();
     });
+
+    it('strikes an inherited header the request writes itself', async () => {
+        vi.spyOn(bridge.collections, 'chain').mockResolvedValue(
+            success([
+                {
+                    level: 'collection',
+                    place: { kind: 'folder', path: 'pedidos' },
+                    name: 'Pedidos',
+                    settings: { headers: [{ enabled: true, key: 'X-Team', value: 'a' }] },
+                },
+            ]),
+        );
+        draw({ ...REQUEST, headers: [{ enabled: true, key: 'x-team', value: 'c' }] });
+
+        fireEvent.click(await screen.findByRole('button', { name: 'Inherited (1)' }));
+
+        expect(screen.getByText('overridden by this request')).toBeVisible();
+    });
 });
