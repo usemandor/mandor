@@ -10,34 +10,10 @@ import { isInstallRun } from '../../src/update/install-update.js';
 import { createWindow } from '../../src/window/create-window.js';
 import { focusWindow } from '../../src/window/focus-window.js';
 
-const doubles = vi.hoisted(() => {
-    const calls: string[] = [];
-    const listeners = new Map<string, () => void>();
-    const logger = { log: vi.fn() };
-    const undo = { window: vi.fn(), handlers: vi.fn(), renderer: vi.fn(), scripts: vi.fn() };
-    const created = { window: { id: 'window' }, dispose: undo.window };
+const doubles = await vi.hoisted(async () => {
+    const { startHostDoubles } = await import('./support/start-host-doubles.js');
 
-    return {
-        calls,
-        listeners,
-        logger,
-        undo,
-        created,
-        app: {
-            commandLine: {},
-            getPath: vi.fn(() => '/data'),
-            on: vi.fn((name: string, listener: () => void) => {
-                listeners.set(name, listener);
-            }),
-            quit: vi.fn(),
-            requestSingleInstanceLock: vi.fn(() => true),
-            whenReady: vi.fn(() => {
-                calls.push('ready');
-
-                return Promise.resolve();
-            }),
-        },
-    };
+    return startHostDoubles();
 });
 
 vi.mock('electron', () => ({ app: doubles.app, ipcMain: { id: 'ipc' }, protocol: { id: 'p' } }));
@@ -105,6 +81,9 @@ vi.mock('../../src/window/renderer-protocol.js', () => ({
     registerRendererScheme: vi.fn(() => {
         doubles.calls.push('scheme');
     }),
+}));
+vi.mock('../../src/window/window-zoom.js', () => ({
+    createWindowZoom: vi.fn(() => doubles.zoom),
 }));
 vi.mock('../../src/window/window-faults.js', () => ({ watchWindowFaults: vi.fn(() => vi.fn()) }));
 vi.mock('../../src/runtime/chromium-limits.js', () => ({
@@ -184,9 +163,14 @@ describe('bringing an app up', () => {
                 appId: 'com.mandor.sync',
                 entryUrl: 'mandor://app/index.html',
                 mode: 'production',
+                zoomFactor: 1.2,
             }),
             'nonce',
         );
+        expect(doubles.zoom.load).toHaveBeenCalledWith(
+            expect.objectContaining({ file: join('/data', 'window-zoom.json') }),
+        );
+        expect(doubles.zoom.bind).toHaveBeenCalledWith(doubles.created.window);
         expect(doubles.logger.log).toHaveBeenCalledWith('info', 'the host is up for sync');
         expect(electronAboutDeps).toHaveBeenCalledWith(
             'Mandor Request',

@@ -27,7 +27,7 @@ describe('the command centre of the title row', () => {
 
         expect(button).toHaveTextContent('Buscar comandos');
         expect(button).toHaveTextContent('Ctrl+Shift+P');
-        expect(button).toHaveClass('whitespace-nowrap');
+        expect(button).toHaveClass('whitespace-nowrap', 'overflow-hidden', '@max-2xl:w-auto');
     });
 
     it('opens the palette the window registered, with the state of the window', () => {

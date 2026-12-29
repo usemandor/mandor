@@ -26,6 +26,17 @@ export const EDITOR_PREFERENCES = [
         values: ['10', '11', '12', '13', '14', '15', '16', '18', '20'],
     },
     {
+        // Off until asked for: a wheel turned with the key held by accident resizes nothing.
+        defaultValue: 'off',
+        helpKey: 'preferences:editorWheelZoomHelp',
+        key: 'editor.wheelZoom',
+        labelKey: 'preferences:editorWheelZoom',
+        scope: 'app',
+        section: 'editor',
+        type: 'switch',
+        values: SWITCH_VALUES,
+    },
+    {
         defaultValue: '4',
         helpKey: 'preferences:editorIndentSizeHelp',
         key: 'editor.indentSize',

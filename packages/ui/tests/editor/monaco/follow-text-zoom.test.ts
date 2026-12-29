@@ -1,8 +1,8 @@
 import { fireEvent } from '@testing-library/react';
 import { editor } from 'monaco-editor/editor/editor.api.js';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { setTextZoom } from '../../../src/lib/text-zoom.js';
+import { setTextZoom, setWheelZoom } from '../../../src/lib/text-zoom.js';
 import { mountDiffEditor } from '../../../src/editor/monaco/mount-diff-editor.js';
 import { mountEditor } from '../../../src/editor/monaco/mount-editor.js';
 
@@ -38,12 +38,16 @@ function typeOf(shown: editor.ICodeEditor): { fontSize: number; lineHeight: numb
     };
 }
 
+beforeEach(() => {
+    setWheelZoom(true);
+});
+
 afterEach(() => {
     disposals.splice(0).forEach((dispose) => {
         dispose();
     });
     document.body.replaceChildren();
-    setTextZoom(0);
+    setWheelZoom(false);
 });
 
 describe('editors at the size the reader put the text of the window at (follow-text-zoom)', () => {

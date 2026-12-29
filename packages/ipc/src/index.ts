@@ -464,6 +464,15 @@ export { windowMaximizedPushSchema } from './window/window-maximized.js';
 export { windowMinimizeRequestSchema } from './window/window-minimize.js';
 export { windowPopupMenuRequestSchema } from './window/window-popup-menu.js';
 export { windowToggleMaximizeRequestSchema } from './window/window-toggle-maximize.js';
+export {
+    windowZoomedPushSchema,
+    windowZoomRequestSchema,
+    windowZoomResultSchema,
+    type WindowZoom,
+    type WindowZoomedPush,
+    type WindowZoomRequest,
+    type WindowZoomStep,
+} from './window/window-zoom.js';
 
 export {
     ACTIVITY_WINDOW_BYTES,

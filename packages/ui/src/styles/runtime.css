@@ -1,5 +1,15 @@
 [data-part='titlebar'] {
     app-region: drag;
+    /*
+     * macOS draws its traffic lights over the left end of the row, however far the window is
+     * zoomed. The variable exists only there: elsewhere this is nothing.
+     */
+    margin-inline-start: env(titlebar-area-x, 0px);
+}
+
+/* The lights stay on the left when the words run from the right. */
+:root[dir='rtl'] [data-part='titlebar'] {
+    margin-inline: 0 env(titlebar-area-x, 0px);
 }
 
 [data-part='titlebar'] :where(button, [role='button'], [contenteditable]) {
@@ -1082,6 +1092,17 @@ textarea,
 [data-part='app-settings'] [data-part='setting-dependents'] + [data-part='setting-row'],
 [data-part='app-settings'] [data-part='setting-row'] + [data-part='setting-row'] {
     border-block-start: 1px solid var(--border-subtle);
+}
+
+/* A window zoomed until this column is narrow puts each control under its name, not over it. */
+[data-part='app-settings'] {
+    container: app-settings / inline-size;
+}
+
+@container app-settings (max-width: 24rem) {
+    [data-part='app-settings'] [data-part='setting-row'] {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 /**

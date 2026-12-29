@@ -6,6 +6,7 @@ import { createAppMenuHolder } from '../../src/menu/app-menu-holder.js';
 import type { AppHandlers } from '../../src/runtime/handler-deps.js';
 import { registerHandlers } from '../../src/runtime/register-handlers.js';
 import { createStartupTimeline } from '../../src/runtime/startup-timeline.js';
+import { createWindowZoom } from '../../src/window/window-zoom.js';
 import { noScripts, silentNotices, spyIpc, spyWindow } from '../../src/testing/handler-harness.js';
 import { inertUpdatePort } from '../../src/update/update-port.js';
 
@@ -59,6 +60,7 @@ function depsWith(handlers: readonly AppHandlers[]) {
             kind: 'async',
         }),
         timeline: createStartupTimeline(),
+        zoom: createWindowZoom(),
         handlers,
         formats: [],
         stores: [],

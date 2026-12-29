@@ -100,5 +100,7 @@
     "pageClearFilter": "Clear the filter",
     "incomingMessage": "Sent by the server over {{transport}}",
     "add": "Add",
-    "folder": "Folder"
+    "folder": "Folder",
+    "zoomPercent": "{{percent}}%",
+    "zoomReset": "Zoom {{percent}}%: reset to 100%"
 }

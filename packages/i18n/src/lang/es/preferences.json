@@ -165,6 +165,8 @@
     "fontOthers": "Otras fuentes",
     "editorFontSize": "Tamaño de fuente",
     "editorFontSizeHelp": "El tamaño con que abren los editores; el zoom del texto lo sigue escalando.",
+    "editorWheelZoom": "Zoom con {{modifier}} + rueda",
+    "editorWheelZoomHelp": "Girar la rueda con {{modifier}} pulsado agranda o reduce el texto de editores y documentos.",
     "unitPixels_one": "{{count, number}} px",
     "unitPixels_other": "{{count, number}} px",
     "editorIndentSize": "Tamaño de sangría",

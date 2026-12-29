@@ -14,6 +14,7 @@ import type { NoticeOutbox } from '../notice/raise-notice.js';
 import type { UpdateHandlerDeps } from '../update/update.handlers.js';
 import type { WatchableWindow } from '../window/maximized-events.js';
 import type { SenderWindow } from '../window/window-of.js';
+import type { ZoomControl } from '../window/window-zoom.js';
 import type { WorkspaceHandlerDeps } from '../workspace/workspace.handlers.js';
 import type { StartupTimeline } from './startup-timeline.js';
 
@@ -43,6 +44,8 @@ export type HandlerDeps = {
     appearance: AppearanceHandlerDeps;
     /** The options menu, installed by the runtime before the window exists. */
     holder: AppMenuHolder<SenderWindow>;
+    /** The zoom of the window, kept from one run to the next. */
+    zoom: ZoomControl;
     /** The marks of this start, which the window completes by saying it is ready. */
     timeline: StartupTimeline;
     /** The channels this app answers and the other does not, registered after the common ones. */

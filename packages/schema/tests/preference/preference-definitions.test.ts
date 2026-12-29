@@ -111,6 +111,7 @@ describe('PREFERENCE_DEFINITIONS', () => {
             'editor.indentSize': '4',
             'editor.indentType': 'spaces',
             'editor.railSide': 'right',
+            'editor.wheelZoom': 'off',
             'editor.wordWrap': 'on',
             'notices.position': 'bottom-right',
             'tabs.alwaysNew': 'off',

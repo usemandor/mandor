@@ -1,5 +1,6 @@
 import type { PreferenceDefinition, PreferenceKey } from '@mandor/schema';
 import { useTranslator } from '@mandor/i18n';
+import { isApplePlatform } from '@mandor/shell';
 import { Select, SettingRow, Switch } from '@mandor/ui';
 import type { ComponentType } from 'react';
 
@@ -25,11 +26,13 @@ const CONTROLS: Record<PreferenceDefinition['type'], ComponentType<ControlProps>
 /** One preference as a row of the settings: its name and meaning, and the control beside them. */
 export function PreferenceRow({ definition, onValueChange, value }: PreferenceRowProps) {
     const translate = useTranslator();
-    const label = translate(definition.labelKey);
+    // The wheel zoom names the key this keyboard holds.
+    const keys = { modifier: isApplePlatform() ? 'Cmd' : 'Ctrl' };
+    const label = translate(definition.labelKey, keys);
     const Control = CONTROLS[definition.type];
 
     return (
-        <SettingRow help={translate(definition.helpKey)} label={label}>
+        <SettingRow help={translate(definition.helpKey, keys)} label={label}>
             <Control
                 definition={definition}
                 label={label}

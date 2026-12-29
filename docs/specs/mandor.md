@@ -1552,7 +1552,7 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
 - Configuración igual en las dos apps: General (Aplicación: idioma, fuente de la aplicación,
   preguntar antes de cerrar sin guardar, abrir siempre en pestaña nueva, pestañas cerradas que se
   recuerdan y posición de los avisos; Editores de código: fuente del editor, tamaño, sangría,
-  cierre de llaves, ajuste de línea y lado de la barra de botones), Temas,
+  zoom con la rueda, cierre de llaves, ajuste de línea y lado de la barra de botones), Temas,
   lo propio de cada app (defaults y retención), Límites (los de importar, los de bodies y mensajes y
   los de schemas y búsqueda), Scripts, Proxy, Certificados, Actualizaciones, Atajos y Acerca de.
   Acerca de no lleva título: la marca y el nombre de la app lo encabezan, debajo versión, runtimes,
@@ -1566,6 +1566,16 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
   código, y va delante de Inter y de las de cada escritura. Un nombre guardado que no está
   instalado, también escrito a mano antes, sigue valiendo y se ve tal cual. Si el sistema no da
   la lista, quedan la de Mandor y la actual.
+- Zoom de la ventana: `Ctrl +` y `Ctrl -` (`Cmd` en macOS) agrandan y reducen toda la ventana y
+  `Ctrl+0` la devuelve a 100 %, siempre, sin ajuste y también desde un editor, un campo o un
+  diálogo, con el teclado numérico y en cualquier distribución. Pasos de un nivel de Electron, de
+  58 % a 207 %, los mismos que en el menú Ver. Lo lleva main, se recuerda por app y se aplica antes
+  del primer dibujo. La barra de estado dice el porcentaje cuando no es 100 %, y pulsarlo vuelve.
+  Con la ventana agrandada hasta no caber, el centro de comandos queda en su lupa y los ajustes
+  ponen cada control bajo su nombre.
+- Zoom del texto: «Zoom con Ctrl + rueda», de Editores de código y apagado de fábrica, agranda el
+  texto de editores y documentos, que comparten tamaño. Apagado, la rueda desplaza. Apagarlo, o
+  `Ctrl+0`, devuelve el texto a su tamaño. El zoom de los diagramas es aparte.
 - Copiar diagnóstico (Acerca de, las dos apps): main compone el texto al pedirlo y la ventana solo
   lo lleva al portapapeles. Lleva versión, runtimes, sistema, idioma, canal de actualización y las
   últimas 200 líneas de `mandor.log`. Quita los secretos de la sesión, también los marcados

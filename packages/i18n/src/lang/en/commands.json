@@ -40,5 +40,8 @@
     "recentTabBack": "Go back up the tabs used",
     "moveTabRight": "Move tab right",
     "moveTabLeft": "Move tab left",
-    "searchTabs": "Search tabs"
+    "searchTabs": "Search tabs",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "zoomReset": "Reset zoom"
 }

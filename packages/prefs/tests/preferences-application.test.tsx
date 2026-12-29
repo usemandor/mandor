@@ -267,6 +267,7 @@ describe('preferences application', () => {
     /** The reader enlarged the text to read it, and opens the window to read it again. */
     it('opens the window at the size the reader left its text at, and keeps every new one', () => {
         window.localStorage.setItem('mandor.textZoom', '3');
+        window.localStorage.setItem('mandor.preferences', '{"editor.wheelZoom":"on"}');
 
         const { container } = render(
             <PreferencesProvider>

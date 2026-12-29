@@ -257,7 +257,7 @@ export { useSettledValue } from './hooks/useSettledValue.js';
 export { useToast } from './hooks/useToast.js';
 export { useListWalk } from './hooks/useListWalk.js';
 export { useTextZoomInput } from './hooks/useTextZoomInput.js';
-export { setTextZoom, watchTextZoom } from './lib/text-zoom.js';
+export { setTextZoom, setWheelZoom, watchTextZoom } from './lib/text-zoom.js';
 export { useWindowTheme } from './hooks/useWindowTheme.js';
 export { createViewMemory, type ViewMemory } from './lib/view-memory.js';
 export { ViewMemoryContext } from './lib/view-memory-context.js';

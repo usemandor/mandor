@@ -18,6 +18,8 @@ export type CreateWindowOptions = {
     preload: string;
     entryUrl: string;
     mode: CspMode;
+    /** How large the last run left the window, so it is laid out that way from its first paint. */
+    zoomFactor?: number | undefined;
     /** Told when the window is first shown; nothing by default. */
     onShown?: (() => void) | undefined;
 };
@@ -56,6 +58,7 @@ export function createWindow(options: CreateWindowOptions, cspNonce: string): Cr
             nodeIntegration: false,
             sandbox: true,
             webSecurity: true,
+            zoomFactor: options.zoomFactor ?? 1,
             ...RENDERER_LIMITS,
         },
     });

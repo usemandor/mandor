@@ -1,4 +1,4 @@
-import { setTextZoom } from '@mandor/ui';
+import { setWheelZoom } from '@mandor/ui';
 import { byPart } from '@mandor/ui/testing';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createRef } from 'react';
@@ -12,7 +12,7 @@ const DOC = '# Guía\n\nEl endpoint responde en JSON.\n';
 
 afterEach(() => {
     cleanup();
-    setTextZoom(0);
+    setWheelZoom(false);
 });
 
 describe('the doc as a page that scrolls', () => {
@@ -41,7 +41,9 @@ describe('the doc as a page that scrolls', () => {
     });
 
     /** Anywhere over the page, its margins too: the column of text is narrower than the box. */
-    it('lets the reader resize its text with the wheel over the box, and bring it back', () => {
+    it('lets the reader resize its text with the wheel over the box', () => {
+        setWheelZoom(true);
+
         const { container } = render(<DocPage value={DOC} />, { wrapper: AppProviders });
         const page = byPart('doc-page', container);
 
@@ -49,13 +51,11 @@ describe('the doc as a page that scrolls', () => {
         fireEvent.wheel(page, { ctrlKey: true, deltaY: -100 });
 
         expect(byPart('markdown', container)).toHaveAttribute('data-text-zoom', '2');
-
-        fireEvent.keyDown(page, { code: 'Digit0', ctrlKey: true, key: '0' });
-
-        expect(byPart('markdown', container)).toHaveAttribute('data-text-zoom', '0');
     });
 
     it('resizes from over the box it handed to its caller too', () => {
+        setWheelZoom(true);
+
         const pageRef = createRef<HTMLDivElement>();
         const { container } = render(<DocPage pageRef={pageRef} value={DOC} />, {
             wrapper: AppProviders,

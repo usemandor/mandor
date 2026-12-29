@@ -165,6 +165,8 @@
     "fontOthers": "Other fonts",
     "editorFontSize": "Font size",
     "editorFontSizeHelp": "The size the editors open at; zooming the text still scales it.",
+    "editorWheelZoom": "Zoom with {{modifier}} + wheel",
+    "editorWheelZoomHelp": "Turning the wheel with {{modifier}} held makes the text of editors and documents larger or smaller.",
     "unitPixels_one": "{{count, number}} px",
     "unitPixels_other": "{{count, number}} px",
     "editorIndentSize": "Indent size",

@@ -29,7 +29,7 @@ export function PreferencesApplication({ children }: PreferencesApplicationProps
     useAppliedTabPreferences(values);
     useAppliedCodePreferences(values);
     useApplicationFont(values['appearance.fontFamily']);
-    useKeptTextZoom();
+    useKeptTextZoom(values['editor.wheelZoom'] === 'on');
     useAppliedEditorThemes(values);
     useAppliedLimits(values);
     useInstallChannel(writePreference);

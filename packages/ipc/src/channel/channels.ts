@@ -103,6 +103,8 @@ export const CHANNELS = {
     windowClose: 'window:close',
     windowMaximized: 'window:maximized',
     windowPopupMenu: 'window:popup-menu',
+    windowZoom: 'window:zoom',
+    windowZoomed: 'window:zoomed',
     appRelaunch: 'app:relaunch',
     appAbout: 'app:about',
     appOpenLicenses: 'app:open-licenses',

@@ -40,7 +40,7 @@ export function AsyncTitleBar({
     return (
         <TitleBar>
             <div
-                className="flex flex-1 basis-0 items-center gap-gap-control"
+                className="flex min-w-0 flex-1 basis-0 items-center gap-gap-control"
                 data-part="title-start"
             >
                 <AppIcon src={appIcon} />

@@ -8,14 +8,17 @@ import {
     windowPopupMenuRequestSchema,
     windowReadyRequestSchema,
     windowToggleMaximizeRequestSchema,
+    windowZoomRequestSchema,
     type Empty,
     type Result,
+    type WindowZoom,
 } from '@mandor/ipc';
 
 import type { AppMenuHolder } from '../menu/app-menu-holder.js';
 import { popupAppMenu } from '../menu/popup-app-menu.js';
 import type { HandlerIpc } from '../ipc/handler-ipc.js';
 import { pushToWindow, type PushTarget } from '../ipc/push-to-window.js';
+import type { ZoomControl } from './window-zoom.js';
 
 /**
  * The slice of a `BrowserWindow` a handler acts on, named structurally so a plain node test can
@@ -44,6 +47,8 @@ export type WindowHandlerDeps<W extends WindowTarget> = {
     relaunch: () => Promise<void>;
     /** The window drew what it restored: the start, or a reload, is over. */
     onReady: () => void;
+    /** The zoom of the whole window, which also scales the corners the renderer measures. */
+    zoom: Pick<ZoomControl, 'factor' | 'percent' | 'step'>;
 };
 
 /**
@@ -88,7 +93,14 @@ export function registerWindowHandlers<W extends WindowTarget>(
             return Promise.resolve(failure('unknown', 'the window that sent the message is gone'));
         }
 
-        popupAppMenu(deps.holder.current(), target, request.data.x, request.data.y);
+        const factor = deps.zoom.factor();
+
+        popupAppMenu(
+            deps.holder.current(),
+            target,
+            request.data.x * factor,
+            request.data.y * factor,
+        );
 
         return Promise.resolve(success({}));
     });
@@ -117,6 +129,8 @@ export function registerWindowHandlers<W extends WindowTarget>(
         return Promise.resolve(success({}));
     });
 
+    ipc.handle(CHANNELS.windowZoom, (_event, raw) => Promise.resolve(answerZoom(deps.zoom, raw)));
+
     deps.watchMaximized((maximized) => {
         pushToWindow(deps.window, CHANNELS.windowMaximized, { maximized });
     });
@@ -128,7 +142,23 @@ export function registerWindowHandlers<W extends WindowTarget>(
         ipc.removeHandler(CHANNELS.windowPopupMenu);
         ipc.removeHandler(CHANNELS.appRelaunch);
         ipc.removeHandler(CHANNELS.windowReady);
+        ipc.removeHandler(CHANNELS.windowZoom);
     };
+}
+
+/** Takes the step, if one was asked, and says where the window stands after it. */
+function answerZoom(zoom: WindowHandlerDeps<never>['zoom'], raw: unknown): Result<WindowZoom> {
+    const request = windowZoomRequestSchema.safeParse(raw ?? {});
+
+    if (!request.success) {
+        return failure('bad-request', request.error.message);
+    }
+
+    if (request.data.step !== undefined) {
+        zoom.step(request.data.step);
+    }
+
+    return success({ percent: zoom.percent() });
 }
 
 /** One direction or the other, decided by the window itself at the moment of the click. */

@@ -21,6 +21,8 @@ const KEYS: Record<string, string> = {
     PageUp: 'PgUp',
     Backslash: '\\',
     Comma: ',',
+    Equal: '+',
+    Minus: '-',
 };
 
 const CODE_PREFIX = /^(?:Key|Digit)/u;

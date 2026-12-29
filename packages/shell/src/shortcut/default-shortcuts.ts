@@ -33,6 +33,11 @@ export const DEFAULT_SHORTCUTS: readonly Shortcut[] = [
     { combination: '$mod+Shift+KeyF', command: 'workspace.search', scope: 'editing' },
     // The settings are where the editor's own options live, so they open from inside one too.
     { combination: '$mod+Comma', command: 'shell.openSettings', scope: 'editing' },
+    // The zoom of the whole window. Main hears these before the page does, whatever character the
+    // layout types with them, so here they are said for the list of shortcuts and the palette.
+    { combination: '$mod+Equal', command: 'window.zoomIn', scope: 'editing' },
+    { combination: '$mod+Minus', command: 'window.zoomOut', scope: 'editing' },
+    { combination: '$mod+Digit0', command: 'window.zoomReset', scope: 'editing' },
     { combination: '$mod+Backslash', command: 'group.splitRight', scope: 'window' },
     { combination: '$mod+Shift+Backslash', command: 'group.splitDown', scope: 'window' },
     { combination: '$mod+Shift+KeyW', command: 'group.close', scope: 'editing', onTabs: true },

@@ -20,6 +20,7 @@ import type { MenuEditPush } from '../menu/menu-edit.js';
 import type { OriginStatePush } from '../origin/origin-state.js';
 import type { ConflictRecordedPush, RepoChangedPush } from '../repo/repo-changed.js';
 import type { WindowMaximizedPush } from '../window/window-maximized.js';
+import type { WindowZoomedPush } from '../window/window-zoom.js';
 
 import {
     type EditStepHandler,
@@ -29,6 +30,7 @@ import {
     defaultWindow,
     type ConflictRecordedHandler,
     type MaximizedHandler,
+    type ZoomedHandler,
     type RepoChangedHandler,
 } from './bridge-chrome-defaults.js';
 import {
@@ -104,6 +106,7 @@ export type FakeBridge = WholeBridge & {
     emitScriptNote: (note: WsScriptNote) => void;
     emitRecord: (push: RecordStatePush) => void;
     emitMaximized: (push: WindowMaximizedPush) => void;
+    emitZoomed: (push: WindowZoomedPush) => void;
     emitEditStep: (push: MenuEditPush) => void;
     emitMenuSettings: () => void;
     emitRepoChanged: (push: RepoChangedPush) => void;
@@ -125,6 +128,7 @@ export function createFakeBridge(overrides: FakeBridgeOverrides = {}): FakeBridg
     const noteHandlers = new Set<ScriptNoteHandler>();
     const recordHandlers = new Set<(push: RecordStatePush) => void>();
     const maximizedHandlers = new Set<MaximizedHandler>();
+    const zoomedHandlers = new Set<ZoomedHandler>();
     const editStepHandlers = new Set<EditStepHandler>();
     const menuSettingsHandlers = new Set<MenuSettingsHandler>();
     const changedHandlers = new Set<RepoChangedHandler>();
@@ -157,7 +161,7 @@ export function createFakeBridge(overrides: FakeBridgeOverrides = {}): FakeBridg
         pins: { ...defaultPins(), ...overrides.pins },
         menu: { ...defaultMenu(editStepHandlers, menuSettingsHandlers), ...overrides.menu },
         app: { ...defaultApp(), ...overrides.app },
-        window: { ...defaultWindow(maximizedHandlers), ...overrides.window },
+        window: { ...defaultWindow(maximizedHandlers, zoomedHandlers), ...overrides.window },
         repo: { ...defaultRepo(changedHandlers, conflictHandlers), ...overrides.repo },
         conflict: { ...defaultConflict(clashListHandlers), ...overrides.conflict },
         notice: { ...defaultNotice(noticeHandlers), ...overrides.notice },
@@ -179,6 +183,7 @@ export function createFakeBridge(overrides: FakeBridgeOverrides = {}): FakeBridg
         emitScriptNote: emitTo(noteHandlers),
         emitRecord: emitTo(recordHandlers),
         emitMaximized: emitTo(maximizedHandlers),
+        emitZoomed: emitTo(zoomedHandlers),
         emitRepoChanged: emitTo(changedHandlers),
         emitConflictRecorded: emitTo(conflictHandlers),
         emitConflictChanged: emitTo(clashListHandlers),
