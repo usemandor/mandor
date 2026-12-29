@@ -19,7 +19,6 @@ import type { ImportDoor, ImportRow } from '@mandor/ipc';
 import { newId } from '@mandor/schema';
 import type { ImportKeeps } from '@mandor/store-fs';
 
-import { keptNotes } from './kept-notes.js';
 import type { Standing, Standings } from './standings.js';
 
 /** How many distinct notes a row keeps: past these it says no more. */
@@ -75,16 +74,6 @@ export async function factsOf(
     const door = doorOf(holds, letIn);
     const arrivals = arrivalsOf(read);
     const here = await isHere(origin.root, door, arrivals, standings);
-    const kept =
-        here && door.scope !== 'workspace'
-            ? await keptNotes(read, {
-                  root: origin.root,
-                  workspaceId: door.workspaceId,
-                  collections: arrivals.collections,
-                  standings,
-                  keeps,
-              })
-            : [];
 
     return {
         state: 'ready',
@@ -92,7 +81,7 @@ export async function factsOf(
         format: format.label,
         holds,
         here,
-        notes: [...kept, ...notesOf(read, door.scope, keeps)],
+        notes: notesOf(read, door.scope, keeps),
     };
 }
 

@@ -5,8 +5,10 @@ import {
     type InteropRead,
     keptAsYours,
 } from '@mandor/interop-core';
+import type { ImportDoor, ImportRow } from '@mandor/ipc';
 import { buildImportPlan, type ImportKeeps } from '@mandor/store-fs';
 
+import type { Arrivals } from './read-facts.js';
 import type { Standings } from './standings.js';
 
 /** Where a document that a workspace already holds is read again, and what the app keeps of it. */
@@ -46,5 +48,48 @@ export async function keptNotes(read: InteropRead, kept: KeptIn): Promise<Degrad
         return named.length === 0 ? [] : [keptAsYours(named)];
     } catch {
         return [];
+    }
+}
+
+/** A document of the list, which is told more once its row is there. */
+type Listed = {
+    door: ImportDoor;
+    origin: { root: string };
+    reading: AbortController;
+    arrivals?: Arrivals | undefined;
+    row: ImportRow;
+};
+
+type Telling = {
+    standings: Standings;
+    keeps: ImportKeeps;
+    update: (patch: Partial<ImportRow>) => void;
+};
+
+/**
+ * What an update of a document already there would leave as a person has it, said on its row once
+ * all of the workspace is read again: the row does not wait for that.
+ */
+export async function tellKept(
+    entry: Listed,
+    read: InteropRead,
+    { standings, keeps, update }: Telling,
+): Promise<void> {
+    const { door, origin, reading, arrivals } = entry;
+
+    if (!entry.row.here || door.scope === 'workspace') {
+        return;
+    }
+
+    const kept = await keptNotes(read, {
+        root: origin.root,
+        workspaceId: door.workspaceId,
+        collections: arrivals?.collections ?? [],
+        standings,
+        keeps,
+    });
+
+    if (kept.length > 0 && !reading.signal.aborted) {
+        update({ notes: [...kept, ...entry.row.notes] });
     }
 }
