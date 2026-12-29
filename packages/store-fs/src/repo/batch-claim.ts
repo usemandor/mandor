@@ -47,7 +47,8 @@ export async function batchRuns(root: string, batch: string): Promise<boolean> {
     const found = await lookAt(file, newWatch(), limits);
 
     if (found === 'dead') {
-        await rm(file, { force: true });
+        // Windows refuses it while another process takes the same one away.
+        await rm(file, { force: true }).catch(() => undefined);
     }
 
     return found === 'held' && age < KEPT_AFTER_MS;
