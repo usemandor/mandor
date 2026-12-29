@@ -169,6 +169,7 @@ test('an open example tab reads what was written over its file', async () => {
         url: 'http://uno.test/caso',
     });
 
+    await unfold(page, 'Ejemplos');
     await showExamples(page, 'Con caso');
     await page.locator('[data-part="collection-example-row"]').filter({ hasText: 'Caso' }).click();
 

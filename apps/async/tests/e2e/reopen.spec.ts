@@ -85,7 +85,7 @@ async function arrangeGroups(page: Page): Promise<void> {
 
 /** A connection with a message of the collection in its composer. */
 async function arrangeConnection(page: Page): Promise<void> {
-    await openFromRow(page, 'events', NEW_MESSAGE);
+    await addFromRow(page, 'events', NEW_MESSAGE);
     await renameBorn(page, NEW_MESSAGE, 'Envio');
     await page.getByRole('button', { name: CONNECTION }).click();
     await page.getByRole('menuitem', { exact: true, name: 'WebSocket' }).click();
