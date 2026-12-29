@@ -1,6 +1,6 @@
 // What an editor of the app can do: each feature is a contribution of its own, and one left out
-// is code that never reaches the bundle. The menu and the clipboard are the editor's own, the
-// way it ships them. Suggestions are in for whoever gives them: the schema, which the language
+// is code that never reaches the bundle. The clipboard is the editor's own, the way it ships it;
+// the menu at the pointer is the window's, the same as in every field. Suggestions are in for whoever gives them: the schema, which the language
 // service completes out of the standard itself, and the caller of an editor, which hands the
 // list of its own language.
 import 'monaco-editor/features/bracketMatching/register.js';
@@ -9,7 +9,6 @@ import 'monaco-editor/features/clipboard/register.js';
 import 'monaco-editor/features/codeAction/register.js';
 import 'monaco-editor/features/codicon/register.js';
 import 'monaco-editor/features/comment/register.js';
-import 'monaco-editor/features/contextmenu/register.js';
 import 'monaco-editor/features/dnd/register.js';
 import 'monaco-editor/features/find/register.js';
 import 'monaco-editor/features/folding/register.js';

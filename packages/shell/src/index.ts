@@ -127,6 +127,7 @@ export { revealInSidebar } from './sidebar/reveal-in-sidebar.js';
 export { DEFAULT_SHORTCUTS } from './shortcut/default-shortcuts.js';
 export { isApplePlatform } from './shortcut/apple-platform.js';
 export { shortcutLabel } from './shortcut/shortcut-label.js';
+export { TextMenu } from './components/text-menu/TextMenu.js';
 export { SidebarSection } from './components/sidebar/SidebarSection.js';
 export { SidebarSectionActions } from './components/sidebar/SidebarSectionActions.js';
 export { SidebarSectionBody } from './components/sidebar/SidebarSectionBody.js';

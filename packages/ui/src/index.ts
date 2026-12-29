@@ -213,6 +213,7 @@ export { SchemaNote } from './components/editor/SchemaNote.js';
 export { SchemaPane, type SchemaPaneHandle } from './components/editor/SchemaPane.js';
 export { SchemaSettings, type SchemaSettingsLabels } from './components/editor/SchemaSettings.js';
 export { applyEditStep } from './editor/edit-step.js';
+export { editorSurfaceAt, type EditorSurface } from './editor/editor-surface.js';
 export type { DiagnosticsOf, EditorDiagnostic } from './editor/editor-diagnostic.js';
 export { languageOfFormat, type EditorLanguage } from './editor/editor-language.js';
 export type { EditorOptions, SchemaDocsOf } from './editor/editor-options.js';

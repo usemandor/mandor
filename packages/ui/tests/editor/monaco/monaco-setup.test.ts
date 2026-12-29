@@ -126,10 +126,10 @@ describe('the editor of the window', () => {
      * The menu of a right click is the one Monaco ships. Its cut, copy and paste are offered only
      * where the browser runs those commands, and jsdom runs none: the window shows them.
      */
-    it('opens the menu Monaco ships on a right click', () => {
+    it('carries no menu of its own: the window draws the one of every field', () => {
         const { shown } = mounted('a');
 
-        expect(shown.getContribution('editor.contrib.contextmenu')).not.toBeNull();
+        expect(shown.getContribution('editor.contrib.contextmenu')).toBeNull();
     });
 
     /** Ctrl+Enter sends what the composer holds, and the editor would first add a line to it. */

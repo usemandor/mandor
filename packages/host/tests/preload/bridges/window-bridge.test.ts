@@ -14,6 +14,7 @@ describe('the window bridge of the preload', () => {
         await bridge.toggleMaximize();
         await bridge.close();
         await bridge.popupAppMenu({ x: 12, y: 39 });
+        await bridge.textCommand({ command: 'paste' });
         await bridge.relaunch();
         await bridge.ready();
 
@@ -22,6 +23,7 @@ describe('the window bridge of the preload', () => {
             [CHANNELS.windowToggleMaximize, undefined],
             [CHANNELS.windowClose, undefined],
             [CHANNELS.windowPopupMenu, { x: 12, y: 39 }],
+            [CHANNELS.windowTextCommand, { command: 'paste' }],
             [CHANNELS.appRelaunch, undefined],
             [CHANNELS.windowReady, undefined],
         ]);

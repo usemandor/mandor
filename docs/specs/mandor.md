@@ -1521,6 +1521,14 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
   Formatear y las generaciones entre texto y schema están siempre en su sitio cuando tocan al tipo
   de texto, y se apagan sin nada sobre qué actuar: texto en blanco, schema que no compila o payload
   que no se lee como JSON. Apagado sigue al alcance del teclado y su tooltip dice por qué.
+- Menú de clic derecho del texto, el mismo en los editores y en todo campo (URL, celdas,
+  buscadores, diálogos), en las dos apps: Cortar, Copiar, Pegar, línea y Seleccionar todo, con su
+  atajo y sin iconos. En lo que solo se lee quedan Copiar y Seleccionar todo; un campo de
+  contraseña no corta ni copia; el texto seleccionado fuera de un campo solo se copia. Abrirlo no
+  mueve la selección ni saca el foco del campo, y con el puntero fuera de la selección el cursor va
+  allí. Sale también con la tecla de menú y Shift+F10. Donde una superficie tiene menú propio manda
+  ese; sobre un campo, manda el del texto. Los comandos los hace main sobre la ventana: la ventana
+  no puede leer el portapapeles.
 - Pestañas de la rejilla: inactiva sin relleno, activa con `surface-tab-active`, nunca acento.
   Arrastrar solo acopla en el contenido de un grupo, entero o una mitad, con un velo que lo deja
   ver; la barra solo ordena, con una línea donde quedaría la pestaña, y no se marca ningún sitio

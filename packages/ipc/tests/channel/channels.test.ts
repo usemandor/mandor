@@ -116,6 +116,7 @@ const BRIDGE_METHODS: Record<ChannelKey, (bridge: WholeBridge) => unknown> = {
     windowClose: (bridge) => bridge.window.close,
     windowMaximized: (bridge) => bridge.window.onMaximizedChange,
     windowPopupMenu: (bridge) => bridge.window.popupAppMenu,
+    windowTextCommand: (bridge) => bridge.window.textCommand,
     appRelaunch: (bridge) => bridge.window.relaunch,
     appAbout: (bridge) => bridge.app.about,
     appOpenLicenses: (bridge) => bridge.app.openLicenses,

@@ -28,7 +28,7 @@ export const CODE_TYPE = `${String(CODE_FONT_SIZE)}px ${CODE_FAMILY}`;
 
 /**
  * What every editor of the app changes of the editor Monaco ships. Everything it draws is
- * Monaco's own but the minimap. The type, the indent and what it closes are the person's
+ * Monaco's own but the minimap and the menu at the pointer, which the window draws. The type, the indent and what it closes are the person's
  * (`codeWriting`). The rest is how it sits in the window: it fills a box the user
  * resizes, a text that fits the box does not scroll, what floats over it is not cut by the panel
  * that holds it, and a wheel that reaches the end of the text scrolls the panel under it.
@@ -39,6 +39,8 @@ export const CODE_TYPE = `${String(CODE_FONT_SIZE)}px ${CODE_FAMILY}`;
  */
 const SHARED: CodeOptions = {
     automaticLayout: true,
+    // The window draws the menu of every text, editors included.
+    contextmenu: false,
     detectIndentation: false,
     editContext: false,
     fixedOverflowWidgets: true,

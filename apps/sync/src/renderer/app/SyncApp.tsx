@@ -26,6 +26,7 @@ import {
     Sidebar,
     SidebarResizer,
     StatusLine,
+    TextMenu,
     useMenuEditSteps,
     useMenuLanguage,
     useMenuSettings,
@@ -107,6 +108,7 @@ export function SyncApp() {
                 <OriginSwitching />
                 <UnsavedChangesDialog />
                 <CommandPalette />
+                <TextMenu />
                 <SettingsDialog />
             </NoticeToasts>
         </TooltipProvider>

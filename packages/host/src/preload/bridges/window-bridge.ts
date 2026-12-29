@@ -10,7 +10,7 @@ import type { BridgeIpc } from '../bridge-ipc.js';
 import { subscribe } from '../subscribe.js';
 
 /**
- * Chrome of the window: minimize, toggle maximize, close, popup the app menu. The maximized
+ * Chrome of the window: minimize, toggle maximize, close, popup the app menu, edit the text in focus. The maximized
  * push arrives validated; a push that does not parse is a bug in main, louder thrown.
  */
 export function createWindowBridge(call: BridgeCall, ipc: BridgeIpc): CoreBridge['window'] {
@@ -23,6 +23,7 @@ export function createWindowBridge(call: BridgeCall, ipc: BridgeIpc): CoreBridge
                 handler(windowMaximizedPushSchema.parse(push));
             }),
         popupAppMenu: (input) => call(CHANNELS.windowPopupMenu, emptyResultSchema, input),
+        textCommand: (input) => call(CHANNELS.windowTextCommand, emptyResultSchema, input),
         relaunch: () => call(CHANNELS.appRelaunch, emptyResultSchema),
         ready: () => call(CHANNELS.windowReady, emptyResultSchema),
     };

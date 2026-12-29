@@ -1,11 +1,14 @@
 import { loadEditorMessages } from './editor-messages.js';
 import { CODE_TYPE } from './monaco/construction-options.js';
 
+import type * as EditorSurfaceModule from './monaco/editor-surface.js';
 import type * as MountDiffEditor from './monaco/mount-diff-editor.js';
 import type * as MountEditor from './monaco/mount-editor.js';
 
 /** The editor itself: what mounts one, loaded apart from the window that shows it. */
-export type EditorRuntime = typeof MountEditor & typeof MountDiffEditor;
+export type EditorRuntime = typeof MountEditor &
+    typeof MountDiffEditor &
+    typeof EditorSurfaceModule;
 
 type Listener = () => void;
 
@@ -42,11 +45,12 @@ export function loadEditorRuntime(): Promise<EditorRuntime> {
             Promise.all([
                 import('./monaco/mount-editor.js'),
                 import('./monaco/mount-diff-editor.js'),
+                import('./monaco/editor-surface.js'),
             ]),
         )
         .then((modules) => codeTypeLoaded().then(() => modules))
-        .then(([editors, diffs]) => {
-            const runtime: EditorRuntime = { ...editors, ...diffs };
+        .then(([editors, diffs, surfaces]) => {
+            const runtime: EditorRuntime = { ...editors, ...diffs, ...surfaces };
 
             state.loaded = runtime;
             listeners.forEach((listener) => {
