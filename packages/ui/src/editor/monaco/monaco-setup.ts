@@ -66,10 +66,10 @@ import 'monaco-editor/languages/definitions/yaml/register.js';
 import { editor, KeyCode, KeyMod, languages } from 'monaco-editor/editor/editor.api.js';
 
 import { WINDOW_THEMES, watchWindowTheme, windowTheme, type WindowTheme } from '../window-theme.js';
+import { editorTheme } from './editor-theme.js';
 import { HEXDUMP_MONARCH } from './hexdump-monarch.js';
 import { JSONC_CONFIGURATION, JSONC_MONARCH } from './jsonc-monarch.js';
 import './markdown-language.js';
-import { markdownTheme } from './markdown-theme.js';
 import './schema-language.js';
 import './script-language.js';
 
@@ -83,11 +83,7 @@ languages.setLanguageConfiguration('jsonc', JSONC_CONFIGURATION);
 languages.register({ id: 'binary' });
 languages.setMonarchTokensProvider('binary', HEXDUMP_MONARCH);
 
-/**
- * The theme of each theme of the window: the one Monaco ships, with the colours of GitHub on
- * markdown and on nothing else. One theme holds every editor of a window, so markdown cannot
- * have a theme of its own; its tokens can, and no other language emits them.
- */
+/** The name each theme of the window goes by in Monaco, where one theme holds every editor. */
 const MONACO_THEMES = {
     dark: 'mandor-dark',
     'dark-contrast': 'mandor-dark-contrast',
@@ -96,7 +92,7 @@ const MONACO_THEMES = {
 } as const satisfies Record<WindowTheme, string>;
 
 for (const theme of WINDOW_THEMES) {
-    editor.defineTheme(MONACO_THEMES[theme], markdownTheme(theme));
+    editor.defineTheme(MONACO_THEMES[theme], editorTheme(theme));
 }
 
 // One theme holds every editor of the window, so the window's theme is followed once, here.

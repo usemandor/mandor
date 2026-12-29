@@ -4,6 +4,7 @@
 /// <reference path="./typescript-internals.d.ts" />
 import { editor, languages, type IDisposable } from 'monaco-editor/editor/editor.api.js';
 
+import { scriptGrammar } from './script-grammar.js';
 import type { ScriptService } from './script-service.js';
 
 /** Brings the service up: the first script of the window is the one that asks. */
@@ -29,17 +30,29 @@ const SCRIPT = 'script';
 /** How long the service outlives the last script, for the one opened right after it. */
 const IDLE_MS = 20_000;
 
+/** The grammar of JavaScript as the app reads it. It loads the first time a document asks. */
+async function javascriptGrammar(): Promise<languages.IMonarchLanguage> {
+    const { language } =
+        await import('monaco-editor/languages/definitions/javascript/javascript.js');
+
+    return scriptGrammar(language);
+}
+
 // The id the editors of scripts ask for: the grammar of JavaScript under a name of its own, so
-// the service of scripts answers for them and for nothing else written in JavaScript.
-languages.register({ aliases: ['JavaScript'], id: SCRIPT });
+// the service of scripts answers for them and for nothing else written in JavaScript. It takes no
+// alias of JavaScript: a fenced block of a doc finds its language by name, and would be a script.
+languages.register({ id: SCRIPT });
 languages.onLanguage(SCRIPT, () => {
-    void import('monaco-editor/languages/definitions/javascript/javascript.js').then(
-        ({ conf, language }) => {
-            languages.setLanguageConfiguration(SCRIPT, conf);
-            languages.setMonarchTokensProvider(SCRIPT, language);
-        },
-    );
+    void import('monaco-editor/languages/definitions/javascript/javascript.js').then(({ conf }) => {
+        languages.setLanguageConfiguration(SCRIPT, conf);
+    });
 });
+
+// Scripts and the JavaScript that is only read, the code of a request or a fenced block, read the
+// same way. The definition Monaco ships keeps its id; its grammar alone is replaced.
+for (const id of [SCRIPT, 'javascript']) {
+    languages.registerTokensProviderFactory(id, { create: javascriptGrammar });
+}
 
 /** Brings the service up once; what was declared while it loaded reaches it as it arrives. */
 function start(lifetime: Lifetime, load: ScriptServiceLoader): void {
