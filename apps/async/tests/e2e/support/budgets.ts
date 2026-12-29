@@ -29,6 +29,9 @@ export type StartBudget = {
 // 10.8 MB. Nothing of GraphQL is in it: its editor and its documentation load with their tab. The
 // window loads the editor at its start for that wait, and the ceiling is the rule of this file
 // over the new measurement: +20 %.
+// nodes: measured 2026-12-29 in the same container, 319 on two runs, with the heap where it was: the
+// sidebar has one section more, a handle between each two and the buttons of each. They are there
+// once, whatever is open. Ceiling +20 %.
 // win32: measured 2026-11-06 on windows-latest, on two runs: window-ready 1234-1620 ms, working set
 // 402 MB, heap 18.3 MB, main heap 8.7 MB, 222 nodes. Same rule, over the highest of each.
 export const BUDGETS: Partial<Record<NodeJS.Platform, StartBudget>> = {
@@ -37,7 +40,7 @@ export const BUDGETS: Partial<Record<NodeJS.Platform, StartBudget>> = {
         workingSetMb: 680,
         heapUsedMb: 24,
         mainHeapUsedMb: 11,
-        domNodes: 300,
+        domNodes: 380,
     },
     win32: {
         windowReadyMs: 2110,
