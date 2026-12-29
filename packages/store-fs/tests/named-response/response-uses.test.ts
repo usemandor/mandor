@@ -1,3 +1,5 @@
+import { writeFile } from 'node:fs/promises';
+
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { parseDocument } from 'yaml';
 
@@ -37,6 +39,16 @@ describe('where a shared response is used', () => {
         await expect(callingRequests(workspace.root, 'w1', 'Gone')).resolves.toHaveLength(1);
     });
 
+    it('is not told of a file no id can name, which is no request of the workspace', async () => {
+        const { root, at } = workspace;
+
+        await writeFile(at('collections/shop/Copy of get.yaml'), 'examples:\n  - $ref: NotFound\n');
+
+        const uses = await responseUses(root, 'w1', 'NotFound');
+
+        expect(uses.map(({ name }) => name)).toEqual(['Create order', 'Get order']);
+    });
+
     it('is asked of several at once, a request that calls two of them counted once', async () => {
         const uses = await responseUses(workspace.root, 'w1', ['NotFound', 'Gone']);
 
@@ -50,6 +62,10 @@ describe('where a shared response is used', () => {
         expect(responseCallsIn(parseDocument(CREATE), 'NotFound')).toHaveLength(1);
         expect(responseCallsIn(parseDocument(CREATE), 'Created')).toEqual([]);
         expect(responseCallsIn(parseDocument('name: x\n'), 'NotFound')).toEqual([]);
+
+        const byHand = 'examples:\n  - just a text\n  - $ref: NotFound\n';
+
+        expect(responseCallsIn(parseDocument(byHand), 'NotFound')).toHaveLength(1);
     });
 });
 

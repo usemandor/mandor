@@ -96,6 +96,26 @@ describe('importing models', () => {
         ]);
     });
 
+    it('proposes to take away one the document carries no more, unless something calls it', async () => {
+        const from = { kind: 'openapi' as const, sourceId: 'shop' };
+        const alfa = modelResourceOf({ name: 'Alfa', schema: '{}' }, from);
+        const beta = modelResourceOf({ name: 'Beta', schema: '{"type":"string"}' }, from);
+
+        await imported(readOf(alfa, beta));
+
+        const removed = async () => {
+            const { entries } = await planned(readOf(alfa));
+
+            return entries.filter((each) => each.class === 'removal').map(({ route }) => route);
+        };
+
+        await expect(removed()).resolves.toEqual(['Beta']);
+
+        await createModel(root, WORKSPACE, { name: 'Cart', schema: '{"$ref":"Beta"}' });
+
+        await expect(removed()).resolves.toEqual([]);
+    });
+
     it('brings no model that is there, and gives another name to one that says else', async () => {
         await createModel(root, WORKSPACE, { name: 'Id', schema: '{ "type": "string" }' });
         await createModel(root, WORKSPACE, { name: 'Page', schema: '{"type":"object"}' });

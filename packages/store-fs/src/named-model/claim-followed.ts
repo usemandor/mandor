@@ -117,11 +117,8 @@ export function claimFollowed(
         return renamed;
     }
 
-    const after = read(file.path, renamed, claim);
-
-    if (after === undefined) {
-        return renamed;
-    }
+    // The document is the one `renamed` was written from, and a new name keeps a file readable.
+    const after = claim.of(file.document.toJS());
 
     const followed = followedClaim(before.claimed, before.held, after.held);
 

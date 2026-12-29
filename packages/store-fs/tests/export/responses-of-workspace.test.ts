@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { createCollection } from '../../src/collection/create-collection.js';
 import { writeItem } from '../../src/collection/write-item.js';
+import { modelsOfWorkspace } from '../../src/export/models-of-workspace.js';
 import { responsesOfWorkspace } from '../../src/export/responses-of-workspace.js';
 import { workspaceDataOf } from '../../src/export/workspace-data-of.js';
 import { createResponses } from '../../src/named-response/create-response.js';
@@ -42,6 +43,17 @@ describe('the shared responses of a workspace that leaves', () => {
         await createResponses(dir, 'tienda', [NOT_FOUND]);
 
         await expect(responsesOfWorkspace(dir, 'tienda')).resolves.toEqual([NOT_FOUND]);
+    });
+
+    it('leave behind a file nobody can read, a response as a model', async () => {
+        await createResponses(dir, 'tienda', [NOT_FOUND]);
+        const models = join(dir, 'workspaces', 'tienda', 'models');
+
+        await writeFile(join(models, 'Broken.response.yaml'), 'body: [');
+        await writeFile(join(models, 'Broken.model.yaml'), 'schema: [');
+
+        await expect(responsesOfWorkspace(dir, 'tienda')).resolves.toEqual([NOT_FOUND]);
+        await expect(modelsOfWorkspace(dir, 'tienda')).resolves.toEqual([]);
     });
 
     it('answer each request that calls them, and leave one nobody has with no answer', async () => {

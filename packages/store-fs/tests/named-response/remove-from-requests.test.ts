@@ -46,4 +46,15 @@ describe('a shared response taken back off requests', () => {
         );
         expect(await read('collections/shop/get.yaml')).toContain('$ref: NotFound');
     });
+
+    it('passes over a request that is there no more', async () => {
+        const { root, read } = workspace;
+
+        await removeResponseFromRequests(root, 'w1', {
+            name: 'NotFound',
+            paths: ['shop/gone', 'shop/create'],
+        });
+
+        expect(await read('collections/shop/create.yaml')).not.toContain('$ref: NotFound');
+    });
 });

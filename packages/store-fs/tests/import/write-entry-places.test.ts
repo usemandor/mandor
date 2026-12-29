@@ -8,6 +8,7 @@ import type { ImportPlanEntry, ResourcePlace } from '@mandor/interop-core';
 
 import {
     createWorkspace,
+    readResponse,
     writeRepoTree,
     listEnvironments,
     readItem,
@@ -15,6 +16,7 @@ import {
     writeEnvironment,
     writeImportedWorkspace,
 } from '../../src/index.js';
+import { createResponses } from '../../src/named-response/create-response.js';
 import { removeEntry, writeEntry } from '../../src/import/write-entry.js';
 import type { WritableEntry } from '../../src/import/writable-entry.js';
 
@@ -72,6 +74,15 @@ describe('writeEntry of a kind other than a message', () => {
 });
 
 describe('removeEntry of what stands beside the collections', () => {
+    it('takes away a shared response the document carries no more', async () => {
+        const denied = { name: 'Denied', status: '401', contentType: '', body: '' };
+
+        await createResponses(root, 'pasarela', [denied]);
+        await removeEntry(root, 'pasarela', removalOf('response', 'Denied'));
+
+        await expect(readResponse(root, 'pasarela', 'Denied')).rejects.toThrow('Denied');
+    });
+
     it.each(['doc', 'environment', 'globals'] as const)(
         'refuses to take away what is not of a document: %s',
         async (place) => {

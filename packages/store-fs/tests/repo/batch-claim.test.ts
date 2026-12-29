@@ -39,6 +39,16 @@ describe('the claim of a batch', () => {
         await expect(batchRuns(root, 'one')).resolves.toBe(false);
     });
 
+    it('is done without where the disk will not hold it, and no repo is made for it', async () => {
+        const gone = join(root, 'gone');
+        const release = await claimBatch(gone, 'one');
+
+        await expect(batchRuns(gone, 'one')).resolves.toBe(false);
+        await expect(access(gone)).rejects.toThrow('ENOENT');
+
+        await release();
+    });
+
     it('is nobody’s once its process is gone, and is taken away', async () => {
         const release = await claimBatch(root, 'other');
         const owner = { host: thisHost(), pid: GONE_PID, id: 'dead' };

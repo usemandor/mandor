@@ -1,9 +1,13 @@
+import { writeFile } from 'node:fs/promises';
+
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { editItem } from '../../src/collection/edit-item.js';
 import { readItem } from '../../src/collection/read-item.js';
 import { writeItem } from '../../src/collection/write-item.js';
 import { contentHashOf } from '../../src/disk/content-hash.js';
+import { FileReadError } from '../../src/disk/file-read-error.js';
+import { unreadableModels } from '../../src/named-model/read-model.js';
 import {
     readResponse,
     readResponseContents,
@@ -35,9 +39,23 @@ describe('a shared response, read', () => {
         await expect(readResponse(root, 'w1', 'Nobody')).rejects.toThrow('Nobody');
     });
 
+    it('is refused as unreadable, not as missing, when its file cannot be read', async () => {
+        const { root, at } = workspace;
+
+        await writeFile(at('models/Broken.response.yaml'), 'body: [');
+
+        await expect(readResponse(root, 'w1', 'Broken')).rejects.toThrow(FileReadError);
+
+        const unread = await unreadableModels(root, 'w1');
+
+        expect(unread.map(({ path }) => path)).toEqual([at('models/Broken.response.yaml')]);
+    });
+
     it('is in the set of the workspace unless nobody can read it', async () => {
-        const broken = 'models/errors/NotFound.response.yaml';
-        const { root } = await modelsWorkspace({ ...RESPONSES, [broken]: 'body: [' });
+        const { root, at } = workspace;
+
+        await writeFile(at('models/errors/NotFound.response.yaml'), 'body: [');
+
         const read = await readResponseContents(root, 'w1');
 
         expect([...read.keys()].toSorted()).toEqual(['Conflict', 'NotFound']);

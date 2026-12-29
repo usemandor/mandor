@@ -27,6 +27,16 @@ describe('a model that is not there', () => {
         ).rejects.toThrow(ModelMissingError);
         await expect(readModel(root, 'w1', 'Order')).rejects.not.toThrow(ModelMissingError);
     });
+
+    it('is not what a file the disk refuses to delete is taken for', async () => {
+        workspace = await modelsWorkspace({ 'models/old/Order.model.yaml/held': '' });
+
+        const order = { kind: 'model' as const, name: 'Order' };
+
+        await expect(deleteComponent(workspace.root, 'w1', order, 'old')).rejects.not.toThrow(
+            ModelMissingError,
+        );
+    });
 });
 
 describe('a name two files hold', () => {

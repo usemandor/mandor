@@ -39,6 +39,28 @@ function removal(name: string, selected: boolean): ImportPlanEntry {
     return { class: 'removal', place: 'model', route: name, name, selected, resource: null };
 }
 
+/** A request the import writes over, with that schema for its body. */
+function written(schema: string): ImportPlanEntry {
+    const route = 'shop/buy';
+
+    return {
+        class: 'update',
+        place: 'item',
+        route,
+        name: 'Buy',
+        selected: true,
+        resource: {
+            place: 'item',
+            itemKind: 'http',
+            route,
+            name: 'Buy',
+            fields: { bodySchema: schema },
+            origin: { kind: 'openapi', sourceId: 's' },
+            degradations: [],
+        },
+    };
+}
+
 function planOf(...entries: ImportPlanEntry[]): ImportPlan {
     return { identity: null, entries };
 }
@@ -62,6 +84,14 @@ describe('the removal of a model', () => {
         const kept = await keepCalledModels(root, WORKSPACE, plan, () => Promise.resolve(plan));
 
         expect(kept.entries).toEqual(plan.entries);
+    });
+
+    it('is not proposed while something the document writes calls it', async () => {
+        const plan = planOf(removal('Note', false), removal('Order', false));
+        const whole = planOf(...plan.entries, written('{"$ref":"Note"}'));
+        const kept = await keepCalledModels(root, WORKSPACE, plan, () => Promise.resolve(whole));
+
+        expect(kept.entries).toEqual([removal('Order', false)]);
     });
 
     it('stays undone when the one that calls it was not chosen', async () => {
