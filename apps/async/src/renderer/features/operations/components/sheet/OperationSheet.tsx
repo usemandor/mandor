@@ -2,7 +2,7 @@ import { useItem, useItemName } from '@mandor/collections';
 import { declaredVariablesOf, runOperationKind } from '@mandor/graphql';
 import { useMessages } from '@mandor/i18n';
 import type { GraphqlBlock, OperationItem } from '@mandor/schema';
-import { useResourceSection } from '@mandor/shell';
+import { useRecalledSection } from '@mandor/shell';
 import { TabsList, TabsPanel, TabsTab, type CodeEditorHandle } from '@mandor/ui';
 import { useRef } from 'react';
 
@@ -50,7 +50,6 @@ function Page({ operation, resource }: { operation: OperationItem; resource: str
     const description = operation.description ?? '';
     const { lead, rest } = splitDescription(description);
     const variables = declaredVariablesOf(block.query, block.operationName, block.variables);
-    const [chosen, choose] = useResourceSection(resource, 'query', 'sheet');
     const described = writing || rest !== '';
     const declared = writing || variables.length > 0;
     const shown: Readonly<Record<string, boolean>> = {
@@ -58,7 +57,10 @@ function Page({ operation, resource }: { operation: OperationItem; resource: str
         query: true,
         variables: declared,
     };
-    const section = shown[chosen] === true ? chosen : 'query';
+    const { section, pick } = useRecalledSection(
+        { resource, kind: 'operation', strip: 'sheet' },
+        (wanted = '') => (shown[wanted] === true ? wanted : 'query'),
+    );
     const room = useHeldRoom(writing, { lines: linesOf(block.query), rows: variables.length });
 
     function onBlock(graphql: GraphqlBlock): void {
@@ -72,7 +74,7 @@ function Page({ operation, resource }: { operation: OperationItem; resource: str
                     <SheetTitle name={name} resource={resource} writing={writing} />
                 </SheetHeader>
                 <SheetLead text={lead} />
-                <SheetParts {...room} onValueChange={choose} value={section} writing={writing}>
+                <SheetParts {...room} onValueChange={pick} value={section} writing={writing}>
                     <SheetStrip>
                         <Sections
                             declared={declared}

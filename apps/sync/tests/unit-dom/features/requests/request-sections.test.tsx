@@ -53,6 +53,26 @@ describe('the sections of a request of HTTP (HttpSections)', () => {
         expect(screen.getByRole('tab', { name: 'Doc' })).toBeVisible();
     });
 
+    it('opens on the section last picked in another request, and keeps it for the next', () => {
+        shellStore.setState({ lastSections: { request: 'headers' } });
+        draw();
+
+        expect(screen.getByRole('tab', { name: 'Headers', selected: true })).toBeVisible();
+
+        fireEvent.mouseDown(screen.getByRole('tab', { name: 'Body' }));
+
+        expect(shellStore.getState().lastSections).toEqual({ request: 'body' });
+    });
+
+    /** A schema stands only beside a json body: without one the request opens on its query. */
+    it('opens on its query when it lacks the section picked, which stays picked', () => {
+        shellStore.setState({ lastSections: { request: 'schema' } });
+        draw();
+
+        expect(screen.getByRole('tab', { name: /^Params/u, selected: true })).toBeVisible();
+        expect(shellStore.getState().lastSections).toEqual({ request: 'schema' });
+    });
+
     /** The doc and its rail stand in the box the body editor does: no air of a section around. */
     it('draws the doc edge to edge, with its rail beside it', async () => {
         draw();

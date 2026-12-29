@@ -63,6 +63,13 @@ describe('the sheet of an operation (SheetVariables, useCollectionName)', () => 
         expect(rows[1]).toHaveTextContent('$topeInt5');
     });
 
+    it('opens on the section last picked in a sheet of an operation', () => {
+        shellStore.setState({ lastSections: { operation: 'variables' } });
+        draw(OPERATION);
+
+        expect(screen.getByRole('tab', { name: 'Variables', selected: true })).toBeVisible();
+    });
+
     it('offers neither variables nor description to an operation that has none', () => {
         draw({ ...OPERATION, description: undefined, graphql: { query: '{ a }', variables: '' } });
 

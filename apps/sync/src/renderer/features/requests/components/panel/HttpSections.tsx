@@ -1,10 +1,10 @@
 import { useCalledSchema, useModelNote } from '@mandor/models';
 import type { Environment, RequestItem, SendableOf, Variable } from '@mandor/schema';
-import { useResourceSection } from '@mandor/shell';
+import { useRecalledSection } from '@mandor/shell';
 import { Tabs, TabsPanel, useSchemaChecker, useSettledValue } from '@mandor/ui';
 import { useMemo } from 'react';
 
-import { defaultSectionOf, openSectionOf, sectionsOf } from '../../lib/request-section.js';
+import { openSectionOf, sectionsOf } from '../../lib/request-section.js';
 import { bodyVerdict } from '../../lib/request-verdict.js';
 import { verdictOf } from '../../lib/section-marks.js';
 import { useBodySchemaGeneration } from '../../hooks/useBodySchemaGeneration.js';
@@ -37,8 +37,13 @@ export function HttpSections({
     request,
     resource,
 }: HttpSectionsProps) {
-    const [remembered, setSection] = useResourceSection(resource, defaultSectionOf(request));
-    const section = openSectionOf(remembered, request);
+    const {
+        section,
+        go: setSection,
+        pick,
+    } = useRecalledSection({ resource, kind: 'request' }, (wanted = '') =>
+        openSectionOf(wanted, request),
+    );
     const { body, bodySchema } = request;
     const checked = useSchemaChecker();
     const written = useMemo(() => ({ body, bodySchema }), [body, bodySchema]);
@@ -59,7 +64,7 @@ export function HttpSections({
     };
 
     return (
-        <Tabs name="request" onValueChange={setSection} value={section}>
+        <Tabs name="request" onValueChange={pick} value={section}>
             <RequestSectionStrip
                 request={request}
                 sections={sectionsOf(request)}

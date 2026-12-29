@@ -371,6 +371,12 @@ workspaces/<id>/
 - Al abrir, la app vuelve donde se dejó: el origen, su workspace, las pestañas con su orden, la
   activa y los grupos, y cada pestaña en su sección, también la de una colección o carpeta. La de un
   doc vuelve en el lado en que estaba, editar o leer, y con la vista previa como se dejó.
+- Lo que se abre sale en la sección que se estaba mirando: un request sin sección propia, en la
+  última que la persona eligió en la tira de otro; uno ya abierto conserva la suya. Si no tiene esa
+  sección, sale en la de su tipo sin olvidar la elegida; si la tiene vacía, sale en ella. Ir a un
+  uso, a un error o a un resultado de búsqueda abre su sección y no cambia lo recordado. La misma
+  regla, cada una con su memoria: la conexión, la ficha de mensaje, la de operación, la colección y
+  la carpeta. Se guarda por origen con la sesión. La respuesta sigue abriendo en Body.
 - Del lateral se guardan, por app, el orden de las secciones, los altos dados a mano y lo plegado;
   y, por workspace y por árbol, las carpetas que quedaron abiertas.
 

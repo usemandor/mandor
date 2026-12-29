@@ -11,13 +11,13 @@ import {
     type GraphqlSchemaAsk,
 } from '@mandor/graphql-editor';
 import type { Environment, GraphqlRequestItem, SendableOf, Variable } from '@mandor/schema';
-import { useResourceSection } from '@mandor/shell';
+import { useRecalledSection } from '@mandor/shell';
 import { SplitHalf, Tabs, TabsPanel } from '@mandor/ui';
 
 import { useGraphqlItemSchema } from '../../hooks/useGraphqlItemSchema.js';
 import { useScriptsBroke } from '../../hooks/useScriptsBroke.js';
 import { requestPartsOf } from '../../lib/request-parts.js';
-import { defaultSectionOf, openSectionOf, sectionsOf } from '../../lib/request-section.js';
+import { openSectionOf, sectionsOf } from '../../lib/request-section.js';
 import { RequestMetaPanels } from './RequestMetaPanels.js';
 import { RequestSectionBody } from './RequestSectionBody.js';
 import { verdictOf } from '../../lib/section-marks.js';
@@ -47,8 +47,13 @@ export function GraphqlSections({
     request,
     resource,
 }: GraphqlSectionsProps) {
-    const [remembered, setSection] = useResourceSection(resource, defaultSectionOf(request));
-    const section = openSectionOf(remembered, request);
+    const {
+        section,
+        go: setSection,
+        pick,
+    } = useRecalledSection({ resource, kind: 'request' }, (wanted = '') =>
+        openSectionOf(wanted, request),
+    );
     const schema = useGraphqlItemSchema(resource, request);
     const scriptsBroke = useScriptsBroke(resource);
     const variables = useEditorVariables({ environment, onVariablesChange });
@@ -59,7 +64,7 @@ export function GraphqlSections({
     }
 
     return (
-        <Tabs name="request" onValueChange={setSection} value={section}>
+        <Tabs name="request" onValueChange={pick} value={section}>
             <RequestSectionStrip
                 request={request}
                 sections={sectionsOf(request)}

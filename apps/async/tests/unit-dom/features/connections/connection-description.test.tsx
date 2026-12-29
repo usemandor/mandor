@@ -121,7 +121,7 @@ describe('the description of a connection', () => {
         expect(screen.getByRole('group', { name: 'Message composer' })).toBeVisible();
     });
 
-    it('gives each connection back the section it was left on', () => {
+    it('opens another on the section last picked, and gives each back its own', () => {
         const first = show('alpha');
 
         open('Description');
@@ -129,7 +129,8 @@ describe('the description of a connection', () => {
 
         const second = show('beta');
 
-        expect(screen.getByRole('tab', { name: 'Message', selected: true })).toBeVisible();
+        expect(screen.getByRole('tab', { name: 'Description', selected: true })).toBeVisible();
+        open('Message');
         second.unmount();
         show('alpha');
 

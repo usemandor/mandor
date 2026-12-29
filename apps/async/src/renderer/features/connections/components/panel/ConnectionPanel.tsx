@@ -1,7 +1,7 @@
 import { envStore } from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
 import { type Connection, namespaceOf, type ResourceUri } from '@mandor/schema';
-import { useFailureToast, usePaneDirection, useResourceSection, useSplit } from '@mandor/shell';
+import { useFailureToast, usePaneDirection, useRecalledSection, useSplit } from '@mandor/shell';
 import { Card, SplitHalf, SplitPane, useToast } from '@mandor/ui';
 import type { ComponentProps, PropsWithChildren } from 'react';
 import { useStore } from 'zustand';
@@ -46,7 +46,14 @@ export function ConnectionPanel({ connectionId, resource }: ConnectionPanelProps
     );
     // What is composed goes to its half as the hook hands it out.
     const { composerEvent, ...composed } = useComposerEvent(connectionId);
-    const [section, setSection] = useResourceSection(resource, DEFAULT_CONNECTION_SECTION);
+    const {
+        section,
+        go: setSection,
+        pick,
+    } = useRecalledSection(
+        { resource, kind: 'connection' },
+        (wanted) => wanted ?? DEFAULT_CONNECTION_SECTION,
+    );
 
     useComposedSchemaArrival(composerEvent?.eventResource, setSection);
     const [split, setSplit] = useSplit('connection', MESSAGE_SHARE);
@@ -123,7 +130,7 @@ export function ConnectionPanel({ connectionId, resource }: ConnectionPanelProps
                     environment={environment}
                     event={composerEvent}
                     onDescriptionChange={onDescriptionChange}
-                    onSectionChange={setSection}
+                    onSectionChange={pick}
                     onSend={onSend}
                     onSplitChange={setSplit}
                     onVariablesChange={onVariablesChange}

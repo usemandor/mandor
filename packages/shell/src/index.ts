@@ -55,6 +55,7 @@ export {
     type Arrival,
     type ArrivalPart,
 } from './arrival/arrival.js';
+export { useRecalledSection } from './hooks/useRecalledSection.js';
 export { useResourceSection } from './hooks/useResourceSection.js';
 export { useFoldedSections } from './hooks/useFoldedSections.js';
 export { useShellStore } from './hooks/useShellStore.js';

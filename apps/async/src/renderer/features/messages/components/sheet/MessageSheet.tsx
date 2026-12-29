@@ -1,6 +1,6 @@
 import { useItem, useItemName } from '@mandor/collections';
 import { useMessages } from '@mandor/i18n';
-import { useResourceSection } from '@mandor/shell';
+import { useRecalledSection } from '@mandor/shell';
 import { TabsList, TabsPanel, TabsTab, type CodeEditorHandle } from '@mandor/ui';
 import { schemaFields } from '@mandor/validate';
 import { useRef } from 'react';
@@ -53,7 +53,6 @@ function Page({ message, resource }: { message: HeldMessage; resource: string })
     const { lead, rest } = splitDescription(description);
     const schema = message.schema ?? '';
     const fields = schemaFields(schema);
-    const [chosen, choose] = useResourceSection(resource, 'payload', 'sheet');
     const described = writing || rest !== '';
     const typed = writing || schema.trim() !== '';
     const shown: Readonly<Record<string, boolean>> = {
@@ -61,7 +60,10 @@ function Page({ message, resource }: { message: HeldMessage; resource: string })
         payload: true,
         schema: typed,
     };
-    const section = shown[chosen] === true ? chosen : 'payload';
+    const { section, pick } = useRecalledSection(
+        { resource, kind: 'message', strip: 'sheet' },
+        (wanted = '') => (shown[wanted] === true ? wanted : 'payload'),
+    );
     const room = useHeldRoom(writing, {
         lines: Math.max(linesOf(message.payload), fields === null ? linesOf(schema) : 0),
         rows: fields?.length ?? 0,
@@ -77,7 +79,7 @@ function Page({ message, resource }: { message: HeldMessage; resource: string })
                     writing={writing}
                 />
                 <SheetLead text={lead} />
-                <SheetParts {...room} onValueChange={choose} value={section} writing={writing}>
+                <SheetParts {...room} onValueChange={pick} value={section} writing={writing}>
                     <SheetStrip>
                         <Sections
                             broken={breaks.broken.length > 0}

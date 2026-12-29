@@ -15,9 +15,15 @@ export function sessionOf(state: ShellData): UiSession {
         panels: { ...state.panels },
         tabState: { ...state.tabState },
         sections: { ...state.sections },
+        ...lastSectionsOf(state),
         ...openFoldersOf(state),
         ...parkedOf(state),
     };
+}
+
+/** The section last picked in each kind of strip, once somebody picked one. */
+function lastSectionsOf({ lastSections }: ShellData): Pick<UiSession, 'lastSections'> {
+    return Object.keys(lastSections).length === 0 ? {} : { lastSections: { ...lastSections } };
 }
 
 /** The folders left open in each tree, once somebody opened one. */
