@@ -47,14 +47,18 @@ export function ResponsePanel({ children, resource, response, schema, tests }: R
                 <Tabs name="response" onValueChange={setSection} value={section}>
                     <TabsStrip>
                         <TabsList label={labels('responseSections')}>
-                            <TabsTab label={labels('body')} value="body" />
                             <TabsTab
-                                count={response.cookies.length}
+                                filled={response.sizes.bodyBytes > 0}
+                                label={labels('body')}
+                                value="body"
+                            />
+                            <TabsTab
+                                filled={response.cookies.length > 0}
                                 label={labels('cookies')}
                                 value="cookies"
                             />
                             <TabsTab
-                                count={response.headers.length}
+                                filled={response.headers.length > 0}
                                 label={labels('headers')}
                                 value="headers"
                             />
@@ -125,7 +129,7 @@ function TestsTab({ tests }: { tests: readonly ScriptTest[] | undefined }) {
     return (
         <TabsTab
             broken={tests.some((test) => !test.passed)}
-            count={tests.length}
+            filled={tests.length > 0}
             label={labels('scriptTests')}
             value="tests"
         />

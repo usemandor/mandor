@@ -110,7 +110,8 @@ describe('the sheet of a message (SheetPage, SheetHeader, SheetName, SheetOrigin
     it('opens on the message, read and not written', async () => {
         draw(FULL);
 
-        expect(parts()).toEqual(['Description', 'Schema2', 'Message']);
+        expect(parts()).toEqual(['Description', 'Schema', 'Message']);
+        expect(screen.getByRole('tab', { name: 'Schema' })).toHaveAttribute('data-filled');
         expect(screen.getByRole('tab', { name: 'Message' })).toHaveAttribute(
             'aria-selected',
             'true',

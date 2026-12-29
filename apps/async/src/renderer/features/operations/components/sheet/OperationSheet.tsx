@@ -75,9 +75,9 @@ function Page({ operation, resource }: { operation: OperationItem; resource: str
                 <SheetParts {...room} onValueChange={choose} value={section} writing={writing}>
                     <SheetStrip>
                         <Sections
-                            count={variables.length}
                             declared={declared}
                             described={described}
+                            filled={variables.length > 0}
                         />
                         <Format block={block} shown={section === 'query' && !writing} />
                     </SheetStrip>
@@ -127,29 +127,29 @@ function Page({ operation, resource }: { operation: OperationItem; resource: str
     );
 }
 
-type SectionsProps = { count: number; declared: boolean; described: boolean };
+type SectionsProps = { declared: boolean; described: boolean; filled: boolean };
 
-function Sections({ count, declared, described }: SectionsProps) {
+function Sections({ declared, described, filled }: SectionsProps) {
     const sheet = useMessages('sheet');
 
     return (
         <TabsList label={sheet('sections')}>
             <DescriptionTab shown={described} />
-            <VariablesTab count={count} shown={declared} />
+            <VariablesTab filled={filled} shown={declared} />
             <TabsTab label={sheet('operation')} value="query" />
         </TabsList>
     );
 }
 
-/** The variables of the operation, and how many it declares. */
-function VariablesTab({ count, shown }: { count: number; shown: boolean }) {
+/** The variables of the operation, marked when it declares some. */
+function VariablesTab({ filled, shown }: { filled: boolean; shown: boolean }) {
     const sheet = useMessages('sheet');
 
     if (!shown) {
         return null;
     }
 
-    return <TabsTab count={count} label={sheet('variables')} value="variables" />;
+    return <TabsTab filled={filled} label={sheet('variables')} value="variables" />;
 }
 
 function Format({ block, shown }: { block: GraphqlBlock; shown: boolean }) {

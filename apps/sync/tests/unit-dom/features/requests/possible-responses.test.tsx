@@ -127,7 +127,8 @@ describe('the response panel before a send', () => {
 
         expect(screen.getByRole('combobox', { name: 'Examples' })).toHaveTextContent('401 Denied');
         expect(screen.getByRole('tab', { name: 'Schema' })).toBeVisible();
-        expect(screen.getByRole('tab', { name: /^Headers/u })).toHaveTextContent('1');
+        expect(screen.getByRole('tab', { name: 'Headers' })).toHaveAttribute('data-filled');
+        expect(screen.getByRole('tab', { name: 'Body' })).toHaveAttribute('data-filled');
         expect(open).not.toHaveBeenCalled();
     });
 

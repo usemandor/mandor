@@ -65,17 +65,20 @@ function draw(
 }
 
 describe('the answer an example promises', () => {
-    it('counts the cookies and the headers it carries', () => {
+    it('marks the body, the cookies and the headers it carries with a dot, and says no figure', () => {
         draw();
 
-        expect(screen.getByRole('tab', { name: /^Cookies/u })).toHaveTextContent('1');
-        expect(screen.getByRole('tab', { name: /^Headers/u })).toHaveTextContent('2');
+        for (const name of ['Body', 'Cookies', 'Headers']) {
+            expect(screen.getByRole('tab', { name })).toHaveAttribute('data-filled');
+        }
     });
 
-    it('counts none for an example that carries none', () => {
+    it('marks neither cookies nor headers for an example that carries none', () => {
         draw({ ...EXAMPLE, cookies: undefined, headers: undefined });
 
-        expect(screen.getByRole('tab', { name: /^Headers/u })).not.toHaveTextContent('2');
+        for (const name of ['Cookies', 'Headers']) {
+            expect(screen.getByRole('tab', { name })).not.toHaveAttribute('data-filled');
+        }
     });
 
     it('reads the headers it carries, as a response reads them', () => {

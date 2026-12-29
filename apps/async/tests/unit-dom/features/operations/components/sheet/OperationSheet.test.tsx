@@ -52,7 +52,8 @@ describe('the sheet of an operation (SheetVariables, useCollectionName)', () => 
 
     it('lists the variables it declares, with what is written for each or its default', () => {
         draw(OPERATION);
-        fireEvent.mouseDown(screen.getByRole('tab', { name: /Variables/ }));
+        expect(screen.getByRole('tab', { name: 'Variables' })).toHaveAttribute('data-filled');
+        fireEvent.mouseDown(screen.getByRole('tab', { name: 'Variables' }));
 
         const rows = within(screen.getByRole('list', { name: 'Variables' })).getAllByRole(
             'listitem',

@@ -43,8 +43,12 @@ export function PossibleResponsePreview({ example, modelKey }: PossibleResponseP
             <Tabs name="possible" onValueChange={setSection} value={section}>
                 <TabsStrip>
                     <TabsList label={labels('exampleSections')}>
-                        <TabsTab label={labels('body')} value="body" />
-                        <TabsTab count={headers.length} label={labels('headers')} value="headers" />
+                        <TabsTab filled={example.body !== ''} label={labels('body')} value="body" />
+                        <TabsTab
+                            filled={headers.length > 0}
+                            label={labels('headers')}
+                            value="headers"
+                        />
                         <SchemaTab schema={schema} />
                     </TabsList>
                 </TabsStrip>
@@ -86,5 +90,5 @@ function SchemaTab({ schema }: Pick<ResponseExample, 'schema'>) {
         return null;
     }
 
-    return <TabsTab label={labels('exampleSchema')} value="schema" />;
+    return <TabsTab filled={schema.trim() !== ''} label={labels('exampleSchema')} value="schema" />;
 }

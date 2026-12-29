@@ -57,6 +57,17 @@ function Count() {
 const onOpenItem = vi.fn<ModelUseActions['onOpenItem']>();
 const onOpenFolder = vi.fn();
 
+/** The tab of the uses, once they were read: its dot is all it says of how many there are. */
+async function usedTab(): Promise<HTMLElement> {
+    const tab = await screen.findByRole('tab', { name: 'Used in' });
+
+    await waitFor(() => {
+        expect(tab).toHaveAttribute('data-filled');
+    });
+
+    return tab;
+}
+
 async function renderTab(part: 'body' | 'indicator' = 'body'): Promise<void> {
     render(
         <>
@@ -143,9 +154,7 @@ describe('the tab of a model', () => {
     it('lists who uses it and opens the use', async () => {
         await renderTab();
 
-        const uses = await screen.findByRole('tab', { name: /Used in.*1/u });
-
-        fireEvent.mouseDown(uses, { button: 0 });
+        fireEvent.mouseDown(await usedTab(), { button: 0 });
         fireEvent.click(await screen.findByText('Create order'));
 
         expect(screen.getByText('Sales')).toBeInTheDocument();
@@ -169,7 +178,7 @@ describe('the tab of a model', () => {
         );
         await renderTab();
 
-        fireEvent.mouseDown(await screen.findByRole('tab', { name: /Used in.*1/u }), { button: 0 });
+        fireEvent.mouseDown(await usedTab(), { button: 0 });
         fireEvent.click(await screen.findByText('script after the response'));
 
         expect(onOpenFolder).toHaveBeenCalledWith({
@@ -205,7 +214,7 @@ describe('the tab of a model', () => {
         );
         await renderTab();
 
-        fireEvent.mouseDown(await screen.findByRole('tab', { name: /Used in.*1/u }), { button: 0 });
+        fireEvent.mouseDown(await usedTab(), { button: 0 });
         fireEvent.click(await screen.findByText('Create order'));
         fireEvent.click(screen.getByRole('button', { name: 'parameter page' }));
         fireEvent.click(screen.getByRole('button', { name: 'script after the response' }), {
@@ -222,7 +231,7 @@ describe('the tab of a model', () => {
     it('opens a use beside when asked with Alt, Ctrl or Cmd', async () => {
         await renderTab();
 
-        fireEvent.mouseDown(await screen.findByRole('tab', { name: /Used in.*1/u }), { button: 0 });
+        fireEvent.mouseDown(await usedTab(), { button: 0 });
         const row = await screen.findByText('Create order');
 
         for (const held of [{ altKey: true }, { ctrlKey: true }, { metaKey: true }]) {

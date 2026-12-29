@@ -94,14 +94,18 @@ export function ExampleResponse({
                                 label={labels('exampleSchema')}
                                 value="schema"
                             />
-                            <TabsTab label={labels('body')} value="body" />
                             <TabsTab
-                                count={example.cookies?.length ?? 0}
+                                filled={example.body !== ''}
+                                label={labels('body')}
+                                value="body"
+                            />
+                            <TabsTab
+                                filled={(example.cookies?.length ?? 0) > 0}
                                 label={labels('cookies')}
                                 value="cookies"
                             />
                             <TabsTab
-                                count={example.headers?.length ?? 0}
+                                filled={(example.headers?.length ?? 0) > 0}
                                 label={labels('headers')}
                                 value="headers"
                             />

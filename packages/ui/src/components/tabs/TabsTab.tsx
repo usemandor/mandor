@@ -1,15 +1,15 @@
 import { Tabs as TabsPrimitive } from 'radix-ui';
 import type { PropsWithChildren } from 'react';
 
-/** The children are what the section says at its end, after its name and count: a figure of its own, a spinner. */
+import { TabsMark } from './TabsMark.js';
+
+/** The children are what the section says at its end, after its name: a figure of its own, a spinner. */
 type TabsTabProps = PropsWithChildren<{
     /** The section holds something that is wrong, like a value that breaks its schema. */
     broken?: boolean | undefined;
-    /** How many entries the section holds: the strip says it without opening the section. */
-    count?: number | undefined;
     /** The section holds changes that were neither sent nor saved yet. */
     dirty?: boolean | undefined;
-    /** The section has something in it that has no count to show, like a body or an auth. */
+    /** The section has something in it, like headers, a body or an auth: how much is not said. */
     filled?: boolean | undefined;
     label: string;
     /** What the section holds is set aside, like a script switched off: its name reads dimmed. */
@@ -31,28 +31,18 @@ const TAB =
 
 /**
  * One section of the strip. After the name comes what the section has to say and nothing more —
- * a section is not closed from the strip. A count follows the name; one dot follows it too: the
- * dot of something wrong, the dot of unsent work, or the quiet dot of a section with content but
- * nothing to count, in that priority: what is wrong matters more than what is unsent, and that
+ * a section is not closed from the strip. One dot follows the name: the dot of something wrong,
+ * the dot of unsent work, or the quiet dot of a section with content, in that priority: what is wrong matters more than what is unsent, and that
  * more than what is there. The dot only points: what is wrong is told inside the section. A
  * section with nothing to say keeps no room for it, so the strip spends its width on names.
  */
-export function TabsTab({
-    broken,
-    children,
-    count,
-    dirty,
-    filled,
-    label,
-    muted,
-    value,
-}: TabsTabProps) {
+export function TabsTab({ broken, children, dirty, filled, label, muted, value }: TabsTabProps) {
     return (
         <TabsPrimitive.Trigger
             className={TAB}
             data-broken={broken === true ? '' : undefined}
-            data-count={count === undefined || count === 0 ? undefined : String(count)}
             data-dirty={dirty === true ? '' : undefined}
+            data-filled={filled === true ? '' : undefined}
             data-label={label}
             data-muted={muted === true ? '' : undefined}
             data-part="tabs-trigger"
@@ -62,8 +52,7 @@ export function TabsTab({
             <span className="min-w-0" data-fade-overflow="">
                 {label}
             </span>
-            <TabCount count={count} />
-            <TabMark broken={broken} dirty={dirty} filled={filled} />
+            <TabsMark broken={broken} dirty={dirty} filled={filled} />
             <TabEnd>{children}</TabEnd>
         </TabsPrimitive.Trigger>
     );
@@ -78,47 +67,6 @@ function TabEnd({ children }: Pick<TabsTabProps, 'children'>) {
     return (
         <span className="flex shrink-0 items-center" data-part="tabs-tab-mark">
             {children}
-        </span>
-    );
-}
-
-function TabCount({ count }: { count: TabsTabProps['count'] }) {
-    if (count === undefined || count === 0) {
-        return null;
-    }
-
-    return (
-        <span className="text-xs tabular-nums text-text-secondary" data-part="tabs-count">
-            {count}
-        </span>
-    );
-}
-
-/** The dot of something wrong wins over that of unsent work, and both over the quiet one. */
-function TabMark({ broken, dirty, filled }: Pick<TabsTabProps, 'broken' | 'dirty' | 'filled'>) {
-    if (broken === true) {
-        return <TabDot part="tabs-broken" tone="bg-solid-warning" />;
-    }
-
-    if (dirty === true) {
-        return <TabDot part="tabs-dirty" tone="bg-text-accent" />;
-    }
-
-    if (filled !== true) {
-        return null;
-    }
-
-    return <TabDot part="tabs-filled" tone="bg-solid-success" />;
-}
-
-function TabDot({ part, tone }: { part: string; tone: string }) {
-    return (
-        <span
-            aria-hidden="true"
-            className="flex shrink-0 items-center justify-center"
-            data-part="tabs-mark"
-        >
-            <span className={`size-1.5 rounded-full ${tone}`} data-part={part} />
         </span>
     );
 }

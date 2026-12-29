@@ -1521,6 +1521,9 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
   Formatear y las generaciones entre texto y schema están siempre en su sitio cuando tocan al tipo
   de texto, y se apagan sin nada sobre qué actuar: texto en blanco, schema que no compila o payload
   que no se lee como JSON. Apagado sigue al alcance del teclado y su tooltip dice por qué.
+- Las pestañas de sección no llevan cifras: un punto dice que la sección tiene algo (verde), que
+  guarda cambios sin enviar (acento) o que hay algo que falla (aviso), y el de fallo gana al de
+  cambios y este al verde. El menú de las secciones que no caben enseña el mismo punto.
 - Menú de clic derecho del texto, el mismo en los editores y en todo campo (URL, celdas,
   buscadores, diálogos), en las dos apps: Cortar, Copiar, Pegar, línea y Seleccionar todo, con su
   atajo y sin iconos. En lo que solo se lee quedan Copiar y Seleccionar todo; un campo de

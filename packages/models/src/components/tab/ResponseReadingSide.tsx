@@ -26,7 +26,7 @@ function ResponseUses() {
         <Tabs name="response-reading" onValueChange={() => undefined} value="uses">
             <TabsStrip>
                 <TabsList label={messages('uses')}>
-                    <TabsTab count={countUses(groups)} label={messages('uses')} value="uses" />
+                    <TabsTab filled={countUses(groups) > 0} label={messages('uses')} value="uses" />
                 </TabsList>
             </TabsStrip>
             <TabsPanel value="uses">
