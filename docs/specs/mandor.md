@@ -332,15 +332,10 @@ workspaces/<id>/
   una vez; los usos y el renombrado de un modelo las cuentan, y copiar, mover o duplicar la carpeta
   las lleva. Una cabecera de respuesta guarda nombre, valor y, si se escriben, descripción y schema;
   la forma `[nombre, valor]` se sigue leyendo. La pestaña de colección y de carpeta las edita en
-  su sección «Respuestas», con la lista y el editor de los ejemplos sin la parte del request. El
-  request lista tras las suyas las que toma, de solo lectura y con el nivel del que salen, cuyo
-  nombre abre esa sección: antes de enviar en la mitad de la respuesta, después en la pestaña
-  «Esperadas». Cada fila heredada se aparta («No aplica aquí», apagada y con vuelta en la misma
-  fila) o se escribe como propia. Con una respuesta recibida, el schema y las diferencias cuentan
-  las heredadas y dicen de qué nivel; editar o aceptar lo recibido nunca escribe el nivel, sino una
-  propia. Lo que se escribe en un nivel se ve al instante en los requests abiertos, sin una lectura
-  por request. Las cabeceras de una respuesta muestran y editan descripción y schema, y renombrar
-  una fila no los pierde; las heredadas los muestran también en el request. Cómo se importan y
+  su sección «Respuestas», con la lista y el editor de los ejemplos sin la parte del request. Los
+  paneles del request y de la respuesta no las muestran: el de la respuesta solo enseña lo que
+  llega al enviar. Las cabeceras de una respuesta muestran y editan descripción y schema, y
+  renombrar una fila no los pierde. Cómo se importan y
   exportan, en Intercambio. Las cabeceras que solo cuentan cómo viajó la respuesta (`Connection`,
   `Keep-Alive`, `Transfer-Encoding`, `Content-Length`, `Date`, `Server`…) no son diferencia con lo
   esperado, ni en la ventana ni en el contrato del CLI: hay una sola lista.

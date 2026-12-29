@@ -192,43 +192,4 @@ describe('the schema an answer answers to (useAnswerSchema)', () => {
         expect(answer({ state: 'idle' }).current).toBeUndefined();
         expect(answer(done('{}', false, 500)).current).toBeUndefined();
     });
-
-    /** What a level above hands down counts too, read only until it is rewritten here. */
-    it('reads the schema of an inherited response, naming its level', async () => {
-        const denied: RequestExample = { ...LIST, name: 'Denied', status: '401' };
-
-        vi.spyOn(bridge.collections, 'chain').mockResolvedValue(
-            success([
-                {
-                    level: 'collection',
-                    name: 'Pedidos',
-                    place: { kind: 'folder', path: 'pedidos' },
-                    settings: { responses: [denied] },
-                },
-            ]),
-        );
-        const write = vi.spyOn(bridge.collections, 'writeItem').mockResolvedValue(success({}));
-
-        vi.spyOn(bridge.collections, 'readItem').mockResolvedValue(success(REQUEST));
-
-        const result = answer(done('[]', false, 401));
-
-        await act(() => Promise.resolve());
-
-        expect(result.current?.lent?.level).toBe('Pedidos');
-        expect(result.current?.text).toBe(denied.schema);
-
-        await act(() => {
-            result.current?.onChange('{}');
-            result.current?.lent?.onWriteOwn();
-
-            return Promise.resolve();
-        });
-
-        expect(write).toHaveBeenCalledTimes(1);
-        expect(write.mock.calls[0]?.[0].fields).toMatchObject({
-            examples: [LIST, PAGED, MISSING, denied],
-        });
-        expect(requestsStore.getState().exampleDrafts).toEqual({});
-    });
 });

@@ -8,10 +8,9 @@ import {
     type EditorOptions,
     type SchemaPaneHandle,
 } from '@mandor/ui';
-import { useRef, type PropsWithChildren } from 'react';
+import { useRef } from 'react';
 
 import { useUncheckedNote } from './hooks/useUncheckedNote.js';
-import { LentBar } from './LentBar.js';
 
 /**
  * The schema an answer answers to: the one of the example it stands for, among those of the
@@ -21,9 +20,7 @@ export type AnswerSchema = {
     /** The key of the example the schema is read from and written to. */
     chosen: string;
     /** The examples of the status that came, best fit first: any of them can be chosen instead. */
-    examples: readonly { key: string; level?: string | undefined; name: string }[];
-    /** The chosen one is written on a level above: its schema is read here and not typed. */
-    lent?: { level: string; onWriteOwn: () => void } | undefined;
+    examples: readonly { key: string; name: string }[];
     /** Why the body of the answer gives nothing to write a schema from. */
     generateOff?: string | undefined;
     /** The rules of the schema the answer broke. */
@@ -63,8 +60,6 @@ type ExampleChoiceProps = Pick<AnswerSchema, 'chosen' | 'examples' | 'onChoose'>
  */
 function ExampleChoice({ chosen, examples, onChoose }: ExampleChoiceProps) {
     const labels = useMessages('requests');
-    const named = ({ level, name }: AnswerSchema['examples'][number]): string =>
-        level === undefined ? name : `${name} · ${labels('requestResponsesFrom', { name: level })}`;
 
     if (examples.length < 2) {
         return null;
@@ -72,14 +67,14 @@ function ExampleChoice({ chosen, examples, onChoose }: ExampleChoiceProps) {
 
     return (
         <EditorRailPalette
-            detail={examples.filter(({ key }) => key === chosen).map(named)[0]}
+            detail={examples.find(({ key }) => key === chosen)?.name}
             groups={[
                 {
                     label: labels('responseSchemaExample'),
-                    options: examples.map((example) => ({
+                    options: examples.map(({ key, name }) => ({
                         icon: 'schema',
-                        label: named(example),
-                        value: example.key,
+                        label: name,
+                        value: key,
                     })),
                 },
             ]}
@@ -92,7 +87,6 @@ function ExampleChoice({ chosen, examples, onChoose }: ExampleChoiceProps) {
 }
 
 const OPTIONS: EditorOptions = { lineNumbers: 'on', wordWrap: 'on' };
-const LENT_OPTIONS: EditorOptions = { ...OPTIONS, readOnly: true };
 
 /**
  * The schema an answer answers to, edited where it is read: the text is the schema of the
@@ -107,7 +101,6 @@ export function ResponseSchema({
     incomplete,
     issues,
     judged,
-    lent,
     modelKey,
     modelNote,
     onChange,
@@ -121,12 +114,11 @@ export function ResponseSchema({
     const labels = useMessages('requests');
     const schemaWords = useSchemaWords();
     const unchecked = useUncheckedNote({ incomplete, model: modelNote, unapplied, unread });
-    const options = useModelReferences(lent === undefined ? OPTIONS : LENT_OPTIONS);
+    const options = useModelReferences(OPTIONS);
     const pane = useRef<SchemaPaneHandle>(null);
 
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="response-schema">
-            <Lent lent={lent} />
             <SchemaNote>{unchecked}</SchemaNote>
             <SchemaPane
                 editor={{ key: modelKey, language: 'json', onValueChange: onChange, value: text }}
@@ -139,40 +131,19 @@ export function ResponseSchema({
                     ...schemaWords.pane,
                     editor: labels('exampleSchemaEditor'),
                     generate: labels('generateFromResponse'),
-                    // What rewrites the text has nothing to write on one read from above.
-                    ...(lent !== undefined && { format: undefined, settings: undefined }),
                 }}
                 generateOff={generateOff}
-                onGenerate={lent === undefined ? onGenerate : undefined}
+                onGenerate={onGenerate}
                 options={options}
                 ref={pane}
             >
-                <WhileOwn lent={lent}>
-                    <UseModelButton
-                        editorOf={() => pane.current?.editor ?? null}
-                        onChange={onChange}
-                        text={text}
-                    />
-                </WhileOwn>
+                <UseModelButton
+                    editorOf={() => pane.current?.editor ?? null}
+                    onChange={onChange}
+                    text={text}
+                />
                 <ExampleChoice chosen={chosen} examples={examples} onChoose={onChoose} />
             </SchemaPane>
         </div>
     );
-}
-
-function Lent({ lent }: Pick<AnswerSchema, 'lent'>) {
-    if (lent === undefined) {
-        return null;
-    }
-
-    return <LentBar {...lent} />;
-}
-
-/** What writes into the schema is offered only on one of the request's own. */
-function WhileOwn({ children, lent }: PropsWithChildren<Pick<AnswerSchema, 'lent'>>) {
-    if (lent !== undefined) {
-        return null;
-    }
-
-    return children;
 }

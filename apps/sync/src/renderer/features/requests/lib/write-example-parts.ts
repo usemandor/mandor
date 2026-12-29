@@ -8,10 +8,10 @@ import { requestsStore } from '../requests-store.js';
 import { requestOf } from './load-request.js';
 
 /** The parts of a request that belong to its examples; the rest of the file is not touched. */
-export type ExampleParts = Pick<RequestItem, 'examples' | 'notInheritedResponses'>;
+export type ExampleParts = Pick<RequestItem, 'examples'>;
 
 /** What the window shows of the item agrees with the file at once: its draft too, if it has one. */
-export function patchShownParts(itemResource: string, parts: Partial<ExampleParts>): void {
+function patchWindow(itemResource: string, parts: ExampleParts): void {
     const state = requestsStore.getState();
     const shown = state.requests[itemResource];
     const pending = state.pendings[itemResource];
@@ -48,13 +48,9 @@ async function requestOnDisk(
 }
 
 /** What goes back to the file: its examples, and what it takes to write them. */
-function fieldsOf(read: object, disk: SendableItem, next: ExampleParts) {
+function fieldsOf(read: object, disk: SendableItem, { examples }: ExampleParts) {
     return {
-        examples: next.examples.length === 0 ? undefined : next.examples,
-        // A change that says nothing of what is set aside leaves the file as it was.
-        ...(Object.hasOwn(next, 'notInheritedResponses') && {
-            notInheritedResponses: next.notInheritedResponses,
-        }),
+        examples: examples.length === 0 ? undefined : examples,
         kind: disk.kind,
         name: disk.name,
         // An old file kept a schema per status here; its examples were read carrying them.
@@ -143,10 +139,7 @@ async function writeInTurn(
     }
 
     const { disk, fields } = found;
-    const next = change({
-        examples: disk.examples,
-        notInheritedResponses: disk.notInheritedResponses,
-    });
+    const next = change({ examples: disk.examples });
 
     if (next === null) {
         return refusedWith('not-found');
@@ -162,7 +155,7 @@ async function writeInTurn(
         return refusedWith(written.error.code);
     }
 
-    patchShownParts(itemResource, next);
+    patchWindow(itemResource, next);
     // The tree lists the examples under their request, and a write of the window is not one it hears.
     await loadCollection(parts.workspaceId, [parts.path]);
 

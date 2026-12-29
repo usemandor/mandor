@@ -40,7 +40,7 @@ export function FolderResponseRow({ id, response }: FolderResponseRowProps) {
         >
             <span
                 className={cn(
-                    'w-8 shrink-0 text-xs font-semibold tabular-nums',
+                    'w-12 shrink-0 text-xs font-semibold tabular-nums',
                     exampleTone(response.status),
                 )}
             >

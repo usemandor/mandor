@@ -1,6 +1,7 @@
 import { itemResource } from '@mandor/collections';
-import { consoleStore, registerSurface } from '@mandor/shell';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { success } from '@mandor/ipc';
+import { bridge, consoleStore, registerSurface } from '@mandor/shell';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SendResponse } from '../../../../src/renderer/features/requests/components/response/SendResponse.js';
@@ -39,6 +40,35 @@ describe('the response beside a request, with its ResponseActions', () => {
         expect(screen.getByText('Send the request to see its response here.')).toBeVisible();
         expect(screen.queryByRole('tab')).toBeNull();
         expect(summary()).toHaveAttribute('data-state', 'idle');
+    });
+
+    /** This half is for what a send brings: what a level above documents is never drawn in it. */
+    it('stays empty before a send, whatever responses its collection documents', async () => {
+        const denied = { body: '', contentType: '', name: 'Denied', status: '401' };
+        const chain = vi.spyOn(bridge.collections, 'chain').mockResolvedValue(
+            success([
+                {
+                    level: 'collection',
+                    name: 'Pedidos',
+                    place: { kind: 'folder', path: 'pedidos' },
+                    settings: { responses: [denied] },
+                },
+            ]),
+        );
+
+        draw({ state: 'idle' });
+        await act(() => Promise.resolve());
+
+        expect(screen.getByText('Send the request to see its response here.')).toBeVisible();
+        expect(screen.queryByRole('option')).toBeNull();
+        expect(screen.queryByText('Denied')).toBeNull();
+
+        cleanup();
+        draw({ response: httpResponseWith({ status: 401 }), state: 'done' });
+        await act(() => Promise.resolve());
+
+        expect(screen.getAllByRole('tab')).toHaveLength(3);
+        chain.mockRestore();
     });
 
     it('says it is sending while the answer is on its way', () => {
