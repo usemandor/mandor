@@ -36,6 +36,9 @@ folders → requests with an example per status → tests → export → validat
 - `name` says what it does (`List roles`), not the route.
 - A shape two requests share is a model ([models.md](models.md)): `{"$ref": "Name"}`. One used inside
   a single schema: its `$defs`, `$ref` to `#/$defs/Name`. No `$defs` inside `$defs`.
+- An answer several requests give, as the `401`, is a shared response
+  ([examples.md](examples.md#written-once-for-many-requests)): one `save_response` with `addTo`, once
+  they are written.
 - Same method and path twice: only one is written. Keep one request per route, the rest as examples.
 - Validate with an OpenAPI validator. `mandor validate` checks `.mandor.yaml` files and, given the
   folder of an origin (`folder` of `list_origins`), its unreadable files and missing models.

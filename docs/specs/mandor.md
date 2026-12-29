@@ -861,8 +861,8 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   Electron. `--origin <nombre>` deja uno. En una máquina sin la app, como un CI,
   `--repo <carpeta>`, repetible.
 - **`ls [dirección]`**: árbol con guías de workspaces, colecciones, carpetas y requests, con
-  método, tags e id, de las dos apps. Un workspace listado entero termina con sus modelos, por
-  nombre (`models` en `--json`).
+  método, tags e id, de las dos apps. Un workspace listado entero termina con sus modelos y sus
+  respuestas compartidas, por nombre (`models` y `responses` en `--json`).
 - **`init [carpeta] --app request|realtime [--name]`**: un repo vacío como el que crea la app
   (`mandor.yaml`, `.mandor/` ignorado). No pisa uno que ya existe ni commitea.
 - **`run <dirección>`** (o `--id`): los requests bajo la dirección, en el orden del lateral. La
@@ -996,9 +996,9 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   el formato, leído como lo leen las apps (`parseMandorDocument`): lo que pasa aquí se importa. De
   una carpeta comprueba cada `*.mandor.yaml`, `.yml` y `.json` que tenga dentro y, si tiene
   `mandor.yaml`, nombra los archivos guardados que las apps no pueden leer y cada `$ref` a un
-  modelo que no está, con archivo, sitio y el parecido; el `--json` es entonces
-  `{ reportVersion, valid, files, unreadable, missingModels }`. Un modelo que falta es un aviso y
-  `--strict` lo vuelve error. Una carpeta sin nada de eso sale 2.
+  modelo o a una respuesta compartida que no está, con su sitio y el parecido; el `--json` es
+  entonces `{ reportVersion, valid, files, unreadable, missingModels, brokenExamples }`, y
+  `missingResponses` si falta alguna. Lo que falta es un aviso y `--strict` lo vuelve error. Una carpeta sin nada de eso sale 2.
   Lee eso y nada más, con el tope de tamaño del import: ni red, ni orígenes, ni secretos, y no
   escribe. Cada problema sale como `archivo:línea:columna  severidad  ruta  mensaje`. Una clave
   que el formato no lista es un aviso (las apps la dejan fuera); `--strict` la vuelve error.

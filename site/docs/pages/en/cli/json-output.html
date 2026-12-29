@@ -73,7 +73,8 @@ description: The JSON mandor prints with --json for ls, import, validate and too
                 <td>
                     <code>id</code>, <code>name</code>, <code>app</code> (<code>request</code> or
                     <code>realtime</code>), <code>collections</code> and, when it is listed whole
-                    and has any, <code>models</code>, their names.
+                    and has any, <code>models</code> and <code>responses</code>, the shared ones:
+                    their names.
                 </td>
             </tr>
             <tr>
@@ -271,9 +272,12 @@ description: The JSON mandor prints with --json for ls, import, validate and too
     Given a folder, the document carries <code>reportVersion</code>, <code>valid</code>,
     <code>files</code> (the report of each workspace file, with its <code>file</code>) and
     <code>unreadable</code> (each stored file that cannot be read, with <code>file</code> and
-    <code>reason</code>) and <code>missingModels</code> (each <code>$ref</code> to a model that is
-    not there, with <code>file</code>, <code>at</code>, <code>name</code> and, when one resembles
-    it, <code>similar</code>).
+    <code>reason</code>), <code>missingModels</code> (each <code>$ref</code> to a model that is not
+    there, with <code>file</code>, <code>at</code>, <code>name</code> and, when one resembles it,
+    <code>similar</code>) and <code>brokenExamples</code> (each example that does not meet its
+    schema, with its item and the fields that differ). <code>missingResponses</code> is there when a
+    request calls a shared response nobody has: <code>item</code>, <code>at</code>,
+    <code>name</code> and <code>similar</code>.
 </p>
 
 <figure class="example">

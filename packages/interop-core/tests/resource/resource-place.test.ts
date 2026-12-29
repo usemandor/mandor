@@ -14,6 +14,7 @@ describe('the place a resource lands', () => {
             'graphql-schema',
             'item',
             'model',
+            'response',
             'workspace',
         ]);
     });

@@ -6,8 +6,8 @@ API document exists: import it. Never retype it request by request. No document,
 contract: [design-api.md](design-api.md#mandor-owns-the-contract).
 
 - `import_document`; CLI `mandor import openapi.yaml --workspace Payments --json`.
-- Into Request: OpenAPI, Postman, Insomnia, Bruno, HAR. Into Realtime: AsyncAPI. `.mandor.yaml`:
-  refused, the person imports it in the app.
+- Into Request: OpenAPI, Postman, Insomnia, Bruno, HAR. Into Realtime: AsyncAPI. A `.mandor.yaml`
+  only with `newWorkspace`: it is a whole workspace ([workspace-file.md](workspace-file.md)).
 - A whole contract into a workspace of its own (environments per server, `{{baseUrl}}`, workspace
   auth): `newWorkspace` instead of `workspace`, its name or `""` for the document's; CLI
   `--new-workspace [name]`. Two origins would take it: add `origin`.
@@ -130,5 +130,9 @@ real value in the example.
 `missingModels` (`openapi`, `asyncapi`): schemas call these models and none is there, each with
 what calls it. The document points at nothing: `create_models` or fix the call, then export again.
 
+`missingResponses`: the same, of shared responses. No example of them was written: `save_response` or
+fix the call, then export again.
+
 Same method and path twice: one is written, the others are in `notWritten`. A repeated `operationId`
-is written once; the other request gets one from its route. CLI: `mandor export` says both on stderr, with name and place, and exits as before. A missing model is the exception: exit 1.
+is written once; the other request gets one from its route. CLI: `mandor export` says both on stderr,
+with name and place, and still exits 0. A missing model or shared response exits 1.

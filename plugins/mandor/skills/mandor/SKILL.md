@@ -14,7 +14,8 @@ appears on screen while you work. One workspace belongs to one app.
 | Realtime | `realtime` | WebSocket, Socket.IO and GraphQL connections, and messages |
 
 Tree: origin → workspace → collection → folder → item. A workspace also holds environments, docs,
-which are read in order, and models, JSON Schemas with a name. Docs and models may sit in folders.
+which are read in order, models, JSON Schemas with a name, and, in Request, shared responses,
+answers with a name. Docs, and models with shared responses, may sit in folders.
 
 ## Way in
 
@@ -166,6 +167,8 @@ timed out, cancelled, too large), `send_request` still answers `response` with w
 | `contract.sentBody.note`           | The body you sent could not be checked       | Not a pass: say it was not checked             |
 | `schemaErrors`                     | A write saved a schema that is none          | Fix it now                                     |
 | `exampleMismatches`                | A write saved an example its schema refuses  | Fix it now                                     |
+| `missingModels`                    | A schema calls a model nobody has            | Take `similar`, or make the model              |
+| `missingResponses`                 | A request calls a shared response nobody has | Take `similar`, or make the response           |
 | `undefinedVariables`               | Nothing defines it: saved or sent as written | Define it, or a script sets it; send again     |
 | `brokenExamples`                   | A new schema of a model breaks these         | Fix each, or the schema                        |
 | `queryErrors`                      | The saved GraphQL schema refuses the query   | Fix it now                                     |

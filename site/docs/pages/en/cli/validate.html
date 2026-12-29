@@ -37,7 +37,10 @@ description: mandor validate checks a .mandor.yaml file against the format, with
             <td><code>--strict</code></td>
             <td>Switch</td>
             <td>Off</td>
-            <td>A key the format does not list, or a missing model, is an error, not a warning.</td>
+            <td>
+                A key the format does not list, or a missing model or shared response, is an error,
+                not a warning.
+            </td>
         </tr>
         <tr>
             <td><code>--json</code></td>
@@ -131,8 +134,8 @@ broken.mandor.yaml has 2 errors.</pre>
 <p>Each field is in <a href="{{docs}}cli/json-output.html#validate">JSON output</a>.</p>
 
 <p>
-    A call to a model that is not there, in an origin, is told with the file and the place that
-    write it:
+    A call to a model or a shared response that is not there, in an origin, is told with the file
+    and the place that write it:
 </p>
 
 <figure class="example">

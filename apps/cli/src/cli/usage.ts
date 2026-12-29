@@ -38,7 +38,7 @@ export const LIST_USAGE = `Usage: mandor ls [address] [options]
 
 Lists the workspaces of Mandor Request and Mandor Realtime on this machine as a tree: their
 collections, folders and requests, the method and tags of each request, the id of each one for
-"mandor run --id", and the models each workspace has.
+"mandor run --id", and the models and shared responses each workspace has.
 
 Options:
   --json            Print the listing as one JSON document, for a program
@@ -115,17 +115,19 @@ writes nothing and opens no origin or secret.
 
 Given a folder, it checks every *.mandor.yaml, *.mandor.yml and *.mandor.json file in it and,
 in one with a mandor.yaml, names the stored files the apps cannot read, every "$ref" to a
-model its workspace does not have and every example, request body and message payload that does
-not meet the schema written for it, a model or not. A value with a {{variable}} is not judged.
+model or a shared response its workspace does not have and every example, request body and
+message payload that does not meet the schema written for it, a model or not. A value with a
+{{variable}} is not judged.
 A folder with neither is a mistake of the command.
 
 A key the format does not list is a warning: the apps leave it out and read the rest. So is a
-call to a model that is not there: what calls it is sent and read, and nothing is judged by it.
+call to a model or a shared response that is not there: what calls it is sent and read, and
+nothing is judged by it.
 So is an example that does not meet its schema: it is kept and sent as written.
 
 Options:
-  --strict      Make a key the format does not list, a missing model or an example that does
-                not meet its schema an error
+  --strict      Make a key the format does not list, a missing model or shared response, or an
+                example that does not meet its schema an error
   --json        Print the report as one JSON document, for a program
   -h, --help    Show this help
 
@@ -135,7 +137,9 @@ for the file itself), a message, and its line and column, from 1. For a folder i
 { reportVersion, valid, files, unreadable, missingModels, brokenExamples }: each file with its
 report, each stored file that cannot be read with its reason, each missing model with the file,
 the place in it, the name written and, when one resembles it, the name in similar, and each
-broken example with its item, the place in it and each field that differs.
+broken example with its item, the place in it and each field that differs. missingResponses is
+there when a request calls a shared response nobody has: each with its item, the place in it,
+the name and similar.
 
 Examples:
   mandor validate shop.mandor.yaml

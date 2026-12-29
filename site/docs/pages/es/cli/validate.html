@@ -38,7 +38,8 @@ description: mandor validate revisa un archivo .mandor.yaml contra el formato, c
             <td>Interruptor</td>
             <td>Apagado</td>
             <td>
-                Una clave que el formato no lista, o un modelo que falta, es un error, no un aviso.
+                Una clave que el formato no lista, o un modelo o una respuesta compartida que falta,
+                es un error, no un aviso.
             </td>
         </tr>
         <tr>
@@ -133,8 +134,8 @@ broken.mandor.yaml has 2 errors.</pre>
 <p>Cada campo está en <a href="{{docs}}cli/json-output.html#validate">salida JSON</a>.</p>
 
 <p>
-    Una llamada a un modelo que no está, en un origen, se dice con el archivo y el sitio que la
-    escriben:
+    Una llamada a un modelo o a una respuesta compartida que no está, en un origen, se dice con el
+    archivo y el sitio que la escriben:
 </p>
 
 <figure class="example">

@@ -99,7 +99,10 @@ or folder calls it. Realtime keeps none.
 - A new request takes `{name, shared}` in `examples`.
 - `4XX` and `default` are codes too. The most exact one judges an answer; its own example wins.
 - `contract` says `shared` when the example that judged was one of these.
-- `list_models` lists them with the models; `delete_response` takes one away.
+- `list_models` lists them with the models; `move_node` moves one among their folders.
+- `delete_response` takes one away, used or not: `usedBy` says who still calls it.
+- `missingResponses` in the answer of a write, of `export_document` or of `mandor validate`: a
+  request calls one that is not there. It is saved all the same, and says no answer until it is.
 
 ## Schema that catches things
 

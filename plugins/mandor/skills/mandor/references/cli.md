@@ -177,9 +177,9 @@ mandor export "Payments/Orders" --format openapi --out openapi.json --check
 - `--check` writes nothing: exit 1 when the file is not what the workspace exports now. Same options as
   the export that wrote it.
 - stderr tells what the format could not carry. Pass it on.
-- `openapi` and `asyncapi`: a schema that calls a model the workspace does not have is named on
-  stderr with what calls it (`missingModels` with `--json`). The file is written, exit 1: make the
-  model or fix the call, and export again.
+- A model a schema calls (`openapi`, `asyncapi`) or a shared response a request calls, and the
+  workspace does not have: named on stderr with what calls it (`missingModels`, `missingResponses`
+  with `--json`). The file is written, exit 1: make it or fix the call, and export again.
 
 ## Workspace files
 
@@ -207,7 +207,7 @@ its schema (`brokenExamples` with `--json`): a warning, an error with `--strict`
 | ---- | ------------------------------------------------------------------------- | ------------------------- |
 | 0    | Done. In `run`, nothing failed: read `totals.unverified`                  |                           |
 | 1    | A test failed; `--check` found a difference; a document cannot be read;   | Read the answer; fix      |
-|      | an export calls a model that is not there                                 |                           |
+|      | an export calls a model or a shared response that is not there            |                           |
 | 2    | Command or JSON written wrong; address of nothing or of two; missing flag | Read stderr; fix the call |
 | 3    | `mandor tool`: the tool refused                                           | Do what the message says  |
 | 130  | Cut with Ctrl+C or a signal                                               | Run it again              |

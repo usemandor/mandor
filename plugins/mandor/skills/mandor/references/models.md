@@ -110,5 +110,5 @@ As the docs: `list_models` answers them nested in their folders, with the `id` o
 ## Check
 
 `mandor validate <origin folder>` (the `folder` that `list_origins` gives) names every `$ref` to a
-model that is not there, with its file and place, and every example that does not meet its schema;
-`--strict` makes both fail.
+model or shared response that is not there, with its place, and every example that does not meet
+its schema; `--strict` makes them fail.

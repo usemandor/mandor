@@ -23,7 +23,8 @@ work syncs to with `--repo <dir>`.
 ## Commands
 
 - `mandor ls [address]` lists the workspaces of Mandor Request and Mandor Realtime as a tree:
-  collections, folders and requests, with the method, the tags and the id of each request.
+  collections, folders and requests, with the method, the tags and the id of each request, and the
+  models and shared responses each one has.
 - `mandor init [folder] --app request|realtime` starts an empty repo of Mandor, without the app:
   its `mandor.yaml`, with `.mandor/` kept out of git. A folder that holds one is left as it is.
   Nothing is committed.
@@ -40,6 +41,8 @@ work syncs to with `--repo <dir>`.
   the connections it carries. Run it again and it updates what it wrote, and tells apart what it
   left as it was (`unchanged`); what you edited since, and what the document no longer has, stay
   as they are.
+  `--new-workspace [name]` makes a workspace of the whole document instead, and is the only way in
+  for a workspace file of Mandor.
   `--prune` removes what the document dropped, unless you edited it since: what a person edited is
   never pruned, and neither is an environment. `--dry-run` tells what it would do, `--json` prints
   it for a program.
@@ -53,11 +56,14 @@ work syncs to with `--repo <dir>`.
   environments or variables. An OpenAPI or AsyncAPI document is JSON into a `.json` file, or on
   stdout with `--json-document`, and YAML otherwise. A `{{name}}` leaves as written;
   `--variables resolve` writes the value the environment of `--env`, or the default one, gives it,
-  and names what it left. The value of a secret is never in it, with any of them.
+  and names what it left. The value of a secret is never in it, with any of them. A model or a
+  shared response that is called and not there is named on stderr, and the exit code is `1`.
 - `mandor validate <file>` tells whether a workspace file (`.mandor.yaml`) meets the format, as the
   apps read it, with the line and the column of each problem. It reads that one file and nothing
-  else. A key the format does not list is a warning, and an error with `--strict`; `--json` prints
-  the report for a program.
+  else. Given the folder of a repo of Mandor, it names the stored files that cannot be read, the
+  calls to a model or a shared response that is not there and the examples that do not meet their
+  schema. Those, and a key the format does not list, are warnings, and errors with `--strict`;
+  `--json` prints the report for a program.
 - `mandor schema` prints the JSON Schema of that file, or writes it with `--out <file>`, for an
   editor to check the file as it is typed.
 
@@ -86,8 +92,7 @@ JUnit, only when there is something to say: what differs, the fields the schema 
 documented headers that did not come and a body sent that breaks its schema. Only `--strict` fails a
 request for it, and only for what differs.
 
-`mandor run --help`, `mandor send --help`, `mandor curl --help`, `mandor ls --help`,
-`mandor import --help`, `mandor validate --help` and `mandor schema --help` list every option.
+`mandor <command> --help` lists every option of a command.
 
 ## Every tool from the terminal
 
@@ -106,8 +111,8 @@ echo '{"id":"payments/orders"}' | mandor tool run_collection - --allow-execute
 Many calls at once go in one process with `--batch <file | ->`: one
 `{"tool": "<name>", "input": {…}}` a line, run in order, and one JSON answer a line on stdout, with
 `line`, `ok` and `value` or `error`. A line that fails does not stop the ones after it, unless
-`--stop-on-error` is given, and the exit code is not `0` when any failed. Each write is still its own
-commit.
+`--stop-on-error` is given, and the exit code is not `0` when any failed. The whole batch is saved to
+the history as one change, when it ends.
 
 ```sh
 mandor tool --batch calls.jsonl
@@ -129,9 +134,9 @@ command or its JSON is written wrong, `3` when the tool refuses, with its reason
 claude mcp add mandor -- npx -y @usemandor/cli mcp
 ```
 
-The agent can then list and read collections, environments, connections and docs; create and
-update collections, folders, requests, messages and connections; import an API document; and
-delete what it made. Everything it reads carries a hash, and every edit or deletion hands that
+The agent can then list and read collections, environments, models, connections and docs; create and
+update collections, folders, requests, examples, models, shared responses, messages and connections;
+import an API document; and delete what it made. Everything it reads carries a hash, and every edit or deletion hands that
 hash back: if the file changed since, because you saved it in the app, nothing is written and
 the agent reads it again. The value of a secret variable never reaches it, and the values it hands
 with a send are for that send only: a destination they move gets no secret and no token.
@@ -192,8 +197,8 @@ npx skills add usemandor/mandor
 
 ## Saved to the history
 
-What `mandor import` and `mandor mcp` write into an origin of Mandor is saved, one change at a
-time, as the app saves it, and the app sends it on when it syncs. In a folder handed with `--repo` nothing is
+What `mandor import`, `mandor tool` and `mandor mcp` write into an origin of Mandor is saved, one
+change at a time, as the app saves it, and the app sends it on when it syncs. In a folder handed with `--repo` nothing is
 committed: git there is yours, or your job's. `mandor` never pushes. An agent that leaves while a
 write is under way does not cut it: `mandor mcp` finishes it before it exits.
 
