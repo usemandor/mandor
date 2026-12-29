@@ -10,7 +10,7 @@ import type { ConcreteAuth, Connection } from '@mandor/schema';
 import { authDocumentOf } from './auth-document.js';
 import { insomniaIdOf } from './insomnia-id.js';
 import { queryRowsOf } from './query-rows.js';
-import { withReferences } from './reference-of.js';
+import { withInsomniaVariables } from './reference-of.js';
 
 /**
  * One WebSocket connection as the item Insomnia lists beside the requests. It has no field for
@@ -37,5 +37,5 @@ export function websocketDocumentOf(
         ...(auth === undefined ? {} : { authentication: authDocumentOf(auth) }),
     };
 
-    return withReferences(content);
+    return withInsomniaVariables(content);
 }

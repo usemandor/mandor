@@ -2,6 +2,7 @@ import { exactJsonText } from '../format/exact-json-text.js';
 import type { InteropModel } from '../ir/interop-document.js';
 import { isRecord } from '../ir/is-record.js';
 
+import { componentName } from './component-name.js';
 import { pointerOf, type Schema, referencesOf, withReferences } from './schema-walk.js';
 import { type Definition, definitionsOf, keyOf, ownerOf } from './local-definitions.js';
 import { modelNodes, withModelsAt } from './model-nodes.js';
@@ -27,9 +28,6 @@ export type SchemaComponents = {
 };
 
 export const COMPONENTS = '#/components/schemas/';
-
-/** The characters the name of a component may hold. */
-const UNNAMEABLE = /[^a-zA-Z0-9._-]/gu;
 
 /**
  * What has a name among the components: what it says, and how it is written. Each text a
@@ -144,7 +142,7 @@ export function freeName<Signature>(
     signature: Signature,
     signatures: ReadonlyMap<string, Signature>,
 ): string {
-    const base = wanted.replace(UNNAMEABLE, '_') || 'Schema';
+    const base = componentName(wanted);
     let counter = 1;
     let name = base;
 

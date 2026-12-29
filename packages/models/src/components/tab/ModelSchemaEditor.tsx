@@ -1,5 +1,5 @@
 import { useMessages, useSchemaWords } from '@mandor/i18n';
-import { fireAndForget, useTab } from '@mandor/shell';
+import { fireAndForget, useEditorArrival, useTab } from '@mandor/shell';
 import {
     CodeEditor,
     EditorRail,
@@ -32,6 +32,8 @@ export function ModelSchemaEditor() {
         [docs, uncheckedPattern],
     );
     const options = useModelReferences(worded);
+
+    useEditorArrival(() => editor.current, { resource, part: 'schema' }, text?.schema);
 
     if (text === undefined) {
         return null;

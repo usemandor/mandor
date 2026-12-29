@@ -91,6 +91,7 @@ describe('the sections of the settings dialog, one by one', () => {
 
         draw(
             <SettingsHeadersSection
+                workspaceId="events"
                 connection={connection}
                 environment={ENVIRONMENT}
                 onConnectionChange={vi.fn()}
@@ -122,6 +123,7 @@ describe('the sections of the settings dialog, one by one', () => {
 
         draw(
             <SettingsHeadersSection
+                workspaceId="events"
                 connection={connection}
                 environment={ENVIRONMENT}
                 onConnectionChange={onConnectionChange}
@@ -148,6 +150,7 @@ describe('the sections of the settings dialog, one by one', () => {
 
         draw(
             <SettingsHeadersSection
+                workspaceId="events"
                 connection={connectionOf({ headers: [] })}
                 environment={ENVIRONMENT}
                 onConnectionChange={onConnectionChange}

@@ -35,6 +35,7 @@ export function RequestParams({
                         onChange({ query });
                     }}
                     onVariablesChange={onVariablesChange}
+                    part="query"
                     title={labels('query')}
                 />
             </div>
@@ -69,6 +70,7 @@ function PathParams({ environment, onChange, onVariablesChange, request }: Reque
                     });
                 }}
                 onVariablesChange={onVariablesChange}
+                part="path"
                 title={labels('path')}
             />
         </div>

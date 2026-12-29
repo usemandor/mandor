@@ -12,6 +12,7 @@ import { HistorySettings, HistoryTabKinds } from '../features/history/index.js';
 import {
     GraphqlItemKind,
     LooseRequestTabKind,
+    openUsedExample,
     RequestDefaultsSettings,
     RequestExampleTabKind,
     RequestItemKind,
@@ -42,12 +43,13 @@ export function SyncTabKinds() {
             <DocTabKind />
             <DocPreviewTabKind />
             <ModelTabKind
-                onOpenFolder={({ workspaceId, path, section, aside }) => {
-                    openFolderTab(workspaceId, path, section, { aside });
-                }}
-                onOpenItem={({ workspaceId, path, ...options }) => {
-                    openItem(workspaceId, path, options);
-                }}
+                onOpenExample={openUsedExample}
+                onOpenFolder={({ workspaceId, path, section, aside }) =>
+                    openFolderTab(workspaceId, path, section, { aside })
+                }
+                onOpenItem={({ workspaceId, path, ...options }) =>
+                    openItem(workspaceId, path, options)
+                }
                 unwrittenMarks={UNWRITTEN_MARKS}
             >
                 <GivenDescription />

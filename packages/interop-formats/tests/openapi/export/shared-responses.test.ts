@@ -49,4 +49,18 @@ describe('the responses a document shares', () => {
         expect(called[1]).toEqual(called[0]);
         expect(called[2]).not.toEqual(called[0]);
     });
+
+    it('keep the letters of a name that has accents, and tell it apart from the one without', () => {
+        const paths = { '/a': answering('Sign in'), '/b': answering('Sign in as staff') };
+        const operations = [taking('/a', 'Sin sesión'), taking('/b', 'Sin sesion')];
+        const components = sharedResponses(operations, paths);
+
+        expect(Object.keys(components)).toEqual(['Sin_sesion', 'Sin_sesion2']);
+        expect(paths['/a']['get']).toMatchObject({
+            responses: { '401': { $ref: '#/components/responses/Sin_sesion' } },
+        });
+        expect(paths['/b']['get']).toMatchObject({
+            responses: { '401': { $ref: '#/components/responses/Sin_sesion2' } },
+        });
+    });
 });

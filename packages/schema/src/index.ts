@@ -399,6 +399,7 @@ export {
     responseHeaderSchema,
 } from './response/response-header.js';
 export { withHeaderDetails } from './response/with-header-details.js';
+export { isTransportHeader } from './response/transport-headers.js';
 export { charsetOf, declaredAsUtf8, declaredTypeOf } from './response/declared-charset.js';
 export { httpStatusSchema } from './response/http-status.js';
 export { HTTP_STATUS_PHRASES } from './response/http-status-phrases.js';

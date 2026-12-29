@@ -2,7 +2,7 @@ import type { FormatDocument } from '@mandor/interop-core';
 import type { Environment, Variable } from '@mandor/schema';
 
 import { insomniaIdOf } from './insomnia-id.js';
-import { withReferences } from './reference-of.js';
+import { withInsomniaVariables } from './reference-of.js';
 
 /** A level of the data: a value, or the level under a name. */
 type Branch = Map<string, string | Branch>;
@@ -48,7 +48,7 @@ export function dataOf(variables: readonly Variable[]): FormatDocument {
         place(data, pathOf(name, names), secret ? '' : value);
     }
 
-    return withReferences(objectOf(data));
+    return withInsomniaVariables(objectOf(data));
 }
 
 function environmentOf(

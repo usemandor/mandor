@@ -39,12 +39,12 @@ export function AsyncTabKinds() {
             <DocPreviewTabKind />
             <ModelTabKind
                 onOpenConnection={openUsedConnection}
-                onOpenFolder={({ workspaceId, path, section, aside }) => {
-                    openFolderTab(workspaceId, path, section, { aside });
-                }}
-                onOpenItem={({ workspaceId, path, ...options }) => {
-                    openItem(workspaceId, path, options);
-                }}
+                onOpenFolder={({ workspaceId, path, section, aside }) =>
+                    openFolderTab(workspaceId, path, section, { aside })
+                }
+                onOpenItem={({ workspaceId, path, ...options }) =>
+                    openItem(workspaceId, path, options)
+                }
             >
                 <GivenDescription />
             </ModelTabKind>

@@ -7,6 +7,7 @@ import type { ComponentProps, PropsWithChildren } from 'react';
 import { useStore } from 'zustand';
 
 import { FaultActionsContext } from '../../../../activity/fault-actions.js';
+import { useComposedSchemaArrival } from '../../hooks/useComposedSchemaArrival.js';
 import { useComposerEvent } from '../../hooks/useComposerEvent.js';
 import { useComposerSaveShortcut } from '../../hooks/useComposerSaveShortcut.js';
 import { useConnectionEditing } from '../../hooks/useConnectionEditing.js';
@@ -46,6 +47,8 @@ export function ConnectionPanel({ connectionId, resource }: ConnectionPanelProps
     // What is composed goes to its half as the hook hands it out.
     const { composerEvent, ...composed } = useComposerEvent(connectionId);
     const [section, setSection] = useResourceSection(resource, DEFAULT_CONNECTION_SECTION);
+
+    useComposedSchemaArrival(composerEvent?.eventResource, setSection);
     const [split, setSplit] = useSplit('connection', MESSAGE_SHARE);
     const live = isLive(wsState);
     const {

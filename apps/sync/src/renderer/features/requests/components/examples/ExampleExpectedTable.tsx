@@ -1,4 +1,5 @@
 import { KeyValueTable, type KeyValueColumns } from '@mandor/env';
+import { useTabResource, type ArrivalPart } from '@mandor/shell';
 
 import { useExpectedColumns } from '../../hooks/useExpectedColumns.js';
 import { useExpectedLines } from '../../hooks/useExpectedLines.js';
@@ -11,6 +12,8 @@ type ExampleExpectedTableProps = {
     /** Whether a row may say what it is and the shape of its value, as a header does. */
     noted?: boolean;
     onWrite: (rows: readonly ExpectedRow[]) => void;
+    /** What part of the tab the table is, for the one somebody can be taken to a row of. */
+    part?: ArrivalPart;
     rows: readonly ExpectedRow[];
     /** Whose table it is, where one tab shows the tables of several answers. */
     scope?: string;
@@ -27,6 +30,7 @@ type ExampleExpectedTableProps = {
 export function ExampleExpectedTable({
     noted = false,
     onWrite,
+    part,
     rows,
     scope = '',
     title,
@@ -34,6 +38,7 @@ export function ExampleExpectedTable({
     const table = `${scope}:${title}`;
     const { lines, onLinesChange } = useExpectedLines(rows, onWrite, table);
     const shown = useExpectedColumns(lines, table);
+    const resource = useTabResource();
 
     return (
         <div
@@ -41,6 +46,7 @@ export function ExampleExpectedTable({
             data-part="example-expected"
         >
             <KeyValueTable
+                arrival={part === undefined ? undefined : { resource, part }}
                 bulkEdit={false}
                 checkable={false}
                 columnMenu={noted}

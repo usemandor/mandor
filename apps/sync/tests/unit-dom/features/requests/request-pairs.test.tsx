@@ -24,6 +24,7 @@ function draw(onChange: (query: RequestLine[]) => void): void {
             lines={QUERY}
             onChange={onChange}
             onVariablesChange={() => undefined}
+            part="query"
             title="Params"
         />,
         {

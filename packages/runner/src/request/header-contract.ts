@@ -1,25 +1,12 @@
-import type { HttpResponse, RequestExample, ResponseHeader } from '@mandor/schema';
+import {
+    type HttpResponse,
+    isTransportHeader,
+    type RequestExample,
+    type ResponseHeader,
+} from '@mandor/schema';
 
 import { answerRedactor } from '../secret/redact-message.js';
 import type { ContractDifference } from './contract-differences.js';
-
-/** The lines the transport or whatever stands on the way writes: nobody's promise to keep. */
-const TRANSPORT_HEADERS = new Set([
-    'alt-svc',
-    'connection',
-    'content-encoding',
-    'content-length',
-    'content-type',
-    'date',
-    'keep-alive',
-    'proxy-connection',
-    'server',
-    'te',
-    'trailer',
-    'transfer-encoding',
-    'upgrade',
-    'via',
-]);
 
 const JSON_TYPE = /^[^/]+\/(?:json|[^/]+\+json)$/u;
 
@@ -94,7 +81,10 @@ export function typeDifference(
     return { field: 'Content-Type', expected: asked.expected, got: shown };
 }
 
-/** The headers the example documents that did not come; their values are not compared. */
+/**
+ * The headers the example documents that did not come; their values are not compared. The content
+ * type is not among them: it is compared apart.
+ */
 export function missingHeaders(example: RequestExample, response: HttpResponse): string[] {
     const came = new Set(response.headers.map(([name]) => name.toLowerCase()));
 
@@ -103,6 +93,8 @@ export function missingHeaders(example: RequestExample, response: HttpResponse):
         .filter((name) => {
             const key = name.trim().toLowerCase();
 
-            return key !== '' && !TRANSPORT_HEADERS.has(key) && !came.has(key);
+            const asked = key !== '' && key !== 'content-type' && !isTransportHeader(key);
+
+            return asked && !came.has(key);
         });
 }

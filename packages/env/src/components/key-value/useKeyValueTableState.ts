@@ -16,6 +16,7 @@ import {
 } from './key-value-line.js';
 import type { KeyValueTableContextValue } from './key-value-context.js';
 import { focusCellOf, walkGrid } from './key-value-walk.js';
+import { useKeyValueArrival, type KeyValuePlace } from './useKeyValueArrival.js';
 import { useKeyValueBulk } from './useKeyValueBulk.js';
 import { useKeyValueStack } from './useKeyValueStack.js';
 
@@ -25,6 +26,8 @@ function NEVER_INVALID(): boolean {
 
 /** What a table of pairs is handed: its lines, the ways they change, and the extras it may carry. */
 export type KeyValueTableOptions = {
+    /** Where this table stands, for the tables somebody can be taken to one row of. */
+    arrival?: KeyValuePlace | undefined;
     /** The rows the app adds by itself, read but never edited; hidden until asked for. */
     autoLines?: readonly KeyValueAutoLine[] | undefined;
     /** Whether the toolbar carries the bulk text; a table whose lines are one truth says no. */
@@ -111,6 +114,15 @@ export function useKeyValueTableState(options: KeyValueTableOptions, title = '')
     const focusCell = useRef<{ cell: string; id: string } | null>(null);
     const [reachedId, setReachedId] = useState<string | undefined>(undefined);
     const { gridColumns, stacked } = useKeyValueStack(rootRef, options.columns);
+
+    useKeyValueArrival({
+        arrival: options.arrival,
+        columns: options.columns,
+        lines,
+        onColumnsChange: options.onColumnsChange,
+        rootRef,
+        setReachedId,
+    });
 
     function reachLine(index: number, cell: string): boolean {
         const line = lines[index];

@@ -7,13 +7,8 @@ import { whereOfUse, type UsePlace } from './where-of-use.js';
 
 /** What a press on a use opens. */
 export type UseTarget =
-    | {
-          kind: 'item';
-          path: string;
-          itemKind: string | undefined;
-          section: string | undefined;
-      }
-    | { kind: 'folder'; path: string; section: string | undefined }
+    | { kind: 'item'; path: string; itemKind: string | undefined }
+    | { kind: 'folder'; path: string }
     | { kind: 'connection'; id: string }
     | { kind: 'model'; name: string };
 
@@ -23,8 +18,6 @@ export type UseLine = {
     name: string;
     mark: string | undefined;
     places: UsePlace[];
-    /** The fields of another model that call this one. */
-    fields: string[];
     target: UseTarget;
 };
 
@@ -72,22 +65,13 @@ function collectionOf(tree: readonly CollectionNode[], path: string): Placed['gr
     return { key: `c:${top?.path ?? ''}`, kind: 'collection', title: top?.name ?? '' };
 }
 
-/**
- * A thing of a collection opens on the first part of it that calls the model and has a section of
- * its own. A collection or a folder, which calls it from a script, has a tab of its own.
- */
-function collectionTarget(
-    path: string,
-    node: CollectionNode | undefined,
-    places: UsePlace[],
-): UseTarget {
-    const section = places.find((place) => place.section !== undefined)?.section;
-
+/** A collection or a folder, which may call a model itself, has a tab of its own. */
+function collectionTarget(path: string, node: CollectionNode | undefined): UseTarget {
     if (node !== undefined && 'children' in node) {
-        return { kind: 'folder', path, section };
+        return { kind: 'folder', path };
     }
 
-    return { kind: 'item', path, itemKind: node?.itemKind, section };
+    return { kind: 'item', path, itemKind: node?.itemKind };
 }
 
 /** The word a thing of a collection wears: the one its file writes, or the one of its kind. */
@@ -101,7 +85,6 @@ function markOf(node: CollectionNode | undefined, facts: UseFacts): string | und
 
 function itemUse(use: ModelUsed, entity: Of<'collections'>, facts: UseFacts): Placed {
     const node = nodeAt(facts.tree, entity.path);
-    const places = use.at.map(whereOfUse);
 
     return {
         group: collectionOf(facts.tree, entity.path),
@@ -109,9 +92,8 @@ function itemUse(use: ModelUsed, entity: Of<'collections'>, facts: UseFacts): Pl
             key: `c:${entity.path}`,
             name: node?.name ?? use.name,
             mark: markOf(node, facts),
-            places,
-            fields: [],
-            target: collectionTarget(entity.path, node, places),
+            places: use.at.map(whereOfUse),
+            target: collectionTarget(entity.path, node),
         },
     };
 }
@@ -124,23 +106,34 @@ function connectionUse(use: ModelUsed, entity: Of<'connection'>): Placed {
             name: use.name,
             mark: undefined,
             places: use.at.map(whereOfUse),
-            fields: [],
             target: { kind: 'connection', id: entity.id },
         },
     };
 }
 
-function modelUse(_use: ModelUsed, entity: Of<'model'>, facts: UseFacts): Placed {
-    const read = schemaValue(facts.schemas.get(entity.name) ?? '');
+/** The fields of another model that call this one; a call outside any field is one place. */
+function fieldPlaces(schema: string, model: string): UsePlace[] {
+    const fields = callersOf(schemaValue(schema)?.value, model);
 
+    if (fields.length === 0) {
+        return [{ word: undefined, name: '', spot: { part: 'schema' } }];
+    }
+
+    return fields.map((field) => ({
+        word: 'whereField',
+        name: field,
+        spot: { part: 'schema', after: field },
+    }));
+}
+
+function modelUse(_use: ModelUsed, entity: Of<'model'>, facts: UseFacts): Placed {
     return {
         group: { key: 'models', kind: 'models', title: '' },
         line: {
             key: `m:${entity.name}`,
             name: entity.name,
             mark: undefined,
-            places: [],
-            fields: callersOf(read?.value, facts.model),
+            places: fieldPlaces(facts.schemas.get(entity.name) ?? '', facts.model),
             target: { kind: 'model', name: entity.name },
         },
     };

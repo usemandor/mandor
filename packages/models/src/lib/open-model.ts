@@ -8,18 +8,25 @@ import { modelResource } from './model-resource.js';
  */
 export type OpenModelOptions = { aside?: boolean; preview?: boolean; workspaceId?: string };
 
-/** Shows the model of a name in the centre: one tab, asked again it comes forward. */
-export function openModel(name: string, options: OpenModelOptions = {}): void {
+/**
+ * Shows the model of a name in the centre: one tab, asked again it comes forward. Answers the
+ * resource of the tab, and nothing when no workspace is open to show it in.
+ */
+export function openModel(name: string, options: OpenModelOptions = {}): string | undefined {
     const { workspaceId = shellStore.getState().activeWorkspaceId, aside, preview } = options;
 
     if (workspaceId === null) {
-        return;
+        return undefined;
     }
+
+    const resource = modelResource(originName(), workspaceId, name);
 
     openResourceTab({
         kind: 'model',
-        resource: modelResource(originName(), workspaceId, name),
+        resource,
         aside: aside === true,
         preview: preview === true,
     });
+
+    return resource;
 }

@@ -15,4 +15,4 @@ export { openModel, type OpenModelOptions } from './lib/open-model.js';
 export { withoutModels } from './lib/without-models.js';
 export { workspaceModelEntries } from './lib/workspace-model-entries.js';
 export { ModelTabKind } from './ModelTabKind.js';
-export type { ItemUse } from './model-use-actions.js';
+export type { ConnectionUse, ExampleUse, FolderUse, ItemUse } from './model-use-actions.js';

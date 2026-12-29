@@ -2,20 +2,27 @@ import { useTab } from '@mandor/shell';
 import { use } from 'react';
 
 import type { UseTarget } from '../lib/model-use-groups.js';
-import { modelWorkspaceOf } from '../lib/model-resource.js';
+import { modelNameOf, modelWorkspaceOf } from '../lib/model-resource.js';
 import { openUse } from '../lib/open-use.js';
+import type { UseSpot } from '../lib/spot-of-pointer.js';
 import { ModelUseContext } from '../model-use-actions.js';
 
-/** Opens what uses the model of the tab, beside when asked. */
-export function useOpenUse(): (target: UseTarget, aside: boolean) => void {
+type OpenUse = (target: UseTarget, spot: UseSpot | undefined, aside: boolean) => void;
+
+/** Opens what uses the model of the tab on one place of it, beside when asked. */
+export function useOpenUse(): OpenUse {
     const { resource } = useTab();
     const actions = use(ModelUseContext);
 
-    return (target, aside) => {
+    return (target, spot, aside) => {
         if (actions === null) {
             return;
         }
 
-        openUse(target, { actions, aside, workspaceId: modelWorkspaceOf(resource) });
+        openUse(
+            target,
+            { model: modelNameOf(resource), spot },
+            { actions, aside, workspaceId: modelWorkspaceOf(resource) },
+        );
     };
 }

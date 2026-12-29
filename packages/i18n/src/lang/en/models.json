@@ -62,5 +62,11 @@
     "whereResponse": "response {{name}}",
     "whereHeader": "header {{name}}",
     "whereParam": "parameter {{name}}",
-    "whereScript": "script"
+    "wherePath": "path parameter {{name}}",
+    "whereField": "{{name}}",
+    "whereScript-onBeforeRequest": "script before the request",
+    "whereScript-onResponse": "script after the response",
+    "whereScript-onBeforeConnect": "script before connecting",
+    "whereScript-onConnect": "script on connect",
+    "whereScript-onMessage": "script on messages"
 }

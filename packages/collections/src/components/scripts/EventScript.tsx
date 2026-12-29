@@ -1,5 +1,7 @@
 import type { ScriptEntry } from '@mandor/schema';
 import type { ScriptContext } from '@mandor/script';
+import type { CodeEditorHandle } from '@mandor/ui';
+import type { Ref } from 'react';
 
 import { useScriptApproval, type ScriptPlace } from '../../hooks/useScriptApproval.js';
 import { ScriptEditor } from './ScriptEditor.js';
@@ -13,6 +15,7 @@ type EventScriptProps = {
     modelKey: string;
     /** Where the script sits and what runs it, which is what an approval is kept by. */
     place: ScriptPlace;
+    ref?: Ref<CodeEditorHandle> | undefined;
     /** The script with the text typed; the switch stays as the person set it. */
     onChange: (entry: ScriptEntry) => void;
 };
@@ -22,7 +25,8 @@ type EventScriptProps = {
  * run as it is, which stays readable and editable. Typing the text tells main what is on screen,
  * so the band follows the keys and not the disk.
  */
-export function EventScript({ context, entry, modelKey, place, onChange }: EventScriptProps) {
+export function EventScript(props: EventScriptProps) {
+    const { context, entry, modelKey, place, ref, onChange } = props;
     const source = entry?.source ?? '';
     const trust = useScriptApproval(place, modelKey, source);
 
@@ -46,6 +50,7 @@ export function EventScript({ context, entry, modelKey, place, onChange }: Event
                     trust.typed(next);
                     onChange({ ...entry, source: next });
                 }}
+                ref={ref}
                 value={source}
             />
         </div>

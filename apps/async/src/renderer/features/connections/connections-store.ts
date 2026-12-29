@@ -10,10 +10,13 @@ import {
     type ConnectionChange,
     type ConnectionsSlice,
 } from './connections.slice.js';
+import type { AskedSettings } from './lib/asked-settings.js';
 import type { DialedTarget } from './lib/dialed-target.js';
 import { updatedDialed, updatedOpenings, updatedReleased, without } from './lib/live-state.js';
 
 type ConnectionsActions = {
+    /** Shows the settings of a connection, or closes the ones shown. */
+    askSettings: (asked: AskedSettings | undefined) => void;
     /** Lets go of the list on screen, keeping what each connection is doing. */
     dropList: () => void;
     /** Takes a connection off the list and keeps what is live of it: main has not answered. */
@@ -103,6 +106,9 @@ function unlisted(state: ConnectionsSlice, connectionId: string) {
 
 function actionsFor(set: ConnectionsStoreApi['setState']): ConnectionsActions {
     const actions: ConnectionsActions = {
+        askSettings: (askedSettings) => {
+            set({ askedSettings });
+        },
         dropList: () => {
             set({ activeConnectionId: null, connections: [], renaming: null });
         },

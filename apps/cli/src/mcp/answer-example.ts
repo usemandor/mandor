@@ -4,6 +4,7 @@ import {
     exampleKey,
     exampleKeys,
     type HttpResponse,
+    isTransportHeader,
     parseCollectionItem,
     parseSendableItem,
     type RequestExample,
@@ -37,20 +38,6 @@ type Wanted = z.infer<typeof SAVE_ANSWER>;
 /** Headers that carry a session or a credential, told by their name. */
 const SESSION_HEADER = /cookie|authorization|authenticat|session|token|csrf|xsrf|api-?key|secret/iu;
 
-/** Headers that say something of this one exchange, not of what the API answers. */
-const EXCHANGE_HEADERS = new Set([
-    'age',
-    'alt-svc',
-    'connection',
-    'content-encoding',
-    'content-length',
-    'date',
-    'keep-alive',
-    'server',
-    'transfer-encoding',
-    'via',
-]);
-
 /** The body as the text an example holds, or why it holds none. */
 function textOf(response: HttpResponse): { text: string } | { reason: string } {
     const { body } = response;
@@ -74,7 +61,8 @@ function keptHeaders(headers: HttpResponse['headers']): ResponseHeader[] | null 
     const kept = headers.filter(([name]) => {
         const lower = name.toLowerCase();
 
-        return !SESSION_HEADER.test(lower) && !EXCHANGE_HEADERS.has(lower);
+        // Its age too: it says something of this one exchange, not of what the API answers.
+        return !SESSION_HEADER.test(lower) && !isTransportHeader(lower) && lower !== 'age';
     });
 
     return kept.length === 0 ? null : kept.map(([name, value]) => ({ name, value }));

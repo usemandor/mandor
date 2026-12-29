@@ -313,7 +313,12 @@ workspaces/<id>/
   que él mismo escribe: sus errores con la ruta en su texto, los nombres que no existen y los
   modelos que llama y no sirven para juzgar; un bucle de referencias que no avanza en el valor se
   dice en los que lo forman. Al enviar o correr cuenta todo lo que alcanza. Las dos apps los listan, leen, editan, mueven,
-  renombran, borran y deshacen por el puente; todavía no tienen pantalla.
+  renombran, borran y deshacen por el puente.
+  La pestaña de un modelo lista sus usos: un clic abre lo que lo usa en el primer sitio que lo
+  llama, con el cursor en el `$ref` (body, respuesta propia o común, parámetro o cabecera, script,
+  mensaje, conexión u otro modelo); con varios sitios, cada uno se pulsa aparte. Alt, Ctrl o Cmd
+  con el clic abren al lado. El sitio se busca en el texto que hay al llegar y se pide una sola
+  vez, sin guardarlo en la sesión; si ya no está, se abre la cosa sin aviso.
 - **Respuestas comunes** (Request): una colección o carpeta declara `responses`, con la forma de un
   ejemplo sin `request`: lo que puede responder cualquier request de abajo, como un `401`, escrito
   una vez. Un request tiene las suyas, siempre y primero, y toma por código de estado (`401`,
@@ -336,7 +341,9 @@ workspaces/<id>/
   propia. Lo que se escribe en un nivel se ve al instante en los requests abiertos, sin una lectura
   por request. Las cabeceras de una respuesta muestran y editan descripción y schema, y renombrar
   una fila no los pierde; las heredadas los muestran también en el request. Cómo se importan y
-  exportan, en Intercambio.
+  exportan, en Intercambio. Las cabeceras que solo cuentan cómo viajó la respuesta (`Connection`,
+  `Keep-Alive`, `Transfer-Encoding`, `Content-Length`, `Date`, `Server`…) no son diferencia con lo
+  esperado, ni en la ventana ni en el contrato del CLI: hay una sola lista.
 - Escritura atómica (temporal + rename), por turnos por archivo, con vigía que recarga lo escrito
   por fuera. Lectura con `yaml` de eemeli: conserva comentarios.
 - `.mandor/` se ignora desde el `git init`, nunca entra a un commit y, si llega de un remoto, se

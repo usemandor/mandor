@@ -1,6 +1,6 @@
 import { success } from '@mandor/ipc';
 import { WorkspaceModels } from '@mandor/models';
-import { bridge, shellStore } from '@mandor/shell';
+import { askArrival, bridge, shellStore, TabProvider } from '@mandor/shell';
 import { editorAt } from '@mandor/ui/testing/editors-in';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -202,5 +202,34 @@ describe('the Schema tab of an example and the models', () => {
         });
 
         expect(screen.getByText('Not checked: no model is called Pedido')).toBeVisible();
+    });
+});
+
+describe('being taken into the schema of a response', () => {
+    it('lands the caret on the call to the model, in the tab asked for', async () => {
+        const text = '{ "$ref": "Pedido" }';
+        const resource = 'mandor://ejemplo';
+
+        vi.spyOn(bridge.model, 'schemas').mockResolvedValue(success([]));
+        render(
+            <TabProvider value={{ resource, tabId: resource }}>
+                <ExampleSchema
+                    modelKey={`${resource}#1`}
+                    onChange={() => undefined}
+                    onGenerate={() => undefined}
+                    status="200"
+                    text={text}
+                />
+            </TabProvider>,
+            { wrapper: AppProviders },
+        );
+        const editor = await editorAt(0);
+
+        act(() => {
+            askArrival({ resource, part: 'response-schema', name: 'Pedido' });
+        });
+
+        expect(editor.caret()).toBe(text.indexOf('Pedido') + 'Pedido'.length);
+        vi.restoreAllMocks();
     });
 });

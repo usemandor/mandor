@@ -77,3 +77,41 @@ describe('the view of the code editor', () => {
         expect(onCaretMove).toHaveBeenLastCalledWith({ offset: 2, value: 'abc' });
     });
 });
+
+/** What a jump from the list of uses of a model asks of an editor. */
+describe('selecting a call to a model', () => {
+    const TEXT = '{\n  "title": "Order",\n  "items": { "$ref": "Order" }\n}';
+
+    it('takes the caret to the name inside the first $ref', async () => {
+        const handle = createRef<CodeEditorHandle>();
+
+        render(editorOf({ ref: handle, value: TEXT }));
+        await editorAt(0);
+
+        act(() => {
+            expect(handle.current?.selectReference('Order')).toBe(true);
+        });
+
+        expect(handle.current?.caret()).toBe(TEXT.lastIndexOf('Order') + 'Order'.length);
+    });
+
+    it('does it once the editor is built when asked before', async () => {
+        const handle = createRef<CodeEditorHandle>();
+
+        render(editorOf({ ref: handle, value: TEXT }));
+        expect(handle.current?.selectReference('Order')).toBe(true);
+        await editorAt(0);
+
+        expect(handle.current?.caret()).toBe(TEXT.lastIndexOf('Order') + 'Order'.length);
+    });
+
+    it('says no, and leaves the caret, when the text no longer calls it', async () => {
+        const handle = createRef<CodeEditorHandle>();
+
+        render(editorOf({ ref: handle, value: TEXT }));
+        await editorAt(0);
+
+        expect(handle.current?.selectReference('Gone')).toBe(false);
+        expect(handle.current?.caret()).toBe(0);
+    });
+});

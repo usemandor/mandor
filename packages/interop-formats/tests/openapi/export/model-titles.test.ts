@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { hasAddress, modelTitle, titleName } from '../../../src/openapi/export/model-titles.js';
+import { hasAddress, modelTitle } from '../../../src/openapi/export/model-titles.js';
 
 describe('the title of a model', () => {
     it.each([
@@ -18,10 +18,6 @@ describe('the title of a model', () => {
 
     it('finds no address in what is not a schema', () => {
         expect(hasAddress('text')).toBe(false);
-    });
-
-    it('names a component with the letters, figures and marks it may hold', () => {
-        expect(titleName('Línea de pedido / v2.1')).toBe('Linea_de_pedido_v2.1');
     });
 
     it('finds an address at any depth of a schema, and none in its data', () => {

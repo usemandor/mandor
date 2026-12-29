@@ -1,5 +1,6 @@
 import { KeyValueTable, keyValueLinesOf, requestLinesOf, type KeyValueColumns } from '@mandor/env';
 import type { Environment, RequestLine, Variable } from '@mandor/schema';
+import { useTabResource, type ArrivalPart } from '@mandor/shell';
 import { useRemembered } from '@mandor/ui';
 
 type RequestPairsProps = {
@@ -12,6 +13,8 @@ type RequestPairsProps = {
     onChange: (lines: RequestLine[]) => void;
     /** The variables the pairs name and nobody declared, handed over to be declared. */
     onVariablesChange: (variables: readonly Variable[]) => void;
+    /** What part of the request the table is, for somebody to be taken to one of its rows. */
+    part: ArrivalPart;
     /** What the table is a table of. */
     title: string;
 };
@@ -33,8 +36,10 @@ export function RequestPairs({
     lines,
     onChange,
     onVariablesChange,
+    part,
     title,
 }: RequestPairsProps) {
+    const resource = useTabResource();
     const [columns, setColumns] = useRemembered<KeyValueColumns>(
         `shown-columns:${title}`,
         OPENING_COLUMNS,
@@ -42,6 +47,7 @@ export function RequestPairs({
 
     return (
         <KeyValueTable
+            arrival={{ resource, part }}
             bulkEdit={!fixedKeys}
             columns={columns}
             environment={environment}

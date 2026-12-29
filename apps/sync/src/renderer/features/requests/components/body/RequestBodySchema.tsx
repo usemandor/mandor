@@ -1,6 +1,7 @@
 import { useMessages, useSchemaWords } from '@mandor/i18n';
 import { useModelReferences, UseModelButton } from '@mandor/models';
 import type { RequestBody } from '@mandor/schema';
+import { useEditorArrival } from '@mandor/shell';
 import { SchemaNote, SchemaPane, type EditorOptions, type SchemaPaneHandle } from '@mandor/ui';
 import type { TemplateIssue } from '@mandor/validate';
 import { useRef } from 'react';
@@ -40,6 +41,8 @@ export function RequestBodySchema({
     const schemaWords = useSchemaWords();
     const options = useModelReferences(OPTIONS);
     const pane = useRef<SchemaPaneHandle>(null);
+
+    useEditorArrival(() => pane.current?.editor ?? null, { resource, part: 'schema' }, schema);
 
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="request-body-schema">

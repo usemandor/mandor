@@ -1,35 +1,61 @@
-/** Where in a thing a model is called: the word the list says and the part to open it on. */
+import { SCRIPT_EVENTS } from '@mandor/schema';
+
+import { spotOfPointer, type UseSpot } from './spot-of-pointer.js';
+
+type ScriptWord = `whereScript-${(typeof SCRIPT_EVENTS)[number]}`;
+
+/** What the list says of a place where a model is called. */
+type UseWord =
+    | 'whereBody'
+    | 'whereField'
+    | 'whereHeader'
+    | 'whereParam'
+    | 'wherePath'
+    | 'whereResponse'
+    | ScriptWord;
+
+/** One place of a thing that calls a model. */
 export type UsePlace = {
-    word: 'whereBody' | 'whereResponse' | 'whereHeader' | 'whereParam' | 'whereScript' | undefined;
+    word: UseWord | undefined;
     name: string;
-    section: string | undefined;
+    spot: UseSpot | undefined;
 };
 
-type Part = { word: UsePlace['word']; section: string | undefined; named: boolean };
+type Part = { word: UseWord; named: boolean };
 
-/** The parts of an item that call a model, by the first step of the pointer to the call. */
+/** What each part of a thing reads as, by the first step of the pointer to the call. */
 const PARTS: ReadonlyMap<string, Part> = new Map<string, Part>([
-    ['body', { word: 'whereBody', section: 'body', named: false }],
-    ['bodySchema', { word: 'whereBody', section: 'schema', named: false }],
-    ['schema', { word: 'whereBody', section: 'schema', named: false }],
-    ['headers', { word: 'whereHeader', section: 'headers', named: true }],
-    ['query', { word: 'whereParam', section: 'params', named: true }],
-    ['responseSchemas', { word: 'whereResponse', section: undefined, named: true }],
-    ['examples', { word: 'whereResponse', section: undefined, named: true }],
-    ['scripts', { word: 'whereScript', section: 'scripts', named: false }],
+    ['body', { word: 'whereBody', named: false }],
+    ['bodySchema', { word: 'whereBody', named: false }],
+    ['schema', { word: 'whereBody', named: false }],
+    ['headers', { word: 'whereHeader', named: true }],
+    ['query', { word: 'whereParam', named: true }],
+    ['params', { word: 'whereParam', named: true }],
+    ['pathParams', { word: 'wherePath', named: true }],
+    ['responseSchemas', { word: 'whereResponse', named: true }],
+    ['responses', { word: 'whereResponse', named: true }],
+    ['examples', { word: 'whereResponse', named: true }],
+    // A script says the moment it runs at: a thing with two has two places.
+    ...SCRIPT_EVENTS.map((event): [string, Part] => [
+        `scripts/${event}`,
+        { word: `whereScript-${event}`, named: false },
+    ]),
 ]);
 
 /** Reads a JSON pointer to a call as the part of the thing it is in. */
 export function whereOfUse(pointer: string): UsePlace {
-    const [first = '', second = ''] = pointer
+    const steps = pointer
         .split('/')
         .slice(1)
         .map((step) => step.replaceAll('~1', '/').replaceAll('~0', '~'));
-    const part = PARTS.get(first);
+    const [first = '', second = ''] = steps;
+    // Only a script is keyed by its second step too: nothing else has a part two steps long.
+    const part = PARTS.get(`${first}/${second}`) ?? PARTS.get(first);
+    const spot = spotOfPointer(steps);
 
     if (part === undefined) {
-        return { word: undefined, name: '', section: undefined };
+        return { word: undefined, name: '', spot };
     }
 
-    return { word: part.word, name: part.named ? second : '', section: part.section };
+    return { word: part.word, name: part.named ? second : '', spot };
 }
