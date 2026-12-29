@@ -1,6 +1,6 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
-import { partNamed, partsOf, SECONDS } from './e2e-parts.mjs';
+import { partNamed, partsOf, secondsOf } from './e2e-parts.mjs';
 
 /**
  * Two budgets, and only one of them is an assertion. Each `expect` waits ten seconds, which is
@@ -48,7 +48,7 @@ export const CASE_GROUPS = {
 };
 
 /** What the group the environment names changes of the config; no name is every case. */
-function groupOf(name = 'todos') {
+function groupOf(name) {
     if (!Object.hasOwn(CASE_GROUPS, name)) {
         throw new RangeError(
             `not a group of cases (${Object.keys(CASE_GROUPS).join(', ')}): ${name}`,
@@ -58,26 +58,56 @@ function groupOf(name = 'todos') {
     return CASE_GROUPS[name];
 }
 
+const APPS = ['async', 'sync'];
+
+function specsOf(app) {
+    return new URL(`../../apps/${app}/tests/e2e/`, import.meta.url);
+}
+
 /**
- * The heaviest files of an app go to its first parts. Dealt the same way for both apps, one
- * machine would open the heaviest of each, so those of sync are handed out from the last part
- * back.
+ * Which files a group has cases in. Only the measured cases are few enough to matter: dealt with
+ * every other file, those without one would weigh in the deal and run nothing.
  */
-const PART_ORDER = {
-    async: (parts) => parts,
-    sync: (parts) => parts.toReversed(),
+const FILES_OF = {
+    todos: () => true,
+    libre: () => true,
+    medida: (app, name) => readFileSync(new URL(name, specsOf(app)), 'utf8').includes('@medida'),
+    sistema: () => true,
 };
 
-/** The spec files `e2e-parts.mjs` deals to the part named, or all of them when none is. */
-function partOf(app, part, testDir) {
+/** The spec files of both apps a group runs, each as `app/file`, and what the slow ones cost. */
+function filesOfBoth(cases) {
+    const seconds = {};
+    const files = APPS.flatMap((app) => {
+        for (const [name, measured] of Object.entries(secondsOf(app, cases))) {
+            seconds[`${app}/${name}`] = measured;
+        }
+
+        return readdirSync(specsOf(app))
+            .filter((name) => name.endsWith('.spec.ts') && FILES_OF[cases](app, name))
+            .map((name) => `${app}/${name}`);
+    });
+
+    return { files, seconds };
+}
+
+/**
+ * The spec files of an app in the part named, or all of them when none is. A machine opens both
+ * apps, so the files of the two are dealt together: apart, one machine could get the heaviest of
+ * each.
+ */
+function partOf(app, { part, cases }) {
     if (part === undefined) {
         return {};
     }
 
     const { current, total } = partNamed(part);
-    const files = readdirSync(testDir).filter((name) => name.endsWith('.spec.ts'));
+    const { files, seconds } = filesOfBoth(cases);
+    const mine = partsOf(files, seconds, total)[current - 1].filter((file) =>
+        file.startsWith(`${app}/`),
+    );
 
-    return { testMatch: PART_ORDER[app](partsOf(files, SECONDS[app], total))[current - 1] };
+    return { testMatch: mine.map((file) => file.slice(app.length + 1)) };
 }
 
 /**
@@ -88,12 +118,12 @@ function partOf(app, part, testDir) {
  *
  * @param {'async' | 'sync'} app
  * @param {NodeJS.ProcessEnv} [env]
- * @param {string | URL} [testDir] where the spec files are read from: relative to where Playwright runs
  */
-export function e2eConfigOf(app, env = process.env, testDir = E2E_CONFIG.testDir) {
+export function e2eConfigOf(app, env = process.env) {
+    const cases = env['MANDOR_E2E_CASES'] ?? 'todos';
     const chosen = {
-        ...groupOf(env['MANDOR_E2E_CASES']),
-        ...partOf(app, env['MANDOR_E2E_SHARD'], testDir),
+        ...groupOf(cases),
+        ...partOf(app, { part: env['MANDOR_E2E_SHARD'], cases }),
     };
 
     return Object.keys(chosen).length === 0 ? E2E_CONFIG : { ...E2E_CONFIG, ...chosen };
