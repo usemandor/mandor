@@ -10,10 +10,11 @@ import {
 import { itemFile } from '../collection/collection-path.js';
 import { itemTextWith } from '../collection/item-text-with.js';
 import { walkCollections } from '../collection/walk-collections.js';
-import { atomicWrite } from '../disk/atomic-write.js';
 import { inGroups } from '../disk/in-groups.js';
 import { parsedDocument } from '../disk/parsed-document.js';
 import { readTextOrNull } from '../disk/read-text.js';
+import { type FileText, landTexts } from '../import/land-texts.js';
+import { LANDING_DISK, type LandingDisk } from '../import/landing-disk.js';
 
 /** The kinds of item that answer with examples. */
 const ANSWERING: ReadonlySet<string> = new Set([REQUEST_ITEM_KIND, GRAPHQL_REQUEST_ITEM_KIND]);
@@ -50,40 +51,44 @@ function calling(item: CollectionItem, name: string): CollectionItem {
     return { ...item, body: { ...item.body, examples: [...examples, { $ref: name }] } };
 }
 
-/** Writes the call into one request, and says whether it was not there already. */
-async function called(file: string, name: string): Promise<boolean> {
+/** What one request is to say with the call in it; `null` when it has it already or is gone. */
+async function withCallIn(file: string, name: string): Promise<FileText | null> {
     const text = await readTextOrNull(file);
 
     if (text === null) {
-        return false;
+        return null;
     }
 
     const item = parseCollectionItem(parsedDocument(text).toJS());
 
     if (namedResponses(item).includes(name)) {
-        return false;
+        return null;
     }
 
-    await atomicWrite(file, itemTextWith(text, calling(item, name)));
-
-    return true;
+    return { file, text: itemTextWith(text, calling(item, name)) };
 }
 
 /**
- * Has every request at or under a collection or folder call a shared response. One that already
- * does stays as it is.
+ * Has every request at or under a collection or folder call a shared response, all of them or
+ * none. One that already does stays as it is.
  */
 export async function addResponseToRequests(
     root: string,
     workspaceId: string,
-    name: string,
-    under: string,
+    { name, under }: { name: string; under: string },
+    disk: LandingDisk = LANDING_DISK,
 ): Promise<ResponseAdded> {
     const paths = await requestsUnder(root, workspaceId, under);
-    const written = await inGroups(paths, (path) =>
-        called(itemFile(root, workspaceId, path), name),
+    const texts = await inGroups(paths, (path) =>
+        withCallIn(itemFile(root, workspaceId, path), name),
     );
-    const added = paths.filter((_, index) => written[index] === true);
+    const added = paths.filter((_, index) => texts[index] !== null);
+
+    await landTexts(
+        root,
+        texts.filter((text) => text !== null),
+        disk,
+    );
 
     return { paths: added, had: paths.length - added.length };
 }

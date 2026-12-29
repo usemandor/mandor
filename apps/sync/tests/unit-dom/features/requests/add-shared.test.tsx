@@ -77,6 +77,12 @@ beforeEach(() => {
     vi.spyOn(window.mandor.collections, 'tree').mockImplementation(() =>
         Promise.resolve(success(collectionStore.getState().nodes)),
     );
+    // Only the requests told are read back, by the collection they are in.
+    vi.spyOn(window.mandor.collections, 'part').mockImplementation(() => {
+        const { nodes } = collectionStore.getState();
+
+        return Promise.resolve(success({ nodes, standing: nodes.map((node) => node.path) }));
+    });
 });
 
 afterEach(() => {
@@ -132,9 +138,14 @@ describe('a new example where there are shared responses', () => {
     });
 
     it('shows the one chosen under its request before disk has taken it', async () => {
-        const add = vi
-            .spyOn(window.mandor.response, 'add')
-            .mockReturnValue(new Promise(() => undefined));
+        let answer: () => void = () => undefined;
+        const add = vi.spyOn(window.mandor.response, 'add').mockReturnValue(
+            new Promise((resolve) => {
+                answer = () => {
+                    resolve(success({ had: 0, paths: [] }));
+                };
+            }),
+        );
 
         newExampleOf(item('listar'));
         await open('New example');
@@ -149,6 +160,9 @@ describe('a new example where there are shared responses', () => {
         });
         expect(called()).toEqual([['Denied'], ['Gone']]);
         expect(collectionStore.getState().examplesOpen['local']).toEqual(['tienda/listar']);
+
+        // The request keeps its turn until disk answers, and the next test writes on it.
+        answer();
     });
 });
 

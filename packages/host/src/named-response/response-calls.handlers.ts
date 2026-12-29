@@ -14,7 +14,7 @@ import {
 
 import { rootedHandler } from '../ipc/rooted-handler.js';
 import { modelFailure } from '../named-model/model-failure.js';
-import { announceImport } from '../origin/origin-runtime.js';
+import { announceImport, unwatched } from '../origin/origin-runtime.js';
 import { entitiesOfPaths } from '../repo/entities-of-paths.js';
 import { reshapeRepo } from '../repo/reshape-repo.js';
 
@@ -36,7 +36,7 @@ const addResponseHandler = rootedHandler(
         const change: RepoChange = { kind: 'update-response', name };
         const paths = nodePlaces(root, workspaceId, under);
         const added = await reshapeRepo({ root, paths, change }, () =>
-            addResponseToRequests(root, workspaceId, name, under),
+            unwatched(root, () => addResponseToRequests(root, workspaceId, { name, under })),
         );
 
         announceRequests(root, workspaceId, added.paths);
@@ -53,7 +53,9 @@ const removeResponseHandler = rootedHandler(
         const places = filesOf(root, workspaceId, paths);
 
         await reshapeRepo({ root, paths: places, change }, async () => {
-            await removeResponseFromRequests(root, workspaceId, name, paths);
+            await unwatched(root, () =>
+                removeResponseFromRequests(root, workspaceId, { name, paths }),
+            );
 
             return NOTHING;
         });

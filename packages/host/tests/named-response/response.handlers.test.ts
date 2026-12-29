@@ -11,9 +11,12 @@ import { flushAllCommits } from '../../src/repo/commit-scheduler.js';
 import { CHANNELS, modelsOnScreen } from '../named-model/model-workspace.js';
 import { lastSubject } from '../support/repo-history.js';
 
-const { announceImport } = vi.hoisted(() => ({ announceImport: vi.fn() }));
+const { announceImport, unwatched } = vi.hoisted(() => ({
+    announceImport: vi.fn(),
+    unwatched: vi.fn((_root: string, work: () => Promise<unknown>) => work()),
+}));
 
-vi.mock('../../src/origin/origin-runtime.js', () => ({ announceImport }));
+vi.mock('../../src/origin/origin-runtime.js', () => ({ announceImport, unwatched }));
 
 const screen = modelsOnScreen();
 const workspaceId = 'api-de-pagos';
@@ -43,6 +46,7 @@ beforeEach(async () => {
     await screen.call(CHANNELS.responseCreate, { name: 'NotFound', status: '404' });
     await turnOver(screen.root);
     announceImport.mockClear();
+    unwatched.mockClear();
 });
 
 describe('a shared response as the window changes it', () => {
@@ -79,6 +83,13 @@ describe('a shared response as the window changes it', () => {
         expect(await request()).toBe(CREATE);
     });
 
+    it('writes the many requests with their watch closed, both ways', async () => {
+        await screen.call(CHANNELS.responseAdd, { name: 'NotFound', under: 'shop' });
+        await screen.call(CHANNELS.responseRemove, { name: 'NotFound', paths: ['shop/create'] });
+
+        expect(unwatched.mock.calls.map(([root]) => root)).toEqual([screen.root, screen.root]);
+    });
+
     it('takes a new name everywhere it is called', async () => {
         await screen.call(CHANNELS.responseAdd, { name: 'NotFound', under: 'shop' });
         announceImport.mockClear();
@@ -96,7 +107,7 @@ describe('a shared response as the window changes it', () => {
         await screen.call(CHANNELS.responseAdd, { name: 'NotFound', under: 'shop' });
 
         await expect(
-            screen.call(CHANNELS.responseUses, { name: 'NotFound' }),
+            screen.call(CHANNELS.responseUses, { names: ['NotFound'] }),
         ).resolves.toMatchObject({ ok: true, value: [{ name: 'Create', entity: CALLING }] });
     });
 

@@ -335,11 +335,17 @@ workspaces/<id>/
   Carpeta, y borrar una carpeta cuenta las dos cosas y los sitios que las usan. Se empieza por lo que
   ya hay: «Compartir» en el menú de un ejemplo la pasa a Componentes y el request la llama en el
   mismo sitio; «Separar» le devuelve una copia suya. Un ejemplo que cambia el request no se comparte.
+  Si el request no puede pasar a llamarla, la respuesta se borra; si tampoco se puede, el ejemplo
+  sigue igual y se dice que quedó en Componentes.
   Bajo su request, uno compartido lleva un eslabón al final y se abre en la pestaña de la respuesta:
   el editor de un ejemplo y, al lado, los requests que la usan. Con alguna compartida, «Nuevo
   ejemplo» ofrece uno vacío o una de ellas, y cada colección y carpeta, «Añadir ejemplo a todos»,
   que deja como están los que ya la tienen y avisa de cuántos añadió, con «Deshacer»; con más de diez
-  compartidas el submenú filtra al escribir. Sin ninguna, todo se ve como sin ellas. Nada escrito se
+  compartidas el submenú filtra al escribir. Añadir y deshacer escriben todos los requests o
+  ninguno: se preparan aparte y entran por renombres con diario, como una importación, así que un
+  fallo los deja como estaban y un cierre a medias se deshace al abrir el origen. Mientras escriben,
+  el vigía está cerrado (vigilado, cada archivo cuesta diez veces más en Windows) y al reabrirlo
+  mira el repo entero. Sin ninguna, todo se ve como sin ellas. Nada escrito se
   pierde: lo que un request guarda en un ejemplo compartido va a la respuesta y se avisa; lo que
   cambia el request lo separa y se avisa; renombrarlo renombra la respuesta en todos; duplicarlo da
   uno propio con nombre libre; quitarlo quita solo la llamada; llevarlo a otro request lo sigue

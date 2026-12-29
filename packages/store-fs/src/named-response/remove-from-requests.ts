@@ -2,11 +2,12 @@ import { type CollectionItem, parseCollectionItem, responseRefOf } from '@mandor
 
 import { itemFile } from '../collection/collection-path.js';
 import { itemTextWith } from '../collection/item-text-with.js';
-import { atomicWrite } from '../disk/atomic-write.js';
 import { documentTextWith } from '../disk/document-text.js';
 import { inGroups } from '../disk/in-groups.js';
 import { parsedDocument } from '../disk/parsed-document.js';
 import { readTextOrNull } from '../disk/read-text.js';
+import { type FileText, landTexts } from '../import/land-texts.js';
+import { LANDING_DISK, type LandingDisk } from '../import/landing-disk.js';
 
 /** The text of the item without its call to the response; `null` when it has none. */
 function withoutCall(text: string, name: string): string | null {
@@ -29,21 +30,27 @@ function withoutCall(text: string, name: string): string | null {
     return itemTextWith(text, kept);
 }
 
-async function uncalled(file: string, name: string): Promise<void> {
+async function uncalled(file: string, name: string): Promise<FileText | null> {
     const text = await readTextOrNull(file);
     const next = text === null ? null : withoutCall(text, name);
 
-    if (next !== null) {
-        await atomicWrite(file, next);
-    }
+    return next === null ? null : { file, text: next };
 }
 
 /** Takes the call to a shared response off the requests told, as an addition is taken back. */
 export async function removeResponseFromRequests(
     root: string,
     workspaceId: string,
-    name: string,
-    paths: readonly string[],
+    { name, paths }: { name: string; paths: readonly string[] },
+    disk: LandingDisk = LANDING_DISK,
 ): Promise<void> {
-    await inGroups(paths, (path) => uncalled(itemFile(root, workspaceId, path), name));
+    const texts = await inGroups(paths, (path) =>
+        uncalled(itemFile(root, workspaceId, path), name),
+    );
+
+    await landTexts(
+        root,
+        texts.filter((text) => text !== null),
+        disk,
+    );
 }

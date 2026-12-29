@@ -22,9 +22,12 @@ afterEach(async () => {
 describe('a shared response taken back off requests', () => {
     it('leaves each file as it was before the response was put on it', async () => {
         const { root, read } = workspace;
-        const { paths } = await addResponseToRequests(root, 'w1', 'Conflict', 'shop');
+        const { paths } = await addResponseToRequests(root, 'w1', {
+            name: 'Conflict',
+            under: 'shop',
+        });
 
-        await removeResponseFromRequests(root, 'w1', 'Conflict', paths);
+        await removeResponseFromRequests(root, 'w1', { name: 'Conflict', paths: paths });
 
         expect(await read('collections/shop/list.yaml')).toBe(LIST);
         expect(await read('collections/shop/create.yaml')).toBe(CREATE);
@@ -33,7 +36,10 @@ describe('a shared response taken back off requests', () => {
     it('takes only the call of that name, and only off the requests told', async () => {
         const { root, read } = workspace;
 
-        await removeResponseFromRequests(root, 'w1', 'NotFound', ['shop/create', 'shop/list']);
+        await removeResponseFromRequests(root, 'w1', {
+            name: 'NotFound',
+            paths: ['shop/create', 'shop/list'],
+        });
 
         expect(await read('collections/shop/create.yaml')).toBe(
             CREATE.replace('  - $ref: NotFound\n', ''),

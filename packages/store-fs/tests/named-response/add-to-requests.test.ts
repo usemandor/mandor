@@ -38,7 +38,9 @@ describe('a shared response put on many requests', () => {
     it('is called by every request of a collection, once each', async () => {
         const { root, read } = workspace;
 
-        await expect(addResponseToRequests(root, 'w1', 'NotFound', 'shop')).resolves.toEqual({
+        await expect(
+            addResponseToRequests(root, 'w1', { name: 'NotFound', under: 'shop' }),
+        ).resolves.toEqual({
             paths: ['shop/admin/list'],
             had: 2,
         });
@@ -52,9 +54,9 @@ describe('a shared response put on many requests', () => {
     it('keeps the examples a request has, and goes after them', async () => {
         const { root, read } = workspace;
 
-        await expect(addResponseToRequests(root, 'w1', 'Conflict', 'shop/create')).resolves.toEqual(
-            { paths: ['shop/create'], had: 0 },
-        );
+        await expect(
+            addResponseToRequests(root, 'w1', { name: 'Conflict', under: 'shop/create' }),
+        ).resolves.toEqual({ paths: ['shop/create'], had: 0 });
         expect(await read('collections/shop/create.yaml')).toContain(
             '  - $ref: Gone\n  - $ref: Conflict\n',
         );
@@ -63,11 +65,15 @@ describe('a shared response put on many requests', () => {
     it('reaches only what is under the folder that was named', async () => {
         const { root } = workspace;
 
-        await expect(addResponseToRequests(root, 'w1', 'NotFound', 'shop/admin')).resolves.toEqual({
+        await expect(
+            addResponseToRequests(root, 'w1', { name: 'NotFound', under: 'shop/admin' }),
+        ).resolves.toEqual({
             paths: ['shop/admin/list'],
             had: 0,
         });
-        await expect(addResponseToRequests(root, 'w1', 'NotFound', 'nowhere')).resolves.toEqual({
+        await expect(
+            addResponseToRequests(root, 'w1', { name: 'NotFound', under: 'nowhere' }),
+        ).resolves.toEqual({
             paths: [],
             had: 0,
         });
