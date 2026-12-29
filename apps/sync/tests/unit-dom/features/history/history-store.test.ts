@@ -1,3 +1,4 @@
+import type { HistorySummary } from '@mandor/schema';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
@@ -12,6 +13,10 @@ import { selectHistoryFor } from '../../../../src/renderer/features/history/sele
 import { ID_A, ID_B, ID_C, summaryOf } from '../../support/history-fixture.js';
 
 const WS = 'demo';
+
+function ofPath(path: string): (summary: HistorySummary) => boolean {
+    return (summary) => summary.itemPath === path;
+}
 
 describe('the history of a workspace', () => {
     let store: HistoryStoreApi;
@@ -132,11 +137,13 @@ describe('the history of a workspace', () => {
     });
 
     it('narrows to one request and back to all of them', () => {
-        store.getState().setFilter(WS, 'orders/list');
-        expect(selectHistoryFor(WS)(store.getState()).filterItemPath).toBe('orders/list');
+        store
+            .getState()
+            .setNarrowing(WS, { query: '', show: 'orders/list' }, ofPath('orders/list'));
+        expect(selectHistoryFor(WS)(store.getState()).show).toBe('orders/list');
 
-        store.getState().setFilter(WS, null);
-        expect(selectHistoryFor(WS)(store.getState()).filterItemPath).toBeNull();
+        store.getState().setNarrowing(WS, { query: '', show: '*' }, () => true);
+        expect(selectHistoryFor(WS)(store.getState()).show).toBe('*');
     });
 
     /** The selector would have no option for it, and the list would be blank without a word. */
@@ -144,14 +151,14 @@ describe('the history of a workspace', () => {
         const other = summaryOf(ID_B, { itemPath: 'orders/pay' });
 
         store.getState().setSummaries(WS, [summaryOf(ID_A), other]);
-        store.getState().setFilter(WS, 'orders/pay');
+        store.getState().setNarrowing(WS, { query: '', show: 'orders/pay' }, ofPath('orders/pay'));
         store.getState().removeIds(WS, [ID_A]);
 
-        expect(selectHistoryFor(WS)(store.getState()).filterItemPath).toBe('orders/pay');
+        expect(selectHistoryFor(WS)(store.getState()).show).toBe('orders/pay');
 
         store.getState().removeIds(WS, [ID_B]);
 
-        expect(selectHistoryFor(WS)(store.getState()).filterItemPath).toBeNull();
+        expect(selectHistoryFor(WS)(store.getState()).show).toBe('*');
     });
 
     it('drops the picks a filter hides', () => {
@@ -160,11 +167,11 @@ describe('the history of a workspace', () => {
         store.getState().setSummaries(WS, [summaryOf(ID_A), other]);
         store.getState().toggleSelected(WS, ID_A);
         store.getState().toggleSelected(WS, ID_B);
-        store.getState().setFilter(WS, 'orders/pay');
+        store.getState().setNarrowing(WS, { query: '', show: 'orders/pay' }, ofPath('orders/pay'));
 
         expect(selectHistoryFor(WS)(store.getState()).selected).toEqual([ID_B]);
 
-        store.getState().setFilter(WS, null);
+        store.getState().setNarrowing(WS, { query: '', show: '*' }, () => true);
 
         expect(selectHistoryFor(WS)(store.getState()).selected).toEqual([ID_B]);
     });

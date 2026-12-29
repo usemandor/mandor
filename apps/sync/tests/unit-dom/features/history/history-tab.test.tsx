@@ -33,7 +33,7 @@ describe('the tab of the history', () => {
 
         draw();
 
-        expect(await screen.findByText('http://localhost/a')).toBeVisible();
+        expect(await screen.findByText('/a')).toBeVisible();
         expect(screen.getByText('No send picked')).toBeVisible();
     });
 

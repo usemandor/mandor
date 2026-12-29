@@ -3,6 +3,8 @@ import { scopeToOrigin } from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import {
+    EVERY_SEND,
+    FAILED_SENDS,
     initialHistorySlice,
     NO_HISTORY,
     type HistorySlice,
@@ -15,13 +17,21 @@ const MAX_SELECTED = 2;
 type HistoryActions = {
     append: (workspaceId: string, summary: HistorySummary, removed: readonly string[]) => void;
     clear: (workspaceId: string) => void;
+    clearSelected: (workspaceId: string) => void;
     removeIds: (workspaceId: string, ids: readonly string[]) => void;
     reset: () => void;
-    setFilter: (workspaceId: string, itemPath: string | null) => void;
+    /** Narrows the list; `keeps` says which sends the new narrowing still shows. */
+    setNarrowing: (
+        workspaceId: string,
+        narrowing: Narrowing,
+        keeps: (summary: HistorySummary) => boolean,
+    ) => void;
     setOpen: (workspaceId: string, id: string | null) => void;
     setSummaries: (workspaceId: string, summaries: HistorySummary[]) => void;
     toggleSelected: (workspaceId: string, id: string) => void;
 };
+
+type Narrowing = Pick<WorkspaceHistory, 'query' | 'show'>;
 
 export type HistoryStore = HistoryActions & HistorySlice;
 export type HistoryStoreApi = StoreApi<HistoryStore>;
@@ -43,18 +53,20 @@ function updated(
 }
 
 /** The picks a filter still shows: a hidden one would be deleted without being seen. */
-function shownPicks(history: WorkspaceHistory, filterItemPath: string | null): string[] {
-    if (filterItemPath === null) {
-        return history.selected;
-    }
-
-    const shown = new Set(
-        history.summaries
-            .filter((summary) => summary.itemPath === filterItemPath)
-            .map((summary) => summary.id),
-    );
+function shownPicks(
+    history: WorkspaceHistory,
+    keeps: (summary: HistorySummary) => boolean,
+): string[] {
+    const shown = new Set(history.summaries.filter(keeps).map((summary) => summary.id));
 
     return history.selected.filter((id) => shown.has(id));
+}
+
+/** A request with no send left is no longer a thing to show. */
+function shownStill(show: string, summaries: readonly HistorySummary[]): string {
+    const special = show === EVERY_SEND || show === FAILED_SENDS;
+
+    return special || summaries.some((summary) => summary.itemPath === show) ? show : EVERY_SEND;
 }
 
 /**
@@ -63,13 +75,12 @@ function shownPicks(history: WorkspaceHistory, filterItemPath: string | null): s
  */
 function narrowedTo(history: WorkspaceHistory, summaries: HistorySummary[]): WorkspaceHistory {
     const ids = new Set(summaries.map((summary) => summary.id));
-    const filtered = summaries.some((summary) => summary.itemPath === history.filterItemPath);
 
     return {
         ...history,
-        filterItemPath: filtered ? history.filterItemPath : null,
         openId: history.openId !== null && ids.has(history.openId) ? history.openId : null,
         selected: history.selected.filter((id) => ids.has(id)),
+        show: shownStill(history.show, summaries),
         summaries,
     };
 }
@@ -102,6 +113,9 @@ function actionsFor(set: HistoryStoreApi['setState']): HistoryActions {
         clear: (workspaceId) => {
             updated(set, workspaceId, (history) => narrowedTo(history, []));
         },
+        clearSelected: (workspaceId) => {
+            updated(set, workspaceId, (history) => ({ ...history, selected: [] }));
+        },
         removeIds: (workspaceId, ids) => {
             updated(set, workspaceId, (history) =>
                 narrowedTo(
@@ -113,11 +127,11 @@ function actionsFor(set: HistoryStoreApi['setState']): HistoryActions {
         reset: () => {
             set({ ...initialHistorySlice(), ...actions }, true);
         },
-        setFilter: (workspaceId, filterItemPath) => {
+        setNarrowing: (workspaceId, narrowing, keeps) => {
             updated(set, workspaceId, (history) => ({
                 ...history,
-                filterItemPath,
-                selected: shownPicks(history, filterItemPath),
+                ...narrowing,
+                selected: shownPicks(history, keeps),
             }));
         },
         setOpen: (workspaceId, openId) => {

@@ -1,8 +1,8 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { HistoryList } from '../../../../src/renderer/features/history/components/list/HistoryList.js';
-import { HistoryDayGroup } from '../../../../src/renderer/features/history/components/list/HistoryDayGroup.js';
+import { HistoryDayRow } from '../../../../src/renderer/features/history/components/row/HistoryDayRow.js';
 import { HistoryRow } from '../../../../src/renderer/features/history/components/row/HistoryRow.js';
 import { historyStore } from '../../../../src/renderer/features/history/history-store.js';
 import { selectHistoryFor } from '../../../../src/renderer/features/history/select-history-for.js';
@@ -24,12 +24,21 @@ function draw(): void {
     render(<HistoryList workspaceId={WS} />, { wrapper: AppProviders });
 }
 
+function row(path: string): HTMLElement {
+    return screen.getByRole('option', { name: path });
+}
+
+function history() {
+    return selectHistoryFor(WS)(historyStore.getState());
+}
+
 describe('the list of the history', () => {
     it('says nothing about being empty until the disk has answered', () => {
         draw();
 
         expect(screen.queryByText('Nothing sent yet')).toBeNull();
-        expect(screen.getByRole('heading', { level: 1, name: 'History' })).toBeVisible();
+        expect(screen.getByRole('region', { name: 'History' })).toBeVisible();
+        expect(screen.queryByRole('heading')).toBeNull();
     });
 
     it('says nothing was sent once the disk answered with no rows', () => {
@@ -63,9 +72,9 @@ describe('the list of the history', () => {
         expect(outcomes[1]).toHaveAttribute('data-fault', 'false');
     });
 
-    it('lists each send with its method, url, outcome and time', () => {
+    it('lists each send in one line: the path and its query, how it ended and when', () => {
         historyStore.getState().setSummaries(WS, [
-            summaryOf(ID_A, { url: 'http://localhost/a' }),
+            summaryOf(ID_A, { url: 'http://localhost/a?limit=2' }),
             summaryOf(ID_B, {
                 outcome: { code: 'request-timeout', kind: 'failure' },
                 url: 'http://localhost/b',
@@ -75,12 +84,28 @@ describe('the list of the history', () => {
         draw();
 
         expect(screen.getByRole('listbox', { name: 'Sends' })).toBeVisible();
-        expect(screen.getByText('http://localhost/a')).toBeVisible();
-        expect(screen.getByText('200')).toBeVisible();
-        expect(screen.getByText('request-timeout')).toBeVisible();
+        expect(row('/a?limit=2')).toHaveTextContent('200');
+        expect(row('/b')).toHaveTextContent('Error');
+        expect(screen.queryByText(/localhost|120 ms|40 B/u)).toBeNull();
     });
 
-    it('marks a GraphQL send with the glyph of GraphQL and names its operation beside the url', () => {
+    it('says the host, the time and the weight in the tooltip of the path', async () => {
+        historyStore
+            .getState()
+            .setSummaries(WS, [summaryOf(ID_A, { url: 'https://api.example.com/orders' })]);
+        draw();
+
+        fireEvent.pointerEnter(screen.getByText('/orders'));
+        fireEvent.focus(screen.getByText('/orders'));
+
+        const tooltip = await screen.findByRole('tooltip');
+
+        expect(tooltip).toHaveTextContent('api.example.com');
+        expect(tooltip).toHaveTextContent('120 ms');
+        expect(tooltip).toHaveTextContent('40 B');
+    });
+
+    it('marks a GraphQL send with the glyph of GraphQL and names its operation beside it', () => {
         historyStore.getState().setSummaries(WS, [
             summaryOf(ID_A, {
                 graphql: { operationName: 'Hero' },
@@ -100,55 +125,80 @@ describe('the list of the history', () => {
         expect(document.querySelectorAll('[data-part="history-operation"]')).toHaveLength(1);
     });
 
-    it('groups the sends by the day they left, one group each', () => {
+    it('heads each day the sends left in', () => {
         historyStore
             .getState()
             .setSummaries(WS, [
-                summaryOf(ID_A, { sentAt: '2026-09-02T12:00:00.000Z' }),
-                summaryOf(ID_B, { sentAt: '2026-09-01T12:00:00.000Z' }),
+                summaryOf(ID_A, { sentAt: '2025-09-02T12:00:00.000Z' }),
+                summaryOf(ID_B, { sentAt: '2025-09-01T12:00:00.000Z' }),
             ]);
 
         draw();
 
-        expect(screen.getAllByRole('group')).toHaveLength(2);
+        expect(screen.getByText('September 2, 2025')).toBeVisible();
+        expect(screen.getByText('September 1, 2025')).toBeVisible();
+        expect(screen.getAllByRole('option')).toHaveLength(2);
     });
 
-    it('narrows to one request when the filter says so', () => {
+    it('draws only the lines in view of five thousand sends', () => {
+        const summaries = Array.from({ length: 5000 }, (_, index) =>
+            summaryOf(`00000000-0000-4000-8000-${String(index).padStart(12, '0')}`),
+        );
+
+        historyStore.getState().setSummaries(WS, summaries);
+        draw();
+
+        expect(screen.getAllByRole('option').length).toBeLessThan(40);
+    });
+
+    it('shows what the filter keeps, and says so when that is nothing', () => {
         historyStore
             .getState()
             .setSummaries(WS, [
                 summaryOf(ID_A, { itemPath: 'orders/list', url: 'http://localhost/orders' }),
                 summaryOf(ID_B, { itemPath: 'users/me', url: 'http://localhost/users' }),
             ]);
-        historyStore.getState().setFilter(WS, 'users/me');
-
+        historyStore.getState().setNarrowing(WS, { query: 'users', show: '*' }, () => true);
         draw();
 
-        expect(screen.queryByText('http://localhost/orders')).toBeNull();
-        expect(screen.getByText('http://localhost/users')).toBeVisible();
+        expect(screen.queryByRole('option', { name: '/orders' })).toBeNull();
+        expect(row('/users')).toBeVisible();
+
+        act(() => {
+            historyStore.getState().setNarrowing(WS, { query: 'nothing', show: '*' }, () => true);
+        });
+
+        expect(screen.getByText('No send matches the filter')).toBeVisible();
+    });
+
+    it('lets go of the picks with Escape', () => {
+        historyStore.getState().setSummaries(WS, [summaryOf(ID_A)]);
+        historyStore.getState().toggleSelected(WS, ID_A);
+        draw();
+
+        fireEvent.keyDown(row('/orders'), { key: 'Escape' });
+
+        expect(history().selected).toEqual([]);
     });
 });
 
 describe('one row of the history', () => {
     function drawRows(): void {
-        const summaries = [
-            summaryOf(ID_A, { url: 'http://localhost/a' }),
-            summaryOf(ID_B, { url: 'http://localhost/b' }),
-            summaryOf(ID_C, { url: 'http://localhost/c' }),
-        ];
-
-        historyStore.getState().setSummaries(WS, summaries);
-        render(<HistoryDayGroup summaries={summaries} workspaceId={WS} />, {
-            wrapper: AppProviders,
-        });
+        historyStore
+            .getState()
+            .setSummaries(WS, [
+                summaryOf(ID_A, { url: 'http://localhost/a' }),
+                summaryOf(ID_B, { url: 'http://localhost/b' }),
+            ]);
+        draw();
     }
 
     it('opens the send in the detail when the row is taken', () => {
         drawRows();
 
-        fireEvent.click(screen.getByText('http://localhost/b'));
+        fireEvent.click(screen.getByText('/b'));
 
-        expect(selectHistoryFor(WS)(historyStore.getState()).openId).toBe(ID_B);
+        expect(history().openId).toBe(ID_B);
     });
 
     it('picks the send to compare or delete from its box, without opening it', () => {
@@ -158,31 +208,35 @@ describe('one row of the history', () => {
             screen.getByRole('checkbox', { name: 'Pick GET http://localhost/a to compare' }),
         );
 
-        const history = selectHistoryFor(WS)(historyStore.getState());
-
-        expect(history.selected).toEqual([ID_A]);
-        expect(history.openId).toBeNull();
+        expect(history().selected).toEqual([ID_A]);
+        expect(history().openId).toBeNull();
     });
 
     /** The box is no tab stop, so the keyboard reaches it through the row: Enter opens, space picks. */
     it('picks the send with space and opens it with Enter, from the row', () => {
         drawRows();
 
-        const row = screen.getByRole('option', { name: 'http://localhost/b' });
+        fireEvent.keyDown(row('/b'), { key: ' ' });
 
-        fireEvent.keyDown(row, { key: ' ' });
+        expect(history().selected).toEqual([ID_B]);
+        expect(history().openId).toBeNull();
 
-        expect(selectHistoryFor(WS)(historyStore.getState()).selected).toEqual([ID_B]);
-        expect(selectHistoryFor(WS)(historyStore.getState()).openId).toBeNull();
+        fireEvent.keyDown(row('/b'), { key: 'Enter' });
 
-        fireEvent.keyDown(row, { key: 'Enter' });
+        expect(history().openId).toBe(ID_B);
+        expect(history().selected).toEqual([ID_B]);
 
-        expect(selectHistoryFor(WS)(historyStore.getState()).openId).toBe(ID_B);
-        expect(selectHistoryFor(WS)(historyStore.getState()).selected).toEqual([ID_B]);
+        fireEvent.keyDown(row('/b'), { key: ' ' });
 
-        fireEvent.keyDown(row, { key: ' ' });
+        expect(history().selected).toEqual([]);
+    });
 
-        expect(selectHistoryFor(WS)(historyStore.getState()).selected).toEqual([]);
+    it('keeps the verb in every row while something is picked', () => {
+        drawRows();
+
+        fireEvent.keyDown(row('/a'), { key: ' ' });
+
+        expect(screen.getAllByText('GET')).toHaveLength(2);
     });
 
     it('leaves the box out of the tab order, because the row is the stop', () => {
@@ -191,10 +245,7 @@ describe('one row of the history', () => {
         expect(
             screen.getByRole('checkbox', { name: 'Pick GET http://localhost/a to compare' }),
         ).toHaveAttribute('tabindex', '-1');
-        expect(screen.getByRole('option', { name: 'http://localhost/a' })).toHaveAttribute(
-            'tabindex',
-            '0',
-        );
+        expect(row('/a')).toHaveAttribute('tabindex', '0');
     });
 
     it('names the box by the request it picks', () => {
@@ -205,5 +256,22 @@ describe('one row of the history', () => {
         expect(
             screen.getByRole('checkbox', { name: 'Pick GET http://localhost/orders to compare' }),
         ).toBeVisible();
+    });
+});
+
+describe('the name of a day', () => {
+    it('says today and yesterday before the date', () => {
+        render(
+            <>
+                <HistoryDayRow day="October 2" near="today" />
+                <HistoryDayRow day="October 1" near="yesterday" />
+                <HistoryDayRow day="September 30" near={null} />
+            </>,
+            { wrapper: AppProviders },
+        );
+
+        expect(screen.getByText('Today, October 2')).toBeVisible();
+        expect(screen.getByText('Yesterday, October 1')).toBeVisible();
+        expect(screen.getByText('September 30')).toBeVisible();
     });
 });

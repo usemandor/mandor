@@ -8,6 +8,8 @@ type RowLabelProps = {
     children: string;
     /** Row state tinted at the source: an unsupported import row reads red here, not on a box. */
     className?: string | undefined;
+    /** What the tooltip says in place of the name, for a row whose list keeps facts out of sight. */
+    tip?: string | undefined;
 };
 
 /**
@@ -22,7 +24,7 @@ type RowLabelProps = {
  * Inside a row it also carries the id the row points at, which is how the row ends up named by
  * what it shows. Outside one there is no id to take, and it is only a name that fits.
  */
-export function RowLabel({ children, className }: RowLabelProps) {
+export function RowLabel({ children, className, tip }: RowLabelProps) {
     const id = useRowNameId();
     const [visited, setVisited] = useState(false);
 
@@ -35,19 +37,26 @@ export function RowLabel({ children, className }: RowLabelProps) {
                 setVisited(true);
             }}
         >
-            <WholeName visited={visited}>{children}</WholeName>
+            <WholeName tip={tip} visited={visited}>
+                {children}
+            </WholeName>
         </span>
     );
 }
 
-/** The name, which says itself whole while the pointer is on it and the row cuts it. */
-function WholeName({ children, visited }: { children: string; visited: boolean }) {
+type WholeNameProps = Pick<RowLabelProps, 'children' | 'tip'> & { visited: boolean };
+
+/**
+ * The name, which says itself whole while the pointer is on it and the row cuts it; with a tip,
+ * it says the tip, cut or not.
+ */
+function WholeName({ children, tip, visited }: WholeNameProps) {
     if (!visited) {
         return children;
     }
 
     return (
-        <Tooltip content={children} whenCut>
+        <Tooltip content={tip ?? children} whenCut={tip === undefined}>
             <span className="block truncate">{children}</span>
         </Tooltip>
     );
