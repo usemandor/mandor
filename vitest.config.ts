@@ -197,7 +197,6 @@ function shareModules(project: Project, tests: string[]): Project[] {
                 exclude: [...configDefaults.exclude, ...alone],
                 env: { ...project.test.env, MANDOR_SHARED_MODULES: 'true' },
                 isolate: false,
-                pool: 'threads',
             },
         },
         {
@@ -207,7 +206,6 @@ function shareModules(project: Project, tests: string[]): Project[] {
                 name: `${project.test.name}-isolated`,
                 include: alone,
                 isolate: true,
-                pool: 'threads',
             },
         },
     ];
@@ -251,6 +249,10 @@ export default defineConfig({
                         test: {
                             name,
                             environment: 'node',
+                            // A process for each worker. Git is spawned by forking the process
+                            // that asks, which costs as much as that process is large, and the
+                            // threads of a run are all one.
+                            pool: 'forks',
                             ...BUDGET,
                             ...STRICT,
                             setupFiles: [
@@ -271,6 +273,7 @@ export default defineConfig({
                     test: {
                         name: 'dom',
                         environment: 'jsdom',
+                        pool: 'threads',
                         ...BUDGET,
                         ...STRICT,
                         globals: true,
