@@ -5,6 +5,7 @@ import { childrenInOrder } from './children-in-order.js';
 import type { WorkspaceData, WorkspaceFolderNode } from './workspace-data.js';
 import { type BesideKind, workspaceDataInScope } from './workspace-data-in-scope.js';
 import { withReachedModels } from './workspace-models.js';
+import { withReachedResponses } from './workspace-responses.js';
 import {
     collectionId,
     connectionId,
@@ -90,7 +91,8 @@ function leavesOf({ docs, connections, environments, collections }: WorkspaceDat
  * handed out, and to what the scope covers: a collection export writes of the workspace only what
  * the format takes beside a collection, whatever the request names. What is not a leaf is not
  * asked: a folder with nothing marked under it is gone, and one that stays keeps what it declares.
- * A workspace that comes whole takes every model; part of it, or of one, the ones it calls.
+ * A workspace that comes whole takes every model and shared response; part of it, or of one, the
+ * ones it calls.
  */
 export function selectWorkspaceData(
     data: WorkspaceData,
@@ -117,5 +119,5 @@ export function selectWorkspaceData(
     };
     const whole = scope === 'workspace' && leavesOf(selected) === leavesOf(reached);
 
-    return whole ? selected : withReachedModels(selected);
+    return whole ? selected : withReachedModels(withReachedResponses(selected));
 }

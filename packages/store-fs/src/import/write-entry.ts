@@ -11,7 +11,7 @@ import { holderOf } from '../collection/collection-level.js';
 import { removeCollectionNode } from '../collection/remove-collection-node.js';
 import { writeItem } from '../collection/write-item.js';
 import { deleteConnection } from '../connection/delete-connection.js';
-import { deleteModel } from '../named-model/delete-model.js';
+import { deleteComponent } from '../named-model/delete-component.js';
 import { RootItemError } from '../collection/root-item-error.js';
 import { deleteSavedGraphqlSchema } from '../saved-graphql-schema/delete-saved-graphql-schema.js';
 import { writeImportedWorkspace } from '../workspace/write-imported-workspace.js';
@@ -21,6 +21,7 @@ import { writeDocEntry } from './write-doc-entry.js';
 import { writeEnvironmentEntry } from './write-environment-entry.js';
 import { writeFolderEntry } from './write-folder-entry.js';
 import { writeModelEntry } from './write-model-entry.js';
+import { writeResponseEntry } from './write-response-entry.js';
 import { writeGraphqlSchemaEntry } from './write-graphql-schema-entry.js';
 import { writeWorkspaceEntry } from './write-workspace-entry.js';
 import { writeGlobalsEntry } from './write-globals-entry.js';
@@ -137,6 +138,7 @@ const WRITERS: Record<ResourcePlace, EntryWriter> = {
     'graphql-schema': writeGraphqlSchemaEntry,
     item: writeItemOf,
     model: (root, ws, entry, { trees }) => writeModelEntry(root, ws, entry, trees),
+    response: (root, ws, entry, { trees }) => writeResponseEntry(root, ws, entry, trees),
     workspace: writeWorkspaceEntry,
 };
 
@@ -153,6 +155,7 @@ const REMOVERS: Record<
     globals: neverRemoved,
     'graphql-schema': deleteSavedGraphqlSchema,
     item: removeCollectionNode,
-    model: deleteModel,
+    model: (root, ws, name) => deleteComponent(root, ws, { kind: 'model', name }),
+    response: (root, ws, name) => deleteComponent(root, ws, { kind: 'response', name }),
     workspace: emptyImportedWorkspace,
 };

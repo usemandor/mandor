@@ -8,9 +8,9 @@ import {
     modelWriteRequestSchema,
 } from '@mandor/ipc';
 import {
+    componentRepoPath,
     inRepoTurn,
     type ModelChanges,
-    modelRepoPath,
     modelTextWith,
     writeModel,
 } from '@mandor/store-fs';
@@ -40,7 +40,7 @@ const writeModelHandler = rootedHandler(
         await guardedWrite({
             root,
             // Asked in the turn: the model may be moved while the typing waits for it.
-            path: () => modelRepoPath(root, workspaceId, name),
+            path: () => componentRepoPath(root, workspaceId, { kind: 'model', name }),
             change: () => Promise.resolve({ kind: 'update-model', name }),
             oursFrom: (base) => modelTextWith(base ?? '', changes),
             write: () => writeModel(root, workspaceId, name, changes),
@@ -61,7 +61,7 @@ function revertModel(
 ): Promise<ModelRead> {
     return trackWrite(
         inRepoTurn(root, async () => {
-            const path = modelRepoPath(root, workspaceId, name);
+            const path = componentRepoPath(root, workspaceId, { kind: 'model', name });
 
             await commitOwed(root, [path]);
             cancelCommit(root, path);

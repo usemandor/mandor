@@ -15,7 +15,7 @@ describe('the warning of the models that do not exist', () => {
     it('names one alone', () => {
         render(<ExportMissingModels missing={missing('Zeta')} />, { wrapper: AppProviders });
 
-        expect(byPart('export-missing-models')).toHaveTextContent('The model Zeta does not exist');
+        expect(byPart('export-missing')).toHaveTextContent('The model Zeta does not exist');
     });
 
     it('names three in one sentence and counts the rest', () => {
@@ -23,7 +23,17 @@ describe('the warning of the models that do not exist', () => {
             wrapper: AppProviders,
         });
 
-        expect(byPart('export-missing-models')).toHaveTextContent('Zeta, Yota, Xi, and 2 more.');
+        expect(byPart('export-missing')).toHaveTextContent('Zeta, Yota, Xi, and 2 more.');
+    });
+
+    it('names the responses that do not exist, where there is no example', () => {
+        render(<ExportMissingModels missing={missing('NotFound')} of="responses" />, {
+            wrapper: AppProviders,
+        });
+
+        expect(byPart('export-missing')).toHaveTextContent(
+            'The response NotFound does not exist; where it is used there is no example.',
+        );
     });
 
     it('says nothing when every model is there', () => {
@@ -31,6 +41,6 @@ describe('the warning of the models that do not exist', () => {
             wrapper: AppProviders,
         });
 
-        expect(allByPart('export-missing-models')).toEqual([]);
+        expect(allByPart('export-missing')).toEqual([]);
     });
 });

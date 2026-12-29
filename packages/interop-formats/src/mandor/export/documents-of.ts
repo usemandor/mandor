@@ -3,12 +3,14 @@ import {
     type WorkspaceData,
     type WorkspaceFolderNode,
     type WorkspaceModel,
+    type WorkspaceResponse,
     wholeFile,
     withoutFiles,
 } from '@mandor/interop-core';
 import {
     BUNDLE_FORMAT,
     ownScriptsOrNothing,
+    withResponseRefs,
     type CollectionItem,
     type Connection,
     type Environment,
@@ -59,7 +61,8 @@ function graphqlSchemaOf(schema: SavedGraphqlSchema): Document {
 }
 
 function itemOf(item: CollectionItem): Document {
-    const body = withoutFiles(item.body);
+    // A shared response leaves once, beside the models: the request says its name.
+    const body = withoutFiles(withResponseRefs(item).body);
 
     return { kind: item.kind, name: item.name, ...present({ tags: item.tags }), body };
 }
@@ -69,9 +72,18 @@ function modelOf({ name, description, schema, folder }: WorkspaceModel): Documen
     return { name, ...present({ description }), schema, ...present({ folder }) };
 }
 
+/** A shared response leaves as a model does: the import that wrote it stays behind. */
+function responseOf(response: WorkspaceResponse): Document {
+    const { name, folder, ...content } = response;
+
+    delete content.origin;
+
+    return { name, ...content, ...present({ folder }) };
+}
+
 /** A collection or a folder: what it declares of itself, then what hangs from it. */
 function levelOf(level: WorkspaceFolderNode): Document {
-    const { description, variables, auth, headers, scripts, responses } = level.settings;
+    const { description, variables, auth, headers, scripts } = level.settings;
 
     return {
         name: level.name,
@@ -81,7 +93,6 @@ function levelOf(level: WorkspaceFolderNode): Document {
             auth,
             headers,
             scripts: ownScriptsOrNothing(scripts),
-            responses,
             folders: level.folders.map(levelOf),
             items: level.items.map(itemOf),
             sequence: level.sequence,
@@ -110,6 +121,7 @@ function bundleOf(data: WorkspaceData, app: WorkspaceKind): Document {
         // GraphQL schemas when it keeps none.
         ...present({
             models: data.models?.map(modelOf),
+            responses: data.responses?.map(responseOf),
             connections: data.connections.map(connectionOf),
             globals: data.globals.map(variableOf),
             graphqlSchemas: data.graphqlSchemas?.map(graphqlSchemaOf),

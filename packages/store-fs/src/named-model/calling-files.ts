@@ -33,11 +33,15 @@ function isYaml(fileName: string): boolean {
     return fileName.endsWith('.yaml');
 }
 
-/** The yaml files that may hold a schema, by their path from the repo, in one stable order. */
-async function schemaFiles(root: string, workspaceId: string): Promise<string[]> {
+/** The yaml files of those folders of a workspace, by their path from the repo, in one order. */
+export async function yamlFilesOf(
+    root: string,
+    workspaceId: string,
+    folders: readonly string[],
+): Promise<string[]> {
     const top = workspaceDir(root, workspaceId);
     const found = await Promise.all(
-        HOLDING_FOLDERS.map(async (folder) => {
+        folders.map(async (folder) => {
             const below = await treeFilePaths(join(top, folder), isYaml);
 
             return below.map((path) => `workspaces/${workspaceId}/${childPath(folder, path)}`);
@@ -48,10 +52,10 @@ async function schemaFiles(root: string, workspaceId: string): Promise<string[]>
 }
 
 /** A file that writes a `$ref`, as it is read. */
-type Referring = { file: string; text: string; document: Document; value: unknown };
+export type Referring = { file: string; text: string; document: Document; value: unknown };
 
 /** A file nobody can read, or with no `$ref` written in it, is nobody's caller. */
-async function referringFile(root: string, path: string): Promise<Referring | undefined> {
+export async function referringFile(root: string, path: string): Promise<Referring | undefined> {
     const file = join(root, path);
     const text = await readTextOrNull(file);
 
@@ -92,7 +96,7 @@ export async function callingFiles(
     workspaceId: string,
     names: readonly string[],
 ): Promise<CallingFile[]> {
-    const files = await schemaFiles(root, workspaceId);
+    const files = await yamlFilesOf(root, workspaceId, HOLDING_FOLDERS);
     const found = await inGroups(files, (path) => callingFile(root, path, names));
 
     return found.flat();
@@ -103,7 +107,7 @@ export type WrittenSchema = { path: string; at: string; text: string };
 
 /** Every schema of a workspace that writes a `$ref`, whatever it calls. */
 export async function writtenRefs(root: string, workspaceId: string): Promise<WrittenSchema[]> {
-    const files = await schemaFiles(root, workspaceId);
+    const files = await yamlFilesOf(root, workspaceId, HOLDING_FOLDERS);
     const found = await inGroups(files, async (path) => {
         const read = await referringFile(root, path);
         const texts = read === undefined ? [] : schemaTextsOf(read.document);
@@ -127,7 +131,7 @@ export async function callerPaths(
     workspaceId: string,
     names: readonly string[],
 ): Promise<ReadonlyMap<string, readonly string[]>> {
-    const files = await schemaFiles(root, workspaceId);
+    const files = await yamlFilesOf(root, workspaceId, HOLDING_FOLDERS);
     const found = await inGroups(files, async (path) => {
         const read = await referringFile(root, path);
 

@@ -22,7 +22,7 @@ const NOTES: TreeKind = {
             throw new Error(`not a note: ${name}`);
         }
     },
-    claimed: (name) => name.toLowerCase(),
+    claimed: ({ name }) => name.toLowerCase(),
     leaf: (_file, path, fileName): TreeLeaf => ({
         kind: 'note',
         path,

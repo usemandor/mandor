@@ -113,7 +113,7 @@ export function registerFolderTools(server: McpServer, context: McpContext): voi
         {
             title: 'Delete an empty folder',
             description:
-                'Deletes a collection or folder, of items, docs or models, that holds nothing. One that still holds anything is refused: delete what it holds first, with delete_items, delete_doc or delete_model.',
+                'Deletes a collection or folder, of items, docs or models, that holds nothing. One that still holds anything is refused: delete what it holds first, with delete_items, delete_doc, delete_model or delete_response.',
             inputSchema: toolArguments({ id: ID }),
             annotations: TOOL_HINTS.remove,
         },

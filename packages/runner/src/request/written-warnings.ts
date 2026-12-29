@@ -12,12 +12,14 @@ import {
 import { calledModels } from '../named-model/called-models.js';
 import { type ContractDifferences, uncheckedOf } from './contract-differences.js';
 import { exampleMismatch, judgeable } from './example-mismatch.js';
+import { type MissingResponse, missingResponses } from './missing-responses.js';
 import { type QueryError, type WrittenPlace, writtenQueryErrors } from './written-query.js';
 
 /**
  * What a write says of what it wrote: the schemas that are none, the models they call that are
  * not there or cannot judge them, the patterns no value will be checked against, the examples that
- * do not meet their schema and the query its saved schema refuses. Each schema answers only for
+ * do not meet their schema, the shared responses that are not there and the query its saved schema
+ * refuses. Each schema answers only for
  * what it writes itself. Nothing is refused: what was sent is saved as it came.
  */
 export type WrittenWarnings = {
@@ -28,6 +30,7 @@ export type WrittenWarnings = {
     /** The models that are there and nothing was judged by. */
     uncheckedModels?: { at: string; name: string; reason: string }[];
     exampleMismatches?: ({ example: string } & ContractDifferences)[];
+    missingResponses?: MissingResponse[];
     queryErrors?: QueryError[];
 };
 
@@ -37,7 +40,7 @@ export type SchemaWarnings = Pick<
     'schemaErrors' | 'uncheckedPatterns' | 'missingModels' | 'uncheckedModels'
 >;
 
-/** An item, or what a collection or folder writes, as written: its kind says what each field holds. */
+/** An item as written: its kind says what each field holds. */
 export type WrittenBody = { kind: string; body: Record<string, unknown> };
 
 /** The kind is the one the item reads as: an old file kept a request of GraphQL as one of HTTP. */
@@ -47,18 +50,11 @@ function readAs({ kind, body }: WrittenBody): WrittenBody {
 
 type Example = { name?: unknown; schema?: unknown; body?: unknown };
 
-/** The keys that hold examples: a request's own, and the responses of a collection or folder. */
-const EXAMPLE_KEYS = ['examples', 'responses'];
-
-function examplesOf(body: Record<string, unknown>): { at: string; example: Example }[] {
-    return EXAMPLE_KEYS.flatMap((key) => {
-        const list = body[key];
-
-        return (Array.isArray(list) ? (list as Example[]) : []).map((example) => ({
-            at: `/${key}/${String(example.name)}`,
-            example,
-        }));
-    });
+function examplesOf({ examples }: Record<string, unknown>): { at: string; example: Example }[] {
+    return (Array.isArray(examples) ? (examples as Example[]) : []).map((example) => ({
+        at: `/examples/${String(example.name)}`,
+        example,
+    }));
 }
 
 /** The shape of the payload of a message; of a request of GraphQL the key is an id, no schema. */
@@ -176,6 +172,7 @@ export async function writtenWarnings(
     return told({
         ...schemaWarningsOf(written, models),
         exampleMismatches: mismatches.flat(),
+        missingResponses: await missingResponses(item.body, place),
         queryErrors: await writtenQueryErrors(item.body, place),
     });
 }

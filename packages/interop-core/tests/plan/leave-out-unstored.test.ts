@@ -117,17 +117,6 @@ describe('leaveOutUnstored', () => {
             ]);
         });
 
-        it('says so when the responses of a level are left out', () => {
-            const responses = [{ name: 'a', status: '401', contentType: '', body: '' }];
-
-            expect(level('folder', { responses })?.resource?.degradations).toEqual([
-                degradation('folderKeepsNoResponses'),
-            ]);
-            expect(level('collection', { name: 'Uno', responses })?.resource?.degradations).toEqual(
-                [degradation('collectionKeepsNoResponses')],
-            );
-        });
-
         it('hashes a folder by what is written, as if the document never said the rest', () => {
             const entry = level('folder', { description: 'd', auth: AUTH });
 

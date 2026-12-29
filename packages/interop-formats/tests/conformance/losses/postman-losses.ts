@@ -1,5 +1,4 @@
 import { headerCame } from '../support/change-tests.js';
-import { HANDED_DOWN_BESIDE_OWN, HANDED_DOWN_ROWS } from '../support/handed-down-rows.js';
 import { at, row, type Answer, type LossRow } from '../support/loss-path.js';
 
 const REQUEST = 'collections[].…items[].body';
@@ -23,8 +22,6 @@ const TABLES = ['query', 'headers', 'pathParams', 'body.fields'] as const;
 export const POSTMAN_LOSSES: readonly LossRow[] = [
     // A document has no place for a model: its models leave with the schemas.
     row('models', { note: 'schemasDropped' }),
-    ...HANDED_DOWN_ROWS,
-    HANDED_DOWN_BESIDE_OWN,
     ...TABLES.flatMap((table) => [
         ...ofRequest(`${table}[].meta`, { note: 'lineDetailsDropped' }),
         ...ofRequest(`${table}[].required`, { note: 'lineDetailsDropped' }),
@@ -45,7 +42,6 @@ export const POSTMAN_LOSSES: readonly LossRow[] = [
     row(`${REQUEST}.bodySchema`, { note: 'schemasDropped' }),
     row(`${REQUEST}.examples[].schema`, { note: 'schemasDropped' }),
     row(`${REQUEST}.examples[].description`, { note: 'exampleDetailsDropped' }),
-    row(`${REQUEST}.notInheritedResponses`, { note: 'exampleDetailsDropped' }),
     row(`${REQUEST}.examples[].headers[].description`, { note: 'exampleDetailsDropped' }),
     row(`${REQUEST}.examples[].headers[].schema`, { note: 'exampleDetailsDropped' }),
     row(`${REQUEST}.examples[].responseDescription`, { note: 'exampleDetailsDropped' }),

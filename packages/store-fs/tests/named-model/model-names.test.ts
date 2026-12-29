@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { isModelNameTaken } from '../../src/named-model/model-names.js';
+import { isFileTaken } from '../../src/named-model/model-names.js';
 import { modelsSpace } from '../../src/named-model/models-space.js';
 import { modelsWorkspace } from './models-workspace.js';
 
@@ -16,7 +16,7 @@ describe('the name of a model', () => {
 
         const space = modelsSpace(workspace.root, 'w1');
 
-        await expect(isModelNameTaken(space, 'ORDER')).resolves.toBe(true);
-        await expect(isModelNameTaken(space, 'Line')).resolves.toBe(false);
+        await expect(isFileTaken(space, 'ORDER.model.yaml')).resolves.toBe(true);
+        await expect(isFileTaken(space, 'Line.model.yaml')).resolves.toBe(false);
     });
 });

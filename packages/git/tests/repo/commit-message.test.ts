@@ -102,6 +102,9 @@ describe('naming a commit after a change to what a workspace holds', () => {
             'move model Order to Ventas',
         );
         expect(commitMessage({ kind: 'delete-model', name })).toBe('delete model Order');
+        expect(commitMessage({ kind: 'move-response', name, to: 'Ventas' })).toBe(
+            'move response Order to Ventas',
+        );
     });
 
     it('names GraphQL schema changes', () => {

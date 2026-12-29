@@ -6,10 +6,7 @@ import { z } from 'zod';
 import { APP_OF_KIND } from '../repos/app-names.js';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { assertStillRead } from './as-read.js';
-import { GROUP_OF_RESPONSES, newExamples } from './example-change.js';
-import type { ExampleSent } from './example-inputs.js';
 import { UPDATE_FOLDER_INPUT } from './folder-inputs.js';
-import { responseWarnings } from './folder-warnings.js';
 import { heldSettings } from './held-settings.js';
 import { toolArguments } from './input-schema.js';
 import type { McpContext } from './mcp-context.js';
@@ -24,7 +21,7 @@ import { type Committed, writtenInRepo } from './written-in-repo.js';
 const FOLDER_READ = folderSettingsSchema.omit({ order: true, importOrigin: true });
 
 /** What only Request sends from a collection: a folder of Realtime holds no requests. */
-const REQUEST_ONLY = ['auth', 'headers', 'scripts', 'responses'] as const;
+const REQUEST_ONLY = ['auth', 'headers', 'scripts'] as const;
 
 const FOLDER_INPUT = toolArguments({
     id: z.string().describe('The id list_items gives.'),
@@ -60,17 +57,9 @@ function assertSettingsOfApp(found: FoundWorkspace, patch: object): void {
     }
 }
 
-/** A patch with its responses made as the examples of a request are; the rest as sent. */
-function withResponses(patch: Record<string, unknown>): Record<string, unknown> {
-    const sent = patch['responses'] as readonly ExampleSent[] | null | undefined;
-
-    return sent ? { ...patch, responses: newExamples(sent, GROUP_OF_RESPONSES) } : patch;
-}
-
 /** The keys a patch writes, each empty one as `undefined`, which takes it out of the file. */
 function writtenKeys(patch: Record<string, unknown>): Partial<FolderSettings> {
-    const made = withResponses(patch) as Parameters<typeof absentWhenEmpty>[0];
-    const keys = absentWhenEmpty(made);
+    const keys = absentWhenEmpty(patch as Parameters<typeof absentWhenEmpty>[0]);
 
     return keys.scripts === undefined
         ? keys
@@ -102,8 +91,6 @@ async function folderUpdated(
     const { repo, workspace } = place.found;
     const renamedOnly = Object.keys(patch).join() === 'name';
 
-    let responses: FolderSettings['responses'];
-
     assertSettingsOfApp(place.found, patch);
 
     const written = await writtenInRepo({
@@ -126,13 +113,12 @@ async function folderUpdated(
             );
 
             await writeFolderSettings(repo.root, workspace.id, place.path, keys);
-            responses = keys.responses;
 
             return { id: place.id, hash: (await heldSettings(place)).hash, name };
         },
     });
 
-    return { ...written, ...(await responseWarnings(place.found, responses)) };
+    return written;
 }
 
 /** The tools that read and write what a collection or folder says about itself. */
@@ -142,7 +128,7 @@ export function registerFolderSettingsTools(server: McpServer, context: McpConte
         {
             title: 'Read a collection or folder',
             description:
-                'Its name, description, variables, auth, headers, scripts and the responses every request below it may get, with the hash update_folder and save_example ask for.',
+                'Its name, description, variables, auth, headers and scripts, with the hash update_folder asks for.',
             inputSchema: FOLDER_INPUT,
             annotations: TOOL_HINTS.read,
         },
@@ -153,7 +139,7 @@ export function registerFolderSettingsTools(server: McpServer, context: McpConte
         {
             title: 'Update a collection or folder',
             description:
-                'Changes only the fields sent: name, description (its documentation, in markdown), variables, auth, headers, scripts, responses. A collection is a folder here.',
+                'Changes only the fields sent: name, description (its documentation, in markdown), variables, auth, headers, scripts. A collection is a folder here.',
             inputSchema: UPDATE_FOLDER_INPUT,
             annotations: TOOL_HINTS.write,
         },

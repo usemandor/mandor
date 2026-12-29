@@ -1,7 +1,6 @@
 import {
     childPath,
     type CollectionItem,
-    effectiveItemKind,
     itemParentOf,
     newId,
     parseCollectionItem,
@@ -21,10 +20,11 @@ import type { z } from 'zod';
 import type { AppName } from '../repos/app-names.js';
 import { withoutAgentFiles } from './agent-files.js';
 import { asRead } from './as-read.js';
+import { assertKind } from './assert-item-kind.js';
 import { withBlocksLaidOut, withPayloadLaidOut } from './body-layout.js';
 import { newExamples } from './example-change.js';
 import { withSchemasLaidOut } from './schema-layout.js';
-import { withSimilarModels } from './similar-models.js';
+import { withSimilarNames } from './similar-names.js';
 import type { ExampleSent } from './example-inputs.js';
 import type { McpContext } from './mcp-context.js';
 import { assertGroup, findNode, nodeIdOf } from './node-place.js';
@@ -47,7 +47,7 @@ async function toldOf(written: Parameters<typeof writtenNames>[0]) {
 
     const warnings = await writtenWarnings(written.item, written);
 
-    return { ...names, ...(await withSimilarModels(warnings, written)) };
+    return { ...names, ...(await withSimilarNames(warnings, written)) };
 }
 
 /** Where a new item goes and what it is, already checked: nothing is written for a bad one. */
@@ -101,7 +101,11 @@ export type ItemUpdate = {
     id: string;
     expectedHash: string;
     change: (item: CollectionItem) => CollectionItem;
+    beside?: Beside;
 };
+
+/** What a write of an item makes besides the item, committed with it. */
+export type Beside = { paths: readonly string[]; write: () => Promise<void> };
 
 /**
  * Edits an item that still says what the agent read, inside its own file, in one commit. A file
@@ -117,7 +121,10 @@ export async function updateItem(context: McpContext, update: ItemUpdate): Promi
     const written = await writtenInRepo({
         repo,
         ended: context.ended,
-        paths: nodePlaces(repo.root, workspace.id, place.path),
+        paths: [
+            ...nodePlaces(repo.root, workspace.id, place.path),
+            ...(update.beside?.paths ?? []),
+        ],
         change: ({ name }) => ({ kind: 'update-item', name }),
         work: async () => {
             const edited = await asRead(update.id, () =>
@@ -128,6 +135,7 @@ export async function updateItem(context: McpContext, update: ItemUpdate): Promi
             );
 
             kept = edited.value;
+            await update.beside?.write();
 
             return { id: place.id, hash: edited.hash, name: edited.value.name };
         },
@@ -141,24 +149,6 @@ export async function updateItem(context: McpContext, update: ItemUpdate): Promi
     });
 
     return { ...written, ...told };
-}
-
-/** The kind with the article it takes, for a sentence an agent reads: «an operation», «a note». */
-function withArticle(kind: string): string {
-    return /^[aeiou]/.test(kind) ? `an ${kind}` : `a ${kind}`;
-}
-
-/**
- * Refuses an item of another kind than the tool writes: a message never becomes a request. The
- * kind is the one the item reads as, so a request an old file saved with a GraphQL body is a
- * GraphQL request here too.
- */
-function assertKind(item: CollectionItem, kind: string, id: string): void {
-    const read = effectiveItemKind(item.kind, item.body);
-
-    if (read !== kind) {
-        throw new Error(`"${id}" is ${withArticle(read)}, not ${withArticle(kind)}.`);
-    }
 }
 
 /**

@@ -15,7 +15,6 @@ import { nameBeside } from '../document/operation-name.js';
 import { HTTP_METHODS } from '../http-methods.js';
 import { parametersOfDocument } from './document-parameters.js';
 import { responsesOf } from './document-responses.js';
-import { answersOfOperation } from './shared-responses.js';
 import { serversOfDocument } from './document-servers.js';
 import { bodyExample, readSchema } from './example-value.js';
 import { operationIds } from './operation-ids.js';
@@ -111,7 +110,7 @@ function operationOf(
     { hoisted, givenNames }: Writing,
 ): Record<string, unknown> {
     const parameters = parametersOfDocument(http.parameters, http.path, hoisted);
-    const responses = responsesOf(answersOfOperation(http, givenNames), hoisted, givenNames);
+    const responses = responsesOf(http.responses, hoisted, givenNames);
 
     return {
         ...looseOf(operation.extras),

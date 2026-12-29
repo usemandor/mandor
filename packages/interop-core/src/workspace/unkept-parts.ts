@@ -60,11 +60,6 @@ export type UnkeptLevels = {
      * format of Mandor itself, the only one that also keeps the scripts of a connection.
      */
     writesScripts?: boolean;
-    /**
-     * Set when the document has no responses for a level: each request leaves with the ones it
-     * takes, and what the format loses of an example it loses of those too.
-     */
-    responsesOnRequests?: boolean;
     request?: UnkeptOfRequest;
     /** Set when the document writes each model once and a call to one as a reference to it. */
     namesModels?: boolean;
@@ -125,7 +120,6 @@ const HOLDS: Readonly<Record<LevelPart, (level: WorkspaceFolderNode) => boolean>
     auth: ({ settings }) => settings.auth !== undefined,
     headers: ({ settings }) => settings.headers.length > 0,
     scripts: ({ settings }) => hasOwnScripts(settings.scripts),
-    responses: ({ settings }) => (settings.responses ?? []).length > 0,
     disabledVariables: ({ settings }) => settings.variables.some(({ enabled }) => !enabled),
     folders: ({ folders }) => folders.length > 0,
     items: ({ items }) => items.length > 0,
@@ -138,7 +132,6 @@ const IN_ORDER: readonly LevelPart[] = [
     'auth',
     'headers',
     'scripts',
-    'responses',
     'folders',
     'items',
 ];

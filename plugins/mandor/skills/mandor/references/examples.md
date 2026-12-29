@@ -65,33 +65,41 @@ it a request with its own test and example:
 
 ## Written once for many requests
 
-A `401` or a `500` every request under a collection answers the same way is written on the
-collection or folder, not in each request. `save_example` and `delete_example` take its id, with
-the hash of `get_folder`. There it has no `request`.
-`create_collection`, `create_folder` and `update_folder` also take the whole list as
-`responses`.
+A `401` or a `500` many requests answer the same way is a **shared response** of the workspace, not
+an example copied into each. `save_response` makes it; with `addTo` every request of a collection
+or folder calls it. Realtime keeps none.
 
-```json get_folder
-{ "id": "<id of Orders>" }
-```
-
-```json save_example
+```json save_response
 {
-    "id": "<id of Orders>",
-    "expectedHash": "<hash of Orders>",
+    "workspace": "Shop",
     "name": "Unauthorized",
     "status": "401",
     "body": "{ \"error\": \"token\" }",
-    "schema": "{\"type\":\"object\",\"required\":[\"error\"]}"
+    "schema": "{\"type\":\"object\",\"required\":[\"error\"]}",
+    "addTo": "<id of Orders>"
 }
 ```
 
-- A request takes it by status code. Its own example of that code wins; so does a closer folder.
-- `4XX` and `default` are codes too. The most exact one judges an answer.
-- `get_item` lists what a request takes in `inherited`, and `get_folder` of `fromId` reads one.
-- A request that does not answer one: `update_request` with `notInheritedResponses: ["401"]`.
-  `[]` takes them all again.
-- `contract` says `from` when the example that judged was one of these.
+```json get_response
+{ "workspace": "Shop", "name": "Unauthorized" }
+```
+
+```json save_response
+{
+    "workspace": "Shop",
+    "name": "Unauthorized",
+    "expectedHash": "<hash of Unauthorized>",
+    "body": "{ \"error\": \"invalid token\" }"
+}
+```
+
+- A request holds it as one of its examples, under its name: one change reaches all of them.
+- `addTo` again, after adding requests: `added` are the new ones, `had` the rest.
+- One request: `save_example` with `shared`, the name. `"shared": false` gives it its own copy.
+- A new request takes `{name, shared}` in `examples`.
+- `4XX` and `default` are codes too. The most exact one judges an answer; its own example wins.
+- `contract` says `shared` when the example that judged was one of these.
+- `list_models` lists them with the models; `delete_response` takes one away.
 
 ## Schema that catches things
 
@@ -149,6 +157,12 @@ token the server made is kept as it came and travels with the repo. Use `save_ex
 invented value.
 
 ## Remove
+
+`addTo` wrote in the requests, so read again for the hash.
+
+```json get_item
+{ "id": "<id of Get order>" }
+```
 
 ```json delete_example
 { "id": "<id of Get order>", "expectedHash": "<hash of Get order>", "name": "Not found" }

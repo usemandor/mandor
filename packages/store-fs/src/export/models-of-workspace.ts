@@ -17,7 +17,8 @@ export async function modelsOfWorkspace(
     workspaceId: string,
 ): Promise<WorkspaceModel[]> {
     const space = modelsSpace(root, workspaceId);
-    const listed = leavesOfTree(await readFolderTree(space));
+    const leaves = leavesOfTree(await readFolderTree(space));
+    const listed = leaves.filter(({ leaf }) => leaf.kind === 'model');
     const read = await inGroups(listed, async ({ leaf, folder }) => {
         const document = await readDocument(treeFileAt(space, leaf.path), parseModelFile);
 

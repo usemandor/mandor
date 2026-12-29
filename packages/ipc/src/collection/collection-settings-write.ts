@@ -4,7 +4,6 @@ import {
     plainVariableSchema,
     requestLineSchema,
     requestScriptsSchema,
-    responseExampleSchema,
     slugSchema,
 } from '@mandor/schema';
 import { z } from 'zod';
@@ -25,7 +24,6 @@ export const folderSettingsPatchSchema = z
         headers: z.array(requestLineSchema).nullable().optional(),
         // `null` takes the scripts out of the file: an empty map is not a thing the window sends.
         scripts: requestScriptsSchema.nullable().optional(),
-        responses: z.array(responseExampleSchema).nullable().optional(),
     })
     .strict();
 

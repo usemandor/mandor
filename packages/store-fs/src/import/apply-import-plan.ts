@@ -72,6 +72,7 @@ export async function applyImportPlan(
     await inTurnEach(applying, rest, answers);
     await arrangeFiled(applying, 'doc', entries, answers);
     await arrangeFiled(applying, 'model', entries, answers);
+    await arrangeFiled(applying, 'response', entries, answers);
 
     return entries.map((entry) => answers.get(entry)).filter((answer) => answer !== undefined);
 }
@@ -91,6 +92,8 @@ const ORDER: Record<ResourcePlace, number> = {
     globals: 0,
     environment: 1,
     model: 1,
+    // After every model: both are filed in one tree, read once for each.
+    response: 2,
     collection: 2,
     folder: 3,
     item: 3,
@@ -164,16 +167,22 @@ async function arrange(
     }
 }
 
+type Filed = 'doc' | 'model' | 'response';
+
 /** The tree of the workspace each place filed in folders lands in. */
-const TREE_OF: Record<'doc' | 'model', keyof ImportedTrees> = { doc: 'docs', model: 'models' };
+const TREE_OF: Record<Filed, keyof ImportedTrees> = {
+    doc: 'docs',
+    model: 'models',
+    response: 'responses',
+};
 
 /**
- * Orders the notes, or the models, as the document writes them; one whose order cannot be written
+ * Orders the notes, the models or the shared responses, as the document writes them; one whose order cannot be written
  * answers with the reason, like any entry the disk does not take.
  */
 async function arrangeFiled(
     { trees }: Applying,
-    place: 'doc' | 'model',
+    place: Filed,
     entries: readonly ImportPlanEntry[],
     answers: Answers,
 ): Promise<void> {

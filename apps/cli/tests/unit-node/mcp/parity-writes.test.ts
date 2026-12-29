@@ -65,7 +65,6 @@ const REQUEST = {
         tlsCiphers: 'HIGH',
     },
     description: 'Changes an order.',
-    notInheritedResponses: ['401', '5XX'],
     auth: { type: 'bearer', token: '{{token}}' },
     scripts: {
         onBeforeRequest: { source: 'console.log(1);', enabled: false },
@@ -208,7 +207,7 @@ const SENT: Sent[] = [
     {
         what: 'a collection',
         keys: Object.keys(folderSettingsSchema.shape),
-        skip: ['order', 'importOrigin', 'responses'],
+        skip: ['order', 'importOrigin'],
         sent: {
             name: 'Orders',
             description: 'Everything about orders.',
@@ -257,7 +256,8 @@ describe('what the tools are sent is what the file keeps', () => {
         );
 
         expect(await itemAt(fixture.root, made.id)).toMatchObject({ examples: [sent] });
-        expect(Object.keys(EXAMPLE).filter((key) => !(key in sent))).toEqual([]);
+        // `$ref` calls a shared response: no example says it beside an answer of its own.
+        expect(Object.keys(EXAMPLE).filter((key) => !(key in sent))).toEqual(['$ref']);
         expect(
             Object.keys(EXAMPLE.request.unwrap().shape).filter(
                 (key) => key !== 'graphql' && !(key in EXAMPLE_SENT.request),

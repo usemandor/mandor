@@ -65,38 +65,6 @@ collections:
       onResponse:
         source: // colección, después
         enabled: false
-    responses:
-      - name: SinSesion
-        status: "401"
-        contentType: application/json
-        body: |-
-          {
-            "error": "SinSesion"
-          }
-        description: Lo que dice el ejemplo.
-        responseDescription: Respuesta común 401
-        headers:
-          - name: X-Request-Id
-            value: abc
-            description: La llamada.
-            schema: |-
-              {
-                "type": "object",
-                "properties": {
-                  "error": {
-                    "type": "string"
-                  }
-                }
-              }
-        schema: |-
-          {
-            "type": "object",
-            "properties": {
-              "error": {
-                "type": "string"
-              }
-            }
-          }
     folders:
       - name: Cuerpos
         description: Una petición por cada tipo de cuerpo.
@@ -258,38 +226,6 @@ collections:
             scripts:
               onResponse:
                 source: // nivel dos, después
-            responses:
-              - name: Prohibido
-                status: "403"
-                contentType: application/json
-                body: |-
-                  {
-                    "error": "Prohibido"
-                  }
-                description: Lo que dice el ejemplo.
-                responseDescription: Respuesta común 403
-                headers:
-                  - name: X-Request-Id
-                    value: abc
-                    description: La llamada.
-                    schema: |-
-                      {
-                        "type": "object",
-                        "properties": {
-                          "error": {
-                            "type": "string"
-                          }
-                        }
-                      }
-                schema: |-
-                  {
-                    "type": "object",
-                    "properties": {
-                      "error": {
-                        "type": "string"
-                      }
-                    }
-                  }
             folders:
               - name: GraphQL
                 description: Consultas con esquema guardado.
@@ -814,8 +750,6 @@ collections:
                                 }
                               }
                             }
-                      notInheritedResponses:
-                        - "401"
                       settings: *a1
                       description: Los pedidos, por GraphQL.
                       auth: *a2
@@ -1677,8 +1611,6 @@ collections:
                 body:
                   type: binary
                   local: *a11
-          notInheritedResponses:
-            - "401"
           settings: *a1
           description: |-
             Crea un pedido.
@@ -1706,69 +1638,6 @@ collections:
       - folder
       - item
   - name: Utilidades
-    responses:
-      - name: NoEsta
-        status: "404"
-        contentType: application/json
-        body: |-
-          {
-            "error": "NoEsta"
-          }
-        description: Lo que dice el ejemplo.
-        responseDescription: Respuesta común 404
-        headers:
-          - name: X-Request-Id
-            value: abc
-            description: La llamada.
-            schema: |-
-              {
-                "type": "object",
-                "properties": {
-                  "error": {
-                    "type": "string"
-                  }
-                }
-              }
-        schema: |-
-          {
-            "type": "object",
-            "properties": {
-              "error": {
-                "type": "string"
-              }
-            }
-          }
-      - name: Caido
-        status: "503"
-        contentType: application/json
-        body: |-
-          {
-            "error": "Caido"
-          }
-        description: Lo que dice el ejemplo.
-        responseDescription: Respuesta común 503
-        headers:
-          - name: X-Request-Id
-            value: abc
-            description: La llamada.
-            schema: |-
-              {
-                "type": "object",
-                "properties": {
-                  "error": {
-                    "type": "string"
-                  }
-                }
-              }
-        schema: |-
-          {
-            "type": "object",
-            "properties": {
-              "error": {
-                "type": "string"
-              }
-            }
-          }
     items:
       - kind: request
         name: salud

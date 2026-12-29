@@ -1,5 +1,3 @@
-import { modelFileName } from '@mandor/schema';
-
 import {
     folderOfTreeFile,
     posixRelative,
@@ -7,21 +5,22 @@ import {
     treeLevelFile,
     treePlaces,
 } from '../tree/tree-path.js';
+import { type Component, componentFileName } from './component.js';
 import { modelsSpace } from './models-space.js';
 
-/** The file of a model, in whichever folder holds it. */
-export function modelFile(root: string, workspaceId: string, name: string): string {
-    return treeFile(modelsSpace(root, workspaceId), modelFileName(name));
+/** The file of a model or a response, in whichever folder holds it. */
+export function componentFile(root: string, workspaceId: string, component: Component): string {
+    return treeFile(modelsSpace(root, workspaceId), componentFileName(component));
 }
 
-/** The file of a model, as the history spells it: from the repo, with forward slashes. */
-export function modelRepoPath(root: string, workspaceId: string, name: string): string {
-    return posixRelative(root, modelFile(root, workspaceId, name));
+/** The file of a model or a response as the history spells it: from the repo, forward slashes. */
+export function componentRepoPath(root: string, workspaceId: string, component: Component): string {
+    return posixRelative(root, componentFile(root, workspaceId, component));
 }
 
-/** The folder that holds a model now, by the ids of its path; empty is the top. */
-export function folderOfModel(root: string, workspaceId: string, name: string): string {
-    return folderOfTreeFile(modelsSpace(root, workspaceId), modelFileName(name));
+/** The folder that holds it now, by the ids of its path; empty is the top. */
+export function folderOfComponent(root: string, workspaceId: string, component: Component): string {
+    return folderOfTreeFile(modelsSpace(root, workspaceId), componentFileName(component));
 }
 
 /** The file that keeps the order of a level: `models.yaml` at the top, `folder.yaml` in a folder. */

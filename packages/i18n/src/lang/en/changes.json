@@ -85,6 +85,8 @@
         "model_other": "{{count, number}} models",
         "modelFolder_one": "models folder",
         "modelFolder_other": "{{count, number}} models folders",
+        "response_one": "response",
+        "response_other": "{{count, number}} responses",
         "request_one": "request",
         "request_other": "{{count, number}} requests",
         "connection_one": "connection",

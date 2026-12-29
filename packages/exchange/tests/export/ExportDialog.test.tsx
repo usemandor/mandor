@@ -17,6 +17,7 @@ function flowOf(overrides: Partial<ExportFlow> = {}): ExportFlow {
         leave: vi.fn(),
         load: vi.fn(),
         missing: [],
+        missingResponses: [],
         reading: false,
         resolve: false,
         save: vi.fn(),
@@ -64,7 +65,7 @@ describe('the export dialog', () => {
 
         renderDialog(flowOf({ missing: [{ name: 'Zeta', callers }] }), [OPENAPI]);
 
-        expect(byPart('export-missing-models')).toHaveTextContent('Zeta');
+        expect(byPart('export-missing')).toHaveTextContent('Zeta');
         expect(screen.getByRole('button', { name: 'Export' })).toBeEnabled();
     });
 

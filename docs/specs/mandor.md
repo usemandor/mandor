@@ -78,7 +78,7 @@ sola app cita su fila en el PR. Fila nueva = decisión nueva, con motivo.
 | Vista previa de pestaña   | nunca: abre mantenida                                                                                                                                                                           | un clic abre en vista previa                                                                                                        |
 | Pestaña suelta            | no hay                                                                                                                                                                                          | request suelto con «Guardar en…» y pegado de curl                                                                                   |
 | Ejemplos de respuesta     | no hay: un flujo no tiene una respuesta                                                                                                                                                         | hijos del request en el lateral, con pestaña propia                                                                                 |
-| Respuestas comunes        | no hay: comparte el contrato y el disco, y no gana nada a la vista                                                                                                                              | en colección y carpeta, valen para todos los requests de abajo                                                                      |
+| Respuestas compartidas    | no hay: un flujo no tiene una respuesta                                                                                                                                                         | un archivo del workspace que cada request nombra                                                                                    |
 | Intercambio de colección  | AsyncAPI entra y sale                                                                                                                                                                           | OpenAPI, Postman, Insomnia, Bruno, HAR y un curl pegado entran; OpenAPI, Postman, Insomnia y Bruno salen                            |
 | Intercambio de workspace  | Mandor, Insomnia, Bruno, con conexiones WebSocket; Postman no entra                                                                                                                             | Mandor, Postman, Insomnia, Bruno, con requests HTTP                                                                                 |
 | Ajustes de carpeta        | docs y variables; auth y cabeceras viven en la conexión                                                                                                                                         | docs, variables, auth y cabeceras, heredadas por los requests                                                                       |
@@ -284,6 +284,7 @@ workspaces/<id>/
   docs/<id>/<id>.md
   models/models.yaml               orden
   models/<Nombre>.model.yaml       modelo: su JSON Schema, como texto, y su descripción
+  models/<Nombre>.response.yaml    respuesta compartida (Request)
   models/<id>/folder.yaml          carpeta de modelos: nombre y orden
   models/<id>/<Nombre>.model.yaml
   graphql-schemas/<id>.yaml        esquema guardado: su nombre; el SDL, tal cual llegó, en <id>.graphql
@@ -315,33 +316,29 @@ workspaces/<id>/
   dice en los que lo forman. Al enviar o correr cuenta todo lo que alcanza. Las dos apps los listan, leen, editan, mueven,
   renombran, borran y deshacen por el puente.
   La pestaña de un modelo lista sus usos: un clic abre lo que lo usa en el primer sitio que lo
-  llama, con el cursor en el `$ref` (body, respuesta propia o común, parámetro o cabecera, script,
+  llama, con el cursor en el `$ref` (body, respuesta propia o compartida, parámetro o cabecera, script,
   mensaje, conexión u otro modelo); con varios sitios, cada uno se pulsa aparte. Alt, Ctrl o Cmd
   con el clic abren al lado. El sitio se busca en el texto que hay al llegar y se pide una sola
   vez, sin guardarlo en la sesión; si ya no está, se abre la cosa sin aviso.
-- **Respuestas comunes** (Request): una colección o carpeta declara `responses`, con la forma de un
-  ejemplo sin `request`: lo que puede responder cualquier request de abajo, como un `401`, escrito
-  una vez. Un request tiene las suyas, siempre y primero, y toma por código de estado (`401`,
-  `4XX`, `default`) las del nivel más cercano que tenga ese código, con todos sus ejemplos de él; un
-  código propio no baja, ni uno que el request liste en `notInheritedResponses` (ausente, ninguno).
-  Para juzgar manda el más exacto, así que un `4XX` propio no tapa un `401` heredado. La regla es
-  una función de `schema` (`requestResponses`) y la usan veredicto, `--strict`, CLI y MCP; el
-  veredicto dice de qué nivel salió el ejemplo (`from`). No encienden solas el control de estados sin
-  documentar: con `--strict`, un request sin ejemplos propios no falla por su estado, y uno que los
-  tiene sí, aunque el único schema sea común. `validate` revisa sus schemas donde están escritos,
-  una vez; los usos y el renombrado de un modelo las cuentan, y copiar, mover o duplicar la carpeta
-  las lleva. Una cabecera de respuesta guarda nombre, valor y, si se escriben, descripción y schema;
-  la forma `[nombre, valor]` se sigue leyendo. Las escriben el archivo, la CLI y el MCP; la
-  pestaña de colección y de carpeta no las muestra. El panel de la
-  respuesta sale vacío hasta enviar: su mensaje y, si el request puede recibir alguna, propia o
-  común, un botón «Examples». Al pulsarla se leen ahí mismo, una a la vez, con un selector que las
-  agrupa por dónde están escritas; solo un botón abre la pestaña de
-  un ejemplo del request. Tras enviar, solo lo recibido.
-  Las cabeceras de una respuesta muestran y editan descripción y schema, y
-  renombrar una fila no los pierde. Cómo se importan y
-  exportan, en Intercambio. Las cabeceras que solo cuentan cómo viajó la respuesta (`Connection`,
-  `Keep-Alive`, `Transfer-Encoding`, `Content-Length`, `Date`, `Server`…) no son diferencia con lo
-  esperado, ni en la ventana ni en el contrato del CLI: hay una sola lista.
+- **Respuestas compartidas** (Request): una respuesta que muchos requests dan, como un `401`, se
+  escribe una vez y es un componente del workspace como un modelo: `models/<Nombre>.response.yaml`,
+  con sus mismas reglas de nombre (un modelo y una respuesta pueden llamarse igual), carpetas,
+  orden, usos, renombrar (reescribe en el mismo cambio cada request), mover, borrar y duplicar.
+  Dentro va un ejemplo sin `name` ni `request`, y su origen. El request la usa con una entrada
+  `- $ref: Nombre` en `examples`, sin nada más, y desde ahí cuenta como un ejemplo suyo: veredicto
+  (que dice cuál era compartida), `--strict`, CLI, MCP, documentación exportada y ventana;
+  `validate` revisa su schema una vez, donde está escrito. Un nombre que ninguna respuesta tiene no
+  rompe: se avisa donde se avisa de un modelo que falta. Dos personas que añaden referencias
+  distintas no chocan. Las escriben el archivo, la CLI y el MCP; la ventana las muestra y no las
+  edita como compartidas. Quien no las usa no ve nada nuevo.
+- **Respuesta en el panel** (Request): sale vacía hasta enviar, con su mensaje y, si el request
+  tiene ejemplos, un botón «Examples» que los lee ahí mismo, uno a la vez, con un selector. Solo un
+  botón abre la pestaña de un ejemplo. Tras enviar, solo lo recibido. Una cabecera de respuesta
+  guarda nombre, valor y, si se escriben, descripción y schema, que la ventana muestra y edita sin
+  perderlos al renombrar la fila; la forma `[nombre, valor]` se sigue leyendo. Las cabeceras que
+  solo cuentan cómo viajó la respuesta (`Connection`, `Keep-Alive`, `Transfer-Encoding`,
+  `Content-Length`, `Date`, `Server`…) no son diferencia con lo esperado, ni en la ventana ni en el
+  contrato del CLI: hay una sola lista.
 - Escritura atómica (temporal + rename), por turnos por archivo, con vigía que recarga lo escrito
   por fuera. Lectura con `yaml` de eemeli: conserva comentarios.
 - `.mandor/` se ignora desde el `git init`, nunca entra a un commit y, si llega de un remoto, se
@@ -535,41 +532,29 @@ test falla si pierde algo sin declararlo.
   que una variable sin resolver deja fuera de su schema no se escribe, y se avisa. Con `oneOf`
   o `anyOf` cuenta la rama en la que encaja lo que no es variable. Un ejemplo idéntico a la muestra
   que se genera de su schema no se escribe, tampoco en AsyncAPI. La seguridad que comparten las
-  operaciones con auth, si son al menos la mitad, va una vez en la raíz. Una respuesta común sin
-  descripción lleva su nombre. Cada modelo que falta se nombra con quién lo llama, en OpenAPI y
+  operaciones con auth, si son al menos la mitad, va una vez en la raíz. Cada modelo que falta se nombra con quién lo llama, en OpenAPI y
   AsyncAPI: el archivo se escribe igual, la ventana lo avisa y `mandor export` sale con 1. `validate`
   de una carpeta revisa además cada ejemplo, body y payload contra su schema (aviso; error con
   `--strict`), y `update_model` responde los que dejan de cumplir.
-- **Respuestas comunes al importar y exportar.** El archivo de Mandor lleva `responses` de colección
-  y carpeta y `notInheritedResponses` del request, con sus cabeceras completas; una carpeta o un
-  request que sale solo se lleva escrito en lo que viaja lo que heredaba de un nivel que se queda.
-  Al importar un OpenAPI, una respuesta de `components/responses` que dos o más operaciones de un
-  nivel, y más de la mitad de ellas, responden con el mismo código, llamándola o escribiéndola
-  igual, se escribe una vez, en la colección o, si no llega, en la carpeta, con el primer nombre que
-  le da el documento. Quien declara otra de ese código conserva la suya y quien no declara el código
-  lo lista en `notInheritedResponses`, así cada operación documenta lo que el documento dice de
-  ella. Al exportar, cada una sale una vez en `components/responses` y la llaman con `$ref` las
-  operaciones que la toman; dos distintas con un mismo nombre salen numeradas, y la que ningún
-  request toma no se escribe. Lo exportado, importado y exportado otra vez es el mismo documento,
-  salvo la común que toma una sola operación: vuelve a su request y sale escrita en él. Un
-  componente con varios `examples` con nombre sale con el nombre del primero y no con el suyo: el
-  archivo no guarda el del componente. La descripción y el schema de una cabecera de respuesta van y
-  vuelven, también si el documento los llama de `components/headers`, que vuelven escritos en su
-  respuesta; una cabecera de texto sin más no guarda schema. Postman, Bruno e Insomnia no tienen
-  dónde declarar una respuesta por carpeta: cada request sale con las que toma, y donde no hay
-  ejemplos se cuenta como cualquier ejemplo perdido. AsyncAPI no las lleva.
+- **Respuestas compartidas al importar y exportar.** El archivo de Mandor las lleva en
+  `responses`, una vez, y los requests solo sus nombres. Una respuesta de `components/responses` de
+  un OpenAPI entra como compartida con su nombre, la llame alguien o no, y cada operación que la
+  llama queda con la referencia; sale como `components/responses` y `$ref`, e ida y vuelta no
+  cambia nada. La que nadie llama guarda su código en `x-mandor-status` cuando no es `200`. Una
+  compartida dice una sola respuesta: un componente con varios ejemplos con nombre o varios tipos
+  de contenido queda escrito en cada request que lo llama, y si nadie lo llama no entra. También
+  queda en su request el que una operación usa bajo otro código que la primera. Al exportar, un
+  código con varias respuestas en un request se escribe entero, sin `$ref`. Los demás formatos
+  reciben el ejemplo entero en cada request; AsyncAPI no las
+  lleva. La descripción y el schema de una cabecera de respuesta van y vuelven, también si el
+  documento los llama de `components/headers`, que vuelven escritos en su respuesta; una cabecera
+  de texto sin más no guarda schema. Importar otra vez sigue la regla de los modelos.
 - **Reimportar requests y conexiones.** De un request, un mensaje o una conexión se sabe parte por
   parte lo que la importación escribió: dirección y método, cada fila de query, headers y path, el
   body, auth, cada respuesta guardada, la descripción. Entra cada parte que la persona no tocó; lo
   que el documento no dice (scripts, ajustes, valores escritos, ejemplos añadidos) queda y no es
   una edición del contrato. Si los dos cambiaron la misma parte gana la persona y el informe la
   nombra. `--prune` sigue sin quitar lo editado; «Reemplazar» escribe el documento encima.
-- **Reimportar respuestas comunes.** El mismo documento no escribe nada, una respuesta que cambia
-  cambia una vez y la que se quita se va. De una colección o carpeta se sabe por separado si alguien
-  editó sus respuestas o el resto de sus ajustes: quien pone un token en ella sigue recibiendo las
-  respuestas del documento, y quien escribe las suyas, el resto. Lo editado, vaciado también, queda
-  como está al actualizar; si son las respuestas, los requests toman como propias las que el nivel
-  no dice, para no documentar menos que el documento. Reemplazar escribe lo del documento encima.
 - **Conexiones en AsyncAPI.** Cada una sale como server, con el protocolo de su dirección ya resuelta
   y, sin entorno propio, uno por cada entorno que le dé valor. `x-mandor-connection` guarda la url
   escrita, su entorno, sus variables (de una secreta, solo el nombre) y sus ajustes; headers y query
@@ -615,9 +600,9 @@ test falla si pierde algo sin declararlo.
   archivo que un tercero copia) y `conformance/` (archivos válidos e inválidos y `cases.json`,
   que dice de cada uno si es válido y dónde empieza su primer problema). Un test corre el corpus
   por `parseMandorDocument` y por Ajv sobre el JSON Schema: si no dan el mismo veredicto, se
-  arregla el esquema zod, no el caso. La 1.4.0 añade los modelos con sus carpetas y su orden; un
-  archivo 1.3.0 se lee igual. Una selección lleva los que alcanza, y los fijados, que son de cada
-  persona, no viajan.
+  arregla el esquema zod, no el caso. La 1.4.0 añade los modelos, con sus carpetas y su orden, y las
+  respuestas compartidas; un archivo 1.3.0 se lee igual. Una selección lleva los que alcanza, y los
+  fijados, que son de cada persona, no viajan.
 - Cada app tiene su e2e `mandor-round-trip`: siembra la muestra completa, la exporta desde el
   diálogo, la importa en un workspace nuevo y compara las carpetas de los dos en disco, archivo a
   archivo, con los nombres que ve el usuario en vez de los ids que cada importación acuña. Lo que
@@ -1114,9 +1099,10 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
       `unchecked` con el motivo; con
       `strict` fallan como en `--strict`. `saveExample` guarda la respuesta real como ejemplo, con los
       secretos tapados y sin cookies ni headers de sesión.
-    - Respuestas comunes: `save_example` y `delete_example` toman también el id de una colección o
-      carpeta, y `get_item` lista aparte en `inherited` las que un request toma, por estado, nombre y
-      origen.
+    - Respuestas compartidas: `get_response`, `save_response` (con `addTo`, la pone en todos los
+      requests de una colección o carpeta en un commit y dice cuántos ya la tenían) y
+      `delete_response`; `list_models` las lista y `move_node` las mueve. `save_example` con
+      `shared` pasa un ejemplo a compartida y `shared: false` le devuelve su copia.
     - El contrato compara también el `Content-Type` (el tipo, sin parámetros) y, sin cambiar el
       veredicto, nombra `undocumentedFields`, `missingHeaders` y `sentBody` (el body enviado contra
       `bodySchema`). Un patrón que ningún motor revisa se nombra con su campo en

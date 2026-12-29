@@ -53,4 +53,24 @@ describe('the report of a folder as a person reads it', () => {
             '  error  /schema  ',
         );
     });
+
+    it('tells each call to a shared response that is not there', () => {
+        const missingResponses = [
+            { item: 'Shop/a/Add', at: '/examples/NotFond', name: 'NotFond', similar: 'NotFound' },
+        ];
+        const found = {
+            reportVersion: 1 as const,
+            valid: true,
+            files: [],
+            unreadable: [],
+            missingModels: [],
+            brokenExamples: [],
+            missingResponses,
+        };
+
+        expect(folderText('repo', found, false, captured())).toBe(
+            'Shop/a/Add  warning  /examples/NotFond  No response is named "NotFond". Did you mean "NotFound"?\n' +
+                'repo is valid.\n',
+        );
+    });
 });

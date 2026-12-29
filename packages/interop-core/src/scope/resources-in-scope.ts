@@ -4,12 +4,22 @@ import type { InteropScope } from './interop-scope.js';
 
 /**
  * How far each scope reaches. A collection comes with what it needs to be sent: the environments
- * its requests read, the connections its messages go through and the models its schemas call. The
+ * its requests read, the connections its messages go through and the models and
+ * shared responses it calls. The
  * file of a workspace, its notes and its GraphQL schemas travel only with a workspace that comes
  * whole.
  */
 const PLACES_BY_SCOPE: Readonly<Record<InteropScope, readonly ResourcePlace[]>> = {
-    collection: ['collection', 'connection', 'environment', 'folder', 'globals', 'item', 'model'],
+    collection: [
+        'collection',
+        'connection',
+        'environment',
+        'folder',
+        'globals',
+        'item',
+        'model',
+        'response',
+    ],
     workspace: RESOURCE_PLACES,
 };
 

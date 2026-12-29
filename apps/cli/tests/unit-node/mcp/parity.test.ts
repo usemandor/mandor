@@ -39,7 +39,6 @@ type Parity = {
 const DRAWN = 'drawn when it is made, and it names the file';
 const IMPORTED = 'written by an import, never by hand';
 const BY_EXAMPLES = 'each example is written by name';
-const BY_RESPONSES = 'each response is written by name, with save_example';
 
 const REQUEST_WRITTEN = {
     examples: BY_EXAMPLES,
@@ -73,7 +72,6 @@ const PARITY: Parity[] = [
         exceptions: {
             order: 'move_node sets it',
             importOrigin: IMPORTED,
-            responses: BY_RESPONSES,
         },
     },
     {
@@ -103,6 +101,7 @@ const PARITY: Parity[] = [
         what: 'an example',
         keys: Object.keys(EXAMPLE),
         tools: ['save_example'],
+        exceptions: { $ref: 'a shared response is its own file, which an example only names' },
     },
     {
         what: 'what an example sends otherwise',

@@ -1,12 +1,18 @@
 import { z } from 'zod';
 
 import { authConfigSchema } from '../auth/auth-config-schema.js';
-import { itemBodySchemas, writtenSettingsWith } from '../collection/item-bodies.js';
+import {
+    itemBodySchemas,
+    writtenExampleWith,
+    writtenSettingsWith,
+} from '../collection/item-bodies.js';
+import { writtenEntrySchema } from '../named-response/shared-entry.js';
 import { connectionAsWrittenSchema } from '../connection/connection-schema.js';
 import { docNameSchema } from '../doc/doc-name-schema.js';
 import { environmentSchema } from '../environment/environment-schema.js';
 import { plainVariableSchema } from '../environment/plain-variable-schema.js';
 import { variableSchema } from '../environment/variable-schema.js';
+import { writtenResponseHeaderSchema } from '../response/response-header.js';
 import { entityNameSchema } from '../fields/entity-name-schema.js';
 import { MESSAGE_ITEM_KIND } from '../message/message-item-kind.js';
 import { SOCKETIO_MESSAGE_ITEM_KIND } from '../message/socketio-message-item-kind.js';
@@ -14,17 +20,12 @@ import { OPERATION_ITEM_KIND } from '../operation/operation-item-kind.js';
 import { GRAPHQL_REQUEST_ITEM_KIND } from '../request/graphql-request-item-kind.js';
 import { oldGraphqlBodySchema } from '../request/legacy-graphql-body.js';
 import { REQUEST_ITEM_KIND } from '../request/request-item-kind.js';
-import {
-    requestBodySchema,
-    requestLineSchema,
-    responseExampleSchema,
-    writtenResponseHeaders,
-} from '../request/request-item-schema.js';
+import { requestBodySchema, requestLineSchema } from '../request/request-item-schema.js';
 import { savedGraphqlSchemaSchema } from '../saved-graphql-schema/saved-graphql-schema.js';
 import { requestScriptsSchema } from '../script/own-scripts-schema.js';
 import { BUNDLE_FORMAT } from './bundle-format.js';
 import { refuseRepeatedIds } from './unique-ids.js';
-import { bundleModelSchema } from './workspace-bundle-schema.js';
+import { bundleModelSchema, bundleResponseSchema } from './workspace-bundle-schema.js';
 
 /** An item of one kind: the envelope of the collection, and the body that kind keeps in a file. */
 function itemOf<Kind extends string, Body extends z.ZodType>(kind: Kind, body: Body) {
@@ -65,6 +66,11 @@ const operationFields = {
         }),
 };
 
+/** The examples here may name a shared response, and nothing of them is rewritten. */
+const writtenSettings = writtenSettingsWith(
+    writtenEntrySchema(writtenExampleWith(writtenRequestBodySchema)),
+);
+
 /**
  * The kinds of item each app opens, each with the schema its body is read with on the disk, the
  * old GraphQL body of a request included. The name travels in the envelope, so the body does not
@@ -75,14 +81,14 @@ const syncItemSchema = z.discriminatedUnion('kind', [
         REQUEST_ITEM_KIND,
         itemBodySchemas[REQUEST_ITEM_KIND].extend({
             body: writtenRequestBodySchema.default({ type: 'none' }),
-            ...writtenSettingsWith(writtenRequestBodySchema),
+            ...writtenSettings,
             ...operationFields,
         }),
     ),
     itemOf(
         GRAPHQL_REQUEST_ITEM_KIND,
         itemBodySchemas[GRAPHQL_REQUEST_ITEM_KIND].extend({
-            ...writtenSettingsWith(writtenRequestBodySchema),
+            ...writtenSettings,
             ...operationFields,
         }),
     ),
@@ -101,14 +107,6 @@ const folderFields = z.object({
     variables: z.array(plainVariableSchema).default([]),
     auth: authConfigSchema.optional(),
     headers: z.array(requestLineSchema).default([]),
-    responses: z
-        .array(responseExampleSchema.extend(writtenResponseHeaders))
-        .optional()
-        .meta({
-            description:
-                'Responses every request below may get, written once. A request takes them for the ' +
-                'status codes it documents no response of its own for.',
-        }),
     scripts: requestScriptsSchema.optional(),
     /** How folders and items mix, when a folder comes after an item. */
     sequence: z.array(z.enum(['folder', 'item'])).optional(),
@@ -135,7 +133,12 @@ function folderSchemaOf<Item extends z.ZodType>(
     return folder;
 }
 
-/** What both apps write alike: the workspace, environments, globals, notes, models and GraphQL schemas. */
+/** A shared response as a person may write it, the headers in either form as they stand. */
+const writtenResponseSchema = bundleResponseSchema.extend({
+    headers: z.array(writtenResponseHeaderSchema).optional(),
+});
+
+/** What both apps write alike: all but their collections and, in Realtime, their connections. */
 const sharedFields = {
     mandor: z.literal('workspace'),
     formatVersion: z.literal(BUNDLE_FORMAT),
@@ -164,6 +167,8 @@ const syncDocumentSchema = z
     .object({
         ...sharedFields,
         app: z.literal('sync'),
+        // Only a request has answers to share.
+        responses: z.array(writtenResponseSchema).default([]),
         collections: z.array(folderSchemaOf(syncItemSchema)).default([]),
     })
     .superRefine(refuseRepeatedIds);

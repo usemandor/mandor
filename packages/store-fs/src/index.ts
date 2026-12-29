@@ -133,7 +133,8 @@ export { deleteDocFolder } from './doc/delete-doc-folder.js';
 export { moveDocNode, type DocMove } from './doc/move-doc-node.js';
 export { FolderIntoItselfError } from './tree/folder-into-itself-error.js';
 export { createModel, createModels } from './named-model/create-model.js';
-export { deleteModel } from './named-model/delete-model.js';
+export { type Component, type ComponentKind, componentFileName } from './named-model/component.js';
+export { deleteComponent } from './named-model/delete-component.js';
 export {
     createModelFolder,
     deleteModelFolder,
@@ -146,8 +147,9 @@ export { type ModelUse, modelUses } from './named-model/model-uses.js';
 export type { ModelLeaf, ModelNode } from './named-model/models-space.js';
 export { ModelRenameError } from './named-model/model-rename-error.js';
 export { ModelMissingError } from './named-model/model-missing-error.js';
-export { modelRenamePlaces } from './named-model/rename-places.js';
-export { type ModelRenamed, renameModel } from './named-model/rename-model.js';
+export { componentRenamePlaces } from './named-model/rename-places.js';
+export type { ModelRenamed } from './named-model/component-calls.js';
+export { renameComponent } from './named-model/rename-component.js';
 export { selfRenaming } from './named-model/renamed-text.js';
 export {
     type Model,
@@ -159,12 +161,22 @@ export {
 export { type WrittenSchema, writtenRefs } from './named-model/calling-files.js';
 export { type ModelChanges, modelTextWith, writeModel } from './named-model/write-model.js';
 export {
-    folderOfModel,
-    modelFile,
+    componentFile,
+    componentRepoPath,
+    folderOfComponent,
     modelLevelFile,
     modelPlaces,
-    modelRepoPath,
 } from './named-model/model-path.js';
+export { addResponseToRequests, type ResponseAdded } from './named-response/add-to-requests.js';
+export { createResponses, type NewResponse } from './named-response/create-response.js';
+export {
+    readResponse,
+    readResponseContents,
+    type SharedResponse,
+    withResponsesOnDisk,
+} from './named-response/read-response.js';
+export { type ResponseChanges, writeResponse } from './named-response/write-response.js';
+export { responseUses } from './named-response/response-uses.js';
 export { readDocLevel } from './doc/doc-level.js';
 export { docTextWith } from './doc/doc-text-with.js';
 export { listDocs } from './doc/list-docs.js';

@@ -3,6 +3,7 @@ import {
     CONTAINER_KINDS,
     fileNameOf,
     folderOf,
+    NAMED_BY_FILE,
     subjectKindOf,
     type SubjectKind,
 } from './subject-kind.js';
@@ -15,7 +16,7 @@ export type ChangeUnit = {
     mark: Mark;
     /** The file as it is after the change; the one that left, for a deletion. */
     file: ChangedFile;
-    /** Where it came from, for a move or a model renamed. */
+    /** Where it came from, for a move or a model or response renamed. */
     from?: ChangedFile | undefined;
 };
 
@@ -92,15 +93,15 @@ function paired(files: readonly ChangedFile[]): ChangeUnit[] {
     return units.filter((unit) => !moved.has(unit.file));
 }
 
-function modelsMarked(units: readonly ChangeUnit[], mark: Mark): ChangeUnit[] {
-    return units.filter((unit) => unit.kind === 'model' && unit.mark === mark);
+function namedByFileMarked(units: readonly ChangeUnit[], mark: Mark): ChangeUnit[] {
+    return units.filter((unit) => NAMED_BY_FILE.has(unit.kind) && unit.mark === mark);
 }
 
 /** The model that left which one that came was: by the file it names, or else by its text. */
 function formerModels(units: readonly ChangeUnit[]): Map<ChangeUnit, ChangeUnit | undefined> {
-    const left = modelsMarked(units, 'deleted');
+    const left = namedByFileMarked(units, 'deleted');
     const byPath = new Map(left.map((unit) => [unit.file.path, unit]));
-    const added = modelsMarked(units, 'added');
+    const added = namedByFileMarked(units, 'added');
     const named = new Set(added.map((unit) => unit.file.renamedFrom));
     const byText = Map.groupBy(
         left.filter((unit) => !named.has(unit.file.path)),

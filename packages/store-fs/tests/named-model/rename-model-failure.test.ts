@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { atomicWrite } from '../../src/disk/atomic-write.js';
 import { ModelRenameError } from '../../src/named-model/model-rename-error.js';
-import { renameModel } from '../../src/named-model/rename-model.js';
+import { renameComponent } from '../../src/named-model/rename-component.js';
 import { modelsWorkspace } from './models-workspace.js';
 import { FILES } from './shop-files.js';
 
@@ -60,7 +60,9 @@ describe('a rename that cannot finish', () => {
         await setWritable('connections', 'chat.yaml', false);
 
         try {
-            const error = await failureOf(renameModel(workspace.root, 'w1', 'Order', 'Purchase'));
+            const error = await failureOf(
+                renameComponent(workspace.root, 'w1', { kind: 'model', name: 'Order' }, 'Purchase'),
+            );
 
             expect(error.file).toBe('workspaces/w1/connections/chat.yaml');
             expect(error.left).toEqual([]);
@@ -76,7 +78,9 @@ describe('a rename that cannot finish', () => {
     it('puts back every text when the model itself cannot take the name', async () => {
         await mkdir(workspace.at('models/Purchase.model.yaml/held'), { recursive: true });
 
-        const error = await failureOf(renameModel(workspace.root, 'w1', 'Order', 'Purchase'));
+        const error = await failureOf(
+            renameComponent(workspace.root, 'w1', { kind: 'model', name: 'Order' }, 'Purchase'),
+        );
 
         expect(error.file).toBe('workspaces/w1/models/Order.model.yaml');
         await expectUntouched();
@@ -89,7 +93,9 @@ describe('a rename that cannot finish', () => {
                 : write(path, text),
         );
 
-        const error = await failureOf(renameModel(workspace.root, 'w1', 'Order', 'Purchase'));
+        const error = await failureOf(
+            renameComponent(workspace.root, 'w1', { kind: 'model', name: 'Order' }, 'Purchase'),
+        );
 
         expect(error.file).toBe('workspaces/w1/models/models.yaml');
         await expectUntouched();
@@ -109,7 +115,9 @@ describe('a rename that cannot finish', () => {
                 : write(path, text);
         });
 
-        const error = await failureOf(renameModel(workspace.root, 'w1', 'Order', 'Purchase'));
+        const error = await failureOf(
+            renameComponent(workspace.root, 'w1', { kind: 'model', name: 'Order' }, 'Purchase'),
+        );
 
         expect(error.left).toEqual(['workspaces/w1/connections/chat.yaml']);
         expect(error.message).toContain('EBUSY');

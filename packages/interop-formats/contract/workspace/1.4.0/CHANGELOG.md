@@ -16,10 +16,6 @@ The same file as 1.3.0, version 1. A minor: it adds optional keys and takes noth
 - A workspace may carry `models`: its named JSON Schemas, each with `name`, `schema` as the text
   its person wrote, and optionally `description` and `folder`, as a doc has. A schema calls a model
   with `{"$ref": "Name"}`. The order of `models` is the order they are read in.
-- A collection or a folder may carry `responses`: responses every request below it may get,
-  written once, shaped as the examples of a request without their `request`.
-- A request may carry `notInheritedResponses`: the status codes of those responses it does not
-  take.
 - A reader of 1.3.0 accepts a file that holds any of these keys and pays it no attention.
 - A header of a response of an example is written `{name, value}`, and may carry `description`
   and `schema`, the JSON Schema of its value. The pair `[name, value]` of earlier revisions is

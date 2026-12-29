@@ -1,11 +1,11 @@
 import { useMessages } from '@mandor/i18n';
 import type { IconName } from '@mandor/icons';
 
-import type { ConflictAreaName } from '../../lib/file-entries.js';
+import type { ConflictGroupArea } from '../../lib/file-entries.js';
 import { PlaceRow } from '../list/PlaceRow.js';
 
 type ConflictGroupRowProps = {
-    area: ConflictAreaName;
+    area: ConflictGroupArea;
     collection: string;
     workspace: string;
 };
@@ -24,7 +24,7 @@ type GroupLook = {
         | 'group.workspace';
 };
 
-const GROUPS: Readonly<Record<ConflictAreaName, GroupLook>> = {
+const GROUPS: Readonly<Record<ConflictGroupArea, GroupLook>> = {
     collections: { icon: 'collection' },
     connection: { icon: 'connection', label: 'group.connections' },
     doc: { icon: 'doc', label: 'group.docs' },

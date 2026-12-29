@@ -7,6 +7,7 @@ import {
     type ImportResource,
     type InteropHttpOperation,
     type InteropOperation,
+    type InteropResponseExample,
     type InteropSecurityScheme,
     type InteropServer,
     givenNameOf,
@@ -16,7 +17,6 @@ import {
 } from '@mandor/interop-core';
 import { type AuthConfig, type HttpSend, requestItemBody } from '@mandor/schema';
 
-import type { OwnResponses } from './common-responses.js';
 import { requestBodyTypeOf } from './request-body-of.js';
 import { headersOfRequest } from './request-content-type.js';
 import { requestRowsOf, type RequestRows } from './request-rows.js';
@@ -30,8 +30,6 @@ const ENVELOPE_KEYS = new Set(['kind', 'name', 'tags', 'origin', NAME_BESIDE]);
 export type RequestContext = {
     sourceId: string;
     route: string;
-    /** What stays with this request once its levels hold what they share. */
-    answers?: OwnResponses | undefined;
     security: Record<string, InteropSecurityScheme>;
     /** The scheme the workspace file carries: a request that asks for it inherits it. */
     workspaceScheme: string | undefined;
@@ -42,6 +40,15 @@ export type RequestContext = {
     /** What it starts with for an operation with a server of its own. */
     ownBase: (server: InteropServer) => string;
 };
+
+/** An answer of the operation as the request keeps it: a shared one is its name and no more. */
+function asEntry(response: InteropResponseExample): HttpSend['examples'][number] {
+    const { shared } = response;
+
+    return shared === undefined
+        ? response
+        : { name: shared, $ref: shared, status: '', contentType: '', body: '' };
+}
 
 /**
  * One operation as a request of the collection. The url is the path of the document in the
@@ -74,8 +81,7 @@ export function requestResourceOf(
         body,
         bodySchema: http.requestBody?.schema,
         bodyRequired: optionalBody(body.type, http.requestBody),
-        examples: context.answers?.responses ?? http.responses,
-        notInheritedResponses: context.answers?.notInheritedResponses,
+        examples: http.responses.map(asEntry),
         settings: {},
         description: http.description,
     };

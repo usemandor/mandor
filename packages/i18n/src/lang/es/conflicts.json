@@ -83,7 +83,6 @@
         "kind": "Tipo",
         "method": "Método",
         "name": "Nombre",
-        "notInheritedResponses": "Respuestas que no aplican",
         "order": "Orden",
         "origin": "Importado de",
         "other": "Otros cambios",

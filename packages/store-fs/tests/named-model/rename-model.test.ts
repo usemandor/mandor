@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { NameTakenError } from '../../src/collection/name-taken-error.js';
 import { FileReadError } from '../../src/disk/file-read-error.js';
 import { modelUses } from '../../src/named-model/model-uses.js';
-import { renameModel } from '../../src/named-model/rename-model.js';
+import { renameComponent } from '../../src/named-model/rename-component.js';
 import { modelsWorkspace } from './models-workspace.js';
 import { FILES, REQUEST } from './shop-files.js';
 
@@ -21,7 +21,7 @@ afterEach(async () => {
 
 describe('renaming a model', () => {
     it('renames every call in one go, keeping comments and format', async () => {
-        await renameModel(workspace.root, 'w1', 'Order', 'Purchase');
+        await renameComponent(workspace.root, 'w1', { kind: 'model', name: 'Order' }, 'Purchase');
 
         expect(await workspace.read('collections/shop/create.yaml')).toBe(
             REQUEST.replaceAll('"$ref": "Order"', '"$ref": "Purchase"').replace(
@@ -48,15 +48,15 @@ describe('renaming a model', () => {
 
         await workspace.dispose();
         workspace = await modelsWorkspace({ 'models/Loose.model.yaml': loose });
-        await renameModel(workspace.root, 'w1', 'Loose', 'Tidy');
+        await renameComponent(workspace.root, 'w1', { kind: 'model', name: 'Loose' }, 'Tidy');
 
         expect(await workspace.read('models/Tidy.model.yaml')).toBe(loose);
         await expect(workspace.read('models/models.yaml')).rejects.toThrow('ENOENT');
     });
 
     it('changes only the case of a name, and does nothing for the same one', async () => {
-        await renameModel(workspace.root, 'w1', 'Order', 'Order');
-        await renameModel(workspace.root, 'w1', 'Order', 'ORDER');
+        await renameComponent(workspace.root, 'w1', { kind: 'model', name: 'Order' }, 'Order');
+        await renameComponent(workspace.root, 'w1', { kind: 'model', name: 'Order' }, 'ORDER');
 
         expect(await workspace.read('models/Cart.model.yaml')).toContain('"ORDER"');
         expect(await workspace.read('models/models.yaml')).toContain('- ORDER.model.yaml');
@@ -65,9 +65,15 @@ describe('renaming a model', () => {
     it('touches nothing when the new name is taken or wrong, or the model is not there', async () => {
         const { root } = workspace;
 
-        await expect(renameModel(root, 'w1', 'Order', 'cart')).rejects.toThrow(NameTakenError);
-        await expect(renameModel(root, 'w1', 'Order', 'a b')).rejects.toThrow('a b');
-        await expect(renameModel(root, 'w1', 'Nobody', 'Purchase')).rejects.toThrow(FileReadError);
+        await expect(
+            renameComponent(root, 'w1', { kind: 'model', name: 'Order' }, 'cart'),
+        ).rejects.toThrow(NameTakenError);
+        await expect(
+            renameComponent(root, 'w1', { kind: 'model', name: 'Order' }, 'a b'),
+        ).rejects.toThrow('a b');
+        await expect(
+            renameComponent(root, 'w1', { kind: 'model', name: 'Nobody' }, 'Purchase'),
+        ).rejects.toThrow(FileReadError);
         expect(await workspace.read('collections/shop/create.yaml')).toBe(REQUEST);
     });
 
@@ -79,10 +85,15 @@ describe('renaming a model', () => {
 
         await writeFile(workspace.at('collections/shop/check.yaml'), script);
 
-        const answer = await renameModel(root, 'w1', 'Order', 'Purchase');
+        const answer = await renameComponent(
+            root,
+            'w1',
+            { kind: 'model', name: 'Order' },
+            'Purchase',
+        );
 
         expect(answer).toEqual({
-            renamed: 11,
+            renamed: 9,
             review: [
                 {
                     entity: { area: 'collections', workspaceId: 'w1', path: 'shop/check' },
@@ -93,7 +104,9 @@ describe('renaming a model', () => {
             ],
         });
         expect(await workspace.read('collections/shop/check.yaml')).toBe(script);
-        await expect(renameModel(root, 'w1', 'Cart', 'Cart')).resolves.toEqual({
+        await expect(
+            renameComponent(root, 'w1', { kind: 'model', name: 'Cart' }, 'Cart'),
+        ).resolves.toEqual({
             renamed: 0,
             review: [],
         });

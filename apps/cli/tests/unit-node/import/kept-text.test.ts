@@ -9,12 +9,9 @@ describe('the parts an update leaves, in words', () => {
             { part: 'environment' },
             { part: 'query', detail: 'limit' },
             { part: 'response', detail: '200' },
-            { part: 'inheritedResponses' },
         ];
 
-        expect(keptText([{ parts }])).toBe(
-            'environment, query limit, response 200, inherited responses',
-        );
+        expect(keptText([{ parts }])).toBe('environment, query limit, response 200');
     });
 
     it('names the request when the note speaks of more than one', () => {

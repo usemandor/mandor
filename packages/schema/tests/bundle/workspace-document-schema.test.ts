@@ -93,6 +93,7 @@ describe('workspaceDocumentSchema', () => {
             globals: [],
             docs: [],
             models: [],
+            responses: [],
             graphqlSchemas: [],
         });
     });

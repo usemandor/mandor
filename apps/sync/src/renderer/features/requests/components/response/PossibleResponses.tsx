@@ -19,7 +19,7 @@ type PossibleResponsesProps = {
 export function PossibleResponses({ onClose, resource, responses }: PossibleResponsesProps) {
     const labels = useMessages('requests');
     const [picked, pick] = useRemembered('possible-response', '');
-    const shown = responses.find(({ id }) => id === picked) ?? responses[0];
+    const shown = responses.find(({ key }) => key === picked) ?? responses[0];
 
     if (shown === undefined) {
         return null;
@@ -42,7 +42,7 @@ export function PossibleResponses({ onClose, resource, responses }: PossibleResp
             </div>
             <PossibleResponsePreview
                 example={shown.example}
-                modelKey={`${resource}#possible-${shown.id}`}
+                modelKey={`${resource}#possible-${shown.key}`}
             />
         </div>
     );
@@ -52,10 +52,6 @@ type OpenTabButtonProps = { resource: string; response: PossibleResponse };
 
 function OpenTabButton({ resource, response }: OpenTabButtonProps) {
     const labels = useMessages('requests');
-
-    if (response.level !== null) {
-        return null;
-    }
 
     return (
         <IconButton

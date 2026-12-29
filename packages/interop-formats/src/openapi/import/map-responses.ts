@@ -76,15 +76,29 @@ function examplesUnder(
     });
     const examples = [...bodies, ...bodylessOf(key, response, bodies)];
 
-    return described(
-        key,
-        response,
-        examples.map((example) => {
-            const headers = headersShown(response, example.name, reading.written);
+    const headed = examples.map((example) => {
+        const headers = headersShown(response, example.name, reading.written);
 
-            return { ...example, ...(headers !== undefined && { headers }) };
-        }),
-    );
+        return { ...example, ...(headers !== undefined && { headers }) };
+    });
+
+    return described(key, response, asShared(key, headed, reading.written.component));
+}
+
+/** The lone answer of a response of the components is the shared response of that name. */
+function asShared(
+    key: string,
+    examples: InteropResponseExample[],
+    component: string | undefined,
+): InteropResponseExample[] {
+    const [only, ...others] = examples;
+
+    if (component === undefined || only === undefined || others.length > 0) {
+        return examples;
+    }
+
+    // Its status is the key it is called under, `default` included.
+    return [{ ...only, name: component, status: key, shared: component }];
 }
 
 /**

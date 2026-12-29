@@ -13,7 +13,7 @@ import { parse } from 'yaml';
 
 import { itemFingerprint } from '../../src/import/existing-nodes.js';
 import { ownFingerprint, ownFolderFingerprint } from '../../src/import/own-collection.js';
-import { renameModel } from '../../src/named-model/rename-model.js';
+import { renameComponent } from '../../src/named-model/rename-component.js';
 import { modelsWorkspace } from './models-workspace.js';
 
 /** A schema as each file writes it, between the quotes yaml keeps a text in. */
@@ -30,14 +30,6 @@ const HEADERS = `headers:
   - key: X-Order
     value: ''
     enabled: true
-    schema: ${CALL}
-`;
-
-const RESPONSES = `responses:
-  - name: Unauthorized
-    status: '401'
-    contentType: application/json
-    body: ''
     schema: ${CALL}
 `;
 
@@ -76,7 +68,7 @@ const KINDS: readonly Kind[] = [
     },
     {
         path: 'collections/shop/orders/folder.yaml',
-        text: `name: Orders\n${HEADERS}${RESPONSES}`,
+        text: `name: Orders\n${HEADERS}`,
         key: 'importOrigin',
         of: (input) => {
             const settings = parseFolderSettings(input);
@@ -126,7 +118,7 @@ let workspace: Awaited<ReturnType<typeof modelsWorkspace>>;
 async function renamed(files: Record<string, string>): Promise<void> {
     workspace = await modelsWorkspace({ 'models/Order.model.yaml': "schema: '{}'\n", ...files });
 
-    await renameModel(workspace.root, 'w1', 'Order', 'Purchase');
+    await renameComponent(workspace.root, 'w1', { kind: 'model', name: 'Order' }, 'Purchase');
 }
 
 afterEach(async () => {

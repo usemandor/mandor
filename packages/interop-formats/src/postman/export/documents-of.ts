@@ -4,7 +4,6 @@ import {
     type FormatFile,
     type WorkspaceCollectionSource,
     type WorkspaceData,
-    withTakenResponses,
     withTheirDynamics,
 } from '@mandor/interop-core';
 
@@ -80,7 +79,7 @@ function filesOf(data: WorkspaceData): FormatFile[] {
 
 /** The files with the dynamic variables under the names this app knows. */
 export function documentsOf(data: WorkspaceData): FormatFile[] {
-    return filesOf(withTakenResponses(data)).map((file) => ({
+    return filesOf(data).map((file) => ({
         ...file,
         document: withTheirDynamics(file.document),
     }));

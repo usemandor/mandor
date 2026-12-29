@@ -4,6 +4,7 @@ import {
     isDocName,
     modelNameOfFile,
     MODELS_ORDER_FILE,
+    responseNameOfFile,
     SEGMENT,
 } from '@mandor/schema';
 
@@ -65,7 +66,7 @@ function inCollection(workspaceId: string, rest: string[]): FileEntity | null {
  * tree. `nameOf` answers the name a file is known by, or nothing when it is not of the tree.
  */
 function inTree(
-    area: 'doc' | 'model',
+    area: 'doc' | 'model' | 'response',
     orderFile: string,
     nameOf: (fileName: string) => string | undefined,
 ): EntityIn {
@@ -78,6 +79,9 @@ function inTree(
         return folders.every(isSegment) && name !== undefined ? { area, workspaceId, name } : null;
     };
 }
+
+const inModels = inTree('model', MODELS_ORDER_FILE, modelNameOfFile);
+const inResponses = inTree('response', MODELS_ORDER_FILE, responseNameOfFile);
 
 /** An environment or a connection: one yaml file named by its id, directly in its folder. */
 function inYamlFolder(
@@ -109,7 +113,11 @@ const ENTITY_IN_FOLDER: ReadonlyMap<string, EntityIn> = new Map<string, EntityIn
     ],
     ['collections', inCollection],
     ['docs', inTree('doc', DOCS_ORDER_FILE, (name) => (isDocName(name) ? name : undefined))],
-    ['models', inTree('model', MODELS_ORDER_FILE, modelNameOfFile)],
+    // The shared responses are filed with the models, whose order files speak for both.
+    [
+        'models',
+        (workspaceId, tail) => inModels(workspaceId, tail) ?? inResponses(workspaceId, tail),
+    ],
     ['environments', (workspaceId, tail) => inYamlFolder('environment', workspaceId, tail)],
     ['connections', (workspaceId, tail) => inYamlFolder('connection', workspaceId, tail)],
     ['graphql-schemas', inSchemas],

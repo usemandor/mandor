@@ -34,8 +34,9 @@ const WRITTEN: Record<ResourcePlace, PathsOf> = {
     globals: (root) => [globalsFile(root)],
     'graphql-schema': (root, ws, route) => Object.values(savedGraphqlSchemaFiles(root, ws, route)),
     item: inCollection,
-    // The whole tree of models, as with the docs.
+    // The whole tree of models, as with the docs; the shared responses are filed in it.
     model: (root, ws) => [treeDir(modelsSpace(root, ws))],
+    response: (root, ws) => [treeDir(modelsSpace(root, ws))],
     workspace: (root, ws) => [workspaceFile(root, ws)],
 };
 

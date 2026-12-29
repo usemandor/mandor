@@ -25,7 +25,6 @@ export const insomniaFormat: InteropFormat = {
         socketioMessage: 'socketioOwnKind',
     },
     unkept: {
-        responsesOnRequests: true,
         collection: {
             auth: 'authMovedDown',
             headers: 'headersMovedDown',

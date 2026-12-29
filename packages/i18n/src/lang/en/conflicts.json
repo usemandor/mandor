@@ -83,7 +83,6 @@
         "kind": "Kind",
         "method": "Method",
         "name": "Name",
-        "notInheritedResponses": "Responses not applied",
         "order": "Order",
         "origin": "Imported from",
         "other": "Other changes",

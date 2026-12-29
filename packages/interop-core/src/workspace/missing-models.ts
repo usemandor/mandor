@@ -1,27 +1,30 @@
-import { isModelName } from '@mandor/schema';
+import { type CollectionItem, isModelName, namedResponses } from '@mandor/schema';
 
 import { childrenInOrder } from './children-in-order.js';
 import { collectionId, connectionId, folderId, itemId } from './outline-ids.js';
 import type { OutlineNode } from './outline-node.js';
 import type { UnkeptLevels } from './unkept-parts.js';
-import { withTakenResponses } from './with-taken-responses.js';
 import type { WorkspaceData, WorkspaceFolderNode } from './workspace-data.js';
 import { modelsCalledBy } from './workspace-models.js';
 
 /**
  * What writes a call to a model: a request, a message, a level or a connection by its names from
- * the top down, or another model.
+ * the top down, another model or a shared response.
  */
-export type ModelCaller = { path: string[]; model?: true | undefined };
+export type ModelCaller = {
+    path: string[];
+    model?: true | undefined;
+    response?: true | undefined;
+};
 
 /** A model the document points at and the workspace does not have, with what points at it. */
 export type AbsentModel = { name: string; callers: ModelCaller[] };
 
-/** One thing that may call models: where it is told from, and what it holds. */
-type Holder = ModelCaller & { held: unknown };
+/** One thing that may call by name: where it is told from, what it holds and, a request, itself. */
+type Holder = ModelCaller & { held: unknown; item?: CollectionItem };
 
-/** What the walk reads besides the level: the ids that stay out, and where the responses are. */
-type Walk = { barred: ReadonlySet<string>; taken: boolean };
+/** What the walk reads besides the level: the ids that stay out. */
+type Walk = { barred: ReadonlySet<string> };
 
 function barredIn(nodes: readonly OutlineNode[]): string[] {
     return nodes.flatMap((node) => [
@@ -37,18 +40,18 @@ function levelHolders(
     path: string[],
     walk: Walk,
 ): Holder[] {
-    // The responses a request takes from a level are read on the request, where they are written.
-    const settings = walk.taken ? { ...level.settings, responses: [] } : level.settings;
     const under = childrenInOrder<Holder[]>(level, {
         folder: (folder, index) => [
             levelHolders(folderId(id, index), folder, [...path, folder.name], walk),
         ],
         item: (item, index) => [
-            walk.barred.has(itemId(id, index)) ? [] : [{ path: [...path, item.name], held: item }],
+            walk.barred.has(itemId(id, index))
+                ? []
+                : [{ path: [...path, item.name], held: item, item }],
         ],
     });
 
-    return [...(walk.barred.has(id) ? [] : [{ path, held: settings }]), ...under.flat()];
+    return [...(walk.barred.has(id) ? [] : [{ path, held: level.settings }]), ...under.flat()];
 }
 
 function holdersOf(data: WorkspaceData, walk: Walk): Holder[] {
@@ -64,7 +67,36 @@ function holdersOf(data: WorkspaceData, walk: Walk): Holder[] {
         held: { schema },
     }));
 
-    return [...connections, ...collections, ...models];
+    const responses = (data.responses ?? []).map(({ name, schema }) => ({
+        path: [name],
+        response: true as const,
+        held: { schema },
+    }));
+
+    return [...connections, ...collections, ...models, ...responses];
+}
+
+function callerOf({ path, model, response }: Holder): ModelCaller {
+    return { path, ...(model && { model }), ...(response && { response }) };
+}
+
+/** Each name a holder calls that is not present, with everyone that calls it. */
+function absentFrom(
+    holders: readonly Holder[],
+    present: ReadonlySet<string>,
+    called: (holder: Holder) => readonly string[],
+): AbsentModel[] {
+    const missing = new Map<string, ModelCaller[]>();
+
+    for (const holder of holders) {
+        const caller = callerOf(holder);
+
+        for (const name of new Set(called(holder).filter((each) => !present.has(each)))) {
+            missing.set(name, [...(missing.get(name) ?? []), caller]);
+        }
+    }
+
+    return [...missing].map(([name, callers]) => ({ name, callers }));
 }
 
 /**
@@ -81,21 +113,24 @@ export function missingModelsOf(
         return [];
     }
 
-    const taken = unkept.responsesOnRequests === true;
-    const written = taken ? withTakenResponses(data) : data;
     const present = new Set((data.models ?? []).map((model) => model.name));
-    const missing = new Map<string, ModelCaller[]>();
+    const holders = holdersOf(data, { barred: new Set(barredIn(outline)) });
 
-    for (const { held, ...caller } of holdersOf(written, {
-        barred: new Set(barredIn(outline)),
-        taken,
-    })) {
-        const names = new Set(modelsCalledBy(held).filter(isModelName));
+    return absentFrom(holders, present, ({ held }) => modelsCalledBy(held).filter(isModelName));
+}
 
-        for (const name of [...names].filter((each) => !present.has(each))) {
-            missing.set(name, [...(missing.get(name) ?? []), caller]);
-        }
-    }
+/**
+ * The shared responses what leaves calls and nobody has, each with the requests that call it:
+ * where one is called there is no example to write.
+ */
+export function missingResponsesOf(
+    data: WorkspaceData,
+    outline: readonly OutlineNode[],
+): AbsentModel[] {
+    const present = new Set((data.responses ?? []).map((response) => response.name));
+    const holders = holdersOf(data, { barred: new Set(barredIn(outline)) });
 
-    return [...missing].map(([name, callers]) => ({ name, callers }));
+    return absentFrom(holders, present, ({ item }) =>
+        item === undefined ? [] : namedResponses(item),
+    );
 }

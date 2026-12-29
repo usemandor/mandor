@@ -105,7 +105,7 @@ const HEADS = new Map<string, string | null>(Object.entries(SPOKEN));
 export function tellNotWritten(
     io: CliIo,
     format: InteropFormat,
-    { notWritten, partly, missingModels = [] }: ExportReport,
+    { notWritten, partly, missingModels = [], missingResponses = [] }: ExportReport,
 ): void {
     const told = [
         ...notWritten.map((each) => ({ ...each, head: 'Not written' })),
@@ -128,6 +128,14 @@ export function tellNotWritten(
 
         io.err.write(
             `Missing model: ${name}, called by ${calledBy.join(', ')}${rest}. The document points at it and no reader can follow that.\n`,
+        );
+    }
+
+    for (const { name, calledBy, more } of missingResponses) {
+        const rest = more === undefined ? '' : ` and ${String(more)} more`;
+
+        io.err.write(
+            `Missing response: ${name}, called by ${calledBy.join(', ')}${rest}. There is no example of it to write.\n`,
         );
     }
 }

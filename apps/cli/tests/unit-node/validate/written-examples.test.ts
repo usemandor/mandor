@@ -16,18 +16,7 @@ const DATA: WorkspaceData = {
     collections: [
         {
             name: 'C',
-            settings: {
-                ...SETTINGS,
-                responses: [
-                    {
-                        name: 'Failed',
-                        status: '500',
-                        contentType: '',
-                        schema: SCHEMA,
-                        body: '"no"',
-                    },
-                ],
-            },
+            settings: SETTINGS,
             folders: [],
             items: [
                 {
@@ -48,13 +37,10 @@ const DATA: WorkspaceData = {
 };
 
 describe('the values a workspace writes beside their schemas', () => {
-    it('are the common responses and what each request or message sends as JSON', async () => {
+    it('are what each request or message sends as JSON', async () => {
         const broken = await brokenExamples(writtenExamples(DATA), new Map());
 
-        expect(broken.map(({ item, at }) => [item, at])).toEqual([
-            ['C', '/responses/Failed'],
-            ['C/notify', '/payload'],
-        ]);
+        expect(broken.map(({ item, at }) => [item, at])).toEqual([['C/notify', '/payload']]);
         expect(broken[0]?.differences).toHaveLength(1);
     });
 });

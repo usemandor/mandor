@@ -66,12 +66,6 @@ export const SENDABLE_FIELDS = {
         .array(z.string())
         .optional()
         .describe('Labels a run that filters by tags picks the request by.'),
-    notInheritedResponses: z
-        .array(z.string())
-        .optional()
-        .describe(
-            'The status codes ("401", "4XX", "default") of the responses of its collection and folders that this request does not take. Sent whole; [] takes them all again.',
-        ),
 };
 
 /** Where a new request goes: the collection or folder, by the id list_items gave. */

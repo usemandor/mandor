@@ -26,6 +26,21 @@ function missingLines(
     });
 }
 
+/** Each call to a shared response that is not there, with its request. */
+function danglingLines(
+    { missingResponses = [] }: FolderReport,
+    strict: boolean,
+    out: Output,
+): string[] {
+    const severity = severityOf(strict, out);
+
+    return missingResponses.map(({ item, at, name, similar }) => {
+        const meant = similar === undefined ? '' : ` Did you mean "${similar}"?`;
+
+        return `${out.paint('dim', item)}  ${severity}  ${at}  No response is named "${name}".${meant}\n`;
+    });
+}
+
 /** Each example that does not meet its schema, with its request and every field that says so. */
 function brokenLines({ brokenExamples }: FolderReport, strict: boolean, out: Output): string[] {
     const severity = severityOf(strict, out);
@@ -42,8 +57,9 @@ function brokenLines({ brokenExamples }: FolderReport, strict: boolean, out: Out
 
 /**
  * The report of a folder as a person reads it: that of each workspace file, each stored file
- * that cannot be read with why, each call to a model that is not there, each example that does
- * not meet its schema, and what the folder comes to. `strict` paints the last two as errors.
+ * that cannot be read with why, each call to a model or a shared response that is not there, each
+ * example that does not meet its schema, and what the folder comes to. `strict` paints the
+ * warnings as errors.
  */
 export function folderText(
     written: string,
@@ -58,7 +74,7 @@ export function folderText(
         return `${place}  ${out.paint('red', 'error')}  ${reason}\n`;
     });
     const missing = missingLines(written, report, strict, out);
-    const broken = brokenLines(report, strict, out);
+    const broken = [...danglingLines(report, strict, out), ...brokenLines(report, strict, out)];
     const verdict = report.valid ? 'is valid.' : 'has errors.';
 
     return `${[...files, ...unreadable, ...missing, ...broken].join('')}${written} ${verdict}\n`;

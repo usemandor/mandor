@@ -24,6 +24,7 @@ import { registerSocketIoMessageTools } from './socketio-message-tools.js';
 import { offers } from './app-tools.js';
 import { registerDocTools } from './doc-tools.js';
 import { registerModelTools } from './model-tools.js';
+import { registerResponseTools } from './response-tools.js';
 import { registerGlobalsTools } from './globals-tools.js';
 import { registerMoveTools } from './move-tools.js';
 import { registerEnvironmentTools } from './environment-tools.js';
@@ -86,7 +87,12 @@ type Register = (server: McpServer, context: McpContext) => void;
  * What both apps use is registered apart.
  */
 const ITEM_TOOLS: Record<AppName, readonly Register[]> = {
-    request: [registerRequestTools, registerGraphqlRequestTools, registerExampleTools],
+    request: [
+        registerRequestTools,
+        registerGraphqlRequestTools,
+        registerExampleTools,
+        registerResponseTools,
+    ],
     realtime: [
         registerMessageTools,
         registerSocketIoMessageTools,

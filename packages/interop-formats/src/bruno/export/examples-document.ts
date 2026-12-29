@@ -1,5 +1,6 @@
 import { plainWordOf, saysCookie, setCookieOf, type FormatDocument } from '@mandor/interop-core';
 import {
+    answeredExamples,
     exampleRequest,
     type RequestExample,
     type ResponseHeader,
@@ -74,12 +75,14 @@ function requestDocumentOf(
  * place there, nor does a status that is not a number, which leaves the status unsaid.
  */
 export function examplesDocumentOf(request: HttpSend): FormatDocument {
-    if (request.examples.length === 0) {
+    const examples = answeredExamples(request.examples);
+
+    if (examples.length === 0) {
         return {};
     }
 
     return {
-        examples: request.examples.map((example) => {
+        examples: examples.map((example) => {
             const code = Number.parseInt(example.status, 10);
 
             return {

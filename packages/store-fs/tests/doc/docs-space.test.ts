@@ -12,7 +12,7 @@ describe('the tree of the docs of a workspace', () => {
             '/repo',
             'w1',
         ]);
-        expect(kind.claimed('A.md')).toBe('A.md');
+        expect(kind.claimed({ kind: 'doc', name: 'A.md' })).toBe('A.md');
         expect(kind.isFile('a.txt')).toBe(false);
     });
 });

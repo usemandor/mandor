@@ -1,3 +1,4 @@
+import { responseRefOf } from '../named-response/shared-entry.js';
 import { keyExamples } from '../request/example-keys.js';
 import { GRAPHQL_REQUEST_ITEM_KIND } from '../request/graphql-request-item-kind.js';
 import { REQUEST_ITEM_KIND } from '../request/request-item-kind.js';
@@ -13,7 +14,7 @@ type Entry = { name: string; mark: string | undefined };
 
 function entryOf(value: unknown): Entry | null {
     const record = typeof value === 'object' && value !== null ? value : {};
-    const name: unknown = Reflect.get(record, 'name');
+    const name: unknown = responseRefOf(record) ?? Reflect.get(record, 'name');
     const status: unknown = Reflect.get(record, 'status');
     const mark = typeof status === 'string' && STATUS_MARK.test(status) ? status : undefined;
 

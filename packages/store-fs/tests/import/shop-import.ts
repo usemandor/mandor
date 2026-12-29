@@ -102,17 +102,11 @@ async function homesOf(
     return way === 'copy' ? [] : [...(homes.get('doc') ?? [])];
 }
 
-/** A plan a person accepted whole, what it left out for being edited too. */
-export function everyTicked(plan: ImportPlan): ImportPlan {
-    return { ...plan, entries: plan.entries.map((entry) => ({ ...entry, selected: true })) };
-}
-
 /** Brings one document into `shop` one of the three ways, and fails on any refused entry. */
 export async function bring(
     root: string,
     resources: readonly ImportResource[],
     way: ImportWay,
-    ticked: (plan: ImportPlan) => ImportPlan = (plan) => plan,
 ): Promise<void> {
     const { as, settle, overEdits } = WAYS[way];
     const built = await buildImportPlan(
@@ -122,14 +116,14 @@ export async function bring(
             scope: 'collection',
             workspaceId: 'shop',
             stores: ['request'],
-            folderSettings: ['auth', 'variables', 'headers', 'description', 'responses'],
+            folderSettings: ['auth', 'variables', 'headers', 'description'],
             held: new Map(),
             overEdits,
             collections: await homesOf(root, resources, way),
             as,
         },
     );
-    const applied = await applyImportPlan(root, 'shop', ticked(settle(built.plan)), { overEdits });
+    const applied = await applyImportPlan(root, 'shop', settle(built.plan), { overEdits });
 
     expect(applied.filter((each) => !each.ok && each.reason !== 'excluded')).toEqual(
         applied.filter((each) => each.reason === 'unchanged'),

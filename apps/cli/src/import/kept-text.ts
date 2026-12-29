@@ -14,7 +14,6 @@ const PART_WORDS: Record<PartCode, string> = {
     graphql: 'GraphQL',
     handshake: 'handshake',
     header: 'header',
-    inheritedResponses: 'inherited responses',
     keepalive: 'keepalive',
     name: 'name',
     other: 'another field',

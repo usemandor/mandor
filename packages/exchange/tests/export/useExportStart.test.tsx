@@ -13,6 +13,7 @@ const SHOWN: ShownExport = {
     ids: new Map([['key', 'collection/0/item/0']]),
     startsOut: [],
     missing: [],
+    missingResponses: [],
     top: { children: [], icon: null, id: 'key', label: 'Shop' },
 };
 

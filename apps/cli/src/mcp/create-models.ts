@@ -4,12 +4,12 @@ import { createModels, modelLevelFile, modelPlaces, repoRelative } from '@mandor
 import { z } from 'zod';
 
 import { modelNames } from '../named-model/model-names.js';
+import { componentAnswer } from './component-lookup.js';
 import { lineFolderOf } from './line-folder-of.js';
 import type { McpContext } from './mcp-context.js';
-import { modelAnswer } from './model-lookup.js';
 import { laidOut } from './schema-layout.js';
 import { findWorkspace } from './served-workspace.js';
-import { withSimilarModels } from './similar-models.js';
+import { withSimilarNames } from './similar-names.js';
 import { MODEL_LINES } from './tree-lines.js';
 import { writtenInRepo } from './written-in-repo.js';
 
@@ -116,7 +116,9 @@ export async function createdModels(context: McpContext, ask: CreateModelsAsk): 
             const created = [];
 
             for (const { name, folder } of planned) {
-                created.push(await modelAnswer(root, workspaceId, name, folder));
+                created.push(
+                    await componentAnswer(root, workspaceId, { kind: 'model', name }, folder),
+                );
             }
 
             return { created };
@@ -126,5 +128,5 @@ export async function createdModels(context: McpContext, ask: CreateModelsAsk): 
     const place = { root, workspaceId };
     const warnings = await writtenSchemaWarnings(place, planned);
 
-    return { ...written, ...(await withSimilarModels(warnings, place)) };
+    return { ...written, ...(await withSimilarNames(warnings, place)) };
 }

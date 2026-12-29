@@ -1,5 +1,5 @@
 import type { ChangeUnit, Mark } from './change-units.js';
-import { CONTAINER_KINDS, folderOf, type SubjectKind } from './subject-kind.js';
+import { CONTAINER_KINDS, folderOf, NAMED_BY_FILE, type SubjectKind } from './subject-kind.js';
 
 export type ChangeVerb = 'create' | 'edit' | 'delete' | 'move' | 'mixed';
 
@@ -35,16 +35,17 @@ const WEIGHT: Record<SubjectKind, number> = {
     folder: 2,
     docFolder: 3,
     modelFolder: 4,
-    // Above a request: renaming a model rewrites those that call it.
+    // Above a request: renaming a model or a response rewrites those that call it.
     model: 5,
-    request: 6,
-    connection: 7,
-    environment: 8,
-    doc: 9,
-    globals: 10,
-    schema: 11,
-    file: 12,
-    order: 13,
+    response: 6,
+    request: 7,
+    connection: 8,
+    environment: 9,
+    doc: 10,
+    globals: 11,
+    schema: 12,
+    file: 13,
+    order: 14,
 };
 
 /** A workspace, collection or folder that arrived or left speaks for all it held. */
@@ -60,10 +61,11 @@ function outermost(units: readonly ChangeUnit[]): ChangeUnit[] {
     return units.filter((unit) => !whole.some((container) => holds(container, unit)));
 }
 
-/** A model renamed rewrites those that call it: the rename is what happened. */
+/** A model or response renamed rewrites those that call it: the rename is what happened. */
 function renamedAlone(units: readonly ChangeUnit[]): ChangeUnit | undefined {
     const renamed = units.find(
-        (unit) => unit.kind === 'model' && unit.mark === 'modified' && unit.from !== undefined,
+        (unit) =>
+            NAMED_BY_FILE.has(unit.kind) && unit.mark === 'modified' && unit.from !== undefined,
     );
 
     return units.every((unit) => unit.mark === 'modified') ? renamed : undefined;

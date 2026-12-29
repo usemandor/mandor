@@ -21,7 +21,6 @@ import {
     type RequestFolder,
     type RequestSecurity,
 } from './operation-of-request.js';
-import { namedByLevel, takenResponses, withResponses } from './with-taken-responses.js';
 import { channelNameOf } from './channels-of-workspace.js';
 import { documentChannelsOf } from './document-channels.js';
 import { registerItemSchema } from './register-item-schema.js';
@@ -34,6 +33,7 @@ import { serversOfWorkspace } from './servers-of-workspace.js';
 import { walkedFolders, type WalkedFolder, type WalkedLevel } from './walked-folders.js';
 import { withoutOperations } from './without-operations.js';
 import { documentModelsOf } from './workspace-models.js';
+import { documentResponsesOf } from './workspace-responses.js';
 import type { WorkspaceCollectionSource, WorkspaceData } from './workspace-data.js';
 
 /**
@@ -72,6 +72,7 @@ export function workspaceToIr(source: WorkspaceData): InteropDocument {
         defaultSecurity: http?.defaultSecurity ?? [],
         payloadSchemas: schemas,
         ...documentModelsOf(workspace),
+        ...documentResponsesOf(workspace),
         notes: [],
         extras: {},
         ...(groups.length === 0 ? {} : { groups }),
@@ -225,15 +226,12 @@ function operationOf(
     schemas: Record<string, InteropPayloadSchema>,
 ): InteropOperation {
     if (isSentOverHttp(item.kind)) {
-        const taken = takenResponses(item, folder.levels);
-        const operation = operationOfRequest(
-            withResponses(withInheritedHeaders(item, folder.levels), taken),
+        return operationOfRequest(
+            withInheritedHeaders(item, folder.levels),
             folder,
             http ?? { nameOf: () => null, defaultSecurity: [] },
             http?.servers.of(placedRequestOf(item, folder.levels)),
         );
-
-        return namedByLevel(operation, taken);
     }
 
     return operationOfItem(

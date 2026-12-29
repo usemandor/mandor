@@ -86,7 +86,9 @@
     },
     "missingModels_one": "The model {{names}} does not exist; the file is written all the same and points at it.",
     "missingModels_other": "These models do not exist; the file is written all the same and points at them: {{names}}.",
-    "missingModelsMore": "{{count, number}} more",
+    "missingMore": "{{count, number}} more",
+    "missingResponses_one": "The response {{names}} does not exist; where it is used there is no example.",
+    "missingResponses_other": "These responses do not exist; where they are used there is no example: {{names}}.",
     "run": {
         "count": "{{done, number}} of {{total, number}}",
         "discard": "Discard",

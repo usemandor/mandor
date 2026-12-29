@@ -10,8 +10,15 @@ function asWritten(row: Row): Row {
     return row;
 }
 
-/** An example is told apart by its name, so the second one takes a free one. */
+/**
+ * An example is told apart by its name, so the second one takes a free one. A call to a shared
+ * response has no name to change.
+ */
 function renamed(row: Row, taken: string[]): Row {
+    if (ownValue(row, '$ref') !== undefined) {
+        return row;
+    }
+
     const name = freeName(String(ownValue(row, 'name')), taken);
 
     taken.push(name);
@@ -21,7 +28,7 @@ function renamed(row: Row, taken: string[]): Row {
 
 /**
  * The lists where two rows may say the same key, by the key that holds them: headers, query,
- * the params of a connection, the fields of a form, the examples and the responses of a group.
+ * the params of a connection, the fields of a form and the examples.
  * A variable and a path param are one per name, so their lists are not here.
  */
 const REPEATABLE = new Map<string, Second>([
@@ -30,7 +37,6 @@ const REPEATABLE = new Map<string, Second>([
     ['params', asWritten],
     ['fields', asWritten],
     ['examples', renamed],
-    ['responses', renamed],
 ]);
 
 /** The names the two sides of a list use, so a new one takes none of them. */

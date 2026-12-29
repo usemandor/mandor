@@ -1,6 +1,13 @@
 import { basename, join } from 'node:path';
 
-import { type ModelContent, MODEL_SUFFIX, modelFileName, parseModelFile } from '@mandor/schema';
+import {
+    type ModelContent,
+    MODEL_SUFFIX,
+    modelFileName,
+    modelNameOfFile,
+    parseModelFile,
+    parseResponseFile,
+} from '@mandor/schema';
 import { modelSaidOf } from '@mandor/interop-core';
 import type { NamedSchemas } from '@mandor/validate';
 
@@ -57,9 +64,9 @@ export async function readModelContents(
     root: string,
     workspaceId: string,
 ): Promise<ReadonlyMap<string, ModelContent>> {
-    const space = modelsSpace(root, workspaceId);
-    const top = treeDir(space);
-    const claims = claimingFiles(await treeFilePaths(top, space.kind.isFile));
+    const top = treeDir(modelsSpace(root, workspaceId));
+    const models = await treeFilePaths(top, (file) => modelNameOfFile(file) !== undefined);
+    const claims = claimingFiles(models);
     const read = await inGroups(claims, async ([name, path]) => {
         const document = await readDocument(join(top, path), parseModelFile);
 
@@ -69,12 +76,17 @@ export async function readModelContents(
     return new Map(read);
 }
 
-/** Why each model nobody can read cannot, a second file of one name included. */
+/** Why each model or response nobody can read cannot, a second file of one name included. */
 export async function unreadableModels(root: string, workspaceId: string): Promise<LoadWarning[]> {
     const space = modelsSpace(root, workspaceId);
     const top = treeDir(space);
     const paths = await treeFilePaths(top, space.kind.isFile);
-    const read = await inGroups(paths, (path) => readDocument(join(top, path), parseModelFile));
+    const read = await inGroups(paths, (path) => {
+        const isModel = modelNameOfFile(basename(path)) !== undefined;
+        const parse: (input: unknown) => unknown = isModel ? parseModelFile : parseResponseFile;
+
+        return readDocument(join(top, path), parse);
+    });
 
     return read.flatMap((each) => (each.ok ? [] : [each.warning]));
 }

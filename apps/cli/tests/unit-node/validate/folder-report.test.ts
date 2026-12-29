@@ -75,27 +75,49 @@ describe('what validate finds of a folder', () => {
         ]);
     });
 
-    it('tells a missing model of a response written for a collection once, where it is', async () => {
+    it('tells a missing model of a shared response once, in its file', async () => {
         await repoWithModels();
-        await mkdir(join(folder, 'workspaces/w1/collections/shop'), { recursive: true });
         await writeFile(
-            join(folder, 'workspaces/w1/collections/shop/collection.yaml'),
-            'name: Shop\nresponses:\n  - name: Unauthorized\n    status: "401"\n    schema: \'{"$ref": "Fail"}\'\n',
-        );
-        await writeFile(
-            join(folder, 'workspaces/w1/collections/shop/add.yaml'),
-            'kind: request\nname: Add\n',
+            join(folder, 'workspaces/w1/models/Unauthorized.response.yaml'),
+            'status: "401"\nschema: \'{"$ref": "Fail"}\'\n',
         );
 
         const { missingModels } = await report();
 
         expect(missingModels.filter(({ name }) => name === 'Fail')).toEqual([
             {
-                file: 'workspaces/w1/collections/shop/collection.yaml',
-                at: '/responses/Unauthorized/schema',
+                file: 'workspaces/w1/models/Unauthorized.response.yaml',
+                at: '/schema',
                 name: 'Fail',
             },
         ]);
+    });
+
+    it('warns of each call to a shared response that is not there', async () => {
+        await repoWithModels();
+        await rm(join(folder, 'workspaces/w1/models/Broken.model.yaml'));
+        await mkdir(join(folder, 'workspaces/w1/collections/shop'), { recursive: true });
+        await writeFile(
+            join(folder, 'workspaces/w1/models/NotFound.response.yaml'),
+            'status: "404"\n',
+        );
+        await writeFile(
+            join(folder, 'workspaces/w1/collections/shop/add.yaml'),
+            'kind: request\nname: Add\nexamples:\n  - $ref: NotFond\n  - $ref: NotFound\n',
+        );
+
+        const found = await report();
+
+        expect(found.missingResponses).toEqual([
+            {
+                item: 'Shop/shop/Add',
+                at: '/examples/NotFond',
+                name: 'NotFond',
+                similar: 'NotFound',
+            },
+        ]);
+        expect(found.valid).toBe(true);
+        await expect(report(true)).resolves.toMatchObject({ valid: false });
     });
 
     it('makes a missing model an error only when asked to be strict', async () => {

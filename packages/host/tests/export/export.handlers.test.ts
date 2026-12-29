@@ -42,6 +42,26 @@ describe('the outline of a workspace', () => {
         await naming.stop();
     });
 
+    it('names the shared responses the requests call and the workspace does not have', async () => {
+        const writing = await openBench([{ ...fixtureFormat, unwritten: {} }]);
+
+        await writeItem(writing.dir, 'pasarela', 'pedidosentrantes/consultar', {
+            kind: 'request',
+            name: 'consultar',
+            tags: [],
+            body: { method: 'GET', url: '/', examples: [{ $ref: 'Gone' }] },
+        });
+
+        const answer = await outlineOf(writing);
+
+        expect(answer.value).toMatchObject({
+            missingResponses: [
+                { name: 'Gone', callers: [{ path: ['pedidosEntrantes', 'consultar'] }] },
+            ],
+        });
+        await writing.stop();
+    });
+
     it('names the workspace and lists what it holds: its connections and its collections', async () => {
         const answer = await outlineOf(bench);
 

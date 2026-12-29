@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { GRAPHQL_REQUEST_ITEM_KIND } from '@mandor/schema';
-import { writeSavedGraphqlSchema } from '@mandor/store-fs';
+import { createResponses, writeSavedGraphqlSchema } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
@@ -56,19 +56,6 @@ describe('what a write says of what it wrote', () => {
         expect(warnings.exampleMismatches?.[0]?.more).toBe(5);
     });
 
-    it('checks the responses a collection or folder writes as it checks examples', async () => {
-        const responses = [example({ schema: ORDER, body: '{"id":5}' })];
-        const warnings = await writtenWarnings({ kind: 'folder', body: { responses } }, NOWHERE);
-        const wrong = [example({ schema: '{"type":"objetc"}' })];
-        const broken = await writtenWarnings(
-            { kind: 'folder', body: { responses: wrong } },
-            NOWHERE,
-        );
-
-        expect(warnings.exampleMismatches).toEqual([expect.objectContaining({ example: 'ok' })]);
-        expect(broken.schemaErrors?.map(({ at }) => at)).toEqual(['/responses/ok/schema']);
-    });
-
     it('says what is wrong in a schema that is none, with its pointer', async () => {
         const wrong = JSON.stringify({ type: 'objetc' });
         const warnings = await warningsOf({
@@ -116,6 +103,32 @@ describe('what a write says of what it wrote', () => {
 });
 
 /** The rules of `written-query`, asked through the write that calls it. */
+describe('what a write says of the shared responses it calls', () => {
+    let root: string;
+
+    beforeEach(async () => {
+        root = await mkdtemp(join(tmpdir(), 'mandor-written-'));
+        await createResponses(root, 'shop', [{ name: 'NotFound', status: '404' }]);
+    });
+
+    afterEach(async () => {
+        await rm(root, { recursive: true, maxRetries: 10, force: true });
+    });
+
+    function calling(...names: string[]) {
+        const body = { examples: names.map((name) => ({ $ref: name })) };
+
+        return writtenWarnings({ kind: 'request', body }, { root, workspaceId: 'shop' });
+    }
+
+    it('names the ones the workspace does not have, and nothing of the ones it has', async () => {
+        await expect(calling('NotFound')).resolves.toEqual({});
+        await expect(calling('NotFound', 'Gone')).resolves.toEqual({
+            missingResponses: [{ at: '/examples/Gone', name: 'Gone' }],
+        });
+    });
+});
+
 describe('what a write says of a query of GraphQL', () => {
     const SDL = 'type Query { user(id: ID!): User }\ntype User { name: String }\n';
 

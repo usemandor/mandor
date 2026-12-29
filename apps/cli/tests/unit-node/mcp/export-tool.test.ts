@@ -23,6 +23,9 @@ const ANSWER = z.object({
     missingModels: z
         .array(z.object({ name: z.string(), calledBy: z.array(z.string()) }))
         .optional(),
+    missingResponses: z
+        .array(z.object({ name: z.string(), calledBy: z.array(z.string()) }))
+        .optional(),
     leftAsVariables: z.array(z.string()).optional(),
     madeOnEverySend: z.array(z.string()).optional(),
     asText: z.object({ names: z.array(z.string()), hint: z.string() }).optional(),
@@ -79,6 +82,19 @@ describe('exporting a document from an agent', () => {
 
         expect(answer.written).toEqual([path]);
         expect(answer.missingModels).toEqual([{ name: 'Zeta', calledBy: ['Orders/Size'] }]);
+    });
+
+    it('names each shared response the requests call and nobody has', async () => {
+        await fixture.request('orders/size', {
+            name: 'Size',
+            url: '{{baseUrl}}/size',
+            examples: [{ name: 'Gone', $ref: 'Gone', status: '', contentType: '', body: '' }],
+        });
+
+        const answer = await exported();
+
+        expect(answer.written).toEqual([path]);
+        expect(answer.missingResponses).toEqual([{ name: 'Gone', calledBy: ['Orders/Size'] }]);
     });
 
     it('writes the values of an environment when asked, naming what stays a variable', async () => {

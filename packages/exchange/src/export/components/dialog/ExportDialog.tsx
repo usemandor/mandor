@@ -62,6 +62,7 @@ export function ExportDialog({ flow, formats }: ExportDialogProps): ReactNode {
                         <ExportFormats flow={flow} formats={formats} />
                     </ChoiceTree>
                     <ExportMissingModels missing={flow.missing} />
+                    <ExportMissingModels missing={flow.missingResponses} of="responses" />
                     <ExportVariables flow={flow} />
                 </div>
             </DialogBody>

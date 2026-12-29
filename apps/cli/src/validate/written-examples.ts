@@ -53,14 +53,8 @@ function writtenBy(item: string, pairs: readonly Pair[]): WrittenExample[] {
 
 function inLevel(level: WorkspaceFolderNode, above: string): WrittenExample[] {
     const path = above === '' ? level.name : `${above}/${level.name}`;
-    const shared = (level.settings.responses ?? []).map(({ name, schema, body }) => ({
-        at: `/responses/${name}`,
-        schema,
-        body,
-    }));
 
     return [
-        ...writtenBy(path, shared),
         ...level.items.flatMap((item) =>
             writtenBy(`${path}/${item.name}`, [
                 ...sentOf(item),

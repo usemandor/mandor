@@ -17,7 +17,7 @@ import { schemaOfDraft } from '@mandor/validate';
 import { z } from 'zod';
 
 import { savedExample } from './example-change.js';
-import { editExamples } from './example-tools.js';
+import { editExamples } from './example-writes.js';
 import type { McpContext } from './mcp-context.js';
 import type { NodePlace } from './node-place.js';
 import { withSchemasLaidOut } from './schema-layout.js';

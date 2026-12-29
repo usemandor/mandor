@@ -14,16 +14,16 @@ function outcome(left: readonly string[]): string {
 }
 
 /**
- * A model that could not be given another name, by the file that would not be written. The paths
+ * A model or a shared response that could not be given another name, by the file that would not be written. The paths
  * are from the origin, and `left` holds the files that could not be put back.
  */
 export class ModelRenameError extends Error {
     readonly file: string;
     readonly left: readonly string[];
 
-    constructor({ file, reason, left }: Stopped) {
+    constructor({ file, reason, left }: Stopped, what: 'model' | 'response' = 'model') {
         super(
-            `The model was not renamed: ${file} could not be written${codeOf(reason)}. ${outcome(left)}`,
+            `The ${what} was not renamed: ${file} could not be written${codeOf(reason)}. ${outcome(left)}`,
         );
         this.name = 'ModelRenameError';
         this.file = file;

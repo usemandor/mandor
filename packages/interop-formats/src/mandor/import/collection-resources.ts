@@ -49,7 +49,7 @@ function itemsOf(items: readonly BundleItem[], parent: string, walk: TreeWalk): 
 
 /** What a folder declares of itself: an absent value and an empty list are no decision. */
 function settingsOf(folder: BundleFolder) {
-    const { description, variables, auth, headers, scripts, responses } = folder;
+    const { description, variables, auth, headers, scripts } = folder;
 
     return Object.fromEntries(
         Object.entries({
@@ -58,7 +58,6 @@ function settingsOf(folder: BundleFolder) {
             auth,
             headers,
             scripts: ownScriptsOrNothing(scripts),
-            responses,
         }).filter(
             ([, value]) => value !== undefined && !(Array.isArray(value) && value.length === 0),
         ),
@@ -111,7 +110,6 @@ function oneCollection(collection: BundleCollection, walk: TreeWalk): ImportReso
         variables: collection.variables,
         headers: collection.headers,
         scripts: ownScriptsOrNothing(collection.scripts),
-        responses: collection.responses,
         origin: { kind: 'mandor', sourceId: walk.sourceId },
     });
 

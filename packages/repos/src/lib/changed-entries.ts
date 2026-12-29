@@ -23,6 +23,7 @@ const AREAS: Readonly<Record<ChangeFile['kind'], ChangedArea>> = {
     docFolder: 'docs',
     model: 'models',
     modelFolder: 'models',
+    response: 'models',
     request: 'collections',
     connection: 'connections',
     environment: 'environments',

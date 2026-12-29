@@ -1,4 +1,5 @@
 import {
+    answeredExamples,
     type AuthConfig,
     type CollectionItem,
     type ConcreteAuth,
@@ -46,7 +47,6 @@ const CLAIMED_REQUEST_KEYS = new Set([
     'bodySchema',
     'bodyRequired',
     'examples',
-    'notInheritedResponses',
     'responseSchemas',
     'settings',
     'description',
@@ -91,7 +91,7 @@ export function operationOfRequest(
             tags: onceEach([...(folder === null ? [] : [folder.name]), ...item.tags]),
             parameters: parametersOf(request, pathVariables),
             requestBody: requestBodyOf(request),
-            responses: request.examples.map((example) => ({
+            responses: answeredExamples(request.examples).map((example) => ({
                 name: example.name,
                 status: example.status,
                 contentType: example.contentType,
@@ -102,6 +102,7 @@ export function operationOfRequest(
                 }),
                 ...(example.headers !== undefined && { headers: example.headers }),
                 ...(example.schema !== undefined && { schema: example.schema }),
+                ...(example.$ref !== undefined && { shared: example.$ref }),
             })),
             security: securityOf(request, folder, security),
             ...(servers === undefined ? {} : { servers }),

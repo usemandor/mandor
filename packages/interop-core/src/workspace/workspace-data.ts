@@ -7,7 +7,7 @@ import type {
     SavedGraphqlSchema,
     RequestLine,
     RequestScripts,
-    ResponseExample,
+    ResponseContent,
     Variable,
 } from '@mandor/schema';
 
@@ -24,8 +24,6 @@ export type WorkspaceFolderSettings = {
     headers: readonly RequestLine[];
     /** The scripts of the level, one per event, written here or brought by an import; absent when there are none. */
     scripts?: RequestScripts | undefined;
-    /** The responses every request below may get; absent when the level names none. */
-    responses?: readonly ResponseExample[] | undefined;
 };
 
 /** One folder of a collection: what it declares, the folders inside it and its own items, read. */
@@ -67,6 +65,13 @@ export type WorkspaceModel = {
     description?: string | undefined;
     /** The JSON text as it sits on disk, comments and all. */
     schema: string;
+    /** The names of the folders it is in, outermost first; absent at the top. */
+    folder?: readonly string[] | undefined;
+};
+
+/** One shared response of the workspace: the examples that call it name it. */
+export type WorkspaceResponse = ResponseContent & {
+    name: string;
     /** The names of the folders it is in, outermost first; absent at the top. */
     folder?: readonly string[] | undefined;
 };
@@ -117,6 +122,8 @@ export type WorkspaceData = {
     docs: readonly WorkspaceDoc[];
     /** The models of the workspace in the order its tree shows them; absent when none were read. */
     models?: readonly WorkspaceModel[] | undefined;
+    /** The shared responses in the order the tree of models shows them; absent when there are none. */
+    responses?: readonly WorkspaceResponse[] | undefined;
     /** The collections of the workspace, one source per collection, in the order of the top level. */
     collections: readonly WorkspaceCollectionSource[];
     /**

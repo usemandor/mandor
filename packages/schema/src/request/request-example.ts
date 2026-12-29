@@ -25,8 +25,8 @@ export type RequestExampleOverrides<B = RequestBody> = {
 
 /**
  * A response somebody expects: the status, the type and the body as written, the headers and
- * cookies when they are known, and the shape every answer like it must keep. A collection or a
- * folder keeps these for every request below it.
+ * cookies when they are known, and the shape every answer like it must keep. A workspace shares
+ * one by its name, as it shares a model.
  */
 export type ResponseExample = {
     name: string;
@@ -50,4 +50,6 @@ export type ResponseExample = {
  */
 export type RequestExample<B = RequestBody> = ResponseExample & {
     request?: RequestExampleOverrides<B> | undefined;
+    /** The shared response that answers it, told by its name; absent, the answer is its own. */
+    $ref?: string | undefined;
 };

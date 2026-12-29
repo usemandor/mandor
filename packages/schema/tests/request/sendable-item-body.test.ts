@@ -29,7 +29,6 @@ describe('the keys a sendable item writes', () => {
             'graphql',
             'schema',
             'examples',
-            'notInheritedResponses',
             'settings',
             'description',
             'scripts',

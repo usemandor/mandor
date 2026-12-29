@@ -1,6 +1,6 @@
 import { modelsCalledBy } from '@mandor/runner';
 import { collectionItemFields, effectiveItemKind, parseCollectionItem } from '@mandor/schema';
-import { fileExists, isFolder, itemFile, readHashed } from '@mandor/store-fs';
+import { fileExists, isFolder, itemFile, readHashed, withResponsesOnDisk } from '@mandor/store-fs';
 import type { CallToolResult, McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
@@ -11,7 +11,6 @@ import { listingOf } from '../list/listing.js';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { unreadableField, unreadableFiles } from '../repos/unreadable-files.js';
 import { itemCurl, leftOutNotes } from '../send/item-curl.js';
-import { inheritedResponses } from './inherited-responses.js';
 import { itemFieldNames } from './item-field-names.js';
 import { toolArguments } from './input-schema.js';
 import { type McpContext, servedWorkspaces } from './mcp-context.js';
@@ -140,7 +139,7 @@ async function item(context: McpContext, input: GetInput): Promise<CallToolResul
         throw new Error(`No item has the id "${id}". list_items gives the ids there are.`);
     }
 
-    const { value, hash } = await readHashed(file, parseCollectionItem);
+    const { value: written, hash } = await readHashed(file, parseCollectionItem);
 
     if (input.as !== undefined) {
         return jsonResult({ id: nodeId, hash, ...(await asCurl(place, input)) });
@@ -150,17 +149,16 @@ async function item(context: McpContext, input: GetInput): Promise<CallToolResul
         throw new Error('"environment" goes with "as".');
     }
 
+    // The shared responses it calls are told with what they answer, as the app shows them.
+    const value = await withResponsesOnDisk(found.repo.root, found.workspace.id, written);
     const valid = itemFieldNames(effectiveItemKind(value.kind, value.body));
     const held = collectionItemFields(value);
 
     const models = modelsCalledBy(value);
     const called = models.length === 0 ? {} : { models };
-    // Told with the examples: a read of other fields only has no use for them.
-    const above =
-        (fields?.includes('examples') ?? true) ? await inheritedResponses(place, value) : {};
     const picked = pickedFields(held, fields, valid);
 
-    return jsonResult({ id: nodeId, hash, item: picked, ...called, ...above });
+    return jsonResult({ id: nodeId, hash, item: picked, ...called });
 }
 
 /** The tools that read the collections of a workspace: its tree, and one item whole. */
@@ -181,7 +179,7 @@ export function registerItemReadTools(server: McpServer, context: McpContext): v
         {
             title: 'Read an item',
             description:
-                'One request, message or GraphQL operation whole, as its file holds it, with its hash: update_request, update_message, update_graphql_operation and delete_items ask for that hash, so read right before you change. A message the server sends holds `direction: "incoming"`. `models` names the models its schemas call: get_model reads one. `inherited` lists the responses a request takes from its collection and folders beside its own, by status, name and where each is written: get_folder of `fromId` reads one. With "as": "curl", a request comes written as a curl command, its variables resolved and every secret left as `{{name}}`.',
+                'One request, message or GraphQL operation whole, as its file holds it, with its hash: update_request, update_message, update_graphql_operation and delete_items ask for that hash, so read right before you change. A message the server sends holds `direction: "incoming"`. `models` names the models its schemas call: get_model reads one. With "as": "curl", a request comes written as a curl command, its variables resolved and every secret left as `{{name}}`.',
             inputSchema: GET_INPUT,
             annotations: TOOL_HINTS.read,
         },

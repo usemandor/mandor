@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 
 import type { ModelRead } from '@mandor/ipc';
-import { modelRepoPath, readModel, readTextOrNull } from '@mandor/store-fs';
+import { componentRepoPath, readModel, readTextOrNull } from '@mandor/store-fs';
 
 import { rememberText } from '../repo/known-texts.js';
 
@@ -14,7 +14,7 @@ export async function readAndRemember(
     workspaceId: string,
     name: string,
 ): Promise<ModelRead> {
-    const path = modelRepoPath(root, workspaceId, name);
+    const path = componentRepoPath(root, workspaceId, { kind: 'model', name });
     const text = await readTextOrNull(join(root, path));
     const model = await readModel(root, workspaceId, name);
 

@@ -40,6 +40,10 @@ function withoutEmptyFile(body: SendableBody): object {
 }
 
 function writtenExample<B extends SendableBody>(example: RequestExample<B>): object {
+    if (example.$ref !== undefined) {
+        return { $ref: example.$ref };
+    }
+
     const body = example.request?.body;
 
     return body === undefined
@@ -76,12 +80,10 @@ export function addressBody(
 export function closingBody<B extends SendableBody>(
     item: Omit<RequestItem<B>, 'method' | 'body' | 'bodySchema' | 'bodyRequired'>,
 ): Record<string, unknown> {
-    const { examples, notInheritedResponses = [], settings, description } = item;
+    const { examples, settings, description } = item;
 
     return {
         examples: examples.length === 0 ? undefined : examples.map(writtenExample),
-        notInheritedResponses:
-            notInheritedResponses.length === 0 ? undefined : notInheritedResponses,
         settings,
         description,
         scripts: ownScriptsOrNothing(item.scripts),

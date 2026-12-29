@@ -9,6 +9,9 @@ import { contentOf, labelledOf, UNSAID_KEY } from './response-content.js';
 import { headersOfResponse } from './response-headers.js';
 import { phraseOfStatus } from './status-phrases.js';
 
+/** Where the responses a document shares are, as a `$ref` calls one. */
+export const RESPONSE_COMPONENTS = '#/components/responses/';
+
 const HTTP_CODE = /^[1-5]\d\d$/u;
 const CODE_RANGE = /^[1-5]xx$/iu;
 
@@ -35,8 +38,20 @@ export function responsesOf(
     }
 
     return Object.fromEntries(
-        [...byKey].map(([key, group]) => [key, responseOf(key, group, { hoisted, givenNames })]),
+        [...byKey].map(([key, group]) => [
+            key,
+            sharedRefOf(group) ?? responseOf(key, group, { hoisted, givenNames }),
+        ]),
     );
+}
+
+/** A status a shared response answers alone calls it: among others, each answer is written. */
+function sharedRefOf(group: readonly InteropResponseExample[]): { $ref: string } | undefined {
+    const [only, ...others] = group;
+
+    return only?.shared === undefined || others.length > 0
+        ? undefined
+        : { $ref: `${RESPONSE_COMPONENTS}${only.shared}` };
 }
 
 function responseOf(
@@ -77,7 +92,7 @@ function descriptionOf(
  * the status with its phrase; to a new example, one of `givenNames` — numbered when another
  * already has it.
  */
-export function isGivenName(
+function isGivenName(
     name: string,
     { key, status }: { key: string; status: string },
     givenNames: readonly string[],
@@ -112,7 +127,7 @@ function toldBy(
 }
 
 /** A code, a range of codes, or `default` for anything else, no status included. */
-export function responseKeyOf(status: string): string {
+function responseKeyOf(status: string): string {
     if (HTTP_CODE.test(status)) {
         return status;
     }

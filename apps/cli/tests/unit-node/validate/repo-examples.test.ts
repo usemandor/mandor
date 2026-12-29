@@ -40,9 +40,10 @@ afterEach(async () => {
 
 describe('the examples of a whole repo', () => {
     it('are judged a workspace at a time, each item behind the name of its own', async () => {
-        const broken = await repoExamples(root);
+        const { brokenExamples, missingResponses } = await repoExamples(root);
 
-        expect(broken.map(({ item, at }) => [item, at])).toEqual([
+        expect(missingResponses).toEqual([]);
+        expect(brokenExamples.map(({ item, at }) => [item, at])).toEqual([
             ['Shop/C/add', '/body'],
             ['Bank/C/add', '/body'],
         ]);

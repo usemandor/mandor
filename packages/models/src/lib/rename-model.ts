@@ -5,7 +5,7 @@ import { modelsStore } from '../models-store.js';
 import { loadModelSchemas } from './load-model-schemas.js';
 import { renamedPath } from './model-changes.js';
 import { landingModel } from './model-landing.js';
-import type { ModelLeaf } from './model-nodes.js';
+import { isModelLeaf, type ModelLeaf } from './model-nodes.js';
 import { modelResource } from './model-resource.js';
 import { modelTree } from './model-tree.js';
 import { cancelModelWrite, flushModelWrite, scheduleModelWrite } from './pending-model-write.js';
@@ -108,5 +108,7 @@ export async function renameModelLine(
         return;
     }
 
-    await renameModel(workspaceId, node, name);
+    if (isModelLeaf(node)) {
+        await renameModel(workspaceId, node, name);
+    }
 }

@@ -1,4 +1,4 @@
-import { childPath, type FolderSettings, newId } from '@mandor/schema';
+import { childPath, newId } from '@mandor/schema';
 import {
     createCollection,
     createCollectionFolder,
@@ -7,10 +7,8 @@ import {
 } from '@mandor/store-fs';
 import type { CallToolResult } from '@modelcontextprotocol/server';
 
-import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import type { FolderSettingsSent } from './folder-inputs.js';
 import { newSettings } from './folder-settings-tools.js';
-import { responseWarnings } from './folder-warnings.js';
 import { heldHash } from './held-settings.js';
 import type { McpContext } from './mcp-context.js';
 import { assertGroup, findNode, nodeIdOf } from './node-place.js';
@@ -20,17 +18,6 @@ import { writtenInRepo } from './written-in-repo.js';
 
 /** A new collection or folder: its name, and the settings it starts with. */
 export type NewGroup = FolderSettingsSent & { name: string };
-
-/** What a new group answers: what was written, and what is wrong with its responses. */
-async function groupMade(
-    found: FoundWorkspace,
-    { responses }: Partial<FolderSettings>,
-    written: Promise<object>,
-): Promise<CallToolResult> {
-    const made = await written;
-
-    return jsonResult({ ...made, ...(await responseWarnings(found, responses)) });
-}
 
 /**
  * Makes a collection with everything it says about itself, in one commit. The settings are
@@ -46,10 +33,8 @@ export async function createdCollection(
     const keys = newSettings(found, name, sent);
     const id = newId();
 
-    return groupMade(
-        found,
-        keys,
-        writtenInRepo({
+    return jsonResult(
+        await writtenInRepo({
             repo,
             ended: context.ended,
             paths: nodePlaces(repo.root, workspace.id, id),
@@ -80,10 +65,8 @@ export async function createdFolder(
     const keys = newSettings(found, name, sent);
     const id = newId();
 
-    return groupMade(
-        found,
-        keys,
-        writtenInRepo({
+    return jsonResult(
+        await writtenInRepo({
             repo,
             ended: context.ended,
             paths: nodePlaces(repo.root, workspace.id, childPath(place.path, id)),
