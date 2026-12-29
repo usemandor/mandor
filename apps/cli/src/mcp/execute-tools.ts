@@ -176,6 +176,31 @@ async function collection(
     };
 }
 
+const SEND_DESCRIPTION = [
+    'Sends one request of Request to the url written in it, or with "curl" a url or curl command that',
+    'is not saved (`warnings` names what of it is not followed), and answers its status, headers, body',
+    '(cut at 32 KB) and tests.',
+    '`passed`: an answer came and no test failed. `verified`: a test checked it; when false, judge its',
+    'status, `graphqlErrors` and `graphqlUninspected` (too large to look for errors) yourself.',
+    '`contract` holds the answer to the example of its status, the body to its schema and the',
+    'Content-Type to its own: `matches`, `differs` (each field, expected, got), `undocumented` (no',
+    'example of that status), `no-schema` or `unchecked` with why; it changes neither `passed` nor',
+    '`verified`. It names, when there are any, `undocumentedFields`, `missingHeaders` and `sentBody`',
+    '(how the body that left breaks `bodySchema`).',
+    '`request` is what really left, every secret hidden. `secretsWithheld`: secrets that went as',
+    '`{{name}}`, and `secretsHint` what to do. `undefinedVariables`: names nothing defines, sent as',
+    'written. `redirects`: each hop followed; `redirectNotFollowed`: a 3xx to an address that is not',
+    'http(s), as the sign-in of a mobile app ends. `serverMs`: the exchange alone, `durationMs` the',
+    'scripts too. `logs`: its console, cut at 200 lines or 32 KB (`logsOmitted`).',
+    'A send that failed after the head arrived says why in `error` and answers what came with',
+    '`response.incomplete`: nothing judged it.',
+    '"saveExample" keeps the answer as an example of the request, without cookies or sessions and with',
+    'every secret hidden; `savedExample` gives its new `hash` and `contract` as kept, or why it was not',
+    'kept.',
+    'A file goes as the person chose it in the app: with none chosen nothing is sent and the error names',
+    'the field. Ask the person to choose it; you never name a file.',
+].join(' ');
+
 /**
  * The tools that send, only when the person started the server with `--allow-execute`: without
  * it they are not listed, and calling one is calling a tool that does not exist. Each sends to
@@ -190,8 +215,7 @@ export function registerExecuteTools(server: McpServer, served: McpContext): voi
             'send_request',
             {
                 title: 'Send a request',
-                description:
-                    'Sends one request of Request to the url written in it, or with "curl" a url or curl command that is not saved (with `warnings` naming what of it is not followed; create_request saves it), and answers its status, headers, body (cut at 32 KB) and the tests of its scripts. A send that failed once the head had arrived (cut, timed out, cancelled, over the size) says why in `error` and still answers what came, `response.incomplete` true: it is not judged against any schema and no test of it runs. `request` is what really left: method, url, headers and body (cut at 32 KB), every secret hidden. `secretsWithheld` names the secrets that went as `{{name}}`, because the destination moved or nothing gave them a value, and `secretsHint` says what to do. `undefinedVariables` names what nothing defines and so went as written: a `{{name}}` of the url, query, headers, body or auth, and a `:name` of the path with no value. `redirects` lists each hop it followed (status, from, to and the method it went on with) and `serverMs` is the time of the exchange alone, `durationMs` counting the scripts too. `logs` is its console, up to 200 lines and 32 KB (`logsOmitted` counts the rest). `redirectNotFollowed` is where a 3xx led that is not http(s), as the sign-in of a mobile app ends: the answer is that 3xx. `passed` is true when an answer came and no test failed; `verified` is false when no test checked the request, and then its status, its `graphqlErrors` and its `graphqlUninspected` (a GraphQL answer too large to check for errors) are yours to judge. `contract` holds the answer to the example of its status, the whole body to its schema and the Content-Type to its own: `matches`, `differs` (each field, what was expected, what came), `undocumented` (no example of that status), `no-schema`, or `unchecked` with why; it changes neither `passed` nor `verified`. Only when there is something to tell, it also names `undocumentedFields` (came, the schema does not name them), `missingHeaders` (documented, did not come) and `sentBody` (how the body that left breaks `bodySchema`). "saveExample" keeps the answer as an example of the request: status, content type, headers but those of cookies and sessions, and the whole body with every secret hidden. `savedExample` gives its new `hash` and `contract` of the body as kept (hiding a secret can break it), or why it was not kept: no answer, not text, over 1 MB, or the request changed meanwhile. A file field or a binary body goes with the file the person chose in the app; with none chosen nothing is sent and the error names the field: ask the person to choose it. You never name a file.',
+                description: SEND_DESCRIPTION,
                 inputSchema: SEND_INPUT,
                 annotations: TOOL_HINTS.send,
             },

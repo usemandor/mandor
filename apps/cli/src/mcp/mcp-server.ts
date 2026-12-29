@@ -37,7 +37,7 @@ Read before you write: list_workspaces, then list_items, then get_item. Ids are 
 Every read and write of an item or connection answers a hash. update_* and delete_items take it as expectedHash and refuse when the file changed since: read again, and decide with what is there now.
 Each write is saved in the history of its origin; the app sends it when it syncs, never this server.
 A secret variable shows its name, never its value: never ask the person for one.
-A model is a JSON Schema with a name, which any schema of its workspace calls with {"$ref": "Name"}: list_models lists them and create_models makes many at once. Define a type once as a model and call it, instead of writing it in each request.
+A model is a JSON Schema with a name, which any schema of its workspace calls with {"$ref": "Name"}: list_models lists them and create_models makes many at once. Define a type once as a model and call it, instead of writing it in each request. In Request, an answer many requests give, as a 401, is a shared response in the same way: save_response makes it.
 undefinedVariables on a write or a send names what nothing defines: it was saved or sent as written; after a write, a script may still give one a value.
 Workspaces live in origins: list_origins tells them, and add_origin adds one from the repository the person names.
 Each origin keeps its history: list_changes reads it, and restore_change takes a change back as a new one.`;

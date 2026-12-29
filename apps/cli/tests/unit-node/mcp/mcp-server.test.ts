@@ -164,6 +164,16 @@ describe('the tools the server of mandor mcp offers an agent', () => {
         }
     });
 
+    /** Claude Code cuts what runs past 2048 characters, 4096 since 2.1.296: the end is not read. */
+    it('says all it has to say within what an agent reads of it', async () => {
+        const { client } = await served({ execute: true, scripts: true, secretsEnv: true });
+        const { tools } = await client.listTools();
+        const long = tools.filter(({ description = '' }) => description.length > 2048);
+
+        expect(long.map(({ name }) => name)).toEqual([]);
+        expect(client.getInstructions()?.length).toBeLessThanOrEqual(4096);
+    });
+
     it('describes every tool and the input it takes', async () => {
         const { tools } = await (await served({ execute: true })).client.listTools();
 
