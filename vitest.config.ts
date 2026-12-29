@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
 
 import type { Plugin } from 'vite';
@@ -10,6 +11,7 @@ import { isolatedTests } from './tools/workspace/isolated-tests.mjs';
 import { LAZY_LOADS, trackLazyForm } from './tools/workspace/lazy-form.mjs';
 import { libraryFiles } from './tools/workspace/library-files.mjs';
 import { testGlobs } from './tools/workspace/test-globs.mjs';
+import { usableMemory, workerLimit } from './tools/workspace/worker-pool.mjs';
 import { workspacePackages } from './tools/workspace/workspace-packages.mjs';
 
 // A timeout is a ceiling for a hang, not a wait for a result. These tests spawn real `git`, write
@@ -27,6 +29,11 @@ const BUDGET = {
     testTimeout: timeBudget(30_000),
     hookTimeout: timeBudget(30_000),
 } as const;
+
+// A worker of the window holds jsdom, the editor, the grid and what they leave behind, and grows
+// with every file it runs: one for each core ran a container of six out of memory. The node
+// workers keep a core each.
+const DOM_WORKER_BYTES = 1.25 * 1024 ** 3;
 
 // A test that asserts nothing passes whatever the code does: one that only calls, one whose
 // `expect` sits in a callback that never runs, one whose loop had nothing to walk. Each test has
@@ -277,6 +284,11 @@ export default defineConfig({
                         ...BUDGET,
                         ...STRICT,
                         globals: true,
+                        ...workerLimit({
+                            cores: availableParallelism(),
+                            memory: usableMemory(),
+                            each: DOM_WORKER_BYTES,
+                        }),
                         // The setup registers Testing Library's cleanup for every file; left on,
                         // the library would register it once more, for the first file only.
                         env: { RTL_SKIP_AUTO_CLEANUP: 'true' },

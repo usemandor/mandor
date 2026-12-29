@@ -10,6 +10,8 @@
  * is for jobs that differ in that: it starts the next one the memory left still holds.
  */
 
+import { totalmem } from 'node:os';
+
 async function settle(job) {
     try {
         return { status: 'fulfilled', value: await job() };
@@ -126,4 +128,23 @@ export function valuesOf(results) {
  */
 export function poolSize({ cores, memory, each }) {
     return Math.max(1, Math.min(cores, Math.floor(memory / each)));
+}
+
+/** The memory the process may use: the machine's, or the container's when one limits it. */
+export function usableMemory() {
+    return Math.min(totalmem(), process.constrainedMemory() || Infinity);
+}
+
+/**
+ * What a test project whose workers each grow to `each` bytes sets for itself: nothing where the
+ * memory holds one per core, and fewer workers where it does not. A project with a number of its
+ * own runs in a group of its own, after the ones that use every core.
+ *
+ * @param {{ cores: number, memory: number, each: number }} machine
+ * @returns {{ maxWorkers?: number, sequence?: { groupOrder: number } }}
+ */
+export function workerLimit(machine) {
+    const workers = poolSize(machine);
+
+    return workers < machine.cores ? { maxWorkers: workers, sequence: { groupOrder: 1 } } : {};
 }

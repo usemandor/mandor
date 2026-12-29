@@ -1,6 +1,15 @@
+import { totalmem } from 'node:os';
+
 import { describe, expect, it } from 'vitest';
 
-import { poolSize, runPool, runWithin, valuesOf } from '../../workspace/worker-pool.mjs';
+import {
+    poolSize,
+    runPool,
+    runWithin,
+    usableMemory,
+    valuesOf,
+    workerLimit,
+} from '../../workspace/worker-pool.mjs';
 
 /** A job the test ends when it says so, and that says when it began. */
 function gatedJobs(count, running) {
@@ -160,5 +169,26 @@ describe('how many jobs a machine holds (poolSize)', () => {
 
     it('runs one job at least, on a machine that holds less than one', () => {
         expect(poolSize({ cores: 1, memory: GIB, each: 4 * GIB })).toBe(1);
+    });
+});
+
+describe('the workers of a test project that holds much memory (workerLimit)', () => {
+    const GIB = 1024 ** 3;
+
+    it.each([
+        [{ cores: 6, memory: 6 * GIB, each: 1.25 * GIB }, 4],
+        [{ cores: 6, memory: 4 * GIB, each: 1.25 * GIB }, 3],
+        [{ cores: 2, memory: GIB, each: 1.25 * GIB }, 1],
+    ])('takes fewer than the cores, in a group of its own: %j', (machine, maxWorkers) => {
+        expect(workerLimit(machine)).toEqual({ maxWorkers, sequence: { groupOrder: 1 } });
+    });
+
+    it('sets nothing where the memory holds a worker for each core', () => {
+        expect(workerLimit({ cores: 4, memory: 16 * GIB, each: 1.25 * GIB })).toEqual({});
+    });
+
+    it('reads a memory the machine has', () => {
+        expect(usableMemory()).toBeGreaterThan(0);
+        expect(usableMemory()).toBeLessThanOrEqual(totalmem());
     });
 });

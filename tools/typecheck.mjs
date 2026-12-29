@@ -13,10 +13,10 @@
 
 import { execFile } from 'node:child_process';
 import { globSync } from 'node:fs';
-import { availableParallelism, totalmem } from 'node:os';
+import { availableParallelism } from 'node:os';
 import { promisify } from 'node:util';
 
-import { poolSize, runPool, valuesOf } from './workspace/worker-pool.mjs';
+import { poolSize, runPool, usableMemory, valuesOf } from './workspace/worker-pool.mjs';
 
 const run = promisify(execFile);
 
@@ -49,9 +49,11 @@ async function check(project) {
 }
 
 async function checkAll() {
-    // A container is given less than the machine holds, and says how much.
-    const memory = Math.min(totalmem(), process.constrainedMemory() || Infinity);
-    const size = poolSize({ cores: availableParallelism(), memory, each: PROJECT_BYTES });
+    const size = poolSize({
+        cores: availableParallelism(),
+        memory: usableMemory(),
+        each: PROJECT_BYTES,
+    });
     const results = await runPool(
         projects.map((project) => () => check(project)),
         size,

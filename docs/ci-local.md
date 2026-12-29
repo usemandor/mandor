@@ -113,6 +113,9 @@ correrá la cola; se lee al empezar la corrida, así que se pone y se relanza el
   imprime la salida de cada uno entera y en orden; y Prettier recuerda lo que ya vio formateado
   (`--cache-strategy content`), con su caché restaurada entre corridas. ESLint no lleva caché: una regla con tipos daría un
   verde viejo.
+- Pruebas: los proyectos node corren en procesos (lanzar git copia la memoria del que lo pide) y
+  `dom` en hilos, con tantos trabajadores como quepan a 1,25 GiB cada uno (`vitest.config.ts`);
+  cuando son menos que los núcleos, `dom` corre aparte, detrás de los demás.
 - Todo job lleva `timeout-minutes`. En CI, Playwright reintenta una vez y para a los tres fallos.
 - `installers` arranca solo si el PR toca un `electron-builder.yml`, `tools/ci/Dockerfile` o su
   workflow. `update-e2e` (beta → estable sobre instalación real, Linux y Windows, ~42 minutos

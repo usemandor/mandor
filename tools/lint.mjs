@@ -18,12 +18,12 @@
 
 import { execFile } from 'node:child_process';
 import { globSync } from 'node:fs';
-import { availableParallelism, totalmem } from 'node:os';
+import { availableParallelism } from 'node:os';
 import { dirname } from 'node:path';
 import { promisify } from 'node:util';
 
 import { LINT_NODE_FLAGS } from './workspace/lint-heap.mjs';
-import { runWithin, valuesOf } from './workspace/worker-pool.mjs';
+import { runWithin, usableMemory, valuesOf } from './workspace/worker-pool.mjs';
 
 const run = promisify(execFile);
 
@@ -38,8 +38,7 @@ const rest = ['.', '--ignore-pattern', 'packages/**', '--ignore-pattern', 'apps/
 const targets = [...workspaces.map((workspace) => [workspace]), rest];
 const extra = process.argv.slice(2);
 
-/** The memory the process may use: the machine's, or the container's when one limits it (0 if none). */
-const memory = Math.min(totalmem(), process.constrainedMemory() || Infinity);
+const memory = usableMemory();
 
 const GIB = 1024 ** 3;
 
