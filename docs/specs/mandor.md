@@ -525,7 +525,14 @@ test falla si pierde algo sin declararlo.
   `bodyRequired: false`. Las listas de la query dicen `explode`. Todo nombre de la ruta se declara. Las
   carpetas anidadas son tags `A / B`, que empiezan por la colección si hay varias, y el import las
   rehace. `auth: none` sale `security: []`. Varios schemas de un código se unen con `anyOf`. Un ejemplo
-  que una variable sin resolver deja fuera de su schema no se escribe, y se avisa.
+  que una variable sin resolver deja fuera de su schema no se escribe, y se avisa. Con `oneOf`
+  o `anyOf` cuenta la rama en la que encaja lo que no es variable. Un ejemplo idéntico a la muestra
+  que se genera de su schema no se escribe, tampoco en AsyncAPI. La seguridad que comparten las
+  operaciones con auth, si son al menos la mitad, va una vez en la raíz. Una respuesta común sin
+  descripción lleva su nombre. Cada modelo que falta se nombra con quién lo llama, en OpenAPI y
+  AsyncAPI: el archivo se escribe igual, la ventana lo avisa y `mandor export` sale con 1. `validate`
+  de una carpeta revisa además cada ejemplo, body y payload contra su schema (aviso; error con
+  `--strict`), y `update_model` responde los que dejan de cumplir.
 - **Respuestas comunes al importar y exportar.** El archivo de Mandor lleva `responses` de colección
   y carpeta y `notInheritedResponses` del request, con sus cabeceras completas; una carpeta o un
   request que sale solo se lleva escrito en lo que viaja lo que heredaba de un nivel que se queda.
