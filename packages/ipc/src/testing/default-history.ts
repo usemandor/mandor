@@ -14,7 +14,7 @@ export function defaultHistory(): HistoryArea {
         draft: () =>
             Promise.resolve(
                 success({
-                    item: createSendableItem({ kind: 'request', name: '' }),
+                    item: createSendableItem({ kind: 'request', name: 'Sent' }),
                     files: [],
                 }),
             ),

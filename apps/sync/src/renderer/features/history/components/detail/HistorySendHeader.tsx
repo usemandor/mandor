@@ -2,11 +2,11 @@ import { useLanguage, useMessages } from '@mandor/i18n';
 import { envStore } from '@mandor/env';
 import { GRAPHQL_MARK, type HistoryEntry } from '@mandor/schema';
 import { Card, MethodMark, Tooltip } from '@mandor/ui';
-
 import { useStore } from 'zustand';
 
 import { ResponseSummary } from '../../../../response/ResponseSummary.js';
 import { sendMomentOf } from '../../lib/send-moment.js';
+import { HistoryOpenButton } from './HistoryOpenButton.js';
 
 type HistorySendHeaderProps = {
     entry: HistoryEntry;
@@ -32,6 +32,7 @@ export function HistorySendHeader({ entry }: HistorySendHeaderProps) {
                     </div>
                     <HistorySendFacts entry={entry} />
                 </div>
+                <HistoryOpenButton entry={entry} />
             </div>
         </Card>
     );

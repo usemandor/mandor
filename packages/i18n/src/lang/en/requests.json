@@ -178,6 +178,7 @@
     "otherMethod": "Other method…",
     "otherMethodField": "Custom method",
     "panelLabel": "Request",
+    "sentBodyFile": "The body that was sent was a file or is not text, so it does not open: choose it in the body.",
     "targetLabel": "Target",
     "responseLabel": "Response",
     "params": "Params",

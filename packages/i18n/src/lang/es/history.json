@@ -45,6 +45,7 @@
     "noMatch": "Ningún envío coincide con el filtro",
     "noParams": "Este envío no llevó params.",
     "noVariables": "Este envío no llevó variables.",
+    "openAsRequest": "Abrir como request",
     "pickToCompare": "Elegir {{method}} {{url}} para comparar",
     "picked_one": "{{count, number}} elegido",
     "picked_other": "{{count, number}} elegidos",

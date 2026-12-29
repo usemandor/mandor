@@ -45,6 +45,7 @@
     "noMatch": "No send matches the filter",
     "noParams": "This send carried no params.",
     "noVariables": "This send carried no variables.",
+    "openAsRequest": "Open as a request",
     "pickToCompare": "Pick {{method}} {{url}} to compare",
     "picked_one": "{{count, number}} picked",
     "picked_other": "{{count, number}} picked",

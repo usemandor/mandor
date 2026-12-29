@@ -17,6 +17,7 @@ import {
     RequestExampleTabKind,
     RequestItemKind,
     ResponseTabKind,
+    useOpenDraft,
 } from '../features/requests/index.js';
 import { NoTabOpen } from './NoTabOpen.js';
 import { openCaller } from './open-caller.js';
@@ -34,6 +35,8 @@ const UNWRITTEN_MARKS = { request: 'GET' };
  * A group with nothing in it has no kind to ask, so what it says is declared once for the window.
  */
 export function SyncTabKinds() {
+    const openDraft = useOpenDraft();
+
     useLayoutEffect(() => {
         return registerSettingsSurface();
     }, []);
@@ -62,7 +65,7 @@ export function SyncTabKinds() {
             <GraphqlItemKind />
             <LooseRequestTabKind />
             <RequestExampleTabKind />
-            <HistoryTabKinds />
+            <HistoryTabKinds onOpenDraft={openDraft} />
             <OriginsTabKind onSwitch={(id) => switchOriginTo(id, { adopt: adoptOrigin })} />
             <WorkspacesTabKind />
             <RequestDefaultsSettings />
