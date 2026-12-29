@@ -1,7 +1,7 @@
 import {
-    connectionClaimFingerprint,
     environmentFingerprint,
     fingerprintOf,
+    claimOfHeld,
     modelFingerprint,
     placesInScope,
     type ExistingResource,
@@ -109,7 +109,7 @@ function connectionOf(connection: Connection): ExistingResource {
         route: connection.id,
         name: connection.name,
         origin: connection.origin,
-        fingerprint: connectionClaimFingerprint(connection.name, connection),
+        fingerprint: claimOfHeld('connection', connection.name, connection),
         fields: connection,
     };
 }

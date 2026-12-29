@@ -67,8 +67,9 @@ carries the auth. The document says which app it is for. A workspace file of Man
 this way.
 
 Importing the same document again updates what it wrote before, and counts what it left as it
-was apart, as unchanged. What a person edited since stays as it is, and what the document no
-longer carries stays unless --prune removes it.
+was apart, as unchanged. Of a request a person edited since, each part they did not touch takes
+what the document says now and each one they did stays as it is; what the document no longer
+carries stays unless --prune removes it.
 
 Options:
   --workspace <name>   The workspace to import into, by name or id, as "mandor ls" prints it

@@ -78,19 +78,19 @@ function workspaceOf(names: string[], description?: string): WorkspaceData {
 }
 
 describe('a workspace an imported document made', () => {
-    it('is described by its one collection of its name, when it says nothing itself', () => {
-        expect(describedByItsCollection(workspaceOf(['Tienda'])).description).toBe(
-            'De la colección.',
+    it('is described by its one collection, whatever its name, when it says nothing itself', () => {
+        const described = ['Tienda', 'Pedidos'].map(
+            (name) => describedByItsCollection(workspaceOf([name])).description,
         );
+
+        expect(described).toEqual(['De la colección.', 'De la colección.']);
     });
 
     it('keeps what it says, and takes nothing from a collection that is not the whole of it', () => {
         const said = workspaceOf(['Tienda'], 'Lo propio.');
-        const other = workspaceOf(['Pedidos']);
         const two = workspaceOf(['Tienda', 'Pedidos']);
 
         expect(describedByItsCollection(said).description).toBe('Lo propio.');
-        expect(describedByItsCollection(other)).toBe(other);
         expect(describedByItsCollection(two)).toBe(two);
     });
 });

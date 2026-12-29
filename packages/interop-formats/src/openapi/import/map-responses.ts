@@ -88,8 +88,9 @@ function examplesUnder(
 }
 
 /**
- * The answers with no body: one per name the headers tell and no body does, and one for a status
- * that shows no body at all.
+ * The answers with no body: one per name the headers tell and no body does. A status that shows no
+ * body at all is one too, or one per type it offers: a file is told by its type alone, and the
+ * response stays with its words.
  */
 function bodylessOf(
     key: string,
@@ -99,10 +100,23 @@ function bodylessOf(
     const names = headerLabels(response).filter((label) =>
         bodies.every(({ name }) => name !== label),
     );
-    const empty = Object.keys(recordAt(response, 'content')).length === 0;
-    const alone = empty && names.length === 0 ? [key] : names;
+    const types = bodies.length === 0 ? Object.keys(recordAt(response, 'content')) : [];
+    const bare = (name: string, contentType = ''): InteropResponseExample => ({
+        name,
+        status: statusOf(key),
+        contentType,
+        body: '',
+    });
 
-    return alone.map((name) => ({ name, status: statusOf(key), contentType: '', body: '' }));
+    if (names.length > 0) {
+        return names.map((name) => bare(name, types[0]));
+    }
+
+    if (types.length > 0) {
+        return types.map((contentType) => bare(key, contentType));
+    }
+
+    return bodies.length === 0 ? [bare(key)] : [];
 }
 
 /**
@@ -176,24 +190,33 @@ function examplesOf(media: Record<string, unknown>): Shown[] {
     return media['example'] === undefined ? named : [{ value: media['example'] }];
 }
 
-/** The answer of a media type that shows none, as its schema describes it; named by its key. */
+/**
+ * The answer a media type that shows none makes by itself: its value as the schema describes it,
+ * or no value for a file, which has no text to make up. None without a schema that tells either.
+ */
 function madeUpOf(
     key: string,
     [contentType, media]: MediaEntry,
     reading: Reading,
 ): InteropResponseExample[] {
     const schema = asRecord(media)['schema'];
-    const text = reading.textOf(contentType, asRecord(media));
+    const text = isRecord(schema) ? reading.textOf(contentType, asRecord(media)) : undefined;
 
     if (!isRecord(schema) || text === undefined) {
         return [];
     }
 
     const followed = { schema, root: reading.document };
-    const made = isXmlType(contentType)
-        ? undefined
-        : sampleOf(followed, describedBy(reading.written, contentType), ANSWERED);
-    const body = bodyText(made, contentType, asRecord(media), reading);
+    const made =
+        isFile(schema) || isXmlType(contentType)
+            ? undefined
+            : sampleOf(followed, describedBy(reading.written, contentType), ANSWERED);
+    const body = isFile(schema) ? '' : bodyText(made, contentType, asRecord(media), reading);
 
     return [{ name: key, status: statusOf(key), contentType, body, schema: text }];
+}
+
+/** A schema of bytes: what answers to it is a file, and no text stands for it. */
+function isFile(schema: Record<string, unknown>): boolean {
+    return schema['format'] === 'binary' || schema['contentMediaType'] !== undefined;
 }

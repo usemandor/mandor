@@ -3,12 +3,12 @@ import type { ItemOrigin } from '@mandor/schema';
 
 import type { ExistingResource } from '../resource/existing-resource.js';
 import type { ImportResource } from '../resource/import-resource.js';
-import { followsSomePart } from '../resource/level-claim.js';
+import { followsSomePart, wholeClaimOf } from '../resource/claim-parts.js';
 import type { ResourcePlace } from '../resource/resource-place.js';
 import { placeCollection } from './place-collection.js';
 import { currentItemResource } from './current-item-resource.js';
 import { alignedByKey } from './aligned-by-key.js';
-import { asReadBy } from './as-read-by.js';
+import { claimedByParts, followedByParts, type FollowedResource } from './follow-by-parts.js';
 import { isUnchanged } from './is-unchanged.js';
 import { placeGraphqlSchemas } from './place-graphql-schemas.js';
 import { sourceKey } from './source-key.js';
@@ -42,10 +42,16 @@ export type ImportPlanEntry = {
      */
     leftOut?: Degradation | undefined;
     /**
-     * Set on a removal: whether a person changed the item after the import wrote it, the same
-     * reading that starts an update of it out of the import. An edited item is not pruned.
+     * Whether a person changed the item after the import wrote it. On a removal an edited item is
+     * not pruned; on an update followed part by part, `brought` tells what the document says.
      */
     edited?: boolean | undefined;
+    /**
+     * Set on an update of a request or a connection a person edited, whose `resource` is what
+     * stands with the parts of the document they had not touched: what the document says whole,
+     * which is what replacing writes.
+     */
+    brought?: ImportResource | undefined;
     /**
      * Set on an update that would write what the workspace already holds, byte for byte in what
      * the import owns: the document did not change it, and nobody edited it since. Applying
@@ -104,14 +110,15 @@ export function planRewritten(
     existing: readonly ExistingResource[],
     rewrite: (resources: readonly ImportResource[]) => readonly ImportResource[],
 ): ImportPlan {
-    const resources = plan.entries.flatMap(({ resource }) => resource ?? []);
+    const resources = plan.entries.flatMap((each) => each.brought ?? each.resource ?? []);
     const made = rewrite(resources);
     const otherwise = new Map(resources.map((resource, index) => [resource, made[index]]));
     const standing = bySpot(existing);
     const entries = plan.entries.map((planned) => {
-        const next = planned.resource === null ? undefined : otherwise.get(planned.resource);
+        const said = planned.brought ?? planned.resource;
+        const next = said === null ? undefined : otherwise.get(said);
 
-        return next === undefined || next === planned.resource
+        return next === undefined || next === said
             ? planned
             : entryOf(next, standing.get(spotOf(next)));
     });
@@ -124,7 +131,9 @@ function bySpot(existing: readonly ExistingResource[]): ReadonlyMap<string, Exis
     return new Map(existing.toReversed().map((each) => [spotOf(each), each]));
 }
 
-function entryOf(resource: ImportResource, current: ExistingResource | undefined): ImportPlanEntry {
+function entryOf(said: ImportResource, current: ExistingResource | undefined): ImportPlanEntry {
+    const resource = claimedByParts(said);
+
     if (current === undefined) {
         return entry('add', resource, true);
     }
@@ -146,20 +155,42 @@ function entryOf(resource: ImportResource, current: ExistingResource | undefined
 }
 
 /** An update, and whether it would write what the workspace already holds. */
-function updateOf(standing: ExistingResource, resource: ImportResource): ImportPlanEntry {
-    const current = asReadBy(standing, resource);
+function updateOf(current: ExistingResource, resource: ImportResource): ImportPlanEntry {
+    const followed = followedByParts(current, resource);
+
+    if (followed !== undefined) {
+        return updateByParts(followed, resource);
+    }
+
     const startsIn = !drifted(current) || followsInPart(current, resource);
     const update = entry('update', resource, startsIn);
 
     return isUnchanged(current, resource) ? { ...update, unchanged: true } : update;
 }
 
+/**
+ * One a person edited goes in for the parts they had not touched. When the document brings
+ * nothing and the person only added to it, there is nothing to write nor to decide.
+ */
+function updateByParts(
+    { resource, takes, kept, edited }: FollowedResource,
+    brought: ImportResource,
+): ImportPlanEntry {
+    const settled = !takes && kept.length === 0 && !edited;
+    const update = entry('update', resource, takes || settled);
+
+    return { ...update, edited: true, brought, ...(settled && { unchanged: true }) };
+}
+
 /** A level edited in one of its parts still starts in for what its document says of the other. */
 function followsInPart(current: ExistingResource, resource: ImportResource): boolean {
-    return followsSomePart(
-        current.origin?.fingerprint ?? '',
-        current.fingerprint ?? '',
-        resource.origin.fingerprint ?? '',
+    return (
+        current.place === 'collection' &&
+        followsSomePart(
+            current.origin?.fingerprint ?? '',
+            current.fingerprint ?? '',
+            resource.origin.fingerprint ?? '',
+        )
     );
 }
 
@@ -209,9 +240,10 @@ function entry(
  * and nothing to compare is nothing to fear.
  */
 function drifted(current: ExistingResource): boolean {
+    const claimed = current.origin?.fingerprint;
+
     return (
-        current.origin?.fingerprint !== undefined &&
-        current.fingerprint !== current.origin.fingerprint
+        claimed !== undefined && wholeClaimOf(current.fingerprint ?? '') !== wholeClaimOf(claimed)
     );
 }
 

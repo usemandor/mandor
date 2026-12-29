@@ -1,4 +1,4 @@
-import { fingerprintOf, type ExistingResource } from '@mandor/interop-core';
+import { claimOfHeld, type ExistingResource } from '@mandor/interop-core';
 import type { CollectionItem } from '@mandor/schema';
 
 import type { CollectionLevel } from '../collection/collection-level.js';
@@ -55,11 +55,16 @@ export async function existingNodesOf(
 }
 
 /**
- * What the mapper hashed when it wrote the item: the name, the tags it brought and the body, and
- * nothing else of the envelope around them.
+ * What an item says, as its mapper hashed it when it wrote it: the tags it brought and the body,
+ * and nothing else of the envelope around them.
  */
-export function itemFingerprint({ body, name, tags }: CollectionItem): string {
-    return fingerprintOf({ name, ...(tags.length === 0 ? {} : { tags }), ...body });
+function saidByItem({ body, tags }: CollectionItem): Record<string, unknown> {
+    return { ...(tags.length === 0 ? {} : { tags }), ...body };
+}
+
+/** The claim of an item as it stands, its name among what it says. */
+export function itemFingerprint(item: CollectionItem): string {
+    return claimOfHeld('item', item.name, saidByItem(item));
 }
 
 function itemResource(path: string, item: CollectionItem): ExistingResource {
@@ -72,5 +77,6 @@ function itemResource(path: string, item: CollectionItem): ExistingResource {
         origin,
         itemKind: kind,
         fingerprint: itemFingerprint(item),
+        fields: saidByItem(item),
     };
 }

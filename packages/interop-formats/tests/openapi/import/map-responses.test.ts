@@ -186,7 +186,7 @@ describe('the schema each example answers to', () => {
 
         expect(
             responsesOf({ responses: { '200': { content: { 'a/b': { schema: loop } } } } }, {}),
-        ).toEqual([]);
+        ).toEqual([{ name: '200', status: '200', contentType: 'a/b', body: '' }]);
         expect(
             responsesOf(
                 { responses: { '200': { content: { 'a/b': { schema: loop, example: 'x' } } } } },

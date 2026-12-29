@@ -9,6 +9,7 @@ import { blankRow } from './blank-row.js';
 import type { DocumentReaders } from './document-readers.js';
 import type { HeavyTurns } from './heavy-document.js';
 import { ImportCancelledError } from './import-cancelled-error.js';
+import { tellKept } from './kept-notes.js';
 import { faultOf, problemOf } from './problem-of.js';
 import { arrivalsOf, factsOf, type Arrivals } from './read-facts.js';
 import { createReadMemory, type ReadMemory } from './read-memory.js';
@@ -231,6 +232,13 @@ async function settleRead(tray: Tray, entry: TrayEntry, standings: Standings): P
         tray.memory.keep(id, read, entry.bytes);
         entry.arrivals = arrivalsOf(read.read);
         update(tray, id, await factsOf(read, tray.formats, { ...entry, keeps: tray, standings }));
+        await tellKept(entry, read.read, {
+            standings,
+            keeps: tray,
+            update: (patch) => {
+                update(tray, id, patch);
+            },
+        });
 
         return;
     }

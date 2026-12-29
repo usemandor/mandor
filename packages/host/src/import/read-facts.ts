@@ -72,13 +72,15 @@ export async function factsOf(
 
     const holds = holdsOf(format, read);
     const door = doorOf(holds, letIn);
+    const arrivals = arrivalsOf(read);
+    const here = await isHere(origin.root, door, arrivals, standings);
 
     return {
         state: 'ready',
         name: read.name,
         format: format.label,
         holds,
-        here: await isHere(origin.root, door, arrivalsOf(read), standings),
+        here,
         notes: notesOf(read, door.scope, keeps),
     };
 }

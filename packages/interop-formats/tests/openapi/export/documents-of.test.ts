@@ -67,6 +67,12 @@ describe('what a collection says of itself', () => {
                     folders: [],
                     items: [REQUEST],
                 },
+                {
+                    name: 'Clientes',
+                    settings: { variables: [], headers: [] },
+                    folders: [],
+                    items: [],
+                },
             ],
         });
 

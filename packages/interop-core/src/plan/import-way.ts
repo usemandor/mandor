@@ -77,8 +77,12 @@ function taken(entry: ImportPlanEntry): ImportPlanEntry {
     }
 
     const unchanged = ALWAYS_WRITTEN.has(entry.place) ? undefined : entry.unchanged;
+    const { brought } = entry;
 
-    return { ...entry, selected: true, unchanged };
+    // What a person kept of a request goes too: the document is written over it.
+    return brought === undefined
+        ? { ...entry, selected: true, unchanged }
+        : { ...entry, name: brought.name, resource: brought, selected: true, unchanged: undefined };
 }
 
 function asItWas(entry: ImportPlanEntry): ImportPlanEntry {
