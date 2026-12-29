@@ -451,6 +451,41 @@ textarea,
     background-color: transparent;
 }
 
+/* A divider that asks to be seen keeps a grip at rest, in the middle of its line, and its whole
+   gutter takes the pointer; pointed at, the line takes the place of the grip. */
+[data-grip][data-gap='gutter'] > [data-part='split-handle'] {
+    width: 8px;
+    margin-inline-start: -2px;
+}
+
+[data-grip][data-direction='column'][data-gap='gutter'] > [data-part='split-handle'] {
+    width: auto;
+    height: 8px;
+    margin-inline-start: 0;
+    margin-block-start: -2px;
+}
+
+[data-grip] > [data-part='split-handle']::after {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    width: var(--mandor-width-handle);
+    height: var(--mandor-height-control);
+    border-radius: var(--mandor-width-handle);
+    background-color: var(--color-border-strong);
+    content: '';
+    translate: -50% -50%;
+}
+
+[data-grip][data-direction='column'] > [data-part='split-handle']::after {
+    width: var(--mandor-height-control);
+    height: var(--mandor-width-handle);
+}
+
+[data-grip] > [data-part='split-handle']:is(:hover, :active)::after {
+    content: none;
+}
+
 /* A card closes with a faint line of its own: without it the card never quite ends on the frame.
    Compact, the cards touch and the lines between them part them instead. */
 [data-part='card'] {

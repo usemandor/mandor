@@ -26,6 +26,8 @@ type SplitPaneProps = PropsWithChildren<{
      * frame, when each half is a card of its own and the handle lives in the gutter.
      */
     gap?: 'none' | 'gutter' | undefined;
+    /** The line shows a mark to take it by while nothing points at it, where it is not obvious. */
+    grip?: boolean | undefined;
     /** Where a double click on the line puts it back. */
     initial?: number | undefined;
     /**
@@ -61,6 +63,7 @@ export function SplitPane({
     collapsed = false,
     direction = 'row',
     gap = 'none',
+    grip = false,
     initial,
     label,
     lead = 'start',
@@ -83,6 +86,7 @@ export function SplitPane({
             data-collapsed={collapsed ? '' : undefined}
             data-direction={standing}
             data-gap={gap}
+            data-grip={grip ? '' : undefined}
             data-lead={LEAD_MARK[leading]}
             data-part="split-pane"
             data-position={position}
