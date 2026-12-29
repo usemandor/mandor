@@ -6,17 +6,34 @@ const STEPS = new Map([
     ['ArrowUp', -1],
 ]);
 
+type ListWalkOptions = {
+    /** The line it stands on at the start; the first one when not said. */
+    from?: number | undefined;
+    /** Told the line it moves to, by an arrow or by whoever walks it there. */
+    onWalk?: ((index: number) => void) | undefined;
+};
+
 /**
  * A list walked from a field that keeps the focus: the arrows move along it and Enter takes the
  * line they stand on. Each line carries the id `rowId` gives it, and the one stood on stays in
  * view.
  */
-export function useListWalk(listId: string, length: number, onPick: (index: number) => void) {
-    const [at, setAt] = useState(0);
+export function useListWalk(
+    listId: string,
+    length: number,
+    onPick: (index: number) => void,
+    { from = 0, onWalk }: ListWalkOptions = {},
+) {
+    const [at, setAt] = useState(from);
     const active = Math.min(at, length - 1);
 
     function rowId(index: number): string {
         return `${listId}-${String(index)}`;
+    }
+
+    function walkTo(index: number): void {
+        setAt(index);
+        onWalk?.(index);
     }
 
     useEffect(() => {
@@ -32,7 +49,7 @@ export function useListWalk(listId: string, length: number, onPick: (index: numb
 
             if (step !== undefined && length > 0) {
                 event.preventDefault();
-                setAt((active + step + length) % length);
+                walkTo((active + step + length) % length);
             }
 
             if (event.key === 'Enter' && active >= 0) {
@@ -40,9 +57,11 @@ export function useListWalk(listId: string, length: number, onPick: (index: numb
                 onPick(active);
             }
         },
+        /** Back to the first line, when the lines are others. */
         restart: () => {
             setAt(0);
         },
         rowId,
+        walkTo,
     };
 }

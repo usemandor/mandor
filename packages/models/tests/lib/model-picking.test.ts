@@ -31,7 +31,7 @@ describe('what a list of models says and keeps', () => {
     });
 });
 
-/** `useListWalk`, which walks the list, is tried through the button that opens it. */
+/** The walking of the list is tried through the button that opens it. */
 describe('moving a schema into a model', () => {
     it('gives the schema back when the disk refuses the model', async () => {
         const onChange = vi.fn();

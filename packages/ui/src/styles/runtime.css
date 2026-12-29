@@ -1531,3 +1531,21 @@ textarea,
 [data-part='diff-line'][data-tone='theirs'] mark {
     background-color: color-mix(in oklab, var(--color-text-iris) 30%, transparent);
 }
+
+/*
+ * A list to choose from is as wide as its trigger and opens under it while there is room for a
+ * few lines; it then takes what room there is, up to a length that reads at a glance.
+ */
+[data-part='popover-panel'][data-shape='choice'] {
+    width: var(--radix-popover-trigger-width);
+    max-height: min(var(--radix-popover-content-available-height, 12.5rem), 26rem);
+}
+
+/* A colour that arrives while the app runs, handed to the element by `inkRef`. */
+[data-ink='text'] {
+    color: var(--ink);
+}
+
+[data-ink='fill'] {
+    background-color: var(--ink);
+}

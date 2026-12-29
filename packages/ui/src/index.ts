@@ -72,6 +72,9 @@ export { SuggestList, type SuggestOption } from './components/input/SuggestList.
 export { tokenAt, type InputSegment } from './lib/paint-segments.js';
 export type { PasteAround } from './lib/text-around-selection.js';
 export { SearchInput } from './components/input/SearchInput.js';
+export { PickerButton } from './components/input/PickerButton.js';
+export { CodeSample, type CodeSpan } from './components/editor/CodeSample.js';
+export { ColorDots } from './components/editor/ColorDots.js';
 export { Textarea } from './components/input/Textarea.js';
 export { ListRow } from './components/row/ListRow.js';
 export { LogLines, type LogLine, type LogTone } from './components/log/LogLines.js';
@@ -234,6 +237,7 @@ export { useDelayedFlag } from './hooks/useDelayedFlag.js';
 export { useDraftState } from './hooks/useDraftState.js';
 export { useSettledValue } from './hooks/useSettledValue.js';
 export { useToast } from './hooks/useToast.js';
+export { useListWalk } from './hooks/useListWalk.js';
 export { useTextZoomInput } from './hooks/useTextZoomInput.js';
 export { setTextZoom, watchTextZoom } from './lib/text-zoom.js';
 export { useWindowTheme } from './hooks/useWindowTheme.js';
