@@ -139,7 +139,7 @@ describe('what the workflows trust', () => {
         }
     });
 
-    /** Nothing here pushes with git, so no step has a reason to keep the token on disk. */
+    /** No step needs the token on disk: the one that pushes hands git the token of its own env. */
     it('leaves no token in the checkout of any job', async () => {
         const files = await automationFiles();
         const checkouts = files.flatMap(({ path, source }) =>

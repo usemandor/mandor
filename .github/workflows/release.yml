@@ -15,6 +15,8 @@ name: release
 #   holds them with the notes and the update files. A draft has no tag and nobody sees it.
 # - publish: waits in the `release` environment until a person approves it, then publishes the
 #   draft, which tags the commit, and points the feed of the app at it.
+# - shots: once an app is out, starts `shots.yml` as a run of its own, so the pictures of the site
+#   follow what was shipped. This run neither waits for it nor fails with it.
 #
 # Nothing is signed by a certificate yet: Windows is unsigned and macOS is signed ad-hoc. What a
 # person can check instead is the provenance: `gh attestation verify <file> --repo usemandor/mandor`
@@ -295,6 +297,23 @@ jobs:
                   fi
                   gh release download "$TAG" --dir feed --pattern 'latest*.yml' --pattern 'beta*.yml' --pattern 'alpha*.yml'
                   gh release upload "$FEED" feed/*.yml --clobber
+
+    # Started, not called: a called workflow would be part of this run, which would then wait for
+    # the drawing, hold the next release of the app until it ends and fail with it.
+    shots:
+        name: shots
+        needs: publish
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        continue-on-error: true
+        permissions:
+            actions: write
+        steps:
+            # A dispatch is one of the few events the token of a run does start.
+            - env:
+                  GH_TOKEN: ${{ github.token }}
+                  GH_REPO: ${{ github.repository }}
+              run: gh workflow run shots.yml --ref main
 
     # The package of the CLI: its smoke, draft and publish follow only once it is packed.
     pack:

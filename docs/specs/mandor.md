@@ -894,7 +894,10 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   dice aparte. Ningún archivo se guarda: se nombra cada uno, con su campo.
 - **`curl <dirección>`** (o `--id`): imprime un request guardado de Request como curl, con el
   generador de `codegen` y la regla de los snippets de la app (`codeOfRequest`, en `runner`):
-  variables del entorno, auth heredada y todo secreto como `{{nombre}}`. No envía ni pide tokens.
+  variables del entorno, auth heredada y todo secreto como `{{nombre}}`; uno que el comando reciba
+  sale `[redacted]`. En un snippet, un valor marcado secreto no sale nunca, tampoco el de menos de 8
+  caracteres que la redacción no busca en un texto: se resuelve como un sustituto que sí se tapa, y
+  donde no cabe (parte de una IP) queda `{{nombre}}`. No envía ni pide tokens.
   Lo que no cabe en curl se nombra por stderr, también el body o campo que espera un archivo.
 - **Reporte para personas**, por defecto: encabezado, spinner en el request que corre, línea con
   método, nombres, estado con su texto y tiempo; tests, error y consola de scripts debajo; al
@@ -1277,6 +1280,14 @@ Una release sale del botón del workflow `release` (o `gh workflow run release -
 5. **publish**: espera la aprobación en el environment `release` (solo `main`). Publicar crea el
    tag `<realtime|request>-v<x.y.z>[-beta.<n>]` sobre el commit y apunta el feed a esa release.
    Rechazarla deja el borrador; la próxima corrida lo reemplaza.
+6. **shots**: ya publicada, arranca `shots.yml` como corrida propia (`workflow_dispatch`): la
+   publicación no la espera ni falla con ella.
+
+**Capturas de la web.** `npm run shots` dibuja cada escena de `tools/site/shots` en la imagen de la
+CI local y solo escribe la imagen que cambió. `shots.yml` lo corre sobre `main`, también a mano con
+las escenas que se nombren; si algo cambió, lo deja en la rama `chore/site-shots`, con un PR que
+enseña antes, después y las páginas que usan cada imagen. Nunca fusiona. Mientras el repo no deje
+a un workflow abrir PR, el resumen de la corrida trae el enlace para abrirlo.
 
 **La CLI** (`app=cli`) planea igual, con los commits de `apps/cli` y de los paquetes que
 empaqueta, y en vez de instaladores:

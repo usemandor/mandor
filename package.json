@@ -50,6 +50,7 @@
         "verify:checks": "node tools/verify.mjs checks",
         "verify:tests-build": "node tools/verify.mjs tests-build",
         "skills:link": "node tools/link-agent-skills.mjs",
+        "shots": "node tools/site/shots/docker.mjs",
         "deps:upgrade": "ncu -u && npm install --foreground-scripts && node tools/deps/upgrade-overrides.mjs && npm audit"
     },
     "devDependencies": {

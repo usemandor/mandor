@@ -250,6 +250,21 @@ describe('the release workflow', () => {
         expect(runs[feed]).toContain('--prerelease --latest=false');
     });
 
+    /** Part of this run, the drawing would hold the next release of the app and turn this one red. */
+    it('starts the pictures of the site once an app is out, as a run it does not wait for', () => {
+        const { shots } = workflow.jobs;
+        const waiting = Object.values(workflow.jobs).filter((job) =>
+            [job.needs].flat().includes('shots'),
+        );
+
+        expect(shots.needs).toBe('publish');
+        expect(shots.uses).toBeUndefined();
+        expect(shots['continue-on-error']).toBe(true);
+        expect(shots.permissions).toEqual({ actions: 'write' });
+        expect(runsOf(shots)).toEqual(['gh workflow run shots.yml --ref main']);
+        expect(waiting).toEqual([]);
+    });
+
     /** Two releases of one app write the same feed: the second waits, and neither is cut short. */
     it('runs one release of an app at a time', () => {
         expect(workflow.concurrency).toEqual({

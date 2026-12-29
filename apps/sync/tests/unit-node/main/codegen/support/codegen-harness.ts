@@ -30,6 +30,8 @@ export type CodegenHarness = {
     dispose: () => void;
     /** What a script of an earlier send set in the environment of the requests. */
     setByScript: (name: string, value: string) => void;
+    /** What this machine keeps for every secret from now on; `null` before it keeps any. */
+    keep: (value: string | null) => void;
 };
 
 const PLACE = { origin: 'local', workspaceId: 'payments', environmentId: 'local' };
@@ -40,8 +42,10 @@ export function useCodegenHarness(): CodegenHarness {
     let ipc: IpcSpy = spyIpc();
     let dispose = (): void => undefined;
     let scriptVariables = createScriptVariables();
+    let kept: string | null = SECRET;
 
     beforeEach(async () => {
+        kept = SECRET;
         root = await mkdtemp(join(tmpdir(), 'mandor-codegen-handlers-'));
         await writeRepoTree(root, 'Demo');
         await createWorkspace(root, { id: 'payments', name: 'Payments', kind: 'sync' });
@@ -61,7 +65,7 @@ export function useCodegenHarness(): CodegenHarness {
         ipc = spyIpc();
         scriptVariables = createScriptVariables();
         dispose = registerCodegenHandlers(redactingIpc(ipc), {
-            readSecret: () => Promise.resolve(SECRET),
+            readSecret: () => Promise.resolve(kept),
             scriptVariables,
         });
     });
@@ -81,6 +85,9 @@ export function useCodegenHarness(): CodegenHarness {
         },
         setByScript: (name, value) => {
             scriptVariables.apply(PLACE, scriptVariables.generation(PLACE), [{ name, value }]);
+        },
+        keep: (value) => {
+            kept = value;
         },
     };
 }

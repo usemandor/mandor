@@ -1,0 +1,89 @@
+mandor: workspace
+formatVersion: 1
+app: async
+workspace:
+    name: Shop
+environments:
+    - id: local
+      name: Local
+      variables:
+          - { name: feedUrl, value: 'ws://127.0.0.1:4011', enabled: true, secret: false }
+          - { name: ticket, value: tk_1, enabled: true, secret: false }
+collections:
+    - name: Tickets
+      items:
+          - kind: message
+            name: Subscribe to a ticket
+            body:
+                channel: ticket.subscribe
+                description: Asks to hear about one ticket.
+                payloadType: json
+                payload: |-
+                    {
+                      "action": "subscribe",
+                      "ticket": "{{ticket}}"
+                    }
+                schema: |-
+                    {
+                      "type": "object",
+                      "required": ["action", "ticket"],
+                      "properties": {
+                        "action": { "const": "subscribe" },
+                        "ticket": { "type": "string" }
+                      }
+                    }
+          - kind: message
+            name: Ticket changed
+            body:
+                channel: ticket.changed
+                payloadType: json
+                payload: |-
+                    {
+                      "ticket": "tk_1",
+                      "status": "open"
+                    }
+          - kind: operation
+            name: TicketChanged
+            body:
+                graphql:
+                    query: |-
+                        subscription TicketChanged($id: ID!) {
+                          ticketChanged(id: $id) {
+                            id
+                            status
+                          }
+                        }
+                    variables: '{ "id": "tk_1" }'
+                    operationName: TicketChanged
+    - name: Agents
+      items:
+          - kind: socketio
+            name: Reply to customer
+            body:
+                event: message
+                payloadType: json
+                payload: '{ "text": "On it" }'
+                expectAck: { enabled: true, timeoutMs: 5000 }
+connections:
+    - id: ticket-feed
+      name: Ticket feed
+      transport: websocket
+      url: '{{feedUrl}}/tickets'
+      headers: []
+      environmentId: local
+    - id: agents-chat
+      name: Agents chat
+      transport: socketio
+      url: http://127.0.0.1:4012
+      headers: []
+      environmentId: null
+      socketio:
+          namespace: /agents
+    - id: ticket-updates
+      name: Ticket updates
+      transport: graphql
+      url: ws://127.0.0.1:4013/graphql
+      headers: []
+      environmentId: null
+      graphql:
+          protocol: graphql-transport-ws

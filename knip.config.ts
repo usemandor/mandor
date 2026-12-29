@@ -6,6 +6,9 @@ const config: KnipConfig = {
             entry: [
                 // The compose file runs it by path, which no script of the manifest says.
                 'tools/ci/docker-qa.mjs',
+                // The script of the pictures runs it by path inside its container.
+                'tools/site/shots/run.mjs',
+                'tools/site/shots/keyring.cjs',
                 // Vitest aliases `electron` and `zustand` to these two: nothing imports them.
                 'tools/vitest/electron.ts',
                 'tools/vitest/stores.ts',
@@ -20,9 +23,9 @@ const config: KnipConfig = {
                 'site/**',
             ],
             // `tools/vitest/electron.ts` stands in for the binary, which the test only asks to be empty.
-            // `vitest.config.ts` asks Node for the file of `graphql`, and
-            // `tools/workspace/library-files.mjs` for that of `punycode`, which no import says.
-            ignoreDependencies: ['electron', 'graphql', 'punycode'],
+            // `tools/workspace/library-files.mjs` asks Node for the file of `punycode`, which no
+            // import says.
+            ignoreDependencies: ['electron', 'punycode'],
         },
         'packages/transport-async': {
             // An npm override puts it in place of a package: only node_modules reaches it.

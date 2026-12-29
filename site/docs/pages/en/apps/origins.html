@@ -158,10 +158,11 @@ description: Keep workspaces on your computer or share them through an address. 
         menu of the marked item.
     </li>
     <li>
-        In the <strong>Conflicts</strong> tab, each difference shows <strong>Mine</strong> and
-        <strong>Incoming</strong>. Tick the lines to keep.
+        The <strong>Conflicts</strong> tab lists the files that wait. Choose one: each value that
+        clashes shows <strong>Yours</strong> and the one of the other person.
     </li>
-    <li>Read <strong>Result</strong>, then click <strong>Resolve</strong>.</li>
+    <li>Pick a side for each one. <strong>Result</strong> shows what will be saved.</li>
+    <li>Click <strong>Resolve</strong>.</li>
 </ol>
 
 <figure class="shot">
@@ -173,12 +174,12 @@ description: Keep workspaces on your computer or share them through an address. 
         <img
             src="{{assets}}shots/apps-conflict-en-light.png"
             width="1104"
-            height="300"
+            height="460"
             loading="lazy"
-            alt="The Conflicts tab comparing two addresses of the List orders request"
+            alt="The Conflicts tab with the two addresses of the List orders request"
         />
     </picture>
-    <figcaption>Each difference is one question.</figcaption>
+    <figcaption>Each value that clashes is one question.</figcaption>
 </figure>
 
 <table class="options">
@@ -190,23 +191,28 @@ description: Keep workspaces on your computer or share them through an address. 
     </thead>
     <tbody>
         <tr>
-            <td><strong>Select all of mine</strong> / <strong>Select all incoming</strong></td>
-            <td>Ticks one side whole.</td>
+            <td><strong>Use mine</strong> / <strong>Use Sam's</strong></td>
+            <td>Picks a side for one value. The button carries the name of the other person.</td>
         </tr>
         <tr>
-            <td><strong>Keep mine</strong></td>
-            <td>Settles the conflict with your version.</td>
+            <td><strong>Use both</strong></td>
+            <td>Keeps the two, yours first, where both can stay.</td>
         </tr>
         <tr>
-            <td><strong>Previous</strong> / <strong>Next</strong></td>
-            <td>Moves between differences.</td>
+            <td><strong>All of mine</strong> / <strong>All of Sam's</strong></td>
+            <td>Picks one side for the whole file.</td>
         </tr>
         <tr>
-            <td><strong>Close without resolving</strong></td>
-            <td>Leaves it waiting. What you ticked is lost.</td>
+            <td><strong>Resolve</strong></td>
+            <td>Saves the file. It waits until every value has a side.</td>
         </tr>
     </tbody>
 </table>
+
+<p>
+    You can close the tab and come back later: the file keeps waiting, and what you picked stays
+    while the app is open.
+</p>
 
 <h2 id="manage">Manage an origin</h2>
 
