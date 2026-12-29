@@ -105,7 +105,7 @@ async function expectItemOnDisk(repoRoot: string): Promise<void> {
     expect(await tree.read(file)).not.toContain('p-1');
 }
 
-test('sends a collection item through the connection that was chosen, with its value resolved', async () => {
+test('sends a collection item through the connection that was chosen, with its value resolved @sistema', async () => {
     const sandbox = await makeSandbox();
     const echo = await startEchoServer();
     let running: ElectronApplication | undefined;

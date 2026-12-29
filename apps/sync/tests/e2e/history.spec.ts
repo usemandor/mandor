@@ -56,7 +56,7 @@ async function openHistory(): Promise<void> {
     await page.getByRole('option', { name: /Open history/ }).click();
 }
 
-test('two sends of the same request are still in the history after the app is closed and opened again', async () => {
+test('two sends of the same request are still in the history after the app is closed and opened again @sistema', async () => {
     await createEnvironment(page, server.origin);
     await createRequest(page);
 
@@ -96,7 +96,7 @@ test('comparing the two sends shows the line that moved, once added and once rem
     await expect(body.locator('.line-insert').first()).toBeVisible();
 });
 
-test('the history on disk holds one file per send, each with the answer', async () => {
+test('the history on disk holds one file per send, each with the answer @sistema', async () => {
     const files = await historyFiles();
 
     expect(files).toHaveLength(2);

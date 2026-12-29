@@ -104,7 +104,7 @@ async function sendTheSecret(page: Page): Promise<void> {
     await expect.poll(() => sentKey(page)).toBe(SECRET);
 }
 
-test('the diagnostics copied carry neither a secret of the session nor the folder of the person', async () => {
+test('the diagnostics copied carry neither a secret of the session nor the folder of the person @sistema', async () => {
     const root = await mkdtemp(join(tmpdir(), 'mandor-sync-diagnostics-'));
     let app: ElectronApplication | undefined;
 

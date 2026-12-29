@@ -111,7 +111,7 @@ test('its row says a script set another value, and the way back sends the writte
  * A Linux with no keyring has nowhere to keep it: there what a script set goes with the app, as
  * the secrets do. Everywhere else it is back before anything is sent.
  */
-test('what a script set is there after closing, where the system has a keychain', async () => {
+test('what a script set is there after closing, where the system has a keychain @sistema', async () => {
     await writeScript('mandor.variables.set("page", "3");');
 
     expect(await sentTo()).toBe('/echo/3');

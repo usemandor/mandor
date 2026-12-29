@@ -87,7 +87,7 @@ async function sendAndNote(): Promise<{ said: string | null; response: Locator }
 }
 
 /** As in GraphiQL: the operation the caret was last in runs, and the button says which. */
-test('a document of two operations says which one the send runs, and the caret changes it', async () => {
+test('a document of two operations says which one the send runs, and the caret changes it @sistema', async () => {
     await expect(runName()).toHaveText('GetUser');
 
     await editorLines(page, 'graphql-editor').first().click();
@@ -101,6 +101,7 @@ test('a document of two operations says which one the send runs, and the caret c
     await expect(page.getByRole('note', { name: 'Runs GetUser' })).toBeVisible();
 });
 
+// system-policy: the caret keys only empty the editor before writing again.
 test('variables the operation that runs does not accept are marked, and the send leaves anyway', async () => {
     await band('Variables').click();
     await writeVariables('{}');
@@ -114,6 +115,7 @@ test('variables the operation that runs does not accept are marked, and the send
     expect(said).toBe('GetUser');
 });
 
+// system-policy: the caret keys only empty the editor before writing again.
 test('variables that meet the operation lose their marks, are counted once folded and go with it', async () => {
     await writeVariables('{"id": "1"}');
 

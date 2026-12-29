@@ -69,7 +69,7 @@ async function reopenAndExpect(sandbox: Sandbox): Promise<ElectronApplication> {
     return app;
 }
 
-test('the declared format of an event survives the tab and the run itself', async () => {
+test('the declared format of an event survives the tab and the run itself @sistema', async () => {
     const sandbox = await makeSandbox();
     let running: ElectronApplication | undefined;
 

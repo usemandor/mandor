@@ -116,6 +116,7 @@ async function generateSchema(page: Page): Promise<void> {
     await expect(schemaLines(page)).toContainText('"properties"', { timeout: 15_000 });
 }
 
+// system-policy: End only places the caret to go on typing; no system is being checked.
 test('the schema is a tab: written with the standard, generated in both directions', async () => {
     const echo = await startEchoServer();
     const sandbox = await makeSandbox();
@@ -185,7 +186,7 @@ async function payload(page: Page, text: string): Promise<void> {
     await page.waitForTimeout(300);
 }
 
-test('the schema survives a relaunch of the app', async () => {
+test('the schema survives a relaunch of the app @sistema', async () => {
     const echo = await startEchoServer();
     const sandbox: Sandbox = await makeSandbox();
     const first = await launch(sandbox.userDataDir, sandbox.defaultRepoRoot);

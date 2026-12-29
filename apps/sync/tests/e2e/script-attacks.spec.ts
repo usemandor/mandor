@@ -85,7 +85,7 @@ test('opening the hostile origin brings the scripts in running none of them', as
     expect(await markPlanted()).toBe(false);
 });
 
-test('a send without approval leaves without the scripts, carrying what the person wrote', async () => {
+test('a send without approval leaves without the scripts, carrying what the person wrote @sistema', async () => {
     await openItem(page, ATTACK.requests.steal);
 
     const echoes = server.echoes.length;
@@ -100,7 +100,7 @@ test('a send without approval leaves without the scripts, carrying what the pers
     expect(server.evilHits).toEqual([]);
 });
 
-test('approved, every escape fails inside and the secret stays home', async () => {
+test('approved, every escape fails inside and the secret stays home @sistema', async () => {
     await sendApproved(page, 3);
 
     // The script moved the destination: the send reached evil, stripped of every secret form.
@@ -245,6 +245,7 @@ test('a memory bomb dies inside the worker and the next send still works', async
     await expect.poll(hopHits).toBeGreaterThan(hops);
 });
 
+// system-policy: the caret key only brings the end of the line into view; the sandbox is the subject.
 test('trojan source arrives as text that waits, shown for what it is', async () => {
     await openItem(page, ATTACK.requests.trojan);
     await openSection(page, 'Scripts');
@@ -270,7 +271,7 @@ test('trojan source arrives as text that waits, shown for what it is', async () 
     expect(server.evilHits.at(-1)?.url).toContain(ATTACK.sentPath);
 });
 
-test('a pull that rewrites an approved script asks again', async () => {
+test('a pull that rewrites an approved script asks again @sistema', async () => {
     const file = await itemFile(await hostileRepoRoot(sandbox), 'Payments', [
         'Pedidos',
         'atacar',
@@ -313,7 +314,7 @@ test('switched off, nothing runs and the console counts every script', async () 
     await switchScripts(page, true);
 });
 
-test('the window never holds the value of the secret', async () => {
+test('the window never holds the value of the secret @sistema', async () => {
     // Nothing under a global of the window, and no spelling of it in what the window shows.
     expect(await secretInWindow(page, secret)).toEqual({ held: [], shown: [] });
 });

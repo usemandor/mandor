@@ -48,7 +48,7 @@ async function openEnvironments(page: Page): Promise<void> {
     await page.getByRole('menuitem', { name: 'Manage environments' }).click();
 }
 
-test('docs and environments asked for one after another are all made, and stay', async () => {
+test('docs and environments asked for one after another are all made, and stay @sistema', async () => {
     const { defaultRepoRoot, root, userDataDir } = await makeSandbox();
     let running: ElectronApplication | undefined;
 

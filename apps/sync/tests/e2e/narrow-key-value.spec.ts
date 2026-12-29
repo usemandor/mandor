@@ -26,7 +26,7 @@ test.afterAll(async () => {
     await rm(root, { force: true, maxRetries: 10, recursive: true });
 });
 
-test('in the smallest window the description of a param goes under key and value', async () => {
+test('in the smallest window the description of a param goes under key and value @sistema', async () => {
     await app.evaluate(({ BrowserWindow }) => {
         BrowserWindow.getAllWindows()[0]?.setSize(1024, 640);
     });
@@ -130,7 +130,7 @@ async function sizeWindow(width: number, height: number): Promise<void> {
 }
 
 /** The kind of a part stands at the end of its key: neither may squeeze the other out. */
-test('the table of a form body stays legible, wide and narrow', async () => {
+test('the table of a form body stays legible, wide and narrow @sistema', async () => {
     await openSection(page, 'Body');
 
     const panel = page.getByRole('tabpanel', { name: 'Body' });
@@ -162,7 +162,7 @@ test('the table of a form body stays legible, wide and narrow', async () => {
 });
 
 /** The commands lie over the end of the head: a table wider than its box pushes them out of it. */
-test('in the smallest window the commands of the head stay whole inside the table', async () => {
+test('in the smallest window the commands of the head stay whole inside the table @sistema', async () => {
     for (const section of ['Params', 'Headers']) {
         await openSection(page, section);
 

@@ -17,7 +17,7 @@ const DRAFT = '{ "borrador": true }';
  * empty, because the draft died with the tab — and that is proven where the composer lays itself
  * down on the session, unit side.
  */
-test('brings a connection back with the event it was composing, draft included', async () => {
+test('brings a connection back with the event it was composing, draft included @sistema', async () => {
     const sandbox = await makeSandbox();
     let running: ElectronApplication | undefined;
 

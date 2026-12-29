@@ -57,7 +57,7 @@ async function findNoteEnlarged(page: Page): Promise<void> {
  * the computed style. The step is the reader's and survives the window, and the zoom key with the
  * zero, the pointer resting over a page that holds no focus, brings it back.
  */
-test('resizes the page of a doc under the wheel, keeps the size, and puts it back with the zero', async () => {
+test('resizes the page of a doc under the wheel, keeps the size, and puts it back with the zero @sistema', async () => {
     const sandbox = await makeSandbox();
     const { defaultRepoRoot, userDataDir } = sandbox;
     let running: ElectronApplication | undefined;

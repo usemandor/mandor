@@ -80,7 +80,7 @@ async function openRequest(collection: string, name: string, address: string): P
     return path;
 }
 
-test('a workspace made, renamed and deleted outside follows in the menu', async () => {
+test('a workspace made, renamed and deleted outside follows in the menu @sistema', async () => {
     const id = newId();
 
     await createWorkspace(place.root, { id, kind: 'sync', name: 'Agente' });
@@ -93,7 +93,7 @@ test('a workspace made, renamed and deleted outside follows in the menu', async 
     await expectInMenu(PERSONAL, 'Agente dos', 0);
 });
 
-test('a collection, a folder, a request and its example show up in the tree', async () => {
+test('a collection, a folder, a request and its example show up in the tree @sistema', async () => {
     const collection = await outsideCollection(place, 'Arbol');
 
     await expect(treeRow(page, 'Arbol')).toBeVisible();
@@ -115,7 +115,7 @@ test('a collection, a folder, a request and its example show up in the tree', as
     ).toBeVisible();
 });
 
-test('a rename, a move and a delete made outside follow in the tree and the tab', async () => {
+test('a rename, a move and a delete made outside follow in the tree and the tab @sistema', async () => {
     const collection = await outsideCollection(place, 'Cambios');
     const folder = await outsideFolder(place, collection, 'Origen');
     const target = await outsideFolder(place, collection, 'Destino');
@@ -148,7 +148,7 @@ test('a rename, a move and a delete made outside follow in the tree and the tab'
     await expect(treeRow(page, 'Movido')).toBeVisible();
 });
 
-test('an open request tab reads what was written over its file', async () => {
+test('an open request tab reads what was written over its file @sistema', async () => {
     const path = await openRequest('Pestanas', 'Abierta', 'http://uno.test/abierta');
 
     await rewriteRequest(place, path, 'Abierta', {
@@ -161,7 +161,7 @@ test('an open request tab reads what was written over its file', async () => {
     await expect(page.getByRole('button', { name: 'Method POST' })).toBeVisible();
 });
 
-test('an open example tab reads what was written over its file', async () => {
+test('an open example tab reads what was written over its file @sistema', async () => {
     const collection = await outsideCollection(place, 'Ejemplos');
     const example = { contentType: 'application/json', name: 'Caso', status: '200' };
     const path = await outsideRequest(place, collection, 'Con caso', {
@@ -185,7 +185,7 @@ test('an open example tab reads what was written over its file', async () => {
     await expect(editorLines(response, 'code-editor')).toContainText('dos');
 });
 
-test('a doc made outside is listed, and its open tab reads each new text', async () => {
+test('a doc made outside is listed, and its open tab reads each new text @sistema', async () => {
     const name = 'guia-agente.md';
 
     await createDoc(place.root, place.workspaceId, { name, title: 'guia-agente' });
@@ -202,7 +202,7 @@ test('a doc made outside is listed, and its open tab reads each new text', async
     await expect(page.getByRole('heading', { name: 'Segunda version' })).toBeVisible();
 });
 
-test('an environment made outside is offered, and the open dialog follows its variables', async () => {
+test('an environment made outside is offered, and the open dialog follows its variables @sistema', async () => {
     const environment = { id: newId(), name: 'Staging' };
     const variable = { enabled: true, name: 'host', secret: false };
 
@@ -235,7 +235,7 @@ test('an environment made outside is offered, and the open dialog follows its va
     await dialog.getByRole('button', { exact: true, name: 'Close' }).click();
 });
 
-test('an open folder tab reads the docs and variables written over it', async () => {
+test('an open folder tab reads the docs and variables written over it @sistema', async () => {
     const collection = await outsideCollection(place, 'Ajustes');
 
     await treeRow(page, 'Ajustes').hover();
@@ -262,7 +262,7 @@ test('an open folder tab reads the docs and variables written over it', async ()
     );
 });
 
-test('an origin added outside is offered by the window', async () => {
+test('an origin added outside is offered by the window @sistema', async () => {
     const url = 'https://example.invalid/agente.git';
     const origin = createOrigin({ id: newId(), name: 'Del agente', url });
 

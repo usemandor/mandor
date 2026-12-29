@@ -69,7 +69,7 @@ async function inComposer(connection: string, check: (page: Page) => Promise<voi
     }
 }
 
-test('draws the payload with the code type of the product and numbers its rows in step', async () => {
+test('draws the payload with the code type of the product and numbers its rows in step @sistema', async () => {
     await inComposer('type', async (page) => {
         expect(await typeOfComposer(page)).toEqual(CODE_TYPE);
 
@@ -85,7 +85,7 @@ test('draws the payload with the code type of the product and numbers its rows i
  * and no more. A shadow of the window that reaches further, put on the widget, would be left
  * lying over the text once it closes.
  */
-test('closes its find widget without leaving a shadow over the text', async () => {
+test('closes its find widget without leaving a shadow over the text @sistema', async () => {
     await inComposer('find', async (page) => {
         const find = page.locator(`${COMPOSER} .find-widget`);
 
@@ -103,7 +103,7 @@ test('closes its find widget without leaving a shadow over the text', async () =
  * window, a tenth of its size for each notch, and the zoom key with the zero brings it back. The
  * size is the requirement here, so it is read off the computed style the window laid out.
  */
-test('resizes its type under the wheel with the zoom key held, and back with the zero', async () => {
+test('resizes its type under the wheel with the zoom key held, and back with the zero @sistema', async () => {
     await inComposer('zoom', async (page) => {
         const lines = editorLines(page.locator(COMPOSER), 'schema-pane-editor');
 

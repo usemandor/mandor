@@ -22,7 +22,7 @@ async function leaveBrokenConnection(repoRoot: string): Promise<void> {
     );
 }
 
-test('a file that cannot be read is told by the name it carries, never by its path', async () => {
+test('a file that cannot be read is told by the name it carries, never by its path @sistema', async () => {
     const sandbox = await makeSandbox();
     let running: ElectronApplication | undefined;
 

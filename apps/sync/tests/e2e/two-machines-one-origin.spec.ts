@@ -37,7 +37,7 @@ const BODY_B = '{"total":2}';
  * this is where the seams between pieces show up. At every stop the page is read for the words
  * the interface must never say.
  */
-test('two machines over one origin come back to a single answer', async () => {
+test('two machines over one origin come back to a single answer @sistema', async () => {
     // Two windows, two syncs and a resolution in one run: the budget of the config counts one path.
     test.setTimeout(600_000);
 

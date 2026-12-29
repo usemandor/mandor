@@ -121,7 +121,7 @@ async function exerciseCollection(page: Page, sandbox: Sandbox, url: string): Pr
     await verifyDisk(sandbox);
 }
 
-test('keeps, sends, searches and restores the collection path without exposing resolved values', async () => {
+test('keeps, sends, searches and restores the collection path without exposing resolved values @sistema', async () => {
     const sandbox = await makeSandbox();
     const echo = await startEchoServer();
     let running: ElectronApplication | undefined;

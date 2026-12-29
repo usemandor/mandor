@@ -86,7 +86,7 @@ async function sendAndRead(): Promise<Locator> {
     return responseOf(page);
 }
 
-test('a GraphQL request born from the add asks for its schema and offers it while the query is written', async () => {
+test('a GraphQL request born from the add asks for its schema and offers it while the query is written @sistema', async () => {
     await createEnvironment(page, server.origin);
     await openLoose(page, 'graphql');
     await writeUrl(page, '{{baseUrl}}/graphql');
@@ -207,7 +207,7 @@ test('a document with two operations sends the one the caret was in, with its va
     expect(arrival?.contentType).toContain('application/json');
 });
 
-test('an answer of 200 that carries an error is marked as one, in the answer and in the history', async () => {
+test('an answer of 200 that carries an error is marked as one, in the answer and in the history @sistema', async () => {
     await writeQuery(page, '{ user(id: "2") { name } }');
 
     await expect(await sendAndRead()).toContainText('GraphQL errors: 1');
@@ -222,7 +222,7 @@ test('an answer of 200 that carries an error is marked as one, in the answer and
     await expect(page.locator('[data-part="history-outcome"][data-fault="true"]')).toHaveCount(1);
 });
 
-test('saved into a collection, the request is a GraphQL item on disk and goes on in its tab', async () => {
+test('saved into a collection, the request is a GraphQL item on disk and goes on in its tab @sistema', async () => {
     await page.getByRole('tab', { name: /New GraphQL request/ }).click();
     await createCollection(page, 'pedidos');
     await saveRequest(page);
@@ -244,7 +244,7 @@ test('saved into a collection, the request is a GraphQL item on disk and goes on
     expect(text).not.toMatch(/^(method|body):/mu);
 });
 
-test('a schema file imported from the section of the schema is the one the editor suggests from', async () => {
+test('a schema file imported from the section of the schema is the one the editor suggests from @sistema', async () => {
     const file = join(root, 'pedidos.graphql');
 
     await writeFile(file, ORDERS_SCHEMA, 'utf8');
@@ -273,7 +273,7 @@ test('a schema file imported from the section of the schema is the one the edito
  * GraphQL request, sends the same, and nothing is written until the person saves: then the file
  * changes its kind and what the kind owns, and keeps its comments and the rest.
  */
-test('a request of an older release opens as GraphQL and, saved, changes only what the kind changed', async () => {
+test('a request of an older release opens as GraphQL and, saved, changes only what the kind changed @sistema', async () => {
     const { old, written } = await reopenWithOldRequest();
     const row = page.getByRole('treeitem', { name: /heroe viejo/ });
 

@@ -34,7 +34,7 @@ const EXPORTS = 'exports';
  * without a report to open — to prove they fit. What the walk breaks gets fixed here: this is
  * where the seams between pieces show up.
  */
-test('a send, its history and three imports fit together end to end', async () => {
+test('a send, its history and three imports fit together end to end @sistema', async () => {
     // Seven paths in one run: the budget of the config counts a single one, not this walk.
     test.setTimeout(300_000);
 

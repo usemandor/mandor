@@ -56,7 +56,7 @@ function requestFile(): Promise<string> {
     return itemText(localRepo(root), PERSONAL, ['pedidos', 'crear pedido']);
 }
 
-test('a response kept as an example shows up under its request, with its code', async () => {
+test('a response kept as an example shows up under its request, with its code @sistema', async () => {
     await aim(page, 'GET', '/echo');
     await page.getByRole('button', { name: 'Send' }).click();
     await page.getByRole('button', { name: 'Save response as example' }).click();
@@ -66,7 +66,7 @@ test('a response kept as an example shows up under its request, with its code', 
     await expect(page.getByRole('tab', { name: /200/u })).toBeVisible();
 });
 
-test('editing the body of the example and saving it writes it to the file of the request', async () => {
+test('editing the body of the example and saving it writes it to the file of the request @sistema', async () => {
     await editorLines(page, 'code-editor').first().click();
     await page.keyboard.press('ControlOrMeta+a');
     await page.keyboard.insertText('{"kept":true}');
@@ -75,7 +75,7 @@ test('editing the body of the example and saving it writes it to the file of the
     await expect.poll(requestFile).toContain('kept');
 });
 
-test('F2 renames the example in the tree and its tab follows', async () => {
+test('F2 renames the example in the tree and its tab follows @sistema', async () => {
     await exampleRows().first().click();
     await page.keyboard.press('F2');
 
@@ -88,7 +88,7 @@ test('F2 renames the example in the tree and its tab follows', async () => {
     await expect(page.getByRole('tab', { name: /Alta/u })).toBeVisible();
 });
 
-test('Ctrl+D duplicates the example right behind it', async () => {
+test('Ctrl+D duplicates the example right behind it @sistema', async () => {
     await exampleRows().first().click();
     await page.keyboard.press('ControlOrMeta+d');
 
@@ -96,7 +96,7 @@ test('Ctrl+D duplicates the example right behind it', async () => {
     await expect(exampleRows().nth(1)).toContainText('Alta copy');
 });
 
-test('Delete takes the example out of its request', async () => {
+test('Delete takes the example out of its request @sistema', async () => {
     await exampleRows().nth(1).click();
     await page.keyboard.press('Delete');
 
@@ -109,7 +109,7 @@ test('Delete takes the example out of its request', async () => {
     await expect(exampleRows().first()).toContainText('Alta');
 });
 
-test('the answer received, accepted whole, is kept in the example once saved', async () => {
+test('the answer received, accepted whole, is kept in the example once saved @sistema', async () => {
     await exampleRows().first().click();
     const response = page.locator('[data-part="example-response"]');
 
@@ -138,7 +138,7 @@ test('the answer received, accepted whole, is kept in the example once saved', a
     await expect.poll(requestFile).toContain('/echo');
 });
 
-test('a schema written from the body is kept in the file and lists what the next send breaks', async () => {
+test('a schema written from the body is kept in the file and lists what the next send breaks @sistema', async () => {
     const response = page.locator('[data-part="example-response"]');
 
     await openSection(response, /^Body/u);

@@ -61,7 +61,7 @@ async function burstInto(collection: string, label: string): Promise<void> {
     expect(git(place.root, 'log', '--format=@%h', '--name-only')).not.toMatch(/^@\w+\n+@/mu);
 }
 
-test('a burst of writes, each committed as it is made, loses none and does not freeze', async () => {
+test('a burst of writes, each committed as it is made, loses none and does not freeze @medida', async () => {
     const collection = await outsideCollection(outside.place, 'Rafaga');
 
     await unfold(outside.page, 'Rafaga');
@@ -70,7 +70,7 @@ test('a burst of writes, each committed as it is made, loses none and does not f
     await outside.page.keyboard.press('ArrowLeft');
 });
 
-test('the same burst into a workspace of thousands of requests', async () => {
+test('the same burst into a workspace of thousands of requests @medida', async () => {
     // timing-policy: thousands of files are written and read before the burst starts.
     test.setTimeout(240_000);
 

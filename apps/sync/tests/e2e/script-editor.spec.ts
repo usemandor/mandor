@@ -140,7 +140,7 @@ test('where a line starts the editor offers the snippets of the moment, and writ
  * it is, and the bulb writes it in mandor.: the lines of the caret, or the whole script. What has
  * no counterpart stays as it was, underlined.
  */
-test('what a script names of another app is underlined, and the bulb converts it', async () => {
+test('what a script names of another app is underlined, and the bulb converts it @sistema', async () => {
     const underlined = editorOfScript().locator('.squiggly-error');
     const bulb = widget('.action-widget');
 
@@ -175,7 +175,7 @@ test('what a script names of another app is underlined, and the bulb converts it
  * In the smallest window the half of the request has no room for the moments in a column and a
  * script beside them: the moments go over the script, and a line of it reads whole.
  */
-test('in the smallest window the moments go over the script, which keeps the width', async () => {
+test('in the smallest window the moments go over the script, which keeps the width @sistema', async () => {
     await app.evaluate(({ BrowserWindow }) => {
         BrowserWindow.getAllWindows()[0]?.setSize(1024, 640);
     });

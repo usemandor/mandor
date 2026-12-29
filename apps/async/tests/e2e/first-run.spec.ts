@@ -63,7 +63,7 @@ async function expectRestored(page: Page, url: string): Promise<void> {
     ).toHaveText(url);
 }
 
-test('creates the first async workspace and restores it after relaunch', async () => {
+test('creates the first async workspace and restores it after relaunch @sistema', async () => {
     const sandbox = await makeSandbox();
     const { defaultRepoRoot, repoRoot, userDataDir } = sandbox;
     const echo = await startEchoServer();

@@ -110,7 +110,7 @@ async function expectUpdated(page: Page, userData: string, stable: string): Prom
     expect(await readFile(join(userData, 'mandor.log'), 'utf8')).toContain('updater:');
 }
 
-test('an installed beta finds the stable, installs it on quit and keeps what the person set', async () => {
+test('an installed beta finds the stable, installs it on quit and keeps what the person set @sistema', async () => {
     // A version a run before downloaded is taken from the cache without asking the feed, and a
     // retry would never see the download: the cache goes first.
     await rm(updaterCache(), { force: true, recursive: true, maxRetries: 10 });

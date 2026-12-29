@@ -49,7 +49,7 @@ async function bringIn(page: Page, from: string, text: string, name: string): Pr
  * folders of the two hold the same files with the same words in them, bar the ids each
  * import mints.
  */
-test('a workspace that goes out and comes in again is the same workspace on the disk', async () => {
+test('a workspace that goes out and comes in again is the same workspace on the disk @sistema', async () => {
     const sandbox = await makeSandbox();
     const exportsDir = join(sandbox.root, 'exports');
 

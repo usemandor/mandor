@@ -102,7 +102,7 @@ async function expectWindowed(table: Locator): Promise<void> {
     expect((await drawnIndexes(table)).length).toBeLessThan(DRAWN_AT_MOST);
 }
 
-test('an environment of thousands opens with a screenful of rows, and the arrows walk it', async () => {
+test('an environment of thousands opens with a screenful of rows, and the arrows walk it @medida', async () => {
     await createEnvironment(page, SEED);
     await growEnvironment();
     await pickerOf(page).click();
@@ -128,7 +128,7 @@ async function paste(field: Locator, text: string): Promise<void> {
 }
 
 /** The panel of a request scrolls on its own, not in a dialog: the window finds that box. */
-test('thousands of headers pasted as text come back as a screenful of rows', async () => {
+test('thousands of headers pasted as text come back as a screenful of rows @sistema', async () => {
     await createRequest(page);
     await openSection(page, 'Headers');
 

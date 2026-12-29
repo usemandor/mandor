@@ -71,7 +71,7 @@ async function openAndClose(page: Page): Promise<void> {
     await close(page);
 }
 
-test('a closed editor leaves nothing of itself in the window', async () => {
+test('a closed editor leaves nothing of itself in the window @medida', async () => {
     const sandbox = await makeSandbox();
     const { app, page } = await launch(sandbox.userDataDir, sandbox.defaultRepoRoot);
 

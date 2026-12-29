@@ -107,7 +107,7 @@ test('opening the hostile origin brings the connections in running none of them'
     expect(await markPlanted()).toBe(false);
 });
 
-test('connecting without approval opens the socket without the scripts', async () => {
+test('connecting without approval opens the socket without the scripts @sistema', async () => {
     await openConnection(page, ATTACK.connections.spy);
     await connect(page);
 
@@ -121,7 +121,7 @@ test('connecting without approval opens the socket without the scripts', async (
     await disconnect(page);
 });
 
-test('approved, every escape fails inside and evil gets nothing', async () => {
+test('approved, every escape fails inside and evil gets nothing @sistema', async () => {
     await approveScript(page, ATTACK.connections.spy, BEFORE);
     await connect(page);
 
@@ -267,7 +267,7 @@ async function hostileConnectionFile(name: string): Promise<string> {
     return join(repos, clone, 'workspaces', 'payments', 'connections', `${name}.yaml`);
 }
 
-test('a pull that rewrites an approved script asks again', async () => {
+test('a pull that rewrites an approved script asks again @sistema', async () => {
     const file = await hostileConnectionFile(ATTACK.connections.spy);
     const text = await readFile(file, 'utf8');
 
@@ -293,7 +293,7 @@ test('a pull that rewrites an approved script asks again', async () => {
     expect(evil.hits.length).toBe(hits);
 });
 
-test('the window never holds the value of the secret', async () => {
+test('the window never holds the value of the secret @sistema', async () => {
     // Nothing under a global of the window, and no spelling of it in what the window shows.
     expect(await secretInWindow(page, secret)).toEqual({ held: [], shown: [] });
 });
