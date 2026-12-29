@@ -705,7 +705,7 @@ host ni usuario que empiece con guion.
   por líneas daría otra cosa se pregunta por el texto entero. Se lee como en el editor del body: un
   `{{var}}` sin comillas es un valor, y pasan los comentarios y la coma tras la última entrada. Con
   un lado a medias se trata como texto. Revisarlo tiene un tope: un texto de varios MB con varios
-  choques se pregunta entero. Un secreto se nombra en los dos lados y su valor no
+  choques, o con más de 500, se pregunta entero. Un secreto se nombra en los dos lados y su valor no
   llega a la ventana. La barra de estado dice que hay conflictos aunque el origen no sincronice.
   Un archivo que no se pudo leer lo dice y deja reintentar.
 - Los commits de Mandor no se firman ni corren hooks, sea cual sea la configuración de git de la

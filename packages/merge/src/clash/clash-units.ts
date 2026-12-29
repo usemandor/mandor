@@ -1,4 +1,4 @@
-import type { TextChunk } from '../text/compose-text.js';
+import type { ClashChunk, TextChunk } from '../text/compose-text.js';
 import { offeringBoth } from '../text/json-chunks.js';
 import { textChunks } from '../text/text-chunks.js';
 import type { MergeConflict } from '../value/merge-conflict.js';
@@ -34,6 +34,16 @@ function wholeUnit(conflict: MergeConflict): ClashUnit {
     };
 }
 
+/**
+ * The clashes of one text a person is asked about one by one. Each is found by reading the text
+ * with it answered, so many of them in a long text take seconds: past it the text is one question.
+ */
+const MAX_CLASHES = 500;
+
+function clashesOf(chunks: readonly TextChunk[]): ClashChunk[] {
+    return chunks.flatMap((chunk) => ('ours' in chunk ? [chunk] : []));
+}
+
 function unitsOfConflict(conflict: MergeConflict): ClashUnit[] {
     const { texts } = conflict;
 
@@ -43,7 +53,7 @@ function unitsOfConflict(conflict: MergeConflict): ClashUnit[] {
 
     const chunks = textChunks(texts.base, texts.ours, texts.theirs);
 
-    if (chunks === undefined) {
+    if (chunks === undefined || clashesOf(chunks).length > MAX_CLASHES) {
         return [wholeUnit(conflict)];
     }
 
@@ -52,15 +62,13 @@ function unitsOfConflict(conflict: MergeConflict): ClashUnit[] {
 
     const offered = offeringBoth(chunks);
 
-    return offered
-        .flatMap((chunk) => ('ours' in chunk ? [chunk] : []))
-        .map((chunk, clash) => ({
-            id: `${conflict.id}#${String(clash)}`,
-            conflict,
-            text: { chunks: offered, clash },
-            both: !header.has(clash) && chunk.json?.both !== false,
-            asks: JSON.stringify([clash, chunk.ours, chunk.theirs]),
-        }));
+    return clashesOf(offered).map((chunk, clash) => ({
+        id: `${conflict.id}#${String(clash)}`,
+        conflict,
+        text: { chunks: offered, clash },
+        both: !header.has(clash) && chunk.json?.both !== false,
+        asks: JSON.stringify([clash, chunk.ours, chunk.theirs]),
+    }));
 }
 
 export function unitsOf(conflicts: readonly MergeConflict[]): ClashUnit[] {
