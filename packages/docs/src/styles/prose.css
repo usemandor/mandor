@@ -123,17 +123,3 @@
 [data-part='markdown'] [data-part='doc-diagram-error'] {
     margin-block-start: 0.5em;
 }
-
-/**
- * Where a diagram is drawn before it is shown: out of sight but laid out, because the drawing
- * measures its words. The type is the one the drawing is told to use.
- */
-[data-part='doc-diagram-stage'] {
-    font:
-        13px system-ui,
-        sans-serif;
-    inset-inline-start: -10000px;
-    position: absolute;
-    top: 0;
-    visibility: hidden;
-}

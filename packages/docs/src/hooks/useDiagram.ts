@@ -1,6 +1,6 @@
 import { fireAndForget } from '@mandor/shell';
 import { useWindowTheme } from '@mandor/ui';
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useState } from 'react';
 
 import { drawDiagram, type DiagramDrawing } from '../lib/draw-diagram.js';
 
@@ -11,8 +11,6 @@ type Diagram = {
     drawn: DrawnDiagram | null;
     /** Why the source as it is now did not come out, or `null` when it did. */
     failure: string | null;
-    /** The box out of sight the drawing is measured in. It has to be in the page to measure. */
-    stage: RefObject<HTMLDivElement | null>;
 };
 
 /** How long the source has to stay still before it is drawn: typing does not draw each letter. */
@@ -25,19 +23,14 @@ const PAUSE_MS = 250;
  */
 export function useDiagram(source: string): Diagram {
     const theme = useWindowTheme();
-    const stage = useRef<HTMLDivElement>(null);
     const [drawn, setDrawn] = useState<DrawnDiagram | null>(null);
     const [failure, setFailure] = useState<string | null>(null);
 
     useEffect(() => {
         let wanted = true;
         const timer = setTimeout(() => {
-            if (stage.current === null) {
-                return;
-            }
-
             fireAndForget(
-                drawDiagram(source, stage.current).then((drawing) => {
+                drawDiagram(source).then((drawing) => {
                     if (!wanted) {
                         return;
                     }
@@ -60,5 +53,5 @@ export function useDiagram(source: string): Diagram {
         };
     }, [source, theme]);
 
-    return { drawn, failure, stage };
+    return { drawn, failure };
 }
