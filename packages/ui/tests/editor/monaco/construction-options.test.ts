@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
+import {
+    DEFAULT_CODE_PREFERENCES,
+    setCodePreferences,
+} from '../../../src/editor/code-preferences.js';
 import type { EditorOptions } from '../../../src/editor/editor-options.js';
 import { constructionOptions } from '../../../src/editor/monaco/construction-options.js';
 import { setTextZoom } from '../../../src/lib/text-zoom.js';
@@ -9,6 +13,7 @@ function optionsFor(options: EditorOptions, language: 'binary' | 'jsonc' = 'json
 }
 
 afterEach(() => {
+    setCodePreferences(DEFAULT_CODE_PREFERENCES);
     setTextZoom(0);
 });
 
@@ -68,6 +73,16 @@ describe('what an editor is built with', () => {
     it('writes in the mono type of the product, twelve pixels on lines of eighteen', () => {
         expect(optionsFor({})).toMatchObject({ fontSize: 12, lineHeight: 18 });
         expect(optionsFor({}).fontFamily).toContain('IBM Plex Mono');
+    });
+
+    it('writes in the font the reader picked, the type of the product behind it', () => {
+        setCodePreferences({ ...DEFAULT_CODE_PREFERENCES, fontFamily: '8514oem' });
+
+        expect(optionsFor({}).fontFamily).toMatch(/^"8514oem", .*IBM Plex Mono/);
+
+        setCodePreferences({ ...DEFAULT_CODE_PREFERENCES, fontFamily: 'Fira Code, Consolas' });
+
+        expect(optionsFor({}).fontFamily).toMatch(/^Fira Code, Consolas, .*IBM Plex Mono/);
     });
 
     /** A reader who enlarges a long document enlarges the air between its lines with it. */

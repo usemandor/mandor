@@ -1,5 +1,6 @@
 import type { editor } from 'monaco-editor/editor/editor.api.js';
 
+import { fontFamilyList } from '../../lib/font-family.js';
 import { zoomedTextSize } from '../../lib/text-zoom.js';
 import { tokenValues } from '../../styles/token-values.js';
 import { CODE_FONT_SIZE } from '../code-font-size.js';
@@ -90,7 +91,7 @@ export function codeSize(): CodeOptions {
  */
 function codeWriting(): CodeOptions {
     const { autoClose, fontFamily, indentSize, indentWithTabs } = codePreferences();
-    const named = fontFamily.trim();
+    const named = fontFamilyList(fontFamily);
     const closing = autoClose ? 'languageDefined' : 'never';
 
     return {

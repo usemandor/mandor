@@ -6,7 +6,7 @@ import {
     loadEditorRuntime,
     pendingEditorRuntime,
 } from '../editor/editor-runtime.js';
-import { setTextZoom } from '../lib/text-zoom.js';
+import { setWheelZoom } from '../lib/text-zoom.js';
 
 /** One editor of the page, read and typed into the way a test needs, and nothing more. */
 export type TestEditor = {
@@ -205,8 +205,8 @@ export async function settleEditorRuntime(): Promise<void> {
 /**
  * The text of the window back at the size of the app. The step is the window's and lives in a
  * module, and the files of a worker share their modules: each file starts at the size a fresh
- * window opens at, whatever step the file before left it at.
+ * window opens at, whatever step the file before left it at, the wheel not yet allowed to zoom.
  */
 export function forgetTextZoom(): void {
-    setTextZoom(0);
+    setWheelZoom(false);
 }

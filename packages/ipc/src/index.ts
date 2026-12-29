@@ -469,6 +469,15 @@ export {
     windowTextCommandRequestSchema,
 } from './window/window-text-command.js';
 export { windowToggleMaximizeRequestSchema } from './window/window-toggle-maximize.js';
+export {
+    windowZoomedPushSchema,
+    windowZoomRequestSchema,
+    windowZoomResultSchema,
+    type WindowZoom,
+    type WindowZoomedPush,
+    type WindowZoomRequest,
+    type WindowZoomStep,
+} from './window/window-zoom.js';
 
 export {
     ACTIVITY_WINDOW_BYTES,

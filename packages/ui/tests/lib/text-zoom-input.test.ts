@@ -1,7 +1,7 @@
 import { fireEvent } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { setTextZoom, textZoom } from '../../src/lib/text-zoom.js';
+import { setTextZoom, setWheelZoom, textZoom } from '../../src/lib/text-zoom.js';
 import { listenForTextZoom } from '../../src/lib/text-zoom-input.js';
 
 const stops: (() => void)[] = [];
@@ -16,15 +16,19 @@ function listening(): HTMLElement {
     return child;
 }
 
+beforeEach(() => {
+    setWheelZoom(true);
+});
+
 afterEach(() => {
     stops.splice(0).forEach((stop) => {
         stop();
     });
     document.body.replaceChildren();
-    setTextZoom(0);
+    setWheelZoom(false);
 });
 
-describe('resizing the text from the wheel and the keys (text-zoom-input)', () => {
+describe('resizing the text from the wheel (text-zoom-input)', () => {
     /** Away from the reader is larger, the way every browser zooms a page. */
     it('enlarges the text a step for each notch away from the reader with the zoom key held', () => {
         const over = listening();
@@ -84,34 +88,23 @@ describe('resizing the text from the wheel and the keys (text-zoom-input)', () =
         expect(textZoom()).toBe(0);
     });
 
-    /** The zero is read by where it sits: on some layouts it is typed with a shift. */
-    it('brings the text back to the size of the app with the zoom key and the zero', () => {
+    /** Off by default: the wheel with the key held is left to whoever scrolls. */
+    it('leaves every turn alone while the wheel is not allowed to zoom', () => {
         const over = listening();
 
-        setTextZoom(4);
+        setWheelZoom(false);
 
-        expect(fireEvent.keyDown(over, { code: 'Digit0', ctrlKey: true, key: 'à' })).toBe(false);
+        expect(fireEvent.wheel(over, { ctrlKey: true, deltaY: -100 })).toBe(true);
         expect(textZoom()).toBe(0);
     });
 
-    /** The zero typed into another field of the window is the window's to handle. */
-    it('leaves the zero pressed away from the element, with the pointer elsewhere, to the window', () => {
-        listening();
-        setTextZoom(4);
-
-        expect(fireEvent.keyDown(document.body, { code: 'Digit0', ctrlKey: true, key: '0' })).toBe(
-            true,
-        );
-        expect(textZoom()).toBe(4);
-    });
-
-    it('lets every other key through', () => {
+    /** The keys of the zoom are main's: it resets the window and tells the text to follow. */
+    it('leaves the zero with the zoom key to the window', () => {
         const over = listening();
 
         setTextZoom(4);
 
-        expect(fireEvent.keyDown(over, { code: 'Digit0', key: '0' })).toBe(true);
-        expect(fireEvent.keyDown(over, { code: 'KeyA', ctrlKey: true, key: 'a' })).toBe(true);
+        expect(fireEvent.keyDown(over, { code: 'Digit0', ctrlKey: true, key: '0' })).toBe(true);
         expect(textZoom()).toBe(4);
     });
 
@@ -124,10 +117,5 @@ describe('resizing the text from the wheel and the keys (text-zoom-input)', () =
         fireEvent.wheel(over, { ctrlKey: true, deltaY: -100 });
 
         expect(textZoom()).toBe(0);
-
-        setTextZoom(4);
-        fireEvent.keyDown(over, { code: 'Digit0', ctrlKey: true, key: '0' });
-
-        expect(textZoom()).toBe(4);
     });
 });

@@ -71,6 +71,7 @@ import type { RepoArea } from './repo-area.js';
 import type { WindowMaximizedPush } from '../window/window-maximized.js';
 import type { WindowPopupMenuRequest } from '../window/window-popup-menu.js';
 import type { WindowTextCommandRequest } from '../window/window-text-command.js';
+import type { WindowZoom, WindowZoomedPush, WindowZoomRequest } from '../window/window-zoom.js';
 
 /** What a subscription returns: its own unsubscribe. The emitter never crosses the bridge. */
 export type Unsubscribe = () => void;
@@ -199,6 +200,9 @@ export type CoreBridge = {
         popupAppMenu: (input: WindowPopupMenuRequest) => Promise<Result<Empty>>;
         /** Cuts, copies, pastes or selects in whatever holds the focus of the window. */
         textCommand: (input: WindowTextCommandRequest) => Promise<Result<Empty>>;
+        /** Moves the zoom of the whole window a step, or only asks where it stands. */
+        zoom: (input: WindowZoomRequest) => Promise<Result<WindowZoom>>;
+        onZoomed: (handler: (push: WindowZoomedPush) => void) => Unsubscribe;
         /** Starts the app over once what was being written has landed. */
         relaunch: () => Promise<Result<Empty>>;
         /** Says the window drew what it restored: main notes the moment in the log of the start. */

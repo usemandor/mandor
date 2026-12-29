@@ -154,6 +154,7 @@ export function registerHandlers(bare: HandlerIpc, deps: HandlerDeps): (() => vo
             window: deps.window,
             windowOf,
             holder: deps.holder,
+            zoom: deps.zoom,
             relaunch: relaunchApp,
             onReady: () => {
                 logWindowReady(deps.timeline, deps.logger);

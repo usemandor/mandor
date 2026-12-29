@@ -40,5 +40,8 @@
     "recentTabBack": "Volver por las pestañas usadas",
     "moveTabRight": "Mover pestaña a la derecha",
     "moveTabLeft": "Mover pestaña a la izquierda",
-    "searchTabs": "Buscar pestañas"
+    "searchTabs": "Buscar pestañas",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "zoomReset": "Restablecer zoom"
 }

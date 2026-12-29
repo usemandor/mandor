@@ -77,15 +77,12 @@ describe('a preference as a row of the settings', () => {
         expect(onValueChange).toHaveBeenCalledWith('editor.wordWrap', 'off');
     });
 
-    it('writes a value typed by hand as it is typed, with the default of the app as its hint', () => {
-        const onValueChange = renderRow('editor.fontFamily', '');
-        const field = screen.getByRole('textbox', { name: 'Font family' });
+    it('picks a font from a list instead of having its name typed', () => {
+        renderRow('editor.fontFamily', '');
 
-        expect(field).toHaveAttribute('data-placeholder', "Mandor's font");
+        const trigger = screen.getByRole('button', { name: /^Editor font/ });
 
-        field.textContent = 'Fira Code';
-        fireEvent.input(field);
-
-        expect(onValueChange).toHaveBeenCalledWith('editor.fontFamily', 'Fira Code');
+        expect(trigger).toHaveTextContent("Mandor's font");
+        expect(screen.queryByRole('textbox')).toBeNull();
     });
 });

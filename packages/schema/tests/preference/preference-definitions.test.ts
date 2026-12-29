@@ -111,12 +111,25 @@ describe('PREFERENCE_DEFINITIONS', () => {
             'editor.indentSize': '4',
             'editor.indentType': 'spaces',
             'editor.railSide': 'right',
+            'editor.wheelZoom': 'off',
             'editor.wordWrap': 'on',
             'notices.position': 'bottom-right',
             'tabs.alwaysNew': 'off',
             'tabs.askUnsaved': 'on',
             'tabs.closedKept': '20',
         });
+    });
+
+    it('picks the two fonts apart: the editor by fixed width first, the window as one list', () => {
+        const fonts = PREFERENCE_DEFINITIONS.filter((definition) => definition.type === 'font');
+
+        expect(fonts.map(({ fixedFirst, key, section }) => ({ fixedFirst, key, section }))).toEqual(
+            [
+                { fixedFirst: false, key: 'appearance.fontFamily', section: 'interface' },
+                { fixedFirst: true, key: 'editor.fontFamily', section: 'editor' },
+            ],
+        );
+        expect(fonts.map(({ defaultValue }) => defaultValue)).toEqual(['', '']);
     });
 
     /** The corners a window has, the one notices stood in until there was a choice first. */

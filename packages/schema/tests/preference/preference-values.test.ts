@@ -47,7 +47,7 @@ describe('resolvePreferenceValues', () => {
         );
     });
 
-    it('takes a text up to its length and falls back to the default past it', () => {
+    it('takes a font name up to its length and falls back to the default past it', () => {
         expect(
             resolvePreferenceValues({ app: { 'editor.fontFamily': 'JetBrains Mono' } })[
                 'editor.fontFamily'

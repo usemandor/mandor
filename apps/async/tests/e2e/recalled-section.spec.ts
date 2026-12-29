@@ -50,6 +50,7 @@ async function click(page: Page, name: string): Promise<void> {
     await mount(page);
 }
 
+// system-policy: the key only saves what the test writes; the section is remembered by the window.
 test('opens a connection on the section last picked, by click and by double click', async () => {
     const { defaultRepoRoot, root, userDataDir } = await makeSandbox();
     let app: ElectronApplication | undefined;

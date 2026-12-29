@@ -104,6 +104,8 @@ export const CHANNELS = {
     windowMaximized: 'window:maximized',
     windowPopupMenu: 'window:popup-menu',
     windowTextCommand: 'window:text-command',
+    windowZoom: 'window:zoom',
+    windowZoomed: 'window:zoomed',
     appRelaunch: 'app:relaunch',
     appAbout: 'app:about',
     appOpenLicenses: 'app:open-licenses',

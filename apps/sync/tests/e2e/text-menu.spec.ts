@@ -81,7 +81,7 @@ test.afterAll(async () => {
     await rm(root, { force: true, maxRetries: 10, recursive: true });
 });
 
-test('cuts, copies and pastes in the address, over its selection, and takes it back', async () => {
+test('cuts, copies and pastes in the address, over its selection, and takes it back @sistema', async () => {
     await holdingClipboard(async () => {
         await writeUrl(page, ADDRESS);
 
@@ -108,7 +108,7 @@ test('cuts, copies and pastes in the address, over its selection, and takes it b
     });
 });
 
-test('pastes into the cell being written', async () => {
+test('pastes into the cell being written @sistema', async () => {
     await holdingClipboard(async () => {
         await openSection(page, 'Params');
 
@@ -124,7 +124,7 @@ test('pastes into the cell being written', async () => {
     });
 });
 
-test('works in the body editor with every cursor it has, and keeps its undo', async () => {
+test('works in the body editor with every cursor it has, and keeps its undo @sistema', async () => {
     await holdingClipboard(async () => {
         await openSection(page, 'Body');
         await page.getByRole('button', { name: 'JSON' }).click();

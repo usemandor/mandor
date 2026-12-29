@@ -1,8 +1,9 @@
 /**
  * What the type of the window does in each script. The root says its language (`lang`) and the
  * rules below read it: nothing here names a language the window does not speak yet, it waits for
- * one. Inter stays first in every stack, so Latin letters, digits and code read the same in every
- * language, and the font of the script fills in the letters Inter does not have.
+ * one. Inter stays ahead of the font of the script in every stack, so Latin letters, digits and
+ * code read the same in every language, and the font of the script fills in the letters Inter does
+ * not have. A font picked for the window goes before both.
  *
  * The tightening of the larger steps is a Latin habit: CJK, Indic, Thai and Arabic script set
  * their glyphs at their own spacing, and Arabic letters joined by a stroke come apart when it is
@@ -50,7 +51,8 @@
     --mandor-tracking: 0;
     --tracking-wide: 0em;
     --mandor-font-ui:
-        'Inter Variable', var(--mandor-font-script), ui-sans-serif, system-ui, sans-serif;
+        var(--mandor-font-chosen, 'Inter Variable'), 'Inter Variable', var(--mandor-font-script),
+        ui-sans-serif, system-ui, sans-serif;
 }
 
 :root:lang(zh) {

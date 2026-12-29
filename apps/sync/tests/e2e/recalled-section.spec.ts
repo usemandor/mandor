@@ -64,6 +64,7 @@ async function pickAndFollow(page: Page): Promise<void> {
     await expectSection(page, /^Body/);
 }
 
+// system-policy: the key only saves what the test writes, and other tests start the app again.
 test('opens a request on the section last picked, and each open one keeps its own', async () => {
     const root = await mkdtemp(join(tmpdir(), 'mandor-sync-e2e-'));
     let app: ElectronApplication | undefined;

@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useRef, type ReactNode } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { useTextZoomInput } from '../../src/hooks/useTextZoomInput.js';
-import { setTextZoom, textZoom } from '../../src/lib/text-zoom.js';
+import { setWheelZoom, textZoom } from '../../src/lib/text-zoom.js';
 
 function Page(): ReactNode {
     const ref = useRef<HTMLElement>(null);
@@ -17,9 +17,13 @@ function Page(): ReactNode {
     );
 }
 
+beforeEach(() => {
+    setWheelZoom(true);
+});
+
 afterEach(() => {
     cleanup();
-    setTextZoom(0);
+    setWheelZoom(false);
 });
 
 describe('useTextZoomInput', () => {

@@ -1,12 +1,18 @@
 import type { MenuItemConstructorOptions } from 'electron';
 
 import { createPlainI18n, type Language } from '@mandor/i18n';
-import { CHANNELS, type Channel, type MenuEditPush } from '@mandor/ipc';
+import { CHANNELS, type Channel, type MenuEditPush, type WindowZoomStep } from '@mandor/ipc';
 
 import { pushToWindow, type PushTarget } from '../ipc/push-to-window.js';
 import { helpEntries, type UpdateMenu } from './update-menu.js';
 
 const SEPARATOR: MenuItemConstructorOptions = { type: 'separator' };
+
+/** What the menu shows that the run decides: the updates, and who takes a press of the zoom. */
+export type MenuRun = {
+    updates?: UpdateMenu | undefined;
+    zoom?: ((step: WindowZoomStep) => void) | undefined;
+};
 
 /** What a click hands back: a window of the app, or one of the windows that shows no page. */
 type ClickedWindow = PushTarget | { isDestroyed: () => boolean };
@@ -17,7 +23,8 @@ type ClickedWindow = PushTarget | { isDestroyed: () => boolean };
  *
  * Every label comes from the app in the language of the interface; the roles only carry the
  * behavior and the accelerator. `File` closes the window, `Edit` is the clipboard and nothing
- * else, `View` owns zoom and the developer tools, and `Window` moves the window.
+ * else, `View` owns zoom and the developer tools, and `Window` moves the window. The zoom is the
+ * one the keys move, with the same limits, not Electron's own roles.
  *
  * The product submenu exists only where the system draws the menu bar: on macOS it sits at
  * the top of the screen with `About`, `Settings` and `Quit`, and everywhere else the menu button
@@ -36,7 +43,7 @@ export function buildAppMenu(
     productName: string,
     language: Language,
     platform: NodeJS.Platform,
-    updates?: UpdateMenu,
+    run: MenuRun = {},
 ): MenuItemConstructorOptions[] {
     const t = createPlainI18n(language).t;
     // macOS quits from the menu named after the app; anywhere else, from the File menu.
@@ -94,9 +101,9 @@ export function buildAppMenu(
             submenu: [
                 { label: t('reload'), role: 'reload' },
                 SEPARATOR,
-                { label: t('resetZoom'), role: 'resetZoom' },
-                { label: t('zoomIn'), role: 'zoomIn' },
-                { label: t('zoomOut'), role: 'zoomOut' },
+                zoomEntry(t('resetZoom'), 'CmdOrCtrl+0', () => run.zoom?.('reset')),
+                zoomEntry(t('zoomIn'), 'CmdOrCtrl+Plus', () => run.zoom?.('in')),
+                zoomEntry(t('zoomOut'), 'CmdOrCtrl+-', () => run.zoom?.('out')),
                 SEPARATOR,
                 { label: t('toggleDevTools'), role: 'toggleDevTools' },
             ],
@@ -108,8 +115,17 @@ export function buildAppMenu(
                 { label: t('maximize'), click: maximize },
             ],
         },
-        { label: t('help'), submenu: helpEntries(t, updates) },
+        { label: t('help'), submenu: helpEntries(t, run.updates) },
     ];
+}
+
+/** The keys are shown and not registered: the window zoom hears them itself, so once is once. */
+function zoomEntry(
+    label: string,
+    accelerator: string,
+    click: () => void,
+): MenuItemConstructorOptions {
+    return { accelerator, click, label, registerAccelerator: false };
 }
 
 /**

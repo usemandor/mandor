@@ -42,6 +42,14 @@ describe('the groups of the settings of the app', () => {
         expect(ruleFor(runtime, TRAY)).toContain('padding-block: 0');
     });
 
+    /** At the largest zoom the two columns lay the control over the name of its own row. */
+    it('puts each control under its name once the column is narrow', async () => {
+        const runtime = await cssOf('runtime.css');
+
+        expect(runtime).toContain('container: app-settings / inline-size;');
+        expect(runtime).toContain('@container app-settings (max-width: 24rem)');
+    });
+
     /** On its own the box is as wide as what it says: empty, there was nothing to click. */
     it('gives a line of text the whole column of the control', async () => {
         const line = "[data-part='setting-control'] > [data-part='input']";

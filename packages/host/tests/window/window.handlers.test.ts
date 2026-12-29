@@ -26,6 +26,16 @@ let dispose: () => void;
 let relaunch: () => Promise<void>;
 const onReady = vi.fn<() => void>();
 
+/** A zoom that counts its presses: the levels themselves belong to the zoom of the window. */
+let zoomed: string[];
+const zoom = {
+    factor: () => 1.2 ** zoomed.length,
+    percent: () => 100 + 20 * zoomed.length,
+    step: (step: string) => {
+        zoomed.push(step);
+    },
+};
+
 function spyTarget(): TargetSpy {
     const spy: TargetSpy = {
         closed: 0,
@@ -63,6 +73,7 @@ beforeEach(() => {
     window = spyWindow();
     target = spyTarget();
     notifies = [];
+    zoomed = [];
     appMenu = { popup: vi.fn() };
     relaunch = vi.fn(() => Promise.resolve());
     dispose = registerWindowHandlers(ipc, {
@@ -74,6 +85,7 @@ beforeEach(() => {
         holder: holderOf(() => appMenu),
         relaunch,
         onReady,
+        zoom,
     });
 });
 
@@ -161,6 +173,7 @@ describe('the window handlers of main', () => {
             holder: holderOf(() => appMenu),
             relaunch,
             onReady: () => undefined,
+            zoom,
         });
         const answer = (await gone.call(CHANNELS.windowClose, {})) as { ok: boolean };
 
@@ -185,6 +198,7 @@ describe('the window handlers of main', () => {
             holder: holderOf(() => appMenu),
             relaunch,
             onReady: () => undefined,
+            zoom,
         });
         const answer = (await gone.call(CHANNELS.windowPopupMenu, { x: 12, y: 39 })) as {
             ok: boolean;
@@ -192,6 +206,31 @@ describe('the window handlers of main', () => {
 
         expect(answer.ok).toBe(false);
         expect(appMenu.popup).not.toHaveBeenCalled();
+    });
+
+    it('moves the zoom a step when asked one, and always says where it stands', async () => {
+        await expect(ipc.call(CHANNELS.windowZoom, {})).resolves.toEqual({
+            ok: true,
+            value: { percent: 100 },
+        });
+        await expect(ipc.call(CHANNELS.windowZoom, { step: 'in' })).resolves.toEqual({
+            ok: true,
+            value: { percent: 120 },
+        });
+        await expect(ipc.call(CHANNELS.windowZoom, { step: 'far' })).resolves.toMatchObject({
+            ok: false,
+        });
+
+        expect(zoomed).toEqual(['in']);
+    });
+
+    /** The renderer measures in its own pixels; a menu opens in those of the window. */
+    it('opens the menu under the button at whatever zoom the window is drawn', async () => {
+        zoomed.push('in');
+
+        await call(CHANNELS.windowPopupMenu, { x: 10, y: 40 });
+
+        expect(appMenu.popup).toHaveBeenCalledWith({ window: target, x: 12, y: 48 });
     });
 
     it('starts the app over when the window asks, and answers before it is gone', async () => {

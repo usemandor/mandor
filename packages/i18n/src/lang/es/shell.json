@@ -100,5 +100,7 @@
     "pageClearFilter": "Quitar el filtro",
     "incomingMessage": "Lo envía el servidor por {{transport}}",
     "add": "Añadir",
-    "folder": "Carpeta"
+    "folder": "Carpeta",
+    "zoomPercent": "{{percent}} %",
+    "zoomReset": "Zoom al {{percent}} %: volver al 100 %"
 }

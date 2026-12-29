@@ -1,5 +1,15 @@
 [data-part='titlebar'] {
     app-region: drag;
+    /*
+     * macOS draws its traffic lights over the left end of the row, however far the window is
+     * zoomed. The variable exists only there: elsewhere this is nothing.
+     */
+    margin-inline-start: env(titlebar-area-x, 0px);
+}
+
+/* The lights stay on the left when the words run from the right. */
+:root[dir='rtl'] [data-part='titlebar'] {
+    margin-inline: 0 env(titlebar-area-x, 0px);
 }
 
 [data-part='titlebar'] :where(button, [role='button'], [contenteditable]) {
@@ -89,6 +99,7 @@ textarea,
 [data-part='docs-entries-viewport'],
 [data-part='docs-types-viewport'],
 [data-part='example-diff-viewport'],
+[data-part='font-list-viewport'],
 [data-part='log-lines-viewport'],
 [data-part='schema-issues-viewport'] {
     height: attr(data-total-size type(<length>), 0px);
@@ -104,6 +115,7 @@ textarea,
 [data-part='docs-entries-window'],
 [data-part='docs-types-window'],
 [data-part='example-diff-lines'],
+[data-part='font-list-window'],
 [data-part='log-lines-window'],
 [data-part='schema-issues-window'] {
     transform: translateY(attr(data-offset type(<length>), 0px));
@@ -1082,6 +1094,17 @@ textarea,
     border-block-start: 1px solid var(--border-subtle);
 }
 
+/* A window zoomed until this column is narrow puts each control under its name, not over it. */
+[data-part='app-settings'] {
+    container: app-settings / inline-size;
+}
+
+@container app-settings (max-width: 24rem) {
+    [data-part='app-settings'] [data-part='setting-row'] {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 /**
  * Settings in a popover are a few switches: the control column is as wide as the control, each
  * name keeps to one line, and the panel grows to the longest of them instead of breaking it.
@@ -1539,6 +1562,19 @@ textarea,
 [data-part='popover-panel'][data-shape='choice'] {
     width: var(--radix-popover-trigger-width);
     max-height: min(var(--radix-popover-content-available-height, 12.5rem), 26rem);
+}
+
+/*
+ * The list of fonts is empty when it opens and fills afterwards, so its panel asks for its room
+ * from the start: near the foot of the window it opens upwards instead of squeezed to a line.
+ */
+[data-part='popover-panel'][data-shape='choice']:has([data-part='font-choices']) {
+    min-height: 15rem;
+}
+
+/* A name written in its own font, handed to the element by `faceRef`. */
+[data-face] {
+    font-family: var(--face), var(--mandor-font-ui);
 }
 
 /* A colour that arrives while the app runs, handed to the element by `inkRef`. */

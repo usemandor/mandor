@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { windowChromeOptions } from '../../src/window/window-chrome.js';
+import { trafficLightPositionAt, windowChromeOptions } from '../../src/window/window-chrome.js';
 
 describe('the shared window chrome', () => {
     /**
@@ -18,8 +18,15 @@ describe('the shared window chrome', () => {
      */
     it('places the macOS traffic lights at the height of the title row', () => {
         expect(windowChromeOptions('darwin')).toEqual({
+            titleBarOverlay: true,
             titleBarStyle: 'hidden',
             trafficLightPosition: { x: 12, y: 11 },
         });
+    });
+
+    /** The row grows and shrinks with the zoom of the window; the lights do not, they move. */
+    it('keeps the traffic lights centred on the row at any zoom', () => {
+        expect(trafficLightPositionAt(1.2 ** 4)).toEqual({ x: 12, y: 32 });
+        expect(trafficLightPositionAt(1.2 ** -3)).toEqual({ x: 12, y: 3 });
     });
 });

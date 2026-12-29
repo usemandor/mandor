@@ -17,6 +17,7 @@ describe('the window bridge of the preload', () => {
         await bridge.textCommand({ command: 'paste' });
         await bridge.relaunch();
         await bridge.ready();
+        await bridge.zoom({ step: 'in' });
 
         expect(ipc.calls).toEqual([
             [CHANNELS.windowMinimize, undefined],
@@ -26,6 +27,7 @@ describe('the window bridge of the preload', () => {
             [CHANNELS.windowTextCommand, { command: 'paste' }],
             [CHANNELS.appRelaunch, undefined],
             [CHANNELS.windowReady, undefined],
+            [CHANNELS.windowZoom, { step: 'in' }],
         ]);
     });
 
@@ -42,6 +44,20 @@ describe('the window bridge of the preload', () => {
 
         expect(seen).toEqual([{ maximized: true }]);
         expect(ipc.listeners.get(CHANNELS.windowMaximized)).toEqual([]);
+    });
+
+    it('delivers each zoom of the window and stops at the unsubscribe', () => {
+        const ipc = spyBridgeIpc();
+        const seen: unknown[] = [];
+        const stop = createWindowBridge(createBridgeCall(ipc), ipc).onZoomed((push) =>
+            seen.push(push),
+        );
+
+        ipc.emit(CHANNELS.windowZoomed, { percent: 120, reset: false });
+        stop();
+        ipc.emit(CHANNELS.windowZoomed, { percent: 100, reset: true });
+
+        expect(seen).toEqual([{ percent: 120, reset: false }]);
     });
 
     /**

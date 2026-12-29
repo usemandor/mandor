@@ -19,7 +19,8 @@ const PALETTE_COMMAND = 'shell.commandPalette';
  * palette is where the search happens.
  *
  * It keeps to one line at any width of the window: the words shrink to an ellipsis before the
- * button breaks in two, and the keys stay whole beside them.
+ * button breaks in two, and the keys stay whole beside them. In a window zoomed until the row
+ * has no room for both, it is the magnifier alone, so the menus and the window buttons fit.
  */
 export function CommandCenter() {
     const messages = useMessages('shell');
@@ -28,7 +29,7 @@ export function CommandCenter() {
     return (
         <Button
             aria-label={messages('searchCommands')}
-            className="h-field w-command-center min-w-0 justify-start whitespace-nowrap border-transparent px-pad-control text-text-secondary"
+            className="h-field w-command-center min-w-0 justify-start overflow-hidden whitespace-nowrap border-transparent px-pad-control text-text-secondary @max-2xl:w-auto"
             data-part="command-center"
             onClick={() => {
                 windowSurface(PALETTE_SURFACE)?.open(shellStore.getState());
@@ -36,7 +37,9 @@ export function CommandCenter() {
             variant="chrome"
         >
             <SearchIcon size="sm" />
-            <span className="min-w-0 flex-1 truncate text-start">{messages('searchCommands')}</span>
+            <span className="min-w-0 flex-1 truncate text-start @max-2xl:hidden">
+                {messages('searchCommands')}
+            </span>
             <PaletteShortcut combination={keyboard.get(PALETTE_COMMAND)?.combination} />
         </Button>
     );
@@ -48,7 +51,7 @@ function PaletteShortcut({ combination }: { combination: string | undefined }) {
     }
 
     return (
-        <span className="shrink-0 text-2xs tabular">
+        <span className="shrink-0 text-2xs tabular @max-2xl:hidden">
             {shortcutLabel(combination, isApplePlatform())}
         </span>
     );
