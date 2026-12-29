@@ -78,6 +78,15 @@ describe('writing a reference into a schema', () => {
         expect(text).toMatch(/"default":\s*\}/u);
     });
 
+    it('writes nothing where a key written twice would take it elsewhere', () => {
+        for (const first of ['1', '{"b": {}}']) {
+            const text = `{"properties": ${first}, "properties": {"b": {}}}`;
+            const offset = text.lastIndexOf('{}') + 1;
+
+            expect(withReferenceAt(text, offset, 'Money')).toEqual({ text, caret: offset });
+        }
+    });
+
     it('takes a lone boolean for the schema from outside it too', () => {
         expect(withReferenceAt('  true\n', 0, 'Money').text).toBe('  { "$ref": "Money" }\n');
     });

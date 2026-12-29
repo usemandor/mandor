@@ -123,7 +123,14 @@ function inside(text: string, root: Node, offset: number, name: string): Written
     }
 
     const inner = findNodeAtOffset(root, offset) ?? root;
-    const path = refPathIn(objectAt(inner, offset), name);
+    const object = objectAt(inner, offset);
+
+    // A key written twice leads a path to the first of them: nothing is written rather than there.
+    if (findNodeAtLocation(root, getNodePath(object))?.offset !== object.offset) {
+        return { text, caret: offset };
+    }
+
+    const path = refPathIn(object, name);
     const next = applyEdits(text, modify(text, path, name, WRITING));
 
     return { text: next, caret: endOfValue(next, path) };
