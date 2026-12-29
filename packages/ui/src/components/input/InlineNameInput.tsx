@@ -7,6 +7,7 @@ import {
     type SyntheticEvent,
 } from 'react';
 
+import { useRowFocusReturn } from '../../hooks/useRowFocusReturn.js';
 import { cn } from '../../lib/cn.js';
 import { isComposing } from '../../lib/is-composing.js';
 import { Tooltip } from '../tooltip/Tooltip.js';
@@ -30,7 +31,8 @@ type InlineNameInputProps = {
  * the glyph before it and the actions after it. Enter on a name the row refuses keeps the field
  * open and marked; leaving the field with one, or with nothing typed, lets it go, the way a file
  * manager drops a rename nobody finished. Escape lets it go too, unless the row reads it as more:
- * the field of a row made a moment ago takes the making back with it.
+ * the field of a row made a moment ago takes the making back with it. After either key the focus
+ * goes back to the row.
  *
  * What happens inside the field stays in the field. A click that places the caret is not a
  * click on the row, and a double click that takes a word does not start another rename.
@@ -46,9 +48,11 @@ export function InlineNameInput({
     value,
 }: InlineNameInputProps) {
     const editableRef = useRef<HTMLSpanElement>(null);
+    const rowFocus = useRowFocusReturn();
     const [draft, setDraft] = useState(value);
     const [invalid, setInvalid] = useState(false);
     const [reason, setReason] = useState<string | undefined>(undefined);
+    const leave = onLeave ?? commitOrLetGo;
 
     function commit(): void {
         const why = refusal?.(draft);
@@ -76,6 +80,7 @@ export function InlineNameInput({
         }
 
         event.preventDefault();
+        rowFocus.keep(event.currentTarget);
         action();
     }
 
@@ -117,7 +122,10 @@ export function InlineNameInput({
                 )}
                 contentEditable="plaintext-only"
                 data-part="inline-name-input"
-                onBlur={onLeave ?? commitOrLetGo}
+                onBlur={() => {
+                    rowFocus.forget();
+                    leave();
+                }}
                 onClick={(event) => {
                     event.stopPropagation();
                 }}
