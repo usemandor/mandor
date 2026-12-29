@@ -1,7 +1,8 @@
-import { type AsyncAPIDocumentInterface, DiagnosticSeverity, Parser } from '@asyncapi/parser';
+import { type AsyncAPIDocumentInterface, DiagnosticSeverity, type Parser } from '@asyncapi/parser';
 
 import { AsyncapiParseError } from './asyncapi-parse-error.js';
 import { referencesSetAside } from './set-aside-references.js';
+import { SpecCompiledOnceParser } from './spec-compiled-once-parser.js';
 
 type ParserOptions = NonNullable<ConstructorParameters<typeof Parser>[0]>;
 
@@ -34,11 +35,11 @@ const KEEP_EXTERNAL_REFS: ParserOptions = {
     },
 };
 
-const parser = new Parser(KEEP_EXTERNAL_REFS);
+const parser = new SpecCompiledOnceParser(KEEP_EXTERNAL_REFS);
 
 // A schema with a reference set aside says less than the document does: an example cannot be
 // held against it, and two alternatives of a union may read alike.
-const partParser = new Parser({
+const partParser = new SpecCompiledOnceParser({
     ...KEEP_EXTERNAL_REFS,
     ruleset: {
         extends: [],
