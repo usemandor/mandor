@@ -36,6 +36,7 @@ function editorAtLine(line: number): CodeEditorHandle {
         placeCaret: vi.fn(),
         run: () => Promise.resolve(true),
         selectPointer: vi.fn(),
+        selectReference: vi.fn(),
         showLine: vi.fn(),
         topLine: () => line,
         view: vi.fn(),
