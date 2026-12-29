@@ -1519,6 +1519,14 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
   diálogo las tapa. El cuarto saca al más viejo. El de error no se cierra solo; los demás, a los 4
   o 6 s, y el tiempo se detiene con el puntero o el foco dentro. La campana lista errores y advertencias, enteros, con su hora y «Borrar todo»;
   abierta, retira los flotantes y lo nuevo entra en la lista.
+- Tema del editor de código, a elegir en Configuración › Temas, bajo el tema de la ventana de cada
+  tarjeta, con muestra y lista con búsqueda: claros para el día, oscuros para la noche; recorrer la
+  lista prueba en la muestra y los editores cambian al elegir. De fábrica Light+ y Dark+; los demás
+  son los colores de cada tema copiados a una tabla por papeles, con sus avisos en
+  `packages/ui/COPIED-NOTICES.txt`. El tema pinta solo las letras, también las de los bloques de
+  código de un documento: el fondo es el del panel y el resto del editor es de Mandor. En alto
+  contraste el editor usa el suyo y no se ofrece elegir. Es un ajuste de la app: no viaja con el
+  workspace.
 - Configuración igual en las dos apps: General (interfaz: idioma, preguntar antes de cerrar sin guardar,
   abrir siempre en pestaña nueva, pestañas cerradas que se recuerdan, posición de los avisos; editor:
   fuente, tamaño, sangría, cierre de llaves, ajuste de línea y lado de la barra de botones), Temas,
