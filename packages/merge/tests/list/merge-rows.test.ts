@@ -199,3 +199,28 @@ describe('rows that repeat a key', () => {
         expect(result.value).toEqual({ headers: [ID, one, other] });
     });
 });
+
+describe('merging the examples of a request that calls shared responses', () => {
+    const own = { name: 'ok', status: '200' };
+
+    function examples(ours: object[], theirs: object[]) {
+        return mergeValues({ examples: [own] }, { examples: ours }, { examples: theirs });
+    }
+
+    it('keeps the calls each side added, without a question', () => {
+        const result = examples([own, { $ref: 'NotFound' }], [own, { $ref: 'Conflict' }]);
+
+        expect(result.conflicts).toEqual([]);
+        expect(result.value).toEqual({
+            examples: [own, { $ref: 'Conflict' }, { $ref: 'NotFound' }],
+        });
+    });
+
+    it('keeps once a call both sides added', () => {
+        const added = [own, { $ref: 'NotFound' }];
+        const result = examples(added, added);
+
+        expect(result.conflicts).toEqual([]);
+        expect(result.value).toEqual({ examples: added });
+    });
+});

@@ -22,10 +22,10 @@ describe('the two rows that answer for one', () => {
         expect([one?.[1], two?.[1]]).toEqual([{ name: 'ok 3', body: 'x' }, { name: 'ok 4' }]);
     });
 
-    it('give the second response of a collection or folder a name nobody uses', () => {
-        const pair = rowPair('examples', { name: 'ok' }, { name: 'ok' }, ['ok']);
+    it('leave a call to a shared response as it is: it has no name to change', () => {
+        const pair = rowPair('examples', { name: 'ok' }, { $ref: 'ok' }, ['ok']);
 
-        expect(pair?.[1]).toEqual({ name: 'ok 2' });
+        expect(pair?.[1]).toEqual({ $ref: 'ok' });
     });
 
     it('are none where a name is one, or where a side took the row away', () => {

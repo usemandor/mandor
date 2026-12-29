@@ -15,8 +15,16 @@ function rowsOnly(list: readonly unknown[]): Row[] | undefined {
     return rows.length === list.length ? rows : undefined;
 }
 
+/** A call to a shared response has no name: the one it calls tells it apart. */
+const STAND_INS: Partial<Record<string, string>> = { name: '$ref' };
+
+/** What a row is told by. */
+function identityIn(row: Row, field: string): unknown {
+    return ownValue(row, field) ?? ownValue(row, STAND_INS[field] ?? field);
+}
+
 function hasStringField(rows: readonly Row[], field: string): boolean {
-    return rows.every((row) => typeof ownValue(row, field) === 'string');
+    return rows.every((row) => typeof identityIn(row, field) === 'string');
 }
 
 /**
@@ -55,7 +63,7 @@ export function keyedRows(rows: readonly Row[], field: string): Map<string, Row>
     const keyed = new Map<string, Row>();
 
     for (const row of rows) {
-        const identity = String(ownValue(row, field));
+        const identity = String(identityIn(row, field));
         const occurrence = seen.get(identity) ?? 0;
 
         seen.set(identity, occurrence + 1);
@@ -70,7 +78,7 @@ type Free = Map<string, Map<string, Row>>;
 
 /** By identity, so a row is looked for among its namesakes and not along the whole list. */
 function freeRows(known: ReadonlyMap<string, Row>, field: string): Free {
-    const groups = Map.groupBy(known, ([, row]) => String(ownValue(row, field)));
+    const groups = Map.groupBy(known, ([, row]) => String(identityIn(row, field)));
 
     return new Map([...groups].map(([identity, rows]) => [identity, new Map(rows)]));
 }
@@ -112,7 +120,7 @@ export function alignedRows(
 ): Map<string, Row> {
     const free = freeRows(known, field);
     const used = new Set(known.keys());
-    const identified = rows.map((row) => ({ row, identity: String(ownValue(row, field)) }));
+    const identified = rows.map((row) => ({ row, identity: String(identityIn(row, field)) }));
     const equal = identified.map(({ row, identity }) =>
         claim(free, identity, (other) => sameValue(other, row)),
     );

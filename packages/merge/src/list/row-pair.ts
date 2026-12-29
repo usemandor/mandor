@@ -10,8 +10,15 @@ function asWritten(row: Row): Row {
     return row;
 }
 
-/** An example is told apart by its name, so the second one takes a free one. */
+/**
+ * An example is told apart by its name, so the second one takes a free one. A call to a shared
+ * response has no name to change.
+ */
 function renamed(row: Row, taken: string[]): Row {
+    if (ownValue(row, '$ref') !== undefined) {
+        return row;
+    }
+
     const name = freeName(String(ownValue(row, 'name')), taken);
 
     taken.push(name);
