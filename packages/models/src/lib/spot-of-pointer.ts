@@ -1,4 +1,3 @@
-import { exampleKey } from '@mandor/schema';
 import type { ArrivalPart } from '@mandor/shell';
 
 /** Where a call to a model stands in a thing, as what has to be shown to reach it. */
@@ -53,23 +52,6 @@ const SENT: ReadonlyMap<string, Reader> = new Map<string, Reader>([
     ],
 ]);
 
-/** One of the responses a collection or a folder writes for what hangs from it. */
-function commonResponse([name = '', step = '', header]: readonly string[]): UseSpot | undefined {
-    const answer = ANSWERS[step];
-
-    return answer === undefined
-        ? undefined
-        : {
-              section: 'responses',
-              strips: {
-                  'folder-response': exampleKey(name),
-                  'folder-response-section': answer.shown,
-              },
-              part: answer.part,
-              row: header,
-          };
-}
-
 /** An example of a request: what it answers, or what it keeps changed of the request. */
 function example([name = '', step = '', ...rest]: readonly string[]): UseSpot | undefined {
     const answer = ANSWERS[step];
@@ -88,7 +70,6 @@ function example([name = '', step = '', ...rest]: readonly string[]): UseSpot | 
 
 const PARTS: ReadonlyMap<string, Reader> = new Map<string, Reader>([
     ...SENT,
-    ['responses', commonResponse],
     ['examples', example],
 ]);
 

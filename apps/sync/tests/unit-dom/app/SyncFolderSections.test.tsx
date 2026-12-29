@@ -52,7 +52,6 @@ describe('the sections of the tab of a folder in this app (SyncFolderSections)',
             'Auth',
             'Headers',
             'Scripts',
-            'Responses',
         ]);
     });
 });

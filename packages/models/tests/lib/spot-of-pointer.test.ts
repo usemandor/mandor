@@ -35,24 +35,6 @@ describe('where a call to a model takes', () => {
         });
     });
 
-    it('picks a common response by its name, on its schema or its headers', () => {
-        expect(spot('/responses/Not%allowed/schema')).toEqual({
-            section: 'responses',
-            strips: {
-                'folder-response': 'Not%allowed',
-                'folder-response-section': 'schema',
-            },
-            part: 'response-schema',
-            row: undefined,
-        });
-        expect(spot('/responses/a:b/headers/X-Trace/schema')).toEqual({
-            section: 'responses',
-            strips: { 'folder-response': 'a-b', 'folder-response-section': 'headers' },
-            part: 'response-headers',
-            row: 'X-Trace',
-        });
-    });
-
     it('opens the example that answers with it', () => {
         expect(spot('/examples/Created/schema')).toEqual({
             strips: { example: 'schema' },
@@ -79,7 +61,7 @@ describe('where a call to a model takes', () => {
 
     it('goes no further than the thing for what no part paints', () => {
         expect(spot('/elsewhere')).toBeUndefined();
-        expect(spot('/responses/x/body')).toBeUndefined();
+        expect(spot('/responses/x/schema')).toBeUndefined();
         expect(spot('/examples/x/body')).toBeUndefined();
         expect(spot('/examples/x/request/elsewhere')).toBeUndefined();
     });

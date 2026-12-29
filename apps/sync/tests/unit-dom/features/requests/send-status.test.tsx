@@ -44,13 +44,6 @@ afterEach(() => {
 });
 
 describe('the line over a response that has not come', () => {
-    it('says the request has not been sent', () => {
-        render(<SendStatus entry={{ state: 'idle' }} />, { wrapper: AppProviders });
-
-        expect(screen.getByText('Send the request to see its response here.')).toBeVisible();
-        expect(screen.queryByRole('button', { name: 'View in history' })).toBeNull();
-    });
-
     it('says it is sending, with no way to the history yet', () => {
         render(
             <SendStatus

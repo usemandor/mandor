@@ -5,7 +5,6 @@ export { CurlImportField } from './components/curl/CurlImportField.js';
 export { ExampleRowActions } from './components/examples/ExampleRowActions.js';
 export { FolderAuthSection } from './components/folder/FolderAuthSection.js';
 export { FolderHeaders } from './components/folder/FolderHeaders.js';
-export { FolderResponses } from './components/folder/FolderResponses.js';
 export { FolderScripts } from './components/folder/FolderScripts.js';
 export { registerLooseRequests } from './lib/loose-requests-session.js';
 export { LooseRequestTabKind } from './LooseRequestTabKind.js';

@@ -9,6 +9,7 @@ import { sendWithoutScripts } from '../../lib/send-item.js';
 import type { SendEntry } from '../../responses.slice.js';
 import { ResponseActions } from './ResponseActions.js';
 import { SendAnnouncement } from './SendAnnouncement.js';
+import { SendIdle } from './SendIdle.js';
 import { SendStatus } from './SendStatus.js';
 
 type SendResponseProps = {
@@ -42,6 +43,10 @@ function SendHalf({ entry, onClear, resource, schema }: SendResponseProps) {
         return (
             <SendAnswer entry={answered} onClear={onClear} resource={resource} schema={schema} />
         );
+    }
+
+    if (entry.state === 'idle') {
+        return <SendIdle resource={resource} />;
     }
 
     return (

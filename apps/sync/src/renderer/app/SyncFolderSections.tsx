@@ -3,7 +3,6 @@ import { FolderDocs } from '@mandor/docs';
 import { FolderVariables } from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
 import {
-    ArrowInboundIcon,
     BracesIcon,
     CodeIcon,
     HeadersIcon,
@@ -14,7 +13,6 @@ import {
 import {
     FolderAuthSection,
     FolderHeaders,
-    FolderResponses,
     FolderScripts,
 } from '../features/requests/index.js';
 
@@ -55,15 +53,6 @@ export function SyncFolderSections() {
             <FolderSection icon={CodeIcon} id="scripts" label={requests('scripts')}>
                 <FolderSectionBody>
                     <FolderScripts />
-                </FolderSectionBody>
-            </FolderSection>
-            <FolderSection
-                icon={ArrowInboundIcon}
-                id="responses"
-                label={requests('folderResponses')}
-            >
-                <FolderSectionBody>
-                    <FolderResponses />
                 </FolderSectionBody>
             </FolderSection>
         </>

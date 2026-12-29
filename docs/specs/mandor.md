@@ -331,10 +331,13 @@ workspaces/<id>/
   tiene sí, aunque el único schema sea común. `validate` revisa sus schemas donde están escritos,
   una vez; los usos y el renombrado de un modelo las cuentan, y copiar, mover o duplicar la carpeta
   las lleva. Una cabecera de respuesta guarda nombre, valor y, si se escriben, descripción y schema;
-  la forma `[nombre, valor]` se sigue leyendo. La pestaña de colección y de carpeta las edita en
-  su sección «Respuestas», con la lista y el editor de los ejemplos sin la parte del request. Los
-  paneles del request y de la respuesta no las muestran: el de la respuesta solo enseña lo que
-  llega al enviar. Las cabeceras de una respuesta muestran y editan descripción y schema, y
+  la forma `[nombre, valor]` se sigue leyendo. Las escriben el archivo, la CLI y el MCP; la
+  pestaña de colección y de carpeta no las muestra. El panel de la
+  respuesta sale vacío hasta enviar: su mensaje y, si el request puede recibir alguna, propia o
+  común, un botón «Examples». Al pulsarla se leen ahí mismo, una a la vez, con un selector que las
+  agrupa por dónde están escritas; solo un botón abre la pestaña de
+  un ejemplo del request. Tras enviar, solo lo recibido.
+  Las cabeceras de una respuesta muestran y editan descripción y schema, y
   renombrar una fila no los pierde. Cómo se importan y
   exportan, en Intercambio. Las cabeceras que solo cuentan cómo viajó la respuesta (`Connection`,
   `Keep-Alive`, `Transfer-Encoding`, `Content-Length`, `Date`, `Server`…) no son diferencia con lo
