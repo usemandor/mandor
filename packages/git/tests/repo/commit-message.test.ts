@@ -102,9 +102,18 @@ describe('naming a commit after a change to what a workspace holds', () => {
             'move model Order to Ventas',
         );
         expect(commitMessage({ kind: 'delete-model', name })).toBe('delete model Order');
+    });
+
+    it('names response changes', () => {
+        const name = 'NotFound';
+
+        expect(commitMessage({ kind: 'create-response', name })).toBe('create response NotFound');
+        expect(commitMessage({ kind: 'update-response', name })).toBe('update response NotFound');
+        expect(commitMessage({ kind: 'rename-response', name })).toBe('rename response NotFound');
         expect(commitMessage({ kind: 'move-response', name, to: 'Ventas' })).toBe(
-            'move response Order to Ventas',
+            'move response NotFound to Ventas',
         );
+        expect(commitMessage({ kind: 'delete-response', name })).toBe('delete response NotFound');
     });
 
     it('names GraphQL schema changes', () => {

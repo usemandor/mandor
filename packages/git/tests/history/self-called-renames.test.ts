@@ -82,6 +82,15 @@ describe('the renames of models that call themselves', () => {
 
         expect(renamedFrom(entry)).toEqual([undefined, undefined, undefined]);
     });
+
+    it('asks git for no text when nothing came to the workspace the model left', async () => {
+        asked.length = 0;
+
+        const entry = await change({ [OTHER]: calling('Link') });
+
+        expect(renamedFrom(entry)).toEqual([undefined, undefined]);
+        expect(asked).not.toContain('cat-file');
+    });
 });
 
 /** A model that calls itself, told from the others by what it says besides. */

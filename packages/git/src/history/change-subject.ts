@@ -101,10 +101,11 @@ export function changeSubject(units: readonly ChangeUnit[]): ChangeSubject {
         return { verb: 'mixed', what: null, unit: null, count: 0, also: null, more: 0 };
     }
 
-    const [main, also = null, ...rest] = talliesOf(told);
+    const [, also = null, ...rest] = talliesOf(told);
     const verb = told.every((unit) => unit.mark === first.mark) ? VERBS[first.mark] : 'mixed';
     const unit = told.length === 1 ? first : null;
+    const count = told.filter((each) => each.kind === first.kind).length;
     const more = rest.reduce((sum, tally) => sum + tally.count, 0);
 
-    return { verb, what: first.kind, unit, count: main?.count ?? 0, also, more };
+    return { verb, what: first.kind, unit, count, also, more };
 }
