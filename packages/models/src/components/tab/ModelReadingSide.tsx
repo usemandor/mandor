@@ -28,7 +28,7 @@ export function ModelReadingSide() {
                 <ModelStructure resource={resource} />
             </TabsPanel>
             <TabsPanel value="uses">
-                <ModelUsesList groups={groups} />
+                <ModelUsesList groups={groups} of="model" />
             </TabsPanel>
         </Tabs>
     );

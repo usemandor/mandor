@@ -1,4 +1,4 @@
-import { assertResponseName, type ResponseContent } from '@mandor/schema';
+import { assertResponseName } from '@mandor/schema';
 
 import { documentOf } from '../disk/document-of.js';
 import { documentTextWith } from '../disk/document-text.js';
@@ -7,8 +7,9 @@ import {
     createComponents,
     type NewComponent,
 } from '../named-model/create-component.js';
+import type { ResponseChanges } from './write-response.js';
 
-export type NewResponse = Partial<ResponseContent> & {
+export type NewResponse = ResponseChanges & {
     name: string;
     folder?: string | undefined;
 };

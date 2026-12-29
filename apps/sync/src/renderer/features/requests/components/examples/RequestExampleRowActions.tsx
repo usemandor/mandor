@@ -1,6 +1,6 @@
 import { itemResource, useCollectionRow } from '@mandor/collections';
 import { useMessages } from '@mandor/i18n';
-import { AddIcon, SaveIcon } from '@mandor/icons';
+import { SaveIcon } from '@mandor/icons';
 import { REQUEST_ITEM_KIND } from '@mandor/schema';
 import { fireAndForget, originName } from '@mandor/shell';
 import { MenuItem } from '@mandor/ui';
@@ -9,6 +9,7 @@ import { useStore } from 'zustand';
 import { useExampleActions } from '../../hooks/useExampleActions.js';
 import { requestsStore } from '../../requests-store.js';
 import type { SendEntry } from '../../responses.slice.js';
+import { NewExampleLine } from './NewExampleLine.js';
 
 /**
  * The lines of the menu of a request that have to do with its examples: make a new one, and keep
@@ -27,21 +28,17 @@ export function RequestExampleRowActions() {
 type RequestExampleLinesProps = { path: string; workspaceId: string };
 
 function RequestExampleLines({ path, workspaceId }: RequestExampleLinesProps) {
-    const labels = useMessages('requests');
     const actions = useExampleActions();
     const resource = itemResource(originName(), workspaceId, path);
     const entry = useStore(requestsStore, (state) => state.sends[resource]);
 
     return (
         <>
-            <MenuItem
-                onSelect={() => {
+            <NewExampleLine
+                onEmpty={() => {
                     fireAndForget(actions.newExample(resource));
                 }}
-            >
-                <AddIcon />
-                {labels('newExample')}
-            </MenuItem>
+            />
             <SaveResponseLine
                 entry={entry}
                 onSave={({ query, response }) => {

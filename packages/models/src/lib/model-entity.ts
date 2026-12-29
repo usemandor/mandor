@@ -1,6 +1,16 @@
 import type { ChangedEntity } from '@mandor/schema';
 
-/** A model as a change to the files of the repo names it: by its name, wherever it sits. */
+import type { ComponentKind } from './model-nodes.js';
+
+/** A component as a change to the files of the repo names it: by its name, wherever it sits. */
+export function componentEntity(
+    kind: ComponentKind,
+    workspaceId: string,
+    name: string,
+): ChangedEntity {
+    return { area: kind, workspaceId, name };
+}
+
 export function modelEntity(workspaceId: string, name: string): ChangedEntity {
-    return { area: 'model', workspaceId, name };
+    return componentEntity('model', workspaceId, name);
 }

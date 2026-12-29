@@ -1,5 +1,7 @@
 import type { ResponseContent } from '@mandor/schema';
 
+import { documentTextWith } from '../disk/document-text.js';
+import { parsedDocument } from '../disk/parsed-document.js';
 import { writeDocument } from '../disk/write-document.js';
 import { readResponseDocument } from './read-response.js';
 
@@ -26,4 +28,9 @@ export async function writeResponse(
     const { document, file } = await readResponseDocument(root, workspaceId, name);
 
     await writeDocument(file, document, keysOf(changes));
+}
+
+/** The text `changes` make of the text of a response: what a write lays over what it had read. */
+export function responseTextWith(base: string, changes: ResponseChanges): string {
+    return documentTextWith(parsedDocument(base), keysOf(changes));
 }

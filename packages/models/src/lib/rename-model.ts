@@ -1,20 +1,21 @@
-import type { ModelNode } from '@mandor/schema';
+import { componentName, type ModelNode } from '@mandor/schema';
 import { bridge, fireAndForget, originName, reloadPins, shellStore } from '@mandor/shell';
 
 import { modelsStore } from '../models-store.js';
+import { freeModelName } from './free-model-name.js';
 import { loadModelSchemas } from './load-model-schemas.js';
 import { renamedPath } from './model-changes.js';
+import { LEAF_KINDS } from './leaf-kinds.js';
 import { landingModel } from './model-landing.js';
-import { isModelLeaf, type ModelLeaf } from './model-nodes.js';
-import { modelResource } from './model-resource.js';
+import { responseNamed, responseNames, type ComponentLeaf } from './model-nodes.js';
 import { modelTree } from './model-tree.js';
-import { cancelModelWrite, flushModelWrite, scheduleModelWrite } from './pending-model-write.js';
 
-/** Moves what the window shows under one name of a model to another. */
-function moveShown(workspaceId: string, from: ModelLeaf, name: string): void {
-    const before = modelResource(originName(), workspaceId, from.name);
-    const after = modelResource(originName(), workspaceId, name);
-    const path = renamedPath(from.path, name);
+/** Moves what the window shows under one name of a component to another. */
+function moveShown(workspaceId: string, from: ComponentLeaf, name: string): void {
+    const { resourceOf } = LEAF_KINDS[from.kind];
+    const before = resourceOf(originName(), workspaceId, from.name);
+    const after = resourceOf(originName(), workspaceId, name);
+    const path = renamedPath(from.path, name, from.kind);
     const store = modelsStore.getState();
 
     store.moveText(before, after);
@@ -23,19 +24,16 @@ function moveShown(workspaceId: string, from: ModelLeaf, name: string): void {
 }
 
 /** A rename disk refused: what was typed meanwhile goes to the file that is still there. */
-function takeBackRename(workspaceId: string, node: ModelLeaf, to: string): void {
-    const before = modelResource(originName(), workspaceId, node.name);
+function takeBackRename(workspaceId: string, node: ComponentLeaf, to: string): void {
+    const { cancel, resend, resourceOf } = LEAF_KINDS[node.kind];
 
-    cancelModelWrite(modelResource(originName(), workspaceId, to));
-    moveShown(workspaceId, { ...node, name: to, path: renamedPath(node.path, to) }, node.name);
-
-    const kept = modelsStore.getState().texts[before];
-
-    if (kept !== undefined) {
-        scheduleModelWrite(before, kept, (code) => {
-            modelsStore.getState().setError(code);
-        });
-    }
+    cancel(resourceOf(originName(), workspaceId, to));
+    moveShown(
+        workspaceId,
+        { ...node, name: to, path: renamedPath(node.path, to, node.kind) },
+        node.name,
+    );
+    resend(resourceOf(originName(), workspaceId, node.name));
 }
 
 async function renameFolder(workspaceId: string, path: string, title: string): Promise<void> {
@@ -48,24 +46,25 @@ async function renameFolder(workspaceId: string, path: string, title: string): P
 }
 
 /**
- * Gives a model another name, on screen at once, its tabs with it. Disk makes every schema call
- * it by the new one; a name it refuses goes back and the notice keeps what was typed. Scripts are
- * not rewritten: how many still say the old name is told.
+ * Gives a component another name, on screen at once, its tabs with it. Disk makes everything
+ * that calls it call it by the new one; a name it refuses goes back and the notice keeps what was
+ * typed. Scripts are not rewritten: how many still say the old name of a model is told.
  */
-async function renameModel(workspaceId: string, node: ModelLeaf, to: string): Promise<void> {
-    const before = modelResource(originName(), workspaceId, node.name);
-    const after = modelResource(originName(), workspaceId, to);
+async function renameLeaf(workspaceId: string, node: ComponentLeaf, to: string): Promise<boolean> {
+    const { flush, rename, resourceOf } = LEAF_KINDS[node.kind];
+    const before = resourceOf(originName(), workspaceId, node.name);
+    const after = resourceOf(originName(), workspaceId, to);
     let stale = 0;
 
     const written = modelTree.write(workspaceId, [
         {
             change: { kind: 'rename', path: node.path, name: to },
             write: async () => {
-                await flushModelWrite(before);
+                await flush(before);
 
-                const result = await bridge.model.rename({ workspaceId, name: node.name, to });
+                const result = await rename({ workspaceId, name: node.name, to });
 
-                stale = result.ok ? result.value.review.length : 0;
+                stale = result.ok ? (result.value.review?.length ?? 0) : 0;
 
                 return result;
             },
@@ -78,7 +77,7 @@ async function renameModel(workspaceId: string, node: ModelLeaf, to: string): Pr
     if (!(await written)) {
         takeBackRename(workspaceId, node, to);
 
-        return;
+        return false;
     }
 
     fireAndForget(reloadPins(workspaceId));
@@ -90,9 +89,34 @@ async function renameModel(workspaceId: string, node: ModelLeaf, to: string): Pr
     if (stale > 0) {
         modelsStore.getState().setStale({ workspaceId, name: to, count: stale });
     }
+
+    return true;
 }
 
-/** Renames a line of the tree: a folder by its title, a model by its name. */
+/**
+ * Renames a shared response from one of the requests that call it. A name disk would not take is
+ * made one it takes: nothing is refused to whoever types on the row of an example.
+ */
+export async function renameResponse(
+    workspaceId: string,
+    name: string,
+    wanted: string,
+): Promise<void> {
+    const { nodes } = modelsStore.getState();
+    const node = responseNamed(nodes, name);
+    const others = responseNames(nodes).filter((each) => each !== name);
+    const to = freeModelName(componentName(wanted, 'Response'), others);
+
+    if (node === undefined || wanted === name || to === name) {
+        return;
+    }
+
+    if (await renameLeaf(workspaceId, node, to)) {
+        modelsStore.getState().setNotice({ kind: 'renamed', name: to });
+    }
+}
+
+/** Renames a line of the tree: a folder by its title, a component by its name. */
 export async function renameModelLine(
     workspaceId: string,
     node: ModelNode,
@@ -108,7 +132,5 @@ export async function renameModelLine(
         return;
     }
 
-    if (isModelLeaf(node)) {
-        await renameModel(workspaceId, node, name);
-    }
+    await renameLeaf(workspaceId, node, name);
 }

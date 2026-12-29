@@ -329,8 +329,27 @@ workspaces/<id>/
   (que dice cuál era compartida), `--strict`, CLI, MCP, documentación exportada y ventana;
   `validate` revisa su schema una vez, donde está escrito. Un nombre que ninguna respuesta tiene no
   rompe: se avisa donde se avisa de un modelo que falta. Dos personas que añaden referencias
-  distintas no chocan. Las escriben el archivo, la CLI y el MCP; la ventana las muestra y no las
-  edita como compartidas. Quien no las usa no ve nada nuevo.
+  distintas no chocan. Las escriben el archivo, la CLI, el MCP y la ventana.
+  En la ventana de Request la sección de modelos se llama «Componentes» y lista las respuestas, cada
+  una con su código en color, en las mismas carpetas que los modelos; (+) ofrece Modelo, Respuesta y
+  Carpeta, y borrar una carpeta cuenta las dos cosas y los sitios que las usan. Se empieza por lo que
+  ya hay: «Compartir» en el menú de un ejemplo la pasa a Componentes y el request la llama en el
+  mismo sitio; «Separar» le devuelve una copia suya. Un ejemplo que cambia el request no se comparte.
+  Si el request no puede pasar a llamarla, la respuesta se borra; si tampoco se puede, el ejemplo
+  sigue igual y se dice que quedó en Componentes.
+  Bajo su request, uno compartido lleva un eslabón al final y se abre en la pestaña de la respuesta:
+  el editor de un ejemplo y, al lado, los requests que la usan. Con alguna compartida, «Nuevo
+  ejemplo» ofrece uno vacío o una de ellas, y cada colección y carpeta, «Añadir ejemplo a todos»,
+  que deja como están los que ya la tienen y avisa de cuántos añadió, con «Deshacer»; con más de diez
+  compartidas el submenú filtra al escribir. Añadir y deshacer escriben todos los requests o
+  ninguno: se preparan aparte y entran por renombres con diario, como una importación, así que un
+  fallo los deja como estaban y un cierre a medias se deshace al abrir el origen. Mientras escriben,
+  el vigía está cerrado (vigilado, cada archivo cuesta diez veces más en Windows) y al reabrirlo
+  mira el repo entero. Sin ninguna, todo se ve como sin ellas. Nada escrito se
+  pierde: lo que un request guarda en un ejemplo compartido va a la respuesta y se avisa; lo que
+  cambia el request lo separa y se avisa; renombrarlo renombra la respuesta en todos; duplicarlo da
+  uno propio con nombre libre; quitarlo quita solo la llamada; llevarlo a otro request lo sigue
+  llamando.
 - **Respuesta en el panel** (Request): sale vacía hasta enviar, con su mensaje y, si el request
   tiene ejemplos, un botón «Examples» que los lee ahí mismo, uno a la vez, con un selector. Solo un
   botón abre la pestaña de un ejemplo. Tras enviar, solo lo recibido. Una cabecera de respuesta
@@ -1552,8 +1571,8 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
   en el árbol, en su pestaña, en su hoja sin conexión y en la lista de exportar, sin mover el
   nombre. Su nombre accesible y su tooltip dicen que lo manda el servidor y por qué transporte. El
   que envía el cliente no cambia.
-- Lateral: de arriba abajo Documentos, Colecciones, Modelos y, en Realtime, Conexiones. De fábrica
-  Documentos y Modelos nacen plegadas y Colecciones abierta, que absorbe el alto que las demás
+- Lateral: de arriba abajo Documentos, Colecciones, Modelos («Componentes» en Request) y, en
+  Realtime, Conexiones. De fábrica Documentos y Modelos nacen plegadas y Colecciones abierta, que absorbe el alto que las demás
   dejan. La línea entre dos secciones abiertas reparte su alto, con puntero o flechas, sin dejar
   ninguna por debajo de su título y dos filas; doble clic o Enter lo devuelve. El título se arrastra
   para cambiar el orden, o se mueve con Alt y flechas o desde su menú. Junto al filtro,
@@ -1570,7 +1589,7 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
   Documentos y Modelos, y al final de la barra de secciones de la pestaña de una colección o
   carpeta. Su menú lista los tipos, sin «Nuevo», un separador y «Carpeta»: «Request HTTP» y
   «Request GraphQL»; «Mensaje WebSocket», «Mensaje Socket.IO» y «Operación GraphQL»; «Documento»;
-  «Modelo». Solo los iconos de los tipos de request y de mensaje llevan color (HTTP en azul), en
+  «Modelo» y, en Request, «Respuesta». Solo los iconos de los tipos de request y de mensaje llevan color (HTTP en azul), en
   este menú y en el (+) de la tira de pestañas. Lo creado aparece al instante con su carpeta
   abierta y el nombre en edición.
 - El envío lee lo que curl lee: un `100 Continue` que nadie pidió se salta, y una cabecera mal escrita

@@ -25,6 +25,7 @@ export const CREATE = [
 ].join('\n');
 
 export const RESPONSES = {
+    'workspace.yaml': 'name: Shop\n',
     'collections/shop/collection.yaml': 'name: Shop\n',
     'collections/shop/create.yaml': CREATE,
     'collections/shop/get.yaml':

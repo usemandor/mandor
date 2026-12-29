@@ -2,6 +2,9 @@ import type { IconComponent } from '@mandor/icons';
 import type { ErrorCode } from '@mandor/ipc';
 import { createDeclarations, type Declared } from '@mandor/shell';
 
+/** How an example is opened, and the shared response it calls when it is not its own. */
+export type ExampleOpening = { beside: boolean; preview: boolean; shared?: string | undefined };
+
 /**
  * What the app does with the response examples of an item. The tree draws them under the item;
  * only the app knows how to open one and how to write one, so each gesture of the tree lands here.
@@ -10,7 +13,7 @@ export type ItemExamplesLogic = {
     /** Carries an example to another item of its kind, the one it was let go on. */
     move: (resource: string, targetItem: string) => Promise<void>;
     /** Puts the example in a tab, to the side of the one in view or in the focused group. */
-    open: (resource: string, options: { beside: boolean; preview: boolean }) => void;
+    open: (resource: string, options: ExampleOpening) => void;
     rename: (resource: string, name: string) => Promise<void>;
     duplicate: (resource: string) => Promise<void>;
     /** Takes examples of one item out, all with one write. */

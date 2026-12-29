@@ -6,6 +6,7 @@ import {
     responseFileName,
     responseNameOfFile,
 } from '../../src/named-response/response-name.js';
+import { responseFileNameSchema } from '../../src/named-response/response-name-schema.js';
 
 describe('the name of a shared response', () => {
     it('follows the rules of the name of a model and names its file', () => {
@@ -13,6 +14,11 @@ describe('the name of a shared response', () => {
         expect(responseNameOfFile('NotFound.response.yaml')).toBe('NotFound');
         expect(isResponseName('NotFound')).toBe(true);
         assertResponseName('NotFound');
+    });
+
+    it('is read back from the file a path of the tree names', () => {
+        expect(responseFileNameSchema.safeParse('NotFound.response.yaml').success).toBe(true);
+        expect(responseFileNameSchema.safeParse('NotFound.model.yaml').success).toBe(false);
     });
 
     it('is not one with a space, or one no file can have', () => {

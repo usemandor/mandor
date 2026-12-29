@@ -1,4 +1,10 @@
-import { DeleteIcon, DuplicateIcon, RenameIcon } from '@mandor/icons';
+import {
+    DeleteIcon,
+    DuplicateIcon,
+    OpenIcon,
+    RenameIcon,
+    SplitHorizontalIcon,
+} from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
 import type { CollectionItemExample, CollectionItemNode } from '@mandor/schema';
 import {
@@ -24,6 +30,7 @@ import { collectionStore } from '../../collection-store.js';
 import { useItemLeaf } from '../../hooks/useItemLeaf.js';
 import { exampleResource } from '../../lib/example-resource.js';
 import { exampleRowId } from '../../lib/example-row-id.js';
+import { openExampleRow } from '../../lib/open-example-row.js';
 import { CollectionRowActions } from './CollectionRowActions.js';
 
 type CollectionExampleMenuProps = {
@@ -71,16 +78,24 @@ export function CollectionExampleMenu({ example, node, workspaceId }: Collection
                     <MenuContent>
                         <MenuItem
                             onSelect={() => {
-                                examples.open(resource, { beside: false, preview: false });
+                                openExampleRow(workspaceId, node, example, {
+                                    beside: false,
+                                    preview: false,
+                                });
                             }}
                         >
+                            <OpenIcon />
                             {messages('openExample')}
                         </MenuItem>
                         <MenuItem
                             onSelect={() => {
-                                examples.open(resource, { beside: true, preview: false });
+                                openExampleRow(workspaceId, node, example, {
+                                    beside: true,
+                                    preview: false,
+                                });
                             }}
                         >
+                            <SplitHorizontalIcon />
                             {messages('openBeside')}
                         </MenuItem>
                         <MenuItem

@@ -10,6 +10,7 @@ import { createAuthBridge } from './bridges/auth-bridge.js';
 import { createGlobalsBridge } from './bridges/globals-bridge.js';
 import { createDocBridge } from './bridges/doc-bridge.js';
 import { createModelBridge } from './bridges/model-bridge.js';
+import { createResponseBridge } from './bridges/response-bridge.js';
 import { createEnvironmentBridge } from './bridges/environment-bridge.js';
 import { createImportBridge } from './bridges/import-bridge.js';
 import { createExportBridge } from './bridges/export-bridge.js';
@@ -57,6 +58,7 @@ export function createCoreBridge(ipc: BridgeIpc, pathOf: PathOfFile): CoreBridge
         export: createExportBridge(call, ipc),
         doc: createDocBridge(call),
         model: createModelBridge(call),
+        response: createResponseBridge(call),
         savedGraphqlSchemas: createSavedGraphqlSchemaBridge(call),
         session: createSessionBridge(call),
         pins: createPinsBridge(call),

@@ -1,4 +1,4 @@
-import { FolderTabKind, ItemTabKind, openFolderTab, openItem } from '@mandor/collections';
+import { FolderTabKind, ItemTabKind, openFolderTab } from '@mandor/collections';
 import { DocPreviewTabKind, DocTabKind, GivenDescription } from '@mandor/docs';
 import { ModelTabKind } from '@mandor/models';
 import { registerSettingsSurface } from '@mandor/prefs';
@@ -16,8 +16,10 @@ import {
     RequestDefaultsSettings,
     RequestExampleTabKind,
     RequestItemKind,
+    ResponseTabKind,
 } from '../features/requests/index.js';
 import { NoTabOpen } from './NoTabOpen.js';
+import { openCaller } from './open-caller.js';
 import { SyncFolderSections } from './SyncFolderSections.js';
 
 /** A request whose file writes no method is sent as a GET, and its row says so. */
@@ -47,13 +49,12 @@ export function SyncTabKinds() {
                 onOpenFolder={({ workspaceId, path, section, aside }) =>
                     openFolderTab(workspaceId, path, section, { aside })
                 }
-                onOpenItem={({ workspaceId, path, ...options }) =>
-                    openItem(workspaceId, path, options)
-                }
+                onOpenItem={openCaller}
                 unwrittenMarks={UNWRITTEN_MARKS}
             >
                 <GivenDescription />
             </ModelTabKind>
+            <ResponseTabKind onOpenItem={openCaller} unwrittenMarks={UNWRITTEN_MARKS} />
             <ItemTabKind />
             <FolderTabKind />
             <SyncFolderSections />

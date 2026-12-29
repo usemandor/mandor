@@ -1,3 +1,5 @@
+import { RESPONSE_CHANNELS } from '../named-response/response-channels.js';
+
 /**
  * Every channel of the bridge, declared once. Main registers handlers by these names and the
  * preload invokes by them; nobody writes a channel string by hand.
@@ -84,6 +86,7 @@ export const CHANNELS = {
     modelMove: 'model:move',
     modelUses: 'model:uses',
     modelSchemas: 'model:schemas',
+    ...RESPONSE_CHANNELS,
     importAdd: 'import:add',
     importStart: 'import:start',
     importStop: 'import:stop',

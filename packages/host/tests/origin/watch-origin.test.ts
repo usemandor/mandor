@@ -5,21 +5,25 @@ import { join } from 'node:path';
 
 import { headCommit } from '@mandor/git';
 import type { ChangedEntity } from '@mandor/schema';
-import type { RepoWatcher } from '@mandor/store-fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { watchOrigin } from '../../src/origin/watch-origin.js';
+import { type OriginWatcher, watchOrigin } from '../../src/origin/watch-origin.js';
 import { flushCommits } from '../../src/repo/commit-scheduler.js';
 import { silentReporting } from '../../src/testing/handler-harness.js';
 import { runtimeOrigin, tempRepo } from '../repo/support/temp-repo.js';
 
 /** The watches asked for, silent until a test speaks through them. */
-const watches = vi.hoisted(() => [] as EventEmitter[]);
+const watches = vi.hoisted(() => [] as (EventEmitter & { closed: boolean })[]);
 
 vi.mock('node:fs', async () => ({
     ...(await vi.importActual<typeof Fs>('node:fs')),
     watch: () => {
-        const watcher = Object.assign(new EventEmitter(), { close: () => undefined });
+        const watcher = Object.assign(new EventEmitter(), {
+            closed: false,
+            close: () => {
+                watcher.closed = true;
+            },
+        });
 
         watches.push(watcher);
 
@@ -31,7 +35,11 @@ const repo = tempRepo();
 
 const FILE = 'workspaces/pagos/workspace.yaml';
 
-let watcher: RepoWatcher | null = null;
+let watcher: OriginWatcher | null = null;
+
+function open(): number {
+    return watches.filter((watch) => !watch.closed).length;
+}
 
 function watched(push: (entities: ChangedEntity[]) => void, logger = silentReporting().logger) {
     const { userDataDir, id } = runtimeOrigin(repo);
@@ -95,5 +103,51 @@ describe('an origin whose watch lost events', () => {
             },
             { timeout: 5000 },
         );
+    });
+});
+
+describe('a write of many files', () => {
+    it('runs with nobody watching, and what another wrote meanwhile is read after it', async () => {
+        const pushes: ChangedEntity[][] = [];
+
+        await mkdir(join(repo.root(), 'workspaces', 'pagos'), { recursive: true });
+        watched((entities) => pushes.push(entities));
+
+        const during = await watcher?.quietly(async () => {
+            await repo.write(FILE, 'name: Pagos\n');
+
+            return open();
+        });
+
+        expect(during).toBe(0);
+        expect(open()).toBeGreaterThan(0);
+        await vi.waitFor(
+            () => {
+                expect(pushes).toEqual([[{ area: 'workspace', workspaceId: 'pagos' }]]);
+            },
+            { timeout: 5000 },
+        );
+        await flushCommits(repo.root());
+    });
+
+    it('is watched again when the write fails', async () => {
+        watched(() => undefined);
+
+        await expect(
+            watcher?.quietly(() => Promise.reject(new Error('disk full'))),
+        ).rejects.toThrow('disk full');
+        expect(open()).toBeGreaterThan(0);
+    });
+
+    it('is not watched again once the origin was left', async () => {
+        watched(() => undefined);
+
+        await watcher?.quietly(() => {
+            watcher?.dispose();
+
+            return Promise.resolve();
+        });
+
+        expect(open()).toBe(0);
     });
 });

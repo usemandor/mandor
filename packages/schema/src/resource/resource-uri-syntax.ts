@@ -26,6 +26,7 @@ export const RESOURCE_KINDS = [
     'item',
     'loose',
     'model',
+    'response',
 ] as const;
 
 /** What a workspace resource is. Anything else in that position is a URI that names nothing. */

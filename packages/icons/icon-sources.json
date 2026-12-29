@@ -472,6 +472,15 @@
                 "license": "CC-BY-4.0"
             }
         },
+        "open": {
+            "state": "approved",
+            "source": {
+                "origin": "codicons",
+                "id": "go-to-file",
+                "sha256": "052ac34ba3254f734a9584882cb7cf308a51f5b6cec670d359efdef42974fe19",
+                "license": "CC-BY-4.0"
+            }
+        },
         "origin-azure": {
             "state": "approved",
             "source": {
@@ -565,6 +574,15 @@
                 "origin": "codicons",
                 "id": "edit",
                 "sha256": "4a4b4824674b57ab7389f0cdee73b56566136c754e8ddacf232c99834ec6085f",
+                "license": "CC-BY-4.0"
+            }
+        },
+        "response": {
+            "state": "approved",
+            "source": {
+                "origin": "codicons",
+                "id": "arrow-circle-left",
+                "sha256": "112e210d8628ce2a14e31a8c09de68703e92ef7030157d8f9fba43e24fd73b7a",
                 "license": "CC-BY-4.0"
             }
         },

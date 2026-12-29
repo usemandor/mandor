@@ -1,5 +1,4 @@
 import { useMessages } from '@mandor/i18n';
-import { FolderIcon, ModelIcon } from '@mandor/icons';
 import type { ModelNode } from '@mandor/schema';
 import {
     EntityConflictMark,
@@ -13,29 +12,33 @@ import {
 import { RowActions } from '@mandor/ui';
 import { useStore } from 'zustand';
 
-import { modelEntity } from '../../lib/model-entity.js';
+import { componentEntity } from '../../lib/model-entity.js';
 import { modelTreeView } from '../../lib/model-tree-view.js';
 import { modelTree } from '../../lib/model-tree.js';
 import { nameRefusal } from '../../lib/name-refusal.js';
 import { modelsStore } from '../../models-store.js';
 import { ModelRowAdd } from './ModelRowAdd.js';
 import { ModelRowMenu } from './ModelRowMenu.js';
+import { RowGlyph } from './RowGlyph.js';
 
 type ModelRowProps = { line: FiledLine<ModelNode>; workspaceId: string };
 
-const GLYPHS = { model: ModelIcon, response: ModelIcon, folder: FolderIcon } as const;
+const COPY_MARKS = {
+    folder: 'copyMark',
+    model: 'copyMark',
+    response: 'responseCopyMark',
+} as const;
 
-/** One model or folder of the tree: its glyph, its name or the field that renames it, its menu. */
+/** One line of the tree: its glyph, its name or the field that renames it, its menu. */
 export function ModelRow({ line, workspaceId }: ModelRowProps) {
     const messages = useMessages('models');
     const { node } = line;
-    const Glyph = GLYPHS[node.kind];
 
     return (
         <FiledRow line={line} view={modelTreeView} workspaceId={workspaceId}>
-            <Glyph size="md" />
+            <RowGlyph node={node} />
             <ModelRowName node={node} workspaceId={workspaceId} />
-            <FiledCopyMark copy={isCopy(node)} label={messages('copyMark')} />
+            <FiledCopyMark copy={isCopy(node)} label={messages(COPY_MARKS[node.kind])} />
             <ModelClashMark node={node} workspaceId={workspaceId} />
             <FiledPinMark node={node} tree={modelTree} />
             <RowActions>
@@ -46,7 +49,7 @@ export function ModelRow({ line, workspaceId }: ModelRowProps) {
     );
 }
 
-/** The name, which for a model is refused in the field when it cannot name one. */
+/** The name, which is refused in the field when it cannot name a component. */
 function ModelRowName({ node, workspaceId }: { node: ModelNode; workspaceId: string }) {
     const messages = useMessages('models');
     const nodes = useStore(modelsStore, (state) => state.nodes);
@@ -60,7 +63,7 @@ function ModelRowName({ node, workspaceId }: { node: ModelNode; workspaceId: str
                     return undefined;
                 }
 
-                const why = nameRefusal(nodes, node.name, draft);
+                const why = nameRefusal(nodes, node.name, draft, node.kind);
 
                 return why === undefined ? undefined : messages(why);
             }}
@@ -70,11 +73,11 @@ function ModelRowName({ node, workspaceId }: { node: ModelNode; workspaceId: str
     );
 }
 
-/** A model whose changes clash wears the mark; a folder is never a file in conflict of its own. */
+/** A component whose changes clash wears the mark; a folder is never a file in conflict. */
 function ModelClashMark({ node, workspaceId }: { node: ModelNode; workspaceId: string }) {
-    if (node.kind !== 'model') {
+    if (node.kind === 'folder') {
         return null;
     }
 
-    return <EntityConflictMark entity={modelEntity(workspaceId, node.name)} />;
+    return <EntityConflictMark entity={componentEntity(node.kind, workspaceId, node.name)} />;
 }

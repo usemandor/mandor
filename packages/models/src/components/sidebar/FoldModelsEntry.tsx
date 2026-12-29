@@ -2,10 +2,13 @@ import { useMessages } from '@mandor/i18n';
 import { FoldAllButton } from '@mandor/shell';
 
 import { foldWorkspaceModels } from '../../lib/fold-workspace-models.js';
+import { responsesListed } from '../../lib/response-listing.js';
 
-/** Closes every folder of the models of the workspace at once, after what makes one. */
+/** Closes every folder of the section at once, after what makes one. */
 export function FoldModelsEntry() {
     const messages = useMessages('models');
 
-    return <FoldAllButton label={messages('foldModels')} onFold={foldWorkspaceModels} />;
+    const label = messages(responsesListed() ? 'foldComponents' : 'foldModels');
+
+    return <FoldAllButton label={label} onFold={foldWorkspaceModels} />;
 }

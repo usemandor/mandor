@@ -201,6 +201,16 @@ describe('CollectionExampleMenu: the menu of an example', () => {
         ]);
     });
 
+    /** A menu where only some lines have a glyph leaves their labels out of line. */
+    it('draws a glyph on every line', async () => {
+        await renderOpenTree();
+        openRowMenu('Creado');
+
+        const lines = await screen.findAllByRole('menuitem');
+
+        expect(lines.filter((line) => line.querySelector('svg') === null)).toEqual([]);
+    });
+
     it('opens it to the side, and kept, from the second line', async () => {
         await renderOpenTree();
         openRowMenu('Creado');

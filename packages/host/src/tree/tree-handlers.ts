@@ -14,7 +14,7 @@ type GoneFolder = InWorkspace & { folder: string };
 type Move = InWorkspace & { from: string; parent: string; before: string | null };
 
 /** How the history reads a leaf that went to another folder. */
-type MovedLeaf = { kind: 'move-doc' | 'move-model'; name: string };
+type MovedLeaf = { kind: 'move-doc' | 'move-model' | 'move-response'; name: string };
 
 /** A tree of a workspace as its folders are changed: the requests, the writes and the names. */
 export type WorkspaceTree = {

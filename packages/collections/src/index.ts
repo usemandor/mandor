@@ -12,7 +12,7 @@ export { ItemStatus } from './components/item-kind/ItemStatus.js';
 export { useItem } from './hooks/useItem.js';
 export { useGroupItemCount } from './hooks/useGroupItemCount.js';
 export { ItemProvider } from './item-context.js';
-export { itemLeaf, type ItemExamplesLogic } from './item-leaf-registry.js';
+export { itemLeaf, type ExampleOpening, type ItemExamplesLogic } from './item-leaf-registry.js';
 export { useItemFromDisk } from './hooks/useItemFromDisk.js';
 export {
     exampleItemOf,

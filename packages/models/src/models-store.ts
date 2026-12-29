@@ -3,21 +3,24 @@ import { filedActions, scopeToOrigin, type FiledActions } from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import { drawnModels } from './lib/drawn-models.js';
+import type { ResponseAnswer } from './lib/response-answer.js';
 import {
     initialModelsSlice,
     type ModelsSlice,
     type ModelText,
+    type SharedNotice,
     type StaleScripts,
 } from './models.slice.js';
 
 type ModelsActions = FiledActions<ModelNode> & {
     beginRead: (resource: string) => boolean;
     endRead: (resource: string) => void;
-    /** Lets go of the text of a model once its last tab is gone; the next tab reads it again. */
+    /** Lets go of what was read of a component once its last tab is gone. */
     forgetText: (resource: string) => void;
-    /** A model that took another name keeps what its tabs showed. */
+    /** A component that took another name keeps what its tabs showed. */
     moveText: (from: string, to: string) => void;
     setText: (resource: string, text: ModelText) => void;
+    setAnswer: (resource: string, answer: ResponseAnswer) => void;
     /** Says the schemas of a workspace are asked for, letting go of those of another one. */
     wantSchemas: (workspaceId: string) => void;
     landSchemas: (workspaceId: string, schemas: Record<string, string>) => void;
@@ -27,14 +30,26 @@ type ModelsActions = FiledActions<ModelNode> & {
     setSchema: (workspaceId: string, name: string, schema: string) => void;
     forgetSchemas: () => void;
     setStale: (stale: StaleScripts | null) => void;
+    setNotice: (notice: SharedNotice | null) => void;
     reset: () => void;
 };
 
 type ModelsStore = ModelsActions & ModelsSlice;
 export type ModelsStoreApi = StoreApi<ModelsStore>;
 
-function textsWithout(texts: Record<string, ModelText>, resource: string) {
-    return Object.fromEntries(Object.entries(texts).filter(([each]) => each !== resource));
+function without<Value>(held: Record<string, Value>, resource: string): Record<string, Value> {
+    return Object.fromEntries(Object.entries(held).filter(([each]) => each !== resource));
+}
+
+/** The entry of one resource filed under another, when there is one. */
+function refiled<Value>(
+    held: Record<string, Value>,
+    from: string,
+    to: string,
+): Record<string, Value> {
+    const moved = held[from];
+
+    return moved === undefined ? held : { ...without(held, from), [to]: moved };
 }
 
 function textActions(set: ModelsStoreApi['setState'], get: () => ModelsStore) {
@@ -54,17 +69,22 @@ function textActions(set: ModelsStoreApi['setState'], get: () => ModelsStore) {
             set((state) => ({ reading: state.reading.filter((each) => each !== resource) }));
         },
         forgetText: (resource: string) => {
-            set((state) => ({ texts: textsWithout(state.texts, resource) }));
+            set((state) => ({
+                texts: without(state.texts, resource),
+                answers: without(state.answers, resource),
+            }));
         },
         moveText: (from: string, to: string) => {
-            const moved = get().texts[from];
-
-            if (moved !== undefined) {
-                set((state) => ({ texts: { ...textsWithout(state.texts, from), [to]: moved } }));
-            }
+            set((state) => ({
+                texts: refiled(state.texts, from, to),
+                answers: refiled(state.answers, from, to),
+            }));
         },
         setText: (resource: string, text: ModelText) => {
             set((state) => ({ texts: { ...state.texts, [resource]: text } }));
+        },
+        setAnswer: (resource: string, answer: ResponseAnswer) => {
+            set((state) => ({ answers: { ...state.answers, [resource]: answer } }));
         },
     };
 }
@@ -108,6 +128,9 @@ function actionsFor(set: ModelsStoreApi['setState'], get: () => ModelsStore): Mo
         ...schemaActions(set, get),
         setStale: (stale) => {
             set({ stale });
+        },
+        setNotice: (notice) => {
+            set({ notice });
         },
         reset: () => {
             set({ ...initialModelsSlice(), ...actions }, true);

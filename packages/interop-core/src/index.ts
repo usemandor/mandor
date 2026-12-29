@@ -129,7 +129,6 @@ export {
     schemaComponents,
     type Hoisted,
 } from './json-schema/schema-components.js';
-export { componentName } from './json-schema/component-name.js';
 export { FormatInputError } from './format/format-input-error.js';
 export { ImportOtherAppError } from './format/import-other-app-error.js';
 export type {

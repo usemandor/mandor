@@ -29,6 +29,7 @@ import type {
 import type { ImportArea } from '../import/import-area.js';
 import type { DocBridge } from '../doc/doc-bridge.js';
 import type { ModelBridge } from '../named-model/model-bridge.js';
+import type { ResponseBridge } from '../named-response/response-bridge.js';
 import type { SavedGraphqlSchemaArea } from '../saved-graphql-schema/saved-graphql-schema-area.js';
 import type { EnvironmentCreateRequest } from '../environment/environment-create.js';
 import type { ActiveEnvironments } from '../environment/environment-active-load.js';
@@ -167,6 +168,7 @@ export type CoreBridge = {
     };
     doc: DocBridge;
     model: ModelBridge;
+    response: ResponseBridge;
     /** The GraphQL schemas the workspace keeps, which either app reads to build and check a query. */
     savedGraphqlSchemas: SavedGraphqlSchemaArea;
     /** What this person keeps on top of the lateral. It stays on this machine. */

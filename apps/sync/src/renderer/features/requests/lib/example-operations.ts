@@ -6,6 +6,7 @@ import {
     itemPartsOf,
 } from '@mandor/collections';
 import type { ErrorCode } from '@mandor/ipc';
+import { renameResponse } from '@mandor/models';
 import {
     exampleKey,
     exampleKeys,
@@ -18,6 +19,7 @@ import { originName, shellStore } from '@mandor/shell';
 import { requestsStore } from '../requests-store.js';
 
 import { openNewExample } from './open-example.js';
+import { ownExample } from './settle-shared.js';
 import { writeExampleParts } from './write-example-parts.js';
 
 export function resourceOf(itemResource: string, key: string): string | null {
@@ -49,10 +51,31 @@ export function followExample(from: string, to: string, name: string): void {
     }
 }
 
+/** What renaming an entry of the examples comes to, read off the file that holds it. */
+function renamedAt(examples: RequestExample[], key: string, wanted: string) {
+    const index = exampleKeys(examples).indexOf(key);
+    const original = examples[index];
+
+    if (original === undefined) {
+        return null;
+    }
+
+    const others = examples.filter((_, at) => at !== index);
+    const name = uniqueExampleName(others, wanted);
+
+    return { index, name, original };
+}
+
+/** The name of the shared response that a rename of this entry renames, when it has one. */
+function renamesResponse({ $ref, status }: RequestExample): string | undefined {
+    return status === '' ? undefined : $ref;
+}
+
 /**
  * Gives an example another name. The name is trimmed and, when another example already wears it,
  * numbered. Its resource follows the name: the tab, the draft and the answer of the send go to
- * the new one, so nothing the person had open is lost to a rename.
+ * the new one, so nothing the person had open is lost to a rename. The name of a shared example
+ * is that of its response, which is renamed for all that call it.
  */
 export async function renameExample(resource: string, name: string): Promise<ErrorCode | null> {
     const parts = examplePartsOf(resource);
@@ -64,25 +87,31 @@ export async function renameExample(resource: string, name: string): Promise<Err
     }
 
     let renamed = wanted;
+    let shared: string | undefined;
     const { code, written } = await writeExampleParts(item, (disk) => {
-        const index = exampleKeys(disk.examples).indexOf(parts.key);
+        const found = renamedAt(disk.examples, parts.key, wanted);
 
-        if (index === -1) {
+        shared = found === null ? undefined : renamesResponse(found.original);
+
+        if (found === null || shared !== undefined) {
             return null;
         }
 
-        renamed = uniqueExampleName(
-            disk.examples.filter((_, at) => at !== index),
-            wanted,
-        );
+        renamed = found.name;
 
         return {
             examples: disk.examples.map((each, at) =>
-                at === index ? { ...each, name: renamed } : each,
+                at === found.index ? { ...ownExample(each), name: renamed } : each,
             ),
         };
     });
     const moved = resourceOf(item, exampleKey(renamed));
+
+    if (shared !== undefined) {
+        await renameResponse(parts.workspaceId, shared, wanted);
+
+        return null;
+    }
 
     if (!written || moved === null) {
         return code;
@@ -95,7 +124,7 @@ export async function renameExample(resource: string, name: string): Promise<Err
 
 /**
  * Copies an example right behind the original, under a name nobody wears, and opens the copy.
- * `copy` is the word the name takes: «Creado copia».
+ * `copy` is the word the name takes: «Creado copia». The copy of a shared one is its own.
  */
 export async function duplicateExample(resource: string, copy: string): Promise<ErrorCode | null> {
     const parts = examplePartsOf(resource);
@@ -119,7 +148,7 @@ export async function duplicateExample(resource: string, copy: string): Promise<
         return {
             examples: [
                 ...disk.examples.slice(0, index + 1),
-                { ...original, name: made },
+                { ...ownExample(original), name: made },
                 ...disk.examples.slice(index + 1),
             ],
         };

@@ -40,7 +40,12 @@ export async function addedTo({ found, under }: Calling, name: string): Promise<
         return {};
     }
 
-    return addResponseToRequests(found.repo.root, found.workspace.id, name, under.path);
+    const { paths, had } = await addResponseToRequests(found.repo.root, found.workspace.id, {
+        name,
+        under: under.path,
+    });
+
+    return { added: paths.length, had };
 }
 
 export function underPaths({ found, under }: Calling): string[] {
