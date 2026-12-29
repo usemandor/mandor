@@ -37,6 +37,18 @@ describe('the type of each script', () => {
         });
     });
 
+    /** Russian is the one of the ten languages whose letters come from a subset of their own. */
+    it('loads Cyrillic for every weight the code is written in', async () => {
+        const index = await cssOf('index.css');
+        const weightsOf = (subset: string) =>
+            [...index.matchAll(new RegExp(`ibm-plex-mono/${subset}-([\\w-]+)\\.css`, 'g'))].map(
+                ([, weight]) => weight,
+            );
+
+        expect(weightsOf('cyrillic')).toEqual(weightsOf('latin'));
+        expect(index).toContain('@fontsource-variable/inter/wght.css');
+    });
+
     it('drops the tracking in the scripts that space their own glyphs', async () => {
         const { body, selector } = ruleOf(await cssOf('scripts.css'), UNTRACKED_RULE);
 
