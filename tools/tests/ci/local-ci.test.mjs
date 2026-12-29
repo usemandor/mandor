@@ -13,19 +13,20 @@ async function hosted() {
     const action = parse(await read('.github/actions/e2e/action.yml'));
     const verify = 'npm run verify';
     // The hosted runs open a part of the apps and a group of their cases, both named in the
-    // environment; the rehearsal opens both apps whole with the same command, under a display.
-    const e2e = action.runs.steps
-        .flatMap((step) => step.run?.match(/npm run e2e -w apps\/\w+/gu) ?? [])
-        .map((command) => `xvfb-run -a ${command}`)
-        .join(' && ');
+    // environment; the rehearsal opens both apps whole, the same groups in the same order.
+    const steps = action.runs.steps.filter((step) => step.run?.includes('npm run e2e'));
+    const apps = steps.map((step) => /npm run e2e -w apps\/(\w+)/u.exec(step.run)[1]);
+    const [, groups] = /runner\.os == 'Linux' && '([^']+)'/u.exec(steps[0].env.MANDOR_E2E_GROUPS);
 
-    return { action, e2e, verify, workflow };
+    return { action, apps, groups: groups.split(' '), verify, workflow };
 }
 
 describe('local Linux CI', () => {
     it('runs the same verification and Electron commands as the hosted workflows', async () => {
         const compose = parse(await read('compose.ci.yaml'), { merge: true });
-        const { e2e, verify, workflow } = await hosted();
+        const { apps, groups, verify, workflow } = await hosted();
+        const rehearsal = await read('tools/ci/run-e2e.sh');
+        const e2e = 'bash tools/ci/run-e2e.sh';
 
         expect(
             workflow.jobs['checks-linux'].steps.some(
@@ -44,6 +45,11 @@ describe('local Linux CI', () => {
             '-c',
             `node tools/ci/docker-qa.mjs && ${verify} && ${e2e}`,
         ]);
+        expect(rehearsal).toContain(`for group in ${groups.join(' ')}; do`);
+        expect(rehearsal).toContain(`for app in ${apps.join(' ')}; do`);
+        expect(rehearsal).toContain(
+            'MANDOR_E2E_CASES="$group" xvfb-run -a npm run e2e -w "apps/$app" -- --pass-with-no-tests "$@"',
+        );
         expect(compose.services.ci.cpus).toBe('${MANDOR_CI_CPUS:-2}');
         expect(compose.services.ci).not.toHaveProperty('privileged');
         // Below a private hosted runner, and without swap: an overrun fails instead of paging.

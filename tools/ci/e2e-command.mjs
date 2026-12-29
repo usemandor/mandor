@@ -8,8 +8,6 @@
  * @returns {string[]}
  */
 export function targetedE2eCommand(filters) {
-    const run = (app) => `xvfb-run -a npm run e2e -w apps/${app} -- --pass-with-no-tests "$@"`;
-
     // The filters travel as arguments of the shell, never inside its text: `sh` is `$0` of the script.
-    return ['sh', '-c', `npm run build && ${run('async')} && ${run('sync')}`, 'sh', ...filters];
+    return ['sh', '-c', 'npm run build && bash tools/ci/run-e2e.sh "$@"', 'sh', ...filters];
 }
