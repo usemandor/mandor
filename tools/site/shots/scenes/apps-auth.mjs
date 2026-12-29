@@ -7,7 +7,7 @@ export const appsAuth = {
     app: 'sync',
     data: 'shop.request.mandor.yaml',
     workspace: 'Shop',
-    size: [1120, 700],
+    size: [1104, 460],
     async steps({ page, say }) {
         await chooseEnvironment(page, 'Local');
         await openSection(page, say('docs:heading'));
