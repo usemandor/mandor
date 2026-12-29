@@ -66,6 +66,9 @@ const EXEMPT_EVERYWHERE = [
     ...BARE_ELSEWHERE,
     // The app a bundle names is the one it was made in: a sample is of one app.
     'bundle.app',
+    // Shared responses round trip with all they say in `mandor/shared-responses.test.ts`: the
+    // samples go through every format, and only two keep them apart from the requests.
+    'bundle.responses',
     // The variables a workspace had of its own before environments: read and moved, never written.
     'bundle.workspace.variables',
     // The claim of the import that wrote an environment: not the user's, the file never carries it.

@@ -11,6 +11,7 @@ export {
     type InteropHttpOperation,
     type InteropMessage,
     type InteropModel,
+    type InteropSharedResponse,
     type InteropOperation,
     type InteropExampleRequest,
     type InteropParameter,
@@ -191,6 +192,11 @@ export { type StorableKind } from './resource/storable-kind.js';
 export { collectionResourceOf, underCollection } from './resource/collection-resource.js';
 export { modelFingerprint, modelResourceOf, modelSaidOf } from './resource/model-resource.js';
 export {
+    responseFingerprint,
+    responseResourceOf,
+    responseSaidOf,
+} from './resource/response-resource.js';
+export {
     DEGRADATION_CODES,
     degradation,
     degradationSchema,
@@ -225,6 +231,7 @@ export {
 export { asCopy, IMPORT_WAYS, replacing, type ImportWay } from './plan/import-way.js';
 export { withFreeRoutes } from './plan/with-free-routes.js';
 export { modelsToldApart } from './plan/models-told-apart.js';
+export { responsesToldApart } from './plan/responses-told-apart.js';
 export { withNamesApart } from './plan/with-names-apart.js';
 export { sourceKey } from './plan/source-key.js';
 export { spotOf } from './plan/spot-of.js';

@@ -21,6 +21,7 @@ import { writeDocEntry } from './write-doc-entry.js';
 import { writeEnvironmentEntry } from './write-environment-entry.js';
 import { writeFolderEntry } from './write-folder-entry.js';
 import { writeModelEntry } from './write-model-entry.js';
+import { writeResponseEntry } from './write-response-entry.js';
 import { writeGraphqlSchemaEntry } from './write-graphql-schema-entry.js';
 import { writeWorkspaceEntry } from './write-workspace-entry.js';
 import { writeGlobalsEntry } from './write-globals-entry.js';
@@ -137,6 +138,7 @@ const WRITERS: Record<ResourcePlace, EntryWriter> = {
     'graphql-schema': writeGraphqlSchemaEntry,
     item: writeItemOf,
     model: (root, ws, entry, { trees }) => writeModelEntry(root, ws, entry, trees),
+    response: (root, ws, entry, { trees }) => writeResponseEntry(root, ws, entry, trees),
     workspace: writeWorkspaceEntry,
 };
 
@@ -154,5 +156,6 @@ const REMOVERS: Record<
     'graphql-schema': deleteSavedGraphqlSchema,
     item: removeCollectionNode,
     model: (root, ws, name) => deleteComponent(root, ws, { kind: 'model', name }),
+    response: (root, ws, name) => deleteComponent(root, ws, { kind: 'response', name }),
     workspace: emptyImportedWorkspace,
 };

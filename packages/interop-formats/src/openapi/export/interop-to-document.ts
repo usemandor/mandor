@@ -1,12 +1,20 @@
-import { schemaComponents, type InteropDocument, TAG_SEPARATOR } from '@mandor/interop-core';
+import {
+    asRecord,
+    type InteropDocument,
+    recordAt,
+    schemaComponents,
+    TAG_SEPARATOR,
+} from '@mandor/interop-core';
 
 import { METHODS_SINCE_3_2 } from '../http-methods.js';
 import { pathsOfDocument } from './document-paths.js';
 import { dropSamples } from './drop-samples.js';
+import { responseComponentsOf, withOwnStatus } from './shared-responses.js';
 import { securityOfDocument } from './document-security.js';
 import { withRootSecurity } from './root-security.js';
 import { serversOfDocument } from './document-servers.js';
 import { sharedModels } from './shared-models.js';
+import type { Paths } from './schema-slots.js';
 
 /** The version the document declares when the workspace says none: the format asks for one. */
 export const DOCUMENT_VERSION = '1.0.0';
@@ -33,12 +41,14 @@ export function irToDocument(
     const servers = serversOfDocument(ir.servers);
     const tags = tagsOf(ir);
     const hoist = schemaComponents(ir.models);
-    const { paths, schemas } = sharedModels(
-        pathsOfDocument(ir, hoist.hoisted, givenNames),
-        hoist.components(),
-        new Set((ir.models ?? []).map(({ name }) => name)),
-    );
+    const written = pathsOfDocument(ir, hoist.hoisted, givenNames);
+    const shared = responseComponentsOf(ir.responses ?? [], hoist.hoisted, givenNames);
+    const { paths, responses, schemas } = sharedWithResponses(written, shared, {
+        components: hoist.components(),
+        fixed: new Set((ir.models ?? []).map(({ name }) => name)),
+    });
     const components = {
+        ...emptyAside(withOwnStatus(responses, ir.responses ?? [], paths), 'responses'),
         ...emptyAside(schemas, 'schemas'),
         ...(security.securitySchemes !== undefined && {
             securitySchemes: security.securitySchemes,
@@ -63,6 +73,29 @@ export function irToDocument(
     dropSamples(document);
 
     return document;
+}
+
+/** A key no path has: every one starts with a slash. */
+const ASIDE = 'components';
+
+/**
+ * The paths and the responses of the components, their repeated models shared between them all:
+ * a response calls them as an operation does.
+ */
+function sharedWithResponses(
+    paths: Paths,
+    responses: Record<string, unknown>,
+    { components, fixed }: { components: Record<string, unknown>; fixed: ReadonlySet<string> },
+): { paths: Paths; responses: Record<string, unknown>; schemas: Record<string, unknown> } {
+    const aside = { [ASIDE]: { shared: { responses } } };
+    const found = sharedModels({ ...paths, ...aside }, components, fixed);
+    const { [ASIDE]: moved, ...written } = found.paths;
+
+    return {
+        paths: written,
+        responses: recordAt(asRecord(moved?.['shared']), 'responses'),
+        schemas: found.schemas,
+    };
 }
 
 /**

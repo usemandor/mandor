@@ -42,6 +42,8 @@ export type InteropDocument = {
     payloadSchemas: Record<string, InteropPayloadSchema>;
     /** The schemas the workspace keeps by name, in the order of the document. Absent: none. */
     models?: InteropModel[] | undefined;
+    /** The responses the workspace keeps by name, in the order of the document. Absent: none. */
+    responses?: InteropSharedResponse[] | undefined;
     /**
      * What the document as a whole says about itself the import wants the user to read: a
      * conversion it made, a section it kept loose. One line each, in the format's own words. A
@@ -284,7 +286,12 @@ export type InteropResponseExample = {
     headers?: ResponseHeader[] | undefined;
     cookies?: ResponseCookie[] | undefined;
     sentWith?: InteropExampleRequest | undefined;
+    /** The name of the shared response that answers it. Absent for an answer of its own. */
+    shared?: string | undefined;
 };
+
+/** A response the workspace keeps by name: an example of a request calls it by that. */
+export type InteropSharedResponse = Omit<InteropResponseExample, 'sentWith' | 'shared'>;
 
 export type InteropMessage = {
     name?: string | undefined;

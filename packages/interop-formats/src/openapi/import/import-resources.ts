@@ -5,6 +5,7 @@ import {
     type InteropDocument,
     type InteropScope,
     modelResourceOf,
+    responseResourceOf,
     type TakenRoutes,
     givenNameOf,
 } from '@mandor/interop-core';
@@ -59,5 +60,14 @@ export function importResourcesOf(
     const origin = { kind: 'openapi', sourceId: document.sourceId } as const;
     const models = (document.models ?? []).map((model) => modelResourceOf(model, origin));
 
-    return [...rules.above(document), collection, ...folders.values(), ...models, ...items];
+    const responses = (document.responses ?? []).map((each) => responseResourceOf(each, origin));
+
+    return [
+        ...rules.above(document),
+        collection,
+        ...folders.values(),
+        ...models,
+        ...responses,
+        ...items,
+    ];
 }

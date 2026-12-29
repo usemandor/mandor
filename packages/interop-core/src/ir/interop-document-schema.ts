@@ -10,11 +10,12 @@ import {
     type InteropDocument,
     type InteropMessage,
     type InteropModel,
+    type InteropSharedResponse,
     type InteropOperation,
     type InteropPayloadSchema,
     type InteropSecurityScheme,
 } from './interop-document.js';
-import { interopHttpOperationSchema } from './interop-http-schema.js';
+import { interopHttpOperationSchema, interopResponseExampleSchema } from './interop-http-schema.js';
 import { interopServerSchema } from './interop-server-schema.js';
 import {
     interopEnvironmentSchema,
@@ -34,6 +35,11 @@ const interopModelSchema = z
         description: z.string().optional(),
     })
     .strict() satisfies z.ZodType<InteropModel>;
+
+const interopSharedResponseSchema = interopResponseExampleSchema.omit({
+    sentWith: true,
+    shared: true,
+}) satisfies z.ZodType<InteropSharedResponse>;
 
 const interopSecuritySchemeSchema = z
     .object({
@@ -101,6 +107,7 @@ const interopDocumentBody = z
         defaultSecurity: z.array(line),
         payloadSchemas: z.record(z.string(), interopPayloadSchemaEntrySchema),
         models: z.array(interopModelSchema).optional(),
+        responses: z.array(interopSharedResponseSchema).optional(),
         notes: z.array(degradationSchema),
         extras,
         variables: z.array(interopVariableSchema).optional(),

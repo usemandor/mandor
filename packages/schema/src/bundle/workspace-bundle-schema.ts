@@ -11,6 +11,9 @@ import { WORKSPACE_KINDS } from '../workspace/workspace-kinds.js';
 import { plainVariableSchema } from '../environment/plain-variable-schema.js';
 import { variableSchema } from '../environment/variable-schema.js';
 import { modelNameSchema } from '../named-model/model-name-schema.js';
+import { MODEL_NAME } from '../named-model/model-name.js';
+import { responseContentSchema } from '../named-response/response-file.js';
+import { isResponseName } from '../named-response/response-name.js';
 import { requestLineSchema } from '../request/request-item-schema.js';
 import { requestScriptsSchema } from '../script/own-scripts-schema.js';
 
@@ -62,6 +65,13 @@ export const bundleModelSchema = z.object({
     folder: z.array(z.string().min(1)).optional(),
 });
 
+/** A shared response as a file carries it: its name, what it answers and where it is filed. */
+export const bundleResponseSchema = responseContentSchema.omit({ origin: true }).extend({
+    name: z.string().regex(MODEL_NAME).refine(isResponseName, { error: 'Not a response name' }),
+    /** The titles of the folders it is in, outermost first. */
+    folder: z.array(z.string().min(1)).optional(),
+});
+
 const bundleWorkspaceSchema = z.object({
     name: entityNameSchema,
     auth: authConfigSchema.optional(),
@@ -86,6 +96,7 @@ export const workspaceBundleSchema = z.object({
     globals: z.array(variableSchema).default([]),
     docs: z.array(bundleDocSchema).default([]),
     models: z.array(bundleModelSchema).default([]),
+    responses: z.array(bundleResponseSchema).default([]),
     connections: z.array(connectionSchema).default([]),
     graphqlSchemas: z.array(savedGraphqlSchemaSchema).default([]),
 });

@@ -6,6 +6,7 @@ import {
     sourceKey,
     withFreeRoutes,
     modelsToldApart,
+    responsesToldApart,
     withNamesApart,
     type FolderSetting,
     type ImportHalf,
@@ -14,6 +15,7 @@ import {
     type ImportResource,
     type InteropRead,
     type InteropScope,
+    type ResourcePlace,
     type StorableKind,
 } from '@mandor/interop-core';
 import { newId } from '@mandor/schema';
@@ -22,7 +24,7 @@ import { titleOfDoc } from '../doc/doc-parts.js';
 import { readGlobals } from '../globals/read-globals.js';
 import { withGlobalClashes } from './global-clashes.js';
 import { holdSecrets, type HeldSecrets } from './held-secrets.js';
-import { existingModelsOf, existingResourcesOf } from './import-existing.js';
+import { existingModelsOf, existingResourcesOf, existingResponsesOf } from './import-existing.js';
 import { keepCalledModels } from './keep-called-models.js';
 import { readTaken } from './leaning-read.js';
 
@@ -62,19 +64,23 @@ function sourcesOf(resources: readonly ImportResource[]): ReadonlySet<string> {
 }
 
 /**
- * The document with its models told apart from those of the workspace, before anything cuts it:
- * the two halves of an import must call each model by one name.
+ * The document with its models and shared responses told apart from those of the workspace,
+ * before anything cuts it: the two halves of an import must call each one by one name.
  */
-async function withModelsTold(
+async function withNamesTold(
     root: string,
     resources: readonly ImportResource[],
     workspaceId: string | undefined,
 ): Promise<readonly ImportResource[]> {
-    const brings = resources.some(({ place }) => place === 'model');
-    const standing =
-        brings && workspaceId !== undefined ? await existingModelsOf(root, workspaceId) : [];
+    const standingOf = async (place: ResourcePlace, read: typeof existingModelsOf) => {
+        const brings = resources.some((resource) => resource.place === place);
 
-    return modelsToldApart(resources, standing);
+        return brings && workspaceId !== undefined ? read(root, workspaceId) : [];
+    };
+
+    const models = modelsToldApart(resources, await standingOf('model', existingModelsOf));
+
+    return responsesToldApart(models, await standingOf('response', existingResponsesOf));
 }
 
 /** A doc named as the app will show it: the title of its front matter, or else its file name. */
@@ -124,7 +130,7 @@ export async function buildImportPlan(
                   collections: ask.collections,
               });
     // Asked for as a copy first: a copy is a source of its own, with no model found by it.
-    const told = await withModelsTold(root, as(taken.resources), workspaceId);
+    const told = await withNamesTold(root, as(taken.resources), workspaceId);
     const arriving = resourcesInScope(told, scope, ask.half);
     const placed = withFreeRoutes(withNamesApart(arriving, standing, taken.name), standing);
     // Held once each resource is where it will be written, which is how its values are found again.

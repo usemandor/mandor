@@ -4,6 +4,7 @@ import {
     claimOfHeld,
     modelFingerprint,
     placesInScope,
+    responseFingerprint,
     type ExistingResource,
     type ResourcePlace,
     workspaceFingerprint,
@@ -16,6 +17,7 @@ import { readDocAt } from '../doc/read-doc.js';
 import { readDocTree } from '../doc/read-doc-tree.js';
 import { listEnvironments } from '../environment/list-environments.js';
 import { readModelContents } from '../named-model/read-model.js';
+import { readResponseContents } from '../named-response/read-response.js';
 import { listSavedGraphqlSchemas } from '../saved-graphql-schema/list-saved-graphql-schemas.js';
 import { readSavedGraphqlSchema } from '../saved-graphql-schema/read-saved-graphql-schema.js';
 import { readWorkspace } from '../workspace/read-workspace.js';
@@ -39,11 +41,12 @@ const BESIDE: readonly (readonly [ResourcePlace, Reader])[] = [
     ['doc', docsOf],
     ['graphql-schema', graphqlSchemasOf],
     ['model', existingModelsOf],
+    ['response', existingResponsesOf],
 ];
 
 /**
- * What the workspace already holds, as the plan sees it: every connection, environment, model and
- * GraphQL schema with its origin, every folder and every note with none, every item with whatever import wrote it,
+ * What the workspace already holds, as the plan sees it: every connection, environment, model,
+ * shared response and GraphQL schema with its origin, every folder and every note with none, every item with whatever import wrote it,
  * and the auth of the workspace file when there is one. This is the side of the diff the user's own work lives
  * on, so it is read straight from disk and never guessed.
  */
@@ -127,6 +130,23 @@ export async function existingModelsOf(
         name,
         origin: content.origin,
         fingerprint: modelFingerprint(content),
+        fields: content,
+    }));
+}
+
+/** Every shared response, with what an arriving one is told apart by. */
+export async function existingResponsesOf(
+    root: string,
+    workspaceId: string,
+): Promise<ExistingResource[]> {
+    const contents = await readResponseContents(root, workspaceId);
+
+    return [...contents].map(([name, content]) => ({
+        place: 'response',
+        route: name,
+        name,
+        origin: content.origin,
+        fingerprint: responseFingerprint(content),
         fields: content,
     }));
 }

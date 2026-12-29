@@ -55,7 +55,7 @@ const interopExampleRequestSchema = z
     })
     .strict() satisfies z.ZodType<InteropExampleRequest>;
 
-const interopResponseExampleSchema = z
+export const interopResponseExampleSchema = z
     .object({
         name: line,
         status: z.string(),
@@ -67,6 +67,7 @@ const interopResponseExampleSchema = z
         headers: z.array(responseHeaderSchema).optional(),
         cookies: z.array(responseCookieSchema).optional(),
         sentWith: interopExampleRequestSchema.optional(),
+        shared: line.optional(),
     })
     .strict() satisfies z.ZodType<InteropResponseExample>;
 

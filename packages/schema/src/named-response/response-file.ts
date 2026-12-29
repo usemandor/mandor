@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { itemOriginSchema } from '../collection/item-origin-schema.js';
 import { responseHead } from '../response/response-head.js';
 
-const contentSchema = z.object({
+export const responseContentSchema = z.object({
     status: responseHead.status.default('200'),
     contentType: responseHead.contentType.default(''),
     body: responseHead.body.default(''),
@@ -18,9 +18,9 @@ const contentSchema = z.object({
 });
 
 /** What the file of a shared response holds: an answer; its name is the name of the file. */
-export type ResponseContent = z.infer<typeof contentSchema>;
+export type ResponseContent = z.infer<typeof responseContentSchema>;
 
 /** A file that says nothing is a response not written yet. */
 export function parseResponseFile(input: unknown): ResponseContent {
-    return contentSchema.parse(input ?? {});
+    return responseContentSchema.parse(input ?? {});
 }

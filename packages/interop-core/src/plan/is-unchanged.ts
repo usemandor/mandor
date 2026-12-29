@@ -82,6 +82,7 @@ const COMPARISONS: Record<ResourcePlace, Comparison> = {
     'graphql-schema': claimedAsWritten,
     item: itemAsWritten,
     model: claimedAsWritten,
+    response: claimedAsWritten,
     workspace: claimedAsWritten,
 };
 

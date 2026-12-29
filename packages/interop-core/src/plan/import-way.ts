@@ -23,6 +23,8 @@ const NAMED: Record<ResourcePlace, boolean> = {
     item: false,
     // Told apart before the plan, by what it says: the schemas that call it must follow.
     model: false,
+    // As a model: told apart before the plan, and the requests that call it follow.
+    response: false,
     workspace: false,
 };
 

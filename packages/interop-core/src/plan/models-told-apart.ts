@@ -108,7 +108,7 @@ function namesOf(models: readonly ImportResource[], source: string, ground: Grou
 }
 
 /** The fingerprint of a resource hashed again, when its mapper hashed all of its fields. */
-function rehashed(
+export function rehashed(
     resource: ImportResource,
     fields: Record<string, unknown>,
 ): ImportResource['origin'] {

@@ -7,6 +7,7 @@ import {
     type ImportResource,
     type InteropHttpOperation,
     type InteropOperation,
+    type InteropResponseExample,
     type InteropSecurityScheme,
     type InteropServer,
     givenNameOf,
@@ -40,6 +41,15 @@ export type RequestContext = {
     ownBase: (server: InteropServer) => string;
 };
 
+/** An answer of the operation as the request keeps it: a shared one is its name and no more. */
+function asEntry(response: InteropResponseExample): HttpSend['examples'][number] {
+    const { shared } = response;
+
+    return shared === undefined
+        ? response
+        : { name: shared, $ref: shared, status: '', contentType: '', body: '' };
+}
+
 /**
  * One operation as a request of the collection. The url is the path of the document in the
  * notation of Mandor, `:petId` where it writes `{petId}`, behind the base the scope gives it; the
@@ -71,7 +81,7 @@ export function requestResourceOf(
         body,
         bodySchema: http.requestBody?.schema,
         bodyRequired: optionalBody(body.type, http.requestBody),
-        examples: http.responses,
+        examples: http.responses.map(asEntry),
         settings: {},
         description: http.description,
     };

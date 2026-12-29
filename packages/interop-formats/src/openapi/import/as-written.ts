@@ -4,9 +4,12 @@ import {
     type Described,
     isRecord,
     recordAt,
+    textAt,
 } from '@mandor/interop-core';
+import { isResponseName } from '@mandor/schema';
 
 import { followed } from '../document/followed.js';
+import { RESPONSE_COMPONENTS } from '../export/document-responses.js';
 import { SET_COOKIE } from '../export/response-headers.js';
 
 /** What a request or a response says as the document wrote it, its references not followed. */
@@ -18,6 +21,8 @@ export type Written = {
     header: (name: string) => string | undefined;
     /** Where the references of that schema lead. */
     root?: Record<string, unknown>;
+    /** The response of the components that was called, by its name. */
+    component?: string | undefined;
 };
 
 /** Nothing kept of the writing: the followed document is all there is. */
@@ -45,6 +50,16 @@ export function describedBy(written: Written, contentType: string): Described | 
         : { schema, root: written.root };
 }
 
+/** The name of the shared response a `$ref` to the components calls, when a file can have it. */
+function componentNameOf(holder: unknown): string | undefined {
+    const ref = textAt(asRecord(holder), '$ref');
+    const name = ref?.startsWith(RESPONSE_COMPONENTS)
+        ? ref.slice(RESPONSE_COMPONENTS.length)
+        : undefined;
+
+    return name !== undefined && isResponseName(name) ? name : undefined;
+}
+
 /** The schema of a media type of a request or a response as the document wrote it. */
 function declaredSchema(
     holder: unknown,
@@ -62,6 +77,7 @@ export function asWritten(
     calling: ComponentModels['calling'],
 ): Written {
     return {
+        component: componentNameOf(holder),
         named: (contentType) => calling(declaredSchema(holder, contentType, declared)),
         schema: (contentType) => {
             const schema = declaredSchema(holder, contentType, declared);

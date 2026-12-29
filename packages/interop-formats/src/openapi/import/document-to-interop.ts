@@ -16,6 +16,7 @@ import { operationsOf } from './map-operations.js';
 import { securityNamesOf, securitySchemesOf } from './map-security.js';
 import { serversOf } from './map-servers.js';
 import { rootExtrasOf } from './root-extras.js';
+import { sharedResponsesOf } from './shared-responses.js';
 import { unheldPartsOf } from './unheld-parts.js';
 
 /**
@@ -30,8 +31,13 @@ export async function documentToInterop(text: string): Promise<InteropDocument> 
     const name = nameOr(String(info['title']).trim(), 'OpenAPI');
     const description = textAt(info, 'description');
     const groups = groupsOf(document);
-    const operations = operationsOf(document, declared);
-    const models = componentModels(declared).models();
+    const found = componentModels(declared);
+    const { operations, responses } = sharedResponsesOf(operationsOf(document, declared), {
+        document,
+        declared,
+        calling: found.calling,
+    });
+    const models = found.models();
 
     return {
         name,
@@ -47,6 +53,7 @@ export async function documentToInterop(text: string): Promise<InteropDocument> 
         extras: root.extras,
         ...(groups.length === 0 ? {} : { groups }),
         ...(models.length === 0 ? {} : { models }),
+        ...(responses.length === 0 ? {} : { responses }),
     };
 }
 

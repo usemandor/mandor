@@ -476,6 +476,135 @@
                     "type": "string",
                     "const": "sync"
                 },
+                "responses": {
+                    "default": [],
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "status": {
+                                "default": "200",
+                                "type": "string"
+                            },
+                            "contentType": {
+                                "default": "",
+                                "type": "string"
+                            },
+                            "body": {
+                                "default": "",
+                                "type": "string"
+                            },
+                            "description": {
+                                "type": "string"
+                            },
+                            "responseDescription": {
+                                "type": "string"
+                            },
+                            "headers": {
+                                "type": "array",
+                                "items": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "value": {
+                                                    "default": "",
+                                                    "type": "string"
+                                                },
+                                                "description": {
+                                                    "type": "string"
+                                                },
+                                                "schema": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "name"
+                                            ]
+                                        },
+                                        {
+                                            "type": "array",
+                                            "items": [
+                                                {
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "type": "string"
+                                                }
+                                            ],
+                                            "additionalItems": false,
+                                            "minItems": 2,
+                                            "maxItems": 2
+                                        }
+                                    ]
+                                }
+                            },
+                            "cookies": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "value": {
+                                            "type": "string"
+                                        },
+                                        "domain": {
+                                            "type": "string"
+                                        },
+                                        "path": {
+                                            "type": "string"
+                                        },
+                                        "expires": {
+                                            "type": "string"
+                                        },
+                                        "httpOnly": {
+                                            "type": "boolean"
+                                        },
+                                        "secure": {
+                                            "type": "boolean"
+                                        },
+                                        "sameSite": {
+                                            "type": "string",
+                                            "enum": [
+                                                "strict",
+                                                "lax",
+                                                "none"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "name",
+                                        "value",
+                                        "httpOnly",
+                                        "secure"
+                                    ]
+                                }
+                            },
+                            "schema": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string",
+                                "pattern": "^[\\w-][\\w.-]*$"
+                            },
+                            "folder": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "minLength": 1
+                                }
+                            }
+                        },
+                        "required": [
+                            "name"
+                        ]
+                    }
+                },
                 "collections": {
                     "default": [],
                     "type": "array",

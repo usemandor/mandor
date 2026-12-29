@@ -102,6 +102,7 @@ export function operationOfRequest(
                 }),
                 ...(example.headers !== undefined && { headers: example.headers }),
                 ...(example.schema !== undefined && { schema: example.schema }),
+                ...(example.$ref !== undefined && { shared: example.$ref }),
             })),
             security: securityOf(request, folder, security),
             ...(servers === undefined ? {} : { servers }),

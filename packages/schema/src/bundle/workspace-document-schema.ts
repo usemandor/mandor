@@ -12,6 +12,7 @@ import { docNameSchema } from '../doc/doc-name-schema.js';
 import { environmentSchema } from '../environment/environment-schema.js';
 import { plainVariableSchema } from '../environment/plain-variable-schema.js';
 import { variableSchema } from '../environment/variable-schema.js';
+import { writtenResponseHeaderSchema } from '../response/response-header.js';
 import { entityNameSchema } from '../fields/entity-name-schema.js';
 import { MESSAGE_ITEM_KIND } from '../message/message-item-kind.js';
 import { SOCKETIO_MESSAGE_ITEM_KIND } from '../message/socketio-message-item-kind.js';
@@ -24,7 +25,7 @@ import { savedGraphqlSchemaSchema } from '../saved-graphql-schema/saved-graphql-
 import { requestScriptsSchema } from '../script/own-scripts-schema.js';
 import { BUNDLE_FORMAT } from './bundle-format.js';
 import { refuseRepeatedIds } from './unique-ids.js';
-import { bundleModelSchema } from './workspace-bundle-schema.js';
+import { bundleModelSchema, bundleResponseSchema } from './workspace-bundle-schema.js';
 
 /** An item of one kind: the envelope of the collection, and the body that kind keeps in a file. */
 function itemOf<Kind extends string, Body extends z.ZodType>(kind: Kind, body: Body) {
@@ -132,7 +133,12 @@ function folderSchemaOf<Item extends z.ZodType>(
     return folder;
 }
 
-/** What both apps write alike: the workspace, environments, globals, notes, models and GraphQL schemas. */
+/** A shared response as a person may write it, the headers in either form as they stand. */
+const writtenResponseSchema = bundleResponseSchema.extend({
+    headers: z.array(writtenResponseHeaderSchema).optional(),
+});
+
+/** What both apps write alike: all but their collections and, in Realtime, their connections. */
 const sharedFields = {
     mandor: z.literal('workspace'),
     formatVersion: z.literal(BUNDLE_FORMAT),
@@ -161,6 +167,8 @@ const syncDocumentSchema = z
     .object({
         ...sharedFields,
         app: z.literal('sync'),
+        // Only a request has answers to share.
+        responses: z.array(writtenResponseSchema).default([]),
         collections: z.array(folderSchemaOf(syncItemSchema)).default([]),
     })
     .superRefine(refuseRepeatedIds);
