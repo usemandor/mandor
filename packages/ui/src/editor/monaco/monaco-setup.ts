@@ -65,7 +65,8 @@ import 'monaco-editor/languages/definitions/yaml/register.js';
 
 import { editor, KeyCode, KeyMod, languages } from 'monaco-editor/editor/editor.api.js';
 
-import { WINDOW_THEMES, watchWindowTheme, windowTheme, type WindowTheme } from '../window-theme.js';
+import { editorPalette, watchEditorPalette } from '../themes/editor-theme-choice.js';
+import { windowTheme, type WindowTheme } from '../window-theme.js';
 import { editorTheme } from './editor-theme.js';
 import { HEXDUMP_MONARCH } from './hexdump-monarch.js';
 import { JSONC_CONFIGURATION, JSONC_MONARCH } from './jsonc-monarch.js';
@@ -91,15 +92,17 @@ const MONACO_THEMES = {
     'light-contrast': 'mandor-light-contrast',
 } as const satisfies Record<WindowTheme, string>;
 
-for (const theme of WINDOW_THEMES) {
-    editor.defineTheme(MONACO_THEMES[theme], editorTheme(theme));
+// One theme holds every editor of the window, so the window's theme and the chosen theme of the
+// editor are followed once, here.
+function dressEditors(): void {
+    const theme = windowTheme();
+
+    editor.defineTheme(MONACO_THEMES[theme], editorTheme(theme, editorPalette()));
+    editor.setTheme(MONACO_THEMES[theme]);
 }
 
-// One theme holds every editor of the window, so the window's theme is followed once, here.
-editor.setTheme(MONACO_THEMES[windowTheme()]);
-watchWindowTheme((theme) => {
-    editor.setTheme(MONACO_THEMES[theme]);
-});
+dressEditors();
+watchEditorPalette(dressEditors);
 
 /*
  * Lines break with LF in every document of the app, whatever machine it runs on. Left to

@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, type PropsWithChildren } from 'react';
 
 import { EditorRailPreferences } from './EditorRailPreferences.js';
 import { useAppliedCodePreferences } from './hooks/useAppliedCodePreferences.js';
+import { useAppliedEditorThemes } from './hooks/useAppliedEditorThemes.js';
 import { useAppliedLimits } from './hooks/useAppliedLimits.js';
 import { useAppliedTabPreferences } from './hooks/useAppliedTabPreferences.js';
 import { useInstallChannel } from './hooks/useInstallChannel.js';
@@ -27,6 +28,7 @@ export function PreferencesApplication({ children }: PreferencesApplicationProps
 
     useAppliedTabPreferences(values);
     useAppliedCodePreferences(values);
+    useAppliedEditorThemes(values);
     useAppliedLimits(values);
     useInstallChannel(writePreference);
     useScriptLimitsInMain(values);

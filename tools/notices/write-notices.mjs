@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { dependencyRoots, noticesText, readEntry } from './third-party.mjs';
+import { dependencyRoots, noticesText, readCopied, readEntry } from './third-party.mjs';
 
 /** Electron, which every installer of an app carries beside what its bundles hold. */
 function electronOf(appDir) {
@@ -50,8 +50,9 @@ function record(dir, target) {
 
 /**
  * Writes `THIRD-PARTY-NOTICES.txt` for an app just built: the packages its bundles hold, the ones
- * those of the repo it bundles ask for, the ones it loads from `node_modules`, and what its build
- * carries besides. Returns how many packages it lists.
+ * those of the repo it bundles ask for, the ones it loads from `node_modules`, what its build
+ * carries besides and what those of the repo copied from others. Returns how many packages it
+ * lists.
  *
  * @param {string} appDir the folder of the app, two below the root of the repo
  * @param {string} kind `electron` or `node`
@@ -68,11 +69,12 @@ export function writeNotices(appDir, kind) {
         ].map((root) => root.replaceAll('\\', '/')),
     );
     const dir = join(appDir, build.dir);
+    const copied = workspaces.map(readCopied).filter((entry) => entry !== undefined);
 
     mkdirSync(dir, { recursive: true });
     writeFileSync(
         join(dir, 'THIRD-PARTY-NOTICES.txt'),
-        noticesText([...roots].map(readEntry), kind),
+        noticesText([...[...roots].map(readEntry), ...copied], kind),
         'utf8',
     );
 

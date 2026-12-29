@@ -34,12 +34,25 @@
 }
 
 /*
- * An editor drawn inside a box of its own takes the ground of that box: with the ground of its
- * theme it would read as a second rectangle inside the first one.
+ * The theme of the editor colours its letters and nothing else: the ground is the one of the panel
+ * the editor stands in, so it never reads as a second rectangle inside it. The lines kept at the
+ * top while scrolling cannot be see-through, so they are told what the panel wears.
  */
-[data-ground='parent'] .monaco-editor {
+[data-part='code-editor'] .monaco-editor,
+[data-part='diff-code-editor'] :is(.monaco-diff-editor, .monaco-editor) {
     --vscode-editor-background: transparent;
     --vscode-editorGutter-background: transparent;
+    --vscode-editorStickyScroll-background: var(--editor-ground, var(--surface-card));
+    --vscode-editorStickyScrollGutter-background: var(--editor-ground, var(--surface-card));
+}
+
+[role='dialog'],
+[role='alertdialog'] {
+    --editor-ground: var(--surface-dialog);
+}
+
+[data-ground='sunken'] {
+    --editor-ground: var(--surface-sunken);
 }
 
 /*

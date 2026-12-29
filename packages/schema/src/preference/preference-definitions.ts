@@ -1,4 +1,5 @@
 import { EDITOR_PREFERENCES } from './editor-preferences.js';
+import { EDITOR_THEME_PREFERENCES } from './editor-theme-preferences.js';
 import { INTERFACE_LANGUAGES } from './interface-languages.js';
 import { INTERFACE_PREFERENCES } from './interface-preferences.js';
 import { LIMIT_PREFERENCES } from './limit-preferences.js';
@@ -61,6 +62,7 @@ export const PREFERENCE_DEFINITIONS = [
         type: 'select',
         values: THEME_IDS,
     },
+    ...EDITOR_THEME_PREFERENCES,
     {
         defaultValue: 'comfortable',
         helpKey: 'preferences:densityHelp',

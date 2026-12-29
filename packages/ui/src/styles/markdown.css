@@ -5,7 +5,7 @@
  * read a thousand of them on a forge, and the page reads like the one they know.
  *
  * The page sits on the background of the editor, so the editor and the page beside it are one
- * surface. Its code is coloured the way github.com colours it (`prettylights`).
+ * surface. Its code wears the theme of the editors.
  *
  * It is a stylesheet and not a map of components because markdown draws twenty elements and a
  * `components` prop would spell each of them out in JSX to say one thing about spacing.
@@ -26,15 +26,6 @@
     --markdown-important: var(--primitive-markdown-light-important);
     --markdown-warning: var(--primitive-markdown-light-warning);
     --markdown-caution: var(--primitive-markdown-light-caution);
-    --markdown-hl-comment: var(--primitive-markdown-light-hl-comment);
-    --markdown-hl-constant: var(--primitive-markdown-light-hl-constant);
-    --markdown-hl-entity: var(--primitive-markdown-light-hl-entity);
-    --markdown-hl-tag: var(--primitive-markdown-light-hl-tag);
-    --markdown-hl-keyword: var(--primitive-markdown-light-hl-keyword);
-    --markdown-hl-string: var(--primitive-markdown-light-hl-string);
-    --markdown-hl-variable: var(--primitive-markdown-light-hl-variable);
-    --markdown-hl-heading: var(--primitive-markdown-light-hl-heading);
-    --markdown-hl-list: var(--primitive-markdown-light-hl-list);
     --markdown-hl-inserted: var(--primitive-markdown-light-hl-inserted);
     --markdown-hl-inserted-bg: var(--primitive-markdown-light-hl-inserted-bg);
     --markdown-hl-deleted: var(--primitive-markdown-light-hl-deleted);
@@ -56,15 +47,6 @@
         --markdown-important: var(--primitive-markdown-dark-important);
         --markdown-warning: var(--primitive-markdown-dark-warning);
         --markdown-caution: var(--primitive-markdown-dark-caution);
-        --markdown-hl-comment: var(--primitive-markdown-dark-hl-comment);
-        --markdown-hl-constant: var(--primitive-markdown-dark-hl-constant);
-        --markdown-hl-entity: var(--primitive-markdown-dark-hl-entity);
-        --markdown-hl-tag: var(--primitive-markdown-dark-hl-tag);
-        --markdown-hl-keyword: var(--primitive-markdown-dark-hl-keyword);
-        --markdown-hl-string: var(--primitive-markdown-dark-hl-string);
-        --markdown-hl-variable: var(--primitive-markdown-dark-hl-variable);
-        --markdown-hl-heading: var(--primitive-markdown-dark-hl-heading);
-        --markdown-hl-list: var(--primitive-markdown-dark-hl-list);
         --markdown-hl-inserted: var(--primitive-markdown-dark-hl-inserted);
         --markdown-hl-inserted-bg: var(--primitive-markdown-dark-hl-inserted-bg);
         --markdown-hl-deleted: var(--primitive-markdown-dark-hl-deleted);
@@ -87,15 +69,6 @@
     --markdown-important: var(--primitive-markdown-dark-important);
     --markdown-warning: var(--primitive-markdown-dark-warning);
     --markdown-caution: var(--primitive-markdown-dark-caution);
-    --markdown-hl-comment: var(--primitive-markdown-dark-hl-comment);
-    --markdown-hl-constant: var(--primitive-markdown-dark-hl-constant);
-    --markdown-hl-entity: var(--primitive-markdown-dark-hl-entity);
-    --markdown-hl-tag: var(--primitive-markdown-dark-hl-tag);
-    --markdown-hl-keyword: var(--primitive-markdown-dark-hl-keyword);
-    --markdown-hl-string: var(--primitive-markdown-dark-hl-string);
-    --markdown-hl-variable: var(--primitive-markdown-dark-hl-variable);
-    --markdown-hl-heading: var(--primitive-markdown-dark-hl-heading);
-    --markdown-hl-list: var(--primitive-markdown-dark-hl-list);
     --markdown-hl-inserted: var(--primitive-markdown-dark-hl-inserted);
     --markdown-hl-inserted-bg: var(--primitive-markdown-dark-hl-inserted-bg);
     --markdown-hl-deleted: var(--primitive-markdown-dark-hl-deleted);
@@ -448,67 +421,97 @@
     }
 }
 
-/** The code, in the colours of github.com: the scopes the editor colours markdown by. */
+/**
+ * The code, in the letters of the theme the editors wear, role by role; its ground stays the
+ * one of the page.
+ */
 [data-part='markdown'] {
     & :is(.hljs, .hljs-subst) {
-        color: var(--markdown-fg);
+        color: var(--code-text, var(--markdown-fg));
+    }
+
+    & :is(.hljs-doctag, .hljs-keyword, .hljs-template-tag) {
+        color: var(--code-word);
+    }
+
+    & :is(.hljs-title, .hljs-title.function_) {
+        color: var(--code-fn);
+    }
+
+    & :is(.hljs-type, .hljs-title.class_, .hljs-built_in, .hljs-symbol) {
+        color: var(--code-type);
+    }
+
+    & :is(.hljs-literal, .hljs-variable.language_) {
+        color: var(--code-const);
+    }
+
+    & .hljs-number {
+        color: var(--code-number);
+    }
+
+    & .hljs-operator {
+        color: var(--code-op);
+    }
+
+    & .hljs-attr {
+        color: var(--code-key);
     }
 
     &
         :is(
-            .hljs-doctag,
-            .hljs-keyword,
-            .hljs-template-tag,
-            .hljs-template-variable,
-            .hljs-type,
-            .hljs-variable.language_
-        ) {
-        color: var(--markdown-hl-keyword);
-    }
-
-    & :is(.hljs-title, .hljs-title.class_, .hljs-title.function_) {
-        color: var(--markdown-hl-entity);
-    }
-
-    &
-        :is(
-            .hljs-attr,
             .hljs-attribute,
-            .hljs-literal,
-            .hljs-meta,
-            .hljs-number,
-            .hljs-operator,
-            .hljs-variable,
             .hljs-selector-attr,
             .hljs-selector-class,
-            .hljs-selector-id
+            .hljs-selector-id,
+            .hljs-tag .hljs-attr
         ) {
-        color: var(--markdown-hl-constant);
+        color: var(--code-attribute);
     }
 
-    & :is(.hljs-regexp, .hljs-string, .hljs-meta .hljs-string) {
-        color: var(--markdown-hl-string);
+    & .hljs-property {
+        color: var(--code-var);
     }
 
-    & :is(.hljs-built_in, .hljs-symbol) {
-        color: var(--markdown-hl-variable);
+    & :is(.hljs-variable, .hljs-template-variable) {
+        color: var(--code-variable);
     }
 
-    & :is(.hljs-comment, .hljs-code, .hljs-formula) {
-        color: var(--markdown-hl-comment);
+    & .hljs-regexp {
+        color: var(--code-regexp);
     }
 
-    & :is(.hljs-name, .hljs-quote, .hljs-selector-tag, .hljs-selector-pseudo) {
-        color: var(--markdown-hl-tag);
+    & :is(.hljs-string, .hljs-meta .hljs-string) {
+        color: var(--code-string);
+    }
+
+    & :is(.hljs-comment, .hljs-formula) {
+        color: var(--code-comment);
+    }
+
+    & .hljs-code {
+        color: var(--code-raw);
+    }
+
+    & :is(.hljs-name, .hljs-selector-tag, .hljs-selector-pseudo) {
+        color: var(--code-tag);
+    }
+
+    & .hljs-quote {
+        color: var(--code-quote);
+    }
+
+    & .hljs-meta {
+        color: var(--code-fn);
     }
 
     & .hljs-section {
-        color: var(--markdown-hl-heading);
+        color: var(--code-heading);
         font-weight: 700;
     }
 
     & .hljs-bullet {
-        color: var(--markdown-hl-list);
+        color: var(--code-list);
     }
 
     & .hljs-emphasis {

@@ -1,4 +1,4 @@
-import type { GithubRole } from './github-palette.js';
+import type { EditorRole } from '../themes/editor-themes.js';
 
-/** What one token of a grammar wears; with no role it keeps the colour of the text. */
-export type ThemeRule = readonly [token: string, role: GithubRole | null, fontStyle?: string];
+/** A token of a grammar, the role it takes from the theme of the editor, and its type style. */
+export type ThemeRule = readonly [token: string, role: EditorRole | null, fontStyle?: string];

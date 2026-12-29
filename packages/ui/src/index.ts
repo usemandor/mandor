@@ -219,6 +219,18 @@ export { withSchemaWords } from './editor/schema-words.js';
 export type { EditorVariableHover, EditorVariables } from './editor/editor-variable.js';
 export { formattedJsonc } from './editor/jsonc-format.js';
 export {
+    DEFAULT_EDITOR_THEMES,
+    setEditorThemes,
+    type EditorThemeChoice,
+} from './editor/themes/editor-theme-choice.js';
+export {
+    EDITOR_THEMES,
+    editorThemeOf,
+    type EditorTheme,
+    type EditorThemeTone,
+} from './editor/themes/editor-themes.js';
+export { followCodeColors } from './editor/themes/follow-code-colors.js';
+export {
     DEFAULT_CODE_PREFERENCES,
     setCodePreferences,
     type CodePreferences,

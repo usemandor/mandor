@@ -229,5 +229,12 @@
     "historyBodySpace": "Space for bodies",
     "historyBodySpaceHelp": "Past it, the oldest sends with a stored body are deleted.",
     "activityMemory": "Activity memory",
-    "activityMemoryHelp": "What the messages each connection shows weigh together."
+    "activityMemoryHelp": "What the messages each connection shows weigh together.",
+    "appearance-editorThemeDark-dark-plus": "Default",
+    "appearance-editorThemeLight-light-plus": "Default",
+    "editorTheme": "Code editor",
+    "editorThemeNone": "No theme matches",
+    "editorThemeSearch": "Search themes",
+    "editorThemeSampleComment": "Store order",
+    "editorThemeSampleName": "Lamp"
 }
