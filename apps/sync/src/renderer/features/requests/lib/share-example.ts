@@ -1,8 +1,8 @@
 import { exampleItemOf, examplePartsOf, loadCollection } from '@mandor/collections';
 import type { ErrorCode } from '@mandor/ipc';
-import { fileResponse, openResponse } from '@mandor/models';
+import { type FiledResponse, fileResponse, openFiled } from '@mandor/models';
 import { exampleKeys, examplesApart, type RequestExample } from '@mandor/schema';
-import { bridge, closeTabsOf, shellStore } from '@mandor/shell';
+import { bridge, closeTabsOf, selectOpenResources, shellStore } from '@mandor/shell';
 
 import { drawRow } from './draw-examples.js';
 import { saveExample } from './example-draft-write.js';
@@ -10,9 +10,13 @@ import { exampleOnDisk } from './example-on-disk.js';
 import { answerOfExample } from './settle-shared.js';
 import { inExampleTurn, type ExampleWriter } from './write-example-parts.js';
 
-/** What sharing came to: nothing to tell, an example that may not be shared, or a refusal. */
-export type Shared = { kind: 'done' } | { kind: 'changesRequest' } | RefusedShare;
+/**
+ * What sharing came to: nothing to tell, an example that may not be shared, a refusal, or a
+ * refusal that left behind the response it had made.
+ */
+export type Shared = { kind: 'done' } | { kind: 'changesRequest' } | RefusedShare | LeftShare;
 type RefusedShare = { kind: 'refused'; code: ErrorCode };
+type LeftShare = { kind: 'left'; name: string };
 
 const DONE: Shared = { kind: 'done' };
 
@@ -32,30 +36,34 @@ function calledAt(examples: RequestExample[], key: string, name: string): Reques
 }
 
 /** A tab that showed the example goes on showing its answer, now in the tab of the response. */
-function followTab({ resource, workspaceId }: Target, name: string): void {
-    const tabs = shellStore.getState().grid;
-
-    if (JSON.stringify(tabs).includes(JSON.stringify(resource))) {
+function followTab({ resource, workspaceId }: Target, filed: FiledResponse): void {
+    if (selectOpenResources(shellStore.getState()).includes(resource)) {
         closeTabsOf(resource);
-        openResponse(name, { workspaceId });
+        openFiled(filed, workspaceId);
     }
 }
 
 /** Has the request call the response just made; one that cannot takes it back. */
-async function callInstead(target: Target, write: ExampleWriter, name: string): Promise<Shared> {
+async function callInstead(
+    target: Target,
+    write: ExampleWriter,
+    filed: FiledResponse,
+): Promise<Shared> {
     const { workspaceId } = target;
+    const { name } = filed;
     const written = await write(target.item, (disk) => ({
         examples: calledAt(disk.examples, target.key, name),
     }));
 
     if (!written.written) {
-        await bridge.response.delete({ workspaceId, name });
+        const taken = await bridge.response.delete({ workspaceId, name });
+
         await loadCollection(workspaceId);
 
-        return refused(written.code);
+        return taken.ok ? refused(written.code) : { kind: 'left', name };
     }
 
-    followTab(target, name);
+    followTab(target, filed);
 
     return DONE;
 }
@@ -90,7 +98,7 @@ async function shareInTurn(target: Target, write: ExampleWriter): Promise<Shared
         return DONE;
     }
 
-    return callInstead(target, write, filed.name);
+    return callInstead(target, write, filed);
 }
 
 /**

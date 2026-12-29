@@ -19,6 +19,8 @@ export type FiledResponse = {
     name: string;
     path: string;
     resource: string;
+    /** What it was born answering, for the tab that shows it before disk is read. */
+    answer: ResponseAnswer;
     /** Whether disk took it. */
     made: Promise<boolean>;
 };
@@ -37,20 +39,24 @@ export function fileResponse(
     const resource = responseResource(originName(), workspaceId, name);
     const path = childPath(folder, responseFileName(name));
     const node = { kind: 'response' as const, path, name, title: name, status: answer.status };
-
-    store.setAnswer(resource, tidyAnswer(answer));
+    const born = tidyAnswer(answer);
 
     const made = modelTree.write(workspaceId, [
         {
             change: { kind: 'add', parent: folder, node },
-            write: () =>
-                bridge.response.create({ workspaceId, name, folder, ...tidyAnswer(answer) }),
+            write: () => bridge.response.create({ workspaceId, name, folder, ...born }),
         },
     ]);
 
     landingModel(resource, made);
 
-    return { name, path, resource, made };
+    return { name, path, resource, answer: born, made };
+}
+
+/** Opens the tab of a response just filed, with what it answers on screen. */
+export function openFiled({ name, resource, answer }: FiledResponse, workspaceId: string): void {
+    modelsStore.getState().setAnswer(resource, answer);
+    openResponse(name, { workspaceId });
 }
 
 /**
@@ -62,9 +68,10 @@ export async function createResponse(
     base: string,
     options: NewResponse = {},
 ): Promise<void> {
-    const { made, name, path, resource } = fileResponse(workspaceId, base, options);
+    const filed = fileResponse(workspaceId, base, options);
+    const { made, path, resource } = filed;
 
-    openResponse(name, { workspaceId });
+    openFiled(filed, workspaceId);
     modelTree.showLine(workspaceId, path);
     modelsStore.getState().nameJustMade(path);
 

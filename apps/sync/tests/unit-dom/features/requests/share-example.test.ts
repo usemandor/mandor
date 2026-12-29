@@ -5,6 +5,7 @@ import { collectionStore } from '@mandor/collections';
 import { failure, success } from '@mandor/ipc';
 import { modelsStore } from '@mandor/models';
 import { REQUEST_ITEM_KIND, type CollectionNode } from '@mandor/schema';
+import { selectOpenResources, shellStore } from '@mandor/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { detachExample } from '../../../../src/renderer/features/requests/lib/detach-example.js';
@@ -12,9 +13,19 @@ import { shareExample } from '../../../../src/renderer/features/requests/lib/sha
 import { requestsStore } from '../../../../src/renderer/features/requests/requests-store.js';
 import { CREATED, DENIED, disk, OWN, responses, SHARED } from '../../support/shared-example.js';
 
+/** Puts a tab of the grid on a resource. */
+function openTab(resource: string): void {
+    const shell = shellStore.getState();
+
+    shell.openTab(shell.activeGroupId, { id: `tab-${resource}`, kind: 'example', resource });
+}
+
 beforeEach(() => {
+    vi.restoreAllMocks();
     modelsStore.getState().reset();
     collectionStore.getState().reset();
+    requestsStore.getState().clearExampleDraft(CREATED);
+    shellStore.getState().reset();
 });
 
 describe('sharing an example (shareExample)', () => {
@@ -80,6 +91,60 @@ describe('sharing an example (shareExample)', () => {
             name: 'Creado',
             workspaceId: 'local',
         });
+        expect(modelsStore.getState().answers).toEqual({});
+    });
+
+    it('keeps the example and says the response stayed when it cannot be taken back', async () => {
+        const read = disk({ crear: [OWN] });
+
+        responses();
+        vi.spyOn(window.mandor.collections, 'writeItem').mockResolvedValue(
+            failure('fs-write', 'no'),
+        );
+        vi.spyOn(window.mandor.response, 'delete').mockResolvedValue(failure('fs-write', 'no'));
+
+        await expect(shareExample(CREATED)).resolves.toEqual({ kind: 'left', name: 'Creado' });
+
+        expect(read('crear')).toEqual([OWN]);
+    });
+
+    it('holds nothing of a response nobody has open', async () => {
+        disk({ crear: [OWN] });
+        responses();
+        await shareExample(CREATED);
+
+        expect(modelsStore.getState().answers).toEqual({});
+    });
+
+    it('shows what the response answers in the tab that follows it, before disk is read', async () => {
+        disk({ crear: [OWN] });
+        openTab(CREATED);
+        await shareExample(CREATED);
+
+        const [resource] = selectOpenResources(shellStore.getState());
+
+        expect(modelsStore.getState().answers[String(resource)]).toMatchObject({
+            body: '{}',
+            status: '201',
+        });
+    });
+
+    it('moves the tab that showed the example to the response', async () => {
+        disk({ crear: [OWN] });
+        openTab(CREATED);
+        await shareExample(CREATED);
+
+        expect(selectOpenResources(shellStore.getState())).toEqual([
+            expect.stringMatching(/\/response\/Creado$/u),
+        ]);
+    });
+
+    it('leaves alone the tab of another example whose name starts alike', async () => {
+        disk({ crear: [OWN] });
+        openTab(`${CREATED}-2`);
+        await shareExample(CREATED);
+
+        expect(selectOpenResources(shellStore.getState())).toEqual([`${CREATED}-2`]);
     });
 });
 

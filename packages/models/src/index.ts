@@ -16,7 +16,7 @@ export { useResponseAnswer } from './hooks/useResponseAnswer.js';
 export { useResponseStatus } from './hooks/useResponseStatus.js';
 export { useSharedResponses } from './hooks/useSharedResponses.js';
 export { calledSchema } from './lib/called-schema.js';
-export { fileResponse, type FiledResponse } from './lib/create-response.js';
+export { fileResponse, openFiled, type FiledResponse } from './lib/create-response.js';
 export { noteShared } from './lib/note-shared.js';
 export { renameResponse } from './lib/rename-model.js';
 export { modelsStore } from './models-store.js';

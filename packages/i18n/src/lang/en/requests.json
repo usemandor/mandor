@@ -319,5 +319,6 @@
     "addedToAll_one": "Example added to {{count, number}} request",
     "addedToAll_other": "Example added to {{count, number}} requests",
     "detachExample": "Detach",
-    "shareChangesRequest": "This example changes the request, so it cannot be shared: a shared response says the answer and no more"
+    "shareChangesRequest": "This example changes the request, so it cannot be shared: a shared response says the answer and no more",
+    "shareLeftResponse": "The example was not shared and is as it was. The response {{name}} stayed in Components: you can delete it."
 }

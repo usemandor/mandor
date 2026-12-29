@@ -95,4 +95,17 @@ describe('the line that says where the answer of an example lives', () => {
 
         expect(await screen.findByRole('status')).toBeVisible();
     });
+
+    it('says that the response stayed when the request cannot call it nor give it up', async () => {
+        onDisk(SAVED);
+        vi.spyOn(window.mandor.collections, 'writeItem').mockResolvedValue(
+            failure('fs-write', 'no'),
+        );
+        vi.spyOn(window.mandor.response, 'delete').mockResolvedValue(failure('fs-write', 'no'));
+        menuOf(false);
+
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Share' }));
+
+        expect(await screen.findByText(/Denied.* stayed in Components/u)).toBeVisible();
+    });
 });

@@ -53,6 +53,12 @@ function DetachLine({ name, resource }: DetachLineProps) {
 
 type ShareLineProps = { resource: string };
 
+/** What is said of a share that did not happen, when it is not a refusal of disk. */
+const UNSHARED = {
+    changesRequest: { title: 'shareChangesRequest', tone: 'info' },
+    left: { title: 'shareLeftResponse', tone: 'error' },
+} as const;
+
 function ShareLine({ resource }: ShareLineProps) {
     const labels = useMessages('requests');
     const { notify } = useToast();
@@ -69,8 +75,11 @@ function ShareLine({ resource }: ShareLineProps) {
                             return;
                         }
 
-                        if (shared.kind === 'changesRequest') {
-                            notify({ title: labels('shareChangesRequest'), tone: 'info' });
+                        if (shared.kind !== 'done') {
+                            const { title, tone } = UNSHARED[shared.kind];
+                            const name = 'name' in shared ? shared.name : '';
+
+                            notify({ title: labels(title, { name }), tone });
                         }
                     }),
                 );
