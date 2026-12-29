@@ -1,10 +1,18 @@
 /**
- * The languages the editor can be read in: the ones this app speaks and Monaco ships a bundle
- * for. English is not one of them — it is written into the editor's own source, and loading a
- * bundle to say the same words again is a third of a megabyte for nothing.
+ * The languages the editor can be read in, by the code of the app: the ones it speaks and Monaco
+ * ships a bundle for, each loaded only by a window that is read in it. English is not one of them —
+ * it is written into the editor's own source, and loading a bundle to say the same words again is a
+ * third of a megabyte for nothing. Monaco ships none for Hindi: its editor stays in English.
  */
 const BUNDLES: Readonly<Record<string, () => Promise<unknown>>> = {
+    de: () => import('monaco-editor/nls/lang/de.js'),
     es: () => import('monaco-editor/nls/lang/es.js'),
+    fr: () => import('monaco-editor/nls/lang/fr.js'),
+    ja: () => import('monaco-editor/nls/lang/ja.js'),
+    ko: () => import('monaco-editor/nls/lang/ko.js'),
+    pt: () => import('monaco-editor/nls/lang/pt-br.js'),
+    ru: () => import('monaco-editor/nls/lang/ru.js'),
+    zh: () => import('monaco-editor/nls/lang/zh-cn.js'),
 };
 
 /**
