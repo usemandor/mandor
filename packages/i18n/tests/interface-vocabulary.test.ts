@@ -32,6 +32,33 @@ describe('the interface vocabulary', () => {
         expect(offenders(INTERFACE_VOCABULARY)).toEqual([]);
     });
 
+    it.each([
+        ['en', 'Push it to the remote'],
+        ['es', 'Se guarda en el repositorio'],
+        ['zh', '保存到仓库'],
+        ['hi', 'ब्रांच बदलें'],
+        ['hi', 'रिपॉज़िटरी'],
+        ['pt', 'Salvo no repositório'],
+        ['fr', 'Changer de branche'],
+        ['de', 'Im Repository gespeichert'],
+        ['ja', 'ブランチを切り替える'],
+        ['ru', 'Сохранено в репозитории'],
+        ['ru', 'Выберите ветку'],
+        ['ko', '커밋을 되돌리기'],
+    ])('knows the words of version control in %s: %s', (_language, sentence) => {
+        expect(sentence).toMatch(INTERFACE_VOCABULARY);
+    });
+
+    it.each([
+        ['en', 'Origins'],
+        ['de', 'Zweig'],
+        ['ru', 'гитара'],
+        ['zh', '提交表单'],
+        ['ja', 'プルダウン'],
+    ])('leaves an ordinary word of %s alone: %s', (_language, sentence) => {
+        expect(sentence).not.toMatch(INTERFACE_VOCABULARY);
+    });
+
     it('never shows an absolute path of the machine', () => {
         expect(offenders(ABSOLUTE_PATH)).toEqual([]);
     });
