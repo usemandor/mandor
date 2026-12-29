@@ -233,6 +233,7 @@
     "appearance-editorThemeDark-dark-plus": "Predeterminado",
     "appearance-editorThemeLight-light-plus": "Predeterminado",
     "editorTheme": "Editor de código",
+    "editorThemeHelp": "Colores de las letras en los editores y en el código de los documentos.",
     "editorThemeNone": "Ningún tema coincide",
     "editorThemeSearch": "Buscar temas",
     "editorThemeSampleComment": "Pedido de la tienda",

@@ -233,6 +233,7 @@
     "appearance-editorThemeDark-dark-plus": "Default",
     "appearance-editorThemeLight-light-plus": "Default",
     "editorTheme": "Code editor",
+    "editorThemeHelp": "Colours of the letters in the editors and in the code of documents.",
     "editorThemeNone": "No theme matches",
     "editorThemeSearch": "Search themes",
     "editorThemeSampleComment": "Store order",

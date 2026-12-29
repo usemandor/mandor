@@ -36,7 +36,7 @@ const DARK_NAMES = {
 export const EDITOR_THEME_PREFERENCES = [
     {
         defaultValue: 'light-plus',
-        helpKey: 'preferences:themesIntro',
+        helpKey: 'preferences:editorThemeHelp',
         key: 'appearance.editorThemeLight',
         labelKey: 'preferences:editorTheme',
         optionNames: LIGHT_NAMES,
@@ -47,7 +47,7 @@ export const EDITOR_THEME_PREFERENCES = [
     },
     {
         defaultValue: 'dark-plus',
-        helpKey: 'preferences:themesIntro',
+        helpKey: 'preferences:editorThemeHelp',
         key: 'appearance.editorThemeDark',
         labelKey: 'preferences:editorTheme',
         optionNames: DARK_NAMES,
