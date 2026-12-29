@@ -14,8 +14,8 @@ const { shots } = workflow.jobs;
 const script = shots.steps.map((step) => step.run ?? '').join('\n');
 
 describe('the shots workflow', () => {
-    it('runs when a release calls it or from its button, one at a time', () => {
-        expect(Object.keys(workflow.on).sort()).toEqual(['workflow_call', 'workflow_dispatch']);
+    it('runs only when it is dispatched, one at a time', () => {
+        expect(Object.keys(workflow.on)).toEqual(['workflow_dispatch']);
         expect(workflow.concurrency).toEqual({ group: 'shots', 'cancel-in-progress': false });
     });
 

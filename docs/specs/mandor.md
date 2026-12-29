@@ -1291,6 +1291,14 @@ Una release sale del botón del workflow `release` (o `gh workflow run release -
 5. **publish**: espera la aprobación en el environment `release` (solo `main`). Publicar crea el
    tag `<realtime|request>-v<x.y.z>[-beta.<n>]` sobre el commit y apunta el feed a esa release.
    Rechazarla deja el borrador; la próxima corrida lo reemplaza.
+6. **shots**: ya publicada, arranca `shots.yml` como corrida propia (`workflow_dispatch`): la
+   publicación no la espera ni falla con ella.
+
+**Capturas de la web.** `npm run shots` dibuja cada escena de `tools/site/shots` en la imagen de la
+CI local y solo escribe la imagen que cambió. `shots.yml` lo corre sobre `main`, también a mano con
+las escenas que se nombren; si algo cambió, lo deja en la rama `chore/site-shots`, con un PR que
+enseña antes, después y las páginas que usan cada imagen. Nunca fusiona. Mientras el repo no deje
+a un workflow abrir PR, el resumen de la corrida trae el enlace para abrirlo.
 
 **La CLI** (`app=cli`) planea igual, con los commits de `apps/cli` y de los paquetes que
 empaqueta, y en vez de instaladores:

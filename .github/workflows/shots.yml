@@ -4,9 +4,9 @@ name: shots
 # a branch with a pull request that shows before, after and the pages that use each picture. It
 # never merges.
 #
-# - `workflow_call` is for `release.yml` to call once it has published, so the pictures follow what
-#   was shipped. A call and not a `release` event: the release is published with the token of its
-#   run, which starts nothing.
+# - `release.yml` starts it once it has published an app, so the pictures follow what was shipped.
+#   It is a dispatch and not a `release` event: the release is published with the token of its run,
+#   which starts no run by that event.
 # - Its button draws every scene, or the ones named.
 #
 # There is one branch and so one pull request: a run finds it open, adds to it and rewrites its
@@ -14,7 +14,6 @@ name: shots
 # open it in its summary; opened by a person, it also starts the checks, which a pull request opened
 # with the token of a run does not.
 on:
-    workflow_call:
     workflow_dispatch:
         inputs:
             scenes:
