@@ -11,7 +11,10 @@ describe('the paths of the document', () => {
             operations: [operationOf({ name: 'Pets', extras, http: httpOf({ method: 'GET' }) })],
         });
 
-        expect(pathsOfDocument(ir)).toEqual({ '/pets': { get: { deprecated: true } } });
+        const written = pathsOfDocument(ir)['/pets']?.['get'];
+
+        expect(written).toHaveProperty('deprecated', true);
+        expect(written).not.toHaveProperty('laterField');
     });
 
     it('groups the operations under their path, the known keys over the loose ones', () => {

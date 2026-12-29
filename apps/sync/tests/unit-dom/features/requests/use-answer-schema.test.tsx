@@ -40,16 +40,16 @@ const REQUEST: SendableOf<'request'> = {
     settings: { followRedirects: true, maxRedirects: 5, timeoutMs: 30000, validateTls: true },
     url: '',
 };
-/** A recursive reference to itself is not seen before the checker runs out of stack. */
+/**
+ * A recursive reference to itself is not seen before the checker runs out of stack, and each level
+ * under it is stack the checker spends without a slow turn of the loop.
+ */
 const UNAPPLIABLE: SendableOf<'request'> = {
     ...REQUEST,
     examples: [
         {
             ...LIST,
-            schema: JSON.stringify({
-                $schema: 'https://json-schema.org/draft/2019-09/schema',
-                $recursiveRef: '#',
-            }),
+            schema: `{"$schema":"https://json-schema.org/draft/2019-09/schema","allOf":[${'{"allOf":['.repeat(20)}{"$recursiveRef":"#"}${']}'.repeat(20)}]}`,
         },
     ],
 };

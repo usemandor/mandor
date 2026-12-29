@@ -208,12 +208,12 @@ describe('an answer that cannot be checked', () => {
         },
     );
 
-    /** A recursive reference to itself is not seen before the checker runs into it. */
+    /**
+     * A recursive reference to itself is not seen before the checker runs into it, and each level
+     * under it is stack the checker spends without a slow turn of the loop.
+     */
     it('says so for a schema the checker runs out of stack on', async () => {
-        const schema = JSON.stringify({
-            $schema: 'https://json-schema.org/draft/2019-09/schema',
-            $recursiveRef: '#',
-        });
+        const schema = `{"$schema":"https://json-schema.org/draft/2019-09/schema","allOf":[${'{"allOf":['.repeat(20)}{"$recursiveRef":"#"}${']}'.repeat(20)}]}`;
         const contract = await responseContract(item([example({ schema })]), answered('{}'));
 
         expect(contract).toMatchObject({

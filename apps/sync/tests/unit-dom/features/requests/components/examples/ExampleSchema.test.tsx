@@ -14,11 +14,11 @@ afterEach(cleanup);
 
 const SCHEMA = '{"type": "object", "properties": {"id": {"type": "string"}}}';
 
-/** A recursive reference to itself is not seen before the checker runs out of stack. */
-const NEVER_ENDS = JSON.stringify({
-    $schema: 'https://json-schema.org/draft/2019-09/schema',
-    $recursiveRef: '#',
-});
+/**
+ * A recursive reference to itself is not seen before the checker runs out of stack, and each level
+ * under it is stack the checker spends without a slow turn of the loop.
+ */
+const NEVER_ENDS = `{"$schema":"https://json-schema.org/draft/2019-09/schema","allOf":[${'{"allOf":['.repeat(20)}{"$recursiveRef":"#"}${']}'.repeat(20)}]}`;
 
 /** The answer `{"id": 2}` came with a 401 and was set against the schema given. */
 function answeredAgainst(schema: string) {

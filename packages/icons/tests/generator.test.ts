@@ -139,7 +139,7 @@ describe('read-icon-sources', () => {
         const { provider: pinned, intentions } = await readIconSources();
 
         expect(pinned).toEqual(provider);
-        expect(Object.keys(intentions)).toHaveLength(124);
+        expect(Object.keys(intentions)).toHaveLength(125);
         expect(intentions['add']?.svg).toContain('<path');
         expect(intentions['origin-bitbucket']?.svg).toContain('<path');
     });

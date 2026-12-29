@@ -7,11 +7,11 @@ import { newWasmModule, type WasmModule } from '../../src/engine/wasm-module.js'
 
 const SCHEMA = '{"type":"object","required":["id"],"properties":{"id":{"type":"number"}}}';
 
-/** A recursive reference to itself is not seen before the checker runs out of stack. */
-const NEVER_ENDS = JSON.stringify({
-    $schema: 'https://json-schema.org/draft/2019-09/schema',
-    $recursiveRef: '#',
-});
+/**
+ * A recursive reference to itself is not seen before the checker runs out of stack, and each level
+ * under it is stack the checker spends without a slow turn of the loop.
+ */
+const NEVER_ENDS = `{"$schema":"https://json-schema.org/draft/2019-09/schema","allOf":[${'{"allOf":['.repeat(20)}{"$recursiveRef":"#"}${']}'.repeat(20)}]}`;
 
 // The checker is there before any test runs: a read before it loads is what the double answers.
 vi.mock(import('@mandor/validate'), async (original) => {
