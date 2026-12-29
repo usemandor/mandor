@@ -50,7 +50,7 @@ async function renameFolder(workspaceId: string, path: string, title: string): P
  * that calls it call it by the new one; a name it refuses goes back and the notice keeps what was
  * typed. Scripts are not rewritten: how many still say the old name of a model is told.
  */
-async function renameLeaf(workspaceId: string, node: ComponentLeaf, to: string): Promise<void> {
+async function renameLeaf(workspaceId: string, node: ComponentLeaf, to: string): Promise<boolean> {
     const { flush, rename, resourceOf } = LEAF_KINDS[node.kind];
     const before = resourceOf(originName(), workspaceId, node.name);
     const after = resourceOf(originName(), workspaceId, to);
@@ -77,7 +77,7 @@ async function renameLeaf(workspaceId: string, node: ComponentLeaf, to: string):
     if (!(await written)) {
         takeBackRename(workspaceId, node, to);
 
-        return;
+        return false;
     }
 
     fireAndForget(reloadPins(workspaceId));
@@ -89,6 +89,8 @@ async function renameLeaf(workspaceId: string, node: ComponentLeaf, to: string):
     if (stale > 0) {
         modelsStore.getState().setStale({ workspaceId, name: to, count: stale });
     }
+
+    return true;
 }
 
 /**
@@ -109,8 +111,9 @@ export async function renameResponse(
         return;
     }
 
-    modelsStore.getState().setNotice({ kind: 'renamed', name: to });
-    await renameLeaf(workspaceId, node, to);
+    if (await renameLeaf(workspaceId, node, to)) {
+        modelsStore.getState().setNotice({ kind: 'renamed', name: to });
+    }
 }
 
 /** Renames a line of the tree: a folder by its title, a component by its name. */

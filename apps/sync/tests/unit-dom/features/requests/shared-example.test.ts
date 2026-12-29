@@ -34,6 +34,7 @@ import {
 } from '../../support/shared-example.js';
 
 beforeEach(() => {
+    modelsStore.getState().reset();
     modelsStore
         .getState()
         .setTree([
@@ -131,6 +132,16 @@ describe('the operations of a shared example', () => {
         expect(write).not.toHaveBeenCalled();
         expect(window.mandor.collections.writeItem).not.toHaveBeenCalled();
         expect(modelsStore.getState().notice).toEqual({ kind: 'renamed', name: 'Sin_permiso' });
+    });
+
+    it('does not say it was renamed when disk refuses the name', async () => {
+        disk({ crear: [SHARED] });
+        responses();
+        vi.spyOn(window.mandor.response, 'rename').mockResolvedValue(failure('fs-write', 'no'));
+
+        await renameExample(DENIED, 'Sin permiso');
+
+        expect(modelsStore.getState().notice).toBeNull();
     });
 
     it('gives one that calls a response nobody has a name of its own', async () => {
