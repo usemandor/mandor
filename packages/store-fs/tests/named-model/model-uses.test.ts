@@ -4,7 +4,7 @@ import { parsedDocument } from '../../src/disk/parsed-document.js';
 import { modelUses } from '../../src/named-model/model-uses.js';
 import { schemaTextsOf } from '../../src/named-model/schema-texts.js';
 import { modelsWorkspace } from './models-workspace.js';
-import { FILES } from './shop-files.js';
+import { FILES, REQUEST } from './shop-files.js';
 
 let workspace: Awaited<ReturnType<typeof modelsWorkspace>>;
 
@@ -17,6 +17,18 @@ afterEach(async () => {
 });
 
 describe('where a model is used', () => {
+    it('says the method of the request that calls it, and of nothing else', async () => {
+        const create = `${REQUEST}method: POST\n`;
+        const own = await modelsWorkspace({ ...FILES, 'collections/shop/create.yaml': create });
+        const uses = await modelUses(own.root, 'w1', 'Order');
+
+        await own.dispose();
+
+        expect(
+            uses.flatMap(({ name, mark }) => (mark === undefined ? [] : [[name, mark]])),
+        ).toEqual([['Create order', 'POST']]);
+    });
+
     it('answers each file that calls it, with the places inside', async () => {
         const uses = await modelUses(workspace.root, 'w1', 'Order');
 

@@ -101,7 +101,7 @@ describe('the operationId of a request', () => {
 
         const { partly, paths } = await exported();
 
-        expect(partly).toContainEqual({ why: 'operationIdRepeated', names: ['Orders/Second'] });
+        expect(partly).toContainEqual({ why: 'operationIdRepeated', names: ['Orders/GET Second'] });
         expect(paths['/first']?.['get']?.operationId).toBe('twice');
         expect(paths['/second']?.['get']?.operationId).toBe('getSecond');
     });

@@ -5,14 +5,7 @@ import { dirname, join } from 'node:path';
 import type { DocNode } from '@mandor/schema';
 import { afterEach, beforeEach } from 'vitest';
 
-import {
-    createDoc,
-    createDocFolder,
-    createWorkspace,
-    docsDir,
-    readDocTree,
-    writeRepoTree,
-} from '../../src/index.js';
+import { createWorkspace, docsDir, readDocTree, writeRepoTree } from '../../src/index.js';
 
 export const WORKSPACE = 'eventos-de-pagos';
 
@@ -62,9 +55,10 @@ export async function tree(): Promise<unknown[]> {
     return outline(await readDocTree(repo.root, WORKSPACE));
 }
 
+/** Written by hand, so that nobody has ordered any of its levels. */
 export async function twoDocsAndAFolder(): Promise<void> {
-    await createDoc(repo.root, WORKSPACE, { name: 'zeta.md', title: 'Zeta' });
-    await createDoc(repo.root, WORKSPACE, { name: 'alfa.md', title: 'Alfa' });
-    await createDocFolder(repo.root, WORKSPACE, '', { id: 'guias', name: 'Guías' });
-    await createDoc(repo.root, WORKSPACE, { name: 'uno.md', title: 'Uno', folder: 'guias' });
+    await write('zeta.md', titled('Zeta'));
+    await write('alfa.md', titled('Alfa'));
+    await write('guias/folder.yaml', 'name: Guías\n');
+    await write('guias/uno.md', titled('Uno'));
 }

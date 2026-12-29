@@ -88,3 +88,24 @@ describe('merging by the kind of file', () => {
         expect(result.conflicts[0]).toMatchObject({ id: '', shape: 'file' });
     });
 });
+
+describe('merging the order of a level two people made something in', () => {
+    it('keeps both newcomers without asking, whether the level had an order or not', () => {
+        const path = 'workspaces/shop/models/models.yaml';
+        const born = {
+            path,
+            base: null,
+            ours: 'order:\n  - Order.model.yaml\n  - Ours.model.yaml\n',
+            theirs: 'order:\n  - Order.model.yaml\n  - Theirs.model.yaml\n',
+        };
+        const grown = { ...born, base: 'order:\n  - Order.model.yaml\n' };
+
+        for (const input of [born, grown]) {
+            const merged = mergeFile(input);
+
+            expect(merged.conflicts).toEqual([]);
+            expect(merged.text).toContain('Ours.model.yaml');
+            expect(merged.text).toContain('Theirs.model.yaml');
+        }
+    });
+});

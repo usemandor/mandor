@@ -56,7 +56,9 @@ describe('exporting a document from an agent', () => {
         expect(answer.written).toEqual([path]);
         expect(answer.bytes).toBe(Buffer.byteLength(text));
         expect(answer.operations).toBe(3);
-        expect(answer.notWritten).toEqual([{ why: 'routeNotWritten', names: ['Orders/Again'] }]);
+        expect(answer.notWritten).toEqual([
+            { why: 'routeNotWritten', names: ['Orders/GET Again'] },
+        ]);
         expect(JSON.parse(text)).toMatchObject({ openapi: '3.1.0' });
         expect(text).not.toContain(SECRET);
     });

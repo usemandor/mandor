@@ -47,7 +47,7 @@ describe('mandor ls', () => {
 
         await expect(runMandor(whole.io)).resolves.toBe(0);
         await expect(runMandor(narrowed.io)).resolves.toBe(0);
-        expect(whole.out.text()).toContain('└─ Models\n      ├─ Line\n      └─ Order\n');
+        expect(whole.out.text()).toContain('└─ Models\n      ├─ Order\n      └─ Line\n');
         expect(narrowed.out.text()).not.toContain('models');
     });
 

@@ -84,6 +84,7 @@ describe('mandor import', () => {
         const kept = await run('import', spec, '--workspace', 'Payments');
 
         expect(kept.out.text()).toContain('no longer in the document: --prune removes it');
+        expect(kept.out.text()).toMatch(/GET List orders +no longer/);
         expect(await listed()).toMatch(/GET +List orders/);
         expect(await listed()).toMatch(/POST +Create order/);
 

@@ -12,7 +12,7 @@ import { type McpSession, startMcpSession } from '../support/mcp-session.js';
 const ADDED = z.object({ app: z.string(), name: z.string(), kind: z.string(), url: z.string() });
 
 const LISTED = z.object({
-    origins: z.array(z.object({ app: z.string(), name: z.string() })),
+    origins: z.array(z.object({ app: z.string(), name: z.string(), folder: z.string() })),
 });
 
 const WORKSPACES = z.object({ workspaces: z.array(z.object({ origin: z.string() })) });
@@ -84,6 +84,8 @@ describe('adding an origin for an agent', () => {
         const listed = await session.json('list_origins', { app: 'request' }, LISTED);
 
         expect(listed.origins.map(({ name }) => name)).toEqual(['Local', 'Team']);
+        // Where `mandor validate` reads each one.
+        expect(listed.origins.map(({ folder }) => folder)).toEqual([local?.root, team?.root]);
     });
 
     it('brings the workspaces of one that holds them', async () => {

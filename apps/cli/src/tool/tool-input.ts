@@ -18,21 +18,30 @@ const READERS: Record<InputSource['kind'], (io: CliIo, value: string) => Promise
     none: () => Promise.resolve('{}'),
 };
 
-function parsed(text: string): unknown {
+/** Windows PowerShell 5.1 takes the quotes of an argument away: an object that lost every one. */
+function quotesHint(text: string, kind: InputSource['kind']): string {
+    const stripped = kind === 'text' && text.trim().startsWith('{') && !text.includes('"');
+
+    return stripped
+        ? ' Windows PowerShell takes the quotes of an argument away: pass it with --input <file>, or "-" and stdin.'
+        : '';
+}
+
+function parsed(text: string, kind: InputSource['kind']): unknown {
     try {
         // What Windows writes may open with a byte order mark, which is no JSON.
         return JSON.parse(text.replace(/^\uFEFF/u, ''));
     } catch (error) {
-        throw new UsageError(
-            `The input is not JSON: ${error instanceof Error ? error.message : String(error)}`,
-        );
+        const reason = error instanceof Error ? error.message : String(error);
+
+        throw new UsageError(`The input is not JSON: ${reason}${quotesHint(text, kind)}`);
     }
 }
 
 /** The fields a tool is handed, from wherever the command says they are. */
 export async function toolInput(io: CliIo, source: InputSource): Promise<Record<string, unknown>> {
     const text = await READERS[source.kind](io, source.value);
-    const fields = FIELDS.safeParse(parsed(text));
+    const fields = FIELDS.safeParse(parsed(text, source.kind));
 
     if (!fields.success) {
         throw new UsageError('The input of a tool is a JSON object: {"field": value}.');

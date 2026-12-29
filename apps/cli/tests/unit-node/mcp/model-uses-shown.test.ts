@@ -77,6 +77,10 @@ describe('the uses of a model called from many places', () => {
 
         const { hash } = await call('get_model', {});
         const answer = await call('update_model', { expectedHash: hash, newName: 'Row' });
+        const named = z.object({ name: z.string() });
+
+        expect(z.array(z.looseObject({})).parse(answer.review)).not.toHaveLength(0);
+        expect(named.parse(answer.review?.[0]).name).toMatch(/^GET R\d+$/);
 
         expect(answer.reviewCount).toBe(CALLERS);
         expect(answer.review).toHaveLength(SHOWN);

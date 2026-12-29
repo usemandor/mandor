@@ -65,6 +65,40 @@ function nodeNamed(lines: LineTree, tree: readonly TreeLine[], path: string, id:
     return only;
 }
 
+/** What tells the address of a doc, a model or a folder of either from one of the collections. */
+const TREE_IN_ADDRESS = /\/_(?:docs|models)(?:\/|$)/;
+
+/** The ids an address reads as, one by each served workspace whose name or id it opens with. */
+function idsWritten(served: readonly FoundWorkspace[], written: string): string[] {
+    const ids = served.flatMap(({ workspace }) =>
+        [workspace.id, workspace.name].flatMap((key) => {
+            const id = `${workspace.id}/${afterName(written, key) ?? ''}`;
+
+            return lineTreeOf(id) === undefined ? [] : [id];
+        }),
+    );
+
+    return [...new Set(ids)];
+}
+
+/**
+ * A line written by its address, `<workspace name>/_models/…`, as its id. An id, and whatever is
+ * of no tree of files, stays as written.
+ */
+export async function lineIdWritten(context: McpContext, written: string): Promise<string> {
+    if (!TREE_IN_ADDRESS.test(written)) {
+        return written;
+    }
+
+    const ids = idsWritten(await servedWorkspaces(context), written);
+
+    if (ids.length > 1) {
+        throw new Error(`"${written}" is in several workspaces: ${ids.join(', ')}. Pass one id.`);
+    }
+
+    return ids[0] ?? written;
+}
+
 /** The line an id names, `<workspace id>/_docs[/…]` or `_models`, among the workspaces served. */
 export async function findLine(context: McpContext, id: string): Promise<LinePlaceFound> {
     const [workspaceId = '', , ...rest] = id.split('/');

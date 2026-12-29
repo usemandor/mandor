@@ -48,20 +48,15 @@ export async function placeInTreeLevel(
 }
 
 /**
- * The same for many at once, at the end and in the order given: the level is read once, however
+ * What was just made goes last, in the order given, and the level keeps that order from then on:
+ * a level nobody had ordered takes what stood in it as it read. The level is read once, however
  * many arrived.
  */
-export async function placeAllInTreeLevel(
+export async function appendToTreeLevel(
     space: TreeSpace,
     folder: string,
     keys: readonly string[],
 ): Promise<void> {
-    const { order } = await readTreeLevel(space, folder);
-
-    if (order.length === 0) {
-        return;
-    }
-
     const arrived = new Set(keys);
     const there = (await keysOf(space, folder)).filter((key) => !arrived.has(key));
 

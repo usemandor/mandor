@@ -11,6 +11,12 @@ it once and call it.
 
 ## Make them
 
+A folder or a model of a folder goes by its id or by its address, `Payments/_models/Errores`, as a
+doc does under `_docs`.
+
+Before you name one, `list_models`: a name already there may hold another shape, as the `Error` of
+two APIs. Read it with `get_model`; a different shape takes a name of its own.
+
 One call for all of them: the types of an API go together and may call each other in any order.
 
 ```json create_models
@@ -99,5 +105,5 @@ As the docs: `list_models` answers them nested in their folders, with the `id` o
 
 ## Check
 
-`mandor validate <origin folder>` names every `$ref` to a model that is not there, with its file and
+`mandor validate <origin folder>` (the `folder` that `list_origins` gives) names every `$ref` to a model that is not there, with its file and
 place; `--strict` makes it fail.

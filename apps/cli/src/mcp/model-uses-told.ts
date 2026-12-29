@@ -1,5 +1,6 @@
 import { type ModelUse, modelUses } from '@mandor/store-fs';
 
+import { markedName } from '../address/marked-name.js';
 import { nodeIdOf } from './node-place.js';
 
 /** How many uses an answer shows unless every one is asked: a model may have thousands. */
@@ -9,7 +10,9 @@ const SHOWN = 20;
 export type ToldUse = { id?: string; model?: string; name?: string; at: string[] };
 
 /** Only a model among what calls one is filed by a name; the rest by a path or an id. */
-function toldUse(workspaceId: string, { entity, name, at }: ModelUse): ToldUse {
+function toldUse(workspaceId: string, { entity, name: written, mark, at }: ModelUse): ToldUse {
+    const name = markedName(written, mark);
+
     if ('name' in entity) {
         return { model: entity.name, at };
     }

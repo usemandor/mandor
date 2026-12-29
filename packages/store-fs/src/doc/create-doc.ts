@@ -7,7 +7,7 @@ import { NameTakenError } from '../collection/name-taken-error.js';
 import { fileExists } from '../disk/file-exists.js';
 import { writeRefusal } from '../disk/write-refusal.js';
 import { docTextWith } from './doc-text-with.js';
-import { placeInLevel } from './doc-order.js';
+import { appendToLevel } from './doc-order.js';
 import { docFile, docFolderDir, docsDir } from './doc-path.js';
 
 /** What the caller chose before the doc existed: its file, its title and the folder it goes in. */
@@ -51,5 +51,5 @@ export async function createDoc(root: string, workspaceId: string, doc: NewDoc):
         throw writeRefusal(error, name);
     }
 
-    await placeInLevel({ root, workspaceId, folder }, name);
+    await appendToLevel({ root, workspaceId, folder }, name);
 }

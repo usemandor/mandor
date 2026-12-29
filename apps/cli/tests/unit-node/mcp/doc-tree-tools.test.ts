@@ -90,7 +90,7 @@ describe('the folders of the docs an agent makes', () => {
         await doc('Intro', { folder: guides });
 
         expect(guides.startsWith(`${TOP}/`)).toBe(true);
-        expect(await tree()).toEqual(['Guides/', 'Guides/Intro', 'Guides/Payments/']);
+        expect(await tree()).toEqual(['Guides/', 'Guides/Payments/', 'Guides/Intro']);
         expect(lastCommit(fixture.root)).toBe('create doc Intro');
         expect(uncommitted()).toBe('');
     });

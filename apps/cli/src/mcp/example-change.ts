@@ -107,9 +107,7 @@ export function newExamples(sent: readonly ExampleSent[], kind: string): Request
     const twice = sent.find((_, index) => keys.indexOf(keys[index] ?? '') !== index);
 
     if (twice !== undefined) {
-        throw new Error(
-            `The request already has an example named "${twice.name}": use another name.`,
-        );
+        throw new Error(`It already has an example named "${twice.name}": use another name.`);
     }
 
     return sent.reduce<RequestExample[]>((examples, example) => {

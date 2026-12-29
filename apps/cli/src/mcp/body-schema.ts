@@ -1,6 +1,7 @@
 import type { RequestBodyType } from '@mandor/schema';
 import { z } from 'zod';
 
+import { toolArguments } from './input-schema.js';
 import { LINE } from './line-schema.js';
 import { outlinedObject } from './outlined.js';
 
@@ -12,10 +13,10 @@ const LOCAL = z.strictObject({ id: z.string() }).optional();
  * what it names is checked here; what each field may hold is checked with the whole request.
  */
 const BODY_BY_TYPE = z.discriminatedUnion('type', [
-    z.strictObject({ type: z.literal('none') }),
-    z.strictObject({ type: z.enum(['json', 'text', 'xml']), content: z.string().optional() }),
-    z.strictObject({ type: z.literal('urlencoded'), fields: z.array(LINE).optional() }),
-    z.strictObject({
+    toolArguments({ type: z.literal('none') }),
+    toolArguments({ type: z.enum(['json', 'text', 'xml']), content: z.string().optional() }),
+    toolArguments({ type: z.literal('urlencoded'), fields: z.array(LINE).optional() }),
+    toolArguments({
         type: z.literal('form'),
         fields: z
             .array(
@@ -27,7 +28,7 @@ const BODY_BY_TYPE = z.discriminatedUnion('type', [
             )
             .optional(),
     }),
-    z.strictObject({ type: z.literal('binary'), file: z.string().optional(), local: LOCAL }),
+    toolArguments({ type: z.literal('binary'), file: z.string().optional(), local: LOCAL }),
 ]) satisfies z.ZodType<{ type: RequestBodyType }>;
 
 /** Every body an agent may send, in one line each. */

@@ -1,5 +1,5 @@
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
-import { findLine, lineIdOf, type LinePlaceFound } from './line-id.js';
+import { findLine, lineIdOf, lineIdWritten, type LinePlaceFound } from './line-id.js';
 import type { McpContext } from './mcp-context.js';
 import { type LineTree, lineTreeOf, type TreeLine } from './tree-lines.js';
 
@@ -12,7 +12,7 @@ export function folderPathOf({ lines, node, id }: LinePlaceFound): string {
     return node?.path ?? '';
 }
 
-/** The folder of this workspace a write lands in: by its id, or the workspace id for the top. */
+/** The folder of this workspace a write lands in: by its id or address, or its top. */
 export async function lineFolderOf(
     context: McpContext,
     lines: LineTree,
@@ -21,17 +21,19 @@ export async function lineFolderOf(
 ): Promise<string> {
     const top = lineIdOf(lines, workspace.id, '');
 
-    if (written === workspace.id) {
+    if (written === workspace.id || written === workspace.name) {
         return '';
     }
 
-    if (lineTreeOf(written) !== lines) {
+    const id = await lineIdWritten(context, written);
+
+    if (lineTreeOf(id) !== lines) {
         throw new Error(
             `A folder of ${lines.leaf}s is where ${lines.leaf}s and their folders go: pass its id, or ${top} for the top.`,
         );
     }
 
-    const place = await findLine(context, written);
+    const place = await findLine(context, id);
 
     if (place.found.workspace.id !== workspace.id) {
         throw new Error(`A ${lines.leaf} moves inside its workspace.`);

@@ -99,6 +99,62 @@ describe('a collection or folder made with everything it says', () => {
     });
 });
 
+describe('the responses every request below may get, given with the group', () => {
+    const UNAUTHORIZED = { name: 'Unauthorized', status: '401', schema: '{"$ref":"Problem"}' };
+    const WRITTEN_AS = { name: 'Unauthorized', status: '401', contentType: 'application/json' };
+    const TOLD = z.looseObject({
+        id: z.string(),
+        hash: z.string(),
+        missingModels: z.array(z.object({ name: z.string(), at: z.string() })).optional(),
+    });
+    const NAMES = [expect.objectContaining({ name: 'Problem' })];
+
+    async function made(tool: string, args: Record<string, unknown>) {
+        return session.json(tool, { ...args, responses: [UNAUTHORIZED] }, TOLD);
+    }
+
+    it('writes them on a collection and a folder, and says what is wrong with them', async () => {
+        const collection = await made('create_collection', { workspace: WORKSPACE, name: 'A' });
+        const folder = await made('create_folder', { parent: collection.id, name: 'B' });
+
+        for (const group of [collection, folder]) {
+            expect((await onDisk(group.id)).responses).toMatchObject([WRITTEN_AS]);
+            expect(group.missingModels).toEqual(NAMES);
+            expect(group.hash).toBe(await hashOf(group.id));
+        }
+    });
+
+    it('replaces them whole on an update, and an empty list takes them away', async () => {
+        const { id, hash } = await made('create_collection', { workspace: WORKSPACE, name: 'A' });
+        const responses = [{ name: 'Gone', status: '410' }];
+        const updated = await session.json(
+            'update_folder',
+            { id, expectedHash: hash, responses },
+            TOLD,
+        );
+
+        expect((await onDisk(id)).responses).toMatchObject(responses);
+
+        await session.json(
+            'update_folder',
+            { id, expectedHash: updated.hash, responses: [] },
+            TOLD,
+        );
+
+        expect((await onDisk(id)).responses).toBeUndefined();
+    });
+
+    it.each([
+        ['one that carries a request', [{ name: 'a', request: {} }], 'has no request'],
+        ['two of one name', [{ name: 'a' }, { name: 'a' }], 'use another name'],
+    ])('leaves nothing written for %s', async (_what, responses, said) => {
+        const args = { workspace: WORKSPACE, name: 'A', responses };
+
+        expect(await session.refusal('create_collection', args)).toContain(said);
+        expect(await collections(WORKSPACE)).toEqual([]);
+    });
+});
+
 async function collections(workspace: string): Promise<string[]> {
     const found = await readdir(join(fixture.root, 'workspaces', workspace, 'collections')).catch(
         () => [],

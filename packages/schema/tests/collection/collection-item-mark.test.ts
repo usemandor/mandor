@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { collectionItemMark, parseCollectionItem } from '../../src/index.js';
+import { collectionItemMark, itemFileMark, parseCollectionItem } from '../../src/index.js';
 
 describe('the mark an item wears in the tree', () => {
     it('is the method of a request', () => {
@@ -29,5 +29,13 @@ describe('the mark an item wears in the tree', () => {
 
         expect(collectionItemMark(lower)).toBeUndefined();
         expect(collectionItemMark(missing)).toBeUndefined();
+    });
+});
+
+describe('the mark of a file read as it is', () => {
+    it('is the one of the item it holds, and nothing for a file that is no item', () => {
+        expect(itemFileMark({ kind: 'request', name: 'Login', method: 'POST' })).toBe('POST');
+        expect(itemFileMark({ name: 'Orders', headers: [] })).toBeUndefined();
+        expect(itemFileMark(null)).toBeUndefined();
     });
 });

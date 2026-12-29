@@ -1,9 +1,15 @@
 import type { CollectionNode, Workspace } from '@mandor/schema';
 
 import { UsageError } from '../cli/usage-error.js';
+import { markedName } from './marked-name.js';
 
 /** One place an address reaches in a tree: a node by its path, or the whole workspace (null). */
-export type Placed = { path: string | null; nodes: CollectionNode[] };
+export type Placed = {
+    path: string | null;
+    nodes: CollectionNode[];
+    /** The address by names that says this very node, a request after its method. */
+    written?: string | undefined;
+};
 
 /** What the person wrote, and how it picks workspaces and the places of their trees. */
 export type Address = {
@@ -36,20 +42,57 @@ export function afterName(text: string, name: string): string | null {
     return text.startsWith(`${name}/`) && rest !== '' ? rest : null;
 }
 
-/** The nodes the rest of an address reaches, a name each level: two siblings may share a name. */
-function nodesNamed(nodes: readonly CollectionNode[], text: string): CollectionNode[] {
-    return nodes.flatMap((node) => {
-        const rest = afterName(text, node.name);
+/** A node an address reaches, and the names that lead to it. */
+type Named = { node: CollectionNode; trail: string[] };
 
-        if (rest === null) {
-            return [];
-        }
-
-        return rest === '' ? [node] : nodesNamed(childrenOf(node), rest);
-    });
+function markOf(node: CollectionNode): string | undefined {
+    return 'mark' in node ? node.mark : undefined;
 }
 
-function placesNamed(nodes: readonly CollectionNode[], rest: string | null): Placed[] {
+/** `afterName` for a request written after its method: `GET /a/:id`. */
+function afterMarked(text: string, node: CollectionNode): string | null {
+    const mark = markOf(node);
+
+    if (mark === undefined || !text.startsWith(`${mark} `)) {
+        return null;
+    }
+
+    return afterName(text.slice(mark.length).trimStart(), node.name);
+}
+
+/** The nodes reached through this one, when `rest` is what is left after its name. */
+function through(node: CollectionNode, rest: string | null): Named[] {
+    if (rest === null) {
+        return [];
+    }
+
+    if (rest === '') {
+        return [{ node, trail: [markedName(node.name, markOf(node))] }];
+    }
+
+    return nodesNamed(childrenOf(node), rest).map((found) => ({
+        node: found.node,
+        trail: [node.name, ...found.trail],
+    }));
+}
+
+/**
+ * The nodes the rest of an address reaches, a name each level: two siblings may share a name. A
+ * name that really opens with a method wins over the method of another.
+ */
+function nodesNamed(nodes: readonly CollectionNode[], text: string): Named[] {
+    const literal = nodes.flatMap((node) => through(node, afterName(text, node.name)));
+
+    return literal.length > 0
+        ? literal
+        : nodes.flatMap((node) => through(node, afterMarked(text, node)));
+}
+
+function placesNamed(
+    nodes: readonly CollectionNode[],
+    workspace: Workspace,
+    rest: string | null,
+): Placed[] {
     if (rest === null) {
         return [];
     }
@@ -58,7 +101,11 @@ function placesNamed(nodes: readonly CollectionNode[], rest: string | null): Pla
         return whole(nodes);
     }
 
-    return nodesNamed(nodes, rest).map((node) => ({ path: node.path, nodes: [node] }));
+    return nodesNamed(nodes, rest).map(({ node, trail }) => ({
+        path: node.path,
+        nodes: [node],
+        written: [workspace.name, ...trail].join('/'),
+    }));
 }
 
 function nodesWithPath(nodes: readonly CollectionNode[], path: string): CollectionNode[] {
@@ -84,7 +131,7 @@ export function nameAddress(text: string): Address {
     return {
         text,
         holds: (candidate) => afterName(text, candidate.name) !== null,
-        place: (nodes, workspace) => placesNamed(nodes, afterName(text, workspace.name)),
+        place: (nodes, workspace) => placesNamed(nodes, workspace, afterName(text, workspace.name)),
     };
 }
 

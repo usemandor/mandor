@@ -108,6 +108,16 @@ describe('what a tool is handed and cannot take', () => {
         expect(run.out).toBe('');
     });
 
+    it('says where to put a JSON that lost its quotes on the way, as Windows PowerShell does', async () => {
+        const stripped = await runTool(fixture.appData, ['create_collection', '{name:Carts}']);
+        const broken = await runTool(fixture.appData, ['create_collection', '{"name" 1}']);
+
+        expect(stripped.code).toBe(EXIT_CODE.usage);
+        expect(stripped.err).toContain('PowerShell');
+        expect(stripped.err).toContain('--input <file>');
+        expect(broken.err).not.toContain('PowerShell');
+    });
+
     it('names the field a JSON does not meet, and exits 2', async () => {
         const run = await runTool(fixture.appData, [
             'create_collection',

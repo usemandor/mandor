@@ -86,11 +86,24 @@ function source(fields: Partial<ReportSource> = {}): ReportSource {
         held: new Map(),
         converted: false,
         commit: { committed: true },
+        marks: new Map(),
         ...fields,
     };
 }
 
 describe('the account of an import', () => {
+    it('names a request with its method, the one it brings or the one it had', () => {
+        const fields = { kind: 'request', name: 'Create', method: 'POST' };
+        const brought = entry('add', 'Create', {
+            resource: { ...withSecret('Create', 'token', ''), fields },
+        });
+        const plan: ImportPlan = { ...PLAN, entries: [brought, GONE] };
+        const marks = new Map([['shop/gone', 'DELETE']]);
+        const report = importReport(source({ plan, marks, applied: null }));
+
+        expect(report.entries.map(({ name }) => name)).toEqual(['POST Create', 'DELETE gone']);
+    });
+
     it('tells of each entry what became of it, and why one stayed out', () => {
         const report = importReport(source());
 

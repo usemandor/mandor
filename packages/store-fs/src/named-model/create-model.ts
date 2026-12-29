@@ -8,7 +8,7 @@ import { documentOf } from '../disk/document-of.js';
 import { documentTextWith } from '../disk/document-text.js';
 import { writeRefusal } from '../disk/write-refusal.js';
 import { treeFileNames } from '../tree/tree-entries.js';
-import { placeAllInTreeLevel, placeInTreeLevel } from '../tree/tree-order.js';
+import { appendToTreeLevel } from '../tree/tree-order.js';
 import { treeDir, treeFileAt } from '../tree/tree-path.js';
 import type { TreeSpace } from '../tree/tree-space.js';
 import { deleteModel } from './delete-model.js';
@@ -72,23 +72,36 @@ async function placeInLevels(space: TreeSpace, models: readonly NewModel[]): Pro
     for (const [folder, held] of Map.groupBy(models, ({ folder = '' }) => folder)) {
         const keys = held.map(({ name }) => modelFileName(name));
 
-        await placeAllInTreeLevel(space, folder, keys);
+        await appendToTreeLevel(space, folder, keys);
     }
 }
 
-/** Makes one model under a name nobody has. */
+/**
+ * Writes one model under a name nobody has and leaves the order of its folder as it is: an import
+ * orders each level once, when all it brings is there.
+ */
+export async function addModelFile(
+    root: string,
+    workspaceId: string,
+    model: NewModel,
+): Promise<void> {
+    const space = modelsSpace(root, workspaceId);
+
+    await assertNamesFree(space, [model]);
+    await mkdir(treeDir(space), { recursive: true });
+    await writeNewModel(space, model);
+}
+
+/** Makes one model under a name nobody has, last in its folder. */
 export async function createModel(
     root: string,
     workspaceId: string,
     model: NewModel,
 ): Promise<void> {
     const { name, folder = '' } = model;
-    const space = modelsSpace(root, workspaceId);
 
-    await assertNamesFree(space, [model]);
-    await mkdir(treeDir(space), { recursive: true });
-    await writeNewModel(space, model);
-    await placeInTreeLevel(space, folder, modelFileName(name));
+    await addModelFile(root, workspaceId, model);
+    await appendToTreeLevel(modelsSpace(root, workspaceId), folder, [modelFileName(name)]);
 }
 
 /** Makes many models, all or none. The names there are read once for the whole batch. */
