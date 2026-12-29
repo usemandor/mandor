@@ -3,7 +3,7 @@ import { nameInText } from '@mandor/store-fs';
 import { runText } from '../git/run.js';
 import { blobText } from '../repo/blob-text.js';
 import { pathParts } from '../repo/path-parts.js';
-import { subjectKindOf } from './subject-kind.js';
+import { NAMED_BY_FILE, subjectKindOf } from './subject-kind.js';
 
 /** A text of the history, and the file it was, which says where its name is. */
 export type NamedFile = { path: string; blob: string };
@@ -80,11 +80,11 @@ async function docNames(root: string, files: readonly NamedFile[]): Promise<[str
 }
 
 /**
- * What the name of a file is kept under: its blob, or its path for a model, whose name is the
- * one of its file and not of its text, which two models may share.
+ * What the name of a file is kept under: its blob, or its path for a model or a response, whose
+ * name is the one of its file and not of its text, which two of them may share.
  */
 export function nameKey(path: string, blob: string): string {
-    if (subjectKindOf(path) === 'model') {
+    if (NAMED_BY_FILE.has(subjectKindOf(path))) {
         return path;
     }
 
@@ -96,9 +96,9 @@ export async function blobNames(
     root: string,
     files: readonly NamedFile[],
 ): Promise<Map<string, string>> {
-    const models = files.filter((file) => subjectKindOf(file.path) === 'model');
+    const byFile = files.filter((file) => NAMED_BY_FILE.has(subjectKindOf(file.path)));
     const yaml = files.filter(
-        (file) => file.path.endsWith('.yaml') && subjectKindOf(file.path) !== 'model',
+        (file) => file.path.endsWith('.yaml') && !NAMED_BY_FILE.has(subjectKindOf(file.path)),
     );
     const docs = files.filter((file) => file.path.endsWith('.md'));
     const names = await yamlNames(root, yaml);
@@ -107,7 +107,7 @@ export async function blobNames(
         names.set(blob, name);
     }
 
-    for (const { path } of models) {
+    for (const { path } of byFile) {
         names.set(path, nameInText(path, ''));
     }
 

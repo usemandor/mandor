@@ -6,7 +6,14 @@ import {
     repoFile,
 } from '@mandor/store-fs';
 
-import { CONTAINER_KINDS, fileNameOf, folderOf, subjectKindOf } from '../history/subject-kind.js';
+import {
+    CONTAINER_KINDS,
+    fileNameOf,
+    folderOf,
+    NAMED_BY_FILE,
+    type SubjectKind,
+    subjectKindOf,
+} from '../history/subject-kind.js';
 
 /** The list that keeps the order of a thing, and the key the thing has in it. */
 export type Holder = { file: string; list: 'workspaces' | 'order'; key: string };
@@ -27,9 +34,9 @@ function levelFileOf(segments: readonly string[]): string | null {
     return file === undefined ? null : [...segments, file].join('/');
 }
 
-/** An item is listed by its id; a doc and a model by the name of their file. */
-function keyOf(kind: string | undefined, last: string): string {
-    if (kind === 'model') {
+/** An item is listed by its id; a doc, a model and a response by the name of their file. */
+function keyOf(kind: SubjectKind, last: string): string {
+    if (NAMED_BY_FILE.has(kind)) {
         return last;
     }
 

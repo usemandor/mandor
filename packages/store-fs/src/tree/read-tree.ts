@@ -59,8 +59,8 @@ function claimsOf<Leaf extends TreeLeaf>(
     claims = new Map<string, string>(),
 ): ReadonlyMap<string, string> {
     for (const node of nodes) {
-        if (!isFolderNode(node) && !claims.has(space.kind.claimed(node.name))) {
-            claims.set(space.kind.claimed(node.name), node.path);
+        if (!isFolderNode(node) && !claims.has(space.kind.claimed(node))) {
+            claims.set(space.kind.claimed(node), node.path);
         }
     }
 
@@ -84,7 +84,7 @@ function marked<Leaf extends TreeLeaf>(
             return { ...node, children: marked(space, node.children, claims) };
         }
 
-        const claim = claims.get(space.kind.claimed(node.name));
+        const claim = claims.get(space.kind.claimed(node));
 
         return claim === node.path ? node : { ...node, duplicate: true };
     });

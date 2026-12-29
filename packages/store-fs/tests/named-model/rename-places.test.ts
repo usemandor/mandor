@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { modelRenamePlaces } from '../../src/named-model/rename-places.js';
-import { renameModel } from '../../src/named-model/rename-model.js';
+import { componentRenamePlaces } from '../../src/named-model/rename-places.js';
+import { renameComponent } from '../../src/named-model/rename-component.js';
 import { readPins, writePins } from '../../src/pins/pins-file.js';
 import { modelsWorkspace } from './models-workspace.js';
 import { FILES } from './shop-files.js';
@@ -18,7 +18,12 @@ afterEach(async () => {
 
 describe('what a rename of a model touches', () => {
     it('is told before it happens: its two files, their order and every caller', async () => {
-        const places = await modelRenamePlaces(workspace.root, 'w1', 'Order', 'Purchase');
+        const places = await componentRenamePlaces(
+            workspace.root,
+            'w1',
+            { kind: 'model', name: 'Order' },
+            'Purchase',
+        );
 
         expect(places.toSorted()).toEqual(
             [
@@ -42,7 +47,7 @@ describe('what a rename of a model touches', () => {
             docs: [],
             models: ['Cart.model.yaml', 'Order.model.yaml'],
         });
-        await renameModel(root, 'w1', 'Order', 'Purchase');
+        await renameComponent(root, 'w1', { kind: 'model', name: 'Order' }, 'Purchase');
 
         expect(await readPins(root, 'w1')).toEqual({
             collections: [],
@@ -52,7 +57,7 @@ describe('what a rename of a model touches', () => {
     });
 
     it('writes no pins for someone who pinned nothing', async () => {
-        await renameModel(workspace.root, 'w1', 'Order', 'Purchase');
+        await renameComponent(workspace.root, 'w1', { kind: 'model', name: 'Order' }, 'Purchase');
 
         expect(await readPins(workspace.root, 'w1')).toBeUndefined();
     });

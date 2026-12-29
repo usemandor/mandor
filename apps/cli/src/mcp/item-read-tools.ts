@@ -1,6 +1,6 @@
 import { modelsCalledBy } from '@mandor/runner';
 import { collectionItemFields, effectiveItemKind, parseCollectionItem } from '@mandor/schema';
-import { fileExists, isFolder, itemFile, readHashed } from '@mandor/store-fs';
+import { fileExists, isFolder, itemFile, readHashed, withResponsesOnDisk } from '@mandor/store-fs';
 import type { CallToolResult, McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
@@ -139,7 +139,7 @@ async function item(context: McpContext, input: GetInput): Promise<CallToolResul
         throw new Error(`No item has the id "${id}". list_items gives the ids there are.`);
     }
 
-    const { value, hash } = await readHashed(file, parseCollectionItem);
+    const { value: written, hash } = await readHashed(file, parseCollectionItem);
 
     if (input.as !== undefined) {
         return jsonResult({ id: nodeId, hash, ...(await asCurl(place, input)) });
@@ -149,6 +149,8 @@ async function item(context: McpContext, input: GetInput): Promise<CallToolResul
         throw new Error('"environment" goes with "as".');
     }
 
+    // The shared responses it calls are told with what they answer, as the app shows them.
+    const value = await withResponsesOnDisk(found.repo.root, found.workspace.id, written);
     const valid = itemFieldNames(effectiveItemKind(value.kind, value.body));
     const held = collectionItemFields(value);
 

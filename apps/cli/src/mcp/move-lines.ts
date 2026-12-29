@@ -52,7 +52,12 @@ async function movingAll(context: McpContext, ids: readonly string[]) {
     return { first, moving, source: docPlace(moving[0]?.from ?? '').parent };
 }
 
-const MOVE_KINDS = { doc: 'move-doc', model: 'move-model', folder: 'move-folder' } as const;
+const MOVE_KINDS = {
+    doc: 'move-doc',
+    model: 'move-model',
+    response: 'move-response',
+    folder: 'move-folder',
+} as const;
 
 /** How the history tells it: a change of order alone is one of the folder that holds it. */
 function changeOf(stays: boolean, into: string, moved: readonly MovedLine[]): RepoChange {

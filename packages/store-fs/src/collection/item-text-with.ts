@@ -4,6 +4,7 @@ import {
     droppedKeysOf,
     keysLeftByRetype,
     parseCollectionItem,
+    withResponseRefs,
 } from '@mandor/schema';
 
 import { documentOf } from '../disk/document-of.js';
@@ -22,7 +23,9 @@ import { parsedDocument } from '../disk/parsed-document.js';
  * other key stays where it was.
  */
 export function itemTextWith(text: string | null, item: CollectionItem): string {
-    const fields = collectionItemFields(parseCollectionItem(collectionItemFields(item)));
+    const read = parseCollectionItem(collectionItemFields(item));
+    // An item read with its shared responses answered keeps only their names.
+    const fields = collectionItemFields(withResponseRefs(read));
 
     if (text === null) {
         return documentTextWith(documentOf(fields), {});

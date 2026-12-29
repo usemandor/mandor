@@ -14,6 +14,7 @@ const KINDS: Record<Kind, readonly [string, string]> = {
     docFolder: ['docs folder', 'docs folders'],
     model: ['model', 'models'],
     modelFolder: ['model folder', 'model folders'],
+    response: ['response', 'responses'],
     globals: ['globals', 'globals'],
     schema: ['GraphQL schema', 'GraphQL schemas'],
     order: ['order', 'orders'],

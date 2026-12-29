@@ -9,7 +9,7 @@ import {
     createModelFolder,
     moveModelNode,
     readModelSchemas,
-    renameModel,
+    renameComponent,
     writeModel,
 } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -278,8 +278,8 @@ describe.each(INTO)('importing an $format document again', ({ document, repo, id
 
     // What calls a model is rewritten with its new name, which is no edit of the person's there.
     async function renamed(): Promise<void> {
-        await renameModel(repo(), id, 'Order', 'Pedido');
-        await renameModel(repo(), id, 'OrderPage', 'Pagina');
+        await renameComponent(repo(), id, { kind: 'model', name: 'Order' }, 'Pedido');
+        await renameComponent(repo(), id, { kind: 'model', name: 'OrderPage' }, 'Pagina');
     }
 
     it('keeps as imported what called a model the person renamed', async () => {

@@ -19,14 +19,16 @@ import {
 export type TreeLine = { path: string; title: string } & (
     | { kind: 'folder'; children: TreeLine[] }
     | {
-          kind: 'doc' | 'model';
+          kind: 'doc' | 'model' | 'response';
           name: string;
           description?: string | undefined;
           duplicate?: true | undefined;
+          /** The status a shared response answers with. */
+          status?: string | undefined;
       }
 );
 
-export type LeafLine = TreeLine & { kind: 'doc' | 'model' };
+export type LeafLine = Extract<TreeLine, { name: string }>;
 
 /**
  * What the tools need of a tree of files with folders. The docs and the models are two of the
@@ -35,7 +37,8 @@ export type LeafLine = TreeLine & { kind: 'doc' | 'model' };
 export type LineTree = {
     /** What an id of the tree carries after its workspace; `_` is in no id of a collection. */
     marker: '_docs' | '_models';
-    leaf: LeafLine['kind'];
+    /** What the listing calls what the tree holds. */
+    leaf: 'doc' | 'model';
     listTool: 'list_docs' | 'list_models';
     deleteTool: 'delete_doc' | 'delete_model';
     /** What a listing says of a leaf besides its id and hash. */
@@ -80,8 +83,10 @@ export const MODEL_LINES: LineTree = {
     leaf: 'model',
     listTool: 'list_models',
     deleteTool: 'delete_model',
-    told: ({ name, description }) => ({
+    // A shared response is filed with the models: the status it answers with tells it apart.
+    told: ({ name, description, status }) => ({
         name,
+        ...(status === undefined ? {} : { response: status }),
         ...(description === undefined ? {} : { description }),
     }),
     read: readModelTree,

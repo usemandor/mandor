@@ -11,7 +11,7 @@ import { holderOf } from '../collection/collection-level.js';
 import { removeCollectionNode } from '../collection/remove-collection-node.js';
 import { writeItem } from '../collection/write-item.js';
 import { deleteConnection } from '../connection/delete-connection.js';
-import { deleteModel } from '../named-model/delete-model.js';
+import { deleteComponent } from '../named-model/delete-component.js';
 import { RootItemError } from '../collection/root-item-error.js';
 import { deleteSavedGraphqlSchema } from '../saved-graphql-schema/delete-saved-graphql-schema.js';
 import { writeImportedWorkspace } from '../workspace/write-imported-workspace.js';
@@ -153,6 +153,6 @@ const REMOVERS: Record<
     globals: neverRemoved,
     'graphql-schema': deleteSavedGraphqlSchema,
     item: removeCollectionNode,
-    model: deleteModel,
+    model: (root, ws, name) => deleteComponent(root, ws, { kind: 'model', name }),
     workspace: emptyImportedWorkspace,
 };

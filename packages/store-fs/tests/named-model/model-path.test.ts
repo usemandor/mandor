@@ -3,11 +3,11 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
-    folderOfModel,
-    modelFile,
+    folderOfComponent,
+    componentFile,
     modelLevelFile,
     modelPlaces,
-    modelRepoPath,
+    componentRepoPath,
 } from '../../src/named-model/model-path.js';
 import { readModelAt } from '../../src/named-model/read-model.js';
 import { modelTextWith } from '../../src/named-model/write-model.js';
@@ -24,15 +24,15 @@ describe('where the files of the models are', () => {
         workspace = await modelsWorkspace({ 'models/sales/Order.model.yaml': 'schema: ""\n' });
         const { root } = workspace;
 
-        expect(folderOfModel(root, 'w1', 'Order')).toBe('sales');
-        expect(modelRepoPath(root, 'w1', 'Order')).toBe(
+        expect(folderOfComponent(root, 'w1', { kind: 'model', name: 'Order' })).toBe('sales');
+        expect(componentRepoPath(root, 'w1', { kind: 'model', name: 'Order' })).toBe(
             'workspaces/w1/models/sales/Order.model.yaml',
         );
         expect(modelLevelFile(root, 'w1', '')).toBe(
             join(root, 'workspaces', 'w1', 'models', 'models.yaml'),
         );
         expect(modelPlaces(root, 'w1', 'sales')).toEqual(['workspaces/w1/models/sales']);
-        expect(modelFile(root, 'w1', 'Order')).toBe(
+        expect(componentFile(root, 'w1', { kind: 'model', name: 'Order' })).toBe(
             join(root, 'workspaces', 'w1', 'models', 'sales', 'Order.model.yaml'),
         );
         await expect(readModelAt(root, 'w1', 'sales/Order.model.yaml')).resolves.toBe(

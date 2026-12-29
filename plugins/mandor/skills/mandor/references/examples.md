@@ -63,36 +63,6 @@ it a request with its own test and example:
 { "id": "<id of Get unknown order>" }
 ```
 
-## Written once for many requests
-
-A `401` or a `500` every request under a collection answers the same way is written on the
-collection or folder, not in each request. `save_example` and `delete_example` take its id, with
-the hash of `get_folder`. There it has no `request`.
-`create_collection`, `create_folder` and `update_folder` also take the whole list as
-`responses`.
-
-```json get_folder
-{ "id": "<id of Orders>" }
-```
-
-```json save_example
-{
-    "id": "<id of Orders>",
-    "expectedHash": "<hash of Orders>",
-    "name": "Unauthorized",
-    "status": "401",
-    "body": "{ \"error\": \"token\" }",
-    "schema": "{\"type\":\"object\",\"required\":[\"error\"]}"
-}
-```
-
-- A request takes it by status code. Its own example of that code wins; so does a closer folder.
-- `4XX` and `default` are codes too. The most exact one judges an answer.
-- `get_item` lists what a request takes in `inherited`, and `get_folder` of `fromId` reads one.
-- A request that does not answer one: `update_request` with `notInheritedResponses: ["401"]`.
-  `[]` takes them all again.
-- `contract` says `from` when the example that judged was one of these.
-
 ## Schema that catches things
 
 - `required` with every field the API always sends.

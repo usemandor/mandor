@@ -10,7 +10,7 @@ import {
     createModel,
     createWorkspace,
     deleteDocFolder,
-    deleteModel,
+    deleteComponent,
     moveDocNode,
     pinsFile,
     removeCollectionNode,
@@ -108,7 +108,7 @@ describe('the pins handlers', () => {
 
         await expect(pinned()).resolves.toEqual({ ...NONE, models: ['Order.model.yaml'] });
 
-        await deleteModel(root, 'ws', 'Order');
+        await deleteComponent(root, 'ws', { kind: 'model', name: 'Order' });
 
         await expect(pinned()).resolves.toEqual(NONE);
     });

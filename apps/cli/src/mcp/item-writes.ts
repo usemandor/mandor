@@ -24,7 +24,7 @@ import { asRead } from './as-read.js';
 import { withBlocksLaidOut, withPayloadLaidOut } from './body-layout.js';
 import { newExamples } from './example-change.js';
 import { withSchemasLaidOut } from './schema-layout.js';
-import { withSimilarModels } from './similar-models.js';
+import { withSimilarNames } from './similar-names.js';
 import type { ExampleSent } from './example-inputs.js';
 import type { McpContext } from './mcp-context.js';
 import { assertGroup, findNode, nodeIdOf } from './node-place.js';
@@ -47,7 +47,7 @@ async function toldOf(written: Parameters<typeof writtenNames>[0]) {
 
     const warnings = await writtenWarnings(written.item, written);
 
-    return { ...names, ...(await withSimilarModels(warnings, written)) };
+    return { ...names, ...(await withSimilarNames(warnings, written)) };
 }
 
 /** Where a new item goes and what it is, already checked: nothing is written for a bad one. */

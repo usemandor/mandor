@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { MESSAGE_ITEM_KIND } from '../message/message-item-kind.js';
 import { messageItemSchema } from '../message/message-item-schema.js';
+import { exampleEntrySchema } from '../named-response/shared-entry.js';
 import { SOCKETIO_MESSAGE_ITEM_KIND } from '../message/socketio-message-item-kind.js';
 import { socketIoMessageItemSchema } from '../message/socketio-message-item-schema.js';
 import { OPERATION_ITEM_KIND } from '../operation/operation-item-kind.js';
@@ -20,30 +21,33 @@ import {
 } from '../request/request-item-schema.js';
 
 /**
- * The settings of a request and of its examples as a file writes them, the body an example
- * changes read with `body`. The disk reads the old block of default settings as a request that
- * keeps none, which rewrites a value that is valid either way; here the value stays as it is.
+ * One example as a file writes it, the body it changes read with `body`. The disk reads the old
+ * block of default settings as a request that keeps none, which rewrites a value that is valid
+ * either way; here the value stays as it is.
  */
-export function writtenSettingsWith<Body extends z.ZodType>(body: Body) {
+export function writtenExampleWith<Body extends z.ZodType>(body: Body) {
+    return requestExampleSchema.extend({
+        ...writtenResponseHeaders,
+        request: requestExampleOverridesSchema
+            .extend({
+                settings: requestSettingsFieldsSchema.optional(),
+                body: body.optional(),
+            })
+            .optional(),
+    });
+}
+
+/** The settings of a request and its examples as a file writes them, each entry read by `entry`. */
+export function writtenSettingsWith<Entry extends z.ZodType>(entry: Entry) {
     return {
         settings: requestSettingsFieldsSchema.default({}),
-        examples: z
-            .array(
-                requestExampleSchema.extend({
-                    ...writtenResponseHeaders,
-                    request: requestExampleOverridesSchema
-                        .extend({
-                            settings: requestSettingsFieldsSchema.optional(),
-                            body: body.optional(),
-                        })
-                        .optional(),
-                }),
-            )
-            .default([]),
+        examples: z.array(entry).default([]),
     };
 }
 
-const writtenSettings = writtenSettingsWith(requestBodySchema);
+const writtenSettings = writtenSettingsWith(
+    exampleEntrySchema(writtenExampleWith(requestBodySchema)),
+);
 
 /**
  * The body each kind of item keeps in a file, as the disk reads it. The name travels in the

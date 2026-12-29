@@ -11,14 +11,14 @@ import {
 } from '@mandor/ipc';
 import { modelFileName } from '@mandor/schema';
 import {
+    componentRenamePlaces,
     createModel,
-    deleteModel,
-    folderOfModel,
-    modelRenamePlaces,
+    deleteComponent,
+    folderOfComponent,
     modelUses,
     readModelSchemas,
     readModelTree,
-    renameModel,
+    renameComponent,
 } from '@mandor/store-fs';
 
 import type { HandlerIpc } from '../ipc/handler-ipc.js';
@@ -56,8 +56,9 @@ const createModelHandler = rootedHandler(
 const deleteModelHandler = rootedHandler(
     modelDeleteRequestSchema,
     (root, { workspaceId, name, folder }) => {
+        const model = { kind: 'model' as const, name };
         // The folder told, or the one that holds it, wherever a move queued ahead has left it.
-        const holder = (): string => folder ?? folderOfModel(root, workspaceId, name);
+        const holder = (): string => folder ?? folderOfComponent(root, workspaceId, model);
         const found = (): string[] => [
             linePlace(root, workspaceId, holder(), modelFileName(name)),
             levelPlace(root, workspaceId, holder()),
@@ -65,7 +66,7 @@ const deleteModelHandler = rootedHandler(
         const change: RepoChange = { kind: 'delete-model', name };
 
         return reshapeRepo({ root, paths: [], found, change }, async () => {
-            await deleteModel(root, workspaceId, name, holder());
+            await deleteComponent(root, workspaceId, model, holder());
 
             return NOTHING;
         });
@@ -76,16 +77,17 @@ const deleteModelHandler = rootedHandler(
 const renameModelHandler = rootedHandler(
     modelRenameRequestSchema,
     async (root, { workspaceId, name, to }) => {
+        const model = { kind: 'model' as const, name };
         const places: string[] = [];
         const found = async () => {
-            places.push(...(await modelRenamePlaces(root, workspaceId, name, to)));
+            places.push(...(await componentRenamePlaces(root, workspaceId, model, to)));
 
             return places;
         };
 
         const change: RepoChange = { kind: 'rename-model', name: to };
         const renamed = await reshapeRepo({ root, paths: [], found, change }, () =>
-            renameModel(root, workspaceId, name, to),
+            renameComponent(root, workspaceId, model, to),
         );
 
         // Requests, messages and models were rewritten under the window: it reads them again.

@@ -53,23 +53,6 @@ function write(patch: object) {
 }
 
 describe('the write of the settings of a folder from the window', () => {
-    it('writes the answers its requests may get, and drops the key once there are none', async () => {
-        const denied = {
-            body: '{}',
-            contentType: 'application/json',
-            name: 'Denied',
-            status: '401',
-        };
-
-        await expect(write({ responses: [denied] })).resolves.toEqual({ ok: true, value: {} });
-        await expect(onDisk()).resolves.toContain('name: Denied');
-
-        await write({ responses: [] });
-
-        await expect(onDisk()).resolves.not.toContain('responses');
-        await expect(onDisk()).resolves.toContain('future: kept');
-    });
-
     it('writes the words and the variables, keeps the scripts and the unknown key, and commits', async () => {
         await expect(write({ description: 'Altas', variables: [HOST] })).resolves.toEqual({
             ok: true,

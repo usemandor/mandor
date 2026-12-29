@@ -23,7 +23,7 @@ import { ModelRowMenu } from './ModelRowMenu.js';
 
 type ModelRowProps = { line: FiledLine<ModelNode>; workspaceId: string };
 
-const GLYPHS = { model: ModelIcon, folder: FolderIcon } as const;
+const GLYPHS = { model: ModelIcon, response: ModelIcon, folder: FolderIcon } as const;
 
 /** One model or folder of the tree: its glyph, its name or the field that renames it, its menu. */
 export function ModelRow({ line, workspaceId }: ModelRowProps) {

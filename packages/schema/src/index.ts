@@ -164,6 +164,23 @@ export {
 export { MODELS_ORDER_FILE, parseModelFile, type ModelContent } from './named-model/model-file.js';
 export { modelFileNameSchema, modelNameSchema } from './named-model/model-name-schema.js';
 export { modelNodeSchema, type ModelNode } from './named-model/model-node.js';
+export {
+    assertResponseName,
+    isResponseName,
+    RESPONSE_SUFFIX,
+    responseFileName,
+    responseNameOfFile,
+} from './named-response/response-name.js';
+export { parseResponseFile, type ResponseContent } from './named-response/response-file.js';
+export {
+    answeredExamples,
+    answerOf,
+    asExample,
+    namedResponses,
+    responseRefOf,
+    withResponseRefs,
+    withSharedResponses,
+} from './named-response/shared-entry.js';
 export { docNameSchema } from './doc/doc-name-schema.js';
 export { byDocTitle, docFileName, docTitle } from './doc/doc-title.js';
 export { arrangedDocs, type ArrangedEntry } from './doc/arranged-docs.js';
@@ -310,7 +327,6 @@ export {
     requestLineSchema,
     requestSettingsFieldsSchema,
     requestSettingsSchema,
-    responseExampleSchema,
 } from './request/request-item-schema.js';
 export type { RequestItem, SendableBase } from './request/request-item.js';
 export { type LocalFile, localFileSchema } from './request/local-file.js';

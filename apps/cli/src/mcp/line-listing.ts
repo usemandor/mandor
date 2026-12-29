@@ -18,9 +18,9 @@ async function hashOf({ found, lines }: Listed, path: string): Promise<object> {
 }
 
 /** What a leaf says besides its names: the hash a write asks for, or why it takes none. */
-function besideLeaf(listed: Listed, { path, duplicate }: LeafLine): Promise<object> {
+function besideLeaf(listed: Listed, { path, kind, duplicate }: LeafLine): Promise<object> {
     return duplicate === true
-        ? Promise.resolve({ duplicate: `another ${listed.lines.leaf} uses the same file name` })
+        ? Promise.resolve({ duplicate: `another ${kind} uses the same file name` })
         : hashOf(listed, path);
 }
 

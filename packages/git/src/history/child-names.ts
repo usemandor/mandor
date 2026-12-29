@@ -1,6 +1,6 @@
 import { posix } from 'node:path';
 
-import { modelNameOfFile } from '@mandor/schema';
+import { modelNameOfFile, responseNameOfFile } from '@mandor/schema';
 import { entityOfPath, nameInText } from '@mandor/store-fs';
 
 import { runText } from '../git/run.js';
@@ -67,7 +67,7 @@ function linesByPath(found: string, tree: string): Map<string, string[]> {
     return files;
 }
 
-/** A level of models orders its files by their names, which their texts do not carry. */
+/** A level of models orders its models and responses by file names, which no text carries. */
 async function modelNames(
     root: string,
     orderPath: string,
@@ -80,7 +80,7 @@ async function modelNames(
     const found = await runText(['ls-tree', '-z', '--name-only', tree], root).catch(() => '');
 
     return found.split('\0').flatMap((file): [string, string][] => {
-        const name = modelNameOfFile(file);
+        const name = modelNameOfFile(file) ?? responseNameOfFile(file);
 
         return name === undefined ? [] : [[file, name]];
     });

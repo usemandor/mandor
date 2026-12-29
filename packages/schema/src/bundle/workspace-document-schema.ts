@@ -1,7 +1,12 @@
 import { z } from 'zod';
 
 import { authConfigSchema } from '../auth/auth-config-schema.js';
-import { itemBodySchemas, writtenSettingsWith } from '../collection/item-bodies.js';
+import {
+    itemBodySchemas,
+    writtenExampleWith,
+    writtenSettingsWith,
+} from '../collection/item-bodies.js';
+import { writtenEntrySchema } from '../named-response/shared-entry.js';
 import { connectionAsWrittenSchema } from '../connection/connection-schema.js';
 import { docNameSchema } from '../doc/doc-name-schema.js';
 import { environmentSchema } from '../environment/environment-schema.js';
@@ -60,6 +65,11 @@ const operationFields = {
         }),
 };
 
+/** The examples here may name a shared response, and nothing of them is rewritten. */
+const writtenSettings = writtenSettingsWith(
+    writtenEntrySchema(writtenExampleWith(writtenRequestBodySchema)),
+);
+
 /**
  * The kinds of item each app opens, each with the schema its body is read with on the disk, the
  * old GraphQL body of a request included. The name travels in the envelope, so the body does not
@@ -70,14 +80,14 @@ const syncItemSchema = z.discriminatedUnion('kind', [
         REQUEST_ITEM_KIND,
         itemBodySchemas[REQUEST_ITEM_KIND].extend({
             body: writtenRequestBodySchema.default({ type: 'none' }),
-            ...writtenSettingsWith(writtenRequestBodySchema),
+            ...writtenSettings,
             ...operationFields,
         }),
     ),
     itemOf(
         GRAPHQL_REQUEST_ITEM_KIND,
         itemBodySchemas[GRAPHQL_REQUEST_ITEM_KIND].extend({
-            ...writtenSettingsWith(writtenRequestBodySchema),
+            ...writtenSettings,
             ...operationFields,
         }),
     ),

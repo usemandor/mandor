@@ -1,4 +1,5 @@
 import { MAX_SEGMENT_LENGTH } from '../id/segment.js';
+import { responseRefOf } from '../named-response/shared-entry.js';
 import { FORBIDDEN_IN_PATH } from '../resource/resource-part.js';
 import type { RequestExample } from './request-example.js';
 
@@ -90,6 +91,13 @@ function isNamed(value: unknown): value is { name: string } {
     );
 }
 
+/** A reference has the name of what it calls, which is all it says. */
+function named(entry: unknown): unknown {
+    const ref = responseRefOf(entry);
+
+    return ref === undefined ? entry : { ...Object(entry), name: ref };
+}
+
 /**
  * The body of an item as an import writes it: a format lets two examples of a request share a
  * name, and the tree files each under its own; an example with no name has no file, and is left out.
@@ -98,6 +106,6 @@ export function withExamplesApart(body: Record<string, unknown>): Record<string,
     const examples = body['examples'];
 
     return Array.isArray(examples)
-        ? { ...body, examples: examplesApart(examples.filter(isNamed)) }
+        ? { ...body, examples: examplesApart(examples.map(named).filter(isNamed)) }
         : body;
 }

@@ -1,5 +1,5 @@
 import { childPath, modelFileName } from '@mandor/schema';
-import { contentHashOf, folderOfModel } from '@mandor/store-fs';
+import { contentHashOf, folderOfComponent } from '@mandor/store-fs';
 
 import { modelNames } from '../named-model/model-names.js';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
@@ -28,7 +28,7 @@ export async function modelAnswer(
     root: string,
     workspaceId: string,
     name: string,
-    folder = folderOfModel(root, workspaceId, name),
+    folder = folderOfComponent(root, workspaceId, { kind: 'model', name }),
 ) {
     const path = childPath(folder, modelFileName(name));
     const text = await MODEL_LINES.text(root, workspaceId, path);

@@ -101,6 +101,7 @@ const PARITY: Parity[] = [
         what: 'an example',
         keys: Object.keys(EXAMPLE),
         tools: ['save_example'],
+        exceptions: { $ref: 'a shared response is its own file, which an example only names' },
     },
     {
         what: 'what an example sends otherwise',

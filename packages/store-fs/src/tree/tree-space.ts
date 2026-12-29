@@ -33,7 +33,7 @@ export type TreeKind<Leaf extends TreeLeaf = TreeLeaf> = {
     /** Throws unless the name is one of its files: it runs before every `join`. */
     assertFile: (fileName: string) => void;
     /** What two files share to be one and the same. */
-    claimed: (name: string) => string;
+    claimed: (leaf: Pick<TreeLeaf, 'kind' | 'name'>) => string;
     /** One file of a level as the tree shows it. */
     leaf: (file: string, path: string, fileName: string) => Leaf | Promise<Leaf>;
 };

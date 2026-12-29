@@ -41,6 +41,7 @@ export type RepoChange =
     | { kind: 'rename-model'; name: string }
     | { kind: 'move-model'; name: string; to: string }
     | { kind: 'delete-model'; name: string }
+    | { kind: 'move-response'; name: string; to: string }
     | { kind: 'import-graphql-schema'; name: string }
     | { kind: 'update-graphql-schema'; name: string }
     | { kind: 'rename-graphql-schema'; name: string }
@@ -107,6 +108,7 @@ const BUILDERS: {
     'rename-model': (change) => `rename model ${named(change.name)}`,
     'move-model': (change) => `move model ${named(change.name)} to ${named(change.to)}`,
     'delete-model': (change) => `delete model ${named(change.name)}`,
+    'move-response': (change) => `move response ${named(change.name)} to ${named(change.to)}`,
     'import-graphql-schema': (change) => `import graphql schema ${named(change.name)}`,
     'update-graphql-schema': (change) => `update graphql schema ${named(change.name)}`,
     'rename-graphql-schema': (change) => `rename graphql schema ${named(change.name)}`,

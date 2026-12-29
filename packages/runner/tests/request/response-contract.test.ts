@@ -65,6 +65,15 @@ describe('an answer against what its request documents', () => {
         ]);
     });
 
+    it('says that the example that judged is a shared response', async () => {
+        const shared = item([example({ name: 'NotFound', $ref: 'NotFound' })]);
+        const contract = await responseContract(shared, answered('{"id":1,"name":"Ada"}'));
+        const own = await responseContract(item([example()]), answered('{"id":1,"name":"Ada"}'));
+
+        expect(contract).toMatchObject({ example: 'NotFound', shared: true });
+        expect(own.shared).toBeUndefined();
+    });
+
     it('says beside the verdict how the body that left breaks its own shape', async () => {
         const asked = {
             ...item([example()], 'POST'),

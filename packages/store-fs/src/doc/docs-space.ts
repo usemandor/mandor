@@ -24,7 +24,7 @@ const DOCS: TreeKind<DocLeaf> = {
     orderFile: DOCS_ORDER_FILE,
     isFile: isDocName,
     assertFile: assertDocName,
-    claimed: (name) => name,
+    claimed: ({ name }) => name,
     leaf: docLeaf,
 };
 

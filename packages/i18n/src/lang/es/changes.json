@@ -85,6 +85,8 @@
         "model_other": "{{count, number}} modelos",
         "modelFolder_one": "carpeta de modelos",
         "modelFolder_other": "{{count, number}} carpetas de modelos",
+        "response_one": "respuesta",
+        "response_other": "{{count, number}} respuestas",
         "request_one": "request",
         "request_other": "{{count, number}} requests",
         "connection_one": "conexión",

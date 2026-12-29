@@ -43,6 +43,8 @@ export const responseContractSchema = z
         result: z.enum(CONTRACT_RESULTS),
         /** The name of the example the answer was read against. */
         example: z.string().optional(),
+        /** Said when that example is a shared response of the workspace, which has its name. */
+        shared: z.literal(true).optional(),
         note: z.string().optional(),
         differences: z.array(differenceSchema).optional(),
         /** How many differences are not listed. */
@@ -87,7 +89,7 @@ function exampleFor(item: SendableItem, status: number): RequestExample | undefi
     return answeringExamples(answers, status, item.query)[0]?.example;
 }
 
-type Verdict = Omit<ResponseContract, 'example'>;
+type Verdict = Omit<ResponseContract, 'example' | 'shared'>;
 
 const PARTLY_CHECKED = 'What was checked matches; the patterns listed were not.';
 
@@ -217,6 +219,11 @@ function withHeaders(verdict: Verdict, example: RequestExample, response: HttpRe
     };
 }
 
+/** Which example judged, as a verdict says it. */
+function judgedBy({ name, $ref }: RequestExample): Pick<ResponseContract, 'example' | 'shared'> {
+    return { example: name, ...($ref !== undefined && { shared: true as const }) };
+}
+
 /**
  * The answer of a send against the example that documents that status: the body by the schema of
  * the example, with the validator of the app, and its content type by the one the example
@@ -239,5 +246,5 @@ export async function responseContract(
 
     const verdict = await bodyVerdict(item, example, response, read);
 
-    return { ...withHeaders(verdict, example, response), example: example.name, ...beside };
+    return { ...withHeaders(verdict, example, response), ...judgedBy(example), ...beside };
 }

@@ -21,4 +21,21 @@ describe('the files under the place each sits in (file-entries)', () => {
         ]);
         expect(entries[3]).toMatchObject({ area: 'environment', collection: '' });
     });
+
+    it('files the shared responses with the models', () => {
+        const model = summaryOf({
+            id: 'm',
+            entity: { area: 'model', workspaceId: 'payments', name: 'Order' },
+            place: { workspace: 'Payments' },
+        });
+        const response = summaryOf({
+            id: 'r',
+            entity: { area: 'response', workspaceId: 'payments', name: 'NotFound' },
+            place: { workspace: 'Payments' },
+        });
+        const entries = fileEntries([model, response]);
+
+        expect(entries.map((entry) => entry.kind)).toEqual(['group', 'file', 'file']);
+        expect(entries[0]).toMatchObject({ area: 'model' });
+    });
 });

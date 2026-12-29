@@ -19,6 +19,18 @@ describe('where each file of a merge ends (moved-places)', () => {
         expect(place(`${ROOT}/a.yaml`)).toBe(`${ROOT}/f/a.yaml`);
     });
 
+    it('takes a shared response to where its file went, as a model', () => {
+        const base = 'workspaces/pagos/models/NotFound.response.yaml';
+        const moved = 'workspaces/pagos/models/errors/NotFound.response.yaml';
+        const place = movedPlaces({
+            base: new Map([[base, '1']]),
+            ours: new Map([[base, '2']]),
+            theirs: new Map([[moved, '1']]),
+        });
+
+        expect(place(base)).toBe(moved);
+    });
+
     it('moves nothing when a name is in two new places', () => {
         const place = movedPlaces({
             base: tree('a.yaml'),

@@ -94,6 +94,9 @@ const SAMPLES: readonly AppSample[] = [
             'graphql.responseSchemas',
             // A response header written as a `[name, value]` pair: read, never written.
             'request.examples[].headers[]<array>',
+            // The call to a shared response, which the workspace keeps apart from its items.
+            'request.examples[].$ref',
+            'graphql.examples[].$ref',
             // An example answers in the shape of its item: a form body on an HTTP request, a
             // GraphQL query on a GraphQL one. The schema of the example is one for both, but the
             // other kind's field is no state an item can be in.

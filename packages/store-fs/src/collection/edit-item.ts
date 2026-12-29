@@ -7,6 +7,7 @@ import { parsedDocument } from '../disk/parsed-document.js';
 import type { Hashed } from '../disk/read-hashed.js';
 import { unchangedText } from '../disk/unchanged-text.js';
 import { itemFile } from './collection-path.js';
+import { withResponsesOnDisk } from '../named-response/read-response.js';
 import { itemTextWith } from './item-text-with.js';
 
 /** An edit made from a read: the hash of the text read, and what the item becomes from it. */
@@ -34,5 +35,10 @@ export async function editItem(
 
     await atomicWrite(file, next);
 
-    return { value: parseCollectionItem(parsedDocument(next).toJS()), hash: contentHashOf(next) };
+    const written = parseCollectionItem(parsedDocument(next).toJS());
+
+    return {
+        value: await withResponsesOnDisk(root, workspaceId, written),
+        hash: contentHashOf(next),
+    };
 }

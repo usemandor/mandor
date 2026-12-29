@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { NameTakenError } from '../../src/collection/name-taken-error.js';
 import { FileReadError } from '../../src/disk/file-read-error.js';
 import { createModel } from '../../src/named-model/create-model.js';
-import { deleteModel } from '../../src/named-model/delete-model.js';
+import { deleteComponent } from '../../src/named-model/delete-component.js';
 import { readModel, readModelSchemas } from '../../src/named-model/read-model.js';
 import { writeModel } from '../../src/named-model/write-model.js';
 import { modelsWorkspace } from './models-workspace.js';
@@ -141,11 +141,13 @@ describe('a model on disk', () => {
             'collections/shop/create.yaml': item,
         });
 
-        await deleteModel(workspace.root, 'w1', 'Order');
+        await deleteComponent(workspace.root, 'w1', { kind: 'model', name: 'Order' });
 
         await expect(workspace.read('models/sales/Order.model.yaml')).rejects.toThrow('ENOENT');
         expect(await workspace.read('models/sales/folder.yaml')).toBe('name: Sales\norder: []\n');
         expect(await workspace.read('collections/shop/create.yaml')).toBe(item);
-        await expect(deleteModel(workspace.root, 'w1', 'Order')).rejects.toThrow(FileReadError);
+        await expect(
+            deleteComponent(workspace.root, 'w1', { kind: 'model', name: 'Order' }),
+        ).rejects.toThrow(FileReadError);
     });
 });

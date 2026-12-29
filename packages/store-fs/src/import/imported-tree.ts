@@ -28,9 +28,14 @@ type Shelf<Leaf> = {
     standing: ReadonlySet<string>;
 };
 
-async function shelfOf<Leaf extends TreeLeaf>(space: TreeSpace<Leaf>): Promise<Shelf<Leaf>> {
+async function shelfOf<Leaf extends TreeLeaf>(
+    space: TreeSpace<Leaf>,
+    fileName: (name: string) => string,
+): Promise<Shelf<Leaf>> {
     const tree = await readFolderTree(space);
-    const paths = new Map(leavesOfTree(tree).map(({ leaf }) => [leaf.name, leaf.path]));
+    // A tree can file two kinds by one name: only the files spelled as this one are these.
+    const own = leavesOfTree(tree).filter(({ leaf }) => leaf.path.endsWith(fileName(leaf.name)));
+    const paths = new Map(own.map(({ leaf }) => [leaf.name, leaf.path]));
 
     return { tree, paths, standing: new Set(pathsIn(tree)) };
 }
@@ -68,7 +73,7 @@ export function importedTree<Leaf extends TreeLeaf>(
 
     return {
         write: async (name, titles, put) => {
-            read ??= shelfOf(space);
+            read ??= shelfOf(space, fileName);
 
             const shelf = await read;
             const place = await placeOf(shelf, name, titles);

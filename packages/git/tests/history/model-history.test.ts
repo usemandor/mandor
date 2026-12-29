@@ -1,4 +1,4 @@
-import { renameModel } from '@mandor/store-fs';
+import { renameComponent } from '@mandor/store-fs';
 import { describe, expect, it } from 'vitest';
 
 import { childNames } from '../../src/history/child-names.js';
@@ -76,7 +76,7 @@ describe('the history of the models', () => {
         const { root } = await origin();
 
         await saved(root, { [ORDER]: TREE });
-        await renameModel(root, 'shop', 'Order', 'Purchase');
+        await renameComponent(root, 'shop', { kind: 'model', name: 'Order' }, 'Purchase');
         await saved(root, {});
 
         expect((await newest(root))?.title).toMatchObject({
@@ -85,6 +85,45 @@ describe('the history of the models', () => {
             name: 'Purchase',
             from: 'Order',
         });
+    });
+
+    it('tells a shared response by its file, and its rename with what it took along', async () => {
+        const { root } = await origin();
+        const create = `${WS}/collections/orders/create.yaml`;
+        const calling = 'name: Crear pedido\nurl: /a\nexamples:\n  - $ref: NotFound\n';
+
+        await saved(root, {
+            [LEVEL]: 'order:\n  - NotFound.response.yaml\n',
+            [`${MODELS}/NotFound.response.yaml`]: "status: '404'\n",
+            [create]: calling,
+        });
+
+        await expect(childNames(root, 'HEAD', LEVEL)).resolves.toEqual(
+            new Map([['NotFound.response.yaml', 'NotFound']]),
+        );
+        expect(holderOf(`${MODELS}/NotFound.response.yaml`)).toEqual({
+            file: LEVEL,
+            list: 'order',
+            key: 'NotFound.response.yaml',
+        });
+
+        await renameComponent(root, 'shop', { kind: 'response', name: 'NotFound' }, 'Missing');
+        await saved(root, {});
+
+        expect((await newest(root))?.title).toMatchObject({
+            verb: 'rename',
+            what: 'response',
+            name: 'Missing',
+            from: 'NotFound',
+        });
+
+        await saved(root, { [`${MODELS}/Missing.response.yaml`]: null });
+
+        const gone = await deletionsOf(root, [
+            { area: 'response', workspaceId: 'shop', name: 'Missing' },
+        ]);
+
+        expect([...gone.values()]).toEqual([[`${MODELS}/Missing.response.yaml`]]);
     });
 
     it('keeps apart a model that calls itself and a different one that came', async () => {

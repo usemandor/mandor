@@ -9,7 +9,7 @@ import type { McpContext } from './mcp-context.js';
 import { modelAnswer } from './model-lookup.js';
 import { laidOut } from './schema-layout.js';
 import { findWorkspace } from './served-workspace.js';
-import { withSimilarModels } from './similar-models.js';
+import { withSimilarNames } from './similar-names.js';
 import { MODEL_LINES } from './tree-lines.js';
 import { writtenInRepo } from './written-in-repo.js';
 
@@ -126,5 +126,5 @@ export async function createdModels(context: McpContext, ask: CreateModelsAsk): 
     const place = { root, workspaceId };
     const warnings = await writtenSchemaWarnings(place, planned);
 
-    return { ...written, ...(await withSimilarModels(warnings, place)) };
+    return { ...written, ...(await withSimilarNames(warnings, place)) };
 }

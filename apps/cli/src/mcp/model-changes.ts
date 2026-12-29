@@ -1,14 +1,14 @@
 import { writtenSchemaWarnings } from '@mandor/runner';
 import { childPath, isModelName, modelFileName } from '@mandor/schema';
 import {
-    deleteModel,
-    folderOfModel,
-    modelFile,
+    componentFile,
+    componentRenamePlaces,
+    deleteComponent,
+    folderOfComponent,
     modelLevelFile,
     modelPlaces,
-    modelRenamePlaces,
     readModelSchemas,
-    renameModel,
+    renameComponent,
     repoRelative,
     unchangedText,
     writeModel,
@@ -22,7 +22,7 @@ import { assertModelThere, modelAnswer } from './model-lookup.js';
 import { listedUses, toldUses, usedBy } from './model-uses-told.js';
 import { laidOut } from './schema-layout.js';
 import { findWorkspace } from './served-workspace.js';
-import { withSimilarModels } from './similar-models.js';
+import { withSimilarNames } from './similar-names.js';
 import { committedWrite, inRepoTurns } from './written-in-repo.js';
 
 type Target = {
@@ -38,9 +38,13 @@ export type ModelUpdateAsk = Target & {
     description?: string | undefined;
 };
 
+function modelNamed(name: string) {
+    return { kind: 'model' as const, name };
+}
+
 /** The pathspecs of the file of a model and of the order of its level. */
 function pathsOf(root: string, workspaceId: string, name: string): string[] {
-    const folder = folderOfModel(root, workspaceId, name);
+    const folder = folderOfComponent(root, workspaceId, modelNamed(name));
 
     return [
         ...modelPlaces(root, workspaceId, childPath(folder, modelFileName(name))),
@@ -67,7 +71,9 @@ async function assertFreeName(root: string, workspaceId: string, from: string, t
 async function changed(root: string, workspaceId: string, ask: ModelUpdateAsk): Promise<object> {
     const { name, newName = name, schema, description } = ask;
     const renamed =
-        newName === name ? undefined : await renameModel(root, workspaceId, name, newName);
+        newName === name
+            ? undefined
+            : await renameComponent(root, workspaceId, modelNamed(name), newName);
     const changes = {
         ...(schema === undefined ? {} : { schema: laidOut(schema) }),
         ...(description === undefined ? {} : { description }),
@@ -96,7 +102,7 @@ async function warningsOf(
     const written =
         schema === undefined ? [] : [{ name: newName ?? name, schema: laidOut(schema) }];
 
-    return withSimilarModels(await writtenSchemaWarnings(place, written), place);
+    return withSimilarNames(await writtenSchemaWarnings(place, written), place);
 }
 
 /** The change, and with a new schema the examples it breaks. */
@@ -130,7 +136,7 @@ export async function updatedModel(context: McpContext, ask: ModelUpdateAsk): Pr
         await assertFreeName(root, workspaceId, name, newName);
 
         const paths = renames
-            ? await modelRenamePlaces(root, workspaceId, name, newName)
+            ? await componentRenamePlaces(root, workspaceId, modelNamed(name), newName)
             : pathsOf(root, workspaceId, name);
 
         return committedWrite({
@@ -139,7 +145,7 @@ export async function updatedModel(context: McpContext, ask: ModelUpdateAsk): Pr
             change: () => ({ kind: renames ? 'rename-model' : 'update-model', name: newName }),
             work: async () => {
                 await asRead(name, () =>
-                    unchangedText(modelFile(root, workspaceId, name), expectedHash),
+                    unchangedText(componentFile(root, workspaceId, modelNamed(name)), expectedHash),
                 );
 
                 return changedAndJudged(root, workspaceId, ask);
@@ -160,7 +166,7 @@ export async function deletedModel(context: McpContext, ask: Target): Promise<ob
     return inRepoTurns(context.ended, [root], async () => {
         await assertModelThere(found, name);
 
-        const folder = folderOfModel(root, workspaceId, name);
+        const folder = folderOfComponent(root, workspaceId, modelNamed(name));
 
         return committedWrite({
             repo: found.repo,
@@ -168,12 +174,12 @@ export async function deletedModel(context: McpContext, ask: Target): Promise<ob
             change: () => ({ kind: 'delete-model', name }),
             work: async () => {
                 await asRead(name, () =>
-                    unchangedText(modelFile(root, workspaceId, name), expectedHash),
+                    unchangedText(componentFile(root, workspaceId, modelNamed(name)), expectedHash),
                 );
 
                 const uses = await usedBy(root, workspaceId, name);
 
-                await deleteModel(root, workspaceId, name, folder);
+                await deleteComponent(root, workspaceId, modelNamed(name), folder);
 
                 return { deleted: name, ...listedUses('usedBy', uses, ask.allUses) };
             },

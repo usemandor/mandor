@@ -256,7 +256,8 @@ describe('what the tools are sent is what the file keeps', () => {
         );
 
         expect(await itemAt(fixture.root, made.id)).toMatchObject({ examples: [sent] });
-        expect(Object.keys(EXAMPLE).filter((key) => !(key in sent))).toEqual([]);
+        // `$ref` calls a shared response: no example says it beside an answer of its own.
+        expect(Object.keys(EXAMPLE).filter((key) => !(key in sent))).toEqual(['$ref']);
         expect(
             Object.keys(EXAMPLE.request.unwrap().shape).filter(
                 (key) => key !== 'graphql' && !(key in EXAMPLE_SENT.request),
