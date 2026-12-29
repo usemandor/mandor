@@ -33,6 +33,8 @@ function secretsOf(handshake: readonly string[], sent: readonly SentView[]) {
     return names.size === 0 ? {} : { secretsWithheld: [...names], secretsHint: TOOL_SECRETS_HINT };
 }
 
+const BROKEN: ReadonlySet<string> = new Set(['differs', 'unmatched']);
+
 /** Whether something that left or arrived is not what the schema of its message says. */
 function differs(
     sent: readonly SentView[],
@@ -40,7 +42,7 @@ function differs(
 ): boolean {
     const contracts = [...sent.map((view) => view.contract), ...received.values()];
 
-    return contracts.some((contract) => contract?.result === 'differs');
+    return contracts.some((contract) => BROKEN.has(contract?.result ?? ''));
 }
 
 /** The frames as answered, each with what its schema says of it. */

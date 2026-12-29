@@ -39,6 +39,12 @@ Same cycle as Request: create, `test_connection`, read, fix.
 and what arrives on the channel or event of an `incoming` message, and AsyncAPI export carries it.
 `strict: true` fails the test when either differs.
 
+A WebSocket frame that names no `event` belongs to no channel. A JSON object like that is read
+against every `incoming` message with a `schema` and no `channel`, as AsyncAPI reads a channel of
+several messages: `contract.message` names the one it meets. When it meets none, `contract.result` is
+`unmatched`, `contract.tried` says how many were read, and `strict` fails. With none documented,
+nothing is compared; a binary frame or plain text is never compared.
+
 `direction` says who sends it: `outgoing` (default), the client, or `incoming`, the server, as an
 event it pushes. Set it on **every** message the server sends. The AsyncAPI export writes `incoming`
 as `action: send` and `outgoing` as `action: receive`, the voice of the server: unset, the contract
