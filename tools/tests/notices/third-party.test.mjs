@@ -1,6 +1,7 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -9,6 +10,7 @@ import {
     noticesText,
     packageRootOf,
     dependencyRoots,
+    readCopied,
     readEntry,
 } from '../../notices/third-party.mjs';
 
@@ -153,6 +155,37 @@ describe('a package read from disk', () => {
                 { file: 'NOTICE', text: 'notice text' },
             ],
         });
+    });
+});
+
+describe('what a package of the repo copied from others', () => {
+    it('is one more entry with its notices, and nothing for a package that copied nothing', () => {
+        const root = join(folder(), 'ui');
+
+        put(root, { name: '@mandor/ui', version: '1.0.0' });
+
+        expect(readCopied(root)).toBeUndefined();
+
+        put(root, { name: '@mandor/ui', version: '1.0.0' }, { 'COPIED-NOTICES.txt': 'MIT\n' });
+
+        expect(noticesText([readCopied(root)], 'electron')).toContain(
+            '@mandor/ui (copied material) 1.0.0',
+        );
+        expect(readCopied(root).texts).toEqual([{ file: 'COPIED-NOTICES.txt', text: 'MIT' }]);
+    });
+
+    it('names every theme of the code editor whose colors were copied', () => {
+        const ui = fileURLToPath(new URL('../../../packages/ui/', import.meta.url));
+        const themes = JSON.parse(
+            readFileSync(join(ui, 'src/editor/themes/editor-themes.json'), 'utf8'),
+        );
+        const { text } = readCopied(ui).texts[0];
+        const missing = [...themes.light, ...themes.dark].filter(
+            ({ id }) =>
+                !text.includes(`${id}.json`) && !(id === 'darcula' && text.includes('Darcula')),
+        );
+
+        expect(missing).toEqual([]);
     });
 });
 

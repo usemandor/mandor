@@ -137,6 +137,19 @@ describe('a row of a list', () => {
         expect(pair).toHaveClass('h-row-pair', 'gap-gap-icon-text', 'pe-pad-control');
         expect(pair).not.toHaveClass('h-row');
     });
+
+    it('tells whoever walks the list that the pointer is on it', () => {
+        const onPointed = vi.fn();
+
+        render(
+            <ListRow onPointed={onPointed} onSelect={vi.fn()} selected={false}>
+                <RowLabel>gateway</RowLabel>
+            </ListRow>,
+        );
+        fireEvent.pointerMove(screen.getByRole('option', { name: 'gateway' }));
+
+        expect(onPointed).toHaveBeenCalledOnce();
+    });
 });
 
 describe('a row asked for from outside the list', () => {

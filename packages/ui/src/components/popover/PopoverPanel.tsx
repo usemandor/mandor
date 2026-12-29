@@ -12,6 +12,8 @@ const WINDOW_MARGIN = 8;
  * enough from its 16 px trigger to stand 8 px above the status line that holds it.
  */
 const SHAPES = {
+    // A list to choose from: as wide as its trigger and as tall as the room it has, from the sheet.
+    choice: { box: 'flex flex-col p-1', offset: 4 },
     form: { box: 'w-80 p-3', offset: 4 },
     // Rows of a list, each with a name, a line about it and where it is.
     list: { box: 'w-100 p-1', offset: 10 },
@@ -64,6 +66,7 @@ export function PopoverPanel({
                 )}
                 collisionPadding={WINDOW_MARGIN}
                 data-part="popover-panel"
+                data-shape={shape}
                 onCloseAutoFocus={(event) => {
                     if (onCloseFocus?.() === true) {
                         event.preventDefault();

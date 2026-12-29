@@ -68,12 +68,29 @@ describe('the names of a script', () => {
         ['from', "export * from './y.js';"],
         ['of', 'for (const a of list) {}'],
         ['of', 'for (const a of [1]) {}'],
+        ['return', 'return a;'],
+        ['await', 'await run();'],
+    ])('reads `%s` as a word of the flow in `%s`', (word, text) => {
+        expect(typeOf(word, text)).toBe('keyword.flow');
+    });
+
+    it.each([
         ['get', 'class A { get value() {} }'],
         ['set', 'class A { set value(v) {} }'],
         ['static', 'class A { static set(v) {} }'],
         ['async', 'run(async (x) => x);'],
-    ])('reads `%s` as a keyword in `%s`', (word, text) => {
+        ['=>', 'run(async (x) => x);'],
+        ['function', 'function run() {}'],
+    ])('reads `%s` as a word that declares in `%s`', (word, text) => {
         expect(typeOf(word, text)).toBe('keyword');
+    });
+
+    it.each([
+        ['true', 'run(true);'],
+        ['null', 'x = null;'],
+        ['undefined', 'return undefined;'],
+    ])('reads `%s` as a value the language names in `%s`', (word, text) => {
+        expect(typeOf(word, text)).toBe('constant.language');
     });
 });
 

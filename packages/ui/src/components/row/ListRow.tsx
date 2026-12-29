@@ -32,6 +32,8 @@ type ListRowProps = PropsWithChildren<{
     id?: string | undefined;
     /** How deep the row sits under the section title. Absent, the row carries no indent. */
     level?: number | undefined;
+    /** Told as the pointer moves over the row, for a list that walks to what is pointed at. */
+    onPointed?: (() => void) | undefined;
     /** Told once the row asked for in `revealed` is in view and holds the focus. */
     onRevealed?: (() => void) | undefined;
     onSelect: (activation: RowActivation) => void;
@@ -64,6 +66,7 @@ export function ListRow({
     density = 'row',
     id,
     level,
+    onPointed,
     onRevealed,
     onSelect,
     revealed = false,
@@ -100,6 +103,7 @@ export function ListRow({
             onKeyDown={(event) => {
                 activateRow(event, onSelect);
             }}
+            onPointerMove={onPointed}
             ref={row}
             role="option"
             tabIndex={tabIndex ?? (inList ? -1 : 0)}

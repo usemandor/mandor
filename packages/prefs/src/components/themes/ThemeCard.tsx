@@ -6,6 +6,7 @@ import { Badge, Select } from '@mandor/ui';
 import { usePreferences } from '../../preferences-context.js';
 import { themeChoiceOf } from '../../theme/resolve-theme.js';
 import { useAppliedTheme } from '../../theme/useAppliedTheme.js';
+import { EditorThemeField } from './EditorThemeField.js';
 import { ThemePreview } from './ThemePreview.js';
 
 /** The three places a theme is chosen for: the day, the night, and the one a reader holds. */
@@ -63,9 +64,9 @@ function ActiveBadge({ active }: ActiveBadgeProps) {
 }
 
 /**
- * One place a theme is chosen for: what it is for, the miniature of the theme chosen and the
- * choice itself. The card reads and writes its own preference, and it is active when its theme
- * is the one the window is drawn in.
+ * One place a theme is chosen for: what it is for, the miniature of the theme chosen, the choice
+ * itself and the theme of the code editor under it. The card reads and writes its own preference,
+ * and it is active when its theme is the one the window is drawn in.
  */
 export function ThemeCard({ slot }: ThemeCardProps) {
     const translate = useTranslator();
@@ -101,6 +102,7 @@ export function ThemeCard({ slot }: ThemeCardProps) {
                 }))}
                 value={theme}
             />
+            <EditorThemeField theme={theme} />
         </div>
     );
 }

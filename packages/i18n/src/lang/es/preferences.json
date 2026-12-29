@@ -229,5 +229,12 @@
     "historyBodySpace": "Espacio para los bodies",
     "historyBodySpaceHelp": "Al pasarse se borran los envíos más antiguos con un body guardado.",
     "activityMemory": "Memoria de la actividad",
-    "activityMemoryHelp": "Lo que pesan juntos los mensajes que muestra cada conexión."
+    "activityMemoryHelp": "Lo que pesan juntos los mensajes que muestra cada conexión.",
+    "appearance-editorThemeDark-dark-plus": "Predeterminado",
+    "appearance-editorThemeLight-light-plus": "Predeterminado",
+    "editorTheme": "Editor de código",
+    "editorThemeNone": "Ningún tema coincide",
+    "editorThemeSearch": "Buscar temas",
+    "editorThemeSampleComment": "Pedido de la tienda",
+    "editorThemeSampleName": "Lámpara"
 }

@@ -1,9 +1,8 @@
 import { useMessages } from '@mandor/i18n';
-import { SearchInput } from '@mandor/ui';
+import { SearchInput, useListWalk } from '@mandor/ui';
 import { useId, useState } from 'react';
 import { useStore } from 'zustand';
 
-import { useListWalk } from '../../hooks/useListWalk.js';
 import { matchingModels } from '../../lib/matching-models.js';
 import { modelIndex } from '../../lib/model-index.js';
 import { modelsStore } from '../../models-store.js';

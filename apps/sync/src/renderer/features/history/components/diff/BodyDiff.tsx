@@ -28,6 +28,7 @@ export function BodyDiff({ change }: BodyDiffProps) {
     return (
         <div
             className="mx-pad-panel mb-gap-section h-96 min-w-0 overflow-hidden rounded-md bg-surface-sunken"
+            data-ground="sunken"
             data-part="body-diff"
         >
             <DiffCodeEditor
