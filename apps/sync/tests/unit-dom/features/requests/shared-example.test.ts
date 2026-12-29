@@ -13,6 +13,7 @@ import {
     editExampleSchema,
     saveExample,
 } from '../../../../src/renderer/features/requests/lib/example-draft-write.js';
+import { acceptedExample } from '../../../../src/renderer/features/requests/lib/compare/accept-received.js';
 import {
     duplicateExample,
     removeExamples,
@@ -32,6 +33,7 @@ import {
     responses,
     SHARED,
 } from '../../support/shared-example.js';
+import { httpResponseWith, textBody } from '../../support/http-response.js';
 
 beforeEach(() => {
     modelsStore.getState().reset();
@@ -78,6 +80,20 @@ describe('what is typed on a shared example', () => {
         expect(write).toHaveBeenCalledWith(
             expect.objectContaining({ name: 'Denied', schema: '{"type":"object"}' }),
         );
+    });
+
+    it('takes what is accepted from a comparison to the shared response', async () => {
+        const read = disk({ crear: [SHARED] });
+        const { write } = responses();
+        const came = httpResponseWith({ body: textBody('{"code":"gone"}'), status: 410 });
+
+        editExample(DENIED, acceptedExample(SHARED, came));
+        await saveExample(DENIED);
+
+        expect(write).toHaveBeenCalledWith(
+            expect.objectContaining({ body: '{"code":"gone"}', name: 'Denied', status: '410' }),
+        );
+        expect(read('crear')[0]?.$ref).toBe('Denied');
     });
 
     it('leaves the response alone when nothing of its answer changed', async () => {
