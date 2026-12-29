@@ -1,6 +1,6 @@
 import type { RepoChange } from '@mandor/git';
 import type { ChangedEntity } from '@mandor/schema';
-import { type DiskChange, distrustListed, inRepoTurn } from '@mandor/store-fs';
+import { type DiskChange, distrustListed, heldByBatches, inRepoTurn } from '@mandor/store-fs';
 import { join } from 'node:path';
 
 import {
@@ -54,7 +54,8 @@ export function outsideChange(paths: readonly string[]): RepoChange {
 
 /**
  * The commit of what somebody else wrote: one for all of it, under a key apart from the edits of
- * the app. Which of its files still go is asked again as it is made.
+ * the app. Which of its files still go is asked again as it is made. What a batch of the command
+ * line is still writing waits for it, which saves it all in one.
  */
 export function outsideCommit(
     root: string,
@@ -67,6 +68,7 @@ export function outsideCommit(
         paths: [...paths],
         change: outsideChange,
         fit: (part) => committable(root, part, home),
+        later: (part) => heldByBatches(root, part),
     };
 }
 
