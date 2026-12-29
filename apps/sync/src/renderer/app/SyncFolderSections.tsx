@@ -2,19 +2,9 @@ import { FolderSection, FolderSectionBody } from '@mandor/collections';
 import { FolderDocs } from '@mandor/docs';
 import { FolderVariables } from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
-import {
-    BracesIcon,
-    CodeIcon,
-    HeadersIcon,
-    KeyIcon,
-    MarkdownIcon,
-} from '@mandor/icons';
+import { BracesIcon, CodeIcon, HeadersIcon, KeyIcon, MarkdownIcon } from '@mandor/icons';
 
-import {
-    FolderAuthSection,
-    FolderHeaders,
-    FolderScripts,
-} from '../features/requests/index.js';
+import { FolderAuthSection, FolderHeaders, FolderScripts } from '../features/requests/index.js';
 
 /**
  * The sections the tab of a collection or a folder shows in Mandor Request, in this order; the
