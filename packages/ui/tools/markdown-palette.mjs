@@ -1,11 +1,10 @@
 /**
  * The colours of a page of markdown: GitHub Light and Dark Colorblind (`@primer/primitives`), on
- * the canvas of Monaco's own editor in each mode. Its code wears the theme of the editors; only
+ * the ground of the panel that holds it. Its code wears the theme of the editors; only
  * the lines of a diff keep colours of their own.
  */
 export const MARKDOWN_PALETTE = {
     light: {
-        canvas: '#fffffe',
         'canvas-subtle': '#f6f8fa',
         fg: '#24292f',
         'fg-strong': '#1b1f24',
@@ -24,7 +23,6 @@ export const MARKDOWN_PALETTE = {
         'hl-deleted-bg': '#fff5e8',
     },
     dark: {
-        canvas: '#1e1e1e',
         'canvas-subtle': '#252526',
         fg: '#c9d1d9',
         'fg-strong': '#f0f6fc',

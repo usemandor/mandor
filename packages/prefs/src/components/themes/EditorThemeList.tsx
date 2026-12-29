@@ -72,6 +72,7 @@ export function EditorThemeList({
         <div className="flex min-h-0 flex-col gap-gap-tight" data-part="editor-theme-list">
             <SearchInput
                 activeDescendant={walk.active < 0 ? undefined : walk.rowId(walk.active)}
+                className="shrink-0"
                 controls={listId}
                 label={translate('preferences:editorThemeSearch')}
                 onKeyDown={walk.onKeyDown}

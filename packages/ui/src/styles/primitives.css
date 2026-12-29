@@ -234,7 +234,6 @@
     --primitive-transport-mqtt-dark: #d383d3;
     --primitive-transport-stomp-light: #010101;
     --primitive-transport-stomp-dark: #ffffff;
-    --primitive-markdown-light-canvas: #fffffe;
     --primitive-markdown-light-canvas-subtle: #f6f8fa;
     --primitive-markdown-light-fg: #24292f;
     --primitive-markdown-light-fg-strong: #1b1f24;
@@ -251,7 +250,6 @@
     --primitive-markdown-light-hl-inserted-bg: #ddf4ff;
     --primitive-markdown-light-hl-deleted: #6f3800;
     --primitive-markdown-light-hl-deleted-bg: #fff5e8;
-    --primitive-markdown-dark-canvas: #1e1e1e;
     --primitive-markdown-dark-canvas-subtle: #252526;
     --primitive-markdown-dark-fg: #c9d1d9;
     --primitive-markdown-dark-fg-strong: #f0f6fc;

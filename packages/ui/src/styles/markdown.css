@@ -4,8 +4,8 @@
  * NCSA), with the colours of GitHub Light and Dark Colorblind: whoever writes a doc here has
  * read a thousand of them on a forge, and the page reads like the one they know.
  *
- * The page sits on the background of the editor, so the editor and the page beside it are one
- * surface. Its code wears the theme of the editors.
+ * The page sits on the ground of the panel, as the editor does, so the editor, the page beside it
+ * and the rail are one surface. Its code wears the theme of the editors.
  *
  * It is a stylesheet and not a map of components because markdown draws twenty elements and a
  * `components` prop would spell each of them out in JSX to say one thing about spacing.
@@ -13,7 +13,7 @@
 :root,
 [data-theme='light'],
 [data-theme='light-contrast'] {
-    --markdown-canvas: var(--primitive-markdown-light-canvas);
+    --markdown-canvas: var(--surface-card);
     --markdown-canvas-subtle: var(--primitive-markdown-light-canvas-subtle);
     --markdown-fg: var(--primitive-markdown-light-fg);
     --markdown-fg-strong: var(--primitive-markdown-light-fg-strong);
@@ -34,7 +34,7 @@
 
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme]) {
-        --markdown-canvas: var(--primitive-markdown-dark-canvas);
+        --markdown-canvas: var(--surface-card);
         --markdown-canvas-subtle: var(--primitive-markdown-dark-canvas-subtle);
         --markdown-fg: var(--primitive-markdown-dark-fg);
         --markdown-fg-strong: var(--primitive-markdown-dark-fg-strong);
@@ -56,7 +56,7 @@
 
 [data-theme='dark'],
 [data-theme='dark-contrast'] {
-    --markdown-canvas: var(--primitive-markdown-dark-canvas);
+    --markdown-canvas: var(--surface-card);
     --markdown-canvas-subtle: var(--primitive-markdown-dark-canvas-subtle);
     --markdown-fg: var(--primitive-markdown-dark-fg);
     --markdown-fg-strong: var(--primitive-markdown-dark-fg-strong);
