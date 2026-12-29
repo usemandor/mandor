@@ -286,7 +286,7 @@ describe('the workflow that gates a pull request (ci.yml)', () => {
         expect(windows['runs-on']).toBe('windows-latest');
         expect(commands(windows.steps)).toEqual([
             'npm ci --ignore-scripts',
-            "npx vitest run '--project=node*' --shard=${{ matrix.shard }}/2",
+            "npx vitest run '--project=node*' --shard=${{ matrix.shard }}/2 $(node tools/ci/windows-tests.mjs)",
         ]);
     });
 

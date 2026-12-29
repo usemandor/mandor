@@ -227,7 +227,10 @@ jobs:
                   node-version: 26
                   cache: npm
             - run: npm ci --ignore-scripts
-            - run: npx vitest run '--project=node*' --shard=${{ matrix.shard }}/2
+            # The packages that open a file, a path or a process, the apps and the tools: what is
+            # left behaves the same on every system, and Linux already answered for it.
+            - shell: bash
+              run: npx vitest run '--project=node*' --shard=${{ matrix.shard }}/2 $(node tools/ci/windows-tests.mjs)
 
     # The windows, on the build of the Linux job. Linux opens every case, in three machines, each
     # with a third of the spec files of both apps (`tools/workspace/e2e-parts.mjs`): three windows at a

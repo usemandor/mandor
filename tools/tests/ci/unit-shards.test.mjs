@@ -88,13 +88,14 @@ describe('the unit tests the hosted workflow runs in parts', () => {
         expect(await read('tools/coverage.mjs')).toContain("'--project=node-core*'");
     });
 
-    /** Windows can change what the node tests of the whole repository touch: all of them, in two parts. */
-    it('runs every node project on Windows, in the parts its check is proven by', () => {
+    /** Windows repeats the node projects of what can behave differently there, in two parts. */
+    it('runs on Windows the folders that touch the system, in the parts its check is proven by', () => {
         const job = workflow.jobs['verify-windows'];
         const run = command(job, 'npx vitest run');
         const { listed, total } = parts(job, run);
 
-        expect(plain(run)).toBe(scripts['test:node']);
+        expect(plain(run)).toBe(`${scripts['test:node']} $(node tools/ci/windows-tests.mjs)`);
+        expect(job.steps.find((step) => step.run === run).shell).toBe('bash');
         expect(listed).toEqual(Array.from({ length: total }, (_, index) => index + 1));
         expect(listed.map((shard) => job.name.replace(PART, String(shard)))).toEqual(
             WINDOWS_VERIFY,
