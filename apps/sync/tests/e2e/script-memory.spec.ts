@@ -333,7 +333,7 @@ test('the script service stops when no script editor is open @medida', async () 
 });
 
 /** Nobody looks at the editor from another section of the same request, so nothing serves it. */
-test('the script service stops when another section of the request is open @medida', async () => {
+test('the script service stops when another section of the request is open', async () => {
     await openTheScript();
     await openSection(page, 'Headers');
     await expect(page.locator('[data-part="event-script"]')).toHaveCount(0);
