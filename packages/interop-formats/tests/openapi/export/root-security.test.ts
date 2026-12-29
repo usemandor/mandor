@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { irToDocument } from '../../../src/openapi/export/interop-to-document.js';
 import { withRootSecurity } from '../../../src/openapi/export/root-security.js';
 import { documentToInterop } from '../../../src/openapi/import/document-to-interop.js';
+import { operationOf } from '../support/paths-document.js';
 
 const DOCUMENT = `
 openapi: 3.1.0
@@ -42,6 +43,15 @@ describe('the security every operation shares', () => {
         const first = documentYamlOf(await exported(DOCUMENT));
 
         expect(documentYamlOf(await exported(first))).toBe(first);
+    });
+
+    it('is counted among the operations that travel HTTP alone', async () => {
+        const read = await documentToInterop(DOCUMENT);
+        const spoken = operationOf({ name: 'spoken', http: undefined });
+        const model = withRootSecurity({ ...read, operations: [...read.operations, spoken] });
+
+        expect(model.defaultSecurity).toEqual(withRootSecurity(read).defaultSecurity);
+        expect(model.operations.at(-1)).toBe(spoken);
     });
 
     it('leaves alone a model whose operations ask for different ones', async () => {

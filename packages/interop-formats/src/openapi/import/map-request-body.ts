@@ -42,10 +42,17 @@ export function requestBodyOf(
     const types = Object.keys(recordAt(body, 'content'));
     const contentType = takenTypeOf(types);
 
-    if (contentType === undefined) {
-        return undefined;
-    }
+    return contentType === undefined
+        ? undefined
+        : bodyOfType(body, contentType, { document, written });
+}
 
+/** What a body says in one of the types it offers. */
+export function bodyOfType(
+    body: Record<string, unknown>,
+    contentType: string,
+    { document, written }: Pick<Reading, 'document' | 'written'>,
+): InteropRequestBody {
     const media = recordAt(recordAt(body, 'content'), contentType);
     const schema = recordAt(media, 'schema');
     const named = written.named(contentType);

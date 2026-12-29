@@ -1,6 +1,6 @@
 import { type Hoisted, type InteropSharedResponse, isRecord } from '@mandor/interop-core';
 
-import { RESPONSE_COMPONENTS, responsesOf } from './document-responses.js';
+import { RESPONSE_COMPONENTS, responseAlone } from './document-responses.js';
 
 /** The key a response nobody calls keeps its status under: a component has no status of its own. */
 export const OWN_STATUS = 'x-mandor-status';
@@ -15,9 +15,8 @@ export function responseComponentsOf(
         shared.map((response) => {
             // Named after its status, as an answer nobody named: the component has the name.
             const answer = { ...response, name: response.status };
-            const [written] = Object.values(responsesOf([answer], hoisted, givenNames) ?? {});
 
-            return [response.name, written];
+            return [response.name, responseAlone(answer, hoisted, givenNames)];
         }),
     );
 }
@@ -32,11 +31,10 @@ export function withOwnStatus(
     paths: unknown,
 ): Record<string, unknown> {
     const called = JSON.stringify(paths);
-    const statuses = new Map(shared.map(({ name, status }) => [name, status]));
 
     return Object.fromEntries(
-        Object.entries(components).map(([name, component]) => {
-            const status = statuses.get(name) ?? USUAL_STATUS;
+        shared.map(({ name, status }) => {
+            const component = components[name];
             const unsaid =
                 called.includes(`"${RESPONSE_COMPONENTS}${name}"`) || status === USUAL_STATUS;
 

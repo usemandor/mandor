@@ -145,6 +145,15 @@ describe('the schema each example answers to', () => {
         ]);
     });
 
+    it('gives a header the schema the document declares when none of its writing is kept', () => {
+        const headers = { 'X-Total': { schema: { type: 'integer' }, example: 3 } };
+        const [shown] = responsesOf({ responses: { '200': { headers } } }, NO_DOCUMENT);
+
+        expect(shown?.headers).toEqual([
+            { name: 'X-Total', value: '3', schema: '{\n  "type": "integer"\n}' },
+        ]);
+    });
+
     it('makes the example a status with a schema and none shown answers with', () => {
         const schema = { type: 'object', properties: { id: { type: 'integer' } } };
         const [made, ...rest] = responsesOf(

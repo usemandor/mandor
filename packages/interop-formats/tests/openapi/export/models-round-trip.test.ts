@@ -57,6 +57,8 @@ const DOCUMENT = {
     components: { schemas: SCHEMAS },
 };
 
+const CALLING_PURCHASE = { content: { 'application/json': { schema: ref('Purchase') } } };
+
 /** The document an import reads, written again out of the requests and the models it brought. */
 async function again(document: Record<string, unknown>) {
     const ir = await documentToInterop(documentYamlOf(document));
@@ -100,6 +102,22 @@ describe('the models of a document, through an import and an export', () => {
             },
         ]);
         expect(recordAt(recordAt(post, 'responses'), '200')['content']).toEqual(CONTENT);
+    });
+
+    it('are called by a schema written in place that says what one of them says', () => {
+        const order = { title: 'Order', type: 'object', properties: { id: { type: 'string' } } };
+        const schema = JSON.stringify(order);
+        const body = { type: 'json', content: '{}' };
+        const items = [requestItem('One', { body, bodySchema: schema })];
+        const written = writtenDocument({
+            ...workspaceOf(items),
+            models: [{ name: 'Purchase', schema }],
+        });
+
+        expect(recordAt(written, 'paths')).toMatchObject({
+            '/pets': { post: { requestBody: CALLING_PURCHASE } },
+        });
+        expect(recordAt(recordAt(written, 'components'), 'schemas')).toEqual({ Purchase: order });
     });
 
     it('leave a call to a model nobody has as written, and export all the same', () => {

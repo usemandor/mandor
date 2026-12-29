@@ -60,6 +60,30 @@ describe('the headers of an example in an OpenAPI document', () => {
         await expect(errorsOf(document)).resolves.toEqual([]);
     });
 
+    it('keep the first words any answer gives them, empty ones counting as none', () => {
+        const worded = (name: string, total: string, page: string) =>
+            exampleOf({
+                name,
+                headers: [
+                    { name: 'X-Total', value: '1', description: total },
+                    { name: 'X-Page', value: '1', description: page },
+                ],
+            });
+        const document = documentAnswering(
+            worded('one', 'How many.', ''),
+            worded('two', 'Another count.', 'Which one.'),
+        );
+
+        expect(responsesIn(document)).toMatchObject({
+            '200': {
+                headers: {
+                    'X-Total': { description: 'How many.' },
+                    'X-Page': { description: 'Which one.' },
+                },
+            },
+        });
+    });
+
     it('come back to the example each one was of', async () => {
         const first = documentAnswering(
             exampleOf({ name: 'one', headers: [{ name: 'X-Page', value: '1' }] }),

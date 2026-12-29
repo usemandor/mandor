@@ -45,6 +45,15 @@ export function responsesOf(
     );
 }
 
+/** One answer written by itself, as a response of the components is: under no status. */
+export function responseAlone(
+    answer: InteropResponseExample,
+    hoisted: Hoisted,
+    givenNames: readonly string[] = [],
+): Record<string, unknown> {
+    return responseOf(responseKeyOf(answer.status), [answer], { hoisted, givenNames });
+}
+
 /** A status a shared response answers alone calls it: among others, each answer is written. */
 function sharedRefOf(group: readonly InteropResponseExample[]): { $ref: string } | undefined {
     const [only, ...others] = group;

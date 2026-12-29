@@ -11,7 +11,7 @@ import {
 import { followed } from '../document/followed.js';
 import { HTTP_METHODS } from '../http-methods.js';
 import { asWritten } from '../import/as-written.js';
-import { requestBodyOf } from '../import/map-request-body.js';
+import { bodyOfType } from '../import/map-request-body.js';
 import { responsesOf } from '../import/map-responses.js';
 import { bodyExample, exampleValue } from './example-value.js';
 
@@ -69,9 +69,9 @@ function sentSamples(body: Record<string, unknown>, { document, calling }: Readi
     return shownAlone(body).map(([contentType, media]) => {
         const requestBody = { ...body, content: { [contentType]: bare(media) } };
         const written = asWritten(requestBody, document, calling);
-        const made = requestBodyOf({ requestBody }, document, written);
+        const { value } = bodyOfType(requestBody, contentType, { document, written });
 
-        return { media, contentType, sampled: made?.value ?? '' };
+        return { media, contentType, sampled: value };
     });
 }
 
@@ -80,12 +80,12 @@ function answeredSamples(
     response: Record<string, unknown>,
     { document, calling }: Reading,
 ): Lone[] {
-    return shownAlone(response).map(([contentType, media]) => {
+    return shownAlone(response).flatMap(([contentType, media]) => {
         const alone = { content: { [contentType]: bare(media) } };
         const written = asWritten(alone, document, calling);
-        const [made] = responsesOf({ responses: { [key]: alone } }, document, () => written);
+        const made = responsesOf({ responses: { [key]: alone } }, document, () => written);
 
-        return { media, contentType, sampled: made?.body ?? '' };
+        return made.map(({ body }) => ({ media, contentType, sampled: body }));
     });
 }
 
