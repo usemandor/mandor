@@ -105,4 +105,32 @@ describe('what validate finds of a folder', () => {
         await expect(report()).resolves.toMatchObject({ valid: true });
         await expect(report(true)).resolves.toMatchObject({ valid: false });
     });
+
+    it('warns of each example that does not meet its schema, a model or written there', async () => {
+        await repoWithModels();
+        await rm(join(folder, 'workspaces/w1/models/Broken.model.yaml'));
+        await mkdir(join(folder, 'workspaces/w1/collections/shop'), { recursive: true });
+        await writeFile(
+            join(folder, 'workspaces/w1/collections/shop/add.yaml'),
+            [
+                'kind: request',
+                'name: Add',
+                'bodySchema: \'{"type": "integer"}\'',
+                'body: { type: json, content: \'"one"\' }',
+                'examples:',
+                '  - { name: ok, status: "200", contentType: application/json, schema: \'{"$ref": "Line"}\', body: \'1\' }',
+                '  - { name: later, status: "200", contentType: application/json, schema: \'{"$ref": "Line"}\', body: \'{{id}}\' }',
+                '',
+            ].join('\n'),
+        );
+
+        const found = await report();
+
+        expect(found.brokenExamples.map(({ item, at }) => [item, at])).toEqual([
+            ['Shop/shop/Add', '/body'],
+            ['Shop/shop/Add', '/examples/ok'],
+        ]);
+        expect(found.valid).toBe(true);
+        await expect(report(true)).resolves.toMatchObject({ valid: false });
+    });
 });

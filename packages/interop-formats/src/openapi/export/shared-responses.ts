@@ -8,7 +8,7 @@ import {
 } from '@mandor/interop-core';
 
 import { HTTP_METHODS } from '../http-methods.js';
-import { isGivenName, responseKeyOf } from './document-responses.js';
+import { answersNamed, isGivenName, responseKeyOf } from './document-responses.js';
 import { UNSAID_KEY } from './response-content.js';
 import { phraseOfStatus } from './status-phrases.js';
 
@@ -30,6 +30,25 @@ function componentNameOf(level: string, status: string, givenNames: readonly str
     const given = isGivenName(level, { key, status }, givenNames);
 
     return given ? nameOfStatus(key) : level.replace(/ \(\d+\)$/u, '');
+}
+
+/**
+ * The answer with the name of its level as what it says of itself, when somebody gave that name
+ * and nobody wrote more: a response reads the same on a request and on a level above it.
+ */
+function describedByName(
+    answer: InteropResponseExample,
+    level: string,
+    givenNames: readonly string[],
+): InteropResponseExample {
+    const bare = level.replace(/ \(\d+\)$/u, '');
+    const key = responseKeyOf(answer.status);
+    const name = answersNamed(key, [{ ...answer, name: bare }], givenNames);
+    const written = answer.responseDescription ?? answer.description;
+
+    return written === undefined && name !== undefined
+        ? { ...answer, responseDescription: name }
+        : answer;
 }
 
 /**
@@ -59,7 +78,7 @@ export function answersOfOperation(
         }
 
         // No status goes by the key that says so, the name an import gives it back under.
-        return { ...answer, name: answer.status || UNSAID_KEY };
+        return { ...describedByName(answer, level, givenNames), name: answer.status || UNSAID_KEY };
     });
 
     return answers.toSorted((one, other) =>

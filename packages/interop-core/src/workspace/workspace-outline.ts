@@ -1,6 +1,7 @@
 import type { Environment } from '@mandor/schema';
 import { z } from 'zod';
 
+import { withAuthOnce } from './auth-once.js';
 import { collectionNode, type OutlineRules } from './collection-outline.js';
 import { docNodes } from './doc-outline.js';
 import { connectionId, environmentId, SETTINGS_ID } from './outline-ids.js';
@@ -81,7 +82,7 @@ export function workspaceOutline(
 
     const written = unkept.responsesOnRequests === true ? withTakenResponses(data) : data;
 
-    return workspaceNodes(written, here, unkeptIn(data, unkept));
+    return workspaceNodes(written, here, unkeptIn(data, withAuthOnce(data, unkept)));
 }
 
 /** An environment: what the format loses of its variables, and what becomes of one it writes as a server. */
@@ -120,9 +121,10 @@ function workspaceNodes(
     const saysAddress = environmentSaysAddressOf(data, requestsOfWorkspace(data));
     const left = leftOutRoutes(unkept.request?.routes, data.collections);
     const unnamed = unnamedRoutes(unkept.request?.routes, data.collections, left);
+    const models = new Map((data.models ?? []).map(({ name, schema }) => [name, schema]));
 
     return [
-        ...settingsNodes(data, { unwritten, unkept, left: NOTHING, unnamed: NOTHING }),
+        ...settingsNodes(data, { unwritten, unkept, left: NOTHING, unnamed: NOTHING, models }),
         ...data.connections.map((connection) =>
             nodeOf(
                 {
@@ -139,7 +141,7 @@ function workspaceNodes(
             environmentNode(environment, unwritten, unkept, saysAddress(environment)),
         ),
         ...data.collections.map((collection, index) =>
-            collectionNode(collection, index, { unwritten, unkept, left, unnamed }),
+            collectionNode(collection, index, { unwritten, unkept, left, unnamed, models }),
         ),
         ...docNodes(data.docs, { unwritten, loss: unkept.docs }),
     ];

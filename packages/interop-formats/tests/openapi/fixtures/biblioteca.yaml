@@ -5,13 +5,13 @@ tags:
     - { name: Libros, description: Lo de los libros. }
     - { name: Libros / Préstamos, description: Lo que se presta. }
 servers: [{ url: 'https://biblio.example', description: biblio.example }]
+security: [{ bearerAuth: [] }]
 paths:
     /books:
         get:
             summary: Lista libros
             tags: [Libros]
             operationId: listBooks
-            security: [{ bearerAuth: [] }]
             parameters:
                 - {
                       name: shelf,
@@ -57,7 +57,6 @@ paths:
             summary: Crea un libro
             tags: [Libros]
             operationId: createBook
-            security: [{ bearerAuth: [] }]
             requestBody:
                 required: true
                 content:
@@ -84,7 +83,6 @@ paths:
             summary: Cambia un libro
             tags: [Libros]
             operationId: patchBook
-            security: [{ bearerAuth: [] }]
             parameters:
                 - { name: id, in: path, required: true, schema: { type: string }, example: b1 }
             requestBody:
@@ -103,7 +101,6 @@ paths:
             summary: Borra un libro
             tags: [Libros]
             operationId: deleteBook
-            security: [{ bearerAuth: [] }]
             parameters:
                 - { name: id, in: path, required: true, schema: { type: string }, example: b1 }
             responses:
@@ -132,7 +129,6 @@ paths:
             summary: Sube una portada
             tags: [Libros / Préstamos]
             operationId: cover
-            security: [{ bearerAuth: [] }]
             requestBody:
                 required: true
                 content:

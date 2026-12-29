@@ -103,6 +103,8 @@ export { claimPayloadSchema } from './ir/claim-payload-schema.js';
 export { irDiff } from './ir/ir-diff.js';
 export { isRecord } from './ir/is-record.js';
 export { asRecord, firstText, listAt, recordAt, textAt } from './json-schema/node-access.js';
+export { commonSecurity } from './ir/common-security.js';
+export { sameSet } from './ir/ir-diff-keyed.js';
 export {
     mapSubschemas,
     pointerOf,
@@ -171,6 +173,7 @@ export {
 } from './workspace/workspace-data.js';
 export { mapSchemaTexts, schemaTextsIn } from './workspace/schema-texts.js';
 export { modelsCalledBy, withReachedModels } from './workspace/workspace-models.js';
+export { missingModelsOf, type AbsentModel, type ModelCaller } from './workspace/missing-models.js';
 export { interopDocumentSchema } from './ir/interop-document-schema.js';
 export { interopHttpOperationSchema } from './ir/interop-http-schema.js';
 

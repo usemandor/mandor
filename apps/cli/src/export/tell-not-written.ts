@@ -25,6 +25,7 @@ const SPOKEN: Readonly<Record<OutlineLoss, string | null>> = {
     acknowledgementDropped: 'Written without its acknowledgement',
     authDetailsDropped: 'Written without part of its auth',
     authInEachOperation: 'Written in each operation without its credentials',
+    authOnceInDocument: 'Written once for the document without its credentials',
     authMovedDown: KEPT,
     authNotWritten: 'Written without its auth',
     authOauthDropped: 'Written without part of its auth',
@@ -104,7 +105,7 @@ const HEADS = new Map<string, string | null>(Object.entries(SPOKEN));
 export function tellNotWritten(
     io: CliIo,
     format: InteropFormat,
-    { notWritten, partly }: ExportReport,
+    { notWritten, partly, missingModels = [] }: ExportReport,
 ): void {
     const told = [
         ...notWritten.map((each) => ({ ...each, head: 'Not written' })),
@@ -120,5 +121,13 @@ export function tellNotWritten(
         const sentence = (SENTENCES[why] ?? why).replaceAll('{{format}}', format.label);
 
         io.err.write(`${head}: ${names.join(', ')}${rest}. ${sentence}.\n`);
+    }
+
+    for (const { name, calledBy, more } of missingModels) {
+        const rest = more === undefined ? '' : ` and ${String(more)} more`;
+
+        io.err.write(
+            `Missing model: ${name}, called by ${calledBy.join(', ')}${rest}. The document points at it and no reader can follow that.\n`,
+        );
     }
 }

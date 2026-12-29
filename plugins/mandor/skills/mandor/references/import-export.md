@@ -127,5 +127,8 @@ file and check it says what you expect.
 it is left out. Export with `variables: "resolve"` and an `environment` that defines it, or write a
 real value in the example.
 
+`missingModels` (`openapi`, `asyncapi`): schemas call these models and none is there, each with
+what calls it. The document points at nothing: `create_models` or fix the call, then export again.
+
 Same method and path twice: one is written, the others are in `notWritten`. A repeated `operationId`
-is written once; the other request gets one from its route. CLI: `mandor export` says both on stderr, with name and place, and exits as before.
+is written once; the other request gets one from its route. CLI: `mandor export` says both on stderr, with name and place, and exits as before. A missing model is the exception: exit 1.

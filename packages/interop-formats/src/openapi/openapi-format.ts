@@ -77,6 +77,8 @@ export const openapiFormat: InteropFormat = {
         writesScripts: false,
         // A level has no place for them: each operation points at the component of the ones it takes.
         responsesOnRequests: true,
+        namesModels: true,
+        authOnce: 'authOnceInDocument',
         request: REQUEST,
     },
     sniff: sniffSoleFile(sniffOpenapi),

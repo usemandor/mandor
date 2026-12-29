@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import type { InteropScope } from '@mandor/interop-core';
+import type { InteropScope, AbsentModel } from '@mandor/interop-core';
 import { bridge, settlePendingWrites, useFailureToast } from '@mandor/shell';
 import { useRef, useState } from 'react';
 
@@ -13,8 +13,8 @@ export type ExportAsk = {
     workspaceId: string;
 };
 
-/** A tree on screen, and what it was asked with: the write asks the same. */
-export type ShownExport = OfferedTree & { ask: ExportAsk };
+/** A tree on screen, what it was asked with, which the write asks too, and what it will miss. */
+export type ShownExport = OfferedTree & { ask: ExportAsk; missing: readonly AbsentModel[] };
 
 type OutlineReadOptions = {
     formats: ExportChoices;
@@ -92,7 +92,7 @@ export function useOutlineRead({ formats, onClose, onRead, scope }: OutlineReadO
 
         drawn.current = true;
         setFormat(ask.format);
-        setShown({ ...tree, ask });
+        setShown({ ...tree, ask, missing: result.value.missingModels ?? [] });
         onRead(tree);
     };
 

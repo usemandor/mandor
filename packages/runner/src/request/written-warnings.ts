@@ -1,6 +1,5 @@
 import { effectiveItemKind, GRAPHQL_REQUEST_ITEM_KIND } from '@mandor/schema';
 import {
-    compileSchema,
     loadSchemaChecker,
     namedRefsIn,
     type NamedSchemas,
@@ -11,9 +10,8 @@ import {
 } from '@mandor/validate';
 
 import { calledModels } from '../named-model/called-models.js';
-import { judgedSchema } from '../named-model/judged-schema.js';
 import { type ContractDifferences, uncheckedOf } from './contract-differences.js';
-import { textContract } from './response-contract.js';
+import { exampleMismatch, judgeable } from './example-mismatch.js';
 import { type QueryError, type WrittenPlace, writtenQueryErrors } from './written-query.js';
 
 /**
@@ -48,11 +46,6 @@ function readAs({ kind, body }: WrittenBody): WrittenBody {
 }
 
 type Example = { name?: unknown; schema?: unknown; body?: unknown };
-
-/** A schema worth judging: a text with something in it and no variable to fill it later. */
-function judgeable(text: unknown): text is string {
-    return typeof text === 'string' && text.trim() !== '' && !text.includes('{{');
-}
 
 /** The keys that hold examples: a request's own, and the responses of a collection or folder. */
 const EXAMPLE_KEYS = ['examples', 'responses'];
@@ -126,28 +119,10 @@ function modelWarningsOf(judged: readonly Judged[]) {
     };
 }
 
-/** Whether a schema cannot check a value, read whole with the models it calls. */
-function checksNothing(schema: string, models: NamedSchemas): boolean {
-    return 'message' in compileSchema(judgedSchema(schema, models).text);
-}
+async function mismatchOf(example: Example, models: NamedSchemas) {
+    const found = await exampleMismatch(example, models);
 
-/** The differences of an example that has a body its schema can judge. */
-async function mismatchOf({ name, schema, body }: Example, models: NamedSchemas) {
-    if (!judgeable(schema) || !judgeable(body)) {
-        return [];
-    }
-
-    if (checksNothing(schema, models)) {
-        return [];
-    }
-
-    const { result, differences, more } = await textContract(schema, body, models);
-
-    if (result !== 'differs' || differences === undefined) {
-        return [];
-    }
-
-    return [{ example: String(name), differences, ...(more === undefined ? {} : { more }) }];
+    return found === undefined ? [] : [{ example: String(example.name), ...found }];
 }
 
 /** Without the lists that are empty: a write with nothing to say says nothing. */

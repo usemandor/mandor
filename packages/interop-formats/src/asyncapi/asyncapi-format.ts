@@ -27,6 +27,7 @@ export const asyncapiFormat: InteropFormat = {
         },
         docs: 'docInDescription',
         writesScripts: false,
+        namesModels: true,
         collection: { variables: 'noVariables', items: 'collectionNameAsFolder' },
         folder: {
             variables: 'noVariables',
@@ -38,5 +39,13 @@ export const asyncapiFormat: InteropFormat = {
         },
     },
     sniff: sniffSoleFile(sniffAsyncapi),
-    load: async () => (await import('./asyncapi-codec.js')).asyncapiCodec,
+    // Writing tells which samples nobody wrote by making them again, with the same generator.
+    load: async () => {
+        const [{ asyncapiCodec }] = await Promise.all([
+            import('./asyncapi-codec.js'),
+            import('@mandor/validate').then(({ loadSchemaToValue }) => loadSchemaToValue()),
+        ]);
+
+        return asyncapiCodec;
+    },
 };

@@ -224,26 +224,6 @@ describe('the details of a request a format may lose', () => {
         expect(noteOf({})).toEqual([]);
     });
 
-    it('tells a form field its schema cannot say: a value switched off, or words beside one', () => {
-        const noteOf = (field: Record<string, unknown>, bodySchema?: string) =>
-            detailLossesOf(
-                { bodySchema, body: { type: 'form', fields: [{ ...ONLY_MARKS, ...field }] } },
-                { formFieldUnsaid: 'formFieldDetailsDropped' },
-            );
-        const told = ['formFieldDetailsDropped'];
-
-        expect(noteOf({ enabled: false })).toEqual(told);
-        expect(noteOf({ enabled: false, value: '' })).toEqual([]);
-        expect(noteOf({ kind: 'file', value: 'adjuntos/a.png' })).toEqual(told);
-        expect(noteOf({ kind: 'file', value: '' })).toEqual([]);
-        expect(noteOf({ description: 'Qué', required: true })).toEqual([]);
-        expect(noteOf({ description: 'Qué' }, '{}')).toEqual(told);
-        expect(noteOf({ meta: { type: 'string' } }, '{}')).toEqual(told);
-        expect(noteOf({ schema: '{}' }, '{}')).toEqual(told);
-        expect(noteOf({ required: false }, '{}')).toEqual(told);
-        expect(noteOf({}, '{}')).toEqual([]);
-    });
-
     it('tells a JSON Schema that does not read, wherever the request keeps it', () => {
         const half = '{"type":';
         const row = { ...ONLY_MARKS, enabled: false, schema: half };

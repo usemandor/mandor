@@ -68,6 +68,7 @@ describe('what an export says did not fit', () => {
         ['authDetailsDropped', 'Written without part of its auth'],
         ['authValuesDropped', 'Written without its credentials'],
         ['authInEachOperation', 'Written in each operation without its credentials'],
+        ['authOnceInDocument', 'Written once for the document without its credentials'],
         ['formFieldDetailsDropped', 'Written without part of its body fields'],
         ['repeatedNamesGrouped', 'Written with its repeated names together'],
         ['bodyTextRewritten', 'Written with its body as a value'],

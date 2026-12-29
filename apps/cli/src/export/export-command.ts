@@ -34,6 +34,21 @@ function tellLeft(io: CliIo, { unwritten, generated, asText }: Exported): void {
     }
 }
 
+/** Writes the document, or with `--check` compares it with what is there. */
+async function delivered(
+    io: CliIo,
+    files: Exported['files'],
+    { check, format, out }: ReturnType<typeof exportOptions>,
+): Promise<number> {
+    if (check && out !== null) {
+        return checkExport(io, files, out);
+    }
+
+    await writeExport(io, files, format, out);
+
+    return EXIT_CODE.passed;
+}
+
 /**
  * `mandor export`: what the app exports, taken out of a workspace on this machine for a
  * pipeline or a person. The document goes to stdout, or into `--out`; what is told goes to
@@ -62,14 +77,13 @@ export async function exportCommand(io: CliIo, args: readonly string[]): Promise
     const { files } = exported;
 
     io.signal.throwIfAborted();
-    tellNotWritten(io, exported.format, exportReport(exported.data, exported.format));
+    const report = exportReport(exported.data, exported.format);
+
+    tellNotWritten(io, exported.format, report);
     tellLeft(io, exported);
 
-    if (options.check && options.out !== null) {
-        return checkExport(io, files, options.out);
-    }
+    const code = await delivered(io, files, options);
 
-    await writeExport(io, files, options.format, options.out);
-
-    return EXIT_CODE.passed;
+    // The document is there all the same, but it points at a model it does not have.
+    return report.missingModels === undefined ? code : EXIT_CODE.failed;
 }

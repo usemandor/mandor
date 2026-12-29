@@ -114,23 +114,28 @@ line and the column it is at. It reads only what it is given: it sends nothing t
 writes nothing and opens no origin or secret.
 
 Given a folder, it checks every *.mandor.yaml, *.mandor.yml and *.mandor.json file in it and,
-in one with a mandor.yaml, names the stored files the apps cannot read and every "$ref" to a
-model its workspace does not have. A folder with neither is a mistake of the command.
+in one with a mandor.yaml, names the stored files the apps cannot read, every "$ref" to a
+model its workspace does not have and every example, request body and message payload that does
+not meet the schema written for it, a model or not. A value with a {{variable}} is not judged.
+A folder with neither is a mistake of the command.
 
 A key the format does not list is a warning: the apps leave it out and read the rest. So is a
 call to a model that is not there: what calls it is sent and read, and nothing is judged by it.
+So is an example that does not meet its schema: it is kept and sent as written.
 
 Options:
-  --strict      Make a key the format does not list, or a missing model, an error
+  --strict      Make a key the format does not list, a missing model or an example that does
+                not meet its schema an error
   --json        Print the report as one JSON document, for a program
   -h, --help    Show this help
 
 --json prints { reportVersion, valid, formatVersion, app, problems }. Each problem has a
 severity ("error" or "warning"), its path (the keys down to the field, joined with "."; empty
 for the file itself), a message, and its line and column, from 1. For a folder it prints
-{ reportVersion, valid, files, unreadable, missingModels }: each file with its report, each
-stored file that cannot be read with its reason, and each missing model with the file, the place
-in it, the name written and, when one resembles it, the name in similar.
+{ reportVersion, valid, files, unreadable, missingModels, brokenExamples }: each file with its
+report, each stored file that cannot be read with its reason, each missing model with the file,
+the place in it, the name written and, when one resembles it, the name in similar, and each
+broken example with its item, the place in it and each field that differs.
 
 Examples:
   mandor validate shop.mandor.yaml
@@ -140,7 +145,7 @@ Examples:
 
 Exit codes:
   0    the file meets the format; a warning is told and does not fail it
-  1    the file has an error, or with --strict an unlisted key or a missing model
+  1    the file has an error, or with --strict any warning
   2    the command is written wrong, or the file cannot be read
   130  Ctrl+C, a SIGTERM or a closed terminal cut it
 `;

@@ -13,6 +13,7 @@
         "acknowledgementDropped": "{{format}} does not keep the acknowledgement this message waits for",
         "authDetailsDropped": "{{format}} does not keep all of the auth of this request: its prefix, or where a key travels",
         "authInEachOperation": "{{format}} writes this auth in each operation, without its credentials",
+        "authOnceInDocument": "{{format}} writes this auth once, for the whole document, without its credentials",
         "authMovedDown": "{{format}} moves this auth down to the first level",
         "authNotWritten": "{{format}} has no place for the auth of this request: it leaves without it",
         "authOauthDropped": "{{format}} keeps the urls and scopes of this OAuth, not its audience, how the client signs in or the port it listens on",
@@ -83,6 +84,9 @@
         "tagsDropped": "{{format}} has no tags: the ones on this request do not leave",
         "workspaceNameDropped": "{{format}} has no place for the name of a workspace"
     },
+    "missingModels_one": "The model {{names}} does not exist; the file is written all the same and points at it.",
+    "missingModels_other": "These models do not exist; the file is written all the same and points at them: {{names}}.",
+    "missingModelsMore": "{{count, number}} more",
     "run": {
         "count": "{{done, number}} of {{total, number}}",
         "discard": "Discard",

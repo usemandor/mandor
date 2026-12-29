@@ -128,7 +128,7 @@ export function registerModelTools(server: McpServer, context: McpContext): void
         {
             title: 'Update a model',
             description:
-                'Changes only what is sent: the schema, the description or, with newName, the name. A rename rewrites every schema that calls the model (renamed says how many) and leaves scripts as they are: reviewCount says how many still write the old name and review lists the first 20.',
+                'Changes only what is sent: the schema, the description or, with newName, the name. A rename rewrites every schema that calls the model (renamed says how many) and leaves scripts as they are: reviewCount says how many still write the old name and review lists the first 20. A new schema also tells the examples that stop meeting it: brokenExamplesCount and in brokenExamples the first 20, each with its request or message, where in it and the fields that differ.',
             inputSchema: UPDATE_INPUT,
             annotations: TOOL_HINTS.write,
         },

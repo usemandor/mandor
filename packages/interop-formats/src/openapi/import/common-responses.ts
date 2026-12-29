@@ -82,6 +82,19 @@ function sharedBy(members: readonly Member[], above: Handed): Map<string, Declar
     );
 }
 
+/** The answer under the name of its component, without a text that only repeats that name. */
+function namedAfter(answer: InteropResponseExample, component: string): InteropResponseExample {
+    const { description, responseDescription, ...rest } = answer;
+
+    return {
+        ...rest,
+        name: component,
+        ...(description !== undefined && description !== component && { description }),
+        ...(responseDescription !== undefined &&
+            responseDescription !== component && { responseDescription }),
+    };
+}
+
 /**
  * The responses of a level, by code: names that collide are numbered the same whatever order the
  * document writes its codes in. An answer a status alone names takes the name of the component it
@@ -96,7 +109,7 @@ function levelResponses(shared: Handed): ResponseExample[] {
         byCode.flatMap(([, { component, answers }]) =>
             answers.map((answer) =>
                 component !== undefined && answer.name === (answer.status || 'default')
-                    ? { ...answer, name: component }
+                    ? namedAfter(answer, component)
                     : answer,
             ),
         ),
