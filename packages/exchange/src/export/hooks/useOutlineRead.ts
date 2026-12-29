@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import type { InteropScope, MissingModel } from '@mandor/interop-core';
+import type { InteropScope, AbsentModel } from '@mandor/interop-core';
 import { bridge, settlePendingWrites, useFailureToast } from '@mandor/shell';
 import { useRef, useState } from 'react';
 
@@ -14,7 +14,7 @@ export type ExportAsk = {
 };
 
 /** A tree on screen, what it was asked with, which the write asks too, and what it will miss. */
-export type ShownExport = OfferedTree & { ask: ExportAsk; missing: readonly MissingModel[] };
+export type ShownExport = OfferedTree & { ask: ExportAsk; missing: readonly AbsentModel[] };
 
 type OutlineReadOptions = {
     formats: ExportChoices;

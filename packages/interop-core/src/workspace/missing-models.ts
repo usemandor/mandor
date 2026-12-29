@@ -15,7 +15,7 @@ import { modelsCalledBy } from './workspace-models.js';
 export type ModelCaller = { path: string[]; model?: true | undefined };
 
 /** A model the document points at and the workspace does not have, with what points at it. */
-export type MissingModel = { name: string; callers: ModelCaller[] };
+export type AbsentModel = { name: string; callers: ModelCaller[] };
 
 /** One thing that may call models: where it is told from, and what it holds. */
 type Holder = ModelCaller & { held: unknown };
@@ -76,7 +76,7 @@ export function missingModelsOf(
     data: WorkspaceData,
     unkept: UnkeptLevels,
     outline: readonly OutlineNode[],
-): MissingModel[] {
+): AbsentModel[] {
     if (unkept.namesModels !== true) {
         return [];
     }

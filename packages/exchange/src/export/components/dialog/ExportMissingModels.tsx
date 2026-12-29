@@ -1,11 +1,11 @@
 import { useMessages } from '@mandor/i18n';
-import type { MissingModel, ModelCaller } from '@mandor/interop-core';
+import type { AbsentModel, ModelCaller } from '@mandor/interop-core';
 
 /** How many missing models, and callers of each, are named before the rest are only counted. */
 const NAMED = 3;
 
 type ExportMissingModelsProps = {
-    missing: readonly MissingModel[];
+    missing: readonly AbsentModel[];
 };
 
 /**
@@ -44,6 +44,7 @@ export function ExportMissingModels({ missing }: ExportMissingModelsProps) {
                 </p>
             ))}
             <ExportMissingRest count={more} />
+            <p>{messages('missingModelsWritten')}</p>
         </div>
     );
 }

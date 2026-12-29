@@ -74,6 +74,7 @@ describe('the export dialog', () => {
             'No model is named Zeta, which create, the model Alfa calls.',
         );
         expect(warning).toHaveTextContent('Other missing models: 1.');
+        expect(warning).toHaveTextContent('The file is still written, pointing at nothing there.');
         expect(warning).not.toHaveTextContent('Orders');
         expect(screen.getByRole('button', { name: 'Export' })).toBeEnabled();
     });

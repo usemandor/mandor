@@ -1,6 +1,6 @@
 import {
     missingModelsOf,
-    type MissingModel,
+    type AbsentModel,
     workspaceOutline,
     type InteropFormat,
     type OutlineNode,
@@ -51,7 +51,7 @@ function byReason(entries: readonly { why: string; name: string }[]): LeftOut[] 
     });
 }
 
-function missing({ name, callers }: MissingModel): Missing {
+function missing({ name, callers }: AbsentModel): Missing {
     const all = callers.map(({ path, model }) => `${model ? 'model ' : ''}${path.join('/')}`);
     const calledBy = all.slice(0, NAMES_PER_REASON);
     const more = all.length - calledBy.length;
