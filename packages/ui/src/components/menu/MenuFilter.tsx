@@ -13,9 +13,16 @@ type MenuFilterProps = {
 export function MenuFilter({ label, onValueChange, value }: MenuFilterProps) {
     const field = useRef<HTMLSpanElement>(null);
 
-    // Takes the focus as it shows: who opened a long list types before reading it.
+    // Takes the focus as it shows: who opened a long list types before reading it. A frame later,
+    // for the menu it opens from holds the focus to itself until its own lines have mounted.
     useEffect(() => {
-        field.current?.focus();
+        const frame = requestAnimationFrame(() => {
+            field.current?.focus();
+        });
+
+        return () => {
+            cancelAnimationFrame(frame);
+        };
     }, []);
 
     return (
