@@ -1,0 +1,19 @@
+{
+    "descriptionEditor": "描述编辑器",
+    "graphqlOperation": "GraphQL 操作",
+    "websocketMessage": "WebSocket 消息",
+    "socketioMessage": "Socket.IO 消息",
+    "payloadTypeBinary": "二进制",
+    "payloadTypeJson": "JSON",
+    "payloadTypeLabel": "Payload 类型",
+    "payloadTypeText": "文本",
+    "schemaEditor": "Schema 编辑器",
+    "schemaPaneGenerate": "根据 Body 生成",
+    "generateFromSchema": "根据 Schema 生成",
+    "binaryEncodingBase64": "Base64",
+    "binaryEncodingHex": "Hex",
+    "binaryEncodingLabel": "二进制书写方式",
+    "binaryEncodingText": "文本（UTF-8）",
+    "binaryUnreadableBase64": "这不是 Base64，因此不会发送。",
+    "binaryUnreadableHex": "这不是十六进制，因此不会发送。"
+}

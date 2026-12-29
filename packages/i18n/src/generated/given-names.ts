@@ -3,4 +3,4 @@
  * them, so an export never takes one for what an answer is. A workspace keeps the one of the
  * language it was saved in.
  */
-export const GIVEN_EXAMPLE_NAMES: readonly string[] = ['New example', 'Nuevo ejemplo'];
+export const GIVEN_EXAMPLE_NAMES: readonly string[] = ['New example', 'Nuevo ejemplo', '新建示例'];

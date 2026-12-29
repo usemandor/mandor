@@ -1,0 +1,12 @@
+{
+    "crashedAgainDetail": "窗口连续停止运行了两次。标签页和工作内容已保存。",
+    "crashedAgainTitle": "窗口反复停止运行",
+    "hungDetail": "可以等待其响应或重新加载。工作内容已保存。",
+    "hungTitle": "窗口无响应",
+    "quit": "退出",
+    "reload": "重新加载",
+    "reopen": "重新打开",
+    "startFailedDetail": "失败原因：{{cause}}",
+    "startFailedTitle": "应用无法启动",
+    "wait": "等待"
+}

@@ -1,0 +1,19 @@
+{
+    "bell": "通知",
+    "bellUnread_other": "通知，{{count, number}} 条未读",
+    "clearAll": "全部清除",
+    "dismiss": "关闭通知",
+    "emptyDescription": "本次会话中的错误和警告会显示在这里。",
+    "emptyTitle": "没有通知",
+    "files-held-back-unnamed_other": "{{count, number}} 个文件包含机密值，仅保留在此计算机上",
+    "files-held-back_other": "{{count, number}} 个文件包含机密值，仅保留在此计算机上：{{names}}",
+    "files-unreadable-unnamed_other": "{{count, number}} 个文件无法读取",
+    "files-unreadable_other": "{{count, number}} 个文件无法读取：{{names}}",
+    "keychain-missing": "此系统没有钥匙串：密码和 token 仅保留到 Mandor 关闭。安装 GNOME Keyring 或 KWallet 即可持久保存",
+    "main-fault": "应用内部出错",
+    "origin-not-reopened": "无法回到上次的位置。当前位于 Local",
+    "relaunch": "重启",
+    "title": "通知",
+    "update-failed": "无法检查更新",
+    "window-restarted": "窗口已重启"
+}

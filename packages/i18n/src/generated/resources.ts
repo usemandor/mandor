@@ -74,7 +74,7 @@ export type EnResource = {
 
 export const DEFAULT_LANGUAGE = 'en';
 export const DEFAULT_NAMESPACE = 'shell';
-export const LANGUAGE_CODES = ['en', 'es'] as const;
+export const LANGUAGE_CODES = ['en', 'es', 'zh'] as const;
 export const NAMESPACES = [
     'async',
     'auth',
@@ -117,4 +117,5 @@ export type MessageNamespace = (typeof NAMESPACES)[number];
 export const LOCALE_LOADERS: Record<Language, () => Promise<{ readMessages: () => object }>> = {
     en: () => import('./locales/en.js'),
     es: () => import('./locales/es.js'),
+    zh: () => import('./locales/zh.js'),
 };

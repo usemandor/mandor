@@ -1,0 +1,8 @@
+{
+    "name": "Mandor Request",
+    "noTabOpen": "选择或打开一项",
+    "noTabOpenBody": "从侧边栏打开的内容在本组中占一个标签页。",
+    "settings": "设置",
+    "windowTitle": "Mandor Request",
+    "workspacesSentence": "每个工作区就是一个项目，包含各自的集合、环境和文档。"
+}
