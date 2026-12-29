@@ -44,31 +44,45 @@ El PR corre Linux. La cola, que prueba la fusión exacta antes de que llegue a `
 además Windows y macOS, según el alcance. La etiqueta `ci:full` pide en el PR lo mismo que
 correrá la cola; se lee al empezar la corrida, así que se pone y se relanza el workflow.
 
-| Job                                | Qué corre                                                 | Cuándo                                                        |
-| ---------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------- |
-| `checks (ubuntu-latest)`           | `npm run verify:checks`                                   | siempre                                                       |
-| `build (ubuntu-latest)`            | el alcance del cambio y `npm run build`; guarda el build  | siempre                                                       |
-| `tests <n>/3 (ubuntu-latest)`      | la primera mitad de `npm test`, partida con `--shard`     | siempre                                                       |
-| `coverage (ubuntu-latest)`         | la segunda mitad de `npm test`: `node tools/coverage.mjs` | siempre                                                       |
-| `e2e <app> <n>/2 (ubuntu-latest)`  | una de las dos partes de una app sobre el build de Linux  | el cambio toca algo más que prosa, tras el build              |
-| `verify <n>/2 (windows-latest)`    | `npm run test:node`, partido con `--shard`                | cola o `ci:full`, tras `build`, `checks`, `tests`, `coverage` |
-| `e2e <app> <n>/2 (windows-latest)` | una parte de una app, cada una en su runner               | cola o `ci:full`, y el cambio toca algo más que prosa         |
-| `e2e <app> <n>/2 (macos-latest)`   | lo mismo                                                  | cola o `ci:full`, y la app toca el sistema o `e2e:macos`      |
+| Job                             | Qué corre                                                 | Cuándo                                                   |
+| ------------------------------- | --------------------------------------------------------- | -------------------------------------------------------- |
+| `checks (ubuntu-latest)`        | `npm run verify:checks`                                   | siempre                                                  |
+| `build (ubuntu-latest)`         | el alcance del cambio y `npm run build`; guarda el build  | siempre                                                  |
+| `tests <n>/3 (ubuntu-latest)`   | la primera mitad de `npm test`, partida con `--shard`     | siempre                                                  |
+| `coverage (ubuntu-latest)`      | la segunda mitad de `npm test`: `node tools/coverage.mjs` | siempre                                                  |
+| `e2e <n>/3 (ubuntu-latest)`     | todos los casos; cada máquina, un tercio de cada app      | el cambio toca algo más que prosa, tras el build         |
+| `verify <n>/2 (windows-latest)` | los tests node de lo que toca el sistema, con `--shard`   | cola o `ci:full`, tras el build                          |
+| `e2e system (windows-latest)`   | los casos `@sistema` de las dos apps                      | cola o `ci:full`, y el cambio toca algo más que prosa    |
+| `e2e system (macos-latest)`     | lo mismo                                                  | cola o `ci:full`, y la app toca el sistema o `e2e:macos` |
 
 - Las pruebas unitarias se parten por archivo con `vitest --shard=n/3` (tres máquinas) y la
   cobertura corre entera en su propio job: sus umbrales son del conjunto de `node-core*`, y un
-  trozo no los cumple. Windows parte los proyectos node en dos. Cada parte publica su tabla de
-  tiempos; `unit-shards.test.mjs` exige que las partes sumen lo que corre `npm test`, así que un
-  proyecto nuevo entra en las dos a la vez.
-- Los e2e no esperan a las pruebas unitarias en Linux: piden el build y nada más. Cada app se parte
-  en dos, por archivo de spec y una ventana a la vez, y cada parte corre en su máquina. El reparto
-  es por tiempo y no el `--shard` de Playwright, que corta por número de tests y dejaba en una
-  sola máquina los specs de memoria, pocos tests de minutos: `e2e-parts.mjs` lleva los segundos de
-  los archivos que pasan de diez, da a cada uno de los demás cinco y reparte el más pesado primero
-  a la parte con menos; el `playwright.config.ts` de la app lo lee de `MANDOR_E2E_SHARD`.
-  `changed-scope.mjs` publica por sistema la lista de `{ app, shard }` que abre y el job la lee
-  como matriz (`e2e-shards.mjs` fija las apps y el número de partes). Una lista vacía salta el job. Una app se reutiliza de una corrida anterior solo con todas sus partes en
-  verde. `ci:local` sigue corriendo las dos apps completas, sin partir.
+  trozo no los cumple. Cada parte publica su tabla de tiempos; `unit-shards.test.mjs` exige que
+  las partes sumen lo que corre `npm test`, así que un proyecto nuevo entra en las dos a la vez.
+- Windows repite, en dos partes, solo los tests node de lo que puede comportarse distinto allí:
+  las apps, `tools/` y los paquetes que abren archivos, arman rutas, lanzan procesos o preguntan
+  por la plataforma, con los que se apoyan en ellos. La lista la saca de las fuentes
+  `tools/ci/windows-tests.mjs`; lo demás lo responde Linux.
+- Ningún job con ventanas, ni el `verify` de Windows, espera a `checks`, `tests` ni `coverage`:
+  piden el build y nada más, así que la corrida tarda lo que su job más largo. Los minutos de un
+  repo público no se cobran; un fallo de Linux ya no ahorra los de Windows y macOS.
+- Los e2e de Linux abren todos los casos en tres máquinas, cada una con un tercio de los archivos
+  de spec de cada app, primero tres
+  ventanas a la vez y después, de uno en uno, los casos `@medida`, que leen memoria o tiempos. El
+  reparto es por tiempo y no el `--shard` de Playwright, que corta por número de tests y dejaba en
+  una sola máquina los specs de memoria, pocos tests de minutos: `e2e-parts.mjs` lleva los
+  segundos de los archivos que pasan de diez, da a cada uno de los demás cinco y reparte el más
+  pesado primero a la parte con menos; los de `sync` se entregan desde la última parte, para que
+  una máquina no junte lo más pesado de las dos apps. El `playwright.config.ts` de cada app lee la
+  parte de `MANDOR_E2E_SHARD` y el grupo de casos de `MANDOR_E2E_CASES`. `ci:local` sigue corriendo las
+  dos apps completas, sin partir, de una ventana en una.
+- Windows y macOS abren solo los casos `@sistema`, los que se apoyan en el sistema (portapapeles,
+  secretos, menú, archivos vigilados, segundo arranque, diálogos, tamaño de ventana, atajos), en
+  una máquina cada uno y de una ventana en una. Un guard (`tools/guards/e2e-cases.mjs`) falla si
+  un caso usa algo de eso sin la etiqueta ni el motivo (`// system-policy:`), o si uno que mide
+  memoria no lleva `@medida`.
+- La suite entera en los tres sistemas es `e2e-full.yml`: antes de publicar (`release` no
+  construye sin su verde), cada lunes, y a mano con `gh workflow run e2e-full`.
 - El job `e2e` instala Electron una vez por sistema y por lockfile: `actions/cache` guarda la
   carpeta que nombra `electron_config_cache`.
 
