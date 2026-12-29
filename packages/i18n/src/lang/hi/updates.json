@@ -1,0 +1,10 @@
+{
+    "statusDownloading": "अपडेट डाउनलोड हो रहा है {{progress}}%",
+    "statusAvailable": "नया वर्शन {{version}}",
+    "download": "डाउनलोड करें",
+    "restart": "अपडेट के लिए रीस्टार्ट करें",
+    "takeIt": "इसे पाएं",
+    "toastReadyTitle": "नया वर्शन तैयार है",
+    "toastReadyDetail": "रीस्टार्ट करने पर वर्शन {{version}} इंस्टॉल होगा।",
+    "toastRestart": "रीस्टार्ट करें"
+}

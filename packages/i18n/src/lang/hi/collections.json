@@ -1,0 +1,620 @@
+{
+    "delete": "मिटाएं",
+    "deleteBody": "“{{name}}” और उसके अंदर का सब कुछ वर्कस्पेस से हट जाएगा। उसे दिखा रहे टैब खुले रहेंगे, पर उनमें कुछ नहीं होगा।",
+    "deleteCancel": "रद्द करें",
+    "deleteConfirm": "मिटाएं",
+    "deleteExampleBody": "“{{name}}” अपनी request के उदाहरणों से हट जाएगा। उसे दिखा रहे टैब खुले रहेंगे, पर उनमें कुछ नहीं होगा।",
+    "deleteManyBody_one": "{{count, number}} एंट्री और उसके अंदर का सब कुछ वर्कस्पेस से हट जाएगा। उसे दिखा रहे टैब खुले रहेंगे, पर उनमें कुछ नहीं होगा।",
+    "deleteManyBody_other": "{{count, number}} एंट्रियाँ और उनके अंदर का सब कुछ वर्कस्पेस से हट जाएगा। उन्हें दिखा रहे टैब खुले रहेंगे, पर उनमें कुछ नहीं होगा।",
+    "deleteManyExamplesBody_one": "{{count, number}} उदाहरण अपनी request से हट जाएगा। उसे दिखा रहे टैब खुले रहेंगे, पर उनमें कुछ नहीं होगा।",
+    "deleteManyExamplesBody_other": "{{count, number}} उदाहरण अपनी request से हट जाएंगे। उन्हें दिखा रहे टैब खुले रहेंगे, पर उनमें कुछ नहीं होगा।",
+    "deleteTitle": "कलेक्शन से मिटाएं",
+    "duplicate": "डुप्लिकेट करें",
+    "foldCollections": "कलेक्शन समेटें",
+    "foldFolders": "फ़ोल्डर समेटें",
+    "folderDocs": "डॉक",
+    "folderGone": "यह फ़ोल्डर अब मौजूद नहीं है",
+    "goneReason": "इसे इस विंडो के बाहर मिटाया गया या कहीं और ले जाया गया।",
+    "itemGone": "यह आइटम अब मौजूद नहीं है",
+    "folderNoSections": "इस फ़ोल्डर में कोई सेक्शन नहीं है",
+    "folderSections": "फ़ोल्डर के सेक्शन",
+    "folderVariables": "वेरिएबल",
+    "heading": "कलेक्शन",
+    "itemActions": "और कार्रवाइयाँ",
+    "newCollection": "नया कलेक्शन",
+    "newFolder": "नया फ़ोल्डर",
+    "openBeside": "बगल में खोलें",
+    "sharedExample": "साझा",
+    "openExample": "खोलें",
+    "reading": "कलेक्शन पढ़े जा रहे हैं",
+    "rename": "नाम बदलें",
+    "renameField": "नया नाम",
+    "rowOptions": "पंक्ति के विकल्प",
+    "script": {
+        "editor": "Script",
+        "api": {
+            "console": {
+                "log": "कंसोल में एक पंक्ति लिखता है।",
+                "info": "कंसोल में जानकारी वाली पंक्ति लिखता है।",
+                "warn": "कंसोल में चेतावनी लिखता है।",
+                "error": "कंसोल में एरर लिखता है।",
+                "debug": "log की तरह कंसोल में एक पंक्ति लिखता है।",
+                "dirxml": "log की तरह कंसोल में एक पंक्ति लिखता है।",
+                "dir": "कंसोल में एक वैल्यू लिखता है।",
+                "trace": "कंसोल में Trace से शुरू होने वाली पंक्ति लिखता है।",
+                "assert": "शर्त पूरी न होने पर एरर लिखता है। script आगे चलती रहती है।",
+                "table": "लिस्ट या ऑब्जेक्ट को टेक्स्ट टेबल के रूप में लिखता है।",
+                "group": "groupEnd तक आगे की पंक्तियों को इंडेंट करता है।",
+                "groupCollapsed": "group की तरह आगे की पंक्तियों को इंडेंट करता है।",
+                "groupEnd": "आखिरी ग्रुप खत्म करता है।",
+                "count": "लिखता है कि इसे इस लेबल के साथ कितनी बार बुलाया गया।",
+                "countReset": "गिनती दोबारा शुरू करता है।",
+                "time": "टाइमर शुरू करता है।",
+                "timeLog": "लिखता है कि टाइमर कितनी देर से चल रहा है।",
+                "timeEnd": "लिखता है कि टाइमर कितनी देर चला और उसे रोक देता है।",
+                "clear": "कुछ नहीं करता: कंसोल में लिखा हुआ बना रहता है।"
+            },
+            "atob": "base64 टेक्स्ट को डिकोड करता है।",
+            "btoa": "टेक्स्ट को base64 में एन्कोड करता है।",
+            "URLSearchParams": "query string पढ़ता या बनाता है।",
+            "variables": {
+                "get": "वेरिएबल की वैल्यू। सीक्रेट के लिए undefined मिलता है।",
+                "set": "आगे भेजी जाने वाली request के लिए script वेरिएबल सेट करता है।",
+                "has": "वेरिएबल मौजूद है या नहीं।",
+                "replaceIn": "टेक्स्ट के वेरिएबल की वैल्यू भरता है। सीक्रेट टेक्स्ट ही रहता है।"
+            },
+            "test": "टेस्ट घोषित करता है: फ़ंक्शन एरर न फेंके तो टेस्ट पास होता है। done लेने वाला फ़ंक्शन done() बुलाने पर पास होता है।",
+            "expect": "टेस्ट के अंदर किसी वैल्यू पर assertion करता है।",
+            "request": {
+                "url": "request का URL। भेजने से पहले बदला जा सकता है।",
+                "method": "request का method। भेजने से पहले बदला जा सकता है।",
+                "body": "request की body टेक्स्ट के रूप में। भेजने से पहले बदली जा सकती है।",
+                "headers": {
+                    "get": "request header की वैल्यू।",
+                    "has": "request में यह header है या नहीं।",
+                    "set": "request header सेट करता या बदलता है।",
+                    "delete": "request header हटाता है।",
+                    "forEach": "हर header के साथ फ़ंक्शन बुलाता है: उसकी वैल्यू और नाम।",
+                    "toObject": "request के header ऑब्जेक्ट के रूप में। दोहराए गए नाम में उसकी वैल्यू की लिस्ट होती है।"
+                },
+                "query": {
+                    "get": "query param की वैल्यू।",
+                    "has": "query में यह param है या नहीं।",
+                    "set": "query param सेट करता या बदलता है।",
+                    "delete": "query param हटाता है।",
+                    "forEach": "हर query param के साथ फ़ंक्शन बुलाता है: उसकी वैल्यू और नाम।",
+                    "toObject": "query params ऑब्जेक्ट के रूप में। दोहराए गए नाम में उसकी वैल्यू की लिस्ट होती है।"
+                }
+            },
+            "response": {
+                "status": "response का status code।",
+                "time": "response में कितने मिलीसेकंड लगे।",
+                "text": "response की body टेक्स्ट के रूप में।",
+                "json": "response की body, JSON के रूप में पढ़ी हुई।",
+                "headers": {
+                    "get": "response header की वैल्यू।",
+                    "has": "response में यह header है या नहीं।",
+                    "forEach": "response के हर header के साथ फ़ंक्शन बुलाता है: उसकी वैल्यू और नाम।",
+                    "toObject": "response के header ऑब्जेक्ट के रूप में। दोहराए गए नाम में उसकी वैल्यू की लिस्ट होती है।"
+                },
+                "to": "response पर assertion, Postman के शब्दों में: status, header, body…"
+            },
+            "message": {
+                "text": "संदेश का टेक्स्ट।",
+                "direction": "संदेश आया था या गया।",
+                "binary": "संदेश बाइनरी है या नहीं।",
+                "event": "संदेश के Socket.IO इवेंट का नाम।",
+                "json": "संदेश का टेक्स्ट, JSON के रूप में पढ़ा हुआ।"
+            },
+            "socket": {
+                "send": "कनेक्शन से संदेश भेजता है।"
+            },
+            "sendRequest": "एक और request भेजता है और उसके response का इंतज़ार करता है। उसके वेरिएबल नहीं भरे जाते और वह रीडायरेक्ट पर नहीं जाती।",
+            "crypto": {
+                "hash": "टेक्स्ट या बाइट का digest। दोहरे ब्रेस में नाम से लिखा सीक्रेट script की पहुँच से बाहर भरा जाता है।",
+                "hmac": "key से टेक्स्ट या बाइट को sign करता है। दोहरे ब्रेस में नाम से लिखा सीक्रेट script की पहुँच से बाहर भरा जाता है।",
+                "randomUUID": "एक नया रैंडम UUID।",
+                "getRandomValues": "पूर्णांकों की array को रैंडम वैल्यू से भरता है।",
+                "subtle": {
+                    "digest": "बाइट का SHA digest।",
+                    "importKey": "बाइट से बनी HMAC key।",
+                    "sign": "HMAC key से बाइट को sign करता है।",
+                    "verify": "signature इन्हीं बाइट का है या नहीं।"
+                }
+            },
+            "URL": "URL पढ़ता या बनाता है।",
+            "TextEncoder": "टेक्स्ट को UTF-8 बाइट में बदलता है।",
+            "TextDecoder": "UTF-8 बाइट को टेक्स्ट में बदलता है।",
+            "setTimeout": "थोड़े इंतज़ार के बाद फ़ंक्शन बुलाता है। यह इंतज़ार script के समय में गिना जाता है।",
+            "clearTimeout": "setTimeout रद्द करता है।",
+            "setInterval": "फ़ंक्शन को बार-बार बुलाता है, जब तक इसे रद्द न किया जाए या script का समय खत्म न हो।",
+            "clearInterval": "setInterval रद्द करता है।",
+            "queueMicrotask": "अभी चल रहा कोड खत्म होने पर फ़ंक्शन बुलाता है।",
+            "structuredClone": "वैल्यू की deep copy।"
+        },
+        "param": {
+            "console": {
+                "log": {
+                    "values": "लिखी जाने वाली वैल्यू, स्पेस से अलग।"
+                },
+                "info": {
+                    "values": "लिखी जाने वाली वैल्यू, स्पेस से अलग।"
+                },
+                "warn": {
+                    "values": "लिखी जाने वाली वैल्यू, स्पेस से अलग।"
+                },
+                "error": {
+                    "values": "लिखी जाने वाली वैल्यू, स्पेस से अलग।"
+                },
+                "debug": {
+                    "values": "लिखी जाने वाली वैल्यू, स्पेस से अलग।"
+                },
+                "dirxml": {
+                    "values": "लिखी जाने वाली वैल्यू, स्पेस से अलग।"
+                },
+                "dir": {
+                    "value": "लिखी जाने वाली वैल्यू।"
+                },
+                "trace": {
+                    "values": "लिखी जाने वाली वैल्यू, स्पेस से अलग।"
+                },
+                "assert": {
+                    "condition": "जो शर्त पूरी होनी चाहिए।",
+                    "values": "शर्त पूरी न होने पर लिखी जाने वाली वैल्यू।"
+                },
+                "table": {
+                    "data": "पंक्तियों वाली लिस्ट या ऑब्जेक्ट।",
+                    "columns": "दिखाने वाले कॉलम; न देने पर सभी।"
+                },
+                "group": {
+                    "label": "ग्रुप का शीर्षक।"
+                },
+                "groupCollapsed": {
+                    "label": "ग्रुप का शीर्षक।"
+                },
+                "count": {
+                    "label": "गिनती का नाम।"
+                },
+                "countReset": {
+                    "label": "गिनती का नाम।"
+                },
+                "time": {
+                    "label": "टाइमर का नाम।"
+                },
+                "timeLog": {
+                    "label": "टाइमर का नाम।",
+                    "values": "समय के बाद लिखी जाने वाली वैल्यू।"
+                },
+                "timeEnd": {
+                    "label": "टाइमर का नाम।"
+                }
+            },
+            "atob": {
+                "data": "Base64 टेक्स्ट।"
+            },
+            "btoa": {
+                "data": "एन्कोड किया जाने वाला टेक्स्ट।"
+            },
+            "URLSearchParams": {
+                "init": "शुरुआत के लिए query string, ऑब्जेक्ट या जोड़ों की लिस्ट।"
+            },
+            "variables": {
+                "get": {
+                    "name": "वेरिएबल का नाम।"
+                },
+                "set": {
+                    "name": "वेरिएबल का नाम।",
+                    "value": "वेरिएबल को मिलने वाली वैल्यू।"
+                },
+                "has": {
+                    "name": "वेरिएबल का नाम।"
+                },
+                "replaceIn": {
+                    "text": "दोहरे ब्रेस वाले वेरिएबल सहित टेक्स्ट।"
+                }
+            },
+            "test": {
+                "name": "नतीजों में दिखने वाला टेस्ट का नाम।",
+                "body": "टेस्ट का फ़ंक्शन; async भी हो सकता है।"
+            },
+            "expect": {
+                "actual": "वह वैल्यू जिस पर assertion है।",
+                "message": "एरर से पहले लगाया जाने वाला टेक्स्ट।"
+            },
+            "request": {
+                "headers": {
+                    "get": {
+                        "name": "header का नाम।"
+                    },
+                    "has": {
+                        "name": "header का नाम।"
+                    },
+                    "set": {
+                        "name": "header का नाम।",
+                        "value": "header की वैल्यू।"
+                    },
+                    "delete": {
+                        "name": "header का नाम।"
+                    },
+                    "forEach": {
+                        "body": "हर एक के लिए बुलाया जाने वाला फ़ंक्शन।"
+                    }
+                },
+                "query": {
+                    "get": {
+                        "name": "param का नाम।"
+                    },
+                    "has": {
+                        "name": "param का नाम।"
+                    },
+                    "set": {
+                        "name": "param का नाम।",
+                        "value": "param की वैल्यू।"
+                    },
+                    "delete": {
+                        "name": "param का नाम।"
+                    },
+                    "forEach": {
+                        "body": "हर एक के लिए बुलाया जाने वाला फ़ंक्शन।"
+                    }
+                }
+            },
+            "response": {
+                "headers": {
+                    "get": {
+                        "name": "header का नाम।"
+                    },
+                    "has": {
+                        "name": "header का नाम।"
+                    },
+                    "forEach": {
+                        "body": "हर एक के लिए बुलाया जाने वाला फ़ंक्शन।"
+                    }
+                }
+            },
+            "socket": {
+                "send": {
+                    "text": "संदेश का टेक्स्ट।"
+                }
+            },
+            "sendRequest": {
+                "options": "request का URL, method, header और body।",
+                "callback": "Postman की तरह, एरर और response के साथ बुलाया जाता है।"
+            },
+            "crypto": {
+                "hash": {
+                    "algorithm": "md5, sha1, sha256, sha384 या sha512।",
+                    "data": "टेक्स्ट, बाइट या digest।"
+                },
+                "hmac": {
+                    "algorithm": "md5, sha1, sha256, sha384 या sha512।",
+                    "key": "टेक्स्ट, बाइट या digest।",
+                    "data": "टेक्स्ट, बाइट या digest।"
+                },
+                "getRandomValues": {
+                    "array": "भरी जाने वाली पूर्णांकों की array।"
+                },
+                "subtle": {
+                    "digest": {
+                        "algorithm": "SHA-1, SHA-256, SHA-384 या SHA-512।",
+                        "data": "जिन बाइट का digest बनाना है।"
+                    },
+                    "importKey": {
+                        "format": "हमेशा raw।",
+                        "keyData": "key की बाइट।",
+                        "algorithm": "HMAC और उसका hash।",
+                        "extractable": "key बाहर निकाली जा सकती है या नहीं।",
+                        "usages": "sign, verify या दोनों।"
+                    },
+                    "sign": {
+                        "algorithm": "HMAC।",
+                        "key": "importKey से मिली key।",
+                        "data": "जिन बाइट को sign करना है।"
+                    },
+                    "verify": {
+                        "algorithm": "HMAC।",
+                        "key": "importKey से मिली key।",
+                        "signature": "जाँचा जाने वाला signature।",
+                        "data": "जो बाइट sign हुई थीं।"
+                    }
+                }
+            },
+            "URL": {
+                "url": "URL का टेक्स्ट।",
+                "base": "वह URL जिससे relative URL शुरू होता है।"
+            },
+            "TextDecoder": {
+                "label": "एन्कोडिंग: सिर्फ़ UTF-8।",
+                "options": "जो बाइट UTF-8 नहीं हैं, उन्हें कैसे पढ़ा जाए।"
+            },
+            "setTimeout": {
+                "callback": "बुलाया जाने वाला फ़ंक्शन।",
+                "delay": "कितने मिलीसेकंड रुकना है।",
+                "values": "फ़ंक्शन को मिलने वाली वैल्यू।"
+            },
+            "clearTimeout": {
+                "id": "जो setTimeout ने लौटाया था।"
+            },
+            "setInterval": {
+                "callback": "बुलाया जाने वाला फ़ंक्शन।",
+                "delay": "दो कॉल के बीच के मिलीसेकंड।",
+                "values": "फ़ंक्शन को मिलने वाली वैल्यू।"
+            },
+            "clearInterval": {
+                "id": "जो setInterval ने लौटाया था।"
+            },
+            "queueMicrotask": {
+                "callback": "बुलाया जाने वाला फ़ंक्शन।"
+            },
+            "structuredClone": {
+                "value": "कॉपी की जाने वाली वैल्यू।"
+            }
+        },
+        "assertion": {
+            "not": "आगे की बात को उलट देता है।",
+            "chain": "सिर्फ़ पढ़ने में आसानी के लिए: assertion नहीं बदलता।",
+            "deep": "आगे की जाँच ऑब्जेक्ट और लिस्ट की तुलना उनकी सामग्री से करती है।",
+            "nested": "आगे की जाँच प्रॉपर्टी को उसके path से पढ़ती है: a.b[0].c।",
+            "own": "आगे की जाँच सिर्फ़ own प्रॉपर्टी देखती है।",
+            "ordered": "members उसी क्रम में भी होने चाहिए।",
+            "any": "keys जाँच में इनमें से कम से कम एक होनी चाहिए।",
+            "all": "keys जाँच में इनमें से हर एक होनी चाहिए।",
+            "itself": "respondTo वैल्यू को ही देखता है, उसके prototype को नहीं।",
+            "equal": "=== से बराबर।",
+            "eql": "गहराई तक बराबर: ऑब्जेक्ट और लिस्ट सामग्री से।",
+            "include": "टेक्स्ट, लिस्ट का आइटम या ऑब्जेक्ट के जोड़े इसमें हैं।",
+            "a": "उस प्रकार का है: string, number, object, array, null…",
+            "lengthOf": "उतनी लंबाई है, या Map या Set के लिए उतना आकार; पढ़ने पर लंबाई पर जाँच: length.above(2)।",
+            "match": "टेक्स्ट regular expression से मेल खाता है।",
+            "string": "टेक्स्ट में वह टेक्स्ट है।",
+            "property": "प्रॉपर्टी है और, दी गई हो तो, उस वैल्यू के साथ; आगे की जाँच उसकी वैल्यू पर होती है।",
+            "ownProperty": "वह own प्रॉपर्टी है और, दी गई हो तो, उस वैल्यू के साथ।",
+            "keys": "ठीक वही keys हैं; include के साथ, कम से कम वे।",
+            "members": "लिस्ट में वही आइटम हैं; include के साथ, कम से कम वे।",
+            "oneOf": "लिस्ट की वैल्यू में से एक है।",
+            "instanceof": "उस constructor का instance है।",
+            "throw": "फ़ंक्शन एरर फेंकता है; class, एरर या message दिया हो तो वही।",
+            "respondTo": "उस नाम का method है।",
+            "satisfy": "वैल्यू के लिए फ़ंक्शन true देता है।",
+            "above": "बड़ा है।",
+            "least": "बड़ा या बराबर है।",
+            "below": "छोटा है।",
+            "most": "छोटा या बराबर है।",
+            "within": "दोनों के बीच है, सिरे भी शामिल।",
+            "closeTo": "delta के अंदर वही संख्या है।",
+            "ok": "truthy है।",
+            "true": "true है।",
+            "false": "false है।",
+            "null": "null है।",
+            "undefined": "undefined है।",
+            "NaN": "NaN है।",
+            "empty": "इसमें कुछ नहीं है: टेक्स्ट, लिस्ट, Map, Set या ऑब्जेक्ट।",
+            "finite": "finite संख्या है।",
+            "exist": "न null है, न undefined।"
+        },
+        "assertionParam": {
+            "equal": {
+                "expected": "अपेक्षित वैल्यू।",
+                "message": "एरर से पहले लगाया जाने वाला टेक्स्ट।"
+            },
+            "eql": {
+                "expected": "अपेक्षित वैल्यू।",
+                "message": "एरर से पहले लगाया जाने वाला टेक्स्ट।"
+            },
+            "include": {
+                "item": "जो टेक्स्ट, आइटम या जोड़े इसमें होने चाहिए।",
+                "message": "एरर से पहले लगाया जाने वाला टेक्स्ट।"
+            },
+            "a": {
+                "type": "प्रकार का नाम।",
+                "message": "एरर से पहले लगाया जाने वाला टेक्स्ट।"
+            },
+            "lengthOf": {
+                "length": "अपेक्षित लंबाई।",
+                "message": "एरर से पहले लगाया जाने वाला टेक्स्ट।"
+            },
+            "match": {
+                "pattern": "Regular expression।",
+                "message": "एरर से पहले लगाया जाने वाला टेक्स्ट।"
+            },
+            "string": {
+                "text": "जो टेक्स्ट इसमें होना चाहिए।",
+                "message": "एरर से पहले लगाया जाने वाला टेक्स्ट।"
+            },
+            "property": {
+                "name": "प्रॉपर्टी का नाम।",
+                "value": "जो वैल्यू होनी चाहिए; वैकल्पिक।",
+                "message": "एरर से पहले लगाया जाने वाला टेक्स्ट।"
+            },
+            "ownProperty": {
+                "name": "प्रॉपर्टी का नाम।",
+                "value": "जो वैल्यू होनी चाहिए; वैकल्पिक।",
+                "message": "एरर से पहले लगाया जाने वाला टेक्स्ट।"
+            },
+            "keys": {
+                "keys": "keys के नाम, या उन्हें रखने वाली एक लिस्ट या ऑब्जेक्ट।"
+            },
+            "members": {
+                "members": "लिस्ट के आइटम।",
+                "message": "एरर से पहले लगाया जाने वाला टेक्स्ट।"
+            },
+            "oneOf": {
+                "values": "संभव वैल्यू की लिस्ट।",
+                "message": "एरर से पहले लगाया जाने वाला टेक्स्ट।"
+            },
+            "instanceof": {
+                "type": "Constructor।",
+                "message": "एरर से पहले लगाया जाने वाला टेक्स्ट।"
+            },
+            "throw": {
+                "error": "जो class या एरर फेंकी जानी चाहिए; वैकल्पिक।",
+                "matcher": "जिस टेक्स्ट या regular expression से message मेल खाए; वैकल्पिक।",
+                "message": "एरर से पहले लगाया जाने वाला टेक्स्ट।"
+            },
+            "respondTo": {
+                "method": "method का नाम।",
+                "message": "एरर से पहले लगाया जाने वाला टेक्स्ट।"
+            },
+            "satisfy": {
+                "matcher": "वैल्यू लेने वाला फ़ंक्शन।",
+                "message": "एरर से पहले लगाया जाने वाला टेक्स्ट।"
+            },
+            "above": {
+                "limit": "जिस संख्या या तारीख से बड़ा होना चाहिए।",
+                "message": "एरर से पहले लगाया जाने वाला टेक्स्ट।"
+            },
+            "least": {
+                "limit": "सबसे छोटी संभव संख्या या तारीख।",
+                "message": "एरर से पहले लगाया जाने वाला टेक्स्ट।"
+            },
+            "below": {
+                "limit": "जिस संख्या या तारीख से छोटा होना चाहिए।",
+                "message": "एरर से पहले लगाया जाने वाला टेक्स्ट।"
+            },
+            "most": {
+                "limit": "सबसे बड़ी संभव संख्या या तारीख।",
+                "message": "एरर से पहले लगाया जाने वाला टेक्स्ट।"
+            },
+            "within": {
+                "start": "निचला सिरा।",
+                "finish": "ऊपरी सिरा।",
+                "message": "एरर से पहले लगाया जाने वाला टेक्स्ट।"
+            },
+            "closeTo": {
+                "expected": "अपेक्षित संख्या।",
+                "delta": "कितना फ़र्क चल सकता है।",
+                "message": "एरर से पहले लगाया जाने वाला टेक्स्ट।"
+            }
+        },
+        "responseAssertion": {
+            "status": "वह status code है, या टेक्स्ट देने पर वह reason phrase।",
+            "statusCode": "वह status code है।",
+            "statusCodeClass": "इसका status code उस अंक से शुरू होता है: 2XX के लिए 2।",
+            "statusReason": "वह reason phrase है, जो उसके status का मानक है।",
+            "header": "header है और, दी गई हो तो, ठीक उसी वैल्यू के साथ।",
+            "body": "body है; या ऐसी जो regular expression से मेल खाती है, टेक्स्ट के बराबर है, या वही JSON है।",
+            "jsonBody": "body JSON है; path के साथ, वह मौजूद है और, दी गई हो तो, उस वैल्यू के साथ; ऑब्जेक्ट के साथ, उसके बराबर है।",
+            "info": "इसका status 1XX है।",
+            "success": "इसका status 2XX है।",
+            "redirection": "इसका status 3XX है।",
+            "clientError": "इसका status 4XX है।",
+            "serverError": "इसका status 5XX है।",
+            "error": "इसका status 4XX या 5XX है।",
+            "ok": "इसका status 200 है।",
+            "accepted": "इसका status 202 है।",
+            "withoutContent": "इसका status 204 है।",
+            "badRequest": "इसका status 400 है।",
+            "unauthorized": "इसका status 401 है।",
+            "unauthorised": "इसका status 401 है।",
+            "forbidden": "इसका status 403 है।",
+            "notFound": "इसका status 404 है।",
+            "notAcceptable": "इसका status 406 है।",
+            "rateLimited": "इसका status 429 है।",
+            "json": "body मान्य JSON है।",
+            "withBody": "body खाली नहीं है।",
+            "jsonSchema": "body का JSON, JSON Schema पर खरा उतरता है।",
+            "responseTime": "उतने मिलीसेकंड लगे; पढ़ने पर समय पर जाँच: responseTime.below(500)।",
+            "responseSize": "header और body मिलाकर उतनी बाइट है; पढ़ने पर आकार पर जाँच: responseSize.below(1024)।"
+        },
+        "responseAssertionParam": {
+            "status": {
+                "expected": "status code या reason phrase।"
+            },
+            "statusCode": {
+                "code": "अपेक्षित status code।"
+            },
+            "statusCodeClass": {
+                "digit": "status का पहला अंक: 1 से 5।"
+            },
+            "statusReason": {
+                "reason": "अपेक्षित reason phrase, जैसे Not Found।"
+            },
+            "header": {
+                "name": "header का नाम।",
+                "value": "जो वैल्यू होनी चाहिए; वैकल्पिक।"
+            },
+            "body": {
+                "expected": "टेक्स्ट, regular expression या JSON; वैकल्पिक।"
+            },
+            "jsonBody": {
+                "path": "JSON में path, जैसे items[0].id, या पूरा JSON; वैकल्पिक।",
+                "value": "path पर मौजूद वैल्यू; वैकल्पिक।"
+            },
+            "jsonSchema": {
+                "schema": "JSON Schema जिस पर body खरी उतरनी चाहिए।"
+            },
+            "responseTime": {
+                "expected": "कितने मिलीसेकंड लगने चाहिए थे; वैकल्पिक।"
+            },
+            "responseSize": {
+                "expected": "कितनी बाइट होनी चाहिए; वैकल्पिक।"
+            }
+        },
+        "completion": {
+            "origin": {
+                "collection": "कलेक्शन",
+                "environment": "एनवायरनमेंट",
+                "script": "script में घोषित"
+            },
+            "secret": "सीक्रेट"
+        },
+        "snippet": {
+            "fieldTest": "किसी फ़ील्ड का टेस्ट",
+            "headerFromVariable": "वेरिएबल से header",
+            "sendRequest": "request भेजें",
+            "statusTest": "status का टेस्ट",
+            "variableFromMessage": "संदेश का एक फ़ील्ड सेव करें",
+            "variableFromResponse": "response का एक फ़ील्ड सेव करें"
+        },
+        "foreign": {
+            "translatable": "यह {{app}} से है: mandor में बदलें।",
+            "untranslatable": "यह {{app}} से है और mandor में इसका कोई बराबर नहीं है।"
+        },
+        "convert": {
+            "line": "mandor में बदलें।",
+            "script": "पूरी script को mandor में बदलें।"
+        }
+    },
+    "scriptApprove": "मंज़ूरी दें",
+    "scriptHidden_one": "{{count, number}} छिपा हुआ कैरेक्टर",
+    "scriptHidden_other": "{{count, number}} छिपे हुए कैरेक्टर",
+    "scriptTooLarge": "सीमा से बड़ी: यह नहीं चलती",
+    "scriptTrust": "इस वर्कस्पेस पर भरोसा करें",
+    "scriptTrustHelp": "इस वर्कस्पेस पर भरोसा करें: इसकी हर script इस मशीन पर बिना पूछे चलेगी, और बाद में आने वाली भी। भरोसा सेटिंग → Scripts में वापस लें।",
+    "scriptUnapproved": "आपकी मंज़ूरी के बिना यह नहीं चलती",
+    "searchEmpty": "कोई मेल नहीं।",
+    "searchHeading": "खोज",
+    "searchLabel": "वर्कस्पेस में खोजें",
+    "searchMatch": {
+        "content": "सामग्री",
+        "name": "नाम",
+        "tag": "टैग",
+        "trail": "जगह"
+    },
+    "searchPlaceholder": "नाम, जगह, टैग या सामग्री",
+    "searchResults": "खोज के नतीजे",
+    "unknownItem": "इस विंडो में “{{kind}}” प्रकार का आइटम खोलने का कोई तरीका नहीं है।",
+    "skippedTitle_one": "{{count, number}} script छोड़ी गई",
+    "skippedTitle_other": "{{count, number}} script छोड़ी गईं",
+    "skippedList": "भेजते समय छोड़ी गई script",
+    "skippedClose": "बंद करें",
+    "skippedPlace": "{{level}} · {{event}}",
+    "skippedApproved": "मंज़ूर: अगली बार भेजने से चलेगी",
+    "skippedNotShown": "इसका आकार {{size}} है, यहाँ दिखाने के लिए बहुत बड़ी। जाँचने के लिए इसे इसके एडिटर में खोलें।",
+    "scriptLevel-request": "Request",
+    "scriptLevel-folder": "फ़ोल्डर",
+    "scriptLevel-collection": "कलेक्शन",
+    "scriptLevel-connection": "कनेक्शन",
+    "scriptEvent-onBeforeRequest": "request से पहले",
+    "scriptEvent-onResponse": "response के बाद",
+    "scriptEvent-onBeforeConnect": "कनेक्ट होने से पहले",
+    "scriptEvent-onConnect": "कनेक्ट होने पर",
+    "scriptEvent-onMessage": "संदेश आने पर",
+    "scriptEvents-send": "भेजने का चरण",
+    "scriptEvents-connection": "कनेक्शन का चरण",
+    "scriptEnabled": "चालू",
+    "reviewSkipped": "जाँचें",
+    "searchSkipped_one": "{{count, number}} फ़ाइल खोजने के लिए बहुत बड़ी है",
+    "searchSkipped_other": "{{count, number}} फ़ाइलें खोजने के लिए बहुत बड़ी हैं",
+    "searchTruncated": "खोज {{count, number}} मेल पर रुक गई"
+}

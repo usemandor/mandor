@@ -19,6 +19,7 @@ export const INTERFACE_LANGUAGES = [
     { code: 'en', direction: 'ltr', name: 'English' },
     { code: 'es', direction: 'ltr', name: 'Español' },
     { code: 'zh', direction: 'ltr', name: '简体中文' },
+    { code: 'hi', direction: 'ltr', name: 'हिन्दी' },
 ] as const satisfies readonly InterfaceLanguage[];
 
 /** Which way the window writes in a language; a tag the table does not hold writes from the left. */

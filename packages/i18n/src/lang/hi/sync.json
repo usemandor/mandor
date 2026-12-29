@@ -1,0 +1,8 @@
+{
+    "name": "Mandor Request",
+    "noTabOpen": "कोई आइटम चुनें या खोलें",
+    "noTabOpenBody": "साइडबार से जो भी खोलें, वह इस ग्रुप का एक टैब लेता है।",
+    "settings": "सेटिंग",
+    "windowTitle": "Mandor Request",
+    "workspacesSentence": "हर वर्कस्पेस एक प्रोजेक्ट है, अपने कलेक्शन, एनवायरनमेंट और डॉक के साथ।"
+}
