@@ -26,9 +26,9 @@ async function openSeededDoc(page: Page): Promise<void> {
 /** The wheel turned a notch away from the reader with the zoom key held, over the page. */
 async function zoomInOverPage(page: Page): Promise<void> {
     await page.locator(PAGE).hover();
-    await page.keyboard.down('Control');
+    await page.keyboard.down('ControlOrMeta');
     await page.mouse.wheel(0, -100);
-    await page.keyboard.up('Control');
+    await page.keyboard.up('ControlOrMeta');
 }
 
 /** The first run: a note of the workspace, read at the size of the app and then a notch larger. */
@@ -47,7 +47,7 @@ async function findNoteEnlarged(page: Page): Promise<void> {
     await page.getByRole('treeitem', { name: DOC_TITLE }).click();
     await expect(page.locator(MARKDOWN)).toHaveCSS('zoom', '1.1');
     await page.locator(PAGE).hover();
-    await page.keyboard.press('Control+0');
+    await page.keyboard.press('ControlOrMeta+0');
     await expect(page.locator(MARKDOWN)).toHaveCSS('zoom', '1');
 }
 

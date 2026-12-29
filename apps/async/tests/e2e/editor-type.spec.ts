@@ -108,14 +108,14 @@ test('resizes its type under the wheel with the zoom key held, and back with the
         const lines = editorLines(page.locator(COMPOSER), 'schema-pane-editor');
 
         await lines.hover();
-        await page.keyboard.down('Control');
+        await page.keyboard.down('ControlOrMeta');
         await page.mouse.wheel(0, -100);
-        await page.keyboard.up('Control');
+        await page.keyboard.up('ControlOrMeta');
         await expect(lines).toHaveCSS('font-size', '13.2px');
         await expect(lines).toHaveCSS('line-height', '20px');
 
         await lines.click();
-        await page.keyboard.press('Control+0');
+        await page.keyboard.press('ControlOrMeta+0');
         await expect(lines).toHaveCSS('font-size', CODE_TYPE.fontSize);
     });
 });

@@ -36,7 +36,7 @@ async function composeAndSave(page: Page): Promise<void> {
     ).click();
     // Inserted, not typed: the editor keeps the text exactly as it is given.
     await page.keyboard.insertText(PAYLOAD);
-    await page.keyboard.press('Control+s');
+    await page.keyboard.press('ControlOrMeta+s');
 }
 
 /**

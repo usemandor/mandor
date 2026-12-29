@@ -20,7 +20,7 @@ async function composeJson(page: Page): Promise<void> {
     await page.getByRole('menuitemradio', { name: 'JSON' }).click();
     await editorLines(page.locator(COMPOSER), 'schema-pane-editor').click();
     await page.keyboard.insertText(PAYLOAD);
-    await page.keyboard.press('Control+s');
+    await page.keyboard.press('ControlOrMeta+s');
 }
 
 /** The save lands a moment after the keys: the file is read until it carries the format. */

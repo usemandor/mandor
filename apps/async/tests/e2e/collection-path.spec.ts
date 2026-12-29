@@ -32,7 +32,7 @@ async function keepAndSend(page: Page): Promise<void> {
         'schema-pane-editor',
     ).click();
     await page.keyboard.insertText('{ "id": "{{correlation}}" }');
-    await page.keyboard.press('Control+s');
+    await page.keyboard.press('ControlOrMeta+s');
     await page.getByRole('button', { exact: true, name: 'Send' }).click();
     await expect(page.locator('[data-part="activity-row"][data-direction="in"]')).toHaveCount(1);
 }
