@@ -1,9 +1,11 @@
 // The section that holds models and shared responses together, as Request mounts it. Reaches
 // `ComponentsSection`, `NewComponent`, `ComponentAddItems`, `RowGlyph`, `ResponseCode` and the
 // operations on a response: `components-context`, `create-response`, `duplicate-response`,
-// `leaf-kinds`, `response-listing`, `response-resource`, `open-response` and `component-uses`.
+// `leaf-kinds`, `response-listing`, `response-resource`, `open-response`, `component-uses` and
+// `useCallersChanged`.
 
 import { failure, success } from '@mandor/ipc';
+import type { FakeBridge } from '@mandor/ipc/testing';
 import { bridge, selectOpenResources, shellStore, Sidebar } from '@mandor/shell';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -233,6 +235,36 @@ describe('the components in the lateral', () => {
 
         await waitFor(() => {
             expect(remove).toHaveBeenCalledWith({ workspaceId: 'events', folder: 'e' });
+        });
+    });
+
+    /** An addition taken back is off the tree before it is off the disk the count reads. */
+    it('counts again when a request stops calling them with the question open', async () => {
+        const place = {
+            name: 'Pay',
+            entity: { area: 'collections' as const, workspaceId: 'events', path: 'pay' },
+            at: ['examples/Denied'],
+            rewritten: true,
+        };
+
+        vi.spyOn(bridge.response, 'uses')
+            .mockResolvedValueOnce(success([place]))
+            .mockResolvedValue(success([]));
+        await renderComponents();
+        await rowMenu(/Errors/u, 'Delete');
+
+        const dialog = await screen.findByRole('alertdialog');
+
+        await waitFor(() => {
+            expect(dialog).toHaveTextContent('1 place');
+        });
+        act(() => {
+            (bridge as FakeBridge).emitRepoChanged({
+                changes: [{ area: 'collections', workspaceId: 'events', path: 'pay' }],
+            });
+        });
+        await waitFor(() => {
+            expect(dialog).not.toHaveTextContent('place');
         });
     });
 

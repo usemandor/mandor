@@ -1,29 +1,21 @@
 import type { ModelUsed, Result } from '@mandor/ipc';
 import type { CollectionNode } from '@mandor/schema';
-import { bridge, fireAndForget, useRepoChanged } from '@mandor/shell';
+import { bridge, fireAndForget } from '@mandor/shell';
 import { useEffect, useState } from 'react';
+
+import { useCallersChanged } from './useCallersChanged.js';
 
 export type UsesOnDisk = { uses: ModelUsed[]; tree: CollectionNode[] };
 
 type Read = UsesOnDisk & { asked: string };
 
-type Asking = {
-    /** The areas whose files can call a component of the kind. */
-    areas: ReadonlySet<string>;
-    ask: (workspaceId: string, name: string) => Promise<Result<ModelUsed[]>>;
-};
+type Asking = (workspaceId: string, name: string) => Promise<Result<ModelUsed[]>>;
 
 const NOTHING: Read = { asked: '', uses: [], tree: [] };
 
 const ASKING = {
-    model: {
-        areas: new Set(['collections', 'connection', 'model', 'response']),
-        ask: (workspaceId, name) => bridge.model.uses({ workspaceId, names: [name] }),
-    },
-    response: {
-        areas: new Set(['collections']),
-        ask: (workspaceId, name) => bridge.response.uses({ workspaceId, names: [name] }),
-    },
+    model: (workspaceId, name) => bridge.model.uses({ workspaceId, names: [name] }),
+    response: (workspaceId, name) => bridge.response.uses({ workspaceId, names: [name] }),
 } satisfies Record<string, Asking>;
 
 /**
@@ -36,25 +28,15 @@ export function useUsesOnDisk(
     name: string,
 ): UsesOnDisk {
     const [read, setRead] = useState(NOTHING);
-    const [changes, setChanges] = useState(0);
+    const changes = useCallersChanged(kind, workspaceId);
     const asked = `${workspaceId}/${name}`;
-
-    useRepoChanged(
-        (entity) =>
-            ASKING[kind].areas.has(entity.area) &&
-            'workspaceId' in entity &&
-            entity.workspaceId === workspaceId,
-        () => {
-            setChanges((seen) => seen + 1);
-        },
-    );
 
     useEffect(() => {
         let active = true;
 
         fireAndForget(
             Promise.all([
-                ASKING[kind].ask(workspaceId, name),
+                ASKING[kind](workspaceId, name),
                 bridge.collections.tree({ workspaceId }),
             ]).then(([uses, tree]) => {
                 if (active && uses.ok && tree.ok) {
