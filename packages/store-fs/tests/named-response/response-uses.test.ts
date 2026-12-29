@@ -37,6 +37,15 @@ describe('where a shared response is used', () => {
         await expect(callingRequests(workspace.root, 'w1', 'Gone')).resolves.toHaveLength(1);
     });
 
+    it('is asked of several at once, a request that calls two of them counted once', async () => {
+        const uses = await responseUses(workspace.root, 'w1', ['NotFound', 'Gone']);
+
+        expect(uses.map(({ name, at }) => ({ name, at }))).toEqual([
+            { name: 'Create order', at: ['examples/NotFound', 'examples/Gone'] },
+            { name: 'Get order', at: ['examples/NotFound'] },
+        ]);
+    });
+
     it('is read from the references and not from the other examples', () => {
         expect(responseCallsIn(parseDocument(CREATE), 'NotFound')).toHaveLength(1);
         expect(responseCallsIn(parseDocument(CREATE), 'Created')).toEqual([]);

@@ -98,7 +98,7 @@ const renameResponseHandler = rootedHandler(
 
 const responseUsesHandler = rootedHandler(
     responseUsesRequestSchema,
-    (root, { workspaceId, name }) => responseUses(root, workspaceId, name),
+    (root, { workspaceId, names }) => responseUses(root, workspaceId, names),
 );
 
 /** The channels of the shared responses of a workspace, filed with its models. */

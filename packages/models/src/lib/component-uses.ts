@@ -9,7 +9,11 @@ export async function componentUses(
     workspaceId: string,
     { models, responses }: ComponentNames,
 ): Promise<ModelUsed[]> {
-    const asked = responses.map((name) => bridge.response.uses({ workspaceId, name }));
+    const asked = [];
+
+    if (responses.length > 0) {
+        asked.push(bridge.response.uses({ workspaceId, names: [...responses] }));
+    }
 
     if (models.length > 0) {
         asked.push(bridge.model.uses({ workspaceId, names: [...models] }));

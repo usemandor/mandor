@@ -113,11 +113,13 @@ describe('the components in the lateral', () => {
 
         const items = await screen.findAllByRole('menuitem');
 
-        expect(items.map((each) => each.textContent)).toEqual(['Model', 'Response', 'New folder']);
+        expect(items.map((each) => each.textContent)).toEqual(['Model', 'Response', 'Folder']);
 
         fireEvent.click(screen.getByRole('menuitem', { name: 'Response' }));
 
-        expect(await screen.findByRole('textbox', { name: 'New name' })).toHaveValue('Response');
+        expect(await screen.findByRole('textbox', { name: 'New name' })).toHaveTextContent(
+            'Response',
+        );
         await waitFor(() => {
             expect(create).toHaveBeenCalledWith(
                 expect.objectContaining({ name: 'Response', folder: '', status: '200' }),
@@ -144,7 +146,19 @@ describe('the components in the lateral', () => {
         fireEvent.input(field);
         fireEvent.keyDown(field, { key: 'Enter' });
 
-        expect(rename).toHaveBeenCalledWith({ workspaceId: 'events', name: 'Denied', to: 'Order' });
+        // At once: its row wears the name, its code before it, while disk has not answered.
+        const renamed = screen
+            .getAllByRole('treeitem', { name: /Order/u })
+            .filter((each) => within(each).queryByText('401') !== null);
+
+        expect(renamed).toHaveLength(1);
+        await waitFor(() => {
+            expect(rename).toHaveBeenCalledWith({
+                workspaceId: 'events',
+                name: 'Denied',
+                to: 'Order',
+            });
+        });
         expect(await screen.findByRole('treeitem', { name: /Denied/u })).toBeVisible();
     });
 
@@ -157,8 +171,9 @@ describe('the components in the lateral', () => {
 
         field.textContent = 'broken';
         fireEvent.input(field);
+        fireEvent.keyDown(field, { key: 'Enter' });
 
-        expect(field).toHaveAccessibleDescription('A response already has that name');
+        expect(screen.getByRole('tooltip')).toHaveTextContent('A response already has that name');
     });
 
     it('duplicates a response under a free name with what it answers', async () => {
@@ -197,11 +212,9 @@ describe('the components in the lateral', () => {
             rewritten: false,
         });
 
-        vi.spyOn(bridge.response, 'uses').mockImplementation(({ name }) =>
-            Promise.resolve(
-                success(name === 'Denied' ? [place('a.yaml'), place('b.yaml')] : [place('a.yaml')]),
-            ),
-        );
+        const uses = vi
+            .spyOn(bridge.response, 'uses')
+            .mockResolvedValue(success([place('a.yaml'), place('b.yaml')]));
         const remove = vi.spyOn(bridge.model, 'deleteFolder');
 
         await renderComponents();
@@ -213,6 +226,8 @@ describe('the components in the lateral', () => {
         await waitFor(() => {
             expect(dialog).toHaveTextContent('2 places');
         });
+        // One ask for all of them: each would read every request of the workspace.
+        expect(uses.mock.calls).toEqual([[{ workspaceId: 'events', names: ['Denied', 'Broken'] }]]);
 
         fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
 

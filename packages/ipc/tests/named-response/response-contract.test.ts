@@ -24,12 +24,20 @@ describe('what a window may ask about a shared response', () => {
         ['read', responseReadRequestSchema, ONE],
         ['write', responseWriteRequestSchema, ONE],
         ['rename', responseRenameRequestSchema, { ...ONE, to: 'Missing' }],
-        ['uses', responseUsesRequestSchema, ONE],
         ['add', responseAddRequestSchema, { ...ONE, under: 'shop' }],
         ['remove', responseRemoveRequestSchema, { ...ONE, paths: ['shop/create'] }],
     ])('takes %s by a name that names a file, and no path', (_call, schema, request) => {
         expect(schema.safeParse(request).success).toBe(true);
         expect(schema.safeParse({ ...request, name: '../x' }).success).toBe(false);
+    });
+
+    it('asks where several are used at once', () => {
+        const asked = (names: string[]) =>
+            responseUsesRequestSchema.safeParse({ workspaceId: 'ws', names }).success;
+
+        expect(asked(['NotFound', 'Conflict'])).toBe(true);
+        expect(asked([])).toBe(false);
+        expect(asked(['../x'])).toBe(false);
     });
 
     it('writes only what is sent', () => {

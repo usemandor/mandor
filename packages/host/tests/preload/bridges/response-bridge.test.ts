@@ -17,7 +17,7 @@ describe('the shared response bridge of the preload', () => {
         await bridge.write({ ...ONE, status: '410' });
         await bridge.rename({ ...ONE, to: 'Missing' });
         await bridge.delete(ONE);
-        await bridge.uses(ONE);
+        await bridge.uses({ workspaceId: ONE.workspaceId, names: [ONE.name] });
         await bridge.add({ ...ONE, under: 'shop' });
         await bridge.remove({ ...ONE, paths: ['shop/create'] });
 

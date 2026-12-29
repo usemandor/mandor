@@ -22,7 +22,7 @@ const ASKING = {
     },
     response: {
         areas: new Set(['collections']),
-        ask: (workspaceId, name) => bridge.response.uses({ workspaceId, name }),
+        ask: (workspaceId, name) => bridge.response.uses({ workspaceId, names: [name] }),
     },
 } satisfies Record<string, Asking>;
 
