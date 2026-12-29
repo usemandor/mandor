@@ -82,7 +82,7 @@ describe('renaming a model', () => {
         const answer = await renameModel(root, 'w1', 'Order', 'Purchase');
 
         expect(answer).toEqual({
-            renamed: 11,
+            renamed: 9,
             review: [
                 {
                     entity: { area: 'collections', workspaceId: 'w1', path: 'shop/check' },

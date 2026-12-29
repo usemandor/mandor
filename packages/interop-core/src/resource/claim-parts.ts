@@ -1,21 +1,21 @@
 /**
  * A claim tells what an import wrote part by part, so that a person who edits one leaves the
- * others following their document. The claim of a level names no part: its settings and, after a
- * dot, its responses. That of a request or a connection names each one, `part=hash`, beside the
- * hash of all of it.
+ * others following their document. The claim of a level names no part: it is the hash of its
+ * settings. That of a request or a connection names each one, `part=hash`, beside the hash of all
+ * of it.
  */
 
 /** The part of a claim that hashes all the import wrote: any edit at all moves it. */
 export const CLAIM_WHOLE = 'all';
 
-/** The parts a claim without names tells, in the order it writes them. */
-const UNNAMED = ['settings', 'responses'];
+/** The part a claim without names tells. */
+const UNNAMED = 'settings';
 
 /** The hash of each part a claim tells, by the name of the part. */
 export function partsOfClaim(claim: string): Map<string, string> {
     const pairs = claim.includes('=')
         ? claim.split(';').map((pair) => pair.split('=') as [string, string])
-        : claim.split('.').map((hash, index) => [UNNAMED[index] ?? '', hash] as [string, string]);
+        : [[UNNAMED, claim] as [string, string]];
 
     return new Map(pairs.filter(([, hash]) => hash !== ''));
 }
@@ -23,8 +23,8 @@ export function partsOfClaim(claim: string): Map<string, string> {
 /** The claim that tells these parts. */
 export function claimOfParts(parts: ReadonlyMap<string, string>): string {
     // A request has settings too: what makes a claim one without names is telling no whole.
-    if (!parts.has(CLAIM_WHOLE) && UNNAMED.some((part) => parts.has(part))) {
-        return UNNAMED.flatMap((part) => parts.get(part) ?? []).join('.');
+    if (!parts.has(CLAIM_WHOLE) && parts.has(UNNAMED)) {
+        return parts.get(UNNAMED) ?? '';
     }
 
     return [...parts].map((pair) => pair.join('=')).join(';');

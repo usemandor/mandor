@@ -200,8 +200,6 @@ export type InteropHttpOperation = {
     parameters: InteropParameter[];
     requestBody?: InteropRequestBody | undefined;
     responses: InteropResponseExample[];
-    /** The component each status of the responses is written as, by that status; absent when none. */
-    commonResponses?: Record<string, string> | undefined;
     /** Null inherits the document default; an empty list means no auth at all. */
     security: string[] | null;
     /** The whole address as the document wrote it, with no query. Absent: `path` over a server. */

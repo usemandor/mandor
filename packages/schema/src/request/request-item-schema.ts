@@ -169,14 +169,6 @@ export const requestItemFields = z.object({
     bodySchema: z.string().optional(),
     bodyRequired: z.boolean().optional(),
     examples: z.array(requestExampleSchema).default([]),
-    notInheritedResponses: z
-        .array(z.string())
-        .optional()
-        .meta({
-            description:
-                'The status codes of the responses of the collection and folders above that this ' +
-                'request does not take.',
-        }),
     /** Where files written before the example owned its schema kept one per status. */
     responseSchemas: z.record(z.string(), z.string()).optional(),
     settings: requestSettingsSchema.default({}),

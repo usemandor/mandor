@@ -4,7 +4,6 @@ import { childrenInOrder } from './children-in-order.js';
 import { collectionId, connectionId, folderId, itemId } from './outline-ids.js';
 import type { OutlineNode } from './outline-node.js';
 import type { UnkeptLevels } from './unkept-parts.js';
-import { withTakenResponses } from './with-taken-responses.js';
 import type { WorkspaceData, WorkspaceFolderNode } from './workspace-data.js';
 import { modelsCalledBy } from './workspace-models.js';
 
@@ -20,8 +19,8 @@ export type AbsentModel = { name: string; callers: ModelCaller[] };
 /** One thing that may call models: where it is told from, and what it holds. */
 type Holder = ModelCaller & { held: unknown };
 
-/** What the walk reads besides the level: the ids that stay out, and where the responses are. */
-type Walk = { barred: ReadonlySet<string>; taken: boolean };
+/** What the walk reads besides the level: the ids that stay out. */
+type Walk = { barred: ReadonlySet<string> };
 
 function barredIn(nodes: readonly OutlineNode[]): string[] {
     return nodes.flatMap((node) => [
@@ -37,8 +36,6 @@ function levelHolders(
     path: string[],
     walk: Walk,
 ): Holder[] {
-    // The responses a request takes from a level are read on the request, where they are written.
-    const settings = walk.taken ? { ...level.settings, responses: [] } : level.settings;
     const under = childrenInOrder<Holder[]>(level, {
         folder: (folder, index) => [
             levelHolders(folderId(id, index), folder, [...path, folder.name], walk),
@@ -48,7 +45,7 @@ function levelHolders(
         ],
     });
 
-    return [...(walk.barred.has(id) ? [] : [{ path, held: settings }]), ...under.flat()];
+    return [...(walk.barred.has(id) ? [] : [{ path, held: level.settings }]), ...under.flat()];
 }
 
 function holdersOf(data: WorkspaceData, walk: Walk): Holder[] {
@@ -81,14 +78,11 @@ export function missingModelsOf(
         return [];
     }
 
-    const taken = unkept.responsesOnRequests === true;
-    const written = taken ? withTakenResponses(data) : data;
     const present = new Set((data.models ?? []).map((model) => model.name));
     const missing = new Map<string, ModelCaller[]>();
 
-    for (const { held, ...caller } of holdersOf(written, {
+    for (const { held, ...caller } of holdersOf(data, {
         barred: new Set(barredIn(outline)),
-        taken,
     })) {
         const names = new Set(modelsCalledBy(held).filter(isModelName));
 

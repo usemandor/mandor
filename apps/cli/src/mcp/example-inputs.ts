@@ -25,8 +25,8 @@ const HEADER = z.union([responseHeaderRowSchema.strict(), z.tuple([z.string(), z
 
 /** What keeps the example written, the read of it, and the example by its name. */
 export const EXAMPLE_TARGET = {
-    id: z.string().describe('The id of a request, or of a collection or folder.'),
-    expectedHash: z.string().describe('The hash get_item, get_folder or the last write answered.'),
+    id: z.string().describe('The id of a request.'),
+    expectedHash: z.string().describe('The hash get_item or the last write answered.'),
     name: z.string().min(1).describe('The name of the example; a new name adds one.'),
 };
 
@@ -83,15 +83,6 @@ export const NEW_EXAMPLES = outlinedList(
     'Each as save_example takes it, without id and expectedHash: {name, status? (text), contentType?, body?, description?, responseDescription?, headers? [{name, value, description?, schema?} or [name, value]], cookies?, schema? (JSON text), request?}.',
     z.array(NEW_EXAMPLE),
 ).optional();
-
-const RESPONSES_OUTLINE =
-    'Answers every request below may get, each as save_example takes it, without request, id and expectedHash. The whole list; null takes them away. Request only.';
-
-/** The responses a collection or folder hands down: examples with no request of their own. */
-export const NEW_RESPONSES = outlinedList(RESPONSES_OUTLINE, z.array(NEW_EXAMPLE))
-    .nullable()
-    .optional()
-    .describe(RESPONSES_OUTLINE);
 
 /** An example as save_example was asked for it, its request still out. */
 export type ExampleSent = Omit<z.infer<typeof SAVE_EXAMPLE_INPUT>, 'id' | 'expectedHash'>;

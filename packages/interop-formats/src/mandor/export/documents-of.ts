@@ -71,7 +71,7 @@ function modelOf({ name, description, schema, folder }: WorkspaceModel): Documen
 
 /** A collection or a folder: what it declares of itself, then what hangs from it. */
 function levelOf(level: WorkspaceFolderNode): Document {
-    const { description, variables, auth, headers, scripts, responses } = level.settings;
+    const { description, variables, auth, headers, scripts } = level.settings;
 
     return {
         name: level.name,
@@ -81,7 +81,6 @@ function levelOf(level: WorkspaceFolderNode): Document {
             auth,
             headers,
             scripts: ownScriptsOrNothing(scripts),
-            responses,
             folders: level.folders.map(levelOf),
             items: level.items.map(itemOf),
             sequence: level.sequence,

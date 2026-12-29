@@ -45,7 +45,7 @@ function concreteOf(auth: AuthConfig | undefined): ConcreteAuth | undefined {
 }
 
 function settingsOf(file: z.infer<typeof folderSettingsSchema>): WorkspaceFolderSettings {
-    const { description, variables, auth, headers, scripts, responses } = file;
+    const { description, variables, auth, headers, scripts } = file;
 
     return {
         ...(description === undefined ? {} : { description }),
@@ -53,7 +53,6 @@ function settingsOf(file: z.infer<typeof folderSettingsSchema>): WorkspaceFolder
         auth: concreteOf(auth),
         headers: headers ?? [],
         ...(scripts === undefined ? {} : { scripts }),
-        ...(responses === undefined ? {} : { responses }),
     };
 }
 

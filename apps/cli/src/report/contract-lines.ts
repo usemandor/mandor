@@ -54,15 +54,6 @@ function unjudgedNote({ result, note }: Contract): string | undefined {
     return note;
 }
 
-/** Lines told of a response the request did not write say whose it is. */
-function withSource({ example, from }: Contract, lines: string[]): string[] {
-    if (from === undefined || lines.length === 0) {
-        return lines;
-    }
-
-    return [`contract read against "${String(example)}" of "${from}"`, ...lines];
-}
-
 /**
  * What the contract of a request has to say, a line each, the same in the terminal and in the
  * reports: how the answer differs, what came and nobody wrote, and how the body that left breaks
@@ -73,7 +64,7 @@ export function contractLines({ contract }: CollectionRunStep): string[] {
         return [];
     }
 
-    return withSource(contract, [
+    return [
         ...differenceLines(contract, 'contract '),
         ...uncheckedLines(contract, 'contract '),
         ...notCheckedLines(unjudgedNote(contract), 'contract '),
@@ -82,7 +73,7 @@ export function contractLines({ contract }: CollectionRunStep): string[] {
         ...differenceLines(contract.sentBody ?? {}, 'body sent '),
         ...uncheckedLines(contract.sentBody ?? {}, 'body sent '),
         ...notCheckedLines(contract.sentBody?.note, 'body sent '),
-    ]).map(redactedText);
+    ].map(redactedText);
 }
 
 /** Whether a strict run failed this request for what its contract says, and for nothing else. */

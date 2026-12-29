@@ -81,7 +81,6 @@ export const interopHttpOperationSchema = z
         parameters: z.array(interopParameterSchema),
         requestBody: interopRequestBodySchema.optional(),
         responses: z.array(interopResponseExampleSchema),
-        commonResponses: z.record(z.string(), z.string()).optional(),
         security: z.array(line).nullable(),
         url: line.optional(),
         group: z.array(line).optional(),

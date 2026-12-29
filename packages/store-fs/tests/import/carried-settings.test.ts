@@ -5,7 +5,7 @@ import {
     claimOf,
     holdsSettings,
     replacingPatchOf,
-    editedParts,
+    editedByHand,
     settingsPatchOf,
 } from '../../src/import/carried-settings.js';
 import { folderEntry, ORIGIN } from './support/folder-entry.js';
@@ -58,7 +58,6 @@ describe('settingsPatchOf', () => {
             auth: undefined,
             headers: undefined,
             scripts: undefined,
-            responses: undefined,
         });
     });
 });
@@ -79,24 +78,6 @@ describe('replacingPatchOf', () => {
         ]);
     });
 
-    it('puts the answers of the document over all the person had under that code', () => {
-        const answer = (name: string, status: string) => ({
-            name,
-            status,
-            contentType: '',
-            body: '',
-        });
-        const held = [answer('mine', '401'), answer('other', '401'), answer('kept', '404')];
-        const theirs = [answer('theirs', '401'), answer('new', '500')];
-        const carried = carriedBy(folderEntry('demo/a', 'A', { responses: theirs }));
-
-        expect(replacingPatchOf({ ...mine, responses: held }, carried).responses).toEqual([
-            answer('theirs', '401'),
-            answer('kept', '404'),
-            answer('new', '500'),
-        ]);
-    });
-
     it('keeps what only the person set', () => {
         const held = {
             description: 'mine',
@@ -104,7 +85,6 @@ describe('replacingPatchOf', () => {
             auth: AUTH,
             headers: [HEADER],
             scripts: { onResponse: { source: 'a()' } },
-            responses: [{ name: 'a', status: '401', contentType: '', body: '' }],
         };
 
         expect(
@@ -123,44 +103,45 @@ describe('holdsSettings', () => {
         ['variables', { variables: [VARIABLE] }],
         ['an auth', { auth: AUTH }],
         ['headers', { headers: [HEADER] }],
-        ['responses', { responses: [{ name: 'a', status: '401', contentType: '', body: '' }] }],
     ])('says yes for %s', (_name, level) => {
         expect(holdsSettings(level)).toBe(true);
     });
 
     it('says no for empty lists', () => {
-        expect(holdsSettings({ variables: [], headers: [], scripts: {}, responses: [] })).toBe(
-            false,
-        );
+        expect(holdsSettings({ variables: [], headers: [], scripts: {} })).toBe(false);
     });
 });
 
-describe('editedParts', () => {
+describe('editedByHand', () => {
     const file = { name: 'A', order: [], description: 'd' };
-    const claimed = (fingerprint: string) => ({
-        ...file,
-        importOrigin: { ...ORIGIN, fingerprint },
+
+    it('is false for a level that declares nothing and that nobody claimed', () => {
+        expect(editedByHand({ name: 'A', order: [] }, ORIGIN, 'hash')).toBe(false);
     });
 
-    it('is none for a level that declares nothing and that nobody claimed', () => {
-        expect(editedParts({ name: 'A', order: [] }, ORIGIN, 'hash')).toEqual([]);
+    it('is true for a claimed level a person emptied: what reads is not what was claimed', () => {
+        const emptied = { name: 'A', order: [], importOrigin: { ...ORIGIN, fingerprint: 'hash' } };
+
+        expect(editedByHand(emptied, ORIGIN, 'empty')).toBe(true);
     });
 
-    it('is every part a level holds when nobody claimed it, or another source did', () => {
-        const other = {
-            ...file,
-            importOrigin: { kind: 'bruno' as const, sourceId: 'x', fingerprint: 'hash' },
-        };
-
-        expect(editedParts(file, ORIGIN, 'hash')).toEqual(['settings']);
-        expect(editedParts(other, ORIGIN, 'hash')).toEqual(['settings']);
-        expect(editedParts(claimed('hash'), undefined, 'hash')).toEqual(['settings']);
+    it('is true for a level with no claim, or the claim of another source', () => {
+        expect(editedByHand(file, ORIGIN, 'hash')).toBe(true);
+        expect(
+            editedByHand(
+                { ...file, importOrigin: { kind: 'bruno', sourceId: 'x', fingerprint: 'hash' } },
+                ORIGIN,
+                'hash',
+            ),
+        ).toBe(true);
     });
 
-    it('is each part that no longer hashes as it was claimed, emptied ones too', () => {
-        expect(editedParts(claimed('s.r'), ORIGIN, 's.r')).toEqual([]);
-        expect(editedParts(claimed('s.r'), ORIGIN, 't.r')).toEqual(['settings']);
-        expect(editedParts(claimed('s.r'), ORIGIN, 's')).toEqual(['responses']);
+    it('is false while the file still hashes as it was claimed, and true once it does not', () => {
+        const claimed = { ...file, importOrigin: { ...ORIGIN, fingerprint: 'hash' } };
+
+        expect(editedByHand(claimed, ORIGIN, 'hash')).toBe(false);
+        expect(editedByHand(claimed, ORIGIN, 'other')).toBe(true);
+        expect(editedByHand(claimed, undefined, 'hash')).toBe(true);
     });
 });
 

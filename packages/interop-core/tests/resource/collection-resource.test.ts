@@ -35,17 +35,6 @@ describe('the collection an import lands as', () => {
         expect(resource.fields).toEqual({ name: 'Tienda', description: 'Lo que la tienda vende' });
     });
 
-    it('carries the responses written once for every request, and claims them', () => {
-        const responses = [{ name: 'a', status: '401', contentType: '', body: '' }];
-        const origin = { kind: 'openapi', sourceId: 'documento@1' } as const;
-        const resource = collectionResourceOf({ name: 'Tienda', responses, origin });
-        const without = collectionResourceOf({ name: 'Tienda', responses: [], origin });
-
-        expect(resource.fields).toEqual({ name: 'Tienda', responses });
-        expect(without.fields).toEqual({ name: 'Tienda' });
-        expect(resource.origin.fingerprint).not.toBe(without.origin.fingerprint);
-    });
-
     it('files everything the document carries under its route', () => {
         expect(underCollection('tienda', 'mascotas/perros')).toBe('tienda/mascotas/perros');
         expect(underCollection('tienda', '')).toBe('tienda');

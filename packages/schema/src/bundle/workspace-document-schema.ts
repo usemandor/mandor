@@ -14,12 +14,7 @@ import { OPERATION_ITEM_KIND } from '../operation/operation-item-kind.js';
 import { GRAPHQL_REQUEST_ITEM_KIND } from '../request/graphql-request-item-kind.js';
 import { oldGraphqlBodySchema } from '../request/legacy-graphql-body.js';
 import { REQUEST_ITEM_KIND } from '../request/request-item-kind.js';
-import {
-    requestBodySchema,
-    requestLineSchema,
-    responseExampleSchema,
-    writtenResponseHeaders,
-} from '../request/request-item-schema.js';
+import { requestBodySchema, requestLineSchema } from '../request/request-item-schema.js';
 import { savedGraphqlSchemaSchema } from '../saved-graphql-schema/saved-graphql-schema.js';
 import { requestScriptsSchema } from '../script/own-scripts-schema.js';
 import { BUNDLE_FORMAT } from './bundle-format.js';
@@ -101,14 +96,6 @@ const folderFields = z.object({
     variables: z.array(plainVariableSchema).default([]),
     auth: authConfigSchema.optional(),
     headers: z.array(requestLineSchema).default([]),
-    responses: z
-        .array(responseExampleSchema.extend(writtenResponseHeaders))
-        .optional()
-        .meta({
-            description:
-                'Responses every request below may get, written once. A request takes them for the ' +
-                'status codes it documents no response of its own for.',
-        }),
     scripts: requestScriptsSchema.optional(),
     /** How folders and items mix, when a folder comes after an item. */
     sequence: z.array(z.enum(['folder', 'item'])).optional(),

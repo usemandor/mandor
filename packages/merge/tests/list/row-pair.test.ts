@@ -23,7 +23,7 @@ describe('the two rows that answer for one', () => {
     });
 
     it('give the second response of a collection or folder a name nobody uses', () => {
-        const pair = rowPair('responses', { name: 'ok' }, { name: 'ok' }, ['ok']);
+        const pair = rowPair('examples', { name: 'ok' }, { name: 'ok' }, ['ok']);
 
         expect(pair?.[1]).toEqual({ name: 'ok 2' });
     });

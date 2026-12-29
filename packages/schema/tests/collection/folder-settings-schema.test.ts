@@ -88,34 +88,3 @@ describe('a level of the chain on its way to the window', () => {
         expect(folderChainLevelSchema.safeParse({ ...level, path: '/abs' }).success).toBe(false);
     });
 });
-
-describe('the responses a collection or a folder keeps for what is below', () => {
-    const response = {
-        name: 'No token',
-        status: '401',
-        contentType: 'application/json',
-        body: '{}',
-        schema: '{"$ref": "Failure"}',
-    };
-
-    const file = {
-        name: 'Pagos',
-        responses: [
-            {
-                ...response,
-                headers: [['WWW-Authenticate', 'Bearer']],
-                request: { headers: [] },
-            },
-        ],
-    };
-
-    it('reads them as the examples of a request, with no request of their own', () => {
-        expect(folderSettingsSchema.parse(file).responses).toEqual([
-            { ...response, headers: [{ name: 'WWW-Authenticate', value: 'Bearer' }] },
-        ]);
-    });
-
-    it('says nothing of them in a file that keeps none', () => {
-        expect(folderSettingsSchema.parse({ name: 'Pagos' })).not.toHaveProperty('responses');
-    });
-});

@@ -33,14 +33,6 @@ const HEADERS = `headers:
     schema: ${CALL}
 `;
 
-const RESPONSES = `responses:
-  - name: Unauthorized
-    status: '401'
-    contentType: application/json
-    body: ''
-    schema: ${CALL}
-`;
-
 type Claimed = { claimed: string | undefined; held: string };
 
 type Kind = {
@@ -76,7 +68,7 @@ const KINDS: readonly Kind[] = [
     },
     {
         path: 'collections/shop/orders/folder.yaml',
-        text: `name: Orders\n${HEADERS}${RESPONSES}`,
+        text: `name: Orders\n${HEADERS}`,
         key: 'importOrigin',
         of: (input) => {
             const settings = parseFolderSettings(input);

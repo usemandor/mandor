@@ -24,9 +24,6 @@ const FOREIGN_OVERRIDE = new Map([
     [GRAPHQL_REQUEST_ITEM_KIND, { foreign: 'body', own: 'graphql' }],
 ]);
 
-/** What a collection or folder is, where an item says its kind: its examples are responses. */
-export const GROUP_OF_RESPONSES = 'folder';
-
 /** Whether an item of a kind keeps examples: only a request does. */
 export function keepsExamples(kind: string): boolean {
     return FOREIGN_OVERRIDE.has(kind);
@@ -35,12 +32,6 @@ export function keepsExamples(kind: string): boolean {
 /** Refuses what an example changes of a request that does not have it. */
 export function assertOwnOverride(sent: ExampleSent, kind: string): void {
     const rule = FOREIGN_OVERRIDE.get(kind);
-
-    if (kind === GROUP_OF_RESPONSES && sent.request !== undefined && sent.request !== null) {
-        throw new Error(
-            'A response of a collection or folder has no request: it says only what is answered.',
-        );
-    }
 
     if (rule !== undefined && Object.hasOwn(sent.request ?? {}, rule.foreign)) {
         throw new Error(

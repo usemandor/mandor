@@ -70,8 +70,6 @@ const EXEMPT_EVERYWHERE = [
     'bundle.workspace.variables',
     // The claim of the import that wrote an environment: not the user's, the file never carries it.
     'bundle.environments[].origin',
-    // The file of Mandor does not export the responses a collection writes for all below it.
-    'bundle.collections[].responses',
 ];
 
 type AppSample = {

@@ -15,7 +15,6 @@ export const PART_CODES = [
     'graphql',
     'handshake',
     'header',
-    'inheritedResponses',
     'keepalive',
     'name',
     'other',

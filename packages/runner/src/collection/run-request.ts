@@ -172,16 +172,16 @@ type Checked = {
 
 /** The answer against what its request documents, when the run checks it and one came. */
 async function contractOf(run: RequestRun, sent: Sent): Promise<Checked> {
-    const { answer, item, request, chain } = sent;
+    const { answer, item, request } = sent;
 
     if (!run.contract || item === null || !answer.ok) {
         return { told: {}, failure: null };
     }
 
-    const models = await modelsOfRun(run, item, chain);
-    const read = { root: run.deps.bodiesRoot, models, chain };
+    const models = await modelsOfRun(run, item);
+    const read = { root: run.deps.bodiesRoot, models };
     const contract = await responseContract(item, answer.value, request, read);
-    const failure = contractFailureOf({ item, status: answer.value.status, contract, chain });
+    const failure = contractFailureOf({ item, status: answer.value.status, contract });
 
     return { told: { contract }, failure };
 }

@@ -7,10 +7,7 @@ import { fingerprintOf } from './fingerprint-of.js';
 const PATH_ROWS = requestLineSchema.array().default([]);
 
 /** The resource with other fields, hashed again as the mappers hash an item. */
-export function withFields(
-    resource: ImportResource,
-    fields: Record<string, unknown>,
-): ImportResource {
+function withFields(resource: ImportResource, fields: Record<string, unknown>): ImportResource {
     return {
         ...resource,
         fields,

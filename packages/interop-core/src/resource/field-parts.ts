@@ -41,7 +41,6 @@ const FIELD_PARTS = {
     keepalive: 'keepalive',
     method: 'url',
     name: 'name',
-    notInheritedResponses: 'inheritedResponses',
     params: 'params',
     pathParams: 'path',
     payload: 'payload',

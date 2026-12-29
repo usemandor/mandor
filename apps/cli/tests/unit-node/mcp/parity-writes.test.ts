@@ -65,7 +65,6 @@ const REQUEST = {
         tlsCiphers: 'HIGH',
     },
     description: 'Changes an order.',
-    notInheritedResponses: ['401', '5XX'],
     auth: { type: 'bearer', token: '{{token}}' },
     scripts: {
         onBeforeRequest: { source: 'console.log(1);', enabled: false },
@@ -208,7 +207,7 @@ const SENT: Sent[] = [
     {
         what: 'a collection',
         keys: Object.keys(folderSettingsSchema.shape),
-        skip: ['order', 'importOrigin', 'responses'],
+        skip: ['order', 'importOrigin'],
         sent: {
             name: 'Orders',
             description: 'Everything about orders.',

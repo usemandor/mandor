@@ -69,12 +69,6 @@ export {
     type InheritedHeader,
     inheritedHeaders,
 } from './collection/inherited-headers.js';
-export {
-    type RequestResponse,
-    requestResponses,
-    responseCodeOf,
-    type ResponseLevel,
-} from './collection/request-responses.js';
 export { parseFolderSettings } from './collection/parse-folder-settings.js';
 export { itemOriginSchema } from './collection/item-origin-schema.js';
 export { type ItemOrigin, type ItemOriginKind } from './collection/item-origin.js';

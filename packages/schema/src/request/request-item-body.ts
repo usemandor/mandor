@@ -76,12 +76,10 @@ export function addressBody(
 export function closingBody<B extends SendableBody>(
     item: Omit<RequestItem<B>, 'method' | 'body' | 'bodySchema' | 'bodyRequired'>,
 ): Record<string, unknown> {
-    const { examples, notInheritedResponses = [], settings, description } = item;
+    const { examples, settings, description } = item;
 
     return {
         examples: examples.length === 0 ? undefined : examples.map(writtenExample),
-        notInheritedResponses:
-            notInheritedResponses.length === 0 ? undefined : notInheritedResponses,
         settings,
         description,
         scripts: ownScriptsOrNothing(item.scripts),

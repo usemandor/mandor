@@ -40,7 +40,6 @@ describe('requestItemBody', () => {
             'bodySchema',
             'bodyRequired',
             'examples',
-            'notInheritedResponses',
             'settings',
             'description',
             'scripts',
@@ -217,18 +216,5 @@ describe('the query of the file', () => {
         const legacy: RequestBody = { type: 'binary', file: 'files/a.png' };
 
         expect(requestItemBody({ ...request, body: legacy })['body']).toEqual(legacy);
-    });
-});
-
-describe('the responses a request sets aside', () => {
-    it('writes their codes, and no key when it takes them all', () => {
-        const request = createRequestItem({ name: 'crear pedido' });
-        const aside = { ...request, notInheritedResponses: ['401'] };
-
-        expect(requestItemBody(aside)).toMatchObject({ notInheritedResponses: ['401'] });
-        expect(requestItemBody({ ...request, notInheritedResponses: [] })).toHaveProperty(
-            'notInheritedResponses',
-            undefined,
-        );
     });
 });

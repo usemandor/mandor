@@ -7,7 +7,6 @@ import {
     type TakenRoutes,
     tagPathOf,
 } from '@mandor/interop-core';
-import type { ResponseExample } from '@mandor/schema';
 
 /** The path of the folder a request is filed in: the one its first tag names; none, without one. */
 export function folderTagOf(operation: InteropOperation): string {
@@ -24,7 +23,6 @@ export function tagFoldersOf(
     document: InteropDocument,
     collection: string,
     taken: TakenRoutes,
-    responses: ReadonlyMap<string, ResponseExample[]> = new Map(),
 ): Map<string, ImportResource> {
     const folders = new Map<string, ImportResource>();
     const docs = docsOf(document);
@@ -39,7 +37,7 @@ export function tagFoldersOf(
                 folders.get(path) ??
                 folderResource(
                     claimRoute(taken, parent, name, 'folder'),
-                    { name, description: docs.get(path), responses: responses.get(path) },
+                    { name, description: docs.get(path) },
                     { kind: 'openapi', sourceId: document.sourceId },
                 );
 
@@ -76,14 +74,10 @@ function tagsInOrder(document: InteropDocument, docs: ReadonlyMap<string, unknow
 
 function folderResource(
     route: string,
-    said: {
-        name: string;
-        description: string | undefined;
-        responses?: ResponseExample[] | undefined;
-    },
+    said: { name: string; description: string | undefined },
     origin: ImportResource['origin'],
 ): ImportResource {
-    const { name, description, responses } = said;
+    const { name, description } = said;
 
     return {
         place: 'folder',
@@ -93,7 +87,6 @@ function folderResource(
         fields: {
             name,
             ...(description === undefined ? {} : { description }),
-            ...(responses === undefined ? {} : { responses }),
         },
         origin,
         degradations: [],

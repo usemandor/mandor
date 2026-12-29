@@ -1,9 +1,4 @@
-import type {
-    AuthConfig,
-    RequestLine,
-    RequestSettingsOverrides,
-    ResponseExample,
-} from '@mandor/schema';
+import type { AuthConfig, RequestLine, RequestSettingsOverrides } from '@mandor/schema';
 
 /**
  * The text of a JSON value as a body or an example holds it once it has been written as the value
@@ -135,20 +130,4 @@ export const SETTINGS_AUTO: RequestSettingsOverrides = {
 /** A script with its text and, when asked, its switch off. */
 export function script(source: string, enabled?: boolean): { source: string; enabled?: boolean } {
     return enabled === undefined ? { source } : { source, enabled };
-}
-
-/** A response a level writes once, saying all that one can say. */
-export function levelResponse(status: string, name: string): ResponseExample {
-    const schema = jsonText({ type: 'object', properties: { error: { type: 'string' } } });
-
-    return {
-        name,
-        status,
-        contentType: 'application/json',
-        body: jsonText({ error: name }),
-        description: 'Lo que dice el ejemplo.',
-        responseDescription: `Respuesta común ${status}`,
-        headers: [{ name: 'X-Request-Id', value: 'abc', description: 'La llamada.', schema }],
-        schema,
-    };
 }

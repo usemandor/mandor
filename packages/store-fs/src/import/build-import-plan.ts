@@ -24,7 +24,6 @@ import { withGlobalClashes } from './global-clashes.js';
 import { holdSecrets, type HeldSecrets } from './held-secrets.js';
 import { existingModelsOf, existingResourcesOf } from './import-existing.js';
 import { keepCalledModels } from './keep-called-models.js';
-import { answeringKeptLevels } from './kept-level-responses.js';
 import { readTaken } from './leaning-read.js';
 
 /** What an app keeps of an import: the kinds of leaf it stores and the settings of its folders. */
@@ -135,13 +134,7 @@ export async function buildImportPlan(
         ? (await readGlobals(root)).variables
         : [];
 
-    const shown = docsNamedAsStored(
-        leaveOutUnstored(
-            await answeringKeptLevels(root, ask, plan, standing),
-            stores,
-            folderSettings,
-        ),
-    );
+    const shown = docsNamedAsStored(leaveOutUnstored(plan, stores, folderSettings));
     const whole = async (): Promise<ImportPlan> =>
         ask.half === undefined
             ? shown

@@ -9,7 +9,6 @@ import {
     givenNameOf,
 } from '@mandor/interop-core';
 
-import { commonResponsesOf } from './common-responses.js';
 import type { HttpOperation } from './map-operations.js';
 import { requestResourceOf } from './request-resource.js';
 import { scopeRulesOf } from './scope-rules.js';
@@ -27,17 +26,15 @@ export function importResourcesOf(
     const operations = document.operations.filter(
         (operation): operation is HttpOperation => operation.http !== undefined,
     );
-    const shared = commonResponsesOf(operations);
     const collection = collectionResourceOf({
         name: document.name,
         description: document.description,
-        responses: shared.levels.get(''),
         origin: { kind: 'openapi', sourceId: document.sourceId },
     });
     // The folders claim first, so a request with no tag that lands beside them never takes the
     // segment of a directory that is already there.
     const taken: TakenRoutes = new Map();
-    const folders = tagFoldersOf(document, collection.route, taken, shared.levels);
+    const folders = tagFoldersOf(document, collection.route, taken);
     const rules = scopeRulesOf(scope);
     const context = {
         sourceId: document.sourceId,
@@ -50,7 +47,6 @@ export function importResourcesOf(
     const items = operations.map((operation) =>
         requestResourceOf(operation, operation.http, {
             ...context,
-            answers: shared.own.get(operation),
             route: claimRoute(
                 taken,
                 folders.get(folderTagOf(operation))?.route ?? collection.route,

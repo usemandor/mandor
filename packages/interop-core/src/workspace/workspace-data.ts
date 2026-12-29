@@ -7,7 +7,6 @@ import type {
     SavedGraphqlSchema,
     RequestLine,
     RequestScripts,
-    ResponseExample,
     Variable,
 } from '@mandor/schema';
 
@@ -24,8 +23,6 @@ export type WorkspaceFolderSettings = {
     headers: readonly RequestLine[];
     /** The scripts of the level, one per event, written here or brought by an import; absent when there are none. */
     scripts?: RequestScripts | undefined;
-    /** The responses every request below may get; absent when the level names none. */
-    responses?: readonly ResponseExample[] | undefined;
 };
 
 /** One folder of a collection: what it declares, the folders inside it and its own items, read. */

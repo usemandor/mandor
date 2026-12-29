@@ -21,7 +21,6 @@ import {
     type RequestFolder,
     type RequestSecurity,
 } from './operation-of-request.js';
-import { namedByLevel, takenResponses, withResponses } from './with-taken-responses.js';
 import { channelNameOf } from './channels-of-workspace.js';
 import { documentChannelsOf } from './document-channels.js';
 import { registerItemSchema } from './register-item-schema.js';
@@ -225,15 +224,12 @@ function operationOf(
     schemas: Record<string, InteropPayloadSchema>,
 ): InteropOperation {
     if (isSentOverHttp(item.kind)) {
-        const taken = takenResponses(item, folder.levels);
-        const operation = operationOfRequest(
-            withResponses(withInheritedHeaders(item, folder.levels), taken),
+        return operationOfRequest(
+            withInheritedHeaders(item, folder.levels),
             folder,
             http ?? { nameOf: () => null, defaultSecurity: [] },
             http?.servers.of(placedRequestOf(item, folder.levels)),
         );
-
-        return namedByLevel(operation, taken);
     }
 
     return operationOfItem(

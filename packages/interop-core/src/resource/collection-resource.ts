@@ -4,7 +4,6 @@ import {
     type ItemOrigin,
     type RequestLine,
     type RequestScripts,
-    type ResponseExample,
     type Variable,
 } from '@mandor/schema';
 
@@ -23,8 +22,6 @@ export type CollectionOfDocument = {
     headers?: readonly RequestLine[] | undefined;
     /** The scripts of the collection, one per event, as they came and not yet approved. */
     scripts?: RequestScripts | undefined;
-    /** The responses every request below may get, written once. */
-    responses?: readonly ResponseExample[] | undefined;
     origin: ItemOrigin;
 };
 
@@ -45,7 +42,6 @@ export function collectionResourceOf(collection: CollectionOfDocument): ImportRe
         ...broughtOnly('variables', collection.variables),
         ...broughtOnly('headers', collection.headers),
         ...broughtOnly('scripts', collection.scripts),
-        ...broughtOnly('responses', collection.responses),
     };
 
     return {

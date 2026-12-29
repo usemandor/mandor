@@ -1,8 +1,7 @@
 import { exampleResource, itemResource } from '@mandor/collections';
-import { envStore } from '@mandor/env';
-import { leavesOf, success } from '@mandor/ipc';
+import { leavesOf } from '@mandor/ipc';
 import { parseCollectionItem, REQUEST_ITEM_KIND, type ResponseExample } from '@mandor/schema';
-import { bridge, originName, shellStore } from '@mandor/shell';
+import { originName, shellStore } from '@mandor/shell';
 import { tabOfTest } from '@mandor/ui/testing/view-memory';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -31,27 +30,15 @@ const DENIED: ResponseExample = {
     status: '401',
 };
 
-type Written = { common?: ResponseExample[]; own?: ResponseExample[] };
-
 async function show(
-    { common = [], own = [] }: Written,
+    examples: readonly ResponseExample[],
     entry: SendEntry = { state: 'idle' },
 ): Promise<void> {
-    vi.spyOn(bridge.collections, 'chain').mockResolvedValue(
-        success([
-            {
-                level: 'collection',
-                name: 'Pedidos',
-                place: { kind: 'folder', path: 'pedidos' },
-                settings: { responses: common },
-            },
-        ]),
-    );
     requestsStore.getState().setRequest(
         ITEM,
         httpItemFrom(
             parseCollectionItem({
-                examples: own,
+                examples,
                 kind: REQUEST_ITEM_KIND,
                 method: 'POST',
                 name: 'crear',
@@ -88,7 +75,6 @@ async function choose(name: RegExp): Promise<void> {
 
 beforeEach(() => {
     requestsStore.getState().reset();
-    envStore.getState().reset();
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'local' });
@@ -107,14 +93,14 @@ afterEach(() => {
  */
 describe('the response panel before a send', () => {
     it('only asks to send while nothing is documented', async () => {
-        await show({});
+        await show([]);
 
         expect(screen.getByText(IDLE)).toBeVisible();
         expect(screen.queryByRole('button')).toBeNull();
     });
 
     it('shows no example until its button is pressed, and goes back', async () => {
-        await show({ common: [DENIED], own: [CREATED] });
+        await show([CREATED, DENIED]);
 
         expect(screen.getByText(IDLE)).toBeVisible();
         expect(screen.queryByRole('combobox')).toBeNull();
@@ -132,7 +118,7 @@ describe('the response panel before a send', () => {
     it('changes the example in the same panel, with no tab opened', async () => {
         const open = vi.spyOn(shellStore.getState(), 'openTab');
 
-        await show({ common: [DENIED], own: [CREATED] });
+        await show([CREATED, DENIED]);
         await press('Examples');
 
         expect(screen.queryByRole('tab', { name: 'Schema' })).toBeNull();
@@ -146,7 +132,7 @@ describe('the response panel before a send', () => {
     });
 
     it('opens one of the request in its own tab from the button', async () => {
-        await show({ common: [DENIED], own: [CREATED] });
+        await show([CREATED, DENIED]);
         await press('Examples');
         await press('Open in a tab');
 
@@ -155,19 +141,11 @@ describe('the response panel before a send', () => {
         expect(openTabs().map((tab) => tab.resource)).toEqual([resource]);
     });
 
-    it('offers no tab for one the collection writes for every request', async () => {
-        await show({ common: [DENIED] });
-        await press('Examples');
-
-        expect(screen.getByRole('combobox', { name: 'Examples' })).toHaveTextContent('401 Denied');
-        expect(screen.queryByRole('button', { name: 'Open in a tab' })).toBeNull();
-    });
-
     it('draws only what came once a send brought an answer', async () => {
-        await show(
-            { common: [DENIED], own: [CREATED] },
-            { response: httpResponseWith({ status: 500 }), state: 'done' },
-        );
+        await show([CREATED, DENIED], {
+            response: httpResponseWith({ status: 500 }),
+            state: 'done',
+        });
 
         expect(screen.queryByRole('button', { name: 'Examples' })).toBeNull();
         expect(screen.getByText('500')).toBeVisible();

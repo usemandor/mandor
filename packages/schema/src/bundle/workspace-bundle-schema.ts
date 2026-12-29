@@ -11,7 +11,7 @@ import { WORKSPACE_KINDS } from '../workspace/workspace-kinds.js';
 import { plainVariableSchema } from '../environment/plain-variable-schema.js';
 import { variableSchema } from '../environment/variable-schema.js';
 import { modelNameSchema } from '../named-model/model-name-schema.js';
-import { requestLineSchema, responseExampleSchema } from '../request/request-item-schema.js';
+import { requestLineSchema } from '../request/request-item-schema.js';
 import { requestScriptsSchema } from '../script/own-scripts-schema.js';
 
 /** An item as the bundle carries it: the envelope, and the body of its kind kept whole. */
@@ -28,7 +28,6 @@ const bundleFolderFields = z.object({
     variables: z.array(plainVariableSchema).default([]),
     auth: authConfigSchema.optional(),
     headers: z.array(requestLineSchema).default([]),
-    responses: z.array(responseExampleSchema).optional(),
     scripts: requestScriptsSchema.optional(),
     items: z.array(bundleItemSchema).default([]),
     /** How folders and items mix, when a folder comes after an item. */

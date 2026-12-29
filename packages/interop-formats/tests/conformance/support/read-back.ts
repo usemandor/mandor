@@ -24,7 +24,7 @@ const KEEPS: Record<
 > = {
     sync: {
         stores: ['request'],
-        folderSettings: ['description', 'variables', 'auth', 'headers', 'responses'],
+        folderSettings: ['description', 'variables', 'auth', 'headers'],
     },
     async: { stores: ['message', 'connection'], folderSettings: ['description', 'variables'] },
 };

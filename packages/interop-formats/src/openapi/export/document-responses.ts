@@ -77,7 +77,7 @@ function descriptionOf(
  * the status with its phrase; to a new example, one of `givenNames` — numbered when another
  * already has it.
  */
-export function isGivenName(
+function isGivenName(
     name: string,
     { key, status }: { key: string; status: string },
     givenNames: readonly string[],
@@ -112,7 +112,7 @@ function toldBy(
 }
 
 /** A code, a range of codes, or `default` for anything else, no status included. */
-export function responseKeyOf(status: string): string {
+function responseKeyOf(status: string): string {
     if (HTTP_CODE.test(status)) {
         return status;
     }

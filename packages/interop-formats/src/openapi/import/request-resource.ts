@@ -16,7 +16,6 @@ import {
 } from '@mandor/interop-core';
 import { type AuthConfig, type HttpSend, requestItemBody } from '@mandor/schema';
 
-import type { OwnResponses } from './common-responses.js';
 import { requestBodyTypeOf } from './request-body-of.js';
 import { headersOfRequest } from './request-content-type.js';
 import { requestRowsOf, type RequestRows } from './request-rows.js';
@@ -30,8 +29,6 @@ const ENVELOPE_KEYS = new Set(['kind', 'name', 'tags', 'origin', NAME_BESIDE]);
 export type RequestContext = {
     sourceId: string;
     route: string;
-    /** What stays with this request once its levels hold what they share. */
-    answers?: OwnResponses | undefined;
     security: Record<string, InteropSecurityScheme>;
     /** The scheme the workspace file carries: a request that asks for it inherits it. */
     workspaceScheme: string | undefined;
@@ -74,8 +71,7 @@ export function requestResourceOf(
         body,
         bodySchema: http.requestBody?.schema,
         bodyRequired: optionalBody(body.type, http.requestBody),
-        examples: context.answers?.responses ?? http.responses,
-        notInheritedResponses: context.answers?.notInheritedResponses,
+        examples: http.responses,
         settings: {},
         description: http.description,
     };

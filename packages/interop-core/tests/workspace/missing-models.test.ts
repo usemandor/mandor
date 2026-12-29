@@ -25,18 +25,7 @@ function workspace(models?: readonly WorkspaceModel[]): WorkspaceData {
         collections: [
             {
                 name: 'Orders',
-                settings: {
-                    ...SETTINGS,
-                    responses: [
-                        {
-                            name: 'Failed',
-                            status: '500',
-                            contentType: '',
-                            body: '',
-                            schema: ref('Failure'),
-                        },
-                    ],
-                },
+                settings: SETTINGS,
                 folders: [
                     {
                         name: 'old',
@@ -58,7 +47,6 @@ const UNKEPT = {
     collection: {},
     folder: {},
     namesModels: true,
-    responsesOnRequests: true,
 };
 
 function missingIn(data: WorkspaceData, unkept = UNKEPT) {
@@ -76,20 +64,6 @@ describe('the models a document would point at and not have', () => {
             {
                 name: 'Zeta',
                 callers: [{ path: ['Orders', 'old', 'create'] }, { path: ['Alfa'], model: true }],
-            },
-        ]);
-    });
-
-    it('counts a response of a level on each request that takes it', () => {
-        const models = [
-            { name: 'Alfa', schema: '{}' },
-            { name: 'Zeta', schema: '{}' },
-        ];
-
-        expect(missingIn(workspace(models))).toEqual([
-            {
-                name: 'Failure',
-                callers: [{ path: ['Orders', 'old', 'create'] }, { path: ['Orders', 'list'] }],
             },
         ]);
     });
