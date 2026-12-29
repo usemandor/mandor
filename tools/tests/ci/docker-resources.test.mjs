@@ -11,6 +11,7 @@ describe('what a local CI run takes of the machine', () => {
         { cores: 2, memory: 4 * GIB, cpus: '2', cpuset: '0-1', limit: '4g' },
         { cores: 1, memory: 8 * GIB, cpus: '1', cpuset: '0-0', limit: '6g' },
         { cores: 32, memory: 64 * GIB, cpus: '12', cpuset: '0-11', limit: '12g' },
+        { cores: 16, memory: 7.75 * GIB, cpus: '6', cpuset: '0-5', limit: '6g' },
     ])(
         'leaves room on an engine of $cores cores and $memory bytes',
         ({ cores, memory, cpus, cpuset, limit }) => {

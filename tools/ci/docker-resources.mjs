@@ -25,11 +25,12 @@ function between(value, { least, most }) {
  * @returns {{ MANDOR_CI_CPUS: string, MANDOR_CI_CPUSET: string, MANDOR_CI_MEMORY: string }}
  */
 export function dockerResources({ cores, memory }, env) {
-    const cpus =
-        env['MANDOR_CI_CPUS'] ?? String(Math.min(cores, between(cores - SPARE_CORES, CORES)));
+    const gibs = between(Math.floor((memory - SPARE_BYTES) / GIB), GIBS);
+    // No more cores than GiB: the tests start a worker per core, and each one holds its memory.
+    const spare = between(Math.min(cores - SPARE_CORES, gibs), CORES);
+    const cpus = env['MANDOR_CI_CPUS'] ?? String(Math.min(cores, spare));
     // As many cores as the quota: with fewer in the set, the rest of the quota is never used.
     const last = Math.max(0, Math.min(cores, Math.ceil(Number(cpus))) - 1);
-    const gibs = between(Math.floor((memory - SPARE_BYTES) / GIB), GIBS);
 
     return {
         MANDOR_CI_CPUS: cpus,
