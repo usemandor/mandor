@@ -14,14 +14,13 @@
  * queue starts them, and a pull request only when it carries the label `ci:full`. This script says
  * only whether the label is there (`full`).
  *
- * Each system opens its windows in parts: an app is split in `SHARDS` parts that run on machines of
- * their own (`e2e-shards.mjs`). A system's output is the list of `{ app, shard }` it runs, which the
- * job reads with `fromJSON` as its matrix; an empty list is a system with nothing to open.
+ * Linux opens every case; Windows and macOS only the ones tagged `@sistema`, which are those that
+ * lean on the system (`e2e-full.yml` opens all of them on all three, weekly and before a release).
  *
  * Usage, in a workflow: `node tools/ci/changed-scope.mjs` with `QA_BASE` (the base to diff
  * against), `QA_LABELS` (the labels of the pull request, as JSON), `HEAD_REF`, `HEAD_SHA`,
  * `RUN_ID` and `CI_EVENT` (the name of the event) in the environment. It writes one `name=value`
- * per check to `GITHUB_OUTPUT`: `true` or `false`, or the list of parts as one line of JSON.
+ * per check to `GITHUB_OUTPUT`: `true` or `false`.
  *
  * A merge queue entry (`CI_EVENT=merge_group`) has no pull request: `QA_BASE` and `HEAD_SHA` are the
  * base and the head the queue built, labels count for nothing, and no earlier run is read, because
@@ -34,8 +33,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { appPaths } from '../publish/app-paths.mjs';
-import { APPS, groupName, shardsOf } from './e2e-shards.mjs';
-import { readReusedChecks } from './reused-checks.mjs';
+import { readReusedChecks, SYSTEM_E2E } from './reused-checks.mjs';
 
 const LABEL = 'e2e:macos';
 
@@ -106,12 +104,12 @@ export function scopeOf(files, labels) {
  * nothing here: it tells the workflow the pull request wants the other systems.
  *
  * Linux repeats whatever the scope reaches: a failure costs the least there, and nothing proved on
- * another system stands for it. Windows and macOS leave out an app once every part of it was proven.
+ * another system stands for it. Windows and macOS leave out their windows once proven.
  *
  * @param {{ e2e: boolean; macos: boolean }} scope
  * @param {ReadonlySet<string>} reused the names of the checks an earlier run proved
  * @param {readonly string[]} labels
- * @returns {Record<string, boolean | { app: string; shard: number }[]>}
+ * @returns {Record<string, boolean>}
  */
 export function checksToRun(scope, reused, labels) {
     const asked = labels.includes(LABEL);
@@ -119,21 +117,15 @@ export function checksToRun(scope, reused, labels) {
     return {
         full: labels.includes(FULL_LABEL),
         e2e: scope.e2e,
-        macos: scope.macos,
         'verify-windows': !reused.has('verify (windows-latest)'),
-        'e2e-linux': shardsOf(scope.e2e ? APPS : []),
-        'e2e-windows': shardsOf(
-            APPS.filter((app) => scope.e2e && !reused.has(groupName(app, 'windows'))),
-        ),
-        'e2e-macos': shardsOf(
-            APPS.filter((app) => scope.macos && (asked || !reused.has(groupName(app, 'macos')))),
-        ),
+        'e2e-windows': scope.e2e && !reused.has(SYSTEM_E2E.windows),
+        'e2e-macos': scope.macos && (asked || !reused.has(SYSTEM_E2E.macos)),
     };
 }
 
 /**
- * What a run writes for the jobs that wait on it: one `name=value` line per check, with a flag as
- * `true` or `false` and a list of parts as one line of JSON.
+ * What a run writes for the jobs that wait on it: one `name=value` line per check, `true` or
+ * `false`.
  *
  * @param {Readonly<Record<string, unknown>>} checks
  * @returns {string}

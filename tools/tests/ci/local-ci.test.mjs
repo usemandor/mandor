@@ -12,11 +12,11 @@ async function hosted() {
     const workflow = parse(await read('.github/workflows/ci.yml'));
     const action = parse(await read('.github/actions/e2e/action.yml'));
     const verify = 'npm run verify';
-    // The hosted runs open a part of an app and the rehearsal opens both apps whole: the same
-    // command, the part being named in the environment of the hosted one.
+    // The hosted runs open a part of the apps and a group of their cases, both named in the
+    // environment; the rehearsal opens both apps whole with the same command, under a display.
     const e2e = action.runs.steps
-        .filter((step) => step.if?.startsWith("runner.os == 'Linux' &&"))
-        .map((step) => step.run.trim())
+        .flatMap((step) => step.run?.match(/npm run e2e -w apps\/\w+/gu) ?? [])
+        .map((command) => `xvfb-run -a ${command}`)
         .join(' && ');
 
     return { action, e2e, verify, workflow };
