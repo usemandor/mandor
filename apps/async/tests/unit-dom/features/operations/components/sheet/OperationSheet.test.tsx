@@ -52,7 +52,8 @@ describe('the sheet of an operation (SheetVariables, useCollectionName)', () => 
 
     it('lists the variables it declares, with what is written for each or its default', () => {
         draw(OPERATION);
-        fireEvent.mouseDown(screen.getByRole('tab', { name: /Variables/ }));
+        expect(screen.getByRole('tab', { name: 'Variables' })).toHaveAttribute('data-filled');
+        fireEvent.mouseDown(screen.getByRole('tab', { name: 'Variables' }));
 
         const rows = within(screen.getByRole('list', { name: 'Variables' })).getAllByRole(
             'listitem',
@@ -60,6 +61,13 @@ describe('the sheet of an operation (SheetVariables, useCollectionName)', () => 
 
         expect(rows[0]).toHaveTextContent('$desdeDateTime!"hoy"');
         expect(rows[1]).toHaveTextContent('$topeInt5');
+    });
+
+    it('opens on the section last picked in a sheet of an operation', () => {
+        shellStore.setState({ lastSections: { operation: 'variables' } });
+        draw(OPERATION);
+
+        expect(screen.getByRole('tab', { name: 'Variables', selected: true })).toBeVisible();
     });
 
     it('offers neither variables nor description to an operation that has none', () => {

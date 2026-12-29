@@ -77,20 +77,21 @@ describe('what an editor is built with', () => {
         expect(optionsFor({})).toMatchObject({ fontSize: 18, lineHeight: 27 });
     });
 
-    /** The editor looks the way Monaco ships it: its menu, colours and margins. */
+    /** The window draws the menu of every text, so the editor opens none. */
+    it('opens no menu of its own at the pointer', () => {
+        expect(optionsFor({}).contextmenu).toBe(false);
+    });
+
+    /** The editor looks the way Monaco ships it: its colours and margins. */
     it('draws what Monaco draws, the minimap aside', () => {
         const options = optionsFor({});
 
         expect(options.minimap).toEqual({ enabled: false });
-        [
-            'bracketPairColorization',
-            'contextmenu',
-            'glyphMargin',
-            'padding',
-            'renderLineHighlight',
-        ].forEach((name) => {
-            expect(options).not.toHaveProperty(name);
-        });
+        ['bracketPairColorization', 'glyphMargin', 'padding', 'renderLineHighlight'].forEach(
+            (name) => {
+                expect(options).not.toHaveProperty(name);
+            },
+        );
     });
 
     /** Scrolling past the last line would give a three-line payload a scrollbar of its own. */

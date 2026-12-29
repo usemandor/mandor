@@ -188,8 +188,11 @@ describe('the panel of a response', () => {
         expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
             'Body',
             'Cookies',
-            'Headers1',
+            'Headers',
         ]);
+        expect(screen.getByRole('tab', { name: 'Body' })).toHaveAttribute('data-filled');
+        expect(screen.getByRole('tab', { name: 'Headers' })).toHaveAttribute('data-filled');
+        expect(screen.getByRole('tab', { name: 'Cookies' })).not.toHaveAttribute('data-filled');
 
         fireEvent.mouseDown(screen.getByRole('tab', { name: /^Headers/u }));
         fireEvent.click(screen.getByRole('tab', { name: /^Headers/u }));

@@ -14,6 +14,7 @@ type TargetSpy = WindowTarget & {
     closed: number;
     maximizedActions: ('maximize' | 'unmaximize')[];
     maximized: boolean;
+    edits: string[];
 };
 
 let ipc: IpcSpy;
@@ -30,6 +31,13 @@ function spyTarget(): TargetSpy {
         closed: 0,
         maximizedActions: [],
         maximized: false,
+        edits: [],
+        webContents: {
+            copy: () => spy.edits.push('copy'),
+            cut: () => spy.edits.push('cut'),
+            paste: () => spy.edits.push('paste'),
+            selectAll: () => spy.edits.push('selectAll'),
+        },
         close: () => {
             spy.closed += 1;
         },
@@ -74,6 +82,20 @@ afterEach(() => {
 });
 
 describe('the window handlers of main', () => {
+    /** The clipboard is read by main alone: the page only says which command. */
+    it('runs a command of the text menu over the window that asked, and no other', async () => {
+        const answers = await Promise.all(
+            ['cut', 'copy', 'paste', 'selectAll'].map((command) =>
+                call(CHANNELS.windowTextCommand, { command }),
+            ),
+        );
+        const refused = await call(CHANNELS.windowTextCommand, { command: 'undo' });
+
+        expect(answers.map((answer) => answer.ok)).toEqual([true, true, true, true]);
+        expect(refused.ok).toBe(false);
+        expect(target.edits).toEqual(['cut', 'copy', 'paste', 'selectAll']);
+    });
+
     it('tells the start the window is ready, and refuses a payload with anything in it', async () => {
         const answer = await call(CHANNELS.windowReady, undefined);
         const refused = await call(CHANNELS.windowReady, { at: 12 });

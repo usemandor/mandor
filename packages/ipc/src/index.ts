@@ -463,6 +463,11 @@ export { conflictListResultSchema, type ConflictSummary } from './conflict/confl
 export { windowMaximizedPushSchema } from './window/window-maximized.js';
 export { windowMinimizeRequestSchema } from './window/window-minimize.js';
 export { windowPopupMenuRequestSchema } from './window/window-popup-menu.js';
+export {
+    type TextCommand,
+    type WindowTextCommandRequest,
+    windowTextCommandRequestSchema,
+} from './window/window-text-command.js';
 export { windowToggleMaximizeRequestSchema } from './window/window-toggle-maximize.js';
 
 export {

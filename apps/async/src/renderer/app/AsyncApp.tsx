@@ -20,6 +20,7 @@ import {
     Sidebar,
     SidebarResizer,
     StatusLine,
+    TextMenu,
     useMenuEditSteps,
     useMenuLanguage,
     useMenuSettings,
@@ -105,6 +106,7 @@ export function AsyncApp() {
                 <OriginSwitching />
                 <UnsavedChangesDialog />
                 <CommandPalette />
+                <TextMenu />
                 <SettingsDialog />
             </NoticeToasts>
         </TooltipProvider>

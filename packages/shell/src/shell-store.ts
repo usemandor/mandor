@@ -143,6 +143,7 @@ function actionsFor(
                 parked: {},
                 recentTabs: {},
                 recentWalk: null,
+                lastSections: {},
                 sections: {},
                 syncState: null,
                 tabState: {},

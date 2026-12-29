@@ -135,6 +135,24 @@ describe('the tab of a folder', () => {
         expect(shellStore.getState().sections[ALTAS]).toBe('variables');
     });
 
+    it('opens on the section picked in another of its kind, collections apart from folders', () => {
+        const orders = folderResource('Local APIs', 'events', 'pedidos');
+
+        showTab(orders);
+        fireEvent.mouseDown(screen.getByRole('tab', { name: 'Variables' }));
+        cleanup();
+        showTab();
+
+        expect(screen.getByText('the docs')).toBeVisible();
+
+        cleanup();
+        shellStore.getState().closeOrigin();
+        shellStore.setState({ lastSections: { folder: 'variables' } });
+        showTab();
+
+        expect(screen.getByText('the variables')).toBeVisible();
+    });
+
     /** The bar of the tab adds what the row of the folder adds, and shows the row it goes to. */
     it('adds inside its folder, opening the lateral on it (FolderTabAdd)', async () => {
         const create = vi

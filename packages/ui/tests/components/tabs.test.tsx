@@ -123,7 +123,6 @@ describe('what a section says before it is opened', () => {
     function strip(props: {
         broken?: boolean;
         children?: ReactNode;
-        count?: number;
         dirty?: boolean;
         filled?: boolean;
     }): void {
@@ -141,21 +140,13 @@ describe('what a section says before it is opened', () => {
         );
     }
 
-    it('shows the count after the name, and nothing for zero', () => {
-        strip({ count: 14 });
-
-        expect(screen.getByRole('tab', { name: /Cabeceras/u })).toHaveTextContent('14');
-    });
-
-    it('draws no count when the section is empty', () => {
-        strip({ count: 0 });
-
-        expect(screen.queryByText('0')).toBeNull();
-    });
-
-    it('marks a section that has content but nothing to count', () => {
+    it('marks a section that has content with a dot, and says no figure', () => {
         strip({ filled: true });
 
+        const tab = screen.getByRole('tab', { name: 'Cabeceras' });
+
+        expect(tab).toHaveAttribute('data-filled');
+        expect(tab).toHaveTextContent(/^Cabeceras$/u);
         expect(document.querySelector('[data-part="tabs-filled"]')).not.toBeNull();
     });
 
@@ -175,8 +166,8 @@ describe('what a section says before it is opened', () => {
         expect(document.querySelector('[data-part="tabs-filled"]')).toBeNull();
     });
 
-    it('shows what the section brings of its own at the end, after the name and the count', () => {
-        strip({ children: <span>Girando</span>, count: 3 });
+    it('shows what the section brings of its own at the end, after the name and the dot', () => {
+        strip({ children: <span>Girando</span>, filled: true });
 
         const tab = screen.getByRole('tab', { name: /Cabeceras/u });
         const mark = tab.querySelector('[data-part="tabs-tab-mark"]');

@@ -22,6 +22,7 @@ const parkedSchema = z
  * what is inside: the app that wrote a key is the one that reads it back.
  *
  * `sections` is keyed by resource, not by tab: two tabs on one item show the same section.
+ * `lastSections` is keyed by kind of strip: the one an item opened afresh comes up on.
  *
  * `grid` is the one of the workspace in front; `parked` holds, by workspace id, those of the
  * workspaces the window left.
@@ -36,6 +37,8 @@ export const uiSessionSchema = z
         tabState: z.record(z.string(), z.unknown()).optional(),
         /** The inner section each open resource was left on — `body`, `params`, `schema`… */
         sections: z.record(z.string(), z.string()).optional(),
+        /** The section last picked in each kind of strip — `request`, `message`, `folder`… */
+        lastSections: z.record(z.string(), z.string()).optional(),
         parked: z.record(z.string(), parkedSchema).optional(),
         /**
          * The folders left open in each tree of the lateral, by workspace id and then by tree; every

@@ -42,6 +42,7 @@ export function defaultWindow(maximizedHandlers: Set<MaximizedHandler>): CoreBri
             return () => maximizedHandlers.delete(handler);
         },
         popupAppMenu: () => Promise.resolve(success({})),
+        textCommand: () => Promise.resolve(success({})),
         relaunch: () => Promise.resolve(success({})),
         ready: () => Promise.resolve(success({})),
     };

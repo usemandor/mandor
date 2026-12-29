@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    EMPTY_UI_SESSION,
     sessionLoadRequestSchema,
     sessionSaveRequestSchema,
     uiSessionSchema,
@@ -135,6 +136,12 @@ describe('the UI session contract', () => {
     });
 
     /** Folding a section is a preference of the window, so it travels with the rest of it. */
+    it('carries the section last picked in each kind of strip', () => {
+        const session = { ...EMPTY_UI_SESSION, lastSections: { request: 'body' } };
+
+        expect(uiSessionSchema.parse(session).lastSections).toEqual({ request: 'body' });
+    });
+
     it('carries the sections the user left folded', () => {
         const folded = uiSessionSchema.parse(SESSION);
 

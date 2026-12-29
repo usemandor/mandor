@@ -154,4 +154,14 @@ describe('the sync application', () => {
             'No se pudo guardar',
         );
     });
+
+    it('opens the menu of text over any field of the window', async () => {
+        await renderApp();
+        const field = document.body.appendChild(document.createElement('input'));
+
+        fireEvent.contextMenu(field, { button: 2 });
+
+        expect(await screen.findByRole('menuitem', { name: /^Pegar/ })).toBeInTheDocument();
+        field.remove();
+    });
 });

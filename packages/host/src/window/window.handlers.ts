@@ -7,9 +7,11 @@ import {
     windowMinimizeRequestSchema,
     windowPopupMenuRequestSchema,
     windowReadyRequestSchema,
+    windowTextCommandRequestSchema,
     windowToggleMaximizeRequestSchema,
     type Empty,
     type Result,
+    type TextCommand,
 } from '@mandor/ipc';
 
 import type { AppMenuHolder } from '../menu/app-menu-holder.js';
@@ -28,6 +30,8 @@ export type WindowTarget = {
     maximize: () => void;
     minimize: () => void;
     unmaximize: () => void;
+    /** What edits the text in focus, clipboard included: the page itself may only write it. */
+    webContents: Record<TextCommand, () => void>;
 };
 
 /** What the handlers act through; `W` is the window they resolve, and the menu opens under. */
@@ -93,6 +97,24 @@ export function registerWindowHandlers<W extends WindowTarget>(
         return Promise.resolve(success({}));
     });
 
+    ipc.handle(CHANNELS.windowTextCommand, (event, raw) => {
+        const request = windowTextCommandRequestSchema.safeParse(raw);
+
+        if (!request.success) {
+            return Promise.resolve(failure('bad-request', request.error.message));
+        }
+
+        const target = deps.windowOf(event);
+
+        if (target === undefined) {
+            return Promise.resolve(failure('unknown', 'the window that sent the message is gone'));
+        }
+
+        target.webContents[request.data.command]();
+
+        return Promise.resolve(success({}));
+    });
+
     ipc.handle(CHANNELS.appRelaunch, (_event, raw) => {
         if (!appRelaunchRequestSchema.safeParse(raw ?? {}).success) {
             return Promise.resolve(
@@ -126,6 +148,7 @@ export function registerWindowHandlers<W extends WindowTarget>(
         ipc.removeHandler(CHANNELS.windowToggleMaximize);
         ipc.removeHandler(CHANNELS.windowClose);
         ipc.removeHandler(CHANNELS.windowPopupMenu);
+        ipc.removeHandler(CHANNELS.windowTextCommand);
         ipc.removeHandler(CHANNELS.appRelaunch);
         ipc.removeHandler(CHANNELS.windowReady);
     };

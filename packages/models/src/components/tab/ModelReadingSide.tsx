@@ -21,7 +21,7 @@ export function ModelReadingSide() {
             <TabsStrip>
                 <TabsList label={messages('readingSide')}>
                     <TabsTab label={messages('structure')} value="structure" />
-                    <TabsTab count={countUses(groups)} label={messages('uses')} value="uses" />
+                    <TabsTab filled={countUses(groups) > 0} label={messages('uses')} value="uses" />
                 </TabsList>
             </TabsStrip>
             <TabsPanel value="structure">

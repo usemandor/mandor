@@ -371,6 +371,12 @@ workspaces/<id>/
 - Al abrir, la app vuelve donde se dejó: el origen, su workspace, las pestañas con su orden, la
   activa y los grupos, y cada pestaña en su sección, también la de una colección o carpeta. La de un
   doc vuelve en el lado en que estaba, editar o leer, y con la vista previa como se dejó.
+- Lo que se abre sale en la sección que se estaba mirando: un request sin sección propia, en la
+  última que la persona eligió en la tira de otro; uno ya abierto conserva la suya. Si no tiene esa
+  sección, sale en la de su tipo sin olvidar la elegida; si la tiene vacía, sale en ella. Ir a un
+  uso, a un error o a un resultado de búsqueda abre su sección y no cambia lo recordado. La misma
+  regla, cada una con su memoria: la conexión, la ficha de mensaje, la de operación, la colección y
+  la carpeta. Se guarda por origen con la sesión. La respuesta sigue abriendo en Body.
 - Del lateral se guardan, por app, el orden de las secciones, los altos dados a mano y lo plegado;
   y, por workspace y por árbol, las carpetas que quedaron abiertas.
 
@@ -1521,6 +1527,17 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
   Formatear y las generaciones entre texto y schema están siempre en su sitio cuando tocan al tipo
   de texto, y se apagan sin nada sobre qué actuar: texto en blanco, schema que no compila o payload
   que no se lee como JSON. Apagado sigue al alcance del teclado y su tooltip dice por qué.
+- Las pestañas de sección no llevan cifras: un punto dice que la sección tiene algo (verde), que
+  guarda cambios sin enviar (acento) o que hay algo que falla (aviso), y el de fallo gana al de
+  cambios y este al verde. El menú de las secciones que no caben enseña el mismo punto.
+- Menú de clic derecho del texto, el mismo en los editores y en todo campo (URL, celdas,
+  buscadores, diálogos), en las dos apps: Cortar, Copiar, Pegar, línea y Seleccionar todo, con su
+  atajo y sin iconos. En lo que solo se lee quedan Copiar y Seleccionar todo; un campo de
+  contraseña no corta ni copia; el texto seleccionado fuera de un campo solo se copia. Abrirlo no
+  mueve la selección ni saca el foco del campo, y con el puntero fuera de la selección el cursor va
+  allí. Sale también con la tecla de menú y Shift+F10. Donde una superficie tiene menú propio manda
+  ese; sobre un campo, manda el del texto. Los comandos los hace main sobre la ventana: la ventana
+  no puede leer el portapapeles.
 - Pestañas de la rejilla: inactiva sin relleno, activa con `surface-tab-active`, nunca acento.
   Arrastrar solo acopla en el contenido de un grupo, entero o una mitad, con un velo que lo deja
   ver; la barra solo ordena, con una línea donde quedaría la pestaña, y no se marca ningún sitio

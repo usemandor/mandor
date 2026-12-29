@@ -21,6 +21,13 @@ function openFrom(label: string): void {
     });
 }
 
+/** The dot the line of a section carries, by the part that names it. */
+function dotOf(label: string): string | undefined {
+    const line = screen.getByRole('menuitem', { name: label });
+
+    return line.querySelector<HTMLElement>('[data-part="tabs-mark"] > span')?.dataset['part'];
+}
+
 afterEach(() => {
     cleanup();
     document.body.replaceChildren();
@@ -33,23 +40,31 @@ describe('the menu of the sections left out of view', () => {
         expect(screen.queryByRole('button')).toBeNull();
     });
 
-    it('lists them with their count and their dot, and opens the one chosen', async () => {
-        const headers = section('headers', 'Cabeceras', { count: '3', dirty: '' });
+    it('lists them with the dot of the strip, and opens the one chosen', async () => {
+        const headers = section('headers', 'Cabeceras', { dirty: '', filled: '' });
+        const body = section('body', 'Body', { filled: '' });
+        const tests = section('tests', 'Tests', { broken: '', filled: '' });
         const auth = section('auth', 'Autorización');
         const choose = vi.fn();
 
         render(
             <TooltipProvider>
-                <TabsOverflow hidden={[headers, auth]} label="Secciones" onChoose={choose} />
+                <TabsOverflow
+                    hidden={[headers, body, tests, auth]}
+                    label="Secciones"
+                    onChoose={choose}
+                />
             </TooltipProvider>,
         );
         openFrom('Secciones');
 
         const line = await screen.findByRole('menuitem', { name: /Cabeceras/ });
 
-        expect(line).toHaveTextContent('Cabeceras3');
+        expect(line).toHaveTextContent(/^Cabeceras$/u);
         expect(line.querySelector('[data-part="tabs-dirty"]')).not.toBeNull();
-        expect(screen.getByRole('menuitem', { name: 'Autorización' })).toBeInTheDocument();
+        expect(dotOf('Body')).toBe('tabs-filled');
+        expect(dotOf('Tests')).toBe('tabs-broken');
+        expect(dotOf('Autorización')).toBeUndefined();
 
         fireEvent.click(screen.getByRole('menuitem', { name: 'Autorización' }));
 

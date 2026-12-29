@@ -24,14 +24,14 @@ function open(name: RegExp): void {
 }
 
 describe('the tests of a send, in the panel of its answer', () => {
-    it('adds the tests with their count, marked when one broke, and no console', () => {
+    it('adds the tests with their dot, marked when one broke, and no console', () => {
         render(<ResponsePanel resource="r1" response={RESPONSE} tests={TESTS} />, {
             wrapper: AppProviders,
         });
 
         const tests = screen.getByRole('tab', { name: /^Tests/u });
 
-        expect(tests).toHaveAttribute('data-count', '2');
+        expect(tests).toHaveAttribute('data-filled');
         expect(tests).toHaveAttribute('data-broken');
         expect(screen.queryByRole('tab', { name: /^Console/u })).toBeNull();
 

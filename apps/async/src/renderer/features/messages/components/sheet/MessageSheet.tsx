@@ -1,8 +1,8 @@
 import { useItem, useItemName } from '@mandor/collections';
 import { useMessages } from '@mandor/i18n';
-import { useResourceSection } from '@mandor/shell';
+import { useRecalledSection } from '@mandor/shell';
 import { TabsList, TabsPanel, TabsTab, type CodeEditorHandle } from '@mandor/ui';
-import { schemaFields, type SchemaField } from '@mandor/validate';
+import { schemaFields } from '@mandor/validate';
 import { useRef } from 'react';
 
 import { SheetConnections } from '../../../../sheet/components/connections/SheetConnections.js';
@@ -53,7 +53,6 @@ function Page({ message, resource }: { message: HeldMessage; resource: string })
     const { lead, rest } = splitDescription(description);
     const schema = message.schema ?? '';
     const fields = schemaFields(schema);
-    const [chosen, choose] = useResourceSection(resource, 'payload', 'sheet');
     const described = writing || rest !== '';
     const typed = writing || schema.trim() !== '';
     const shown: Readonly<Record<string, boolean>> = {
@@ -61,7 +60,10 @@ function Page({ message, resource }: { message: HeldMessage; resource: string })
         payload: true,
         schema: typed,
     };
-    const section = shown[chosen] === true ? chosen : 'payload';
+    const { section, pick } = useRecalledSection(
+        { resource, kind: 'message', strip: 'sheet' },
+        (wanted = '') => (shown[wanted] === true ? wanted : 'payload'),
+    );
     const room = useHeldRoom(writing, {
         lines: Math.max(linesOf(message.payload), fields === null ? linesOf(schema) : 0),
         rows: fields?.length ?? 0,
@@ -77,12 +79,12 @@ function Page({ message, resource }: { message: HeldMessage; resource: string })
                     writing={writing}
                 />
                 <SheetLead text={lead} />
-                <SheetParts {...room} onValueChange={choose} value={section} writing={writing}>
+                <SheetParts {...room} onValueChange={pick} value={section} writing={writing}>
                     <SheetStrip>
                         <Sections
                             broken={breaks.broken.length > 0}
                             described={described}
-                            fields={fields}
+                            filled={schema.trim() !== ''}
                             typed={typed}
                         />
                         <MessageStripEnd
@@ -149,33 +151,32 @@ function Page({ message, resource }: { message: HeldMessage; resource: string })
 type SectionsProps = {
     broken: boolean;
     described: boolean;
-    fields: readonly SchemaField[] | null;
+    /** A schema is written. */
+    filled: boolean;
     typed: boolean;
 };
 
-function Sections({ broken, described, fields, typed }: SectionsProps) {
+function Sections({ broken, described, filled, typed }: SectionsProps) {
     const sheet = useMessages('sheet');
 
     return (
         <TabsList label={sheet('sections')}>
             <DescriptionTab shown={described} />
-            <SchemaTab broken={broken} fields={fields} shown={typed} />
+            <SchemaTab broken={broken} filled={filled} shown={typed} />
             <TabsTab label={sheet('message')} value="payload" />
         </TabsList>
     );
 }
 
-type SchemaTabProps = Pick<SectionsProps, 'broken' | 'fields'> & { shown: boolean };
+type SchemaTabProps = Pick<SectionsProps, 'broken' | 'filled'> & { shown: boolean };
 
-/** The schema, with the number of its fields when it is read as a table. */
-function SchemaTab({ broken, fields, shown }: SchemaTabProps) {
+/** The tab of the schema points at what the message breaks, or at a schema it keeps. */
+function SchemaTab({ broken, filled, shown }: SchemaTabProps) {
     const sheet = useMessages('sheet');
 
     if (!shown) {
         return null;
     }
 
-    return (
-        <TabsTab broken={broken} count={fields?.length} label={sheet('schema')} value="schema" />
-    );
+    return <TabsTab broken={broken} filled={filled} label={sheet('schema')} value="schema" />;
 }
