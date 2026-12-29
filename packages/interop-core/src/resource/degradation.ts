@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { PART_CODES, type KeptParts } from './part-names.js';
+
 /** Everything a format can say it lost on the way in. The window has the words for each. */
 export const DEGRADATION_CODES = [
     'audienceNotKept',
@@ -111,12 +113,23 @@ export type DegradationCode = (typeof DEGRADATION_CODES)[number];
 export type Degradation = {
     code: DegradationCode;
     values: Readonly<Record<string, string>>;
+    /** What stays as the person has it, part by part: each reader has the words for them. */
+    kept?: KeptParts[] | undefined;
 };
+
+const partNameSchema = z
+    .object({ part: z.enum(PART_CODES), detail: z.string().optional() })
+    .strict();
+
+const keptPartsSchema = z
+    .object({ name: z.string().optional(), parts: z.array(partNameSchema) })
+    .strict();
 
 export const degradationSchema = z
     .object({
         code: z.enum(DEGRADATION_CODES),
         values: z.record(z.string(), z.string()),
+        kept: z.array(keptPartsSchema).optional(),
     })
     .strict();
 
@@ -126,4 +139,9 @@ export function degradation(
     values: Readonly<Record<string, string>> = {},
 ): Degradation {
     return { code, values };
+}
+
+/** The note of the parts an update leaves as the person has them. */
+export function keptAsYours(kept: KeptParts[]): Degradation {
+    return { code: 'keptAsYours', values: {}, kept };
 }

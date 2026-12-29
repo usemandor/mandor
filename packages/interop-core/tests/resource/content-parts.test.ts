@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { claimOfContent, hashedParts, piecesOf } from '../../src/resource/content-parts.js';
+import type { PartName } from '../../src/resource/part-names.js';
 
 const CONTENT = {
     name: 'List',
@@ -15,19 +16,29 @@ const CONTENT = {
     examples: [{ name: '200', status: '200', body: '{}' }],
 };
 
-function labels(content: Record<string, unknown>): string[] {
+function labels(content: Record<string, unknown>): PartName[] {
     return [...piecesOf(content).values()].map((piece) => piece.label);
 }
 
 describe('the parts of what a request says', () => {
     it('names each as a person knows it, and leaves out what says nothing', () => {
         expect(labels(CONTENT)).toEqual([
-            'name',
-            'URL',
-            'query limit',
-            'query sort',
-            'query sort',
-            'response 200',
+            { part: 'name' },
+            { part: 'url' },
+            { part: 'query', detail: 'limit' },
+            { part: 'query', detail: 'sort' },
+            { part: 'query', detail: 'sort' },
+            { part: 'response', detail: '200' },
+        ]);
+    });
+
+    it('never calls a part by the key its file has for it', () => {
+        const written = { environmentId: 'prod', bodyRequired: true, 'x-notes': 'hi' };
+
+        expect(labels(written)).toEqual([
+            { part: 'environment' },
+            { part: 'body' },
+            { part: 'other' },
         ]);
     });
 

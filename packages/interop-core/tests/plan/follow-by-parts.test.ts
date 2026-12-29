@@ -70,7 +70,7 @@ describe('a request claimed by its parts', () => {
         );
 
         expect(followed?.resource.degradations).toEqual([
-            { code: 'keptAsYours', values: { named: 'URL' } },
+            { code: 'keptAsYours', values: {}, kept: [{ parts: [{ part: 'url' }] }] },
         ]);
     });
 

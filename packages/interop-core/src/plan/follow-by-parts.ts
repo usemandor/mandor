@@ -2,10 +2,11 @@ import { wholeClaimOf } from '../resource/claim-parts.js';
 import { connectionClaimFingerprint } from '../resource/connection-claim-fingerprint.js';
 import { connectionWrittenOf } from '../resource/connection-written.js';
 import { claimOfContent, type Content } from '../resource/content-parts.js';
-import { degradation } from '../resource/degradation.js';
+import { keptAsYours } from '../resource/degradation.js';
 import type { ExistingResource } from '../resource/existing-resource.js';
 import { followedContent } from '../resource/followed-content.js';
 import type { ImportResource } from '../resource/import-resource.js';
+import type { PartName } from '../resource/part-names.js';
 import type { ResourcePlace } from '../resource/resource-place.js';
 import { fingerprintOf } from './fingerprint-of.js';
 
@@ -91,7 +92,7 @@ function claimsApart(current: ExistingResource, resource: ImportResource) {
 export type FollowedResource = {
     resource: ImportResource;
     takes: boolean;
-    kept: string[];
+    kept: PartName[];
     /** Whether the person changed something the document says, and not only added to it. */
     edited: boolean;
 };
@@ -115,7 +116,7 @@ export function followedByParts(
     const brought = shape.contentOf(resource.name, resource.fields);
     const { content, claim, takes, kept, edited } = followedContent(claims, held, brought);
     const { name, ...fields } = content;
-    const notes = kept.length === 0 ? [] : [degradation('keptAsYours', { named: kept.join(', ') })];
+    const notes = kept.length === 0 ? [] : [keptAsYours([{ parts: kept }])];
 
     return {
         resource: {

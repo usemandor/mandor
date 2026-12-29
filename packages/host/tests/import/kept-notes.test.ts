@@ -92,7 +92,9 @@ describe('what an update would leave as a person has it', () => {
             keeps: KEEPS,
         });
 
-        expect(notes).toEqual([{ code: 'keptAsYours', values: { named: 'List: URL' } }]);
+        expect(notes).toEqual([
+            { code: 'keptAsYours', values: {}, kept: [{ name: 'List', parts: [{ part: 'url' }] }] },
+        ]);
     });
 
     it('notes nothing of a document nobody edited', async () => {

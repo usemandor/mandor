@@ -42,7 +42,7 @@ describe('following a document part by part', () => {
     it('keeps and names a part both changed', () => {
         const followed = follow(WAS, { ...WAS, url: '/mine' }, { ...WAS, url: '/b' });
 
-        expect(followed).toMatchObject({ takes: false, kept: ['URL'] });
+        expect(followed).toMatchObject({ takes: false, kept: [{ part: 'url' }] });
         expect(followed.content['url']).toBe('/mine');
     });
 
@@ -51,7 +51,7 @@ describe('following a document part by part', () => {
         const followed = follow(WAS, held, content('/a', []));
 
         expect(followed.content['query']).toEqual([row('limit', '20')]);
-        expect(followed.kept).toEqual(['query limit']);
+        expect(followed.kept).toEqual([{ part: 'query', detail: 'limit' }]);
     });
 
     it('leaves a row the person deleted deleted while the document says the same', () => {

@@ -185,6 +185,7 @@ export {
     DEGRADATION_CODES,
     degradation,
     degradationSchema,
+    keptAsYours,
     type Degradation,
     type DegradationCode,
 } from './resource/degradation.js';
@@ -198,6 +199,7 @@ export { CLAIM_PARTS, partsApart, type ClaimPart } from './resource/level-claim.
 export { claimOfHeld } from './plan/follow-by-parts.js';
 export { connectionClaimFingerprint } from './resource/connection-claim-fingerprint.js';
 export { connectionWrittenOf } from './resource/connection-written.js';
+export { PART_CODES, type KeptParts, type PartCode, type PartName } from './resource/part-names.js';
 export { environmentFingerprint } from './resource/environment-fingerprint.js';
 export { workspaceFingerprint } from './resource/workspace-fingerprint.js';
 export {

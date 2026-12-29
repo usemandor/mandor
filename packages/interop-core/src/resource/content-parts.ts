@@ -1,12 +1,14 @@
 import { isRecord } from '../ir/is-record.js';
 import { fingerprintOf } from '../plan/fingerprint-of.js';
 import { claimOfParts, CLAIM_WHOLE } from './claim-parts.js';
+import { partOfField } from './field-parts.js';
+import type { PartName } from './part-names.js';
 
 /** What a request or a connection says: its fields by name, its name among them. */
 export type Content = Readonly<Record<string, unknown>>;
 
 /** One thing a person knows a request by, and what it holds. */
-export type Piece = { label: string; value: unknown };
+export type Piece = { label: PartName; value: unknown };
 
 /** The fields a person reads as one thing. */
 export const GROUPS: Readonly<Partial<Record<string, readonly string[]>>> = {
@@ -19,26 +21,27 @@ type ListKind = {
     /** What starts the id of each element, short because a claim names every one. */
     prefix: string;
     key: (element: Record<string, unknown>) => string;
-    label: (element: Record<string, unknown>) => string;
+    label: (element: Record<string, unknown>) => PartName;
     valued: boolean;
 };
 
-function rowsCalled(prefix: string, word: string): ListKind {
+function rowsCalled(prefix: string, field: string): ListKind {
     const key = (row: Record<string, unknown>) => String(row['key']);
+    const part = partOfField(field);
 
-    return { prefix, key, label: (row) => `${word} ${key(row)}`, valued: true };
+    return { prefix, key, label: (row) => ({ part, detail: key(row) }), valued: true };
 }
 
 /** A saved answer goes by its code, and by its name when that says more. */
-function answerLabel({ name, status }: Record<string, unknown>): string {
-    return name === status ? `response ${String(status)}` : `response ${String(name)}`;
+function answerLabel({ name, status }: Record<string, unknown>): PartName {
+    return { part: 'response', detail: String(name === status ? status : name) };
 }
 
 /** The lists told element by element: each row and each saved answer is a part of its own. */
 export const LISTS: Readonly<Partial<Record<string, ListKind>>> = {
     query: rowsCalled('q', 'query'),
-    headers: rowsCalled('h', 'header'),
-    pathParams: rowsCalled('p', 'path'),
+    headers: rowsCalled('h', 'headers'),
+    pathParams: rowsCalled('p', 'pathParams'),
     examples: {
         prefix: 'x',
         key: ({ status, name }) => `${String(status)} ${String(name)}`,
@@ -74,7 +77,7 @@ export function keyedElements(list: unknown, name: string): Map<string, Record<s
 }
 
 /** A row without what a person types in it, and that alone; a row left as it comes holds none. */
-function rowPieces(id: string, label: string, row: Record<string, unknown>): [string, Piece][] {
+function rowPieces(id: string, label: PartName, row: Record<string, unknown>): [string, Piece][] {
     const { value = '', enabled = true, ...said } = row;
     const meta: [string, Piece] = [id, { label, value: said }];
     const typed = value !== '' || enabled !== true;
@@ -117,7 +120,10 @@ export function piecesOf(content: Content): Map<string, Piece> {
     const groups = Map.groupBy(rest, ([key]) => groupOf(key));
     const whole = [...groups].map(([group, entries]): [string, Piece] => [
         encodeURIComponent(group),
-        { label: group, value: Object.fromEntries(entries) },
+        {
+            label: { part: partOfField(GROUPS[group]?.[0] ?? group) },
+            value: Object.fromEntries(entries),
+        },
     ]);
 
     return new Map([...whole, ...lists]);

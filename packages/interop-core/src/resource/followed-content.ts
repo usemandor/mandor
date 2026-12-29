@@ -9,6 +9,7 @@ import {
     piecesOf,
     VALUE,
 } from './content-parts.js';
+import type { PartName } from './part-names.js';
 
 /** What following a document part by part gives. */
 export type Followed = {
@@ -18,7 +19,7 @@ export type Followed = {
     /** Whether any part of the document goes in. */
     takes: boolean;
     /** The parts both changed, which stay as the person has them. */
-    kept: string[];
+    kept: PartName[];
     /** Whether the person changed something the document says, and not only added to it. */
     edited: boolean;
 };
@@ -119,13 +120,18 @@ function partition<Item>(items: Item[], test: (item: Item) => boolean): [Item[],
     return [items.filter(test), items.filter((item) => !test(item))];
 }
 
-/** The name of each part, said once. */
-function labelsOf(ids: readonly string[], ...sides: Map<string, Piece>[]): string[] {
-    const labels = ids.map(
-        (id) => sides.map((side) => side.get(id)?.label).find((label) => label !== undefined) ?? id,
-    );
+/** What one part is called, by whoever still has it. */
+function labelOf(id: string, sides: Map<string, Piece>[]): PartName {
+    const found = sides.map((side) => side.get(id)?.label).find((label) => label !== undefined);
 
-    return [...new Set(labels)];
+    return found ?? { part: 'other' };
+}
+
+/** The name of each part, said once. */
+function labelsOf(ids: readonly string[], ...sides: Map<string, Piece>[]): PartName[] {
+    const labels = ids.map((id) => labelOf(id, sides));
+
+    return [...new Map(labels.map((label) => [JSON.stringify(label), label])).values()];
 }
 
 /**

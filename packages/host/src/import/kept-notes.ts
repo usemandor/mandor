@@ -3,6 +3,7 @@ import {
     collectionHomes,
     type Degradation,
     type InteropRead,
+    keptAsYours,
 } from '@mandor/interop-core';
 import { buildImportPlan, type ImportKeeps } from '@mandor/store-fs';
 
@@ -36,15 +37,13 @@ export async function keptNotes(read: InteropRead, kept: KeptIn): Promise<Degrad
             held: new Map(),
             collections: collectionHomes(arriving, standing).get('') ?? [],
         });
-        const parts = plan.entries.flatMap(({ name, resource }) =>
-            (resource?.degradations ?? [])
-                .filter(({ code }) => code === 'keptAsYours')
-                .map(({ values }) => `${name}: ${values['named'] ?? ''}`),
+        const named = plan.entries.flatMap(({ name, resource }) =>
+            (resource?.degradations ?? []).flatMap((note) =>
+                (note.kept ?? []).map(({ parts }) => ({ name, parts })),
+            ),
         );
 
-        return parts.length === 0
-            ? []
-            : [{ code: 'keptAsYours', values: { named: parts.join('; ') } }];
+        return named.length === 0 ? [] : [keptAsYours(named)];
     } catch {
         return [];
     }
