@@ -18,8 +18,8 @@ import type { ReportSource } from './import-report.js';
 import { assertNothingTypedIsLost } from './typed-loss.js';
 
 /**
- * The plan as the window starts it: what a person edited since stays out, and so does every
- * removal. `--prune` ticks the removals: what the document wrote before and carries no longer,
+ * The plan as the window starts it: the parts a person edited since stay as they are, and every
+ * removal is unticked. `--prune` ticks them: what the document wrote before and carries no longer,
  * except what a person edited since, which a removal protects as an update does.
  */
 function chosen(plan: ImportPlan, prune: boolean): ImportPlan {

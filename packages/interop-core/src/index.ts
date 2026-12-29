@@ -193,14 +193,9 @@ export { withDocumentNotes } from './resource/with-document-notes.js';
 export { answeredOnRequests } from './plan/answered-on-requests.js';
 export { fingerprintOf } from './plan/fingerprint-of.js';
 export { collectionFingerprint, folderFingerprint } from './resource/collection-fingerprint.js';
-export {
-    CLAIM_PARTS,
-    claimTaking,
-    followedClaim,
-    followsSomePart,
-    partsApart,
-    type ClaimPart,
-} from './resource/level-claim.js';
+export { claimTaking, followedClaim, followsSomePart } from './resource/claim-parts.js';
+export { CLAIM_PARTS, partsApart, type ClaimPart } from './resource/level-claim.js';
+export { claimOfHeld } from './plan/follow-by-parts.js';
 export { connectionClaimFingerprint } from './resource/connection-claim-fingerprint.js';
 export { connectionWrittenOf } from './resource/connection-written.js';
 export { environmentFingerprint } from './resource/environment-fingerprint.js';

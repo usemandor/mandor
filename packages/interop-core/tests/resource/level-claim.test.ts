@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    claimTaking,
-    followedClaim,
-    followsSomePart,
-    partsApart,
-} from '../../src/resource/level-claim.js';
+import { claimTaking, followedClaim, followsSomePart } from '../../src/resource/claim-parts.js';
+import { partsApart } from '../../src/resource/level-claim.js';
 
 describe('the claim of a level, told in its settings and its responses', () => {
     it('is apart in each part that says something else, a part it lacks too', () => {

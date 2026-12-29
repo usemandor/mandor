@@ -57,6 +57,7 @@ export const DEGRADATION_CODES = [
     'harExtrasNotImported',
     'harResponseBinary',
     'harResponsesCapped',
+    'keptAsYours',
     'kindLeftOut',
     'leftOutConnections',
     'leftOutMessages',

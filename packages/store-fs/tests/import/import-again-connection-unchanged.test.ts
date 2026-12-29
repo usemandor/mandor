@@ -218,7 +218,7 @@ describe('importing a connection again after the document or a person changed it
         ['auth', { auth: { type: 'bearer', token: 'mio' } }],
         ['settings', { socketio: { namespace: '/mio' } }],
         ['scripts', { scripts: { onConnect: { source: 'log(2)' } } }],
-    ])('leaves the %s as a person changed them, for them to decide', async (_part, edit) => {
+    ])('takes the new address around the %s a person changed', async (_part, edit) => {
         await importOf(carried());
         await updateConnection(root, 'pasarela', 'produccion', edit);
 
@@ -226,10 +226,9 @@ describe('importing a connection again after the document or a person changed it
 
         await applyImportPlan(root, 'pasarela', plan);
 
-        expect(plan.entries[0]).toMatchObject({ class: 'update', selected: false });
-        expect(plan.entries[0]).not.toHaveProperty('unchanged');
+        expect(plan.entries[0]).toMatchObject({ class: 'update', selected: true });
         expect(await connectionHeld()).toMatchObject({
-            url: 'https://pasarela.example/v1',
+            url: 'https://pasarela.example/v2',
             ...edit,
         });
     });

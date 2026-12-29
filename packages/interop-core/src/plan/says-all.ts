@@ -1,6 +1,6 @@
 import { connectionClaimFingerprint } from '../resource/connection-claim-fingerprint.js';
+import { connectionWrittenOf } from '../resource/connection-written.js';
 import { variablesIn } from '../resource/variables-in.js';
-import { connectionReadBy } from './as-read-by.js';
 import { fingerprintOf } from './fingerprint-of.js';
 
 type Fields = Readonly<Record<string, unknown>>;
@@ -27,7 +27,12 @@ export function environmentSaysAll(standing: Fields, brought: Fields): boolean {
 /** Whether a connection that stands already says every part a document says of one, but its name. */
 export function connectionSaysAll(standing: Fields, brought: Fields): boolean {
     const fields = { ...brought, name: '' };
-    const read = connectionReadBy({ name: '', fields }, { ...standing, name: '' });
+    const parts = Object.entries(connectionWrittenOf('', fields));
+    const said = new Set(parts.filter(([, value]) => value !== undefined).map(([part]) => part));
+    const read = Object.entries({ ...standing, name: '' }).filter(([part]) => said.has(part));
 
-    return read === connectionClaimFingerprint('', fields);
+    return (
+        connectionClaimFingerprint('', Object.fromEntries(read)) ===
+        connectionClaimFingerprint('', fields)
+    );
 }

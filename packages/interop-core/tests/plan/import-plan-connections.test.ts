@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     connectionClaimFingerprint,
+    claimOfHeld,
     importPlan,
     type ExistingResource,
     type ImportPlanEntry,
@@ -42,8 +43,11 @@ function held(edit: Partial<Connection> = {}, written = connection()): ExistingR
         place: 'connection',
         route: 'pedidos',
         name: 'Pedidos',
-        origin: written.origin,
-        fingerprint: connectionClaimFingerprint('Pedidos', fields),
+        origin: {
+            ...written.origin,
+            fingerprint: claimOfHeld('connection', 'Pedidos', written.fields),
+        },
+        fingerprint: claimOfHeld('connection', 'Pedidos', fields),
         fields,
     };
 }

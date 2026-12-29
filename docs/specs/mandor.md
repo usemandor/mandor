@@ -544,6 +544,12 @@ test falla si pierde algo sin declararlo.
   respuesta; una cabecera de texto sin más no guarda schema. Postman, Bruno e Insomnia no tienen
   dónde declarar una respuesta por carpeta: cada request sale con las que toma, y donde no hay
   ejemplos se cuenta como cualquier ejemplo perdido. AsyncAPI no las lleva.
+- **Reimportar requests y conexiones.** De un request, un mensaje o una conexión se sabe parte por
+  parte lo que la importación escribió: dirección y método, cada fila de query, headers y path, el
+  body, auth, cada respuesta guardada, la descripción. Entra cada parte que la persona no tocó; lo
+  que el documento no dice (scripts, ajustes, valores escritos, ejemplos añadidos) queda y no es
+  una edición del contrato. Si los dos cambiaron la misma parte gana la persona y el informe la
+  nombra. `--prune` sigue sin quitar lo editado; «Reemplazar» escribe el documento encima.
 - **Reimportar respuestas comunes.** El mismo documento no escribe nada, una respuesta que cambia
   cambia una vez y la que se quita se va. De una colección o carpeta se sabe por separado si alguien
   editó sus respuestas o el resto de sus ajustes: quien pone un token en ella sigue recibiendo las
@@ -961,7 +967,7 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   el de la bombilla, y nombra lo que quedó sin convertir. La tool `import_document` del MCP hace
   lo mismo con `newWorkspace` (excluye a `workspace`) y `convertScripts`; `origin` elige entre
   dos orígenes, sin salir del que se le dio al servidor.
-  Entran las altas y las actualizaciones; lo editado a mano desde el último import, lo que choca
+  Entran las altas y las actualizaciones; las partes editadas a mano desde el último import, lo que choca
   con algo ajeno y lo que el documento ya no trae quedan fuera, y el reporte dice por qué.
   `--prune` quita lo último, salvo lo que una persona editó desde que se importó, que el reporte
   dice como `edited`, y los entornos; `--dry-run` cuenta sin escribir; `--json`, un documento. Un

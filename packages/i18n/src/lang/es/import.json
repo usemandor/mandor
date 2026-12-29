@@ -60,6 +60,7 @@
         "harResponseBinary": "La respuesta \"{{name}}\" tiene un body binario y su ejemplo queda vacío",
         "harResponsesCapped_one": "Solo las primeras {{max}} respuestas quedan como ejemplos; {{count, number}} más queda fuera",
         "harResponsesCapped_other": "Solo las primeras {{max}} respuestas quedan como ejemplos; {{count, number}} más quedan fuera",
+        "keptAsYours": "Actualizar conserva lo que editaste y el documento también cambió",
         "kindLeftOut": "{{kind}} \"{{name}}\" no tiene equivalente en Mandor y queda fuera",
         "leftOutConnections": "Las conexiones WebSocket no tienen lugar en esta app y no se importan",
         "leftOutMessages": "Los mensajes guardados no tienen lugar en esta app y no se importan",

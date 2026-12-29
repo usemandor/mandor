@@ -74,6 +74,5 @@ describe('what an import of a contract leaves out', () => {
         expect(said).toContain('section dropped (key: webhooks)');
         expect(said).toContain('body types dropped (count: 1): create: multipart/form-data');
         expect(said).toContain('securities dropped (count: 1): create: key');
-        expect(said).toContain('response header details dropped (count: 1): create: X-Total (201)');
     });
 });

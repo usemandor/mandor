@@ -1,6 +1,6 @@
 import { posix } from 'node:path';
 
-import { connectionClaimFingerprint, modelFingerprint, followedClaim } from '@mandor/interop-core';
+import { claimOfHeld, modelFingerprint, followedClaim } from '@mandor/interop-core';
 import {
     parseCollectionItem,
     parseConnection,
@@ -72,7 +72,7 @@ const OF_AREA: ReadonlyMap<string, Claim> = new Map<string, Claim>([
             key: 'origin',
             of: (input) => {
                 const connection = parseConnection(input);
-                const held = connectionClaimFingerprint(connection.name, connection);
+                const held = claimOfHeld('connection', connection.name, connection);
 
                 return { claimed: connection.origin?.fingerprint, held };
             },

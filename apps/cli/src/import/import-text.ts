@@ -91,9 +91,23 @@ function section(title: string, rows: readonly [string, string][], output: Outpu
     ];
 }
 
+/** The parts of an edited entry its document also changed, named after why it stayed out. */
+function clashedText(degradations: readonly Degradation[]): string {
+    const named = degradations.find(({ code }) => code === 'keptAsYours')?.values['named'];
+
+    return named === undefined ? '' : ` (${named})`;
+}
+
 function keptOutRows(entries: readonly ReportedEntry[]): [string, string][] {
-    return entries.flatMap(({ name, keptOut }) =>
-        keptOut === undefined ? [] : [[name, KEPT_OUT_WORDS[keptOut] ?? wordsOf(keptOut)]],
+    return entries.flatMap(({ name, keptOut, degradations }) =>
+        keptOut === undefined
+            ? []
+            : [
+                  [
+                      name,
+                      `${KEPT_OUT_WORDS[keptOut] ?? wordsOf(keptOut)}${clashedText(degradations)}`,
+                  ],
+              ],
     );
 }
 

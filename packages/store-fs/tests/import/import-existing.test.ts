@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { collectionFingerprint, fingerprintOf } from '@mandor/interop-core';
+import { collectionFingerprint, fingerprintOf, claimOfHeld } from '@mandor/interop-core';
 
 import {
     writeRepoTree,
@@ -78,8 +78,7 @@ describe('existingResourcesOf', () => {
                 route: 'produccion',
                 name: 'produccion',
                 origin,
-                fingerprint: fingerprintOf({
-                    name: 'produccion',
+                fingerprint: claimOfHeld('connection', 'produccion', {
                     url: 'wss://pasarela.example/v1',
                     transport: 'websocket',
                 }),
@@ -103,8 +102,9 @@ describe('existingResourcesOf', () => {
                 route: 'pedidos/sub/pedido',
                 name: 'Pedido',
                 origin,
-                fingerprint: fingerprintOf({ name: 'Pedido', payload: '' }),
+                fingerprint: claimOfHeld('item', 'Pedido', { payload: '' }),
                 itemKind: 'message',
+                fields: { payload: '' },
             },
         ]);
     });
@@ -173,8 +173,8 @@ describe('existingResourcesOf', () => {
 
         const existing = await existingResourcesOf(root, 'pasarela');
 
-        expect(existing.find(({ place }) => place === 'item')?.fingerprint).toBe(
-            fingerprintOf({ name: 'Pedido', url: 'u', tags: ['beta'] }),
+        expect(existing.find(({ place }) => place === 'item')?.fingerprint).toContain(
+            `all=${fingerprintOf({ name: 'Pedido', url: 'u', tags: ['beta'] })};`,
         );
     });
 });

@@ -2,7 +2,7 @@
 // import wrote claims what it holds after, whatever it is.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { connectionClaimFingerprint, modelFingerprint } from '@mandor/interop-core';
+import { claimOfHeld, modelFingerprint } from '@mandor/interop-core';
 import {
     parseCollectionItem,
     parseConnection,
@@ -93,7 +93,7 @@ const KINDS: readonly Kind[] = [
         key: 'origin',
         of: (input) => {
             const connection = parseConnection(input);
-            const held = connectionClaimFingerprint(connection.name, connection);
+            const held = claimOfHeld('connection', connection.name, connection);
 
             return { claimed: connection.origin?.fingerprint, held };
         },
