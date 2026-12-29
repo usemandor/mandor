@@ -6,6 +6,7 @@
 export const GIVEN_EXAMPLE_NAMES: readonly string[] = [
     'New example',
     'Nuevo ejemplo',
+    'Nouvel exemple',
     'नया उदाहरण',
     'Novo exemplo',
     '新建示例',

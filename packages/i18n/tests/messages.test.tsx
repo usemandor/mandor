@@ -65,7 +65,7 @@ describe('compiled messages', () => {
     });
 
     it('discovers every language folder and namespace without a source registry', () => {
-        expect(LANGUAGE_CODES).toEqual(['en', 'es', 'hi', 'pt', 'zh']);
+        expect(LANGUAGE_CODES).toEqual(['en', 'es', 'fr', 'hi', 'pt', 'zh']);
         expect(NAMESPACES).toEqual([
             'async',
             'auth',

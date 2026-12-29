@@ -1,0 +1,620 @@
+{
+    "delete": "Supprimer",
+    "deleteBody": "« {{name}} » et tout son contenu quittent le workspace. Les onglets qui l’affichent restent ouverts, mais ne pointent plus sur rien.",
+    "deleteCancel": "Annuler",
+    "deleteConfirm": "Supprimer",
+    "deleteExampleBody": "« {{name}} » quitte les exemples de sa requête. Les onglets qui l’affichent restent ouverts, mais ne pointent plus sur rien.",
+    "deleteManyBody_one": "{{count, number}} entrée et tout son contenu quittent le workspace. Les onglets qui l’affichent restent ouverts, mais ne pointent plus sur rien.",
+    "deleteManyBody_other": "{{count, number}} entrées et tout leur contenu quittent le workspace. Les onglets qui les affichent restent ouverts, mais ne pointent plus sur rien.",
+    "deleteManyExamplesBody_one": "{{count, number}} exemple quitte sa requête. Les onglets qui l’affichent restent ouverts, mais ne pointent plus sur rien.",
+    "deleteManyExamplesBody_other": "{{count, number}} exemples quittent leurs requêtes. Les onglets qui les affichent restent ouverts, mais ne pointent plus sur rien.",
+    "deleteTitle": "Supprimer des collections",
+    "duplicate": "Dupliquer",
+    "foldCollections": "Réduire les collections",
+    "foldFolders": "Réduire les dossiers",
+    "folderDocs": "Docs",
+    "folderGone": "Ce dossier n’existe plus",
+    "goneReason": "Une suppression ou un déplacement a eu lieu hors de cette fenêtre.",
+    "itemGone": "Cet élément n’existe plus",
+    "folderNoSections": "Ce dossier n’a pas de sections",
+    "folderSections": "Sections du dossier",
+    "folderVariables": "Variables",
+    "heading": "Collections",
+    "itemActions": "Autres actions",
+    "newCollection": "Nouvelle collection",
+    "newFolder": "Nouveau dossier",
+    "openBeside": "Ouvrir sur le côté",
+    "sharedExample": "Partagé",
+    "openExample": "Ouvrir",
+    "reading": "Lecture des collections",
+    "rename": "Renommer",
+    "renameField": "Nouveau nom",
+    "rowOptions": "Options de la ligne",
+    "script": {
+        "editor": "Script",
+        "api": {
+            "console": {
+                "log": "Écrit une ligne dans la console.",
+                "info": "Écrit une ligne d’information dans la console.",
+                "warn": "Écrit un avertissement dans la console.",
+                "error": "Écrit une erreur dans la console.",
+                "debug": "Écrit une ligne dans la console, comme log.",
+                "dirxml": "Écrit une ligne dans la console, comme log.",
+                "dir": "Écrit une valeur dans la console.",
+                "trace": "Écrit dans la console une ligne qui commence par Trace.",
+                "assert": "Écrit une erreur quand la condition n’est pas remplie. Le script continue.",
+                "table": "Écrit une liste ou un objet sous forme de tableau de texte.",
+                "group": "Indente les lignes suivantes, jusqu’à groupEnd.",
+                "groupCollapsed": "Indente les lignes suivantes, comme group.",
+                "groupEnd": "Termine le dernier groupe.",
+                "count": "Écrit le nombre d’appels avec ce libellé.",
+                "countReset": "Remet un compteur à zéro.",
+                "time": "Démarre un chronomètre.",
+                "timeLog": "Écrit la durée écoulée d’un chronomètre.",
+                "timeEnd": "Écrit la durée d’un chronomètre et l’arrête.",
+                "clear": "Ne fait rien : la console conserve ce qui a été écrit."
+            },
+            "atob": "Décode un texte en Base64.",
+            "btoa": "Encode un texte en Base64.",
+            "URLSearchParams": "Lit ou construit une query string.",
+            "variables": {
+                "get": "La valeur d’une variable. Un secret donne undefined.",
+                "set": "Définit une variable de script pour les envois suivants.",
+                "has": "Indique si la variable existe.",
+                "replaceIn": "Résout les variables d’un texte. Un secret reste tel qu’il est écrit."
+            },
+            "test": "Déclare un test : il réussit si sa fonction ne lève pas d’erreur. Une fonction qui prend done réussit quand elle appelle done().",
+            "expect": "Vérifie une valeur à l’intérieur d’un test.",
+            "request": {
+                "url": "L’URL de la requête. Modifiable avant l’envoi.",
+                "method": "La méthode de la requête. Modifiable avant l’envoi.",
+                "body": "Le body de la requête sous forme de texte. Modifiable avant l’envoi.",
+                "headers": {
+                    "get": "La valeur d’un header de la requête.",
+                    "has": "Indique si la requête contient le header.",
+                    "set": "Définit ou modifie un header de la requête.",
+                    "delete": "Retire un header de la requête.",
+                    "forEach": "Appelle une fonction pour chaque header, avec sa valeur et son nom.",
+                    "toObject": "Les headers de la requête sous forme d’objet. Un nom répété contient la liste de ses valeurs."
+                },
+                "query": {
+                    "get": "La valeur d’un paramètre de query.",
+                    "has": "Indique si la query contient le paramètre.",
+                    "set": "Définit ou modifie un paramètre de query.",
+                    "delete": "Retire un paramètre de query.",
+                    "forEach": "Appelle une fonction pour chaque paramètre de query, avec sa valeur et son nom.",
+                    "toObject": "Les paramètres de query sous forme d’objet. Un nom répété contient la liste de ses valeurs."
+                }
+            },
+            "response": {
+                "status": "Le code de statut de la réponse.",
+                "time": "La durée de la réponse en millisecondes.",
+                "text": "Le body de la réponse sous forme de texte.",
+                "json": "Le body de la réponse lu comme JSON.",
+                "headers": {
+                    "get": "La valeur d’un header de la réponse.",
+                    "has": "Indique si la réponse contient le header.",
+                    "forEach": "Appelle une fonction pour chaque header de la réponse, avec sa valeur et son nom.",
+                    "toObject": "Les headers de la réponse sous forme d’objet. Un nom répété contient la liste de ses valeurs."
+                },
+                "to": "Assertions sur la réponse, avec les mots de Postman : status, header, body…"
+            },
+            "message": {
+                "text": "Le texte du message.",
+                "direction": "Indique si le message a été reçu ou envoyé.",
+                "binary": "Indique si le message est binaire.",
+                "event": "Le nom de l’événement Socket.IO du message.",
+                "json": "Le texte du message lu comme JSON."
+            },
+            "socket": {
+                "send": "Envoie un message par la connexion."
+            },
+            "sendRequest": "Envoie une autre requête et attend sa réponse. Ses variables ne sont pas résolues et elle ne suit aucune redirection.",
+            "crypto": {
+                "hash": "Le hash d’un texte ou d’octets. Un secret écrit par son nom entre doubles accolades est inséré hors de portée du script.",
+                "hmac": "Signe un texte ou des octets avec une clé. Un secret écrit par son nom entre doubles accolades est inséré hors de portée du script.",
+                "randomUUID": "Un nouvel UUID aléatoire.",
+                "getRandomValues": "Remplit un tableau d’entiers avec des valeurs aléatoires.",
+                "subtle": {
+                    "digest": "Le hash SHA des octets.",
+                    "importKey": "Une clé HMAC créée à partir de ses octets.",
+                    "sign": "Signe les octets avec une clé HMAC.",
+                    "verify": "Indique si la signature correspond aux octets."
+                }
+            },
+            "URL": "Lit ou construit une URL.",
+            "TextEncoder": "Convertit un texte en octets UTF-8.",
+            "TextDecoder": "Convertit des octets UTF-8 en texte.",
+            "setTimeout": "Appelle une fonction après un délai. L’attente compte dans le temps du script.",
+            "clearTimeout": "Annule un setTimeout.",
+            "setInterval": "Appelle une fonction en boucle jusqu’à son annulation ou jusqu’à la fin du temps accordé au script.",
+            "clearInterval": "Annule un setInterval.",
+            "queueMicrotask": "Appelle une fonction dès que le code en cours se termine.",
+            "structuredClone": "Une copie profonde d’une valeur."
+        },
+        "param": {
+            "console": {
+                "log": {
+                    "values": "Valeurs à écrire, séparées par une espace."
+                },
+                "info": {
+                    "values": "Valeurs à écrire, séparées par une espace."
+                },
+                "warn": {
+                    "values": "Valeurs à écrire, séparées par une espace."
+                },
+                "error": {
+                    "values": "Valeurs à écrire, séparées par une espace."
+                },
+                "debug": {
+                    "values": "Valeurs à écrire, séparées par une espace."
+                },
+                "dirxml": {
+                    "values": "Valeurs à écrire, séparées par une espace."
+                },
+                "dir": {
+                    "value": "Valeur à écrire."
+                },
+                "trace": {
+                    "values": "Valeurs à écrire, séparées par une espace."
+                },
+                "assert": {
+                    "condition": "Condition à remplir.",
+                    "values": "Valeurs à écrire si elle ne l’est pas."
+                },
+                "table": {
+                    "data": "Liste ou objet contenant les lignes.",
+                    "columns": "Colonnes à afficher ; toutes si rien n’est précisé."
+                },
+                "group": {
+                    "label": "Titre du groupe."
+                },
+                "groupCollapsed": {
+                    "label": "Titre du groupe."
+                },
+                "count": {
+                    "label": "Nom du compteur."
+                },
+                "countReset": {
+                    "label": "Nom du compteur."
+                },
+                "time": {
+                    "label": "Nom du chronomètre."
+                },
+                "timeLog": {
+                    "label": "Nom du chronomètre.",
+                    "values": "Valeurs à écrire après la durée."
+                },
+                "timeEnd": {
+                    "label": "Nom du chronomètre."
+                }
+            },
+            "atob": {
+                "data": "Texte en Base64."
+            },
+            "btoa": {
+                "data": "Texte à encoder."
+            },
+            "URLSearchParams": {
+                "init": "Query string, objet ou liste de paires de départ."
+            },
+            "variables": {
+                "get": {
+                    "name": "Nom de la variable."
+                },
+                "set": {
+                    "name": "Nom de la variable.",
+                    "value": "Valeur donnée à la variable."
+                },
+                "has": {
+                    "name": "Nom de la variable."
+                },
+                "replaceIn": {
+                    "text": "Texte avec des variables entre doubles accolades."
+                }
+            },
+            "test": {
+                "name": "Nom du test dans les résultats.",
+                "body": "Fonction du test ; elle peut être async."
+            },
+            "expect": {
+                "actual": "Valeur sur laquelle porte l’assertion.",
+                "message": "Texte placé avant l’erreur."
+            },
+            "request": {
+                "headers": {
+                    "get": {
+                        "name": "Nom du header."
+                    },
+                    "has": {
+                        "name": "Nom du header."
+                    },
+                    "set": {
+                        "name": "Nom du header.",
+                        "value": "Valeur du header."
+                    },
+                    "delete": {
+                        "name": "Nom du header."
+                    },
+                    "forEach": {
+                        "body": "Fonction appelée pour chacun."
+                    }
+                },
+                "query": {
+                    "get": {
+                        "name": "Nom du paramètre."
+                    },
+                    "has": {
+                        "name": "Nom du paramètre."
+                    },
+                    "set": {
+                        "name": "Nom du paramètre.",
+                        "value": "Valeur du paramètre."
+                    },
+                    "delete": {
+                        "name": "Nom du paramètre."
+                    },
+                    "forEach": {
+                        "body": "Fonction appelée pour chacun."
+                    }
+                }
+            },
+            "response": {
+                "headers": {
+                    "get": {
+                        "name": "Nom du header."
+                    },
+                    "has": {
+                        "name": "Nom du header."
+                    },
+                    "forEach": {
+                        "body": "Fonction appelée pour chacun."
+                    }
+                }
+            },
+            "socket": {
+                "send": {
+                    "text": "Texte du message."
+                }
+            },
+            "sendRequest": {
+                "options": "URL, méthode, headers et body de la requête.",
+                "callback": "Appelée avec l’erreur et la réponse, comme dans Postman."
+            },
+            "crypto": {
+                "hash": {
+                    "algorithm": "md5, sha1, sha256, sha384 ou sha512.",
+                    "data": "Texte, octets ou hash."
+                },
+                "hmac": {
+                    "algorithm": "md5, sha1, sha256, sha384 ou sha512.",
+                    "key": "Texte, octets ou hash.",
+                    "data": "Texte, octets ou hash."
+                },
+                "getRandomValues": {
+                    "array": "Tableau d’entiers à remplir."
+                },
+                "subtle": {
+                    "digest": {
+                        "algorithm": "SHA-1, SHA-256, SHA-384 ou SHA-512.",
+                        "data": "Octets à hacher."
+                    },
+                    "importKey": {
+                        "format": "Toujours raw.",
+                        "keyData": "Octets de la clé.",
+                        "algorithm": "HMAC avec son hash.",
+                        "extractable": "Indique si la clé peut être extraite.",
+                        "usages": "sign, verify ou les deux."
+                    },
+                    "sign": {
+                        "algorithm": "HMAC.",
+                        "key": "Clé issue d’importKey.",
+                        "data": "Octets à signer."
+                    },
+                    "verify": {
+                        "algorithm": "HMAC.",
+                        "key": "Clé issue d’importKey.",
+                        "signature": "Signature à vérifier.",
+                        "data": "Octets qui ont été signés."
+                    }
+                }
+            },
+            "URL": {
+                "url": "Texte de l’URL.",
+                "base": "URL de base d’une URL relative."
+            },
+            "TextDecoder": {
+                "label": "Encodage : UTF-8 uniquement.",
+                "options": "Façon de lire les octets qui ne sont pas de l’UTF-8."
+            },
+            "setTimeout": {
+                "callback": "Fonction à appeler.",
+                "delay": "Millisecondes d’attente.",
+                "values": "Valeurs reçues par la fonction."
+            },
+            "clearTimeout": {
+                "id": "Valeur renvoyée par setTimeout."
+            },
+            "setInterval": {
+                "callback": "Fonction à appeler.",
+                "delay": "Millisecondes entre les appels.",
+                "values": "Valeurs reçues par la fonction."
+            },
+            "clearInterval": {
+                "id": "Valeur renvoyée par setInterval."
+            },
+            "queueMicrotask": {
+                "callback": "Fonction à appeler."
+            },
+            "structuredClone": {
+                "value": "Valeur à copier."
+            }
+        },
+        "assertion": {
+            "not": "Inverse ce qui suit.",
+            "chain": "Sert seulement à la lecture : ne change pas l’assertion.",
+            "deep": "La suite compare les objets et les listes par leur contenu.",
+            "nested": "La suite lit une propriété par son path : a.b[0].c.",
+            "own": "La suite ne regarde que les propriétés propres.",
+            "ordered": "members exige aussi cet ordre.",
+            "any": "keys exige au moins l’une d’elles.",
+            "all": "keys les exige toutes.",
+            "itself": "respondTo examine la valeur elle-même, pas son prototype.",
+            "equal": "Égal avec ===.",
+            "eql": "Égal en profondeur : objets et listes comparés par leur contenu.",
+            "include": "Contient le texte, l’élément de la liste ou les paires de l’objet.",
+            "a": "Est de ce type : string, number, object, array, null…",
+            "lengthOf": "A cette longueur, ou cette taille pour un Map ou un Set ; en lecture, porte sur la longueur : length.above(2).",
+            "match": "Le texte correspond à l’expression régulière.",
+            "string": "Le texte contient ce texte.",
+            "property": "A la propriété et, si elle est indiquée, avec cette valeur ; la suite porte sur sa valeur.",
+            "ownProperty": "A cette propriété propre et, si elle est indiquée, avec cette valeur.",
+            "keys": "A exactement ces clés ; avec include, au moins celles-ci.",
+            "members": "La liste a les mêmes éléments ; avec include, au moins ceux-ci.",
+            "oneOf": "Fait partie des valeurs de la liste.",
+            "instanceof": "Est une instance de ce constructeur.",
+            "throw": "La fonction lève une erreur ; avec une classe, une erreur ou un message, celle-là.",
+            "respondTo": "A une méthode de ce nom.",
+            "satisfy": "La fonction renvoie true pour la valeur.",
+            "above": "Est supérieur.",
+            "least": "Est supérieur ou égal.",
+            "below": "Est inférieur.",
+            "most": "Est inférieur ou égal.",
+            "within": "Est compris entre les deux, bornes incluses.",
+            "closeTo": "Est égal à ce nombre, à delta près.",
+            "ok": "Est truthy.",
+            "true": "Est true.",
+            "false": "Est false.",
+            "null": "Est null.",
+            "undefined": "Est undefined.",
+            "NaN": "Est NaN.",
+            "empty": "Ne contient rien : texte, liste, Map, Set ou objet.",
+            "finite": "Est un nombre fini.",
+            "exist": "N’est ni null ni undefined."
+        },
+        "assertionParam": {
+            "equal": {
+                "expected": "Valeur attendue.",
+                "message": "Texte placé avant l’erreur."
+            },
+            "eql": {
+                "expected": "Valeur attendue.",
+                "message": "Texte placé avant l’erreur."
+            },
+            "include": {
+                "item": "Texte, élément ou paires à contenir.",
+                "message": "Texte placé avant l’erreur."
+            },
+            "a": {
+                "type": "Nom du type.",
+                "message": "Texte placé avant l’erreur."
+            },
+            "lengthOf": {
+                "length": "Longueur attendue.",
+                "message": "Texte placé avant l’erreur."
+            },
+            "match": {
+                "pattern": "Expression régulière.",
+                "message": "Texte placé avant l’erreur."
+            },
+            "string": {
+                "text": "Texte à contenir.",
+                "message": "Texte placé avant l’erreur."
+            },
+            "property": {
+                "name": "Nom de la propriété.",
+                "value": "Valeur qu’elle doit avoir ; facultatif.",
+                "message": "Texte placé avant l’erreur."
+            },
+            "ownProperty": {
+                "name": "Nom de la propriété.",
+                "value": "Valeur qu’elle doit avoir ; facultatif.",
+                "message": "Texte placé avant l’erreur."
+            },
+            "keys": {
+                "keys": "Noms des clés, ou une liste ou un objet qui les contient."
+            },
+            "members": {
+                "members": "Éléments de la liste.",
+                "message": "Texte placé avant l’erreur."
+            },
+            "oneOf": {
+                "values": "Liste des valeurs possibles.",
+                "message": "Texte placé avant l’erreur."
+            },
+            "instanceof": {
+                "type": "Constructeur.",
+                "message": "Texte placé avant l’erreur."
+            },
+            "throw": {
+                "error": "Classe ou erreur à lever ; facultatif.",
+                "matcher": "Texte ou expression régulière que le message doit respecter ; facultatif.",
+                "message": "Texte placé avant l’erreur."
+            },
+            "respondTo": {
+                "method": "Nom de la méthode.",
+                "message": "Texte placé avant l’erreur."
+            },
+            "satisfy": {
+                "matcher": "Fonction appliquée à la valeur.",
+                "message": "Texte placé avant l’erreur."
+            },
+            "above": {
+                "limit": "Nombre ou date à dépasser.",
+                "message": "Texte placé avant l’erreur."
+            },
+            "least": {
+                "limit": "Nombre ou date minimal.",
+                "message": "Texte placé avant l’erreur."
+            },
+            "below": {
+                "limit": "Nombre ou date à ne pas atteindre.",
+                "message": "Texte placé avant l’erreur."
+            },
+            "most": {
+                "limit": "Nombre ou date maximal.",
+                "message": "Texte placé avant l’erreur."
+            },
+            "within": {
+                "start": "Borne inférieure.",
+                "finish": "Borne supérieure.",
+                "message": "Texte placé avant l’erreur."
+            },
+            "closeTo": {
+                "expected": "Nombre attendu.",
+                "delta": "Écart autorisé.",
+                "message": "Texte placé avant l’erreur."
+            }
+        },
+        "responseAssertion": {
+            "status": "A ce code de statut, ou cette reason phrase si un texte est donné.",
+            "statusCode": "A ce code de statut.",
+            "statusCodeClass": "Son code de statut commence par ce chiffre : 2 pour 2XX.",
+            "statusReason": "A cette reason phrase, celle par défaut de son statut.",
+            "header": "A le header et, si elle est indiquée, avec exactement cette valeur.",
+            "body": "A un body ; ou un body qui correspond à l’expression régulière, est égal au texte ou est ce JSON.",
+            "jsonBody": "Le body est en JSON ; avec un path, il le contient et, si elle est indiquée, avec cette valeur ; avec un objet, il lui est égal.",
+            "info": "Son statut est 1XX.",
+            "success": "Son statut est 2XX.",
+            "redirection": "Son statut est 3XX.",
+            "clientError": "Son statut est 4XX.",
+            "serverError": "Son statut est 5XX.",
+            "error": "Son statut est 4XX ou 5XX.",
+            "ok": "Son statut est 200.",
+            "accepted": "Son statut est 202.",
+            "withoutContent": "Son statut est 204.",
+            "badRequest": "Son statut est 400.",
+            "unauthorized": "Son statut est 401.",
+            "unauthorised": "Son statut est 401.",
+            "forbidden": "Son statut est 403.",
+            "notFound": "Son statut est 404.",
+            "notAcceptable": "Son statut est 406.",
+            "rateLimited": "Son statut est 429.",
+            "json": "Le body est un JSON valide.",
+            "withBody": "Le body n’est pas vide.",
+            "jsonSchema": "Le JSON du body respecte le JSON Schema.",
+            "responseTime": "A pris ce nombre de millisecondes ; en lecture, porte sur la durée : responseTime.below(500).",
+            "responseSize": "Pèse ce nombre d’octets, headers et body compris ; en lecture, porte sur la taille : responseSize.below(1024)."
+        },
+        "responseAssertionParam": {
+            "status": {
+                "expected": "Code de statut ou reason phrase."
+            },
+            "statusCode": {
+                "code": "Code de statut attendu."
+            },
+            "statusCodeClass": {
+                "digit": "Premier chiffre du statut : de 1 à 5."
+            },
+            "statusReason": {
+                "reason": "Reason phrase attendue, par exemple Not Found."
+            },
+            "header": {
+                "name": "Nom du header.",
+                "value": "Valeur qu’il doit avoir ; facultatif."
+            },
+            "body": {
+                "expected": "Texte, expression régulière ou JSON ; facultatif."
+            },
+            "jsonBody": {
+                "path": "Path dans le JSON, par exemple items[0].id, ou le JSON entier ; facultatif.",
+                "value": "Valeur à ce path ; facultatif."
+            },
+            "jsonSchema": {
+                "schema": "JSON Schema que le body doit respecter."
+            },
+            "responseTime": {
+                "expected": "Durée attendue en millisecondes ; facultatif."
+            },
+            "responseSize": {
+                "expected": "Taille attendue en octets ; facultatif."
+            }
+        },
+        "completion": {
+            "origin": {
+                "collection": "Collection",
+                "environment": "Environnement",
+                "script": "Déclarée par un script"
+            },
+            "secret": "secret"
+        },
+        "snippet": {
+            "fieldTest": "Tester un champ",
+            "headerFromVariable": "Header à partir d’une variable",
+            "sendRequest": "Envoyer une requête",
+            "statusTest": "Tester le statut",
+            "variableFromMessage": "Conserver un champ du message",
+            "variableFromResponse": "Conserver un champ de la réponse"
+        },
+        "foreign": {
+            "translatable": "Ceci vient de {{app}} : convertissez-le pour mandor.",
+            "untranslatable": "Ceci vient de {{app}} et n’a pas d’équivalent dans mandor."
+        },
+        "convert": {
+            "line": "Convertir pour mandor.",
+            "script": "Convertir tout le script pour mandor."
+        }
+    },
+    "scriptApprove": "Approuver",
+    "scriptHidden_one": "{{count, number}} caractère masqué",
+    "scriptHidden_other": "{{count, number}} caractères masqués",
+    "scriptTooLarge": "Limite dépassée : il ne s’exécute pas",
+    "scriptTrust": "Faire confiance à ce workspace",
+    "scriptTrustHelp": "Faire confiance à ce workspace : tous ses scripts s’exécutent sur cette machine sans confirmation, y compris ceux qui arrivent plus tard. Vous pouvez retirer cette confiance dans Réglages → Scripts.",
+    "scriptUnapproved": "Il ne s’exécute pas tant que vous ne l’avez pas approuvé",
+    "searchEmpty": "Aucun résultat.",
+    "searchHeading": "Rechercher",
+    "searchLabel": "Rechercher dans le workspace",
+    "searchMatch": {
+        "content": "Contenu",
+        "name": "Nom",
+        "tag": "Tag",
+        "trail": "Emplacement"
+    },
+    "searchPlaceholder": "Nom, emplacement, tag ou contenu",
+    "searchResults": "Résultats de recherche",
+    "unknownItem": "Cette fenêtre ne sait pas ouvrir un élément de type « {{kind}} ».",
+    "skippedTitle_one": "{{count, number}} script écarté",
+    "skippedTitle_other": "{{count, number}} scripts écartés",
+    "skippedList": "Scripts écartés de l’envoi",
+    "skippedClose": "Fermer",
+    "skippedPlace": "{{level}} · {{event}}",
+    "skippedApproved": "Approuvé : il s’exécutera dès le prochain envoi",
+    "skippedNotShown": "Sa taille ({{size}}) ne permet pas de l’afficher ici. Ouvrez-le dans son éditeur pour le relire.",
+    "scriptLevel-request": "Requête",
+    "scriptLevel-folder": "Dossier",
+    "scriptLevel-collection": "Collection",
+    "scriptLevel-connection": "Connexion",
+    "scriptEvent-onBeforeRequest": "Avant la requête",
+    "scriptEvent-onResponse": "Après la réponse",
+    "scriptEvent-onBeforeConnect": "Avant la connexion",
+    "scriptEvent-onConnect": "À la connexion",
+    "scriptEvent-onMessage": "À chaque message",
+    "scriptEvents-send": "Moment de l’envoi",
+    "scriptEvents-connection": "Moment de la connexion",
+    "scriptEnabled": "Activé",
+    "reviewSkipped": "Relire",
+    "searchSkipped_one": "{{count, number}} fichier trop volumineux pour la recherche",
+    "searchSkipped_other": "{{count, number}} fichiers trop volumineux pour la recherche",
+    "searchTruncated": "La recherche s’est arrêtée à {{count, number}} résultats"
+}
