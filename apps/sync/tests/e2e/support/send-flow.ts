@@ -136,3 +136,16 @@ async function writeVariableRow(
         value,
     );
 }
+
+/**
+ * Rests the pointer on a figure of an answer until what it opens is up. The strip fits itself
+ * again after an answer lands, and a figure that moves from under a resting pointer opens
+ * nothing: the pointer goes back to it, as a hand would.
+ */
+export async function restOn(figure: Locator, opens: Locator): Promise<void> {
+    await expect(async () => {
+        await figure.page().mouse.move(0, 0);
+        await figure.hover();
+        await expect(opens).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
+}

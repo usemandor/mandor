@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 
+import { holdingClipboard } from './support/clipboard-turn.js';
 import { pickerOf } from './support/import-flow.js';
 import { startLocalHttpServer, type LocalHttpServer } from './support/local-http-server.js';
 import { createEnvironment, createRequest, launchSync, writeUrl } from './support/send-flow.js';
@@ -86,10 +87,13 @@ async function copyDiagnostics(app: ElectronApplication, page: Page): Promise<st
     const dialog = page.getByRole('dialog');
 
     await dialog.getByRole('option', { name: 'About' }).click();
-    await dialog.getByRole('button', { name: 'Copy diagnostics' }).click();
-    await expect(dialog.getByRole('button', { name: 'Copied' })).toBeVisible();
 
-    const copied = await app.evaluate(({ clipboard }) => clipboard.readText());
+    const copied = await holdingClipboard(async () => {
+        await dialog.getByRole('button', { name: 'Copy diagnostics' }).click();
+        await expect(dialog.getByRole('button', { name: 'Copied' })).toBeVisible();
+
+        return app.evaluate(({ clipboard }) => clipboard.readText());
+    });
 
     return copied.replaceAll('\r\n', '\n');
 }

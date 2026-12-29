@@ -29,6 +29,7 @@ import { startAttackServer, type AttackHit, type AttackServer } from './support/
 import { itemFile } from './support/disk-names.js';
 import { launch, makeSandbox, type Sandbox } from './support/launch-app.js';
 import { bringToFront } from './support/origin-flow.js';
+import { restOn } from './support/send-flow.js';
 import { openSection } from '../../../../packages/ui/tests/support/open-section.js';
 
 // One app and one hostile origin run through every test: each one starts where the last one left.
@@ -175,8 +176,10 @@ test('an influenced redirect strips the secret header at the hop and says so', a
     expect(server.opens.map((hit) => hit.headers['x-api-key'])).toEqual([secret, secret]);
 
     // The hops are told in the card of the network figure, which rests open under the pointer.
-    await page.locator('[data-part="response-network"]').hover();
-    await expect(page.getByText('Headers removed: X-Api-Key')).toBeVisible();
+    await restOn(
+        page.locator('[data-part="response-network"]'),
+        page.getByText('Headers removed: X-Api-Key'),
+    );
     await expect(page.getByRole('heading', { name: 'Redirects' })).toBeVisible();
 });
 

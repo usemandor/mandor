@@ -4,12 +4,15 @@ import { join } from 'node:path';
 
 import { expect, test, type ElectronApplication, type Locator, type Page } from '@playwright/test';
 
-import { createRequest, launchSync } from './support/send-flow.js';
+import { createRequest, launchSync, restOn } from './support/send-flow.js';
 import { openSection } from '../../../../packages/ui/tests/support/open-section.js';
 
 let root = '';
 let app: ElectronApplication;
 let page: Page;
+
+// The long description is written on the row the first test leaves: a retry has to make it again.
+test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), 'mandor-sync-narrow-'));
@@ -82,7 +85,7 @@ test('a long description opens over its lines while it is written, and closes af
     await expect(name).toBeFocused();
     await expect.poll(heightOf).toBe(line);
 
-    await description.hover();
+    await restOn(description, page.getByRole('tooltip'));
     await expect(page.getByRole('tooltip')).toHaveText(text);
     await page.screenshot({ path: test.info().outputPath('description-pointed.png') });
     await page.mouse.move(0, 0);

@@ -11,6 +11,7 @@ import {
     createRequest,
     launchSync,
     responseOf,
+    restOn,
     saveRequest,
 } from './support/send-flow.js';
 import { chooseOnOpenWorkspace } from './support/exchange-flow.js';
@@ -142,7 +143,10 @@ test('a login sets a cookie, and the hop it redirects to carries it back', async
 
     await expect.poll(answerBody).toContain('"cookie": "sid=e2e-session"');
 
-    await responseOf(page).locator('[data-part="response-network"]').hover();
+    await restOn(
+        responseOf(page).locator('[data-part="response-network"]'),
+        page.locator('[data-part="redirect-hop"]'),
+    );
     await expect(page.locator('[data-part="redirect-hop"]')).toHaveCount(1);
 });
 

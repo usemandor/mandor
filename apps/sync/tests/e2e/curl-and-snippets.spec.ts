@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 import { expect, test, type ElectronApplication, type Locator, type Page } from '@playwright/test';
 
+import { holdingClipboard } from './support/clipboard-turn.js';
 import { startLocalHttpServer, type LocalHttpServer } from './support/local-http-server.js';
 import { createEnvironment, createRequest, launchSync, responseOf } from './support/send-flow.js';
 import { writeNewRow } from './support/variable-row.js';
@@ -140,10 +141,12 @@ test('the code of the request shows a credential typed by hand as it was written
 
     await page.getByRole('button', { name: 'Code' }).click();
     await expect(page.getByRole('dialog', { name: 'Request as code' })).toContainText('X-Trace');
-    await copyCode();
 
-    await expect.poll(clipboardText).toContain('X-Trace');
-    expect(await clipboardText()).toContain(CREDENTIAL);
+    await holdingClipboard(async () => {
+        await copyCode();
+        await expect.poll(clipboardText).toContain('X-Trace');
+        expect(await clipboardText()).toContain(CREDENTIAL);
+    });
 });
 
 test('the same request comes out in another language @sistema', async () => {
@@ -152,10 +155,12 @@ test('the same request comes out in another language @sistema', async () => {
     await dialog.getByRole('combobox', { name: 'Language' }).click();
     await page.getByRole('option', { name: 'Python requests' }).click();
     await expect(dialog).toContainText('requests.');
-    await copyCode();
 
-    await expect.poll(clipboardText).toContain('requests.');
-    expect(await clipboardText()).toContain(CREDENTIAL);
+    await holdingClipboard(async () => {
+        await copyCode();
+        await expect.poll(clipboardText).toContain('requests.');
+        expect(await clipboardText()).toContain(CREDENTIAL);
+    });
 
     await dialog.getByRole('button', { exact: true, name: 'Close' }).click();
     await expect(dialog).toHaveCount(0);
