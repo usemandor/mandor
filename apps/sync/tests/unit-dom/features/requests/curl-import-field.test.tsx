@@ -105,7 +105,7 @@ describe('a curl command brought in by the import (CurlImportField)', () => {
         expect(fromCurl).toHaveBeenCalledWith({ text: CURL });
         expect(openRequest()).toMatchObject({
             method: 'POST',
-            name: 'New request',
+            name: 'HTTP request',
             url: 'http://api.test/orders',
         });
         expect(requestsStore.getState().pendings[openTabs()[0]?.resource ?? '']).toBeDefined();
@@ -223,7 +223,7 @@ describe('a curl command brought in by the import (CurlImportField)', () => {
         expect(consoleStore.getState().entries).toMatchObject([
             {
                 level: 'warn',
-                source: 'New request',
+                source: 'HTTP request',
                 text:
                     'The body file a.json cannot be read from here; it is left out.\n' +
                     'The option --proxy has no equivalent in Mandor and is ignored.',

@@ -21,6 +21,7 @@ import { cancelNaming } from '../../lib/cancel-naming.js';
 import { itemResource } from '../../lib/item-resource.js';
 import { renameCollectionNode } from '../../lib/rename-collection-node.js';
 import { CollectionFoldFolders } from './CollectionFoldFolders.js';
+import { CollectionRowAdd } from './CollectionRowAdd.js';
 import { CollectionRowMenu } from './CollectionRowMenu.js';
 import { isGroup } from '../../lib/group-nodes.js';
 
@@ -98,6 +99,7 @@ export function CollectionRow({ expanded, level, node, workspaceId }: Collection
                 />
                 <PinMark area="collections" pinKey={node.path} />
                 <RowActions>
+                    <CollectionRowAdd node={node} workspaceId={workspaceId} />
                     <CollectionFoldFolders node={node} workspaceId={workspaceId} />
                     <CollectionRowMenu node={node} workspaceId={workspaceId} />
                 </RowActions>

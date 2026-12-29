@@ -7,6 +7,7 @@ import { collectionStore } from '../../collection-store.js';
 import { folderSectionDeclarations } from '../../folder-section-declarations.js';
 import { isOnItsWay, tabNode } from '../../lib/drawn-tree.js';
 import { folderPartsOf } from '../../lib/folder-resource.js';
+import { FolderTabAdd } from './FolderTabAdd.js';
 
 /**
  * The tab of a collection or a folder: one section per section the app declared, in their
@@ -31,7 +32,7 @@ export function FolderTab() {
         return null;
     }
 
-    if (node === null) {
+    if (node === null || parts === null) {
         return (
             <FolderTabEmpty description={messages('goneReason')} title={messages('folderGone')} />
         );
@@ -52,6 +53,7 @@ export function FolderTab() {
                             <TabsTab key={section.id} label={section.label} value={section.id} />
                         ))}
                     </TabsList>
+                    <FolderTabAdd node={node} workspaceId={parts.workspaceId} />
                 </TabsStrip>
                 {sections.map((section) => (
                     <TabsPanel key={section.id} value={section.id}>

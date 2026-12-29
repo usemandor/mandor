@@ -1,10 +1,12 @@
 import { useEffect, useRef, type RefObject } from 'react';
 
+import { useFoldedSections } from '../../hooks/useFoldedSections.js';
 import { useShellStore } from '../../hooks/useShellStore.js';
 import { useSidebarSearch } from '../../hooks/useSidebarSearch.js';
 import { SidebarSearchFieldContext } from '../../search/sidebar-search-context.js';
 import { holdSidebarSearchFocus } from '../../search/sidebar-search-registry.js';
 import { useSidebarSearchResultsShown } from '../../search/sidebar-search-query.js';
+import { RestoreLayoutButton } from './RestoreLayoutButton.js';
 import { SidebarFoldSections } from './SidebarFoldSections.js';
 import { SidebarSections } from './SidebarSections.js';
 
@@ -60,6 +62,7 @@ function SidebarHeader({ fieldRef, search }: SidebarHeaderProps) {
         >
             <SidebarSearchFieldContext value={fieldRef}>{search.field}</SidebarSearchFieldContext>
             <SidebarFoldSections />
+            <RestoreLayoutButton />
         </div>
     );
 }
@@ -71,7 +74,7 @@ type SidebarBodyProps = {
 
 /** The sections are read and written where the session keeps them, so only this part reads them. */
 function SidebarBody({ resultsShown, search }: SidebarBodyProps) {
-    const collapsed = useShellStore((state) => state.panels.collapsedSections);
+    const collapsed = useFoldedSections();
     const setPanels = useShellStore((state) => state.setPanels);
 
     if (search !== undefined && resultsShown) {

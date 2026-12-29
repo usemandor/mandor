@@ -169,6 +169,7 @@ test('an open example tab reads what was written over its file', async () => {
         url: 'http://uno.test/caso',
     });
 
+    await unfold(page, 'Ejemplos');
     await showExamples(page, 'Con caso');
     await page.locator('[data-part="collection-example-row"]').filter({ hasText: 'Caso' }).click();
 
@@ -193,6 +194,7 @@ test('a doc made outside is listed, and its open tab reads each new text', async
 
     const option = page.getByRole('treeitem', { name: 'guia-agente' });
 
+    await page.getByRole('button', { exact: true, name: 'Documents' }).click();
     await expect(option).toBeVisible();
     await option.click();
     await expect(page.getByRole('heading', { name: 'Primera version' })).toBeVisible();

@@ -1,4 +1,10 @@
-import { fireAndForget, useFailureToast, useRepoChanged, useShellStore } from '@mandor/shell';
+import {
+    fireAndForget,
+    useFailureToast,
+    useFoldedSections,
+    useRepoChanged,
+    useShellStore,
+} from '@mandor/shell';
 import { useEffect, useEffectEvent, useRef } from 'react';
 import { useStore } from 'zustand';
 
@@ -25,9 +31,7 @@ import { DOCS_SECTION_ID } from '../sidebar/DocsSection.js';
 export function WorkspaceDocs(): null {
     const notifyFailure = useEffectEvent(useFailureToast());
     const workspaceId = useShellStore((state) => state.activeWorkspaceId);
-    const unfolded = useShellStore(
-        (state) => !state.panels.collapsedSections.includes(DOCS_SECTION_ID),
-    );
+    const unfolded = !useFoldedSections().includes(DOCS_SECTION_ID);
     const error = useStore(docsStore, (state) => state.error);
     const listed = useRef<string | null | undefined>(undefined);
 

@@ -1,6 +1,7 @@
 {
     "heading": "Models",
     "newModel": "New model",
+    "foldModels": "Collapse models",
     "modelName": "Model",
     "newFolder": "New folder",
     "renameField": "New name",

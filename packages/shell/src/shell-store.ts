@@ -13,6 +13,11 @@ import { recencyOf } from './tab/tab-recency.js';
 import { tabHistoryActionsFor, type TabHistoryActions } from './tab/tab-history-actions.js';
 import { moveResourceFor } from './resource/resource-move-action.js';
 import { movedSections, openSections } from './sidebar/open-sections.js';
+import {
+    initialOpenFoldersSlice,
+    openFoldersActionsFor,
+    type OpenFoldersActions,
+} from './sidebar/open-folders.slice.js';
 import { loadSessionInto } from './session/session-load.js';
 import { everyResourceIndex, parkedMoved, parkedRemoved } from './workspace/parked-layouts.js';
 import {
@@ -30,6 +35,7 @@ type ShellActions = CloseRequests &
     ConflictsActions &
     GroupActions &
     NoticesActions &
+    OpenFoldersActions &
     OriginsActions &
     TabActions &
     TabHistoryActions &
@@ -97,6 +103,7 @@ function actionsFor(
         ...conflictsActionsFor(set),
         ...groupActionsFor(get, set, relaid, pruneSections),
         ...noticesActionsFor(set),
+        ...openFoldersActionsFor(get, set, persist),
         ...originsActionsFor(set),
         ...tabActionsFor({
             grid: () => get().grid,
@@ -140,6 +147,7 @@ function actionsFor(
                 syncState: null,
                 tabState: {},
                 ...initialLayout(),
+                ...initialOpenFoldersSlice(),
             });
         },
         loadSession: loadSessionInto(mainBridge, get, set),

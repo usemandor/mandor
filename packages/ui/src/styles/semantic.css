@@ -15,6 +15,7 @@
     --surface-system-row: var(--primitive-neutral-a-2);
     --surface-tray: var(--primitive-neutral-a-1);
     --surface-selected: var(--primitive-neutral-a-4);
+    --surface-selected-rest: var(--primitive-neutral-light-4);
     --surface-veil: var(--primitive-neutral-a-2);
     --surface-chrome-control: var(--primitive-neutral-light-4);
     --surface-chrome-control-hover: var(--primitive-neutral-light-5);

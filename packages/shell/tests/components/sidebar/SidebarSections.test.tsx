@@ -193,7 +193,7 @@ describe('the sections of the sidebar', () => {
     });
 
     /** jsdom lays nothing out, so who takes the room left is read off what the sheet keys on. */
-    it('lets only the open section that fills take the room the others leave', () => {
+    it('gives the room left to the section that fills, and to the last open one while it is folded', () => {
         keep(
             mountSidebarSection({
                 body: <span>docs</span>,
@@ -220,31 +220,10 @@ describe('the sections of the sidebar', () => {
 
         rerender(sections(['collections'], vi.fn()));
 
-        expect(slots()).toEqual(['false', 'false']);
+        expect(slots()).toEqual(['true', 'false']);
     });
 
-    it('offers no seam to resize them by hand', () => {
-        keep(
-            mountSidebarSection({
-                body: <span>docs</span>,
-                id: 'docs',
-                order: 10,
-                title: 'shell:commandPalette',
-            }),
-            mountSidebarSection({
-                body: <span>tree</span>,
-                id: 'collections',
-                order: 20,
-                title: 'connections:heading',
-            }),
-        );
-        render(sections([], vi.fn()));
-
-        expect(screen.queryByRole('separator')).toBeNull();
-    });
-
-    /** The header sets a section apart from the one above it; a line would be a second border. */
-    it('names each section in its header alone, with no line between sections', () => {
+    it('names each section in its header alone', () => {
         keep(
             mountSidebarSection({
                 body: <span>docs</span>,
@@ -256,6 +235,5 @@ describe('the sections of the sidebar', () => {
         render(sections([], vi.fn()));
 
         expect(byPart('collapsible-title').nextElementSibling).toBeNull();
-        expect(byPart('sidebar-slot').className).not.toMatch(/border/);
     });
 });

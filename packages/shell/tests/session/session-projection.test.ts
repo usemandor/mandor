@@ -41,6 +41,14 @@ describe('what the window writes down about itself', () => {
         expect(session.tabState).not.toBe(data.tabState);
     });
 
+    it('writes the folders left open, once one is', () => {
+        const openFolders = { payments: { docs: ['guides'] } };
+        const session = sessionOf({ ...initialShellData(), openFolders });
+
+        expect(session.openFolders).toEqual(openFolders);
+        expect(session.openFolders?.['payments']?.['docs']).not.toBe(openFolders.payments.docs);
+    });
+
     it('writes nothing of what is only for the moment', () => {
         const session = sessionOf({ ...initialShellData(), maximizedGroupId: 'root' });
 

@@ -73,12 +73,10 @@ describe('a change painted on the tree of docs', () => {
 
 describe('folding the docs of the workspace', () => {
     it('closes every folder, the ones inside the others too', () => {
-        docsStore
-            .getState()
-            .setTree([folderNode('a', 'A', [folderNode('a/b', 'B')]), docNode('x.md', 'X')]);
+        shellStore.getState().changeOpenFolders('events', 'docs', () => ['a', 'a/b']);
 
         foldWorkspaceDocs();
 
-        expect(docsStore.getState().folded).toEqual({ events: ['a', 'a/b'] });
+        expect(shellStore.getState().openFolders['events']?.['docs']).toEqual([]);
     });
 });

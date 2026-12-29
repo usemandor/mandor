@@ -1,15 +1,12 @@
-import { useTranslator } from '@mandor/i18n';
-import { Collapsible, CollapsibleBody, CollapsibleHeader } from '@mandor/ui';
 import { useMemo } from 'react';
 
 import { useDeclaredList } from '../../declare/useDeclared.js';
+import { useShellStore } from '../../hooks/useShellStore.js';
+import { arrangedSections } from '../../sidebar/arranged-sections.js';
 import { withFolded } from '../../sidebar/folded-sections.js';
-import {
-    sidebarSectionDeclarations,
-    sidebarSectionsInOrder,
-} from '../../sidebar/sidebar-section-registry.js';
-import { FaultBoundary } from '../fault/FaultBoundary.js';
-import { SidebarSectionIdContext } from './sidebar-section-context.js';
+import { fillerOf, openSidesOf } from '../../sidebar/resized-sections.js';
+import { sidebarSectionDeclarations } from '../../sidebar/sidebar-section-registry.js';
+import { SectionSlot } from './SectionSlot.js';
 
 type SidebarSectionsProps = {
     collapsed: readonly string[];
@@ -17,54 +14,54 @@ type SidebarSectionsProps = {
 };
 
 /**
- * Draws whatever registered a section, and nothing it knows by name. Which ones are folded
- * belongs to the session, so this only reports the change to whoever writes it down.
+ * Draws whatever registered a section, and nothing it knows by name, in the order the person left
+ * them. Which ones are folded belongs to the session, so this only reports the change to whoever
+ * writes it down.
  *
- * Nothing is resized by hand: a section is as tall as what it holds, up to a cap past which its
- * body scrolls, and the one that fills takes whatever height the others leave, even when it
- * holds a single row. No line sets one section apart from the next: its header does. The header
- * and the body are written here, one after the other, so the section reads as the two bands it is.
+ * A section is as tall as what it holds, up to a cap past which its body scrolls, until a line is
+ * dragged over it; then it keeps the height it was given. The one that fills takes whatever the
+ * others leave, and the last open one does while that one is folded. In a window too low for all
+ * of them they shrink to their title and two rows, and past that the whole lateral scrolls.
+ *
  * What a section puts beside its title and what it puts under it are both the section's own:
  * they arrive from the registry, which is how code the shell cannot import gets to draw inside
  * it: each feature declares its `SidebarSection` in the tree.
  */
 export function SidebarSections({ collapsed, onCollapsedChange }: SidebarSectionsProps) {
-    const translate = useTranslator();
     const declared = useDeclaredList(sidebarSectionDeclarations);
-    const sections = useMemo(() => sidebarSectionsInOrder(declared), [declared]);
+    const saved = useShellStore((state) => state.panels.sectionOrder);
+    const sections = useMemo(() => arrangedSections(declared, saved), [declared, saved]);
+    const states = sections.map((section) => ({
+        fills: section.fills === true,
+        id: section.id,
+        open: !collapsed.includes(section.id),
+    }));
+    const filler = fillerOf(states);
 
     return (
-        <div className="flex min-h-0 flex-1 flex-col" data-part="sidebar-sections">
-            {sections.map((section) => {
-                const open = !collapsed.includes(section.id);
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto" data-part="sidebar-sections">
+            {sections.map((section, at) => {
+                const { above, below } = openSidesOf(states, at - 1);
 
                 return (
-                    <div
-                        className="flex flex-col"
-                        data-fills={String(open && section.fills === true)}
-                        data-part="sidebar-slot"
+                    <SectionSlot
                         key={section.id}
-                    >
-                        <SidebarSectionIdContext value={section.id}>
-                            <Collapsible
-                                onOpenChange={(opened) => {
-                                    if (!opened) {
-                                        section.onFold?.();
-                                    }
+                        onOpenChange={(opened) => {
+                            if (!opened) {
+                                section.onFold?.();
+                            }
 
-                                    onCollapsedChange(withFolded(collapsed, section.id, opened));
-                                }}
-                                open={open}
-                            >
-                                <CollapsibleHeader title={translate(section.title)}>
-                                    {section.actions}
-                                </CollapsibleHeader>
-                                <CollapsibleBody>
-                                    <FaultBoundary scope="section">{section.body}</FaultBoundary>
-                                </CollapsibleBody>
-                            </Collapsible>
-                        </SidebarSectionIdContext>
-                    </div>
+                            onCollapsedChange(withFolded(collapsed, section.id, opened));
+                        }}
+                        place={{
+                            at,
+                            count: sections.length,
+                            fills: section.id === filler,
+                            lined: at > 0 && above.length > 0 && below.length > 0,
+                            open: states[at]?.open === true,
+                        }}
+                        section={section}
+                    />
                 );
             })}
         </div>

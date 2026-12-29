@@ -28,7 +28,7 @@ export function OperationItemKind() {
         <ItemKind
             component={GraphqlGlyph}
             kind={OPERATION_ITEM_KIND}
-            newLabel="messages:newGraphqlOperation"
+            newLabel="messages:graphqlOperation"
             open={(resource) => openOperationInComposer(resource, notifyFailure)}
             release={(resource) => {
                 operationsStore.getState().forget(resource);

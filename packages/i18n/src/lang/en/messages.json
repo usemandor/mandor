@@ -1,8 +1,8 @@
 {
     "descriptionEditor": "Description editor",
-    "newGraphqlOperation": "New GraphQL operation",
-    "newMessage": "New WebSocket message",
-    "newSocketIoMessage": "New Socket.IO message",
+    "graphqlOperation": "GraphQL operation",
+    "websocketMessage": "WebSocket message",
+    "socketioMessage": "Socket.IO message",
     "payloadTypeBinary": "Binary",
     "payloadTypeJson": "JSON",
     "payloadTypeLabel": "Payload type",

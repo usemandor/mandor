@@ -25,8 +25,8 @@ async function createTemplate(page: Page): Promise<void> {
 
     const folder = page.getByRole('treeitem', { name: FOLDER });
 
-    await folder.getByRole('button', { name: 'Row options' }).click();
-    await page.getByRole('menuitem', { name: 'New request' }).click();
+    await folder.getByRole('button', { name: 'Add' }).click();
+    await page.getByRole('menuitem', { name: 'HTTP request' }).click();
     await nameNewRequest(page, TEMPLATE);
     await expect(page.getByRole('treeitem', { exact: true, name: TEMPLATE })).toBeVisible();
 }

@@ -3,7 +3,7 @@ import {
     changedPaths,
     createAheadQueue,
     settleTypedWrites,
-    writeAhead as sendAhead,
+    writeAhead,
     type AheadList,
 } from '@mandor/shell';
 
@@ -39,14 +39,14 @@ function treeList(workspaceId: string): AheadList<PendingChange> {
 }
 
 /** A change of structure of the tree: painted in the same gesture, written behind it. */
-export async function writeAhead(
+export async function writeTreeAhead(
     workspaceId: string,
     steps: readonly TreeStep[],
 ): Promise<boolean> {
     const followed = steps.map((step) => followedStep(workspaceId, step));
 
     try {
-        return await sendAhead(
+        return await writeAhead(
             treeList(workspaceId),
             followed.map(({ step: { change, ...step } }) => ({
                 ...step,

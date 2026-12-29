@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { collectionStore, CollectionSidebar, WorkspaceCollection } from '../src/index.js';
 
 import { AppProviders } from './support/app-providers.js';
+import { openAlready } from './support/open-folders.js';
 import { TWO_FOLDERS } from './support/two-folders.js';
 import { declareItemKind } from './support/declare-item-kind.js';
 
@@ -36,6 +37,15 @@ function openRowMenu(name: string): void {
     });
 }
 
+function openAdd(name: string): void {
+    const row = screen.getByRole('treeitem', { name });
+
+    fireEvent.pointerDown(within(row).getByRole('button', { name: 'Add' }), {
+        button: 0,
+        ctrlKey: false,
+    });
+}
+
 function type(field: HTMLElement, value: string): void {
     field.textContent = value;
     fireEvent.input(field);
@@ -48,6 +58,7 @@ beforeEach(() => {
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
+    openAlready(['envios', 'pedidos']);
     vi.spyOn(bridge.collections, 'tree').mockResolvedValue(success(TWO_FOLDERS));
     unregister = declareItemKind({
         id: 'message',
@@ -71,8 +82,8 @@ describe('the four things the row menu does', () => {
             .mockResolvedValue(success('pedidos/hoy'));
 
         await renderTree();
-        openRowMenu('Pedidos');
-        fireEvent.click(await screen.findByRole('menuitem', { name: 'New folder' }));
+        openAdd('Pedidos');
+        fireEvent.click(await screen.findByRole('menuitem', { name: 'Folder' }));
 
         await waitFor(() => {
             expect(create).toHaveBeenCalledWith({
@@ -90,7 +101,7 @@ describe('the four things the row menu does', () => {
             .mockResolvedValue(success('pedidos/pedido-roto'));
 
         await renderTree();
-        openRowMenu('Pedidos');
+        openAdd('Pedidos');
         fireEvent.click(await screen.findByRole('menuitem', { name: 'New request' }));
 
         await waitFor(() => {

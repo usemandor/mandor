@@ -83,6 +83,20 @@ describe('the session that arrives after the window has started taking clicks', 
         });
     });
 
+    it('opens the folders the session left open', async () => {
+        const { api, land } = storeOnLateSession();
+        const openFolders = { payments: { docs: ['guides'] } };
+
+        api.setState({ activeOriginId: ORIGIN });
+
+        const loading = api.getState().loadSession(ORIGIN);
+
+        land({ ...SESSION, openFolders });
+        await loading;
+
+        expect(api.getState().openFolders).toEqual(openFolders);
+    });
+
     it('keeps the tab opened while the session was on its way', async () => {
         unregister = drawsDocs();
 

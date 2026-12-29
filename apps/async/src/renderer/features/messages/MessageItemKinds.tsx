@@ -22,13 +22,13 @@ export function MessageItemKinds() {
             <MessageKindDeclaration
                 glyph={WebSocketGlyph}
                 kind="message"
-                newLabel="messages:newMessage"
+                newLabel="messages:websocketMessage"
                 transport="websocket"
             />
             <MessageKindDeclaration
                 glyph={SocketIoGlyph}
                 kind="socketio"
-                newLabel="messages:newSocketIoMessage"
+                newLabel="messages:socketioMessage"
                 transport="socketio"
             />
         </>

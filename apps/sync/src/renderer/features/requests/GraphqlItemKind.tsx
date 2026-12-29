@@ -24,9 +24,10 @@ export function GraphqlItemKind() {
             dirty={(resource) => requestHasDraft(requestsStore.getState(), resource)}
             examples={logic}
             kind={GRAPHQL_REQUEST_ITEM_KIND}
-            newLabel="requests:newGraphqlRequest"
+            newLabel="requests:graphqlRequest"
             release={releaseRequestItem}
             save={saveRequestAndExamples}
+            transport="graphql"
         >
             <RequestItemParts />
         </ItemKind>

@@ -187,8 +187,8 @@ test('taking an answer the schema still refuses says so and opens the schema', a
 test('an example dragged onto another request moves there, and its tab goes with it', async () => {
     const folder = page.getByRole('treeitem', { name: 'pedidos' });
 
-    await folder.getByRole('button', { name: 'Row options' }).click();
-    await page.getByRole('menuitem', { name: 'New request' }).click();
+    await folder.getByRole('button', { name: 'Add' }).click();
+    await page.getByRole('menuitem', { name: 'HTTP request' }).click();
     await nameNewRequest(page, 'listar pedidos');
 
     const before = await exampleRows().count();

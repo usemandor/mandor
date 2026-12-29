@@ -43,3 +43,41 @@ describe('the panels of a session with the lateral hidden', () => {
         expect(panelsOf({ ...PANELS, shownSidebarWidth: 9000 })).toEqual(PANELS);
     });
 });
+
+describe('the layout of the lateral in a session', () => {
+    it('leaves absent what nobody arranged', () => {
+        const { sidebarWidth, contentSplit } = PANELS;
+
+        expect(panelsOf({ sidebarWidth, contentSplit })).toEqual({
+            sidebarWidth,
+            contentSplit,
+            splits: {},
+        });
+    });
+
+    it('keeps the order and the heights', () => {
+        const panels = {
+            ...PANELS,
+            sectionOrder: ['models', 'docs'],
+            sectionHeights: { docs: 120 },
+        };
+
+        expect(panelsOf(panels)).toEqual(panels);
+    });
+
+    /** A broken value costs its own arrangement, never the session and the tabs in it. */
+    it('drops a broken value alone', () => {
+        const panels = {
+            ...PANELS,
+            collapsedSections: 'docs',
+            sectionOrder: [3],
+            sectionHeights: { docs: -1 },
+        };
+
+        expect(panelsOf(panels)).toEqual({
+            sidebarWidth: 240,
+            contentSplit: 58,
+            splits: {},
+        });
+    });
+});

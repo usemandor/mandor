@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { expect, type Page } from '@playwright/test';
 
 import { ATTACK, ATTACK_MARK } from '../../../../../tools/workspace/malicious-repo.mjs';
+import { openFolders } from '../../../../../packages/shell/tests/support/tree-folders.js';
 import type { Sandbox } from './launch-app.js';
 import { switchToOrigin } from './origin-flow.js';
 
@@ -122,6 +123,7 @@ export async function openHostileOrigin(page: Page, url: string): Promise<void> 
     await expect(page.getByRole('treeitem', { name: ATTACK.collection })).toBeVisible({
         timeout: 60_000,
     });
+    await openFolders(page, ATTACK.collection, ATTACK.folder);
 }
 
 /** The secret only this machine keeps: the value of the declared variable, written by hand. */

@@ -16,6 +16,7 @@ import {
     MenuSeparator,
     MenuShortcut,
     MenuTrigger,
+    useRowTabIndex,
 } from '@mandor/ui';
 
 import { CollectionRowProvider } from '../../collection-row-context.js';
@@ -43,6 +44,7 @@ export function CollectionExampleMenu({ example, node, workspaceId }: Collection
     const rowId = exampleRowId(node.path, example.key);
     const resource = exampleResource(originName(), workspaceId, node.path, example.key);
     const apple = isApplePlatform();
+    const tabIndex = useRowTabIndex();
 
     if (examples === undefined) {
         return null;
@@ -63,7 +65,7 @@ export function CollectionExampleMenu({ example, node, workspaceId }: Collection
                             icon="more-horizontal"
                             label={messages('rowOptions')}
                             size="sm"
-                            tabIndex={-1}
+                            tabIndex={tabIndex}
                         />
                     </MenuTrigger>
                     <MenuContent>

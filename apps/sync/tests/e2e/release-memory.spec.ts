@@ -38,8 +38,8 @@ async function createRequest(name: string): Promise<void> {
 
     const folder = page.getByRole('treeitem', { name: `carpeta ${name}` });
 
-    await folder.getByRole('button', { name: 'Row options' }).click();
-    await page.getByRole('menuitem', { name: 'New request' }).click();
+    await folder.getByRole('button', { name: 'Add' }).click();
+    await page.getByRole('menuitem', { name: 'HTTP request' }).click();
     await nameNewRequest(page, name);
     await expect(page.getByRole('treeitem', { exact: true, name })).toBeVisible();
 }

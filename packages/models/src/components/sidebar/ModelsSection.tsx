@@ -1,6 +1,7 @@
 import { SidebarSection, SidebarSectionActions, SidebarSectionBody } from '@mandor/shell';
 
 import { foldWorkspaceModels } from '../../lib/fold-workspace-models.js';
+import { FoldModelsEntry } from './FoldModelsEntry.js';
 import { ModelsSidebar } from './ModelsSidebar.js';
 import { NewModel } from './NewModel.js';
 import { NewModelFolder } from './NewModelFolder.js';
@@ -20,11 +21,13 @@ export function ModelsSection({ order }: ModelsSectionProps) {
             id={MODELS_SECTION_ID}
             onFold={foldWorkspaceModels}
             order={order}
+            startsFolded
             title="models:heading"
         >
             <SidebarSectionActions>
                 <NewModelFolder />
                 <NewModel />
+                <FoldModelsEntry />
             </SidebarSectionActions>
             <SidebarSectionBody>
                 <ModelsSidebar />

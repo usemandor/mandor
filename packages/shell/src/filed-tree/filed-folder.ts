@@ -29,6 +29,7 @@ export async function makeFiledFolder<N extends FiledNode<N>>(
     ]);
 
     tree.showLine(workspaceId, path);
+    tree.fold(workspaceId, path, false);
     tree.store.getState().nameJustMade(path);
 
     if (!(await made) && tree.store.getState().renaming === path) {

@@ -10,6 +10,7 @@ import { CollectionRowMenu } from '../src/components/sidebar/CollectionRowMenu.j
 import { ItemConflictMark } from '../src/components/tab/ItemConflictMark.js';
 
 import { AppProviders } from './support/app-providers.js';
+import { openAlready } from './support/open-folders.js';
 import { TWO_FOLDERS } from './support/two-folders.js';
 
 const WORKSPACE = 'events';
@@ -38,6 +39,7 @@ beforeEach(() => {
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: WORKSPACE });
+    openAlready(['envios', 'pedidos'], WORKSPACE);
     vi.spyOn(bridge.collections, 'tree').mockResolvedValue(success(TWO_FOLDERS));
 });
 

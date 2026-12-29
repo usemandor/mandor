@@ -19,28 +19,28 @@ export type CollectionRow = TreeLine & {
  * again to know how deep a row is. An item with examples is a row that opens, and shows its
  * examples one level further in once somebody opened them.
  *
- * The folded and open paths are looked up in sets: searched in their lists for every node, a
+ * The open paths are looked up in sets: searched in their lists for every node, a
  * tree of three thousand folded groups took 78 ms each time it was laid out.
  */
 export function collectionRows(
     nodes: readonly CollectionNode[],
-    folded: readonly string[],
-    open: readonly string[],
+    folders: readonly string[],
+    examples: readonly string[],
 ): CollectionRow[] {
-    return rowsIn(new Set(folded), new Set(open), nodes, 1);
+    return rowsIn(new Set(folders), new Set(examples), nodes, 1);
 }
 
 function rowsIn(
-    folded: ReadonlySet<string>,
+    folders: ReadonlySet<string>,
     open: ReadonlySet<string>,
     nodes: readonly CollectionNode[],
     level: number,
 ): CollectionRow[] {
-    return nodes.flatMap((node) => nodeRows(folded, open, node, level));
+    return nodes.flatMap((node) => nodeRows(folders, open, node, level));
 }
 
 function nodeRows(
-    folded: ReadonlySet<string>,
+    folders: ReadonlySet<string>,
     open: ReadonlySet<string>,
     node: CollectionNode,
     level: number,
@@ -49,14 +49,14 @@ function nodeRows(
         return itemRows(open, node, level);
     }
 
-    const expanded = !folded.has(node.path);
+    const expanded = folders.has(node.path);
     const row: CollectionRow = { expanded, id: node.path, level, node };
 
     if (!expanded) {
         return [row];
     }
 
-    return [row, ...rowsIn(folded, open, node.children, level + 1)];
+    return [row, ...rowsIn(folders, open, node.children, level + 1)];
 }
 
 function itemRows(

@@ -18,6 +18,7 @@ import { modelTreeView } from '../../lib/model-tree-view.js';
 import { modelTree } from '../../lib/model-tree.js';
 import { nameRefusal } from '../../lib/name-refusal.js';
 import { modelsStore } from '../../models-store.js';
+import { ModelRowAdd } from './ModelRowAdd.js';
 import { ModelRowMenu } from './ModelRowMenu.js';
 
 type ModelRowProps = { line: FiledLine<ModelNode>; workspaceId: string };
@@ -38,6 +39,7 @@ export function ModelRow({ line, workspaceId }: ModelRowProps) {
             <ModelClashMark node={node} workspaceId={workspaceId} />
             <FiledPinMark node={node} tree={modelTree} />
             <RowActions>
+                <ModelRowAdd node={node} workspaceId={workspaceId} />
                 <ModelRowMenu node={node} workspaceId={workspaceId} />
             </RowActions>
         </FiledRow>

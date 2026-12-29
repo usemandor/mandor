@@ -41,10 +41,16 @@ export function TreeRow({ checked, children, description, unavailable }: TreeRow
     const { claimsFocus, onClaimed } = line;
 
     useEffect(() => {
-        if (claimsFocus) {
-            row.current?.focus({ preventScroll: true });
-            onClaimed();
+        if (!claimsFocus) {
+            return;
         }
+
+        // Leaving a name field commits it, so going to a line never takes the focus from one.
+        if ((document.activeElement?.closest('[role="tree"] [role="textbox"]') ?? null) === null) {
+            row.current?.focus({ preventScroll: true });
+        }
+
+        onClaimed();
     }, [claimsFocus, onClaimed]);
 
     return (

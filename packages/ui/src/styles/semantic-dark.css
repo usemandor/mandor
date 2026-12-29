@@ -14,6 +14,7 @@
         --surface-system-row: var(--primitive-neutral-dark-1);
         --surface-tray: var(--primitive-neutral-dark-2);
         --surface-selected: var(--primitive-neutral-dark-4);
+        --surface-selected-rest: var(--primitive-neutral-dark-3);
         --surface-veil: var(--primitive-neutral-dark-a-2);
         --surface-chrome-control: var(--primitive-neutral-dark-4);
         --surface-chrome-control-hover: var(--primitive-neutral-dark-5);
@@ -98,6 +99,7 @@
     --surface-system-row: var(--primitive-neutral-dark-1);
     --surface-tray: var(--primitive-neutral-dark-2);
     --surface-selected: var(--primitive-neutral-dark-4);
+    --surface-selected-rest: var(--primitive-neutral-dark-3);
     --surface-veil: var(--primitive-neutral-dark-a-2);
     --surface-chrome-control: var(--primitive-neutral-dark-4);
     --surface-chrome-control-hover: var(--primitive-neutral-dark-5);

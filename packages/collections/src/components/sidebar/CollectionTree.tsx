@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import { shellStore } from '@mandor/shell';
+import { shellStore, useOpenFolders } from '@mandor/shell';
 import { Tree } from '@mandor/ui';
 import { useRef } from 'react';
 import { useStore } from 'zustand';
@@ -12,6 +12,7 @@ import { useDrawnCollections } from '../../hooks/useDrawnCollections.js';
 import { useFollowedLine } from '../../hooks/useFollowedLine.js';
 import { useRevealedLine } from '../../hooks/useRevealedLine.js';
 import { activateCollectionRow } from '../../lib/activate-collection-row.js';
+import { COLLECTION_TREE } from '../../lib/collection-folders.js';
 import { collectionRows, type CollectionRow as Row } from '../../lib/collection-rows.js';
 import { expandCollectionRow } from '../../lib/expand-collection-row.js';
 import { isGroup } from '../../lib/group-nodes.js';
@@ -19,10 +20,7 @@ import { CollectionDeleteDialog } from './CollectionDeleteDialog.js';
 import { CollectionExampleRow } from './CollectionExampleRow.js';
 import { CollectionRow } from './CollectionRow.js';
 
-/** A workspace nobody folded anything in, shared so the selector keeps answering the same thing. */
-const NOTHING_FOLDED: string[] = [];
-
-/** The same for a workspace where nobody opened the examples of any item. */
+/** A workspace where nobody opened the examples of any item, shared so the selector stays still. */
 const NOTHING_OPEN: string[] = [];
 
 type CollectionTreeProps = { workspaceId: string };
@@ -40,16 +38,13 @@ export function CollectionTree({ workspaceId }: CollectionTreeProps) {
     const messages = useMessages('collections');
     const around = useRef<HTMLDivElement>(null);
     const nodes = useDrawnCollections();
-    const folded = useStore(
-        collectionStore,
-        (state) => state.folded[workspaceId] ?? NOTHING_FOLDED,
-    );
+    const folders = useOpenFolders(workspaceId, COLLECTION_TREE);
     const open = useStore(
         collectionStore,
         (state) => state.examplesOpen[workspaceId] ?? NOTHING_OPEN,
     );
     const selected = useStore(collectionStore, (state) => state.selected);
-    const rows = collectionRows(nodes, folded, open);
+    const rows = collectionRows(nodes, folders, open);
     const revealed = useRevealedLine(workspaceId);
     const followed = useFollowedLine(workspaceId);
 

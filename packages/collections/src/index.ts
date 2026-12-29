@@ -5,6 +5,7 @@ export { ItemTab } from './components/tab/ItemTab.js';
 export { WorkspaceCollection } from './components/workspace/WorkspaceCollection.js';
 export { ItemBody } from './components/item-kind/ItemBody.js';
 export { ItemKind } from './components/item-kind/ItemKind.js';
+export { ItemKindItem } from './components/menu/ItemKindItem.js';
 export { ItemExampleMark } from './components/item-kind/ItemExampleMark.js';
 export { ItemMark } from './components/item-kind/ItemMark.js';
 export { ItemStatus } from './components/item-kind/ItemStatus.js';

@@ -1,7 +1,7 @@
 import type { Result } from '@mandor/ipc';
 import type { DocNode } from '@mandor/schema';
 
-import { bridge, createLandedRead } from '@mandor/shell';
+import { bridge, createLandedRead, landFiledTree } from '@mandor/shell';
 
 import { docsStore } from '../docs-store.js';
 
@@ -15,7 +15,7 @@ export function loadDocs(workspaceId: string): Promise<Result<DocNode[]>> {
         () => bridge.doc.list({ workspaceId }),
         (result: Result<DocNode[]>) => {
             if (result.ok) {
-                docsStore.getState().setTree(result.value);
+                landFiledTree({ area: 'docs', store: docsStore }, workspaceId, result.value);
             }
         },
     );

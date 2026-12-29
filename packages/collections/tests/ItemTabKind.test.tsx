@@ -16,6 +16,7 @@ import {
 import { ITEM_TAB_KIND } from '../src/item-tab-kind.js';
 
 import { AppProviders } from './support/app-providers.js';
+import { openAlready } from './support/open-folders.js';
 import { TWO_FOLDERS } from './support/two-folders.js';
 
 const PEDIDO = 'mandor://local-apis/events/item/pedidos/pedido-creado';
@@ -28,6 +29,7 @@ beforeEach(() => {
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
+    openAlready(['envios', 'pedidos']);
     vi.spyOn(bridge.collections, 'tree').mockResolvedValue(success(TWO_FOLDERS));
     unregister = render(<ItemTabKind />).unmount;
 });

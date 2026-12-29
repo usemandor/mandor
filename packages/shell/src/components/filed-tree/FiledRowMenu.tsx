@@ -1,6 +1,14 @@
 import { useMessages } from '@mandor/i18n';
 import { DeleteIcon, RenameIcon } from '@mandor/icons';
-import { IconButton, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@mandor/ui';
+import {
+    IconButton,
+    Menu,
+    MenuContent,
+    MenuItem,
+    MenuSeparator,
+    MenuTrigger,
+    useRowTabIndex,
+} from '@mandor/ui';
 import type { PropsWithChildren } from 'react';
 
 import type { FiledNode } from '../../filed-tree/filed-node.js';
@@ -29,6 +37,8 @@ export function FiledRowMenu<N extends FiledNode<N>>({
     words,
     children,
 }: FiledRowMenuProps<N>) {
+    const tabIndex = useRowTabIndex();
+
     return (
         <span
             data-part="filed-row-menu"
@@ -43,7 +53,7 @@ export function FiledRowMenu<N extends FiledNode<N>>({
                         icon="more-horizontal"
                         label={words.options}
                         size="sm"
-                        tabIndex={-1}
+                        tabIndex={tabIndex}
                     />
                 </MenuTrigger>
                 <MenuContent>

@@ -135,6 +135,30 @@ describe('the tab of a folder', () => {
         expect(shellStore.getState().sections[ALTAS]).toBe('variables');
     });
 
+    /** The bar of the tab adds what the row of the folder adds, and shows the row it goes to. */
+    it('adds inside its folder, opening the lateral on it (FolderTabAdd)', async () => {
+        const create = vi
+            .spyOn(bridge.collections, 'create')
+            .mockResolvedValue(success('pedidos/altas/new-folder'));
+
+        showTab();
+        fireEvent.pointerDown(screen.getByRole('button', { name: 'Add' }), {
+            button: 0,
+            ctrlKey: false,
+        });
+        const line = await screen.findByRole('menuitem', { name: 'Folder' });
+
+        await act(async () => {
+            fireEvent.click(line);
+            await Promise.resolve();
+        });
+
+        expect(create).toHaveBeenCalledWith(
+            expect.objectContaining({ parent: 'pedidos/altas', name: 'New folder' }),
+        );
+        expect(shellStore.getState().revealing).toBe(ALTAS);
+    });
+
     it('stays open and says so once its group is gone', () => {
         showTab(folderResource('Local APIs', 'events', 'pedidos/nadie'));
 

@@ -40,6 +40,7 @@ export function loadSessionInto(
                 activeWorkspaceId: result.value.activeWorkspaceId,
                 maximizedGroupId: null,
                 panels: { ...result.value.panels },
+                openFolders: result.value.openFolders ?? {},
                 ...restored(result.value, get(), openedSince(before, get().grid)),
             });
         }

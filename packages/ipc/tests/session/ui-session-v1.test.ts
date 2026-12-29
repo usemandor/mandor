@@ -48,6 +48,6 @@ describe('uiSessionV1Schema', () => {
         });
 
         expect(parsed.panels.sidebarWidth).toBe(260);
-        expect(parsed.panels.collapsedSections).toEqual([]);
+        expect(parsed.panels.collapsedSections).toBeUndefined();
     });
 });

@@ -10,6 +10,7 @@ import {
     expectRead,
     listOf,
 } from '../../../../packages/exchange/tests/support/import-dialog.js';
+import { openFolders } from '../../../../packages/shell/tests/support/tree-folders.js';
 import { expectFirstRun, DEFAULT_WORKSPACE } from './support/first-run.js';
 import { launch, makeSandbox } from './support/launch-app.js';
 
@@ -31,6 +32,7 @@ async function openImportDialog(page: Page): Promise<void> {
 
 // The refreshed collection holds the group the document tagged and the event the wire names.
 async function expectCollection(page: Page): Promise<void> {
+    await openFolders(page, 'Pasarela');
     await expect(page.getByRole('treeitem', { name: /recibos/ }).first()).toBeVisible();
     await expect(page.getByRole('treeitem', { name: /avisos/ }).first()).toBeVisible();
 }

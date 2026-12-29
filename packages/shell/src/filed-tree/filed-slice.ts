@@ -19,8 +19,6 @@ export type FiledSlice<N> = {
     pending: readonly PendingOf<TreeChange<N>>[];
     /** Whether the tree of the open workspace has landed: until then, no line has a title. */
     listed: boolean;
-    /** The paths of the folders of each workspace that were closed; the rest stand open. */
-    folded: Record<string, readonly string[]>;
     /** The paths of the lines taken in the tree. */
     selected: readonly string[];
     /** The path of the line being renamed in place, if any. */
@@ -41,7 +39,6 @@ export function initialFiledSlice<N>(): FiledSlice<N> {
         onDisk: [],
         pending: [],
         listed: false,
-        folded: {},
         selected: [],
         renaming: null,
         justMade: false,

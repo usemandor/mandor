@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { collectionStore } from '../src/collection-store.js';
 import { useRevealedLine } from '../src/hooks/useRevealedLine.js';
+import { openFolders } from './support/open-folders.js';
 
 afterEach(() => {
     // The hook lets go of the store before the store starts over, or it would hear the reset.
@@ -14,14 +15,12 @@ afterEach(() => {
 
 describe('the item a tab asks the collection to show', () => {
     it('opens every folder it sits in and takes it', () => {
-        collectionStore.getState().fold('events', 'pedidos', true);
-        collectionStore.getState().fold('events', 'pedidos/2026', true);
         shellStore.getState().setRevealing('mandor://local/events/item/pedidos/2026/pagado');
 
         const { result } = renderHook(() => useRevealedLine('events'));
 
         expect(result.current).toBe('pedidos/2026/pagado');
-        expect(collectionStore.getState().folded['events']).toEqual([]);
+        expect(openFolders()).toEqual(['pedidos', 'pedidos/2026']);
         expect(collectionStore.getState().selected).toEqual(['pedidos/2026/pagado']);
     });
 

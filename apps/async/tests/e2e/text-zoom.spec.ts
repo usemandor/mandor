@@ -13,11 +13,10 @@ const DOC_TITLE = 'notes';
 const MARKDOWN = '[data-part="markdown"]';
 const PAGE = '[data-part="doc-page"]';
 
-/** Folds the section and opens it again, which is what reads the docs folder a second time. */
+/** Opens the section, folded as it ships, which is what reads the docs folder a second time. */
 async function openSeededDoc(page: Page): Promise<void> {
     const section = page.getByRole('button', { exact: true, name: 'Documents' });
 
-    await section.click();
     await section.click();
     await page.getByRole('treeitem', { name: DOC_TITLE }).click();
     await expect(page.locator(MARKDOWN)).toBeVisible();

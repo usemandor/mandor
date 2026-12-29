@@ -28,7 +28,6 @@ test('draws the diagrams of a doc from the files of the app', async () => {
         const section = page.getByRole('button', { exact: true, name: 'Documents' });
 
         await section.click();
-        await section.click();
         await page.getByRole('treeitem', { name: 'orders' }).click();
         await expect(page.locator('[data-part="doc-diagram"] img')).toHaveCount(DIAGRAMS.length);
         await expect(page.locator('[data-part="doc-diagram-error"]')).toHaveCount(0);

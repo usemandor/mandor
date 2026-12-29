@@ -15,8 +15,22 @@ export function sessionOf(state: ShellData): UiSession {
         panels: { ...state.panels },
         tabState: { ...state.tabState },
         sections: { ...state.sections },
+        ...openFoldersOf(state),
         ...parkedOf(state),
     };
+}
+
+/** The folders left open in each tree, once somebody opened one. */
+function openFoldersOf({ openFolders }: ShellData): Pick<UiSession, 'openFolders'> {
+    const entries = Object.entries(openFolders).map(
+        ([id, trees]) => [id, openTrees(trees)] as const,
+    );
+
+    return entries.length === 0 ? {} : { openFolders: Object.fromEntries(entries) };
+}
+
+function openTrees(trees: ShellData['openFolders'][string]): Record<string, string[]> {
+    return Object.fromEntries(Object.entries(trees).map(([tree, open]) => [tree, [...open]]));
 }
 
 /** The arrangement of each workspace set aside; what was closed in them is not written down. */

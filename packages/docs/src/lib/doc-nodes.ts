@@ -12,10 +12,3 @@ export function docPathOf(nodes: readonly DocNode[], name: string): string | nul
 
     return found?.path ?? null;
 }
-
-/** The paths of every folder of the tree. */
-export function docFolderPaths(nodes: readonly DocNode[]): string[] {
-    return nodes.flatMap((node) =>
-        'children' in node ? [node.path, ...docFolderPaths(node.children)] : [],
-    );
-}

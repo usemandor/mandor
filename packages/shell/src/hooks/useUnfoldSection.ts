@@ -2,7 +2,8 @@ import { use } from 'react';
 
 import { SidebarSectionIdContext } from '../components/sidebar/sidebar-section-context.js';
 import { shellStore } from '../shell-store.js';
-import { withFolded } from '../sidebar/folded-sections.js';
+import { foldedSections, withFolded } from '../sidebar/folded-sections.js';
+import { sidebarSectionDeclarations } from '../sidebar/sidebar-section-registry.js';
 
 /**
  * Opens the sidebar section this is drawn in, if it was folded. What a header action starts —
@@ -14,10 +15,12 @@ export function useUnfoldSection(): () => void {
     return () => {
         const { panels, setPanels } = shellStore.getState();
 
-        if (id === null || !panels.collapsedSections.includes(id)) {
+        const folded = foldedSections(panels.collapsedSections, sidebarSectionDeclarations.list());
+
+        if (id === null || !folded.includes(id)) {
             return;
         }
 
-        setPanels({ collapsedSections: withFolded(panels.collapsedSections, id, true) });
+        setPanels({ collapsedSections: withFolded(folded, id, true) });
     };
 }

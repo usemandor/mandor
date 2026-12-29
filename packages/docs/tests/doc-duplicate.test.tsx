@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DocsSection, WorkspaceDocs } from '../src/index.js';
 import { docsStore } from '../src/docs-store.js';
+import { docTree } from '../src/lib/doc-tree.js';
 
 import { AppProviders } from './support/app-providers.js';
 import { docNode, folderNode } from './support/doc-tree.js';
@@ -45,9 +46,9 @@ async function renderDocs(): Promise<void> {
 }
 
 async function openMenu(name: RegExp): Promise<void> {
-    const button = row(name).querySelector('button[aria-haspopup="menu"]');
+    const button = within(row(name)).getByRole('button', { name: 'Row options' });
 
-    fireEvent.pointerDown(button ?? row(name), { button: 0, ctrlKey: false });
+    fireEvent.pointerDown(button, { button: 0, ctrlKey: false });
     await screen.findByRole('menu');
 }
 
@@ -60,8 +61,12 @@ beforeEach(() => {
     vi.restoreAllMocks();
     docsStore.getState().reset();
     shellStore.getState().reset();
+    // The section ships folded.
+    shellStore.getState().setPanels({ collapsedSections: [] });
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
+    docTree.fold('events', 'alfa', false);
+    docTree.fold('events', 'zeta', false);
     vi.spyOn(bridge.doc, 'list').mockResolvedValue(success(TREE));
 });
 

@@ -68,7 +68,7 @@ function heldCreate() {
             filed = {
                 itemKind: REQUEST_ITEM_KIND,
                 kind: 'item',
-                name: 'New request',
+                name: 'HTTP request',
                 path: `shop/${id}`,
                 tags: [],
             };
@@ -90,10 +90,14 @@ function openKinds(): string[] {
     );
 }
 
-async function chooseOnRow(row: string, choice: string): Promise<void> {
+async function chooseOnRow(
+    row: string,
+    choice: string,
+    menu: 'Add' | 'Row options' = 'Row options',
+): Promise<void> {
     const line = await screen.findByRole('treeitem', { name: row });
 
-    fireEvent.pointerDown(within(line).getByRole('button', { name: 'Row options' }), {
+    fireEvent.pointerDown(within(line).getByRole('button', { name: menu }), {
         button: 0,
         ctrlKey: false,
     });
@@ -150,8 +154,8 @@ describe('what is asked of a request main has not filed yet', () => {
             .mockResolvedValue(success({}));
 
         render(<CollectionSidebar />, { wrapper: Window });
-        await chooseOnRow('shop', 'New request');
-        await chooseOnRow('New request', 'New example');
+        await chooseOnRow('shop', 'HTTP request', 'Add');
+        await chooseOnRow('HTTP request', 'New example');
 
         return writeItem;
     }
@@ -175,8 +179,8 @@ describe('what is asked of a request main has not filed yet', () => {
         const disk = heldCreate();
 
         render(<CollectionSidebar />, { wrapper: Window });
-        await chooseOnRow('shop', 'New request');
-        fireEvent.click(await screen.findByRole('treeitem', { name: 'New request' }));
+        await chooseOnRow('shop', 'HTTP request', 'Add');
+        fireEvent.click(await screen.findByRole('treeitem', { name: 'HTTP request' }));
 
         expect(openKinds()).toEqual(['item']);
         expect(window.mandor.collections.readItem).not.toHaveBeenCalled();
@@ -196,8 +200,8 @@ describe('what is asked of a request main has not filed yet', () => {
             .mockResolvedValue(failure('request-aborted', ''));
 
         render(<CollectionSidebar />, { wrapper: Window });
-        await chooseOnRow('shop', 'New request');
-        fireEvent.click(await screen.findByRole('treeitem', { name: 'New request' }));
+        await chooseOnRow('shop', 'HTTP request', 'Add');
+        fireEvent.click(await screen.findByRole('treeitem', { name: 'HTTP request' }));
         drawOpenTab();
 
         expect(screen.queryByRole('button', { name: 'Send' })).toBeNull();
@@ -261,7 +265,7 @@ describe('what is asked of a request main has not filed yet', () => {
         disk.refuse();
 
         await waitFor(() => {
-            expect(screen.queryByRole('treeitem', { name: 'New request' })).toBeNull();
+            expect(screen.queryByRole('treeitem', { name: 'HTTP request' })).toBeNull();
         });
         await waitFor(() => {
             expect(collectionStore.getState().pending).toEqual([]);

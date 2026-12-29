@@ -5,6 +5,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 
 import { editorLines } from '../../../../packages/ui/tests/support/editor-lines.js';
 import { applyImport } from '../../../../packages/exchange/tests/support/import-dialog.js';
+import { openCollections } from '../../../../packages/shell/tests/support/tree-folders.js';
 import { environmentsDir } from './support/disk-names.js';
 import {
     createWorkspace,
@@ -181,6 +182,8 @@ async function importPostman(page: Page): Promise<void> {
 async function importHar(page: Page): Promise<void> {
     await previewInNewWorkspace(page, ['Migrado', 'Recorded'], ['recorded.har']);
     await applyImport(page);
+
+    await openCollections(page);
 
     for (const host of ['api.example.test', 'cdn.example.test']) {
         await expect(page.getByRole('treeitem', { exact: true, name: host })).toBeVisible();

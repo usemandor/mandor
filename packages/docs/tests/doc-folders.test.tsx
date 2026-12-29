@@ -5,11 +5,12 @@
 
 import { failure, success, type Empty, type Result } from '@mandor/ipc';
 import { bridge, selectOpenResources, shellStore, Sidebar } from '@mandor/shell';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DocsSection, WorkspaceDocs } from '../src/index.js';
 import { docsStore } from '../src/docs-store.js';
+import { docTree } from '../src/lib/doc-tree.js';
 
 import { AppProviders } from './support/app-providers.js';
 import { docNode, folderNode } from './support/doc-tree.js';
@@ -66,10 +67,10 @@ async function renderDocs(): Promise<void> {
     await screen.findByRole('treeitem', { name: 'Intro' });
 }
 
-async function openMenu(name: string): Promise<void> {
-    const button = row(name).querySelector('button[aria-haspopup="menu"]');
+async function openMenu(name: string, menu: 'Add' | 'Row options' = 'Row options'): Promise<void> {
+    const button = within(row(name)).getByRole('button', { name: menu });
 
-    fireEvent.pointerDown(button ?? row(name), { button: 0, ctrlKey: false });
+    fireEvent.pointerDown(button, { button: 0, ctrlKey: false });
     await screen.findByRole('menu');
 }
 
@@ -81,8 +82,11 @@ beforeEach(() => {
     vi.restoreAllMocks();
     docsStore.getState().reset();
     shellStore.getState().reset();
+    // The section ships folded.
+    shellStore.getState().setPanels({ collapsedSections: [] });
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
+    docTree.fold('events', 'guides', false);
     vi.spyOn(bridge.doc, 'list').mockResolvedValue(success(TREE));
 });
 
@@ -138,21 +142,31 @@ describe('the folders of the docs', () => {
         });
     });
 
+    it('adds a folder inside a folder, from the row of it (DocRowAdd)', async () => {
+        await renderDocs();
+        listsWhatWasMade();
+        await openMenu('Guides', 'Add');
+        await choose('Folder');
+
+        await waitFor(() => {
+            expect(bridge.doc.createFolder).toHaveBeenCalledWith(
+                expect.objectContaining({ parent: 'guides', name: 'New folder' }),
+            );
+        });
+    });
+
     it('offers what goes inside a folder, and makes a doc there', async () => {
         const create = vi.spyOn(bridge.doc, 'create').mockResolvedValue(success('x.md'));
 
         await renderDocs();
-        await openMenu('Guides');
+        await openMenu('Guides', 'Add');
 
         expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
-            'New folder',
-            'New doc',
-            'Pin',
-            'Rename',
-            'Delete',
+            'Document',
+            'Folder',
         ]);
 
-        await choose('New doc');
+        await choose('Document');
 
         await waitFor(() => {
             expect(create).toHaveBeenCalledWith(

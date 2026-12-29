@@ -179,7 +179,6 @@
     "methodQueryNew": "QUERY is a new method",
     "methodQueryNewDetail": "Standard since June 2026 (RFC 10008). Many servers and proxies do not support it yet and may answer 405 or 501.",
     "newRequest": "New request",
-    "newGraphqlRequest": "New GraphQL request",
     "httpRequest": "HTTP request",
     "graphqlRequest": "GraphQL request",
     "requestKind": "Request type",

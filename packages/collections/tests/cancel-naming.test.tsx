@@ -42,10 +42,10 @@ async function renderTree(): Promise<void> {
     await screen.findAllByRole('treeitem');
 }
 
-function chooseFromRow(row: string, line: string): void {
+function chooseFromRow(row: string, menu: 'Add' | 'Row options', line: string): void {
     fireEvent.pointerDown(
         within(screen.getByRole('treeitem', { name: row })).getByRole('button', {
-            name: 'Row options',
+            name: menu,
         }),
         { button: 0, ctrlKey: false },
     );
@@ -62,7 +62,7 @@ async function makeFolder(): Promise<HTMLElement> {
         return Promise.resolve(success(path));
     });
     await renderTree();
-    chooseFromRow('Pedidos', 'New folder');
+    chooseFromRow('Pedidos', 'Add', 'Folder');
 
     return screen.findByRole('textbox', { name: 'New name' });
 }
@@ -120,7 +120,7 @@ describe('Escape on the name of a folder just made', () => {
         const remove = vi.spyOn(bridge.collections, 'delete').mockResolvedValue(success({}));
 
         await renderTree();
-        chooseFromRow('Pedidos', 'Rename');
+        chooseFromRow('Pedidos', 'Row options', 'Rename');
         fireEvent.keyDown(await screen.findByRole('textbox', { name: 'New name' }), {
             key: 'Escape',
         });

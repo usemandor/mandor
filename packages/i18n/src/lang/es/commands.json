@@ -25,8 +25,6 @@
     "searchWorkspace": "Buscar en el workspace",
     "toggleMaximized": "Alternar el grupo maximizado",
     "openHistory": "Abrir historial",
-    "newRequest": "Nuevo request",
-    "newGraphqlRequest": "Nuevo request GraphQL",
     "showNotices": "Mostrar avisos",
     "keepTabOpen": "Mantener la pestaña abierta",
     "closeTabsToTheRight": "Cerrar las pestañas a la derecha",
