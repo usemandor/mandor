@@ -9,6 +9,7 @@ import { resolvedRequestOf } from '../request/resolve-request.js';
 import type { ScriptVariables } from '../script/script-variables.js';
 import { redactMessage } from '../secret/redact-message.js';
 import { chosenNamesOf } from './chosen-names.js';
+import { hiddenStandIns, leftUnfilled, standingIn, type Stand } from './short-secret-stand-ins.js';
 import { snippetRequestOf } from './snippet-request-of.js';
 
 /** A snippet sends nothing, so no error of it is the transport's. */
@@ -20,12 +21,13 @@ async function written(
     place: EnvironmentPlace,
     input: CodegenSnippetRequest,
     set: Pick<ScriptVariables, 'values'>,
+    stand: Stand,
 ): Promise<Result<CodegenSnippet>> {
     const http = { ...input, request: httpSendOf(input.request) };
     const resolved = await resolvedRequestOf(place, http, {
         signal: new AbortController().signal,
         tokens: 'placeholder',
-        guard: await questionGuard(set, place, http),
+        guard: standingIn(await questionGuard(set, place, http), stand),
     });
 
     if (!resolved.ok) {
@@ -41,20 +43,36 @@ async function written(
     return success({ code: snippetOf(safe, input.target, resolved.value.settings), ...leftOut });
 }
 
+/** One writing of the code, what it throws answered as its refusal. */
+async function attempted(
+    place: EnvironmentPlace,
+    input: CodegenSnippetRequest,
+    set: Pick<ScriptVariables, 'values'>,
+    stand: Stand,
+): Promise<Result<CodegenSnippet>> {
+    try {
+        return await written(place, input, set, stand);
+    } catch (error) {
+        return failureOfSend(error, notSent, { writes: false });
+    }
+}
+
 /**
- * The code of a request as a send of it would put it, sending nothing: the one rule for auth,
- * variables and secrets that the dialog of the app and `mandor curl` share. No token is asked
- * for, and a value marked secret never comes out.
+ * The code that sends a request, resolved as a send would resolve it, with what scripts set
+ * before. No token is asked for, and a value marked secret never comes out, however short. Where
+ * what stands for a short one does not fit, as in a part of an IP address, it stays `{{name}}`.
  */
 export async function codeOfRequest(
     place: EnvironmentPlace,
     input: CodegenSnippetRequest,
     set: Pick<ScriptVariables, 'values'>,
 ): Promise<Result<CodegenSnippet>> {
-    try {
-        return await written(place, input, set);
-    } catch (error) {
-        // The same refusals a send gives for the same request, from the same function.
-        return failureOfSend(error, notSent, { writes: false });
+    const { stand, hide } = hiddenStandIns();
+    const stoodIn = await attempted(place, input, set, stand);
+
+    if (!stoodIn.ok) {
+        return attempted(place, input, set, leftUnfilled);
     }
+
+    return success({ ...stoodIn.value, code: hide(stoodIn.value.code) });
 }

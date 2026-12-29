@@ -909,7 +909,10 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   dice aparte. Ningún archivo se guarda: se nombra cada uno, con su campo.
 - **`curl <dirección>`** (o `--id`): imprime un request guardado de Request como curl, con el
   generador de `codegen` y la regla de los snippets de la app (`codeOfRequest`, en `runner`):
-  variables del entorno, auth heredada y todo secreto como `{{nombre}}`. No envía ni pide tokens.
+  variables del entorno, auth heredada y todo secreto como `{{nombre}}`; uno que el comando reciba
+  sale `[redacted]`. En un snippet, un valor marcado secreto no sale nunca, tampoco el de menos de 8
+  caracteres que la redacción no busca en un texto: se resuelve como un sustituto que sí se tapa, y
+  donde no cabe (parte de una IP) queda `{{nombre}}`. No envía ni pide tokens.
   Lo que no cabe en curl se nombra por stderr, también el body o campo que espera un archivo.
 - **Reporte para personas**, por defecto: encabezado, spinner en el request que corre, línea con
   método, nombres, estado con su texto y tiempo; tests, error y consola de scripts debajo; al

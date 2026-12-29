@@ -47,6 +47,22 @@ describe('mandor curl', () => {
         expect(run.out.text()).not.toContain('tok_secret_of_curl');
     });
 
+    /** Too short to be searched for in a text: hidden all the same, where it went. */
+    it('never prints a short secret it is handed, wherever it goes', async () => {
+        await fixture.request('orders/keyed', {
+            name: 'Keyed',
+            url: '{{baseUrl}}/me',
+            query: [{ key: 'q', value: '{{token}}', enabled: true }],
+            headers: [{ key: 'X-Key', value: '{{token}}', enabled: true }],
+        });
+
+        const run = curl(['--var', 'token=pin42', '--id', `${WORKSPACE}/orders/keyed`]);
+
+        await expect(runMandor(run.io)).resolves.toBe(0);
+        expect(run.out.text()).toContain('X-Key: [redacted]');
+        expect(run.out.text()).not.toContain('pin42');
+    });
+
     it('takes the environment and the variables it is told', async () => {
         await writeEnvironment(
             fixture.root,
