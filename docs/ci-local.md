@@ -13,9 +13,9 @@ traída con `git fetch`.
   lockfile la repite.
 - El contenedor trabaja sobre una copia en disco Linux, sin `.git`, credenciales, `.env` ni
   `node_modules` del host, como usuario sin privilegios.
-- Recursos: según lo que tenga Docker (`tools/ci/docker-resources.mjs`). Sus núcleos menos dos,
-  entre 2 y 12; su memoria menos 1,5 GiB, entre 4 y 12 GiB, **sin swap**; 1 GiB de memoria
-  compartida. Con 8 núcleos y 8 GiB: 6 CPU y 6 GiB. Un run que se pasa muere por OOM y lo dice.
+- Recursos: según lo que tenga Docker (`tools/ci/docker-resources.mjs`). Su memoria menos
+  1,5 GiB, entre 4 y 12 GiB, **sin swap**; sus núcleos menos dos, entre 2 y 12 y nunca más que
+  GiB; 1 GiB de memoria compartida. Con 8 núcleos y 8 GiB: 6 CPU y 6 GiB. Un run que se pasa muere por OOM y lo dice.
   Mandan `MANDOR_CI_CPUS`, `MANDOR_CI_CPUSET` y `MANDOR_CI_MEMORY`; `docker compose` a mano,
   sin ellos, da 2 CPU y 6 GiB.
 - Un solo run a la vez: `docker-ci.mjs` se niega a arrancar si hay otro vivo y borra el suyo al
@@ -104,14 +104,14 @@ correrá la cola; se lee al empezar la corrida, así que se pone y se relanza el
   trae una tabla con lo que tardó cada gate (`tools/verify.mjs`) y `tests`, los 15 archivos
   de prueba más lentos y el total por corrida de Vitest (`tools/ci/test-timings.mjs`, sobre los
   JSON de cada parte de las pruebas). Un archivo que crece se ve en el PR que lo hizo crecer.
-- `tools/verify.mjs` corre los chequeos en dos carriles a la vez: el lint en uno, los demás en
+- `tools/verify.mjs` corre los chequeos en dos carriles a la vez: el lint en uno, los cortos en
   otro y por turno. Lo que dice cada bloque de un carril sale entero al terminar; uno que falla no
-  para al resto. Las pruebas y el build van después, solos.
-- `checks` acorta además dos gates: `npm run lint` lanza un ESLint por workspace con un techo de procesos
-  a la vez (los núcleos y la memoria que dé a cada uno su heap de 4 GiB, en
-  `tools/workspace/worker-pool.mjs`; `typecheck` usa el mismo), e imprime la salida de cada uno
-  entera y en orden; y Prettier recuerda lo que ya vio formateado (`--cache-strategy content`),
-  con su caché restaurada entre corridas. ESLint no lleva caché: una regla con tipos daría un
+  para al resto. Los tipos, las pruebas y el build van después, solos.
+- `checks` acorta además dos gates: `npm run lint` lanza un ESLint por workspace, tantos a la vez
+  como núcleos haya y quepan en la memoria con lo que cada uno midió (1,5 GiB; las apps y `host`,
+  más; `tools/lint.mjs` y `tools/workspace/worker-pool.mjs`, que `typecheck` usa también), e
+  imprime la salida de cada uno entera y en orden; y Prettier recuerda lo que ya vio formateado
+  (`--cache-strategy content`), con su caché restaurada entre corridas. ESLint no lleva caché: una regla con tipos daría un
   verde viejo.
 - Todo job lleva `timeout-minutes`. En CI, Playwright reintenta una vez y para a los tres fallos.
 - `installers` arranca solo si el PR toca un `electron-builder.yml`, `tools/ci/Dockerfile` o su
