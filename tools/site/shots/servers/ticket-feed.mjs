@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 
-import { WebSocketServer } from 'ws';
+import { WebSocketServer } from '../../../../packages/transport-async/tests/support/socket-servers.mjs';
 
 const HELLO = { type: 'hello', server: 'ticket-feed' };
 

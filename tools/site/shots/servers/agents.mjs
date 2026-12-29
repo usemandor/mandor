@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 
-import { Server } from 'socket.io';
+import { Server } from '../../../../packages/transport-async/tests/support/socket-servers.mjs';
 
 /** The chat of the agents, under its namespace. */
 function agents(namespace) {

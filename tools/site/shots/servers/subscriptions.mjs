@@ -1,8 +1,8 @@
 import { createServer } from 'node:http';
 
 import { getOperationAST, parse } from 'graphql';
-import { WebSocketServer } from 'ws';
 
+import { WebSocketServer } from '../../../../packages/transport-async/tests/support/socket-servers.mjs';
 import { answer } from './graphql-api.mjs';
 
 /** The change the subscription tells of. */
