@@ -50,6 +50,17 @@ describe('an entry of the examples of a request', () => {
         expect(responseRefOf(OWN)).toBeUndefined();
     });
 
+    it('calls no shared response when it is no more than a text or nothing', () => {
+        const item = request(['NotFound', null, 7]);
+
+        expect(namedResponses(item)).toEqual([]);
+        expect(withSharedResponses(item, new Map()).body['examples']).toEqual([
+            'NotFound',
+            null,
+            7,
+        ]);
+    });
+
     it('is answered by its shared response, which says it was shared and not where it is from', () => {
         const item = request([{ $ref: 'NotFound' }, { $ref: 'Gone' }, OWN]);
         const filled = withSharedResponses(item, new Map([['NotFound', NOT_FOUND]]));
