@@ -8,6 +8,8 @@ name: release
 #
 # - plan: the version and the notes come from the commits that changed what the app ships. A beta
 #   is built from the head of `main`; a stable promotes the last beta, built again from its commit.
+# - suite: every end-to-end case of both apps on the three systems, on that commit (`e2e-full.yml`).
+#   Without it green nothing is built.
 # - build: each system builds the installers of that commit with that version.
 # - smoke: Linux and Windows install the installer of their system, open it as that version and
 #   quit, with the tests of `main`.
@@ -105,10 +107,20 @@ jobs:
                   retention-days: 1
                   path: release-notes.md
 
+    # What the merge queue leaves to run on Windows and macOS, run before anything is built: the
+    # commit that ships is the one the three systems opened whole. The CLI opens no window.
+    suite:
+        name: suite
+        needs: plan
+        if: needs.plan.outputs.ships == 'installers'
+        uses: $/.github/workflows/e2e-full.yml
+        with:
+            ref: ${{ needs.plan.outputs.sha }}
+
     # The installers of an app: smoke, draft and publish follow only once these are built.
     build:
         name: build (${{ matrix.os }})
-        needs: plan
+        needs: [plan, suite]
         if: needs.plan.outputs.ships == 'installers'
         runs-on: ${{ matrix.os }}
         timeout-minutes: 30
