@@ -60,10 +60,10 @@ work syncs to with `--repo <dir>`.
   shared response that is called and not there is named on stderr, and the exit code is `1`.
 - `mandor validate <file>` tells whether a workspace file (`.mandor.yaml`) meets the format, as the
   apps read it, with the line and the column of each problem. It reads that one file and nothing
-  else. Given the folder of a repo of Mandor, it names the stored files that cannot be read, the
-  calls to a model or a shared response that is not there and the examples that do not meet their
-  schema. Those, and a key the format does not list, are warnings, and errors with `--strict`;
-  `--json` prints the report for a program.
+  else. A key the format does not list is a warning, and an error with `--strict`. Given the folder
+  of a repo of Mandor, it names the stored files that cannot be read, the calls to a model or a
+  shared response that is not there and the examples that do not meet their schema; the calls and
+  the examples are warnings, and errors with `--strict`. `--json` prints the report for a program.
 - `mandor schema` prints the JSON Schema of that file, or writes it with `--out <file>`, for an
   editor to check the file as it is typed.
 

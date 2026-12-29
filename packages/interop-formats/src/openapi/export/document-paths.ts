@@ -8,6 +8,7 @@ import {
     givenNameOf,
     NAME_BESIDE,
     parsedSchema,
+    standardExtras,
     writableExample,
 } from '@mandor/interop-core';
 
@@ -129,9 +130,14 @@ function operationOf(
     };
 }
 
+/** What OpenAPI lists on an operation and no field of ours holds: an import keeps them loose. */
+const LOOSE_KEYS = new Set(['callbacks', 'deprecated', 'externalDocs', 'operationId']);
+
 /** The loose keys but the name beside: that one is written only where an import needs it. */
 function looseOf(extras: Record<string, unknown>): Record<string, unknown> {
-    return Object.fromEntries(Object.entries(extras).filter(([key]) => key !== NAME_BESIDE));
+    const loose = Object.entries(standardExtras(extras, LOOSE_KEYS));
+
+    return Object.fromEntries(loose.filter(([key]) => key !== NAME_BESIDE));
 }
 
 /** The body as the content of one media type: the schema it promises, and the example it sends. */

@@ -59,6 +59,7 @@ export { describedRowsOf, namedRowsOf } from './export/named-rows-of.js';
 export { variablesOverGlobals } from './export/variables-over-globals.js';
 export { SUBPROTOCOL_HEADER, websocketHeaderRows } from './export/websocket-header-rows.js';
 export { loopbackRedirectOf } from './export/loopback-redirect-of.js';
+export { standardExtras } from './export/standard-extras.js';
 export { withoutEmpty } from './export/without-empty.js';
 export { pathParamsOf, readablePathParams } from './import/path-params-of.js';
 export { readableBracedPath, readableColonPath } from './import/readable-path-names.js';

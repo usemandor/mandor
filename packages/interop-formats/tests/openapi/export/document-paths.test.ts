@@ -4,6 +4,16 @@ import { pathsOfDocument } from '../../../src/openapi/export/document-paths.js';
 import { documentOf, httpOf, operationOf } from '../support/paths-document.js';
 
 describe('the paths of the document', () => {
+    it('leaves out a key of the file that OpenAPI has no place for', () => {
+        const extras = { deprecated: true, laterField: ['a'] };
+        const ir = documentOf({
+            channels: [{ name: '/pets', address: '/pets', extras: {} }],
+            operations: [operationOf({ name: 'Pets', extras, http: httpOf({ method: 'GET' }) })],
+        });
+
+        expect(pathsOfDocument(ir)).toEqual({ '/pets': { get: { deprecated: true } } });
+    });
+
     it('groups the operations under their path, the known keys over the loose ones', () => {
         const ir = documentOf({
             channels: [{ name: '/pets', address: '/pets', extras: {} }],
