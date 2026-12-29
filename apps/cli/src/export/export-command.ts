@@ -84,6 +84,8 @@ export async function exportCommand(io: CliIo, args: readonly string[]): Promise
 
     const code = await delivered(io, files, options);
 
-    // The document is there all the same, but it points at a model it does not have.
-    return report.missingModels === undefined ? code : EXIT_CODE.failed;
+    // The document is there all the same, but it lacks a model or an answer the workspace calls.
+    const isWhole = report.missingModels === undefined && report.missingResponses === undefined;
+
+    return isWhole ? code : EXIT_CODE.failed;
 }

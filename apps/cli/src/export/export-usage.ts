@@ -68,7 +68,8 @@ Exit codes:
   0    the document was written, or with --check it is what --out holds
   1    with --check, a file at --out is missing or is not what the workspace exports now; or
        the document, written all the same, calls a model the workspace does not have (openapi
-       and asyncapi; stderr names each one and what calls it)
+       and asyncapi) or lacks a shared response a request calls and the workspace does not
+       have; stderr names each one and what calls it
   2    the command is written wrong, or the address matches nothing, more than one thing, or
        nothing the format writes, or the place to write cannot take the file
   130  Ctrl+C, a SIGTERM or a closed terminal cut it before it wrote anything

@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { createModel } from '@mandor/store-fs';
+import { createModel, createResponses } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { EXIT_CODE } from '../../../src/cli/exit-code.js';
@@ -76,5 +76,48 @@ describe('mandor export of a schema that calls a model', () => {
 
         expect(code).toBe(EXIT_CODE.passed);
         expect(err.text()).not.toContain('Missing model');
+    });
+});
+
+describe('mandor export of a request that calls a shared response', () => {
+    function calling(name: string) {
+        return { $ref: name, name, status: '', contentType: '', body: '' };
+    }
+
+    it.each(['openapi', 'postman'])(
+        'writes the %s file, names each missing response and exits with 1',
+        async (format) => {
+            await fixture.request('orders/size', {
+                name: 'Size',
+                method: 'GET',
+                url: '{{baseUrl}}/size',
+                examples: [calling('Gone')],
+            });
+
+            const out = join(dir, `${format}.json`);
+            const { code, err } = await run('Payments/Orders', '--format', format, '--out', out);
+
+            expect(code).toBe(EXIT_CODE.failed);
+            expect(JSON.parse(await readFile(out, 'utf8'))).toBeTypeOf('object');
+            expect(err.text()).toContain('Missing response: Gone, called by Orders/Size. ');
+            expect(EXPORT_USAGE).toContain('lacks a shared response');
+        },
+    );
+
+    it('passes once the response is there', async () => {
+        await fixture.request('orders/size', {
+            name: 'Size',
+            method: 'GET',
+            url: '{{baseUrl}}/size',
+            examples: [calling('Here')],
+        });
+        await createResponses(fixture.root, WORKSPACE, [
+            { name: 'Here', status: '401', contentType: 'application/json', body: '{}' },
+        ]);
+
+        const { code, err } = await run('Payments/Orders', '--format', 'openapi');
+
+        expect(code).toBe(EXIT_CODE.passed);
+        expect(err.text()).not.toContain('Missing response');
     });
 });
