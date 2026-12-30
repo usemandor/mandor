@@ -55,16 +55,29 @@ describe('creating a folder', () => {
         expect((await readFolderSettings(root, WORKSPACE, path)).name).toBe('Pedidos de ayer');
     });
 
-    it('puts the new id last in the order of the folder holding it', async () => {
-        await createCollectionFolder(root, WORKSPACE, 'pedidos', {
+    it('writes with the name what the folder says of itself from the start', async () => {
+        const path = await createCollectionFolder(root, WORKSPACE, 'pedidos', {
             id: 'k3m9x2q7a4bd',
             name: 'Pedidos de ayer',
+            settings: { description: 'Los de ayer.' },
         });
 
+        expect(await readFolderSettings(root, WORKSPACE, path)).toMatchObject({
+            name: 'Pedidos de ayer',
+            description: 'Los de ayer.',
+        });
+    });
+
+    it('puts a first folder above the items, and the next one under it', async () => {
+        for (const id of ['ayer', 'antes']) {
+            await createCollectionFolder(root, WORKSPACE, 'pedidos', { id, name: id });
+        }
+
         expect((await readFolderSettings(root, WORKSPACE, 'pedidos')).order).toEqual([
+            'ayer',
+            'antes',
             'pedido-pagado',
             'pedido-creado',
-            'k3m9x2q7a4bd',
         ]);
     });
 

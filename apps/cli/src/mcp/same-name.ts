@@ -13,11 +13,15 @@ import {
     itemFile,
     listConnections,
     orderFile,
+    readDocTree,
     readFolderSettings,
     readHashed,
 } from '@mandor/store-fs';
 
+import { levelOf } from './line-folder-of.js';
+import { lineIdOf } from './line-id.js';
 import { nodeIdOf, type NodePlace } from './node-place.js';
+import { DOC_LINES } from './tree-lines.js';
 
 /** Where siblings are looked for: a folder of a workspace, `''` being its top. */
 type Level = { root: string; workspaceId: string; parent: string };
@@ -140,6 +144,24 @@ export async function foldersCalled(level: Level, name: string): Promise<string[
     return paths.filter((_, at) => names[at] === name);
 }
 
+/** The ids of those called `name` among `held`. */
+export function idsCalled(held: readonly { id: string; name: string }[], name: string): string[] {
+    return held.filter((each) => each.name === name).map(({ id }) => id);
+}
+
+/** The ids of the docs of a folder titled `title`. */
+export async function docsTitled(
+    root: string,
+    workspaceId: string,
+    { folder, title }: { folder: string; title: string },
+): Promise<string[]> {
+    const beside = levelOf(await readDocTree(root, workspaceId), folder)
+        .filter((line) => line.kind === 'doc')
+        .map((line) => ({ id: lineIdOf(DOC_LINES, workspaceId, line.path), name: line.title }));
+
+    return idsCalled(beside, title);
+}
+
 /** The ids of the connections of a workspace called `name`. */
 export async function connectionsNamed(
     root: string,
@@ -148,5 +170,5 @@ export async function connectionsNamed(
 ): Promise<string[]> {
     const { connections } = await listConnections(root, workspaceId);
 
-    return connections.filter((each) => each.name === name).map(({ id }) => id);
+    return idsCalled(connections, name);
 }

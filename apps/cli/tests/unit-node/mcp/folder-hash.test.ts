@@ -45,7 +45,7 @@ describe('writing a folder that gained children since it was read', () => {
 
         await session.json('update_folder', { id: ID, expectedHash: hash, name: 'Mine' }, HASHED);
 
-        expect(await childrenOnDisk()).toEqual(['create', 'list', made.id.split('/').at(-1)]);
+        expect(await childrenOnDisk()).toEqual([made.id.split('/').at(-1), 'create', 'list']);
     });
 
     it('loses none while another server makes them', async () => {

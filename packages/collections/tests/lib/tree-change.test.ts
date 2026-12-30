@@ -10,11 +10,34 @@ const FOLDER: CollectionNode = { kind: 'folder', name: 'Altas', path: 'pedidos/a
 const ADD = { kind: 'add', parent: 'pedidos', node: FOLDER } as const;
 
 describe('one change applied to the tree (applyTreeChange)', () => {
-    it('adds a node at the end of its folder, and only once', () => {
+    it('adds a folder above the items and under the folders there, and only once', () => {
         const once = applyTreeChange(TWO_FOLDERS, ADD);
+        const later = { ...ADD, node: { ...FOLDER, name: 'Bajas', path: 'pedidos/b1' } };
 
-        expect(siblingNames(once, 'pedidos')).toEqual(['Pedido creado', 'Pedido pagado', 'Altas']);
+        expect(siblingNames(once, 'pedidos')).toEqual(['Altas', 'Pedido creado', 'Pedido pagado']);
+        expect(siblingNames(applyTreeChange(once, later), 'pedidos')).toEqual([
+            'Altas',
+            'Bajas',
+            'Pedido creado',
+            'Pedido pagado',
+        ]);
         expect(applyTreeChange(once, ADD)).toBe(once);
+    });
+
+    it('adds an item and a collection last', () => {
+        const made: CollectionNode = {
+            kind: 'item',
+            itemKind: 'message',
+            name: 'Uno',
+            path: 'pedidos/uno',
+            tags: [],
+        };
+        const top: CollectionNode = { kind: 'collection', name: 'Cobros', path: 'c', children: [] };
+        const next = applyTreeChange(TWO_FOLDERS, { kind: 'add', parent: 'pedidos', node: made });
+        const more = applyTreeChange(TWO_FOLDERS, { kind: 'add', parent: '', node: top });
+
+        expect(siblingNames(next, 'pedidos')).toEqual(['Pedido creado', 'Pedido pagado', 'Uno']);
+        expect(siblingNames(more, '')).toEqual(['Pedidos', 'Envios', 'Cobros']);
     });
 
     it('leaves every branch it does not touch as it was', () => {

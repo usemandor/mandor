@@ -73,6 +73,32 @@ describe('what a create says of the names already taken in the same place', () =
         expect(twin.sameNameAs).toEqual([folder.id]);
     });
 
+    it('names the environments of the workspace and the workspaces of the origin', async () => {
+        const staging = { workspace: 'payments', name: 'Twin' };
+        const first = await make('create_environment', staging);
+        const second = await make('create_environment', staging);
+        const shop = { origin: 'Local', app: 'request', name: 'Twin' };
+        const one = await make('create_workspace', shop);
+        const other = await make('create_workspace', shop);
+
+        expect(first.sameNameAs).toBeUndefined();
+        expect(second.sameNameAs).toEqual([first.id]);
+        expect(one.sameNameAs).toBeUndefined();
+        expect(other.sameNameAs).toEqual([one.id]);
+    });
+
+    it('names the docs of the same title in the same folder, and no other', async () => {
+        const doc = { workspace: 'payments', title: 'Twin', text: 'Body.' };
+        const first = await make('create_doc', doc);
+        const folder = await make('create_folder', { parent: 'payments/_docs', name: 'Guides' });
+        const inside = await make('create_doc', { ...doc, folder: folder.id });
+        const second = await make('create_doc', doc);
+
+        expect(first.sameNameAs).toBeUndefined();
+        expect(inside.sameNameAs).toBeUndefined();
+        expect(second.sameNameAs).toEqual([first.id]);
+    });
+
     it('names the folders of docs of the same name beside it', async () => {
         const first = await make('create_folder', { parent: 'payments/_docs', name: 'Guides' });
         const second = await make('create_folder', { parent: 'payments/_docs', name: 'Guides' });

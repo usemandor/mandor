@@ -65,6 +65,7 @@ describe('what validate finds of a folder', () => {
         expect(found.missingModels).toEqual([
             {
                 file: 'workspaces/w1/models/Order.model.yaml',
+                item: 'Order',
                 at: '/schema',
                 name: 'Lin',
                 similar: 'Line',
@@ -87,6 +88,7 @@ describe('what validate finds of a folder', () => {
         expect(missingModels.filter(({ name }) => name === 'Fail')).toEqual([
             {
                 file: 'workspaces/w1/models/Unauthorized.response.yaml',
+                item: 'Unauthorized',
                 at: '/schema',
                 name: 'Fail',
             },

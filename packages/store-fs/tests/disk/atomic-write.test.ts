@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { writeStagedFile } from '../../src/disk/atomic-write.js';
+import { writeNewFile } from '../../src/disk/atomic-write.js';
 import { atomicWrite, isWriteTemporary } from '../../src/index.js';
 
 let root: string;
@@ -75,9 +75,9 @@ describe('a file of a staged tree', () => {
     it('is written where nothing was, and refuses to write over what is there', async () => {
         const path = join(root, 'a.json');
 
-        await writeStagedFile(path, '{}', false);
+        await writeNewFile(path, '{}', false);
 
-        await expect(writeStagedFile(path, '[]', true)).rejects.toMatchObject({ code: 'EEXIST' });
+        await expect(writeNewFile(path, '[]', true)).rejects.toMatchObject({ code: 'EEXIST' });
         await expect(readFile(path, 'utf8')).resolves.toBe('{}');
     });
 });

@@ -117,7 +117,7 @@ A body or field that waits for a file is said on stderr: the command does not ca
 
 ## Test: `mandor run`
 
-Request only. Runs scripts and tests, in the order of the app.
+Request only. Runs scripts and tests top to bottom, in the order of the app.
 
 ```sh
 mandor run "Payments/Orders" --strict
@@ -193,7 +193,8 @@ mandor schema --out workspace.schema.json
 In a folder with a `mandor.yaml`, `validate` also checks every example, body and payload against
 its schema (`brokenExamples` with `--json`): a warning, an error with `--strict`. A value with a
 `{{variable}}` is not judged, nor the body of a request whose every example is a 4xx: it is there
-to be refused.
+to be refused. Each finding names its `item`: a request by its address, as `ls` writes it, a model
+or a shared response by its name.
 
 [workspace-file.md](workspace-file.md).
 

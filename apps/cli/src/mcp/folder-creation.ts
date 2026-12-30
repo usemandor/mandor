@@ -1,11 +1,6 @@
 import { writtenLevelNames } from '@mandor/runner';
 import { childPath, newId } from '@mandor/schema';
-import {
-    createCollection,
-    createCollectionFolder,
-    nodePlaces,
-    writeFolderSettings,
-} from '@mandor/store-fs';
+import { createCollection, createCollectionFolder, nodePlaces } from '@mandor/store-fs';
 import type { CallToolResult } from '@modelcontextprotocol/server';
 
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
@@ -62,9 +57,8 @@ export async function createdCollection(
         work: async () => {
             const top = { root: repo.root, workspaceId: workspace.id, parent: '' };
             const twins = await foldersCalled(top, name);
-            const path = await createCollection(repo.root, workspace.id, { id, name });
-
-            await writeFolderSettings(repo.root, workspace.id, path, keys);
+            const group = { id, name, settings: keys };
+            const path = await createCollection(repo.root, workspace.id, group);
 
             return madeGroup(found, path, twins);
         },
@@ -94,12 +88,8 @@ export async function createdFolder(
 
             const holder = { root: repo.root, workspaceId: workspace.id, parent: place.path };
             const twins = await foldersCalled(holder, name);
-            const path = await createCollectionFolder(repo.root, workspace.id, place.path, {
-                id,
-                name,
-            });
-
-            await writeFolderSettings(repo.root, workspace.id, path, keys);
+            const group = { id, name, settings: keys };
+            const path = await createCollectionFolder(repo.root, workspace.id, place.path, group);
 
             return madeGroup(found, path, twins);
         },

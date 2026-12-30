@@ -16,6 +16,7 @@ import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { asRead } from './as-read.js';
 import { toolArguments } from './input-schema.js';
 import type { McpContext } from './mcp-context.js';
+import { idsCalled, sameNameAs } from './same-name.js';
 import { findWorkspace } from './served-workspace.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
@@ -99,9 +100,16 @@ async function created(
         paths,
         change: () => ({ kind: 'create-environment', name: environment.name }),
         work: async () => {
-            await writeEnvironment(found.repo.root, found.workspace.id, environment);
+            const { root } = found.repo;
+            const held = await listEnvironments(root, found.workspace.id);
+            const twins = idsCalled(held.environments, environment.name);
 
-            return answer(file, environment.id, environment.name);
+            await writeEnvironment(root, found.workspace.id, environment);
+
+            return {
+                ...(await answer(file, environment.id, environment.name)),
+                ...sameNameAs(twins),
+            };
         },
     });
 }

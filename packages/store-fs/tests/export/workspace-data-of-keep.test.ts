@@ -137,6 +137,7 @@ describe('workspaceDataOf: keeping only the items a question names', () => {
         await addRequest('pagos', 'primero');
         await addFolder('pagos', 'ordenes');
         await addRequest('pagos/ordenes', 'alta');
+        await writeFolderSettings(dir, 'tienda', 'pagos', { order: ['primero', 'ordenes'] });
 
         const both = await keeping(() => true);
         const folderOnly = await keeping(({ path }) => path.startsWith('pagos/ordenes/'));

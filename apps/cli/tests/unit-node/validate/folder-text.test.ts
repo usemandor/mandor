@@ -33,8 +33,14 @@ describe('the report of a folder as a person reads it', () => {
 
     it('tells each call to a model that is not there, as a warning or, strict, an error', () => {
         const missingModels = [
-            { file: 'a.yaml', at: '/bodySchema', name: 'Ordr', similar: 'Order' },
-            { file: 'b.yaml', at: '/schema', name: 'Cart' },
+            {
+                file: 'a.yaml',
+                item: 'Shop/a/GET /a',
+                at: '/bodySchema',
+                name: 'Ordr',
+                similar: 'Order',
+            },
+            { file: 'b.yaml', item: 'Cart', at: '/schema', name: 'Cart' },
         ];
         const found = {
             reportVersion: 1 as const,
@@ -45,8 +51,8 @@ describe('the report of a folder as a person reads it', () => {
         };
 
         expect(folderText('repo', { ...found, valid: true }, false, captured())).toBe(
-            `${join('repo', 'a.yaml')}  warning  /bodySchema  No model is named "Ordr". Did you mean "Order"?\n` +
-                `${join('repo', 'b.yaml')}  warning  /schema  No model is named "Cart".\n` +
+            `Shop/a/GET /a  warning  /bodySchema  No model is named "Ordr". Did you mean "Order"?\n` +
+                `Cart  warning  /schema  No model is named "Cart".\n` +
                 'repo is valid.\n',
         );
         expect(folderText('repo', { ...found, valid: false }, true, captured())).toContain(

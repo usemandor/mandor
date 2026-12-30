@@ -1098,7 +1098,9 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   el formato, leído como lo leen las apps (`parseMandorDocument`): lo que pasa aquí se importa. De
   una carpeta comprueba cada `*.mandor.yaml`, `.yml` y `.json` que tenga dentro y, si tiene
   `mandor.yaml`, nombra los archivos guardados que las apps no pueden leer y cada `$ref` a un
-  modelo o a una respuesta compartida que no está, con su sitio y el parecido; el `--json` es
+  modelo o a una respuesta compartida que no está, con su sitio y el parecido, y quién lo escribe:
+  el request o la carpeta por su dirección, como la escribe `ls`, y un modelo o una respuesta
+  compartida por su nombre; el `--json` es
   entonces `{ reportVersion, valid, files, unreadable, missingModels, brokenExamples }`, y
   `missingResponses` si falta alguna. Lo que falta es un aviso y `--strict` lo vuelve error. El body de una
   petición cuyos ejemplos son todos 4xx no se juzga contra su `bodySchema`. Una carpeta sin nada de eso sale 2.
@@ -1758,6 +1760,9 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
 - Crear, renombrar, mover o borrar algo de colecciones, documentos, entornos y conexiones se ve en
   el mismo gesto; el disco va detrás, en orden. Un rechazo se deshace junto con lo que dependía de
   él, y el aviso lo nombra. Cerrar la ventana o dejar el origen espera lo pendiente.
+- Una carpeta de colecciones nueva entra tras la última carpeta de su nivel y, si no hay ninguna,
+  antes de los requests o mensajes; una colección nueva, al final. Igual desde la app y desde el
+  MCP, y la fila aparece ya en su sitio. El orden que ya había no se toca, ni cambia al importar.
 - Tablas de clave y valor: en reposo cada celda es una línea, lo que no cabe acaba en «…» y el texto
   entero sale al apuntar, salvo el de un secreto. La celda con el foco se abre en todas sus líneas
   (hasta diez; después se desplaza) y se cierra al salir. La tabla Path es la misma que la Query.
