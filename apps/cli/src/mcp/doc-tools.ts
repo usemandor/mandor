@@ -27,6 +27,7 @@ import { toolArguments } from './input-schema.js';
 import { levelOf, lineFolderOf } from './line-folder-of.js';
 import { lineIdOf } from './line-id.js';
 import type { McpContext } from './mcp-context.js';
+import { docsTitled, sameNameAs } from './same-name.js';
 import { findWorkspace } from './served-workspace.js';
 import { jsonResult } from './tool-result.js';
 import { DOC_LINES } from './tree-lines.js';
@@ -124,6 +125,8 @@ async function created(
         paths: pathsOf(root, workspaceId, folder, name),
         change: () => ({ kind: 'create-doc', name: title }),
         work: async () => {
+            const twins = await docsTitled(root, workspaceId, { folder, title });
+
             // The title asked for wins over one the text may open with.
             await createDoc(root, workspaceId, { name, title, folder, body: text });
 
@@ -131,7 +134,7 @@ async function created(
                 await placed(root, workspaceId, { folder, name, position });
             }
 
-            return answer(root, workspaceId, name);
+            return { ...(await answer(root, workspaceId, name)), ...sameNameAs(twins) };
         },
     });
 }

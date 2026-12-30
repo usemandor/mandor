@@ -92,7 +92,9 @@ describe('a create cut before the order of its level was written', () => {
     it('left the doc with its text', async () => {
         const input = { workspace: 'payments', title: 'Cut', text: 'Its body.' };
 
-        await cutAndSentAgain('docs.yaml', 'create_doc', input);
+        const again = await cutAndSentAgain('docs.yaml', 'create_doc', input);
+
+        expect(again.sameNameAs).toHaveLength(1);
 
         const listed = await session.call('list_docs', { workspace: 'payments' });
         const names = [...listed.text.matchAll(/"name":"([^"]+\.md)"/gu)].map(([, name]) => name);
