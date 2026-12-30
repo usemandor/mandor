@@ -141,17 +141,19 @@ function writtenRisky(pattern: string): boolean {
 }
 
 /**
- * Whether V8's linear engine reads the pattern: the app turns it on, and past a number of
- * backtracks V8 answers with it. A runtime without it reads nothing with it.
+ * The pattern on V8's linear engine, `null` when it does not read it: the app turns it on, and
+ * past a number of backtracks V8 answers with it. A runtime without it reads nothing with it.
  */
-function linearReads(pattern: string, flags: string): boolean {
+export function linearRegex(pattern: string, flags: string): RegExp | null {
     try {
-        new RegExp(pattern, `l${flags}`);
-
-        return true;
+        return new RegExp(pattern, `l${flags}`);
     } catch {
-        return false;
+        return null;
     }
+}
+
+function linearReads(pattern: string, flags: string): boolean {
+    return linearRegex(pattern, flags) !== null;
 }
 
 function isRegex(pattern: string, flags: string): boolean {

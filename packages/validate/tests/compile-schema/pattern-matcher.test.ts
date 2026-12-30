@@ -51,6 +51,28 @@ describe('a pattern checked by its parts', () => {
     });
 });
 
+describe('a long text', () => {
+    /** On the backtracking engine each of these takes minutes on this text, and seconds on 60 KB. */
+    it.each(['^\\d*\\d*y$', '\\d+y', '^(?=.*.*y)\\d+$', '^(?!.*.*y)\\d*\\d*y$'])(
+        'is answered by the linear engine for %s',
+        (pattern) => {
+            expect(uncheckedPattern(pattern)).toBe(false);
+            expect(patternMatcher(pattern).test('1'.repeat(1_000_000))).toBe(false);
+        },
+    );
+
+    it('means the same as a short one', () => {
+        const matcher = patternMatcher('^(?=.*[A-Z])[a-zA-Z]+$');
+
+        expect(matcher.test(`${'a'.repeat(10_000)}A`)).toBe(true);
+        expect(matcher.test('a'.repeat(10_000))).toBe(false);
+    });
+
+    it('stays on the regex of a pattern that needs unicode', () => {
+        expect(patternMatcher('^\\p{L}+$').test('ñ'.repeat(10_000))).toBe(true);
+    });
+});
+
 describe('the regex property names are read with', () => {
     /** With `u`, a pattern built to backtrack never reaches the linear engine. */
     it('reads without u a pattern that does not need it', () => {
