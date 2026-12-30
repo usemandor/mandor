@@ -1,0 +1,50 @@
+<!--
+title: CI में चलाएं · Mandor Docs
+description: हर बदलाव पर अपने Mandor कलेक्शन चलाएं, CI के सीक्रेट और JUnit रिपोर्ट के साथ, और जाँचें कि प्रकाशित OpenAPI अप टू डेट है।
+-->
+<h1>CI</h1>
+<p class="lead">
+    job को Node.js 22.19, उस repository का checkout जिसमें आपका Mandor का काम सिंक होता है, और
+    <code>MANDOR_VAR_&lt;NAME&gt;</code> के रूप में सीक्रेट चाहिए। न कोई ऐप, न अकाउंट, न सर्वर।
+</p>
+
+<h2 id="github">GitHub Actions</h2>
+<pre><code class="language-yaml">- uses: actions/checkout@v7
+  with:
+      repository: acme/api-collections   # जहाँ आपका Mandor का काम सिंक होता है
+      path: collections
+      token: ${{ secrets.COLLECTIONS_TOKEN }}
+- uses: actions/setup-node@v7
+  with:
+      node-version: 22
+- run: npx @usemandor/cli run "Payments/Orders" --repo collections --env Staging --strict --out reports
+  env:
+      MANDOR_VAR_TOKEN: ${{ secrets.API_TOKEN }}
+- uses: actions/upload-artifact@v7
+  if: always()
+  with:
+      name: mandor-reports
+      path: reports</code></pre>
+<p>
+    रन फ़ेल होने पर job फ़ेल होता है; <code>if: always()</code> रिपोर्ट फिर भी रखता है। ज़्यादातर CI सेवाएँ
+    JUnit फ़ाइल दिखाती हैं।
+</p>
+
+<h2 id="others">कोई भी दूसरा CI</h2>
+<pre><code class="language-bash">export MANDOR_VAR_TOKEN="$API_TOKEN"
+npx @usemandor/cli run "Payments/Orders" --repo collections --env Staging --out reports</code></pre>
+
+<h2 id="contract">प्रकाशित कॉन्ट्रैक्ट को सच्चा रखें</h2>
+<p>
+    अगर आपकी सेवा की repository में उसका OpenAPI रखा है, तो उसकी pipeline में जाँचें कि वह अब भी वही है जो
+    वर्कस्पेस कहता है:
+</p>
+<pre><code class="language-bash">mandor export Payments --format openapi --out contracts/payments.yaml --check --repo collections</code></pre>
+<p>
+    यह कुछ नहीं लिखता और 1 के साथ बाहर निकलता है, हर गायब या अलग फ़ाइल का नाम बताते हुए।
+    <code>mandor validate collections</code> खुद फ़ाइलों को जाँचता है। <code>--repo</code> के साथ कुछ भी
+    commit या push नहीं होता।
+</p>
+
+<h2 id="next">अगला कदम</h2>
+<p><a href="{{docs}}mcp/overview.html">किसी AI एजेंट को इस पर काम करने दें</a>।</p>

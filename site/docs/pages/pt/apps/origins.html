@@ -1,0 +1,124 @@
+<!--
+title: Workspaces e origens · Mandor Docs
+description: Onde fica o seu trabalho, como uma equipe o compartilha por um endereço, como ver e desfazer alterações, resolver conflitos e achar os arquivos.
+-->
+<h1>Workspaces e origens</h1>
+<p class="lead">
+    Um workspace é um projeto. Uma origem é onde os workspaces ficam: <strong>Local</strong> é só o
+    seu computador; qualquer outra origem se mantém atualizada por um endereço que a sua equipe
+    compartilha.
+</p>
+
+<h2 id="workspaces">Workspaces</h2>
+<p>
+    Troque pelo nome no topo da janela; cada um guarda as próprias abas e o próprio layout.
+    <strong>Gerenciar workspaces</strong> cria, importa, renomeia e exclui workspaces, e define a
+    <strong>Autenticação</strong> que todos eles herdam. O Request e o Realtime guardam workspaces
+    separados.
+</p>
+
+<h2 id="share">Compartilhar uma origem</h2>
+<ol>
+    <li>
+        Abra <strong>Gerenciar origens</strong> pelo nome da origem e depois
+        <strong>Adicionar origens</strong>.
+    </li>
+    <li>
+        Informe um nome e o endereço de um repositório git privado (HTTPS, SSH ou uma pasta
+        <code>file:///</code>), vazio ou já usado pelo Mandor.
+    </li>
+    <li>Escolha <strong>Abrir</strong> na linha dela.</li>
+</ol>
+<p>
+    O Mandor usa o login que o seu sistema já tem. A partir daí ele sincroniza sozinho: ao abrir,
+    depois de cada alteração, a cada minuto enquanto a janela está visível e quando você volta para
+    ela. Sem conexão, você continua trabalhando e as suas alterações sobem depois.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-origins-pt-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-origins-pt-light.png"
+            width="1104"
+            height="460"
+            loading="lazy"
+            alt="A página Origens com a origem Local e o botão para adicionar mais."
+        />
+    </picture>
+    <figcaption>Local é uma origem como as outras.</figcaption>
+</figure>
+<p>
+    O que viaja e o que fica está em
+    <a href="{{docs}}start/concepts.html#shared">Como o Mandor funciona</a>: em resumo, valores
+    secretos, histórico, cookies, abas e arquivos escolhidos ficam na sua máquina.
+</p>
+
+<h2 id="changes">Alterações: quem fez o quê, e como desfazer</h2>
+<p>
+    <strong>Ver alterações</strong>, no menu de uma origem, mostra o histórico por dia, com quem fez
+    cada alteração. Escolha uma para ver o que mudou, e <strong>Restaurar</strong> ou
+    <strong>Reverter</strong> uma coisa ou tudo. Voltar atrás é sempre uma nova alteração por cima,
+    e os valores secretos nunca saem do histórico. Ao excluir algo, o Mandor também oferece
+    <strong>Desfazer</strong> na hora.
+</p>
+
+<h2 id="conflicts">Conflitos</h2>
+<p>
+    Alterações em coisas diferentes se combinam sozinhas. Quando duas pessoas alteraram o mesmo
+    valor, a aba <strong>Conflitos</strong> lista o que está pendente: para cada choque, escolha
+    <strong>Usar a minha</strong>, o lado da outra pessoa ou <strong>Usar ambas</strong>, confira o
+    resultado e escolha <strong>Resolver</strong>. Nada é forçado por cima do trabalho dos outros.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-conflict-pt-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-conflict-pt-light.png"
+            width="1104"
+            height="300"
+            loading="lazy"
+            alt="A aba Conflitos com um valor que difere entre a sua versão e a que está chegando."
+        />
+    </picture>
+    <figcaption>Um valor alterado por duas pessoas.</figcaption>
+</figure>
+
+<h2 id="files">Os arquivos</h2>
+<p>
+    O seu trabalho é YAML e Markdown simples, um arquivo por item, então é fácil de ler e comparar.
+    Você pode editá-lo fora do aplicativo: o Mandor percebe a mudança sem precisar recarregar.
+</p>
+<pre class="output"><code>Documents/Mandor/request/local/     (realtime/local/ no Realtime)
+├─ mandor.yaml
+├─ globals.yaml
+├─ workspaces/&lt;id&gt;/
+│  ├─ workspace.yaml
+│  ├─ environments/
+│  ├─ collections/
+│  ├─ connections/     (Realtime)
+│  ├─ docs/
+│  ├─ models/          (modelos e responses compartilhados)
+│  └─ graphql-schemas/
+└─ .mandor/           (nunca é sincronizada)</code></pre>
+<p>
+    <code>.mandor/</code> guarda histórico, cookies, tokens, sessão e arquivos escolhidos. Os
+    valores secretos não estão nem ali: o chaveiro do sistema os criptografa. Defina
+    <code>MANDOR_DEFAULT_REPO_ROOT</code> para colocar a pasta <code>Mandor</code> em outro lugar.
+</p>
+<aside class="note">
+    <strong>Aviso</strong>
+    <p>
+        <strong>Esvaziar</strong> em uma origem compartilhada remove os workspaces e as globais dela
+        para todo mundo assim que sincronizar. Você pode trazê-los de volta por
+        <strong>Ver alterações</strong>.
+    </p>
+</aside>
+
+<h2 id="next">Próximo passo</h2>
+<p><a href="{{docs}}apps/collections.html">Organize requests em coleções</a>.</p>

@@ -1,0 +1,109 @@
+<!--
+title: इंस्टॉल, जाँच और अपडेट · Mandor Docs
+description: Windows, macOS या Linux के लिए Mandor डाउनलोड करें, जाँचें कि फ़ाइल उसकी रिपॉज़िटरी से आई है, उसे खोलें और चुनें कि अपडेट कैसे आएं।
+-->
+<h1>इंस्टॉल, जाँच और अपडेट</h1>
+<p class="lead">अपने सिस्टम की फ़ाइल चुनें, उसे जाँचें और खोलें।</p>
+
+<h2 id="file">फ़ाइल चुनें</h2>
+<p>
+    Mandor दो ऐप हैं और दोनों की release अलग होती हैं: <strong>Request</strong> और
+    <strong>Realtime</strong>। एक या दोनों इंस्टॉल करें। हर release में हर सिस्टम और प्रोसेसर के लिए एक इंस्टॉलर
+    होता है, जिसका नाम <code>Mandor-&lt;App&gt;-&lt;version&gt;-&lt;system&gt;</code> होता है। सबसे नया
+    <a href="{{site}}#download">डाउनलोड</a> से लें; हर release
+    <a href="https://github.com/usemandor/mandor/releases">GitHub</a> पर है।
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>सिस्टम</th>
+                <th>नाम का आखिरी हिस्सा</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Windows (x64, Arm64)</td>
+                <td><code>-win-x64.exe</code>, <code>-win-arm64.exe</code></td>
+            </tr>
+            <tr>
+                <td>macOS (Apple silicon, Intel)</td>
+                <td><code>-mac-arm64.dmg</code>, <code>-mac-x64.dmg</code></td>
+            </tr>
+            <tr>
+                <td>Linux x64</td>
+                <td><code>-linux-x86_64.AppImage</code>, <code>-linux-amd64.deb</code></td>
+            </tr>
+            <tr>
+                <td>Linux Arm64</td>
+                <td><code>-linux-arm64.AppImage</code>, <code>-linux-arm64.deb</code></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="verify">डाउनलोड जाँचें</h2>
+<p>
+    उसी release से <code>SHA256SUMS</code> डाउनलोड करें और उसी फ़ोल्डर में रखें। macOS और Linux पर यह कमांड
+    आपकी फ़ाइल के आगे <code>OK</code> लिखता है:
+</p>
+<pre><code class="language-bash">shasum -a 256 -c SHA256SUMS --ignore-missing    # macOS
+sha256sum -c SHA256SUMS --ignore-missing        # Linux</code></pre>
+<p>Windows पर इसके नतीजे को अपनी फ़ाइल वाली पंक्ति से मिलाएं (बड़े अक्षरों से फ़र्क नहीं पड़ता):</p>
+<pre><code class="language-bash">(Get-FileHash .\Mandor-Request-&lt;version&gt;-win-x64.exe -Algorithm SHA256).Hash</code></pre>
+<p>
+    हर फ़ाइल के साथ GitHub का sign किया हुआ provenance attestation भी होता है।
+    <a href="https://cli.github.com">GitHub CLI</a> से यह कमांड सिर्फ़ उस फ़ाइल के लिए सफल होता है जिसे
+    Mandor के release workflow ने बनाया हो:
+</p>
+<pre><code class="language-bash">gh attestation verify Mandor-Request-&lt;version&gt;-win-x64.exe --repo usemandor/mandor</code></pre>
+
+<h2 id="open">पहली बार खोलें</h2>
+<ul>
+    <li>
+        <strong>Windows</strong>: SmartScreen <q>Windows protected your PC</q> दिखाता है।
+        <strong>More info</strong> चुनें, फिर <strong>Run anyway</strong>। Smart App Control चालू हो तो
+        Windows ऐप को बिल्कुल नहीं चलाता।
+    </li>
+    <li>
+        <strong>macOS</strong>: ऐप को Applications में खींचें और खोलें। macOS एक बार मना करता है; System
+        Settings → Privacy &amp; Security में <q>Open Anyway</q> चुनें।
+    </li>
+    <li>
+        <strong>Linux</strong>: AppImage पर <code>chmod +x</code> लगाकर चलाएं (इसे FUSE 2 चाहिए:
+        <code>libfuse2</code> या <code>libfuse2t64</code>), या
+        <code>sudo apt install ./Mandor-Request-&lt;version&gt;-linux-amd64.deb</code> चलाएं।
+    </li>
+</ul>
+<p>
+    ऐप के पास अभी कोई पेड code-signing सर्टिफ़िकेट नहीं है। checksum और attestation से ही आप जानते हैं कि वे कहाँ
+    से आए हैं।
+</p>
+
+<h2 id="updates">अपडेट</h2>
+<p>
+    हर ऐप की सेटिंग में <strong>अपडेट</strong> के तीन मोड हैं: <strong>अपने आप</strong> (डिफ़ॉल्ट) ऐप खुलने पर और
+    हर छह घंटे में देखता है और जो मिले उसे डाउनलोड करता है; <strong>सूचना दें</strong> आपके डाउनलोड करने का इंतज़ार
+    करता है; <strong>मैन्युअल</strong> सिर्फ़ आपके कहने पर देखता है। Mandor कभी खुद रीस्टार्ट नहीं होता।
+</p>
+<p>
+    Windows और AppImage खुद अपडेट होते हैं। macOS और Debian पैकेज पर ऐप नए वर्ज़न की खबर देता है और डाउनलोड का
+    पेज खोलता है।
+</p>
+<aside class="note">
+    <strong>ध्यान दें</strong>
+    <p>
+        Mandor अभी बीटा में है और इसका कोई स्थिर वर्ज़न नहीं है। अगर किसी इंस्टॉलेशन को कुछ नया न मिले तो
+        <strong>चैनल</strong> को <strong>बीटा</strong> पर रखें।
+    </p>
+</aside>
+<p>
+    अपडेट देखना GitHub को भेजी गई एक request है। उसमें आपका IP पता और ऐप का वर्ज़न जाता है, आपके काम का कुछ
+    नहीं।
+</p>
+
+<h2 id="next">अगला कदम</h2>
+<p>
+    <a href="{{docs}}start/request.html">अपनी पहली request भेजें</a>, या
+    <a href="{{docs}}start/realtime.html">अपना पहला कनेक्शन खोलें</a>।
+</p>

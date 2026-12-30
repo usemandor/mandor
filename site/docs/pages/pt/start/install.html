@@ -1,0 +1,111 @@
+<!--
+title: Instalar, verificar e atualizar · Mandor Docs
+description: Baixe o Mandor para Windows, macOS ou Linux, confira que o arquivo veio do repositório dele, abra o aplicativo e escolha como as atualizações chegam.
+-->
+<h1>Instalar, verificar e atualizar</h1>
+<p class="lead">Escolha o arquivo do seu sistema, confira e abra.</p>
+
+<h2 id="file">Escolha o arquivo</h2>
+<p>
+    O Mandor são dois aplicativos, cada um com as próprias releases: <strong>Request</strong> e
+    <strong>Realtime</strong>. Instale um ou os dois. Cada release traz um instalador por sistema e
+    processador, com o nome <code>Mandor-&lt;App&gt;-&lt;version&gt;-&lt;system&gt;</code>. Baixe a
+    mais recente nos <a href="{{site}}#download">downloads</a>; todas as releases estão no
+    <a href="https://github.com/usemandor/mandor/releases">GitHub</a>.
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Sistema</th>
+                <th>O nome termina em</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Windows (x64, Arm64)</td>
+                <td><code>-win-x64.exe</code>, <code>-win-arm64.exe</code></td>
+            </tr>
+            <tr>
+                <td>macOS (Apple silicon, Intel)</td>
+                <td><code>-mac-arm64.dmg</code>, <code>-mac-x64.dmg</code></td>
+            </tr>
+            <tr>
+                <td>Linux x64</td>
+                <td><code>-linux-x86_64.AppImage</code>, <code>-linux-amd64.deb</code></td>
+            </tr>
+            <tr>
+                <td>Linux Arm64</td>
+                <td><code>-linux-arm64.AppImage</code>, <code>-linux-arm64.deb</code></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="verify">Confira o download</h2>
+<p>
+    Baixe o <code>SHA256SUMS</code> da mesma release, na mesma pasta. No macOS e no Linux, este
+    comando mostra <code>OK</code> ao lado do arquivo que você tem:
+</p>
+<pre><code class="language-bash">shasum -a 256 -c SHA256SUMS --ignore-missing    # macOS
+sha256sum -c SHA256SUMS --ignore-missing        # Linux</code></pre>
+<p>No Windows, compare o resultado com a linha do seu arquivo (maiúsculas não importam):</p>
+<pre><code class="language-bash">(Get-FileHash .\Mandor-Request-&lt;version&gt;-win-x64.exe -Algorithm SHA256).Hash</code></pre>
+<p>
+    Cada arquivo também traz uma atestação de procedência assinada pelo GitHub. Com o
+    <a href="https://cli.github.com">GitHub CLI</a>, este comando só dá certo com um arquivo gerado
+    pelo workflow de release do Mandor:
+</p>
+<pre><code class="language-bash">gh attestation verify Mandor-Request-&lt;version&gt;-win-x64.exe --repo usemandor/mandor</code></pre>
+
+<h2 id="open">Abra pela primeira vez</h2>
+<ul>
+    <li>
+        <strong>Windows</strong>: o SmartScreen mostra <q>O Windows protegeu o computador</q>.
+        Escolha <strong>Mais informações</strong> e depois <strong>Executar assim mesmo</strong>.
+        Com o Controle Inteligente de Aplicativos ativado, o Windows não executa o aplicativo de
+        jeito nenhum.
+    </li>
+    <li>
+        <strong>macOS</strong>: arraste o aplicativo para Aplicativos e abra. O macOS recusa uma
+        vez; escolha <q>Abrir Mesmo Assim</q> em Ajustes do Sistema → Privacidade e Segurança.
+    </li>
+    <li>
+        <strong>Linux</strong>: dê <code>chmod +x</code> no AppImage e execute (ele precisa do FUSE
+        2: <code>libfuse2</code> ou <code>libfuse2t64</code>), ou rode
+        <code>sudo apt install ./Mandor-Request-&lt;version&gt;-linux-amd64.deb</code>.
+    </li>
+</ul>
+<p>
+    Os aplicativos ainda não têm um certificado pago de assinatura de código. É pelo checksum e pela
+    atestação que você sabe de onde eles vêm.
+</p>
+
+<h2 id="updates">Atualizações</h2>
+<p>
+    Nas configurações de cada aplicativo, <strong>Atualizações</strong> tem três modos:
+    <strong>Automático</strong> (o padrão) procura quando o aplicativo abre e a cada seis horas, e
+    baixa o que encontra; <strong>Notificar</strong> espera você baixar; <strong>Manual</strong>
+    procura só quando você pede. O Mandor nunca reinicia sozinho.
+</p>
+<p>
+    O Windows e o AppImage se atualizam sozinhos. No macOS e no pacote Debian, o aplicativo avisa
+    que há uma versão nova e abre a página para baixar.
+</p>
+<aside class="note">
+    <strong>Nota</strong>
+    <p>
+        O Mandor está em beta e ainda não tem versão estável. Se uma instalação não encontrar nada
+        novo, mude o <strong>Canal</strong> para <strong>Beta</strong>.
+    </p>
+</aside>
+<p>
+    Procurar atualizações é um único request ao GitHub. Ele leva o seu endereço IP e a versão do
+    aplicativo, e nada do seu trabalho.
+</p>
+
+<h2 id="next">Próximo passo</h2>
+<p>
+    <a href="{{docs}}start/request.html">Envie o seu primeiro request</a> ou
+    <a href="{{docs}}start/realtime.html">abra a sua primeira conexão</a>.
+</p>

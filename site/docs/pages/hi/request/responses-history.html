@@ -1,0 +1,91 @@
+<!--
+title: Responses और इतिहास · Mandor Docs
+description: response का status, समय, headers और body पढ़ें, और पहले भेजी किसी भी request पर लौटकर उसे फिर खोलें या दूसरी से तुलना करें।
+-->
+<h1>Responses और इतिहास</h1>
+<p class="lead">
+    दायाँ आधा हिस्सा दिखाता है कि सर्वर ने क्या जवाब दिया। हर भेजी गई request आपकी मशीन पर भी रखी जाती है,
+    ठीक वैसी जैसी गई थी।
+</p>
+
+<h2 id="read">response पढ़ें</h2>
+<p>
+    ऊपर: status, समय और आकार। समय पर पॉइंटर रखें तो DNS, कनेक्शन, TLS, पहला byte और डाउनलोड दिखते हैं; आकार
+    पर रखें तो headers और body का वज़न; ग्लोब पर रखें तो HTTP वर्शन, पते और सर्टिफ़िकेट।
+</p>
+<ul>
+    <li>
+        <strong>Body</strong>: फ़ॉर्मैट की हुई (JSON, XML, HTML, JavaScript, Markdown), raw, hex या
+        Base64। पेज और इमेज का प्रीव्यू भी होता है।
+    </li>
+    <li><strong>Header</strong> और <strong>Cookie</strong>: क्या-क्या आया।</li>
+    <li><strong>टेस्ट</strong>: आपकी <a href="{{docs}}apps/scripts.html">scripts</a> ने क्या जाँचा।</li>
+</ul>
+<p>
+    भेजने से पहले पैनल खाली होता है; अगर request के उदाहरण हैं, तो आप उन्हें वहाँ पढ़ सकते हैं। जो आया उसे रखने के लिए
+    उसे <a href="{{docs}}request/schema-examples.html#examples">उदाहरण के रूप में</a> सेव करें, या
+    <strong>और कार्रवाइयाँ</strong> से फ़ाइल में।
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-response-hi-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-response-hi-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="एक response, उसके status, समय और आकार के साथ, और सजाई हुई JSON body।"
+        />
+    </picture>
+    <figcaption>status, समय और आकार, और नीचे body।</figcaption>
+</figure>
+
+<h2 id="history">इतिहास</h2>
+<p>
+    <strong>इतिहास में देखें</strong>, या कमांड पैलेट (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>) में
+    <strong>इतिहास खोलें</strong>, हर वर्कस्पेस का एक टैब खोलता है। भेजी गई requests दिन के हिसाब से समूह में
+    होती हैं: method, path, status और समय।
+</p>
+<ul>
+    <li>
+        <strong>फ़िल्टर</strong> method, URL, status और request के नाम से मिलान करता है। उसके बगल का मेनू
+        सब, सिर्फ़ एरर, या किसी एक request की भेजी गई प्रतियाँ दिखाता है।
+    </li>
+    <li>किसी एक को चुनने पर उसकी request और response दिखते हैं: headers, body और cookie।</li>
+    <li>
+        <strong>request के रूप में खोलें</strong> उसे नई request के रूप में वापस लाता है, सीक्रेट फिर से वेरिएबल
+        बनकर।
+    </li>
+    <li>दो चुनें और <strong>तुलना करें</strong> से status, headers और body अगल-बगल देखें।</li>
+</ul>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-compare-hi-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-compare-hi-light.png"
+            width="1280"
+            height="900"
+            loading="lazy"
+            alt="एक ही request की दो भेजी गई प्रतियों का तुलना टैब: सार, headers और दोनों body अगल-बगल।"
+        />
+    </picture>
+    <figcaption>एक ही request दो बार भेजी गई, अगल-बगल।</figcaption>
+</figure>
+
+<h2 id="kept">क्या रखा जाता है, और कहाँ</h2>
+<p>
+    इतिहास आपकी मशीन में रहता है और कभी सिंक नहीं होता। सीक्रेट वेरिएबल की वैल्यू उसके नाम के रूप में रखी जाती है, जैसे
+    <code>{{token}}</code>; हाथ से टाइप किया token जैसा है वैसा रखा जाता है। डिफ़ॉल्ट रूप से 500 भेजी गई
+    requests 30 दिन तक रहती हैं, body के लिए 1 GB तक जगह के साथ; इन्हें
+    <a href="{{docs}}apps/settings.html#limits">सेटिंग</a> में बदलें। सीमा घटाना, भेजी गई requests मिटाना
+    या इतिहास साफ़ करना अनडू नहीं किया जा सकता।
+</p>
+
+<h2 id="next">अगला कदम</h2>
+<p><a href="{{docs}}request/graphql.html">GraphQL</a>, schema के साथ।</p>

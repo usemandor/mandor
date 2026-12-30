@@ -1,0 +1,99 @@
+<!--
+title: एजेंट के साथ API बनाएं · Mandor Docs
+description: खाली वर्कस्पेस से जाँचे हुए, एक्सपोर्ट किए OpenAPI तक अपने एजेंट के साथ: आप क्या कहते हैं, वह क्या बुलाता है और उसके काम करते समय Mandor में क्या दिखता है।
+-->
+<h1>एजेंट के साथ API बनाएं</h1>
+<p class="lead">
+    खाली वर्कस्पेस से जाँची हुई OpenAPI फ़ाइल तक। सर्वर को <code>--permission test</code> के साथ जोड़ें, Mandor
+    खुला रखें और देखें।
+</p>
+
+<h2 id="ask">आप क्या कहते हैं</h2>
+<blockquote>
+    <p>
+        Shop नाम के एक नए Request वर्कस्पेस में ऑर्डर API डिज़ाइन करो: ऑर्डर बनाना और पढ़ना। हर status को उसके
+        schema वाला उदाहरण दो, हर request को मेरे लोकल सर्वर पर जाँचो और OpenAPI को प्रोजेक्ट में एक्सपोर्ट
+        करो।
+    </p>
+</blockquote>
+
+<h2 id="work">वह क्या करता है, और आप क्या देखते हैं</h2>
+<p>
+    <strong>1. वर्कस्पेस और एनवायरनमेंट।</strong> सीक्रेट सिर्फ़ नाम से जाता है; उसकी वैल्यू आप ऐप में टाइप करते हैं।
+</p>
+<figure class="example">
+    <figcaption><code>create_environment</code></figcaption>
+    <pre><code class="language-json">{
+    "workspace": "Shop",
+    "name": "Local",
+    "variables": [
+        { "name": "baseUrl", "value": "http://127.0.0.1:4010" },
+        { "name": "token", "secret": true }
+    ]
+}</code></pre>
+</figure>
+
+<p><strong>2. Requests।</strong> वे बनते ही वर्कस्पेस के पेड़ में दिखने लगती हैं।</p>
+<figure class="example">
+    <figcaption><code>create_request</code></figcaption>
+    <pre><code class="language-json">{
+    "parent": "k3f9a2xq7m1p/a41b8cd0e2f6",
+    "name": "Create order",
+    "url": "{{baseUrl}}/orders"
+}</code></pre>
+</figure>
+
+<p>
+    <strong>3. कॉन्ट्रैक्ट।</strong> हर status को उसके schema वाला एक उदाहरण मिलता है। दोहराने वाले ढाँचे
+    <a href="{{docs}}apps/components.html">मॉडल</a> बन जाते हैं, और दोहराने वाले एरर साझा responses।
+</p>
+<figure class="example">
+    <figcaption><code>save_example</code></figcaption>
+    <pre><code class="language-json">{
+    "id": "k3f9a2xq7m1p/a41b8cd0e2f6/q9w2e4r6t8y0",
+    "expectedHash": "b227cc708efe5f25",
+    "name": "Created",
+    "status": "201",
+    "body": "{\"id\":\"o-1\",\"status\":\"open\"}",
+    "schema": "{\"type\":\"object\",\"required\":[\"id\",\"status\"]}"
+}</code></pre>
+</figure>
+
+<p>
+    <strong>4. टेस्ट।</strong> वह टेस्ट वाली scripts लिखता है, <code>send_request</code> या
+    <code>run_collection</code> से भेजता है, और जो फ़ेल हो उसे ठीक करता है। वही scripts ऐप में खुद चलाने के लिए
+    <strong>इस वर्कस्पेस पर भरोसा करें</strong>।
+</p>
+<p><strong>5. सौंपना।</strong> वह फ़ाइल आपके प्रोजेक्ट में लिखता है, और बताता है कि क्या उसमें नहीं आ सका।</p>
+<figure class="example">
+    <figcaption><code>export_document</code></figcaption>
+    <pre><code class="language-json">{
+    "workspace": "Shop",
+    "format": "openapi",
+    "path": "/projects/shop/openapi.yaml"
+}</code></pre>
+</figure>
+
+<h2 id="know">जानने लायक बातें</h2>
+<ul>
+    <li>जिन फ़ील्ड में JSON होता है, जैसे body या schema, वे सिर्फ़ उसका टेक्स्ट ही नहीं, खुद JSON भी लेते हैं।</li>
+    <li>
+        हर बदलाव के साथ पढ़ी गई चीज़ का hash जाता है। अगर आपने इस बीच उसे एडिट किया, तो call ठुकरा दी जाती
+        है और एजेंट दोबारा पढ़ता है।
+    </li>
+    <li>
+        पहले से इस्तेमाल हो रहे नाम से कुछ सेव करने पर जवाब में <code>sameNameAs</code> आता है, ताकि वह डुप्लिकेट
+        बनाने के बजाय अपडेट कर सके।
+    </li>
+    <li>
+        साझा response इस्तेमाल करने वाली request उसे <code>{name, shared, status}</code> के रूप में पढ़ती है।
+    </li>
+    <li>
+        एक साथ कई call: <code>mandor tool --batch</code> हर call पर एक पंक्ति का जवाब देता है। अगर बीच में
+        कट जाए, तो बिना जवाब वाली पहली पंक्ति से फिर चलाएं।
+    </li>
+    <li>उसने जो कुछ किया वह <strong>बदलाव देखें</strong> में है, जहाँ आप उसे रिवर्ट कर सकते हैं।</li>
+</ul>
+
+<h2 id="next">अगला कदम</h2>
+<p><a href="{{docs}}mcp/permissions.html">तय करें कि आपका एजेंट क्या कर सकता है</a>।</p>

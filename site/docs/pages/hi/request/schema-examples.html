@@ -1,0 +1,90 @@
+<!--
+title: Schema और उदाहरण · Mandor Docs
+description: JSON Schema बताता है कि body कैसी होनी चाहिए; हर status का उदाहरण वह response रखता है जिसकी आपको उम्मीद है। दोनों मिलकर कॉन्ट्रैक्ट हैं।
+-->
+<h1>Schema और उदाहरण</h1>
+<p class="lead">
+    schema बताता है कि body कैसी होनी चाहिए। उदाहरण किसी एक status के लिए वह response रखता है जिसकी आपको
+    उम्मीद है। दोनों मिलकर request का कॉन्ट्रैक्ट हैं।
+</p>
+
+<h2 id="body-schema">भेजी जाने वाली body का schema</h2>
+<p>
+    JSON body के बगल वाले <strong>Schema</strong> टैब में JSON Schema रहता है। टाइप करते-करते body जाँची जाती
+    है और टूटे हुए नियम उसके नीचे दिखते हैं; भेजने से कोई चीज़ नहीं रोकती।
+</p>
+<ul>
+    <li><strong>body से बनाएं</strong> आपके पास मौजूद चीज़ से schema लिखता है।</li>
+    <li><strong>schema से बनाएं</strong> उससे body लिखता है।</li>
+    <li>
+        <strong>Schema विकल्प</strong>: अघोषित properties को खारिज करना, और हर property को ज़रूरी
+        बनाना।
+    </li>
+    <li>
+        <code>{"$ref": "Order"}</code>
+        <a href="{{docs}}apps/components.html">वर्कस्पेस का एक मॉडल</a> बुलाता है, और उसकी सामग्री एडिटर के
+        अंदर दिखती है।
+    </li>
+</ul>
+
+<h2 id="examples">हर status का एक उदाहरण</h2>
+<ol>
+    <li>request भेजें।</li>
+    <li>
+        <strong>और कार्रवाइयाँ</strong> में <strong>response को उदाहरण के रूप में सेव करें</strong> चुनें। वह
+        request के नीचे अपने status के नाम से दिखता है, जैसे <code>200 OK</code>, और अपने टैब में खुलता है।
+        <strong>नया उदाहरण</strong> एक खाली उदाहरण शुरू करता है, उन एरर के लिए जिन्हें आप खुद पैदा नहीं कर
+        सकते।
+    </li>
+    <li>
+        उसका <strong>Schema</strong> टैब खोलें और body से एक बनाएं: वे types और fields जो आने ही चाहिए।
+    </li>
+</ol>
+<p>उदाहरण भेजने के लिए अपने params, headers और body रखता है। method और URL request के होते हैं।</p>
+
+<h2 id="compare">आए हुए response की तुलना करें</h2>
+<p>उदाहरण के टैब में <strong>भेजें</strong> असली response को अपेक्षित response से मिलाता है:</p>
+<ul>
+    <li>अलग status,</li>
+    <li>कोई गायब या अतिरिक्त key, या किसी दूसरे प्रकार की वैल्यू,</li>
+    <li>आपका बताया कोई header या cookie जो नहीं आया,</li>
+    <li>schema के वे नियम जो body तोड़ती है।</li>
+</ul>
+<p>
+    जो वैल्यू बदली पर उसका प्रकार वही रहा (दूसरा total, दूसरी तारीख), वह दिखाई जाती है पर गिनी नहीं जाती।
+    अगर नया response ही सही है, तो <strong>मिला हुआ स्वीकार करें</strong> चुनें और सेव करें।
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-example-hi-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-example-hi-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="भेजने के बाद एक request का उदाहरण 200 OK: अपेक्षित body के बगल में मिली हुई body, अंतर निशान के साथ।"
+        />
+    </picture>
+    <figcaption>अपेक्षित response बनाम आया हुआ response।</figcaption>
+</figure>
+
+<h2 id="shared">कई requests में एक ही response</h2>
+<p>
+    जो <code>401</code> चालीस requests लौटाती हैं, वह एक बार लिखा जाता है: किसी उदाहरण के मेनू में
+    <strong>शेयर करें</strong> उसे <strong>कंपोनेंट</strong> में ले जाता है, और हर request उसकी ओर इशारा करती
+    है। उसे एडिट करना सबको एडिट करता है। देखें <a href="{{docs}}apps/components.html">कंपोनेंट</a>।
+</p>
+
+<h2 id="pays">यह किस काम आता है</h2>
+<p>
+    <a href="{{docs}}cli/run.html">कमांड लाइन</a> हर response को उसके status के उदाहरण से परखती है, और
+    अलग होने पर <code>--strict</code> रन को फ़ेल करता है, इसलिए कॉन्ट्रैक्ट CI में भी टिका रहता है। यही schema
+    और उदाहरण एक्सपोर्ट हुए दस्तावेज़ और <a href="{{docs}}apps/import-export.html">OpenAPI फ़ाइल</a> को भरते
+    हैं।
+</p>
+
+<h2 id="next">अगला कदम</h2>
+<p><a href="{{docs}}request/responses-history.html">responses पढ़ें और पहले भेजी requests पर लौटें</a>।</p>

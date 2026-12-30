@@ -1,0 +1,159 @@
+<!--
+title: Solução de problemas e limites · Mandor Docs
+description: O que verificar quando um request falha, uma variável sai como está escrita, um script não roda ou a CLI não encontra nada, e os limites fixos.
+-->
+<h1>Solução de problemas</h1>
+<p class="lead">As mensagens que você pode ver, o que fazer com cada uma e onde o Mandor para.</p>
+
+<h2 id="connect">O request não chega ao destino</h2>
+<ul>
+    <li>
+        <q>Não foi possível alcançar o servidor. Verifique o endereço e sua rede.</q> Olhe a URL com
+        as variáveis preenchidas. Atrás de um proxy corporativo, configure-o nas
+        <a href="{{docs}}request/network.html#proxy">configurações de rede</a>.
+    </li>
+    <li>
+        <q>Não foi possível verificar a conexão segura. Verifique o certificado.</q> Adicione a
+        autoridade da sua empresa, ou autoassinada, nos
+        <a href="{{docs}}request/network.html#tls">certificados</a>, ou desative
+        <strong>Verificar o certificado TLS</strong> (no Realtime:
+        <strong>Verificar o certificado do servidor</strong>) para um servidor de teste.
+    </li>
+    <li>
+        <q>O tempo limite do request expirou antes de o response completo chegar.</q> Aumente o
+        <strong>Tempo limite</strong>, ou o <strong>Tempo limite do handshake</strong> no Realtime.
+        Se a mensagem disser que o servidor pode ter aplicado a alteração, verifique antes de enviar
+        de novo.
+    </li>
+    <li>
+        <q>O response é maior que o limite que este request permite.</q> Aumente
+        <strong>Maior response</strong> ou use 0.
+    </li>
+    <li>
+        <q>O servidor redirecionou o request para um destino que o Mandor não vai seguir.</q> Veja
+        <a href="{{docs}}request/network.html#redirects">redirecionamentos</a>.
+    </li>
+    <li>
+        WebSocket e GraphQL aceitam endereços <code>ws</code> ou <code>wss</code>; o Socket.IO
+        aceita <code>http</code> ou <code>https</code>.
+    </li>
+</ul>
+
+<h2 id="variable">Um {{name}} sai como está escrito</h2>
+<ul>
+    <li>Confira o ambiente escolhido no topo da janela e se a variável está ativada.</li>
+    <li>
+        Um segredo sem valor nesta máquina fica como está escrito: os valores não são sincronizados,
+        então cada pessoa digita o seu.
+    </li>
+    <li>Veja <a href="{{docs}}apps/environments.html#precedence">qual valor vence</a>.</li>
+</ul>
+
+<h2 id="script">Um script ou um arquivo não funciona</h2>
+<ul>
+    <li>
+        Um script importado ou alterado espera que você escolha <strong>Aprovar</strong>, e
+        <strong>Executar scripts</strong> precisa estar ligado. Veja
+        <a href="{{docs}}apps/scripts.html#approval">aprovação</a>.
+    </li>
+    <li>
+        <q>Um script falhou, então nada foi enviado. O console mostra qual e por quê.</q> Abra o
+        console.
+    </li>
+    <li>
+        <q>Um arquivo deste request está faltando ou não pode ser lido. Escolha-o no campo dele.</q>
+        Os arquivos não são sincronizados: escolha-o em cada máquina.
+    </li>
+    <li>
+        <q
+            >Não foi possível ler um arquivo de certificado das configurações de rede. Escolha-o de
+            novo.</q
+        >
+    </li>
+</ul>
+
+<h2 id="cli">A linha de comando não encontra nada</h2>
+<ul>
+    <li>
+        <code
+            >Mandor has no origin on this machine yet. Open Mandor once, or pass --repo
+            &lt;dir&gt;.</code
+        >
+        Em uma máquina sem os aplicativos, como um job de CI, aponte <code>--repo</code> para a sua
+        pasta; <code>mandor init</code> cria uma.
+    </li>
+    <li>
+        <code>No workspace is named ...</code> ou <code>Nothing matches "..."</code>:
+        <code>mandor ls</code> mostra todos os nomes e ids.
+    </li>
+</ul>
+
+<h2 id="report">Relatar um problema</h2>
+<p>
+    <strong>Copiar diagnóstico</strong>, na seção Sobre das configurações, copia a versão, o sistema
+    e as últimas linhas do log, sem valores secretos. Nada é enviado: leia o texto e depois cole-o
+    em <strong>Relatar um problema</strong>.
+</p>
+
+<h2 id="limits">Limites fixos</h2>
+<p>
+    Os que você pode aumentar estão em
+    <a href="{{docs}}apps/settings.html#limits">Configurações</a>. Estes protegem a sua máquina; o
+    trabalho normal não chega até eles.
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Limite</th>
+                <th>Valor</th>
+                <th>Acima dele</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Um arquivo de workspace lido do disco</td>
+                <td>64 MB</td>
+                <td>Ele não é lido.</td>
+            </tr>
+            <tr>
+                <td>Headers do response</td>
+                <td>256 KB</td>
+                <td>O request falha.</td>
+            </tr>
+            <tr>
+                <td>Abrir uma conexão com o servidor</td>
+                <td>10 s, ou um tempo limite menor</td>
+                <td>O request falha.</td>
+            </tr>
+            <tr>
+                <td>Variáveis que apontam para variáveis</td>
+                <td>10 níveis</td>
+                <td>O <code>{{name}}</code> fica como texto.</td>
+            </tr>
+            <tr>
+                <td>Expansão de variáveis em um request</td>
+                <td>100.000 buscas, 16 MB</td>
+                <td>O resto fica como <code>{{name}}</code>.</td>
+            </tr>
+            <tr>
+                <td>Aninhamento de JSON para formatar</td>
+                <td>100 níveis</td>
+                <td>O texto fica como está.</td>
+            </tr>
+            <tr>
+                <td>Resposta do token OAuth 2.0</td>
+                <td>1 MB</td>
+                <td>O token não é aceito.</td>
+            </tr>
+            <tr>
+                <td>Responses que uma importação de HAR mantém</td>
+                <td>5 por request</td>
+                <td>Os demais são informados como descartados.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">Próximo passo</h2>
+<p><a href="{{docs}}start/concepts.html">Como o Mandor funciona</a>.</p>

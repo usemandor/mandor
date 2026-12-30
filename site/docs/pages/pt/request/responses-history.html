@@ -1,0 +1,98 @@
+<!--
+title: Responses e histórico · Mandor Docs
+description: Leia status, tempos, headers e body de um response e volte a qualquer envio anterior para reabri-lo ou compará-lo com outro.
+-->
+<h1>Responses e histórico</h1>
+<p class="lead">
+    A metade direita mostra o que o servidor respondeu. Cada envio também é guardado na sua máquina,
+    exatamente como saiu.
+</p>
+
+<h2 id="read">Ler um response</h2>
+<p>
+    Em cima: status, tempo e tamanho. Pare o ponteiro sobre o tempo para ver DNS, conexão, TLS,
+    primeiro byte e download; sobre o tamanho, quanto pesam os headers e o body; sobre o globo, a
+    versão HTTP, os endereços e o certificado.
+</p>
+<ul>
+    <li>
+        <strong>Body</strong>: formatado (JSON, XML, HTML, JavaScript, Markdown), bruto, hex ou
+        Base64. Páginas e imagens têm prévia.
+    </li>
+    <li><strong>Headers</strong> e <strong>Cookies</strong>: o que chegou.</li>
+    <li>
+        <strong>Testes</strong>: o que os seus <a href="{{docs}}apps/scripts.html">scripts</a>
+        verificaram.
+    </li>
+</ul>
+<p>
+    Antes de você enviar, o painel fica vazio; se o request tiver exemplos, você pode lê-los ali.
+    Para guardar o que chegou, salve
+    <a href="{{docs}}request/schema-examples.html#examples">como exemplo</a> ou em um arquivo por
+    <strong>Mais ações</strong>.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-response-pt-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-response-pt-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Um response com status, tempo e tamanho, e o body JSON formatado."
+        />
+    </picture>
+    <figcaption>Status, tempo e tamanho, com o body abaixo.</figcaption>
+</figure>
+
+<h2 id="history">Histórico</h2>
+<p>
+    <strong>Ver no histórico</strong>, ou <strong>Abrir histórico</strong> na paleta de comandos
+    (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>), abre uma aba por workspace. Os envios são
+    agrupados por dia: método, path, status e hora.
+</p>
+<ul>
+    <li>
+        <strong>Filtrar</strong> busca por método, URL, status e nome do request. O menu ao lado
+        mostra tudo, só os erros ou os envios de um request.
+    </li>
+    <li>Ao escolher um envio, aparecem o request e o response dele: headers, body e cookies.</li>
+    <li>
+        <strong>Abrir como request</strong> o traz de volta como um request novo, com os segredos
+        como variáveis outra vez.
+    </li>
+    <li>
+        Escolha dois e use <strong>Comparar</strong> para ver status, headers e bodies lado a lado.
+    </li>
+</ul>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-compare-pt-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-compare-pt-light.png"
+            width="1280"
+            height="900"
+            loading="lazy"
+            alt="A aba Comparação de dois envios do mesmo request, com o resumo, os headers e os dois bodies lado a lado."
+        />
+    </picture>
+    <figcaption>Dois envios do mesmo request, lado a lado.</figcaption>
+</figure>
+
+<h2 id="kept">O que é guardado, e onde</h2>
+<p>
+    O histórico fica na sua máquina e nunca é sincronizado. O valor de uma variável secreta é
+    guardado como o nome dela, por exemplo <code>{{token}}</code>; um token digitado à mão é
+    guardado como está. Por padrão são mantidos 500 envios por 30 dias, com até 1 GB de bodies;
+    altere nas <a href="{{docs}}apps/settings.html#limits">configurações</a>. Diminuir um limite,
+    excluir envios ou limpar o histórico não pode ser desfeito.
+</p>
+
+<h2 id="next">Próximo passo</h2>
+<p><a href="{{docs}}request/graphql.html">GraphQL</a>, com o schema à mão.</p>

@@ -1,0 +1,69 @@
+<!--
+title: Mandor no terminal · Mandor Docs
+description: Instale o comando mandor, indique o que você quer pelos nomes que o aplicativo mostra e execute, envie, importe, exporte e valide pelo terminal.
+-->
+<h1>Mandor no terminal</h1>
+<p class="lead">
+    O <code>mandor</code> faz, em um terminal ou em um job de CI, o que você faz nos aplicativos,
+    sobre os mesmos arquivos. Não precisa de conta, servidor nem aplicativo.
+</p>
+
+<h2 id="install">Instalar</h2>
+<pre><code class="language-bash">npm install -g @usemandor/cli   # Node.js 22.19 ou posterior
+mandor --version
+npx @usemandor/cli ls           # ou sem instalar</code></pre>
+
+<h2 id="addressing">Indique as coisas como o aplicativo faz</h2>
+<p>
+    Um caminho é o workspace, as coleções, as pastas e o request, unidos com <code>/</code>:
+    <code>"Payments/Orders/Create order"</code>. Um nome com barra própria, como
+    <code>GET /orders/{id}</code>, funciona como está escrito. <code>mandor ls</code> mostra todos
+    os nomes e ids, e <code>--id</code> recebe um id.
+</p>
+<p>
+    Ele lê as origens que o Mandor mostra na sua máquina. Sem o aplicativo, como na CI, aponte para
+    uma pasta com <code>--repo</code>.
+</p>
+
+<h2 id="commands">O que cada comando faz</h2>
+<pre><code class="language-bash">mandor init shop --app request          # um repositório novo, sem o aplicativo
+mandor ls                               # workspaces, coleções e ids
+mandor run "Payments/Orders"            # envia e testa uma coleção
+mandor send https://api.example.com/health   # um request, sem salvar nada
+mandor curl "Payments/Orders/Create order"   # um request salvo, como curl
+mandor import openapi.yaml --workspace Payments
+mandor export "Payments/Orders" --format openapi --out openapi.yaml
+mandor validate .                       # verifica todos os arquivos de um repositório
+mandor schema --out workspace.schema.json    # JSON Schema do arquivo
+mandor mcp                              # atende um agente de IA
+mandor tool list_items '{"workspace":"Payments"}'</code></pre>
+<ul>
+    <li>
+        <strong>send</strong> recebe uma URL ou um comando curl inteiro; <code>--save</code> o
+        guarda em uma coleção e <code>--workspace</code> dá variáveis a ele.
+    </li>
+    <li>
+        <strong>curl</strong> mostra o que um envio mandaria, mantendo os segredos como
+        <code>{{name}}</code>.
+    </li>
+    <li>
+        <strong>import</strong> atualiza o que ele escreveu antes e mantém o que você editou;
+        <code>--dry-run</code> só informa.
+    </li>
+    <li>
+        <strong>validate</strong> verifica um arquivo ou uma pasta: arquivos ilegíveis,
+        <code>$ref</code> para modelos inexistentes, exemplos e bodies que quebram o schema.
+    </li>
+    <li>
+        <strong>export --check</strong> falha quando o contrato publicado não corresponde mais ao
+        workspace.
+    </li>
+</ul>
+<p>
+    Todas as flags estão na <a href="{{docs}}reference/cli.html">referência de comandos</a>, o mesmo
+    texto de <code>mandor &lt;command&gt; --help</code>. Um comando digitado errado diz o motivo e
+    sai com 2.
+</p>
+
+<h2 id="next">Próximo passo</h2>
+<p><a href="{{docs}}cli/run.html">Executar e testar uma coleção</a>.</p>

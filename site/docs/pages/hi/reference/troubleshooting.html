@@ -1,0 +1,147 @@
+<!--
+title: समस्या निवारण और सीमाएँ · Mandor Docs
+description: request फ़ेल हो, वेरिएबल जैसा लिखा है वैसा ही जाए, script न चले या CLI को कुछ न मिले तो क्या जाँचें, और तय सीमाएँ क्या हैं।
+-->
+<h1>समस्या निवारण</h1>
+<p class="lead">आपको दिख सकने वाले संदेश, हर एक में क्या करें और Mandor कहाँ तक जाता है।</p>
+
+<h2 id="connect">request पहुँच नहीं रही</h2>
+<ul>
+    <li>
+        <q>सर्वर तक नहीं पहुँचा जा सका। पता और अपना नेटवर्क जाँचें।</q> वेरिएबल की वैल्यू भरा हुआ URL देखें। कंपनी के
+        proxy के पीछे हों, तो उसे <a href="{{docs}}request/network.html#proxy">नेटवर्क सेटिंग</a> में सेट करें।
+    </li>
+    <li>
+        <q>सुरक्षित कनेक्शन की पुष्टि नहीं हो सकी। सर्टिफ़िकेट जाँचें।</q> अपनी कंपनी की या self-signed authority
+        <a href="{{docs}}request/network.html#tls">सर्टिफ़िकेट</a> में जोड़ें, या टेस्ट सर्वर के लिए
+        <strong>TLS सर्टिफ़िकेट की पुष्टि करें</strong> बंद करें (Realtime:
+        <strong>सर्वर सर्टिफ़िकेट की पुष्टि करें</strong>)।
+    </li>
+    <li>
+        <q>पूरा जवाब आने से पहले request का समय खत्म हो गया।</q> <strong>टाइमआउट</strong> बढ़ाएं, या
+        Realtime में <strong>Handshake टाइमआउट</strong>। अगर संदेश कहता है कि हो सकता है सर्वर ने बदलाव लागू
+        कर दिया हो, तो दोबारा भेजने से पहले जाँच लें।
+    </li>
+    <li>
+        <q>response इस request की तय सीमा से बड़ा है।</q> <strong>सबसे बड़ा response</strong> बढ़ाएं, या उसे
+        0 करें।
+    </li>
+    <li>
+        <q>सर्वर ने request को ऐसी जगह रीडायरेक्ट किया जहाँ Mandor नहीं जाएगा।</q> देखें
+        <a href="{{docs}}request/network.html#redirects">रीडायरेक्ट</a>।
+    </li>
+    <li>
+        WebSocket और GraphQL <code>ws</code> या <code>wss</code> पते लेते हैं; Socket.IO
+        <code>http</code> या <code>https</code>।
+    </li>
+</ul>
+
+<h2 id="variable">{{name}} जैसा लिखा है वैसा ही जाता है</h2>
+<ul>
+    <li>विंडो के ऊपर चुना गया एनवायरनमेंट जाँचें, और यह भी कि वेरिएबल चालू है।</li>
+    <li>
+        जिस सीक्रेट की इस मशीन पर कोई वैल्यू नहीं है, वह जैसा लिखा है वैसा ही रहता है: वैल्यू सिंक नहीं होतीं, इसलिए
+        हर व्यक्ति अपनी वैल्यू खुद टाइप करता है।
+    </li>
+    <li>देखें <a href="{{docs}}apps/environments.html#precedence">कौन सी वैल्यू लागू होती है</a>।</li>
+</ul>
+
+<h2 id="script">script या फ़ाइल काम नहीं कर रही</h2>
+<ul>
+    <li>
+        इंपोर्ट हुई या बदली हुई script <strong>मंज़ूरी दें</strong> का इंतज़ार करती है, और
+        <strong>script चलाएं</strong> चालू होना चाहिए। देखें
+        <a href="{{docs}}apps/scripts.html#approval">मंज़ूरी</a>।
+    </li>
+    <li><q>एक script फ़ेल हुई, इसलिए कुछ नहीं भेजा गया। कंसोल बताता है कि कौन सी और क्यों।</q> कंसोल खोलें।</li>
+    <li>
+        <q>इस request की एक फ़ाइल गायब है या पढ़ी नहीं जा सकती। उसके फ़ील्ड में उसे चुनें।</q> फ़ाइलें सिंक नहीं होतीं:
+        हर मशीन पर उसे चुनें।
+    </li>
+    <li><q>नेटवर्क सेटिंग की एक सर्टिफ़िकेट फ़ाइल पढ़ी नहीं जा सकी। उसे फिर चुनें।</q></li>
+</ul>
+
+<h2 id="cli">कमांड लाइन को कुछ नहीं मिलता</h2>
+<ul>
+    <li>
+        <code
+            >Mandor has no origin on this machine yet. Open Mandor once, or pass --repo
+            &lt;dir&gt;.</code
+        >
+        बिना ऐप वाली मशीन पर, जैसे CI job में, <code>--repo</code> को अपने फ़ोल्डर पर लगाएं;
+        <code>mandor init</code> एक नया शुरू करता है।
+    </li>
+    <li>
+        <code>No workspace is named ...</code> या <code>Nothing matches "..."</code>:
+        <code>mandor ls</code> हर नाम और id दिखाता है।
+    </li>
+</ul>
+
+<h2 id="report">समस्या बताएं</h2>
+<p>
+    सेटिंग के परिचय सेक्शन में <strong>डायग्नोस्टिक्स कॉपी करें</strong> वर्शन, सिस्टम और लॉग की आखिरी पंक्तियाँ कॉपी
+    करता है, सीक्रेट वैल्यू के बिना। कुछ भी अपने आप नहीं भेजा जाता: उसे पढ़ें, फिर <strong>समस्या बताएं</strong> में
+    पेस्ट करें।
+</p>
+
+<h2 id="limits">तय सीमाएँ</h2>
+<p>
+    जिन्हें आप बढ़ा सकते हैं वे <a href="{{docs}}apps/settings.html#limits">सेटिंग</a> में हैं। ये सीमाएँ आपकी मशीन
+    को बचाती हैं; सामान्य काम इन तक नहीं पहुँचता।
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>सीमा</th>
+                <th>वैल्यू</th>
+                <th>इसके पार</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>डिस्क से पढ़ी जाने वाली वर्कस्पेस फ़ाइल</td>
+                <td>64 MB</td>
+                <td>वह पढ़ी नहीं जाती।</td>
+            </tr>
+            <tr>
+                <td>response headers</td>
+                <td>256 KB</td>
+                <td>request फ़ेल होती है।</td>
+            </tr>
+            <tr>
+                <td>सर्वर से कनेक्शन खोलना</td>
+                <td>10 s, या उससे छोटा टाइमआउट</td>
+                <td>request फ़ेल होती है।</td>
+            </tr>
+            <tr>
+                <td>वेरिएबल की ओर इशारा करते वेरिएबल</td>
+                <td>10 स्तर</td>
+                <td><code>{{name}}</code> टेक्स्ट ही रहता है।</td>
+            </tr>
+            <tr>
+                <td>एक request में वेरिएबल का विस्तार</td>
+                <td>100,000 lookup, 16 MB</td>
+                <td>बाकी <code>{{name}}</code> ही रहता है।</td>
+            </tr>
+            <tr>
+                <td>फ़ॉर्मैट के लिए JSON की गहराई</td>
+                <td>100 स्तर</td>
+                <td>टेक्स्ट जैसा है वैसा छोड़ दिया जाता है।</td>
+            </tr>
+            <tr>
+                <td>OAuth 2.0 token का जवाब</td>
+                <td>1 MB</td>
+                <td>token नहीं लिया जाता।</td>
+            </tr>
+            <tr>
+                <td>HAR इंपोर्ट में रखे जाने वाले responses</td>
+                <td>हर request पर 5</td>
+                <td>बाकी को छोड़ा हुआ बताया जाता है।</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">अगला कदम</h2>
+<p><a href="{{docs}}start/concepts.html">Mandor कैसे काम करता है</a>।</p>

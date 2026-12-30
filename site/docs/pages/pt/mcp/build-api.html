@@ -1,0 +1,105 @@
+<!--
+title: Criar uma API com um agente · Mandor Docs
+description: De um workspace vazio a um OpenAPI testado e exportado com o seu agente: o que você pede, o que ele chama e o que aparece no Mandor enquanto trabalha.
+-->
+<h1>Criar uma API com um agente</h1>
+<p class="lead">
+    De um workspace vazio a um arquivo OpenAPI testado. Conecte o servidor com
+    <code>--permission test</code>, deixe o Mandor aberto e acompanhe.
+</p>
+
+<h2 id="ask">O que você pede</h2>
+<blockquote>
+    <p>
+        Em um novo workspace do Request chamado Shop, projete a API de pedidos: criar e ler um
+        pedido. Dê a cada status um exemplo com o schema dele, teste cada request contra o meu
+        servidor local e exporte o OpenAPI para o projeto.
+    </p>
+</blockquote>
+
+<h2 id="work">O que ele faz e o que você vê</h2>
+<p>
+    <strong>1. Workspace e ambiente.</strong> O segredo vai só pelo nome; você digita o valor no
+    aplicativo.
+</p>
+<figure class="example">
+    <figcaption><code>create_environment</code></figcaption>
+    <pre><code class="language-json">{
+    "workspace": "Shop",
+    "name": "Local",
+    "variables": [
+        { "name": "baseUrl", "value": "http://127.0.0.1:4010" },
+        { "name": "token", "secret": true }
+    ]
+}</code></pre>
+</figure>
+
+<p><strong>2. Requests.</strong> Eles aparecem na árvore do workspace à medida que são criados.</p>
+<figure class="example">
+    <figcaption><code>create_request</code></figcaption>
+    <pre><code class="language-json">{
+    "parent": "k3f9a2xq7m1p/a41b8cd0e2f6",
+    "name": "Create order",
+    "url": "{{baseUrl}}/orders"
+}</code></pre>
+</figure>
+
+<p>
+    <strong>3. O contrato.</strong> Cada status ganha um exemplo com o schema dele. As formas que se
+    repetem viram <a href="{{docs}}apps/components.html">modelos</a>, e os erros que se repetem
+    viram responses compartilhados.
+</p>
+<figure class="example">
+    <figcaption><code>save_example</code></figcaption>
+    <pre><code class="language-json">{
+    "id": "k3f9a2xq7m1p/a41b8cd0e2f6/q9w2e4r6t8y0",
+    "expectedHash": "b227cc708efe5f25",
+    "name": "Created",
+    "status": "201",
+    "body": "{\"id\":\"o-1\",\"status\":\"open\"}",
+    "schema": "{\"type\":\"object\",\"required\":[\"id\",\"status\"]}"
+}</code></pre>
+</figure>
+
+<p>
+    <strong>4. Teste.</strong> Ele escreve scripts com testes, envia com
+    <code>send_request</code> ou <code>run_collection</code> e corrige o que falha. Para você mesmo
+    executar esses scripts no aplicativo, use <strong>Confiar neste workspace</strong>.
+</p>
+<p><strong>5. Entrega.</strong> Ele grava o arquivo no seu projeto e indica o que não coube.</p>
+<figure class="example">
+    <figcaption><code>export_document</code></figcaption>
+    <pre><code class="language-json">{
+    "workspace": "Shop",
+    "format": "openapi",
+    "path": "/projects/shop/openapi.yaml"
+}</code></pre>
+</figure>
+
+<h2 id="know">Vale saber</h2>
+<ul>
+    <li>
+        Campos que guardam JSON, como um body ou um schema, também aceitam o próprio JSON, não só o
+        texto dele.
+    </li>
+    <li>
+        Cada alteração leva o hash do que foi lido. Se você editou nesse meio-tempo, a chamada é
+        recusada e o agente lê de novo.
+    </li>
+    <li>
+        Salvar algo com um nome já usado responde <code>sameNameAs</code>, para que ele atualize em
+        vez de duplicar.
+    </li>
+    <li>
+        Um request que usa um response compartilhado o lê como
+        <code>{name, shared, status}</code>.
+    </li>
+    <li>
+        Muitas chamadas de uma vez: <code>mandor tool --batch</code> responde uma linha por chamada.
+        Se for interrompido, execute de novo a partir da primeira linha sem resposta.
+    </li>
+    <li>Tudo o que ele fez está em <strong>Ver alterações</strong>, onde você pode reverter.</li>
+</ul>
+
+<h2 id="next">Próximo passo</h2>
+<p><a href="{{docs}}mcp/permissions.html">Decida o que o seu agente pode fazer</a>.</p>

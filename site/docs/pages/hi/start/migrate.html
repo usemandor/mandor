@@ -1,0 +1,98 @@
+<!--
+title: Postman, Insomnia या Bruno से आएं · Mandor Docs
+description: Postman, Insomnia या Bruno से अपने कलेक्शन, एनवायरनमेंट और ग्लोबल Mandor में लाएं, ऐप से या कमांड लाइन से।
+-->
+<h1>Postman, Insomnia या Bruno से आएं</h1>
+<p class="lead">
+    जिस ऐप को आप इस्तेमाल करते हैं उससे एक्सपोर्ट करें, फ़ाइलें Mandor पर छोड़ें और सीक्रेट भरें। कहीं कुछ नहीं भेजा जाता।
+</p>
+
+<h2 id="import">इंपोर्ट करें</h2>
+<ol class="steps">
+    <li>
+        <strong>Postman</strong> में हर कलेक्शन को <em>Collection v2.1</em> के रूप में और अपने काम के
+        एनवायरनमेंट एक्सपोर्ट करें। <strong>Insomnia</strong> में प्रोजेक्ट या कोई कलेक्शन एक्सपोर्ट करें (v4 या v5)।
+        <strong>Bruno</strong> में एक्सपोर्ट की ज़रूरत नहीं: उसका कलेक्शन एक फ़ोल्डर होता है।
+    </li>
+    <li>Mandor Request के साइडबार में <strong>डॉक्यूमेंट इंपोर्ट करें</strong> चुनें।</li>
+    <li>
+        फ़ाइलें डायलॉग पर छोड़ें, या <strong>फ़ाइलें चुनें</strong> इस्तेमाल करें। Bruno के लिए
+        <strong>फ़ोल्डर चुनें</strong> इस्तेमाल करें।
+    </li>
+    <li>
+        जो नहीं चाहिए उसका टिक हटाएं और <strong>इंपोर्ट करें</strong> चुनें। जो पढ़ा नहीं जा सका, वह
+        <strong>इंपोर्ट नहीं हुआ</strong> के नीचे दिखता है।
+    </li>
+</ol>
+<p>कमांड लाइन भी यही करती है, किसी मौजूदा वर्कस्पेस में या नए में:</p>
+<pre><code class="language-bash">mandor import orders.postman_collection.json local.postman_environment.json --workspace Shop</code></pre>
+<pre class="output"><code>Imported "Orders" (Postman) into Shop (Request) · Local
+5 added · 0 updated · 0 removed
+Secret values left out: token. Fill them in Mandor.</code></pre>
+
+<h2 id="map">किसका क्या बनता है</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>आपके पास</th>
+                <th>Mandor में</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>कलेक्शन, फ़ोल्डर, requests और उनकी auth</td>
+                <td>वही, उनके वेरिएबल के साथ</td>
+            </tr>
+            <tr>
+                <td>एनवायरनमेंट; Insomnia के सब-एनवायरनमेंट</td>
+                <td>एनवायरनमेंट</td>
+            </tr>
+            <tr>
+                <td>Postman के ग्लोबल</td>
+                <td>स्थान के ग्लोबल</td>
+            </tr>
+            <tr>
+                <td>Insomnia का base एनवायरनमेंट</td>
+                <td>कलेक्शन के वेरिएबल</td>
+            </tr>
+            <tr>
+                <td>Scripts और टेस्ट</td>
+                <td>request की scripts, जो आपकी मंज़ूरी का इंतज़ार करती हैं</td>
+            </tr>
+            <tr>
+                <td>Insomnia या Bruno की WebSocket requests</td>
+                <td>
+                    नए वर्कस्पेस में कनेक्शन, जब आप Mandor Realtime के <strong>वर्कस्पेस</strong> पेज से इंपोर्ट
+                    करते हैं
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="after">बाद में क्या जाँचें</h2>
+<ul>
+    <li>
+        <strong>सीक्रेट।</strong> Postman और Bruno सीक्रेट वैल्यू छोड़ देते हैं: उन्हें भरें और हर एक को
+        <strong>सीक्रेट वेरिएबल</strong> से चिह्नित करें। Insomnia में सीक्रेट का कोई निशान नहीं होता, इसलिए
+        उसकी वैल्यू सादे टेक्स्ट में आती हैं और साझा स्थान से सिंक हो जाएंगी: संवेदनशील वैल्यू पहले चिह्नित करें।
+    </li>
+    <li>
+        <strong>Scripts</strong> दूसरे ऐप के ऑब्जेक्ट इस्तेमाल करती हैं। एडिटर में
+        <strong>mandor API में बदलें</strong> (<kbd>Ctrl</kbd>+<kbd>.</kbd>) उन्हें दोबारा लिखता है; फिर उन्हें
+        मंज़ूरी दें।
+    </li>
+    <li>फ़ॉर्म या बाइनरी body की <strong>फ़ाइलें</strong> साथ नहीं आतीं। उन्हें request में फिर चुनें।</li>
+    <li>
+        <strong>फ़ोल्डर के वेरिएबल</strong> जिन्हें Postman अनदेखा करता था, अब गिने जाते हैं: Mandor में वे
+        एनवायरनमेंट पर भारी पड़ते हैं। देखें
+        <a href="{{docs}}start/concepts.html#precedence">कौन सी वैल्यू लागू होती है</a>।
+    </li>
+</ul>
+
+<h2 id="next">अगला कदम</h2>
+<p>
+    जानें कि <a href="{{docs}}start/concepts.html">Mandor कैसे काम करता है</a>, या पढ़ें कि
+    <a href="{{docs}}apps/import-export.html">इंपोर्ट और एक्सपोर्ट</a> में पूरा क्या-क्या आता है।
+</p>

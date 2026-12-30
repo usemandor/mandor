@@ -1,0 +1,59 @@
+<!--
+title: O que é o Mandor · Mandor Docs
+description: Um cliente de API que guarda o seu trabalho como arquivos na sua máquina, com dois aplicativos desktop, uma linha de comando e um servidor para agentes de IA.
+-->
+<h1>O que é o Mandor</h1>
+<p class="lead">
+    O Mandor é um cliente de API que guarda o seu trabalho como arquivos na sua máquina: você envia,
+    testa, documenta e exporta a partir dos mesmos requests. Dois aplicativos desktop, uma linha de
+    comando e um servidor para agentes de IA leem esses arquivos, sem conta e sem servidor do Mandor
+    no meio.
+</p>
+<p>
+    Ele é feito para engenheiros. A sua equipe compartilha o trabalho sincronizando esses arquivos
+    com um repositório próprio, quando quiser.
+</p>
+
+<h2 id="map">A única ideia que você precisa saber</h2>
+<p>Tudo fica em uma árvore, e cada nível passa configurações para o nível de baixo.</p>
+<ol class="chain">
+    <li>Origem</li>
+    <li>Workspace</li>
+    <li>Coleção</li>
+    <li>Pasta</li>
+    <li>Request</li>
+</ol>
+<p>
+    <a href="{{docs}}start/concepts.html">Como o Mandor funciona</a> explica o que desce por essa
+    árvore, qual valor vence e o que nunca sai da sua máquina.
+</p>
+
+<h2 id="start">Escolha por onde começar</h2>
+<div class="cards">
+    <div class="card card-request">
+        <h3 id="start-request">Request</h3>
+        <p>HTTP e GraphQL: enviar, guardar, testar e documentar.</p>
+        <ul>
+            <li><a href="{{docs}}start/request.html">Começar com o Mandor Request</a></li>
+        </ul>
+    </div>
+    <div class="card card-realtime">
+        <h3 id="start-realtime">Realtime</h3>
+        <p>WebSocket, Socket.IO e subscriptions de GraphQL, em uma conexão ativa.</p>
+        <ul>
+            <li><a href="{{docs}}start/realtime.html">Começar com o Mandor Realtime</a></li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 id="start-agents">Agentes e CI</h3>
+        <p>Execute coleções em um pipeline ou deixe um agente criar e verificar a sua API.</p>
+        <ul>
+            <li><a href="{{docs}}cli/introduction.html">A linha de comando</a></li>
+            <li><a href="{{docs}}mcp/overview.html">Trabalhar com agentes de IA</a></li>
+        </ul>
+    </div>
+</div>
+<p>
+    Vem de outro cliente?
+    <a href="{{docs}}start/migrate.html">Traga suas coleções do Postman, Insomnia ou Bruno</a>.
+</p>

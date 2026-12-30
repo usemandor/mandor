@@ -1,0 +1,135 @@
+<!--
+title: Realtime के साथ शुरुआत · Mandor Docs
+description: Mandor Realtime में WebSocket कनेक्शन खोलें, संदेश भेजें, उसे रखें, एनवायरनमेंट से जोड़ें और socket से गुज़रने वाली चीज़ें रिकॉर्ड करें।
+-->
+<h1>Realtime के साथ शुरुआत</h1>
+<p class="lead">सर्वर से कनेक्ट करें, संदेश भेजें, उसे कलेक्शन में रखें और एनवायरनमेंट से जोड़ें।</p>
+
+<h2 id="before">शुरू करने से पहले</h2>
+
+<p>
+    <a href="{{site}}">usemandor.com</a> से Mandor Realtime इंस्टॉल करें और खोलें। आपको बात करने के लिए एक
+    सर्वर चाहिए। उदाहरण आपकी मशीन पर चलने वाली एक छोटी टिकट फ़ीड इस्तेमाल करते हैं। Node.js इंस्टॉल हो तो किसी
+    खाली फ़ोल्डर में <code>npm install ws</code> चलाएं, इसे वहाँ <code>feed.mjs</code> नाम से सेव करें और
+    <code>node feed.mjs</code> चलाएं।
+</p>
+
+<pre><code class="language-javascript">import { WebSocketServer } from 'ws';
+
+const server = new WebSocketServer({ host: '127.0.0.1', port: 4014, path: '/tickets' });
+
+server.on('connection', (socket) =&gt; {
+    socket.send(JSON.stringify({ type: 'welcome', server: 'tickets' }));
+    socket.on('message', (data) =&gt; {
+        let message;
+        try {
+            message = JSON.parse(data);
+        } catch {
+            return socket.send(JSON.stringify({ type: 'error', reason: 'not JSON' }));
+        }
+        socket.send(JSON.stringify({ type: 'ticket.changed', ticket: message.ticket, status: 'open' }));
+    });
+});
+
+console.log('ws://127.0.0.1:4014/tickets');</code></pre>
+
+<h2 id="connect">कनेक्ट करें</h2>
+
+<p>
+    Mandor Realtime <strong>Local</strong> स्थान के <strong>पर्सनल</strong> वर्कस्पेस में खुलता है, जो इस मशीन
+    पर आपका काम है।
+</p>
+
+<ol class="steps">
+    <li>
+        साइडबार में <strong>कनेक्शन</strong> के बगल में <strong>नया कनेक्शन</strong> चुनें, फिर
+        <strong>WebSocket</strong>।
+    </li>
+    <li>
+        नई पंक्ति पर <strong>कनेक्शन की कार्रवाइयाँ</strong> खोलें, <strong>नाम बदलें</strong> चुनें और उसका नाम
+        <code>Tickets feed</code> रखें।
+    </li>
+    <li>
+        URL में <code>ws://127.0.0.1:4014/tickets</code> टाइप करें और <strong>कनेक्ट करें</strong> चुनें।
+        <strong>गतिविधि</strong> में सर्वर का भेजा welcome संदेश दिखता है।
+    </li>
+</ol>
+
+<h2 id="send">संदेश भेजें</h2>
+
+<p>संदेश कलेक्शन में रहता है, इसलिए आप उसे एक बार लिखते हैं और किसी भी कनेक्शन पर भेजते हैं।</p>
+
+<ol class="steps">
+    <li>साइडबार में <strong>नया कलेक्शन</strong> चुनें, <code>Tickets</code> टाइप करें और Enter दबाएं।</li>
+    <li>
+        <code>Tickets</code> पर पॉइंटर ले जाएं, <strong>जोड़ें</strong> (<strong>+</strong>) पर क्लिक करें और
+        <strong>WebSocket संदेश</strong> चुनें। नए संदेश की पंक्ति के विकल्प खोलें, <strong>नाम बदलें</strong> चुनें
+        और उसका नाम <code>Subscribe to a ticket</code> रखें।
+    </li>
+    <li>
+        <code>{ "action": "subscribe", "ticket": "tk_1" }</code> लिखें। एडिटर के बगल में
+        <strong>फ़ॉर्मैट करें</strong> इसे सजा देता है।
+    </li>
+    <li>
+        <strong>भेजें</strong> चुनें, या <kbd>Ctrl</kbd>+<kbd>Enter</kbd> दबाएं (macOS पर
+        <kbd>Cmd</kbd>+<kbd>Enter</kbd>)। <strong>गतिविधि</strong> में भेजा गया संदेश और जवाब
+        <code>ticket.changed</code> दिखते हैं।
+    </li>
+    <li><kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd>) से सेव करें।</li>
+</ol>
+
+<h2 id="environment">पता एनवायरनमेंट में ले जाएं</h2>
+
+<p>
+    एनवायरनमेंट में वेरिएबल रहते हैं, ताकि वही संदेश और कनेक्शन आपकी मशीन, staging या production पर काम कर सकें।
+</p>
+
+<ol class="steps">
+    <li>
+        विंडो के ऊपर एनवायरनमेंट बटन (<strong>एनवायरनमेंट: कोई नहीं</strong>) खोलें और
+        <strong>एनवायरनमेंट बनाएं</strong> चुनें।
+    </li>
+    <li>
+        उसका नाम <code>Local</code> रखें। key <code>feedUrl</code> को वैल्यू
+        <code>ws://127.0.0.1:4014</code> के साथ और key <code>ticket</code> को वैल्यू <code>tk_1</code> के
+        साथ जोड़ें। डायलॉग बंद करें।
+    </li>
+    <li>
+        URL को <code>{{feedUrl}}/tickets</code> और संदेश में <code>tk_1</code> को
+        <code>{{ticket}}</code>
+        करें। संदेश सेव करें।
+    </li>
+    <li>
+        <strong>डिस्कनेक्ट करें</strong> चुनें, फिर <strong>कनेक्ट करें</strong>, और दोबारा भेजें।
+        <strong>गतिविधि</strong> में संदेश वैल्यू भरी हुई दिखता है।
+    </li>
+</ol>
+
+<p>
+    ऊपर चुना गया एनवायरनमेंट पूरी विंडो पर लागू होता है; कनेक्शन का अपना अलग एनवायरनमेंट हो सकता है, जो उसके URL
+    के बगल में चुना जाता है। अगर कनेक्शन फ़ेल हो, तो या तो सर्वर चल नहीं रहा है, या कोई एनवायरनमेंट चुना नहीं है और
+    <code>{{feedUrl}}</code> जैसा लिखा था वैसा ही भेजा गया।
+</p>
+
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/start-realtime-hi-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/start-realtime-hi-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="टिकट फ़ीड से जुड़ा Mandor Realtime: बाईं ओर वेरिएबल वाला संदेश और दाईं ओर गतिविधि।"
+        />
+    </picture>
+    <figcaption>बाईं ओर संदेश, दाईं ओर socket से गुज़री चीज़ें।</figcaption>
+</figure>
+
+<h2 id="next">अगला कदम</h2>
+<p>
+    <a href="{{docs}}realtime/connections.html">कनेक्शन</a> को अपने हिसाब से सेट करें और देखें कि
+    <a href="{{docs}}realtime/activity.html">गतिविधि</a> और क्या बताती है।
+</p>
