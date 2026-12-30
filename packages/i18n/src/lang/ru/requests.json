@@ -180,6 +180,7 @@
     "otherMethod": "Другой метод",
     "otherMethodField": "Свой метод",
     "panelLabel": "Запрос",
+    "sentBodyFile": "Отправленное body было файлом или не является текстом, поэтому не открывается: выберите его в Body.",
     "targetLabel": "Адрес",
     "responseLabel": "Ответ",
     "params": "Параметры",

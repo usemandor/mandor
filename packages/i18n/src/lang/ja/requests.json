@@ -177,6 +177,7 @@
     "otherMethod": "その他のメソッド",
     "otherMethodField": "カスタムメソッド",
     "panelLabel": "リクエスト",
+    "sentBodyFile": "送信した Body はファイルまたはテキスト以外のため開けません。Body で選択してください。",
     "targetLabel": "送信先",
     "responseLabel": "レスポンス",
     "params": "パラメータ",

@@ -1,6 +1,7 @@
 export { MessagesProvider } from './MessagesProvider.js';
 export { createI18n } from './create-i18n.js';
 export { createPlainI18n, loadPlainI18n } from './create-plain-i18n.js';
+export { calendarDayOf, type CalendarDay } from './calendar-day.js';
 export { formatBytes } from './format-bytes.js';
 export { formatDuration } from './format-duration.js';
 export { formatNumber } from './format-number.js';

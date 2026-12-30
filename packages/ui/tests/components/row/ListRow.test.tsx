@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createPortal } from 'react-dom';
 import { describe, expect, it, vi } from 'vitest';
-import { ListRow, RowLabel } from '../../../src/index.js';
+import { ListRow, RowLabel, TooltipProvider } from '../../../src/index.js';
 
 function row(props: {
     density?: 'line' | 'pair' | 'row';
@@ -165,5 +165,22 @@ describe('a row asked for from outside the list', () => {
         expect(screen.getByRole('option', { name: 'gateway' })).toHaveFocus();
         expect(onRevealed).toHaveBeenCalledTimes(1);
         cleanup();
+    });
+});
+
+describe('the name of a row', () => {
+    it('says the tip in place of the name when the row has one, cut or not', async () => {
+        render(
+            <TooltipProvider>
+                <ListRow onSelect={vi.fn()} selected={false}>
+                    <RowLabel tip="api.example.com">/orders</RowLabel>
+                </ListRow>
+            </TooltipProvider>,
+        );
+
+        fireEvent.pointerEnter(screen.getByText('/orders'));
+        fireEvent.focus(screen.getByText('/orders'));
+
+        expect(await screen.findByRole('tooltip')).toHaveTextContent('api.example.com');
     });
 });

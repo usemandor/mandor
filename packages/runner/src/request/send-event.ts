@@ -3,6 +3,7 @@ import type { FolderChainLevel } from '@mandor/schema';
 import type { SendBody } from '@mandor/transport-sync';
 
 import type { BodyHold } from './body-holds.js';
+import type { NamedSecret } from './named-secrets.js';
 import type { Unfilled } from './unfilled-names.js';
 
 /**
@@ -30,6 +31,8 @@ export type SendEvent = {
     unfilled?: Unfilled | undefined;
     /** The folders above the item, the closest first, as this send read them. */
     chain?: readonly FolderChainLevel[] | undefined;
+    /** The secrets it resolved with, by the name of their variable; absent when it never did. */
+    secrets?: readonly NamedSecret[] | undefined;
     outcome: SendResult;
     /** What keeps the bodies of the send, until the watcher is done: one it stores goes in too. */
     hold?: BodyHold | undefined;

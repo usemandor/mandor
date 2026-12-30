@@ -89,6 +89,7 @@ textarea,
 [data-part='docs-types-viewport'],
 [data-part='example-diff-viewport'],
 [data-part='font-list-viewport'],
+[data-part='history-rows-viewport'],
 [data-part='log-lines-viewport'],
 [data-part='schema-issues-viewport'] {
     height: attr(data-total-size type(<length>), 0px);
@@ -105,6 +106,7 @@ textarea,
 [data-part='docs-types-window'],
 [data-part='example-diff-lines'],
 [data-part='font-list-window'],
+[data-part='history-rows-window'],
 [data-part='log-lines-window'],
 [data-part='schema-issues-window'] {
     transform: translateY(attr(data-offset type(<length>), 0px));
@@ -448,6 +450,40 @@ textarea,
 
 [data-gap='gutter'] > [data-part='split-handle']:not(:hover, :active)::before {
     background-color: transparent;
+}
+
+/* A divider that asks to be seen keeps a grip at rest, in the middle of its line, and its whole
+   gutter takes the pointer; pointed at, the line takes the place of the grip. */
+[data-grip][data-gap='gutter'] > [data-part='split-handle'] {
+    width: 8px;
+    margin-inline-start: -2px;
+}
+
+[data-grip][data-direction='column'][data-gap='gutter'] > [data-part='split-handle'] {
+    width: auto;
+    height: 8px;
+    margin-inline-start: 0;
+    margin-block-start: -2px;
+}
+
+[data-grip] > [data-part='split-handle']::after {
+    position: absolute;
+    inset: 0;
+    width: var(--mandor-width-handle);
+    height: var(--mandor-height-control);
+    margin: auto;
+    border-radius: var(--mandor-width-handle);
+    background-color: var(--color-border-strong);
+    content: '';
+}
+
+[data-grip][data-direction='column'] > [data-part='split-handle']::after {
+    width: var(--mandor-height-control);
+    height: var(--mandor-width-handle);
+}
+
+[data-grip] > [data-part='split-handle']:is(:hover, :active)::after {
+    content: none;
 }
 
 /* A card closes with a faint line of its own: without it the card never quite ends on the frame.

@@ -1,6 +1,7 @@
 import type { RequestScriptOutput } from '@mandor/ipc';
 
 import type { GuardedRequest } from './guarded-resolution.js';
+import type { SendScripts } from './request-scripts.js';
 import type { ScriptsOutput } from './send-chain.js';
 
 /** What the send itself says beside its scripts: what it withheld, and why a redirect stopped. */
@@ -48,4 +49,14 @@ export function scriptOutputPush(
             : { redirectNotFollowed: marks.redirectNotFollowed }),
         ...(error === undefined ? {} : { error }),
     };
+}
+
+/** Tells whoever watches what one phase said; with nobody to tell, nothing happens. */
+export function tellScriptOutput(
+    deps: Pick<SendScripts, 'tell'>,
+    at: Pick<RequestScriptOutput, 'sendId' | 'phase'>,
+    output: ScriptsOutput | undefined,
+    marks: SendMarks,
+): void {
+    deps.tell?.(scriptOutputPush(at, output, marks));
 }

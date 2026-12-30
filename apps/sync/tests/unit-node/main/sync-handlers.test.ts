@@ -46,6 +46,7 @@ describe('the handlers only Sync has', () => {
             CHANNELS.requestHideSecrets,
             CHANNELS.historyList,
             CHANNELS.historyRead,
+            CHANNELS.historyDraft,
             CHANNELS.historyDelete,
             CHANNELS.historyConfigure,
             CHANNELS.graphqlSchemaRead,

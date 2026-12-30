@@ -3,6 +3,8 @@ import { scopeToOrigin } from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import {
+    EVERY_SEND,
+    FAILED_SENDS,
     initialHistorySlice,
     NO_HISTORY,
     type HistorySlice,
@@ -13,15 +15,25 @@ import {
 const MAX_SELECTED = 2;
 
 type HistoryActions = {
+    /** Files a part older than what is here, and where the next one starts. */
+    addOlder: (workspaceId: string, summaries: HistorySummary[], older: string | null) => void;
     append: (workspaceId: string, summary: HistorySummary, removed: readonly string[]) => void;
     clear: (workspaceId: string) => void;
+    clearSelected: (workspaceId: string) => void;
     removeIds: (workspaceId: string, ids: readonly string[]) => void;
     reset: () => void;
-    setFilter: (workspaceId: string, itemPath: string | null) => void;
+    /** Narrows the list; `keeps` says which sends the new narrowing still shows. */
+    setNarrowing: (
+        workspaceId: string,
+        narrowing: Narrowing,
+        keeps: (summary: HistorySummary) => boolean,
+    ) => void;
     setOpen: (workspaceId: string, id: string | null) => void;
-    setSummaries: (workspaceId: string, summaries: HistorySummary[]) => void;
+    setSummaries: (workspaceId: string, summaries: HistorySummary[], older?: string | null) => void;
     toggleSelected: (workspaceId: string, id: string) => void;
 };
+
+type Narrowing = Pick<WorkspaceHistory, 'query' | 'show'>;
 
 export type HistoryStore = HistoryActions & HistorySlice;
 export type HistoryStoreApi = StoreApi<HistoryStore>;
@@ -43,18 +55,20 @@ function updated(
 }
 
 /** The picks a filter still shows: a hidden one would be deleted without being seen. */
-function shownPicks(history: WorkspaceHistory, filterItemPath: string | null): string[] {
-    if (filterItemPath === null) {
-        return history.selected;
-    }
-
-    const shown = new Set(
-        history.summaries
-            .filter((summary) => summary.itemPath === filterItemPath)
-            .map((summary) => summary.id),
-    );
+function shownPicks(
+    history: WorkspaceHistory,
+    keeps: (summary: HistorySummary) => boolean,
+): string[] {
+    const shown = new Set(history.summaries.filter(keeps).map((summary) => summary.id));
 
     return history.selected.filter((id) => shown.has(id));
+}
+
+/** A request with no send left is no longer a thing to show. */
+function shownStill(show: string, summaries: readonly HistorySummary[]): string {
+    const special = show === EVERY_SEND || show === FAILED_SENDS;
+
+    return special || summaries.some((summary) => summary.itemPath === show) ? show : EVERY_SEND;
 }
 
 /**
@@ -63,13 +77,12 @@ function shownPicks(history: WorkspaceHistory, filterItemPath: string | null): s
  */
 function narrowedTo(history: WorkspaceHistory, summaries: HistorySummary[]): WorkspaceHistory {
     const ids = new Set(summaries.map((summary) => summary.id));
-    const filtered = summaries.some((summary) => summary.itemPath === history.filterItemPath);
 
     return {
         ...history,
-        filterItemPath: filtered ? history.filterItemPath : null,
         openId: history.openId !== null && ids.has(history.openId) ? history.openId : null,
         selected: history.selected.filter((id) => ids.has(id)),
+        show: shownStill(history.show, summaries),
         summaries,
     };
 }
@@ -87,46 +100,68 @@ function withPush(
     const listed = known ? history.summaries : [summary, ...history.summaries];
     const kept = listed.filter((each) => !removed.includes(each.id));
 
-    if (known && kept.length === listed.length) {
-        return history;
+    if (removed.length > 0) {
+        return { ...narrowedTo(history, kept), removals: history.removals + 1 };
     }
 
-    return narrowedTo(history, kept);
+    return known ? history : narrowedTo(history, kept);
+}
+
+/** A send a push brought may be in the older part too: it is listed once. */
+function withOlder(history: WorkspaceHistory, summaries: HistorySummary[]): HistorySummary[] {
+    const known = new Set(history.summaries.map((summary) => summary.id));
+
+    return [...history.summaries, ...summaries.filter((summary) => !known.has(summary.id))];
 }
 
 function actionsFor(set: HistoryStoreApi['setState']): HistoryActions {
     const actions: HistoryActions = {
+        addOlder: (workspaceId, summaries, older) => {
+            updated(set, workspaceId, (history) => ({
+                ...history,
+                older,
+                summaries: withOlder(history, summaries),
+            }));
+        },
         append: (workspaceId, summary, removed) => {
             updated(set, workspaceId, (history) => withPush(history, summary, removed));
         },
         clear: (workspaceId) => {
-            updated(set, workspaceId, (history) => narrowedTo(history, []));
+            updated(set, workspaceId, (history) => ({
+                ...narrowedTo(history, []),
+                older: null,
+            }));
+        },
+        clearSelected: (workspaceId) => {
+            updated(set, workspaceId, (history) => ({ ...history, selected: [] }));
         },
         removeIds: (workspaceId, ids) => {
-            updated(set, workspaceId, (history) =>
-                narrowedTo(
+            updated(set, workspaceId, (history) => ({
+                ...narrowedTo(
                     history,
                     history.summaries.filter((summary) => !ids.includes(summary.id)),
                 ),
-            );
+                removals: history.removals + 1,
+            }));
         },
         reset: () => {
             set({ ...initialHistorySlice(), ...actions }, true);
         },
-        setFilter: (workspaceId, filterItemPath) => {
+        setNarrowing: (workspaceId, narrowing, keeps) => {
             updated(set, workspaceId, (history) => ({
                 ...history,
-                filterItemPath,
-                selected: shownPicks(history, filterItemPath),
+                ...narrowing,
+                selected: shownPicks(history, keeps),
             }));
         },
         setOpen: (workspaceId, openId) => {
             updated(set, workspaceId, (history) => ({ ...history, openId }));
         },
-        setSummaries: (workspaceId, summaries) => {
+        setSummaries: (workspaceId, summaries, older = null) => {
             updated(set, workspaceId, (history) => ({
                 ...narrowedTo(history, summaries),
                 loaded: true,
+                older,
             }));
         },
         /** A third pick takes the place of the oldest one: choosing is replacing, never refusing. */

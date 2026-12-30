@@ -178,6 +178,7 @@
     "otherMethod": "Outro método",
     "otherMethodField": "Método personalizado",
     "panelLabel": "Requisição",
+    "sentBodyFile": "O body enviado era um arquivo ou não é texto, por isso não abre: escolha-o no Body.",
     "targetLabel": "Destino",
     "responseLabel": "Resposta",
     "params": "Parâmetros",

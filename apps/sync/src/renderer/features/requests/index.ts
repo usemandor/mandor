@@ -15,6 +15,7 @@ export { AddToAllLine } from './components/examples/AddToAllLine.js';
 export { requestsStore } from './requests-store.js';
 export { RequestDefaultsSettings } from './RequestDefaultsSettings.js';
 export { RequestExampleTabKind } from './RequestExampleTabKind.js';
+export { useOpenDraft } from './hooks/useOpenDraft.js';
 export { GraphqlItemKind } from './GraphqlItemKind.js';
 export { RequestItemKind } from './RequestItemKind.js';
 export { ResponseTabKind } from './ResponseTabKind.js';

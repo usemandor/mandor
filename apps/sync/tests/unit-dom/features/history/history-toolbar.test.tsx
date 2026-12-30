@@ -1,5 +1,6 @@
 import { collectionStore } from '@mandor/collections';
 import { failure, success } from '@mandor/ipc';
+import { SettingsDialog, SettingsSection } from '@mandor/prefs';
 import type { CollectionNode } from '@mandor/schema';
 import { selectTabs, shellStore } from '@mandor/shell';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -35,53 +36,69 @@ function drawToolbar(): void {
     render(<HistoryToolbar workspaceId={WS} />, { wrapper: AppProviders });
 }
 
-describe('the bar of the history', () => {
-    it('cannot delete the selected while none is picked', () => {
+function openMenu(name: string): void {
+    fireEvent.pointerDown(screen.getByRole('button', { name }), { button: 0, ctrlKey: false });
+}
+
+function history() {
+    return selectHistoryFor(WS)(historyStore.getState());
+}
+
+function pick(...ids: string[]): void {
+    act(() => {
+        for (const id of ids) {
+            historyStore.getState().toggleSelected(WS, id);
+        }
+    });
+}
+
+describe('the band over the history', () => {
+    it('searches the list and gives way to the picks while there are any', () => {
         drawToolbar();
 
-        expect(screen.getByRole('button', { name: 'Delete selected' })).toBeDisabled();
-        expect(screen.getByRole('button', { name: 'Clear history' })).toBeEnabled();
+        expect(screen.getByRole('searchbox', { name: 'Filter' })).toBeVisible();
+
+        pick(ID_A);
+
+        expect(screen.queryByRole('searchbox')).toBeNull();
+        expect(screen.getByText('1 picked')).toBeVisible();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Clear the selection' }));
+
+        expect(history().selected).toEqual([]);
+        expect(screen.getByRole('searchbox', { name: 'Filter' })).toBeVisible();
     });
 
-    it('compares only when exactly two sends are picked, and opens one tab for them', () => {
+    it('keeps what is typed and lets go of the picks it hides', () => {
         drawToolbar();
 
-        const compare = screen.getByRole('button', { name: 'Compare' });
+        const field = screen.getByRole('searchbox', { name: 'Filter' });
 
-        expect(compare).toBeDisabled();
+        field.textContent = 'orders';
+        fireEvent.input(field);
 
-        act(() => {
-            historyStore.getState().toggleSelected(WS, ID_A);
-        });
+        expect(history().query).toBe('orders');
+    });
 
-        expect(compare).toBeDisabled();
+    it('offers comparing only with exactly two picked, and opens one tab for them', () => {
+        drawToolbar();
+        pick(ID_A);
 
-        act(() => {
-            historyStore.getState().toggleSelected(WS, ID_B);
-        });
+        expect(screen.queryByRole('button', { name: 'Compare' })).toBeNull();
 
-        expect(compare).toBeEnabled();
-
-        fireEvent.click(compare);
+        pick(ID_B);
+        fireEvent.click(screen.getByRole('button', { name: 'Compare' }));
 
         const tabs = selectTabs(shellStore.getState()).filter((tab) => tab.kind === 'history-diff');
 
         expect(tabs).toHaveLength(1);
     });
 
-    it('cannot clear a history with nothing in it', () => {
-        historyStore.getState().clear(WS);
-
-        drawToolbar();
-
-        expect(screen.getByRole('button', { name: 'Clear history' })).toBeDisabled();
-    });
-
     it('asks before it deletes the picks, and keeps them when the answer is no', () => {
-        historyStore.getState().toggleSelected(WS, ID_A);
         drawToolbar();
+        pick(ID_A);
 
-        fireEvent.click(screen.getByRole('button', { name: 'Delete selected' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Delete the picked sends' }));
 
         expect(screen.getByRole('alertdialog')).toBeVisible();
         expect(screen.getByText('Delete the selected sends?')).toBeVisible();
@@ -94,10 +111,10 @@ describe('the bar of the history', () => {
     it('deletes the picks, and only them, when the answer is yes', async () => {
         const remove = vi.spyOn(syncBridge.history, 'remove').mockResolvedValue(success({}));
 
-        historyStore.getState().toggleSelected(WS, ID_A);
         drawToolbar();
+        pick(ID_A);
 
-        fireEvent.click(screen.getByRole('button', { name: 'Delete selected' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Delete the picked sends' }));
         fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
 
         await waitFor(() => {
@@ -110,15 +127,44 @@ describe('the bar of the history', () => {
         const remove = vi.spyOn(syncBridge.history, 'remove').mockResolvedValue(success({}));
 
         drawToolbar();
+        openMenu('More options');
+        fireEvent.click(await screen.findByRole('menuitem', { name: 'Clear history' }));
 
-        fireEvent.click(screen.getByRole('button', { name: 'Clear history' }));
-        expect(screen.getByText('Clear the history?')).toBeVisible();
+        expect(await screen.findByText('Clear the history?')).toBeVisible();
         fireEvent.click(screen.getByRole('button', { name: 'Clear history' }));
 
         await waitFor(() => {
             expect(listed()).toEqual([]);
         });
         expect(remove).toHaveBeenCalledWith({ all: true, workspaceId: WS });
+    });
+
+    it('cannot clear a history with nothing in it', async () => {
+        historyStore.getState().clear(WS);
+        drawToolbar();
+        openMenu('More options');
+
+        expect(await screen.findByRole('menuitem', { name: 'Clear history' })).toHaveAttribute(
+            'aria-disabled',
+            'true',
+        );
+    });
+
+    it('opens the settings at the history from the menu', async () => {
+        render(
+            <>
+                <HistoryToolbar workspaceId={WS} />
+                <SettingsSection icon="history" id="history" titleKey="history:title">
+                    <p>How much</p>
+                </SettingsSection>
+                <SettingsDialog />
+            </>,
+            { wrapper: AppProviders },
+        );
+        openMenu('More options');
+        fireEvent.click(await screen.findByRole('menuitem', { name: 'How much is kept' }));
+
+        expect(await screen.findByText('How much')).toBeVisible();
     });
 });
 
@@ -154,14 +200,13 @@ describe('the requests the history can be narrowed to', () => {
         return { kind: 'folder', name, path, children };
     }
 
-    function offered(): (string | null)[] {
+    async function offered(): Promise<(string | null)[]> {
         drawToolbar();
-        fireEvent.keyDown(screen.getByRole('combobox', { name: 'Request' }), {
-            code: 'ArrowDown',
-            key: 'ArrowDown',
-        });
+        openMenu('Show: All');
 
-        return screen.getAllByRole('option').map((option) => option.textContent);
+        const lines = await screen.findAllByRole('menuitem');
+
+        return lines.map((line) => line.textContent);
     }
 
     beforeEach(() => {
@@ -182,7 +227,7 @@ describe('the requests the history can be narrowed to', () => {
         );
     });
 
-    it('are called by the name on the tree, with the folder of two named alike', () => {
+    it('are called by the name on the tree, with the folder of two named alike', async () => {
         historyStore
             .getState()
             .setSummaries(WS, [
@@ -191,10 +236,16 @@ describe('the requests the history can be narrowed to', () => {
                 summaryOf(ID_C, { itemPath: 'c1/r3' }),
             ]);
 
-        expect(offered()).toEqual(['All requests', 'Orders / List', 'Users / List', 'Ping']);
+        expect(await offered()).toEqual([
+            'All',
+            'With error',
+            'Orders / List',
+            'Users / List',
+            'Ping',
+        ]);
     });
 
-    it('are called by the method and address of their last send once they are deleted', () => {
+    it('are called by the method and address of their last send once they are deleted', async () => {
         historyStore.getState().setSummaries(WS, [
             summaryOf(ID_A, {
                 itemPath: 'c1/gone',
@@ -204,15 +255,41 @@ describe('the requests the history can be narrowed to', () => {
             summaryOf(ID_B, { itemPath: 'c1/gone', url: 'http://localhost/old' }),
         ]);
 
-        expect(offered()).toEqual(['All requests', 'POST http://localhost/new']);
+        expect(await offered()).toEqual(['All', 'With error', 'POST http://localhost/new']);
     });
 
-    it('still narrow the list by the request they name', () => {
+    it('narrow the list by the request they name', async () => {
         historyStore.getState().setSummaries(WS, [summaryOf(ID_A, { itemPath: 'c1/r3' })]);
-        offered();
+        await offered();
 
-        fireEvent.click(screen.getByRole('option', { name: 'Ping' }));
+        fireEvent.click(screen.getByRole('menuitem', { name: 'Ping' }));
 
-        expect(selectHistoryFor(WS)(historyStore.getState()).filterItemPath).toBe('c1/r3');
+        await waitFor(() => {
+            expect(history().show).toBe('c1/r3');
+        });
+    });
+
+    it('are searched by name once they pass ten', async () => {
+        historyStore.getState().setSummaries(
+            WS,
+            Array.from({ length: 11 }, (_, index) =>
+                summaryOf(`00000000-0000-4000-8000-${String(index).padStart(12, '0')}`, {
+                    itemPath: `c1/gone-${String(index)}`,
+                    url: `http://localhost/${String(index)}`,
+                }),
+            ),
+        );
+        await offered();
+
+        const field = screen.getByRole('searchbox', { name: 'Filter requests' });
+
+        field.textContent = '/10';
+        fireEvent.input(field);
+
+        expect(screen.getAllByRole('menuitem').map((line) => line.textContent)).toEqual([
+            'All',
+            'With error',
+            'GET http://localhost/10',
+        ]);
     });
 });

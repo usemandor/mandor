@@ -213,3 +213,33 @@ describe('the split pane grid', () => {
         );
     });
 });
+
+describe('a divider that asks to be seen', () => {
+    it('carries a grip at rest only when the pane asks for it', () => {
+        render(
+            <SplitPane grip value={40} onValueChange={vi.fn()} label="Resize panels">
+                <SplitHalf>first half</SplitHalf>
+                <SplitHalf>second half</SplitHalf>
+            </SplitPane>,
+        );
+
+        expect(screen.getByRole('separator').parentElement).toHaveAttribute('data-grip');
+        expect(ruleOf("[data-grip][data-gap='gutter'] > [data-part='split-handle'] {")).toContain(
+            'width: 8px',
+        );
+        expect(ruleOf("[data-grip] > [data-part='split-handle']::after {")).toContain(
+            'background-color: var(--color-border-strong)',
+        );
+    });
+
+    it('carries none by default', () => {
+        render(
+            <SplitPane value={40} onValueChange={vi.fn()} label="Resize panels">
+                <SplitHalf>first half</SplitHalf>
+                <SplitHalf>second half</SplitHalf>
+            </SplitPane>,
+        );
+
+        expect(screen.getByRole('separator').parentElement).not.toHaveAttribute('data-grip');
+    });
+});

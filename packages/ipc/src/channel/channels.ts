@@ -1,3 +1,4 @@
+import { HISTORY_CHANNELS } from '../history/history-channels.js';
 import { RESPONSE_CHANNELS } from '../named-response/response-channels.js';
 
 /**
@@ -158,11 +159,7 @@ export const CHANNELS = {
     requestHideSecrets: 'request:hide-secrets',
     requestScriptOutput: 'request:script-output',
     requestSendLog: 'request:send-log',
-    historyList: 'history:list',
-    historyRead: 'history:read',
-    historyDelete: 'history:delete',
-    historyConfigure: 'history:configure',
-    historyAppended: 'history:appended',
+    ...HISTORY_CHANNELS,
     graphqlSchemaRead: 'graphql:schema-read',
     graphqlIntrospect: 'graphql:introspect',
     savedGraphqlSchemaList: 'saved-graphql-schema:list',

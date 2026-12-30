@@ -178,6 +178,7 @@
     "otherMethod": "कोई और method",
     "otherMethodField": "कस्टम method",
     "panelLabel": "Request",
+    "sentBodyFile": "भेजी गई body एक file थी या text नहीं है, इसलिए नहीं खुलती: उसे Body में चुनें।",
     "targetLabel": "लक्ष्य",
     "responseLabel": "Response",
     "params": "Params",

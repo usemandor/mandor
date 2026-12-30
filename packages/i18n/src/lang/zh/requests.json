@@ -177,6 +177,7 @@
     "otherMethod": "其他方法",
     "otherMethodField": "自定义方法",
     "panelLabel": "请求",
+    "sentBodyFile": "发送的 Body 是文件或不是文本，因此不会打开：请在 Body 中选择它。",
     "targetLabel": "目标",
     "responseLabel": "响应",
     "params": "参数",

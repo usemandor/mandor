@@ -88,3 +88,69 @@ describe('loading the history', () => {
         expect(list).toHaveBeenCalledTimes(2);
     });
 });
+
+describe('a history longer than one part (loadHistory)', () => {
+    beforeEach(() => {
+        vi.restoreAllMocks();
+        historyStore.getState().reset();
+    });
+
+    it('brings the older parts after the newest, until the list is whole', async () => {
+        const list = vi
+            .spyOn(syncBridge.history, 'list')
+            .mockResolvedValueOnce(success({ entries: [summaryOf(ID_A)], next: 'one' }))
+            .mockResolvedValueOnce(success({ entries: [summaryOf(ID_B)] }));
+
+        expect(await loadHistory(WS)).toBeNull();
+
+        expect(listed()).toEqual([ID_A, ID_B]);
+        expect(list).toHaveBeenLastCalledWith({ workspaceId: WS, after: 'one' });
+        expect(selectHistoryFor(WS)(historyStore.getState()).older).toBeNull();
+    });
+
+    /** The part was read before the send left the disk: keeping it would bring the send back. */
+    it('reads a part again when sends were taken out while it was on its way', async () => {
+        const list = vi
+            .spyOn(syncBridge.history, 'list')
+            .mockResolvedValueOnce(success({ entries: [summaryOf(ID_A)], next: 'one' }))
+            .mockImplementationOnce(() => {
+                historyStore.getState().removeIds(WS, [ID_B]);
+
+                return Promise.resolve(success({ entries: [summaryOf(ID_B)] }));
+            })
+            .mockResolvedValueOnce(success({ entries: [] }));
+
+        await loadHistory(WS);
+
+        expect(listed()).toEqual([ID_A]);
+        expect(list).toHaveBeenCalledTimes(3);
+    });
+
+    it('stops once its origin is left, and takes nothing of the part in flight', async () => {
+        const list = vi
+            .spyOn(syncBridge.history, 'list')
+            .mockResolvedValueOnce(success({ entries: [summaryOf(ID_A)], next: 'one' }))
+            .mockImplementationOnce(() => {
+                historyStore.getState().reset();
+
+                return Promise.resolve(success({ entries: [summaryOf(ID_B)] }));
+            });
+
+        await loadHistory(WS);
+
+        expect(listed()).toEqual([]);
+        expect(list).toHaveBeenCalledTimes(2);
+    });
+
+    it('says the code of an older part that failed, and asks for it on the next open', async () => {
+        vi.spyOn(syncBridge.history, 'list')
+            .mockResolvedValueOnce(success({ entries: [summaryOf(ID_A)], next: 'one' }))
+            .mockResolvedValueOnce(failure('fs-read', 'boom'))
+            .mockResolvedValueOnce(success({ entries: [summaryOf(ID_B)] }));
+
+        expect(await loadHistory(WS)).toBe('fs-read');
+        expect(await loadHistory(WS)).toBeNull();
+
+        expect(listed()).toEqual([ID_A, ID_B]);
+    });
+});
