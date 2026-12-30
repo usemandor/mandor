@@ -18,7 +18,7 @@ import {
     type WithheldCauses,
 } from '../request/withheld-causes.js';
 import { PayloadUnreadableError } from './payload-unreadable-error.js';
-import type { SecretsOff } from './resolve-ws-open.js';
+import type { SecretsOff } from './handshake-causes.js';
 import type { SocketSendRequest } from './socket-requests.js';
 import { type SetByScripts, socketScope } from './socket-scope.js';
 

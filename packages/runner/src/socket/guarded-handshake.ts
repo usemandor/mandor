@@ -11,8 +11,12 @@ import {
 
 import type { ConnectionGuard } from './before-connect.js';
 import { wroteHandshake, writtenKeys } from './connection-effects.js';
-import { handshakeCauses, type HandshakeCauses, hostLineMoved } from './handshake-causes.js';
-import type { SecretsOff } from './resolve-ws-open.js';
+import {
+    handshakeCauses,
+    type HandshakeCauses,
+    hostLineMoved,
+    type SecretsOff,
+} from './handshake-causes.js';
 
 /** What a handshake goes out with, and what stayed of it. */
 export type Handshake = {

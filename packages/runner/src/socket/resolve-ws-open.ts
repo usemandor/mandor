@@ -18,7 +18,7 @@ import {
 } from '@mandor/vars';
 
 import { guardedHandshake, type Handshake } from './guarded-handshake.js';
-import { withheldTold } from './handshake-causes.js';
+import { type SecretsOff, withheldTold } from './handshake-causes.js';
 import type { ConnectionGuard } from './before-connect.js';
 import { graphqlFieldsOf } from './graphql-fields.js';
 import type { SocketOpenRequest } from './socket-requests.js';
@@ -32,12 +32,6 @@ import {
     templatesOf,
     urlWithAuthQuery,
 } from './ws-open-parts.js';
-
-/**
- * Why a socket lives with its secrets off: a script moved where it goes, or shaped the handshake
- * of a Socket.IO that may ride polling, which follows a redirect with every header.
- */
-export type SecretsOff = 'destination' | 'polling' | null;
 
 export type ResolvedWsOpen = {
     environmentId: string | null;

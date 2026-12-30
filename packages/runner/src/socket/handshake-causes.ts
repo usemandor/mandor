@@ -11,7 +11,12 @@ import {
 } from '../request/withheld-causes.js';
 import type { ConnectionGuard } from './before-connect.js';
 import { writtenKeys, type ConnectionTemplate } from './connection-effects.js';
-import type { SecretsOff } from './resolve-ws-open.js';
+
+/**
+ * Why a socket lives with its secrets off: a script moved where it goes, or shaped the handshake
+ * of a Socket.IO that may ride polling, which follows a redirect with every header.
+ */
+export type SecretsOff = 'destination' | 'polling' | null;
 
 /** What the header whose name resolves to `Host` says under a scope, when there is one. */
 function hostLine(template: ConnectionTemplate, scope: VariableScope): string | undefined {

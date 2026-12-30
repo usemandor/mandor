@@ -2,7 +2,7 @@ import type { ConnectionScripts, ConnectionTransport } from '@mandor/schema';
 
 import type { EnvironmentPlace } from '../environment/environment-scope.js';
 import type { WithheldCause } from '../request/withheld-causes.js';
-import type { SecretsOff } from './resolve-ws-open.js';
+import type { SecretsOff } from './handshake-causes.js';
 
 /** What one live socket opened with; the send path reads it back instead of guessing. */
 export type OpenedSocket = {
