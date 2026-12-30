@@ -11,7 +11,7 @@ import {
 import { followed } from '../document/followed.js';
 import { HTTP_METHODS } from '../http-methods.js';
 import { asWritten } from '../import/as-written.js';
-import { bodyOfType } from '../import/map-request-body.js';
+import { madeUpValueOf } from '../import/map-request-body.js';
 import { responsesOf } from '../import/map-responses.js';
 import { bodyExample, exampleValue } from './example-value.js';
 
@@ -67,11 +67,12 @@ function bare(media: Record<string, unknown>): Record<string, unknown> {
 
 function sentSamples(body: Record<string, unknown>, { document, calling }: Reading): Lone[] {
     return shownAlone(body).map(([contentType, media]) => {
-        const requestBody = { ...body, content: { [contentType]: bare(media) } };
+        const shown = bare(media);
+        const requestBody = { ...body, content: { [contentType]: shown } };
         const written = asWritten(requestBody, document, calling);
-        const { value } = bodyOfType(requestBody, contentType, { document, written });
+        const sampled = madeUpValueOf(shown, contentType, { document, written });
 
-        return { media, contentType, sampled: value };
+        return { media, contentType, sampled };
     });
 }
 

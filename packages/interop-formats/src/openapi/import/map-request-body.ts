@@ -48,7 +48,7 @@ export function requestBodyOf(
 }
 
 /** What a body says in one of the types it offers. */
-export function bodyOfType(
+function bodyOfType(
     body: Record<string, unknown>,
     contentType: string,
     { document, written }: Pick<Reading, 'document' | 'written'>,
@@ -70,6 +70,20 @@ export function bodyOfType(
         ...partTypesOf(recordAt(media, 'encoding')),
         ...(given === undefined && { madeUp: true as const }),
     };
+}
+
+/**
+ * The text a media type that shows no example starts with, without the schema the item would
+ * keep: writing that one out costs as much as every model the schema reaches.
+ */
+export function madeUpValueOf(
+    media: Record<string, unknown>,
+    contentType: string,
+    { document, written }: Pick<Reading, 'document' | 'written'>,
+): string {
+    const schema = recordAt(media, 'schema');
+
+    return valueOf(undefined, { contentType, schema, document, written });
 }
 
 /** A list or a range says what the API accepts, not the type a part is sent as. */
