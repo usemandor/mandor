@@ -96,6 +96,8 @@ describe('the cases of the corpus', () => {
             'invalid/doc-name-repeated.mandor.yaml',
             'invalid/environment-id-repeated.mandor.yaml',
             'invalid/graphql-schema-id-repeated.mandor.yaml',
+            'invalid/model-name-repeated.mandor.yaml',
+            'invalid/response-name-repeated.mandor.yaml',
             'invalid/retry-ceiling-below-first-wait.mandor.yaml',
         ]);
     });
