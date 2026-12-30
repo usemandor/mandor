@@ -136,10 +136,11 @@ severity ("error" or "warning"), its path (the keys down to the field, joined wi
 for the file itself), a message, and its line and column, from 1. For a folder it prints
 { reportVersion, valid, files, unreadable, missingModels, brokenExamples }: each file with its
 report, each stored file that cannot be read with its reason, each missing model with the file,
-the place in it, the name written and, when one resembles it, the name in similar, and each
-broken example with its item, the place in it and each field that differs. missingResponses is
-there when a request calls a shared response nobody has: each with its item, the place in it,
-the name and similar.
+its item, the place in it, the name written and, when one resembles it, the name in similar, and
+each broken example with its item, the place in it and each field that differs. missingResponses
+is there when a request calls a shared response nobody has: each with its item, the place in it,
+the name and similar. An item is the address of a request, as ls writes it, or the name of a model
+or a shared response.
 
 Examples:
   mandor validate shop.mandor.yaml

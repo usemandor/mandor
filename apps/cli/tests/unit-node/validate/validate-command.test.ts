@@ -40,6 +40,7 @@ const FolderReport = z.strictObject({
     missingModels: z.array(
         z.strictObject({
             file: z.string(),
+            item: z.string(),
             at: z.string(),
             name: z.string(),
             similar: z.string().optional(),

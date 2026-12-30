@@ -1088,7 +1088,9 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   el formato, leído como lo leen las apps (`parseMandorDocument`): lo que pasa aquí se importa. De
   una carpeta comprueba cada `*.mandor.yaml`, `.yml` y `.json` que tenga dentro y, si tiene
   `mandor.yaml`, nombra los archivos guardados que las apps no pueden leer y cada `$ref` a un
-  modelo o a una respuesta compartida que no está, con su sitio y el parecido; el `--json` es
+  modelo o a una respuesta compartida que no está, con su sitio y el parecido, y quién lo escribe:
+  el request o la carpeta por su dirección, como la escribe `ls`, y un modelo o una respuesta
+  compartida por su nombre; el `--json` es
   entonces `{ reportVersion, valid, files, unreadable, missingModels, brokenExamples }`, y
   `missingResponses` si falta alguna. Lo que falta es un aviso y `--strict` lo vuelve error. El body de una
   petición cuyos ejemplos son todos 4xx no se juzga contra su `bodySchema`. Una carpeta sin nada de eso sale 2.

@@ -9,20 +9,14 @@ function severityOf(strict: boolean, out: Output): string {
     return strict ? out.paint('red', 'error') : out.paint('yellow', 'warning');
 }
 
-/** Each call to a model that is not there, with the file and the place that write it. */
-function missingLines(
-    written: string,
-    { missingModels }: FolderReport,
-    strict: boolean,
-    out: Output,
-): string[] {
+/** Each call to a model that is not there, with what writes it and the place in it. */
+function missingLines({ missingModels }: FolderReport, strict: boolean, out: Output): string[] {
     const severity = severityOf(strict, out);
 
-    return missingModels.map(({ file, at, name, similar }) => {
-        const place = out.paint('dim', join(written, file));
+    return missingModels.map(({ item, at, name, similar }) => {
         const meant = similar === undefined ? '' : ` Did you mean "${similar}"?`;
 
-        return `${place}  ${severity}  ${at}  No model is named "${name}".${meant}\n`;
+        return `${out.paint('dim', item)}  ${severity}  ${at}  No model is named "${name}".${meant}\n`;
     });
 }
 
@@ -73,7 +67,7 @@ export function folderText(
 
         return `${place}  ${out.paint('red', 'error')}  ${reason}\n`;
     });
-    const missing = missingLines(written, report, strict, out);
+    const missing = missingLines(report, strict, out);
     const broken = [...danglingLines(report, strict, out), ...brokenLines(report, strict, out)];
     const verdict = report.valid ? 'is valid.' : 'has errors.';
 
