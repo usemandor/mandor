@@ -193,3 +193,31 @@ describe('the history of a workspace', () => {
         ]);
     });
 });
+
+describe('a list that comes in parts', () => {
+    it('files the older part under what is here, a send it already had once', () => {
+        const store = createHistoryStore();
+
+        store.getState().setSummaries(WS, [summaryOf(ID_A)], 'one');
+        store.getState().addOlder(WS, [summaryOf(ID_A), summaryOf(ID_B)], null);
+
+        const history = selectHistoryFor(WS)(store.getState());
+
+        expect(history.summaries.map((each) => each.id)).toEqual([ID_A, ID_B]);
+        expect(history.older).toBeNull();
+    });
+
+    it('counts each time sends are taken out, and asks for no more once all were cleared', () => {
+        const store = createHistoryStore();
+
+        store.getState().setSummaries(WS, [summaryOf(ID_A)], 'one');
+        store.getState().append(WS, summaryOf(ID_B), [ID_A]);
+        store.getState().removeIds(WS, [ID_B]);
+
+        expect(selectHistoryFor(WS)(store.getState()).removals).toBe(2);
+
+        store.getState().clear(WS);
+
+        expect(selectHistoryFor(WS)(store.getState()).older).toBeNull();
+    });
+});

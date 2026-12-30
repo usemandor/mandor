@@ -20,7 +20,7 @@ export function HistoryRows({ workspaceId }: HistoryRowsProps) {
     const labels = useMessages('history');
     const language = useLanguage();
     const scroller = useRef<HTMLDivElement>(null);
-    const { query, show, summaries } = useStore(historyStore, selectHistoryFor(workspaceId));
+    const { older, query, show, summaries } = useStore(historyStore, selectHistoryFor(workspaceId));
     const { words } = useHistoryNarrowing(workspaceId);
     const lines = useMemo(
         () =>
@@ -39,7 +39,8 @@ export function HistoryRows({ workspaceId }: HistoryRowsProps) {
             data-part="history-rows-scroller"
             ref={scroller}
         >
-            <NoMatch shown={summaries.length > 0 && lines.length === 0} />
+            {/* While older parts are on their way, one of them may still match. */}
+            <NoMatch shown={summaries.length > 0 && lines.length === 0 && older === null} />
             <div data-part="history-rows-viewport" data-total-size={`${String(view.total)}px`}>
                 <RowList
                     count={lines.length}

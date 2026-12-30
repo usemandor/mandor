@@ -43,9 +43,9 @@ export function HistoryList({ workspaceId }: HistoryListProps) {
 function HistoryListBody({ workspaceId }: HistoryListProps) {
     const labels = useMessages('history');
     const empty = useStore(historyStore, (state) => {
-        const { loaded, summaries } = selectHistoryFor(workspaceId)(state);
+        const { loaded, older, summaries } = selectHistoryFor(workspaceId)(state);
 
-        return loaded && summaries.length === 0;
+        return loaded && older === null && summaries.length === 0;
     });
 
     if (empty) {

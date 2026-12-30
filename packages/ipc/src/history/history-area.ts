@@ -16,7 +16,9 @@ import type { HistoryReadRequest } from './history-read.js';
  */
 export type HistoryArea = {
     /** Rows of the history of one workspace, newest first. */
-    list: (input: HistoryListRequest) => Promise<Result<{ entries: HistorySummary[] }>>;
+    list: (
+        input: HistoryListRequest,
+    ) => Promise<Result<{ entries: HistorySummary[]; next?: string | undefined }>>;
     /** One send in full: the request that left and what came back. */
     read: (input: HistoryReadRequest) => Promise<Result<HistoryEntry>>;
     /** One send as a request to open again, with no secret value in it. */

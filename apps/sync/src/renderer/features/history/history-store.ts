@@ -15,6 +15,8 @@ import {
 const MAX_SELECTED = 2;
 
 type HistoryActions = {
+    /** Files a part older than what is here, and where the next one starts. */
+    addOlder: (workspaceId: string, summaries: HistorySummary[], older: string | null) => void;
     append: (workspaceId: string, summary: HistorySummary, removed: readonly string[]) => void;
     clear: (workspaceId: string) => void;
     clearSelected: (workspaceId: string) => void;
@@ -27,7 +29,7 @@ type HistoryActions = {
         keeps: (summary: HistorySummary) => boolean,
     ) => void;
     setOpen: (workspaceId: string, id: string | null) => void;
-    setSummaries: (workspaceId: string, summaries: HistorySummary[]) => void;
+    setSummaries: (workspaceId: string, summaries: HistorySummary[], older?: string | null) => void;
     toggleSelected: (workspaceId: string, id: string) => void;
 };
 
@@ -98,31 +100,49 @@ function withPush(
     const listed = known ? history.summaries : [summary, ...history.summaries];
     const kept = listed.filter((each) => !removed.includes(each.id));
 
-    if (known && kept.length === listed.length) {
-        return history;
+    if (removed.length > 0) {
+        return { ...narrowedTo(history, kept), removals: history.removals + 1 };
     }
 
-    return narrowedTo(history, kept);
+    return known ? history : narrowedTo(history, kept);
+}
+
+/** A send a push brought may be in the older part too: it is listed once. */
+function withOlder(history: WorkspaceHistory, summaries: HistorySummary[]): HistorySummary[] {
+    const known = new Set(history.summaries.map((summary) => summary.id));
+
+    return [...history.summaries, ...summaries.filter((summary) => !known.has(summary.id))];
 }
 
 function actionsFor(set: HistoryStoreApi['setState']): HistoryActions {
     const actions: HistoryActions = {
+        addOlder: (workspaceId, summaries, older) => {
+            updated(set, workspaceId, (history) => ({
+                ...history,
+                older,
+                summaries: withOlder(history, summaries),
+            }));
+        },
         append: (workspaceId, summary, removed) => {
             updated(set, workspaceId, (history) => withPush(history, summary, removed));
         },
         clear: (workspaceId) => {
-            updated(set, workspaceId, (history) => narrowedTo(history, []));
+            updated(set, workspaceId, (history) => ({
+                ...narrowedTo(history, []),
+                older: null,
+            }));
         },
         clearSelected: (workspaceId) => {
             updated(set, workspaceId, (history) => ({ ...history, selected: [] }));
         },
         removeIds: (workspaceId, ids) => {
-            updated(set, workspaceId, (history) =>
-                narrowedTo(
+            updated(set, workspaceId, (history) => ({
+                ...narrowedTo(
                     history,
                     history.summaries.filter((summary) => !ids.includes(summary.id)),
                 ),
-            );
+                removals: history.removals + 1,
+            }));
         },
         reset: () => {
             set({ ...initialHistorySlice(), ...actions }, true);
@@ -137,10 +157,11 @@ function actionsFor(set: HistoryStoreApi['setState']): HistoryActions {
         setOpen: (workspaceId, openId) => {
             updated(set, workspaceId, (history) => ({ ...history, openId }));
         },
-        setSummaries: (workspaceId, summaries) => {
+        setSummaries: (workspaceId, summaries, older = null) => {
             updated(set, workspaceId, (history) => ({
                 ...narrowedTo(history, summaries),
                 loaded: true,
+                older,
             }));
         },
         /** A third pick takes the place of the oldest one: choosing is replacing, never refusing. */

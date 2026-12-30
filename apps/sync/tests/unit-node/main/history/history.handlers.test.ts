@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { CHANNELS } from '@mandor/ipc';
+import { historyFileName } from '@mandor/store-fs';
 import { REDACTED } from '@mandor/vars';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -14,6 +15,7 @@ import {
     stopHarness,
     type Harness,
 } from './history-harness.js';
+import { LIST_PART, type HistoryPart } from '../../../../src/main/history/history-part.js';
 
 let h: Harness;
 
@@ -97,5 +99,44 @@ describe('remembering what was sent', () => {
         expect(h.warnings).toHaveLength(1);
         expect(h.warnings[0]).toMatch(/^history: /);
         expect(h.window.sent).toEqual([]);
+    });
+});
+
+describe('listing a long history', () => {
+    it('answers it in parts, each past the last, until every send was listed', async () => {
+        await h.ipc.call(CHANNELS.requestSend, payload('{{baseUrl}}/echo'));
+
+        const dir = join(h.root, '.mandor', 'history', 'payments');
+        const [name = ''] = await filesOf(h);
+        const entry = JSON.parse(await readFile(join(dir, name), 'utf8')) as object;
+        const older = Array.from({ length: LIST_PART }, (_, n) => {
+            const sentAt = new Date(Date.UTC(2020, 0, 1, 0, 0, n)).toISOString();
+            const id = crypto.randomUUID();
+
+            return writeFile(
+                join(dir, historyFileName(sentAt, id)),
+                JSON.stringify({ ...entry, id, sentAt }),
+            );
+        });
+
+        await Promise.all(older);
+
+        const first = (await h.ipc.call(CHANNELS.historyList, {
+            workspaceId: 'payments',
+        })) as { ok: true; value: HistoryPart };
+
+        expect(first.value.entries).toHaveLength(LIST_PART);
+
+        const rest = await h.ipc.call(CHANNELS.historyList, {
+            workspaceId: 'payments',
+            after: first.value.next,
+        });
+
+        expect(rest).toEqual({
+            ok: true,
+            value: {
+                entries: [expect.objectContaining({ sentAt: '2020-01-01T00:00:00.000Z' })],
+            },
+        });
     });
 });

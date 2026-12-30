@@ -9,11 +9,11 @@ import {
     success,
     type Channel,
 } from '@mandor/ipc';
-import { historySummaryOf } from '@mandor/schema';
 import { deleteHistory, type ReadSecretValue } from '@mandor/runner';
-import { readHistoryEntry, shapeHistory } from '@mandor/store-fs';
+import { readHistoryEntry } from '@mandor/store-fs';
 
 import { historyDraftOf } from './draft-of.js';
+import { historyPart } from './history-part.js';
 import type { HistoryRetention } from './history-retention.js';
 import type { HistorySweep } from './history-sweep.js';
 
@@ -25,13 +25,7 @@ const CHANNEL_LIST: Channel[] = [
     CHANNELS.historyConfigure,
 ];
 
-const listHistoryChannel = rootedHandler(historyListRequestSchema, async (root, input) => {
-    const rows = await shapeHistory(root, input.workspaceId, historySummaryOf);
-    const entries =
-        input.itemPath === undefined ? rows : rows.filter((row) => row.itemPath === input.itemPath);
-
-    return { entries };
-});
+const listHistoryChannel = rootedHandler(historyListRequestSchema, historyPart);
 
 const readHistoryChannel = rootedHandler(historyReadRequestSchema, (root, input) =>
     readHistoryEntry(root, input.workspaceId, input.id),
