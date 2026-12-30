@@ -1,0 +1,82 @@
+<!--
+title: 代理的权限与机密 · Mandor 文档
+description: 默认情况下代理只能读写工作区。发送、脚本和机密可逐级开放，并了解哪些内容始终隐藏。
+-->
+<h1>权限与机密</h1>
+<p class="lead">
+    未作任何指定时，代理只读写工作区，不向任何地方发送内容。权限逐级开放，代理无法自行提升。
+</p>
+
+<h2 id="levels">四个级别</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th><code>--permission</code></th>
+                <th>代理可以做什么</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>write</code></td>
+                <td>读写文件。默认级别。</td>
+            </tr>
+            <tr>
+                <td><code>send</code></td>
+                <td>另可发送请求、运行集合和测试连接。</td>
+            </tr>
+            <tr>
+                <td><code>test</code></td>
+                <td>另可运行它们的脚本，让测试生效。</td>
+            </tr>
+            <tr>
+                <td><code>test-secrets</code></td>
+                <td>另可使用 <code>MANDOR_VAR_&lt;NAME&gt;</code> 中的机密值。</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    权限在服务器启动时读取：在客户端设置中修改（Claude Code 中也可用
+    <code>/plugin configure mandor@usemandor</code>），然后重启代理。同样的级别也可用
+    <code>--allow-execute</code>、<code>--allow-scripts</code> 和
+    <code>--allow-secrets-env</code>
+    指定。客户端也可能在调用前询问：每个工具都声明它是只读、会删除，还是会访问网络。
+</p>
+
+<h2 id="secrets">机密</h2>
+<p>
+    代理按名称创建机密，不带值；值在应用中手动输入，由应用保存到系统钥匙串。服务器无法从那里读取。要让发送使用它：
+</p>
+<pre><code class="language-json">{
+    "mcpServers": {
+        "mandor": {
+            "command": "npx",
+            "args": ["-y", "@usemandor/cli", "mcp", "--permission", "test-secrets"],
+            "env": { "MANDOR_VAR_TOKEN": "value-of-your-token" }
+        }
+    }
+}</code></pre>
+<ul>
+    <li>没有值时，<code>{{token}}</code> 按原文发出，API 会拒绝它。</li>
+    <li>在返回结果中，无论服务器以何种形式回显，机密值一律显示为 <code>[redacted]</code>。</li>
+    <li>
+        在 <code>test-secrets</code> 级别下，代理可以把机密发送到它写的任何
+        URL。只授予可以托付这些值的代理。
+    </li>
+    <li>该文件含有机密：不要放进仓库。</li>
+</ul>
+<p>
+    以普通文本直接写在 header 或 body 中的 token
+    不是机密：代理能读到它，它也会同步。如果不能让它离开本机，请在环境中把它标记为机密。
+</p>
+
+<h2 id="only-you">只能亲自完成的事</h2>
+<ul>
+    <li>输入机密的值。</li>
+    <li>批准脚本使其在应用中运行，或信任工作区。</li>
+    <li>为文件字段选择文件：代理从不代选。</li>
+</ul>
+
+<h2 id="next">下一步</h2>
+<p><a href="{{docs}}reference/tools.html">全部工具及其各个字段</a>。</p>

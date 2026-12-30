@@ -1,0 +1,117 @@
+<!--
+title: 导入与导出 · Mandor 文档
+description: 把 OpenAPI、AsyncAPI、Postman、Insomnia、Bruno、HAR 或 curl 导入 Mandor，重新导入时保留已编辑内容，并导出契约。
+-->
+<h1>导入与导出</h1>
+<p class="lead">导入已有的内容，需要时随时导出一份契约给别人。</p>
+
+<h2 id="import">导入</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>入口</th>
+                <th>得到什么</th>
+                <th>Request</th>
+                <th>Realtime</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>侧边栏中的<strong>导入文档</strong></td>
+                <td>当前工作区中的集合</td>
+                <td>OpenAPI、Postman、Insomnia、Bruno、HAR、curl</td>
+                <td>AsyncAPI</td>
+            </tr>
+            <tr>
+                <td><strong>管理工作区</strong>中的<strong>导入</strong></td>
+                <td>一个新工作区</td>
+                <td>Mandor、Postman、Insomnia、Bruno</td>
+                <td>Mandor、Insomnia、Bruno</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>拖入文件或文件夹，取消勾选不需要的内容，点击<strong>导入</strong>。导入在后台进行。</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-import-zh-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-import-zh-light.png"
+            width="640"
+            height="524"
+            loading="lazy"
+            alt="导入对话框，列出从文件中读取到的内容。"
+        />
+    </picture>
+    <figcaption>导入前，Mandor 读取到的内容。</figcaption>
+</figure>
+<p>
+    来源发生变化时重新导入：<strong>更新并保留已编辑内容</strong>带来新增和改动，同时保留自己的修改；<strong>全部替换</strong>完全以文档为准；<strong>作为副本导入</strong>另外添加一份。对于
+    OpenAPI，会按
+    <code>operationId</code> 或方法加路径找到每个请求，即使重命名或移动过也能找到。脚本导入后处于<a
+        href="{{docs}}apps/scripts.html#approval"
+        >未批准</a
+    >状态。
+</p>
+
+<h2 id="export">导出</h2>
+<p>在某个集合或当前工作区的菜单中选择<strong>导出</strong>，勾选要导出的内容并选择格式。</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>导出对象</th>
+                <th>Request</th>
+                <th>Realtime</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>集合</td>
+                <td>OpenAPI、Postman、Insomnia、Bruno</td>
+                <td>AsyncAPI</td>
+            </tr>
+            <tr>
+                <td>工作区</td>
+                <td>Mandor、Postman、Insomnia、Bruno</td>
+                <td>Mandor、Insomnia、Bruno</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-export-zh-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-export-zh-light.png"
+            width="640"
+            height="524"
+            loading="lazy"
+            alt="导出对话框，包含格式选项和将要导出的内容列表。"
+        />
+    </picture>
+    <figcaption>导出前即可看到将要导出的内容。</figcaption>
+</figure>
+
+<h2 id="contract">契约包含什么</h2>
+<ul>
+    <li>
+        OpenAPI 3.1：文件夹变为 tags，示例变为带 headers 和 Schema 的响应，<a
+            href="{{docs}}apps/components.html"
+            >模型</a
+        >变为 components，勾选的文档并入 description，环境变为 servers。
+    </li>
+    <li>AsyncAPI 包含连接、消息、它们的 Schema 和文档。</li>
+    <li>变量保留为 <code>{name}</code>，除非勾选<strong>解析变量</strong>。机密值永远不会导出。</li>
+    <li>每个方法加路径只保留一个操作；重复项会被略去并报告。</li>
+</ul>
+
+<h2 id="next">下一步</h2>
+<p><a href="{{docs}}apps/settings.html">语言、主题和上限</a>。</p>

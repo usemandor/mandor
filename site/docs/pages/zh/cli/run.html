@@ -1,0 +1,97 @@
+<!--
+title: 在终端中运行和测试 · Mandor 文档
+description: 运行集合及其脚本和测试，提供机密，把响应与契约比较，并生成 JSON 和 JUnit 报告。
+-->
+<h1>运行和测试</h1>
+<p class="lead">
+    <code>mandor run</code>
+    按界面中看到的顺序发送某个路径下的请求，运行其脚本和测试，并用退出码表明是否全部通过。
+</p>
+
+<h2 id="run">运行</h2>
+<pre><code class="language-bash">mandor run "Shop/Orders" --env Local
+mandor run Shop/Orders --env Staging --var orderId=o-1042 --tags smoke --bail</code></pre>
+<p>
+    脚本可以向后传递值：<code>Create order</code> 保存新的 id，<code>Get order</code>
+    使用它，与应用中一致。
+</p>
+
+<h2 id="values">变量与机密</h2>
+<p>
+    值来自文件，优先级与<a href="{{docs}}apps/environments.html#precedence">应用中</a
+    >相同。从外部添加时，用 <code>--var name=value</code>（优先于文件），或用
+    <code>MANDOR_VAR_&lt;NAME&gt;</code>：<code>api-key</code> 对应
+    <code>MANDOR_VAR_API_KEY</code>。
+</p>
+<p>
+    机密不在文件里，因此只能通过这种方式提供给运行。任何报告都不打印它，任何脚本都读不到它，它也不会发往脚本改动后的请求目标。在
+    CI 中，优先使用进程的环境变量而不是 <code>--var</code>，后者会留在 shell 历史记录中。
+</p>
+
+<h2 id="contract">用 --strict 检查契约</h2>
+<p>
+    默认只有测试失败才会让运行失败。与<a href="{{docs}}request/schema-examples.html"
+        >对应状态码示例</a
+    >不一致的响应会被报告；加上 <code>--strict</code> 则让运行失败：
+</p>
+<pre class="output"><code>$ mandor run Shop/Orders --env Local --strict
+Shop  environment Local · 2 requests
+
+✓ POST    Orders › Create order  201 Created  147 ms, server 13 ms
+    ✓ creates the order
+✗ GET     Orders › Get order  200 OK  35 ms, server 2 ms
+    The answer differs from what the request documents
+    contract /total: must be string (got 12.5)
+
+  Requests  1 passed  1 failed  2 total
+     Tests  1 passed  0 failed  1 total</code></pre>
+<p>以下情况在 <code>--strict</code> 下同样判为失败：</p>
+<ul>
+    <li>没有任何测试检查的 4xx 或 5xx，</li>
+    <li>带 <code>errors</code> 的 GraphQL 响应，</li>
+    <li>请求为其他状态码记录了带 Schema 的示例，而实际返回的状态码没有示例，</li>
+    <li>2xx 接受了按其 Schema 应当拒绝的 body。</li>
+</ul>
+<p>示例中没有 Schema 时，就没有判定依据。</p>
+
+<h2 id="reports">报告</h2>
+<pre><code class="language-bash">mandor run Shop/Orders --env Local --out reports   # JSON and JUnit
+mandor run Shop/Orders --env Local --json          # JSON on stdout</code></pre>
+<p>
+    <code>--out</code> 写出 <code>mandor-results.json</code> 和
+    <code>mandor-junit.xml</code
+    >。每一步记录状态、耗时、测试、与示例比较的结果以及失败原因。没有任何测试检查的请求算通过，并计为<em>未验证</em>。
+</p>
+
+<h2 id="exit-codes">退出码</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>退出码</th>
+                <th>含义</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>0</td>
+                <td>全部收到响应并通过。</td>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>有请求或测试失败，或某个文件无法读取。</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>命令错误，或该路径下没有可运行的内容。</td>
+            </tr>
+            <tr>
+                <td>130</td>
+                <td>已取消。</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">下一步</h2>
+<p><a href="{{docs}}cli/ci.html">在每次更改时运行</a>。</p>

@@ -1,0 +1,48 @@
+<!--
+title: 在 CI 中运行 · Mandor 文档
+description: 在每次更改时运行 Mandor 集合，机密由 CI 提供，生成 JUnit 报告，并检查已发布的 OpenAPI 是否为最新。
+-->
+<h1>CI</h1>
+<p class="lead">
+    任务需要 Node.js 22.19、检出 Mandor 工作内容所同步到的仓库，以及以
+    <code>MANDOR_VAR_&lt;NAME&gt;</code> 提供的机密。不需要应用、账户或服务器。
+</p>
+
+<h2 id="github">GitHub Actions</h2>
+<pre><code class="language-yaml">- uses: actions/checkout@v7
+  with:
+      repository: acme/api-collections   # where your Mandor work syncs
+      path: collections
+      token: ${{ secrets.COLLECTIONS_TOKEN }}
+- uses: actions/setup-node@v7
+  with:
+      node-version: 22
+- run: npx @usemandor/cli run "Payments/Orders" --repo collections --env Staging --strict --out reports
+  env:
+      MANDOR_VAR_TOKEN: ${{ secrets.API_TOKEN }}
+- uses: actions/upload-artifact@v7
+  if: always()
+  with:
+      name: mandor-reports
+      path: reports</code></pre>
+<p>
+    运行失败时任务失败；<code>if: always()</code> 保证仍然保留报告。大多数 CI 服务可以显示 JUnit
+    文件。
+</p>
+
+<h2 id="others">其他 CI</h2>
+<pre><code class="language-bash">export MANDOR_VAR_TOKEN="$API_TOKEN"
+npx @usemandor/cli run "Payments/Orders" --repo collections --env Staging --out reports</code></pre>
+
+<h2 id="contract">让已发布的契约保持真实</h2>
+<p>如果服务仓库中存放着它的 OpenAPI，可以在其流水线中检查它是否仍与工作区一致：</p>
+<pre><code class="language-bash">mandor export Payments --format openapi --out contracts/payments.yaml --check --repo collections</code></pre>
+<p>
+    它不写任何内容，有差异时以 1 退出，并列出每个缺失或不一致的文件。<code
+        >mandor validate collections</code
+    >
+    检查文件本身。使用 <code>--repo</code> 时不会提交或推送任何内容。
+</p>
+
+<h2 id="next">下一步</h2>
+<p><a href="{{docs}}mcp/overview.html">让 AI 代理参与进来</a>。</p>
