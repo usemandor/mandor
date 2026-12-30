@@ -161,7 +161,7 @@ describe('adding an origin for an agent', () => {
     });
 
     it.each([
-        [{ repos: ['unused'] }, 'the folders it was started with'],
+        [{ repos: ['unused'] }, 'folders given with --repo'],
         [{ origin: 'Local' }, 'a single origin'],
     ])('adds nothing when the server serves only part of the machine (%#)', async (ask, why) => {
         const url = await bare('restricted');

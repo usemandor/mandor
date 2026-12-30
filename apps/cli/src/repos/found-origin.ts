@@ -4,9 +4,12 @@ import { NO_ORIGIN_YET, type McpContext } from '../mcp/mcp-context.js';
 import type { AppName } from './app-names.js';
 import { userDataOf } from './known-repos.js';
 
-/** A server told to serve some folders only has no business with the list of the machine. */
+/**
+ * Folders given with `--repo` are checkouts: neither the list of the machine nor a history of
+ * theirs is served. Said to a command as to a server, so it names neither.
+ */
 export const SERVES_FOLDERS =
-    'This server serves only the folders it was started with, not the origins of this machine.';
+    'Only the folders given with --repo are served: no origins of this machine, no history.';
 
 /** The origin of an app by the name the person knows it by, within what the server serves. */
 export async function foundOrigin(
