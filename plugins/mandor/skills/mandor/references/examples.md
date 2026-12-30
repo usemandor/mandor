@@ -97,6 +97,9 @@ or folder calls it. Realtime keeps none.
 - `addTo` again, after adding requests: `added` are the new ones, `had` the rest.
 - One request: `save_example` with `shared`, the name. `"shared": false` gives it its own copy.
 - A new request takes `{name, shared}` in `examples`.
+- `get_item` tells such an example as `{name, shared, status}`: `get_response` reads what it
+  answers. Send it back as it is, in `examples` or `save_example`, and nothing changes. A missing
+  response has no `status`; another status is refused, `save_response` changes it.
 - `4XX` and `default` are codes too. The most exact one judges an answer; its own example wins.
 - `contract` says `shared` when the example that judged was one of these.
 - `list_models` lists them with the models; `move_node` moves one among their folders.

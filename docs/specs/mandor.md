@@ -1181,7 +1181,10 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
     - Respuestas compartidas: `get_response`, `save_response` (con `addTo`, la pone en todos los
       requests de una colección o carpeta en un commit y dice cuántos ya la tenían) y
       `delete_response`; `list_models` las lista y `move_node` las mueve. `save_example` con
-      `shared` pasa un ejemplo a compartida y `shared: false` le devuelve su copia.
+      `shared` pasa un ejemplo a compartida y `shared: false` le devuelve su copia. `get_item`
+      responde el ejemplo que llama a una como `{name, shared, status}`, sin `status` si ya no está
+      (el resto lo da `get_response`), y las tools que escriben ejemplos la reciben tal cual: otro
+      `status` se rechaza, se cambia con `save_response`.
     - El contrato compara también el `Content-Type` (el tipo, sin parámetros) y, sin cambiar el
       veredicto, nombra `undocumentedFields`, `missingHeaders` y `sentBody` (el body enviado contra
       `bodySchema`). Un patrón que ningún motor revisa se nombra con su campo en

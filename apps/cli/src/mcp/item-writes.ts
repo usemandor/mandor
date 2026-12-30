@@ -22,8 +22,8 @@ import { withoutAgentFiles } from './agent-files.js';
 import { asRead } from './as-read.js';
 import { assertKind } from './assert-item-kind.js';
 import { withBlocksLaidOut, withPayloadLaidOut } from './body-layout.js';
-import { newExamples } from './example-change.js';
 import { withSchemasLaidOut } from './schema-layout.js';
+import { examplesSent } from './sent-examples.js';
 import { withSimilarNames } from './similar-names.js';
 import type { ExampleSent } from './example-inputs.js';
 import type { McpContext } from './mcp-context.js';
@@ -234,7 +234,7 @@ export async function createOfKind<T extends { name: string }>(
     { parent, examples, keepFormat, ...fields }: Created,
 ): Promise<WrittenItem> {
     const blank = { kind: written.kind, name: '', tags: [], body: {} };
-    const made = examples && { examples: newExamples(examples, written.kind) };
+    const made = await examplesSent(context, parent, examples, written.kind);
     const kept = asKept(fields, keepFormat, fields['payloadType']);
     const item = itemOf(written, { ...kept, ...pathRowsOf(kept, kept), ...made }, blank);
 
@@ -261,7 +261,7 @@ export async function updateOfKind<T extends { name: string }>(
     written: WrittenKind<T>,
     { id, expectedHash, examples, keepFormat, ...patch }: Changed,
 ): Promise<WrittenItem> {
-    const made = examples && { examples: newExamples(examples, written.kind) };
+    const made = await examplesSent(context, id, examples, written.kind);
 
     return updateItem(context, {
         app: written.app,
