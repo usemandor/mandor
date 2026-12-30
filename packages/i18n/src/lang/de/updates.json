@@ -3,7 +3,7 @@
     "statusAvailable": "Neue Version {{version}}",
     "download": "Herunterladen",
     "restart": "Zum Aktualisieren neu starten",
-    "takeIt": "Holen",
+    "takeIt": "Herunterladen",
     "toastReadyTitle": "Eine neue Version ist bereit",
     "toastReadyDetail": "Version {{version}} wird beim Neustart installiert.",
     "toastRestart": "Neu starten"

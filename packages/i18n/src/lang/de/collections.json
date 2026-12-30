@@ -1,20 +1,20 @@
 {
     "delete": "Löschen",
-    "deleteBody": "„{{name}}“ und der gesamte Inhalt werden aus dem Workspace entfernt. Tabs, die etwas davon anzeigen, bleiben offen und verweisen ins Leere.",
+    "deleteBody": "„{{name}}“ und der gesamte Inhalt werden aus dem Workspace entfernt. Tabs, die etwas davon anzeigen, bleiben offen, aber leer.",
     "deleteCancel": "Abbrechen",
     "deleteConfirm": "Löschen",
-    "deleteExampleBody": "„{{name}}“ wird aus den Beispielen des Requests entfernt. Tabs, die es anzeigen, bleiben offen und verweisen ins Leere.",
-    "deleteManyBody_one": "{{count, number}} Eintrag und sein gesamter Inhalt werden aus dem Workspace entfernt. Tabs, die ihn anzeigen, bleiben offen und verweisen ins Leere.",
-    "deleteManyBody_other": "{{count, number}} Einträge und ihr gesamter Inhalt werden aus dem Workspace entfernt. Tabs, die sie anzeigen, bleiben offen und verweisen ins Leere.",
-    "deleteManyExamplesBody_one": "{{count, number}} Beispiel wird aus seinem Request entfernt. Tabs, die es anzeigen, bleiben offen und verweisen ins Leere.",
-    "deleteManyExamplesBody_other": "{{count, number}} Beispiele werden aus ihren Requests entfernt. Tabs, die sie anzeigen, bleiben offen und verweisen ins Leere.",
+    "deleteExampleBody": "„{{name}}“ wird aus den Beispielen des Requests entfernt. Tabs, die es anzeigen, bleiben offen, aber leer.",
+    "deleteManyBody_one": "{{count, number}} Eintrag und sein gesamter Inhalt werden aus dem Workspace entfernt. Tabs, die ihn anzeigen, bleiben offen, aber leer.",
+    "deleteManyBody_other": "{{count, number}} Einträge und ihr gesamter Inhalt werden aus dem Workspace entfernt. Tabs, die sie anzeigen, bleiben offen, aber leer.",
+    "deleteManyExamplesBody_one": "{{count, number}} Beispiel wird aus seinem Request entfernt. Tabs, die es anzeigen, bleiben offen, aber leer.",
+    "deleteManyExamplesBody_other": "{{count, number}} Beispiele werden aus ihren Requests entfernt. Tabs, die sie anzeigen, bleiben offen, aber leer.",
     "deleteTitle": "Aus den Sammlungen löschen",
     "duplicate": "Duplizieren",
     "foldCollections": "Sammlungen einklappen",
     "foldFolders": "Ordner einklappen",
     "folderDocs": "Doku",
     "folderGone": "Dieser Ordner ist nicht mehr vorhanden",
-    "goneReason": "Er wurde außerhalb dieses Fensters gelöscht oder verschoben.",
+    "goneReason": "Außerhalb dieses Fensters wurde etwas gelöscht oder verschoben.",
     "itemGone": "Dieses Element ist nicht mehr vorhanden",
     "folderNoSections": "Dieser Ordner hat keine Abschnitte",
     "folderSections": "Abschnitte des Ordners",
@@ -26,7 +26,7 @@
     "openBeside": "Daneben öffnen",
     "sharedExample": "Geteilt",
     "openExample": "Öffnen",
-    "reading": "Sammlungen werden gelesen",
+    "reading": "Sammlungen werden geladen",
     "rename": "Umbenennen",
     "renameField": "Neuer Name",
     "rowOptions": "Zeilenoptionen",
@@ -58,17 +58,17 @@
             "btoa": "Codiert einen Text als Base64.",
             "URLSearchParams": "Liest oder baut einen Query-String.",
             "variables": {
-                "get": "Der Wert einer Variable. Ein Secret ergibt undefined.",
+                "get": "Der Wert einer Variable. Gibt für ein Secret undefined zurück.",
                 "set": "Setzt eine Skriptvariable für die folgenden Sendevorgänge.",
                 "has": "Ob die Variable existiert.",
-                "replaceIn": "Löst die Variablen eines Textes auf. Ein Secret bleibt als Text stehen."
+                "replaceIn": "Löst die Variablen eines Textes auf. Secrets werden nicht aufgelöst."
             },
             "test": "Deklariert einen Test: Er ist bestanden, wenn seine Funktion nichts wirft. Eine Funktion mit done ist bestanden, wenn sie done() aufruft.",
             "expect": "Prüft in einem Test eine Aussage über einen Wert.",
             "request": {
-                "url": "Die URL des Requests. Vor dem Senden beschreibbar.",
-                "method": "Die Methode des Requests. Vor dem Senden beschreibbar.",
-                "body": "Der Body des Requests als Text. Vor dem Senden beschreibbar.",
+                "url": "Die URL des Requests. Vor dem Senden änderbar.",
+                "method": "Die Methode des Requests. Vor dem Senden änderbar.",
+                "body": "Der Body des Requests als Text. Vor dem Senden änderbar.",
                 "headers": {
                     "get": "Der Wert eines Request-Headers.",
                     "has": "Ob der Request den Header enthält.",
@@ -117,7 +117,7 @@
                 "getRandomValues": "Füllt ein Array von Ganzzahlen mit Zufallswerten.",
                 "subtle": {
                     "digest": "Der SHA-Hash der Bytes.",
-                    "importKey": "Ein HMAC-Schlüssel aus seinen Bytes.",
+                    "importKey": "Erzeugt aus den Bytes einen HMAC-Schlüssel.",
                     "sign": "Signiert die Bytes mit einem HMAC-Schlüssel.",
                     "verify": "Ob die Signatur zu den Bytes gehört."
                 }
@@ -159,8 +159,8 @@
                     "values": "Auszugebende Werte, durch ein Leerzeichen getrennt."
                 },
                 "assert": {
-                    "condition": "Was erfüllt sein soll.",
-                    "values": "Auszugebende Werte, wenn es nicht erfüllt ist."
+                    "condition": "Bedingung, die erfüllt sein soll.",
+                    "values": "Auszugebende Werte, wenn sie nicht erfüllt ist."
                 },
                 "table": {
                     "data": "Liste oder Objekt mit den Zeilen.",
@@ -218,8 +218,8 @@
                 "body": "Funktion des Tests; sie kann async sein."
             },
             "expect": {
-                "actual": "Wert, auf den sich die Assertion bezieht.",
-                "message": "Text, der vor dem Fehler steht."
+                "actual": "Zu prüfender Wert.",
+                "message": "Text, der vor dem Fehler angezeigt wird."
             },
             "request": {
                 "headers": {
@@ -321,7 +321,7 @@
             },
             "URL": {
                 "url": "Text der URL.",
-                "base": "URL, auf der eine relative aufbaut."
+                "base": "Basis-URL für eine relative URL."
             },
             "TextDecoder": {
                 "label": "Codierung: nur UTF-8.",
@@ -352,19 +352,19 @@
         },
         "assertion": {
             "not": "Verneint, was folgt.",
-            "chain": "Dient nur der Lesbarkeit: Die Assertion ändert sich nicht.",
+            "chain": "Füllwort, das die Zeile lesbarer macht; es prüft nichts.",
             "deep": "Was folgt, vergleicht Objekte und Listen nach ihrem Inhalt.",
             "nested": "Was folgt, liest eine Property über ihren Pfad: a.b[0].c.",
             "own": "Was folgt, betrachtet nur eigene Properties.",
-            "ordered": "members muss zusätzlich in dieser Reihenfolge stehen.",
-            "any": "keys verlangt mindestens einen davon.",
-            "all": "keys verlangt jeden davon.",
-            "itself": "respondTo prüft den Wert selbst, nicht seinen Prototyp.",
+            "ordered": "Mit members: Auch die Reihenfolge muss stimmen.",
+            "any": "Mit keys: Mindestens einer davon ist erforderlich.",
+            "all": "Mit keys: Alle sind erforderlich.",
+            "itself": "Mit respondTo: prüft den Wert selbst, nicht seinen Prototyp.",
             "equal": "Gleich mit ===.",
             "eql": "Tief gleich: Objekte und Listen nach ihrem Inhalt.",
             "include": "Enthält den Text, das Listenelement oder die Paare des Objekts.",
             "a": "Ist von diesem Typ: string, number, object, array, null…",
-            "lengthOf": "Hat diese Länge, bei Map oder Set diese Größe; ohne Aufruf gilt die Assertion für die Länge: length.above(2).",
+            "lengthOf": "Hat diese Länge, bei Map oder Set diese Größe; als Property verwendet, gilt die Assertion für die Länge: length.above(2).",
             "match": "Der Text passt zum regulären Ausdruck.",
             "string": "Der Text enthält diesen Text.",
             "property": "Hat die Property und, falls angegeben, mit diesem Wert; was folgt, bezieht sich auf ihren Wert.",
@@ -376,11 +376,11 @@
             "throw": "Die Funktion wirft; mit einer Klasse, einem Fehler oder einer Meldung genau das.",
             "respondTo": "Hat eine Methode mit diesem Namen.",
             "satisfy": "Die Funktion ergibt für den Wert true.",
-            "above": "Ist größer.",
-            "least": "Ist größer oder gleich.",
-            "below": "Ist kleiner.",
-            "most": "Ist kleiner oder gleich.",
-            "within": "Liegt zwischen beiden, Grenzen eingeschlossen.",
+            "above": "Ist größer als die angegebene Zahl.",
+            "least": "Ist größer oder gleich der angegebenen Zahl.",
+            "below": "Ist kleiner als die angegebene Zahl.",
+            "most": "Ist kleiner oder gleich der angegebenen Zahl.",
+            "within": "Liegt zwischen den beiden Zahlen, Grenzen eingeschlossen.",
             "closeTo": "Ist diese Zahl, plus oder minus delta.",
             "ok": "Ist truthy.",
             "true": "Ist true.",
@@ -395,95 +395,95 @@
         "assertionParam": {
             "equal": {
                 "expected": "Erwarteter Wert.",
-                "message": "Text, der vor dem Fehler steht."
+                "message": "Text, der vor dem Fehler angezeigt wird."
             },
             "eql": {
                 "expected": "Erwarteter Wert.",
-                "message": "Text, der vor dem Fehler steht."
+                "message": "Text, der vor dem Fehler angezeigt wird."
             },
             "include": {
                 "item": "Text, Element oder Paare, die enthalten sein müssen.",
-                "message": "Text, der vor dem Fehler steht."
+                "message": "Text, der vor dem Fehler angezeigt wird."
             },
             "a": {
                 "type": "Name des Typs.",
-                "message": "Text, der vor dem Fehler steht."
+                "message": "Text, der vor dem Fehler angezeigt wird."
             },
             "lengthOf": {
                 "length": "Erwartete Länge.",
-                "message": "Text, der vor dem Fehler steht."
+                "message": "Text, der vor dem Fehler angezeigt wird."
             },
             "match": {
                 "pattern": "Regulärer Ausdruck.",
-                "message": "Text, der vor dem Fehler steht."
+                "message": "Text, der vor dem Fehler angezeigt wird."
             },
             "string": {
                 "text": "Text, der enthalten sein muss.",
-                "message": "Text, der vor dem Fehler steht."
+                "message": "Text, der vor dem Fehler angezeigt wird."
             },
             "property": {
                 "name": "Name der Property.",
                 "value": "Wert, den sie haben muss; optional.",
-                "message": "Text, der vor dem Fehler steht."
+                "message": "Text, der vor dem Fehler angezeigt wird."
             },
             "ownProperty": {
                 "name": "Name der Property.",
                 "value": "Wert, den sie haben muss; optional.",
-                "message": "Text, der vor dem Fehler steht."
+                "message": "Text, der vor dem Fehler angezeigt wird."
             },
             "keys": {
                 "keys": "Namen der Schlüssel, oder eine Liste oder ein Objekt mit ihnen."
             },
             "members": {
                 "members": "Elemente der Liste.",
-                "message": "Text, der vor dem Fehler steht."
+                "message": "Text, der vor dem Fehler angezeigt wird."
             },
             "oneOf": {
                 "values": "Liste der möglichen Werte.",
-                "message": "Text, der vor dem Fehler steht."
+                "message": "Text, der vor dem Fehler angezeigt wird."
             },
             "instanceof": {
                 "type": "Konstruktor.",
-                "message": "Text, der vor dem Fehler steht."
+                "message": "Text, der vor dem Fehler angezeigt wird."
             },
             "throw": {
                 "error": "Klasse oder Fehler, der geworfen werden muss; optional.",
                 "matcher": "Text oder regulärer Ausdruck, den die Meldung erfüllen muss; optional.",
-                "message": "Text, der vor dem Fehler steht."
+                "message": "Text, der vor dem Fehler angezeigt wird."
             },
             "respondTo": {
                 "method": "Name der Methode.",
-                "message": "Text, der vor dem Fehler steht."
+                "message": "Text, der vor dem Fehler angezeigt wird."
             },
             "satisfy": {
-                "matcher": "Funktion des Werts.",
-                "message": "Text, der vor dem Fehler steht."
+                "matcher": "Funktion, die den Wert erhält.",
+                "message": "Text, der vor dem Fehler angezeigt wird."
             },
             "above": {
                 "limit": "Zahl oder Datum, das übertroffen werden muss.",
-                "message": "Text, der vor dem Fehler steht."
+                "message": "Text, der vor dem Fehler angezeigt wird."
             },
             "least": {
                 "limit": "Kleinste erlaubte Zahl oder frühestes Datum.",
-                "message": "Text, der vor dem Fehler steht."
+                "message": "Text, der vor dem Fehler angezeigt wird."
             },
             "below": {
                 "limit": "Zahl oder Datum, das unterschritten werden muss.",
-                "message": "Text, der vor dem Fehler steht."
+                "message": "Text, der vor dem Fehler angezeigt wird."
             },
             "most": {
                 "limit": "Größte erlaubte Zahl oder spätestes Datum.",
-                "message": "Text, der vor dem Fehler steht."
+                "message": "Text, der vor dem Fehler angezeigt wird."
             },
             "within": {
                 "start": "Untere Grenze.",
                 "finish": "Obere Grenze.",
-                "message": "Text, der vor dem Fehler steht."
+                "message": "Text, der vor dem Fehler angezeigt wird."
             },
             "closeTo": {
                 "expected": "Erwartete Zahl.",
                 "delta": "Erlaubte Abweichung.",
-                "message": "Text, der vor dem Fehler steht."
+                "message": "Text, der vor dem Fehler angezeigt wird."
             }
         },
         "responseAssertion": {
@@ -492,8 +492,8 @@
             "statusCodeClass": "Der Statuscode beginnt mit dieser Ziffer: 2 für 2XX.",
             "statusReason": "Hat diese Reason-Phrase, die Standardphrase seines Status.",
             "header": "Hat den Header und, falls angegeben, genau mit diesem Wert.",
-            "body": "Hat einen Body; oder einen, der zum regulären Ausdruck passt, dem Text gleicht oder dieses JSON ist.",
-            "jsonBody": "Der Body ist JSON; mit einem Pfad enthält er ihn und, falls angegeben, mit diesem Wert; mit einem Objekt ist er ihm gleich.",
+            "body": "Hat einen Body. Mit einem Argument passt der Body zum regulären Ausdruck, gleicht dem Text oder ist dieses JSON.",
+            "jsonBody": "Der Body ist JSON. Mit einem Pfad existiert dieser (mit diesem Wert, falls angegeben). Mit einem Objekt ist der Body ihm gleich.",
             "info": "Der Status ist 1XX.",
             "success": "Der Status ist 2XX.",
             "redirection": "Der Status ist 3XX.",
@@ -513,8 +513,8 @@
             "json": "Der Body ist gültiges JSON.",
             "withBody": "Der Body ist nicht leer.",
             "jsonSchema": "Das JSON des Bodys entspricht dem JSON Schema.",
-            "responseTime": "Hat so viele Millisekunden gebraucht; ohne Aufruf gilt die Assertion für die Zeit: responseTime.below(500).",
-            "responseSize": "Ist so viele Bytes groß, Header und Body; ohne Aufruf gilt die Assertion für die Größe: responseSize.below(1024)."
+            "responseTime": "Hat so viele Millisekunden gebraucht; als Property verwendet, gilt die Assertion für die Zeit: responseTime.below(500).",
+            "responseSize": "Ist so viele Bytes groß, Header und Body; als Property verwendet, gilt die Assertion für die Größe: responseSize.below(1024)."
         },
         "responseAssertionParam": {
             "status": {
@@ -544,10 +544,10 @@
                 "schema": "JSON Schema, dem der Body entsprechen muss."
             },
             "responseTime": {
-                "expected": "Millisekunden, die sie gebraucht haben muss; optional."
+                "expected": "Erwartete Dauer in Millisekunden; optional."
             },
             "responseSize": {
-                "expected": "Bytes, die sie groß sein muss; optional."
+                "expected": "Erwartete Größe in Bytes; optional."
             }
         },
         "completion": {
@@ -567,12 +567,12 @@
             "variableFromResponse": "Ein Feld der Response speichern"
         },
         "foreign": {
-            "translatable": "Das stammt aus {{app}}: In mandor umwandeln.",
-            "untranslatable": "Das stammt aus {{app}} und hat in mandor keine Entsprechung."
+            "translatable": "Das stammt aus {{app}}. Wandeln Sie es in die mandor-API um.",
+            "untranslatable": "Das stammt aus {{app}} und hat in der mandor-API keine Entsprechung."
         },
         "convert": {
-            "line": "In mandor umwandeln.",
-            "script": "Ganzes Skript in mandor umwandeln."
+            "line": "In die mandor-API umwandeln",
+            "script": "Ganzes Skript in die mandor-API umwandeln"
         }
     },
     "scriptApprove": "Freigeben",
@@ -610,8 +610,8 @@
     "scriptEvent-onBeforeConnect": "Vor dem Verbinden",
     "scriptEvent-onConnect": "Beim Verbinden",
     "scriptEvent-onMessage": "Bei Nachrichten",
-    "scriptEvents-send": "Zeitpunkt beim Senden",
-    "scriptEvents-connection": "Zeitpunkt der Verbindung",
+    "scriptEvents-send": "Sende-Events",
+    "scriptEvents-connection": "Verbindungs-Events",
     "scriptEnabled": "Aktiviert",
     "reviewSkipped": "Prüfen",
     "searchSkipped_one": "{{count, number}} Datei ist zu groß für die Suche",

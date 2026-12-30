@@ -36,7 +36,7 @@
         "uuid": "Eine UUID, z. B. 3e4666bf-d5e5-4aa7-b8ce-cefe41c7568a (RFC 9562)."
     },
     "keyword": {
-        "$anchor": "Benennt dieses Schema mit einem einfachen Fragment, sodass ein $ref es als \"#name\" statt über den Pfad erreicht.",
+        "$anchor": "Benennt dieses Schema mit einem einfachen Fragment, sodass ein $ref es als \"#name\" statt über seinen Path erreicht.",
         "$comment": "Eine Notiz für alle, die das Schema pflegen. Spielt bei der Validierung keine Rolle und wird Benutzern nicht angezeigt.",
         "$defs": "Schemas zur Wiederverwendung per $ref, jeweils unter eigenem Namen: \"$ref\": \"#/$defs/name\". Sie prüfen selbst nichts.",
         "$dynamicAnchor": "Benennt dieses Schema als Ziel, zu dem ein $dynamicRef aufgelöst werden kann, für rekursiv erweiterte Schemas.",
@@ -60,7 +60,7 @@
         "dependencies": "Je Property: Ist sie vorhanden, muss die Instanz auch die aufgelisteten Properties haben oder gegen das angegebene Schema gültig sein.",
         "dependentRequired": "Je Property: Ist sie vorhanden, müssen auch die aufgelisteten Properties vorhanden sein.",
         "dependentSchemas": "Je Property: Ist sie vorhanden, muss die ganze Instanz gegen ihr Schema gültig sein.",
-        "deprecated": "Mit true sollte dieser Teil der Instanz nicht mehr verwendet werden. Er kann wegfallen.",
+        "deprecated": "Mit true sollte dieser Teil der Instanz nicht mehr verwendet werden. Er kann entfernt werden.",
         "description": "Erklärt, was die Instanz bedeutet und wozu sie dient. Nur Annotation, keine Prüfung.",
         "else": "Gilt, wenn die Instanz gegen if nicht gültig ist. Ohne if wird es ignoriert.",
         "enum": "Die Instanz muss einem der Werte der Liste gleich sein.",
