@@ -63,7 +63,8 @@ const RULES: readonly (readonly [ContractFailure, (answer: CheckedAnswer) => boo
 /**
  * How an answer falls short of what its request documents: it differs, the server accepted a body
  * the request's own schema refuses, its status is none of the documented ones, or it was never
- * judged though it could be. A request with no shape in any of its examples falls short of nothing by its status.
+ * judged though it could be. A request with no shape in any of its examples falls short of nothing
+ * by its status.
  */
 export function contractFailureOf(answer: CheckedAnswer): ContractFailure | null {
     return RULES.find(([, holds]) => holds(answer))?.[0] ?? null;
