@@ -29,7 +29,12 @@ afterEach(async () => {
 describe('what an origin owes its history when it opens', () => {
     it('lets a save through between two parts of that commit, and no two of git clash', async () => {
         const failures: unknown[] = [];
-        const stop = onCommitFailed((_root, error) => failures.push(error));
+        // Another file's repo may fail late, once its folder is gone: only this one is judged.
+        const stop = onCommitFailed((root, error) => {
+            if (root === repo.root()) {
+                failures.push(error);
+            }
+        });
 
         await leaveOut(repo.root(), LEFT_OUT, LONG_STEM);
         openOriginRuntime(runtimeOrigin(repo), logger);
