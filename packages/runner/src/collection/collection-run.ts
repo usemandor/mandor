@@ -8,6 +8,7 @@ import {
 import { z } from 'zod';
 
 import { responseContractSchema } from '../request/response-contract.js';
+import { WITHHELD_CAUSES } from '../request/withheld-causes.js';
 import { STEP_FAILURES } from './step-verdict.js';
 
 /** Why a request of a run did not answer, or what ended the scripts of its answer. */
@@ -61,6 +62,8 @@ export const collectionRunStepSchema = z
         scriptsSkipped: z.boolean(),
         /** The secrets that went as `{{name}}`, by their names; absent when none did. */
         secretsWithheld: z.array(z.string()).optional(),
+        /** Why each of them stayed. */
+        withheldCauses: z.record(z.string(), z.enum(WITHHELD_CAUSES)).optional(),
         /** The names it left written for want of a value, `:name` params too; absent when none. */
         undefinedVariables: z.array(z.string()).optional(),
         /** Where its 3xx led that is not http(s), and so was not followed; absent for any other. */

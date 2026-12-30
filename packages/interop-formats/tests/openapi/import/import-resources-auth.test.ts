@@ -88,19 +88,20 @@ describe('the auth a request of the import wears', () => {
         expect(resources[2]?.fields['auth']).toEqual({ type: 'none' });
     });
 
-    it('says why the request keeps no auth when the scheme is one Mandor cannot hold', () => {
+    it('lends no other scheme to a request asking for one Mandor cannot hold, and says why', () => {
         const document: InteropDocument = {
             ...documentWith([operation('A', [], ['digest'])]),
             security: {
                 basic: { type: 'http', extras: { scheme: 'basic' } },
                 digest: { type: 'http', extras: { scheme: 'digest' } },
             },
+            defaultSecurity: ['basic'],
         };
         const request = importResourcesOf(document, 'workspace').find(
             (resource) => resource.place === 'item',
         );
 
-        expect(request?.fields['auth']).toBeUndefined();
+        expect(request?.fields['auth']).toEqual({ type: 'none' });
         expect(request?.degradations).toEqual([
             degradation('securityHttpUnsupported', { name: 'digest', scheme: 'digest' }),
         ]);

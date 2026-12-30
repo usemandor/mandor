@@ -8,6 +8,7 @@ const GUARDED = {
     influenced: true,
     destinationMoved: true,
     withheld: ['token'],
+    withheldCauses: { token: 'moved-by-script' as const },
     headers: ['X-Mine'],
     bodySecret: false,
     spellings: ['s3cr3t'],

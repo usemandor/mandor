@@ -132,6 +132,30 @@ describe('the HTTP side of a workspace with requests', () => {
         expect(ir.channels).toEqual([{ name: '/pets', address: '/pets', extras: {} }]);
     });
 
+    /** A collection export keeps saying at the top what every request of it inherited. */
+    it('asks of everything the auth a collection took from the workspace', () => {
+        const ir = workspaceToIr(
+            workspace({
+                authMovedDown: true,
+                collections: [
+                    {
+                        name: 'tienda',
+                        settings: {
+                            variables: [],
+                            auth: { type: 'bearer', token: '' },
+                            headers: [],
+                        },
+                        folders: [],
+                        items: [requestItem()],
+                    },
+                ],
+            }),
+        );
+
+        expect(ir.defaultSecurity).toEqual(['bearerAuth']);
+        expect(ir.operations[0]?.http?.security).toBeNull();
+    });
+
     it('says the environments as servers', () => {
         const ir = workspaceToIr(
             workspace({

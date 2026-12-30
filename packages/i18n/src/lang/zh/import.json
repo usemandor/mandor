@@ -73,6 +73,7 @@
         "pathPartAsVariableValued": "“{{braced}}”只是某个 Path 段的一部分：导入为变量 {{variable}}，Path 中不单独列行。文档为其赋值 {{value}}",
         "pkceAlways": "Mandor 的授权码流程始终使用 PKCE",
         "securitiesDropped_other": "{{count, number}} 个操作指定了多个安全方案；每个仅导入第一个",
+        "securitySchemesNotAsked_other": "声明的 {{count, number}} 个安全方案没有任何地方要求使用：没有请求使用它们",
         "tokenPrefixNotKept": "token 前缀“{{prefix}}”未保留；Mandor 以 Bearer 前缀发送",
         "tokenPlaceNotKept": "token 不会保留在 URL 中；Mandor 通过 Authorization Header 发送",
         "postmanKeyNotImported": "Postman 的键“{{key}}”未导入",

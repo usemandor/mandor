@@ -18,18 +18,30 @@ function calledBy(schema: unknown, models: ModelNodes): string[] {
     return referencesOf(schema).flatMap((reference) => calledModel(reference, models)?.name ?? []);
 }
 
-/** Every model a schema calls, straight or through others. */
-function reachedBy(schema: Schema, models: ModelNodes): string[] {
-    const reached = new Set<string>();
-    const pending: unknown[] = [schema];
+/** The models each model calls, each model walked once however many schemas reach it. */
+function callsOf(models: ModelNodes): (name: string) => readonly string[] {
+    const calls = new Map<string, readonly string[]>();
 
-    // A list walked while it grows: what a model calls is followed after it.
-    for (const node of pending) {
-        const fresh = calledBy(node, models).filter((name) => !reached.has(name));
+    return (name) => {
+        const known = calls.get(name) ?? calledBy(models.get(name), models);
 
-        for (const name of fresh) {
-            reached.add(name);
-            pending.push(models.get(name));
+        calls.set(name, known);
+
+        return known;
+    };
+}
+
+/** Every model that is called, straight or through others. */
+function reachedFrom(
+    called: readonly string[],
+    callsBy: (name: string) => readonly string[],
+): string[] {
+    const reached = new Set(called);
+
+    // A set walked while it grows: what a model calls is followed after it.
+    for (const name of reached) {
+        for (const each of callsBy(name)) {
+            reached.add(each);
         }
     }
 
@@ -63,6 +75,7 @@ function rootOf(schema: Schema, definitions: Schema): Schema {
  */
 export function openedBy(models: ModelNodes): (schema: Schema) => Schema {
     const written = new Map<string, unknown>();
+    const callsBy = callsOf(models);
     const definitionOf = (name: string) => {
         const node = models.get(name);
 
@@ -70,7 +83,7 @@ export function openedBy(models: ModelNodes): (schema: Schema) => Schema {
     };
 
     return (schema) => {
-        const reached = reachedBy(schema, models);
+        const reached = reachedFrom(calledBy(schema, models), callsBy);
 
         if (reached.length === 0) {
             return schema;

@@ -26,6 +26,7 @@ import { documentChannelsOf } from './document-channels.js';
 import { registerItemSchema } from './register-item-schema.js';
 import { requestServersOf, type RequestServers } from './request-servers.js';
 import { placedRequestOf, requestsOfWorkspace } from './requests-of-workspace.js';
+import { documentAuthOf } from './auth-moved-down.js';
 import { authsOfWorkspace, connectionAuthOf } from './auths-of-workspace.js';
 import { defaultSecurityOf, schemesOf } from './security-of-auth.js';
 import { connectionServersOf } from './servers-of-connections.js';
@@ -127,7 +128,7 @@ function httpOf(
     }
 
     return {
-        defaultSecurity: defaultSecurityOf(workspace.auth, nameOf),
+        defaultSecurity: defaultSecurityOf(documentAuthOf(workspace), nameOf),
         nameOf,
         servers: requestServersOf(workspace, requestsOfWorkspace(workspace)),
         byCollection,

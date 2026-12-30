@@ -178,10 +178,11 @@ export {
     type OpenGate,
     type ResolvedWsOpen,
     resolveWsOpen,
-    type SecretsOff,
 } from './socket/resolve-ws-open.js';
+export type { SecretsOff } from './socket/handshake-causes.js';
 export { PayloadUnreadableError } from './socket/payload-unreadable-error.js';
 export { resolveWsSend, type SentThrough } from './socket/resolve-ws-send.js';
+export type { WithheldCause, WithheldCauses } from './request/withheld-causes.js';
 export {
     newScriptEvents,
     type ScriptEvents,

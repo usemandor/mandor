@@ -504,6 +504,12 @@ test falla si pierde algo sin declararlo.
   entornos empiezan marcados, porque sin su dirección el documento no dice dónde está la API; docs
   y conexiones, no: son del workspace y nadie los pidió. La selección no se guarda: la receta que se
   repite es el comando de la CLI.
+- **Auth heredada del workspace.** Exportar solo una colección deja atrás el workspace, así que la
+  colección sin auth propia sale con la suya, en todos los formatos, como escrita en ella; una
+  conexión que hereda, igual. Un `none` propio se queda. Una colección de mensajes no toma
+  ninguna: van por su conexión. Un OpenAPI la dice además en su `security`
+  de raíz, como el del workspace entero, que no cambia. La petición con una auth que OpenAPI no
+  nombra (AWS) sale con `security: []`: callarlo le pediría la credencial de la raíz.
 - **Carpetas de documentos.** El documento de Mandor lleva en cada doc `folder`, los títulos de sus
   carpetas de fuera adentro, y los escribe en orden de lectura; al importar, las carpetas se buscan
   por nombre o se crean, lo que ya estaba no se mueve y lo nuevo va al final en el orden del
@@ -531,6 +537,10 @@ test falla si pierde algo sin declararlo.
   AsyncAPI y `application/schema+json|yaml`) se guardan como su schema, con los límites de draft-04
   como números, y salen sin `schemaFormat`; en otro lenguaje (Avro, Protobuf) van enteros, con su
   `schemaFormat` alrededor también si vienen de 2.x.
+- **Ejemplos nombrados en un schema de OpenAPI.** Un `$ref` a `components/examples` en `example` o
+  `examples` de un schema, a cualquier profundidad, entra como el `value` de ese ejemplo, así
+  que ningún archivo sale con una referencia sin destino. El que no llega a nada se quita y no
+  impide importar; un `$ref` que no apunta a `components/examples` es un dato y queda como está.
 - **Reimportar modelos.** El archivo de un modelo guarda de qué documento vino y con qué nombre
   (`origin`, como un item; ni `get_model` ni el archivo de Mandor lo sacan) y sigue la regla de un
   item: se encuentra aunque se haya renombrado o movido, conserva nombre, carpeta y orden, y las
@@ -563,6 +573,12 @@ test falla si pierde algo sin declararlo.
   comparten otros nivel tras nivel, escribe cada uno entero una vez y en las demás lo que no puede
   faltarle: el body crece con los modelos, no con los caminos. El que trae el documento no se toca.
   Una cadena larga de modelos entra; la que no puede dice en qué ruta, sin desenrollarla.
+- **Auth de un OpenAPI al importar.** El workspace lleva el scheme del `security` de raíz; sin él, el
+  que piden más operaciones, si son al menos la mitad (empate, el pedido antes); si no, ninguno y
+  cada request lleva el suyo. Uno solo declarado no es credencial de nadie: se avisa
+  (`securitySchemesNotAsked`). Sin `security` de raíz, una operación que no pide nada es pública:
+  `none` si el workspace que crea lleva auth; como colección en otro, si el documento declara algún
+  scheme. La que pide uno que Mandor no tiene no hereda otro: `none`, con su aviso.
 - **Lo que un OpenAPI dice y Mandor no guarda** (versión de `info`, segundo tipo de body o de
   respuesta, segunda seguridad, `deprecated` de un
   parámetro, descripción del body, `links`) se avisa una vez por clase, con cuántos y, hasta diez,
@@ -590,7 +606,9 @@ test falla si pierde algo sin declararlo.
   dinámica (`{{$uuid}}`), que solo tiene valor al enviar. `resolve` alcanza también guías y
   descripciones; una `{{variable}}` de la ruta con fila propia en Path sigue siendo parámetro, con su
   valor de ejemplo. Una dirección de servidor no acaba en `/`. Se elige en el diálogo, con
-  `mandor export --variables` y en `export_document`.
+  `mandor export --variables` y en `export_document`. Con `keep`, la CLI (stderr) y el MCP
+  (`variablesInExamples`) dicen las variables que los ejemplos de un OpenAPI o AsyncAPI ya escrito
+  muestran como `{{nombre}}`, y en qué operaciones o mensajes; es un aviso y sale con 0.
 - **Operaciones de OpenAPI.** La descripción de una colección o carpeta va en su `tag`; cada response
   lleva, por orden, el texto escrito, lo que dicen sus ejemplos cuando todos dicen algo (cada texto
   una vez, en párrafos aparte), los nombres que alguien les puso o la frase de su estado; una
@@ -611,7 +629,9 @@ test falla si pierde algo sin declararlo.
   carpetas anidadas son tags `A / B`, que empiezan por la colección si hay varias, y el import las
   rehace. `auth: none` sale `security: []`. Varios schemas de un código se unen con `anyOf`. Una
   variable sin resolver cede ante el ejemplo que traiga su schema (`examples` o `example`): un
-  parámetro o una cabecera no escriben ejemplo propio y un campo de un body sale con el primero. Sin
+  parámetro o una cabecera no escriben ejemplo propio y un campo de un body sale con el primero. El
+  campo sin ejemplo propio toma el del nivel de arriba más cercano que lo diga en su sitio (en una
+  lista, el elemento de su posición o el primero), si cumple su schema. Sin
   ejemplo en el schema, el que la variable deja fuera de él no se escribe, y se avisa. La longitud
   (`minLength`, `maxLength`) se juzga sobre el texto escrito; `format`, `pattern`, `enum` y `const`
   lo dejan fuera. Con `oneOf`
@@ -671,6 +691,8 @@ test falla si pierde algo sin declararlo.
   encuentra por ruta como siempre y gana la clave al reimportarse. Si dos items comparten clave
   (una copia hecha en la app) gana el de la ruta que el documento traía, si no el primero por
   ruta, y cada item responde a un solo recurso. Carpetas, entornos y conexiones no llevan clave.
+  En cualquier formato, reimportar no crea la carpeta que quedaría vacía porque todo lo que el
+  documento pone en ella ya está en otro sitio; la que el documento trae vacía se crea.
 - Un archivo roto, cortado o con un byte cambiado se lee o termina en el error de lectura de su
   formato, nunca en otra cosa. Un BOM o los finales de línea de Windows no son roturas: se lee lo
   mismo que sin ellos. El lector de curl contesta `invalid`, nunca lanza.
@@ -803,7 +825,8 @@ host ni usuario que empiece con guion.
   guardar de la persona gana. Entra en el historial tras 1,5 s de calma, con un
   commit por archivo que lo nombra. Si esperan más de 20 a la vez (una carpeta copiada, una rama
   cambiada a mano) van juntos, hasta 500 por commit: git tarda lo mismo con uno que con cientos, y
-  guardar, exportar y sincronizar esperan ese turno. Si el sistema pierde avisos en una ráfaga, la
+  guardar, exportar y sincronizar esperan ese turno. Una carpeta que llega entera cuenta como todos
+  sus archivos, aunque Windows y macOS solo nombren la carpeta. Si el sistema pierde avisos en una ráfaga, la
   app repasa el repo entero contra su historial en cuanto se calma.
 - La app, la CLI y el MCP escriben en el mismo repo y no se pisan: lo que se contestó como guardado
   está en el archivo, y quien llegó tarde recibe que cambió desde que lo leyó. Lo que lee antes de
@@ -1053,8 +1076,14 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   de cortarse o escaparse, y otra vez en la última mano, la salida estándar y el archivo de
   reporte. `--var` y `MANDOR_VAR_*` son de la persona (nivel `handed` de `vars`): sobre todo lo
   que dan los archivos y bajo lo que fija un script. Un secreto suyo no lo lee ningún script ni
-  viaja a un destino que un script movió; el destino que mueve `--var` conserva su auth. Bajo un
-  nombre marcado como secreto en el entorno o en los globales, lo que entrega `--var` es secreto.
+  viaja a un destino que un script movió; el destino que mueve `--var`, en `run` y en `send`,
+  conserva su auth: lo escribió la persona. Bajo un nombre marcado como secreto en el entorno o en
+  los globales, lo que entrega `--var` es secreto.
+- **Secreto que no salió**: el aviso dice solo las causas que ocurrieron, una frase por causa, con
+  sus nombres y su salida: sin valor, ningún entorno en uso lo declara, un script o `variables`
+  movieron la dirección, ninguna entrada la nombra, la url la escribió la llamada, lo escribió un
+  script, lo nombra un valor de `variables` o es un sondeo. La causa viene de donde se decidió no
+  enviarlo, nunca deducida del texto.
 - **Red**: proxy de `HTTP(S)_PROXY` y `NO_PROXY`; autoridades del runtime más
   `NODE_EXTRA_CA_CERTS`. `--cacert` suma las suyas a las incluidas y, como en la app, deja fuera
   `NODE_EXTRA_CA_CERTS` en esa corrida. `--cacert` e `--insecure` valen para todo envío: los
@@ -1088,8 +1117,9 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   Se ajusta con `--title`, `--doc-version` (solo openapi y asyncapi), `--env`, `--doc` y
   `--connection` (repetibles, por nombre o id; un doc, por título o archivo; salen en el orden
   pedido) y `--without` (`scripts`, `examples`, `docs`, `environments`, `variables`). Una colección
-  lleva solo los docs y conexiones que se nombran; un workspace los lleva todos, o solo los
-  nombrados. Lo que no cabe en el documento se nombra por stderr, y en la respuesta de la tool: cada
+  lleva solo los docs y conexiones que se nombran, como la app, que no marca ninguno; un workspace
+  los lleva todos, o solo los nombrados. Si una colección sale en AsyncAPI sin las conexiones del
+  workspace, se dicen por nombre en stderr y en `connectionsLeftOut` de `export_document`. Lo que no cabe en el documento se nombra por stderr, y en la respuesta de la tool: cada
   pérdida de lo que la persona escribió, ejemplos incluidos; lo que se escribe de otro modo sin perder
   nada se calla, y una pérdida nueva sin decidir no compila. Un nombre que nadie tiene, o algo sin
   sitio en el formato, sale 2. La página para leer
@@ -1196,8 +1226,9 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
       script: un nombre marcado secreto sigue secreto, y un destino que muevan no recibe ningún
       secreto ni token. Uno marcado secreto en cualquier entorno del workspace y dado en
       `variables` sale solo a un host que un entorno, una global o `--var` nombra. Los que no salieron
-      van en `secretsWithheld`, con el porqué en `secretsHint`; `request` dice lo que salió de verdad,
-      con los secretos tapados. Un host con una variable sin valor no se envía, y la nombra.
+      van en `secretsWithheld` (nombres), con la causa de esa corrida en `secretsHint`; `request` dice
+      lo que salió de verdad, con los secretos tapados. Un host con una variable sin valor no se
+      envía, y la nombra.
       `MANDOR_VAR_*` se lee solo con `--allow-secrets-env`: sin él un secreto no tiene valor y
       `{{nombre}}` sale tal cual. Scripts solo con `--allow-scripts`; sin él no corren y la
       respuesta los lista en `skippedScripts`. Las dos flags sin `--allow-execute` son error de
@@ -1243,7 +1274,7 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
       `test_connection`.
     - `export_document` exporta un workspace o, con `id`, una colección, carpeta o request, y filtra con
       `tags` y `excludeTags` como `mandor export`. Con `id` solo salen los docs y las conexiones que se
-      nombran.
+      nombran, y las conexiones que un AsyncAPI no llevó van en `connectionsLeftOut`.
     - `test_connection` abre una conexión guardada de Realtime como la app, envía mensajes u operaciones
       guardados, devuelve cada marco con su dirección y su tiempo y cierra siempre. Cada marco que
       llega se compara con el schema del mensaje entrante de su canal o evento, con la regla de la

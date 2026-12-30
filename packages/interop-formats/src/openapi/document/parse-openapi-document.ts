@@ -11,6 +11,7 @@ import { parse } from 'yaml';
 import { keepCollectionFormats } from './collection-format.js';
 import { followedAll, unrollsTooFar, withModelsApart } from './deep-document.js';
 import { OpenapiParseError } from './openapi-parse-error.js';
+import { withExamplesWritten } from './written-examples.js';
 
 export type ParsedOpenapi = {
     /** OpenAPI 3.1 with every `$ref` followed, except the ones that point back at themselves. */
@@ -56,7 +57,7 @@ const DESCRIBING = ['paths', 'webhooks', 'components'];
  * everything after this reads one shape.
  */
 export async function parseOpenapiDocument(text: string): Promise<ParsedOpenapi> {
-    const raw = rawDocumentOf(text);
+    const raw = apiDocumentOf(withExamplesWritten({ ...rawDocumentOf(text) }));
 
     try {
         // The parser follows every way down to a model: it would not end.

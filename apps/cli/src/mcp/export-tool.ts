@@ -88,6 +88,12 @@ type Input = z.infer<typeof INPUT>;
 const AS_TEXT_HINT =
     'Their JSON holds a {{name}} outside quotes, so it left as text. Pass variables: "resolve" to write it as JSON, or quote the name in the request.';
 
+const IN_EXAMPLES_HINT =
+    'These examples show {{name}}, which no reader of the document fills in. Give the field an example in its schema, or pass variables: "resolve".';
+
+const CONNECTIONS_HINT =
+    'A collection goes without the connections of its workspace, as in the app, so the document has none of their servers. Pass connections with the ones it needs, or "workspace" instead of "id".';
+
 async function isThere(path: string): Promise<boolean> {
     try {
         await stat(path);
@@ -110,11 +116,17 @@ async function refuseReplacing(files: readonly ExportFile[], path: string): Prom
 }
 
 /** What the document holds otherwise than asked, by name; nothing to say of what has none. */
-function otherwiseOf({ unwritten, generated, asText }: Exported) {
+function otherwiseOf({ unwritten, generated, asText, inExamples, connectionsLeft }: Exported) {
     return {
         ...(unwritten.length === 0 ? {} : { leftAsVariables: unwritten }),
         ...(generated.length === 0 ? {} : { madeOnEverySend: generated }),
         ...(asText.length === 0 ? {} : { asText: { names: asText, hint: AS_TEXT_HINT } }),
+        ...(inExamples === undefined
+            ? {}
+            : { variablesInExamples: { ...inExamples, hint: IN_EXAMPLES_HINT } }),
+        ...(connectionsLeft === undefined
+            ? {}
+            : { connectionsLeftOut: { ...connectionsLeft, hint: CONNECTIONS_HINT } }),
     };
 }
 
@@ -173,7 +185,7 @@ export function registerExportTool(server: McpServer, context: McpContext): void
         {
             title: 'Export a document',
             description:
-                'Writes what a workspace, or one collection, folder or request of it, holds as an API document into a file of this machine: OpenAPI, AsyncAPI and the other formats of its app. Answers where it went, its size, how many operations it carries, and by name what did not fit in the format and why. An openapi or an asyncapi that calls a model the workspace does not have is written all the same, and `missingModels` names each one and what calls it: fix them before handing it over. `missingResponses` names the shared responses the requests call and the workspace does not have: no example of them was written.',
+                'Writes what a workspace, or one collection, folder or request of it, holds as an API document into a file of this machine: OpenAPI, AsyncAPI and the other formats of its app. Answers where it went, its size, how many operations it carries, and by name what did not fit in the format and why. An openapi or an asyncapi that calls a model the workspace does not have is written all the same, and `missingModels` names each one and what calls it: fix them before handing it over. `missingResponses` names the shared responses the requests call and the workspace does not have: no example of them was written. `variablesInExamples` names the {{name}} its examples still show, and where. `connectionsLeftOut` names the connections a collection went without.',
             inputSchema: INPUT,
             annotations: TOOL_HINTS.export,
         },

@@ -11,16 +11,27 @@ import { resolveText, type VariableScope } from '@mandor/vars';
 
 import { calledModels } from '../named-model/called-models.js';
 import { judgedSchema } from '../named-model/judged-schema.js';
+import {
+    causesOf,
+    reachedCause,
+    type WithheldCause,
+    type WithheldCauses,
+} from '../request/withheld-causes.js';
 import { PayloadUnreadableError } from './payload-unreadable-error.js';
-import type { SecretsOff } from './resolve-ws-open.js';
+import type { SecretsOff } from './handshake-causes.js';
 import type { SocketSendRequest } from './socket-requests.js';
 import { type SetByScripts, socketScope } from './socket-scope.js';
 
 /** What a frame takes of the socket it rides: the environment it opened with, and its secrets. */
-export type SentThrough = { environmentId: string | null; secretsOff: SecretsOff };
+export type SentThrough = {
+    environmentId: string | null;
+    secretsOff: SecretsOff;
+    /** Why it lives with them off, when whoever opened it knows. */
+    offCause?: WithheldCause | undefined;
+};
 
 /** The secret names a socket with its secrets off left as `{{name}}`; absent when none. */
-export type Withheld = { withheld?: string[] };
+export type Withheld = { withheld?: string[]; withheldCauses?: WithheldCauses };
 
 /** A socket that lives with its secrets off resolves every frame with them off. */
 type Resolve = (text: string) => string;
@@ -67,8 +78,21 @@ export async function resolveWsSend(
         expectAck: input.expectAck,
         ...(input.asJson === true ? { json: true } : {}),
         ...(written ? schemaMarkOf(input.schema, message, models) : {}),
-        ...withheldIn(withheld),
+        ...withheldIn(withheld, heldBy(place, scope, socket)),
     };
+}
+
+/** Why a frame of this socket left a name as written. */
+export function heldBy(
+    place: EnvironmentPlace,
+    scope: VariableScope,
+    { offCause: off }: SentThrough,
+): (name: string) => WithheldCause {
+    if (off !== undefined) {
+        return () => off;
+    }
+
+    return reachedCause({ scope, asked: Object.keys(place.asked ?? {}) });
 }
 
 /**
@@ -94,8 +118,15 @@ export function resolverOf(
 }
 
 /** The names a socket left as written, as its request says them: no key when there is none. */
-export function withheldIn(names: ReadonlySet<string>): Withheld {
-    return names.size === 0 ? {} : { withheld: [...names] };
+export function withheldIn(
+    names: ReadonlySet<string>,
+    causeOf: (name: string) => WithheldCause,
+): Withheld {
+    if (names.size === 0) {
+        return {};
+    }
+
+    return { withheld: [...names], withheldCauses: causesOf([...names], causeOf) };
 }
 
 /** The text of the frame, or the bytes it says when the message is binary. */

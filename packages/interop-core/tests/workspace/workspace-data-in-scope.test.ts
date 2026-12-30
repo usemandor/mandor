@@ -33,7 +33,7 @@ describe('the workspace cut to what a scope covers (workspaceDataInScope)', () =
     });
 
     it('keeps only the collections when the scope is a collection', () => {
-        expect(workspaceDataInScope(DATA, 'collection')).toEqual({
+        expect(workspaceDataInScope({ ...DATA, auth: undefined }, 'collection')).toEqual({
             name: 'Tienda',
             connections: [],
             environments: [],
@@ -49,7 +49,7 @@ describe('the workspace cut to what a scope covers (workspaceDataInScope)', () =
 
         expect(workspaceDataInScope(DATA, 'collection', ['connection'])).toMatchObject({
             ...none,
-            connections,
+            connections: connections.map((each) => ({ ...each, auth: DATA.auth })),
             connectionEnvironments: environments,
         });
         expect(workspaceDataInScope(DATA, 'collection', ['environment', 'doc'])).toMatchObject({

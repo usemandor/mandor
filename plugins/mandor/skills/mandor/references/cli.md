@@ -132,6 +132,8 @@ mandor run Payments --strict --out reports --reporter junit
 - A workspace alone (`mandor run Payments`) runs every collection of it.
 - `--var name=value`: for this run only, above every other value. It takes a secret too, and prints it
   nowhere; but it stays in the history of the shell. Better `MANDOR_VAR_<NAME>`.
+- A `--var` that changes the address, in `run` or `send`, does not hold a secret back: it goes
+  there, because the person wrote it.
 - Files: none travel in a workspace. A run takes the ones the person picked in the app on that
   machine; with no app, the person names them: `--file <field>=<path>`, `--body-file <path>`. Never
   pick one yourself: ask which. A field or a body that no request of the run has: exit 2.
@@ -173,7 +175,11 @@ mandor export "Payments/Orders" --format openapi --out openapi.json --check
 - `.json` in `--out` writes JSON, else YAML. `--json-document`: JSON to stdout too. No `--out`: stdout.
 - `--variables keep` (default) leaves `{{name}}` and declares it; `resolve` writes values of the first
   `--env`. A secret stays by name in both.
+- With `keep`, examples of an `openapi` or `asyncapi` that show a `{{name}}` are told on stderr with
+  where (exit 0): give the field an example in its schema, or use `--variables resolve`.
 - `--env`, `--doc`, `--connection`: keep only those named; repeat for more.
+- A collection takes no doc and no connection unnamed, as in the app. An `asyncapi` of one then has
+  none of the workspace's servers, and stderr names the connections left out (exit 0).
 - `--check` writes nothing: exit 1 when the file is not what the workspace exports now. Same options as
   the export that wrote it.
 - stderr tells what the format could not carry. Pass it on.
@@ -202,6 +208,7 @@ or a shared response by its name.
 
 - Default: every origin of both apps. `--origin <name>`: one.
 - `--repo <dir>`: a checkout, on a machine with no app. Writes there are not committed: the job does it.
+  They answer `committed: false` with no `commitError`, which is normal.
 - In an origin of Mandor each write is one commit. Mandor sends it when it syncs; never push it.
 
 ## Exit codes

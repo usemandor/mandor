@@ -80,6 +80,8 @@
         "pkceAlways": "Mandor siempre usa PKCE en el flujo authorization code",
         "securitiesDropped_one": "{{count, number}} operación indica más de un security scheme; solo se importa el primero",
         "securitiesDropped_other": "{{count, number}} operaciones indican más de un security scheme; solo se importa el primero de cada una",
+        "securitySchemesNotAsked_one": "{{count, number}} security scheme declarado no lo pide nada: ningún request lo usa",
+        "securitySchemesNotAsked_other": "{{count, number}} security schemes declarados no los pide nada: ningún request los usa",
         "tokenPrefixNotKept": "El prefijo «{{prefix}}» del token no se guarda; Mandor lo envía después de Bearer",
         "tokenPlaceNotKept": "El token no se guarda en la URL; Mandor lo envía en el header Authorization",
         "postmanKeyNotImported": "La clave «{{key}}» de Postman no se importa",

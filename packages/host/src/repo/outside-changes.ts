@@ -24,6 +24,14 @@ function pathsOf(change: DiskChange): string[] {
     return [change.path];
 }
 
+/** Where a batch says something new stands: a folder there came with files nobody may name. */
+function arrivalsOf(changes: readonly DiskChange[]): string[] {
+    const arrived = changes.filter((change) => change.kind === 'arrived');
+    const moved = changes.filter((change) => change.kind === 'moved');
+
+    return [...arrived.map(({ path }) => path), ...moved.map(({ to }) => to)];
+}
+
 /**
  * Whether the history is owed a path somebody else wrote. A value of a secret written into the
  * file goes to the store first, and a file that may not be committed as it is stays out of every
@@ -124,7 +132,7 @@ export function followOutsideChanges(
     distrustListed(named.map((path) => join(root, path)));
 
     return inRepoTurn(root, async () => {
-        const foreign = await foreignPaths(root, named);
+        const foreign = await foreignPaths(root, named, arrivalsOf(changes));
 
         await takeForeign(root, foreign, push, home);
     });

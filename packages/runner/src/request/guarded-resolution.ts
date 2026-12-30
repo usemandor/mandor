@@ -12,6 +12,14 @@ import { namesDestination } from '../environment/named-destination.js';
 import { markedSecretValues } from '../secret/session-secrets.js';
 import { wroteAny, type AppliedEffects, type WrittenParts } from './apply-script-effects.js';
 import { resolvedText } from './request-templates.js';
+import { hostMoved, movedCause } from './destination-moves.js';
+import {
+    causesOf,
+    namesWritten,
+    reachedCause,
+    type WithheldCause,
+    type WithheldCauses,
+} from './withheld-causes.js';
 
 type ResolveTemplatesResult = ReturnType<typeof resolveTemplates>;
 
@@ -46,12 +54,14 @@ type GuardedSecrets = {
 
 /** What the rule of destination decided of a send, and what of it a redirect must not carry. */
 export type GuardedRequest = Pick<GuardVerdict, 'influenced' | 'destinationMoved' | 'withheld'> &
-    GuardedSecrets;
+    GuardedSecrets & { withheldCauses: WithheldCauses };
 
 export type GuardedTemplates = {
     resolved: ResolveTemplatesResult;
     verdict: GuardVerdict;
     secrets: GuardedSecrets;
+    /** Why a name of this send stayed, its auth's included. */
+    causeOf: (name: string) => WithheldCause;
 };
 
 type Field = WrittenParts['fields'] extends Set<infer F> ? F : never;
@@ -88,16 +98,6 @@ function writtenKeys(applied: AppliedEffects, sent: readonly RequestLine[]): Set
         ...lineKeys('header', sent, lines),
         ...lineKeys('query', applied.request.query, lines),
     ]);
-}
-
-/** The `Host` line resolves to another value once the script level takes part. */
-function hostMoved(sent: readonly RequestLine[], base: VariableScope, scope: VariableScope) {
-    const host = sent.find((line) => line.enabled && line.key.toLowerCase() === 'host');
-
-    return (
-        host !== undefined &&
-        resolveText(host.value, base).text !== resolveText(host.value, scope).text
-    );
 }
 
 /** The keys whose text, as it resolves, carries a secret. */
@@ -148,6 +148,33 @@ function secretsOf(
     };
 }
 
+type Held = {
+    guard: SendGuard;
+    templates: Record<string, string>;
+    sent: readonly RequestLine[];
+    /** The keys a script wrote. */
+    keys: ReadonlySet<string>;
+    scope: VariableScope;
+};
+
+/** Why a name of this send stayed: where it goes, or else what a script or a value wrote. */
+function causeOfSend(
+    { guard, templates, sent, keys, scope }: Held,
+    { sendOff, elsewhere }: { sendOff: boolean; elsewhere: boolean },
+): (name: string) => WithheldCause {
+    if (sendOff) {
+        const cause = movedCause({ scope: guard.scope, url: guard.base.url, sent, elsewhere });
+
+        return () => cause;
+    }
+
+    return reachedCause({
+        scope,
+        asked: Object.keys(guard.scope.asked ?? {}),
+        written: namesWritten(templates, keys, scope),
+    });
+}
+
 /**
  * The rule both scripts and person live by in a send. With no value of a script and nothing
  * written, the send resolves as it always did. Otherwise a field a script wrote resolves with
@@ -173,7 +200,12 @@ export function guardedResolution(
             withheld: [],
         };
 
-        return { resolved, verdict, secrets: { headers: [], bodySecret: false, spellings: [] } };
+        return {
+            resolved,
+            verdict,
+            secrets: { headers: [], bodySecret: false, spellings: [] },
+            causeOf: reachedCause({ scope, asked: [] }),
+        };
     }
 
     const base = variableScopeOf(guard.scope);
@@ -204,7 +236,12 @@ export function guardedResolution(
     // A send whose destination moved resolved with secrets off: no secret is left to hold back.
     const carrying = influenced && !destinationMoved ? secretKeys(templates, scope, fieldsOff) : [];
 
-    return { resolved, verdict, secrets: secretsOf(guard, resolved, carrying) };
+    const causeOf = causeOfSend(
+        { guard, templates, sent, keys, scope },
+        { sendOff: destinationMoved, elsewhere: judged.destinationMoved },
+    );
+
+    return { resolved, verdict, secrets: secretsOf(guard, resolved, carrying), causeOf };
 }
 
 /**
@@ -218,10 +255,13 @@ export function guardedRequest(
 ): GuardedRequest {
     const { influenced, destinationMoved, withheld } = guarded.verdict;
 
+    const names = [...new Set([...withheld, ...authWithheld])];
+
     return {
         influenced,
         destinationMoved,
-        withheld: [...new Set([...withheld, ...authWithheld])],
+        withheld: names,
+        withheldCauses: causesOf(names, guarded.causeOf),
         ...guarded.secrets,
         headers: [...guarded.secrets.headers, ...authHeaders],
     };

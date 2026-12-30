@@ -69,6 +69,14 @@ describe('what an editor is built with', () => {
         expect(optionsFor({}).editContext).toBe(false);
     });
 
+    /**
+     * To round the corners of a selection Monaco paints ten pixels past each end and covers them with
+     * the background of the editor, which here is see-through: the letter before looked selected.
+     */
+    it('paints a selection over what is selected and nothing beside it', () => {
+        expect(optionsFor({}).roundedSelection).toBe(false);
+    });
+
     /** The type of the product is the one a payload reads in everywhere else in the window. */
     it('writes in the mono type of the product, twelve pixels on lines of eighteen', () => {
         expect(optionsFor({})).toMatchObject({ fontSize: 12, lineHeight: 18 });

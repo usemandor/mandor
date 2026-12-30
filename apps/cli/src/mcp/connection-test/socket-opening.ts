@@ -7,6 +7,7 @@ import {
     resolveWsOpen,
     scriptsBeforeConnect,
     type SecretsOff,
+    type WithheldCauses,
 } from '@mandor/runner';
 import { assertSocketUrl, SocketOpenError } from '@mandor/transport-async';
 
@@ -25,6 +26,7 @@ export type Opening = {
     url?: string;
     secretsOff?: SecretsOff;
     withheld?: string[];
+    withheldCauses?: WithheldCauses | undefined;
     entry?: OpenedSocket;
     error?: OpenFailure;
 };
@@ -119,12 +121,14 @@ export async function openSocket(run: OpeningRun): Promise<Opening> {
             url,
             secretsOff: to.secretsOff,
             withheld: to.withheld,
+            withheldCauses: to.withheldCauses,
             entry: {
                 environmentId: to.environmentId,
                 transport: open.transport,
                 workspaceId: open.workspaceId,
                 scripts: open.scripts,
                 secretsOff: to.secretsOff,
+                offCause: to.offCause,
                 place,
             },
         };

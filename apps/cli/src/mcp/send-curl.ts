@@ -10,7 +10,8 @@ import { answered } from './answer-view.js';
 import { sentRequest } from './run-view.js';
 import { findWorkspace } from './served-workspace.js';
 import { sentView, wentOut } from './sent-view.js';
-import { secretsHint } from './withheld-view.js';
+import type { HintReader } from '../run/secrets-hint.js';
+import { readerOf, secretsHint } from './withheld-view.js';
 import { assertApp } from './workspace-app.js';
 
 export type SendCurlInput = {
@@ -74,13 +75,13 @@ async function placeOf(context: ExecuteContext, input: SendCurlInput): Promise<S
 }
 
 /** The answer as send_request tells it, of a request that has no id: it is in no collection. */
-function told({ step, response }: RequestRan, left: SentRequest | undefined) {
+function told({ step, response }: RequestRan, left: SentRequest | undefined, reader: HintReader) {
     return {
         ...sentRequest(step),
         id: undefined,
         name: undefined,
         trail: undefined,
-        ...secretsHint(step),
+        ...secretsHint([step], reader),
         ...(left === undefined ? {} : { request: sentView(left) }),
         ...answered(response),
     };
@@ -114,7 +115,10 @@ export async function sentCurl(context: ExecuteContext, input: SendCurlInput, si
             throw new Error(result.error.message);
         }
 
-        return { ...told(result.value, left), warnings: notices.map(noticeText) };
+        return {
+            ...told(result.value, left, readerOf(context)),
+            warnings: notices.map(noticeText),
+        };
     } finally {
         await where.drop();
     }

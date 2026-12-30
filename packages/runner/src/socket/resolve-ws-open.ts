@@ -6,7 +6,7 @@ import {
     environmentScope,
     variableScopeOf,
 } from '../environment/environment-scope.js';
-import { namesDestination } from '../environment/named-destination.js';
+import type { WithheldCause, WithheldCauses } from '../request/withheld-causes.js';
 import type { NetworkFor } from '../network/network-for.js';
 import type { WsOpenRequest } from '@mandor/ipc';
 import type { ConnectionTransport } from '@mandor/schema';
@@ -14,13 +14,11 @@ import {
     assertSafeAuthority,
     resolveTemplates,
     resolveText,
-    scriptGuard,
-    type ScriptGuardVerdict,
-    type VariableScope,
     withDefaultScheme,
 } from '@mandor/vars';
 
-import { wroteHandshake, writtenKeys, type ConnectionTemplate } from './connection-effects.js';
+import { guardedHandshake, type Handshake } from './guarded-handshake.js';
+import { type SecretsOff, withheldTold } from './handshake-causes.js';
 import type { ConnectionGuard } from './before-connect.js';
 import { graphqlFieldsOf } from './graphql-fields.js';
 import type { SocketOpenRequest } from './socket-requests.js';
@@ -35,18 +33,16 @@ import {
     urlWithAuthQuery,
 } from './ws-open-parts.js';
 
-/**
- * Why a socket lives with its secrets off: a script moved where it goes, or shaped the handshake
- * of a Socket.IO that may ride polling, which follows a redirect with every header.
- */
-export type SecretsOff = 'destination' | 'polling' | null;
-
 export type ResolvedWsOpen = {
     environmentId: string | null;
     request: SocketOpenRequest;
     secretsOff: SecretsOff;
     /** The secrets the handshake left as their name, because a script had a hand in it. */
     withheld: string[];
+    /** Why each of them stayed; absent when none did. */
+    withheldCauses?: WithheldCauses;
+    /** Why the socket lives with its secrets off, when it does. */
+    offCause?: WithheldCause | undefined;
 };
 
 /** The scheme a url typed without one is dialed with, by the transport that dials it. */
@@ -61,85 +57,6 @@ export type AssertSocketUrl = (transport: ConnectionTransport, value: string) =>
 
 /** What whoever dials answers of an open: the scheme of its url, its network and its tokens. */
 export type OpenGate = { assertUrl: AssertSocketUrl; networkFor: NetworkFor; oauth: OAuthAccess };
-
-type Handshake = {
-    values: Record<string, string>;
-    composed: VariableScope;
-    secretsOff: SecretsOff;
-    withheld: string[];
-};
-
-/** What the header whose name resolves to `Host` says under a scope, when there is one. */
-function hostLine(template: ConnectionTemplate, scope: VariableScope): string | undefined {
-    const line = Object.entries(template.headers ?? {}).findLast(
-        ([name]) => resolveText(name, scope).text.toLowerCase() === 'host',
-    );
-
-    return line === undefined ? undefined : resolveText(line[1], scope).text;
-}
-
-/** The `Host` line says something else once the script level takes part. */
-function hostMoved(template: ConnectionTemplate, base: VariableScope, scope: VariableScope) {
-    return hostLine(template, base) !== hostLine(template, scope);
-}
-
-/** A Socket.IO dials by polling unless it was told websocket alone, the default of the client. */
-function secretsOffOf(verdict: ScriptGuardVerdict, input: WsOpenRequest): SecretsOff {
-    if (verdict.destinationMoved) {
-        return 'destination';
-    }
-
-    const polls =
-        input.transport === 'socketio' && input.socketio?.engineTransport !== 'websocket-only';
-
-    return verdict.influenced && polls ? 'polling' : null;
-}
-
-/**
- * The rule of destination over a handshake. With no value of a script and nothing written, it
- * resolves as it always did. Otherwise a line a script wrote resolves with secrets off; and when
- * the destination moved, or a script shaped a Socket.IO that may poll, the whole socket does.
- */
-function guardedHandshake(
-    guard: ConnectionGuard,
-    templates: Record<string, string>,
-    input: WsOpenRequest,
-): Handshake {
-    const composed = variableScopeOf(guard.scope, guard.script);
-    const written = wroteHandshake(guard.applied);
-
-    if (!written && Object.keys(guard.script).length === 0) {
-        const { values } = resolveTemplates(templates, composed);
-
-        return { values, composed, secretsOff: null, withheld: [] };
-    }
-
-    const base = variableScopeOf(guard.scope);
-    const keys = writtenKeys(guard.applied);
-    const first = resolveTemplates(templates, composed, { secretsOff: (key) => keys.has(key) });
-    // `templatesOf` always names the url.
-    const final = String(first.values['url']);
-    const judged = scriptGuard({
-        base: resolveText(guard.base.url, base).text,
-        final,
-        wroteHost: guard.applied.wroteHost,
-        hostMoved: hostMoved(guard.applied.template, base, composed),
-        written,
-        used: first.used,
-    });
-    const verdict = {
-        ...judged,
-        destinationMoved:
-            judged.destinationMoved || !namesDestination(guard.scope, guard.base.url, final),
-    };
-    const secretsOff = secretsOffOf(verdict, input);
-    const sent =
-        secretsOff === null
-            ? first
-            : resolveTemplates(templates, composed, { secretsOff: () => true });
-
-    return { values: sent.values, composed, secretsOff, withheld: sent.withheld ?? [] };
-}
 
 /** The names the greeting of a GraphQL socket with its secrets off leaves as written. */
 function greetingWithheld(input: WsOpenRequest, { secretsOff, composed }: Handshake): string[] {
@@ -225,7 +142,7 @@ export async function resolveWsOpen(
     return {
         environmentId,
         secretsOff: handshake.secretsOff,
-        withheld: [...withheld],
+        ...withheldTold([...withheld], handshake.causes),
         request: {
             connectionId: input.connectionId,
             transport: input.transport,

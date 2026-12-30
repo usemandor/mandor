@@ -1,6 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
-import { calledModels, type OpenedSocket, resolveWsSend, textContract } from '@mandor/runner';
+import {
+    calledModels,
+    type OpenedSocket,
+    resolveWsSend,
+    textContract,
+    type WithheldCauses,
+} from '@mandor/runner';
 import { resolveWsOperation } from '@mandor/runner/ws-operation';
 import {
     type GraphqlBlock,
@@ -22,6 +28,7 @@ export type SentView = {
     error?: string;
     /** The secrets the item went without: the report says them once, for the whole test. */
     withheld?: string[] | undefined;
+    withheldCauses?: WithheldCauses | undefined;
 };
 
 /** The open socket a send goes through. */
@@ -34,7 +41,7 @@ const WIRE_OF: Record<MessagePayloadType, (text: string) => string> = {
     binary: (text) => text,
 };
 
-type Outcome = Pick<SentView, 'contract' | 'withheld'>;
+type Outcome = Pick<SentView, 'contract' | 'withheld' | 'withheldCauses'>;
 
 async function sendFrame(
     { target, socket, entry }: Through,
@@ -67,16 +74,16 @@ async function sendFrame(
 
     await socket.manager.send(request);
 
-    const { withheld, data } = request;
+    const { withheld, withheldCauses, data } = request;
 
     // Only a JSON payload has a schema, and it travels as text.
     if (schema === undefined || typeof data !== 'string') {
-        return { withheld };
+        return { withheld, withheldCauses };
     }
 
     const models = await calledModels(place.root, open.workspaceId, [schema]);
 
-    return { withheld, contract: await textContract(schema, data, models) };
+    return { withheld, withheldCauses, contract: await textContract(schema, data, models) };
 }
 
 async function sendOperation(
@@ -101,7 +108,7 @@ async function sendOperation(
 
     await socket.manager.startOperation(request);
 
-    return { withheld: request.withheld };
+    return { withheld: request.withheld, withheldCauses: request.withheldCauses };
 }
 
 export async function sendPlanned(through: Through, planned: PlannedSend): Promise<SentView> {

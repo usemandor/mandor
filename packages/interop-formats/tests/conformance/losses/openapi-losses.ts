@@ -1,5 +1,23 @@
 import { headerWent, wentWith } from '../support/change-tests.js';
+import type { Change } from '../support/keyed-differences.js';
 import { row, type LossRow } from '../support/loss-path.js';
+
+/** What a request whose auth no scheme says reads back without: it asks for none. */
+const UNSAID_AUTH = [
+    'accessKeyId',
+    'in',
+    'name',
+    'region',
+    'secretAccessKey',
+    'service',
+    'sessionToken',
+    'type',
+    'value',
+] as const;
+
+function lostAuth({ was, now }: Change): boolean {
+    return was !== 'digest' && (now === undefined || now === 'none');
+}
 
 /** The request the way a specification keeps it: by name, with the level that holds it. */
 const REQUEST = 'items[].body';
@@ -73,6 +91,17 @@ export const OPENAPI_LOSSES: readonly LossRow[] = [
     ),
     row(`${REQUEST}.auth`, { note: 'authNotWritten' }),
     row(`${REQUEST}.auth`, { note: 'authInEachOperation' }),
+    // The auth of the workspace a collection leaves with is at the top of the document.
+    row(`${REQUEST}.auth`, { note: 'authOnceInDocument' }),
+    row('levels[].settings.auth', { note: 'authOnceInDocument' }),
+    ...UNSAID_AUTH.map((name) =>
+        row(`${REQUEST}.auth.${name}`, { note: 'authNotWritten' }, lostAuth),
+    ),
+    row(
+        `${REQUEST}.auth.type`,
+        { degradation: 'securityHttpUnsupported' },
+        ({ was }) => was === 'digest',
+    ),
     row(`${REQUEST}.auth.prefix`, { note: 'authDetailsDropped' }),
     ...CREDENTIALS.map((name) => row(`${REQUEST}.auth.${name}`, { note: 'authValuesDropped' })),
     ...OAUTH_DETAILS.map((name) => row(`${REQUEST}.auth.${name}`, { note: 'authOauthDropped' })),

@@ -69,6 +69,18 @@ describe('what a document says that a workspace has no place for', () => {
         expect(note?.values['named']).toContain('POST /0: application/xml; ');
     });
 
+    it('names the schemes declared that neither the document nor an operation asks for', () => {
+        const declared = {
+            security: [{ key: [] }],
+            components: { securitySchemes: { key: {}, token: {}, spare: {} } },
+            paths: { '/a': { get: { security: [{ token: [] }] } } },
+        };
+
+        expect(unheldPartsOf(declared)).toEqual([
+            degradation('securitySchemesNotAsked', { count: '1', named: 'spare' }),
+        ]);
+    });
+
     it('says nothing of a document that says none of it, nor of the version an export writes', () => {
         const plain = {
             info: { version: '1.0.0' },

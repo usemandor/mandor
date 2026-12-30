@@ -62,6 +62,7 @@ describe('environmentScope', () => {
             globals: { values: {}, secrets: {} },
             chain: [expect.objectContaining({ level: 'workspace' })],
             dynamic: expect.any(Object) as unknown,
+            declaredNames: [],
         });
     });
 

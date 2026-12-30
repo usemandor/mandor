@@ -14,6 +14,7 @@ import { isUnchanged } from './is-unchanged.js';
 import { placeGraphqlSchemas } from './place-graphql-schemas.js';
 import { sourceKey } from './source-key.js';
 import { spotOf } from './spot-of.js';
+import { withoutEmptiedFolders } from './without-emptied-folders.js';
 
 /** The four differences a plan can state about one resource. They are closed: a fifth is a bug. */
 export type ImportPlanEntryClass = 'add' | 'update' | 'removal' | 'conflict';
@@ -94,7 +95,7 @@ export function importPlan(
     const identity = resources[0]?.origin ?? null;
     const current = resources.map(currentItemResource);
     const placed = placeGraphqlSchemas(placeCollection(current, existing, mint), existing);
-    const aligned = alignedByKey(placed, existing);
+    const aligned = withoutEmptiedFolders(placed, alignedByKey(placed, existing), existing);
     const standing = bySpot(existing);
     const spoken = withVariablesKept(aligned, standing);
     const planned = spoken.map((resource) => entryOf(resource, standing.get(spotOf(resource))));

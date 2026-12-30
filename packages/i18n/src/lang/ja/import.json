@@ -73,6 +73,7 @@
         "pathPartAsVariableValued": "「{{braced}}」はPathのセグメントの一部です。変数{{variable}}としてインポートし、Pathには行を追加しません。ドキュメントでの値は{{value}}です",
         "pkceAlways": "Mandorは認可コードフローで常にPKCEを使います",
         "securitiesDropped_other": "{{count, number}}件のオペレーションに複数のセキュリティスキームがあります。それぞれ最初の1つだけインポートします",
+        "securitySchemesNotAsked_other": "宣言されたセキュリティスキーム{{count, number}}件はどこからも要求されていません。使うリクエストはありません",
         "tokenPrefixNotKept": "tokenのプレフィックス「{{prefix}}」は保持しません。MandorはBearerを付けて送ります",
         "tokenPlaceNotKept": "tokenをURLには保持しません。MandorはAuthorization Headerで送ります",
         "postmanKeyNotImported": "Postmanのキー「{{key}}」はインポートしません",

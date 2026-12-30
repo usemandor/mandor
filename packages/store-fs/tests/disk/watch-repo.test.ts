@@ -103,6 +103,20 @@ describe('watching a repo', () => {
         }, ARRIVAL);
     });
 
+    /** Put together where nothing is reported and moved in, as a collection is made. */
+    it('reports a folder moved in whole as one that arrived', async () => {
+        const path = posix.join('workspaces', 'cobros');
+        const apart = join(root, '.mandor', 'cobros');
+
+        await mkdir(apart, { recursive: true });
+        await writeFile(join(apart, 'workspace.yaml'), 'id: cobros\n', 'utf8');
+        await rename(apart, join(root, path));
+
+        await vi.waitFor(() => {
+            expect(batches.flat()).toContainEqual({ kind: 'arrived', path });
+        }, ARRIVAL);
+    });
+
     it('reports a file deleted outside the app as gone, not as a change', async () => {
         const path = posix.join('workspaces', 'borrado.yaml');
 

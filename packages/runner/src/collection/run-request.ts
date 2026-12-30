@@ -19,6 +19,7 @@ import { responseContract, type ResponseContract } from '../request/response-con
 import type { SendObserver, SentRequest } from '../request/send-event.js';
 import { toldNames } from '../request/told-names.js';
 import type { Unfilled } from '../request/unfilled-names.js';
+import type { WithheldCauses } from '../request/withheld-causes.js';
 import { sendItem, type SendItemDeps } from '../request/send-item.js';
 import { chainFailure } from '../script/chain-failure.js';
 import { hiddenBody } from '../secret/hidden-body.js';
@@ -68,6 +69,7 @@ type Sent = {
     request?: SentRequest | undefined;
     /** The names it left written for want of a value. */
     unfilled?: Unfilled | undefined;
+    withheldCauses?: WithheldCauses | undefined;
     /** The levels above the request, as the send read them. */
     chain?: readonly FolderChainLevel[] | undefined;
 };
@@ -94,10 +96,12 @@ async function sentOf(run: RequestRun, source: RequestSource, sendId: string): P
 
     let request: SentRequest | undefined;
     let unfilled: Unfilled | undefined;
+    let withheldCauses: WithheldCauses | undefined;
     let chain: readonly FolderChainLevel[] | undefined;
     const afterSend: SendObserver = async (event) => {
         request = event.sent;
         unfilled = event.unfilled;
+        withheldCauses = event.withheldCauses;
         chain = event.chain;
         await run.deps.afterSend?.(event);
     };
@@ -111,7 +115,7 @@ async function sentOf(run: RequestRun, source: RequestSource, sendId: string): P
         run.signal,
     );
 
-    return { answer, item: read.value, request, unfilled, chain };
+    return { answer, item: read.value, request, unfilled, withheldCauses, chain };
 }
 
 /** The operation each kind of request runs: a request of HTTP none, GraphQL the one its query names. */
@@ -226,6 +230,7 @@ export async function runRequest(
         ...toldNames(
             outputs.flatMap((output) => output.withheld),
             ran.unfilled,
+            ran.withheldCauses,
         ),
         ...notFollowedOf(outputs),
         status: answer.ok ? answer.value.status : null,

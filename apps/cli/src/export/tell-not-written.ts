@@ -109,7 +109,7 @@ const ADVICE = new Map<string, string>(Object.entries(WAY_OUT));
 const HEADS = new Map<string, string | null>(Object.entries(SPOKEN));
 
 /** How many more places a line is about than the ones it names. */
-function rest(more: number | undefined): string {
+export function rest(more: number | undefined): string {
     return more === undefined ? '' : ` and ${String(more)} more`;
 }
 

@@ -9,6 +9,7 @@
     { "file": "valid/legacy-graphql-post.mandor.yaml", "valid": true },
     { "file": "valid/legacy-graphql-get.mandor.yaml", "valid": true },
     { "file": "valid/socketio-message.mandor.yaml", "valid": true },
+    { "file": "valid/shared-responses.mandor.yaml", "valid": true },
     { "file": "invalid/no-mandor-key.mandor.yaml", "valid": false, "problemAt": "" },
     { "file": "invalid/format-version-newer.mandor.yaml", "valid": false, "problemAt": "formatVersion" },
     { "file": "invalid/format-version-fraction.mandor.yaml", "valid": false, "problemAt": "formatVersion" },
@@ -35,6 +36,8 @@
     { "file": "invalid/connection-id-repeated.mandor.yaml", "valid": false, "problemAt": "connections.1.id", "schemaCannotSay": true },
     { "file": "invalid/graphql-schema-id-repeated.mandor.yaml", "valid": false, "problemAt": "graphqlSchemas.1.id", "schemaCannotSay": true },
     { "file": "invalid/doc-name-repeated.mandor.yaml", "valid": false, "problemAt": "docs.1.name", "schemaCannotSay": true },
+    { "file": "invalid/model-name-repeated.mandor.yaml", "valid": false, "problemAt": "models.1.name", "schemaCannotSay": true },
+    { "file": "invalid/response-name-repeated.mandor.yaml", "valid": false, "problemAt": "responses.1.name", "schemaCannotSay": true },
     { "file": "invalid/yaml-unreadable.mandor.yaml", "valid": false, "problemAt": "" },
     { "file": "invalid/empty.mandor.yaml", "valid": false, "problemAt": "" }
 ]

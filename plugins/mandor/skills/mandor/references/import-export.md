@@ -61,7 +61,8 @@ Formats: `openapi` (Request), `asyncapi` (Realtime); also `mandor`, `postman`, `
 | `excludeTags` | all but those that wear one of these                                                |
 | `connections` | only these connections as servers of an AsyncAPI, by name or id                     |
 
-With `id`, no doc and no connection comes unless `docs` or `connections` name it. Messages and
+With `id`, no doc and no connection comes unless `docs` or `connections` name it, and
+`connectionsLeftOut` names the connections an AsyncAPI went without: its servers. Messages and
 requests made only to test stay out of the contract with `excludeTags: ["check"]`.
 
 ```json export_document
@@ -125,8 +126,9 @@ overwrite: true
 Other options: `without` (parts to leave out).
 
 Read the answer and report: `operations`, `notWritten` and `partly` (did not fit the format, with
-why), `leftAsVariables`, `asText` (a `{{name}}` outside quotes in JSON left as text). Then open the
-file and check it says what you expect.
+why), `leftAsVariables`, `asText` (a `{{name}}` outside quotes in JSON left as text),
+`variablesInExamples` (examples still show a `{{name}}`: give the field an example in its schema, or
+export with `variables: "resolve"`). Then open the file and check it says what you expect.
 
 In an OpenAPI example a `{{name}}` gives way to the example its schema brings (`examples` or
 `example`): a parameter or a header writes none of its own, a body field takes the first.

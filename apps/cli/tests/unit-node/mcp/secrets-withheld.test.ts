@@ -61,7 +61,10 @@ describe('send_request to a destination the values of the call move', () => {
         const answer = await send('create', moved());
 
         expect(answer.secretsWithheld).toEqual(['token']);
-        expect(answer.secretsHint).toContain('write an environment with that address');
+        expect(answer.secretsHint).toBe(
+            'Held back `token`: `variables` moved the address. For another address, write an ' +
+                'environment with it and pass it as "environment".',
+        );
         expect(stranger.taken[0]?.headers.authorization).toBe('Bearer {{token}}');
     });
 
@@ -77,6 +80,31 @@ describe('send_request to a destination the values of the call move', () => {
 
         expect(answer).toEqual({});
     });
+
+    it('answers the names alone, never the causes behind them', async () => {
+        const answer = await session.json(
+            'send_request',
+            { id: 'payments/orders/create', ...moved() },
+            z.looseObject({}),
+        );
+
+        expect(Object.keys(answer)).not.toContain('withheldCauses');
+    });
+});
+
+describe('a secret this server has no value for', () => {
+    it('is named with its variable, and with what the server lacks to read it', async () => {
+        await session.close();
+        session = await startMcpSession(fixture.appData, { allow: { execute: true }, env: ENV });
+
+        const answer = await send('create');
+
+        expect(answer.secretsWithheld).toEqual(['token']);
+        expect(answer.secretsHint).toBe(
+            '`token` has no value here: set MANDOR_VAR_TOKEN and start the server with ' +
+                '--allow-secrets-env.',
+        );
+    });
 });
 
 describe('run_collection to a destination the values of the call move', () => {
@@ -88,7 +116,7 @@ describe('run_collection to a destination the values of the call move', () => {
         const answer = await run();
 
         expect(answer.secretsWithheld).toEqual(['token']);
-        expect(answer.secretsHint).toContain('environment');
+        expect(answer.secretsHint).toContain('`variables` moved the address');
         expect(answer.requests).toEqual([{}, {}]);
     });
 
@@ -101,7 +129,7 @@ describe('run_collection to a destination the values of the call move', () => {
         const answer = await run();
 
         expect(answer.secretsWithheld).toBeUndefined();
-        expect(answer.secretsHint).toContain('environment');
+        expect(answer.secretsHint).toContain('`token`: `variables` moved the address');
         expect(answer.requests).toEqual([{ secretsWithheld: ['token'] }, {}]);
     });
 });
@@ -131,7 +159,8 @@ describe('mandor run of a request a script points elsewhere', () => {
         const text = await run();
 
         expect(text).toContain('secrets withheld: token');
-        expect(text).toContain('write an environment with that address');
+        expect(text).toContain('Held back `token`: a script moved the address.');
+        expect(text).toContain('write an environment with it and pass --env.');
     });
 
     it('names them in the report', async () => {

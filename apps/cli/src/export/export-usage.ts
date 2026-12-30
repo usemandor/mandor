@@ -6,6 +6,8 @@ Writes what the app exports, taken out of a workspace of Mandor Request or Mando
 this machine: the document of a format, as the window writes it. An address that names a
 workspace exports all of it, with its connections, environments and docs; one that names a
 collection, a folder or a request exports that, and an openapi lists its environments as servers.
+An asyncapi of those takes only the connections --connection names, as the app marks none, and
+the ones left out are told.
 The document goes to stdout and what is told goes to stderr, so it can be piped; --out writes it
 to a file instead. What does not fit in the format is named there, with why.
 
@@ -34,7 +36,8 @@ How it is tailored, for a delivery to somebody else:
   --variables keep|resolve What becomes of a {{name}}: keep (default) leaves it as written, and
                            declares it in the servers; resolve writes its value, of the first
                            --env or else of the default environment. A secret, or a variable
-                           that is off or defined nowhere, stays as {{name}} and is told
+                           that is off or defined nowhere, stays as {{name}} and is told. With
+                           keep, an openapi or asyncapi whose examples show a {{name}} is told
 
 Where it goes:
   --out <path>             Write to this file; or into this folder, when it is one that is there
