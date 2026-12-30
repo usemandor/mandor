@@ -39,7 +39,7 @@ function examplesOf({ body }: CollectionItem): Record<string, unknown>[] {
 function sentToBeRefused(item: CollectionItem): boolean {
     const examples = examplesOf(item);
 
-    return examples.length > 0 && examples.every(({ status }) => /^4\d\d$/.test(String(status)));
+    return examples.length > 0 && examples.every(({ status }) => /^4(?:\d\d|XX)$/iu.test(String(status)));
 }
 
 /** What a request sends, when it is JSON and meant to be taken. */

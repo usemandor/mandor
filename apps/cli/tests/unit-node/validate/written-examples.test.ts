@@ -66,7 +66,7 @@ describe('the values a workspace writes beside their schemas', () => {
     /** Sent on purpose to be refused, its body is not held to the schema. */
     it('leave out the body of a request whose every documented answer is a 4xx', () => {
         const items = [
-            sending('refused', ['400', '422']),
+            sending('refused', ['400', '4XX']),
             sending('both', ['201', '422']),
             sending('broken', ['500']),
             sending('undocumented', []),
