@@ -623,7 +623,9 @@ test falla si pierde algo sin declararlo.
   carpetas anidadas son tags `A / B`, que empiezan por la colección si hay varias, y el import las
   rehace. `auth: none` sale `security: []`. Varios schemas de un código se unen con `anyOf`. Una
   variable sin resolver cede ante el ejemplo que traiga su schema (`examples` o `example`): un
-  parámetro o una cabecera no escriben ejemplo propio y un campo de un body sale con el primero. Sin
+  parámetro o una cabecera no escriben ejemplo propio y un campo de un body sale con el primero. El
+  campo sin ejemplo propio toma el del nivel de arriba más cercano que lo diga en su sitio (en una
+  lista, el elemento de su posición o el primero), si cumple su schema. Sin
   ejemplo en el schema, el que la variable deja fuera de él no se escribe, y se avisa. La longitud
   (`minLength`, `maxLength`) se juzga sobre el texto escrito; `format`, `pattern`, `enum` y `const`
   lo dejan fuera. Con `oneOf`

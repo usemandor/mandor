@@ -1,5 +1,6 @@
 import { isRecord } from '../ir/is-record.js';
 
+import { fitsLength } from './example-meets.js';
 import { schemaExample, withSchemaExamples } from './schema-example.js';
 import { allows, composed, holdsVariable, isTooDeep, type Walk } from './variable-schema.js';
 
@@ -93,13 +94,4 @@ function takesOwn(value: unknown, schema: Record<string, unknown>, walk: Walk): 
             takes(item, properties[key] ?? schema['additionalProperties'], walk),
         )
     );
-}
-
-/** A `{{name}}` is shown as written, so a length is of that text, counted in code points. */
-function fitsLength(text: string, { minLength, maxLength }: Record<string, unknown>): boolean {
-    const length = text.match(/./gsu)?.length ?? 0;
-    const short = typeof minLength === 'number' && length < minLength;
-    const long = typeof maxLength === 'number' && length > maxLength;
-
-    return !short && !long;
 }

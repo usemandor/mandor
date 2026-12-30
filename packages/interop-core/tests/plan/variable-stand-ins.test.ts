@@ -82,4 +82,15 @@ describe('a text the document only stands in for', () => {
         expect(textKeepingVariables('{{id}}', 'own', ID)).toBe('own');
         expect(textKeepingVariables('<a>{{id}}</a>', '<a>1</a>', undefined)).toBe('<a>1</a>');
     });
+
+    it('is kept when the document tells it by an example of a level above', () => {
+        const schema = {
+            type: 'object',
+            properties: { clave: { type: 'string' } },
+            examples: [{ clave: 'x' }],
+        };
+        const written = '{"clave": "{{clave}}"}';
+
+        expect(textKeepingVariables(written, '{"clave":"x"}', schema)).toBe(written);
+    });
 });

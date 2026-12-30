@@ -170,3 +170,23 @@ describe('a variable where the schema brings an example of its own', () => {
         await expect(errorsOf(document)).resolves.toEqual([]);
     });
 });
+
+describe('a variable where only a level above brings an example', () => {
+    const fields = { correo: { type: 'string' }, clave: { type: 'string' } };
+    const root = { correo: 'a@pets.test', clave: 'x' };
+    const content = '{"correo":"mine@pets.test","clave":"{{clave}}"}';
+
+    it.each([
+        ['the list at the root', { examples: [root] }],
+        ['the single one at the root', { example: root }],
+    ])('shows what %s says of the field', (_name, told) => {
+        const schema = JSON.stringify({ type: 'object', properties: fields, ...told });
+        const post = postIn({ body: { type: 'json', content }, bodySchema: schema });
+        const media = recordAt(recordAt(post, 'requestBody'), 'content');
+
+        expect(recordAt(media, 'application/json')['example']).toEqual({
+            correo: 'mine@pets.test',
+            clave: 'x',
+        });
+    });
+});

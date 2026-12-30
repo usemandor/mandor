@@ -1,5 +1,6 @@
 import { isRecord } from '../ir/is-record.js';
 
+import { meets } from './example-meets.js';
 import { fits, holdsVariable, isTooDeep, listOf, targetOf, type Walk } from './variable-schema.js';
 
 /** The schema at one place and all it composes that the value belongs to, the nearest first. */
@@ -50,45 +51,77 @@ export function schemaExample(
     return firstExample(said(value, schema, { root: schema, depth: 0 }));
 }
 
+/** What the levels above say of the place a walk has reached, the nearest first. */
+type Above = readonly unknown[];
+
 /**
- * The value with each text that keeps a variable told as the first example of its schema, where it
- * brings one; the same value when nothing changed.
+ * The value with each text that keeps a variable told by an example, where one is brought: the
+ * first of its own schema, or else what the nearest level above with an example says at its place,
+ * in a list the item at its position or else the first. The same value when nothing changed.
  */
 export function withSchemaExamples(value: unknown, schema: Record<string, unknown>): unknown {
-    return filled(value, schema, { root: schema, depth: 0 });
+    return filled(value, schema, { root: schema, depth: 0 }, []);
 }
 
-function filled(value: unknown, schema: unknown, walk: Walk): unknown {
+function filled(value: unknown, schema: unknown, walk: Walk, above: Above): unknown {
     if (!holdsVariable(value)) {
         return value;
     }
 
     const places = said(value, schema, walk);
+    const own = firstExample(places);
     const deeper = { ...walk, depth: walk.depth + 1 };
 
     if (typeof value === 'string') {
-        const shown = firstExample(places);
-
-        return shown === undefined ? value : shown.value;
+        return toldText(
+            value,
+            own,
+            above.filter((each) => tells(each, schema, walk)),
+        );
     }
+
+    const told = own === undefined ? above : [own.value, ...above];
 
     if (Array.isArray(value)) {
         const items = itemsOf(places);
 
         return unlessSame(
             value,
-            value.map((item) => filled(item, items, deeper)),
+            value.map((item, index) => filled(item, items, deeper, itemsAt(told, index))),
         );
     }
 
     const entries = Object.entries(value as object);
     const next = entries.map(([key, item]): [string, unknown] => [
         key,
-        filled(item, propertyOf(places, key), deeper),
+        filled(item, propertyOf(places, key), deeper, keysAt(told, key)),
     ]);
     const same = entries.every(([, item], index) => item === next[index]?.[1]);
 
     return same ? value : Object.fromEntries(next);
+}
+
+/** A variable is not told by another, nor by what its field does not take. */
+function tells(example: unknown, schema: unknown, walk: Walk): boolean {
+    return !holdsVariable(example) && meets(example, schema, walk);
+}
+
+function toldText(value: string, own: { value: unknown } | undefined, above: Above): unknown {
+    if (own !== undefined) {
+        return own.value;
+    }
+
+    return above.length === 0 ? value : above[0];
+}
+
+function itemsAt(above: Above, index: number): Above {
+    return above
+        .map(listOf)
+        .flatMap((list) => (list.length > 0 ? [list[index < list.length ? index : 0]] : []));
+}
+
+function keysAt(above: Above, key: string): Above {
+    return above.flatMap((each) => (isRecord(each) && Object.hasOwn(each, key) ? [each[key]] : []));
 }
 
 function unlessSame(value: unknown[], next: unknown[]): unknown[] {
