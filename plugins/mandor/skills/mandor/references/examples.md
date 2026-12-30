@@ -93,6 +93,8 @@ or folder calls it. Realtime keeps none.
 }
 ```
 
+- Its name: letters without accents, digits, `.`, `_` and `-`, no spaces, never a dot first
+  (`NotFound`). A model may have the same.
 - A request holds it as one of its examples, under its name: one change reaches all of them.
 - `addTo` again, after adding requests: `added` are the new ones, `had` the rest.
 - One request: `save_example` with `shared`, the name. `"shared": false` gives it its own copy.

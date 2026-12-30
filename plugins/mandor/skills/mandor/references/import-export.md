@@ -68,10 +68,13 @@ requests made only to test stay out of the contract with `excludeTags: ["check"]
 
 ### Variables: keep or resolve
 
-| `variables`      | Document holds                                            | Use when                                    |
-| ---------------- | --------------------------------------------------------- | ------------------------------------------- |
-| `keep` (default) | names: servers as `{baseUrl}` variables, the rest `{{…}}` | publishing, sharing, committing             |
-| `resolve`        | values of `environment` (or the default one)              | a reader or tool that cannot fill the names |
+| `variables`      | Document holds                                                              | Use when                                    |
+| ---------------- | --------------------------------------------------------------------------- | ------------------------------------------- |
+| `keep` (default) | names, not values: guides and descriptions keep `{{name}}`; `servers` below | publishing, sharing, committing             |
+| `resolve`        | values of `environment` (or the default one)                                | a reader or tool that cannot fill the names |
+
+`keep` and `servers`: each environment with a `baseUrl` is one, with its address; with no
+environment it stays `{baseUrl}`.
 
 `resolve` writes them in guides and descriptions too. Person says nothing: `keep`. A secret is never
 written, either way.

@@ -178,8 +178,9 @@ mandor export "Payments/Orders" --format openapi --out openapi.json --check
   the export that wrote it.
 - stderr tells what the format could not carry. Pass it on.
 - A model a schema calls (`openapi`, `asyncapi`) or a shared response a request calls, and the
-  workspace does not have: named on stderr with what calls it (`missingModels`, `missingResponses`
-  with `--json`). The file is written, exit 1: make it or fix the call, and export again.
+  workspace does not have: named on stderr with what calls it (`mandor tool export_document`
+  answers them as `missingModels`, `missingResponses`). The file is written, exit 1: make it or fix
+  the call, and export again.
 
 ## Workspace files
 
@@ -191,7 +192,8 @@ mandor schema --out workspace.schema.json
 
 In a folder with a `mandor.yaml`, `validate` also checks every example, body and payload against
 its schema (`brokenExamples` with `--json`): a warning, an error with `--strict`. A value with a
-`{{variable}}` is not judged.
+`{{variable}}` is not judged, nor the body of a request whose every example is a 4xx: it is there
+to be refused.
 
 [workspace-file.md](workspace-file.md).
 
@@ -210,6 +212,9 @@ its schema (`brokenExamples` with `--json`): a warning, an error with `--strict`
 |      | an export calls a model or a shared response that is not there            |                           |
 | 2    | Command or JSON written wrong; address of nothing or of two; missing flag | Read stderr; fix the call |
 | 3    | `mandor tool`: the tool refused                                           | Do what the message says  |
-| 130  | Cut with Ctrl+C or a signal                                               | Run it again              |
+| 130  | Cut with Ctrl+C or a signal                                               | Go on, as below           |
 
 Data on stdout, words on stderr: parse only stdout.
+
+A batch cut short: every line done was already answered on stdout, so send from the first line with
+no answer. Output lost: `list_items` says what is there.

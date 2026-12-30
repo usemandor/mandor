@@ -1077,7 +1077,8 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   `mandor.yaml`, nombra los archivos guardados que las apps no pueden leer y cada `$ref` a un
   modelo o a una respuesta compartida que no está, con su sitio y el parecido; el `--json` es
   entonces `{ reportVersion, valid, files, unreadable, missingModels, brokenExamples }`, y
-  `missingResponses` si falta alguna. Lo que falta es un aviso y `--strict` lo vuelve error. Una carpeta sin nada de eso sale 2.
+  `missingResponses` si falta alguna. Lo que falta es un aviso y `--strict` lo vuelve error. El body de una
+  petición cuyos ejemplos son todos 4xx no se juzga contra su `bodySchema`. Una carpeta sin nada de eso sale 2.
   Lee eso y nada más, con el tope de tamaño del import: ni red, ni orígenes, ni secretos, y no
   escribe. Cada problema sale como `archivo:línea:columna  severidad  ruta  mensaje`. Una clave
   que el formato no lista es un aviso (las apps la dejan fuera); `--strict` la vuelve error.
@@ -1224,7 +1225,10 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
       sin valor). Un secreto sin valor va en `secretsWithheld`. Guardar un request por la CLI o el MCP
       responde lo mismo, juzgado contra todos los entornos, los globales y las carpetas del workspace,
       sin contar lo que un script previo al envío, del request o de sus carpetas, fija por nombre
-      literal. Es un aviso: se envía y se guarda igual.
+      literal. Igual al guardar el auth o los headers de una colección, carpeta o workspace. Es un
+      aviso: se envía y se guarda igual.
+    - Crear algo con el nombre (y método) de otro del mismo sitio lo guarda y responde
+      `sameNameAs` con sus ids.
     - Donde se pide el id de una colección, carpeta o request (también `parent` y `under`) vale la
       dirección de `mandor run`; ambigua o inexistente, el error cita lo escrito entero.
     - Ids `<workspace>/<ruta>`, los que `run --json` escribe enteros y `--id` acepta. Todo lo leído

@@ -176,6 +176,8 @@ timed out, cancelled, too large), `send_request` still answers `response` with w
 | `itemsOmitted` of `list_items`     | The listing was cut to fit                   | `list_items` with `under`                      |
 | `redirects`, `serverMs`            | Where it went before answering; server time  | Check the method after a 301, 302, 303         |
 | `committed: false`, `commitError`  | On disk, not in the history                  | Stop, tell the person; never create it again   |
+| `commitPending`                    | The batch is still open: saved when it ends  | Go on                                          |
+| `sameNameAs`                       | Another there had the name (and method)      | Sent twice? Delete one, if the person says so  |
 | `skippedScripts` not empty         | Permission below `test`: tests never ran     | Say so                                         |
 | `unreadable` not empty             | A file did not load; never sent              | Say which                                      |
 | `secretsWithheld`                  | These secrets went as `{{name}}`, on purpose | Do what `secretsHint` says; not a server fault |

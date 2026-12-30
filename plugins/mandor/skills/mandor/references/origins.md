@@ -63,6 +63,8 @@ Each origin keeps every change. Person asks what changed, or wants something bac
 { "app": "request", "origin": "Local" }
 ```
 
+With `--repo` there is no history here: the folder is a checkout, and its history is the person's.
+
 `show`: `deleted` or `mine`. `query`: words of a title or a name. Next page: pass back `next` as `from`.
 
 - `get_change` with a `change` id: its files. With `file`: that one before and after.
