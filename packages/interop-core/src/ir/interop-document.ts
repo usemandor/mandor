@@ -250,6 +250,8 @@ export type InteropRequestBody = {
     variables?: string | undefined;
     /** The type each part of a multipart body is declared with, by the name of its field. */
     partTypes?: Record<string, string> | undefined;
+    /** Set when the document shows no example and `value` was made up. */
+    madeUp?: true | undefined;
 };
 
 export type InteropBodyField = {
@@ -288,6 +290,8 @@ export type InteropResponseExample = {
     sentWith?: InteropExampleRequest | undefined;
     /** The name of the shared response that answers it. Absent for an answer of its own. */
     shared?: string | undefined;
+    /** Set when the document shows no example and `body` was made up. */
+    madeUp?: true | undefined;
 };
 
 /** A response the workspace keeps by name: an example of a request calls it by that. */

@@ -9,6 +9,7 @@ import type { ImportResource } from '../resource/import-resource.js';
 import type { PartName } from '../resource/part-names.js';
 import type { ResourcePlace } from '../resource/resource-place.js';
 import { fingerprintOf } from './fingerprint-of.js';
+import { claimKeepingStood } from './keep-variables.js';
 
 /** How a resource followed part by part is read: the hash of all of it, and what it says. */
 type Shape = {
@@ -123,7 +124,14 @@ export function followedByParts(
             ...resource,
             name: String(name),
             fields,
-            origin: { ...resource.origin, fingerprint: claim },
+            origin: {
+                ...resource.origin,
+                fingerprint: claimKeepingStood(
+                    claim,
+                    { claimed: claims.claimed, held: current.fingerprint ?? '' },
+                    resource.stood,
+                ),
+            },
             degradations: [...resource.degradations, ...notes],
         },
         takes,
