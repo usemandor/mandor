@@ -21,6 +21,7 @@ export function defaultHistory(): HistoryArea {
         remove: () => Promise.resolve(success({})),
         configure: () => Promise.resolve(success({})),
         onAppended: () => () => undefined,
+        onPruned: () => () => undefined,
     };
 }
 

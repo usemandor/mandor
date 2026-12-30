@@ -171,6 +171,7 @@ const BRIDGE_METHODS: Record<ChannelKey, (bridge: WholeBridge) => unknown> = {
     historyDelete: (bridge) => bridge.history.remove,
     historyConfigure: (bridge) => bridge.history.configure,
     historyAppended: (bridge) => bridge.history.onAppended,
+    historyPruned: (bridge) => bridge.history.onPruned,
     graphqlSchemaRead: (bridge) => bridge.graphql.readSchema,
     graphqlIntrospect: (bridge) => bridge.graphql.introspect,
     savedGraphqlSchemaList: (bridge) => bridge.savedGraphqlSchemas.list,

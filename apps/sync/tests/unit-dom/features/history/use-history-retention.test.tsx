@@ -1,6 +1,7 @@
 import { success } from '@mandor/ipc';
 import { PreferencesProvider } from '@mandor/prefs';
-import { cleanup, renderHook } from '@testing-library/react';
+import { shellStore } from '@mandor/shell';
+import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { syncBridge } from '../../../../src/renderer/app/sync-bridge.js';
@@ -9,6 +10,7 @@ import { useHistoryRetention } from '../../../../src/renderer/features/history/h
 afterEach(() => {
     cleanup();
     window.localStorage.clear();
+    shellStore.getState().reset();
 });
 
 describe('what main keeps of the history (useHistoryRetention)', () => {
@@ -36,5 +38,22 @@ describe('what main keeps of the history (useHistoryRetention)', () => {
             maxBodyMb: 5120,
             maxEntries: 5000,
         });
+    });
+
+    /** Main holds the open origin to the limits when it hears them, so each one is told. */
+    it('tells them again in every origin the window goes into', () => {
+        const configure = vi.spyOn(syncBridge.history, 'configure').mockResolvedValue(success({}));
+
+        renderHook(
+            () => {
+                useHistoryRetention();
+            },
+            { wrapper: PreferencesProvider },
+        );
+        act(() => {
+            shellStore.setState({ activeOriginId: 'team' });
+        });
+
+        expect(configure).toHaveBeenCalledTimes(2);
     });
 });

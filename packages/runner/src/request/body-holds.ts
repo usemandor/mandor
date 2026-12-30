@@ -10,6 +10,9 @@ export type BodyHold = {
 /** How many sends in flight hold each body, by the root of the origin whose store it is in. */
 const HELD = new Map<string, Map<string, number>>();
 
+/** What each removal that takes its time has seen held, by the root of its origin. */
+const WATCHING = new Map<string, Set<Set<string>>>();
+
 function countsOf(root: string): Map<string, number> {
     const known = HELD.get(root);
 
@@ -54,6 +57,7 @@ export function bodyHold(root: string): BodyHold {
             const counts = countsOf(root);
 
             counts.set(ref, (counts.get(ref) ?? 0) + 1);
+            WATCHING.get(root)?.forEach((seen) => seen.add(ref));
             kept.push(ref);
         },
         release: () => {
@@ -74,4 +78,38 @@ export async function removeUnheldBodies(root: string, refs: readonly string[]):
             refs.filter((ref) => held?.has(ref) !== true),
         );
     });
+}
+
+/** A removal decided over a list of the entries that may take long to read. */
+export type BodyRemoval = {
+    /** Deletes the bodies no send holds, nor held since the removal began. */
+    remove: (refs: readonly string[]) => Promise<void>;
+    done: () => void;
+};
+
+/**
+ * Begins a removal before its entries are listed. A send that writes its entry afterwards is in
+ * no list, and it may have let its bodies go by the time they are removed: what was held at any
+ * moment in between stays.
+ */
+export function bodyRemoval(root: string): BodyRemoval {
+    const seen = new Set(HELD.get(root)?.keys());
+    const watching = WATCHING.get(root) ?? new Set<Set<string>>();
+
+    WATCHING.set(root, watching.add(seen));
+
+    return {
+        remove: (refs) =>
+            removeUnheldBodies(
+                root,
+                refs.filter((ref) => !seen.has(ref)),
+            ),
+        done: () => {
+            watching.delete(seen);
+
+            if (watching.size === 0) {
+                WATCHING.delete(root);
+            }
+        },
+    };
 }

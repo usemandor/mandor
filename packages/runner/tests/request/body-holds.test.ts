@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { bodiesDir, bodyFile } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { bodyHold, removeUnheldBodies } from '../../src/request/body-holds.js';
+import { bodyHold, bodyRemoval, removeUnheldBodies } from '../../src/request/body-holds.js';
 
 const REF = 'a'.repeat(64);
 const OTHER = 'b'.repeat(64);
@@ -90,6 +90,62 @@ describe('the bodies a send in flight holds', () => {
         hold.release();
         hold.release();
         await removeUnheldBodies(root, [REF]);
+
+        expect(await stored()).toBe(false);
+    });
+});
+
+describe('a removal that takes its time', () => {
+    it('deletes what no send held while it was decided', async () => {
+        const removal = bodyRemoval(root);
+
+        await removal.remove([REF]);
+        removal.done();
+
+        expect(await stored()).toBe(false);
+    });
+
+    /** The entry of such a send is in no list the removal read, and the send is over by now. */
+    it('keeps what a send held and let go since it began', async () => {
+        const removal = bodyRemoval(root);
+        const hold = bodyHold(root);
+
+        hold.keep(REF);
+        hold.release();
+        await removal.remove([REF, OTHER]);
+
+        expect(await stored(REF)).toBe(true);
+        expect(await stored(OTHER)).toBe(false);
+    });
+
+    it('keeps what a send already held when it began, once let go', async () => {
+        const hold = bodyHold(root);
+
+        hold.keep(REF);
+
+        const removal = bodyRemoval(root);
+
+        hold.release();
+        await removal.remove([REF]);
+        removal.done();
+
+        expect(await stored()).toBe(true);
+    });
+
+    it('is forgotten once done, so the next one deletes', async () => {
+        const first = bodyRemoval(root);
+        const second = bodyRemoval(root);
+        const hold = bodyHold(root);
+
+        hold.keep(REF);
+        hold.release();
+        first.done();
+        second.done();
+
+        const next = bodyRemoval(root);
+
+        await next.remove([REF]);
+        next.done();
 
         expect(await stored()).toBe(false);
     });

@@ -161,6 +161,7 @@ export const CHANNELS = {
     historyDelete: 'history:delete',
     historyConfigure: 'history:configure',
     historyAppended: 'history:appended',
+    historyPruned: 'history:pruned',
     graphqlSchemaRead: 'graphql:schema-read',
     graphqlIntrospect: 'graphql:introspect',
     savedGraphqlSchemaList: 'saved-graphql-schema:list',

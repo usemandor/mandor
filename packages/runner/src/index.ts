@@ -103,7 +103,13 @@ export { deleteHistory, forgetWorkspaceHistory } from './history/delete-history.
 export { historyElsewhere } from './history/history-elsewhere.js';
 
 /// The send: a request item resolved, sent through the transport it is handed, and its answer.
-export { bodyHold, type BodyHold, removeUnheldBodies } from './request/body-holds.js';
+export {
+    bodyHold,
+    type BodyHold,
+    bodyRemoval,
+    type BodyRemoval,
+    removeUnheldBodies,
+} from './request/body-holds.js';
 export { diskBodySpill } from './request/disk-body-spill.js';
 export { type DispatchContext, dispatchItem } from './request/dispatch-item.js';
 export { failureOfSend, graphqlPayloadCode } from './request/failure-of-send.js';

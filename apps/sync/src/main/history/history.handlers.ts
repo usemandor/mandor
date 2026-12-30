@@ -15,6 +15,7 @@ import { readHistoryEntry, shapeHistory } from '@mandor/store-fs';
 
 import { historyDraftOf } from './draft-of.js';
 import type { HistoryRetention } from './history-retention.js';
+import type { HistorySweep } from './history-sweep.js';
 
 const CHANNEL_LIST: Channel[] = [
     CHANNELS.historyList,
@@ -51,13 +52,16 @@ function draftHistoryChannel(readSecret: ReadSecretValue) {
     });
 }
 
+/** How much is kept, chosen by the window and applied to the open origin without its waiting. */
+export type HistoryKeeping = { retention: HistoryRetention; sweep: HistorySweep };
+
 /**
  * The channels of the history: list the sends, read one or open it again, delete some or all, and
  * take how much of it the person keeps. The choice needs no origin open: it holds for every one.
  */
 export function registerHistoryHandlers(
     ipc: HandlerIpc,
-    retention: HistoryRetention,
+    { retention, sweep }: HistoryKeeping,
     readSecret: ReadSecretValue,
 ): () => void {
     const draftChannel = draftHistoryChannel(readSecret);
@@ -74,6 +78,7 @@ export function registerHistoryHandlers(
         }
 
         retention.choose(request.data);
+        void sweep();
 
         return Promise.resolve(success({}));
     });

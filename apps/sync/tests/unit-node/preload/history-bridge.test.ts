@@ -102,3 +102,21 @@ describe('the history bridge', () => {
         }).toThrow();
     });
 });
+
+describe('the push of what the limits took out', () => {
+    it('delivers it, and refuses one out of contract', () => {
+        const ipc = spyBridgeIpc();
+        const seen: unknown[] = [];
+        const stop = createHistoryBridge(bridgeKitOf(ipc)).onPruned((push) => seen.push(push));
+        const push = { workspaceId: 'demo', removed: [ID] };
+
+        ipc.emit(CHANNELS.historyPruned, push);
+
+        expect(seen).toEqual([push]);
+        expect(() => {
+            ipc.emit(CHANNELS.historyPruned, { workspaceId: 'demo' });
+        }).toThrow();
+        stop();
+        expect(ipc.listeners.get(CHANNELS.historyPruned)).toEqual([]);
+    });
+});

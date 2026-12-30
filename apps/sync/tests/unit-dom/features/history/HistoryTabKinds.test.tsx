@@ -1,4 +1,4 @@
-import type { HistoryAppendedPush } from '@mandor/ipc';
+import type { HistoryAppendedPush, HistoryPrunedPush } from '@mandor/ipc';
 import {
     availableCommands,
     registeredCommands,
@@ -165,6 +165,39 @@ describe('teaching the window what the history is', () => {
         unregister = render(<HistoryTabKinds onOpenDraft={vi.fn()} />).unmount;
         push({ removed: [], summary: summaryOf(ID_A), workspaceId: 'demo' });
         push({ removed: [ID_A], summary: summaryOf(ID_B), workspaceId: 'demo' });
+
+        expect(
+            selectHistoryFor('demo')(historyStore.getState()).summaries.map((each) => each.id),
+        ).toEqual([ID_B]);
+
+        unregister();
+        unregister = undefined;
+
+        expect(off).toHaveBeenCalledOnce();
+    });
+});
+
+describe('hearing what the limits took out', () => {
+    it('lets those sends go from the list of their workspace, until the baja', () => {
+        let push: (value: HistoryAppendedPush) => void = () => undefined;
+        let prune: (value: HistoryPrunedPush) => void = () => undefined;
+        const off = vi.fn();
+
+        vi.spyOn(syncBridge.history, 'onAppended').mockImplementation((handler) => {
+            push = handler;
+
+            return () => undefined;
+        });
+        vi.spyOn(syncBridge.history, 'onPruned').mockImplementation((handler) => {
+            prune = handler;
+
+            return off;
+        });
+
+        unregister = render(<HistoryTabKinds onOpenDraft={vi.fn()} />).unmount;
+        push({ removed: [], summary: summaryOf(ID_A), workspaceId: 'demo' });
+        push({ removed: [], summary: summaryOf(ID_B), workspaceId: 'demo' });
+        prune({ removed: [ID_A], workspaceId: 'demo' });
 
         expect(
             selectHistoryFor('demo')(historyStore.getState()).summaries.map((each) => each.id),

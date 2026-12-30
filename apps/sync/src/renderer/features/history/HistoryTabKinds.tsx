@@ -61,6 +61,9 @@ export function HistoryTabKinds({ onOpenDraft }: HistoryTabKindsProps) {
             syncBridge.history.onAppended(({ removed, summary, workspaceId }) => {
                 historyStore.getState().append(workspaceId, summary, removed);
             }),
+            syncBridge.history.onPruned(({ removed, workspaceId }) => {
+                historyStore.getState().removeIds(workspaceId, removed);
+            }),
         ];
 
         return () => {

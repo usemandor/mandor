@@ -23,6 +23,7 @@ import { createWorkspace, writeRepoTree, writeEnvironment } from '@mandor/store-
 
 import { createCookieJarStore } from '../../../../src/main/cookies/cookie-jar-store.js';
 import { createHistoryRetention } from '../../../../src/main/history/history-retention.js';
+import { createHistorySweep } from '../../../../src/main/history/history-sweep.js';
 import { registerHistoryHandlers } from '../../../../src/main/history/history.handlers.js';
 import { createSendRecorder } from '../../../../src/main/history/send-recorder.js';
 import { registerRequestHandlers } from '../../../../src/main/request/request.handlers.js';
@@ -128,7 +129,8 @@ export async function startHarness(secret: string = SECRET): Promise<Harness> {
         scriptVariables: context.scriptVariables,
         logger: context.logger,
     });
-    const stopHistory = registerHistoryHandlers(redactingIpc(ipc), retention, () =>
+    const keeping = { retention, sweep: createHistorySweep(context, retention) };
+    const stopHistory = registerHistoryHandlers(redactingIpc(ipc), keeping, () =>
         Promise.resolve(secret),
     );
 

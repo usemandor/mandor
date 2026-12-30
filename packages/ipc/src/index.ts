@@ -601,6 +601,7 @@ export {
 } from './cookies/cookies-list.js';
 export { cookiesSetRequestSchema } from './cookies/cookies-set.js';
 export { historyAppendedPushSchema, type HistoryAppendedPush } from './history/history-appended.js';
+export { historyPrunedPushSchema, type HistoryPrunedPush } from './history/history-pruned.js';
 export type { HistoryArea } from './history/history-area.js';
 export {
     historyConfigureRequestSchema,

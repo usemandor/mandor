@@ -1,6 +1,6 @@
 import { CHANNELS } from '@mandor/ipc';
 import { closeRepo } from '@mandor/host/testing';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { listedBy, payload, startHarness, stopHarness, type Harness } from './history-harness.js';
 
@@ -90,8 +90,8 @@ describe('the channels of the history', () => {
         expect(await listedBy(h)).toEqual([]);
     });
 
-    /** The settings live in the window: the prune after the next send keeps what it says. */
-    it('keeps as many sends as the window chose, from the next send on', async () => {
+    /** The settings live in the window: main holds the open origin to them as soon as it hears. */
+    it('keeps as many sends as the window chose, at once and from then on', async () => {
         const first = crypto.randomUUID();
 
         await send('a', { sendId: first });
@@ -104,7 +104,12 @@ describe('the channels of the history', () => {
                 maxBodyMb: 1024,
             }),
         ).toEqual({ ok: true, value: {} });
-        expect(await listedBy(h)).toHaveLength(2);
+        await vi.waitFor(() => {
+            expect(h.window.sent.at(-1)).toMatchObject([
+                CHANNELS.historyPruned,
+                { workspaceId: 'payments', removed: [first] },
+            ]);
+        });
 
         await send('c');
 
