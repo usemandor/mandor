@@ -1,6 +1,8 @@
 import { closestMatch } from 'leven';
 import { z } from 'zod';
 
+import { issuesTold } from './told-issues.js';
+
 /** How far a name written wrong may be from the field it resembles. */
 const NEAR = 3;
 
@@ -46,6 +48,22 @@ function refusal(sent: readonly string[], known: readonly string[]): string {
     return told.join(' ');
 }
 
+/** Has the refusals of a schema say which field is wrong, inside a union too. */
+function withBranchesTold<Schema extends z.ZodType>(schema: Schema): Schema {
+    schema['~standard'] = {
+        ...schema['~standard'],
+        async validate(value: unknown) {
+            const result = await schema.safeParseAsync(value);
+
+            return result.success
+                ? { value: result.data }
+                : { issues: issuesTold(result.error.issues) };
+        },
+    };
+
+    return schema;
+}
+
 /**
  * What a tool takes. A field it does not know is refused and never dropped: the agent would
  * believe it did something.
@@ -53,7 +71,7 @@ function refusal(sent: readonly string[], known: readonly string[]): string {
 export function toolArguments<Shape extends z.ZodRawShape>(shape: Shape) {
     const known = Object.keys(shape);
 
-    return z.strictObject(shape, {
+    const schema = z.strictObject(shape, {
         error(issue) {
             if (issue.code !== 'unrecognized_keys') {
                 return undefined;
@@ -62,4 +80,6 @@ export function toolArguments<Shape extends z.ZodRawShape>(shape: Shape) {
             return refusal(issue.keys, known);
         },
     });
+
+    return withBranchesTold(schema);
 }

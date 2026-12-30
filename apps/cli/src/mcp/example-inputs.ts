@@ -21,7 +21,10 @@ const OVERRIDES = z.strictObject({
 });
 
 /** A header a response is expected to have: its row, or only the name and the value. */
-const HEADER = z.union([responseHeaderRowSchema.strict(), z.tuple([z.string(), z.string()])]);
+const HEADER = z.union([
+    toolArguments(responseHeaderRowSchema.shape),
+    z.tuple([z.string(), z.string()]),
+]);
 
 /** What keeps the example written, the read of it, and the example by its name. */
 export const EXAMPLE_TARGET = {
