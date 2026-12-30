@@ -1,0 +1,245 @@
+<!--
+title: ワークスペースのファイル形式 · Mandorドキュメント
+description: Mandorのワークスペースファイルの中身、公開しているJSON Schema、検証方法、形式のバージョン、ファイルを読み込む側の挙動を説明します。
+-->
+<h1>ワークスペースのファイル形式</h1>
+<p class="lead">
+    ワークスペースは、公開されたJSON
+    Schemaを持つオープンな形式の、1つの<code>.mandor.yaml</code>ファイルとして持ち運べます。
+</p>
+
+<h2 id="what">ファイルの中身</h2>
+
+<p>
+    1つのアプリの1つのワークスペースです。環境とグローバル変数、コレクションとそのフォルダや項目、ドキュメント、モデル、共有レスポンス（Request）、保存したGraphQL
+    Schema、接続（Realtime）が入ります。シークレット変数は名前と指定だけが入り、値は含まれません。
+</p>
+
+<p>
+    どちらのアプリも<a href="{{docs}}apps/import-export.html">エクスポートとインポートができます</a
+    >。コマンドラインでは次のようにします。
+</p>
+
+<pre><code class="language-bash">mandor export Shop --format mandor --out shop.mandor.yaml</code></pre>
+
+<h2 id="shape">ファイルの形</h2>
+
+<p>
+    先頭のキーは、ファイルの種類、形式、アプリを示します。Requestは<code>sync</code>、Realtimeは<code>async</code>です。
+</p>
+
+<pre><code class="language-yaml">mandor: workspace
+formatVersion: 1
+app: sync
+workspace:
+  name: Shop
+environments:
+  - id: local
+    name: Local
+    variables:
+      - name: baseUrl
+        value: http://127.0.0.1:4010
+        enabled: true
+        secret: false
+      - name: token
+        value: ""
+        enabled: true
+        secret: true
+collections:
+  - name: Orders
+    folders:
+      - name: Customers
+        items:
+          - kind: request
+            name: List customers
+            body:
+              method: GET
+              url: "{{baseUrl}}/customers"</code></pre>
+
+<p>各アプリの完全なサンプルファイルです。保持できるすべての種類の項目を含みます。</p>
+
+<ul>
+    <li>
+        <a href="{{contract}}workspace/{{revision}}/examples/request.mandor.yaml"
+            >Requestのワークスペース</a
+        >
+    </li>
+    <li>
+        <a href="{{contract}}workspace/{{revision}}/examples/realtime.mandor.yaml"
+            >Realtimeのワークスペース</a
+        >
+    </li>
+</ul>
+
+<h2 id="schema">Schemaと関連ファイル</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>ファイル</th>
+            <th>内容</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/workspace.schema.json"
+                    ><code>workspace.schema.json</code></a
+                >
+            </td>
+            <td>JSON Schema（draft 7）。アプリごとの分岐があります。</td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/conformance/cases.json"
+                    ><code>conformance/cases.json</code></a
+                >
+            </td>
+            <td>
+                読み込む側が受け付けるべきテストファイルと拒否すべきテストファイル、最初の問題の位置。
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/CHANGELOG.md"
+                    ><code>CHANGELOG.md</code></a
+                >
+            </td>
+            <td>このリビジョンでの変更点。</td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/SHA256SUMS"><code>SHA256SUMS</code></a>
+            </td>
+            <td>
+                ほかのすべてのファイルのチェックサム。フォルダ内で<code
+                    >sha256sum -c SHA256SUMS</code
+                >を実行すると、コピーを検証できます。
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/LICENSE"><code>LICENSE</code></a>
+            </td>
+            <td>Apache-2.0。</td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}index.json"><code>schemas/index.json</code></a>
+            </td>
+            <td>公開済みのすべてのリビジョンと、最新のもの。</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="validate">ファイルを検証する</h2>
+
+<p>
+    <a href="{{docs}}cli/introduction.html">mandor validate</a
+    >は、アプリがインポート時に読み込むのと同じ方法でファイルを検査します。ワークスペースのフォルダも指定できます。
+</p>
+
+<pre><code class="language-bash">mandor validate shop.mandor.yaml</code></pre>
+
+<pre class="output"><code>shop.mandor.yaml is valid.</code></pre>
+
+<p>各問題には、行、列、キーのパスが示されます。</p>
+
+<pre
+    class="output"
+><code>broken.mandor.yaml:33:15  error  collections.0.items.0.kind  Invalid discriminator value. Expected 'request' | 'graphql'
+broken.mandor.yaml:23:19  error  collections.0.folders.0.items.0.kind  Invalid discriminator value. Expected 'request' | 'graphql'
+broken.mandor.yaml has 2 errors.</code></pre>
+
+<p>
+    入力しながらファイルを検査するには、エディタにSchemaを指定します。VS
+    CodeのYAML拡張機能では、1行目のコメントで指定できます。<code
+        >mandor schema --out workspace.schema.json</code
+    >でローカルコピーを取得できます。
+</p>
+
+<pre><code class="language-yaml"># yaml-language-server: $schema={{contract}}workspace/{{revision}}/workspace.schema.json</code></pre>
+
+<aside class="note">
+    <strong>メモ</strong>
+    <p>
+        Schemaではすべてを表現できません。ドキュメントの名前がファイル名であること、接続のURLが、そのトランスポートで接続できるスキーム付きのURLとして読めること、再試行の最長の待ち時間が最初の待ち時間より短くないことは、エディタではなく、mandor
+        validateとアプリが検査します。パターンはECMA-262の正規表現で、<code>u</code>フラグ付きで読み取ります。idはUnicodeのクラス（<code>\p{Ll}</code>など）により任意の文字体系の文字を受け付けるため、Pythonの<code>re</code>のような別の方言を使うバリデーターでは、変換が必要です。
+    </p>
+</aside>
+
+<h2 id="numbers">バージョン</h2>
+
+<p>
+    ファイルに書かれる<code>formatVersion</code>は、古い読み込み側で何かが失われる場合にだけ上がります。<code>1.3.0</code>のようなコントラクトのリビジョンは、Schemaのバージョンです。マイナーは省略可能なキーや項目の種類を追加し、パッチは記述を修正します。アプリのバージョンは独立して進みます。
+</p>
+
+<h2 id="revisions">公開済みのリビジョン</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>リビジョン</th>
+            <th>追加内容</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>1.0.0</code></td>
+            <td>最初の版。</td>
+        </tr>
+        <tr>
+            <td><code>1.1.0</code></td>
+            <td>省略可能なキー<code>encodeUrl</code>。</td>
+        </tr>
+        <tr>
+            <td><code>1.1.1</code></td>
+            <td>大文字と小文字を区別せず、リスト内で重複するidを拒否します。</td>
+        </tr>
+        <tr>
+            <td><code>1.2.0</code></td>
+            <td>
+                項目の種類<code>socketio</code>（Socket.IOメッセージ）。1.1.xの読み込み側は拒否します。
+            </td>
+        </tr>
+        <tr>
+            <td><code>1.3.0</code></td>
+            <td>
+                リクエストとそのサンプルのコントラクトをより詳しく記述する、省略可能なキー。1.2.0の読み込み側は無視します。最新版。
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="rules">読み込む側のファイルの扱い</h2>
+
+<ul>
+    <li>
+        <strong>形式に定義のないキー</strong>は除外し、残りを読み込みます。<code
+            >mandor validate</code
+        >は警告として報告し、<code>--strict</code>ではエラーにします。
+    </li>
+    <li>
+        <strong>型が異なる値</strong
+        >や、存在しない項目の種類がある場合は、何も書き込まずにファイル全体を拒否し、行と列を示します。
+    </li>
+    <li>
+        アプリが読み込める形式より<strong>新しい形式</strong>は拒否し、メッセージでどの形式かを示します。読み込むにはアプリをアップデートします。
+    </li>
+</ul>
+
+<h2 id="license">ライセンス</h2>
+
+<p>
+    Schema、サンプル、適合性テストのファイルは<a href="https://www.apache.org/licenses/LICENSE-2.0"
+        >Apache License 2.0</a
+    >で提供します。どのツールもコピーして配布できます。アプリはAGPL-3.0-onlyです。
+</p>
+
+<h2 id="next">次のステップ</h2>
+
+<p>
+    コンピューター上のMandorの保存先は、<a href="{{docs}}apps/origins.html#files"
+        >ディスク上のファイル</a
+    >を参照してください。
+</p>

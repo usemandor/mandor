@@ -1,0 +1,60 @@
+<!--
+title: ドキュメントと説明 · Mandorドキュメント
+description: リクエストのそばにMarkdownのドキュメントを書き、図やセクション間のリンクを入れて、エクスポートで持ち出します。
+-->
+<h1>ドキュメントと説明</h1>
+<p class="lead">
+    APIは、使う場所で説明します。ドキュメントはワークスペースに属し、説明はコレクション、フォルダ、リクエスト、接続に属します。
+</p>
+
+<h2 id="write">書く</h2>
+<ol>
+    <li>
+        <strong>ドキュメント</strong
+        >セクションで<strong>新しいドキュメント</strong>を選びます。フォルダでまとめられます。
+    </li>
+    <li>
+        Markdownで書いて<strong>閲覧</strong>に切り替えるか、<strong>プレビュー</strong>を横に表示します（<kbd>Ctrl</kbd>+<kbd>K</kbd>の後に<kbd>V</kbd>）。
+    </li>
+    <li>
+        説明を書くには、フォルダのメニューの<strong>ドキュメント</strong>か、リクエストの<strong>ドキュメント</strong>タブを使います。
+    </li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-doc-ja-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-doc-ja-light.png"
+            width="1104"
+            height="620"
+            loading="lazy"
+            alt="Markdownで編集中のドキュメントと、横に表示したプレビュー。"
+        />
+    </picture>
+    <figcaption>Markdownとそのプレビューです。</figcaption>
+</figure>
+
+<h2 id="markdown">表示できるもの</h2>
+<p>
+    GitHub Markdownに対応しています。表、タスクリスト、コピーできるコードブロック、<code
+        >&gt; [!WARNING]</code
+    >などのアラート、拡大できる<code>mermaid</code>の図です。生のHTMLは描画しません。見出しの<strong>このセクションへのリンクをコピー</strong>を使うと、別のドキュメントからそこへ移動するリンクを貼り付けられます。
+</p>
+<pre><code class="language-http">## Errors
+
+&gt; [!NOTE]
+&gt; Every error has a `code` and a `message`.</code></pre>
+
+<h2 id="export">持ち出す</h2>
+<p>
+    ドキュメントはワークスペースと一緒に同期されます。OpenAPIやAsyncAPIの<a
+        href="{{docs}}apps/import-export.html"
+        >エクスポート</a
+    >では、チェックしたドキュメントを説明のセクションとして、各リクエストのSchemaやサンプルと一緒に含められます。
+</p>
+
+<h2 id="next">次のステップ</h2>
+<p><a href="{{docs}}apps/import-export.html">作業内容を取り込み、持ち出す</a>。</p>

@@ -1,0 +1,58 @@
+<!--
+title: Mandorとは · Mandorドキュメント
+description: 作業内容を手元のマシンにファイルとして保存するAPIクライアントです。2つのデスクトップアプリ、コマンドライン、AIエージェント向けサーバーがあります。
+-->
+<h1>Mandorとは</h1>
+<p class="lead">
+    Mandorは、作業内容を手元のマシンにファイルとして保存するAPIクライアントです。送信、テスト、ドキュメント作成、エクスポートを、同じリクエストから行います。2つのデスクトップアプリ、コマンドライン、AIエージェント向けサーバーがそのファイルを読みます。アカウントは不要で、間にMandorのサーバーは入りません。
+</p>
+<p>
+    エンジニア向けのツールです。チームで共有したいときは、そのファイルをチーム自身のリポジトリに同期します。
+</p>
+
+<h2 id="map">まず知っておくこと</h2>
+<p>すべては1本のツリーに並び、各階層が下の階層に設定を引き継ぎます。</p>
+<ol class="chain">
+    <li>保存場所</li>
+    <li>ワークスペース</li>
+    <li>コレクション</li>
+    <li>フォルダ</li>
+    <li>リクエスト</li>
+</ol>
+<p>
+    「<a href="{{docs}}start/concepts.html">Mandorの仕組み</a
+    >」では、ツリーの下へ何が引き継がれるか、どの値が優先されるか、何がマシンの外に出ないかを説明します。
+</p>
+
+<h2 id="start">入り口を選ぶ</h2>
+<div class="cards">
+    <div class="card card-request">
+        <h3 id="start-request">Request</h3>
+        <p>HTTPとGraphQL。送信、保存、テスト、ドキュメント作成ができます。</p>
+        <ul>
+            <li><a href="{{docs}}start/request.html">Mandor Requestを始める</a></li>
+        </ul>
+    </div>
+    <div class="card card-realtime">
+        <h3 id="start-realtime">Realtime</h3>
+        <p>WebSocket、Socket.IO、GraphQLサブスクリプションを、ライブ接続で扱います。</p>
+        <ul>
+            <li><a href="{{docs}}start/realtime.html">Mandor Realtimeを始める</a></li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 id="start-agents">エージェントとCI</h3>
+        <p>
+            パイプラインでコレクションを実行したり、エージェントにAPIの構築と確認を任せたりできます。
+        </p>
+        <ul>
+            <li><a href="{{docs}}cli/introduction.html">コマンドライン</a></li>
+            <li><a href="{{docs}}mcp/overview.html">AIエージェントと作業する</a></li>
+        </ul>
+    </div>
+</div>
+<p>
+    ほかのクライアントから移る場合は、「<a href="{{docs}}start/migrate.html"
+        >Postman、Insomnia、Brunoからコレクションを移行する</a
+    >」をご覧ください。
+</p>

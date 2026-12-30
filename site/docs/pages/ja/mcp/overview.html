@@ -1,0 +1,63 @@
+<!--
+title: AIエージェントでMandorを使う · Mandorドキュメント
+description: AIエージェントに、画面で見ているのと同じワークスペースでAPIを設計、テスト、文書化させます。Claude Code、CodexなどにMCPサーバーを導入します。
+-->
+<h1>AIエージェントでMandorを使う</h1>
+<p class="lead">
+    <code>mandor mcp</code
+    >は、エージェントが起動するローカルサーバーです。ワークスペースのファイルを直接扱うため、作業内容がMandorに現れるのを確認でき、その場で修正できます。
+</p>
+
+<h2 id="can">できること</h2>
+<ul>
+    <li>APIの設計：リクエスト、Schema付きのサンプル、モデル、ドキュメント。</li>
+    <li>送信とテスト、失敗した箇所の修正。</li>
+    <li>ドキュメントのインポートと、コントラクトのエクスポート。</li>
+    <li>WebSocketとSocket.IOの接続と、そのメッセージの設定。</li>
+</ul>
+<p>
+    書き込む前に読み込み、その後の編集を上書きすることはありません。シークレットの値は読めず、<a
+        href="{{docs}}mcp/permissions.html"
+        >許可</a
+    >しない限り何も送信しません。
+</p>
+
+<h2 id="claude-code">Claude Code</h2>
+<p>プラグインはサーバーとスキルを含み、エージェントに許可する操作を尋ねます。</p>
+<pre><code class="language-bash">/plugin install mandor --marketplace usemandor/mandor</code></pre>
+<p>
+    サーバーだけをプロジェクトに追加することもできます（すべてのプロジェクトに適用するには<code
+        >--scope user</code
+    >）。
+</p>
+<pre><code class="language-bash">claude mcp add mandor -- npx -y @usemandor/cli mcp --permission test</code></pre>
+
+<h2 id="codex">Codex</h2>
+<pre><code class="language-bash">codex mcp add mandor -- npx -y @usemandor/cli mcp --permission test</code></pre>
+
+<h2 id="other-clients">その他のクライアント</h2>
+<p>Claude Desktop、Cursor、VS Codeなどでは、同じサーバーをMCPの設定に追加します。</p>
+<pre><code class="language-json">{
+    "mcpServers": {
+        "mandor": {
+            "command": "npx",
+            "args": ["-y", "@usemandor/cli", "mcp", "--permission", "test"]
+        }
+    }
+}</code></pre>
+<p>
+    <code>--app request</code>または<code>--app realtime</code
+    >を指定すると、一方のアプリのツールだけを提供します。Mandorを一度も起動していないマシンでは、一度起動するか、<code>--repo</code>でフォルダを指定します。その後、「Mandorのワークスペースを一覧表示して」と依頼します。
+</p>
+
+<h2 id="skill">スキル</h2>
+<p>
+    ツールは何ができるかを示し、<strong>mandor</strong>スキルは進め方を示します。サンプルとテストを付けてリクエストを1つ登録し、送信して確認してから次に進みます。シークレットの値は決して尋ねません。プラグインにはこのスキルが含まれます。それ以外の環境では、次のコマンドで追加します。
+</p>
+<pre><code class="language-bash">npx skills add usemandor/mandor</code></pre>
+<p>
+    すべてのツールは<a href="{{docs}}reference/tools.html">ツールリファレンス</a>に掲載しています。
+</p>
+
+<h2 id="next">次のステップ</h2>
+<p><a href="{{docs}}mcp/build-api.html">エージェントと一緒にAPIを作る</a>。</p>

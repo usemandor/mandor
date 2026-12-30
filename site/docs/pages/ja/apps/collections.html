@@ -1,0 +1,115 @@
+<!--
+title: コレクションとフォルダ · Mandorドキュメント
+description: リクエストやメッセージをコレクションとフォルダにまとめ、変数、Auth、Header、スクリプトを一度だけ設定して、ツリーを整理します。
+-->
+<h1>コレクションとフォルダ</h1>
+<p class="lead">
+    コレクションは1つのAPIで、フォルダはそれを分けます。どちらに設定した内容も中のすべてに適用されるので、書くのは一度で済みます。
+</p>
+
+<h2 id="create">作成する</h2>
+<ol>
+    <li>
+        サイドバーの<strong>コレクション</strong>セクションで<strong>新しいコレクション</strong>を選びます。
+    </li>
+    <li>その行の<strong>追加</strong>（<strong>+</strong>）で、フォルダか項目を作ります。</li>
+</ol>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Request</th>
+                <th>Realtime</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>HTTPリクエスト、GraphQLリクエスト</td>
+                <td>WebSocketメッセージ、Socket.IOメッセージ、GraphQLオペレーション</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-tree-ja-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-tree-ja-light.png"
+            width="560"
+            height="517"
+            loading="lazy"
+            alt="コレクション、フォルダ、そのリクエストを表示したサイドバー。"
+        />
+    </picture>
+    <figcaption>フォルダを持つコレクションです。</figcaption>
+</figure>
+
+<h2 id="carry">フォルダが引き継ぐもの</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>メニューの項目</th>
+                <th>中のすべてが受け取るもの</th>
+                <th>アプリ</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="{{docs}}apps/environments.html#precedence">変数</a></td>
+                <td><code>{{name}}</code>の値</td>
+                <td>両方</td>
+            </tr>
+            <tr>
+                <td><a href="{{docs}}request/auth.html">Auth</a></td>
+                <td>継承するAuth</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td>Header</td>
+                <td>すべてのリクエストに追加するHeader</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td><a href="{{docs}}apps/scripts.html">スクリプト</a></td>
+                <td>すべてのリクエストの前後で動くコード</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td>ドキュメント</td>
+                <td>Markdownで書いた説明</td>
+                <td>両方</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    順序と継承は「<a href="{{docs}}start/concepts.html#inheritance">Mandorの仕組み</a
+    >」で説明しています。Realtimeでは、Auth、Header、スクリプトは<a
+        href="{{docs}}realtime/connections.html"
+        >接続</a
+    >に属します。
+</p>
+
+<h2 id="arrange">ツリーを整理する</h2>
+<ul>
+    <li>
+        ドラッグして並べ替えたり、フォルダに移動したりできます。<kbd>Shift</kbd>か<kbd>Ctrl</kbd>を押しながらクリックすると、複数選択できます。
+    </li>
+    <li>
+        クリックすると、リクエストはプレビュータブ（斜体）で開き、次に開くもので置き換わります。ダブルクリックするとタブが残ります。Realtimeは、メッセージを送信できる接続で開きます。
+    </li>
+    <li>
+        ドキュメントと<a href="{{docs}}apps/components.html">モデル</a
+        >は専用のフォルダに入り、同じように整理します。
+    </li>
+</ul>
+<p>
+    コレクションやフォルダを削除すると、中身も削除されます。Mandorは事前に確認し、<strong>元に戻す</strong>を提示します。名前を変えてもファイルは移動しないので、リンクと履歴は保たれます。
+</p>
+
+<h2 id="next">次のステップ</h2>
+<p><a href="{{docs}}apps/environments.html">環境、変数、シークレット</a>。</p>
