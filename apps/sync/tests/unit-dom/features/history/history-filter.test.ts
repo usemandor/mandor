@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { keptBy } from '../../../../src/renderer/features/history/lib/history-filter.js';
+import { sendsMatching } from '../../../../src/renderer/features/history/lib/history-filter.js';
 import { ID_A, ID_B, ID_C, summaryOf } from '../../support/history-fixture.js';
 
 const WORDS = { failed: 'Error', names: new Map([['orders/pay', 'Pay order']]) };
@@ -22,7 +22,7 @@ const SENDS = [
 ];
 
 function kept(show: string, query = ''): string[] {
-    return SENDS.filter(keptBy({ query, show }, WORDS)).map((send) => send.id);
+    return SENDS.filter(sendsMatching({ query, show }, WORDS)).map((send) => send.id);
 }
 
 describe('what a narrowing of the history keeps', () => {

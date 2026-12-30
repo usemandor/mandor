@@ -4,7 +4,7 @@ import { useStore } from 'zustand';
 
 import { historyStore } from '../../history-store.js';
 import { useHistoryNarrowing } from '../../hooks/useHistoryNarrowing.js';
-import { keptBy } from '../../lib/history-filter.js';
+import { sendsMatching } from '../../lib/history-filter.js';
 import { selectHistoryFor } from '../../select-history-for.js';
 import { HistoryMoreMenu } from './HistoryMoreMenu.js';
 import { HistoryShowMenu } from './HistoryShowMenu.js';
@@ -33,7 +33,7 @@ export function HistoryFilterBar({ workspaceId }: HistoryFilterBarProps) {
 
                     historyStore
                         .getState()
-                        .setNarrowing(workspaceId, narrowing, keptBy(narrowing, words));
+                        .setNarrowing(workspaceId, narrowing, sendsMatching(narrowing, words));
                 }}
                 placeholder={labels('filter')}
                 value={query}

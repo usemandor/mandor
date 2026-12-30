@@ -29,7 +29,7 @@ function textOf(summary: HistorySummary, { failed, names }: FilterWords): string
 }
 
 /** Which sends a narrowing keeps: the ones of the choice that hold every word typed. */
-export function keptBy(
+export function sendsMatching(
     { query, show }: Pick<WorkspaceHistory, 'query' | 'show'>,
     words: FilterWords,
 ): Keeps {

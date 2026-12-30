@@ -1,5 +1,5 @@
 /** The host and the rest of a url, as it was written: names of variables stay readable. */
-export type UrlParts = { host: string; path: string };
+export type HostAndPath = { host: string; path: string };
 
 const ABSOLUTE = /^[a-z][a-z0-9+.-]*:\/\/([^/?#]*)([^#]*)/iu;
 
@@ -7,7 +7,7 @@ const ABSOLUTE = /^[a-z][a-z0-9+.-]*:\/\/([^/?#]*)([^#]*)/iu;
  * Splits without parsing: the parser of the runtime would write `{{id}}` back percent-encoded.
  * Whatever is no absolute url is all path.
  */
-export function urlPartsOf(url: string): UrlParts {
+export function urlPartsOf(url: string): HostAndPath {
     const found = ABSOLUTE.exec(url);
 
     if (found === null) {

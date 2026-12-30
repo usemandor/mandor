@@ -5,7 +5,7 @@ import { useStore } from 'zustand';
 
 import { historyStore } from '../../history-store.js';
 import { useHistoryNarrowing } from '../../hooks/useHistoryNarrowing.js';
-import { keptBy } from '../../lib/history-filter.js';
+import { sendsMatching } from '../../lib/history-filter.js';
 import { historyTimeline, type HistoryLine } from '../../lib/history-timeline.js';
 import { selectHistoryFor } from '../../select-history-for.js';
 import { HistoryDayRow } from '../row/HistoryDayRow.js';
@@ -24,7 +24,11 @@ export function HistoryRows({ workspaceId }: HistoryRowsProps) {
     const { words } = useHistoryNarrowing(workspaceId);
     const lines = useMemo(
         () =>
-            historyTimeline(summaries.filter(keptBy({ query, show }, words)), new Date(), language),
+            historyTimeline(
+                summaries.filter(sendsMatching({ query, show }, words)),
+                new Date(),
+                language,
+            ),
         [language, query, show, summaries, words],
     );
     const view = useRowWindow({

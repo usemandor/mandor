@@ -6,7 +6,7 @@ import { useStore } from 'zustand';
 import { historyStore } from '../../history-store.js';
 import { EVERY_SEND, FAILED_SENDS } from '../../history.slice.js';
 import { useHistoryNarrowing } from '../../hooks/useHistoryNarrowing.js';
-import { keptBy } from '../../lib/history-filter.js';
+import { sendsMatching } from '../../lib/history-filter.js';
 import { selectHistoryFor } from '../../select-history-for.js';
 
 /** Beyond this many requests, the list is narrowed by typing. */
@@ -35,7 +35,9 @@ export function HistoryShowMenu({ workspaceId }: HistoryShowMenuProps) {
     function choose(value: string): void {
         const narrowing = { query, show: value };
 
-        historyStore.getState().setNarrowing(workspaceId, narrowing, keptBy(narrowing, words));
+        historyStore
+            .getState()
+            .setNarrowing(workspaceId, narrowing, sendsMatching(narrowing, words));
         setTyped('');
     }
 
