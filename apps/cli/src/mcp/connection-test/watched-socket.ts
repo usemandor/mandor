@@ -3,6 +3,7 @@ import { judgeableFrame } from '@mandor/schema';
 import { type ActivityRecord, ConnectionManager } from '@mandor/transport-async';
 
 import { type FrameView, frameView } from './frame-view.js';
+import { refusesOperation } from './graphql-refusal.js';
 import type { ArrivedFrame } from './received-contracts.js';
 import { type Full, fullOf } from './stop-rule.js';
 
@@ -27,6 +28,8 @@ export type WatchedSocket = {
     awaiting: () => boolean;
     /** An emission asked for an ack and got none, in time or at all. */
     unacked: () => boolean;
+    /** The server refused a GraphQL operation. */
+    refused: () => boolean;
     /** Stops telling what arrives, which is still kept. */
     hush(): void;
     /** Opens it; an abort of `signal` drops the dial. */
@@ -51,6 +54,7 @@ export function watchedSocket(
     let heeded = true;
     const unanswered = new Set<string>();
     let expired = false;
+    let refused = false;
 
     function full(): Full | undefined {
         return fullOf(frames.length, bytes);
@@ -70,6 +74,7 @@ export function watchedSocket(
 
     function keep(record: ActivityRecord): void {
         trackAck(record);
+        refused ||= refusesOperation(record);
 
         if (full() !== undefined) {
             return;
@@ -160,6 +165,7 @@ export function watchedSocket(
         full,
         awaiting: () => unanswered.size > 0,
         unacked: () => expired || unanswered.size > 0,
+        refused: () => refused,
         hush: () => {
             heeded = false;
         },

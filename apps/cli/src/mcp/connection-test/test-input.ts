@@ -44,7 +44,7 @@ export const TEST_INPUT = toolArguments({
         .boolean()
         .optional()
         .describe(
-            'Also fails the test when something sent or received differs from the schema of its message, or that schema could not check it.',
+            'Also fails the test when something sent or received differs from the schema of its message, or that schema could not check it; without tests, also a GraphQL operation the server refused.',
         ),
     waitFor: WAIT_FOR.optional().describe(
         'When to stop listening, checked once everything was sent: incoming messages, or results of operations for graphql.',
