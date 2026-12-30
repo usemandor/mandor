@@ -1,7 +1,7 @@
 // `keep-called-models.ts`: a model something that stays calls is not removed, whether the plan
 // proposes it or the person ticks it. The whole plan of a second import is in
 // `apps/cli/tests/unit-node/import/reimport-models.test.ts`.
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -110,6 +110,19 @@ describe('the removal of a model', () => {
         const kept = await keepCalledModels(root, WORKSPACE, asked, () => Promise.resolve(whole));
 
         expect(kept.entries).toEqual(plan.entries);
+    });
+
+    /** The app shows no request of that name, but the file is the person's and calls the model. */
+    it('is not proposed while a file with a name the app does not take calls it', async () => {
+        const folder = join(root, 'workspaces', WORKSPACE, 'collections', 'shop');
+
+        await mkdir(folder, { recursive: true });
+        await writeFile(join(folder, 'Buy Now.yaml'), `bodySchema: '{"$ref":"Order"}'\n`);
+
+        const plan = planOf(removal('Order', false));
+        const kept = await keepCalledModels(root, WORKSPACE, plan, () => Promise.resolve(plan));
+
+        expect(kept.entries).toEqual([]);
     });
 
     it('stays undone when the one that calls it was not chosen', async () => {
