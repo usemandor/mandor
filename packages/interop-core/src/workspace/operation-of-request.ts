@@ -130,6 +130,20 @@ function onceEach(tags: readonly string[]): string[] {
 }
 
 /**
+ * The schemes an auth asks for. One that decides against auth asks for none, and so does one whose
+ * shape no scheme of the document speaks: saying nothing would ask for the document's own.
+ */
+function schemesAskedBy(own: ConcreteAuth, security: RequestSecurity): string[] {
+    if (own.type === 'none') {
+        return [];
+    }
+
+    const name = security.nameOf(own);
+
+    return name === null ? [] : [name];
+}
+
+/**
  * The chain the item answers to: its own auth, else the one its folders speak, else inherit.
  * An empty list is no auth at all; the default of the document says itself, so an operation
  * that repeats it says nothing.
@@ -150,21 +164,7 @@ function securityOf(
         return null;
     }
 
-    // An auth that decides against auth is an empty list; one whose shape no scheme of the
-    // document speaks says nothing, and inherits whatever the document asks of everything.
-    let result: string[];
-
-    if (own.type === 'none') {
-        result = [];
-    } else {
-        const asked = security.nameOf(own);
-
-        if (asked === null) {
-            return null;
-        }
-
-        result = [asked];
-    }
+    const result = schemesAskedBy(own, security);
 
     return irEqual(result, security.defaultSecurity) ? null : result;
 }

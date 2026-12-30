@@ -73,6 +73,17 @@ describe('the folders a reimport would make for nothing', () => {
         expect(kept(withEmpty)).toEqual(['shop/a', 'shop/a/empty']);
     });
 
+    /** A folder inside a folder, sixty deep: each one is looked at once, not once per folder above. */
+    it('leaves out a deep line of folders at once', () => {
+        const deep = Array.from({ length: 60 }, (_, depth) => `shop${'/in'.repeat(depth + 1)}`);
+        const folders = deep.map(folder);
+        const inside = request(`${deep.at(-1) ?? ''}/list`);
+
+        expect(kept([...folders, inside], [...folders, request('shop/list')])).toEqual([
+            'shop/list',
+        ]);
+    });
+
     /** A loose request leaves under a tag named as its collection, and is found where it was. */
     it('plans no folder for a request found by its key where the person has it', () => {
         const keyed = { ...origin, key: 'list' };

@@ -2,12 +2,12 @@ import type { ExistingResource } from '../resource/existing-resource.js';
 import type { ImportResource } from '../resource/import-resource.js';
 import { spotOf } from './spot-of.js';
 
-/** What the document brings, where it lands, and what the workspace holds already. */
-type Landing = {
-    brought: readonly ImportResource[];
-    aligned: readonly ImportResource[];
-    standing: ReadonlySet<string>;
-};
+/** The routes of the folders a resource is in, the outermost first. */
+function foldersAbove({ route }: ImportResource): string[] {
+    const segments = route.split('/');
+
+    return segments.slice(1).map((_, index) => segments.slice(0, index + 1).join('/'));
+}
 
 /**
  * Where the resources land, without the folders an import would make for nothing: one the
@@ -19,29 +19,13 @@ export function withoutEmptiedFolders(
     aligned: readonly ImportResource[],
     existing: readonly ExistingResource[],
 ): readonly ImportResource[] {
-    const landing = { brought, aligned, standing: new Set(existing.map(spotOf)) };
+    const standing = new Set(existing.map(spotOf));
+    const filled = new Set(brought.flatMap(foldersAbove));
+    const lasts = (resource: ImportResource): boolean =>
+        resource.place !== 'folder' ||
+        standing.has(spotOf(resource)) ||
+        !filled.has(resource.route);
+    const needed = new Set(aligned.filter(lasts).flatMap(foldersAbove));
 
-    return aligned.filter((resource) => resource.place !== 'folder' || holds(resource, landing));
-}
-
-/** Whether a folder stands already, is brought empty, or keeps something of what is put in it. */
-function holds(folder: ImportResource, landing: Landing): boolean {
-    const inside = `${folder.route}/`;
-    const put = landing.brought.flatMap(({ route }, index) =>
-        route.startsWith(inside) ? [index] : [],
-    );
-
-    if (landing.standing.has(spotOf(folder)) || put.length === 0) {
-        return true;
-    }
-
-    return put.some((index) => {
-        const landed = landing.aligned[index];
-
-        return (
-            landed !== undefined &&
-            landed.route.startsWith(inside) &&
-            (landed.place !== 'folder' || holds(landed, landing))
-        );
-    });
+    return aligned.filter((resource) => lasts(resource) || needed.has(resource.route));
 }
