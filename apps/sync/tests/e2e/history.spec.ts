@@ -81,6 +81,11 @@ function sends() {
 /** Drags a line of the history and says where it stood before and after. */
 async function dragged(name: string): Promise<[number, number]> {
     const line = page.getByRole('separator', { name });
+
+    // The two sides lay themselves out again when the list changes width: the pointer goes to the
+    // line once it stands still, or the press lands where it was.
+    await line.hover();
+
     const before = Number(await line.getAttribute('aria-valuenow'));
     const box = await line.boundingBox();
     const x = (box?.x ?? 0) + (box?.width ?? 0) / 2;
