@@ -34,7 +34,8 @@ How it is tailored, for a delivery to somebody else:
   --variables keep|resolve What becomes of a {{name}}: keep (default) leaves it as written, and
                            declares it in the servers; resolve writes its value, of the first
                            --env or else of the default environment. A secret, or a variable
-                           that is off or defined nowhere, stays as {{name}} and is told
+                           that is off or defined nowhere, stays as {{name}} and is told. With
+                           keep, an openapi or asyncapi whose examples show a {{name}} is told
 
 Where it goes:
   --out <path>             Write to this file; or into this folder, when it is one that is there

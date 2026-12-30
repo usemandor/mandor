@@ -175,6 +175,8 @@ mandor export "Payments/Orders" --format openapi --out openapi.json --check
 - `.json` in `--out` writes JSON, else YAML. `--json-document`: JSON to stdout too. No `--out`: stdout.
 - `--variables keep` (default) leaves `{{name}}` and declares it; `resolve` writes values of the first
   `--env`. A secret stays by name in both.
+- With `keep`, examples of an `openapi` or `asyncapi` that show a `{{name}}` are told on stderr with
+  where (exit 0): give the field an example in its schema, or use `--variables resolve`.
 - `--env`, `--doc`, `--connection`: keep only those named; repeat for more.
 - `--check` writes nothing: exit 1 when the file is not what the workspace exports now. Same options as
   the export that wrote it.

@@ -23,6 +23,7 @@ import type { ExportOptions } from './export-options.js';
 import { exportValues } from './export-values.js';
 import { besideNamed, refuseNoPlace, refuseNoPlaceBeside, type NamedParts } from './named-parts.js';
 import { tailorData } from './tailor-data.js';
+import { type ShownVariables, variablesInExamples } from './variables-in-examples.js';
 
 /** One file of what an export writes: where it goes under `--out`, and its text. */
 export type ExportFile = { path: string; text: string };
@@ -52,6 +53,8 @@ export type Exported = {
     generated: string[];
     /** The items whose JSON left as text, being JSON only with the variables that were kept. */
     asText: string[];
+    /** The variables kept that the examples of the document show as `{{name}}`, and what shows them. */
+    inExamples?: ShownVariables;
     format: InteropFormat;
     /** What was written: the workspace as it was cut and tailored. */
     data: WorkspaceData;
@@ -148,6 +151,22 @@ function writingOf(codec: InteropCodec, { format, jsonDocument, out }: ExportAsk
     return { textOf: codec.jsonOf, pathOf: (path: string) => path.replace(/\.ya?ml$/u, '.json') };
 }
 
+/** What the variables an API document keeps left in it that its reader cannot fill in. */
+function keptOf(
+    { id }: InteropFormat,
+    { variables }: ExportAsk,
+    { data, documents }: { data: WorkspaceData; documents: readonly unknown[] },
+): Pick<Exported, 'asText' | 'inExamples'> {
+    if (variables !== 'keep' || !VERSIONED.has(id)) {
+        return { asText: [] };
+    }
+
+    const inExamples = variablesInExamples(id, documents);
+    const asText = namesOfTextUntilResolved(data);
+
+    return inExamples === undefined ? { asText } : { asText, inExamples };
+}
+
 /**
  * The files an export writes for a place: the workspace as the app would export it, cut to what
  * the address and the tags name and tailored to the delivery, each document already redacted
@@ -193,21 +212,20 @@ export async function exportFiles(target: OneTarget, ask: ExportAsk): Promise<Ex
     }
 
     // The command keeps no secret of its own, and the keychain of the app is not its to open.
-    const files = documents.map((file) => ({
+    const redacted = documents.map((file) => ({
         path: pathOf(file.path),
-        text: textOf(redactedDocument(file.document, [])),
+        document: redactedDocument(file.document, []),
     }));
-
-    const asText =
-        ask.variables === 'keep' && VERSIONED.has(format.id)
-            ? namesOfTextUntilResolved(tailored)
-            : [];
+    const files = redacted.map(({ path, document }) => ({ path, text: textOf(document) }));
 
     return {
         files,
         unwritten: values.unwritten(),
         generated: values.generated(),
-        asText,
+        ...keptOf(format, ask, {
+            data: tailored,
+            documents: redacted.map(({ document }) => document),
+        }),
         format,
         data: tailored,
     };

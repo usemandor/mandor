@@ -10,8 +10,22 @@ import { checkExport } from './check-export.js';
 import { exportFiles, type Exported } from './export-files.js';
 import { exportOptions } from './export-options.js';
 import { exportReport } from './export-report.js';
-import { tellNotWritten } from './tell-not-written.js';
+import { rest, tellNotWritten } from './tell-not-written.js';
 import { writeExport } from './write-export.js';
+
+/** What `keep` left as `{{name}}` in examples, which no reader of the document fills in. */
+function tellExamples(io: CliIo, { inExamples }: Exported): void {
+    if (inExamples === undefined) {
+        return;
+    }
+
+    const names = inExamples.names.map((name) => `{{${name}}}`).join(', ');
+    const where = `${inExamples.where.join(', ')}${rest(inExamples.more)}`;
+
+    io.err.write(
+        `Shown in examples as written: ${names}, in ${where}. Give the field an example in its schema, or use --variables resolve.\n`,
+    );
+}
 
 /**
  * What the document holds otherwise than asked is said by name: what `resolve` left as
@@ -81,6 +95,7 @@ export async function exportCommand(io: CliIo, args: readonly string[]): Promise
 
     tellNotWritten(io, exported.format, report);
     tellLeft(io, exported);
+    tellExamples(io, exported);
 
     const code = await delivered(io, files, options);
 

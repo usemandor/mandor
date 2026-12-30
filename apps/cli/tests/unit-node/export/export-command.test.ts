@@ -75,6 +75,21 @@ describe('mandor export', () => {
         expect(resolved.err.text()).toContain('made anew on every send: $uuid');
     });
 
+    it('tells on stderr what its examples still show as a variable, and still exits 0', async () => {
+        await fixture.request('orders/size', {
+            name: 'Size',
+            url: '{{baseUrl}}/size',
+            headers: [{ key: 'X-Branch', value: '{{branch}}', enabled: true }],
+        });
+
+        const { code, err } = await run('Payments/Orders', '--format', 'openapi');
+
+        expect(code).toBe(EXIT_CODE.passed);
+        expect(err.text()).toContain(
+            'Shown in examples as written: {{branch}}, in GET /size. Give the field an example in its schema, or use --variables resolve.\n',
+        );
+    });
+
     it('names on stderr what did not fit in the document, and why, and exits as before', async () => {
         await fixture.file('users/collection.yaml', 'name: Users\n');
         await fixture.request('users/health', { name: 'Health', url: 'http://users.test/health' });

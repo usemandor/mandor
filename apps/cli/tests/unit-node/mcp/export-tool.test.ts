@@ -29,6 +29,9 @@ const ANSWER = z.object({
     leftAsVariables: z.array(z.string()).optional(),
     madeOnEverySend: z.array(z.string()).optional(),
     asText: z.object({ names: z.array(z.string()), hint: z.string() }).optional(),
+    variablesInExamples: z
+        .object({ names: z.array(z.string()), where: z.array(z.string()), hint: z.string() })
+        .optional(),
 });
 
 beforeEach(async () => {
@@ -67,6 +70,28 @@ describe('exporting a document from an agent', () => {
         ]);
         expect(JSON.parse(text)).toMatchObject({ openapi: '3.1.0' });
         expect(text).not.toContain(SECRET);
+    });
+
+    it('names the variables its examples still show, unless their schema has an example', async () => {
+        await fixture.request('orders/book', {
+            name: 'Book',
+            method: 'POST',
+            url: '{{baseUrl}}/books',
+            headers: [{ key: 'X-Branch', value: '{{branch}}', enabled: true }],
+            body: { type: 'json', content: '{"bookId": "{{bookId}}"}' },
+            bodySchema:
+                '{"type":"object","properties":{"bookId":{"type":"string","examples":["b1"]}}}',
+        });
+
+        const kept = await exported();
+        const resolved = await exported({ variables: 'resolve', overwrite: true });
+
+        expect(kept.variablesInExamples).toMatchObject({
+            names: ['branch'],
+            where: ['POST /books'],
+        });
+        expect(kept.variablesInExamples?.hint).toContain('variables: "resolve"');
+        expect(resolved.variablesInExamples).toBeUndefined();
     });
 
     it('names each model the document calls and does not have, with what calls it', async () => {

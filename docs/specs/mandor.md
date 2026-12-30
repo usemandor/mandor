@@ -606,7 +606,9 @@ test falla si pierde algo sin declararlo.
   dinámica (`{{$uuid}}`), que solo tiene valor al enviar. `resolve` alcanza también guías y
   descripciones; una `{{variable}}` de la ruta con fila propia en Path sigue siendo parámetro, con su
   valor de ejemplo. Una dirección de servidor no acaba en `/`. Se elige en el diálogo, con
-  `mandor export --variables` y en `export_document`.
+  `mandor export --variables` y en `export_document`. Con `keep`, la CLI (stderr) y el MCP
+  (`variablesInExamples`) dicen las variables que los ejemplos de un OpenAPI o AsyncAPI ya escrito
+  muestran como `{{nombre}}`, y en qué operaciones o mensajes; es un aviso y sale con 0.
 - **Operaciones de OpenAPI.** La descripción de una colección o carpeta va en su `tag`; cada response
   lleva, por orden, el texto escrito, lo que dicen sus ejemplos cuando todos dicen algo (cada texto
   una vez, en párrafos aparte), los nombres que alguien les puso o la frase de su estado; una

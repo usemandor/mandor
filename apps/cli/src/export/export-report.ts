@@ -11,7 +11,7 @@ import {
 import { markedName, markedPath } from '../address/marked-name.js';
 
 /** How many names one reason lists before it only counts the rest: whoever reads pays for each. */
-const NAMES_PER_REASON = 20;
+export const NAMES_PER_REASON = 20;
 
 type LeftOut = { why: string; names: string[]; more?: number };
 
