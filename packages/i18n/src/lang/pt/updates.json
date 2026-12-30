@@ -5,6 +5,6 @@
     "restart": "Reiniciar para atualizar",
     "takeIt": "Obter",
     "toastReadyTitle": "Uma nova versão está pronta",
-    "toastReadyDetail": "A versão {{version}} é instalada quando você reiniciar.",
+    "toastReadyDetail": "A versão {{version}} será instalada quando você reiniciar.",
     "toastRestart": "Reiniciar"
 }

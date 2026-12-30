@@ -16,7 +16,7 @@
     "files-unreadable_other": "Não foi possível ler {{count, number}} arquivos: {{names}}",
     "keychain-missing": "Este sistema não tem chaveiro: senhas e tokens duram até o Mandor fechar. Instale o GNOME Keyring ou o KWallet para guardá-los",
     "main-fault": "Algo falhou dentro do app",
-    "origin-not-reopened": "Não foi possível voltar de onde você parou. Você está em Local",
+    "origin-not-reopened": "Não foi possível voltar para onde você parou. Você está em Local",
     "relaunch": "Reiniciar",
     "title": "Avisos",
     "update-failed": "Não foi possível verificar atualizações",
