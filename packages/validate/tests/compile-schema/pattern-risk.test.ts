@@ -22,6 +22,7 @@ describe('the patterns a schema keeps but no check reads', () => {
         ['a repeated lookahead', '^(?=.*a){1,100}b'],
         ['a lookahead past the start', '^a+(?!b)$'],
         ['a lookahead asked at every character', '^(?:(?!admin).)*$'],
+        ['a wrapped lookahead before a rest that is risky', '^(?:(?=x)(a{1,100})+)$'],
         ['a lookahead in a branch that may start anywhere', 'x|(?=.*y)z'],
         ['a backreference', '^(a+)\\1$'],
         ['a named backreference', '^(?<q>[\'"]).*\\k<q>$'],
@@ -65,6 +66,8 @@ describe('the patterns a schema keeps but no check reads', () => {
         ],
         ['a path held to a length', '^(?=.{1,64}$)[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+-]+)*$'],
         ['a lookahead the linear engine reads on its own', '^(?=.*.*x)'],
+        ['lookaheads inside a group around the whole', '^(?:(?=.*[A-Z])(?=.*\\d).{8,})$'],
+        ['a group around a pattern with its own start and end', '^(?:^(?!-)[a-z-]{1,63}$)$'],
         ['a lookahead before a rest the linear engine reads', '^(?=a)(a+)+$'],
         ['a pattern that is no regex at all', '^(a'],
         ['a risky pattern that is no regex at all', '^(a+)+)$'],
@@ -95,6 +98,7 @@ describe('a pattern that opens with lookaheads', () => {
         '^(?=.{1,64}$)[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+-]+)*$',
         '^(?=(a+)+b)',
         '^(?=a)(a+)+$',
+        '^(?:(?=.*[A-Z])(?=.*\\d).{8,})$',
     ])('is checked and answers %s in time on a hostile text', (pattern) => {
         const regex = patternMatcher(pattern);
         const from = performance.now();

@@ -60,23 +60,62 @@ function comesApart(pattern: string, kinds: readonly Piece[]): boolean {
     return pattern.startsWith('^') && !branchesAtTheTop(kinds) && !kinds.includes('backreference');
 }
 
+/** Whether the `(?:` after the `^` closes right before the `$` that ends the pattern. */
+function spansWhole(pieces: readonly string[], kinds: readonly Piece[]): boolean {
+    const last = pieces.length - 1;
+
+    return (
+        pieces[0] === '^' &&
+        pieces[1] === '(?:' &&
+        pieces[last] === '$' &&
+        closingOf(kinds, 1) === last - 1
+    );
+}
+
+/** What a whole group writes, without the `^` and the `$` it may write of its own. */
+function insideOf(pieces: readonly string[]): string {
+    const inner = pieces.slice(2, -2);
+    const from = Number(inner[0] === '^');
+    const to = inner.length - Number(inner.at(-1) === '$');
+
+    return inner.slice(from, to).join('');
+}
+
+/**
+ * `^(?:X)$` as `^X$`, which is the same text matched when the group is all there is between the
+ * two, is asked once and X has no bar of its own: the lookaheads X opens with are then the ones
+ * the pattern opens with. Generators of schemas write patterns wrapped so.
+ */
+function unwrapped(pattern: string): string {
+    const pieces = [...pattern.matchAll(PIECES)].map(([piece]) => piece);
+    const kinds = pieces.map(kindOf);
+
+    if (!spansWhole(pieces, kinds) || branchesAtTheTop(kinds.slice(2, -2))) {
+        return pattern;
+    }
+
+    return unwrapped(`^${insideOf(pieces)}$`);
+}
+
 /**
  * The lookaheads written after the `^` a pattern starts with, fixed letters between or not. Each is
  * asked once, at one place, and never again: nothing after it goes back into it. So the pattern
- * matches when each part matches on its own, or does not, for a lookahead that refuses.
+ * matches when each part matches on its own, or does not, for a lookahead that refuses. A group
+ * that wraps the whole pattern is read through; with no lookahead the pattern stays as written.
  */
 export function leadingLookaheads(pattern: string): Leading {
-    const found = [...pattern.matchAll(PIECES)];
+    const read = unwrapped(pattern);
+    const found = [...read.matchAll(PIECES)];
     const pieces = found.map(([piece]) => piece);
     const kinds = pieces.map(kindOf);
     const starts = found.map(({ index }) => index);
     const asked: Asked[] = [];
     let at = pastFixed(pieces, kinds);
-    let end = comesApart(pattern, kinds) ? endAskedOnce(kinds, at) : -1;
-    const prefix = pattern.slice(0, starts[at]);
+    let end = comesApart(read, kinds) ? endAskedOnce(kinds, at) : -1;
+    const prefix = read.slice(0, starts[at]);
 
     while (end !== -1 && asked.length < MOST) {
-        const inside = pattern.slice(starts[at], starts[end]).slice('(?='.length);
+        const inside = read.slice(starts[at], starts[end]).slice('(?='.length);
 
         asked.push({ inside, negated: pieces[at] === '(?!', part: `${prefix}(?:${inside})` });
         at = end + 1;
@@ -87,5 +126,5 @@ export function leadingLookaheads(pattern: string): Leading {
         return { asked, rest: pattern };
     }
 
-    return { asked, rest: `${prefix}${pattern.slice(starts[at] ?? pattern.length)}` };
+    return { asked, rest: `${prefix}${read.slice(starts[at] ?? read.length)}` };
 }

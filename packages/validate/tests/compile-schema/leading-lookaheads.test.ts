@@ -25,7 +25,22 @@ describe('the lookaheads a pattern opens with', () => {
         });
     });
 
+    it('are read through a group that wraps all there is between the start and the end', () => {
+        const wrapped = leadingLookaheads('^(?:(?=.*\\d)\\w{8,})$');
+
+        expect(wrapped).toEqual(leadingLookaheads('^(?=.*\\d)\\w{8,}$'));
+        expect(leadingLookaheads('^(?:^(?=.*\\d)\\w{8,}$)$')).toEqual(wrapped);
+        expect(leadingLookaheads('^(?:(?:(?=.*\\d)\\w{8,}))$')).toEqual(wrapped);
+        expect(leadingLookaheads('^(?:(?=a)x\\$)$').rest).toBe('^x\\$$');
+    });
+
     it.each([
+        ['one in a group that is repeated', '^(?:(?=a)b)+$'],
+        ['one in a group that does not reach the end', '^(?:(?=a)b)c$'],
+        ['one in a group the pattern does not end after', '^(?:(?=a)b)'],
+        ['one in a group whose own branch does without it', '^(?:(?=a)b|c)$'],
+        ['one before two groups', '^(?:(?=a)b)(?:c)$'],
+        ['one in a group that ends in an escaped dollar', '^(?:(?=a)b)\\$'],
         ['one that does not start at the start', '(?=a)b'],
         ['one after a repeated letter', '^a+(?=b)'],
         ['one after an optional letter', '^a?(?=b)'],
