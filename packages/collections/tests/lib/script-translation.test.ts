@@ -76,10 +76,10 @@ describe('the marks of what a script names of another app', () => {
 
         expect(said).toEqual([
             [
-                'Esto es de Bruno: Convertir a mandor.',
-                'Esto es de Bruno y no tiene equivalente en mandor.',
-                'Convertir a mandor.',
-                'Convertir todo el script a mandor.',
+                'Esto viene de Bruno. Conviértelo a la API de mandor.',
+                'Esto viene de Bruno y la API de mandor no tiene equivalente.',
+                'Convertir a la API de mandor',
+                'Convertir todo el script a la API de mandor',
             ],
             [
                 'This comes from Bruno. Convert it to the mandor API.',

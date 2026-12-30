@@ -232,7 +232,7 @@ describe('the toolbar of a socket that holds an address other than the written o
 
         expect(
             await screen.findByText(
-                'Conectado a wss://{{host}}/old. Lo que envíes sale ahí hasta que reconectes.',
+                'Conectado a wss://{{host}}/old. Lo que envíes va ahí hasta que reconectes.',
                 { selector: '[data-part="tooltip"]' },
             ),
         ).toBeInTheDocument();
@@ -262,7 +262,7 @@ describe('the toolbar of a socket that holds an address other than the written o
 
         expect(
             await screen.findByText(
-                'Cambió desde que conectó: headers, auth. Lo que envíes sale con la configuración anterior hasta que reconectes.',
+                'Cambió desde que se conectó: headers, auth. Los mensajes usan la configuración anterior hasta que reconectes.',
                 { selector: '[data-part="tooltip"]' },
             ),
         ).toBeInTheDocument();

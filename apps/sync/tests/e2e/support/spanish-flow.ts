@@ -49,7 +49,7 @@ export async function createNamedRequest(page: Page, folder: string, name: strin
 
     await page
         .getByRole('treeitem', { name: folder })
-        .getByRole('button', { name: 'Añadir' })
+        .getByRole('button', { name: 'Agregar' })
         .click();
     await page.getByRole('menuitem', { exact: true, name: 'Request HTTP' }).click();
     await expect(page.getByRole('textbox', { name: 'URL' })).toBeFocused();

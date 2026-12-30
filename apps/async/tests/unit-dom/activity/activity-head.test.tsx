@@ -20,7 +20,7 @@ describe('the head of the timeline', () => {
         expect(screen.getByRole('menuitem', { name: 'Enviado' })).toBeVisible();
         expect(screen.getByRole('menuitem', { name: 'Error' })).toBeVisible();
         expect(
-            screen.getByRole('menuitem', { name: 'Solo las que incumplen su schema' }),
+            screen.getByRole('menuitem', { name: 'Solo los que no cumplen su schema' }),
         ).toBeVisible();
         // Radix marks a disabled line with the attribute, not with the property.
         expect(screen.getByRole('menuitem', { name: 'Mostrar todo' })).toHaveAttribute(
@@ -82,7 +82,7 @@ describe('the head of the timeline', () => {
 
         openFilterMenu();
         fireEvent.click(
-            await screen.findByRole('menuitem', { name: 'Solo las que incumplen su schema' }),
+            await screen.findByRole('menuitem', { name: 'Solo los que no cumplen su schema' }),
         );
 
         expect(onNarrowingChange).toHaveBeenCalledWith({
@@ -105,7 +105,7 @@ describe('the head of the timeline', () => {
 
         // The menu marks the line it holds: the chosen one carries the weight, not a glyph of
         // the menu's own — the triangle beside the text is the line's, and it stays.
-        const item = screen.getByRole('menuitem', { name: 'Solo las que incumplen su schema' });
+        const item = screen.getByRole('menuitem', { name: 'Solo los que no cumplen su schema' });
 
         expect(item).toHaveClass('font-semibold');
         expect(screen.getByRole('menuitem', { name: 'Mostrar todo' })).toBeEnabled();

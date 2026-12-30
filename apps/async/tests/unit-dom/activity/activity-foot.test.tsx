@@ -33,7 +33,7 @@ describe('the foot of the timeline', () => {
 
         const foot = byPart('activity-foot');
 
-        expect(foot).toHaveTextContent('El filtro esconde 3');
+        expect(foot).toHaveTextContent('El filtro oculta 3');
 
         fireEvent.click(within(foot).getByRole('button', { name: 'Mostrar todo' }));
 

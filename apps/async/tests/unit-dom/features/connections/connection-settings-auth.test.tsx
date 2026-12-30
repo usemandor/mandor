@@ -58,7 +58,7 @@ describe('the auth of the handshake in the settings dialog', () => {
             workspaceId: 'payments',
         });
         expect(await screen.findByRole('combobox', { name: 'Tipo' })).toBeVisible();
-        expect(screen.getByText('El workspace lleva la auth que aplica.')).toBeVisible();
+        expect(screen.getByText('Usa la auth del workspace.')).toBeVisible();
     });
 
     it('writes the scheme the reader chose as the auth of the connection', async () => {

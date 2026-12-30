@@ -47,14 +47,14 @@ describe('the head of the timeline of a GraphQL connection', () => {
 
         await screen.findByRole('menuitem', { name: 'Recibido' });
 
-        expect(screen.queryByRole('menuitem', { name: 'Marcos de keepalive' })).toBeNull();
+        expect(screen.queryByRole('menuitem', { name: 'Frames de keepalive' })).toBeNull();
     });
 
     it('asks the panel to draw the keepalive, which the timeline hides until then', async () => {
         const { onNarrowingChange } = draw(ALL_SIDES, [PING]);
 
         openFilterMenu();
-        fireEvent.click(await screen.findByRole('menuitem', { name: 'Marcos de keepalive' }));
+        fireEvent.click(await screen.findByRole('menuitem', { name: 'Frames de keepalive' }));
 
         expect(onNarrowingChange).toHaveBeenCalledWith({ ...ALL_SIDES, keepalive: true });
     });

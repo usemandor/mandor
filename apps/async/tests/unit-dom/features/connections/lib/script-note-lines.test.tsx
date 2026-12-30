@@ -38,7 +38,7 @@ describe('the lines a note of the scripts writes to the console', () => {
             {
                 key: '7-log-1',
                 tone: 'warn',
-                text: 'Un script corrió antes de abrir esta conexión: no se reconecta sola.',
+                text: 'Un script se ejecutó antes de abrir esta conexión: no se reconecta sola.',
             },
         ]);
     });

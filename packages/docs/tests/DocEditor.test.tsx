@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { DocEditor } from '../src/components/editor/DocEditor.js';
 
-const LABEL = 'Editor de la doc';
+const LABEL = 'Editor del doc';
 const KEY = 'mandor://demo/api/doc/notas.md';
 
 function mount(value: string, onChange = vi.fn()) {

@@ -193,13 +193,15 @@ describe('the timeline of a resource', () => {
 
         openFilterMenu();
         fireEvent.click(
-            await screen.findByRole('menuitem', { name: 'Solo las que incumplen su schema' }),
+            await screen.findByRole('menuitem', { name: 'Solo los que no cumplen su schema' }),
         );
 
         expect(rows()).toHaveLength(1);
 
         openFilterMenu();
-        fireEvent.click(screen.getByRole('menuitem', { name: 'Solo las que incumplen su schema' }));
+        fireEvent.click(
+            screen.getByRole('menuitem', { name: 'Solo los que no cumplen su schema' }),
+        );
 
         expect(rows()).toHaveLength(2);
     });
@@ -241,7 +243,7 @@ describe('the timeline of a resource', () => {
         });
 
         expect(rows()).toHaveLength(3);
-        expect(byPart('activity-foot')).toHaveTextContent('El filtro esconde 1');
+        expect(byPart('activity-foot')).toHaveTextContent('El filtro oculta 1');
 
         fireEvent.click(
             within(byPart('activity-foot')).getByRole('button', { name: 'Mostrar todo' }),

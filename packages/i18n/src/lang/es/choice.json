@@ -1,6 +1,6 @@
 {
-    "collapse": "Plegar todo",
-    "expand": "Desplegar todo",
+    "collapse": "Contraer todo",
+    "expand": "Expandir todo",
     "filter": "Filtrar",
     "loading": "Leyendo…",
     "nothingNamed": "Nada con ese nombre"
