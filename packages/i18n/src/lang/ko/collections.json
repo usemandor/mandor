@@ -12,7 +12,7 @@
     "foldFolders": "폴더 접기",
     "folderDocs": "문서",
     "folderGone": "폴더가 없어졌습니다",
-    "goneReason": "삭제되었거나 이 창 밖에서 이동되었습니다.",
+    "goneReason": "이 창 밖에서 삭제되었거나 이동되었습니다.",
     "itemGone": "항목이 없어졌습니다",
     "folderNoSections": "이 폴더에는 섹션이 없습니다",
     "folderSections": "폴더 섹션",
@@ -59,7 +59,7 @@
                 "get": "변수 값입니다. 시크릿은 undefined를 반환합니다.",
                 "set": "이후 전송에 쓸 스크립트 변수를 설정합니다.",
                 "has": "변수가 있는지 여부입니다.",
-                "replaceIn": "텍스트의 변수를 값으로 바꿉니다. 시크릿은 텍스트 그대로 둡니다."
+                "replaceIn": "텍스트의 변수를 값으로 바꿉니다. 시크릿은 바꾸지 않습니다."
             },
             "test": "테스트를 선언합니다. 함수가 예외를 던지지 않으면 통과합니다. done을 받는 함수는 done()을 호출해야 통과합니다.",
             "expect": "테스트 안에서 값에 대한 어설션을 합니다.",
@@ -95,7 +95,7 @@
                     "forEach": "응답의 각 Header 값과 이름으로 함수를 호출합니다.",
                     "toObject": "응답 Header를 객체로 반환합니다. 이름이 겹치면 값 목록이 담깁니다."
                 },
-                "to": "Postman 방식의 응답 어설션입니다: status, header, body…"
+                "to": "Postman 방식의 응답 어설션입니다: status, Header, Body 등"
             },
             "message": {
                 "text": "메시지 텍스트입니다.",
@@ -109,8 +109,8 @@
             },
             "sendRequest": "다른 요청을 보내고 응답을 기다립니다. 그 요청의 변수는 바꾸지 않고 리디렉션도 따르지 않습니다.",
             "crypto": {
-                "hash": "텍스트나 바이트의 digest입니다. 이중 중괄호에 이름으로 쓴 시크릿은 스크립트가 볼 수 없는 곳에서 채워집니다.",
-                "hmac": "키로 텍스트나 바이트에 서명합니다. 이중 중괄호에 이름으로 쓴 시크릿은 스크립트가 볼 수 없는 곳에서 채워집니다.",
+                "hash": "텍스트나 바이트의 digest입니다. 이중 중괄호 안에 이름을 적은 시크릿은 스크립트가 읽을 수 없는 곳에서 채워집니다.",
+                "hmac": "키로 텍스트나 바이트에 서명합니다. 이중 중괄호 안에 이름을 적은 시크릿은 스크립트가 읽을 수 없는 곳에서 채워집니다.",
                 "randomUUID": "새 무작위 UUID입니다.",
                 "getRandomValues": "정수 배열을 무작위 값으로 채웁니다.",
                 "subtle": {
@@ -350,7 +350,7 @@
         },
         "assertion": {
             "not": "뒤의 조건을 부정합니다.",
-            "chain": "연결어: 줄이 잘 읽히게 할 뿐 아무것도 검사하지 않습니다.",
+            "chain": "읽기 좋게 하는 연결어로, 아무것도 검사하지 않습니다.",
             "deep": "뒤의 조건은 객체와 목록을 내용으로 비교합니다.",
             "nested": "뒤의 조건은 a.b[0].c 같은 경로로 속성을 읽습니다.",
             "own": "뒤의 조건은 자체 속성만 확인합니다.",
@@ -361,8 +361,8 @@
             "equal": "===로 같습니다.",
             "eql": "객체와 목록의 내용까지 깊게 비교해 같습니다.",
             "include": "텍스트, 목록 항목 또는 객체의 쌍을 포함합니다.",
-            "a": "해당 유형입니다: string, number, object, array, null…",
-            "lengthOf": "해당 길이(Map이나 Set은 크기)입니다. 속성으로 읽으면 길이에 어설션합니다: length.above(2).",
+            "a": "해당 유형입니다: string, number, object, array, null 등",
+            "lengthOf": "해당 길이(Map이나 Set은 크기)입니다. 속성으로 읽으면 길이를 어설션합니다: length.above(2).",
             "match": "텍스트가 정규식과 일치합니다.",
             "string": "텍스트가 해당 텍스트를 포함합니다.",
             "property": "속성이 있고, 값을 주면 그 값입니다. 뒤의 조건은 속성 값에 적용됩니다.",
@@ -511,8 +511,8 @@
             "json": "Body가 유효한 JSON입니다.",
             "withBody": "Body가 비어 있지 않습니다.",
             "jsonSchema": "Body의 JSON이 JSON Schema를 충족합니다.",
-            "responseTime": "해당 밀리초가 걸렸습니다. 속성으로 읽으면 시간에 어설션합니다: responseTime.below(500).",
-            "responseSize": "Header와 Body를 합쳐 해당 바이트입니다. 속성으로 읽으면 크기에 어설션합니다: responseSize.below(1024)."
+            "responseTime": "해당 밀리초가 걸렸습니다. 속성으로 읽으면 시간을 어설션합니다: responseTime.below(500).",
+            "responseSize": "Header와 Body를 합쳐 해당 바이트입니다. 속성으로 읽으면 크기를 어설션합니다: responseSize.below(1024)."
         },
         "responseAssertionParam": {
             "status": {
@@ -565,12 +565,12 @@
             "variableFromResponse": "응답의 필드 저장"
         },
         "foreign": {
-            "translatable": "{{app}}의 코드입니다: mandor로 변환.",
-            "untranslatable": "{{app}}의 코드이며 mandor에는 대응하는 것이 없습니다."
+            "translatable": "{{app}}에서 온 코드입니다. mandor API로 변환하세요.",
+            "untranslatable": "{{app}}의 코드이며 mandor API에는 대응하는 것이 없습니다."
         },
         "convert": {
-            "line": "mandor로 변환.",
-            "script": "스크립트 전체를 mandor로 변환."
+            "line": "mandor API로 변환",
+            "script": "스크립트 전체를 mandor API로 변환"
         }
     },
     "scriptApprove": "승인",

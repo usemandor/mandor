@@ -30,7 +30,7 @@
     "openOperation": "연결에서 열기",
     "operation": "오퍼레이션",
     "operationType": "{{transport}} 오퍼레이션",
-    "query": "query",
+    "query": "Query",
     "required": "필수",
     "schema": "Schema",
     "sections": "시트의 구성 요소",
