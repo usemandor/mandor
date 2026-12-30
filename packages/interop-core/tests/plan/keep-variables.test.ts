@@ -109,6 +109,34 @@ describe('the variables a request holds over what a document brings', () => {
         expect(kept(held, arriving({ examples: [answer('200', '{}')] }))?.fields).toEqual(held);
     });
 
+    it('takes the body of the document when it is of another type, or without fields', () => {
+        const held = { body: { type: 'urlencoded', fields: [{ key: 'id', value: '{{id}}' }] } };
+        const json = arriving({ body: { type: 'json', content: '{}' } });
+        const bare = arriving({ body: { type: 'urlencoded' } });
+
+        expect(kept(held, json)).toBe(json);
+        expect(kept(held, bare)).toBe(bare);
+    });
+
+    it('keeps a repeated field of a form by the schema of its items', () => {
+        const bodySchema =
+            '{"type":"object","properties":{"id":{"type":"array","items":{"type":"string","examples":["abcd"]}}}}';
+        const fields = (id: string) => ({
+            body: { type: 'urlencoded', fields: [{ key: 'id', value: id }] },
+            bodySchema,
+        });
+
+        expect(kept(fields('{{id}}'), arriving(fields('abcd')))?.fields).toEqual(fields('{{id}}'));
+        expect(kept(fields('{{id}}'), arriving(fields('own')))?.fields).toEqual(fields('own'));
+    });
+
+    it('takes an answer that held no variable, and a new one, as the document says them', () => {
+        const held = { url: '{{base}}', examples: [answer('200', '{"a":1}')] };
+        const brought = { url: '/a', examples: [answer('200', '{"a":2}'), answer('404', '{}')] };
+
+        expect(kept(held, arriving(brought))?.fields).toEqual(brought);
+    });
+
     it('leaves what another format brings, and what another source wrote', () => {
         const held = { url: '/a', query: [{ key: 'q', value: '{{id}}' }] };
         const brought = arriving({ url: '/a', query: [{ key: 'q', value: '' }] });

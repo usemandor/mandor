@@ -53,6 +53,17 @@ describe('what a socket delivers and what it writes, put on the timeline', () =>
         ]);
     });
 
+    it('says that a frame was a string its text alone would not tell, and nothing of the others', () => {
+        const { connection, timeline } = connectionOf();
+
+        recordIncoming(connection, { data: '5', kind: 'text', asString: true });
+        recordIncoming(connection, { data: '6', kind: 'text' });
+        connection.batcher.flush();
+
+        expect(timeline).toMatchObject([{ data: '5', asString: true }, { data: '6' }]);
+        expect(timeline[1]).not.toHaveProperty('asString');
+    });
+
     it('keeps off the timeline what answers an operation that asked for its answer', () => {
         const { connection, timeline } = connectionOf();
         let answer: unknown;
