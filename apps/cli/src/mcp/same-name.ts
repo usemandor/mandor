@@ -124,7 +124,7 @@ export async function twinsOf({ found, path }: NodePlace, item: CollectionItem):
 }
 
 /** The collections of the top, or the folders of a folder, called `name`. */
-export async function groupsNamed(level: Level, name: string): Promise<string[]> {
+export async function foldersCalled(level: Level, name: string): Promise<string[]> {
     const { root, workspaceId, parent } = level;
     const { folders } = await collectionEntries(dirOf(level));
     const paths = folders.map((folder) => childPath(parent, folder));

@@ -14,7 +14,7 @@ import { newSettings } from './folder-settings-tools.js';
 import { heldHash } from './held-settings.js';
 import type { McpContext } from './mcp-context.js';
 import { assertGroup, findNode, nodeIdOf } from './node-place.js';
-import { groupsNamed, sameNameAs } from './same-name.js';
+import { foldersCalled, sameNameAs } from './same-name.js';
 import { findWorkspace } from './served-workspace.js';
 import { jsonResult } from './tool-result.js';
 import { writtenInRepo } from './written-in-repo.js';
@@ -61,7 +61,7 @@ export async function createdCollection(
         change: () => ({ kind: 'create-folder', name }),
         work: async () => {
             const top = { root: repo.root, workspaceId: workspace.id, parent: '' };
-            const twins = await groupsNamed(top, name);
+            const twins = await foldersCalled(top, name);
             const path = await createCollection(repo.root, workspace.id, { id, name });
 
             await writeFolderSettings(repo.root, workspace.id, path, keys);
@@ -93,7 +93,7 @@ export async function createdFolder(
             await assertGroup(place);
 
             const holder = { root: repo.root, workspaceId: workspace.id, parent: place.path };
-            const twins = await groupsNamed(holder, name);
+            const twins = await foldersCalled(holder, name);
             const path = await createCollectionFolder(repo.root, workspace.id, place.path, {
                 id,
                 name,
