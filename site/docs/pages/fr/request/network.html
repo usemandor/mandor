@@ -1,0 +1,80 @@
+<!--
+title: Certificats, proxy et cookies · Documentation Mandor
+description: Comment une requête atteint son serveur : redirections, vérification TLS, vos certificats, proxy et jarre à cookies de chaque environnement.
+-->
+<h1>Certificats, proxy et cookies</h1>
+<p class="lead">
+    Ce qui se passe entre votre requête et le serveur. Les réglages vivent sur votre machine et ne
+    se synchronisent jamais ; une requête isolée peut remplacer les redirections, le TLS et les
+    cookies dans son onglet <strong>Réglages</strong>.
+</p>
+
+<h2 id="tls">Certificats</h2>
+<p>Dans les réglages de l’application, sous <strong>Certificats</strong> :</p>
+<ul>
+    <li>
+        <strong>Ajouter une autorité</strong> fait confiance à un fichier PEM en plus des autorités
+        habituelles : la racine de votre entreprise, ou un serveur qui signe son propre certificat.
+    </li>
+    <li>
+        <strong>Ajouter un certificat</strong> définit le certificat client pour un host
+        (<code>api.example.com</code>, <code>*.example.com</code> ou <code>host:port</code>), sous
+        forme de certificat et de clé en PEM ou d’un bundle PKCS#12.
+    </li>
+</ul>
+<p>
+    <strong>Vérifier le certificat TLS</strong> est activé par défaut. Le désactiver laisse
+    n’importe qui au milieu lire ce que vous envoyez ; mieux vaut ajouter l’autorité.
+</p>
+
+<h2 id="proxy">Proxy</h2>
+<p>
+    Sous <strong>Proxy</strong> : suivre le système d’exploitation (par défaut), lire
+    <code>HTTP_PROXY</code>, <code>HTTPS_PROXY</code>, <code>ALL_PROXY</code> et
+    <code>NO_PROXY</code>, utiliser le vôtre (HTTP, HTTPS ou SOCKS5) ou aucun. La ligne de commande
+    lit seulement les variables d’environnement, pas ces réglages.
+</p>
+
+<h2 id="redirects">Redirections</h2>
+<p>
+    Suivies par défaut, 5 au maximum. Un <code>POST</code> qui reçoit un 301 ou un 302 devient un
+    <code>GET</code>, sauf si vous conservez la méthode. Sur un autre host, les headers
+    d’identification sont retirés et la réponse dit lesquels ; les cookies ne passent jamais. Si un
+    script a mis un secret dans le body ou l’URL, la redirection vers un autre host n’est pas suivie
+    du tout.
+</p>
+
+<h2 id="cookies">Cookies</h2>
+<p>
+    Mandor conserve ce qu’un serveur définit et le renvoie, comme un navigateur. Chaque
+    environnement a sa propre jarre : votre session de test n’atteint donc jamais la production.
+    <strong>Cookies</strong>, à côté des onglets de la requête, l’ouvre : ajoutez, modifiez ou
+    supprimez-les là. Une exécution en ligne de commande démarre avec une jarre vide et la jette à
+    la fin.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-cookies-fr-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-cookies-fr-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="La fenêtre Cookies avec un domaine et son cookie de session ouvert dans l’éditeur de ligne."
+        />
+    </picture>
+    <figcaption>La jarre à cookies de l’environnement.</figcaption>
+</figure>
+<p>
+    Déconnecté sans raison apparente ? Vérifiez l’environnement : la session vit dans la jarre de
+    celui que vous aviez quand vous vous êtes connecté.
+</p>
+
+<h2 id="next">Étape suivante</h2>
+<p>
+    Les messages d’erreur des connexions sont dans le
+    <a href="{{docs}}reference/troubleshooting.html">dépannage</a>.
+</p>

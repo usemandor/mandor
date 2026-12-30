@@ -1,0 +1,93 @@
+<!--
+title: Connexions Realtime · Documentation Mandor
+description: Se connecter à WebSocket, Socket.IO et GraphQL sur WebSocket, définir l’auth et les headers, et garder la connexion en vie et la rétablir.
+-->
+<h1>Connexions</h1>
+<p class="lead">
+    Une connexion est l’adresse d’un serveur et ses réglages, et aussi l’onglet dans lequel vous
+    travaillez : vous vous y connectez, vous envoyez et vous lisez l’activité.
+</p>
+
+<h2 id="connect">Créer et connecter</h2>
+<ol>
+    <li>
+        À côté de <strong>Connexions</strong>, choisissez <strong>Nouvelle connexion</strong> :
+        <strong>WebSocket</strong>, <strong>Socket.IO</strong> ou <strong>GraphQL</strong>.
+    </li>
+    <li>
+        Saisissez l’URL : <code>ws://</code> ou <code>wss://</code> ; Socket.IO prend
+        <code>http://</code> ou <code>https://</code>. <code>{{variables}}</code> fonctionnent.
+    </li>
+    <li>Cliquez sur <strong>Connecter</strong>.</li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-window-fr-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-window-fr-light.png"
+            width="1104"
+            height="692"
+            loading="lazy"
+            alt="Un WebSocket connecté : la barre d’URL, le message à envoyer à gauche et la liste d’activité à droite."
+        />
+    </picture>
+    <figcaption>
+        À gauche le message que vous envoyez, à droite ce qui traverse le socket.
+    </figcaption>
+</figure>
+<p>
+    La connexion vit aussi longtemps que son onglet : le fermer déconnecte, et l’activité disparaît
+    avec lui. Si vous changez l’URL ou l’environnement pendant que vous êtes connecté, la barre le
+    signale et propose de reconnecter ; ce que vous envoyez entre-temps part sur le socket ouvert.
+</p>
+
+<h2 id="protocols">Ce qu’ajoute chaque protocole</h2>
+<h3 id="websocket">WebSocket</h3>
+<p>
+    Les sous-protocoles, les headers et les paramètres partent avec la requête d’ouverture. Un
+    message part en trame texte, ou en trame binaire quand son type est <strong>Binaire</strong>
+    (écrit en texte, Base64 ou hex).
+</p>
+<h3 id="socketio">Socket.IO</h3>
+<p>
+    Définissez le <strong>Namespace</strong> du serveur et, si vous le montez ailleurs, le
+    <strong>Path du moteur</strong>. Le protocole v3/v4 est celui par défaut (v4 atteint les
+    serveurs v3 ; un serveur v2 demande v2). Les paires <strong>Auth</strong> voyagent dans l’objet
+    <code>auth</code> du handshake. Un serveur qui demande votre accusé de réception est affiché,
+    mais sans réponse.
+</p>
+<h3 id="graphql">GraphQL</h3>
+<p>
+    Sur <code>graphql-transport-ws</code> ou l’ancien <code>graphql-ws</code>, détecté par défaut ;
+    les <strong>Paramètres de connexion</strong> voyagent dans <code>connection_init</code>. Les
+    opérations sont des éléments que vous envoyez sur la connexion ouverte, et une subscription
+    continue de recevoir jusqu’à ce que vous choisissiez <strong>Arrêter</strong>.
+    <strong>Récupérer le schema</strong> demande une connexion active. Une query qui ne s’analyse
+    pas n’est pas envoyée, parce que le serveur fermerait le socket.
+</p>
+
+<h2 id="auth">Auth et réglages</h2>
+<p>
+    <strong>Réglages</strong>, dans le menu de ligne d’une connexion, contient l’auth, les headers,
+    les paramètres, la reprise, le keepalive et les <a href="{{docs}}apps/scripts.html">scripts</a>.
+    Une auth laissée sur <strong>Hériter</strong>
+    vient du workspace. Les changements s’appliquent à la prochaine connexion.
+</p>
+
+<h2 id="retry">Quand le serveur raccroche</h2>
+<p>
+    Mandor reconnecte par défaut, jusqu’à 5 tentatives, en attendant 500 ms puis en doublant jusqu’à
+    8 s ; une fois la connexion revenue, les subscriptions repartent, mais une query ou une mutation
+    en cours est signalée perdue et jamais envoyée deux fois. WebSocket et GraphQL envoient un ping
+    toutes les 30 s et coupent la connexion sans pong au bout de 10 s.
+</p>
+
+<h2 id="next">Étape suivante</h2>
+<p>
+    <a href="{{docs}}realtime/messages.html"
+        >Enregistrer des messages, demander des acks et les vérifier</a
+    >.
+</p>

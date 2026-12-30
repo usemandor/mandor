@@ -1,0 +1,124 @@
+<!--
+title: Auth · Mandor Doku
+description: Auth einmal an Workspace, Sammlung oder Ordner einstellen und jeden Request erben lassen: Basic, Bearer, API-Key, OAuth2, Digest und AWS.
+-->
+<h1>Auth</h1>
+<p class="lead">
+    Stellen Sie sie einmal weit oben ein, und alles darunter nutzt sie. Ein Request sagt nur
+    <strong>Erben</strong>, ein Token zu ändern ist also eine einzige Änderung.
+</p>
+
+<h2 id="inherit">Welche Auth gilt</h2>
+<p>
+    Mandor beginnt beim Request und geht nach oben (seine Ordner, der tiefste zuerst, dann die
+    Sammlung, dann der Workspace), bis eine Ebene etwas anderes als <strong>Erben</strong> sagt.
+    <strong>Keine Auth</strong> hält dort an und sendet nichts. Der Tab im Request zeigt, woher
+    seine Auth kommt.
+</p>
+<p>
+    Sie stellen sie im Eintrag <strong>Auth</strong> der Zeilenoptionen einer Sammlung oder eines
+    Ordners ein, in der Option <strong>Authentifizierung</strong> eines Workspace oder im Tab
+    <strong>Auth</strong> eines Requests. Eine Realtime-Verbindung geht direkt zum Workspace hoch.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-auth-de-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-auth-de-light.png"
+            width="1104"
+            height="330"
+            loading="lazy"
+            alt="Ein Request mit Erben: Der Tab Auth sagt, dass er die Bearer-Auth der Sammlung Orders nutzt."
+        />
+    </picture>
+    <figcaption>Der Request erbt; der Tab sagt, woher.</figcaption>
+</figure>
+
+<h2 id="types">Typen</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Typ</th>
+                <th>Was gesendet wird</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Basic</strong></td>
+                <td><code>Authorization</code> mit Benutzer und Passwort in Base64</td>
+            </tr>
+            <tr>
+                <td><strong>Bearer</strong></td>
+                <td><code>Authorization: Bearer …</code>; das Präfix lässt sich ändern</td>
+            </tr>
+            <tr>
+                <td><strong>API-Key</strong></td>
+                <td>
+                    Ein Header, ein Query-Parameter oder ein Cookie (Realtime: auch ein
+                    Subprotokoll)
+                </td>
+            </tr>
+            <tr>
+                <td><strong>OAuth2 Client Credentials</strong></td>
+                <td>Ein mit dem Client Secret geholtes Token, als Bearer</td>
+            </tr>
+            <tr>
+                <td><strong>OAuth2 Code mit PKCE</strong></td>
+                <td>Ein Token, das Sie durch Anmelden im Browser erhalten</td>
+            </tr>
+            <tr>
+                <td><strong>Digest</strong> (Request)</td>
+                <td>Beantwortet die Challenge des Servers und sendet erneut</td>
+            </tr>
+            <tr>
+                <td><strong>AWS Signature</strong> (Request)</td>
+                <td>Der für AWS signierte Request; Region und Dienst stammen aus dem Host</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="oauth">OAuth2-Token</h2>
+<p>
+    Ein Request, der ein Token braucht, holt sich selbst eines; <strong>Token holen</strong> holt es
+    ohne zu senden, und <strong>Token verwerfen</strong> löscht es. Token bleiben auf Ihrem Rechner,
+    mit dem Schlüsselbund des Systems verschlüsselt (ohne Schlüsselbund nur im Arbeitsspeicher), und
+    werden nie synchronisiert. Der Flow mit Autorisierungscode braucht eine Person am Browser, die
+    Befehlszeile kann ihn also nicht ausführen: Nutzen Sie Client Credentials oder ein Token in
+    einer Variable.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-auth-de-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-auth-de-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Der Tab Auth mit ausgefüllten OAuth2 Client Credentials und gültigem Token, daneben eine 200-Response."
+        />
+    </picture>
+    <figcaption>Ein mit Client Credentials geholtes Token.</figcaption>
+</figure>
+
+<h2 id="secrets">Secrets aus der Datei heraushalten</h2>
+<p>
+    Was Sie in diese Felder tippen, wird mit dem Request gespeichert und mit ihm synchronisiert.
+    Legen Sie Passwort oder Token in eine
+    <a href="{{docs}}apps/environments.html#secrets">geheime Variable</a> und schreiben Sie
+    stattdessen <code>{{token}}</code> in das Feld.
+</p>
+<p>
+    Ein <code>401</code>? Die verborgenen Zeilen im Tab <strong>Header</strong> zeigen genau, was
+    die Auth ergänzt, und eine Variable ohne Wert wird so gesendet, wie sie dasteht.
+</p>
+
+<h2 id="next">Nächster Schritt</h2>
+<p><a href="{{docs}}request/schema-examples.html">Beschreiben Sie, was jeder Status liefert</a>.</p>

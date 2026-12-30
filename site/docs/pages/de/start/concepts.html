@@ -1,0 +1,195 @@
+<!--
+title: So funktioniert Mandor · Mandor Doku
+description: Wo Ihre Arbeit liegt, wie sie aufgebaut ist, was jede Ebene erbt, welcher Wert gewinnt, was geteilt wird und was Ihren Rechner nie verlässt.
+-->
+<h1>So funktioniert Mandor</h1>
+<p class="lead">
+    Ihre API-Arbeit ist eine Reihe einfacher Dateien, angeordnet als Baum. Wer den Baum kennt, weiß,
+    wo alles liegt, was es erbt und was das Team sieht.
+</p>
+
+<h2 id="where">Wo Ihre Arbeit liegt</h2>
+<p>
+    Ein <strong>Speicherort</strong> ist ein Ort, der Workspaces enthält. <strong>Local</strong> ist
+    einer davon: Er liegt auf Ihrem Rechner und lässt sich nicht löschen. Ein geteilter Speicherort
+    enthält dieselbe Art von Dateien und hält sie mit einer Adresse, die Sie angeben, auf gleichem
+    Stand, etwa mit einem privaten Repository auf GitHub, GitLab oder Ihrem eigenen Server. Mandor
+    Request und Mandor Realtime halten getrennte Dateien.
+</p>
+
+<h2 id="tree">Wie sie aufgebaut ist</h2>
+<figure class="map">
+    <ul>
+        <li>
+            <p>
+                <span class="map-name">Speicherort</span>
+                <span class="map-gives">globale Variablen</span>
+            </p>
+            <ul>
+                <li>
+                    <p>
+                        <span class="map-name">Workspace</span>
+                        <span class="map-gives">Auth</span>
+                        <span class="map-holds">Umgebungen, Dokumente, Modelle</span>
+                    </p>
+                    <ul>
+                        <li>
+                            <p>
+                                <span class="map-name">Sammlung</span>
+                                <span class="map-gives">Auth</span>
+                                <span class="map-gives">Header</span>
+                                <span class="map-gives">Variablen</span>
+                                <span class="map-gives">Skripte</span>
+                            </p>
+                            <ul>
+                                <li>
+                                    <p>
+                                        <span class="map-name">Ordner</span>
+                                        <span class="map-gives">Auth</span>
+                                        <span class="map-gives">Header</span>
+                                        <span class="map-gives">Variablen</span>
+                                        <span class="map-gives">Skripte</span>
+                                    </p>
+                                    <ul>
+                                        <li>
+                                            <p>
+                                                <span class="map-name">Request</span>
+                                                <span class="map-holds">
+                                                    URL, Parameter, Header, Body, Beispiele
+                                                </span>
+                                            </p>
+                                        </li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+    </ul>
+    <figcaption>
+        Der Baum von Mandor Request. Jedes umrahmte Wort ist etwas, das eine Ebene an alles darin
+        weitergibt.
+    </figcaption>
+</figure>
+<p>
+    Mandor Realtime hat denselben Baum mit einem Unterschied: Ein Workspace enthält auch
+    <a href="{{docs}}realtime/connections.html">Verbindungen</a>, und seine Sammlungen enthalten
+    Nachrichten. Auth, Header und Skripte werden an der Verbindung eingestellt; Ordner geben nur
+    Variablen und Dokumente weiter.
+</p>
+
+<h2 id="inheritance">Was jeder Request erbt</h2>
+<table class="options">
+    <thead>
+        <tr>
+            <th>Was</th>
+            <th>Wie die Ebenen zusammenwirken</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Auth</td>
+            <td>
+                Die nächste Ebene, die etwas anderes als <strong>Erben</strong> sagt, gewinnt.
+                <strong>Keine Auth</strong> beendet die Suche.
+            </td>
+        </tr>
+        <tr>
+            <td>Header</td>
+            <td>
+                Nach Namen zusammengeführt, ohne Rücksicht auf Groß- und Kleinschreibung. Der
+                nächste Ordner gewinnt über die Sammlung, und der am Request eingetragene Header
+                gewinnt über alle.
+            </td>
+        </tr>
+        <tr>
+            <td>Skripte</td>
+            <td>Alle laufen: zuerst die Sammlung, dann jeder Ordner, zuletzt der Request.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="precedence">Welcher Wert gewinnt</h2>
+<p>
+    <code>{{baseUrl}}</code> kann an mehreren Stellen definiert sein. Vom stärksten zum schwächsten:
+</p>
+<ol>
+    <li>Ein Skript, mit <code>mandor.variables.set</code>.</li>
+    <li>Ein Ordner, der tiefste zuerst.</li>
+    <li>
+        Die <a href="{{docs}}apps/environments.html">Umgebung</a>. In Realtime kann eine Verbindung
+        ihre eigene wählen.
+    </li>
+    <li>Die Sammlung.</li>
+    <li>Die globalen Variablen des Speicherorts.</li>
+    <li>Eingebaute Werte wie <code>{{$uuid}}</code> oder <code>{{$timestamp}}</code>.</li>
+</ol>
+<p>
+    Eine Sammlung enthält also die Standardwerte, die eine Umgebung überschreibt, und ein Ordner ist
+    die Ausnahme, die die Umgebung überschreibt. Ein Name, den niemand definiert, wird so gesendet,
+    wie er dasteht: Nichts blockiert das Senden.
+</p>
+
+<h2 id="shared">Was geteilt wird und was bleibt</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Mit einem geteilten Speicherort synchronisiert</th>
+                <th>Verlässt nie Ihren Rechner</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Workspaces, Sammlungen, Ordner, Requests, Nachrichten und Verbindungen</td>
+                <td>Der Wert jeder als geheim markierten Variable</td>
+            </tr>
+            <tr>
+                <td>Umgebungen und globale Variablen, ohne ihre geheimen Werte</td>
+                <td>Verlauf und Cookies</td>
+            </tr>
+            <tr>
+                <td>Dokumente, Modelle, Beispiele und gemeinsame Responses</td>
+                <td>Offene Tabs und Einstellungen</td>
+            </tr>
+            <tr>
+                <td>Dass ein Feld eine Datei sendet, und ihr Content-Type</td>
+                <td>Die Datei, ihr Name und Pfad; was Skripte setzen</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<div class="warning">
+    <p>
+        Zurückbehalten wird nur, was Sie als geheim markieren. Ein Token, das direkt in einen
+        Header, eine URL oder einen Body getippt ist, ist normaler Text und wird wie jeder andere
+        synchronisiert.
+    </p>
+</div>
+
+<h2 id="reuse">Einmal geschrieben, immer wieder genutzt</h2>
+<p>
+    Ein Request mit einem
+    <a href="{{docs}}request/schema-examples.html">Beispiel und einem Schema</a>
+    ist:
+</p>
+<ul>
+    <li>etwas, das Sie senden, aus der App, der Befehlszeile oder einem Agenten;</li>
+    <li>
+        ein Test: <a href="{{docs}}cli/run.html">mandor run</a> vergleicht jede Antwort mit dem
+        Beispiel zu ihrem Status;
+    </li>
+    <li>
+        ein <a href="{{docs}}apps/docs.html">Dokument</a>, das Sie lesen können, neben dem Markdown,
+        das Sie schreiben;
+    </li>
+    <li>
+        ein Vertrag, den Sie als OpenAPI <a href="{{docs}}apps/import-export.html">exportieren</a>,
+        oder aus Realtime als AsyncAPI.
+    </li>
+</ul>
+
+<h2 id="next">Nächster Schritt</h2>
+<p><a href="{{docs}}start/install.html">Installieren Sie Mandor und prüfen Sie den Download.</a></p>

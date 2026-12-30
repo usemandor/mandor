@@ -1,0 +1,167 @@
+<!--
+title: Fehlerbehebung und Limits · Mandor Doku
+description: Was zu prüfen ist, wenn ein Request scheitert, eine Variable wie geschrieben hinausgeht, ein Skript nicht läuft oder die CLI nichts findet; feste Limits.
+-->
+<h1>Fehlerbehebung</h1>
+<p class="lead">
+    Die Meldungen, die Sie sehen können, was bei jeder zu tun ist und wo Mandor seine Grenzen hat.
+</p>
+
+<h2 id="connect">Der Request kommt nicht durch</h2>
+<ul>
+    <li>
+        <q>Der Server war nicht erreichbar. Prüfen Sie die Adresse und Ihr Netzwerk.</q> Sehen Sie
+        sich die URL mit eingesetzten Variablen an. Hinter einem Firmenproxy tragen Sie ihn in den
+        <a href="{{docs}}request/network.html#proxy">Netzwerkeinstellungen</a> ein.
+    </li>
+    <li>
+        <q>Die sichere Verbindung konnte nicht verifiziert werden. Prüfen Sie das Zertifikat.</q>
+        Fügen Sie die Zertifizierungsstelle Ihrer Firma oder die selbstsignierte unter
+        <a href="{{docs}}request/network.html#tls">Zertifikate</a> hinzu, oder schalten Sie für
+        einen Testserver <strong>TLS-Zertifikat prüfen</strong> aus (Realtime:
+        <strong>Serverzertifikat prüfen</strong>).
+    </li>
+    <li>
+        <q>Das Zeitlimit des Requests lief ab, bevor die vollständige Response ankam.</q>
+        Erhöhen Sie <strong>Timeout</strong>, in Realtime <strong>Handshake-Timeout</strong>. Sagt
+        die Meldung, dass der Server die Änderung möglicherweise übernommen hat, prüfen Sie das,
+        bevor Sie erneut senden.
+    </li>
+    <li>
+        <q>Die Response ist größer als das für diesen Request erlaubte Limit.</q> Erhöhen Sie
+        <strong>Maximale Response-Größe</strong>, oder setzen Sie 0.
+    </li>
+    <li>
+        <q>Der Server hat den Request an ein Ziel weitergeleitet, dem Mandor nicht folgt.</q> Siehe
+        <a href="{{docs}}request/network.html#redirects">Weiterleitungen</a>.
+    </li>
+    <li>
+        WebSocket und GraphQL nehmen <code>ws</code>- oder <code>wss</code>-Adressen; Socket.IO
+        nimmt <code>http</code> oder <code>https</code>.
+    </li>
+</ul>
+
+<h2 id="variable">Ein {{name}} geht wie geschrieben hinaus</h2>
+<ul>
+    <li>Prüfen Sie die oben im Fenster gewählte Umgebung und ob die Variable eingeschaltet ist.</li>
+    <li>
+        Ein Secret ohne Wert auf diesem Rechner bleibt wie geschrieben: Werte werden nicht
+        synchronisiert, jede Person trägt also den eigenen ein.
+    </li>
+    <li>Siehe <a href="{{docs}}apps/environments.html#precedence">welcher Wert gewinnt</a>.</li>
+</ul>
+
+<h2 id="script">Ein Skript oder eine Datei funktioniert nicht</h2>
+<ul>
+    <li>
+        Ein importiertes oder geändertes Skript wartet auf <strong>Freigeben</strong>, und
+        <strong>Skripte ausführen</strong> muss eingeschaltet sein. Siehe
+        <a href="{{docs}}apps/scripts.html#approval">Freigabe</a>.
+    </li>
+    <li>
+        <q
+            >Ein Skript ist fehlgeschlagen, deshalb wurde nichts gesendet. Die Konsole zeigt,
+            welches und warum.</q
+        >
+        Öffnen Sie die Konsole.
+    </li>
+    <li>
+        <q
+            >Eine Datei dieses Requests fehlt oder kann nicht gelesen werden. Wählen Sie sie in
+            ihrem Feld aus.</q
+        >
+        Dateien werden nicht synchronisiert: Wählen Sie sie auf jedem Rechner neu.
+    </li>
+    <li>
+        <q
+            >Eine Zertifikatsdatei der Netzwerkeinstellungen konnte nicht gelesen werden. Wählen Sie
+            sie erneut aus.</q
+        >
+    </li>
+</ul>
+
+<h2 id="cli">Die Befehlszeile findet nichts</h2>
+<ul>
+    <li>
+        <code
+            >Mandor has no origin on this machine yet. Open Mandor once, or pass --repo
+            &lt;dir&gt;.</code
+        >
+        Auf einem Rechner ohne die Apps, etwa in einem CI-Job, zeigen Sie mit
+        <code>--repo</code> auf Ihren Ordner; <code>mandor init</code> legt einen an.
+    </li>
+    <li>
+        <code>No workspace is named ...</code> oder <code>Nothing matches "..."</code>:
+        <code>mandor ls</code> gibt jeden Namen und jede ID aus.
+    </li>
+</ul>
+
+<h2 id="report">Ein Problem melden</h2>
+<p>
+    <strong>Diagnose kopieren</strong> im Abschnitt Info der Einstellungen kopiert die Version, das
+    System und die letzten Zeilen des Logs, ohne geheime Werte. Nichts wird gesendet: Lesen Sie den
+    Text und fügen Sie ihn dann bei <strong>Problem melden</strong> ein.
+</p>
+
+<h2 id="limits">Feste Limits</h2>
+<p>
+    Die Limits, die Sie erhöhen können, stehen in den
+    <a href="{{docs}}apps/settings.html#limits">Einstellungen</a>. Diese hier schützen Ihren
+    Rechner; normale Arbeit erreicht sie nicht.
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Limit</th>
+                <th>Wert</th>
+                <th>Darüber hinaus</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Eine von der Platte gelesene Workspace-Datei</td>
+                <td>64 MB</td>
+                <td>Sie wird nicht gelesen.</td>
+            </tr>
+            <tr>
+                <td>Header der Response</td>
+                <td>256 KB</td>
+                <td>Der Request schlägt fehl.</td>
+            </tr>
+            <tr>
+                <td>Verbindungsaufbau zum Server</td>
+                <td>10 s oder ein kürzeres Timeout</td>
+                <td>Der Request schlägt fehl.</td>
+            </tr>
+            <tr>
+                <td>Variablen, die auf Variablen zeigen</td>
+                <td>10 Ebenen</td>
+                <td>Das <code>{{name}}</code> bleibt als Text stehen.</td>
+            </tr>
+            <tr>
+                <td>Variablenauflösung in einem Request</td>
+                <td>100.000 Nachschläge, 16 MB</td>
+                <td>Der Rest bleibt als <code>{{name}}</code> stehen.</td>
+            </tr>
+            <tr>
+                <td>JSON-Verschachtelung beim Formatieren</td>
+                <td>100 Ebenen</td>
+                <td>Der Text bleibt, wie er ist.</td>
+            </tr>
+            <tr>
+                <td>Token-Antwort von OAuth 2.0</td>
+                <td>1 MB</td>
+                <td>Das Token wird nicht übernommen.</td>
+            </tr>
+            <tr>
+                <td>Responses, die ein HAR-Import behält</td>
+                <td>5 pro Request</td>
+                <td>Der Rest wird als verworfen gemeldet.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">Nächster Schritt</h2>
+<p><a href="{{docs}}start/concepts.html">So funktioniert Mandor</a>.</p>

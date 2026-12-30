@@ -1,0 +1,73 @@
+<!--
+title: Mandor dans le terminal · Documentation Mandor
+description: Installer la commande mandor, désigner les choses par les noms de l’application, et exécuter, envoyer, importer, exporter et valider depuis un terminal.
+-->
+<h1>Mandor dans le terminal</h1>
+<p class="lead">
+    <code>mandor</code> fait depuis un terminal ou un job de CI ce que vous faites dans les
+    applications, sur les mêmes fichiers. Aucun compte, serveur ni application n’est nécessaire.
+</p>
+
+<h2 id="install">Installer</h2>
+<pre><code class="language-bash">npm install -g @usemandor/cli   # Node.js 22.19 ou plus récent
+mandor --version
+npx @usemandor/cli ls           # ou sans installation</code></pre>
+
+<h2 id="addressing">Nommer comme dans l’application</h2>
+<p>
+    Un path se compose du workspace, de ses collections, de ses dossiers et de la requête, reliés
+    par
+    <code>/</code> : <code>"Payments/Orders/Create order"</code>. Un nom qui contient sa propre
+    barre oblique, comme <code>GET /orders/{id}</code>, fonctionne tel quel.
+    <code>mandor ls</code> affiche chaque nom et chaque identifiant, et <code>--id</code> accepte un
+    identifiant.
+</p>
+<p>
+    Il lit les origines que Mandor affiche sur votre machine. Sans l’application, comme en CI,
+    indiquez-lui un dossier avec <code>--repo</code>.
+</p>
+
+<h2 id="commands">Ce que fait chaque commande</h2>
+<pre><code class="language-bash">mandor init shop --app request          # un nouveau dépôt, sans l’application
+mandor ls                               # workspaces, collections et identifiants
+mandor run "Payments/Orders"            # envoyer et tester une collection
+mandor send https://api.example.com/health   # une requête, rien d’enregistré
+mandor curl "Payments/Orders/Create order"   # une requête enregistrée en curl
+mandor import openapi.yaml --workspace Payments
+mandor export "Payments/Orders" --format openapi --out openapi.yaml
+mandor validate .                       # vérifier chaque fichier d’un dépôt
+mandor schema --out workspace.schema.json    # JSON Schema du fichier
+mandor mcp                              # servir un agent IA
+mandor tool list_items '{"workspace":"Payments"}'</code></pre>
+<ul>
+    <li>
+        <strong>send</strong> prend une URL ou une commande curl entière ; <code>--save</code> la
+        conserve dans une collection et <code>--workspace</code> lui donne des variables.
+    </li>
+    <li>
+        <strong>curl</strong> affiche ce qu’un envoi transmettrait, en gardant les secrets sous la
+        forme <code>{{name}}</code>.
+    </li>
+    <li>
+        <strong>import</strong> met à jour ce qu’il avait écrit et conserve vos modifications ;
+        <code>--dry-run</code> se contente d’annoncer.
+    </li>
+    <li>
+        <strong>validate</strong> vérifie un fichier ou un dossier : fichiers illisibles,
+        <code>$ref</code> vers des modèles absents, exemples et body qui ne respectent pas leur
+        schema.
+    </li>
+    <li>
+        <strong>export --check</strong> échoue quand le contrat publié ne correspond plus au
+        workspace.
+    </li>
+</ul>
+<p>
+    Toutes les options figurent dans la
+    <a href="{{docs}}reference/cli.html">référence des commandes</a>, le même texte que
+    <code>mandor &lt;command&gt; --help</code>. Une commande mal saisie dit pourquoi et se termine
+    avec le code 2.
+</p>
+
+<h2 id="next">Étape suivante</h2>
+<p><a href="{{docs}}cli/run.html">Exécuter et tester une collection</a>.</p>

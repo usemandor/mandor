@@ -1,0 +1,142 @@
+<!--
+title: Skripte und Tests · Mandor Doku
+description: JavaScript vor oder nach einem Request und bei Socket-Ereignissen ausführen: Responses testen, Werte weitergeben, Requests signieren, Neues freigeben.
+-->
+<h1>Skripte und Tests</h1>
+<p class="lead">
+    Kurzes JavaScript, gebunden an einen Moment eines Requests oder einer Verbindung. Es liest, was
+    gesendet und empfangen wird, prüft es, gibt Werte weiter und ändert vor dem Senden, was
+    hinausgeht.
+</p>
+
+<h2 id="when">Wann sie laufen</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Moment</th>
+                <th>Wo</th>
+                <th>Außerdem in <code>mandor</code></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Vor dem Request</strong></td>
+                <td>Request</td>
+                <td><code>request</code> (beschreibbar), <code>sendRequest</code></td>
+            </tr>
+            <tr>
+                <td><strong>Nach der Response</strong></td>
+                <td>Request</td>
+                <td><code>request</code>, <code>response</code>, <code>sendRequest</code></td>
+            </tr>
+            <tr>
+                <td><strong>Vor dem Verbinden</strong></td>
+                <td>Realtime</td>
+                <td><code>request</code> (Adresse, Query, Header)</td>
+            </tr>
+            <tr>
+                <td><strong>Beim Verbinden</strong>, <strong>Bei Nachrichten</strong></td>
+                <td>Realtime</td>
+                <td><code>socket</code>; <code>message</code> bei Nachrichten</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    In Request bilden sie eine Kette: Sammlung, dann jeder Ordner abwärts, dann der Request. In
+    Realtime stehen sie in den Einstellungen der Verbindung.
+</p>
+
+<h2 id="test">Testen und Werte weitergeben</h2>
+<p>
+    Setzen Sie dies unter <strong>Nach der Response</strong> in einen Request, der eine Bestellung
+    anlegt:
+</p>
+<pre><code class="language-javascript">mandor.test('creates the order', () => {
+    mandor.expect(mandor.response.status).to.equal(201);
+    mandor.expect(mandor.response.json()).to.have.property('id');
+});
+
+mandor.variables.set('orderId', mandor.response.json().id);</code></pre>
+<p>
+    Die Ergebnisse erscheinen im Tab <strong>Tests</strong>, und <code>{{orderId}}</code> steht nun
+    dem nächsten Request zur Verfügung. In CI lässt ein fehlgeschlagener Test den Lauf scheitern.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-tests-de-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-tests-de-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Die Tests einer Response, bestanden und fehlgeschlagen, und das Skript, das sie geschrieben hat."
+        />
+    </picture>
+    <figcaption>Die Tests eines Sendens.</figcaption>
+</figure>
+
+<h2 id="api">Was ein Skript nutzen kann</h2>
+<ul>
+    <li>
+        <code>mandor.variables</code>: <code>get</code>, <code>has</code>, <code>set</code>,
+        <code>replaceIn</code>. Ein Secret lässt sich nicht lesen.
+    </li>
+    <li>
+        <code>mandor.test</code> und <code>mandor.expect</code>, das sich wie Chai liest
+        (<code>equal</code>, <code>eql</code>, <code>include</code>, <code>property</code>,
+        <code>not</code>…); <code>mandor.response.to.have.status(200)</code>,
+        <code>jsonSchema</code> und Verwandte funktionieren ebenfalls.
+    </li>
+    <li><code>mandor.crypto.hash</code> und <code>hmac</code>, um einen Request zu signieren.</li>
+    <li>
+        <code>await mandor.sendRequest({ url, method, headers, body })</code>, bis zu 10 pro Lauf,
+        ohne Cookies, Secrets oder Weiterleitungen.
+    </li>
+    <li><code>socket.send(text)</code> und <code>message.text</code> in Realtime.</li>
+</ul>
+<p>
+    Außerdem <code>console</code>, <code>crypto</code>, <code>URL</code>, Timer und die
+    Text-Encoder. Kein <code>require</code>, <code>import</code>, <code>fetch</code> und kein
+    Dateizugriff.
+</p>
+
+<h2 id="persist">Was bleibt</h2>
+<p>
+    Ein von einem Skript gesetzter Wert lebt nur auf Ihrem Rechner, nie in der Umgebung oder in der
+    Synchronisierung, und gewinnt über jede andere Ebene. <strong>Skriptvariablen leeren</strong> in
+    der Befehlspalette entfernt sie. Die Skripte selbst werden mit dem Eintrag gespeichert und
+    synchronisiert.
+</p>
+
+<h2 id="approval">Freigabe</h2>
+<p>
+    Ein Skript, das Sie selbst tippen, läuft. Eines, das durch Import, Synchronisierung oder eine
+    Dateiänderung ankommt, läuft erst, wenn Sie es auf diesem Rechner mit
+    <strong>Freigeben</strong> bestätigen; ein Senden meldet, welche es ausgelassen hat.
+    <strong>Diesem Workspace vertrauen</strong> gibt frei, was er enthält und was später dazukommt;
+    genau das wollen Sie bei einem Workspace, den Ihr eigener Agent schreibt.
+    <strong>Skripte ausführen</strong> in den Einstellungen schaltet alle ab. Eine Freigabe sagt,
+    wer den Text geschrieben hat, nicht, dass er harmlos ist.
+</p>
+<p>
+    Skripte aus Postman, Insomnia oder Bruno werden so importiert, wie sie kommen, ohne Freigabe.
+    Ihre Objekte (<code>pm</code>, <code>insomnia</code>, <code>bru</code>) gibt es hier nicht: Der
+    Editor unterstreicht sie und bietet mit <kbd>Ctrl</kbd>+<kbd>.</kbd>
+    <strong>In die mandor-API umwandeln</strong> an.
+</p>
+
+<h2 id="limits">Limits</h2>
+<p>
+    Ein Skript hat 5 s und liest einen Body bis 2 MB (beides in den Einstellungen änderbar), in 64
+    MB Arbeitsspeicher; eine ganze Kette hat 30 s. Scheitert ein Skript vor dem Request, wird nichts
+    gesendet (<strong>Ohne Skripte senden</strong> sendet trotzdem). Ändert es die Adresse, geht der
+    Request ohne Secrets hinaus.
+</p>
+
+<h2 id="next">Nächster Schritt</h2>
+<p><a href="{{docs}}apps/docs.html">Die Dokumente neben Ihren Requests schreiben</a>.</p>

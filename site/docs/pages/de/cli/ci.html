@@ -1,0 +1,51 @@
+<!--
+title: In CI ausführen · Mandor Doku
+description: Mandor-Sammlungen bei jeder Änderung ausführen, mit Secrets aus der CI, JUnit-Berichten und der Prüfung, dass das veröffentlichte OpenAPI aktuell ist.
+-->
+<h1>CI</h1>
+<p class="lead">
+    Der Job braucht Node.js 22.19, einen Checkout des Repositorys, mit dem Ihre Mandor-Arbeit
+    synchronisiert wird, und die Secrets als <code>MANDOR_VAR_&lt;NAME&gt;</code>. Keine App, kein
+    Konto, kein Server.
+</p>
+
+<h2 id="github">GitHub Actions</h2>
+<pre><code class="language-yaml">- uses: actions/checkout@v7
+  with:
+      repository: acme/api-collections   # hierhin wird Ihre Mandor-Arbeit synchronisiert
+      path: collections
+      token: ${{ secrets.COLLECTIONS_TOKEN }}
+- uses: actions/setup-node@v7
+  with:
+      node-version: 22
+- run: npx @usemandor/cli run "Payments/Orders" --repo collections --env Staging --strict --out reports
+  env:
+      MANDOR_VAR_TOKEN: ${{ secrets.API_TOKEN }}
+- uses: actions/upload-artifact@v7
+  if: always()
+  with:
+      name: mandor-reports
+      path: reports</code></pre>
+<p>
+    Der Job scheitert, wenn der Lauf scheitert; <code>if: always()</code> behält die Berichte
+    trotzdem. Die meisten CI-Dienste zeigen die JUnit-Datei an.
+</p>
+
+<h2 id="others">Jede andere CI</h2>
+<pre><code class="language-bash">export MANDOR_VAR_TOKEN="$API_TOKEN"
+npx @usemandor/cli run "Payments/Orders" --repo collections --env Staging --out reports</code></pre>
+
+<h2 id="contract">Den veröffentlichten Vertrag ehrlich halten</h2>
+<p>
+    Liegt das OpenAPI im Repository Ihres Dienstes, prüfen Sie in dessen Pipeline, dass es noch dem
+    entspricht, was der Workspace sagt:
+</p>
+<pre><code class="language-bash">mandor export Payments --format openapi --out contracts/payments.yaml --check --repo collections</code></pre>
+<p>
+    Es schreibt nichts und endet mit Code 1, wobei es jede fehlende oder abweichende Datei nennt.
+    <code>mandor validate collections</code> prüft die Dateien selbst. Mit <code>--repo</code> wird
+    nichts committet oder gepusht.
+</p>
+
+<h2 id="next">Nächster Schritt</h2>
+<p><a href="{{docs}}mcp/overview.html">Einen KI-Agenten damit arbeiten lassen</a>.</p>

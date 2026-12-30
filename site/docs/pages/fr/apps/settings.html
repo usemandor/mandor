@@ -1,0 +1,110 @@
+<!--
+title: Réglages, recherche et touches · Documentation Mandor
+description: Dix langues d’interface, thèmes et polices de l’éditeur, les limites à relever, la recherche dans le workspace, les onglets et la palette de commandes.
+-->
+<h1>Réglages, recherche et touches</h1>
+<p class="lead">
+    <kbd>Ctrl</kbd>+<kbd>,</kbd> ouvre les réglages. Ils appartiennent à cette machine et
+    s’appliquent aussitôt ; une requête ou une connexion peut remplacer les siens.
+</p>
+
+<h2 id="language">Langue et apparence</h2>
+<ul>
+    <li>
+        Mandor parle anglais, espagnol, chinois, hindi, portugais, français, allemand, japonais,
+        russe et coréen. Tant que vous n’en choisissez pas une, il s’ouvre dans la langue de votre
+        système si elle figure dans cette liste.
+    </li>
+    <li>
+        <strong>Thèmes</strong> : clair et sombre, chacun avec une version à contraste élevé, qui
+        suivent le système ou restent fixes. L’éditeur a son propre thème de jour et de nuit, 24 au
+        choix (GitHub, One, Catppuccin, Solarized, Gruvbox, Night Owl, Dracula, Darcula, Tokyo
+        Night, Nord, Monokai et d’autres).
+    </li>
+    <li>
+        <strong>Police de l’application</strong> et <strong>Police de l’éditeur</strong> acceptent
+        toute police installée sur votre machine.
+    </li>
+</ul>
+
+<h2 id="limits">Limites</h2>
+<p>
+    Chaque limite que vous pouvez atteindre est un réglage avec une valeur par défaut généreuse, et
+    c’est à vous de décider de la relever :
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Quoi</th>
+                <th>Par défaut</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Taille de la réponse, délai d’attente</td>
+                <td>50 MB, 30 s</td>
+            </tr>
+            <tr>
+                <td>Message WebSocket ou Socket.IO</td>
+                <td>100 MB</td>
+            </tr>
+            <tr>
+                <td>Envois conservés, leur âge, espace pour les body</td>
+                <td>500, 30 jours, 1 GB</td>
+            </tr>
+            <tr>
+                <td>Activité par connexion</td>
+                <td>500 entrées, 2 MB</td>
+            </tr>
+            <tr>
+                <td>Import : un fichier, tous, durée</td>
+                <td>256 MB, 1 GB, 1 min</td>
+            </tr>
+            <tr>
+                <td>Mise en forme et couleur, hex, Markdown</td>
+                <td>5 MB, 1 MB, 256 kB</td>
+            </tr>
+            <tr>
+                <td>Script : durée, body</td>
+                <td>5 s, 2 MB</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="search">Recherche</h2>
+<p>
+    <strong>Rechercher dans le workspace</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>)
+    parcourt les noms, les dossiers, les tags et le contenu des requêtes, des messages, des
+    documents et des environnements. <strong>Rechercher une commande</strong>
+    (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>) lance n’importe quoi par son nom.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-search-fr-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-search-fr-light.png"
+            width="270"
+            height="420"
+            loading="lazy"
+            alt="Le champ de recherche de la barre latérale avec ses résultats."
+        />
+    </picture>
+    <figcaption>Un résultat trouvé dans le contenu.</figcaption>
+</figure>
+
+<h2 id="tabs">Onglets</h2>
+<p>
+    Les onglets se répartissent en groupes que vous pouvez placer côte à côte par glisser ; chaque
+    workspace les garde. <kbd>Ctrl</kbd>+<kbd>\</kbd> fractionne,
+    <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> rouvre un onglet fermé. Dans Realtime, fermer une
+    connexion la déconnecte. Toutes les touches sont dans les
+    <a href="{{docs}}reference/shortcuts.html">Raccourcis</a>.
+</p>
+
+<h2 id="next">Étape suivante</h2>
+<p><a href="{{docs}}cli/introduction.html">Le même workspace depuis votre terminal</a>.</p>

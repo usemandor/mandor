@@ -1,0 +1,204 @@
+<!--
+title: Premiers pas avec Request · Documentation Mandor
+description: Envoyer sa première requête HTTP avec Mandor Request, placer l’adresse dans un environnement, ajouter un token et vérifier la réponse avec un test.
+-->
+<h1>Premiers pas avec Request</h1>
+<p class="lead">
+    Envoyez votre première requête, conservez-la dans une collection, pointez-la vers un
+    environnement et vérifiez la réponse avec un test.
+</p>
+
+<h2 id="before">Avant de commencer</h2>
+<p>
+    Installez Mandor Request depuis <a href="{{site}}">usemandor.com</a> et ouvrez-le. Il vous faut
+    une API à appeler. Les exemples utilisent un petit service de commandes sur votre machine, ce
+    qui vous permet de suivre chaque étape et de voir les mêmes réponses. Avec Node.js installé,
+    enregistrez ceci sous <code>orders.mjs</code> et lancez <code>node orders.mjs</code>.
+</p>
+<pre><code class="language-javascript">import { createServer } from 'node:http';
+
+createServer(async (request, response) =&gt; {
+    let text = '';
+    for await (const chunk of request) text += chunk;
+
+    function send(status, body) {
+        response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
+    }
+
+    if (request.method === 'GET') return send(200, { orders: [{ id: 'ord_1001', total: 129.9 }] });
+    if (request.headers.authorization !== 'Bearer demo-token') return send(401, { error: 'unauthorized' });
+
+    send(201, { id: 'ord_1002', ...JSON.parse(text) });
+}).listen(4010, '127.0.0.1');</code></pre>
+
+<h2 id="send">Envoyer une requête</h2>
+<p>
+    Mandor Request s’ouvre dans le workspace <strong>Personnel</strong> de l’origine
+    <strong>Local</strong> : votre travail sur cette machine.
+</p>
+<ol class="steps">
+    <li>
+        Dans la barre latérale, choisissez <strong>Nouvelle collection</strong>, saisissez
+        <code>Orders</code> et appuyez sur Enter.
+    </li>
+    <li>
+        Survolez <code>Orders</code>, cliquez sur <strong>Ajouter</strong> (<strong>+</strong>) et
+        choisissez <strong>Requête HTTP</strong>. Ouvrez les options de la ligne de la nouvelle
+        requête, choisissez <strong>Renommer</strong> et appelez-la <code>List orders</code>.
+    </li>
+    <li>
+        Saisissez <code>http://127.0.0.1:4010/orders</code> dans <strong>URL</strong> et choisissez
+        <strong>Envoyer</strong>, ou appuyez sur <kbd>Ctrl</kbd>+<kbd>Enter</kbd>
+        (<kbd>Cmd</kbd>+<kbd>Enter</kbd>
+        sous macOS).
+    </li>
+    <li>
+        Enregistrez avec <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd>). Un point sur
+        l’onglet signale des modifications non enregistrées.
+    </li>
+</ol>
+<p>La réponse apparaît à côté de la requête, avec son statut, sa durée et sa taille.</p>
+
+<h2 id="environment">Placer l’adresse dans un environnement</h2>
+<p>
+    Un environnement contient des variables, ce qui permet d’exécuter les mêmes requêtes contre
+    votre machine, la préproduction ou la production.
+</p>
+<ol class="steps">
+    <li>
+        En haut de la fenêtre, ouvrez le bouton d’environnement (<strong
+            >Environnement : aucun</strong
+        >) et choisissez <strong>Créer un environnement</strong>.
+    </li>
+    <li>
+        Nommez-le <code>Local</code>. Ajoutez la clé <code>baseUrl</code> avec la valeur
+        <code>http://127.0.0.1:4010</code>.
+    </li>
+    <li>
+        Ajoutez la clé <code>token</code> avec la valeur <code>demo-token</code>, et choisissez
+        <strong>Variable secrète</strong> sur sa ligne. Fermez la boîte de dialogue.
+    </li>
+    <li>
+        Dans <code>List orders</code>, remplacez l’URL par <code>{{baseUrl}}/orders</code>, renvoyez
+        la requête et enregistrez.
+    </li>
+</ol>
+<p>
+    L’environnement choisi en haut s’applique à toute la fenêtre. Une variable sans valeur est
+    envoyée telle qu’elle est écrite : si la requête ne trouve pas <code>{{baseUrl}}</code>, aucun
+    environnement n’est choisi.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-environment-fr-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-environment-fr-light.png"
+            width="880"
+            height="298"
+            loading="lazy"
+            alt="La boîte de dialogue Environnements avec l’environnement Local : baseUrl en texte clair et token masqué, marqué comme secret."
+        />
+    </picture>
+    <figcaption>
+        Une valeur secrète est masquée, conservée sur cette machine, chiffrée par le système, et
+        jamais synchronisée.
+    </figcaption>
+</figure>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-response-fr-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-response-fr-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Mandor Request avec la requête List orders envoyée : à droite, le statut 200 OK et la liste de deux commandes en JSON."
+        />
+    </picture>
+    <figcaption>La requête à gauche, sa réponse à droite.</figcaption>
+</figure>
+
+<h2 id="create">Envoyer un body et un token</h2>
+<ol class="steps">
+    <li>Ajoutez une autre requête à <code>Orders</code> et nommez-la <code>Create order</code>.</li>
+    <li>
+        Ouvrez la méthode <strong>GET</strong> et choisissez <strong>POST</strong>. Saisissez
+        <code>{{baseUrl}}/orders</code> comme URL.
+    </li>
+    <li>
+        Dans <strong>Body</strong>, choisissez <strong>JSON</strong> et écrivez
+        <code>{"customer": "Initech", "total": 75}</code>.
+    </li>
+    <li>
+        Dans <strong>Auth</strong>, choisissez <strong>Bearer</strong> comme
+        <strong>Type</strong> et écrivez <code>{{token}}</code> dans <strong>Token</strong>.
+    </li>
+    <li>
+        Envoyez-la. Le service répond <code>201 Created</code> avec la nouvelle commande.
+        Enregistrez.
+    </li>
+</ol>
+
+<h2 id="test">Vérifier la réponse avec un test</h2>
+<p>
+    Un script s’exécute avant la requête ou après la réponse. Un test dans ce script dit si la
+    réponse est celle que vous attendez.
+</p>
+<ol class="steps">
+    <li>
+        Dans <code>Create order</code>, ouvrez <strong>Scripts</strong> et choisissez
+        <strong>Après la réponse</strong>.
+    </li>
+    <li>
+        <p>Écrivez ce test :</p>
+        <pre><code class="language-javascript">mandor.test('creates the order', () =&gt;
+    mandor.expect(mandor.response.status).to.equal(201),
+);</code></pre>
+    </li>
+    <li>
+        Envoyez la requête. La réponse gagne un onglet <strong>Tests</strong>, avec le test et son
+        résultat. Enregistrez.
+    </li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-tests-fr-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-tests-fr-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="La requête Create order avec son script après la réponse, et à droite le test creates the order, réussi, avec le statut 201 Created."
+        />
+    </picture>
+    <figcaption>Le script à gauche, son résultat à droite.</figcaption>
+</figure>
+
+<h2 id="next">Étape suivante</h2>
+<p>
+    Exécutez la collection depuis un terminal avec <a href="{{docs}}cli/run.html">mandor run</a>. Un
+    secret n’est pas dans les fichiers, passez-le donc à l’exécution :
+</p>
+<pre><code class="language-bash">mandor run "Personal/Orders" --env Local --var token=demo-token</code></pre>
+<pre class="output"><code>Personal  environment Local · 2 requests
+
+○ GET     Orders › List orders  200 OK  27 ms
+✓ POST    Orders › Create order  201 Created  93 ms
+    ✓ creates the order
+
+  Requests  2 passed  0 failed  2 total
+     Tests  1 passed  0 failed  1 total
+  Duration  132 ms
+
+○ 1 not verified: no test checked it.
+
+✓ Passed</code></pre>

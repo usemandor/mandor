@@ -1,0 +1,62 @@
+<!--
+title: Qu’est-ce que Mandor · Documentation Mandor
+description: Un client d’API qui garde votre travail en fichiers sur votre machine, avec deux applications de bureau, une ligne de commande et un serveur pour agents IA.
+-->
+<h1>Qu’est-ce que Mandor</h1>
+<p class="lead">
+    Mandor est un client d’API qui garde votre travail sous forme de fichiers sur votre machine :
+    vous envoyez, testez, documentez et exportez à partir des mêmes requêtes. Deux applications de
+    bureau, une ligne de commande et un serveur pour agents IA lisent ces fichiers, sans compte ni
+    serveur Mandor entre les deux.
+</p>
+<p>
+    Il est fait pour les ingénieurs. Votre équipe partage le travail en synchronisant ces fichiers
+    avec un dépôt qui lui appartient, quand elle le souhaite.
+</p>
+
+<h2 id="map">La seule idée à connaître</h2>
+<p>Tout se range dans une arborescence, et chaque niveau transmet des réglages au suivant.</p>
+<ol class="chain">
+    <li>Origine</li>
+    <li>Workspace</li>
+    <li>Collection</li>
+    <li>Dossier</li>
+    <li>Requête</li>
+</ol>
+<p>
+    <a href="{{docs}}start/concepts.html">Comment fonctionne Mandor</a> explique ce qui descend dans
+    cette arborescence, quelle valeur l’emporte et ce qui ne quitte jamais votre machine.
+</p>
+
+<h2 id="start">Choisissez votre point d’entrée</h2>
+<div class="cards">
+    <div class="card card-request">
+        <h3 id="start-request">Request</h3>
+        <p>HTTP et GraphQL : envoyer, conserver, tester et documenter.</p>
+        <ul>
+            <li><a href="{{docs}}start/request.html">Premiers pas avec Mandor Request</a></li>
+        </ul>
+    </div>
+    <div class="card card-realtime">
+        <h3 id="start-realtime">Realtime</h3>
+        <p>WebSocket, Socket.IO et subscriptions GraphQL, sur une connexion active.</p>
+        <ul>
+            <li><a href="{{docs}}start/realtime.html">Premiers pas avec Mandor Realtime</a></li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 id="start-agents">Agents et CI</h3>
+        <p>
+            Exécutez des collections dans un pipeline, ou laissez un agent construire et vérifier
+            votre API.
+        </p>
+        <ul>
+            <li><a href="{{docs}}cli/introduction.html">La ligne de commande</a></li>
+            <li><a href="{{docs}}mcp/overview.html">Travailler avec des agents IA</a></li>
+        </ul>
+    </div>
+</div>
+<p>
+    Vous venez d’un autre client ?
+    <a href="{{docs}}start/migrate.html">Apportez vos collections de Postman, Insomnia ou Bruno</a>.
+</p>

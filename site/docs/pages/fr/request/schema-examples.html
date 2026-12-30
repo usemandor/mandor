@@ -1,0 +1,105 @@
+<!--
+title: Schemas et exemples · Documentation Mandor
+description: Un JSON Schema dit à quoi doit ressembler un body ; un exemple par statut garde la réponse attendue. Ensemble, ils forment le contrat.
+-->
+<h1>Schemas et exemples</h1>
+<p class="lead">
+    Un schema dit à quoi doit ressembler un body. Un exemple garde la réponse que vous attendez pour
+    un statut. Ensemble, ils forment le contrat d’une requête.
+</p>
+
+<h2 id="body-schema">Schema du body envoyé</h2>
+<p>
+    L’onglet <strong>Schema</strong>, à côté d’un body JSON, contient un JSON Schema. Le body est
+    vérifié pendant que vous saisissez et les règles non respectées sont listées dessous ; rien ne
+    vous empêche d’envoyer.
+</p>
+<ul>
+    <li><strong>Générer à partir du body</strong> écrit un schema à partir de ce que vous avez.</li>
+    <li><strong>Générer à partir du schema</strong> écrit un body à partir de lui.</li>
+    <li>
+        <strong>Options du schema</strong> : refuser les propriétés non déclarées, et rendre toutes
+        les propriétés obligatoires.
+    </li>
+    <li>
+        <code>{"$ref": "Order"}</code> appelle un
+        <a href="{{docs}}apps/components.html">modèle du workspace</a>, et son contenu s’affiche
+        dans l’éditeur.
+    </li>
+</ul>
+
+<h2 id="examples">Un exemple par statut</h2>
+<ol>
+    <li>Envoyez la requête.</li>
+    <li>
+        Choisissez <strong>Enregistrer la réponse comme exemple</strong> dans
+        <strong>Autres actions</strong>. Il apparaît sous la requête, nommé d’après son statut,
+        comme <code>200 OK</code>, et s’ouvre dans son propre onglet.
+        <strong>Nouvel exemple</strong> en démarre un vide, pour les erreurs que vous ne pouvez pas
+        provoquer.
+    </li>
+    <li>
+        Ouvrez son onglet <strong>Schema</strong> et générez-en un à partir du body : les types et
+        les champs qui doivent arriver.
+    </li>
+</ol>
+<p>
+    Un exemple garde ses propres paramètres, headers et body pour l’envoi. La méthode et l’URL
+    appartiennent à la requête.
+</p>
+
+<h2 id="compare">Comparer ce qui arrive</h2>
+<p>
+    <strong>Envoyer</strong> dans l’onglet de l’exemple compare la réponse réelle à la réponse
+    attendue :
+</p>
+<ul>
+    <li>un statut différent,</li>
+    <li>une clé manquante ou en trop, ou une valeur d’un autre type,</li>
+    <li>un header ou un cookie que vous avez déclaré et qui n’est pas arrivé,</li>
+    <li>les règles du schema que le body ne respecte pas.</li>
+</ul>
+<p>
+    Une valeur qui a changé mais gardé son type (un autre total, une autre date) est affichée et non
+    comptée. Si la nouvelle réponse est la bonne, choisissez
+    <strong>Accepter la réponse reçue</strong> et enregistrez.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-example-fr-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-example-fr-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="L’exemple 200 OK d’une requête après envoi : le body reçu à côté du body attendu, avec les différences marquées."
+        />
+    </picture>
+    <figcaption>La réponse attendue face à celle qui est arrivée.</figcaption>
+</figure>
+
+<h2 id="shared">La même réponse dans de nombreuses requêtes</h2>
+<p>
+    Un <code>401</code> que renvoient quarante requêtes s’écrit une seule fois :
+    <strong>Partager</strong> dans le menu d’un exemple le déplace vers <strong>Composants</strong>,
+    et chaque requête pointe vers lui. Le modifier les modifie toutes. Voir les
+    <a href="{{docs}}apps/components.html">composants</a>.
+</p>
+
+<h2 id="pays">À quoi cela sert</h2>
+<p>
+    <a href="{{docs}}cli/run.html">La ligne de commande</a> juge chaque réponse face à l’exemple de
+    son statut, et <code>--strict</code> fait échouer l’exécution quand elle diffère : le contrat
+    tient ainsi en CI. Les mêmes schemas et exemples alimentent la documentation exportée et le
+    <a href="{{docs}}apps/import-export.html">fichier OpenAPI</a>.
+</p>
+
+<h2 id="next">Étape suivante</h2>
+<p>
+    <a href="{{docs}}request/responses-history.html"
+        >Lire les réponses et revenir aux envois passés</a
+    >.
+</p>

@@ -1,0 +1,66 @@
+<!--
+title: Dokumente und Beschreibungen · Mandor Doku
+description: Markdown-Dokumente neben den Requests schreiben, mit Diagrammen und Links zwischen Abschnitten, und sie in einem Export mitnehmen.
+-->
+<h1>Dokumente und Beschreibungen</h1>
+<p class="lead">
+    Erklären Sie Ihre API dort, wo Sie sie verwenden. Ein Dokument gehört zum Workspace; eine
+    Beschreibung gehört zu einer Sammlung, einem Ordner, einem Request oder einer Verbindung.
+</p>
+
+<h2 id="write">Schreiben</h2>
+<ol>
+    <li>
+        <strong>Neues Dokument</strong> im Abschnitt <strong>Dokumente</strong>; Ordner gruppieren
+        sie.
+    </li>
+    <li>
+        Schreiben Sie in Markdown und wechseln Sie zu <strong>Lesen</strong>, oder behalten Sie die
+        <strong>Vorschau</strong> daneben (<kbd>Ctrl</kbd>+<kbd>K</kbd>, dann <kbd>V</kbd>).
+    </li>
+    <li>
+        Für eine Beschreibung nutzen Sie <strong>Doku</strong> im Menü eines Ordners oder den Tab
+        <strong>Doku</strong> eines Requests.
+    </li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-doc-de-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-doc-de-light.png"
+            width="1104"
+            height="620"
+            loading="lazy"
+            alt="Ein Dokument, das in Markdown geschrieben wird, mit der Vorschau daneben."
+        />
+    </picture>
+    <figcaption>Markdown und seine Vorschau.</figcaption>
+</figure>
+
+<h2 id="markdown">Was dargestellt wird</h2>
+<p>
+    GitHub-Markdown: Tabellen, Aufgabenlisten, Codeblöcke mit Kopieren, Hinweisboxen wie
+    <code>&gt; [!WARNING]</code> und <code>mermaid</code>-Diagramme, die Sie zoomen können. Rohes
+    HTML wird nicht gezeichnet. <strong>Link zu diesem Abschnitt kopieren</strong> an einer
+    Überschrift fügt einen Link ein, der aus einem anderen Dokument dorthin springt.
+</p>
+<pre><code class="language-http">## Errors
+
+&gt; [!NOTE]
+&gt; Every error has a `code` and a `message`.</code></pre>
+
+<h2 id="export">Mitnehmen</h2>
+<p>
+    Ein Dokument wird mit dem Workspace synchronisiert. Ein OpenAPI- oder AsyncAPI-<a
+        href="{{docs}}apps/import-export.html"
+        >Export</a
+    >
+    kann die angehakten Dokumente als Abschnitte der Beschreibung mitnehmen, neben den Schemas und
+    Beispielen jedes Requests.
+</p>
+
+<h2 id="next">Nächster Schritt</h2>
+<p><a href="{{docs}}apps/import-export.html">Ihre Arbeit hereinholen und mitnehmen</a>.</p>

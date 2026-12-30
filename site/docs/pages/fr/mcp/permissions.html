@@ -1,0 +1,97 @@
+<!--
+title: Autorisations et secrets pour les agents · Documentation Mandor
+description: Par défaut, un agent lit et écrit seulement vos workspaces. Ouvrir l’envoi, les scripts et les secrets un niveau à la fois, et voir ce qui reste caché.
+-->
+<h1>Autorisations et secrets</h1>
+<p class="lead">
+    Sans rien préciser, un agent lit et écrit vos workspaces et n’envoie rien nulle part. Vous
+    ouvrez davantage un niveau à la fois, et il ne peut pas élever le sien.
+</p>
+
+<h2 id="levels">Les quatre niveaux</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th><code>--permission</code></th>
+                <th>Ce que l’agent peut faire</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>write</code></td>
+                <td>Lire et écrire des fichiers. Le niveau par défaut.</td>
+            </tr>
+            <tr>
+                <td><code>send</code></td>
+                <td>
+                    Aussi envoyer des requêtes, exécuter des collections et tester des connexions.
+                </td>
+            </tr>
+            <tr>
+                <td><code>test</code></td>
+                <td>Aussi exécuter leurs scripts, pour que les tests vérifient.</td>
+            </tr>
+            <tr>
+                <td><code>test-secrets</code></td>
+                <td>
+                    Aussi utiliser les valeurs secrètes de <code>MANDOR_VAR_&lt;NAME&gt;</code>.
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    Le niveau est lu au démarrage du serveur : changez-le dans les réglages du client (ou avec
+    <code>/plugin configure mandor@usemandor</code> dans Claude Code) et redémarrez l’agent. Les
+    mêmes niveaux existent sous la forme <code>--allow-execute</code>,
+    <code>--allow-scripts</code> et <code>--allow-secrets-env</code>. Votre client peut aussi
+    demander confirmation avant un appel : chaque outil dit s’il se contente de lire, s’il supprime
+    ou s’il accède au réseau.
+</p>
+
+<h2 id="secrets">Secrets</h2>
+<p>
+    Un agent crée un secret par son nom, sans valeur ; vous saisissez la valeur dans l’application,
+    qui la garde dans le trousseau du système. Le serveur ne peut pas la lire là. Pour qu’un envoi
+    puisse l’utiliser :
+</p>
+<pre><code class="language-json">{
+    "mcpServers": {
+        "mandor": {
+            "command": "npx",
+            "args": ["-y", "@usemandor/cli", "mcp", "--permission", "test-secrets"],
+            "env": { "MANDOR_VAR_TOKEN": "value-of-your-token" }
+        }
+    }
+}</code></pre>
+<ul>
+    <li>Sans valeur, <code>{{token}}</code> part tel qu’il est écrit et l’API le refuse.</li>
+    <li>
+        Dans la réponse, chaque valeur d’un secret apparaît comme <code>[redacted]</code>, quelle
+        que soit la façon dont le serveur la renvoie.
+    </li>
+    <li>
+        Avec <code>test-secrets</code>, l’agent peut envoyer un secret à n’importe quelle URL qu’il
+        écrit. Ne le donnez qu’à un agent à qui vous confiez ces valeurs.
+    </li>
+    <li>Ce fichier contient un secret : ne le mettez pas dans un dépôt.</li>
+</ul>
+<p>
+    Un token saisi en texte brut dans un header ou un body n’est pas un secret : l’agent le lit et
+    il se synchronise. Marquez-le comme secret dans un environnement s’il ne doit pas quitter votre
+    machine.
+</p>
+
+<h2 id="only-you">Ce que vous seul pouvez faire</h2>
+<ul>
+    <li>Saisir la valeur d’un secret.</li>
+    <li>
+        Approuver les scripts pour qu’ils s’exécutent dans l’application, ou faire confiance au
+        workspace.
+    </li>
+    <li>Choisir le fichier d’un champ de fichier : un agent n’en choisit jamais.</li>
+</ul>
+
+<h2 id="next">Étape suivante</h2>
+<p><a href="{{docs}}reference/tools.html">Chaque outil, champ par champ</a>.</p>

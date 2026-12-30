@@ -1,0 +1,129 @@
+<!--
+title: Workspaces et origines · Documentation Mandor
+description: Où vit votre travail, comment une équipe le partage via une adresse, voir et annuler les modifications, résoudre les conflits et trouver les fichiers.
+-->
+<h1>Workspaces et origines</h1>
+<p class="lead">
+    Un workspace est un projet. Une origine est l’endroit où vivent les workspaces :
+    <strong>Local</strong>, c’est seulement votre ordinateur ; toute autre origine est tenue à jour
+    avec une adresse que votre équipe partage.
+</p>
+
+<h2 id="workspaces">Workspaces</h2>
+<p>
+    Changez de workspace avec le nom en haut de la fenêtre ; chacun garde ses onglets et sa
+    disposition. <strong>Gérer les workspaces</strong> les crée, les importe, les renomme et les
+    supprime, et définit l’<strong>Authentification</strong> dont ils héritent tous. Request et
+    Realtime gardent des workspaces séparés.
+</p>
+
+<h2 id="share">Partager une origine</h2>
+<ol>
+    <li>
+        Ouvrez <strong>Gérer les origines</strong> depuis le nom de l’origine, puis
+        <strong>Ajouter une origine</strong>.
+    </li>
+    <li>
+        Donnez un nom et l’adresse d’un dépôt git privé (HTTPS, SSH ou un dossier
+        <code>file:///</code>), vide ou déjà utilisé par Mandor.
+    </li>
+    <li>Choisissez <strong>Ouvrir</strong> sur sa ligne.</li>
+</ol>
+<p>
+    Mandor utilise la connexion au compte que votre système a déjà. Ensuite, il synchronise tout
+    seul : à l’ouverture, après chaque modification, toutes les minutes tant que vous voyez la
+    fenêtre et quand vous y revenez. Hors ligne, vous continuez à travailler et vos modifications
+    partent plus tard.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-origins-fr-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-origins-fr-light.png"
+            width="1104"
+            height="460"
+            loading="lazy"
+            alt="La page Origines avec l’origine Local et le bouton pour en ajouter."
+        />
+    </picture>
+    <figcaption>Local est une origine comme les autres.</figcaption>
+</figure>
+<p>
+    Ce qui voyage et ce qui reste se trouve dans
+    <a href="{{docs}}start/concepts.html#shared">Comment fonctionne Mandor</a> : en bref, les
+    valeurs secrètes, l’historique, les cookies, les onglets et les fichiers choisis restent sur
+    votre machine.
+</p>
+
+<h2 id="changes">Modifications : qui a fait quoi, et l’annuler</h2>
+<p>
+    <strong>Voir les modifications</strong>, dans le menu d’une origine, montre l’historique par
+    jours avec l’auteur de chaque modification. Choisissez-en une pour voir ce qui diffère, puis
+    <strong>Restaurer</strong> ou <strong>Annuler</strong> un élément ou le tout. Revenir en arrière
+    est toujours une nouvelle modification par-dessus, et les valeurs secrètes ne sortent jamais de
+    l’historique. Supprimer quelque chose propose aussi <strong>Annuler</strong> immédiatement.
+</p>
+
+<h2 id="conflicts">Conflits</h2>
+<p>
+    Les modifications sur des choses différentes se combinent toutes seules. Quand deux personnes
+    ont modifié la même valeur, l’onglet <strong>Conflits</strong> liste ce qui attend : pour chaque
+    divergence, choisissez <strong>Garder la mienne</strong>, le côté de l’autre personne ou
+    <strong>Garder les deux</strong>, vérifiez le résultat puis <strong>Résoudre</strong>. Rien
+    n’est jamais imposé par-dessus le travail des autres.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-conflict-fr-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-conflict-fr-light.png"
+            width="1104"
+            height="300"
+            loading="lazy"
+            alt="L’onglet Conflits avec une valeur qui diffère entre votre version et la version entrante."
+        />
+    </picture>
+    <figcaption>Une valeur modifiée par deux personnes.</figcaption>
+</figure>
+
+<h2 id="files">Les fichiers</h2>
+<p>
+    Votre travail est du YAML et du Markdown simples, un fichier par élément : il se lit et se
+    compare bien. Vous pouvez le modifier hors de l’application : Mandor prend la modification en
+    compte sans recharger.
+</p>
+<pre class="output"><code>Documents/Mandor/request/local/     (realtime/local/ for Realtime)
+├─ mandor.yaml
+├─ globals.yaml
+├─ workspaces/&lt;id&gt;/
+│  ├─ workspace.yaml
+│  ├─ environments/
+│  ├─ collections/
+│  ├─ connections/     (Realtime)
+│  ├─ docs/
+│  ├─ models/          (models and shared responses)
+│  └─ graphql-schemas/
+└─ .mandor/           (never syncs)</code></pre>
+<p>
+    <code>.mandor/</code> contient l’historique, les cookies, les tokens, la session et les fichiers
+    choisis. Les valeurs secrètes n’y sont même pas : le trousseau du système les chiffre.
+    Définissez <code>MANDOR_DEFAULT_REPO_ROOT</code> pour placer le dossier
+    <code>Mandor</code> ailleurs.
+</p>
+<aside class="note">
+    <strong>Avertissement</strong>
+    <p>
+        <strong>Vider</strong> sur une origine partagée retire ses workspaces et ses variables
+        globales pour tout le monde dès qu’elle se synchronise. Vous pouvez les récupérer depuis
+        <strong>Voir les modifications</strong>.
+    </p>
+</aside>
+
+<h2 id="next">Étape suivante</h2>
+<p><a href="{{docs}}apps/collections.html">Organiser les requêtes en collections</a>.</p>

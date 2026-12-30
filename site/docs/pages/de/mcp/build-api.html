@@ -1,0 +1,112 @@
+<!--
+title: Eine API mit einem Agenten bauen · Mandor Doku
+description: Vom leeren Workspace zum getesteten, exportierten OpenAPI mit Ihrem Agenten: was Sie verlangen, was er aufruft und was dabei in Mandor erscheint.
+-->
+<h1>Eine API mit einem Agenten bauen</h1>
+<p class="lead">
+    Vom leeren Workspace zur getesteten OpenAPI-Datei. Verbinden Sie den Server mit
+    <code>--permission test</code>, lassen Sie Mandor offen und sehen Sie zu.
+</p>
+
+<h2 id="ask">Was Sie verlangen</h2>
+<blockquote>
+    <p>
+        Entwirf in einem neuen Request-Workspace namens Shop die Bestell-API: eine Bestellung
+        anlegen und lesen. Gib jedem Status ein Beispiel mit seinem Schema, teste jeden Request
+        gegen meinen lokalen Server und exportiere das OpenAPI ins Projekt.
+    </p>
+</blockquote>
+
+<h2 id="work">Was er tut und was Sie sehen</h2>
+<p>
+    <strong>1. Workspace und Umgebung.</strong> Das Secret wird nur mit seinem Namen angelegt; den
+    Wert tippen Sie in der App ein.
+</p>
+<figure class="example">
+    <figcaption><code>create_environment</code></figcaption>
+    <pre><code class="language-json">{
+    "workspace": "Shop",
+    "name": "Local",
+    "variables": [
+        { "name": "baseUrl", "value": "http://127.0.0.1:4010" },
+        { "name": "token", "secret": true }
+    ]
+}</code></pre>
+</figure>
+
+<p><strong>2. Requests.</strong> Sie erscheinen im Baum des Workspace, sobald sie angelegt sind.</p>
+<figure class="example">
+    <figcaption><code>create_request</code></figcaption>
+    <pre><code class="language-json">{
+    "parent": "k3f9a2xq7m1p/a41b8cd0e2f6",
+    "name": "Create order",
+    "url": "{{baseUrl}}/orders"
+}</code></pre>
+</figure>
+
+<p>
+    <strong>3. Der Vertrag.</strong> Jeder Status erhält ein Beispiel mit seinem Schema. Strukturen,
+    die sich wiederholen, werden zu <a href="{{docs}}apps/components.html">Modellen</a>, und Fehler,
+    die sich wiederholen, zu gemeinsamen Responses.
+</p>
+<figure class="example">
+    <figcaption><code>save_example</code></figcaption>
+    <pre><code class="language-json">{
+    "id": "k3f9a2xq7m1p/a41b8cd0e2f6/q9w2e4r6t8y0",
+    "expectedHash": "b227cc708efe5f25",
+    "name": "Created",
+    "status": "201",
+    "body": "{\"id\":\"o-1\",\"status\":\"open\"}",
+    "schema": "{\"type\":\"object\",\"required\":[\"id\",\"status\"]}"
+}</code></pre>
+</figure>
+
+<p>
+    <strong>4. Test.</strong> Er schreibt Skripte mit Tests, sendet mit
+    <code>send_request</code> oder <code>run_collection</code> und behebt, was fehlschlägt. Um
+    dieselben Skripte selbst in der App auszuführen, wählen Sie
+    <strong>Diesem Workspace vertrauen</strong>.
+</p>
+<p>
+    <strong>5. Ausliefern.</strong> Er schreibt die Datei in Ihr Projekt und nennt, was nicht
+    hineingepasst hat.
+</p>
+<figure class="example">
+    <figcaption><code>export_document</code></figcaption>
+    <pre><code class="language-json">{
+    "workspace": "Shop",
+    "format": "openapi",
+    "path": "/projects/shop/openapi.yaml"
+}</code></pre>
+</figure>
+
+<h2 id="know">Gut zu wissen</h2>
+<ul>
+    <li>
+        Felder, die JSON enthalten, etwa ein Body oder ein Schema, nehmen auch das JSON selbst an,
+        nicht nur seinen Text.
+    </li>
+    <li>
+        Jede Änderung trägt den Hash dessen, was gelesen wurde. Haben Sie es inzwischen bearbeitet,
+        wird der Aufruf abgelehnt, und der Agent liest erneut.
+    </li>
+    <li>
+        Wird etwas unter einem schon vergebenen Namen gespeichert, lautet die Antwort
+        <code>sameNameAs</code>, damit er aktualisieren kann, statt zu duplizieren.
+    </li>
+    <li>
+        Ein Request, der eine gemeinsame Response nutzt, liest sie als
+        <code>{name, shared, status}</code>.
+    </li>
+    <li>
+        Viele Aufrufe auf einmal: <code>mandor tool --batch</code> antwortet mit einer Zeile pro
+        Aufruf. Bricht es ab, führen Sie es ab der ersten Zeile ohne Antwort erneut aus.
+    </li>
+    <li>
+        Alles, was er getan hat, steht unter <strong>Änderungen anzeigen</strong>, wo Sie es
+        zurücksetzen können.
+    </li>
+</ul>
+
+<h2 id="next">Nächster Schritt</h2>
+<p><a href="{{docs}}mcp/permissions.html">Festlegen, was Ihr Agent darf</a>.</p>

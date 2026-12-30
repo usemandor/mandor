@@ -1,0 +1,115 @@
+<!--
+title: Construire une API avec un agent · Documentation Mandor
+description: D’un workspace vide à un OpenAPI testé et exporté avec votre agent : ce que vous demandez, ce qu’il appelle et ce qui apparaît dans Mandor entre-temps.
+-->
+<h1>Construire une API avec un agent</h1>
+<p class="lead">
+    D’un workspace vide à un fichier OpenAPI testé. Connectez le serveur avec
+    <code>--permission test</code>, gardez Mandor ouvert et regardez.
+</p>
+
+<h2 id="ask">Ce que vous demandez</h2>
+<blockquote>
+    <p>
+        Dans un nouveau workspace Request nommé Shop, conçois l’API des commandes : créer et lire
+        une commande. Donne à chaque statut un exemple avec son schema, teste chaque requête sur mon
+        serveur local et exporte l’OpenAPI dans le projet.
+    </p>
+</blockquote>
+
+<h2 id="work">Ce qu’il fait et ce que vous voyez</h2>
+<p>
+    <strong>1. Workspace et environnement.</strong> Le secret n’est créé qu’avec son nom ; vous
+    saisissez sa valeur dans l’application.
+</p>
+<figure class="example">
+    <figcaption><code>create_environment</code></figcaption>
+    <pre><code class="language-json">{
+    "workspace": "Shop",
+    "name": "Local",
+    "variables": [
+        { "name": "baseUrl", "value": "http://127.0.0.1:4010" },
+        { "name": "token", "secret": true }
+    ]
+}</code></pre>
+</figure>
+
+<p>
+    <strong>2. Requêtes.</strong> Elles apparaissent dans l’arborescence du workspace à mesure
+    qu’elles sont créées.
+</p>
+<figure class="example">
+    <figcaption><code>create_request</code></figcaption>
+    <pre><code class="language-json">{
+    "parent": "k3f9a2xq7m1p/a41b8cd0e2f6",
+    "name": "Create order",
+    "url": "{{baseUrl}}/orders"
+}</code></pre>
+</figure>
+
+<p>
+    <strong>3. Le contrat.</strong> Chaque statut reçoit un exemple avec son schema. Les structures
+    qui se répètent deviennent des <a href="{{docs}}apps/components.html">modèles</a>, et les
+    erreurs qui se répètent deviennent des réponses partagées.
+</p>
+<figure class="example">
+    <figcaption><code>save_example</code></figcaption>
+    <pre><code class="language-json">{
+    "id": "k3f9a2xq7m1p/a41b8cd0e2f6/q9w2e4r6t8y0",
+    "expectedHash": "b227cc708efe5f25",
+    "name": "Created",
+    "status": "201",
+    "body": "{\"id\":\"o-1\",\"status\":\"open\"}",
+    "schema": "{\"type\":\"object\",\"required\":[\"id\",\"status\"]}"
+}</code></pre>
+</figure>
+
+<p>
+    <strong>4. Test.</strong> Il écrit des scripts avec des tests, envoie avec
+    <code>send_request</code> ou <code>run_collection</code> et corrige ce qui échoue. Pour exécuter
+    vous-même ces scripts dans l’application, choisissez
+    <strong>Faire confiance à ce workspace</strong>.
+</p>
+<p>
+    <strong>5. Livraison.</strong> Il écrit le fichier dans votre projet et nomme ce qui n’a pas pu
+    y entrer.
+</p>
+<figure class="example">
+    <figcaption><code>export_document</code></figcaption>
+    <pre><code class="language-json">{
+    "workspace": "Shop",
+    "format": "openapi",
+    "path": "/projects/shop/openapi.yaml"
+}</code></pre>
+</figure>
+
+<h2 id="know">Bon à savoir</h2>
+<ul>
+    <li>
+        Les champs qui contiennent du JSON, comme un body ou un schema, acceptent aussi le JSON
+        lui-même, pas seulement son texte.
+    </li>
+    <li>
+        Chaque modification porte le hash de ce qui a été lu. Si vous l’avez modifié entre-temps,
+        l’appel est refusé et l’agent relit.
+    </li>
+    <li>
+        Enregistrer quelque chose sous un nom déjà pris répond <code>sameNameAs</code>, ce qui
+        permet de mettre à jour au lieu de dupliquer.
+    </li>
+    <li>
+        Une requête qui utilise une réponse partagée la lit comme
+        <code>{name, shared, status}</code>.
+    </li>
+    <li>
+        Beaucoup d’appels à la fois : <code>mandor tool --batch</code> répond par une ligne par
+        appel. S’il est interrompu, relancez à partir de la première ligne sans réponse.
+    </li>
+    <li>
+        Tout ce qu’il a fait se trouve dans <strong>Voir les modifications</strong>, où vous pouvez
+        l’annuler.
+    </li>
+</ul>
+
+<h2 id="next">Étape suivante</h2>
+<p><a href="{{docs}}mcp/permissions.html">Décider ce que votre agent peut faire</a>.</p>
