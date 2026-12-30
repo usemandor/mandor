@@ -5,7 +5,7 @@ import { responseContract, textContract } from '../../src/request/response-contr
 import { answered, example, item } from './support/contract-fixture.js';
 
 /** It backtracks, and the linear engine reads no look ahead: no engine is trusted with it. */
-const LEFT_OUT = '^(?=.)([a-z]+-?)+$';
+const LEFT_OUT = '^(?=.)([a-z]+-?){1,40}$';
 
 describe('what a contract did not check', () => {
     /** A pattern no engine reads is not met by being skipped: the verdict names it. */

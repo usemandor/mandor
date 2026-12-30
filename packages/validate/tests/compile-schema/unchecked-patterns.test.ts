@@ -16,7 +16,7 @@ describe('where a schema writes the patterns no check reads', () => {
     it('lands on the text of each one, wherever its schema sits', () => {
         const text = [
             '{',
-            '  "pattern": "^(?=.*.*[0-9]).{8,}$",',
+            '  "pattern": "^(?=(a|aa){1,40}$).{8,}$",',
             '  "properties": { "id": { "pattern": "^[0-9]+$" } },',
             '  // the names of the object',
             '  "propertyNames": { "pattern": "^(a|aa){1,40}$" },',
@@ -24,7 +24,7 @@ describe('where a schema writes the patterns no check reads', () => {
         ].join('\n');
 
         expect(uncheckedPatternRanges(text)).toEqual([
-            rangeOf(text, '"^(?=.*.*[0-9]).{8,}$"'),
+            rangeOf(text, '"^(?=(a|aa){1,40}$).{8,}$"'),
             rangeOf(text, '"^(a|aa){1,40}$"'),
         ]);
     });
@@ -52,7 +52,7 @@ describe('where a schema writes the patterns no check reads', () => {
 });
 
 /** Neither engine can be trusted with it: it backtracks, and the linear one reads no look ahead. */
-const LEFT_OUT = '^(?=.)([a-z]+-?)+$';
+const LEFT_OUT = '^(?=.)([a-z]+-?){1,40}$';
 
 describe('the patterns a schema writes that no value is checked against', () => {
     it('names each with the field of a value it would have judged', () => {

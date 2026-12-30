@@ -1,5 +1,8 @@
 import RandExp from 'randexp';
 
+import { leadingLookaheads } from '../compile-schema/leading-lookaheads.js';
+import { patternMatcher } from '../compile-schema/pattern-matcher.js';
+
 import { spelledClasses } from './spelled-classes.js';
 
 /** How many values are drawn of a pattern before settling for one of another length. */
@@ -25,7 +28,8 @@ export function boundsOf(written: Record<string, unknown>): Bounds {
 
 /**
  * A string that meets a pattern, drawn with the seed of the sample; none when the pattern is no
- * regex, or one that cannot be drawn.
+ * regex, or one that cannot be drawn. What the lookaheads it opens with ask is not drawn: a value
+ * of the rest is kept when it meets them.
  */
 export function drawnPattern(
     pattern: string,
@@ -33,7 +37,7 @@ export function drawnPattern(
     bounds: Bounds,
 ): string | undefined {
     try {
-        const spelled = spelledClasses(pattern);
+        const spelled = spelledClasses(leadingLookaheads(pattern).rest);
 
         if (spelled === undefined) {
             return undefined;
@@ -48,7 +52,7 @@ export function drawnPattern(
             drawn.max = Math.min(bounds.max, Math.max(REPEATS, bounds.min * 2));
         }
 
-        return fitting(drawn, bounds);
+        return fitting(drawn, bounds, patternMatcher(pattern));
     } catch {
         return undefined;
     }
@@ -65,12 +69,12 @@ function reach(drawn: RandExp, pattern: string): void {
     }
 }
 
-/** A value of the length asked, when one of the draws has it; else the first one drawn. */
-function fitting(drawn: RandExp, { min, max }: Bounds): string {
+/** A value that meets the pattern at the length asked, when a draw does; else the first one. */
+function fitting(drawn: RandExp, { min, max }: Bounds, matcher: RegExp): string {
     const fits = (value: string): boolean => {
         const length = Array.from(value).length;
 
-        return length >= min && length <= max;
+        return length >= min && length <= max && matcher.test(value);
     };
 
     const first = drawn.gen();

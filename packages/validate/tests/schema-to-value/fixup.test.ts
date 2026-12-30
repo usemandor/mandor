@@ -21,7 +21,7 @@ describe('fixedForGeneration', () => {
                 properties: {
                     a: { const: 'fijo', pattern: '^x$' },
                     b: { enum: [1, 2], pattern: '^x$' },
-                    c: { pattern: '^(?=\\d)' },
+                    c: { pattern: 'x(?=\\d)' },
                 },
             },
             RNG,
@@ -29,7 +29,7 @@ describe('fixedForGeneration', () => {
 
         expect(fixed.properties.a).toEqual({ const: 'fijo', pattern: '^x$' });
         expect(fixed.properties.b).toEqual({ enum: [1, 2], pattern: '^x$' });
-        expect(fixed.properties.c).toEqual({ pattern: '^(?=\\d)' });
+        expect(fixed.properties.c).toEqual({ pattern: 'x(?=\\d)' });
     });
 
     it('drops a pattern that is no regex at all: the type it sits on answers', () => {
