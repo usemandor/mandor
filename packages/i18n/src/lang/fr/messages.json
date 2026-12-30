@@ -8,11 +8,11 @@
     "payloadTypeLabel": "Type de payload",
     "payloadTypeText": "Texte",
     "schemaEditor": "Éditeur de schema",
-    "schemaPaneGenerate": "Générer à partir du body",
+    "schemaPaneGenerate": "Générer à partir du payload",
     "generateFromSchema": "Générer à partir du schema",
     "binaryEncodingBase64": "Base64",
     "binaryEncodingHex": "Hex",
-    "binaryEncodingLabel": "Binaire écrit en",
+    "binaryEncodingLabel": "Encodage binaire",
     "binaryEncodingText": "Texte (UTF-8)",
     "binaryUnreadableBase64": "Ce n’est pas du Base64 : il ne sera pas envoyé.",
     "binaryUnreadableHex": "Ce n’est pas de l’hexadécimal : il ne sera pas envoyé."

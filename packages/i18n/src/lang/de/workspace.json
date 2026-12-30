@@ -4,7 +4,7 @@
     "createAction": "Erstellen",
     "defaultName": "Persönlich",
     "deleteAction": "Löschen",
-    "deleteBody": "Alles in {{name}} wird mit gelöscht.",
+    "deleteBody": "Alles in {{name}} wird mitgelöscht.",
     "deleteConfirm": "Löschen",
     "deleteTitle": "{{name}} löschen?",
     "emptyBody": "Erstellen Sie einen, um Ihre Arbeit zu speichern.",

@@ -6,7 +6,7 @@
     "quit": "Sair",
     "reload": "Recarregar",
     "reopen": "Reabrir",
-    "startFailedDetail": "O que impediu: {{cause}}",
+    "startFailedDetail": "Causa: {{cause}}",
     "startFailedTitle": "Não foi possível iniciar o app",
     "wait": "Aguardar"
 }
