@@ -6,7 +6,7 @@
     "quit": "Quitter",
     "reload": "Recharger",
     "reopen": "Rouvrir",
-    "startFailedDetail": "Cause de l’arrêt : {{cause}}",
+    "startFailedDetail": "Cause : {{cause}}",
     "startFailedTitle": "L’application n’a pas pu démarrer",
     "wait": "Attendre"
 }
