@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -12,9 +12,10 @@ import {
     CODES,
     exists,
     landingPagesOf,
+    SITE_DIR,
     WORDS,
 } from './support/built-site.mjs';
-import { languageOf } from './support/search-site.mjs';
+import { codesOf, languageOf, pageIn } from './support/search-site.mjs';
 
 const BASE = 'https://github.com/usemandor/mandor/releases/download';
 
@@ -65,29 +66,38 @@ describe('the built site', () => {
         await rm(outDir, { recursive: true, maxRetries: 10, force: true });
     });
 
-    it('has the same pages in every language, and the 404 page', () => {
-        const first = pages.filter((page) => !page.includes('/') && page !== '404.html');
+    it('has a home page in every language of the apps, and the 404 page', async () => {
+        const languages = await readdir(join(SITE_DIR, '../packages/i18n/src/lang'));
 
         expect(CODES.slice(0, 2)).toEqual(['en', 'es']);
-        expect(first).toContain('index.html');
-        expect(first.length).toBeGreaterThan(5);
+        expect([...CODES].sort()).toEqual(languages.sort());
 
-        for (const code of CODES.slice(1)) {
-            const folder = `${code.toLowerCase()}/`;
-
-            expect(pages.filter((page) => page.startsWith(folder))).toEqual(
-                first.map((page) => `${folder}${page}`),
-            );
+        for (const code of CODES) {
+            expect(pages).toContain(pageIn(code, 'index.html'));
         }
 
         expect(pages).toContain('404.html');
     });
 
-    it('names every page in every language and offers them all in one menu', async () => {
+    it('has every page of text in each language that has one', () => {
+        const first = pages.filter((page) => !page.includes('/') && page !== '404.html');
+
+        expect(first.length).toBeGreaterThan(5);
+
+        for (const code of CODES.slice(1)) {
+            const own = pages.filter((page) => page.startsWith(`${code.toLowerCase()}/`));
+
+            if (own.length > 1) {
+                expect(own).toEqual(first.map((page) => pageIn(code, page)));
+            }
+        }
+    });
+
+    it('names every page in each language it is in and offers those in one menu', async () => {
         for (const page of pages) {
             const html = await readFile(join(outDir, page), 'utf8');
 
-            for (const code of CODES) {
+            for (const code of codesOf(pages, page)) {
                 expect(html, page).toMatch(
                     new RegExp(`<a href="[^"]*" hreflang="${code}" lang="${code}" `, 'u'),
                 );
@@ -97,19 +107,37 @@ describe('the built site', () => {
         }
     });
 
-    it('names every page that is found in every language, and the first one as the default', async () => {
+    it('names every page that is found in each language it is in, and the first one as the default', async () => {
         const found = pages.filter((page) => page !== '404.html');
 
         for (const page of found) {
             const html = await readFile(join(outDir, page), 'utf8');
+            const named = [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" /gu)];
 
-            for (const code of CODES) {
-                expect(html, page).toMatch(
-                    new RegExp(`<link rel="alternate" hreflang="${code}" `, 'u'),
-                );
+            expect(
+                named.map(([, code]) => code),
+                page,
+            ).toEqual([...codesOf(pages, page), 'x-default']);
+        }
+    });
+
+    it('leads a language with no pages of text to the ones of the first', async () => {
+        for (const code of CODES.slice(1)) {
+            const html = await readFile(join(outDir, pageIn(code, 'index.html')), 'utf8');
+            const own = pages.includes(pageIn(code, 'privacy.html'));
+
+            expect(html, code).toContain(`<a href="${own ? '' : '../'}privacy.html">`);
+        }
+    });
+
+    it('shows the pictures of the app in the language of the page, in both themes', async () => {
+        for (const code of CODES) {
+            const html = await readFile(join(outDir, pageIn(code, 'index.html')), 'utf8');
+
+            for (const scene of ['request', 'realtime', 'components', 'docs']) {
+                expect(html).toContain(`shots/${scene}-${code}-light-2560.webp`);
+                expect(html).toContain(`shots/${scene}-${code}-dark-2560.webp`);
             }
-
-            expect(html, page).toContain('<link rel="alternate" hreflang="x-default" ');
         }
     });
 
@@ -126,11 +154,13 @@ describe('the built site', () => {
 
             expect(html, page).toContain(`<html lang="${code}" dir="${WORDS[code].language.dir}">`);
             expect(html, page).toContain(`http-equiv="Content-Security-Policy"`);
-            expect(html, page).toContain(`script-src 'none'`);
+            expect(html, page).toContain(`script-src 'self'`);
             expect(html.match(/<h1[\s>]/gu), page).toHaveLength(1);
             expect(html, page).not.toContain('{{');
             expect(html, page).not.toMatch(/\sstyle="/u);
-            expect(html, page).not.toMatch(/<script\b(?![^>]*type="application\/ld\+json")/u);
+            expect(html, page).not.toMatch(
+                /<script\b(?![^>]*(?:type="application\/ld\+json"|src="[^"]*theme\.js"))/u,
+            );
         }
     });
 

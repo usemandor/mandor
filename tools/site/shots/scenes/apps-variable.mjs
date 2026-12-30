@@ -13,8 +13,12 @@ export const appsVariable = {
         await openItem(page, 'Create order');
     },
     async pointer({ page }) {
+        const card = page.getByRole('dialog').or(page.getByRole('tooltip'));
+
+        // The card of the picture before is still leaving: one that opens over it is lost with it.
+        await card.waitFor({ state: 'hidden' });
         await page.getByText('{{baseUrl}}', { exact: true }).hover();
-        await page.getByRole('dialog').or(page.getByRole('tooltip')).waitFor();
+        await card.waitFor();
     },
     frame: () => ({ x: 268, y: 82, width: 560, height: 157 }),
 };

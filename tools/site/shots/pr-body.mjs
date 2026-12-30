@@ -5,10 +5,10 @@ import { basename } from 'node:path';
 import { pagesShowing } from './used-by.mjs';
 
 /** What tells apart the files of one scene: language, theme and width. */
-const VARIANT = /(?:-(?:en|es))?(?:-(?:light|dark))?(?:-\d+)?\.(?:png|webp)$/u;
+const VARIANT = /(?:-[a-z]{2}-(?:light|dark)(?:-\d+)?)?\.(?:png|webp)$/u;
 
 /** The variant shown of a scene, when it is among the changed ones. */
-const SHOWN = /(?:-en-light\.png|-light-2560\.webp|card\.png)$/u;
+const SHOWN = /(?:-en-light(?:-2560)?\.webp|card\.png)$/u;
 
 function byScene(files) {
     const scenes = new Map();

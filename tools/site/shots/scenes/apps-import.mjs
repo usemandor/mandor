@@ -9,7 +9,8 @@ export const appsImport = {
     workspace: 'Shop',
     size: [1120, 700],
     async steps({ page, say }) {
-        const header = page.getByRole('button', { exact: true, name: say('import:title') });
+        // The empty main panel offers it too: the first one is the button over the collections.
+        const header = page.getByRole('button', { exact: true, name: say('import:title') }).first();
 
         await page.getByRole('treeitem', { exact: true, name: 'Orders' }).waitFor();
         await header.click();

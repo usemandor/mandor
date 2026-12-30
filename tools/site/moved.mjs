@@ -104,11 +104,18 @@ function movedPageOf({ lang, dir, words, address }) {
 `;
 }
 
+/** The languages the site had when its pages moved: in any other, no old address exists. */
+export const MOVED_IN = ['en', 'es'];
+
 /**
  * Writes the pages of one language that lead to where the documentation has them now: those of
  * the landing, or with `moved` and `url` those of another site that reorganized its own.
  */
 export async function writeMoved({ outDir, language, words, moved = MOVED, url = DOCS_URL }) {
+    if (!MOVED_IN.includes(language.code)) {
+        return;
+    }
+
     for (const [slug, page] of Object.entries(moved)) {
         const address = `${url}${language.folder}${page}`;
         const html = movedPageOf({ lang: language.code, dir: language.dir, words, address });

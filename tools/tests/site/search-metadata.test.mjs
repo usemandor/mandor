@@ -2,8 +2,8 @@ import { rm } from 'node:fs/promises';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { CODES, landingPagesOf, WORDS } from './support/built-site.mjs';
-import { buildForSearch, factsOf, languageOf } from './support/search-site.mjs';
+import { landingPagesOf, WORDS } from './support/built-site.mjs';
+import { buildForSearch, codesOf, factsOf, languageOf } from './support/search-site.mjs';
 
 /** The most a title shows in a result before it is cut, in characters. */
 const TITLE_MAX = 60;
@@ -73,9 +73,9 @@ describe('what each page tells a search engine and a person who cannot see it', 
     it('names the locale of each page, and the locales it is also in', () => {
         for (const page of pages) {
             const code = languageOf(page);
-            const others = CODES.filter((other) => other !== code).map(
-                (other) => WORDS[other].language.locale,
-            );
+            const others = codesOf(pages, page)
+                .filter((other) => other !== code)
+                .map((other) => WORDS[other].language.locale);
 
             expect(facts[page].locale, page).toBe(WORDS[code].language.locale);
             expect(facts[page].localeAlternates, page).toEqual(others);

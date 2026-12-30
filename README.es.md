@@ -14,8 +14,8 @@ Sin cuenta. Sin nube nuestra. Sin telemetría. Gratis y de código abierto.
 </div>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="site/shots/request-dark-2560.webp" />
-  <img src="site/shots/request-light-2560.webp" width="100%" alt="Mandor Request tras enviar POST {{baseUrl}}/v1/orders: el body JSON del pedido a la izquierda y la respuesta 201 Created en 16 ms a la derecha." />
+  <source media="(prefers-color-scheme: dark)" srcset="site/shots/request-es-dark-2560.webp" />
+  <img src="site/shots/request-es-light-2560.webp" width="100%" alt="Mandor Request tras enviar POST {{baseUrl}}/v1/orders: el body JSON del pedido a la izquierda y la respuesta 201 Created en 16 ms a la derecha." />
 </picture>
 
 ## Ábrelo y envía
@@ -63,8 +63,8 @@ dos: se ven y se usan igual, y cada una guarda sus propios workspaces.
 ### Mandor Realtime: para todo lo que sigue hablando
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="site/shots/realtime-dark-2560.webp" />
-  <img src="site/shots/realtime-light-2560.webp" width="100%" alt="Mandor Realtime conectado a un servidor Socket.IO: el mensaje order:update en el compositor y la Actividad con cada evento enviado y su acknowledgement." />
+  <source media="(prefers-color-scheme: dark)" srcset="site/shots/realtime-es-dark-2560.webp" />
+  <img src="site/shots/realtime-es-light-2560.webp" width="100%" alt="Mandor Realtime conectado a un servidor Socket.IO: el mensaje order:update en el compositor y la Actividad con cada evento enviado y su acknowledgement." />
 </picture>
 
 - **WebSocket, Socket.IO (v2 a v4) y GraphQL sobre WebSocket**, cada conexión guardada con su URL,
@@ -94,8 +94,8 @@ CI, se lee como documentación y sale como OpenAPI.
 ## Docs y requests, lado a lado
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="site/shots/docs-dark-2560.webp" />
-  <img src="site/shots/docs-light-2560.webp" width="100%" alt="Mandor Request dividido en dos: el doc Orders API a la izquierda, con su tabla de estados y un diagrama de secuencia, y el request Create order con su respuesta 201 a la derecha." />
+  <source media="(prefers-color-scheme: dark)" srcset="site/shots/docs-es-dark-2560.webp" />
+  <img src="site/shots/docs-es-light-2560.webp" width="100%" alt="Mandor Request dividido en dos: el doc Orders API a la izquierda, con su tabla de estados y un diagrama de secuencia, y el request Create order con su respuesta 201 a la derecha." />
 </picture>
 
 **El conocimiento de tu equipo vive junto a las llamadas.** Getting started, autenticación, códigos

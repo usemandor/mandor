@@ -1,11 +1,15 @@
 /* global createImageBitmap, OffscreenCanvas */
 import { CHANNEL_MARGIN, differingPixels, PIXEL_MARGIN } from './pixels.mjs';
 
+/** What a WebP keeps: at this quality it looks the same as without loss and weighs a fifth. */
+const QUALITY = 0.9;
+
 /**
  * The window itself decodes and encodes the pictures: it already reads PNG and WebP, and writes
- * a WebP without loss at full quality, so nothing has to be installed for it.
+ * a WebP, so nothing has to be installed for it. What is compared is the new picture as it would
+ * be written, since the one on disk already went through the same.
  */
-async function inPage({ fresh, kept, type, margin }, differing) {
+async function inPage({ fresh, kept, type, margin, quality }, differing) {
     function bytesOf(text) {
         return Uint8Array.from(atob(text), (letter) => letter.charCodeAt(0));
     }
@@ -31,16 +35,19 @@ async function inPage({ fresh, kept, type, margin }, differing) {
         return btoa(text);
     }
 
-    const next = await drawn(fresh);
-    const encoded =
-        type === 'webp'
-            ? await textOf(await next.canvas.convertToBlob({ quality: 1, type: 'image/webp' }))
-            : fresh;
+    async function written(text) {
+        const { canvas } = await drawn(text);
+
+        return textOf(await canvas.convertToBlob({ quality, type: 'image/webp' }));
+    }
+
+    const encoded = type === 'webp' ? await written(fresh) : fresh;
 
     if (kept === null) {
         return { pixels: null, encoded };
     }
 
+    const next = await drawn(encoded);
     const before = await drawn(kept);
     const sized =
         before.canvas.width === next.canvas.width && before.canvas.height === next.canvas.height;
@@ -57,6 +64,7 @@ export async function judge(page, { shot, kept, type }) {
         fresh: shot.toString('base64'),
         kept: kept === null ? null : kept.toString('base64'),
         margin: CHANNEL_MARGIN,
+        quality: QUALITY,
         type,
     };
     const result = await page.evaluate(

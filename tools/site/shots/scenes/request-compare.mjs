@@ -21,8 +21,10 @@ export const requestCompare = {
             .waitFor();
         await openCommand(page, say, say('commands:openHistory'));
 
-        for (const sent of await page.getByRole('checkbox').all()) {
-            await sent.click();
+        // The box of a send takes the place of its verb while the row is pointed at.
+        for (const sent of await page.locator('[data-part="history-mark"]').all()) {
+            await sent.hover();
+            await sent.getByRole('checkbox').click();
         }
 
         await page.getByRole('button', { exact: true, name: say('history:compare') }).click();

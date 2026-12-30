@@ -1387,8 +1387,10 @@ abre ventanas y no la espera.
 6. **shots**: ya publicada, arranca `shots.yml` como corrida propia (`workflow_dispatch`): la
    publicación no la espera ni falla con ella.
 
-**Capturas de la web.** `npm run shots` dibuja cada escena de `tools/site/shots` en la imagen de la
-CI local y solo escribe la imagen que cambió. `shots.yml` lo corre sobre `main`, también a mano con
+**Capturas de la web.** `npm run shots` dibuja cada escena de `tools/site/shots` en cada idioma de
+las apps y en claro y oscuro, cuatro ventanas a la vez, en la imagen de la CI local más las fuentes
+de esos idiomas (`tools/site/shots/Dockerfile`), y solo escribe la imagen que cambió. Salen en WebP
+a calidad 90: iguales a la vista y cinco veces más livianas que sin pérdida. `shots.yml` lo corre sobre `main`, también a mano con
 las escenas que se nombren; si algo cambió, lo deja en la rama `chore/site-shots`, con un PR que
 enseña antes, después y las páginas que usan cada imagen. Nunca fusiona. Mientras el repo no deje
 a un workflow abrir PR, el resumen de la corrida trae el enlace para abrirlo.
@@ -1463,10 +1465,19 @@ public`). Al aprobar, la corrida encuentra esos mismos bytes en npm y solo crea 
 ## Web
 
 Sitio público en GitHub Pages, con el dominio `https://usemandor.com/` en la raíz.
-Estático y sin JavaScript: `tools/site/build-site.mjs` une `site/layout.html`, `site/i18n.json` y
-las páginas de `site/pages/<idioma>/`, y llena las descargas de cada app y sistema con los releases
-del repo. Los idiomas son las claves de `i18n.json`, en su orden: el primero (inglés) en `/`, cada
-otro en `/<código en minúsculas>/`, todos con las mismas páginas.
+Estático: `tools/site/build-site.mjs` une `site/layout.html`, `site/i18n.json`, la portada
+`site/home.html` y las páginas de `site/pages/<idioma>/`, y llena las descargas de cada app con los
+releases del repo. Los idiomas son las claves de `i18n.json`, en su orden, los mismos de las apps:
+el primero (inglés) en `/`, cada otro en `/<código en minúsculas>/`.
+
+- La portada es una sola página con el texto de cada idioma, para no repetir el marcado. Las
+  legales están en inglés y español; un idioma sin ellas enlaza a las del inglés, y el menú, el
+  `hreflang` y el sitemap de cada página nombran solo los idiomas en que existe.
+- Tema: sigue al sistema, o al que se elige en el menú, que `site/theme.js` guarda en el navegador
+  y pone antes de pintar. Cada foto de la app está en los dos temas y en el idioma de la página;
+  solo se descarga la que se ve. Sin JavaScript no hay menú y se sigue al sistema.
+- Iconos en `site/glyphs/`: Codicons, los de las apps para lo que ellas dibujan (entornos, modelos,
+  protocolos) y el de GitHub; el build los escribe dentro de la página.
 
 - Landing (las dos apps, los archivos, la CLI y las descargas) y legales: privacidad, términos,
   licencias y avisos de terceros, marcas y seguridad. Contacto solo por GitHub. La documentación
@@ -1476,10 +1487,10 @@ otro en `/<código en minúsculas>/`, todos con las mismas páginas.
   en cada una una página que lleva a la de la documentación (`meta refresh` y `canonical`), fuera
   del sitemap.
 - Sumar un idioma: una clave en `i18n.json` con `language.name` (en su propia lengua),
-  `language.dir` (`ltr` o `rtl`) y `language.locale` (el de Open Graph, `en_US`), y
-  `site/pages/<código>/` con las páginas del inglés. El build añade el `hreflang`, el
+  `language.dir` (`ltr` o `rtl`) y `language.locale` (el de Open Graph, `en_US`), sus capturas, su
+  documentación completa y, si se traducen, todas las legales en `site/pages/<código>/`. El build añade el `hreflang`, el
   `og:locale`, la entrada del menú de idiomas, el `dir` y su sitio en el sitemap; los cortes,
-  flechas y campos del hero se reflejan en `rtl`, y chino, japonés, coreano, hindi, árabe y afines
+  flechas y menús se reflejan en `rtl`, y chino, japonés, coreano, hindi, árabe y afines
   toman su fuente, sin tracking negativo.
 - Para buscadores, el build escribe `robots.txt` (todo permitido, con el sitemap) y `sitemap.xml`
   (cada página en cada idioma, con sus alternates y `x-default` al inglés; sin fecha, que nada
@@ -1488,9 +1499,9 @@ otro en `/<código en minúsculas>/`, todos con las mismas páginas.
   apps como `SoftwareApplication` gratuita, AGPL), escrito desde objetos con el texto de su
   idioma (`seo` en `i18n.json`). La 404 lleva `noindex` y ninguna dirección propia. Título de
   60 caracteres o menos, descripción de 70 a 160, ninguno repetido.
-- `tools/tests/site/` prueba el build: mismas páginas en cada idioma, `hreflang` y menú completos,
+- `tools/tests/site/` prueba el build: una portada por idioma de las apps, `hreflang` y menú completos,
   un idioma `rtl` añadido, enlaces y anclas que existen, un `h1`, sin `style=` ni más script que
-  el JSON-LD, `robots.txt` y sitemap, JSON-LD, límites de título y descripción, `alt` en cada imagen
+  el del tema y el JSON-LD, `robots.txt` y sitemap, JSON-LD, límites de título y descripción, `alt` en cada imagen
   y la 404 fuera del sitemap y con `noindex`.
 - `pages.yml` lo publica en un push a `main` que toca el sitio, el contrato del archivo de
   workspace o la lista de sus revisiones publicadas, tras un `release` que termina bien (descargas
@@ -1509,7 +1520,10 @@ todavía no la publica: tiene que estar en línea antes de publicar la landing.
   grande se divide en guía, opciones e informes.
 - JavaScript propio y del mismo sitio (CSP `script-src` y `connect-src` `'self'`): buscador por
   idioma con `Ctrl+K` y `/` sobre un índice por sección que escribe el build, botón de copiar y
-  marca de la sección en «En esta página». Sin JavaScript todo lo demás se lee igual.
+  marca de la sección en «En esta página», y el mismo menú de tema de la web. Sin JavaScript todo lo demás se lee igual.
+- En los diez idiomas. La ayuda de la CLI va como la imprime el programa, en inglés; lo que el
+  servidor MCP dice de cada herramienta está en inglés y español, y en los demás idiomas se lee en
+  inglés, que es como le llega al agente.
 - Las pruebas de `tools/tests/site/` fallan si un flag de `mandor run` o un campo de
   `send_request`, `run_collection` o `test_connection` falta en su página en un idioma, o si la
   página nombra uno que no existe.

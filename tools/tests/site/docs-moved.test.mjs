@@ -9,7 +9,7 @@ import {
     PUBLISHED_CONTRACT_REVISIONS,
 } from '../../../packages/schema/src/bundle/bundle-format.ts';
 import { buildSite, SITE_URL } from '../../site/build-site.mjs';
-import { DOCS_MOVED, DOCS_URL, MOVED } from '../../site/moved.mjs';
+import { DOCS_MOVED, DOCS_URL, MOVED, MOVED_IN } from '../../site/moved.mjs';
 
 import { addressesOf, CODES, exists } from './support/built-site.mjs';
 import { buildDocsInTemp, documentOf, writtenPagesOf } from './support/docs-site.mjs';
@@ -48,7 +48,7 @@ async function readLanding(code, name) {
     return readFile(join(landing, pageIn(code, name)), 'utf8');
 }
 
-describe.each(CODES)('the addresses the documentation replaced, in %s', (code) => {
+describe.each(MOVED_IN)('the addresses the documentation replaced, in %s', (code) => {
     it.each(Object.keys(MOVED))('sends %s on to a page the documentation has', async (slug) => {
         const page = await documentOf(landing, pageIn(code, `${slug}.html`));
         const refresh = page.querySelector('meta[http-equiv="refresh"]').getAttribute('content');
@@ -76,17 +76,15 @@ describe.each(CODES)('the addresses the documentation replaced, in %s', (code) =
         },
     );
 
-    /** Who looks for the format starts at the home or ends at the foot of whatever page they read. */
-    it('links the page of the workspace file from the home and from the foot', async () => {
-        const [body, foot] = (await readLanding(code, 'index.html')).split('<footer');
-        const href = `href="${DOCS_URL}${pageIn(code, FORMAT_PAGE)}"`;
+    /** Who looks for the format finds it at the foot of whatever page they read. */
+    it('links the page of the workspace file from the foot', async () => {
+        const [, foot] = (await readLanding(code, 'index.html')).split('<footer');
 
-        expect(body).toContain(href);
-        expect(foot).toContain(href);
+        expect(foot).toContain(`href="${DOCS_URL}${pageIn(code, FORMAT_PAGE)}"`);
     });
 });
 
-describe.each(CODES)('the pages the documentation reorganized, in %s', (code) => {
+describe.each(MOVED_IN)('the pages the documentation reorganized, in %s', (code) => {
     it.each(Object.entries(DOCS_MOVED))('sends %s on to %s', async (slug, target) => {
         const page = await documentOf(docs, pageIn(code, `${slug}.html`));
         const refresh = page.querySelector('meta[http-equiv="refresh"]').getAttribute('content');

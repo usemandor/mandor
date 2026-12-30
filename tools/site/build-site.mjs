@@ -11,8 +11,9 @@ import { downloadsMarkup } from './downloads-markup.mjs';
 import { downloadsOf } from './downloads.mjs';
 import { languagesOf, localesOf, switcherOf } from './languages.mjs';
 import { DOCS_URL, writeMoved } from './moved.mjs';
-import { slugsOfAll } from './page-list.mjs';
+import { hasTexts, pagesOfSite, sourceOf } from './page-list.mjs';
 import { escapeHtml, escapeWords, fill, parsePage } from './page-source.mjs';
+import { glyphsMarkup, shotsMarkup } from './pictures.mjs';
 import { indexingOf, NOINDEX, robotsOf, SITEMAP_FILE, sitemapOf } from './search.mjs';
 import { structuredDataOf } from './structured-data.mjs';
 
@@ -22,7 +23,7 @@ const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 export const SITE_URL = 'https://usemandor.com/';
 
 /** What the site serves from its source folder as it is. */
-const ASSETS = ['styles.css', 'fonts', 'shots', 'glyphs', 'brand'];
+const ASSETS = ['styles.css', 'theme.js', 'fonts', 'shots', 'brand'];
 
 /** The icons of the apps, taken from the apps so the page never shows an outdated one. */
 const ICONS = [
@@ -74,37 +75,39 @@ function render({ layout, page, values, place, name }) {
     );
 }
 
-/** The pages of one language, each written where its address says. */
-async function writeLanguage({
-    siteDir,
-    outDir,
-    layout,
-    words,
-    downloads,
-    languages,
-    language,
-    slugs,
-}) {
-    const { code } = language;
-    const values = {
+/** What the gaps of a page of a language stand for, whatever page it is. */
+function valuesOf(build, language) {
+    const { code, folder, root } = language;
+    const words = build.words[code];
+    const shots = { code, root, words: escapeWords(words).home.shots };
+
+    return {
         lang: code,
         dir: language.dir,
         site: SITE_URL,
-        root: language.root,
+        root,
         index: './',
-        home: '',
-        docs: `${DOCS_URL}${language.folder}`,
-        t: escapeWords(words[code]),
-        downloads: downloadsMarkup(downloads, { words: words[code].downloads, lang: code }),
-        latest: latestOf(downloads),
+        legal: hasTexts(build.pages, language) ? '' : root,
+        docs: `${DOCS_URL}${folder}`,
+        t: escapeWords(words),
+        downloads: downloadsMarkup(build.downloads, { words: words.downloads, lang: code, root }),
+        latest: latestOf(build.downloads),
+        glyph: build.glyphs,
+        shot: shotsMarkup(shots),
     };
+}
 
-    await mkdir(join(outDir, language.folder), { recursive: true });
+/** The pages of one language, each written where its address says. */
+async function writeLanguage(build, language) {
+    const { code } = language;
+    const values = valuesOf(build, language);
 
-    for (const slug of slugs) {
-        const name = `site/pages/${code}/${slug}.html`;
-        const source = await readFile(join(siteDir, 'pages', code, `${slug}.html`), 'utf8');
-        const page = parsePage(source, name);
+    await mkdir(join(build.outDir, language.folder), { recursive: true });
+
+    for (const { slug, languages } of build.pages.filter((page) =>
+        page.languages.includes(language),
+    )) {
+        const { name, page } = await sourceOf(build, language, slug);
         const place = {
             indexing: indexingOf({ slug, language, languages, addressOf }),
             locales: localesOf(languages, language),
@@ -118,13 +121,13 @@ async function writeLanguage({
                 siteUrl: SITE_URL,
                 address: addressOf(language, slug),
                 code,
-                words: words[code],
+                words: build.words[code],
             }),
         };
 
         await writeFile(
-            join(outDir, language.folder, fileOf(slug)),
-            render({ layout, page, values, place, name }),
+            join(build.outDir, language.folder, fileOf(slug)),
+            render({ layout: build.layout, page, values, place, name }),
         );
     }
 }
@@ -134,7 +137,7 @@ async function writeLanguage({
  * served from any depth, so every address in it starts at the root of the site. It is no page to
  * find: it asks to stay out of search results, and names no address of its own, since it has none.
  */
-async function writeMissing({ siteDir, outDir, layout, words, languages }) {
+async function writeMissing({ siteDir, outDir, layout, words, languages, glyphs }) {
     const page = parsePage(await readFile(join(siteDir, '404.html'), 'utf8'), 'site/404.html');
     const [first] = languages;
     const root = new URL(SITE_URL).pathname;
@@ -144,9 +147,10 @@ async function writeMissing({ siteDir, outDir, layout, words, languages }) {
         site: SITE_URL,
         root,
         index: root,
-        home: root,
+        legal: root,
         docs: DOCS_URL,
         t: escapeWords(words[first.code]),
+        glyph: glyphs,
     };
     const place = {
         indexing: NOINDEX,
@@ -162,9 +166,9 @@ async function writeMissing({ siteDir, outDir, layout, words, languages }) {
 }
 
 /** What a crawler reads at the root: where it may go, and every page of the site by language. */
-async function writeSearchFiles({ outDir, languages, slugs }) {
+async function writeSearchFiles({ outDir, pages }) {
     await writeFile(join(outDir, 'robots.txt'), robotsOf(SITE_URL));
-    await writeFile(join(outDir, SITEMAP_FILE), sitemapOf({ slugs, languages, addressOf }));
+    await writeFile(join(outDir, SITEMAP_FILE), sitemapOf({ pages, addressOf }));
 }
 
 /**
@@ -191,27 +195,20 @@ export async function buildSite({
     const words = JSON.parse(await readFile(join(siteDir, 'i18n.json'), 'utf8'));
     const downloads = downloadsOf(releases);
     const languages = languagesOf(words);
-    const slugs = await slugsOfAll(siteDir, languages);
+    const pages = await pagesOfSite(siteDir, languages);
+    const glyphs = glyphsMarkup(join(siteDir, 'glyphs'));
+    const build = { siteDir, outDir, layout, words, downloads, languages, pages, glyphs };
 
     await rm(outDir, { force: true, recursive: true });
     await mkdir(outDir, { recursive: true });
 
     for (const language of languages) {
-        await writeLanguage({
-            siteDir,
-            outDir,
-            layout,
-            words,
-            downloads,
-            languages,
-            language,
-            slugs,
-        });
+        await writeLanguage(build, language);
         await writeMoved({ outDir, language, words: words[language.code].moved });
     }
 
-    await writeMissing({ siteDir, outDir, layout, words, languages });
-    await writeSearchFiles({ outDir, languages, slugs });
+    await writeMissing(build);
+    await writeSearchFiles(build);
 
     for (const asset of ASSETS) {
         await cp(join(siteDir, asset), join(outDir, asset), { recursive: true });

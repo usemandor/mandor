@@ -45,11 +45,11 @@ function entryOf({ slug, language, languages, addressOf }) {
 }
 
 /**
- * Every page of the site in every language, each with its alternates. It lists no date: nothing
+ * Every page of the site in every language it is in, each with its alternates. It lists no date: nothing
  * in a checkout says when a page changed, and the time of a build says nothing about its page.
  */
-export function sitemapOf({ slugs, languages, addressOf }) {
-    const entries = slugs.flatMap((slug) =>
+export function sitemapOf({ pages, addressOf }) {
+    const entries = pages.flatMap(({ slug, languages }) =>
         languages.map((language) => entryOf({ slug, language, languages, addressOf })),
     );
 

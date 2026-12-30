@@ -2,36 +2,42 @@
     "sections": [
         {
             "id": "home",
+            "icon": "home",
             "en": "Home",
             "es": "Inicio",
             "groups": ["start"]
         },
         {
             "id": "request",
+            "icon": "http",
             "en": "Request",
             "es": "Request",
             "groups": ["request", "apps"]
         },
         {
             "id": "realtime",
+            "icon": "websocket",
             "en": "Realtime",
             "es": "Realtime",
             "groups": ["realtime", "apps"]
         },
         {
             "id": "cli",
+            "icon": "terminal",
             "en": "CLI",
             "es": "CLI",
             "groups": ["cli"]
         },
         {
             "id": "mcp",
+            "icon": "robot",
             "en": "MCP and agents",
             "es": "MCP y agentes",
             "groups": ["agents"]
         },
         {
             "id": "reference",
+            "icon": "references",
             "en": "Reference",
             "es": "Referencia",
             "groups": ["reference"]

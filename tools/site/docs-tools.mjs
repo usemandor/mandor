@@ -76,15 +76,23 @@ function marked(text) {
     return escapeHtml(text).replace(/`(?<code>[^`]+)`/gu, '<code>$<code></code>');
 }
 
-/** What the server says, in the language of the page, or the build stops at what is missing. */
+/** The languages `site/docs/tools.json` puts the words of the server into. */
+const PUT_INTO = new Set(['es']);
+
+/**
+ * What the server says: in the language of the page, or the build stops at what is missing. In a
+ * language it is not put into, it is shown as the agent gets it, in English.
+ */
 function told(text, translated, { code, what }) {
-    const found = code === 'en' ? text : translated;
+    const found = PUT_INTO.has(code) ? translated : text;
 
     if (found === undefined) {
         throw new Error(`site/docs/tools.json has no ${code} text for ${what}.`);
     }
 
-    return marked(found);
+    return PUT_INTO.has(code) || code === 'en'
+        ? marked(found)
+        : `<span lang="en" dir="ltr">${marked(found)}</span>`;
 }
 
 /** What a field does: what the server says of it, or what the documentation says instead. */
@@ -97,7 +105,7 @@ function about(tool, field, { code, texts }) {
         field.name,
     ];
     const written = keys.map((key) => texts.fields[key]).find(Boolean);
-    const note = texts.notes[`${tool}.${field.path}`]?.[code];
+    const note = texts.notes[`${tool}.${field.path}`]?.[PUT_INTO.has(code) ? code : 'en'];
     const own =
         description === undefined
             ? told(written?.en, written?.[code], { code, what: keys[0] })

@@ -1,0 +1,265 @@
+<section class="hero">
+    <div class="wrap">
+        <h1>{{t.home.hero.title}}</h1>
+        <p class="lead">{{t.home.hero.lead}}</p>
+        <p class="actions">
+            <a class="button" href="#download"
+                >{{glyph.desktop-download}}{{t.home.hero.download}}</a
+            >
+            <a class="button button-quiet" href="{{docs}}">{{glyph.book}}{{t.home.hero.docs}}</a>
+        </p>
+        <p class="note">{{t.home.hero.note}}</p>
+        <div class="switch" role="radiogroup" aria-label="{{t.home.hero.choose}}">
+            <label>
+                <input type="radio" name="app" id="show-request" checked />
+                <img src="{{root}}icons/request.png" alt="" aria-hidden="true" />
+                <span translate="no">Request</span>
+            </label>
+            <label>
+                <input type="radio" name="app" id="show-realtime" />
+                <img src="{{root}}icons/realtime.png" alt="" aria-hidden="true" />
+                <span translate="no">Realtime</span>
+            </label>
+        </div>
+        <div class="shot shot-request">{{shot.request}}</div>
+        <div class="shot shot-realtime">{{shot.realtime}}</div>
+    </div>
+</section>
+
+<section class="facts" aria-label="{{t.home.facts.label}}">
+    <ul class="wrap">
+        <li>
+            {{glyph.code}}
+            <strong>{{t.home.facts.open}}</strong>
+            {{t.home.facts.openText}}
+        </li>
+        <li>
+            {{glyph.account}}
+            <strong>{{t.home.facts.account}}</strong>
+            {{t.home.facts.accountText}}
+        </li>
+        <li>
+            {{glyph.eye-closed}}
+            <strong>{{t.home.facts.telemetry}}</strong>
+            {{t.home.facts.telemetryText}}
+        </li>
+        <li>
+            {{glyph.vm}}
+            <strong>{{t.home.facts.offline}}</strong>
+            {{t.home.facts.offlineText}}
+        </li>
+    </ul>
+</section>
+
+<section class="band" id="apps">
+    <div class="wrap">
+        <div class="head">
+            <h2>{{t.home.apps.title}}</h2>
+            <p class="lead">{{t.home.apps.lead}}</p>
+        </div>
+        <div class="two">
+            <article class="app" id="request">
+                <div class="app-name">
+                    <img src="{{root}}icons/request.png" alt="" aria-hidden="true" />
+                    <h3 translate="no">Mandor Request</h3>
+                </div>
+                <ul class="protocols" translate="no">
+                    <li>{{glyph.http}}HTTP</li>
+                    <li>{{glyph.graphql}}GraphQL</li>
+                </ul>
+                <ul class="points">
+                    <li>{{glyph.environment}}{{t.home.apps.requestA}}</li>
+                    <li>{{glyph.beaker}}{{t.home.apps.requestB}}</li>
+                    <li>{{glyph.history}}{{t.home.apps.requestC}}</li>
+                </ul>
+                <div class="crop crop-request" aria-hidden="true">{{shot.request-crop}}</div>
+            </article>
+            <article class="app" id="realtime">
+                <div class="app-name">
+                    <img src="{{root}}icons/realtime.png" alt="" aria-hidden="true" />
+                    <h3 translate="no">Mandor Realtime</h3>
+                </div>
+                <ul class="protocols" translate="no">
+                    <li>{{glyph.websocket}}WebSocket</li>
+                    <li>{{glyph.socketio}}Socket.IO</li>
+                    <li>{{glyph.graphql}}GraphQL</li>
+                </ul>
+                <ul class="points">
+                    <li>{{glyph.arrow-swap}}{{t.home.apps.realtimeA}}</li>
+                    <li>{{glyph.check-all}}{{t.home.apps.realtimeB}}</li>
+                    <li>{{glyph.debug-disconnect}}{{t.home.apps.realtimeC}}</li>
+                </ul>
+                <div class="crop crop-realtime" aria-hidden="true">{{shot.realtime-crop}}</div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="band band-alt" id="contract">
+    <div class="wrap row">
+        <div class="words">
+            <h2>{{t.home.contract.title}}</h2>
+            <p class="lead">{{t.home.contract.lead}}</p>
+            <ul class="points">
+                <li>{{glyph.model}}{{t.home.contract.a}}</li>
+                <li>{{glyph.references}}{{t.home.contract.b}}</li>
+                <li>{{glyph.tasklist}}{{t.home.contract.c}}</li>
+            </ul>
+            <p>
+                <a class="more" href="{{docs}}apps/components.html"
+                    >{{t.home.contract.more}}{{glyph.arrow-right}}</a
+                >
+            </p>
+        </div>
+        <div class="pane pane-components">{{shot.components}}</div>
+    </div>
+</section>
+
+<section class="band" id="docs">
+    <div class="wrap row row-turned">
+        <div class="words">
+            <h2>{{t.home.docs.title}}</h2>
+            <p class="lead">{{t.home.docs.lead}}</p>
+            <ul class="points">
+                <li>{{glyph.markdown}}{{t.home.docs.a}}</li>
+                <li>{{glyph.split-horizontal}}{{t.home.docs.b}}</li>
+                <li>{{glyph.file-code}}{{t.home.docs.c}}</li>
+            </ul>
+            <p>
+                <a class="more" href="{{docs}}apps/docs.html"
+                    >{{t.home.docs.more}}{{glyph.arrow-right}}</a
+                >
+            </p>
+        </div>
+        <div class="pane pane-docs">{{shot.docs}}</div>
+    </div>
+</section>
+
+<section class="band band-alt" id="files">
+    <div class="wrap row">
+        <div class="words">
+            <h2>{{t.home.files.title}}</h2>
+            <p class="lead">{{t.home.files.lead}}</p>
+            <ul class="points">
+                <li>{{glyph.file-code}}{{t.home.files.a}}</li>
+                <li>{{glyph.diff}}{{t.home.files.b}}</li>
+                <li>{{glyph.lock}}{{t.home.files.c}}</li>
+            </ul>
+            <p>
+                <a class="more" href="{{docs}}apps/origins.html"
+                    >{{t.home.files.more}}{{glyph.arrow-right}}</a
+                >
+            </p>
+        </div>
+        <figure class="code">
+            <figcaption>{{glyph.folder}}Personal</figcaption>
+            <pre><code>workspace.yaml
+environments/
+  h3v8n0r5w2pe.yaml      <i>{{t.home.files.environment}}</i>
+collections/
+  b6d1s7y3f9qz/
+    collection.yaml      <i>{{t.home.files.collection}}</i>
+    u4k8e2m6t0jc.yaml    <i>Create order</i>
+models/
+  Order.model.yaml       <i>{{t.home.files.model}}</i>
+docs/
+  r1g5p9a3x7lw.md        <i>Getting started</i></code></pre>
+        </figure>
+    </div>
+</section>
+
+<section class="band" id="cli">
+    <div class="wrap">
+        <div class="head">
+            <h2>{{t.home.cli.title}}</h2>
+            <p class="lead">{{t.home.cli.lead}}</p>
+        </div>
+        <div class="two">
+            <article>
+                <pre
+                    class="terminal"
+                    translate="no"
+                ><code>$ mandor run "Personal/Orders" --env Local
+
+<b>✓</b> POST    Create order     201 Created
+    <b>✓</b> creates the order
+<b>✓</b> GET     Get order        200 OK
+    <b>✓</b> returns the order
+
+  Requests  2 passed  0 failed  2 total
+     Tests  2 passed  0 failed  2 total</code></pre>
+                <h3>{{glyph.terminal}}{{t.home.cli.ci}}</h3>
+                <p>{{t.home.cli.ciText}}</p>
+                <p>
+                    <a class="more" href="{{docs}}cli/ci.html"
+                        >{{t.home.cli.ciMore}}{{glyph.arrow-right}}</a
+                    >
+                </p>
+            </article>
+            <article>
+                <pre
+                    class="terminal terminal-agent"
+                ><code>&gt; /plugin install mandor --marketplace usemandor/mandor
+
+<i>{{t.home.cli.ask}}</i>
+{{t.home.cli.prompt}}</code></pre>
+                <h3>{{glyph.robot}}{{t.home.cli.agent}}</h3>
+                <p>{{t.home.cli.agentText}}</p>
+                <p>
+                    <a class="more" href="{{docs}}mcp/overview.html"
+                        >{{t.home.cli.agentMore}}{{glyph.arrow-right}}</a
+                    >
+                </p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="band band-alt" id="formats">
+    <div class="wrap row">
+        <div class="words">
+            <h2>{{t.home.formats.title}}</h2>
+            <p class="lead">{{t.home.formats.lead}}</p>
+            <p>
+                <a class="more" href="{{docs}}start/migrate.html"
+                    >{{t.home.formats.more}}{{glyph.arrow-right}}</a
+                >
+            </p>
+        </div>
+        <ul class="formats" translate="no">
+            <li>{{glyph.library}}Postman</li>
+            <li>{{glyph.library}}Insomnia</li>
+            <li>{{glyph.library}}Bruno</li>
+            <li>{{glyph.file-code}}OpenAPI</li>
+            <li>{{glyph.file-code}}AsyncAPI</li>
+            <li>{{glyph.globe}}HAR</li>
+            <li>{{glyph.terminal}}curl</li>
+            <li><img src="{{root}}brand/mandor.png" alt="" aria-hidden="true" />Mandor</li>
+        </ul>
+    </div>
+</section>
+
+<section class="band" id="download">
+    <div class="wrap">
+        <div class="head">
+            <h2>{{t.home.download.title}}</h2>
+            <p class="lead">{{t.home.download.lead}}</p>
+        </div>
+        <div class="downloads">
+            {{downloads}}
+            <article class="offer">
+                <div class="app-name">
+                    {{glyph.terminal}}
+                    <h3>{{t.home.download.cli}}</h3>
+                </div>
+                <p>{{t.home.download.cliText}}</p>
+                <pre translate="no"><code>npm install -g @usemandor/cli</code></pre>
+                <p>
+                    <a class="more" href="{{docs}}cli/introduction.html"
+                        >{{t.home.download.cliMore}}{{glyph.arrow-right}}</a
+                    >
+                </p>
+            </article>
+        </div>
+    </div>
+</section>

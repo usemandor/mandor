@@ -91,8 +91,10 @@ describe('the documentation site', () => {
 
         expect(canonical).toBe(`${DOCS_URL}es/cli/run.html`);
         expect(alternates).toEqual([
-            { hreflang: 'en', href: `${DOCS_URL}cli/run.html` },
-            { hreflang: 'es', href: `${DOCS_URL}es/cli/run.html` },
+            ...CODES.map((code) => ({
+                hreflang: code,
+                href: `${DOCS_URL}${pageIn(code, 'cli/run.html')}`,
+            })),
             { hreflang: 'x-default', href: `${DOCS_URL}cli/run.html` },
         ]);
     });
@@ -198,8 +200,9 @@ describe('the sources of the documentation', () => {
 
         await expect(
             refusalOf(async (pages) => {
-                await writeFile(join(pages, 'en/stray.html'), stray);
-                await writeFile(join(pages, 'es/stray.html'), stray);
+                await Promise.all(
+                    CODES.map((code) => writeFile(join(pages, code, 'stray.html'), stray)),
+                );
             }),
         ).rejects.toThrow('stray');
     });

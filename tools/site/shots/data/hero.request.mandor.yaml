@@ -35,6 +35,21 @@ collections:
                                 }
                             ]
                         }
+                examples:
+                    - name: 201 Created
+                      status: '201'
+                      contentType: application/json
+                      schema: |-
+                          {
+                              "$ref": "Order"
+                          }
+                      body: |-
+                          {
+                              "id": "o_8812",
+                              "status": "created"
+                          }
+                    - { $ref: Unauthorized }
+                    - { $ref: ValidationError }
           - kind: request
             name: Get order
             body: { method: GET, url: '{{baseUrl}}/v1/orders/o_8812' }
@@ -93,3 +108,70 @@ docs:
     - name: Webhooks.md
       title: Webhooks
       text: "# Webhooks\n\nA change of status is sent to the address you register.\n"
+models:
+    - name: Customer
+      description: Who places the order.
+      schema: |-
+          {
+              "type": "object",
+              "required": ["email"],
+              "properties": {
+                  "name": { "type": "string" },
+                  "email": { "type": "string", "format": "email" }
+              }
+          }
+    - name: Money
+      description: An amount and its currency.
+      schema: |-
+          {
+              "type": "object",
+              "required": ["total", "currency"],
+              "properties": {
+                  "total": { "type": "number", "minimum": 0 },
+                  "currency": { "type": "string", "enum": ["PEN", "USD", "EUR"] }
+              }
+          }
+    - name: Order
+      description: What a customer buys, from its creation to the door.
+      schema: |-
+          {
+              "type": "object",
+              "required": ["id", "status", "customer"],
+              "properties": {
+                  "id": { "type": "string" },
+                  "status": {
+                      "enum": ["created", "paid", "shipped"]
+                  },
+                  "customer": { "$ref": "Customer" },
+                  "amount": { "$ref": "Money" }
+              }
+          }
+    - name: Problem
+      description: What went wrong, and with which field.
+      schema: |-
+          {
+              "type": "object",
+              "required": ["message"],
+              "properties": {
+                  "message": { "type": "string" },
+                  "field": { "type": "string" }
+              }
+          }
+responses:
+    - name: Unauthorized
+      status: '401'
+      contentType: application/json
+      schema: '{ "$ref": "Problem" }'
+      body: |-
+          {
+              "message": "The token is missing"
+          }
+    - name: ValidationError
+      status: '422'
+      contentType: application/json
+      schema: '{ "$ref": "Problem" }'
+      body: |-
+          {
+              "message": "Must be at least 1",
+              "field": "items[0].qty"
+          }

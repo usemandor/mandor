@@ -1,11 +1,16 @@
 import { appNamed } from '../publish/release-tag.mjs';
 import { escapeHtml } from './page-source.mjs';
 
-/** The systems of the page, in the order of its tabs; the first one is picked when it opens. */
-const SYSTEMS = ['windows', 'macos', 'linux'];
-
-/** The apps of the page, in the order each tab lists them. */
+/** The apps of the page, in the order it offers them. */
 const APPS = ['request', 'realtime'];
+
+/** The rows of an app, one per kind of installer, each with the system it is for. */
+const ROWS = [
+    { system: 'windows', kind: 'exe' },
+    { system: 'macos', kind: 'dmg' },
+    { system: 'linux', kind: 'AppImage' },
+    { system: 'linux', kind: 'deb' },
+];
 
 /** Where the releases of an app are listed when the page has none of its own to offer. */
 const RELEASES = 'https://github.com/usemandor/mandor/releases';
@@ -23,116 +28,76 @@ function sizeOf(bytes, lang) {
     return `${megabytes}\u00a0MB`;
 }
 
-/** One installer as a band: what machine it is for, what kind of file it is, its name and size. */
-function bandOf(file, { words, lang }) {
+/** One installer, by the machine it is for; its whole name and its size are told on it. */
+function fileOf(file, { app, words, lang }) {
     const arch = words.arch[`${file.system}-${file.arch}`];
-    const note = [file.name, sizeOf(file.size, lang)].join(' · ');
+    const size = sizeOf(file.size, lang);
+    const said = `${appNamed(app).product}, ${words.systems[file.system]} ${arch}, ${words.kind[file.kind]}, ${size}`;
 
-    return [
-        `<li><a class="band" href="${escapeHtml(file.url)}">`,
-        `<span class="band-arch">${escapeHtml(arch)}</span>`,
-        `<span class="band-title">${escapeHtml(words.kind[file.kind])}`,
-        `<span class="band-note">${escapeHtml(note)}</span></span>`,
-        `<span class="band-action">${escapeHtml(words.download)}</span>`,
-        '</a></li>',
-    ].join('');
+    return `<a href="${escapeHtml(file.url)}" title="${escapeHtml(`${file.name} · ${size}`)}" aria-label="${escapeHtml(said)}">${escapeHtml(arch)}</a>`;
 }
 
-/** The band of an app with nothing released yet: it leads to where its releases will be. */
-function emptyBandOf(app, { words }) {
-    const href = `${RELEASES}?q=${app}-v&expanded=true`;
+/** The installers of one kind for one system, or nothing when the release has none. */
+function rowOf({ system, kind }, files, context) {
+    const own = files.filter((file) => file.system === system && file.kind === kind);
+
+    if (own.length === 0) {
+        return '';
+    }
 
     return [
-        `<li><a class="band" href="${escapeHtml(href)}">`,
-        '<span class="band-arch"></span>',
-        `<span class="band-title">${escapeHtml(words.none)}</span>`,
-        `<span class="band-action">${escapeHtml(words.releases)}</span>`,
-        '</a></li>',
+        `<li><span class="system">${escapeHtml(context.words.systems[system])}`,
+        `<small>${escapeHtml(context.words.kind[kind])}</small></span>`,
+        `<span class="files">${own.map((file) => fileOf(file, context)).join('')}</span></li>`,
     ].join('');
-}
-
-/** The name of an app over its installers, with the version they are of when there is one. */
-function groupTitleOf(app, offer) {
-    const name = appNamed(app).product;
-    const title = offer === null ? name : `${name} ${offer.version}`;
-
-    return `<h4 class="group-title">${escapeHtml(title)}</h4>`;
 }
 
 /** What lets a person check what they downloaded, next to the downloads, as the AGPL asks. */
-function factsOf(offer, { words }) {
-    const facts = [
+function checksOf(offer, { words }) {
+    const checks = [
         offer.sums === null ? '' : link(offer.sums, words.sums),
         offer.notices === null ? '' : link(offer.notices, words.notices),
         link(offer.source, `${words.source} ${offer.tag}`),
         link(offer.page, words.page),
-    ].filter((fact) => fact !== '');
+    ].filter((check) => check !== '');
 
-    return `<p class="facts">${facts.join(' ')}</p>`;
+    return `<p class="checks">${checks.join(' ')}</p>`;
 }
 
-/** The installers of one app for one system, or the way to its releases when it has none. */
-function groupOf(app, system, offer, context) {
-    const head = `<div class="group" data-app="${app}">${groupTitleOf(app, offer)}`;
-
+/** What an app offers: its installers, or the way to where its releases will be. */
+function filesOf(offer, context) {
     if (offer === null) {
-        return `${head}<ul class="bands">${emptyBandOf(app, context)}</ul></div>`;
+        const href = `${RELEASES}?q=${context.app}-v&expanded=true`;
+
+        return `<p>${escapeHtml(context.words.none)} ${link(href, context.words.releases)}</p>`;
     }
 
-    const bands = offer.files
-        .filter((file) => file.system === system)
-        .map((file) => bandOf(file, context));
+    const rows = ROWS.map((row) => rowOf(row, offer.files, context)).join('');
 
-    return [
-        head,
-        `<ul class="bands">${bands.join('')}</ul>`,
-        factsOf(offer, context),
-        '</div>',
-    ].join('');
+    return `<ul class="systems">${rows}</ul>${checksOf(offer, context)}`;
 }
 
-function tabOf(system, { words }) {
-    const { name, note } = words.systems[system];
+function appOf(app, offer, context) {
+    const version =
+        offer === null ? '' : `<span class="version">${escapeHtml(offer.version)}</span>`;
 
     return [
-        `<label class="tab" for="sys-${system}">`,
-        `<span class="tab-name">${escapeHtml(name)}</span>`,
-        `<span class="tab-note">${escapeHtml(note)}</span>`,
-        '</label>',
+        `<article class="offer" data-app="${app}"><div class="app-name">`,
+        `<img src="${context.root}icons/${app}.png" alt="" aria-hidden="true" />`,
+        `<h3 translate="no">${escapeHtml(appNamed(app).product)}</h3>${version}</div>`,
+        filesOf(offer, { ...context, app }),
+        '</article>',
     ].join('');
-}
-
-function pickOf(system, index) {
-    const checked = index === 0 ? ' checked' : '';
-
-    return `<input class="pick" type="radio" name="system" id="sys-${system}" value="${system}"${checked}>`;
 }
 
 /**
- * The downloads of the page as HTML: a tab per system, each showing the installers of both apps
- * for it, with no script; the picked radio shows its panel through CSS. A browser that cannot pick
- * through CSS shows every panel, each under the name of its system.
+ * The downloads of the page as HTML: a card per app, with a row per system and a link per machine.
  *
  * @param {Record<string, object | null>} downloads the newest release of each app, as
  *   `downloadsOf` gives them
- * @param {{ words: object; lang: string }} context the words of the page and its language
+ * @param {{ words: object; lang: string; root: string }} context the words of the page, its
+ *   language and the way from it to the root of the site
  */
 export function downloadsMarkup(downloads, context) {
-    const panels = SYSTEMS.map((system) => {
-        const groups = APPS.map((app) => groupOf(app, system, downloads[app], context));
-        const title = escapeHtml(context.words.systems[system].name);
-
-        return `<div class="panel" data-system="${system}"><h3 class="panel-title">${title}</h3>${groups.join('')}</div>`;
-    });
-
-    const group = escapeHtml(context.words.system);
-    const tabs = SYSTEMS.map((system) => tabOf(system, context)).join('');
-
-    return [
-        '<div class="downloads">',
-        // The radios stay inside the group that names them, so a reader hears what they choose.
-        `<div class="tabs" role="radiogroup" aria-label="${group}">${SYSTEMS.map(pickOf).join('')}${tabs}</div>`,
-        `<div class="panels">${panels.join('')}</div>`,
-        '</div>',
-    ].join('');
+    return APPS.map((app) => appOf(app, downloads[app], context)).join('');
 }

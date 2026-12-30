@@ -94,15 +94,22 @@ export async function openConnection(page, name) {
     await page.getByRole('option', { name: new RegExp(name, 'u') }).click();
 }
 
+/** The filled button of a name: in some languages a section of the sidebar is called the same. */
+function mainButton(page, name) {
+    return page
+        .getByRole('button', { exact: true, name })
+        .and(page.locator('[data-variant="primary"]'));
+}
+
 /** Connects the open tab and waits for what the server says on its own. */
 export async function connect(page, say, frames = 1) {
-    await page.getByRole('button', { exact: true, name: say('connections:connect') }).click();
+    await mainButton(page, say('connections:connect')).click();
     await arrived(page, frames);
 }
 
 /** Sends the open message of a connection and waits for the answer. */
 export async function sendMessage(page, say, frames) {
-    await page.getByRole('button', { exact: true, name: say('connections:send') }).click();
+    await mainButton(page, say('connections:send')).click();
     await arrived(page, frames);
 }
 

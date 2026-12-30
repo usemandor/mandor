@@ -74,8 +74,9 @@ async function drawFiles(window, { scene, say, sandbox, out, outputs }) {
     }
 }
 
-/** Draws every file of a scene in one language, from a window of its own. */
-async function takeLanguage(scene, { language, outputs, out }) {
+/** Draws every file of a scene in one language, from a window of its own, in both themes. */
+export async function take(scene, { language, out }) {
+    const outputs = outputsOf(scene).filter((output) => output.language === language);
     const sandbox = await makeSandbox(scene);
     const say = wordsIn(language);
     const asked = { appName: scene.app, language, sandbox, size: scene.size, values: scene.values };
@@ -93,25 +94,4 @@ async function takeLanguage(scene, { language, outputs, out }) {
     } finally {
         await sandbox.remove().catch(() => rm(sandbox.root, { force: true, recursive: true }));
     }
-}
-
-/** Draws a scene: one window per language, each drawing both themes and every width. */
-export async function take(scene, { out }) {
-    const outputs = outputsOf(scene);
-    const languages = [...new Set(outputs.map((output) => output.language))];
-    const results = [];
-    const warnings = [];
-
-    for (const language of languages) {
-        const taken = await takeLanguage(scene, {
-            language,
-            out,
-            outputs: outputs.filter((output) => output.language === language),
-        });
-
-        results.push(...taken.results);
-        warnings.push(...taken.warnings);
-    }
-
-    return { results, warnings };
 }

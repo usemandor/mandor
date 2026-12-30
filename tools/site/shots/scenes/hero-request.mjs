@@ -9,10 +9,10 @@ const REQUESTS = [
     'Search orders',
 ];
 
-/** The window of Request as the landing page shows it: a collection open and an order made. */
+/** The window of Request as the landing page shows it: a collection and the components open, and an order made. */
 async function makeAnOrder({ page, say }) {
     await chooseEnvironment(page, 'Local');
-    await openSection(page, say('docs:heading'));
+    await openSection(page, say('models:componentsHeading'));
     await unfold(page, 'Orders');
 
     for (const request of REQUESTS) {

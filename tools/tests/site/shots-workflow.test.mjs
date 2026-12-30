@@ -40,7 +40,7 @@ describe('the shots workflow', () => {
 
 describe('the text of its pull request', () => {
     const pages = [
-        { page: 'site/docs/pages/en/apps/origins.html', text: 'shots/apps-conflict-en-dark.png' },
+        { page: 'site/docs/pages/en/apps/origins.html', text: 'shots/apps-conflict-en-dark.webp' },
         { page: 'site/layout.html', text: '{{site}}shots/card.png' },
     ];
     const body = bodyOf({
@@ -50,14 +50,14 @@ describe('the text of its pull request', () => {
         after: 'bbb',
         added: ['site/shots/card.png'],
         changed: [
-            'site/docs/shots/apps-conflict-en-dark.png',
-            'site/docs/shots/apps-conflict-en-light.png',
+            'site/docs/shots/apps-conflict-en-dark.webp',
+            'site/docs/shots/apps-conflict-en-light.webp',
             'site/shots/card.png',
         ],
     });
 
     it('shows each scene before and after, at the commit of each', () => {
-        const file = 'site/docs/shots/apps-conflict-en-light.png';
+        const file = 'site/docs/shots/apps-conflict-en-light.webp';
 
         expect(body).toContain(
             `![antes](https://raw.githubusercontent.com/owner/name/aaa/${file})`,
@@ -78,6 +78,6 @@ describe('the text of its pull request', () => {
     });
 
     it('finds a picture by its whole name', () => {
-        expect(pagesShowing(pages, 'site/shots/apps-conflict-en-light.png')).toEqual([]);
+        expect(pagesShowing(pages, 'site/shots/apps-conflict-en-light.webp')).toEqual([]);
     });
 });

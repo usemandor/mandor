@@ -1,4 +1,5 @@
 import { heroCard } from './scenes/hero-card.mjs';
+import { heroComponents } from './scenes/hero-components.mjs';
 import { heroDocs } from './scenes/hero-docs.mjs';
 import { heroRealtime } from './scenes/hero-realtime.mjs';
 import { heroRequest } from './scenes/hero-request.mjs';
@@ -33,6 +34,7 @@ export const SCENES = [
     heroRealtime,
     heroCard,
     heroDocs,
+    heroComponents,
     appsAuth,
     appsConflict,
     appsDoc,

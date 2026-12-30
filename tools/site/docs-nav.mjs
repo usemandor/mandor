@@ -44,7 +44,7 @@ export function sectionsMarkup(nav, at) {
             return `<li>${entryOf(label, undefined, at)}</li>`;
         }
 
-        return `<li><a href="${at.href(first)}"${current}>${label}</a></li>`;
+        return `<li><a href="${at.href(first)}"${current}>${at.glyphs[section.icon]}${label}</a></li>`;
     });
 
     return `<ul>${items.join('')}</ul>`;

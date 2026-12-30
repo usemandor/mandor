@@ -14,11 +14,13 @@ import { parseArgs } from 'node:util';
 /** Every run of the local CI carries it, so one can see another still going. */
 const LABEL = 'mandor.ci.run';
 const RUN = `shots-${String(Date.now())}`;
-const IMAGE = `mandor-ci-local:${RUN}`;
+const CI_IMAGE = `mandor-ci-local:${RUN}`;
+const IMAGE = `mandor-ci-local:${RUN}-fonts`;
 const CONTAINER = `mandor-ci-${RUN}`;
 
-/** The size of a hosted runner, the same the local CI gives its containers. */
-const LIMITS = ['--cpus', '2', '--memory', '6g', '--memory-swap', '6g', '--shm-size', '1g'];
+/** The processors of a hosted runner, and a window drawing on each of them. */
+const JOBS = '4';
+const LIMITS = ['--cpus', JOBS, '--memory', '6g', '--memory-swap', '6g', '--shm-size', '1g'];
 
 const { values, positionals } = parseArgs({
     allowPositionals: true,
@@ -51,9 +53,13 @@ function assertAlone() {
 /** Builds the apps and draws the scenes in a container of its own. */
 function draw() {
     const scenes = positionals.map((name) => `'${name}'`).join(' ');
-    const command = `npm run build && xvfb-run -a node tools/site/shots/run.mjs ${scenes}`;
+    const command = `npm run build && xvfb-run -a node tools/site/shots/run.mjs --jobs ${JOBS} ${scenes}`;
 
-    docker(['build', '-f', 'tools/ci/Dockerfile', '-t', IMAGE, '.']);
+    docker(['build', '-f', 'tools/ci/Dockerfile', '-t', CI_IMAGE, '.']);
+    docker([
+        ...['build', '-f', 'tools/site/shots/Dockerfile', '--build-arg', `BASE=${CI_IMAGE}`],
+        ...['-t', IMAGE, 'tools/site/shots'],
+    ]);
     docker([
         ...['create', '--name', CONTAINER, '--label', `${LABEL}=${RUN}`, '--init', ...LIMITS],
         ...['--entrypoint', 'bash', IMAGE, '-c', command],
@@ -99,7 +105,7 @@ try {
     write(out);
 } finally {
     discard(['rm', '--force', CONTAINER]);
-    discard(['image', 'rm', IMAGE]);
+    discard(['image', 'rm', IMAGE, CI_IMAGE]);
 }
 
 process.exitCode = failed ? 1 : 0;

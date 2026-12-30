@@ -1,4 +1,4 @@
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -20,6 +20,13 @@ async function siteWithArabic() {
         ...WORDS,
         ar: { ...WORDS[CODES[0]], language: { name: 'العربية', dir: 'rtl', locale: 'ar_AR' } },
     };
+    const shots = (await readdir(join(siteDir, 'shots'))).filter((file) => file.includes('-en-'));
+
+    await Promise.all(
+        shots.map((file) =>
+            cp(join(siteDir, 'shots', file), join(siteDir, 'shots', file.replace('-en-', '-ar-'))),
+        ),
+    );
 
     await writeFile(join(siteDir, 'i18n.json'), JSON.stringify(words));
 
@@ -63,7 +70,8 @@ describe('a language added to the site', () => {
 
         expect(entries.map(({ loc }) => loc)).toContain(`${SITE_URL}ar/privacy.html`);
         expect(privacy.alternates.map(({ hreflang }) => hreflang)).toEqual([
-            ...CODES,
+            'en',
+            'es',
             'ar',
             'x-default',
         ]);
