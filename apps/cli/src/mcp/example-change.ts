@@ -13,6 +13,7 @@ import {
 
 import { laidOutExample } from './body-layout.js';
 import { assertRepeatedStatus } from './called-examples.js';
+import { withJsonAsText } from './json-text.js';
 import type { ExampleSent } from './example-inputs.js';
 import { withoutRemoved } from './removed-fields.js';
 import { withSchemasLaidOut } from './schema-layout.js';
@@ -81,7 +82,16 @@ export function savedExample(
 
     assertOwnAnswer(held, newName !== undefined || Object.keys(patch).length > 0);
 
-    const written = laidOutExample(patch, sent.contentType ?? held.contentType);
+    const contentType = sent.contentType ?? held.contentType;
+    const written = laidOutExample(
+        withJsonAsText(
+            patch,
+            'body',
+            /json/iu.test(contentType),
+            `The body of a "${contentType}" response is text: send it as a string.`,
+        ),
+        contentType,
+    );
     const example = validated(
         requestExampleSchema,
         withoutRemoved({ ...held, ...written, name: worn }),

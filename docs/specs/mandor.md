@@ -1228,6 +1228,10 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
       responde lo mismo, juzgado contra todos los entornos, los globales y las carpetas del workspace,
       sin contar lo que un script previo al envío, del request o de sus carpetas, fija por nombre
       literal. Es un aviso: se envía y se guarda igual.
+    - Los campos que guardan JSON como texto (`schema`, `bodySchema`, el body `json` de un
+      request, el `body` de un ejemplo o respuesta JSON y el payload de un mensaje JSON) toman
+      también el JSON: entra como una línea de él, que la escritura acomoda o conserva como a un
+      texto. En un body o payload de otro tipo se rechaza.
     - Donde se pide el id de una colección, carpeta o request (también `parent` y `under`) vale la
       dirección de `mandor run`; ambigua o inexistente, el error cita lo escrito entero.
     - Ids `<workspace>/<ruta>`, los que `run --json` escribe enteros y `--id` acepta. Todo lo leído

@@ -21,7 +21,7 @@ import type { AppName } from '../repos/app-names.js';
 import { withoutAgentFiles } from './agent-files.js';
 import { asRead } from './as-read.js';
 import { assertKind } from './assert-item-kind.js';
-import { withBlocksLaidOut, withPayloadLaidOut } from './body-layout.js';
+import { withBlocksLaidOut, withPayloadAsText, withPayloadLaidOut } from './body-layout.js';
 import { withSchemasLaidOut } from './schema-layout.js';
 import { examplesSent } from './sent-examples.js';
 import { withSimilarNames } from './similar-names.js';
@@ -217,7 +217,8 @@ function pathRowsOf({ url }: Sent, { pathParams = [] }: Sent): Sent {
  * came, as a signed body has to be.
  */
 function asKept<T extends Sent>(sent: T, keepFormat: boolean | undefined, payloadType: unknown): T {
-    const schemas = withSchemasLaidOut(withColonPath(sent));
+    const worded = withPayloadAsText(sent, payloadType);
+    const schemas = withSchemasLaidOut(withColonPath(worded));
 
     return keepFormat === true
         ? schemas

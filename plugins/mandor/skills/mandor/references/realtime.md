@@ -35,7 +35,8 @@ Same cycle as Request: create, `test_connection`, read, fix.
 
 ## Messages
 
-`payload` is text. `schema` is the JSON Schema it promises: `test_connection` checks what it sends,
+`payload` of a `json` message is the JSON itself or its text; `text` and `binary` take a string.
+`schema` is the JSON Schema it promises: `test_connection` checks what it sends,
 and what arrives on the channel or event of an `incoming` message, and AsyncAPI export carries it.
 `strict: true` fails the test when either differs.
 
@@ -54,8 +55,12 @@ says the client sends it. `list_items` and `get_item` show `direction: "incoming
 {
     "parent": "<id of Events>",
     "name": "Ping",
-    "payload": "{ \"type\": \"ping\" }",
-    "schema": "{\"type\":\"object\",\"required\":[\"type\"],\"properties\":{\"type\":{\"const\":\"ping\"}}}",
+    "payload": { "type": "ping" },
+    "schema": {
+        "type": "object",
+        "required": ["type"],
+        "properties": { "type": { "const": "ping" } }
+    },
     "description": "Keeps the session alive. The server answers it."
 }
 ```
@@ -64,7 +69,7 @@ says the client sends it. `list_items` and `get_item` show `direction: "incoming
 {
     "parent": "<id of Events>",
     "name": "welcome",
-    "payload": "{ \"type\": \"welcome\" }",
+    "payload": { "type": "welcome" },
     "direction": "incoming",
     "description": "First frame the server sends."
 }
@@ -92,7 +97,7 @@ long as the `ackTimeoutMs` of the connection.
     "parent": "<id of Events>",
     "name": "Subscribe to order",
     "event": "order:subscribe",
-    "payload": "{ \"orderId\": \"{{orderId}}\" }",
+    "payload": { "orderId": "{{orderId}}" },
     "expectAck": { "enabled": true, "timeoutMs": 5000 }
 }
 ```
@@ -101,7 +106,7 @@ long as the `ackTimeoutMs` of the connection.
 {
     "parent": "<id of Events>",
     "name": "order.updated",
-    "payload": "{ \"status\": \"paid\" }",
+    "payload": { "status": "paid" },
     "direction": "incoming"
 }
 ```

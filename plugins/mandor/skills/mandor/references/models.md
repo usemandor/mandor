@@ -18,6 +18,7 @@ Before you name one, `list_models`: a name already there may hold another shape,
 two APIs. Read it with `get_model`; a different shape takes a name of its own.
 
 One call for all of them: the types of an API go together and may call each other in any order.
+`schema` is the JSON Schema itself; its text is taken too.
 
 ```json create_models
 {
@@ -25,12 +26,16 @@ One call for all of them: the types of an API go together and may call each othe
     "models": [
         {
             "name": "Money",
-            "schema": "{\"type\":\"object\",\"required\":[\"amount\"],\"properties\":{\"amount\":{\"type\":\"number\"}}}",
+            "schema": {
+                "type": "object",
+                "required": ["amount"],
+                "properties": { "amount": { "type": "number" } }
+            },
             "description": "An amount of the currency of the shop."
         },
         {
             "name": "Line",
-            "schema": "{\"type\":\"object\",\"properties\":{\"price\":{\"$ref\":\"Money\"}}}"
+            "schema": { "type": "object", "properties": { "price": { "$ref": "Money" } } }
         }
     ]
 }

@@ -92,7 +92,7 @@ Login with password. Login and password live in the environment; the password is
     "auth": { "type": "none" },
     "body": {
         "type": "json",
-        "content": "{ \"email\": \"{{email}}\", \"password\": \"{{password}}\" }"
+        "content": { "email": "{{email}}", "password": "{{password}}" }
     },
     "description": "Answers the session token.",
     "scripts": {
@@ -103,8 +103,12 @@ Login with password. Login and password live in the environment; the password is
     "examples": [
         {
             "name": "Logged in",
-            "body": "{ \"token\": \"session-1\" }",
-            "schema": "{\"type\":\"object\",\"required\":[\"token\"],\"properties\":{\"token\":{\"type\":\"string\"}}}"
+            "body": { "token": "session-1" },
+            "schema": {
+                "type": "object",
+                "required": ["token"],
+                "properties": { "token": { "type": "string" } }
+            }
         }
     ]
 }
@@ -125,8 +129,12 @@ Login with password. Login and password live in the environment; the password is
     "examples": [
         {
             "name": "Me",
-            "body": "{ \"email\": \"buyer@example.com\" }",
-            "schema": "{\"type\":\"object\",\"required\":[\"email\"],\"properties\":{\"email\":{\"type\":\"string\"}}}"
+            "body": { "email": "buyer@example.com" },
+            "schema": {
+                "type": "object",
+                "required": ["email"],
+                "properties": { "email": { "type": "string" } }
+            }
         }
     ]
 }
