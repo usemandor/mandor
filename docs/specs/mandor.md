@@ -826,7 +826,11 @@ host ni usuario que empiece con guion.
   «Revertir todo»; en medio las cosas agrupadas por workspace y colección con su marca; a la derecha
   la diferencia, por partes (Visual) o como texto (Texto), con «Restaurar» o «Revertir» por cosa.
   Bajo 576 px las cosas pasan encima de la diferencia. Las listas son virtuales, la historia llega de
-  100 en 100 y al releerse da al menos tantas como ya había, en memoria hay un solo detalle y cerrar la pestaña no deja nada vivo. Lo que se restaura
+  100 en 100 y al releerse da al menos tantas como ya había, en memoria hay una sola lista,
+  un detalle y una diferencia, que se conservan al cambiar de pestaña (al volver la página sale entera y
+  relee por detrás) y se sueltan al cerrarla o al mirar otro origen. Encima de la lista va el nombre del
+  origen. Lo que tarda en leerse enseña su silueta. Una lectura en curso siempre se muestra: lo que se
+  guarde mientras tanto pide otra después, una por segundo como mucho. Lo que se restaura
   se marca al momento; si falla, se desmarca y dice por qué. La lista se vuelve a leer cuando la app
   guarda un cambio y cuando la sincronización trae o envía algo.
 - Eliminar un workspace, colección, carpeta, item, entorno, doc o conexión avisa con «Deshacer».

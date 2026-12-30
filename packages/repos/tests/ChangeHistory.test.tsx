@@ -54,6 +54,17 @@ describe('the timeline of an origin (ChangeHistory, ChangeRows)', () => {
         expect(screen.getByText('1 change not synced')).toBeVisible();
     });
 
+    it('says it is being read before the first answer (ChangeRowsSkeleton)', () => {
+        const nothing = { rows: [], pending: null, more: vi.fn(), retry: vi.fn() };
+
+        render(<ChangeHistory list={{ ...nothing, status: 'reading' }} selected={null} />, {
+            wrapper: Wrapper,
+        });
+
+        expect(screen.getByRole('status')).toBeVisible();
+        expect(screen.queryByRole('listbox')).toBeNull();
+    });
+
     it('chooses the change pressed', () => {
         show([MINE, THEIRS]);
         fireEvent.click(screen.getByRole('option', { name: 'Delete collection Users' }));

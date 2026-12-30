@@ -1,6 +1,7 @@
 import { failure, success, type ChangeDetail, type ChangeDiff } from '@mandor/ipc';
 import { bridge, shellStore } from '@mandor/shell';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { allByPart } from '@mandor/ui/testing';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ChangeView } from '../src/components/changes/ChangeView.js';
@@ -127,6 +128,17 @@ describe('one change of an origin (ChangeView, ChangeHeader)', () => {
 
         expect(screen.queryByRole('list', { name: 'Differences' })).toBeNull();
         expect(screen.getByText('This cannot be shown')).toBeVisible();
+    });
+
+    it('holds the shape of the change until it is read (ChangeSkeleton, ChangeBody, ChangeBodyFiles, ChangeBodyDiff)', async () => {
+        vi.spyOn(bridge.changes, 'read').mockReturnValue(new Promise(() => undefined));
+        render(<ChangeView change={TWO.id} />, { wrapper: Wrapper });
+
+        expect(screen.getByRole('status', { name: 'Reading' })).toBeVisible();
+        expect(allByPart('change-body')).toHaveLength(1);
+        await waitFor(() => {
+            expect(allByPart('skeleton').length).toBeGreaterThan(10);
+        });
     });
 
     it('says a change it cannot read', async () => {

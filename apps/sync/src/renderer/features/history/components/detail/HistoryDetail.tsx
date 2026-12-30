@@ -1,6 +1,6 @@
 import { useMessages } from '@mandor/i18n';
 import { useFailureToast } from '@mandor/shell';
-import { Card, EmptyState } from '@mandor/ui';
+import { Card, EmptyState, SkeletonArea, TextSkeleton } from '@mandor/ui';
 import { useEffect, useEffectEvent } from 'react';
 import { useStore } from 'zustand';
 
@@ -58,7 +58,13 @@ export function HistoryDetail({ resource, workspaceId }: HistoryDetailProps) {
     }
 
     if (read.state !== 'ready') {
-        return null;
+        return (
+            <Card>
+                <SkeletonArea label={labels('title')}>
+                    <TextSkeleton />
+                </SkeletonArea>
+            </Card>
+        );
     }
 
     return <HistoryEntryView entry={read.entry} resource={resource} />;

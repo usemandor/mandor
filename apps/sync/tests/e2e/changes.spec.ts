@@ -44,6 +44,8 @@ async function editAndRevert(page: Page, repo: string): Promise<void> {
     await createRequest(page);
     await writeAndSave(page, repo, 'https://api.test/first');
     await openChanges(page);
+    // Two saves in a row are one change: the first is in the history before the second is made.
+    await expect(changeHeader(page).getByRole('heading')).toHaveText('Edit crear pedido');
     await page.getByRole('tab', { name: 'crear pedido' }).click();
     await writeAndSave(page, repo, 'https://api.test/second');
 

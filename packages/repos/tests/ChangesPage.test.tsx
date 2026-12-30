@@ -76,6 +76,40 @@ describe('the history of an origin (ChangesPage)', () => {
         expect(screen.getByText('2 changes not synced')).toBeVisible();
     });
 
+    /** A tab out of sight is taken down: coming back must not build the page piece by piece. */
+    it('comes back whole at once, and reads again behind', async () => {
+        const list = await open();
+
+        await screen.findByText('https://new.example.com');
+        cleanup();
+
+        const late = new Promise<never>(() => undefined);
+
+        list.mockReturnValue(late);
+        vi.spyOn(bridge.changes, 'read').mockReturnValue(late);
+        vi.spyOn(bridge.changes, 'diff').mockReturnValue(late);
+
+        const before = list.mock.calls.length;
+
+        render(<ChangesPage />, { wrapper: Wrapper });
+
+        expect(screen.getByRole('heading', { level: 1, name: 'Edit Get users' })).toBeVisible();
+        expect(screen.getByText('https://new.example.com')).toBeVisible();
+        expect(screen.getByText('2 changes not synced')).toBeVisible();
+        await asked(list, before);
+    });
+
+    it('says which origin the history is of, also when there is nothing in it (ChangeOrigin)', async () => {
+        shellStore.setState({ origins: [{ id: 'team', name: 'Payments team', kind: 'local' }] });
+        await open();
+        expect(screen.getByText('Payments team')).toBeVisible();
+
+        cleanup();
+        forgetChanges();
+        await open([]);
+        expect(screen.getByText('Payments team')).toBeVisible();
+    });
+
     it('shows the history of the origin it was asked for', async () => {
         shellStore.getState().showChangesOf('local');
         const list = await open();
