@@ -1618,7 +1618,7 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
 
 ## Idiomas
 
-Inglés (la base), español, chino simplificado, hindi, portugués de Brasil, francés y alemán. Un idioma
+Inglés (la base), español, chino simplificado, hindi, portugués de Brasil, francés, alemán y japonés. Un idioma
 nuevo es solo datos, en las dos apps a la vez:
 
 1. Carpeta `packages/i18n/src/lang/<código>/` con los mismos temas que `en/`. Cada idioma dice

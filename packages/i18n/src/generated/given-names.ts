@@ -9,6 +9,7 @@ export const GIVEN_EXAMPLE_NAMES: readonly string[] = [
     'Nuevo ejemplo',
     'Nouvel exemple',
     'नया उदाहरण',
+    '新しいサンプル',
     'Novo exemplo',
     '新建示例',
 ];
