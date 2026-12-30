@@ -1,4 +1,4 @@
-import { createModel, createResponses } from '@mandor/store-fs';
+import { createCollectionFolder, createModel, createResponses } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { UsageError } from '../../../src/cli/usage-error.js';
@@ -74,6 +74,21 @@ describe('the files of an export', () => {
         expect(without).toContain('/orders/list');
         expect(without).not.toContain('/internal/audit');
         expect(without).toContain('Create');
+    });
+
+    it('keeps an empty folder under what it names, unless tags choose the requests', async () => {
+        const empty = { id: 'later', name: 'Later' };
+
+        await createCollectionFolder(fixture.root, WORKSPACE, 'orders', empty);
+
+        await expect(textOf('Payments/Orders', 'mandor')).resolves.toContain('name: Later');
+        await expect(textOf('Payments/Orders/Public', 'mandor')).resolves.not.toContain('Later');
+        await expect(
+            textOf('Payments/Orders', 'mandor', { tags: ['partner'], excludeTags: [] }),
+        ).resolves.not.toContain('Later');
+        await expect(textOf('Payments/Orders/Later', 'mandor')).rejects.toThrow(
+            'Nothing to export',
+        );
     });
 
     it('takes every model with the whole workspace, and part of it the ones it calls', async () => {

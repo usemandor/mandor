@@ -153,4 +153,17 @@ describe('workspaceDataOf: keeping only the items a question names', () => {
 
         expect(data.collections[0]?.folders.map((folder) => folder.name)).toEqual(['vacia']);
     });
+
+    it('keeps an empty folder its route is asked for, and drops the others', async () => {
+        await addFolder('pagos', 'vacia');
+        await addFolder('pagos', 'otra');
+
+        const data = await workspaceDataOf(dir, 'tienda', {
+            ...WHOLE,
+            keep: () => true,
+            keepEmpty: (path) => path === 'pagos/vacia',
+        });
+
+        expect(data.collections[0]?.folders.map((folder) => folder.name)).toEqual(['vacia']);
+    });
 });

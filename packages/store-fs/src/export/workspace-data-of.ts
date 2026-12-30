@@ -41,12 +41,13 @@ export type KeptItem = { path: string; tags: readonly string[] };
  * What the read is asked for. `schemaBytes` is the most a GraphQL schema may weigh: the package
  * does not know it, so whoever reads says it. `collection` reads only that top-level collection.
  * `keep` is asked once per item; an item that answers `false` does not come out, and a level
- * left with nothing in it does not either.
+ * left with nothing in it does not either, unless `keepEmpty` takes it by its route.
  */
 export type WorkspaceDataAsk = {
     schemaBytes: number;
     collection?: string | undefined;
     keep?: ((item: KeptItem) => boolean) | undefined;
+    keepEmpty?: ((path: string) => boolean) | undefined;
 };
 
 /**
@@ -59,7 +60,7 @@ export type WorkspaceDataAsk = {
 export async function workspaceDataOf(
     root: string,
     workspaceId: string,
-    { schemaBytes, collection, keep }: WorkspaceDataAsk,
+    { schemaBytes, collection, keep, keepEmpty }: WorkspaceDataAsk,
 ): Promise<WorkspaceData> {
     const responses = await responsesOfWorkspace(root, workspaceId);
     const [workspace, listed, environments, collections, docs, graphqlSchemas, models] =
@@ -70,7 +71,7 @@ export async function workspaceDataOf(
             walkCollections(
                 root,
                 workspaceId,
-                makersOf(keep, answersOf(responses)),
+                makersOf({ keep, keepEmpty }, answersOf(responses)),
                 (name) => collection === undefined || name === collection,
             ),
             docsOf(root, workspaceId),
@@ -161,10 +162,10 @@ function foldersOf(children: readonly Child[]): WorkspaceFolderNode[] {
 
 /**
  * What comes out of each thing the walk meets. When `keep` is asked, an item it refuses does not
- * come out, and neither does a level with nothing left in it.
+ * come out, and neither does a level with nothing left in it that `keepEmpty` does not take.
  */
 function makersOf(
-    keep: WorkspaceDataAsk['keep'],
+    { keep, keepEmpty }: Pick<WorkspaceDataAsk, 'keep' | 'keepEmpty'>,
     answers: ReadonlyMap<string, ResponseContent>,
 ): WalkMakers<Child> {
     return {
@@ -173,7 +174,7 @@ function makersOf(
                 ? { place: 'item', item: answered(item, answers) }
                 : null,
         level: (level, held) =>
-            keep !== undefined && held.length === 0
+            keep !== undefined && held.length === 0 && keepEmpty?.(level.path) !== true
                 ? null
                 : { place: 'folder', folder: folderNode(level, held) },
     };

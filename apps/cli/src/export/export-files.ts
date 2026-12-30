@@ -74,6 +74,21 @@ function keepOf(path: string | null, filter: TagFilter): ((item: KeptItem) => bo
     return (item) => (path === null || underTarget(item.path, path)) && keptBy(filter, item.tags);
 }
 
+/**
+ * Whether a folder with nothing in it comes out: one under the target does, as it does from the
+ * whole workspace. With tags it says no request matched, and the target itself empty is nothing.
+ */
+function keepEmptyOf(
+    path: string | null,
+    { include, exclude }: TagFilter,
+): ((level: string) => boolean) | undefined {
+    if (path === null || include.length > 0 || exclude.length > 0) {
+        return undefined;
+    }
+
+    return (level) => level !== path && underTarget(level, path);
+}
+
 /** The collection a path is in: what comes before its first slash, which is how the tree names it. */
 function collectionOf(path: string | null): string | undefined {
     return path?.split('/')[0];
@@ -148,11 +163,13 @@ export async function exportFiles(target: OneTarget, ask: ExportAsk): Promise<Ex
 
     const codec = await format.load();
     const { textOf, pathOf } = writingOf(codec, ask);
-    const keep = keepOf(path, { include: ask.tags, exclude: ask.excludeTags });
+    const filter = { include: ask.tags, exclude: ask.excludeTags };
+    const keep = keepOf(path, filter);
     const data = await workspaceDataOf(found.repo.root, found.workspace.id, {
         schemaBytes: MAX_SCHEMA_BYTES,
         collection: collectionOf(path),
         keep,
+        keepEmpty: keepEmptyOf(path, filter),
     });
     const values = exportValues(data, ask, found.workspace);
     const cut = tailorData(workspaceDataInScope(data, scope, besideNamed(format, named)), {
