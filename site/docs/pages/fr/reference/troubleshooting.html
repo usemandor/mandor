@@ -1,0 +1,161 @@
+<!--
+title: Dépannage et limites · Documentation Mandor
+description: Que vérifier quand une requête échoue, qu’une variable part telle quelle, qu’un script ne tourne pas ou que la CLI ne trouve rien ; les limites fixes.
+-->
+<h1>Dépannage</h1>
+<p class="lead">
+    Les messages que vous pouvez voir, que faire pour chacun et les limites où Mandor s’arrête.
+</p>
+
+<h2 id="connect">La requête ne passe pas</h2>
+<ul>
+    <li>
+        <q>Impossible de joindre le serveur. Vérifiez l’adresse et votre réseau.</q> Regardez l’URL
+        avec ses variables remplies. Derrière un proxy d’entreprise, indiquez-le dans les
+        <a href="{{docs}}request/network.html#proxy">réglages réseau</a>.
+    </li>
+    <li>
+        <q>La connexion sécurisée n’a pas pu être vérifiée. Vérifiez le certificat.</q> Ajoutez
+        l’autorité de votre entreprise ou votre autorité auto-signée dans les
+        <a href="{{docs}}request/network.html#tls">certificats</a>, ou désactivez
+        <strong>Vérifier le certificat TLS</strong> (Realtime :
+        <strong>Vérifier le certificat du serveur</strong>) pour un serveur de test.
+    </li>
+    <li>
+        <q>Le délai de la requête a expiré avant la réponse complète.</q> Augmentez le
+        <strong>Délai d’attente</strong>, ou le <strong>Délai du handshake</strong> dans Realtime.
+        Si le message dit que le serveur a peut-être appliqué la modification, vérifiez avant de
+        renvoyer.
+    </li>
+    <li>
+        <q>La réponse dépasse la limite autorisée par cette requête.</q> Augmentez la
+        <strong>Taille maximale de la réponse</strong>, ou mettez 0.
+    </li>
+    <li>
+        <q>Le serveur a redirigé la requête vers une destination que Mandor refuse de suivre.</q>
+        Voir les <a href="{{docs}}request/network.html#redirects">redirections</a>.
+    </li>
+    <li>
+        WebSocket et GraphQL prennent des adresses <code>ws</code> ou <code>wss</code> ; Socket.IO
+        prend <code>http</code> ou <code>https</code>.
+    </li>
+</ul>
+
+<h2 id="variable">Un {{name}} part tel qu’il est écrit</h2>
+<ul>
+    <li>Vérifiez l’environnement choisi en haut de la fenêtre, et que la variable est activée.</li>
+    <li>
+        Un secret sans valeur sur cette machine reste tel quel : les valeurs ne se synchronisent
+        pas, chacun saisit donc la sienne.
+    </li>
+    <li>Voir <a href="{{docs}}apps/environments.html#precedence">quelle valeur l’emporte</a>.</li>
+</ul>
+
+<h2 id="script">Un script ou un fichier ne fonctionne pas</h2>
+<ul>
+    <li>
+        Un script importé ou modifié attend <strong>Approuver</strong>, et
+        <strong>Exécuter les scripts</strong> doit être activé. Voir
+        <a href="{{docs}}apps/scripts.html#approval">l’approbation</a>.
+    </li>
+    <li>
+        <q>Un script a échoué : rien n’a été envoyé. La console indique lequel et pourquoi.</q>
+        Ouvrez la console.
+    </li>
+    <li>
+        <q>Un fichier de cette requête est absent ou illisible. Choisissez-le dans son champ.</q>
+        Les fichiers ne se synchronisent pas : choisissez-le sur chaque machine.
+    </li>
+    <li>
+        <q
+            >Impossible de lire un fichier de certificat des réglages réseau. Choisissez-le à
+            nouveau.</q
+        >
+    </li>
+</ul>
+
+<h2 id="cli">La ligne de commande ne trouve rien</h2>
+<ul>
+    <li>
+        <code
+            >Mandor has no origin on this machine yet. Open Mandor once, or pass --repo
+            &lt;dir&gt;.</code
+        >
+        Sur une machine sans les applications, comme un job de CI, indiquez votre dossier avec
+        <code>--repo</code> ; <code>mandor init</code> en crée un.
+    </li>
+    <li>
+        <code>No workspace is named ...</code> ou <code>Nothing matches "..."</code> :
+        <code>mandor ls</code> affiche chaque nom et chaque identifiant.
+    </li>
+</ul>
+
+<h2 id="report">Signaler un problème</h2>
+<p>
+    <strong>Copier le diagnostic</strong>, dans la section À propos des réglages, copie la version,
+    le système et les dernières lignes du journal, sans valeurs secrètes. Rien n’est envoyé :
+    relisez-le, puis collez-le dans <strong>Signaler un problème</strong>.
+</p>
+
+<h2 id="limits">Limites fixes</h2>
+<p>
+    Celles que vous pouvez relever sont dans les
+    <a href="{{docs}}apps/settings.html#limits">réglages</a>. Celles-ci protègent votre machine ; un
+    travail normal ne les atteint pas.
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Limite</th>
+                <th>Valeur</th>
+                <th>Au-delà</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Un fichier de workspace lu sur le disque</td>
+                <td>64 MB</td>
+                <td>Il n’est pas lu.</td>
+            </tr>
+            <tr>
+                <td>Headers de la réponse</td>
+                <td>256 KB</td>
+                <td>La requête échoue.</td>
+            </tr>
+            <tr>
+                <td>Ouverture d’une connexion au serveur</td>
+                <td>10 s, ou un délai plus court</td>
+                <td>La requête échoue.</td>
+            </tr>
+            <tr>
+                <td>Variables qui pointent vers des variables</td>
+                <td>10 niveaux</td>
+                <td>Le <code>{{name}}</code> reste sous forme de texte.</td>
+            </tr>
+            <tr>
+                <td>Résolution des variables dans une requête</td>
+                <td>100 000 recherches, 16 MB</td>
+                <td>Le reste demeure en <code>{{name}}</code>.</td>
+            </tr>
+            <tr>
+                <td>Imbrication JSON à formater</td>
+                <td>100 niveaux</td>
+                <td>Le texte est laissé tel quel.</td>
+            </tr>
+            <tr>
+                <td>Réponse du token OAuth 2.0</td>
+                <td>1 MB</td>
+                <td>Le token n’est pas retenu.</td>
+            </tr>
+            <tr>
+                <td>Réponses qu’un import HAR conserve</td>
+                <td>5 par requête</td>
+                <td>Les autres sont signalées comme écartées.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">Étape suivante</h2>
+<p><a href="{{docs}}start/concepts.html">Comment fonctionne Mandor</a>.</p>

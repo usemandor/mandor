@@ -1,0 +1,76 @@
+<!--
+title: Modèles et réponses partagées · Documentation Mandor
+description: Nommer un JSON Schema une fois et l’appeler avec $ref depuis toute requête ou message, et écrire une réponse que plusieurs requêtes partagent.
+-->
+<h1>Modèles et réponses partagées</h1>
+<p class="lead">
+    Ce qui se répète dans une API s’écrit une fois par workspace : un modèle est un schema nommé,
+    une réponse partagée est une réponse que renvoient plusieurs requêtes. Dans Request, ils sont
+    dans
+    <strong>Composants</strong> ; Realtime a <strong>Modèles</strong>.
+</p>
+
+<h2 id="models">Modèles</h2>
+<p>
+    Créez-en un avec <strong>Nouveau modèle</strong>, nommez-le (lettres, chiffres, <code>.</code>,
+    <code>_</code> et <code>-</code>) et écrivez son JSON Schema. Tout schema du workspace peut
+    l’appeler : un body, un header, un paramètre, un exemple, un message ou un autre modèle.
+</p>
+<pre><code class="language-json">{
+    "type": "object",
+    "required": ["id", "customer"],
+    "properties": {
+        "id": { "type": "string" },
+        "customer": { "$ref": "Customer" }
+    }
+}</code></pre>
+<p>
+    Dans l’éditeur, le contenu de <code>Customer</code> s’affiche sous son <code>$ref</code>, dans
+    un ton plus clair et avec une flèche pour le replier. Vous le lisez sans quitter le schema ; il
+    ne fait pas partie de votre texte : l’enregistrement et la validation ne voient que ce que vous
+    avez écrit.
+</p>
+<ul>
+    <li>
+        L’onglet d’un modèle liste les endroits où il est utilisé ; un clic vous mène au lieu exact.
+    </li>
+    <li>
+        Le renommer réécrit chaque appel, et nomme les scripts qui utilisent encore l’ancien nom.
+    </li>
+    <li>
+        Un nom qu’aucun modèle ne porte est signalé sous le texte, avec le plus proche, et ne bloque
+        rien.
+    </li>
+</ul>
+
+<h2 id="responses">Réponses partagées</h2>
+<p>
+    Un <code>401</code> ou une erreur de validation que renvoient des dizaines de requêtes forme un
+    seul composant :
+</p>
+<ol>
+    <li>
+        Choisissez <strong>Partager</strong> dans le menu d’un exemple que vous avez déjà. La
+        requête l’appelle désormais depuis le même endroit.
+    </li>
+    <li>
+        Dans d’autres requêtes, ajoutez-le depuis <strong>Nouvel exemple</strong>, ou à toute une
+        collection ou un dossier avec <strong>Ajouter l’exemple à toutes</strong>.
+    </li>
+</ol>
+<p>
+    Elle compte comme leur propre exemple : la comparaison, <code>--strict</code> sur la ligne de
+    commande et la documentation exportée la voient tous. Modifier la réponse change toutes les
+    requêtes qui l’utilisent, et la renommer aussi. <strong>Détacher</strong> redonne à une requête
+    sa propre copie.
+</p>
+
+<h2 id="import">Depuis d’autres outils</h2>
+<p>
+    Importer un OpenAPI ou un AsyncAPI transforme chaque schema de composant en modèle, une fois,
+    avec son <code>$ref</code> ; l’export les réécrit comme composants, ce qui les conserve à
+    l’aller-retour.
+</p>
+
+<h2 id="next">Étape suivante</h2>
+<p><a href="{{docs}}apps/scripts.html">Scripts et tests</a>.</p>

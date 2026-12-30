@@ -1,0 +1,51 @@
+<!--
+title: Exécuter en CI · Documentation Mandor
+description: Exécuter vos collections Mandor à chaque modification, avec les secrets de la CI, des rapports JUnit et le contrôle que l’OpenAPI publié est à jour.
+-->
+<h1>CI</h1>
+<p class="lead">
+    Le job a besoin de Node.js 22.19, d’un checkout du dépôt avec lequel votre travail Mandor se
+    synchronise, et des secrets sous la forme <code>MANDOR_VAR_&lt;NAME&gt;</code>. Ni application,
+    ni compte, ni serveur.
+</p>
+
+<h2 id="github">GitHub Actions</h2>
+<pre><code class="language-yaml">- uses: actions/checkout@v7
+  with:
+      repository: acme/api-collections   # là où votre travail Mandor se synchronise
+      path: collections
+      token: ${{ secrets.COLLECTIONS_TOKEN }}
+- uses: actions/setup-node@v7
+  with:
+      node-version: 22
+- run: npx @usemandor/cli run "Payments/Orders" --repo collections --env Staging --strict --out reports
+  env:
+      MANDOR_VAR_TOKEN: ${{ secrets.API_TOKEN }}
+- uses: actions/upload-artifact@v7
+  if: always()
+  with:
+      name: mandor-reports
+      path: reports</code></pre>
+<p>
+    Le job échoue quand l’exécution échoue ; <code>if: always()</code> conserve quand même les
+    rapports. La plupart des services de CI affichent le fichier JUnit.
+</p>
+
+<h2 id="others">Toute autre CI</h2>
+<pre><code class="language-bash">export MANDOR_VAR_TOKEN="$API_TOKEN"
+npx @usemandor/cli run "Payments/Orders" --repo collections --env Staging --out reports</code></pre>
+
+<h2 id="contract">Garder le contrat publié fidèle</h2>
+<p>
+    Si le dépôt de votre service contient son OpenAPI, vérifiez dans son pipeline qu’il correspond
+    toujours à ce que dit le workspace :
+</p>
+<pre><code class="language-bash">mandor export Payments --format openapi --out contracts/payments.yaml --check --repo collections</code></pre>
+<p>
+    La commande n’écrit rien et se termine avec le code 1, en nommant chaque fichier absent ou
+    différent. <code>mandor validate collections</code> vérifie les fichiers eux-mêmes. Avec
+    <code>--repo</code>, rien n’est commité ni poussé.
+</p>
+
+<h2 id="next">Étape suivante</h2>
+<p><a href="{{docs}}mcp/overview.html">Laisser un agent IA travailler dessus</a>.</p>

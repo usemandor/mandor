@@ -1,0 +1,152 @@
+<!--
+title: Envoyer des requêtes · Documentation Mandor
+description: Écrire une requête avec paramètres de query et de path, headers et body, l’envoyer, coller une commande curl et copier la requête sous forme de code.
+-->
+<h1>Envoyer des requêtes</h1>
+<p class="lead">
+    Une requête, c’est une méthode, une URL, des paramètres, des headers et un body. Ce que vous
+    voyez est ce qui part ; l’enregistrer est une étape à part.
+</p>
+
+<h2 id="create">En créer une</h2>
+<ul>
+    <li>
+        <strong>Ajouter</strong> (<strong>+</strong>) sur une collection ou un dossier, puis
+        <strong>Requête HTTP</strong> ou <strong>Requête GraphQL</strong>.
+    </li>
+    <li>
+        Le <strong>+</strong> de la barre d’onglets crée une requête libre, dans aucune collection.
+        Au premier enregistrement, <strong>Enregistrer dans</strong> demande son nom et sa place.
+    </li>
+    <li>
+        Collez une commande <code>curl</code> dans l’URL : méthode, URL, headers, body et auth
+        arrivent. <kbd>Ctrl</kbd>+<kbd>Z</kbd> annule.
+    </li>
+</ul>
+<p>
+    <kbd>Ctrl</kbd>+<kbd>Enter</kbd> envoie (le bouton affiche <strong>Interrompre</strong> pendant
+    l’envoi) et <kbd>Ctrl</kbd>+<kbd>S</kbd> enregistre. Sous macOS, <kbd>Cmd</kbd>. Une variable
+    sans valeur est envoyée telle qu’elle est écrite, et rien sur la requête ne bloque l’envoi.
+</p>
+
+<h2 id="params">Paramètres et path</h2>
+<p>
+    L’onglet <strong>Paramètres</strong> et l’URL montrent la même query : écrivez après
+    <code>?</code> ou remplissez le tableau. Une ligne désactivée reste dans le tableau et sort de
+    l’URL.
+</p>
+<p>
+    Écrivez <code>:name</code> dans le path pour un paramètre de path, comme dans
+    <code>{{baseUrl}}/orders/:orderId</code>. Un tableau <strong>Path</strong> apparaît sous la
+    query avec sa valeur. Un segment ne contient des paramètres que s’il commence par un paramètre :
+    <code>/things:batch</code> reste tel qu’il est écrit ; <code>{id}</code> est du texte brut et
+    <code>{{id}}</code> est une variable.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-params-fr-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-params-fr-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="La requête Get order avec le paramètre de path orderId rempli dans le tableau Path, et la réponse à droite."
+        />
+    </picture>
+    <figcaption>Le paramètre de path de l’URL reçoit sa valeur dans Path.</figcaption>
+</figure>
+
+<h2 id="headers">Headers</h2>
+<p>
+    Mandor ajoute les headers habituels (<code>accept</code>, <code>user-agent</code>, le
+    <code>content-type</code> du body, l’auth). Un header que vous écrivez sous le même nom, quelle
+    que soit la casse, le remplace. La collection et les dossiers peuvent ajouter des headers à
+    toutes les requêtes en dessous : la requête les liste sous <strong>Hérités</strong> et indique
+    lesquels elle remplace. Voir
+    <a href="{{docs}}start/concepts.html#inheritance">ce que chaque requête hérite</a>.
+</p>
+
+<h2 id="body">Body</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Type de contenu envoyé</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>JSON</strong>, <strong>XML</strong>, <strong>Texte</strong></td>
+                <td>
+                    <code>application/json</code>, <code>application/xml</code>,
+                    <code>text/plain</code>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Formulaire</strong></td>
+                <td><code>multipart/form-data</code>, avec des champs de texte ou de fichier</td>
+            </tr>
+            <tr>
+                <td><strong>Urlencoded</strong></td>
+                <td><code>application/x-www-form-urlencoded</code></td>
+            </tr>
+            <tr>
+                <td><strong>Fichier binaire</strong></td>
+                <td>Un fichier, tel quel</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<aside class="note">
+    <strong>Note</strong>
+    <p>
+        Les fichiers ne se synchronisent jamais. Une requête retient qu’un champ envoie un fichier,
+        mais pas lequel : chacun le choisit sur sa machine. Un envoi sans ce fichier s’arrête et
+        nomme le champ.
+    </p>
+</aside>
+
+<h2 id="code">Copier sous forme de code</h2>
+<p>
+    Le bouton <strong>Code</strong> (<code>&lt;/&gt;</code>) écrit la requête en cURL, JavaScript,
+    Node.js, Python, Go, Java, C#, PHP ou PowerShell, avec les variables remplies. Les variables
+    secrètes sortent comme <code>[redacted]</code>, un fichier est nommé pour que vous l’ajoutiez,
+    et les scripts sont laissés de côté. Un identifiant saisi à la main est copié tel quel.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-code-fr-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-code-fr-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="La fenêtre Requête sous forme de code avec une commande cURL ; le token secret apparaît comme [redacted]."
+        />
+    </picture>
+    <figcaption>La même requête en commande cURL.</figcaption>
+</figure>
+
+<h2 id="settings">Une requête, ses propres réglages</h2>
+<p>
+    L’onglet <strong>Réglages</strong> d’une requête remplace le délai d’attente, la taille de la
+    réponse, la version HTTP, l’encodage de l’URL, les cookies, les redirections et le TLS pour
+    cette seule requête. Ce que vous ne touchez pas suit les réglages de l’application. Une réponse
+    qui a échoué en cours de route est quand même affichée, marquée comme incomplète ; après un
+    délai dépassé sur un <code>POST</code>, vérifiez ce que le serveur a fait avant de renvoyer.
+</p>
+
+<h2 id="next">Étape suivante</h2>
+<p>
+    Ajoutez une <a href="{{docs}}request/auth.html">auth</a>, puis
+    <a href="{{docs}}request/schema-examples.html">décrivez ce que renvoie chaque statut</a>. Les
+    erreurs et les limites sont dans le
+    <a href="{{docs}}reference/troubleshooting.html">dépannage</a>.
+</p>

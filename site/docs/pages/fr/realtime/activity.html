@@ -1,0 +1,67 @@
+<!--
+title: Activité et enregistrements · Documentation Mandor
+description: Lire tout ce qui traverse une connexion, filtrer et rechercher, ouvrir une trame, et l’enregistrer ou l’exporter dans un fichier JSON Lines.
+-->
+<h1>Activité</h1>
+<p class="lead">
+    Tout ce qui traverse une connexion, du plus récent au plus ancien : ce que vous avez envoyé, ce
+    qui a été reçu et ce qu’il est advenu du socket.
+</p>
+
+<h2 id="read">La lire</h2>
+<p>
+    La marque de chaque ligne dit ce qu’elle est : violet pour un message reçu, bleu pour un message
+    envoyé (et son ack), vert pour connecté, rouge pour un échec, gris pour tout le reste. Une ligne
+    montre le contenu, la taille et l’heure ; choisissez-la pour voir le nom de l’événement, la
+    durée d’une réponse et son contenu en JSON, XML, HTML, brut ou hex.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-detail-fr-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-detail-fr-light.png"
+            width="418"
+            height="532"
+            loading="lazy"
+            alt="Le détail d’un message reçu, avec sa taille, son heure et son JSON formaté."
+        />
+    </picture>
+    <figcaption>Le détail d’un message.</figcaption>
+</figure>
+
+<h2 id="filter">Trouver ce qui compte</h2>
+<p>
+    <strong>Rechercher</strong> garde les lignes dont le texte correspond. <strong>Filtrer</strong>
+    active ou désactive les reçus, les envoyés et les erreurs, montre seulement ce qui ne respecte
+    pas son schema, ou ajoute les trames keepalive ; il indique combien de lignes il masque.
+</p>
+
+<h2 id="keep">La conserver</h2>
+<ul>
+    <li>
+        <strong>Enregistrer</strong> écrit chaque message à partir de ce moment dans un fichier
+        <code>.jsonl</code>, un objet par ligne, aussi longtemps que vous voulez.
+    </li>
+    <li>
+        <strong>Exporter</strong> écrit ce que Mandor conserve encore, y compris ce que le filtre
+        masque.
+    </li>
+</ul>
+<pre
+    class="output"
+><code>{"at":1798349667912,"direction":"in","data":"{\"type\":\"ticket.changed\"}"}</code></pre>
+<p>Les deux écrivent les variables secrètes et les identifiants sous forme masquée.</p>
+
+<h2 id="limits">Ce qui n’est pas gardé</h2>
+<p>
+    L’activité n’est pas sauvegardée : elle disparaît quand vous fermez l’onglet. Une connexion
+    garde 500 entrées et 2 MiB ; au-delà, les plus anciennes sortent et la liste dit combien.
+    Changez les deux dans les <a href="{{docs}}apps/settings.html#limits">réglages</a>, ou
+    enregistrez pour tout garder.
+</p>
+
+<h2 id="next">Étape suivante</h2>
+<p><a href="{{docs}}apps/scripts.html">Des scripts à la connexion et à chaque message</a>.</p>

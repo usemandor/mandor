@@ -1,0 +1,107 @@
+<!--
+title: Venir de Postman, Insomnia ou Bruno · Documentation Mandor
+description: Apporter vos collections, environnements et variables globales de Postman, Insomnia ou Bruno dans Mandor, depuis l’application ou la ligne de commande.
+-->
+<h1>Venir de Postman, Insomnia ou Bruno</h1>
+<p class="lead">
+    Exportez depuis l’application que vous utilisez, déposez les fichiers sur Mandor et remplissez
+    les secrets. Rien n’est envoyé nulle part.
+</p>
+
+<h2 id="import">Importer</h2>
+<ol class="steps">
+    <li>
+        Dans <strong>Postman</strong>, exportez chaque collection en <em>Collection v2.1</em>, ainsi
+        que les environnements que vous utilisez. Dans <strong>Insomnia</strong>, exportez le projet
+        ou une collection (v4 ou v5). <strong>Bruno</strong> ne demande aucun export : sa collection
+        est un dossier.
+    </li>
+    <li>
+        Dans la barre latérale de Mandor Request, choisissez <strong>Importer un document</strong>.
+    </li>
+    <li>
+        Déposez les fichiers sur la boîte de dialogue, ou utilisez
+        <strong>Choisir des fichiers</strong>. Pour Bruno, utilisez
+        <strong>Choisir un dossier</strong>.
+    </li>
+    <li>
+        Décochez ce que vous ne voulez pas, puis choisissez <strong>Importer</strong>. Ce qui n’a
+        pas pu être lu est listé sous <strong>Non importé</strong>.
+    </li>
+</ol>
+<p>La ligne de commande fait la même chose, dans un workspace existant ou nouveau :</p>
+<pre><code class="language-bash">mandor import orders.postman_collection.json local.postman_environment.json --workspace Shop</code></pre>
+<pre class="output"><code>Imported "Orders" (Postman) into Shop (Request) · Local
+5 added · 0 updated · 0 removed
+Secret values left out: token. Fill them in Mandor.</code></pre>
+
+<h2 id="map">Ce que cela devient</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Vous avez</th>
+                <th>Dans Mandor</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Collections, dossiers, requêtes et leur auth</td>
+                <td>Les mêmes, avec leurs variables</td>
+            </tr>
+            <tr>
+                <td>Environnements ; sous-environnements d’Insomnia</td>
+                <td>Environnements</td>
+            </tr>
+            <tr>
+                <td>Variables globales de Postman</td>
+                <td>Variables globales de l’origine</td>
+            </tr>
+            <tr>
+                <td>Environnement de base d’Insomnia</td>
+                <td>Variables de la collection</td>
+            </tr>
+            <tr>
+                <td>Scripts et tests</td>
+                <td>Scripts de la requête, en attente de votre approbation</td>
+            </tr>
+            <tr>
+                <td>Requêtes WebSocket d’Insomnia ou de Bruno</td>
+                <td>
+                    Des connexions dans un nouveau workspace, quand vous importez depuis la page
+                    <strong>Workspaces</strong> de Mandor Realtime
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="after">Ce qu’il faut vérifier ensuite</h2>
+<ul>
+    <li>
+        <strong>Secrets.</strong> Postman et Bruno laissent les valeurs secrètes de côté :
+        remplissez-les et marquez chacune avec <strong>Variable secrète</strong>. Insomnia n’a pas
+        de marque de secret, ses valeurs arrivent donc en texte clair et se synchroniseraient avec
+        une origine partagée : marquez d’abord les valeurs sensibles.
+    </li>
+    <li>
+        <strong>Les scripts</strong> utilisent les objets de l’autre application. Dans l’éditeur,
+        <strong>Convertir vers l’API mandor</strong> (<kbd>Ctrl</kbd>+<kbd>.</kbd>) les réécrit ;
+        approuvez-les ensuite.
+    </li>
+    <li>
+        <strong>Les fichiers</strong> d’un formulaire ou d’un body binaire ne suivent pas.
+        Choisissez-les à nouveau dans la requête.
+    </li>
+    <li>
+        <strong>Les variables de dossier</strong> que Postman ignorait comptent désormais : dans
+        Mandor, elles l’emportent sur l’environnement. Voir
+        <a href="{{docs}}start/concepts.html#precedence">quelle valeur l’emporte</a>.
+    </li>
+</ul>
+
+<h2 id="next">Étape suivante</h2>
+<p>
+    Apprenez <a href="{{docs}}start/concepts.html">comment fonctionne Mandor</a>, ou lisez tout ce
+    que couvrent <a href="{{docs}}apps/import-export.html">l’import et l’export</a>.
+</p>

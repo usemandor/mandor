@@ -1,0 +1,120 @@
+<!--
+title: Collections et dossiers · Documentation Mandor
+description: Grouper requêtes ou messages en collections et dossiers, définir variables, auth, headers et scripts une seule fois, et organiser l’arborescence.
+-->
+<h1>Collections et dossiers</h1>
+<p class="lead">
+    Une collection, c’est une API ; les dossiers la découpent. Ce que vous définissez sur l’un ou
+    l’autre s’applique à tout son contenu : vous l’écrivez une seule fois.
+</p>
+
+<h2 id="create">Créer</h2>
+<ol>
+    <li>
+        <strong>Nouvelle collection</strong> dans la section <strong>Collections</strong> de la
+        barre latérale.
+    </li>
+    <li><strong>Ajouter</strong> (<strong>+</strong>) sur sa ligne : un dossier ou un élément.</li>
+</ol>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Request</th>
+                <th>Realtime</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Requête HTTP, requête GraphQL</td>
+                <td>Message WebSocket, message Socket.IO, opération GraphQL</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-tree-fr-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-tree-fr-light.png"
+            width="560"
+            height="517"
+            loading="lazy"
+            alt="La barre latérale avec une collection, un dossier et ses requêtes."
+        />
+    </picture>
+    <figcaption>Une collection avec un dossier.</figcaption>
+</figure>
+
+<h2 id="carry">Ce que porte un dossier</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Dans son menu</th>
+                <th>Ce que reçoit tout son contenu</th>
+                <th>Applications</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="{{docs}}apps/environments.html#precedence">Variables</a></td>
+                <td>Des valeurs pour <code>{{name}}</code></td>
+                <td>Les deux</td>
+            </tr>
+            <tr>
+                <td><a href="{{docs}}request/auth.html">Auth</a></td>
+                <td>L’auth dont il hérite</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td>Headers</td>
+                <td>Des headers ajoutés à chaque requête</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td><a href="{{docs}}apps/scripts.html">Scripts</a></td>
+                <td>Du code autour de chaque requête</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td>Docs</td>
+                <td>Sa description, en Markdown</td>
+                <td>Les deux</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    L’ordre et l’héritage sont expliqués dans
+    <a href="{{docs}}start/concepts.html#inheritance">Comment fonctionne Mandor</a>. Dans Realtime,
+    l’auth, les headers et les scripts appartiennent à la
+    <a href="{{docs}}realtime/connections.html">connexion</a>.
+</p>
+
+<h2 id="arrange">Organiser l’arborescence</h2>
+<ul>
+    <li>
+        Faites glisser pour réordonner ou déplacer dans un dossier ; sélectionnez-en plusieurs avec
+        <kbd>Shift</kbd> ou <kbd>Ctrl</kbd> et un clic.
+    </li>
+    <li>
+        Un clic ouvre une requête dans un onglet d’aperçu, en italique, que la suivante remplace ;
+        un double clic le garde. Realtime ouvre un message dans une connexion capable de l’envoyer.
+    </li>
+    <li>
+        Les documents et les <a href="{{docs}}apps/components.html">modèles</a> vivent dans leurs
+        propres dossiers, organisés de la même façon.
+    </li>
+</ul>
+<p>
+    Supprimer une collection ou un dossier retire son contenu ; Mandor demande d’abord confirmation
+    et propose <strong>Annuler</strong>. Renommer ne déplace jamais un fichier : les liens et
+    l’historique tiennent.
+</p>
+
+<h2 id="next">Étape suivante</h2>
+<p><a href="{{docs}}apps/environments.html">Environnements, variables et secrets</a>.</p>
