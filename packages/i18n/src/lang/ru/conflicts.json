@@ -128,6 +128,7 @@
     "viewLabel": "Вид",
     "viewResult": "Результат",
     "whoDeleted": "{{name}}: удалено",
+    "whoDeletedUnnamed": "удалено во входящих изменениях",
     "willBeDeleted": "Файл будет удален",
     "yesterdayAt": "вчера в {{time}}",
     "you": "Вы",

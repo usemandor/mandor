@@ -120,6 +120,7 @@
     "viewLabel": "Ansicht",
     "viewResult": "Ergebnis",
     "whoDeleted": "Von {{name}} gelöscht",
+    "whoDeletedUnnamed": "in den eingehenden Änderungen gelöscht",
     "willBeDeleted": "Die Datei wird gelöscht",
     "yesterdayAt": "gestern um {{time}}",
     "you": "Sie",

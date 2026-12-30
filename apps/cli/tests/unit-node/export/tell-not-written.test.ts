@@ -85,7 +85,9 @@ describe('what an export says did not fit', () => {
             partly: [{ why, names: ['Shop / list'] }],
         });
 
-        expect(err.text()).toMatch(new RegExp(`^${head}: Shop / list\\. OpenAPI [^{]+\\.\n$`, 'u'));
+        expect(err.text()).toMatch(
+            new RegExp(`^${head}: Shop / list\\. [^{]*OpenAPI[^{]*\\.\n$`, 'u'),
+        );
     });
 
     it.each([

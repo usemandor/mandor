@@ -120,6 +120,7 @@
     "viewLabel": "Vista",
     "viewResult": "Resultado",
     "whoDeleted": "{{name}} lo borró",
+    "whoDeletedUnnamed": "se borró en los cambios entrantes",
     "willBeDeleted": "El archivo se borrará",
     "yesterdayAt": "ayer a las {{time}}",
     "you": "Tú",

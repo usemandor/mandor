@@ -1,3 +1,8 @@
+import { ThemeIcon } from 'monaco-editor/base/common/themables.js';
+import {
+    foldingCollapsedIcon,
+    foldingExpandedIcon,
+} from 'monaco-editor/editor/contrib/folding/browser/foldingDecorations.js';
 import { editor, type IDisposable } from 'monaco-editor/editor/editor.api.js';
 
 import type { EditorLentLabels } from '../editor-lent.js';
@@ -72,10 +77,12 @@ export function createLentArrows(
         }
 
         const button = buttonFor(arrow.key);
-        const glyph = arrow.open ? 'codicon-folding-expanded' : 'codicon-folding-collapsed';
+        const glyph = ThemeIcon.asClassName(
+            arrow.open ? foldingExpandedIcon : foldingCollapsedIcon,
+        );
         const label = arrow.open ? labels.hide(arrow.name) : labels.show(arrow.name);
 
-        button.className = `mandor-lent-arrow codicon ${glyph}`;
+        button.className = `mandor-lent-arrow ${glyph}`;
         button.setAttribute('aria-label', label);
         button.setAttribute('aria-expanded', String(arrow.open));
         button.title = label;

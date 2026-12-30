@@ -1,4 +1,4 @@
-import { getNodePath, type JSONPath, type Node } from 'jsonc-parser';
+import { findNodeAtLocation, getNodePath, type JSONPath, type Node } from 'jsonc-parser';
 
 /** The keywords whose object holds schemas by name and is not a schema itself. */
 const MAPS = new Set([
@@ -78,13 +78,10 @@ export function objectAt(inner: Node, offset: number): Node {
 
 /** A field name for a model among schemas by name, free of those already there. */
 function fieldFor(taken: Node, name: string): string {
-    const used = new Set(
-        (taken.children ?? []).map((property): unknown => property.children?.[0]?.value),
-    );
     const base = `${name.charAt(0).toLowerCase()}${name.slice(1)}`;
     let field = base;
 
-    for (let next = 2; used.has(field); next += 1) {
+    for (let next = 2; findNodeAtLocation(taken, [field]) !== undefined; next += 1) {
         field = `${base}${String(next)}`;
     }
 

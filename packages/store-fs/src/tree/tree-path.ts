@@ -1,5 +1,5 @@
-import { lstatSync, readdirSync, type Dirent } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { lstatSync, readdirSync, realpathSync, type Dirent } from 'node:fs';
+import { basename, join, relative, sep } from 'node:path';
 
 import { docPlace, segmentsOf } from '@mandor/schema';
 
@@ -42,9 +42,15 @@ export function treeFileAt(space: TreeSpace, path: string): string {
     return join(treeFolderDir(space, parent), key);
 }
 
+/**
+ * Whether a file is there under that very name. Windows and macOS find `Order` for `order`: taken
+ * for it, what is written to one would land on the other.
+ */
 function isPlainFile(path: string): boolean {
     try {
-        return lstatSync(path).isFile();
+        const stored = basename(realpathSync.native(path));
+
+        return lstatSync(path).isFile() && stored.normalize() === basename(path).normalize();
     } catch {
         return false;
     }

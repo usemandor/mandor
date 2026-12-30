@@ -10,8 +10,8 @@ description: Sigue o frena redirecciones, elige versiones y suites TLS, envía a
 
 <h2 id="redirects">Redirecciones</h2>
 <p>
-    Están en la pestaña <strong>Ajustes</strong> de un request. Sus valores por defecto para todos
-    los requests están en la configuración de la app, en <strong>Requests</strong>.
+    Están en la pestaña <strong>Configuración</strong> de un request. Sus valores por defecto para
+    todos los requests están en la configuración de la app, en <strong>Requests</strong>.
 </p>
 <table class="options">
     <thead>
@@ -30,7 +30,7 @@ description: Sigue o frena redirecciones, elige versiones y suites TLS, envía a
             <td>Una response <code>3xx</code> se sigue hasta donde apunta.</td>
         </tr>
         <tr>
-            <td><strong>Tope de redirecciones</strong></td>
+            <td><strong>Máximo de redirecciones</strong></td>
             <td>número</td>
             <td><code>5</code></td>
             <td>Pasado el tope, el envío falla. <code>0</code> no sigue ninguna.</td>
@@ -46,7 +46,7 @@ description: Sigue o frena redirecciones, elige versiones y suites TLS, envía a
             </td>
         </tr>
         <tr>
-            <td><strong>Conservar la autorización en otro host</strong></td>
+            <td><strong>Mantener la autorización en otro host</strong></td>
             <td>activado, desactivado</td>
             <td>desactivado</td>
             <td>
@@ -162,11 +162,11 @@ description: Sigue o frena redirecciones, elige versiones y suites TLS, envía a
 <p>En la configuración de la app, en <strong>Certificados</strong>.</p>
 <ul>
     <li>
-        <strong>Añadir autoridad</strong> confía en un archivo PEM además de las autoridades que
+        <strong>Agregar autoridad</strong> confía en un archivo PEM además de las autoridades que
         trae Mandor, para la raíz de tu empresa o un servidor que firma su propio certificado.
     </li>
     <li>
-        <strong>Añadir certificado</strong> define el certificado que se muestra a un host que lo
+        <strong>Agregar certificado</strong> define el certificado que se muestra a un host que lo
         pide: un <strong>Host</strong> (<code>api.example.com</code>, <code>*.example.com</code> o
         <code>host:puerto</code>), y un certificado y su clave en PEM, o un paquete PKCS#12, con su
         frase de paso. Se usa el primero cuyo host coincide.

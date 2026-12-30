@@ -41,7 +41,7 @@ description: JavaScript corto que corre junto a un request o una conexión: prob
             <td>Realtime</td>
         </tr>
         <tr>
-            <td><strong>Con los mensajes</strong></td>
+            <td><strong>Al recibir mensajes</strong></td>
             <td><code>onMessage</code></td>
             <td>Realtime</td>
         </tr>
@@ -134,7 +134,7 @@ description: JavaScript corto que corre junto a un request o una conexión: prob
             <td><code>socket</code>, <code>sendRequest</code></td>
         </tr>
         <tr>
-            <td><strong>Con los mensajes</strong></td>
+            <td><strong>Al recibir mensajes</strong></td>
             <td><code>message</code>, <code>socket</code></td>
         </tr>
     </tbody>
@@ -173,7 +173,7 @@ description: JavaScript corto que corre junto a un request o una conexión: prob
     Lo que fija un script se queda en tu equipo, nunca en el entorno ni en la sincronización, y gana
     a todos los demás niveles. Ver
     <a href="{{docs}}apps/environments.html">Entornos y variables</a>. El comando
-    <strong>Olvidar lo que fijaron los scripts</strong> lo borra todo.
+    <strong>Borrar las variables de scripts</strong> lo borra todo.
 </p>
 
 <h2 id="request">mandor.request y mandor.response</h2>
@@ -322,7 +322,7 @@ mandor.variables.set('token', body.access_token);</code></pre>
 <p>
     Un script que escribes corre. Uno que llega de otra forma (importado, sincronizado o cambiado en
     disco) no corre hasta que lo apruebes en este equipo: la sección
-    <strong>Scripts</strong> muestra <strong>No corre hasta que lo apruebes</strong> con
+    <strong>Scripts</strong> muestra <strong>No se ejecuta hasta que lo apruebes</strong> con
     <strong>Aprobar</strong>. Un envío corre los aprobados y dice cuáles dejó fuera.
 </p>
 
@@ -335,8 +335,8 @@ mandor.variables.set('token', body.access_token);</code></pre>
 
 <ul>
     <li>
-        <strong>Correr scripts</strong>, en <a href="{{docs}}apps/settings.html">Configuración</a>,
-        los apaga todos.
+        <strong>Ejecutar scripts</strong>, en
+        <a href="{{docs}}apps/settings.html">Configuración</a>, los apaga todos.
     </li>
     <li>
         <strong>Olvidar aprobaciones</strong>, allí mismo, vuelve a pedir cada una, también las de
@@ -403,7 +403,9 @@ mandor.variables.set('token', body.access_token);</code></pre>
 <p>
     Importar conserva los scripts de Postman, Insomnia y Bruno tal como llegan, sin aprobar. Sus
     objetos (<code>pm</code>, <code>insomnia</code>, <code>bru</code>) aquí no existen: el editor
-    los subraya y ofrece <strong>Convertir a mandor.</strong> con <code>Ctrl</code>+<code>.</code>
+    los subraya y ofrece <strong>Convertir a la API de mandor</strong> con <code>Ctrl</code>+<code
+        >.</code
+    >
     (<code>Cmd</code>+<code>.</code> en macOS).
 </p>
 

@@ -153,6 +153,6 @@
     cursor: pointer;
 }
 
-.monaco-editor .margin-view-overlays > div:has(.mandor-lent-arrowed) .codicon-folding-expanded {
+.monaco-editor .margin-view-overlays > div:has(.mandor-lent-arrowed) .codicon {
     display: none;
 }

@@ -83,7 +83,7 @@ describe('the lines of a file (ConflictLines, ConflictFlatRow, ConflictPartRow)'
     it('says who it was when the other side is unnamed', async () => {
         await open({ ...headersOf(['X-Canal: web'], []), theirs: undefined });
 
-        expect(screen.getByText('No longer exists: Incoming deleted it')).toBeVisible();
+        expect(screen.getByText('No longer exists: deleted in the incoming changes')).toBeVisible();
     });
 
     it('marks as done only what has a side picked', async () => {

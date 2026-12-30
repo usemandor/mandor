@@ -120,6 +120,7 @@
     "viewLabel": "View",
     "viewResult": "Result",
     "whoDeleted": "{{name}} deleted it",
+    "whoDeletedUnnamed": "deleted in the incoming changes",
     "willBeDeleted": "The file will be deleted",
     "yesterdayAt": "yesterday at {{time}}",
     "you": "You",

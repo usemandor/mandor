@@ -45,7 +45,7 @@ description: Basic, Bearer, API key, Digest, AWS Signature y OAuth2 en un reques
         </tr>
         <tr>
             <td><strong>API key</strong></td>
-            <td><strong>Nombre</strong>, <strong>Valor</strong>, <strong>Añadir a</strong></td>
+            <td><strong>Nombre</strong>, <strong>Valor</strong>, <strong>Agregar a</strong></td>
             <td>
                 Añade la clave como header, parámetro de query o cookie. El nombre no admite
                 espacios ni dos puntos.
@@ -72,10 +72,10 @@ description: Basic, Bearer, API key, Digest, AWS Signature y OAuth2 en un reques
             </td>
         </tr>
         <tr>
-            <td><strong>OAuth2 credenciales de cliente</strong></td>
+            <td><strong>OAuth2 client credentials</strong></td>
             <td>
-                <strong>URL del token</strong>, <strong>ID de cliente</strong>,
-                <strong>Secreto de cliente</strong>, <strong>Alcance (scope)</strong>,
+                <strong>URL del token</strong>, <strong>Client ID</strong>,
+                <strong>Client secret</strong>, <strong>Scope</strong>,
                 <strong>Enviar el secreto</strong>; en <strong>Avanzado</strong>,
                 <strong>Audiencia</strong>
             </td>
@@ -86,12 +86,12 @@ description: Basic, Bearer, API key, Digest, AWS Signature y OAuth2 en un reques
             </td>
         </tr>
         <tr>
-            <td><strong>OAuth2 código con PKCE</strong></td>
+            <td><strong>OAuth2 authorization code con PKCE</strong></td>
             <td>
                 <strong>URL de autorización</strong>, <strong>URL del token</strong>,
-                <strong>ID de cliente</strong>, <strong>Secreto de cliente</strong> (opcional),
-                <strong>Alcance (scope)</strong>; en <strong>Avanzado</strong>,
-                <strong>Audiencia</strong> y <strong>Puerto de redirección</strong>
+                <strong>Client ID</strong>, <strong>Client secret</strong> (opcional),
+                <strong>Scope</strong>; en <strong>Avanzado</strong>, <strong>Audiencia</strong> y
+                <strong>Puerto de redirección</strong>
             </td>
             <td>
                 Inicias sesión en el proveedor en tu navegador y añade el token que entrega. Un
@@ -131,9 +131,9 @@ description: Basic, Bearer, API key, Digest, AWS Signature y OAuth2 en un reques
 <aside class="note">
     <strong>Nota</strong>
     <p>
-        <strong>OAuth2 código con PKCE</strong> necesita una persona ante un navegador. La línea de
-        comandos no puede ejecutarlo y lo dice: usa credenciales de cliente o un token en una
-        variable.
+        <strong>OAuth2 authorization code con PKCE</strong> necesita una persona ante un navegador.
+        La línea de comandos no puede ejecutarlo y lo dice: usa credenciales de cliente o un token
+        en una variable.
     </p>
 </aside>
 

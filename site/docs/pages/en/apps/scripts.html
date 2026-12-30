@@ -173,7 +173,7 @@ description: Short JavaScript that runs around a request or a connection: test t
 <p>
     What a script sets stays on your computer, never in the environment or in sync, and wins over
     every other level. See <a href="{{docs}}apps/environments.html">Environments and variables</a>.
-    The command <strong>Forget what scripts set</strong> clears it all.
+    The command <strong>Clear script variables</strong> clears it all.
 </p>
 
 <h2 id="request">mandor.request and mandor.response</h2>
@@ -404,10 +404,8 @@ mandor.variables.set('token', body.access_token);</code></pre>
 <p>
     Importing keeps the scripts of Postman, Insomnia and Bruno as they came, unapproved. Their
     objects (<code>pm</code>, <code>insomnia</code>, <code>bru</code>) do not exist here: the editor
-    underlines them and offers <strong>Convert to mandor.</strong> with <code>Ctrl</code>+<code
-        >.</code
-    >
-    (<code>Cmd</code>+<code>.</code> on macOS).
+    underlines them and offers <strong>Convert to the mandor API</strong> with
+    <code>Ctrl</code>+<code>.</code> (<code>Cmd</code>+<code>.</code> on macOS).
 </p>
 
 <h2 id="next">Next step</h2>
