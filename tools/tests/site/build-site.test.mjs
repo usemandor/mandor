@@ -159,7 +159,7 @@ describe('the built site', () => {
             expect(html, page).not.toContain('{{');
             expect(html, page).not.toMatch(/\sstyle="/u);
             expect(html, page).not.toMatch(
-                /<script\b(?![^>]*(?:type="application\/ld\+json"|src="[^"]*theme\.js"))/u,
+                /<script\b(?![^>]*(?:type="application\/ld\+json"|src="[^"]*(?:language|theme)\.js"))/u,
             );
         }
     });
