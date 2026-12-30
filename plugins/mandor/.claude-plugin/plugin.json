@@ -1,6 +1,6 @@
 {
     "name": "mandor",
-    "version": "0.1.0-beta.4",
+    "version": "0.1.0-beta.5",
     "description": "Build, test and document an API in Mandor: requests, examples, tests, environments, docs and OpenAPI or AsyncAPI export.",
     "author": {
         "name": "Mandor"
