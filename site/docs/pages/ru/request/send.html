@@ -1,0 +1,149 @@
+<!--
+title: Отправка запросов · Документация Mandor
+description: Составьте запрос с query- и path-параметрами, headers и body, отправьте его, вставьте команду curl и скопируйте запрос в виде кода.
+-->
+<h1>Отправка запросов</h1>
+<p class="lead">
+    Запрос — это метод, URL, параметры, headers и body. Уходит то, что вы видите; сохранение —
+    отдельный шаг.
+</p>
+
+<h2 id="create">Создание запроса</h2>
+<ul>
+    <li>
+        <strong>Добавить</strong> (<strong>+</strong>) на коллекции или папке, затем
+        <strong>HTTP-запрос</strong> или <strong>GraphQL-запрос</strong>.
+    </li>
+    <li>
+        <strong>+</strong> на панели вкладок создает свободный запрос вне коллекций. При первом
+        сохранении <strong>Сохранить в</strong> спросит его имя и место.
+    </li>
+    <li>
+        Вставьте команду <code>curl</code> в URL: подставятся метод, URL, headers, body и auth.
+        <kbd>Ctrl</kbd>+<kbd>Z</kbd> отменяет это.
+    </li>
+</ul>
+<p>
+    <kbd>Ctrl</kbd>+<kbd>Enter</kbd> отправляет (пока запрос выполняется, на кнопке написано
+    <strong>Прервать</strong>), а <kbd>Ctrl</kbd>+<kbd>S</kbd> сохраняет. В macOS — <kbd>Cmd</kbd>.
+    Переменная без значения отправляется как написано, и ничто в запросе не блокирует отправку.
+</p>
+
+<h2 id="params">Параметры и path</h2>
+<p>
+    Вкладка <strong>Параметры</strong> и URL показывают один и тот же query: пишите после
+    <code>?</code> или заполняйте таблицу. Выключенная строка остается в таблице и не попадает в
+    URL.
+</p>
+<p>
+    Чтобы задать path-параметр, напишите <code>:name</code> в path, как в
+    <code>{{baseUrl}}/orders/:orderId</code>. Под query появится таблица <strong>Path</strong> с его
+    значением. Сегмент содержит параметры, только если начинается с такого параметра, поэтому
+    <code>/things:batch</code> остается как написано; <code>{id}</code> — обычный текст, а
+    <code>{{id}}</code> — переменная.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-params-ru-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-params-ru-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Запрос Get order с path-параметром orderId, заполненным в таблице Path, и ответ справа."
+        />
+    </picture>
+    <figcaption>Path-параметр из URL получает значение в разделе Path.</figcaption>
+</figure>
+
+<h2 id="headers">Headers</h2>
+<p>
+    Mandor добавляет обычные (<code>accept</code>, <code>user-agent</code>,
+    <code>content-type</code> для body, auth). Ваш header с тем же именем в любом регистре заменяет
+    их. Коллекция и папки могут добавлять headers ко всем запросам внутри: запрос перечисляет их в
+    разделе <strong>Унаследованные</strong> и показывает, какие переопределяет. См.
+    <a href="{{docs}}start/concepts.html#inheritance">что наследует каждый запрос</a>.
+</p>
+
+<h2 id="body">Body</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Тип</th>
+                <th>Отправляемый content type</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>JSON</strong>, <strong>XML</strong>, <strong>Текст</strong></td>
+                <td>
+                    <code>application/json</code>, <code>application/xml</code>,
+                    <code>text/plain</code>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Форма</strong></td>
+                <td><code>multipart/form-data</code>, с текстовыми или файловыми полями</td>
+            </tr>
+            <tr>
+                <td><strong>Urlencoded</strong></td>
+                <td><code>application/x-www-form-urlencoded</code></td>
+            </tr>
+            <tr>
+                <td><strong>Бинарный файл</strong></td>
+                <td>Один файл как есть</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<aside class="note">
+    <strong>Примечание</strong>
+    <p>
+        Файлы не синхронизируются. Запрос помнит, что поле отправляет файл, но не какой: каждый
+        выбирает его на своем компьютере. Отправка без файла останавливается и называет поле.
+    </p>
+</aside>
+
+<h2 id="code">Копирование в виде кода</h2>
+<p>
+    Кнопка <strong>Код</strong> (<code>&lt;/&gt;</code>) записывает запрос как cURL, JavaScript,
+    Node.js, Python, Go, Java, C#, PHP или PowerShell с подставленными переменными. Секретные
+    переменные выводятся как <code>[redacted]</code>, файл называется по имени, чтобы вы добавили
+    его сами, а скрипты не включаются. Учетные данные, введенные вручную, копируются как есть.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-code-ru-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-code-ru-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Окно «Запрос в виде кода» с командой cURL; секретный token показан как [redacted]."
+        />
+    </picture>
+    <figcaption>Тот же запрос в виде команды cURL.</figcaption>
+</figure>
+
+<h2 id="settings">Собственные настройки запроса</h2>
+<p>
+    Вкладка <strong>Настройки</strong> запроса переопределяет только для него таймаут, размер
+    ответа, версию HTTP, кодирование URL, cookie, редиректы и TLS. То, что вы не трогали, берется из
+    настроек приложения. Ответ, оборвавшийся на середине, всё равно показывается с пометкой о
+    неполноте; после таймаута на <code>POST</code> проверьте, что сделал сервер, прежде чем
+    отправлять снова.
+</p>
+
+<h2 id="next">Следующий шаг</h2>
+<p>
+    Добавьте <a href="{{docs}}request/auth.html">auth</a>, затем
+    <a href="{{docs}}request/schema-examples.html">опишите, что возвращает каждый статус</a>. Ошибки
+    и лимиты описаны в разделе <a href="{{docs}}reference/troubleshooting.html">решение проблем</a>.
+</p>

@@ -1,0 +1,201 @@
+<!--
+title: Начало работы с Request · Документация Mandor
+description: Отправьте первый HTTP-запрос в Mandor Request, перенесите адрес в окружение, добавьте token и проверьте ответ тестом.
+-->
+<h1>Начало работы с Request</h1>
+<p class="lead">
+    Отправьте первый запрос, сохраните его в коллекции, направьте его на окружение и проверьте ответ
+    тестом.
+</p>
+
+<h2 id="before">Перед началом</h2>
+<p>
+    Установите Mandor Request с <a href="{{site}}">usemandor.com</a> и откройте его. Нужен API, к
+    которому можно обращаться. В примерах используется небольшой сервис заказов на вашем компьютере,
+    так что вы можете повторить каждый шаг и увидеть те же ответы. Установив Node.js, сохраните этот
+    код как <code>orders.mjs</code> и выполните <code>node orders.mjs</code>.
+</p>
+<pre><code class="language-javascript">import { createServer } from 'node:http';
+
+createServer(async (request, response) =&gt; {
+    let text = '';
+    for await (const chunk of request) text += chunk;
+
+    function send(status, body) {
+        response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
+    }
+
+    if (request.method === 'GET') return send(200, { orders: [{ id: 'ord_1001', total: 129.9 }] });
+    if (request.headers.authorization !== 'Bearer demo-token') return send(401, { error: 'unauthorized' });
+
+    send(201, { id: 'ord_1002', ...JSON.parse(text) });
+}).listen(4010, '127.0.0.1');</code></pre>
+
+<h2 id="send">Отправка запроса</h2>
+<p>
+    Mandor Request открывается в воркспейсе <strong>Личный</strong> источника
+    <strong>Local</strong>: это ваша работа на этом компьютере.
+</p>
+<ol class="steps">
+    <li>
+        В боковой панели выберите <strong>Новая коллекция</strong>, введите <code>Orders</code> и
+        нажмите Enter.
+    </li>
+    <li>
+        Наведите курсор на <code>Orders</code>, нажмите
+        <strong>Добавить</strong> (<strong>+</strong>) и выберите <strong>HTTP-запрос</strong>.
+        Откройте действия в строке нового запроса, выберите <strong>Переименовать</strong> и
+        назовите его <code>List orders</code>.
+    </li>
+    <li>
+        Введите <code>http://127.0.0.1:4010/orders</code> в поле <strong>URL</strong> и выберите
+        <strong>Отправить</strong> или нажмите <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (в macOS —
+        <kbd>Cmd</kbd>+<kbd>Enter</kbd>).
+    </li>
+    <li>
+        Сохраните с помощью <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd>). Точка на
+        вкладке означает, что в ней есть несохраненные изменения.
+    </li>
+</ol>
+<p>Ответ появляется рядом с запросом: статус, время выполнения и размер.</p>
+
+<h2 id="environment">Перенос адреса в окружение</h2>
+<p>
+    Окружение хранит переменные, поэтому одни и те же запросы можно выполнять на вашем компьютере,
+    на staging или в продакшене.
+</p>
+<ol class="steps">
+    <li>
+        Вверху окна откройте кнопку окружения (<strong>Окружение: нет</strong>) и выберите
+        <strong>Создать окружение</strong>.
+    </li>
+    <li>
+        Назовите его <code>Local</code>. Добавьте ключ <code>baseUrl</code> со значением
+        <code>http://127.0.0.1:4010</code>.
+    </li>
+    <li>
+        Добавьте ключ <code>token</code> со значением <code>demo-token</code> и выберите в его
+        строке <strong>Секретная переменная</strong>. Закройте диалог.
+    </li>
+    <li>
+        В <code>List orders</code> замените URL на <code>{{baseUrl}}/orders</code>, отправьте запрос
+        еще раз и сохраните.
+    </li>
+</ol>
+<p>
+    Окружение, выбранное вверху, действует во всем окне. Переменная без значения отправляется как
+    написано: если запрос не находит <code>{{baseUrl}}</code>, значит, окружение не выбрано.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-environment-ru-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-environment-ru-light.png"
+            width="880"
+            height="298"
+            loading="lazy"
+            alt="Диалог окружений с окружением Local: baseUrl открытым текстом, а token скрыт и отмечен как секрет."
+        />
+    </picture>
+    <figcaption>
+        Секретное значение скрыто, хранится на этом компьютере в зашифрованном системой виде и не
+        синхронизируется.
+    </figcaption>
+</figure>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-response-ru-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-response-ru-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Mandor Request с отправленным запросом List orders: справа статус 200 OK и список из двух заказов в JSON."
+        />
+    </picture>
+    <figcaption>Слева запрос, справа ответ на него.</figcaption>
+</figure>
+
+<h2 id="create">Отправка body и token</h2>
+<ol class="steps">
+    <li>
+        Добавьте в <code>Orders</code> еще один запрос и назовите его <code>Create order</code>.
+    </li>
+    <li>
+        Откройте метод <strong>GET</strong> и выберите <strong>POST</strong>. В качестве URL введите
+        <code>{{baseUrl}}/orders</code>.
+    </li>
+    <li>
+        В разделе <strong>Body</strong> выберите <strong>JSON</strong> и напишите
+        <code>{"customer": "Initech", "total": 75}</code>.
+    </li>
+    <li>
+        В разделе <strong>Auth</strong> выберите <strong>Bearer</strong> в поле
+        <strong>Тип</strong> и напишите <code>{{token}}</code> в поле <strong>Token</strong>.
+    </li>
+    <li>Отправьте запрос. Сервис ответит <code>201 Created</code> с новым заказом. Сохраните.</li>
+</ol>
+
+<h2 id="test">Проверка ответа тестом</h2>
+<p>
+    Скрипт выполняется до запроса или после ответа. Тест в нем говорит, тот ли это ответ, которого
+    вы ждете.
+</p>
+<ol class="steps">
+    <li>
+        В <code>Create order</code> откройте <strong>Скрипты</strong> и выберите
+        <strong>После ответа</strong>.
+    </li>
+    <li>
+        <p>Напишите такой тест:</p>
+        <pre><code class="language-javascript">mandor.test('creates the order', () =&gt;
+    mandor.expect(mandor.response.status).to.equal(201),
+);</code></pre>
+    </li>
+    <li>
+        Отправьте запрос. В ответе появится вкладка <strong>Тесты</strong> с тестом и его
+        результатом. Сохраните.
+    </li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-tests-ru-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-tests-ru-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Запрос Create order со скриптом после ответа, а справа пройденный тест creates the order со статусом 201 Created."
+        />
+    </picture>
+    <figcaption>Слева скрипт, справа его результат.</figcaption>
+</figure>
+
+<h2 id="next">Следующий шаг</h2>
+<p>
+    Запустите коллекцию из терминала командой <a href="{{docs}}cli/run.html">mandor run</a>. Секрета
+    в файлах нет, поэтому передайте его при запуске:
+</p>
+<pre><code class="language-bash">mandor run "Personal/Orders" --env Local --var token=demo-token</code></pre>
+<pre class="output"><code>Personal  environment Local · 2 requests
+
+○ GET     Orders › List orders  200 OK  27 ms
+✓ POST    Orders › Create order  201 Created  93 ms
+    ✓ creates the order
+
+  Requests  2 passed  0 failed  2 total
+     Tests  1 passed  0 failed  1 total
+  Duration  132 ms
+
+○ 1 not verified: no test checked it.
+
+✓ Passed</code></pre>

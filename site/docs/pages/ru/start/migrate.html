@@ -1,0 +1,104 @@
+<!--
+title: Переход с Postman, Insomnia или Bruno · Документация Mandor
+description: Перенесите коллекции, окружения и глобальные переменные из Postman, Insomnia или Bruno в Mandor — из приложения или из командной строки.
+-->
+<h1>Переход с Postman, Insomnia или Bruno</h1>
+<p class="lead">
+    Экспортируйте из приложения, которым пользуетесь, перетащите файлы в Mandor и заполните секреты.
+    Никуда ничего не отправляется.
+</p>
+
+<h2 id="import">Импорт</h2>
+<ol class="steps">
+    <li>
+        В <strong>Postman</strong> экспортируйте каждую коллекцию как <em>Collection v2.1</em> и
+        окружения, которыми пользуетесь. В <strong>Insomnia</strong> экспортируйте проект или
+        коллекцию (v4 или v5). Для <strong>Bruno</strong> экспорт не нужен: его коллекция — это
+        папка.
+    </li>
+    <li>В боковой панели Mandor Request выберите <strong>Импорт документа</strong>.</li>
+    <li>
+        Перетащите файлы в диалог или нажмите <strong>Выбрать файлы</strong>. Для Bruno нажмите
+        <strong>Выбрать папку</strong>.
+    </li>
+    <li>
+        Снимите отметки с того, что не нужно, и выберите <strong>Импортировать</strong>. То, что
+        прочитать не удалось, перечислено в разделе <strong>Не импортировано</strong>.
+    </li>
+</ol>
+<p>Командная строка делает то же самое — в существующий воркспейс или в новый:</p>
+<pre><code class="language-bash">mandor import orders.postman_collection.json local.postman_environment.json --workspace Shop</code></pre>
+<pre class="output"><code>Imported "Orders" (Postman) into Shop (Request) · Local
+5 added · 0 updated · 0 removed
+Secret values left out: token. Fill them in Mandor.</code></pre>
+
+<h2 id="map">Что во что превращается</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>У вас есть</th>
+                <th>В Mandor</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Коллекции, папки, запросы и их auth</td>
+                <td>То же самое вместе с переменными</td>
+            </tr>
+            <tr>
+                <td>Окружения; подокружения Insomnia</td>
+                <td>Окружения</td>
+            </tr>
+            <tr>
+                <td>Глобальные переменные Postman</td>
+                <td>Глобальные переменные источника</td>
+            </tr>
+            <tr>
+                <td>Базовое окружение Insomnia</td>
+                <td>Переменные коллекции</td>
+            </tr>
+            <tr>
+                <td>Скрипты и тесты</td>
+                <td>Скрипты запроса, ожидающие вашего разрешения</td>
+            </tr>
+            <tr>
+                <td>WebSocket-запросы Insomnia или Bruno</td>
+                <td>
+                    Подключения в новом воркспейсе, если импортировать со страницы
+                    <strong>Воркспейсы</strong> в Mandor Realtime
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="after">Что проверить после импорта</h2>
+<ul>
+    <li>
+        <strong>Секреты.</strong> Postman и Bruno не выгружают секретные значения: заполните их и
+        отметьте каждое как <strong>Секретная переменная</strong>. В Insomnia нет пометки секрета,
+        поэтому значения приходят открытым текстом и синхронизировались бы с общим источником:
+        сначала отметьте чувствительные.
+    </li>
+    <li>
+        <strong>Скрипты</strong> используют объекты другого приложения. В редакторе команда
+        <strong>Преобразовать в API mandor</strong> (<kbd>Ctrl</kbd>+<kbd>.</kbd>) переписывает их;
+        после этого разрешите их.
+    </li>
+    <li>
+        <strong>Файлы</strong> из form или бинарного body не переносятся. Выберите их в запросе
+        заново.
+    </li>
+    <li>
+        <strong>Переменные папок</strong>, которые Postman игнорировал, теперь учитываются: в Mandor
+        они важнее окружения. См.
+        <a href="{{docs}}start/concepts.html#precedence">какое значение побеждает</a>.
+    </li>
+</ul>
+
+<h2 id="next">Следующий шаг</h2>
+<p>
+    Узнайте, <a href="{{docs}}start/concepts.html">как устроен Mandor</a>, или прочитайте, что
+    полностью охватывают <a href="{{docs}}apps/import-export.html">импорт и экспорт</a>.
+</p>

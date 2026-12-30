@@ -1,0 +1,97 @@
+<!--
+title: Сообщения, ack и schema · Документация Mandor
+description: Сохраняйте отправляемые сообщения, ждите подтверждений Socket.IO и проверяйте отправленные и полученные payload по JSON Schema.
+-->
+<h1>Сообщения и ack</h1>
+<p class="lead">
+    Сообщение — это сохраненный элемент коллекции без адресата: куда оно уйдет, решает открытое
+    подключение. Напишите его один раз и отправляйте в любое подключение.
+</p>
+
+<h2 id="create">Создание и отправка</h2>
+<ol>
+    <li>
+        <strong>Добавить</strong> (<strong>+</strong>) на коллекции или папке, затем
+        <strong>WebSocket-сообщение</strong>, <strong>Socket.IO-сообщение</strong> или
+        <strong>GraphQL-операция</strong>.
+    </li>
+    <li>
+        Для Socket.IO напишите <strong>Событие</strong>; если оставить поле пустым, событием будет
+        имя сообщения.
+    </li>
+    <li>
+        Откройте его из подключенной вкладки и нажмите <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (в macOS —
+        <kbd>Cmd</kbd>+<kbd>Enter</kbd>).
+    </li>
+</ol>
+<p>
+    Если нет подключения, которое может отправить сообщение, оно открывается как карточка, где его
+    можно редактировать, а отправить его позволяют <strong>Открыть здесь</strong> или
+    <strong>Новое WebSocket-подключение</strong>. Переменные подставляются из окружения подключения.
+    JSON в payload уходит через Socket.IO как значение, которое он описывает (объект, список, число
+    или <code>null</code>).
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-message-ru-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-message-ru-light.png"
+            width="836"
+            height="590"
+            loading="lazy"
+            alt="Сообщение Socket.IO с его событием, отправляемым JSON и полученным ответом."
+        />
+    </picture>
+    <figcaption>Сообщение и полученный на него ответ.</figcaption>
+</figure>
+
+<h2 id="acks">Подтверждения</h2>
+<p>
+    Включите <strong>Ждать ack</strong>, и Socket.IO будет ждать ответа сервера: он появляется
+    связанным с вашим событием, с указанием времени. По истечении таймаута ack (по умолчанию 10 с)
+    появляется <strong>Без ответа</strong>; опоздавший ответ показывается и помечается.
+</p>
+
+<h2 id="schema">Проверка сообщений по schema</h2>
+<p>
+    Вкладка <strong>Schema</strong> у сообщения содержит JSON Schema.
+    <strong>Сгенерировать из body</strong> создает ее из того, что у вас есть, а
+    <strong>Сгенерировать по schema</strong> пишет payload, который ей соответствует. Она может
+    вызывать <a href="{{docs}}apps/components.html">модели</a> через <code>$ref</code>.
+</p>
+<pre><code class="language-json">{
+    "type": "object",
+    "required": ["event", "ticket"],
+    "properties": {
+        "event": { "const": "ticket.changed" },
+        "ticket": { "$ref": "Ticket" }
+    }
+}</code></pre>
+<p>
+    То, что вы отправляете, проверяется, и вы получаете предупреждение, но ничего не блокируется.
+    Входящее сопоставляется по <strong>имени события</strong> в Socket.IO, а в WebSocket — по полю
+    <code>event</code> в payload с <strong>Канал</strong> ваших сообщений. Проверяется только JSON.
+    Отфильтруйте активность по <strong>Только нарушающие schema</strong>, чтобы видеть одни ошибки.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-schema-ru-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-schema-ru-light.png"
+            width="418"
+            height="296"
+            loading="lazy"
+            alt="Вкладка Schema у сообщения с полями, которые она требует."
+        />
+    </picture>
+    <figcaption>Schema входящего сообщения.</figcaption>
+</figure>
+
+<h2 id="next">Следующий шаг</h2>
+<p><a href="{{docs}}realtime/activity.html">Ищите, фильтруйте и записывайте активность</a>.</p>

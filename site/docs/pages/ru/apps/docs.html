@@ -1,0 +1,62 @@
+<!--
+title: Документы и описания · Документация Mandor
+description: Пишите документы в Markdown рядом с запросами, с диаграммами и ссылками между разделами, и берите их с собой при экспорте.
+-->
+<h1>Документы и описания</h1>
+<p class="lead">
+    Объясняйте свой API там, где им пользуетесь. Документ принадлежит воркспейсу, описание —
+    коллекции, папке, запросу или подключению.
+</p>
+
+<h2 id="write">Как писать</h2>
+<ol>
+    <li>
+        <strong>Новый документ</strong> в разделе <strong>Документы</strong>; папки их группируют.
+    </li>
+    <li>
+        Пишите в Markdown и переключайтесь на <strong>Читать</strong> или держите рядом
+        <strong>Предпросмотр</strong> (<kbd>Ctrl</kbd>+<kbd>K</kbd>, затем <kbd>V</kbd>).
+    </li>
+    <li>
+        Для описания используйте <strong>Документы</strong> в меню папки или вкладку
+        <strong>Документ</strong> у запроса.
+    </li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-doc-ru-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-doc-ru-light.png"
+            width="1104"
+            height="620"
+            loading="lazy"
+            alt="Документ, который пишут в Markdown, с предпросмотром рядом."
+        />
+    </picture>
+    <figcaption>Markdown и его предпросмотр.</figcaption>
+</figure>
+
+<h2 id="markdown">Что отображается</h2>
+<p>
+    Markdown от GitHub: таблицы, списки задач, блоки кода с копированием, предупреждения вроде
+    <code>&gt; [!WARNING]</code> и диаграммы <code>mermaid</code>, которые можно приближать. Сырой
+    HTML не отрисовывается. <strong>Копировать ссылку на раздел</strong> у заголовка дает ссылку,
+    которая из другого документа ведет прямо туда.
+</p>
+<pre><code class="language-http">## Errors
+
+&gt; [!NOTE]
+&gt; Every error has a `code` and a `message`.</code></pre>
+
+<h2 id="export">Возьмите их с собой</h2>
+<p>
+    Документ синхронизируется вместе с воркспейсом.
+    <a href="{{docs}}apps/import-export.html">Экспорт</a> в OpenAPI или AsyncAPI может включить
+    отмеченные вами документы как разделы описания рядом со schema и примерами каждого запроса.
+</p>
+
+<h2 id="next">Следующий шаг</h2>
+<p><a href="{{docs}}apps/import-export.html">Перенесите свою работу сюда и отсюда</a>.</p>

@@ -1,0 +1,99 @@
+<!--
+title: Запуск и тесты из терминала · Документация Mandor
+description: Запускайте коллекцию со скриптами и тестами, передавайте ей секреты, сравнивайте ответы с контрактом и пишите отчеты в JSON и JUnit.
+-->
+<h1>Запуск и тесты</h1>
+<p class="lead">
+    <code>mandor run</code> отправляет запросы под указанным path в том порядке, в каком вы их
+    видите, выполняет их скрипты и тесты и кодом выхода сообщает, всё ли прошло.
+</p>
+
+<h2 id="run">Запуск</h2>
+<pre><code class="language-bash">mandor run "Shop/Orders" --env Local
+mandor run Shop/Orders --env Staging --var orderId=o-1042 --tags smoke --bail</code></pre>
+<p>
+    Скрипт может передавать значения дальше: <code>Create order</code> сохраняет новый id, а
+    <code>Get order</code> использует его, как в приложении.
+</p>
+
+<h2 id="values">Переменные и секреты</h2>
+<p>
+    Значения берутся из файлов с тем же приоритетом, что
+    <a href="{{docs}}apps/environments.html#precedence">в приложении</a>. Извне добавляйте их через
+    <code>--var name=value</code>, что важнее файлов, или через
+    <code>MANDOR_VAR_&lt;NAME&gt;</code>: <code>api-key</code> — это
+    <code>MANDOR_VAR_API_KEY</code>.
+</p>
+<p>
+    Секрета в файлах нет, поэтому запуск получает его только так. Ни один отчет его не печатает, ни
+    один скрипт не читает, и он никогда не уходит туда, куда скрипт перенаправил запрос. В CI лучше
+    использовать переменные процесса, чем <code>--var</code>, который остается в истории оболочки.
+</p>
+
+<h2 id="contract">Проверка контракта с --strict</h2>
+<p>
+    По умолчанию запуск проваливает только проваленный тест. Ответы, отличающиеся от
+    <a href="{{docs}}request/schema-examples.html">примера для своего статуса</a>, попадают в отчет;
+    с <code>--strict</code> они проваливают запуск:
+</p>
+<pre class="output"><code>$ mandor run Shop/Orders --env Local --strict
+Shop  environment Local · 2 requests
+
+✓ POST    Orders › Create order  201 Created  147 ms, server 13 ms
+    ✓ creates the order
+✗ GET     Orders › Get order  200 OK  35 ms, server 2 ms
+    The answer differs from what the request documents
+    contract /total: must be string (got 12.5)
+
+  Requests  1 passed  1 failed  2 total
+     Tests  1 passed  0 failed  1 total</code></pre>
+<p><code>--strict</code> проваливает запуск также из-за:</p>
+<ul>
+    <li>4xx или 5xx, который не проверил ни один тест,</li>
+    <li>ответа GraphQL с <code>errors</code>,</li>
+    <li>статуса без примера, когда запрос документирует другие со schema,</li>
+    <li>2xx, принявшего body, который отвергает его schema.</li>
+</ul>
+<p>Если в примере нет schema, судить не о чем.</p>
+
+<h2 id="reports">Отчеты</h2>
+<pre><code class="language-bash">mandor run Shop/Orders --env Local --out reports   # JSON and JUnit
+mandor run Shop/Orders --env Local --json          # JSON on stdout</code></pre>
+<p>
+    <code>--out</code> записывает <code>mandor-results.json</code> и <code>mandor-junit.xml</code>.
+    Каждый шаг содержит статус, время, тесты, результат сравнения с примером и причину сбоя. Запрос,
+    который не проверил ни один тест, проходит и считается <em>непроверенным</em>.
+</p>
+
+<h2 id="exit-codes">Коды выхода</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Код</th>
+                <th>Когда</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>0</td>
+                <td>Всё ответило и прошло.</td>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>Запрос или тест провалился либо файл не удалось прочитать.</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>Неверная команда или нечего запускать по этому path.</td>
+            </tr>
+            <tr>
+                <td>130</td>
+                <td>Отменено.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">Следующий шаг</h2>
+<p><a href="{{docs}}cli/ci.html">Запускайте при каждом изменении</a>.</p>

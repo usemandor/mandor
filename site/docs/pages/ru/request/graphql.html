@@ -1,0 +1,76 @@
+<!--
+title: GraphQL-запросы · Документация Mandor
+description: Пишите query и переменные с автодополнением по schema, читайте документацию schema рядом и отправляйте.
+-->
+<h1>GraphQL</h1>
+<p class="lead">
+    У GraphQL-запроса есть редактор для query и редактор для его переменных, а рядом документация
+    schema. Он уходит как <code>POST</code> с теми же headers, auth, скриптами и историей, что и
+    любой запрос.
+</p>
+
+<h2 id="write">Составление и отправка</h2>
+<ol>
+    <li>
+        Создайте <strong>GraphQL-запрос</strong> через
+        <strong>Добавить</strong> (<strong>+</strong>) на коллекции или папке.
+    </li>
+    <li>Напишите URL сервера, затем query.</li>
+    <li>Откройте <strong>Переменные</strong> под редактором и напишите JSON-объект.</li>
+    <li>Отправьте.</li>
+</ol>
+<pre><code class="language-graphql">query Order($id: ID!) {
+    order(id: $id) {
+        total
+        status
+    }
+}</code></pre>
+<pre><code class="language-json">{ "id": "{{orderId}}" }</code></pre>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-graphql-ru-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-graphql-ru-light.png"
+            width="1440"
+            height="800"
+            loading="lazy"
+            alt="GraphQL-запрос с query и переменными, ответ и документация schema рядом с редактором."
+        />
+    </picture>
+    <figcaption>Query, переменные, ответ и документация schema.</figcaption>
+</figure>
+<p>
+    Если операций несколько, выполняется та, что под курсором, иначе первая именованная; метка
+    <strong>Выполняется</strong> говорит, какая. <strong>Форматировать</strong> форматирует query.
+    Query с ошибками всё равно отправляется, чтобы сервер мог ответить.
+</p>
+
+<h2 id="schema">Откуда берется schema</h2>
+<p>
+    Автодополнению, проверкам и документации нужны типы. На вкладке <strong>Schema</strong> выберите
+    <strong>Introspection сервера</strong>, затем <strong>Получить schema</strong> (а позже
+    <strong>Обновить schema</strong>) или <strong>Импортировать файл</strong> с SDL либо результатом
+    introspection. Импортированная schema хранится в воркспейсе и перемещается вместе с ним; многие
+    серверы отключают introspection.
+</p>
+<p>
+    <strong>Документация</strong> среди кнопок рядом с редактором ищет типы и поля и позволяет
+    переходить по ним от корневых типов.
+</p>
+
+<h2 id="errors">200 с ошибкой</h2>
+<p>
+    GraphQL отвечает <code>200 OK</code> с <code>errors</code> внутри. Ответ показывает их вместе с
+    количеством, а в командной строке <code>--strict</code> считает такой запрос проваленным.
+    Subscription работают через сокет: открывайте их в
+    <a href="{{docs}}realtime/connections.html">Mandor Realtime</a>.
+</p>
+
+<h2 id="next">Следующий шаг</h2>
+<p>
+    <a href="{{docs}}request/network.html">Сертификаты, proxy и cookie</a>, когда серверу нужно
+    больше, чем URL.
+</p>

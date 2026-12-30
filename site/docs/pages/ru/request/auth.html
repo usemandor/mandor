@@ -1,0 +1,119 @@
+<!--
+title: Auth · Документация Mandor
+description: Задайте auth один раз на воркспейсе, коллекции или папке, и пусть каждый запрос наследует ее: Basic, Bearer, API-ключ, OAuth2, Digest и AWS.
+-->
+<h1>Auth</h1>
+<p class="lead">
+    Задайте ее один раз наверху, и всё ниже будет ее использовать. Запрос только говорит
+    <strong>Наследовать</strong>, поэтому смена token — это одна правка.
+</p>
+
+<h2 id="inherit">Какая auth действует</h2>
+<p>
+    Mandor начинает с запроса и поднимается выше (его папки, самая глубокая первой, затем коллекция,
+    затем воркспейс), пока какой-нибудь уровень не укажет что-то кроме <strong>Наследовать</strong>.
+    <strong>Без auth</strong> останавливает поиск и ничего не отправляет. Вкладка запроса
+    показывает, откуда взята его auth.
+</p>
+<p>
+    Задайте ее в пункте <strong>Auth</strong> действий в строке коллекции или папки, в пункте
+    <strong>Аутентификация</strong> у воркспейса или на вкладке <strong>Auth</strong> запроса.
+    Подключение Realtime поднимается прямо к воркспейсу.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-auth-ru-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-auth-ru-light.png"
+            width="1104"
+            height="330"
+            loading="lazy"
+            alt="Запрос с наследованием: на вкладке Auth сказано, что он использует Bearer auth коллекции Orders."
+        />
+    </picture>
+    <figcaption>Запрос наследует; вкладка говорит, откуда.</figcaption>
+</figure>
+
+<h2 id="types">Типы</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Тип</th>
+                <th>Что отправляется</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Basic</strong></td>
+                <td><code>Authorization</code> с user и password в Base64</td>
+            </tr>
+            <tr>
+                <td><strong>Bearer</strong></td>
+                <td><code>Authorization: Bearer …</code>; префикс можно изменить</td>
+            </tr>
+            <tr>
+                <td><strong>API-ключ</strong></td>
+                <td>Header, query-параметр или cookie (в Realtime также субпротокол)</td>
+            </tr>
+            <tr>
+                <td><strong>OAuth2 client credentials</strong></td>
+                <td>Token, полученный по client secret, как Bearer</td>
+            </tr>
+            <tr>
+                <td><strong>OAuth2 code с PKCE</strong></td>
+                <td>Token, который вы получаете, входя через браузер</td>
+            </tr>
+            <tr>
+                <td><strong>Digest</strong> (Request)</td>
+                <td>Отвечает на challenge сервера и отправляет запрос снова</td>
+            </tr>
+            <tr>
+                <td><strong>AWS Signature</strong> (Request)</td>
+                <td>Запрос, подписанный для AWS; region и service берутся из host</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="oauth">Token для OAuth2</h2>
+<p>
+    Если отправке нужен token, она получает его сама; <strong>Получить token</strong> получает его
+    без отправки, а <strong>Забыть token</strong> удаляет. Token остаются на вашем компьютере,
+    зашифрованные связкой ключей системы (если ее нет, только в памяти), и не синхронизируются. Для
+    authorization code flow нужен человек за браузером, поэтому командная строка выполнить его не
+    может: используйте client credentials или token в переменной.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-auth-ru-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-auth-ru-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Вкладка Auth с заполненными OAuth2 client credentials и действующим token, рядом ответ 200."
+        />
+    </picture>
+    <figcaption>Token, полученный по client credentials.</figcaption>
+</figure>
+
+<h2 id="secrets">Не держите секреты в файле</h2>
+<p>
+    То, что вы вводите в эти поля, сохраняется вместе с запросом и синхронизируется с ним. Положите
+    password или token в <a href="{{docs}}apps/environments.html#secrets">секретную переменную</a>,
+    а в поле напишите <code>{{token}}</code>.
+</p>
+<p>
+    Получили <code>401</code>? Скрытые строки вкладки <strong>Headers</strong> показывают, что
+    именно добавляет auth, а переменная без значения отправляется как написано.
+</p>
+
+<h2 id="next">Следующий шаг</h2>
+<p><a href="{{docs}}request/schema-examples.html">Опишите, что возвращает каждый статус</a>.</p>

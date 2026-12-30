@@ -1,0 +1,117 @@
+<!--
+title: Коллекции и папки · Документация Mandor
+description: Группируйте запросы и сообщения в коллекции и папки, задавайте переменные, auth, headers и скрипты один раз и выстраивайте дерево.
+-->
+<h1>Коллекции и папки</h1>
+<p class="lead">
+    Коллекция — это один API; папки делят его на части. То, что задано на коллекции или папке,
+    действует на всё внутри, поэтому это пишут один раз.
+</p>
+
+<h2 id="create">Создание</h2>
+<ol>
+    <li><strong>Новая коллекция</strong> в разделе <strong>Коллекции</strong> боковой панели.</li>
+    <li><strong>Добавить</strong> (<strong>+</strong>) в ее строке: папка или элемент.</li>
+</ol>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Request</th>
+                <th>Realtime</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>HTTP-запрос, GraphQL-запрос</td>
+                <td>WebSocket-сообщение, Socket.IO-сообщение, GraphQL-операция</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-tree-ru-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-tree-ru-light.png"
+            width="560"
+            height="517"
+            loading="lazy"
+            alt="Боковая панель с коллекцией, папкой и ее запросами."
+        />
+    </picture>
+    <figcaption>Коллекция с папкой.</figcaption>
+</figure>
+
+<h2 id="carry">Что несет папка</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>В ее меню</th>
+                <th>Что получает всё внутри</th>
+                <th>Приложения</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="{{docs}}apps/environments.html#precedence">Переменные</a></td>
+                <td>Значения для <code>{{name}}</code></td>
+                <td>Оба</td>
+            </tr>
+            <tr>
+                <td><a href="{{docs}}request/auth.html">Auth</a></td>
+                <td>Auth, который они наследуют</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td>Headers</td>
+                <td>Headers, добавляемые в каждый запрос</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td><a href="{{docs}}apps/scripts.html">Скрипты</a></td>
+                <td>Код вокруг каждого запроса</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td>Документы</td>
+                <td>Описание папки в Markdown</td>
+                <td>Оба</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    Порядок и наследование объяснены в разделе
+    <a href="{{docs}}start/concepts.html#inheritance">Как устроен Mandor</a>. В Realtime auth,
+    headers и скрипты принадлежат <a href="{{docs}}realtime/connections.html">подключению</a>.
+</p>
+
+<h2 id="arrange">Порядок в дереве</h2>
+<ul>
+    <li>
+        Перетаскивайте элементы, чтобы изменить порядок или переместить их в папку; несколько
+        выделяют щелчком с <kbd>Shift</kbd> или <kbd>Ctrl</kbd>.
+    </li>
+    <li>
+        Щелчок открывает запрос во вкладке предпросмотра (курсивом), которую заменит следующий;
+        двойной щелчок оставляет ее открытой. Realtime открывает сообщение в подключении, которое
+        может его отправить.
+    </li>
+    <li>
+        Документы и <a href="{{docs}}apps/components.html">модели</a> лежат в собственных папках и
+        упорядочиваются так же.
+    </li>
+</ul>
+<p>
+    Удаление коллекции или папки удаляет всё содержимое; Mandor сначала спрашивает и предлагает
+    <strong>Отменить</strong>. Переименование никогда не перемещает файл, поэтому ссылки и история
+    сохраняются.
+</p>
+
+<h2 id="next">Следующий шаг</h2>
+<p><a href="{{docs}}apps/environments.html">Окружения, переменные и секреты</a>.</p>
