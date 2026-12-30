@@ -199,6 +199,6 @@ describe('sending from the panel of a request', () => {
         expect(line).toBeVisible();
         // Half each until the line is dragged, the same as in Realtime.
         expect(line).toHaveAttribute('aria-valuenow', '50');
-        expect(screen.getByText('Send the request to see its response here.')).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Send the request' })).toBeVisible();
     });
 });

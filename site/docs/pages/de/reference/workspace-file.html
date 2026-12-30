@@ -1,0 +1,261 @@
+<!--
+title: Format der Workspace-Datei · Mandor Doku
+description: Was eine Mandor-Workspace-Datei enthält, ihr veröffentlichtes JSON Schema, die Validierung, die Formatversionen und was ein Leser mit einer Datei tut.
+-->
+<h1>Format der Workspace-Datei</h1>
+<p class="lead">
+    Ein Workspace reist als eine Datei <code>.mandor.yaml</code>, in einem offenen Format mit
+    veröffentlichtem JSON Schema.
+</p>
+
+<h2 id="what">Was eine Datei enthält</h2>
+
+<p>
+    Einen Workspace einer App: seine Umgebungen und globalen Variablen, Sammlungen mit ihren Ordnern
+    und Einträgen, Dokumente, Modelle, gemeinsame Responses (Request), gespeicherte GraphQL-Schemas
+    und Verbindungen (Realtime). Eine geheime Variable steht mit Namen und Markierung darin, nie mit
+    ihrem Wert.
+</p>
+
+<p>
+    Beide Apps
+    <a href="{{docs}}apps/import-export.html">exportieren sie und importieren sie wieder</a>. Auf
+    der Befehlszeile:
+</p>
+
+<pre><code class="language-bash">mandor export Shop --format mandor --out shop.mandor.yaml</code></pre>
+
+<h2 id="shape">So sieht sie aus</h2>
+
+<p>
+    Die ersten Schlüssel sagen, was die Datei ist, ihr Format und die App: <code>sync</code> für
+    Request, <code>async</code> für Realtime.
+</p>
+
+<pre><code class="language-yaml">mandor: workspace
+formatVersion: 1
+app: sync
+workspace:
+  name: Shop
+environments:
+  - id: local
+    name: Local
+    variables:
+      - name: baseUrl
+        value: http://127.0.0.1:4010
+        enabled: true
+        secret: false
+      - name: token
+        value: ""
+        enabled: true
+        secret: true
+collections:
+  - name: Orders
+    folders:
+      - name: Customers
+        items:
+          - kind: request
+            name: List customers
+            body:
+              method: GET
+              url: "{{baseUrl}}/customers"</code></pre>
+
+<p>Eine vollständige Datei jeder App, mit jeder Art von Eintrag, den sie enthalten kann:</p>
+
+<ul>
+    <li>
+        <a href="{{contract}}workspace/{{revision}}/examples/request.mandor.yaml"
+            >Ein Request-Workspace</a
+        >
+    </li>
+    <li>
+        <a href="{{contract}}workspace/{{revision}}/examples/realtime.mandor.yaml"
+            >Ein Realtime-Workspace</a
+        >
+    </li>
+</ul>
+
+<h2 id="schema">Das Schema und seine Dateien</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Datei</th>
+            <th>Was sie ist</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/workspace.schema.json"
+                    ><code>workspace.schema.json</code></a
+                >
+            </td>
+            <td>JSON Schema, Draft 7, mit einem Zweig für jede App.</td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/conformance/cases.json"
+                    ><code>conformance/cases.json</code></a
+                >
+            </td>
+            <td>
+                Welche Testdateien ein Leser annehmen und welche er ablehnen muss, und wo das erste
+                Problem liegt.
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/CHANGELOG.md"
+                    ><code>CHANGELOG.md</code></a
+                >
+            </td>
+            <td>Was diese Revision geändert hat.</td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/SHA256SUMS"><code>SHA256SUMS</code></a>
+            </td>
+            <td>
+                Die Prüfsumme jeder anderen Datei: <code>sha256sum -c SHA256SUMS</code> im Ordner
+                prüft eine Kopie.
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/LICENSE"><code>LICENSE</code></a>
+            </td>
+            <td>Apache-2.0.</td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}index.json"><code>schemas/index.json</code></a>
+            </td>
+            <td>Jede veröffentlichte Revision und die neueste.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="validate">Eine Datei validieren</h2>
+
+<p>
+    <a href="{{docs}}cli/introduction.html">mandor validate</a> prüft eine Datei so, wie die Apps
+    sie beim Import lesen. Es nimmt auch den Ordner eines Workspace.
+</p>
+
+<pre><code class="language-bash">mandor validate shop.mandor.yaml</code></pre>
+
+<pre class="output"><code>shop.mandor.yaml is valid.</code></pre>
+
+<p>Jedes Problem kommt mit Zeile, Spalte und dem Pfad der Schlüssel:</p>
+
+<pre
+    class="output"
+><code>broken.mandor.yaml:33:15  error  collections.0.items.0.kind  Invalid discriminator value. Expected 'request' | 'graphql'
+broken.mandor.yaml:23:19  error  collections.0.folders.0.items.0.kind  Invalid discriminator value. Expected 'request' | 'graphql'
+broken.mandor.yaml has 2 errors.</code></pre>
+
+<p>
+    Um die Datei schon beim Tippen zu prüfen, verweisen Sie den Editor auf das Schema. Mit der
+    YAML-Erweiterung von VS Code genügt ein Kommentar in der ersten Zeile;
+    <code>mandor schema --out workspace.schema.json</code> liefert eine lokale Kopie.
+</p>
+
+<pre><code class="language-yaml"># yaml-language-server: $schema={{contract}}workspace/{{revision}}/workspace.schema.json</code></pre>
+
+<aside class="note">
+    <strong>Hinweis</strong>
+    <p>
+        Ein Schema kann nicht alles ausdrücken. Dass der Name eines Dokuments ein Dateiname ist,
+        dass die URL einer Verbindung sich als URL mit einem Schema liest, das ihr Transport
+        anwählt, und dass die längste Wartezeit einer Wiederholung nicht kürzer als die erste ist,
+        prüfen mandor validate und die Apps, nicht ein Editor. Die Muster sind reguläre Ausdrücke
+        nach ECMA-262 mit dem Flag <code>u</code>: Eine ID nimmt Buchstaben jeder Schrift nach ihrer
+        Unicode-Klasse an (<code>\p{Ll}</code> und dergleichen), ein Validator mit einem anderen
+        Dialekt, etwa das <code>re</code> von Python, muss sie also übersetzen.
+    </p>
+</aside>
+
+<h2 id="numbers">Versionen</h2>
+
+<p>
+    <code>formatVersion</code>, in die Datei geschrieben, ändert sich nur, wenn ein älterer Leser
+    etwas verlieren würde. Die Revision des Vertrags, etwa <code>1.3.0</code>, versioniert das
+    Schema: Eine Minor-Version ergänzt optionale Schlüssel oder eine Art von Eintrag, ein Patch
+    korrigiert einen Text. Die Versionen der Apps laufen unabhängig davon.
+</p>
+
+<h2 id="revisions">Veröffentlichte Revisionen</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Revision</th>
+            <th>Was sie ergänzt</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>1.0.0</code></td>
+            <td>Die erste.</td>
+        </tr>
+        <tr>
+            <td><code>1.1.0</code></td>
+            <td>Den optionalen Schlüssel <code>encodeUrl</code>.</td>
+        </tr>
+        <tr>
+            <td><code>1.1.1</code></td>
+            <td>
+                Lehnt eine in ihrer Liste wiederholte ID ab, ohne Groß- und Kleinschreibung zu
+                unterscheiden.
+            </td>
+        </tr>
+        <tr>
+            <td><code>1.2.0</code></td>
+            <td>
+                Die Eintragsart <code>socketio</code>, eine Socket.IO-Nachricht; ein Leser von 1.1.x
+                lehnt sie ab.
+            </td>
+        </tr>
+        <tr>
+            <td><code>1.3.0</code></td>
+            <td>
+                Optionale Schlüssel, die mehr über den Vertrag eines Requests und seiner Beispiele
+                sagen; ein Leser von 1.2.0 beachtet sie nicht. Die neueste.
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="rules">Was ein Leser mit einer Datei tut</h2>
+
+<ul>
+    <li>
+        <strong>Ein Schlüssel, den das Format nicht kennt,</strong> wird ausgelassen, und der Rest
+        wird gelesen. <code>mandor validate</code> meldet ihn als Warnung, mit
+        <code>--strict</code> als Fehler.
+    </li>
+    <li>
+        <strong>Ein Wert eines anderen Typs</strong> oder eine Eintragsart, die es nicht gibt, führt
+        zur Ablehnung der ganzen Datei, bevor etwas geschrieben wird, mit Zeile und Spalte.
+    </li>
+    <li>
+        <strong>Ein neueres Format</strong>, als die App liest, wird abgelehnt, und die Meldung
+        sagt, welches es ist. Aktualisieren Sie die App, um es zu lesen.
+    </li>
+</ul>
+
+<h2 id="license">Lizenz</h2>
+
+<p>
+    Schema, Beispiele und Konformitätsdateien stehen unter der
+    <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>: Jedes Werkzeug
+    darf sie kopieren und mitliefern. Die Apps stehen unter AGPL-3.0-only.
+</p>
+
+<h2 id="next">Nächster Schritt</h2>
+
+<p>
+    Wo Mandor Ihre Arbeit auf Ihrem Computer ablegt, sehen Sie unter
+    <a href="{{docs}}apps/origins.html#files">Die Dateien</a>.
+</p>

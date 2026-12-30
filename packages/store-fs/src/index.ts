@@ -18,6 +18,7 @@ export {
 } from './collection/create-collection-folder.js';
 export { collectionDefinitionFile } from './collection/collection-path.js';
 export { orderFile } from './collection/collection-level.js';
+export { collectionEntries } from './collection/collection-entries.js';
 export {
     collectionFilePlace,
     type CollectionFilePlace,
@@ -93,7 +94,9 @@ export { type Hashed, readHashed } from './disk/read-hashed.js';
 export { unchangedText } from './disk/unchanged-text.js';
 export { inTurnAcrossProcesses } from './disk/across-processes.js';
 export { everyTurnOver, inTurn, turnOver, turnsAsked } from './disk/in-turn.js';
+export { batchRuns, claimBatch, heldByBatches } from './repo/batch-claim.js';
 export { inRepoTurn } from './repo/in-repo-turn.js';
+export { type OwedWrite, readOwedWrites, saveOwedWrites } from './repo/owed-writes.js';
 export { isMissing } from './disk/is-missing.js';
 export type { DiskChange } from './disk/disk-change.js';
 export { entriesOrNone } from './disk/directory-entries.js';
@@ -129,7 +132,57 @@ export { createDocFolder } from './doc/create-doc-folder.js';
 export { renameDocFolder } from './doc/rename-doc-folder.js';
 export { deleteDocFolder } from './doc/delete-doc-folder.js';
 export { moveDocNode, type DocMove } from './doc/move-doc-node.js';
-export { FolderIntoItselfError } from './doc/folder-into-itself-error.js';
+export { FolderIntoItselfError } from './tree/folder-into-itself-error.js';
+export { createModel, createModels } from './named-model/create-model.js';
+export { type Component, type ComponentKind, componentFileName } from './named-model/component.js';
+export { deleteComponent } from './named-model/delete-component.js';
+export {
+    createModelFolder,
+    deleteModelFolder,
+    moveModelNode,
+    orderModelLevel,
+    readModelTree,
+    renameModelFolder,
+} from './named-model/model-arrangement.js';
+export { type ModelUse, modelUses } from './named-model/model-uses.js';
+export type { ModelLeaf, ModelNode } from './named-model/models-space.js';
+export { ModelRenameError } from './named-model/model-rename-error.js';
+export { ModelMissingError } from './named-model/model-missing-error.js';
+export { componentRenamePlaces } from './named-model/rename-places.js';
+export type { ModelRenamed } from './named-model/component-calls.js';
+export { renameComponent } from './named-model/rename-component.js';
+export { selfRenaming } from './named-model/renamed-text.js';
+export {
+    type Model,
+    readModel,
+    readModelAt,
+    readModelSchemas,
+    unreadableModels,
+} from './named-model/read-model.js';
+export { type WrittenSchema, writtenRefs } from './named-model/calling-files.js';
+export { type ModelChanges, modelTextWith, writeModel } from './named-model/write-model.js';
+export {
+    componentFile,
+    componentRepoPath,
+    folderOfComponent,
+    modelLevelFile,
+    modelPlaces,
+} from './named-model/model-path.js';
+export { addResponseToRequests, type ResponseAdded } from './named-response/add-to-requests.js';
+export { createResponses, type NewResponse } from './named-response/create-response.js';
+export {
+    readResponse,
+    readResponseContents,
+    type SharedResponse,
+    withResponsesOnDisk,
+} from './named-response/read-response.js';
+export {
+    type ResponseChanges,
+    responseTextWith,
+    writeResponse,
+} from './named-response/write-response.js';
+export { removeResponseFromRequests } from './named-response/remove-from-requests.js';
+export { responseUses } from './named-response/response-uses.js';
 export { readDocLevel } from './doc/doc-level.js';
 export { docTextWith } from './doc/doc-text-with.js';
 export { listDocs } from './doc/list-docs.js';

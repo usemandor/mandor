@@ -1,0 +1,98 @@
+<!--
+title: ターミナルから実行してテストする · Mandorドキュメント
+description: コレクションをスクリプトとテスト付きで実行し、シークレットを渡し、レスポンスをコントラクトと比較して、JSONとJUnitのレポートを出力します。
+-->
+<h1>実行してテストする</h1>
+<p class="lead">
+    <code>mandor run</code
+    >は、指定したパス配下のリクエストを画面に表示される順に送り、スクリプトとテストを実行して、すべて合格したかを終了コードで知らせます。
+</p>
+
+<h2 id="run">実行する</h2>
+<pre><code class="language-bash">mandor run "Shop/Orders" --env Local
+mandor run Shop/Orders --env Staging --var orderId=o-1042 --tags smoke --bail</code></pre>
+<p>
+    スクリプトで値を引き継げます。アプリと同じように、<code>Create order</code
+    >が新しいidを保存し、<code>Get order</code>がそれを使います。
+</p>
+
+<h2 id="values">変数とシークレット</h2>
+<p>
+    値はファイルから読み込みます。優先順位は<a href="{{docs}}apps/environments.html#precedence"
+        >アプリ</a
+    >と同じです。外部から渡すには、ファイルより優先される<code>--var name=value</code
+    >か、<code>MANDOR_VAR_&lt;NAME&gt;</code>を使います。<code>api-key</code>は<code>MANDOR_VAR_API_KEY</code>です。
+</p>
+<p>
+    シークレットはファイルに含まれないため、実行時にはこの方法でのみ渡せます。レポートには出力されず、スクリプトは読めず、スクリプトが宛先を変えたリクエストには送りません。CIでは、シェルの履歴に残る<code>--var</code>より、プロセスの環境変数を使うことをお勧めします。
+</p>
+
+<h2 id="contract">--strictでコントラクトを確認する</h2>
+<p>
+    既定では、実行が失敗するのはテストが失敗した場合だけです。<a
+        href="{{docs}}request/schema-examples.html"
+        >ステータスに対応するサンプル</a
+    >と異なるレスポンスは報告されます。<code>--strict</code>を付けると、それも失敗になります。
+</p>
+<pre class="output"><code>$ mandor run Shop/Orders --env Local --strict
+Shop  environment Local · 2 requests
+
+✓ POST    Orders › Create order  201 Created  147 ms, server 13 ms
+    ✓ creates the order
+✗ GET     Orders › Get order  200 OK  35 ms, server 2 ms
+    The answer differs from what the request documents
+    contract /total: must be string (got 12.5)
+
+  Requests  1 passed  1 failed  2 total
+     Tests  1 passed  0 failed  1 total</code></pre>
+<p><code>--strict</code>では、次の場合も失敗します。</p>
+<ul>
+    <li>どのテストも確認していない4xxや5xx。</li>
+    <li><code>errors</code>を含むGraphQLのレスポンス。</li>
+    <li>ほかのステータスにはSchema付きのサンプルがあるのに、サンプルのないステータス。</li>
+    <li>自身のSchemaが拒否するBodyを受け付けた2xx。</li>
+</ul>
+<p>
+    1つのステータスに複数のサンプルがある場合、レスポンスがそのどれかを満たせば一致とみなします。サンプルにSchemaがなければ、判定する対象はありません。オブジェクトやリストのSchemaに対してXMLなどJSONではないテキストが届いた場合も同じで、未確認と報告され、失敗にはなりません。
+</p>
+
+<h2 id="reports">レポート</h2>
+<pre><code class="language-bash">mandor run Shop/Orders --env Local --out reports   # JSON and JUnit
+mandor run Shop/Orders --env Local --json          # JSON on stdout</code></pre>
+<p>
+    <code>--out</code
+    >は<code>mandor-results.json</code>と<code>mandor-junit.xml</code>を書き出します。各ステップには、ステータス、時間、テスト、サンプルとの比較結果、失敗の理由が含まれます。どのテストも確認していないリクエストは合格し、<em>未検証</em>として数えます。
+</p>
+
+<h2 id="exit-codes">終了コード</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>コード</th>
+                <th>条件</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>0</td>
+                <td>すべてが応答し、合格した。</td>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>リクエストかテストが失敗した、またはファイルを読めなかった。</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>コマンドが誤っている、またはそのパスに実行するものがない。</td>
+            </tr>
+            <tr>
+                <td>130</td>
+                <td>キャンセルされた。</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">次のステップ</h2>
+<p><a href="{{docs}}cli/ci.html">変更のたびに実行する</a>。</p>

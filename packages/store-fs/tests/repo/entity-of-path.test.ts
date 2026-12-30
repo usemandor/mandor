@@ -81,6 +81,34 @@ describe('entityOfPath', () => {
     });
 });
 
+describe('a file of the models, at any depth', () => {
+    const model = { area: 'model', workspaceId: 'w1', name: 'Pedido' };
+
+    it('is the model it is, told by its name', () => {
+        expect(entityOfPath('workspaces/w1/models/Pedido.model.yaml')).toEqual(model);
+        expect(entityOfPath('workspaces/w1/models/ventas/api/Pedido.model.yaml')).toEqual(model);
+    });
+
+    it('is of the models when it is the file of a level', () => {
+        expect(entityOfPath('workspaces/w1/models/models.yaml')).toEqual({
+            ...model,
+            name: 'models.yaml',
+        });
+        expect(entityOfPath('workspaces/w1/models/ventas/folder.yaml')).toEqual({
+            ...model,
+            name: 'folder.yaml',
+        });
+    });
+
+    it('is nothing when its place is not one of the models', () => {
+        expect(entityOfPath('workspaces/w1/models')).toBeNull();
+        expect(entityOfPath('workspaces/w1/models/folder.yaml')).toBeNull();
+        expect(entityOfPath('workspaces/w1/models/ventas/models.yaml')).toBeNull();
+        expect(entityOfPath('workspaces/w1/models/Pedido.yaml')).toBeNull();
+        expect(entityOfPath('workspaces/w1/models/Con Espacios/Pedido.model.yaml')).toBeNull();
+    });
+});
+
 describe('a file of the docs, at any depth', () => {
     it('is the doc it is, told by its name, and a level file of a folder is of the docs too', () => {
         const doc = { area: 'doc', workspaceId: 'w1', name: 'a.md' };

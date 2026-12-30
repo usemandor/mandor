@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 import { expect, test, type ElectronApplication, type Locator, type Page } from '@playwright/test';
 
+import { holdingClipboard } from './support/clipboard-turn.js';
 import { startLocalHttpServer, type LocalHttpServer } from './support/local-http-server.js';
 import { createEnvironment, createRequest, launchSync, responseOf } from './support/send-flow.js';
 import { writeNewRow } from './support/variable-row.js';
@@ -75,7 +76,7 @@ async function copyCode(): Promise<void> {
         .click();
 }
 
-test('pasting a curl fills the request, with the credential as it was written', async () => {
+test('pasting a curl fills the request, with the credential as it was written @sistema', async () => {
     await paste(
         `curl '${server.origin}/echo?x=1' -X POST -H 'Content-Type: application/json' ` +
             '-H \'Authorization: Bearer abc.def.ghi\' --data-raw \'{"name":"ana"}\'',
@@ -109,8 +110,8 @@ test('pasting a curl fills the request, with the credential as it was written', 
     await expect(page.locator('[data-part="toast"]')).toHaveCount(0);
 });
 
-test('the filled request goes out as the command said', async () => {
-    await page.getByRole('button', { name: 'Send' }).click();
+test('the filled request goes out as the command said @sistema', async () => {
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
     await expect(responseOf(page).locator('[data-part="response-status"]')).toHaveText('200');
 
     expect(server.echoes).toHaveLength(1);
@@ -118,18 +119,18 @@ test('the filled request goes out as the command said', async () => {
     expect(server.echoes[0]?.headers.authorization).toBe('Bearer abc.def.ghi');
 });
 
-test('a shell variable in the command enters as a variable of the environment', async () => {
+test('a shell variable in the command enters as a variable of the environment @sistema', async () => {
     await paste('curl "{{baseUrl}}/echo" -H "X-Trace: $token"');
     await expect(page.getByRole('textbox', { name: 'URL' })).toHaveText('{{baseUrl}}/echo');
 
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
     await expect(responseOf(page).locator('[data-part="response-status"]')).toHaveText('200');
 
     expect(server.echoes).toHaveLength(2);
     expect(server.echoes[1]?.headers['x-trace']).toBe(TRACE);
 });
 
-test('the code of the request shows a credential typed by hand as it was written', async () => {
+test('the code of the request shows a credential typed by hand as it was written @sistema', async () => {
     // The response has a Headers tab of its own once something was sent: the request's is first.
     await openSection(page, 'Headers');
     await writeNewRow(
@@ -140,28 +141,32 @@ test('the code of the request shows a credential typed by hand as it was written
 
     await page.getByRole('button', { name: 'Code' }).click();
     await expect(page.getByRole('dialog', { name: 'Request as code' })).toContainText('X-Trace');
-    await copyCode();
 
-    await expect.poll(clipboardText).toContain('X-Trace');
-    expect(await clipboardText()).toContain(CREDENTIAL);
+    await holdingClipboard(async () => {
+        await copyCode();
+        await expect.poll(clipboardText).toContain('X-Trace');
+        expect(await clipboardText()).toContain(CREDENTIAL);
+    });
 });
 
-test('the same request comes out in another language', async () => {
+test('the same request comes out in another language @sistema', async () => {
     const dialog = page.getByRole('dialog', { name: 'Request as code' });
 
     await dialog.getByRole('combobox', { name: 'Language' }).click();
     await page.getByRole('option', { name: 'Python requests' }).click();
     await expect(dialog).toContainText('requests.');
-    await copyCode();
 
-    await expect.poll(clipboardText).toContain('requests.');
-    expect(await clipboardText()).toContain(CREDENTIAL);
+    await holdingClipboard(async () => {
+        await copyCode();
+        await expect.poll(clipboardText).toContain('requests.');
+        expect(await clipboardText()).toContain(CREDENTIAL);
+    });
 
     await dialog.getByRole('button', { exact: true, name: 'Close' }).click();
     await expect(dialog).toHaveCount(0);
 });
 
-test('a curl with no address enters the url as text, and a step back gives the request back', async () => {
+test('a curl with no address enters the url as text, and a step back gives the request back @sistema', async () => {
     const url = page.getByRole('textbox', { name: 'URL' });
 
     await url.click();
@@ -175,14 +180,17 @@ test('a curl with no address enters the url as text, and a step back gives the r
 });
 
 test('a curl pasted in the import opens as a request of its own, standing in its url', async () => {
-    await page.getByRole('button', { name: 'Import a document' }).click();
+    await page
+        .locator('[data-part="sidebar-sections"]')
+        .getByRole('button', { name: 'Import a document' })
+        .click();
 
     const field = page.getByRole('textbox', { name: 'Paste a curl command' });
 
     await expect(field).toBeFocused();
     await pasteInto(field, `curl '${server.origin}/imported' \\\n  -H 'Accept: text/plain'`);
 
-    await expect(page.getByRole('dialog', { name: 'Import a document' })).toHaveCount(0);
+    await expect(page.getByRole('dialog', { exact: true, name: 'Import' })).toHaveCount(0);
     await expect(page.getByRole('textbox', { name: 'URL' })).toHaveText(
         `${server.origin}/imported`,
     );

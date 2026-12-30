@@ -1,17 +1,17 @@
 /**
  * The folders of the docs and their order as an agent sets them, with the tools that set them for
- * collections: doc-node, doc-node-id, doc-listing, doc-folder-tools and move-docs.
+ * collections: line-id, line-listing, line-folder-tools and move-lines.
  */
 import { execFileSync } from 'node:child_process';
 import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { initRepo } from '@mandor/git';
 import { docsDir, listDocs } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { type CliFixture, startCliFixture, WORKSPACE } from '../support/cli-fixture.js';
+import { type CliFixture, WORKSPACE } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { lastCommit, type McpSession, startMcpSession } from '../support/mcp-session.js';
 
 type Line = {
@@ -39,10 +39,11 @@ const TOP = `${WORKSPACE}/_docs`;
 let fixture: CliFixture;
 let session: McpSession;
 
+const committed = committedFixtures('request');
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
+    fixture = await committed();
     session = await startMcpSession(fixture.appData);
-    await initRepo(fixture.root);
 });
 
 afterEach(async () => {
@@ -90,7 +91,7 @@ describe('the folders of the docs an agent makes', () => {
         await doc('Intro', { folder: guides });
 
         expect(guides.startsWith(`${TOP}/`)).toBe(true);
-        expect(await tree()).toEqual(['Guides/', 'Guides/Intro', 'Guides/Payments/']);
+        expect(await tree()).toEqual(['Guides/', 'Guides/Payments/', 'Guides/Intro']);
         expect(lastCommit(fixture.root)).toBe('create doc Intro');
         expect(uncommitted()).toBe('');
     });

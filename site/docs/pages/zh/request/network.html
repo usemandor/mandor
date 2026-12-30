@@ -1,0 +1,72 @@
+<!--
+title: 证书、代理与 Cookie · Mandor 文档
+description: 请求如何到达服务器：重定向、TLS 验证、自有证书、代理，以及每个环境的 Cookie 存储。
+-->
+<h1>证书、代理与 Cookie</h1>
+<p class="lead">
+    请求与服务器之间发生的事。这些设置保存在本机，永远不同步；单个请求可以在其<strong>设置</strong>标签页中覆盖重定向、TLS
+    和 Cookie。
+</p>
+
+<h2 id="tls">证书</h2>
+<p>在应用设置的<strong>证书</strong>下：</p>
+<ul>
+    <li>
+        <strong>添加颁发机构</strong>在常规颁发机构之外信任一个 PEM
+        文件：公司的根证书，或自签名的服务器。
+    </li>
+    <li>
+        <strong>添加证书</strong>为某个 host（<code>api.example.com</code>、<code
+            >*.example.com</code
+        >
+        或 <code>host:port</code>）设置客户端证书，可以是 PEM 格式的证书和密钥，或 PKCS#12 包。
+    </li>
+</ul>
+<p>
+    <strong>验证 TLS 证书</strong
+    >默认开启。关闭后，中间人可以读取发送的内容；更好的做法是添加颁发机构。
+</p>
+
+<h2 id="proxy">代理</h2>
+<p>
+    在 <strong>Proxy</strong> 下：跟随操作系统（默认）；读取
+    <code>HTTP_PROXY</code>、<code>HTTPS_PROXY</code>、<code>ALL_PROXY</code> 和
+    <code>NO_PROXY</code>；使用自定义代理（HTTP、HTTPS 或
+    SOCKS5）；或不使用代理。命令行只读取环境变量，不使用这些设置。
+</p>
+
+<h2 id="redirects">重定向</h2>
+<p>
+    默认跟随，最多 5 次。以 301 或 302 回应的 <code>POST</code> 会变成
+    <code>GET</code>，除非选择保留方法。跳转到其他 host 时，凭据类 headers
+    会被去除，响应中说明去除了哪些；Cookie 从不跨 host 传递。如果脚本在 body 或 URL
+    中放入了机密，则完全不跟随到其他 host 的重定向。
+</p>
+
+<h2 id="cookies">Cookie</h2>
+<p>
+    Mandor 像浏览器一样保存服务器设置的 Cookie 并回传。每个环境有自己的 Cookie
+    存储，因此测试会话永远不会到达生产环境。请求标签页旁的
+    <strong>Cookie</strong>
+    用于打开它：可在其中添加、编辑或删除。命令行运行从空的存储开始，结束时丢弃。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-cookies-zh-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-cookies-zh-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Cookie 窗口中的一个域，其会话 Cookie 已在行编辑器中打开。"
+        />
+    </picture>
+    <figcaption>当前环境的 Cookie 存储。</figcaption>
+</figure>
+<p>意外退出了登录？请检查环境：会话保存在登录时所用环境的存储中。</p>
+
+<h2 id="next">下一步</h2>
+<p>连接相关的错误消息见<a href="{{docs}}reference/troubleshooting.html">故障排除</a>。</p>

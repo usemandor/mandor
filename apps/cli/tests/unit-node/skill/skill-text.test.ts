@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { WORKSPACE_CONTRACT_REVISION } from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
 import { CURL_USAGE } from '../../../src/cli/curl-usage.js';
@@ -216,6 +217,18 @@ describe('the skill an agent learns mandor from', () => {
         expect(reports.map(({ app, problems }) => ({ app, problems }))).toEqual([
             { app: 'sync', problems: [] },
             { app: 'async', problems: [] },
+        ]);
+    });
+
+    /** The site publishes one folder for each revision: an old one lacks what the text teaches. */
+    it('links the complete files of the contract this version writes', async () => {
+        const linked = (await reference('workspace-file.md')).matchAll(
+            /schemas\/workspace\/([\d.]+)\/examples\//gu,
+        );
+
+        expect([...linked].map(([, revision]) => revision)).toEqual([
+            WORKSPACE_CONTRACT_REVISION,
+            WORKSPACE_CONTRACT_REVISION,
         ]);
     });
 

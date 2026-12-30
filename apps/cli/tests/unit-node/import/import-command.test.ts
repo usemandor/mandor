@@ -2,14 +2,14 @@ import { execFileSync } from 'node:child_process';
 import { readdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-import { initRepo } from '@mandor/git';
 import { collectionDir, readItem, writeItem } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { EXIT_CODE } from '../../../src/cli/exit-code.js';
 import { runMandor } from '../../../src/cli/run-mandor.js';
 import { IMPORT_USAGE } from '../../../src/cli/usage.js';
-import { type CliFixture, startCliFixture, WORKSPACE } from '../support/cli-fixture.js';
+import { type CliFixture, WORKSPACE } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { SHOP_OPENAPI, SHOP_OPENAPI_NEXT } from '../support/shop-openapi.js';
 import { type TestIo, testIo } from '../support/test-io.js';
 
@@ -37,11 +37,12 @@ function git(...args: string[]): string {
     return execFileSync('git', args, { cwd: fixture.root, encoding: 'utf8' }).trim();
 }
 
+const committed = committedFixtures('request');
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
+    fixture = await committed();
     spec = join(dirname(fixture.root), 'shop.yaml');
 
-    await initRepo(fixture.root);
     await writeFile(spec, SHOP_OPENAPI);
 });
 
@@ -84,6 +85,7 @@ describe('mandor import', () => {
         const kept = await run('import', spec, '--workspace', 'Payments');
 
         expect(kept.out.text()).toContain('no longer in the document: --prune removes it');
+        expect(kept.out.text()).toMatch(/GET List orders +no longer/);
         expect(await listed()).toMatch(/GET +List orders/);
         expect(await listed()).toMatch(/POST +Create order/);
 

@@ -1,120 +1,60 @@
 <!--
 title: Docs and descriptions · Mandor Docs
-description: Write docs in Markdown next to your requests: workspace docs, descriptions for folders and requests, diagrams, links and how they leave on export.
+description: Write Markdown docs next to your requests, with diagrams and links between sections, and take them with you in an export.
 -->
 <h1>Docs and descriptions</h1>
 <p class="lead">
-    Write what your API does next to the requests themselves. A <strong>doc</strong> belongs to the
-    workspace; a <strong>description</strong> belongs to a collection, folder, request or
-    connection.
+    Explain your API where you use it. A doc belongs to the workspace; a description belongs to a
+    collection, folder, request or connection.
 </p>
 
-<h2 id="doc">Write a doc</h2>
-
-<ol class="steps">
-    <li>Click <strong>New doc</strong> in the <strong>Docs</strong> section of the sidebar.</li>
-    <li>Click <strong>Edit</strong> in the rail of buttons and write in Markdown.</li>
+<h2 id="write">Write</h2>
+<ol>
+    <li><strong>New doc</strong> in the <strong>Docs</strong> section; folders group them.</li>
     <li>
-        Click <strong>Read</strong> to see it drawn. <strong>Preview</strong>, or
-        <code>Ctrl</code>+<code>K</code> then <code>V</code>, shows it beside what you write.
+        Write in Markdown and switch to <strong>Read</strong>, or keep the
+        <strong>Preview</strong> beside it (<kbd>Ctrl</kbd>+<kbd>K</kbd>, then <kbd>V</kbd>).
+    </li>
+    <li>
+        For a description, use <strong>Docs</strong> in the menu of a folder, or the
+        <strong>Doc</strong> tab of a request.
     </li>
 </ol>
-
 <figure class="shot">
     <picture>
         <source
-            srcset="{{assets}}shots/apps-doc-en-dark.png"
+            srcset="{{assets}}shots/apps-doc-en-dark.webp"
             media="(prefers-color-scheme: dark)"
         />
         <img
-            src="{{assets}}shots/apps-doc-en-light.png"
+            src="{{assets}}shots/apps-doc-en-light.webp"
             width="1104"
             height="620"
             loading="lazy"
-            alt="A doc called Orders API, with its title, text and a table"
+            alt="A doc being written in Markdown with its preview beside it."
         />
     </picture>
-    <figcaption>A doc opens ready to read.</figcaption>
+    <figcaption>Markdown and its preview.</figcaption>
 </figure>
 
-<h2 id="where">Where descriptions live</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Description of</th>
-            <th>How to open it</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>A collection or folder</td>
-            <td><strong>Row options</strong> on its row, then <strong>Docs</strong>.</td>
-        </tr>
-        <tr>
-            <td>A request</td>
-            <td>Its <strong>Doc</strong> tab.</td>
-        </tr>
-    </tbody>
-</table>
-
-<h2 id="markdown">What you can write</h2>
-
+<h2 id="markdown">What renders</h2>
 <p>
-    GitHub Markdown: headings, lists, tables, code blocks, task lists and Mermaid diagrams. Raw HTML
-    is not drawn.
+    GitHub Markdown: tables, task lists, code blocks with copy, alerts such as
+    <code>&gt; [!WARNING]</code> and <code>mermaid</code> diagrams that you can zoom. Raw HTML is
+    not drawn. <strong>Copy link to this section</strong> on a heading pastes a link that jumps
+    there from another doc.
 </p>
+<pre><code class="language-http">## Errors
 
-<table class="options">
-    <thead>
-        <tr>
-            <th>You write</th>
-            <th>What you get</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><code>> [!NOTE]</code></td>
-            <td>
-                A highlighted box. Also <code>TIP</code>, <code>IMPORTANT</code>,
-                <code>WARNING</code> and <code>CAUTION</code>.
-            </td>
-        </tr>
-        <tr>
-            <td><code>```mermaid</code></td>
-            <td>A diagram you can zoom, or see as code.</td>
-        </tr>
-        <tr>
-            <td>A fenced block</td>
-            <td>Coloured code with <strong>Copy code</strong>.</td>
-        </tr>
-    </tbody>
-</table>
+&gt; [!NOTE]
+&gt; Every error has a `code` and a `message`.</code></pre>
 
-<h2 id="links">Link to other things</h2>
-
+<h2 id="export">Take them with you</h2>
 <p>
-    Point at a heading and choose <strong>Copy link to this section</strong>. Paste it into another
-    doc to jump there. A link to something outside the open workspace or origin is left alone, and
-    Mandor says so.
+    A doc syncs with the workspace. An OpenAPI or AsyncAPI
+    <a href="{{docs}}apps/import-export.html">export</a> can carry the docs you tick as sections of
+    the description, next to the schemas and examples of each request.
 </p>
-
-<aside class="note">
-    <strong>Note</strong>
-    <p>Very large docs, over 256 kB, are shown as plain text. You can raise that in Settings.</p>
-</aside>
-
-<h2 id="export">Docs when you export</h2>
-
-<p>
-    An OpenAPI or AsyncAPI export can carry the docs you tick, as sections of the description. See
-    <a href="{{docs}}apps/export.html">Export</a>.
-</p>
-
-<h2 id="delete">Delete</h2>
-
-<p><strong>Delete</strong> in the menu of a doc takes it out of the workspace.</p>
 
 <h2 id="next">Next step</h2>
-
-<p>Bring an existing API in with <a href="{{docs}}apps/import.html">import</a>.</p>
+<p><a href="{{docs}}apps/import-export.html">Bring your work in, take it out</a>.</p>

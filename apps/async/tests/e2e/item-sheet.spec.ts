@@ -137,7 +137,7 @@ test('keeps the parts of an operation right under its name, whatever room is lef
 
         running = launched.app;
         await expectFirstRun(page);
-        await createEvent(page, ITEM, 'New GraphQL operation');
+        await createEvent(page, ITEM, 'GraphQL operation');
         await page.getByRole('treeitem', { name: ITEM }).click();
 
         const sheet = page.getByRole('article', { name: ITEM });

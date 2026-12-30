@@ -95,9 +95,7 @@ async function generatePayload(page: Page, asks: boolean): Promise<void> {
     const payload = editorLines(composerOf(page), 'schema-pane-editor');
 
     if (asks) {
-        await expect(
-            page.getByText('The current body has changes of its own').first(),
-        ).toBeVisible();
+        await expect(page.getByText('The current body has been edited').first()).toBeVisible();
         await page.getByRole('button', { name: 'Replace' }).click();
     }
 
@@ -107,15 +105,16 @@ async function generatePayload(page: Page, asks: boolean): Promise<void> {
 /** The schema the body tells: applies or asks, and the answer does the replacement. */
 async function generateSchema(page: Page): Promise<void> {
     await showSchema(page);
-    await page.getByRole('button', { name: 'Generate from body' }).click();
+    await page.getByRole('button', { name: 'Generate from payload' }).click();
 
     // The notice and the line that reads it aloud carry the same title.
-    await expect(page.getByText('The current schema carries restrictions').first()).toBeVisible();
+    await expect(page.getByText('The current schema has constraints').first()).toBeVisible();
     await page.getByRole('button', { name: 'Replace' }).click();
 
     await expect(schemaLines(page)).toContainText('"properties"', { timeout: 15_000 });
 }
 
+// system-policy: End only places the caret to go on typing; no system is being checked.
 test('the schema is a tab: written with the standard, generated in both directions', async () => {
     const echo = await startEchoServer();
     const sandbox = await makeSandbox();
@@ -185,7 +184,7 @@ async function payload(page: Page, text: string): Promise<void> {
     await page.waitForTimeout(300);
 }
 
-test('the schema survives a relaunch of the app', async () => {
+test('the schema survives a relaunch of the app @sistema', async () => {
     const echo = await startEchoServer();
     const sandbox: Sandbox = await makeSandbox();
     const first = await launch(sandbox.userDataDir, sandbox.defaultRepoRoot);

@@ -1,0 +1,68 @@
+<!--
+title: Aktivität und Aufzeichnungen · Mandor Doku
+description: Alles lesen, was über eine Verbindung läuft, filtern und durchsuchen, ein Frame öffnen und es als JSON-Lines-Datei aufzeichnen oder exportieren.
+-->
+<h1>Aktivität</h1>
+<p class="lead">
+    Alles, was über eine Verbindung läuft, das Neueste zuerst: was Sie gesendet haben, was ankam und
+    was mit dem Socket geschah.
+</p>
+
+<h2 id="read">Lesen</h2>
+<p>
+    Die Markierung jeder Zeile sagt, was sie ist: Violett kam an, Blau wurde gesendet (samt Ack),
+    Grün verbunden, Rot fehlgeschlagen, Grau alles andere. Eine Zeile zeigt Inhalt, Größe und
+    Uhrzeit; wählen Sie sie, um den Event-Namen, die Dauer einer Antwort und den Inhalt als JSON,
+    XML, HTML, Roh oder Hex zu sehen.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-detail-de-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-detail-de-light.webp"
+            width="418"
+            height="532"
+            loading="lazy"
+            alt="Die Details einer empfangenen Nachricht mit Größe, Uhrzeit und formatiertem JSON."
+        />
+    </picture>
+    <figcaption>Die Details einer Nachricht.</figcaption>
+</figure>
+
+<h2 id="filter">Finden, was zählt</h2>
+<p>
+    <strong>Suche</strong> behält die Zeilen, deren Text passt. <strong>Filtern</strong> schaltet
+    Empfangenes, Gesendetes und Fehler ein oder aus, zeigt nur, was sein Schema verletzt, oder
+    blendet die Keepalive-Frames ein; es sagt, wie viele Zeilen es verbirgt.
+</p>
+
+<h2 id="keep">Aufbewahren</h2>
+<ul>
+    <li>
+        <strong>Aufzeichnen</strong> schreibt von diesem Moment an jede Nachricht in eine
+        <code>.jsonl</code>-Datei, ein Objekt pro Zeile, so lange Sie wollen.
+    </li>
+    <li>
+        <strong>Exportieren</strong> schreibt, was Mandor noch hält, einschließlich dessen, was der
+        Filter verbirgt.
+    </li>
+</ul>
+<pre
+    class="output"
+><code>{"at":1798349667912,"direction":"in","data":"{\"type\":\"ticket.changed\"}"}</code></pre>
+<p>Beide schreiben geheime Variablen und Zugangsdaten verborgen.</p>
+
+<h2 id="limits">Was nicht bleibt</h2>
+<p>
+    Die Aktivität wird nicht gespeichert: Sie verschwindet, wenn Sie den Tab schließen. Eine
+    Verbindung hält 500 Einträge und 2 MiB; darüber hinaus fallen die ältesten heraus, und die Liste
+    sagt, wie viele. Ändern Sie beides in den
+    <a href="{{docs}}apps/settings.html#limits">Einstellungen</a>, oder zeichnen Sie auf, um alles
+    zu behalten.
+</p>
+
+<h2 id="next">Nächster Schritt</h2>
+<p><a href="{{docs}}apps/scripts.html">Skripte beim Verbinden und bei Nachrichten</a>.</p>

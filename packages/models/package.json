@@ -1,0 +1,30 @@
+{
+    "name": "@mandor/models",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        ".": "./src/index.ts"
+    },
+    "scripts": {
+        "typecheck": "tsc --noEmit -p tsconfig.json"
+    },
+    "dependencies": {
+        "@mandor/i18n": "0.0.0",
+        "@mandor/icons": "0.0.0",
+        "@mandor/ipc": "0.0.0",
+        "@mandor/schema": "0.0.0",
+        "@mandor/shell": "0.0.0",
+        "@mandor/ui": "0.0.0",
+        "@mandor/validate": "0.0.0",
+        "jsonc-parser": "3.3.1",
+        "react": "19.3.1",
+        "zustand": "5.1.0"
+    },
+    "devDependencies": {
+        "@testing-library/react": "16.3.3",
+        "@types/node": "26.6.12",
+        "@types/react": "19.3.4",
+        "@types/react-dom": "19.3.0"
+    }
+}

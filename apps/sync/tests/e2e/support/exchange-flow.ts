@@ -9,6 +9,7 @@ import {
     applyImport,
     dropTexts,
 } from '../../../../../packages/exchange/tests/support/import-dialog.js';
+import { openCollections } from '../../../../../packages/shell/tests/support/tree-folders.js';
 import { previewImport } from './import-flow.js';
 
 /** The workspaces panel, reached the way a user reaches it: from the menu of the title row. */
@@ -61,7 +62,10 @@ async function dropAndImport(page: Page, name: string, content: string): Promise
 
 /** The import door of the collections, fed by a drop: the way a document comes in without a path. */
 export async function importDocument(page: Page, text: string): Promise<void> {
-    await page.getByRole('button', { name: 'Import a document' }).click();
+    await page
+        .locator('[data-part="sidebar-sections"]')
+        .getByRole('button', { name: 'Import a document' })
+        .click();
     await dropAndImport(page, 'documento.yaml', text);
 }
 
@@ -105,7 +109,7 @@ export async function exportCollection(
     const collection = collections.getByRole('treeitem', { level: 1 }).first();
 
     await collection.getByRole('button', { name: 'Row options' }).click();
-    await page.getByRole('menuitem', { name: 'Export…' }).click();
+    await page.getByRole('menuitem', { name: 'Export' }).click();
 
     const tree = page.locator('[data-part="choice-tree"]');
 
@@ -120,7 +124,9 @@ export async function exportCollection(
 export async function expectEnvironmentOnDisk(folder: string, value: string): Promise<void> {
     await expect
         .poll(async () => {
-            const files = await readdir(folder).catch((): string[] => []);
+            const names = await readdir(folder).catch((): string[] => []);
+            // A write in progress is a hidden file that is gone the next moment.
+            const files = names.filter((name) => !name.startsWith('.'));
             const texts = await Promise.all(
                 files.map((file) => readFile(join(folder, file), 'utf8')),
             );
@@ -135,6 +141,8 @@ export async function openRequest(page: Page, folder: string, name: RegExp): Pro
     // request. The name is whole-word: the collection the import wrote says the folder's name
     // too, and the row that opens is the folder of one level down.
     const parent = page.getByRole('treeitem', { name: new RegExp(`^${folder}$`) });
+
+    await openCollections(page);
 
     await parent.click();
     await parent.press('ArrowRight');

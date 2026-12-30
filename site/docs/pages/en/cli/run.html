@@ -1,245 +1,102 @@
 <!--
-title: mandor run: run a collection · Mandor Docs
-description: Run a collection, folder or request of Mandor Request from a terminal or CI, with its scripts and tests, and an exit code a pipeline can read.
+title: Run and test from the terminal · Mandor Docs
+description: Run a collection with its scripts and tests, give it secrets, compare responses with the contract and write JSON and JUnit reports.
 -->
-<h1>mandor run</h1>
+<h1>Run and test</h1>
 <p class="lead">
-    Sends the requests of a collection, folder or single request one after the other, in the order
-    the app shows them, runs their scripts and tests, and exits with a code that says how it went.
-</p>
-<p>
-    It reads the same files as Mandor Request, so there is nothing to export. Only collections of
-    Request run: a connection of Realtime stays open and waits, which is not a run.
+    <code>mandor run</code> sends the requests under a path in the order you see them, runs their
+    scripts and tests, and says with its exit code whether everything passed.
 </p>
 
-<h2 id="install">Install it</h2>
-<p>You need Node.js 22.19 or later. No account, server or app is needed.</p>
-<pre><code class="language-bash">npm install -g @usemandor/cli</code></pre>
-<p>Or run it without installing: <code>npx @usemandor/cli run "Payments/Orders"</code>.</p>
-
-<h2 id="address">Name what to run</h2>
+<h2 id="run">Run</h2>
+<pre><code class="language-bash">mandor run "Shop/Orders" --env Local
+mandor run Shop/Orders --env Staging --var orderId=o-1042 --tags smoke --bail</code></pre>
 <p>
-    The address is the names the app shows, joined with <code>/</code>: workspace, collection,
-    folders and request. <code>mandor ls</code> prints them, with the method, the tags and the id of
-    each. The examples on this page use this workspace:
-</p>
-<figure class="example">
-    <pre><code class="language-bash">mandor ls</code></pre>
-    <pre class="output"><code>Local
-├─ Payments (Request)  e7a7w4vx403y
-│  └─ Orders  e7a7w4vx403y/kkr115sdk5kr
-│     ├─ GET  List orders  e7a7w4vx403y/kkr115sdk5kr/7e321kd9fkm8  #smoke
-│     ├─ POST Create order  e7a7w4vx403y/kkr115sdk5kr/m82t06nbzdcg
-│     └─ GET  Get order  e7a7w4vx403y/kkr115sdk5kr/1vdnzt933q6h  #smoke
-└─ Orders live (Realtime)  fszc6y1tg7za
-   └─ Orders  fszc6y1tg7za/tbcjz6yjvjc1
-      └─ Subscribe  fszc6y1tg7za/tbcjz6yjvjc1/6xv56y2cfbvz</code></pre>
-</figure>
-<p>
-    Put an address with spaces in quotes. A name keeps its own <code>/</code>, as in
-    <code>"Payments/Orders/GET /orders/{id}"</code>. A workspace named alone runs every collection
-    of it. If two things share a name, use <code>--id</code> with the id from <code>ls</code>.
+    A script can pass values on: <code>Create order</code> saves the new id and
+    <code>Get order</code> uses it, as in the app.
 </p>
 
-<h2 id="run">Run a collection</h2>
+<h2 id="values">Variables and secrets</h2>
 <p>
-    <code>--env</code> picks the environment. A secret is never in the files, so give it to the run
-    with <code>--var</code>:
+    Values come from the files, with the precedence of
+    <a href="{{docs}}apps/environments.html#precedence">the app</a>. From outside, add them with
+    <code>--var name=value</code>, above the files, or with <code>MANDOR_VAR_&lt;NAME&gt;</code>:
+    <code>api-key</code> is <code>MANDOR_VAR_API_KEY</code>.
 </p>
-<figure class="example">
-    <pre><code class="language-bash">mandor run "Payments/Orders" --env Local --var token=demo-token</code></pre>
-    <pre class="output"><code>Payments  environment Local · 3 requests
+<p>
+    A secret is not in the files, so a run only gets it that way. No report prints it, no script
+    reads it, and it never goes where a script moved a request. In CI, prefer the variables of the
+    process to <code>--var</code>, which stays in shell history.
+</p>
 
-✓ GET     Orders › List orders  200 OK  114 ms, server 91 ms
-    ✓ answers 200
-    ✓ lists orders
-✓ POST    Orders › Create order  201 Created  19 ms, server 15 ms
+<h2 id="contract">Check the contract with --strict</h2>
+<p>
+    By default only a failed test fails a run. The answers that differ from the
+    <a href="{{docs}}request/schema-examples.html">example of their status</a> are reported; with
+    <code>--strict</code> they fail it:
+</p>
+<pre class="output"><code>$ mandor run Shop/Orders --env Local --strict
+Shop  environment Local · 2 requests
+
+✓ POST    Orders › Create order  201 Created  147 ms, server 13 ms
     ✓ creates the order
-○ GET     Orders › Get order  200 OK  9 ms, server 7 ms
+✗ GET     Orders › Get order  200 OK  35 ms, server 2 ms
+    The answer differs from what the request documents
+    contract /total: must be string (got 12.5)
 
-  Requests  3 passed  0 failed  3 total
-     Tests  3 passed  0 failed  3 total
-  Duration  160 ms
-
-○ 1 not verified: no test checked it.
-
-✓ Passed</code></pre>
-</figure>
+  Requests  1 passed  1 failed  2 total
+     Tests  1 passed  0 failed  1 total</code></pre>
+<p><code>--strict</code> also fails:</p>
+<ul>
+    <li>a 4xx or 5xx that no test checked,</li>
+    <li>a GraphQL response with <code>errors</code>,</li>
+    <li>a status without example, when the request documents others with a schema,</li>
+    <li>a 2xx that accepted a body its schema rejects.</li>
+</ul>
 <p>
-    <strong>✓</strong> means its tests passed, <strong>✗</strong> that something failed, and
-    <strong>○</strong> that it answered but no test checked it. A run with a failure prints every
-    failure again at the end. Here the token is missing:
-</p>
-<figure class="example">
-    <pre><code class="language-bash">mandor run "Payments/Orders" --env Local</code></pre>
-    <pre class="output"><code>Payments  environment Local · 3 requests
-
-✓ GET     Orders › List orders  200 OK  114 ms, server 91 ms
-    ✓ answers 200
-    ✓ lists orders
-✗ POST    Orders › Create order  401 Unauthorized  20 ms, server 16 ms
-    ✗ creates the order
-      AssertionError: expected 401 to equal 201
-○ GET     Orders › Get order  200 OK  10 ms, server 8 ms
-
-Failures
-
-✗ POST    Orders › Create order
-    ✗ creates the order
-      AssertionError: expected 401 to equal 201
-
-  Requests  2 passed  1 failed  3 total
-     Tests  2 passed  1 failed  3 total
-  Duration  159 ms
-
-○ 1 not verified: no test checked it.
-
-✗ Failed</code></pre>
-</figure>
-
-<p>
-    Each line tells the time of the request and, apart, the time of the server. A redirect is told
-    under its request, with the status and the method it went on with. A cause shared by several
-    requests, as a variable no environment defines, is written once and counted in the failures.
+    With several examples of one status, the response matches if it meets any of them. Without a
+    schema in the example there is nothing to judge, nor in an XML or another text that is not JSON
+    under the schema of an object or a list: it is reported as not checked and does not fail.
 </p>
 
-<h2 id="secrets">Pass secrets through the environment</h2>
+<h2 id="reports">Reports</h2>
+<pre><code class="language-bash">mandor run Shop/Orders --env Local --out reports   # JSON and JUnit
+mandor run Shop/Orders --env Local --json          # JSON on stdout</code></pre>
 <p>
-    A variable can also come from <code>MANDOR_VAR_&lt;NAME&gt;</code>: the name in capitals, with
-    every character that is not a letter or a digit as <code>_</code> (<code>api-key</code> is
-    <code>MANDOR_VAR_API_KEY</code>). It only fills variables that the environment or the globals
-    declare, and <code>--var</code> wins over it. No script reads a secret, no report prints it, and
-    it never goes where a script moved a request. In a shell:
-</p>
-<figure class="example">
-    <pre><code class="language-bash">MANDOR_VAR_TOKEN=demo-token mandor run "Payments/Orders" --env Local</code></pre>
-</figure>
-
-<p>
-    What nothing defines goes as written, and the report says which under the request:
-    <code>undefined variables: org, :orderId</code>. A secret with no value is told apart, as
-    <code>secrets withheld</code>.
+    <code>--out</code> writes <code>mandor-results.json</code> and <code>mandor-junit.xml</code>.
+    Each step carries status, times, tests, the result against its example and why it failed. A
+    request no test checked passes and counts as <em>not verified</em>.
 </p>
 
-<h2 id="part">Run a part of a collection</h2>
-<p>Give a longer address, or filter by tags:</p>
-<figure class="example">
-    <pre><code class="language-bash">mandor run "Payments/Orders" --env Local --tags smoke</code></pre>
-    <pre class="output"><code>Payments  environment Local · 2 requests
-
-✓ GET     Orders › List orders  200 OK  124 ms, server 99 ms
-    ✓ answers 200
-    ✓ lists orders
-○ GET     Orders › Get order  200 OK  10 ms, server 8 ms
-
-  Requests  2 passed  0 failed  2 total
-     Tests  2 passed  0 failed  2 total
-  Duration  151 ms
-
-○ 1 not verified: no test checked it.
-
-✓ Passed</code></pre>
-</figure>
-<p>
-    <code>--exclude-tags</code> leaves requests out. <code>--bail</code> stops at the first request
-    that does not pass, and says so at the end of the report.
-</p>
-
-<h2 id="strict">Fail what no test checked</h2>
-<p>
-    By default only a failed test, or a request that could not be sent, fails the run. With
-    <code>--strict</code> these fail it too: a request no test checked that answers 400 or more, or
-    with errors of GraphQL; an answer that
-    <a href="{{docs}}cli/tests-contract.html#contract">differs from its example</a>
-    (<code>contract</code>); one that had a schema and was not judged
-    (<code>contract-unchecked</code>); a status with no example while others of the request have a
-    schema (<code>contract-undocumented</code>); and a 2xx to a body that
-    <code>bodySchema</code> refuses (<code>contract-sent-body</code>). A request that documents
-    nothing, an example with no schema and a missing header fail nothing.
-</p>
-<figure class="example">
-    <pre><code class="language-bash">mandor run "Payments/Orders" --env Local --strict --var orderId=ord_9999 --var token=demo-token</code></pre>
-    <pre class="output"><code>Payments  environment Local · 3 requests
-
-✓ GET     Orders › List orders  200 OK  127 ms, server 102 ms
-    ✓ answers 200
-    ✓ lists orders
-✓ POST    Orders › Create order  201 Created  24 ms, server 19 ms
-    ✓ creates the order
-✗ GET     Orders › Get order  404 Not Found  10 ms, server 8 ms
-    HTTP 404, no test checked it
-
-Failures
-
-✗ GET     Orders › Get order
-    HTTP 404, no test checked it
-
-  Requests  2 passed  1 failed  3 total
-     Tests  3 passed  0 failed  3 total
-  Duration  181 ms
-
-○ 1 not verified: no test checked it.
-
-✗ Failed</code></pre>
-</figure>
-
-<h2 id="ci">Run it in a pipeline</h2>
-<p>
-    A CI machine has no Mandor, so point the command at the folder your work syncs to with
-    <code>--repo</code>: the folder that holds <code>mandor.yaml</code>. Keep secrets in the secrets
-    of your CI and pass them as <code>MANDOR_VAR_&lt;NAME&gt;</code>.
-</p>
-<figure class="example">
-    <pre><code class="language-bash">npm install -g @usemandor/cli
-mandor run "Payments/Orders" --repo . --env Local --reporter junit --out reports</code></pre>
-</figure>
-<p>
-    The job fails when the command does, because of its
-    <a href="{{docs}}cli/run-reports.html#exit-codes">exit code</a>.
-    <code>--reporter junit</code> writes a file most CI services can show.
-</p>
-
-<h2 id="certificates">Use your own certificate</h2>
-<p>
-    A server with a certificate your machine does not trust fails the request. Give its authority
-    with <code>--cacert</code>:
-</p>
-<figure class="example">
-    <pre><code class="language-bash">mandor run "Payments/Orders/List orders" --env Local --var baseUrl=https://127.0.0.1:4012</code></pre>
-    <pre class="output"><code>Payments  environment Local · 1 request
-
-✗ GET     Orders › List orders  —  36 ms
-    network-tls-authority: no trusted authority signed the server certificate, add its authority in Settings or with --cacert: self-signed certificate
-
-Failures
-
-✗ GET     Orders › List orders
-    network-tls-authority: no trusted authority signed the server certificate, add its authority in Settings or with --cacert: self-signed certificate
-
-  Requests  0 passed  1 failed  1 total
-     Tests  0 passed  0 failed  0 total
-  Duration  49 ms
-
-○ 1 not verified: no test checked it.
-
-✗ Failed</code></pre>
-    <pre><code class="language-bash">mandor run "Payments/Orders/List orders" --env Local --var baseUrl=https://127.0.0.1:4012 --cacert ca.pem</code></pre>
-    <pre class="output"><code>Payments  environment Local · 1 request
-
-✓ GET     Orders › List orders  200 OK  187 ms, server 150 ms
-    ✓ answers 200
-    ✓ lists orders
-
-  Requests  1 passed  0 failed  1 total
-     Tests  2 passed  0 failed  2 total
-  Duration  204 ms
-
-✓ Passed</code></pre>
-</figure>
-<p><code>--insecure</code> sends without checking the certificate at all.</p>
+<h2 id="exit-codes">Exit codes</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>When</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>0</td>
+                <td>Everything answered and passed.</td>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>A request or test failed, or a file could not be read.</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>Wrong command, or nothing to run at that path.</td>
+            </tr>
+            <tr>
+                <td>130</td>
+                <td>Cancelled.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
 
 <h2 id="next">Next step</h2>
-<p>
-    See <a href="{{docs}}cli/run-options.html">every option and error</a>, and
-    <a href="{{docs}}cli/run-reports.html">the reports and exit codes</a> your pipeline reads.
-</p>
+<p><a href="{{docs}}cli/ci.html">Run it on every change</a>.</p>

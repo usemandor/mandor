@@ -36,7 +36,7 @@ async function composeAndSave(page: Page): Promise<void> {
     ).click();
     // Inserted, not typed: the editor keeps the text exactly as it is given.
     await page.keyboard.insertText(PAYLOAD);
-    await page.keyboard.press('Control+s');
+    await page.keyboard.press('ControlOrMeta+s');
 }
 
 /**
@@ -105,7 +105,7 @@ async function expectItemOnDisk(repoRoot: string): Promise<void> {
     expect(await tree.read(file)).not.toContain('p-1');
 }
 
-test('sends a collection item through the connection that was chosen, with its value resolved', async () => {
+test('sends a collection item through the connection that was chosen, with its value resolved @sistema', async () => {
     const sandbox = await makeSandbox();
     const echo = await startEchoServer();
     let running: ElectronApplication | undefined;

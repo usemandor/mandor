@@ -22,7 +22,6 @@ async function editDoc(page: Page, repoRoot: string): Promise<void> {
     await mkdir(docDir, { recursive: true });
     await writeFile(docPath, '# Initial Sync note', 'utf8');
     await page.getByRole('button', { name: 'Documents', exact: true }).click();
-    await page.getByRole('button', { name: 'Documents', exact: true }).click();
     await page.getByRole('treeitem', { name: DOC_TITLE }).click();
     await page.getByRole('button', { name: 'Edit', exact: true }).click();
     await editorLines(page, 'doc-tab').click();
@@ -32,7 +31,7 @@ async function editDoc(page: Page, repoRoot: string): Promise<void> {
 }
 
 /** Main writes a Sync origin; renderer edits its document; a fresh process reads it again. */
-test('creates the Sync origin and restores a document written through its renderer', async () => {
+test('creates the Sync origin and restores a document written through its renderer @sistema', async () => {
     const { defaultRepoRoot, repoRoot, root, userDataDir } = await makeSandbox();
     let running: ElectronApplication | undefined;
 

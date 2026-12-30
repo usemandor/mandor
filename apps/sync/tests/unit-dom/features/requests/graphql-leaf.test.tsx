@@ -58,25 +58,24 @@ describe('the GraphQL request leaf in the collection (GraphqlItemKind, RequestIt
         expect(mark?.querySelector('svg')).not.toBeNull();
     });
 
-    it('is offered in the menu of a collection as a new GraphQL request', async () => {
+    it('is offered in the add of a collection as a GraphQL request', async () => {
         collectionStore.getState().setNodes(SHOP);
         vi.spyOn(window.mandor.collections, 'tree').mockResolvedValue(success(SHOP));
         render(<CollectionSidebar />, { wrapper: AppProviders });
 
         const row = await screen.findByRole('treeitem', { name: 'Tienda' });
-        const [options] = within(row).getAllByRole('button', { name: 'Row options' });
 
-        if (options === undefined) {
-            throw new Error('the collection has no menu');
-        }
+        fireEvent.pointerDown(within(row).getByRole('button', { name: 'Add' }), {
+            button: 0,
+            ctrlKey: false,
+        });
 
-        fireEvent.pointerDown(options, { button: 0, ctrlKey: false });
-
-        expect(await screen.findByRole('menuitem', { name: 'New GraphQL request' })).toBeVisible();
+        expect(await screen.findByRole('menuitem', { name: 'GraphQL request' })).toBeVisible();
     });
 
     it('gives the kind the glyph of GraphQL and its own way to be created', () => {
         expect(itemLeaf(GRAPHQL_REQUEST_ITEM_KIND)?.component).toBe(GraphqlIcon);
-        expect(itemLeaf(GRAPHQL_REQUEST_ITEM_KIND)?.newLabel).toBe('requests:newGraphqlRequest');
+        expect(itemLeaf(GRAPHQL_REQUEST_ITEM_KIND)?.newLabel).toBe('requests:graphqlRequest');
+        expect(itemLeaf(GRAPHQL_REQUEST_ITEM_KIND)?.transport).toBe('graphql');
     });
 });

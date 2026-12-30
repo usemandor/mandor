@@ -30,8 +30,9 @@ function harness() {
                     replacePayloadDetail: 'detail',
                     replacePayloadTitle: 'title',
                     replaceSchema: 'Replace',
-                    replaceSchemaDetail: 'The current schema says more than the body can rebuild.',
-                    replaceSchemaTitle: 'The current schema carries restrictions',
+                    replaceSchemaDetail:
+                        'The current schema has details that cannot be rebuilt from the body.',
+                    replaceSchemaTitle: 'The current schema has constraints',
                 };
 
                 return words[key];

@@ -2,9 +2,15 @@ import { rm } from 'node:fs/promises';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { createRequestItem, type RequestItem } from '@mandor/schema';
-import { writeGlobals } from '@mandor/store-fs';
+import {
+    createCollection,
+    createCollectionFolder,
+    writeAuth,
+    writeFolderSettings,
+    writeGlobals,
+} from '@mandor/store-fs';
 
-import { writtenNames } from '../../src/request/written-names.js';
+import { writtenLevelNames, writtenNames } from '../../src/request/written-names.js';
 import { line, repoWithEnvironment } from './support/resolve-fixture.js';
 
 let root: string;
@@ -50,6 +56,19 @@ describe('what a write says of the names nothing defines', () => {
         expect(names).toEqual({ undefinedVariables: ['trace', 'missing', ':id'] });
     });
 
+    it('names what the fields of its auth leave unfilled, and no field no send resolves', async () => {
+        const auth = { type: 'bearer', token: '{{nobody}}', prefix: '{{token}}' } as const;
+        const apikey = { type: 'apikey', name: '{{k}}', value: '{{v}}', in: 'header' } as const;
+
+        await expect(written({ url: '{{baseUrl}}', auth })).resolves.toEqual({
+            undefinedVariables: ['nobody'],
+        });
+        await expect(written({ url: '{{baseUrl}}', auth: apikey })).resolves.toEqual({
+            undefinedVariables: ['k', 'v'],
+        });
+        await expect(written({ url: '{{baseUrl}}', auth: { inherit: true } })).resolves.toEqual({});
+    });
+
     it('says nothing of an item that is not sent over HTTP', async () => {
         const item = { kind: 'websocket-message', name: 'M', body: { payload: '{{nothing}}' } };
 
@@ -69,5 +88,49 @@ describe('what a write says of the names nothing defines', () => {
         await expect(
             written({ url, scripts: { onBeforeRequest: { source, enabled: false } } }),
         ).resolves.toEqual({ undefinedVariables: ['trace'] });
+    });
+});
+
+describe('what a write of a level says of the names nothing defines', () => {
+    const variable = (name: string) => ({ name, value: '1', enabled: true, secret: false });
+
+    async function folderIn(settings: Parameters<typeof writeFolderSettings>[3]) {
+        await createCollection(root, 'payments', { id: 'orders', name: 'Orders' });
+        await writeFolderSettings(root, 'payments', 'orders', { variables: [variable('above')] });
+        await createCollectionFolder(root, 'payments', 'orders', { id: 'old', name: 'Old' });
+        await writeFolderSettings(root, 'payments', 'orders/old', settings);
+
+        return writtenLevelNames({ root, workspaceId: 'payments', path: 'orders/old' });
+    }
+
+    it('names what its auth and headers call, but what it or a level above defines', async () => {
+        const names = await folderIn({
+            auth: { type: 'bearer', token: '{{nobody}}' },
+            headers: [
+                line('X-A', '{{above}} {{own}} {{token}} {{other}}'),
+                line('X-Off', '{{off}}', false),
+            ],
+            variables: [variable('own')],
+        });
+
+        expect(names).toEqual({ undefinedVariables: ['nobody', 'other'] });
+    });
+
+    it('counts what a script of the level gives a value', async () => {
+        const source = "mandor.variables.set('trace', '1');";
+        const names = await folderIn({
+            headers: [line('X-A', '{{trace}}')],
+            scripts: { onBeforeRequest: { source } },
+        });
+
+        expect(names).toEqual({});
+    });
+
+    it('names what the auth of the workspace calls', async () => {
+        await writeAuth(root, 'payments', { type: 'bearer', token: '{{nobody}}' });
+
+        await expect(
+            writtenLevelNames({ root, workspaceId: 'payments', path: null }),
+        ).resolves.toEqual({ undefinedVariables: ['nobody'] });
     });
 });

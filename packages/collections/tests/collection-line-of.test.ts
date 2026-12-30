@@ -1,11 +1,14 @@
+import { shellStore } from '@mandor/shell';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { collectionStore } from '../src/collection-store.js';
 import { collectionLineOf } from '../src/lib/collection-line-of.js';
 import { showCollectionLine } from '../src/lib/show-collection-line.js';
+import { openFolders } from './support/open-folders.js';
 
 afterEach(() => {
     collectionStore.getState().reset();
+    shellStore.getState().reset();
 });
 
 describe('the line of the tree a resource stands for', () => {
@@ -48,7 +51,6 @@ describe('the line of the tree a resource stands for', () => {
 
 describe('showing a line of the tree', () => {
     it('opens what hides it and takes it alone', () => {
-        collectionStore.getState().fold('events', 'pedidos', true);
         collectionStore.getState().setSelected(['envios']);
 
         showCollectionLine('events', {
@@ -57,7 +59,7 @@ describe('showing a line of the tree', () => {
             line: 'pedidos/pagado:ok',
         });
 
-        expect(collectionStore.getState().folded['events']).toEqual([]);
+        expect(openFolders()).toEqual(['pedidos']);
         expect(collectionStore.getState().examplesOpen['events']).toEqual(['pedidos/pagado']);
         expect(collectionStore.getState().selected).toEqual(['pedidos/pagado:ok']);
     });

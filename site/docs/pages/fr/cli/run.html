@@ -1,0 +1,108 @@
+<!--
+title: Exécuter et tester depuis le terminal · Documentation Mandor
+description: Exécuter une collection avec ses scripts et ses tests, lui donner des secrets, comparer les réponses au contrat et écrire des rapports JSON et JUnit.
+-->
+<h1>Exécuter et tester</h1>
+<p class="lead">
+    <code>mandor run</code> envoie les requêtes d’un path dans l’ordre où vous les voyez, exécute
+    leurs scripts et leurs tests, et indique par son code de sortie si tout a réussi.
+</p>
+
+<h2 id="run">Exécuter</h2>
+<pre><code class="language-bash">mandor run "Shop/Orders" --env Local
+mandor run Shop/Orders --env Staging --var orderId=o-1042 --tags smoke --bail</code></pre>
+<p>
+    Un script peut transmettre des valeurs : <code>Create order</code> enregistre le nouvel
+    identifiant et <code>Get order</code> l’utilise, comme dans l’application.
+</p>
+
+<h2 id="values">Variables et secrets</h2>
+<p>
+    Les valeurs viennent des fichiers, avec la même priorité que dans
+    <a href="{{docs}}apps/environments.html#precedence">l’application</a>. De l’extérieur,
+    ajoutez-les avec <code>--var name=value</code>, qui passe au-dessus des fichiers, ou avec
+    <code>MANDOR_VAR_&lt;NAME&gt;</code> : <code>api-key</code> devient
+    <code>MANDOR_VAR_API_KEY</code>.
+</p>
+<p>
+    Un secret n’est pas dans les fichiers : une exécution ne le reçoit que par ce moyen. Aucun
+    rapport ne l’affiche, aucun script ne le lit, et il ne part jamais là où un script a déplacé une
+    requête. En CI, préférez les variables du processus à <code>--var</code>, qui reste dans
+    l’historique du shell.
+</p>
+
+<h2 id="contract">Vérifier le contrat avec --strict</h2>
+<p>
+    Par défaut, seul un test en échec fait échouer une exécution. Les réponses qui diffèrent de l’<a
+        href="{{docs}}request/schema-examples.html"
+        >exemple de leur statut</a
+    >
+    sont signalées ; avec <code>--strict</code>, elles la font échouer :
+</p>
+<pre class="output"><code>$ mandor run Shop/Orders --env Local --strict
+Shop  environment Local · 2 requests
+
+✓ POST    Orders › Create order  201 Created  147 ms, server 13 ms
+    ✓ creates the order
+✗ GET     Orders › Get order  200 OK  35 ms, server 2 ms
+    The answer differs from what the request documents
+    contract /total: must be string (got 12.5)
+
+  Requests  1 passed  1 failed  2 total
+     Tests  1 passed  0 failed  1 total</code></pre>
+<p><code>--strict</code> fait aussi échouer :</p>
+<ul>
+    <li>un 4xx ou 5xx qu’aucun test n’a vérifié,</li>
+    <li>une réponse GraphQL avec <code>errors</code>,</li>
+    <li>un statut sans exemple, quand la requête en documente d’autres avec un schema,</li>
+    <li>un 2xx qui a accepté un body que son schema refuse.</li>
+</ul>
+<p>
+    Avec plusieurs exemples pour un même statut, la réponse est conforme si elle respecte l’un
+    d’eux. Sans schema dans l’exemple, il n’y a rien à juger, ni dans un XML ou un autre texte qui
+    n’est pas du JSON sous le schema d’un objet ou d’une liste : il est signalé comme non vérifié et
+    ne fait pas échouer.
+</p>
+
+<h2 id="reports">Rapports</h2>
+<pre><code class="language-bash">mandor run Shop/Orders --env Local --out reports   # JSON et JUnit
+mandor run Shop/Orders --env Local --json          # JSON sur stdout</code></pre>
+<p>
+    <code>--out</code> écrit <code>mandor-results.json</code> et <code>mandor-junit.xml</code>.
+    Chaque étape porte le statut, les durées, les tests, le résultat par rapport à son exemple et la
+    raison de l’échec. Une requête qu’aucun test n’a vérifiée réussit et compte comme
+    <em>non vérifiée</em>.
+</p>
+
+<h2 id="exit-codes">Codes de sortie</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Quand</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>0</td>
+                <td>Tout a répondu et réussi.</td>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>Une requête ou un test a échoué, ou un fichier n’a pas pu être lu.</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>Mauvaise commande, ou rien à exécuter à ce path.</td>
+            </tr>
+            <tr>
+                <td>130</td>
+                <td>Annulé.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">Étape suivante</h2>
+<p><a href="{{docs}}cli/ci.html">L’exécuter à chaque modification</a>.</p>

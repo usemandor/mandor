@@ -1,5 +1,11 @@
-import { changeSubject, type ChangeSubject, type ChangeVerb } from './change-subject.js';
-import { changeUnits } from './change-units.js';
+import {
+    changeSubject,
+    type ChangeSubject,
+    type ChangeVerb,
+    type Tally,
+} from './change-subject.js';
+import { changeUnits, type ChangeUnit } from './change-units.js';
+import { nameKey } from './blob-names.js';
 import type { ChangedFile, HistoryEntry } from './history-entry.js';
 import type { SubjectKind } from './subject-kind.js';
 import { undoneBy, type UndoKind } from './undo-trailer.js';
@@ -19,14 +25,23 @@ export type ChangeTitle = {
     name: string;
     /** The name it had, for a rename. */
     from: string;
+    /** How many of `what`. */
     count: number;
+    /** The next kind it wrote too; null for one kind alone. */
+    also: Tally | null;
+    /** How many things `what` and `also` leave out. */
+    more: number;
 };
 
 /** The texts whose names the title of a change needs, so they can be read all at once. */
 export function namedFiles(entry: HistoryEntry): { path: string; blob: string }[] {
     const { unit } = changeSubject(changeUnits(entry.files));
 
-    return unit === null ? [] : sidesOf(unit.file);
+    if (unit === null) {
+        return [];
+    }
+
+    return [unit.file, unit.from ?? []].flat().flatMap(sidesOf);
 }
 
 /** Both texts of a file, the one after first. */
@@ -43,25 +58,35 @@ function emptied(entry: HistoryEntry, subject: ChangeSubject): boolean {
     return subject.verb === 'delete' && subject.what === 'workspace' && message === 'empty repo';
 }
 
+/** The name a file had or has in one of its two texts, when it was read. */
+function nameAt(names: ReadonlyMap<string, string>, path: string, blob: string | null) {
+    return blob === null ? undefined : names.get(nameKey(path, blob));
+}
+
 /** The name the one thing of a change had and the one it has; empty for several things. */
 function namesOf(
-    file: ChangedFile | undefined,
+    unit: ChangeUnit | null,
     names: ReadonlyMap<string, string>,
 ): { before: string; name: string } {
-    const before = names.get(file?.before ?? '') ?? '';
+    if (unit === null) {
+        return { before: '', name: '' };
+    }
 
-    return { before, name: names.get(file?.after ?? '') ?? before };
+    const { file, from = file } = unit;
+    const before = nameAt(names, from.path, from.before) ?? '';
+
+    return { before, name: nameAt(names, file.path, file.after) ?? before };
 }
 
 export function changeTitle(entry: HistoryEntry, names: ReadonlyMap<string, string>): ChangeTitle {
     const subject = changeSubject(changeUnits(entry.files));
-    const { verb, what, unit, count } = subject;
+    const { verb, what, unit, count, also, more } = subject;
     const undoes = undoneBy(entry.message)?.kind ?? null;
-    const { before, name } = namesOf(unit?.file, names);
-    const title = { undoes, verb, what, name, from: '', count };
+    const { before, name } = namesOf(unit, names);
+    const title = { undoes, verb, what, name, from: '', count, also, more };
 
     if (emptied(entry, subject)) {
-        return { ...title, verb: 'empty', what: null, name: '' };
+        return { ...title, verb: 'empty', what: null, name: '', also: null, more: 0 };
     }
 
     if (verb === 'edit' && before !== '' && name !== before) {

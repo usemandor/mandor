@@ -1,0 +1,111 @@
+<!--
+title: 環境と変数 · Mandorドキュメント
+description: サーバーや人によって値が変わる場所に{{name}}を書き、環境を選んで、シークレット値は手元のマシンに保持します。
+-->
+<h1>環境と変数</h1>
+<p class="lead">
+    サーバーや人によって値が変わる場所には<code>{{name}}</code>と書きます。環境を切り替えると、リクエストに触れずにすべての値が一度に変わります。
+</p>
+
+<h2 id="create">作成して選ぶ</h2>
+<ol>
+    <li>
+        ウィンドウ上部の環境ボタン（<strong>環境: なし</strong
+        >）をクリックし、<strong>環境を作成</strong>を選びます。
+    </li>
+    <li>
+        名前を付けて、<strong>キー</strong>と<strong>値</strong>を入力します。入力と同時に保存されます。
+    </li>
+    <li>同じボタンでその環境を選びます。</li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-environment-ja-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-environment-ja-light.webp"
+            width="880"
+            height="298"
+            loading="lazy"
+            alt="環境の変数の一覧。シークレット変数は非表示です。"
+        />
+    </picture>
+    <figcaption>シークレット変数を持つ環境です。</figcaption>
+</figure>
+<p>
+    ピンの<strong>既定にする</strong>を使うと、誰も環境を選んでいない間、その環境がワークスペースに適用されます。Realtimeの接続は独自の環境を持つことができ、ウィンドウの選択より優先されます。<strong>グローバル</strong>は常に有効で、保存場所のすべてのワークスペースで使えます。
+</p>
+
+<h2 id="write">書けるもの</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>書く内容</th>
+                <th>送信される内容</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>{{baseUrl}}</code></td>
+                <td>その値。名前にスペースや波かっこは使えません。</td>
+            </tr>
+            <tr>
+                <td>
+                    <code>{{$uuid}}</code>、<code>{{$timestamp}}</code>、<code>{{$randomInt}}</code>
+                </td>
+                <td>新しいUUID、Unix秒、0から1000。1回の送信内では同じ値です。</td>
+            </tr>
+            <tr>
+                <td><code>\{{baseUrl}}</code></td>
+                <td>書いたままのテキスト。</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    値には別の変数を含めることができ、10段まで入れ子にできます。どこにも定義されていない変数は書いたまま送信され、送信が止まることはありません。
+</p>
+
+<h2 id="precedence">優先される値</h2>
+<p>その名前を定義している最初の階層が優先されます。</p>
+<ol>
+    <li>スクリプトが設定した値。</li>
+    <li>フォルダ（深い階層ほど優先）。</li>
+    <li>環境。</li>
+    <li>コレクション。</li>
+    <li>グローバル変数。</li>
+    <li>動的な<code>$</code>値。</li>
+</ol>
+<p>
+    ワークスペースには独自の変数がありません。フィールド内の変数にポインターを合わせると、値と取得元が表示され、その場で変更できます。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-variable-ja-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-variable-ja-light.webp"
+            width="560"
+            height="157"
+            loading="lazy"
+            alt="アドレス内の変数に表示されたカード。値と、その取得元の階層が示されています。"
+        />
+    </picture>
+    <figcaption>値の取得元です。</figcaption>
+</figure>
+
+<h2 id="secrets">シークレット</h2>
+<p>
+    行の<strong>シークレット変数</strong>アイコンを使うと、値はファイルではなくシステムのキーチェーンに保存されます。同期されることはなく、履歴、ログ、エクスポートにも含まれません。チームメンバーには名前だけが空欄で表示され、各自で値を入力します。保護されるのは指定した値だけです。Headerに直接入力したtokenは通常のテキストで、ほかと同じように同期されます。キーチェーンのないLinuxでは、シークレットはアプリを閉じるまで保持されます。
+</p>
+<p>
+    スクリプトが設定した値は手元のマシンに残り、すべてに優先します。<strong>スクリプトが設定した値を削除</strong>で取り除けます。
+</p>
+
+<h2 id="next">次のステップ</h2>
+<p><a href="{{docs}}apps/components.html">モデルと共有レスポンス</a>。</p>

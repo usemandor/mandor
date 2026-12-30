@@ -1,0 +1,63 @@
+<!--
+title: Documentos e descrições · Mandor Docs
+description: Escreva documentos em Markdown ao lado dos seus requests, com diagramas e links entre seções, e leve-os com você em uma exportação.
+-->
+<h1>Documentos e descrições</h1>
+<p class="lead">
+    Explique a sua API onde você a usa. Um documento pertence ao workspace; uma descrição pertence a
+    uma coleção, pasta, request ou conexão.
+</p>
+
+<h2 id="write">Escrever</h2>
+<ol>
+    <li>
+        <strong>Novo documento</strong> na seção <strong>Documentos</strong>; as pastas os agrupam.
+    </li>
+    <li>
+        Escreva em Markdown e mude para <strong>Ler</strong>, ou mantenha a
+        <strong>Prévia</strong> ao lado (<kbd>Ctrl</kbd>+<kbd>K</kbd>, depois <kbd>V</kbd>).
+    </li>
+    <li>
+        Para uma descrição, use <strong>Documentos</strong> no menu de uma pasta ou a aba
+        <strong>Doc</strong> de um request.
+    </li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-doc-pt-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-doc-pt-light.webp"
+            width="1104"
+            height="620"
+            loading="lazy"
+            alt="Um documento sendo escrito em Markdown, com a prévia ao lado."
+        />
+    </picture>
+    <figcaption>O Markdown e a prévia dele.</figcaption>
+</figure>
+
+<h2 id="markdown">O que é renderizado</h2>
+<p>
+    O Markdown do GitHub: tabelas, listas de tarefas, blocos de código com botão de copiar, alertas
+    como <code>&gt; [!WARNING]</code> e diagramas <code>mermaid</code> com zoom. HTML bruto não é
+    desenhado. <strong>Copiar link desta seção</strong>, em um título, cola um link que leva até ali
+    a partir de outro documento.
+</p>
+<pre><code class="language-http">## Errors
+
+&gt; [!NOTE]
+&gt; Every error has a `code` and a `message`.</code></pre>
+
+<h2 id="export">Leve-os com você</h2>
+<p>
+    Um documento é sincronizado com o workspace. Uma
+    <a href="{{docs}}apps/import-export.html">exportação</a> OpenAPI ou AsyncAPI pode levar os
+    documentos que você marcar como seções da descrição, ao lado dos schemas e exemplos de cada
+    request.
+</p>
+
+<h2 id="next">Próximo passo</h2>
+<p><a href="{{docs}}apps/import-export.html">Trazer o seu trabalho e levá-lo embora</a>.</p>

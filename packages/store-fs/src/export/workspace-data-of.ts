@@ -1,9 +1,12 @@
 import {
+    asExample,
     docsInTree,
+    withSharedResponses,
     type AuthConfig,
     type CollectionItem,
     type ConcreteAuth,
     type FolderSettings,
+    type ResponseContent,
     type SavedGraphqlSchema,
 } from '@mandor/schema';
 import type {
@@ -11,6 +14,7 @@ import type {
     WorkspaceDoc,
     WorkspaceFolderNode,
     WorkspaceFolderSettings,
+    WorkspaceResponse,
 } from '@mandor/interop-core';
 
 import {
@@ -27,6 +31,8 @@ import { readGlobals } from '../globals/read-globals.js';
 import { listSavedGraphqlSchemas } from '../saved-graphql-schema/list-saved-graphql-schemas.js';
 import { readSavedGraphqlSchema } from '../saved-graphql-schema/read-saved-graphql-schema.js';
 import { readWorkspace } from '../workspace/read-workspace.js';
+import { modelsOfWorkspace } from './models-of-workspace.js';
+import { responsesOfWorkspace } from './responses-of-workspace.js';
 
 /** The item a `keep` question is about: where it sits in the tree and the tags it carries. */
 export type KeptItem = { path: string; tags: readonly string[] };
@@ -35,38 +41,43 @@ export type KeptItem = { path: string; tags: readonly string[] };
  * What the read is asked for. `schemaBytes` is the most a GraphQL schema may weigh: the package
  * does not know it, so whoever reads says it. `collection` reads only that top-level collection.
  * `keep` is asked once per item; an item that answers `false` does not come out, and a level
- * left with nothing in it does not either.
+ * left with nothing in it does not either, unless `keepEmpty` takes it by its route.
  */
 export type WorkspaceDataAsk = {
     schemaBytes: number;
     collection?: string | undefined;
     keep?: ((item: KeptItem) => boolean) | undefined;
+    keepEmpty?: ((path: string) => boolean) | undefined;
 };
 
 /**
  * The workspace as the codec wants it, read straight off the disk this process owns: the
  * connections, the environments, the auth and variables of the workspace file, its docs, its
- * GraphQL schemas, and the tree of each collection, every level with what it declares. With a
+ * models and shared responses, its GraphQL schemas, and the tree of each collection, every level
+ * with what it declares and every request with the shared responses it calls answered. With a
  * `collection` route only that collection is read; the rest of the tree is left alone.
  */
 export async function workspaceDataOf(
     root: string,
     workspaceId: string,
-    { schemaBytes, collection, keep }: WorkspaceDataAsk,
+    { schemaBytes, collection, keep, keepEmpty }: WorkspaceDataAsk,
 ): Promise<WorkspaceData> {
-    const [workspace, listed, environments, collections, docs, graphqlSchemas] = await Promise.all([
-        readWorkspace(root, workspaceId),
-        listConnections(root, workspaceId),
-        listEnvironments(root, workspaceId),
-        walkCollections(
-            root,
-            workspaceId,
-            makersOf(keep),
-            (name) => collection === undefined || name === collection,
-        ),
-        docsOf(root, workspaceId),
-        graphqlSchemasOf(root, workspaceId, schemaBytes),
-    ]);
+    const responses = await responsesOfWorkspace(root, workspaceId);
+    const [workspace, listed, environments, collections, docs, graphqlSchemas, models] =
+        await Promise.all([
+            readWorkspace(root, workspaceId),
+            listConnections(root, workspaceId),
+            listEnvironments(root, workspaceId),
+            walkCollections(
+                root,
+                workspaceId,
+                makersOf({ keep, keepEmpty }, answersOf(responses)),
+                (name) => collection === undefined || name === collection,
+            ),
+            docsOf(root, workspaceId),
+            graphqlSchemasOf(root, workspaceId, schemaBytes),
+            modelsOfWorkspace(root, workspaceId),
+        ]);
 
     return {
         name: workspace.ok ? workspace.value.name : workspaceId,
@@ -79,7 +90,35 @@ export async function workspaceDataOf(
         docs,
         collections: foldersOf(collections.made),
         graphqlSchemas,
+        ...(models.length > 0 && { models }),
+        ...(responses.length > 0 && { responses }),
     };
+}
+
+/** What each shared response answers, by its name. */
+function answersOf(responses: readonly WorkspaceResponse[]): ReadonlyMap<string, ResponseContent> {
+    return new Map(
+        responses.map((response) => {
+            const content = { ...response };
+
+            delete content.folder;
+
+            return [content.name, content];
+        }),
+    );
+}
+
+/**
+ * The item with each call answered; one that calls a response nobody has keeps the shape of an
+ * example, so whoever reads the examples as data reads the others all the same.
+ */
+function answered(item: CollectionItem, answers: ReadonlyMap<string, ResponseContent>) {
+    const shared = withSharedResponses(item, answers);
+    const examples: unknown = shared.body['examples'];
+
+    return Array.isArray(examples)
+        ? { ...shared, body: { ...shared.body, examples: examples.map(asExample) } }
+        : shared;
 }
 
 /**
@@ -123,14 +162,19 @@ function foldersOf(children: readonly Child[]): WorkspaceFolderNode[] {
 
 /**
  * What comes out of each thing the walk meets. When `keep` is asked, an item it refuses does not
- * come out, and neither does a level with nothing left in it.
+ * come out, and neither does a level with nothing left in it that `keepEmpty` does not take.
  */
-function makersOf(keep: WorkspaceDataAsk['keep']): WalkMakers<Child> {
+function makersOf(
+    { keep, keepEmpty }: Pick<WorkspaceDataAsk, 'keep' | 'keepEmpty'>,
+    answers: ReadonlyMap<string, ResponseContent>,
+): WalkMakers<Child> {
     return {
         item: (path, item) =>
-            keep === undefined || keep({ path, tags: item.tags }) ? { place: 'item', item } : null,
+            keep === undefined || keep({ path, tags: item.tags })
+                ? { place: 'item', item: answered(item, answers) }
+                : null,
         level: (level, held) =>
-            keep !== undefined && held.length === 0
+            keep !== undefined && held.length === 0 && keepEmpty?.(level.path) !== true
                 ? null
                 : { place: 'folder', folder: folderNode(level, held) },
     };

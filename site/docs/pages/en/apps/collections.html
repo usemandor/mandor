@@ -1,225 +1,121 @@
 <!--
 title: Collections and folders · Mandor Docs
-description: Group requests and messages in collections and folders: create, move, rename and delete them, and set what a folder gives to everything inside it.
+description: Group requests or messages in collections and folders, set variables, auth, headers and scripts once, and arrange the tree.
 -->
 <h1>Collections and folders</h1>
 <p class="lead">
-    A <strong>collection</strong> groups the requests or messages of an API.
-    <strong>Folders</strong> split it, and what you set on a folder applies to everything inside.
+    A collection is one API; folders split it. What you set on either applies to everything inside,
+    so you write it once.
 </p>
 
-<h2 id="create">Create them</h2>
-
-<ol class="steps">
+<h2 id="create">Create</h2>
+<ol>
     <li>
-        Click <strong>New collection</strong> in the <strong>Collections</strong> section of the
-        sidebar.
+        <strong>New collection</strong> in the <strong>Collections</strong> section of the sidebar.
     </li>
-    <li>Open <strong>Row options</strong> on its row.</li>
-    <li>Choose <strong>New folder</strong>, or what you want to add.</li>
+    <li><strong>Add</strong> (<strong>+</strong>) on its row: a folder or an item.</li>
 </ol>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>In Mandor Request</th>
-            <th>In Mandor Realtime</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>New request</strong></td>
-            <td><strong>New WebSocket message</strong></td>
-        </tr>
-        <tr>
-            <td><strong>New GraphQL request</strong></td>
-            <td><strong>New Socket.IO message</strong></td>
-        </tr>
-        <tr>
-            <td></td>
-            <td><strong>New GraphQL operation</strong></td>
-        </tr>
-    </tbody>
-</table>
-
-<p>
-    In Request you can also send first and save later: see
-    <a href="{{docs}}start/request.html">First steps</a>.
-</p>
-
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Request</th>
+                <th>Realtime</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>HTTP request, GraphQL request</td>
+                <td>WebSocket message, Socket.IO message, GraphQL operation</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
 <figure class="shot">
     <picture>
         <source
-            srcset="{{assets}}shots/apps-tree-en-dark.png"
+            srcset="{{assets}}shots/apps-tree-en-dark.webp"
             media="(prefers-color-scheme: dark)"
         />
         <img
-            src="{{assets}}shots/apps-tree-en-light.png"
+            src="{{assets}}shots/apps-tree-en-light.webp"
             width="560"
             height="517"
             loading="lazy"
-            alt="The menu of the Orders collection, with New folder, New request, Docs, Variables, Auth, Headers and Scripts"
+            alt="The sidebar with a collection, a folder and its requests."
         />
     </picture>
-    <figcaption>The menu of a collection in Mandor Request.</figcaption>
+    <figcaption>A collection with a folder.</figcaption>
 </figure>
 
-<h2 id="settings">What a collection or folder can carry</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Line</th>
-            <th>What it gives to everything inside</th>
-            <th>Apps</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Docs</strong></td>
-            <td>Its description, in Markdown.</td>
-            <td>Both</td>
-        </tr>
-        <tr>
-            <td><strong>Variables</strong></td>
-            <td><a href="{{docs}}apps/environments.html">Variables</a> under the folder.</td>
-            <td>Both</td>
-        </tr>
-        <tr>
-            <td><strong>Auth</strong></td>
-            <td><a href="{{docs}}apps/inherited-auth.html">The auth</a> its requests inherit.</td>
-            <td>Request</td>
-        </tr>
-        <tr>
-            <td><strong>Headers</strong></td>
-            <td>Headers added to every request.</td>
-            <td>Request</td>
-        </tr>
-        <tr>
-            <td><strong>Scripts</strong></td>
-            <td><a href="{{docs}}apps/scripts.html">Scripts</a> that run around every request.</td>
-            <td>Request</td>
-        </tr>
-    </tbody>
-</table>
-
+<h2 id="carry">What a folder carries</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>In its menu</th>
+                <th>What everything inside gets</th>
+                <th>Apps</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="{{docs}}apps/environments.html#precedence">Variables</a></td>
+                <td>Values for <code>{{name}}</code></td>
+                <td>Both</td>
+            </tr>
+            <tr>
+                <td><a href="{{docs}}request/auth.html">Auth</a></td>
+                <td>The auth they inherit</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td>Headers</td>
+                <td>Headers added to every request</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td><a href="{{docs}}apps/scripts.html">Scripts</a></td>
+                <td>Code around every request</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td>Docs</td>
+                <td>Its description, in Markdown</td>
+                <td>Both</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
 <p>
-    In Realtime, auth, headers and scripts belong to the
-    <a href="{{docs}}realtime/connections.html">connection</a>. Its saved items are
-    <a href="{{docs}}realtime/messages.html">messages</a>.
+    Order and inheritance are explained in
+    <a href="{{docs}}start/concepts.html#inheritance">How Mandor works</a>. In Realtime, auth,
+    headers and scripts belong to the <a href="{{docs}}realtime/connections.html">connection</a>.
 </p>
 
-<h2 id="open">Open</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Action</th>
-            <th>What happens</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>Click</td>
-            <td>
-                Request: a preview tab, in italics, that the next one replaces. Realtime: opens it
-                in a connection that can send it.
-            </td>
-        </tr>
-        <tr>
-            <td>Double click or <code>Enter</code></td>
-            <td>Opens it and keeps the tab.</td>
-        </tr>
-        <tr>
-            <td><code>Space</code></td>
-            <td>Previews it.</td>
-        </tr>
-        <tr>
-            <td>Right click or <strong>Row options</strong></td>
-            <td>Opens its menu.</td>
-        </tr>
-    </tbody>
-</table>
-
-<p>
-    <strong>Always open in a new tab</strong>, in <a href="{{docs}}apps/settings.html">Settings</a>,
-    turns previews off.
-</p>
-
-<h2 id="move">Move and order</h2>
-
+<h2 id="arrange">Arrange the tree</h2>
 <ul>
-    <li>Drag a row to reorder it, or drop it onto a folder.</li>
     <li>
-        Select several with <code>Shift</code>+click or <code>Ctrl</code>+click (<code>Cmd</code> on
-        macOS) and drag them together.
+        Drag to reorder or to move into a folder; select several with <kbd>Shift</kbd> or
+        <kbd>Ctrl</kbd> click.
     </li>
-    <li>In Request, drag an example onto another request.</li>
+    <li>
+        A click opens a request as a preview tab, in italics, that the next one replaces; double
+        click keeps it. Realtime opens a message in a connection that can send it.
+    </li>
+    <li>
+        Docs and <a href="{{docs}}apps/components.html">models</a> live in folders of their own,
+        arranged the same way.
+    </li>
+    <li>
+        A new folder goes after the last folder of its level, or above everything else when there is
+        none. A new collection goes last.
+    </li>
 </ul>
-
-<h2 id="keys">Keys in the tree</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Key</th>
-            <th>What it does</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><code>↑</code> <code>↓</code> <code>Home</code> <code>End</code></td>
-            <td>Moves.</td>
-        </tr>
-        <tr>
-            <td><code>←</code> <code>→</code></td>
-            <td>Closes and opens a folder.</td>
-        </tr>
-        <tr>
-            <td><code>Shift</code>+<code>↑</code> <code>↓</code></td>
-            <td>Extends the selection.</td>
-        </tr>
-        <tr>
-            <td><code>Ctrl</code>+<code>A</code></td>
-            <td>Selects all.</td>
-        </tr>
-        <tr>
-            <td><code>Esc</code></td>
-            <td>Clears the selection.</td>
-        </tr>
-        <tr>
-            <td><code>F2</code></td>
-            <td>Renames.</td>
-        </tr>
-        <tr>
-            <td><code>Delete</code></td>
-            <td>Deletes the selection. On macOS, <code>Cmd</code>+<code>Backspace</code>.</td>
-        </tr>
-        <tr>
-            <td><code>Alt</code>+<code>↑</code> <code>↓</code></td>
-            <td>Moves the item up or down.</td>
-        </tr>
-        <tr>
-            <td><code>Alt</code>+<code>←</code> <code>→</code></td>
-            <td>Takes it out of a folder, or puts it into one.</td>
-        </tr>
-        <tr>
-            <td><code>Ctrl</code>+<code>D</code></td>
-            <td>Duplicates an example.</td>
-        </tr>
-    </tbody>
-</table>
-
-<h2 id="delete">Delete</h2>
-
 <p>
-    Deleting a collection or folder removes everything inside it. Mandor asks first. Tabs that were
-    showing it stay open.
+    Deleting a collection or folder removes what is inside; Mandor asks first and offers
+    <strong>Undo</strong>. Renaming never moves a file, so links and history hold.
 </p>
 
 <h2 id="next">Next step</h2>
-
-<p>
-    Make one request work against several servers with
-    <a href="{{docs}}apps/environments.html">environments and variables</a>.
-</p>
+<p><a href="{{docs}}apps/environments.html">Environments, variables and secrets</a>.</p>

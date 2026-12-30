@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    EMPTY_UI_SESSION,
     sessionLoadRequestSchema,
     sessionSaveRequestSchema,
     uiSessionSchema,
@@ -135,6 +136,12 @@ describe('the UI session contract', () => {
     });
 
     /** Folding a section is a preference of the window, so it travels with the rest of it. */
+    it('carries the section last picked in each kind of strip', () => {
+        const session = { ...EMPTY_UI_SESSION, lastSections: { request: 'body' } };
+
+        expect(uiSessionSchema.parse(session).lastSections).toEqual({ request: 'body' });
+    });
+
     it('carries the sections the user left folded', () => {
         const folded = uiSessionSchema.parse(SESSION);
 
@@ -157,6 +164,17 @@ describe('the UI session contract', () => {
         expect(uiSessionSchema.parse(SESSION).tabState).toBeUndefined();
     });
 
+    it('carries the folders left open, and drops them alone when they do not read', () => {
+        const openFolders = { payments: { collections: ['pedidos'] } };
+
+        expect(uiSessionSchema.parse({ ...SESSION, openFolders }).openFolders).toEqual(openFolders);
+        expect(uiSessionSchema.parse({ ...SESSION, openFolders: ['pedidos'] })).toMatchObject({
+            ...SESSION,
+            openFolders: undefined,
+        });
+        expect(uiSessionSchema.parse(SESSION).openFolders).toBeUndefined();
+    });
+
     /** A session written before sections existed opens with everything unfolded, not lost. */
     it('gives an older session an empty list of folded sections', () => {
         const older = {
@@ -165,7 +183,7 @@ describe('the UI session contract', () => {
         };
         const parsed = uiSessionSchema.parse(older);
 
-        expect(parsed.panels.collapsedSections).toEqual([]);
+        expect(parsed.panels.collapsedSections).toBeUndefined();
     });
 
     /** The arrangement of each workspace set aside is a grid like the one in front. */

@@ -42,6 +42,21 @@ describe('creating one item', () => {
         expect(text).toContain('name: Pedido creado');
     });
 
+    /** Written once: a cut before the order leaves what was asked for, never an empty item. */
+    it('writes with that file everything it is born with', async () => {
+        const path = await createCollectionItem(root, WORKSPACE, 'pedidos', {
+            id: 'pedido-creado',
+            kind: 'message',
+            name: 'Pedido creado',
+            tags: ['alta'],
+            body: { event: 'order:created' },
+        });
+        const text = await readFile(itemFile(root, WORKSPACE, path), 'utf8');
+
+        expect(text).toContain('- alta');
+        expect(text).toContain('order:created');
+    });
+
     it('files it last in the order of the folder that received it', async () => {
         await createCollectionItem(root, WORKSPACE, 'pedidos', {
             id: 'uno',

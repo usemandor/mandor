@@ -16,6 +16,8 @@ export function defaultChanges(): CoreBridge['changes'] {
                         name: '',
                         from: '',
                         count: 0,
+                        also: null,
+                        more: 0,
                     },
                     author: '',
                     at: '2026-01-01T00:00:00+00:00',

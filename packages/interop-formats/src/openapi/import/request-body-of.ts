@@ -63,12 +63,12 @@ function textTypeOf(type: string): 'json' | 'xml' | 'text' | undefined {
  * A row on for each value the sample sends, and one off for each property the schema names and
  * the sample leaves out.
  */
-function rowsOf({ value, schema }: InteropRequestBody): RequestLine[] {
+function rowsOf({ value, schema, shape }: InteropRequestBody): RequestLine[] {
     const sent = jsonRecordOf(value);
     const on = Object.entries(sent).flatMap(([key, held]) =>
         itemsOf(held).map((item) => ({ key, value: exampleText(item), enabled: true })),
     );
-    const record = jsonRecordOf(schema);
+    const record = jsonRecordOf(shape ?? schema);
     const property = propertiesOf(record);
     // What only the server writes is nothing to send, not even off.
     const off = propertyNames(record)
@@ -96,7 +96,7 @@ const ROW_KINDS = new Map<unknown, (row: RequestLine) => RequestFormField>([
 ]);
 
 function formRowsOf(body: InteropRequestBody): RequestFormField[] {
-    const property = propertiesOf(jsonRecordOf(body.schema));
+    const property = propertiesOf(jsonRecordOf(body.shape ?? body.schema));
 
     const types = new Map(Object.entries(body.partTypes ?? {}));
 

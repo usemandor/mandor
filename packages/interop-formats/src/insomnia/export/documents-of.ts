@@ -14,10 +14,10 @@ const EXTENSION = '.insomnia.yaml';
  * named after it. Every file carries the environments of the workspace; the connections are in
  * the first one only, since they belong to the workspace and not to a collection.
  */
-export function documentsOf(data: WorkspaceData): FormatFile[] {
+export function documentsOf(workspace: WorkspaceData): FormatFile[] {
     const stems: string[] = [];
 
-    return collectionsToWrite(data).map((collection, index) => {
+    return collectionsToWrite(workspace).map((collection, index) => {
         const stem = claimStem(collection.name, stems, 'collection', EXTENSION);
 
         return {
@@ -25,7 +25,7 @@ export function documentsOf(data: WorkspaceData): FormatFile[] {
             of: collection.name,
             document: collectionDocumentOf(
                 collection,
-                index === 0 ? data : { ...data, connections: [] },
+                index === 0 ? workspace : { ...workspace, connections: [] },
             ),
         };
     });

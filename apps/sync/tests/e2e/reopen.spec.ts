@@ -29,7 +29,7 @@ const TABS = [
     { name: 'crear pedido', section: /^Headers/ },
     { name: 'pedidos', section: /^Scripts/ },
     { name: 'carpeta', section: /^Auth/ },
-    { name: 'New GraphQL request', section: /^Auth/ },
+    { name: 'GraphQL request', section: /^Auth/ },
 ] as const;
 
 async function openFromRow(page: Page, row: string, entry: string): Promise<void> {
@@ -37,6 +37,15 @@ async function openFromRow(page: Page, row: string, entry: string): Promise<void
 
     await item.hover();
     await item.getByRole('button', { name: 'Row options' }).click();
+    await page.getByRole('menuitem', { exact: true, name: entry }).click();
+}
+
+/** The add of a folder row, and the line of what it makes. */
+async function addFromRow(page: Page, row: string, entry: string): Promise<void> {
+    const item = page.getByRole('treeitem', { exact: true, name: row });
+
+    await item.hover();
+    await item.getByRole('button', { name: 'Add' }).click();
     await page.getByRole('menuitem', { exact: true, name: entry }).click();
 }
 
@@ -49,10 +58,10 @@ async function leaveOn(page: Page, name: string, section: RegExp): Promise<void>
 /** A tab of each kind that has sections, each left away from the one it opens on. */
 async function arrange(page: Page): Promise<void> {
     await createCollection(page, 'pedidos');
-    await openFromRow(page, 'pedidos', 'New folder');
+    await addFromRow(page, 'pedidos', 'Folder');
     await page.getByRole('textbox', { name: 'New name' }).fill('carpeta');
     await page.getByRole('textbox', { name: 'New name' }).press('Enter');
-    await openFromRow(page, 'pedidos', 'New request');
+    await addFromRow(page, 'pedidos', 'HTTP request');
     await nameNewRequest(page, 'crear pedido');
     await page.getByRole('treeitem', { name: 'crear pedido' }).click();
     await leaveOn(page, 'crear pedido', TABS[0].section);
@@ -89,7 +98,7 @@ async function start(sandbox: Sandbox): Promise<Running> {
     return launch(sandbox.userDataDir, sandbox.defaultRepoRoot);
 }
 
-test('opens what was left: origin, workspace, tabs, groups and the section of each tab', async () => {
+test('opens what was left: origin, workspace, tabs, groups and the section of each tab @sistema', async () => {
     const sandbox = await makeSandbox();
     let running: Running | undefined;
 
@@ -122,7 +131,7 @@ test('opens what was left: origin, workspace, tabs, groups and the section of ea
     }
 });
 
-test('falls back to Local, and says so, when the origin it was left in cannot be named', async () => {
+test('falls back to Local, and says so, when the origin it was left in cannot be named @sistema', async () => {
     const sandbox = await makeSandbox();
     let running: Running | undefined;
 

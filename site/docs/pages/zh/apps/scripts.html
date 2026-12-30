@@ -1,0 +1,128 @@
+<!--
+title: 脚本与测试 · Mandor 文档
+description: 在请求前后以及 socket 事件上运行 JavaScript：测试响应、传递值、签名请求，并批准外来脚本。
+-->
+<h1>脚本与测试</h1>
+<p class="lead">
+    绑定在请求或连接某个时刻上的简短
+    JavaScript。它读取收发的内容并加以检查，向后传递值，在发送前还能改写发出的内容。
+</p>
+
+<h2 id="when">何时运行</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>时机</th>
+                <th>应用</th>
+                <th><code>mandor</code> 中还包含</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>请求前</strong></td>
+                <td>Request</td>
+                <td><code>request</code>（可写）、<code>sendRequest</code></td>
+            </tr>
+            <tr>
+                <td><strong>响应后</strong></td>
+                <td>Request</td>
+                <td><code>request</code>、<code>response</code>、<code>sendRequest</code></td>
+            </tr>
+            <tr>
+                <td><strong>连接前</strong></td>
+                <td>Realtime</td>
+                <td><code>request</code>（地址、查询、headers）</td>
+            </tr>
+            <tr>
+                <td><strong>连接时</strong>、<strong>收到消息时</strong></td>
+                <td>Realtime</td>
+                <td><code>socket</code>；收到消息时还有 <code>message</code></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    在 Request 中脚本串联执行：先是集合，然后逐级向下的文件夹，最后是请求。在 Realtime
+    中脚本位于连接的设置里。
+</p>
+
+<h2 id="test">测试并传递值</h2>
+<p>把下面的代码放进一个创建订单的请求的<strong>响应后</strong>：</p>
+<pre><code class="language-javascript">mandor.test('creates the order', () => {
+    mandor.expect(mandor.response.status).to.equal(201);
+    mandor.expect(mandor.response.json()).to.have.property('id');
+});
+
+mandor.variables.set('orderId', mandor.response.json().id);</code></pre>
+<p>
+    结果显示在<strong>测试</strong>标签页，下一个请求即可使用 <code>{{orderId}}</code>。在 CI
+    中，测试失败会让整次运行失败。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-tests-zh-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-tests-zh-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="一个响应的测试结果（通过和失败）以及编写它们的脚本。"
+        />
+    </picture>
+    <figcaption>一次发送的测试结果。</figcaption>
+</figure>
+
+<h2 id="api">脚本可以使用什么</h2>
+<ul>
+    <li>
+        <code>mandor.variables</code
+        >：<code>get</code>、<code>has</code>、<code>set</code>、<code>replaceIn</code>。机密无法读取。
+    </li>
+    <li>
+        <code>mandor.test</code> 和 <code>mandor.expect</code>，写法类似
+        Chai（<code>equal</code>、<code>eql</code>、<code>include</code>、<code>property</code>、<code>not</code>…）；<code>mandor.response.to.have.status(200)</code>、<code
+            >jsonSchema</code
+        >
+        等同类写法也可用。
+    </li>
+    <li><code>mandor.crypto.hash</code> 和 <code>hmac</code>，用于给请求签名。</li>
+    <li>
+        <code>await mandor.sendRequest({ url, method, headers, body })</code>，每次运行最多 10
+        个，不带 Cookie、机密和重定向。
+    </li>
+    <li>Realtime 中的 <code>socket.send(text)</code> 和 <code>message.text</code>。</li>
+</ul>
+<p>
+    另外还有 <code>console</code>、<code>crypto</code>、<code>URL</code>、定时器和文本编码器。没有
+    <code>require</code>、<code>import</code>、<code>fetch</code>，也不能访问文件。
+</p>
+
+<h2 id="persist">保留什么</h2>
+<p>
+    脚本设置的值只保存在本机，不会写入环境或参与同步，并优先于其他所有层级。命令面板中的<strong>清除脚本变量</strong>可删除它们。脚本本身随条目保存并同步。
+</p>
+
+<h2 id="approval">批准</h2>
+<p>
+    自己输入的脚本直接运行。通过导入、同步或文件改动进来的脚本，在本机<strong>批准</strong>之前不运行；发送时会说明跳过了哪些。<strong>信任此工作区</strong>会批准现有脚本以及之后到来的脚本，适合由自己的代理编写的工作区。设置中的<strong>运行脚本</strong>可关闭全部脚本。批准只表示知道代码由谁编写，并不代表它无害。
+</p>
+<p>
+    来自 Postman、Insomnia 或 Bruno
+    的脚本按原样导入，处于未批准状态。它们的对象（<code>pm</code>、<code>insomnia</code>、<code>bru</code>）在这里不存在：编辑器会加下划线标出，并提供<strong
+        >转换为 mandor API</strong
+    >，快捷键为 <kbd>Ctrl</kbd>+<kbd>.</kbd>。
+</p>
+
+<h2 id="limits">上限</h2>
+<p>
+    单个脚本最长运行 5 s，读取的 body 最大 2 MB（两项都可在设置中调整），内存上限 64
+    MB；整条脚本链最长 30
+    s。请求前的脚本失败时不发送任何内容（<strong>不运行脚本发送</strong>仍会发送）。如果脚本改了地址，发送时不带机密。
+</p>
+
+<h2 id="next">下一步</h2>
+<p><a href="{{docs}}apps/docs.html">在请求旁编写文档</a>。</p>

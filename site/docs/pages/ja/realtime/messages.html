@@ -1,0 +1,86 @@
+<!--
+title: メッセージ、ack、Schema · Mandorドキュメント
+description: 送信するメッセージを保存し、Socket.IOのackを待って、送受信するPayloadをJSON Schemaで検査します。
+-->
+<h1>メッセージとack</h1>
+<p class="lead">
+    メッセージは、送り先を持たない、コレクションに保存した項目です。どこに届くかは、開いている接続で決まります。一度書けば、どの接続でも送信できます。
+</p>
+
+<h2 id="create">作成して送信する</h2>
+<ol>
+    <li>
+        コレクションかフォルダの<strong>追加</strong>（<strong>+</strong>）を選び、<strong>WebSocketメッセージ</strong>、<strong>Socket.IOメッセージ</strong>、<strong>GraphQLオペレーション</strong>のいずれかを選びます。
+    </li>
+    <li>
+        Socket.IOの場合は<strong>イベント</strong>を書きます。空のままにすると、メッセージ名がイベントになります。
+    </li>
+    <li>
+        接続中のタブから開き、<kbd>Ctrl</kbd>+<kbd>Enter</kbd>（macOSでは<kbd>Cmd</kbd>+<kbd>Enter</kbd>）を押します。
+    </li>
+</ol>
+<p>
+    送信できる接続がない場合、メッセージは編集できるシートとして開きます。<strong>ここで開く</strong>か<strong>新しいWebSocket接続</strong>で送信できます。変数には、接続の環境の値が入ります。JSONのPayloadは、Socket.IOでは書いたとおりの値（オブジェクト、リスト、数値、<code>null</code>）として送られます。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-message-ja-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-message-ja-light.webp"
+            width="836"
+            height="590"
+            loading="lazy"
+            alt="Socket.IOメッセージ。イベント、送るJSON、受け取った返信が表示されています。"
+        />
+    </picture>
+    <figcaption>メッセージと、その応答です。</figcaption>
+</figure>
+
+<h2 id="acks">ack</h2>
+<p>
+    <strong>ackを待つ</strong
+    >をオンにすると、Socket.IOはサーバーの応答を待ちます。応答は、かかった時間とともにイベントに紐づけて表示されます。ackのタイムアウト（既定は10
+    s）を過ぎると<strong>返信なし</strong>になります。遅れて届いた応答は、その旨を示して表示します。
+</p>
+
+<h2 id="schema">Schemaでメッセージを検査する</h2>
+<p>
+    メッセージの<strong>Schema</strong>タブには、JSON
+    Schemaを入れます。<strong>Bodyから生成</strong>は今あるものからSchemaを作り、<strong>Schemaから生成</strong>はSchemaを満たすPayloadを書きます。<code>$ref</code>で<a
+        href="{{docs}}apps/components.html"
+        >モデル</a
+    >を呼び出せます。
+</p>
+<pre><code class="language-json">{
+    "type": "object",
+    "required": ["event", "ticket"],
+    "properties": {
+        "event": { "const": "ticket.changed" },
+        "ticket": { "$ref": "Ticket" }
+    }
+}</code></pre>
+<p>
+    送る内容は検査して警告しますが、送信を止めることはありません。受信した内容は、Socket.IOでは<strong>イベント</strong>名で、WebSocketではPayloadの<code>event</code>フィールドをメッセージの<strong>チャンネル</strong>と照合して対応付けます。検査するのはJSONだけです。アクティビティを<strong>Schema違反のみ</strong>で絞り込むと、失敗だけを確認できます。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-schema-ja-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-schema-ja-light.webp"
+            width="418"
+            height="296"
+            loading="lazy"
+            alt="必須フィールドを定義した、メッセージのSchemaタブ。"
+        />
+    </picture>
+    <figcaption>受信メッセージのSchemaです。</figcaption>
+</figure>
+
+<h2 id="next">次のステップ</h2>
+<p><a href="{{docs}}realtime/activity.html">アクティビティを検索、絞り込み、記録する</a>。</p>

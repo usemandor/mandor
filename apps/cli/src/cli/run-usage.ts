@@ -21,7 +21,8 @@ What to run:
                            And any request whose answer differs from its example, in body
                            or Content-Type ("contract"); has a schema it could not be
                            judged against ("contract-unchecked"); has a status with no
-                           example while others have a schema ("contract-undocumented");
+                           example, when the request has examples of its own and a
+                           response of it has a schema ("contract-undocumented");
                            or accepts with a 2xx a body its bodySchema refuses
                            ("contract-sent-body"). Default: only a failed test fails it.
                            What differs is told with and without it

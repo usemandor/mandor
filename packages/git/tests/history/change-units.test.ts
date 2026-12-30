@@ -73,6 +73,53 @@ describe('the things a change touched', () => {
             count: 1,
         });
     });
+
+    it('counts what a new folder holds once there is more than the folder', () => {
+        const level = (name: string) => `${WS}/collections/c/${name}/folder.yaml`;
+        const units = changeUnits([
+            file(level('a'), 'added'),
+            file(level('b'), 'added'),
+            file(`${WS}/collections/c/a/one.yaml`, 'added'),
+            file(`${WS}/collections/c/a/two.yaml`, 'added'),
+            file(`${WS}/collections/c/b/three.yaml`, 'added'),
+        ]);
+
+        expect(changeSubject(units)).toEqual({
+            verb: 'create',
+            what: 'folder',
+            unit: null,
+            count: 2,
+            also: { what: 'request', count: 3 },
+            more: 0,
+        });
+    });
+
+    it('names the two kinds that weigh most and counts the rest, whatever was done to each', () => {
+        const units = changeUnits([
+            file(`${WS}/environments/e.yaml`, 'modified'),
+            file(`${WS}/collections/c/r.yaml`, 'added'),
+            file(`${WS}/docs/d.md`, 'deleted'),
+            file(`${WS}/connections/n.yaml`, 'added'),
+        ]);
+
+        expect(changeSubject(units)).toMatchObject({
+            verb: 'mixed',
+            what: 'request',
+            count: 1,
+            also: { what: 'connection', count: 1 },
+            more: 2,
+        });
+    });
+
+    it('tells a model renamed alone, whatever called it and was rewritten', () => {
+        const units = changeUnits([
+            file(`${WS}/models/Old.model.yaml`, 'deleted', 'same'),
+            file(`${WS}/models/New.model.yaml`, 'added', 'same'),
+            file(`${WS}/collections/c/r.yaml`, 'modified'),
+        ]);
+
+        expect(changeSubject(units)).toMatchObject({ what: 'model', count: 1, also: null });
+    });
 });
 
 describe('what marks a change that took another back', () => {
@@ -88,5 +135,36 @@ describe('what marks a change that took another back', () => {
 describe('reading the log of git', () => {
     it('answers nothing for no output', () => {
         expect(parseHistory('')).toEqual([]);
+    });
+});
+
+describe('models renamed in one change', () => {
+    const model = (name: string) => `${WS}/models/${name}.model.yaml`;
+
+    it('pairs each arrival with one that left with its text, one for one', () => {
+        const units = changeUnits([
+            file(model('Old'), 'deleted', 'same'),
+            file(model('New'), 'added', 'same'),
+            file(model('Copy'), 'added', 'same'),
+        ]);
+
+        expect(units.map(({ mark, file: { path }, from }) => [mark, path, from?.path])).toEqual([
+            ['modified', model('New'), model('Old')],
+            ['added', model('Copy'), undefined],
+        ]);
+    });
+
+    it('pairs two that say the same with the two that left, in the order they come', () => {
+        const units = changeUnits([
+            file(model('A'), 'deleted', 'same'),
+            file(model('B'), 'deleted', 'same'),
+            file(model('C'), 'added', 'same'),
+            file(model('D'), 'added', 'same'),
+        ]);
+
+        expect(units.map(({ file: { path }, from }) => [path, from?.path])).toEqual([
+            [model('C'), model('A')],
+            [model('D'), model('B')],
+        ]);
     });
 });

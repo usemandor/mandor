@@ -27,6 +27,8 @@
             crossorigin
         />
         <link rel="stylesheet" href="{{assets}}docs.css" />
+        <script src="{{assets}}language.js"></script>
+        <script src="{{assets}}theme.js"></script>
         <script type="module" src="{{assets}}scripts/search.js"></script>
         <script type="module" src="{{assets}}scripts/copy.js"></script>
         <script type="module" src="{{assets}}scripts/toc.js"></script>
@@ -57,19 +59,45 @@
                     <span>{{t.search}}</span>
                     <kbd>Ctrl K</kbd>
                 </button>
-                <details class="lang">
-                    <summary aria-label="{{t.language}}: {{languageName}}">
-                        {{languageName}}
-                    </summary>
-                    <ul>
-                        {{languages}}
-                    </ul>
-                </details>
+                <button
+                    type="button"
+                    class="top-link"
+                    popovertarget="languages"
+                    aria-label="{{t.language}}: {{languageName}}"
+                >
+                    {{glyph.globe}}<span>{{languageName}}</span>
+                </button>
+                <button
+                    type="button"
+                    class="top-link"
+                    popovertarget="theme"
+                    aria-label="{{theme.label}}"
+                    title="{{theme.label}}"
+                    data-theme-menu
+                    hidden
+                >
+                    {{glyph.color-mode}}
+                </button>
                 <a class="top-link" href="{{landing}}" translate="no">usemandor.com</a>
-                <a class="top-link" href="https://github.com/usemandor/mandor" translate="no">
-                    GitHub
-                </a>
+                <a
+                    class="top-link"
+                    href="https://github.com/usemandor/mandor"
+                    aria-label="{{t.code}}"
+                    title="{{t.code}}"
+                    >{{glyph.github}}</a
+                >
             </div>
+            <nav class="menu" id="languages" popover aria-label="{{t.language}}">
+                <ul>
+                    {{languages}}
+                </ul>
+            </nav>
+            <fieldset class="menu" id="theme" popover>
+                <legend class="sr-only">{{theme.label}}</legend>
+                <label><input type="radio" name="theme" value="system" />{{theme.system}}</label>
+                <label><input type="radio" name="theme" value="light" />{{theme.light}}</label>
+                <label><input type="radio" name="theme" value="dark" />{{theme.dark}}</label>
+            </fieldset>
             <nav class="sections" aria-label="{{t.sections}}">{{sections}}</nav>
         </header>
         <details class="nav-mobile">
@@ -86,10 +114,10 @@
                 <footer class="foot">
                     <p>{{t.note}}</p>
                     <ul>
-                        <li><a href="{{landing}}privacy.html">{{t.privacy}}</a></li>
-                        <li><a href="{{landing}}terms.html">{{t.terms}}</a></li>
-                        <li><a href="{{landing}}licenses.html">{{t.licenses}}</a></li>
-                        <li><a href="{{landing}}trademarks.html">{{t.trademarks}}</a></li>
+                        <li><a href="{{legal}}privacy.html">{{t.privacy}}</a></li>
+                        <li><a href="{{legal}}terms.html">{{t.terms}}</a></li>
+                        <li><a href="{{legal}}licenses.html">{{t.licenses}}</a></li>
+                        <li><a href="{{legal}}trademarks.html">{{t.trademarks}}</a></li>
                     </ul>
                 </footer>
             </main>

@@ -4,7 +4,7 @@
     font-style: italic;
 }
 
-/** Viewer, editor and page are one canvas. The rail beside it stands on the card, as any rail. */
+/** Viewer, editor, page and the rail beside them stand on the card, one surface. */
 [data-part='doc-body'],
 [data-part='doc-page'] {
     background: var(--markdown-canvas);

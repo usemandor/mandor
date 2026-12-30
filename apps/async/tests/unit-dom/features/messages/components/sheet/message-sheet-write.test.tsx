@@ -111,7 +111,7 @@ describe('writing on the sheet of a message', () => {
             'Message',
         ]);
 
-        press('View it');
+        press('View');
 
         expect((await editorAt(0)).readOnly()).toBe(true);
         expect(screen.getByRole('heading', { name: 'Pedido creado' })).toBeVisible();
@@ -121,7 +121,7 @@ describe('writing on the sheet of a message', () => {
         await draw({ ...MESSAGE, payload: '' });
 
         expect((await editorAt(0)).readOnly()).toBe(false);
-        expect(screen.getByRole('button', { name: 'View it' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'View' })).toBeVisible();
     });
 
     it('writes body and channel once the typing stops, and keeps the tab', async () => {
@@ -159,15 +159,15 @@ describe('writing on the sheet of a message', () => {
 
         press('Edit');
 
-        expect(rail()).toEqual(['View it', 'Payload type', 'Format', 'Generate from schema']);
+        expect(rail()).toEqual(['View', 'Payload type', 'Format', 'Generate from schema']);
 
         pick('Schema');
 
-        expect(rail()).toEqual(['View it', 'Format', 'Generate from body']);
+        expect(rail()).toEqual(['View', 'Use a model', 'Format', 'Generate from payload']);
 
         pick('Description');
 
-        expect(rail()).toEqual(['View it']);
+        expect(rail()).toEqual(['View']);
     });
 
     it('writes how a binary payload is written, and says when it cannot be read', async () => {
@@ -177,7 +177,7 @@ describe('writing on the sheet of a message', () => {
 
         await draw({ ...MESSAGE, payload: 'zz', payloadType: 'binary' });
         press('Edit');
-        fireEvent.keyDown(screen.getByRole('button', { name: 'Binary written as' }), {
+        fireEvent.keyDown(screen.getByRole('button', { name: 'Binary encoding' }), {
             key: 'Enter',
         });
         await act(async () => {

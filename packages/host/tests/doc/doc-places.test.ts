@@ -25,6 +25,7 @@ beforeAll(async () => {
 
 afterAll(() => rm(root, { recursive: true, maxRetries: 10, force: true }));
 
+/** The pathspecs of tree-pathspecs, as the docs set them. */
 describe('where the docs keep their order', () => {
     it('is the list of docs for the top and the folder file below it', () => {
         expect(levelPlace(root, 'ws', '')).toBe('workspaces/ws/docs/docs.yaml');

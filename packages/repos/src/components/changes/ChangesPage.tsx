@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import { Button, Card, EmptyState } from '@mandor/ui';
+import { Card, EmptyAction, EmptyActions, EmptyState } from '@mandor/ui';
 import { useLayoutEffect } from 'react';
 import { useStore } from 'zustand';
 
@@ -8,6 +8,8 @@ import { useViewedOrigin } from '../../hooks/useViewedOrigin.js';
 import { isBareHistory } from '../../lib/bare-history.js';
 import { changesPageStore } from '../../lib/changes-page-store.js';
 import { ChangeHistory } from './ChangeHistory.js';
+import { ChangeOrigin } from './ChangeOrigin.js';
+import { ChangeSkeleton } from './ChangeSkeleton.js';
 import { ChangeView } from './ChangeView.js';
 
 /** The history of an origin: the timeline on the left, the change looked at beside it. */
@@ -28,12 +30,17 @@ export function ChangesPage() {
     if (list.status === 'failed') {
         return (
             <Card>
+                <ChangeOrigin />
                 <EmptyState
                     description={messages('readFailedHint')}
                     icon="warning"
                     title={messages('readFailed')}
                 >
-                    <Button onClick={list.retry}>{messages('retry')}</Button>
+                    <EmptyActions>
+                        <EmptyAction icon="refresh" onClick={list.retry}>
+                            {messages('retry')}
+                        </EmptyAction>
+                    </EmptyActions>
                 </EmptyState>
             </Card>
         );
@@ -50,6 +57,7 @@ function HistoryPage({ list, selected, bare }: HistoryPageProps) {
     if (bare) {
         return (
             <Card>
+                <ChangeOrigin />
                 <EmptyState
                     description={messages('emptyHint')}
                     icon="history"
@@ -85,15 +93,11 @@ function ShownChange({ list, selected }: ShownChangeProps) {
     const messages = useMessages('changes');
 
     if (selected !== null) {
-        return <ChangeView change={selected} key={selected} />;
+        return <ChangeView change={selected} />;
     }
 
     if (list.status === 'reading') {
-        return (
-            <Card>
-                <p className="p-pad-panel text-sm text-text-secondary">{messages('reading')}</p>
-            </Card>
-        );
+        return <ChangeSkeleton />;
     }
 
     return (

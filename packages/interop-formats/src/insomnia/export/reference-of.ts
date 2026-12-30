@@ -29,7 +29,7 @@ function tagOf(written: string): string {
  * Rewrites every reference to a variable inside strings, arrays and plain objects the way
  * Insomnia writes it: `{{ _.name }}`, which its environments answer.
  */
-export function withReferences<T>(value: T): T {
+export function withInsomniaVariables<T>(value: T): T {
     return rewritten(value) as T;
 }
 

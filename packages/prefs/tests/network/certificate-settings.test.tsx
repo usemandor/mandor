@@ -161,7 +161,7 @@ describe('the certificates of the settings', () => {
 
         phrase.textContent = 'open sesame';
         fireEvent.input(phrase);
-        fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
         await screen.findByRole('button', { name: 'Forget' });
         expect(setSecret).toHaveBeenCalledWith({
@@ -197,7 +197,9 @@ describe('the certificates of the settings', () => {
 
         const dialog = await screen.findByRole('alertdialog', { name: 'Remove this certificate?' });
 
-        expect(dialog).toHaveTextContent('api.test and its passphrase leave this machine.');
+        expect(dialog).toHaveTextContent(
+            'api.test and its passphrase will be removed from this machine.',
+        );
         expect(write).not.toHaveBeenCalled();
 
         fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
@@ -220,7 +222,7 @@ describe('the certificates of the settings', () => {
 
         phrase.textContent = 'open sesame';
         fireEvent.input(phrase);
-        fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }));
         await screen.findByRole('button', { name: 'Forget' });
 
         const target = setSecret.mock.lastCall?.[0].target;

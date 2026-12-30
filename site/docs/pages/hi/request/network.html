@@ -1,0 +1,75 @@
+<!--
+title: सर्टिफ़िकेट, proxy और cookie · Mandor Docs
+description: request अपने सर्वर तक कैसे पहुँचती है: रीडायरेक्ट, TLS की पुष्टि, आपके अपने सर्टिफ़िकेट, proxy और हर एनवायरनमेंट का cookie jar।
+-->
+<h1>सर्टिफ़िकेट, proxy और cookie</h1>
+<p class="lead">
+    आपकी request और सर्वर के बीच क्या होता है। ये सेटिंग आपकी मशीन पर रहती हैं और कभी सिंक नहीं होतीं; कोई एक
+    request अपने <strong>सेटिंग</strong> टैब में रीडायरेक्ट, TLS और cookie अलग रख सकती है।
+</p>
+
+<h2 id="tls">सर्टिफ़िकेट</h2>
+<p>ऐप की सेटिंग में <strong>सर्टिफ़िकेट</strong> के नीचे:</p>
+<ul>
+    <li>
+        <strong>authority जोड़ें</strong> आम authority के अलावा एक PEM फ़ाइल पर भरोसा करता है: आपकी कंपनी
+        का root, या ऐसा सर्वर जो अपना सर्टिफ़िकेट खुद sign करता है।
+    </li>
+    <li>
+        <strong>सर्टिफ़िकेट जोड़ें</strong> किसी host के लिए client सर्टिफ़िकेट सेट करता है
+        (<code>api.example.com</code>, <code>*.example.com</code> या <code>host:port</code>), PEM में
+        सर्टिफ़िकेट और key के रूप में या PKCS#12 bundle के रूप में।
+    </li>
+</ul>
+<p>
+    <strong>TLS सर्टिफ़िकेट की पुष्टि करें</strong> डिफ़ॉल्ट रूप से चालू है। इसे बंद करने पर बीच में बैठा कोई भी आपका
+    भेजा पढ़ सकता है; authority जोड़ना बेहतर है।
+</p>
+
+<h2 id="proxy">Proxy</h2>
+<p>
+    <strong>Proxy</strong> के नीचे: ऑपरेटिंग सिस्टम के हिसाब से चलें (डिफ़ॉल्ट), <code>HTTP_PROXY</code>,
+    <code>HTTPS_PROXY</code>, <code>ALL_PROXY</code> और <code>NO_PROXY</code> पढ़ें, अपना proxy इस्तेमाल
+    करें (HTTP, HTTPS या SOCKS5) या कोई नहीं। कमांड लाइन सिर्फ़ एनवायरनमेंट वेरिएबल पढ़ती है, ये सेटिंग नहीं।
+</p>
+
+<h2 id="redirects">रीडायरेक्ट</h2>
+<p>
+    डिफ़ॉल्ट रूप से माने जाते हैं, ज़्यादा से ज़्यादा 5। 301 या 302 से जवाब पाने वाला <code>POST</code>,
+    <code>GET</code> बन जाता है, जब तक आप method को बनाए न रखें। दूसरे host पर credential वाले headers हटा
+    दिए जाते हैं और response बताता है कि कौन से; cookie कभी पार नहीं जातीं। अगर किसी script ने body या URL में
+    सीक्रेट रखा है, तो दूसरे host पर रीडायरेक्ट बिल्कुल नहीं माना जाता।
+</p>
+
+<h2 id="cookies">Cookie</h2>
+<p>
+    सर्वर जो सेट करता है, Mandor उसे रखता है और ब्राउज़र की तरह वापस भेजता है। हर एनवायरनमेंट का अपना jar होता
+    है, इसलिए आपका टेस्ट सेशन कभी production तक नहीं पहुँचता। request के टैब के बगल में
+    <strong>Cookie</strong> उसे खोलता है: वहाँ cookie जोड़ें, एडिट करें या मिटाएं। कमांड लाइन से किया रन खाली
+    jar से शुरू होता है और आखिर में उसे फेंक देता है।
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-cookies-hi-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-cookies-hi-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Cookie विंडो, एक domain और लाइन एडिटर में खुली उसकी सेशन cookie के साथ।"
+        />
+    </picture>
+    <figcaption>एनवायरनमेंट का cookie jar।</figcaption>
+</figure>
+<p>
+    अचानक साइन आउट हो गए? एनवायरनमेंट जाँचें: सेशन उस एनवायरनमेंट के jar में रहता है जो साइन इन करते समय चुना था।
+</p>
+
+<h2 id="next">अगला कदम</h2>
+<p>
+    कनेक्शन के एरर संदेश
+    <a href="{{docs}}reference/troubleshooting.html">समस्या निवारण</a> में हैं।
+</p>

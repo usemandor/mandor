@@ -20,6 +20,12 @@ const ANSWER = z.object({
     operations: z.number(),
     notWritten: LEFT_OUT,
     partly: LEFT_OUT,
+    missingModels: z
+        .array(z.object({ name: z.string(), calledBy: z.array(z.string()) }))
+        .optional(),
+    missingResponses: z
+        .array(z.object({ name: z.string(), calledBy: z.array(z.string()) }))
+        .optional(),
     leftAsVariables: z.array(z.string()).optional(),
     madeOnEverySend: z.array(z.string()).optional(),
     asText: z.object({ names: z.array(z.string()), hint: z.string() }).optional(),
@@ -56,9 +62,39 @@ describe('exporting a document from an agent', () => {
         expect(answer.written).toEqual([path]);
         expect(answer.bytes).toBe(Buffer.byteLength(text));
         expect(answer.operations).toBe(3);
-        expect(answer.notWritten).toEqual([{ why: 'routeNotWritten', names: ['Orders/Again'] }]);
+        expect(answer.notWritten).toEqual([
+            { why: 'routeNotWritten', names: ['Orders/GET Again'] },
+        ]);
         expect(JSON.parse(text)).toMatchObject({ openapi: '3.1.0' });
         expect(text).not.toContain(SECRET);
+    });
+
+    it('names each model the document calls and does not have, with what calls it', async () => {
+        await fixture.request('orders/size', {
+            name: 'Size',
+            url: '{{baseUrl}}/size',
+            examples: [
+                { name: 'ok', status: '200', contentType: '', body: '', schema: '{"$ref":"Zeta"}' },
+            ],
+        });
+
+        const answer = await exported();
+
+        expect(answer.written).toEqual([path]);
+        expect(answer.missingModels).toEqual([{ name: 'Zeta', calledBy: ['Orders/GET Size'] }]);
+    });
+
+    it('names each shared response the requests call and nobody has', async () => {
+        await fixture.request('orders/size', {
+            name: 'Size',
+            url: '{{baseUrl}}/size',
+            examples: [{ name: 'Gone', $ref: 'Gone', status: '', contentType: '', body: '' }],
+        });
+
+        const answer = await exported();
+
+        expect(answer.written).toEqual([path]);
+        expect(answer.missingResponses).toEqual([{ name: 'Gone', calledBy: ['Orders/GET Size'] }]);
     });
 
     it('writes the values of an environment when asked, naming what stays a variable', async () => {

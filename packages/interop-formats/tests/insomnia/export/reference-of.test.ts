@@ -1,20 +1,22 @@
 import { describe, expect, it } from 'vitest';
 
-import { withReferences } from '../../../src/insomnia/export/reference-of.js';
+import { withInsomniaVariables } from '../../../src/insomnia/export/reference-of.js';
 
-describe('withReferences', () => {
+describe('withInsomniaVariables', () => {
     it('writes the references the way Insomnia does', () => {
-        expect(withReferences('{{baseUrl}}/pets/{{ id-2 }}/{{region}}')).toBe(
+        expect(withInsomniaVariables('{{baseUrl}}/pets/{{ id-2 }}/{{region}}')).toBe(
             '{{ _.baseUrl }}/pets/{{ id-2 }}/{{ _.region }}',
         );
     });
 
     it('leaves a dynamic variable alone: it is not a name of an environment', () => {
-        expect(withReferences('{{$nope}} {{ _.already }}')).toBe('{{$nope}} {{ _.already }}');
+        expect(withInsomniaVariables('{{$nope}} {{ _.already }}')).toBe(
+            '{{$nope}} {{ _.already }}',
+        );
     });
 
     it('leaves escaped braces as written, and rewrites after an even run of backslashes', () => {
-        expect(withReferences('\\{{a}} \\{{$uuid}} C:\\\\{{b}}')).toBe(
+        expect(withInsomniaVariables('\\{{a}} \\{{$uuid}} C:\\\\{{b}}')).toBe(
             '\\{{a}} \\{{$uuid}} C:\\\\{{ _.b }}',
         );
     });
@@ -22,7 +24,7 @@ describe('withReferences', () => {
     it('rewrites inside lists and objects, and leaves other values alone', () => {
         const value = { url: '{{a}}', rows: ['{{b}}', 3, true, null], deep: { x: '{{c}}' } };
 
-        expect(withReferences(value)).toEqual({
+        expect(withInsomniaVariables(value)).toEqual({
             url: '{{ _.a }}',
             rows: ['{{ _.b }}', 3, true, null],
             deep: { x: '{{ _.c }}' },
@@ -42,6 +44,6 @@ describe('the variables Insomnia has a tag or a nest for', () => {
         ['{{$randomColor}}', '{{$randomColor}}'],
         ['{{api.host}}', '{{ _.api.host }}'],
     ])('writes %s as %s', (from, to) => {
-        expect(withReferences(from)).toBe(to);
+        expect(withInsomniaVariables(from)).toBe(to);
     });
 });

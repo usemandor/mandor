@@ -2,7 +2,8 @@ import type { ErrorCode } from '@mandor/ipc';
 import type { Variable } from '@mandor/schema';
 import { bridge, createPendingWrites, onceOnDisk } from '@mandor/shell';
 
-import { chainKey, reloadFolderChains } from './folder-chains.js';
+import { chainKey } from './chain-key.js';
+import { reloadFolderChains } from './folder-chains.js';
 import { forgetTyped, showTyped } from './typed-chain-edits.js';
 import { fileList } from './writable-variables.js';
 

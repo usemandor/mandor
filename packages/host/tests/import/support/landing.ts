@@ -80,6 +80,29 @@ export function environment(
     );
 }
 
+/** A model of a document and a request whose body is that model. */
+export function calledModel(
+    sourceId: string,
+    name: string,
+    schema: Record<string, unknown>,
+): ImportResource[] {
+    const said = { schema: JSON.stringify(schema) };
+    const fields = { method: 'POST', url: '/pets', schema: JSON.stringify({ $ref: name }) };
+
+    return [
+        resource(
+            sourceId,
+            { place: 'model', route: name, name, fields: said },
+            fingerprintOf({ name, ...said }),
+        ),
+        resource(
+            sourceId,
+            { place: 'item', route: 'api/create', name: 'create', fields },
+            fingerprintOf({ name: 'create', ...fields }),
+        ),
+    ];
+}
+
 /** The text of a document that brings a collection of this name with these requests. */
 export function documentText(
     name: string,

@@ -24,6 +24,21 @@ describe('an answer against the schema it answers to (answerVerdict)', () => {
         expect(answerVerdict('{"type":', answer('{"id":1}'))?.issues).toEqual([]);
     });
 
+    it('judges no text of a declared type its schema cannot read', () => {
+        const xml = answer('<a/>');
+
+        expect(answerVerdict('{"enum":["b"]}', xml, 'application/xml')?.issues).toHaveLength(1);
+        expect(answerVerdict('{"type":"object"}', xml, 'application/xml')).toMatchObject({
+            issues: [],
+            unapplied: true,
+        });
+        expect(answerVerdict('{"type":"object"}', xml, 'application/json')?.issues).toHaveLength(1);
+        expect(answerVerdict('{"type":"string"}', xml, 'application/xml')).toMatchObject({
+            issues: [],
+            unapplied: false,
+        });
+    });
+
     it('judges no body that did not arrive whole', () => {
         const response = httpResponseWith({ body: textBody('{}'), incomplete: true });
 

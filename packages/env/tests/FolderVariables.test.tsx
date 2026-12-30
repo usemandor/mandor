@@ -8,7 +8,8 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { envStore } from '../src/env-store.js';
-import { chainKey, reloadFolderChains } from '../src/lib/folder-chains.js';
+import { chainKey } from '../src/lib/chain-key.js';
+import { reloadFolderChains } from '../src/lib/folder-chains.js';
 import {
     flushFolderVariablesWrite,
     scheduleFolderVariablesWrite,

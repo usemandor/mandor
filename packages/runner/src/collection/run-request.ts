@@ -1,6 +1,7 @@
 import { runOperationName } from '@mandor/graphql';
 import type { RequestScriptOutput, Result, SendResult } from '@mandor/ipc';
 import {
+    type FolderChainLevel,
     GRAPHQL_REQUEST_ITEM_KIND,
     type HttpResponse,
     REQUEST_ITEM_KIND,
@@ -10,6 +11,7 @@ import {
 } from '@mandor/schema';
 
 import type { EnvironmentPlace } from '../environment/environment-scope.js';
+import { modelsOfRun } from '../named-model/run-models.js';
 import { SEND_END_CODES } from '../request/request-scripts.js';
 import { limitsOf } from '../script/run-chain.js';
 import { scriptPlaceOf } from '../script/script-place.js';
@@ -66,6 +68,8 @@ type Sent = {
     request?: SentRequest | undefined;
     /** The names it left written for want of a value. */
     unfilled?: Unfilled | undefined;
+    /** The levels above the request, as the send read them. */
+    chain?: readonly FolderChainLevel[] | undefined;
 };
 
 /**
@@ -90,13 +94,16 @@ async function sentOf(run: RequestRun, source: RequestSource, sendId: string): P
 
     let request: SentRequest | undefined;
     let unfilled: Unfilled | undefined;
+    let chain: readonly FolderChainLevel[] | undefined;
     const afterSend: SendObserver = async (event) => {
         request = event.sent;
         unfilled = event.unfilled;
+        chain = event.chain;
         await run.deps.afterSend?.(event);
     };
 
-    const answer = await sendItem({ ...run.deps, afterSend }, run.place, input, run.signal);
+    const deps = { ...run.deps, afterSend, modelsOwner: run };
+    const answer = await sendItem(deps, run.place, input, run.signal);
 
     await run.deps.inFlight.settled(
         await scriptPlaceOf(run.place, input),
@@ -104,7 +111,7 @@ async function sentOf(run: RequestRun, source: RequestSource, sendId: string): P
         run.signal,
     );
 
-    return { answer, item: read.value, request, unfilled };
+    return { answer, item: read.value, request, unfilled, chain };
 }
 
 /** The operation each kind of request runs: a request of HTTP none, GraphQL the one its query names. */
@@ -164,12 +171,16 @@ type Checked = {
 };
 
 /** The answer against what its request documents, when the run checks it and one came. */
-async function contractOf(run: RequestRun, { answer, item, request }: Sent): Promise<Checked> {
+async function contractOf(run: RequestRun, sent: Sent): Promise<Checked> {
+    const { answer, item, request } = sent;
+
     if (!run.contract || item === null || !answer.ok) {
         return { told: {}, failure: null };
     }
 
-    const contract = await responseContract(item, answer.value, request, run.deps.bodiesRoot);
+    const models = await modelsOfRun(run, item);
+    const read = { root: run.deps.bodiesRoot, models };
+    const contract = await responseContract(item, answer.value, request, read);
     const failure = contractFailureOf({ item, status: answer.value.status, contract });
 
     return { told: { contract }, failure };

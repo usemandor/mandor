@@ -46,8 +46,12 @@ export async function addOrigin(page: Page, input: { name: string; url: string }
     await dialog.getByRole('textbox', { name: 'Address' }).fill(input.url);
     await dialog.getByRole('button', { exact: true, name: 'Add' }).click();
 
+    // By its whole name: a row found by its text would also match whatever holds the name inside
+    // a word, as "Available" holds "Lab". Not by role: the dialog still open hides the page.
     await expect(
-        page.locator('[data-part="origin-row"]').filter({ hasText: input.name }),
+        page.locator('[data-part="origin-row"]').filter({
+            has: page.getByText(input.name, { exact: true }),
+        }),
     ).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();

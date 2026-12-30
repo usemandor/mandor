@@ -1,4 +1,6 @@
 import { useMessages, useSchemaWords } from '@mandor/i18n';
+import { useModelReferences } from '@mandor/models';
+import { useEditorArrival } from '@mandor/shell';
 import {
     SchemaIssues,
     withSchemaWords,
@@ -22,7 +24,7 @@ type MessageSchemaPartProps = {
     writing: boolean;
 };
 
-/** The schema of the message: its fields while read, its text while written. */
+/** The fields of the schema while it is read, its text while it is written. */
 export function MessageSchemaPart({
     fields,
     resource,
@@ -36,24 +38,35 @@ export function MessageSchemaPart({
         return <SheetSchema fields={fields} modelKey={modelKey} text={text} />;
     }
 
-    return <SchemaText modelKey={modelKey} text={text} {...written} />;
+    return <SchemaText modelKey={modelKey} resource={resource} text={text} {...written} />;
 }
 
 type SchemaTextProps = Pick<
     MessageSchemaPartProps,
-    'broken' | 'editor' | 'judged' | 'onChange' | 'text'
+    'broken' | 'editor' | 'judged' | 'onChange' | 'resource' | 'text'
 > & { modelKey: string };
 
 /** The text of the schema, with what the body breaks of it listed under it. */
-function SchemaText({ broken, editor, judged, modelKey, onChange, text }: SchemaTextProps) {
+function SchemaText({
+    broken,
+    editor,
+    judged,
+    modelKey,
+    onChange,
+    resource,
+    text,
+}: SchemaTextProps) {
     const messages = useMessages('messages');
     const editorWords = useMessages('editor');
     const schemaWords = useSchemaWords();
     const { docs, uncheckedPattern } = schemaWords.pane;
-    const options = useMemo<EditorOptions>(
+    const worded = useMemo<EditorOptions>(
         () => withSchemaWords({}, { docs, uncheckedPattern }),
         [docs, uncheckedPattern],
     );
+    const options = useModelReferences(worded);
+
+    useEditorArrival(() => editor.current, { resource, part: 'schema' }, text);
 
     return (
         <div className="flex h-full min-h-0 flex-col" data-part="sheet-schema-editor">

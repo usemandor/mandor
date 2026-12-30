@@ -33,6 +33,7 @@ describe('a sample made from a schema of the document', () => {
         const written = {
             named: () => undefined,
             schema: () => media.schema,
+            header: () => undefined,
             root: ROOT,
         };
         const made = requestBodyOf(

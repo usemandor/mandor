@@ -6,7 +6,10 @@ import { requestScriptsSchema } from '../script/own-scripts-schema.js';
 import { bodyFilePathSchema } from './body-file-path-schema.js';
 import { localFileSchema } from './local-file.js';
 import { entityNameSchema } from '../fields/entity-name-schema.js';
-import { responseCookieSchema } from '../response/http-response.js';
+import { modelNameSchema } from '../named-model/model-name-schema.js';
+import { exampleEntrySchema } from '../named-response/shared-entry.js';
+import { responseHead } from '../response/response-head.js';
+import { writtenResponseHeaderSchema } from '../response/response-header.js';
 import { METHOD_PATTERN } from './request-methods.js';
 import { keyValueMetaSchema } from './request-line-meta.js';
 import type { RequestExample, RequestExampleOverrides } from './request-example.js';
@@ -122,15 +125,15 @@ export const requestExampleOverridesSchema = z.object({
     description: z.string().optional(),
 }) satisfies z.ZodType<RequestExampleOverrides>;
 
+/** The headers of a response as a file may hold them, for a schema that rewrites nothing. */
+export const writtenResponseHeaders = {
+    headers: z.array(writtenResponseHeaderSchema).optional(),
+};
+
 export const requestExampleSchema = z.object({
     name: z.string(),
-    status: z.string(),
-    contentType: z.string(),
-    body: z.string(),
-    description: z.string().optional(),
-    responseDescription: z.string().optional(),
-    headers: z.array(z.tuple([z.string(), z.string()])).optional(),
-    cookies: z.array(responseCookieSchema).optional(),
+    ...responseHead,
+    $ref: modelNameSchema.optional(),
     request: requestExampleOverridesSchema.optional(),
     schema: z.string().optional(),
 }) satisfies z.ZodType<RequestExample>;
@@ -146,7 +149,7 @@ export const requestItemFields = z.object({
     body: requestBodySchema.default({ type: 'none' }),
     bodySchema: z.string().optional(),
     bodyRequired: z.boolean().optional(),
-    examples: z.array(requestExampleSchema).default([]),
+    examples: z.array(exampleEntrySchema(requestExampleSchema)).default([]),
     /** Where files written before the example owned its schema kept one per status. */
     responseSchemas: z.record(z.string(), z.string()).optional(),
     settings: requestSettingsSchema.default({}),

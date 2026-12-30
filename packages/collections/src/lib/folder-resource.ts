@@ -26,3 +26,8 @@ export function folderPartsOf(resource: string): { path: string; workspaceId: st
 
     return { path: parts.path, workspaceId: parts.workspace };
 }
+
+/** A collection is the first step of its path; anything deeper is a folder. */
+export function folderKindOf(path: string): 'collection' | 'folder' {
+    return path.includes('/') ? 'folder' : 'collection';
+}

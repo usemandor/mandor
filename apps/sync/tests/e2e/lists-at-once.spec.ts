@@ -48,7 +48,7 @@ async function openEnvironments(page: Page): Promise<void> {
     await page.getByRole('menuitem', { name: 'Manage environments' }).click();
 }
 
-test('docs and environments asked for one after another are all made, and stay', async () => {
+test('docs and environments asked for one after another are all made, and stay @sistema', async () => {
     const { defaultRepoRoot, root, userDataDir } = await makeSandbox();
     let running: ElectronApplication | undefined;
 
@@ -97,10 +97,10 @@ test('an example asked for right behind its request is made on it', async () => 
 
         const collection = page.getByRole('treeitem', { name: 'New collection' });
 
-        await collection.getByRole('button', { name: 'Row options' }).click();
-        await page.getByRole('menuitem', { name: 'New request' }).click();
+        await collection.getByRole('button', { name: 'Add' }).click();
+        await page.getByRole('menuitem', { name: 'HTTP request' }).click();
         await page
-            .getByRole('treeitem', { name: 'New request' })
+            .getByRole('treeitem', { name: 'HTTP request' })
             .getByRole('button', { name: 'Row options' })
             .click();
         await page.getByRole('menuitem', { name: 'New example' }).click();

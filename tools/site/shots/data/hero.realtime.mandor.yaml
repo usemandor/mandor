@@ -1,0 +1,52 @@
+mandor: workspace
+formatVersion: 1
+app: async
+workspace:
+    name: Personal
+environments:
+    - id: local
+      name: Local
+      variables:
+          - { name: socketUrl, value: 'http://127.0.0.1:4012', enabled: true, secret: false }
+collections:
+    - name: Orders
+      items:
+          - kind: socketio
+            name: Update order
+            body:
+                event: order:update
+                payloadType: json
+                payload: |-
+                    {
+                        "id": "o_8812",
+                        "status": "paid",
+                        "paidAt": "2026-12-18T15:04:05Z",
+                        "amount": {
+                            "total": 18.5,
+                            "currency": "PEN"
+                        }
+                    }
+                expectAck: { enabled: true, timeoutMs: 5000 }
+          - kind: socketio
+            name: Subscribe to order
+            body: { event: 'order:subscribe', payloadType: json, payload: '{ "id": "o_8812" }' }
+          - kind: socketio
+            name: Ping
+            body: { event: ping, payloadType: json, payload: '{}' }
+          - kind: socketio
+            name: Cancel order
+            body: { event: 'order:cancel', payloadType: json, payload: '{ "id": "o_8812" }' }
+connections:
+    - id: orders-live
+      name: Orders live
+      transport: socketio
+      url: '{{socketUrl}}'
+      headers: []
+      environmentId: local
+docs:
+    - name: Events.md
+      title: Events
+      text: "# Events\n\nThe server says `order:status` each time an order moves.\n"
+    - name: Getting started.md
+      title: Getting started
+      text: "# Getting started\n\nConnect **Orders live** and send **Update order**.\n"

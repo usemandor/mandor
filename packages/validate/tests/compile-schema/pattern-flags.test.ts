@@ -90,7 +90,7 @@ describe('the flags each pattern of a schema is read with', () => {
 describe('a pattern no engine reads in time for every text', () => {
     it('is left out of the schema the checker reads, wherever it sits', () => {
         const read = withPatternFlags({
-            pattern: '^(?=.*[0-9]).{8,}$',
+            pattern: '^(?=(a|aa){1,40}$).{8,}$',
             properties: { id: { pattern: '^[0-9]+$' } },
             propertyNames: { pattern: '^(a|aa){1,40}$' },
         });
@@ -120,6 +120,34 @@ describe('a pattern no engine reads in time for every text', () => {
 });
 
 describe('checking values against the patterns of a schema', () => {
+    /** Read whole, no engine but the backtracking one takes a lookahead: it is read by its parts. */
+    it('judges a pattern that looks ahead', () => {
+        const schema = compiled(
+            '{"type": "string", "pattern": "^P(?=[0-9]|T[0-9])([0-9]{1,6}D)?(?:T([0-9]{1,6}H)?)?$"}',
+        );
+
+        expect([validateValue(schema, 'P1D'), validateValue(schema, 'PT2H')]).toEqual([[], []]);
+        expect(validateValue(schema, 'P')).toMatchObject([{ keyword: 'pattern' }]);
+    });
+
+    it('judges the names a pattern that looks ahead matches', () => {
+        const schema = compiled(
+            '{"patternProperties": {"^(?!x-)[a-z-]+$": {"type": "number"}}, "additionalProperties": false}',
+        );
+
+        expect(validateValue(schema, { id: 1 })).toEqual([]);
+        expect(validateValue(schema, { 'x-id': 1 })).toHaveLength(1);
+    });
+
+    /** The names beside it ask for `u`, which would keep the linear engine from taking it over. */
+    it('reads a pattern with its own flags, whatever the names beside it need', () => {
+        const schema = compiled(
+            '{"pattern": "^(?=a)(a+)+$", "patternProperties": {"^\\\\p{L}+$": {}}}',
+        );
+
+        expect(validateValue(schema, `${'a'.repeat(60)}b`)).toHaveLength(1);
+    });
+
     /** A frame shaped against the pattern would hold the window; the value is let through. */
     it('lets through what a pattern left out would judge', () => {
         const schema = compiled('{"type": "string", "pattern": "^(a|aa){1,40}$"}');

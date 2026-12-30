@@ -8,6 +8,8 @@ import {
     type InteropCodec,
     namesOfTextUntilResolved,
     type WorkspaceData,
+    withReachedModels,
+    withReachedResponses,
     workspaceDataInScope,
 } from '@mandor/interop-core';
 import { keptBy, redactedDocument, type TagFilter, underTarget } from '@mandor/runner';
@@ -72,6 +74,21 @@ function keepOf(path: string | null, filter: TagFilter): ((item: KeptItem) => bo
     return (item) => (path === null || underTarget(item.path, path)) && keptBy(filter, item.tags);
 }
 
+/**
+ * Whether a folder with nothing in it comes out: one under the target does, as it does from the
+ * whole workspace. With tags it says no request matched, and the target itself empty is nothing.
+ */
+function keepEmptyOf(
+    path: string | null,
+    { include, exclude }: TagFilter,
+): ((level: string) => boolean) | undefined {
+    if (path === null || include.length > 0 || exclude.length > 0) {
+        return undefined;
+    }
+
+    return (level) => level !== path && underTarget(level, path);
+}
+
 /** The collection a path is in: what comes before its first slash, which is how the tree names it. */
 function collectionOf(path: string | null): string | undefined {
     return path?.split('/')[0];
@@ -80,6 +97,20 @@ function collectionOf(path: string | null): string | undefined {
 /** What of the workspace the options name one by one. */
 function namedOf({ connections, docs, envs }: ExportAsk): NamedParts {
     return { connection: connections, doc: docs, environment: envs };
+}
+
+/**
+ * Part of a workspace takes the models and shared responses that part calls; the whole of it takes
+ * every one.
+ */
+function withItsComponents(
+    data: WorkspaceData,
+    keep: ReturnType<typeof keepOf>,
+    named: NamedParts,
+): WorkspaceData {
+    const whole = keep === undefined && Object.values(named).every((names) => names.length === 0);
+
+    return whole ? data : withReachedModels(withReachedResponses(data));
 }
 
 /** The format the app writes under that id; one it does not, or one that cannot take the version asked, is an error of use. */
@@ -132,20 +163,23 @@ export async function exportFiles(target: OneTarget, ask: ExportAsk): Promise<Ex
 
     const codec = await format.load();
     const { textOf, pathOf } = writingOf(codec, ask);
-    const keep = keepOf(path, { include: ask.tags, exclude: ask.excludeTags });
+    const filter = { include: ask.tags, exclude: ask.excludeTags };
+    const keep = keepOf(path, filter);
     const data = await workspaceDataOf(found.repo.root, found.workspace.id, {
         schemaBytes: MAX_SCHEMA_BYTES,
         collection: collectionOf(path),
         keep,
+        keepEmpty: keepEmptyOf(path, filter),
     });
     const values = exportValues(data, ask, found.workspace);
-    const tailored = tailorData(workspaceDataInScope(data, scope, besideNamed(format, named)), {
+    const cut = tailorData(workspaceDataInScope(data, scope, besideNamed(format, named)), {
         title: ask.title,
         version: ask.docVersion,
         named,
         without: ask.without,
         written: values.written,
     });
+    const tailored = withItsComponents(cut, keep, named);
 
     refuseNoPlace(format, tailored, named);
 

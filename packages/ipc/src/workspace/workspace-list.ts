@@ -13,6 +13,7 @@ const workspaceContentsSchema = z.object({
     connections: count,
     docs: count,
     environments: count,
+    models: count,
 });
 
 export type WorkspaceContents = z.infer<typeof workspaceContentsSchema>;

@@ -58,8 +58,9 @@ tree, uncommitted changes included.
   is a new revision, and a test compares each of its files with its `SHA256SUMS`, whose own sha256
   the test pins. Its examples
   stay the ones it went out with; only an open revision follows the conformance sample.
-- `verify` = format → generated sources up to date → design → guards → plans → lint →
-  dependency boundaries → unused code and dependencies → duplicated code → types → tests → coverage → build.
+- `verify` = lint beside the short checks (format → generated sources up to date → design →
+  guards → plans → dependency boundaries → unused code and dependencies → duplicated code),
+  then types → tests → coverage → build, each alone.
   A step that fails does not stop the rest: the last line names every one there is to fix, so fix
   them together and run again only the tests they can affect.
   Tests run DOM and runtime integration projects without coverage, then the pure packages' own
@@ -69,12 +70,13 @@ tree, uncommitted changes included.
   (`tools/workspace/coverage-node-flags.mjs`). That run is slower, so a test that compares its
   own elapsed time with a number passes the number through `timeBudget`, which stretches it in
   that run only (`tools/workspace/coverage-clock.mjs`). Runtime integration tests cannot supply
-  coverage missing from a pure package. `npm run test:node` still runs every Node project; Windows runs them in two parts.
+  coverage missing from a pure package. `npm run test:node` still runs every Node project.
 - Touching a `package.json` or the lockfile reinstalls inside the image: minutes. Group edits.
 - A pull request to `main` runs the quick half of the gates in GitHub Actions, on Linux:
   `verify:checks`, the unit tests in three parts, the coverage run and the build on separate
-  runners, and the end-to-end of both apps, each in two parts on machines of their own, on the
-  build as soon as it is made. The unit parts are the first half of `npm test` with `--shard`; the
+  runners, and every end-to-end case of both apps, in three machines that each take a third of the
+  spec files, on the build as soon as it is made: three windows at a time, and then the `@medida` cases
+  one at a time. The unit parts are the first half of `npm test` with `--shard`; the
   coverage run is its second half, whole, because its thresholds are the pure packages' as a set.
   Each writes a JSON report (`.vitest/`, ignored). The summary of each run shows the time of every gate and the fifteen
   slowest test files, so a file that grows is seen in the pull request that grew it. Local
@@ -82,12 +84,16 @@ tree, uncommitted changes included.
 - A pull request is merged with "Merge when ready", which puts it in the merge queue. From the
   command line, the GraphQL mutation `enqueuePullRequest` does the same; `gh pr merge` does not,
   because it goes through auto-merge, which the repository keeps off. The queue builds the exact
-  merge, the base with every entry ahead of it and this one, and runs the workflow on it once. Windows runs the
-  node tests and the end-to-end of each app; macOS runs the end-to-end of each app where the
-  change reaches the system layer. Each app has a runner of its own: both in a row outlast the job
-  ceiling on a hosted Mac, and Windows keeps focus and clipboard apart. `main` receives the merge
-  only if that run passes, and nothing runs again on `main`. A pull request does not have to be up
-  to date with `main`.
+  merge, the base with every entry ahead of it and this one, and runs the workflow on it once.
+  Windows runs the node tests of what touches the system (`tools/ci/windows-tests.mjs`) and the
+  `@sistema` end-to-end cases of both apps; macOS runs those cases where the change reaches the
+  system layer. Each system has one machine for them, one window at a time, so focus and clipboard
+  are the case's own. Those jobs wait for the build and not for the Linux checks, so a run lasts
+  as long as its longest job. `main` receives the merge only if that run passes, and nothing runs again on
+  `main`. A pull request does not have to be up to date with `main`.
+- The whole end-to-end suite on the three systems is the `e2e-full` workflow: it runs every
+  Monday, before an app is released (no installer is built without it) and by hand with
+  `gh workflow run e2e-full`.
 - The label `ci:full` asks a pull request for what the queue will run, ahead of it. The label is
   read when a run starts, so add it and then rerun the workflow. `e2e:macos` adds macOS to such
   a run.
@@ -188,7 +194,7 @@ by something.
 `pure-packages-have-no-runtime-host` · `store-fs-does-not-run-git` ·
 `merge-touches-neither-git-nor-disk` · `vars-imports-only-schema` · `validate-imports-only-itself`
 · `interop-imports-only-schema-and-itself` ·
-`asyncapi-imports-only-schema-itself-and-the-sample-generator` · `formats-do-not-import-formats` ·
+`formats-do-not-import-formats` ·
 `a-format-library-stays-in-its-format` · `listing-a-format-loads-no-parser` · `transport-stays-a-leaf` ·
 `features-do-not-import-features` · `shell-knows-no-feature-and-no-host` · `host-has-no-renderer`
 · `host-names-no-format` · `no-app-type-choice-outside-apps` · `runner-names-the-transport-it-is-handed`
@@ -247,6 +253,13 @@ Project rules (`tools/eslint-rules/`; the ones about file shape apply to `src/` 
 
 - A test outside these paths does not run, and a file shaped like a test that no runner picks up
   fails the guards.
+- An end-to-end case says in its title what it needs. `@sistema`: it leans on the operating
+  system (clipboard, secret store, menu, watched files, a second start, dialogs, window size,
+  `ControlOrMeta` shortcuts), so it also runs on Windows and macOS. `@medida`: it reads memory or
+  time, so it runs alone. A case with neither runs on Linux, next to others. The guards fail a
+  case that uses one of those without the tag, unless a `// system-policy: <reason>` says why the
+  system changes nothing. A spec whose cases build on each other is tagged as a chain: what a
+  tagged case needs is tagged too.
 - `.only` fails. A skipped test needs `// skip-policy: <reason>`; a wait on the clock needs
   `// timing-policy: <reason>`. Wait for a condition instead.
 - Clearing a folder passes `maxRetries: 10`: Windows holds a file a moment after its last reader.

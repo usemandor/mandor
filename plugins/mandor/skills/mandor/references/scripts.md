@@ -92,7 +92,7 @@ Login with password. Login and password live in the environment; the password is
     "auth": { "type": "none" },
     "body": {
         "type": "json",
-        "content": "{ \"email\": \"{{email}}\", \"password\": \"{{password}}\" }"
+        "content": { "email": "{{email}}", "password": "{{password}}" }
     },
     "description": "Answers the session token.",
     "scripts": {
@@ -103,8 +103,12 @@ Login with password. Login and password live in the environment; the password is
     "examples": [
         {
             "name": "Logged in",
-            "body": "{ \"token\": \"session-1\" }",
-            "schema": "{\"type\":\"object\",\"required\":[\"token\"],\"properties\":{\"token\":{\"type\":\"string\"}}}"
+            "body": { "token": "session-1" },
+            "schema": {
+                "type": "object",
+                "required": ["token"],
+                "properties": { "token": { "type": "string" } }
+            }
         }
     ]
 }
@@ -125,8 +129,12 @@ Login with password. Login and password live in the environment; the password is
     "examples": [
         {
             "name": "Me",
-            "body": "{ \"email\": \"buyer@example.com\" }",
-            "schema": "{\"type\":\"object\",\"required\":[\"email\"],\"properties\":{\"email\":{\"type\":\"string\"}}}"
+            "body": { "email": "buyer@example.com" },
+            "schema": {
+                "type": "object",
+                "required": ["email"],
+                "properties": { "email": { "type": "string" } }
+            }
         }
     ]
 }
@@ -138,6 +146,22 @@ Login with password. Login and password live in the environment; the password is
 
 "Logged in" holds an invented token. An answer with a token is documented by hand, never with
 `saveExample` ([examples.md](examples.md)).
+
+## Ask another route
+
+`await mandor.sendRequest(…)` answers what `mandor.response` has: `status`, `headers`, `time`, `to`,
+`text()`, `json()`. No `body`. No `{{name}}` in what you pass is filled: use `replaceIn`.
+
+```js
+const other = await mandor.sendRequest({
+    url: mandor.variables.replaceIn('{{baseUrl}}/v2/orders'),
+});
+
+mandor.test('both routes answer the same', () => {
+    mandor.expect(other.status).to.equal(mandor.response.status);
+    mandor.expect(other.json()).to.eql(mandor.response.json());
+});
+```
 
 ## Before the request
 

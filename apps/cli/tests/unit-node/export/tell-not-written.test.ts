@@ -58,6 +58,20 @@ describe('what an export says did not fit', () => {
         expect(err.text()).not.toContain('Shop / other');
     });
 
+    it('says how to have the examples a variable leaves out', () => {
+        const { io, err } = testIo(['export'], {});
+
+        tellNotWritten(io, openapiFormat, {
+            operations: 1,
+            notWritten: [],
+            partly: [{ why: 'unresolvedExamples', names: ['Shop / list'] }],
+        });
+
+        expect(err.text()).toContain(
+            '`--variables resolve` writes the value, except that of a secret.',
+        );
+    });
+
     it.each([
         ['unresolvedExamples', 'Written without some of its examples'],
         ['tagsDropped', 'Written without its tags'],
@@ -68,6 +82,7 @@ describe('what an export says did not fit', () => {
         ['authDetailsDropped', 'Written without part of its auth'],
         ['authValuesDropped', 'Written without its credentials'],
         ['authInEachOperation', 'Written in each operation without its credentials'],
+        ['authOnceInDocument', 'Written once for the document without its credentials'],
         ['formFieldDetailsDropped', 'Written without part of its body fields'],
         ['repeatedNamesGrouped', 'Written with its repeated names together'],
         ['bodyTextRewritten', 'Written with its body as a value'],
@@ -84,7 +99,9 @@ describe('what an export says did not fit', () => {
             partly: [{ why, names: ['Shop / list'] }],
         });
 
-        expect(err.text()).toMatch(new RegExp(`^${head}: Shop / list\\. OpenAPI [^{]+\\.\n$`, 'u'));
+        expect(err.text()).toMatch(
+            new RegExp(`^${head}: Shop / list\\. [^{]*OpenAPI[^{]*\\.\n$`, 'u'),
+        );
     });
 
     it.each([

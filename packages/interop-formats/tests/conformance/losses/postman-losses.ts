@@ -20,6 +20,8 @@ const TABLES = ['query', 'headers', 'pathParams', 'body.fields'] as const;
  * declares, in an outline note before the export or in a degradation when it is read.
  */
 export const POSTMAN_LOSSES: readonly LossRow[] = [
+    // A document has no place for a model: its models leave with the schemas.
+    row('models', { note: 'schemasDropped' }),
     ...TABLES.flatMap((table) => [
         ...ofRequest(`${table}[].meta`, { note: 'lineDetailsDropped' }),
         ...ofRequest(`${table}[].required`, { note: 'lineDetailsDropped' }),
@@ -32,14 +34,20 @@ export const POSTMAN_LOSSES: readonly LossRow[] = [
     ...ofRequest('body.fields[].value', { degradation: 'fileFieldToCopy' }),
     ...ofRequest('body.file', { degradation: 'fileToCopy' }),
     // Which file a person chose is said by no format: the same advice asks them to choose again.
-    ...ofRequest('body.fields[].local', { degradation: 'fileFieldToCopy' }),
-    ...ofRequest('body.local', { degradation: 'fileToCopy' }),
+    // The request reads back with the id each of its files is chosen under, and an example
+    // with none.
+    row(`${REQUEST}.body.fields[].local.id`, { degradation: 'fileFieldToCopy' }),
+    row(`${REQUEST}.body.local.id`, { degradation: 'fileToCopy' }),
+    row(`${REQUEST}.examples[].request.body.fields[].local`, { degradation: 'fileFieldToCopy' }),
+    row(`${REQUEST}.examples[].request.body.local`, { degradation: 'fileToCopy' }),
     ...ofRequest('graphql.operationName', { note: 'operationNameDropped' }),
     row(`${REQUEST}.auth.prefix`, { note: 'authDetailsDropped' }),
     row(`${REQUEST}.auth.in`, { note: 'authDetailsDropped' }),
     row(`${REQUEST}.bodySchema`, { note: 'schemasDropped' }),
     row(`${REQUEST}.examples[].schema`, { note: 'schemasDropped' }),
     row(`${REQUEST}.examples[].description`, { note: 'exampleDetailsDropped' }),
+    row(`${REQUEST}.examples[].headers[].description`, { note: 'exampleDetailsDropped' }),
+    row(`${REQUEST}.examples[].headers[].schema`, { note: 'exampleDetailsDropped' }),
     row(`${REQUEST}.examples[].responseDescription`, { note: 'exampleDetailsDropped' }),
     // An answer that does not say a type Postman has no preview for gets the header that says it.
     row(

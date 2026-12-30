@@ -65,7 +65,18 @@ describe('compiled messages', () => {
     });
 
     it('discovers every language folder and namespace without a source registry', () => {
-        expect(LANGUAGE_CODES).toEqual(['en', 'es']);
+        expect(LANGUAGE_CODES).toEqual([
+            'de',
+            'en',
+            'es',
+            'fr',
+            'hi',
+            'ja',
+            'ko',
+            'pt',
+            'ru',
+            'zh',
+        ]);
         expect(NAMESPACES).toEqual([
             'async',
             'auth',
@@ -87,6 +98,7 @@ describe('compiled messages', () => {
             'import',
             'menu',
             'messages',
+            'models',
             'notices',
             'origins',
             'preferences',

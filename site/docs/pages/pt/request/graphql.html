@@ -1,0 +1,77 @@
+<!--
+title: Requests GraphQL · Mandor Docs
+description: Escreva uma query e as variáveis dela com autocompletar a partir do schema, leia a documentação do schema ao lado e envie.
+-->
+<h1>GraphQL</h1>
+<p class="lead">
+    Um request GraphQL tem um editor para a query e outro para as variáveis, com a documentação do
+    schema ao lado. Ele sai como um <code>POST</code>, com os mesmos headers, auth, scripts e
+    histórico de qualquer request.
+</p>
+
+<h2 id="write">Escrever e enviar</h2>
+<ol>
+    <li>
+        Crie um <strong>Request GraphQL</strong> com <strong>Adicionar</strong> (<strong>+</strong>)
+        em uma coleção ou pasta.
+    </li>
+    <li>Escreva a URL do servidor e depois a query.</li>
+    <li>Abra <strong>Variáveis</strong> abaixo do editor e escreva um objeto JSON.</li>
+    <li>Envie.</li>
+</ol>
+<pre><code class="language-graphql">query Order($id: ID!) {
+    order(id: $id) {
+        total
+        status
+    }
+}</code></pre>
+<pre><code class="language-json">{ "id": "{{orderId}}" }</code></pre>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-graphql-pt-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-graphql-pt-light.webp"
+            width="1440"
+            height="800"
+            loading="lazy"
+            alt="Um request GraphQL com a query e as variáveis, o response e a documentação do schema ao lado do editor."
+        />
+    </picture>
+    <figcaption>Query, variáveis, response e documentação do schema.</figcaption>
+</figure>
+<p>
+    Com várias operações, roda a que está sob o cursor ou, se não houver, a primeira com nome;
+    <strong>Executa</strong> diz qual. <strong>Formatar</strong> formata a query. Uma query com
+    erros é enviada mesmo assim, para que o servidor possa responder.
+</p>
+
+<h2 id="schema">De onde vem o schema</h2>
+<p>
+    O autocompletar, as verificações e a documentação precisam dos tipos. Na aba
+    <strong>Schema</strong>, escolha <strong>Introspecção do servidor</strong> e depois
+    <strong>Obter schema</strong> (e mais tarde <strong>Atualizar schema</strong>), ou
+    <strong>Importar arquivo</strong> com um SDL ou um resultado de introspecção. Um schema
+    importado fica guardado no workspace, então viaja com ele; muitos servidores desativam a
+    introspecção.
+</p>
+<p>
+    <strong>Documentação</strong>, entre os botões ao lado do editor, pesquisa tipos e campos e os
+    percorre a partir dos tipos raiz.
+</p>
+
+<h2 id="errors">Um 200 que falhou</h2>
+<p>
+    O GraphQL responde <code>200 OK</code> com <code>errors</code> dentro. O response mostra os
+    erros com a quantidade, e na linha de comando o <code>--strict</code> faz um request assim
+    falhar. As subscriptions funcionam sobre um socket: abra-as no
+    <a href="{{docs}}realtime/connections.html">Mandor Realtime</a>.
+</p>
+
+<h2 id="next">Próximo passo</h2>
+<p>
+    <a href="{{docs}}request/network.html">Certificados, proxy e cookies</a>, quando o servidor pede
+    mais que uma URL.
+</p>

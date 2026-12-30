@@ -47,8 +47,8 @@ describe('the scripts of the settings', () => {
         const run = await screen.findByRole('switch', { name: 'Run scripts' });
         const inOrder = [
             run,
-            screen.getByRole('combobox', { name: 'Longest time of a script' }),
-            screen.getByRole('combobox', { name: 'Largest body of a script' }),
+            screen.getByRole('combobox', { name: 'Script time limit' }),
+            screen.getByRole('combobox', { name: 'Script body size limit' }),
             screen.getByRole('button', { name: 'Forget approvals' }),
         ];
 
@@ -62,7 +62,7 @@ describe('the scripts of the settings', () => {
     it('reads the times as seconds and a minute, and keeps the one chosen', async () => {
         renderRows(<SectionPreferenceRows section="scripts" />);
 
-        expect(await optionsOf('Longest time of a script')).toEqual([
+        expect(await optionsOf('Script time limit')).toEqual([
             '5 seconds',
             '10 seconds',
             '30 seconds',
@@ -78,7 +78,7 @@ describe('the scripts of the settings', () => {
     it('reads the sizes the same in every language', async () => {
         renderRows(<SectionPreferenceRows section="scripts" />);
 
-        expect(await optionsOf('Largest body of a script')).toEqual([
+        expect(await optionsOf('Script body size limit')).toEqual([
             '2 MB',
             '5 MB',
             '10 MB',

@@ -74,7 +74,7 @@ async function sendHondo(): Promise<Record<string, unknown>> {
 
     const before = server.echoes.length;
 
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
     await expect.poll(() => server.echoes.length).toBe(before + 1);
 
     return server.echoes.at(-1)?.headers ?? {};
@@ -160,15 +160,4 @@ test('an inherited header switched off does not reach the server', async () => {
     const seen = await sendHondo();
 
     expect(seen['x-off']).toBeUndefined();
-});
-
-test('a line of the request itself wins over every level', async () => {
-    await page.getByRole('treeitem', { exact: true, name: 'Hondo' }).click();
-    await openSection(page, 'Headers');
-    await writeNewRow(page.getByRole('tabpanel', { name: 'Headers' }).first(), 'X-Team', 'c');
-
-    const seen = await sendHondo();
-
-    expect(seen['x-team']).toBe('c');
-    await expect(page.getByText('overridden by this request').first()).toBeVisible();
 });

@@ -1,0 +1,177 @@
+mandor: workspace
+formatVersion: 1
+app: sync
+workspace:
+    name: Personal
+environments:
+    - id: local
+      name: Local
+      variables:
+          - { name: baseUrl, value: 'http://127.0.0.1:4010', enabled: true, secret: false }
+collections:
+    - name: Orders
+      items:
+          - kind: request
+            name: List orders
+            body: { method: GET, url: '{{baseUrl}}/v1/orders' }
+          - kind: request
+            name: Create order
+            body:
+                method: POST
+                url: '{{baseUrl}}/v1/orders'
+                body:
+                    type: json
+                    content: |-
+                        {
+                            "customer": "c_2041",
+                            "items": [
+                                {
+                                    "sku": "TEA-250",
+                                    "qty": 2
+                                },
+                                {
+                                    "sku": "CUP-01",
+                                    "qty": 1
+                                }
+                            ]
+                        }
+                examples:
+                    - name: 201 Created
+                      status: '201'
+                      contentType: application/json
+                      schema: |-
+                          {
+                              "$ref": "Order"
+                          }
+                      body: |-
+                          {
+                              "id": "o_8812",
+                              "status": "created"
+                          }
+                    - { $ref: Unauthorized }
+                    - { $ref: ValidationError }
+          - kind: request
+            name: Get order
+            body: { method: GET, url: '{{baseUrl}}/v1/orders/o_8812' }
+          - kind: request
+            name: Update status
+            body: { method: PATCH, url: '{{baseUrl}}/v1/orders/o_8812' }
+          - kind: request
+            name: Cancel order
+            body: { method: DELETE, url: '{{baseUrl}}/v1/orders/o_8812' }
+          - kind: request
+            name: Search orders
+            body: { method: QUERY, url: '{{baseUrl}}/v1/orders' }
+docs:
+    - name: Authentication.md
+      title: Authentication
+      text: "# Authentication\n\nEvery request carries a token.\n"
+    - name: Changelog.md
+      title: Changelog
+      text: "# Changelog\n\nOrders can be cancelled until they ship.\n"
+    - name: Errors.md
+      title: Errors
+      text: "# Errors\n\nEvery error says which field it is about.\n"
+    - name: Getting started.md
+      title: Getting started
+      text: "# Getting started\n\nPick the Local environment and send **List orders**.\n"
+    - name: Orders API.md
+      title: Orders API
+      text: |
+          # Orders API
+
+          An order moves through a short, one-way life cycle.
+
+          | Status | Meaning |
+          | --- | --- |
+          | `created` | Accepted, waiting for payment |
+          | `paid` | Payment confirmed by the provider |
+          | `shipped` | Handed to the carrier |
+          | `cancelled` | Cancelled before shipping, refund issued |
+
+          ```json
+          {
+            "id": "o_8812",
+            "status": "created"
+          }
+          ```
+
+          ```mermaid
+          sequenceDiagram
+            Client->>API: POST /v1/orders
+            API->>Payments: Authorize 18.50 PEN
+            API-->>Client: 201 Created
+          ```
+    - name: Rate limits & pagination.md
+      title: Rate limits & pagination
+      text: "# Rate limits & pagination\n\nA list comes in pages of fifty.\n"
+    - name: Webhooks.md
+      title: Webhooks
+      text: "# Webhooks\n\nA change of status is sent to the address you register.\n"
+models:
+    - name: Customer
+      description: Who places the order.
+      schema: |-
+          {
+              "type": "object",
+              "required": ["email"],
+              "properties": {
+                  "name": { "type": "string" },
+                  "email": { "type": "string", "format": "email" }
+              }
+          }
+    - name: Money
+      description: An amount and its currency.
+      schema: |-
+          {
+              "type": "object",
+              "required": ["total", "currency"],
+              "properties": {
+                  "total": { "type": "number", "minimum": 0 },
+                  "currency": { "type": "string", "enum": ["PEN", "USD", "EUR"] }
+              }
+          }
+    - name: Order
+      description: What a customer buys, from its creation to the door.
+      schema: |-
+          {
+              "type": "object",
+              "required": ["id", "status", "customer"],
+              "properties": {
+                  "id": { "type": "string" },
+                  "status": {
+                      "enum": ["created", "paid", "shipped"]
+                  },
+                  "customer": { "$ref": "Customer" },
+                  "amount": { "$ref": "Money" }
+              }
+          }
+    - name: Problem
+      description: What went wrong, and with which field.
+      schema: |-
+          {
+              "type": "object",
+              "required": ["message"],
+              "properties": {
+                  "message": { "type": "string" },
+                  "field": { "type": "string" }
+              }
+          }
+responses:
+    - name: Unauthorized
+      status: '401'
+      contentType: application/json
+      schema: '{ "$ref": "Problem" }'
+      body: |-
+          {
+              "message": "The token is missing"
+          }
+    - name: ValidationError
+      status: '422'
+      contentType: application/json
+      schema: '{ "$ref": "Problem" }'
+      body: |-
+          {
+              "message": "Must be at least 1",
+              "field": "items[0].qty"
+          }

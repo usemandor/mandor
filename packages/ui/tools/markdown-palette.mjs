@@ -1,11 +1,10 @@
 /**
- * The colours of a page of markdown: GitHub Light and Dark Colorblind (`@primer/primitives`),
- * code coloured the way github.com colours it (`prettylights`), on the canvas of Monaco's own
- * editor in each mode, so a doc reads as one surface in its page and in its editor beside it.
+ * The colours of a page of markdown: GitHub Light and Dark Colorblind (`@primer/primitives`), on
+ * the ground of the panel that holds it. Its code wears the theme of the editors; only
+ * the lines of a diff keep colours of their own.
  */
 export const MARKDOWN_PALETTE = {
     light: {
-        canvas: '#fffffe',
         'canvas-subtle': '#f6f8fa',
         fg: '#24292f',
         'fg-strong': '#1b1f24',
@@ -18,22 +17,12 @@ export const MARKDOWN_PALETTE = {
         important: '#8250df',
         warning: '#9a6700',
         caution: '#b35900',
-        'hl-comment': '#6e7781',
-        'hl-constant': '#0550ae',
-        'hl-entity': '#8250df',
-        'hl-tag': '#0550ae',
-        'hl-keyword': '#b35900',
-        'hl-string': '#0a3069',
-        'hl-variable': '#8a4600',
-        'hl-heading': '#0550ae',
-        'hl-list': '#3b2300',
         'hl-inserted': '#0550ae',
         'hl-inserted-bg': '#ddf4ff',
         'hl-deleted': '#6f3800',
         'hl-deleted-bg': '#fff5e8',
     },
     dark: {
-        canvas: '#1e1e1e',
         'canvas-subtle': '#252526',
         fg: '#c9d1d9',
         'fg-strong': '#f0f6fc',
@@ -46,15 +35,6 @@ export const MARKDOWN_PALETTE = {
         important: '#a371f7',
         warning: '#d29922',
         caution: '#d47616',
-        'hl-comment': '#8b949e',
-        'hl-constant': '#79c0ff',
-        'hl-entity': '#d2a8ff',
-        'hl-tag': '#a5d6ff',
-        'hl-keyword': '#ec8e2c',
-        'hl-string': '#a5d6ff',
-        'hl-variable': '#fdac54',
-        'hl-heading': '#1f6feb',
-        'hl-list': '#f2cc60',
         'hl-inserted': '#cae8ff',
         'hl-inserted-bg': '#0c2d6b',
         'hl-deleted': '#ffe2bb',

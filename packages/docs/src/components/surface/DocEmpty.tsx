@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import { Button, EmptyState } from '@mandor/ui';
+import { EmptyAction, EmptyActions, EmptyState } from '@mandor/ui';
 
 type DocEmptyProps = { onWrite: () => void };
 
@@ -13,9 +13,11 @@ export function DocEmpty({ onWrite }: DocEmptyProps) {
             icon="markdown"
             title={messages('blankTitle')}
         >
-            <Button onClick={onWrite} size="sm">
-                {messages('blankWrite')}
-            </Button>
+            <EmptyActions>
+                <EmptyAction icon="edit" onClick={onWrite}>
+                    {messages('blankWrite')}
+                </EmptyAction>
+            </EmptyActions>
         </EmptyState>
     );
 }

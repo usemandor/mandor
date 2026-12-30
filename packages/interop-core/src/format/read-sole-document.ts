@@ -10,6 +10,8 @@ type ReadSteps = {
     /** Refuses with `problems` when the text is not a document of the format. */
     parse: (text: string) => InteropDocument | Promise<InteropDocument>;
     resourcesOf: (document: InteropDocument) => ImportResource[];
+    /** The other view of the document, when the scope read leaves what it leans on behind. */
+    leaningOf?: ((document: InteropDocument) => ImportResource[]) | undefined;
 };
 
 /**
@@ -25,9 +27,8 @@ export async function readSoleDocument(
     // A number with more digits than a double keeps crosses the parser as one that stands for it.
     const mask = maskNumbers(text);
     const document = mask.restore(await steps.parse(mask.text));
+    const resources = withDocumentNotes(steps.resourcesOf(document), document.notes);
+    const leaning = steps.leaningOf?.(document);
 
-    return {
-        name: document.name,
-        resources: withDocumentNotes(steps.resourcesOf(document), document.notes),
-    };
+    return { name: document.name, resources, ...(leaning && { leaning }) };
 }

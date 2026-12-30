@@ -11,17 +11,21 @@ import { LIMIT_PREFERENCES } from '../../src/preference/limit-preferences.js';
 import { RETENTION_PREFERENCES } from '../../src/preference/retention-preferences.js';
 import { SCRIPT_PREFERENCES } from '../../src/preference/script-preferences.js';
 import { THEME_IDS } from '../../src/preference/theme-id.js';
+import { EDITOR_THEME_PREFERENCES } from '../../src/preference/editor-theme-preferences.js';
 
 /** The defaults of the groups that each have a test of their own, as resolving leaves them. */
-const GROUP_DEFAULTS = Object.fromEntries(
-    [
-        ...INTERFACE_PREFERENCES,
-        ...EDITOR_PREFERENCES,
-        ...RETENTION_PREFERENCES,
-        ...LIMIT_PREFERENCES,
-        ...SCRIPT_PREFERENCES,
-    ].map((definition) => [definition.key, definition.defaultValue]),
-);
+const GROUP_DEFAULTS = {
+    'appearance.fontFamily': '',
+    ...Object.fromEntries(
+        [
+            ...INTERFACE_PREFERENCES,
+            ...EDITOR_PREFERENCES,
+            ...RETENTION_PREFERENCES,
+            ...LIMIT_PREFERENCES,
+            ...SCRIPT_PREFERENCES,
+        ].map((definition) => [definition.key, definition.defaultValue]),
+    ),
+};
 
 describe('the preference schema', () => {
     it('declares only sections backed by existing preferences', () => {
@@ -31,11 +35,33 @@ describe('the preference schema', () => {
                 helpKey: 'preferences:languageHelp',
                 key: 'appearance.language',
                 labelKey: 'preferences:language',
-                optionNames: { en: 'English', es: 'Español' },
+                optionNames: {
+                    en: 'English',
+                    es: 'Español',
+                    zh: '简体中文',
+                    hi: 'हिन्दी',
+                    pt: 'Português (Brasil)',
+                    fr: 'Français',
+                    de: 'Deutsch',
+                    ja: '日本語',
+                    ru: 'Русский',
+                    ko: '한국어',
+                },
                 scope: 'app',
                 section: 'interface',
                 type: 'select',
-                values: ['en', 'es'],
+                values: ['en', 'es', 'zh', 'hi', 'pt', 'fr', 'de', 'ja', 'ru', 'ko'],
+            },
+            {
+                defaultValue: '',
+                fixedFirst: false,
+                helpKey: 'preferences:appFontFamilyHelp',
+                key: 'appearance.fontFamily',
+                labelKey: 'preferences:appFontFamily',
+                maxLength: 200,
+                scope: 'app',
+                section: 'interface',
+                type: 'font',
             },
             ...INTERFACE_PREFERENCES,
             ...EDITOR_PREFERENCES,
@@ -79,6 +105,7 @@ describe('the preference schema', () => {
                 type: 'select',
                 values: ['light', 'light-contrast', 'dark', 'dark-contrast'],
             },
+            ...EDITOR_THEME_PREFERENCES,
             {
                 defaultValue: 'comfortable',
                 helpKey: 'preferences:densityHelp',
@@ -142,6 +169,8 @@ describe('the preference schema', () => {
             'appearance.themeDay': 'light',
             'appearance.themeNight': 'dark',
             'appearance.themeManual': 'dark',
+            'appearance.editorThemeLight': 'light-plus',
+            'appearance.editorThemeDark': 'dark-plus',
             'appearance.density': 'comfortable',
             'appearance.motion': 'system',
             'updates.mode': 'auto',
@@ -161,6 +190,8 @@ describe('the preference schema', () => {
             'appearance.themeDay': 'light',
             'appearance.themeNight': 'dark',
             'appearance.themeManual': 'light',
+            'appearance.editorThemeLight': 'light-plus',
+            'appearance.editorThemeDark': 'dark-plus',
             'appearance.density': 'comfortable',
             'appearance.motion': 'system',
             'updates.mode': 'auto',
@@ -171,5 +202,18 @@ describe('the preference schema', () => {
 
     it('names the four themes the three choices of a theme draw from', () => {
         expect(THEME_IDS).toEqual(['light', 'light-contrast', 'dark', 'dark-contrast']);
+    });
+});
+
+describe('the themes of the code editor', () => {
+    it('are a setting of the app, so they never travel with a workspace', () => {
+        expect(EDITOR_THEME_PREFERENCES.map(({ scope }) => scope)).toEqual(['app', 'app']);
+    });
+
+    /** A name is its own in every language, and only the default is called by a message. */
+    it('name every theme but the default of each tone', () => {
+        for (const { defaultValue, optionNames, values } of EDITOR_THEME_PREFERENCES) {
+            expect(values).toEqual([defaultValue, ...Object.keys(optionNames)]);
+        }
     });
 });

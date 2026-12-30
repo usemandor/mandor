@@ -3,6 +3,7 @@ import { parse, type ParseError } from 'jsonc-parser';
 
 import { compileSchema } from '../compile-schema/compile-schema.js';
 import { loopsInPlace } from '../compile-schema/self-reference.js';
+import { pointReferences } from '../schema-resources/pointer-references.js';
 import { isRecord } from '../validate-value/schema-issue.js';
 import { validateValue } from '../validate-value/validate-value.js';
 
@@ -40,7 +41,14 @@ export function schemaToValue(schema: string, options?: SchemaToValueOptions): s
     }
 
     // The engine follows a schema that applies itself in place until memory runs out.
-    if (forcesTooMuch(read) || (isRecord(read) && loopsInPlace(read))) {
+    if (isRecord(read) && loopsInPlace(read)) {
+        return '{}';
+    }
+
+    // The engine follows pointers from the top only, and the copy it reads says them all so.
+    pointReferences(read);
+
+    if (forcesTooMuch(read)) {
         return '{}';
     }
 

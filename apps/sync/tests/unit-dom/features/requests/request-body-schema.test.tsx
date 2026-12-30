@@ -1,7 +1,12 @@
 import { itemResource } from '@mandor/collections';
+import { success } from '@mandor/ipc';
+import { modelsStore } from '@mandor/models';
 import type { SendableItem, SendableOf } from '@mandor/schema';
-import { shellStore } from '@mandor/shell';
+import { askArrival, bridge, shellStore } from '@mandor/shell';
+import { byPart } from '@mandor/ui/testing';
+import { editorAt } from '@mandor/ui/testing/editors-in';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RequestBodySchema } from '../../../../src/renderer/features/requests/components/body/RequestBodySchema.js';
@@ -41,7 +46,44 @@ describe('the schema of the body of a request', () => {
 
     afterEach(() => {
         cleanup();
+        // Any act of the person drops what was asked for.
+        fireEvent.pointerDown(window);
         shellStore.getState().reset();
+    });
+
+    it('lands the caret on the call somebody asked to be taken to', async () => {
+        const schema = '{ "$ref": "Pedido" }';
+
+        vi.spyOn(bridge.model, 'schemas').mockResolvedValue(success([]));
+        draw(json('{}', schema));
+        fireEvent.mouseDown(screen.getByRole('tab', { name: 'Schema' }));
+        const editor = await editorAt(0);
+
+        act(() => {
+            askArrival({ resource: RESOURCE, part: 'schema', name: 'Pedido' });
+        });
+
+        expect(editor.caret()).toBe(schema.indexOf('Pedido') + 'Pedido'.length);
+        vi.restoreAllMocks();
+    });
+
+    it('marks a model there is none of, with no dot saying the body keeps it', async () => {
+        vi.spyOn(bridge.model, 'schemas').mockResolvedValue(success([]));
+        shellStore.setState({ activeWorkspaceId: 'bodies' });
+        modelsStore.getState().setTree([]);
+        draw(json('{"id": 1}', '{"$ref": "Pedido"}'));
+
+        const tab = screen.getByRole('tab', { name: 'Schema' });
+
+        expect(tab.querySelector('[data-part="tabs-filled"]')).toBeNull();
+
+        fireEvent.mouseDown(tab);
+
+        const schema = await editorAt(0, byPart('request-body-schema'));
+
+        expect(schema.marks()).toEqual(['No model is called “Pedido”']);
+        expect(tab.querySelector('[data-part="tabs-filled"]')).toBeNull();
+        vi.restoreAllMocks();
     });
 
     it('writes the schema the json body tells from its own tab', async () => {
@@ -52,7 +94,7 @@ describe('the schema of the body of a request', () => {
 
         expect(await screen.findByRole('group', { name: 'Schema of the body' })).toBeVisible();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Generate from the body' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Generate from body' }));
 
         expect(onChange).toHaveBeenCalledWith({
             bodySchema: expect.stringContaining('"id"') as unknown,
@@ -64,7 +106,7 @@ describe('the schema of the body of a request', () => {
 
         draw(json('', SCHEMA), onChange);
         fireEvent.mouseDown(screen.getByRole('tab', { name: 'Body' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Generate from the schema' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Generate from schema' }));
 
         expect(onChange).toHaveBeenCalledWith({
             body: { content: expect.stringContaining('"id"') as unknown, type: 'json' },
@@ -78,7 +120,7 @@ describe('the schema of the body of a request', () => {
         draw(json('{"id": 1}', schema));
         fireEvent.mouseDown(screen.getByRole('tab', { name: 'Body' }));
 
-        const generate = screen.getByRole('button', { name: 'Generate from the schema' });
+        const generate = screen.getByRole('button', { name: 'Generate from schema' });
 
         fireEvent.focus(generate);
 
@@ -93,7 +135,7 @@ describe('the schema of the body of a request', () => {
         draw(json(content));
         fireEvent.mouseDown(screen.getByRole('tab', { name: 'Schema' }));
 
-        const generate = await screen.findByRole('button', { name: 'Generate from the body' });
+        const generate = await screen.findByRole('button', { name: 'Generate from body' });
 
         fireEvent.focus(generate);
 
@@ -115,6 +157,6 @@ describe('the schema of the body of a request', () => {
         );
 
         expect(await screen.findByRole('group', { name: 'Schema of the body' })).toBeVisible();
-        expect(screen.queryByRole('button', { name: 'Generate from the body' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Generate from body' })).toBeNull();
     });
 });

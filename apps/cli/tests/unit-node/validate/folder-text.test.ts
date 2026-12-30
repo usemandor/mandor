@@ -16,9 +16,11 @@ describe('the report of a folder as a person reads it', () => {
             problems: [],
         };
         const unreadable = [{ file: 'b.yaml', reason: 'not YAML' }];
+        const report = { reportVersion: 1 as const, valid: false, files: [file], unreadable };
         const text = folderText(
             'repo',
-            { reportVersion: 1, valid: false, files: [file], unreadable },
+            { ...report, missingModels: [], brokenExamples: [] },
+            false,
             captured(),
         );
 
@@ -26,6 +28,55 @@ describe('the report of a folder as a person reads it', () => {
             `${join('repo', 'a.mandor.yaml')} is valid.\n` +
                 `${join('repo', 'b.yaml')}  error  not YAML\n` +
                 'repo has errors.\n',
+        );
+    });
+
+    it('tells each call to a model that is not there, as a warning or, strict, an error', () => {
+        const missingModels = [
+            {
+                file: 'a.yaml',
+                item: 'Shop/a/GET /a',
+                at: '/bodySchema',
+                name: 'Ordr',
+                similar: 'Order',
+            },
+            { file: 'b.yaml', item: 'Cart', at: '/schema', name: 'Cart' },
+        ];
+        const found = {
+            reportVersion: 1 as const,
+            files: [],
+            unreadable: [],
+            missingModels,
+            brokenExamples: [],
+        };
+
+        expect(folderText('repo', { ...found, valid: true }, false, captured())).toBe(
+            `Shop/a/GET /a  warning  /bodySchema  No model is named "Ordr". Did you mean "Order"?\n` +
+                `Cart  warning  /schema  No model is named "Cart".\n` +
+                'repo is valid.\n',
+        );
+        expect(folderText('repo', { ...found, valid: false }, true, captured())).toContain(
+            '  error  /schema  ',
+        );
+    });
+
+    it('tells each call to a shared response that is not there', () => {
+        const missingResponses = [
+            { item: 'Shop/a/Add', at: '/examples/NotFond', name: 'NotFond', similar: 'NotFound' },
+        ];
+        const found = {
+            reportVersion: 1 as const,
+            valid: true,
+            files: [],
+            unreadable: [],
+            missingModels: [],
+            brokenExamples: [],
+            missingResponses,
+        };
+
+        expect(folderText('repo', found, false, captured())).toBe(
+            'Shop/a/Add  warning  /examples/NotFond  No response is named "NotFond". Did you mean "NotFound"?\n' +
+                'repo is valid.\n',
         );
     });
 });

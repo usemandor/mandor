@@ -85,7 +85,7 @@ async function expectWorkloadRestored(page: Page): Promise<void> {
     ).toBeVisible();
 }
 
-test('keeps typing smooth in a full window with connections talking', async () => {
+test('keeps typing smooth in a full window with connections talking @medida', async () => {
     const sandbox = await makeSandbox();
     const { defaultRepoRoot, userDataDir } = sandbox;
     const echo = await startEchoServer();

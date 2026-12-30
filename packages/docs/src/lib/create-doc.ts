@@ -1,13 +1,11 @@
 import { childPath, docFileName, freeName, newId, type ResourceUri } from '@mandor/schema';
-import { bridge, originName } from '@mandor/shell';
+import { bridge, closeTabsOf, originName } from '@mandor/shell';
 
 import { docsStore } from '../docs-store.js';
-import { closeDocTabs } from './close-doc-tabs.js';
-import { writeDocsAhead } from './doc-list.js';
 import { docResource } from './doc-resource.js';
+import { docTree } from './doc-tree.js';
 import { openDoc } from './open-doc.js';
 import { cancelDocWrite } from './pending-doc-write.js';
-import { showDocLine } from './show-doc-line.js';
 
 /**
  * Makes one doc and opens it, under the word it is born with — numbered when another doc wears
@@ -27,7 +25,7 @@ export async function createDoc(workspaceId: string, title: string, folder = '')
     // Its text is known before the file is there: nothing is read for it.
     docsStore.getState().setText(resource, '');
 
-    const made = writeDocsAhead(workspaceId, [
+    const made = docTree.write(workspaceId, [
         {
             change: { kind: 'add', parent: folder, node: { kind: 'doc', path, name, title: born } },
             write: () => bridge.doc.create({ workspaceId, name, title: born, folder }),
@@ -35,7 +33,7 @@ export async function createDoc(workspaceId: string, title: string, folder = '')
     ]);
 
     openDoc(workspaceId, name);
-    showDocLine(workspaceId, path);
+    docTree.showLine(workspaceId, path);
     docsStore.getState().nameJustMade(path);
 
     if (!(await made)) {
@@ -54,6 +52,6 @@ function takeBackUnmade(path: string, resource: ResourceUri): void {
     }
 
     if ((store.texts[resource] ?? '') === '') {
-        closeDocTabs(resource);
+        closeTabsOf(resource);
     }
 }

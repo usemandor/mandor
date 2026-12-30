@@ -1,0 +1,58 @@
+<!--
+title: AI एजेंट के लिए Mandor · Mandor Docs
+description: किसी AI एजेंट को उन्हीं वर्कस्पेस में अपनी API डिज़ाइन, जाँचने और दस्तावेज़ बनाने दें जो आप देखते हैं। Claude Code, Codex और दूसरों में MCP सर्वर इंस्टॉल करें।
+-->
+<h1>AI एजेंट के लिए Mandor</h1>
+<p class="lead">
+    <code>mandor mcp</code> एक लोकल सर्वर है जिसे आपका एजेंट चालू करता है। वह आपके वर्कस्पेस की फ़ाइलों पर काम
+    करता है, इसलिए आप उसका काम Mandor में दिखते हुए देखते हैं और वहीं उसे सुधार सकते हैं।
+</p>
+
+<h2 id="can">वह क्या कर सकता है</h2>
+<ul>
+    <li>API डिज़ाइन करना: requests, schema वाले उदाहरण, मॉडल, डॉक।</li>
+    <li>भेजना और जाँचना, फिर जो फ़ेल हो उसे ठीक करना।</li>
+    <li>डॉक्यूमेंट इंपोर्ट करना, कॉन्ट्रैक्ट एक्सपोर्ट करना।</li>
+    <li>WebSocket और Socket.IO कनेक्शन और उनके संदेश सेट करना।</li>
+</ul>
+<p>
+    वह लिखने से पहले पढ़ता है और उसके बाद से आपने जो एडिट किया उस पर कभी नहीं लिखता। वह सीक्रेट की वैल्यू नहीं पढ़
+    सकता, और जब तक आप <a href="{{docs}}mcp/permissions.html">इजाज़त न दें</a> कुछ नहीं भेजता।
+</p>
+
+<h2 id="claude-code">Claude Code</h2>
+<p>plugin सर्वर और skill दोनों लाता है, और पूछता है कि एजेंट क्या कर सकता है:</p>
+<pre><code class="language-bash">/plugin install mandor --marketplace usemandor/mandor</code></pre>
+<p>या सिर्फ़ सर्वर, प्रोजेक्ट के लिए (सबके लिए <code>--scope user</code>):</p>
+<pre><code class="language-bash">claude mcp add mandor -- npx -y @usemandor/cli mcp --permission test</code></pre>
+
+<h2 id="codex">Codex</h2>
+<pre><code class="language-bash">codex mcp add mandor -- npx -y @usemandor/cli mcp --permission test</code></pre>
+
+<h2 id="other-clients">कोई भी दूसरा client</h2>
+<p>Claude Desktop, Cursor, VS Code और बाकी अपनी MCP सेटिंग में यही सर्वर लेते हैं:</p>
+<pre><code class="language-json">{
+    "mcpServers": {
+        "mandor": {
+            "command": "npx",
+            "args": ["-y", "@usemandor/cli", "mcp", "--permission", "test"]
+        }
+    }
+}</code></pre>
+<p>
+    <code>--app request</code> या <code>--app realtime</code> सिर्फ़ एक ऐप के टूल देता है। जिस मशीन पर
+    Mandor कभी नहीं चला, वहाँ उसे एक बार खोलें या किसी फ़ोल्डर के साथ <code>--repo</code> जोड़ें। फिर कहें “मेरे
+    Mandor वर्कस्पेस की सूची दिखाओ”।
+</p>
+
+<h2 id="skill">skill</h2>
+<p>
+    टूल बताते हैं कि क्या किया जा सकता है; <strong>mandor</strong> skill बताती है कि कैसे: एक request को उसके
+    उदाहरण और टेस्ट के साथ दर्ज करें, भेजें, जाँचें, फिर अगली; सीक्रेट की वैल्यू कभी न माँगें। plugin में यह शामिल है। कहीं
+    और के लिए:
+</p>
+<pre><code class="language-bash">npx skills add usemandor/mandor</code></pre>
+<p>हर टूल <a href="{{docs}}reference/tools.html">टूल संदर्भ</a> में दिया गया है।</p>
+
+<h2 id="next">अगला कदम</h2>
+<p><a href="{{docs}}mcp/build-api.html">अपने एजेंट के साथ API बनाएं</a>।</p>

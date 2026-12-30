@@ -1,312 +1,83 @@
 <!--
-title: Connections · Mandor Docs
-description: Create a WebSocket, Socket.IO or GraphQL connection in Mandor Realtime, set its auth, params and reconnection, and read what goes wrong.
+title: Realtime connections · Mandor Docs
+description: Connect to WebSocket, Socket.IO and GraphQL over WebSocket, set auth and headers, and keep the connection alive and reconnecting.
 -->
 <h1>Connections</h1>
 <p class="lead">
-    A connection is a server address with its settings. It is also the tab you work in: connect,
-    send and read the activity there.
+    A connection is a server address and its settings, and also the tab you work in: connect, send
+    and read the activity there.
 </p>
 
-<figure class="shot">
-    <picture>
-        <source
-            srcset="{{assets}}shots/realtime-window-en-dark.png"
-            media="(prefers-color-scheme: dark)"
-        />
-        <img
-            src="{{assets}}shots/realtime-window-en-light.png"
-            width="1104"
-            height="692"
-            loading="lazy"
-            alt="A connected WebSocket with a message on the left and its activity on the right"
-        />
-    </picture>
-    <figcaption>The address bar, the message you send and what crosses the socket.</figcaption>
-</figure>
-
-<h2 id="create">Create and connect</h2>
-
-<ol class="steps">
+<h2 id="connect">Create and connect</h2>
+<ol>
     <li>
-        Next to <strong>Connections</strong> in the sidebar, click
-        <strong>New connection</strong> and choose WebSocket, Socket.IO or GraphQL.
+        Next to <strong>Connections</strong>, choose <strong>New connection</strong>:
+        <strong>WebSocket</strong>, <strong>Socket.IO</strong> or <strong>GraphQL</strong>.
     </li>
     <li>
-        Write the URL. WebSocket and GraphQL take <code>ws://</code> or <code>wss://</code>;
-        Socket.IO takes <code>http://</code> or <code>https://</code>.
+        Write the URL: <code>ws://</code> or <code>wss://</code>; Socket.IO takes
+        <code>http://</code> or <code>https://</code>. <code>{{variables}}</code> work.
     </li>
     <li>Click <strong>Connect</strong>.</li>
 </ol>
-
-<p>
-    Each row in the list has <strong>Connection actions</strong>: <strong>Rename</strong>,
-    <strong>Settings</strong>, <strong>Connect</strong> or <strong>Disconnect</strong>, and
-    <strong>Delete connection</strong>. Deleting cannot be undone.
-</p>
-
-<aside class="warning">
-    <strong>Warning</strong>
-    <p>
-        A connection lives as long as its tab. Closing the tab of a connected connection disconnects
-        it, and its activity goes with it.
-    </p>
-</aside>
-
-<h2 id="bar">The address bar</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Part</th>
-            <th>What it does</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>Type</td>
-            <td>WebSocket, Socket.IO or GraphQL.</td>
-        </tr>
-        <tr>
-            <td>Environment</td>
-            <td>
-                The environment of this connection. Without one, the connection uses the one of the
-                window.
-            </td>
-        </tr>
-        <tr>
-            <td>URL</td>
-            <td>
-                May hold <code>{{variables}}</code>. Params you add in <strong>Settings</strong> are
-                appended to it.
-            </td>
-        </tr>
-        <tr>
-            <td>State</td>
-            <td>Connected, Connecting, Disconnected or Error, with the time it has been open.</td>
-        </tr>
-    </tbody>
-</table>
-
-<p>
-    If you change the URL, the params or the environment while connected, the bar says
-    <strong>Connected · previous address</strong> and offers
-    <strong>Reconnect to the new address</strong>. If you change headers, auth or options, it says
-    <strong>Connected · previous settings</strong>. What you send keeps going out on the open socket
-    until you reconnect.
-</p>
-
-<h2 id="settings">Settings of a connection</h2>
-
-<p>
-    Open <strong>Settings</strong> from the row menu. Changes apply when the connection reconnects.
-    A value you have not changed follows <strong>Settings</strong> of the app,
-    <strong>Connections</strong>.
-</p>
-
 <figure class="shot">
     <picture>
         <source
-            srcset="{{assets}}shots/realtime-settings-en-dark.png"
+            srcset="{{assets}}shots/realtime-window-en-dark.webp"
             media="(prefers-color-scheme: dark)"
         />
         <img
-            src="{{assets}}shots/realtime-settings-en-light.png"
-            width="880"
-            height="652"
+            src="{{assets}}shots/realtime-window-en-light.webp"
+            width="1104"
+            height="692"
             loading="lazy"
-            alt="The settings of a Socket.IO connection"
+            alt="A connected WebSocket: the URL bar, the message to send on the left and the activity list on the right."
         />
     </picture>
-    <figcaption>The sections change with the type of the connection.</figcaption>
+    <figcaption>The message you send on the left, what crosses the socket on the right.</figcaption>
 </figure>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Section</th>
-            <th>What it holds</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>Connection</td>
-            <td>
-                Options of the protocol, the largest message, the handshake timeout and URL
-                encoding.
-            </td>
-        </tr>
-        <tr>
-            <td>Handshake auth</td>
-            <td>
-                Basic, Bearer, API key (in a header, the query or a subprotocol), OAuth2 client
-                credentials or code with PKCE, <strong>Inherit</strong> or <strong>No auth</strong>.
-            </td>
-        </tr>
-        <tr>
-            <td>Auth</td>
-            <td>
-                Socket.IO only: the key and value pairs sent as the <code>auth</code> object of the
-                handshake.
-            </td>
-        </tr>
-        <tr>
-            <td>Params</td>
-            <td>Query params, and the <strong>Effective URL</strong> they give.</td>
-        </tr>
-        <tr>
-            <td>Headers</td>
-            <td>Headers of the handshake.</td>
-        </tr>
-        <tr>
-            <td>Retry</td>
-            <td>What to do when the server hangs up.</td>
-        </tr>
-        <tr>
-            <td>Keepalive</td>
-            <td>A periodic ping. WebSocket and GraphQL only.</td>
-        </tr>
-        <tr>
-            <td>Scripts</td>
-            <td>
-                Before connecting, on connect and on messages. See
-                <a href="{{docs}}apps/scripts.html">Scripts and tests</a>.
-            </td>
-        </tr>
-    </tbody>
-</table>
-
 <p>
-    Auth can also come from the workspace: see
-    <a href="{{docs}}apps/inherited-auth.html">Inherited auth</a>.
+    The connection lives as long as its tab: closing it disconnects, and the activity goes with it.
+    If you change the URL or environment while connected, the bar says so and offers to reconnect;
+    what you send meanwhile goes out on the open socket.
 </p>
 
-<h2 id="timing">Timeouts, reconnection and keepalive</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Setting</th>
-            <th>By default</th>
-            <th>What it does</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>Handshake timeout</td>
-            <td>20000 ms</td>
-            <td>How long to wait for the server to answer the opening.</td>
-        </tr>
-        <tr>
-            <td>Reconnect when the server hangs up</td>
-            <td>On</td>
-            <td>Does not apply to a first attempt that fails or to your own Disconnect.</td>
-        </tr>
-        <tr>
-            <td>Attempts</td>
-            <td>5</td>
-            <td>Tries before giving up. The count starts again after 5 seconds connected.</td>
-        </tr>
-        <tr>
-            <td>Initial wait</td>
-            <td>500 ms</td>
-            <td>Doubles on every attempt.</td>
-        </tr>
-        <tr>
-            <td>Maximum wait</td>
-            <td>8000 ms</td>
-            <td>The longest wait between attempts.</td>
-        </tr>
-        <tr>
-            <td>Spread</td>
-            <td>20 %</td>
-            <td>Randomizes each wait, so connections that drop together do not retry at once.</td>
-        </tr>
-        <tr>
-            <td>Send a periodic ping</td>
-            <td>On</td>
-            <td>WebSocket and GraphQL.</td>
-        </tr>
-        <tr>
-            <td>Interval</td>
-            <td>30000 ms</td>
-            <td>Time between pings.</td>
-        </tr>
-        <tr>
-            <td>Pong timeout</td>
-            <td>10000 ms</td>
-            <td>Without a pong in this time, the connection is taken as dropped.</td>
-        </tr>
-        <tr>
-            <td>Maximum message size</td>
-            <td>102400 kB</td>
-            <td>A larger frame closes the connection.</td>
-        </tr>
-        <tr>
-            <td>Encode the URL when sending</td>
-            <td>On</td>
-            <td>Off, params leave as typed.</td>
-        </tr>
-    </tbody>
-</table>
-
+<h2 id="protocols">What each protocol adds</h2>
+<h3 id="websocket">WebSocket</h3>
 <p>
-    While it waits to retry, the bar shows the attempt and you can click
-    <strong>Retry now</strong> or <strong>Cancel</strong>. If the attempts run out because your
-    network was down, the connection opens again when the network returns.
+    Subprotocols, headers and params go with the opening request. A message leaves as a text frame,
+    or as a binary one when its type is <strong>Binary</strong> (written as text, Base64 or hex).
+</p>
+<h3 id="socketio">Socket.IO</h3>
+<p>
+    Set the <strong>Namespace</strong> of the server and, if you mount it elsewhere, the
+    <strong>Engine path</strong>. Protocol v3/v4 is the default (v4 reaches v3 servers; a v2 server
+    needs v2). The <strong>Auth</strong> pairs travel as the handshake <code>auth</code> object. A
+    server asking for your acknowledgement is shown but not answered.
+</p>
+<h3 id="graphql">GraphQL</h3>
+<p>
+    Over <code>graphql-transport-ws</code> or the legacy <code>graphql-ws</code>, detected by
+    default; <strong>Connection params</strong> travel in <code>connection_init</code>. Operations
+    are items you send over the open connection, and a subscription keeps receiving until you
+    <strong>Stop</strong> it. <strong>Fetch schema</strong> needs a live connection. A query that
+    does not parse is not sent, because the server would close the socket.
 </p>
 
-<h2 id="errors">When it fails</h2>
+<h2 id="auth">Auth and settings</h2>
+<p>
+    <strong>Settings</strong>, in the row menu of a connection, holds auth, headers, params, retry,
+    keepalive and <a href="{{docs}}apps/scripts.html">scripts</a>. Auth left in
+    <strong>Inherit</strong> comes from the workspace. Changes apply when it reconnects.
+</p>
 
-<table class="options">
-    <thead>
-        <tr>
-            <th>Message</th>
-            <th>What to check</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>The server could not be reached</td>
-            <td>The address and your network.</td>
-        </tr>
-        <tr>
-            <td>The server refused the connection</td>
-            <td>The address, the headers and the authentication.</td>
-        </tr>
-        <tr>
-            <td>The secure connection could not be verified</td>
-            <td>
-                The certificate. For <code>wss</code> you can turn off
-                <strong>Verify the server certificate</strong>.
-            </td>
-        </tr>
-        <tr>
-            <td>The server did not answer in time</td>
-            <td>Raise the handshake timeout.</td>
-        </tr>
-        <tr>
-            <td>The server stopped answering the keepalive</td>
-            <td>The server, or a proxy that cuts idle connections.</td>
-        </tr>
-        <tr>
-            <td>A message larger than the limit of the connection arrived</td>
-            <td>Raise <strong>Maximum message size</strong>.</td>
-        </tr>
-        <tr>
-            <td>This address does not fit the connection type</td>
-            <td>
-                <code>ws</code> or <code>wss</code> for WebSocket and GraphQL, <code>http</code> or
-                <code>https</code> for Socket.IO.
-            </td>
-        </tr>
-    </tbody>
-</table>
+<h2 id="retry">When the server hangs up</h2>
+<p>
+    Mandor reconnects by default, up to 5 attempts, waiting 500 ms and doubling up to 8 s; when it
+    is back, subscriptions start again, but a query or mutation that was in flight is reported lost
+    and never sent twice. WebSocket and GraphQL ping every 30 s and drop the connection without a
+    pong in 10 s.
+</p>
 
 <h2 id="next">Next step</h2>
-
-<p>
-    Read about your protocol: <a href="{{docs}}realtime/websocket.html">WebSocket</a>,
-    <a href="{{docs}}realtime/socketio.html">Socket.IO</a> or
-    <a href="{{docs}}realtime/graphql-ws.html">GraphQL over WebSocket</a>.
-</p>
+<p><a href="{{docs}}realtime/messages.html">Save messages, ask for acks and check them</a>.</p>

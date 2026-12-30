@@ -146,7 +146,7 @@ describe('following a link of a doc', () => {
 
         expect(
             await screen.findByText(
-                'That link belongs to another of your origins, so it was left alone.',
+                'That link belongs to another of your origins, so Mandor did not open it.',
             ),
         ).toBeVisible();
         expect(selectTabs(shellStore.getState())).toEqual([]);
@@ -157,7 +157,7 @@ describe('following a link of a doc', () => {
 
         expect(
             await screen.findByText(
-                'That link points outside the open workspace, so it was left alone.',
+                'That link points outside the open workspace, so Mandor did not open it.',
             ),
         ).toBeVisible();
         expect(selectTabs(shellStore.getState())).toEqual([]);

@@ -44,3 +44,25 @@ describe('the answer of history:list', () => {
         expect(historyListResultSchema.parse(answer)).toEqual(answer);
     });
 });
+
+describe('a history that comes in parts', () => {
+    const cursor = `20260923T101530123Z-${ID}.json`;
+
+    it('asks for the sends older than where the last part ended', () => {
+        const input = { workspaceId: 'payments', after: cursor };
+
+        expect(historyListRequestSchema.parse(input)).toEqual(input);
+    });
+
+    it('says where the older ones start', () => {
+        const answer = { ok: true, value: { entries: [summary], next: cursor } };
+
+        expect(historyListResultSchema.parse(answer)).toEqual(answer);
+    });
+
+    it('refuses a cursor that is not the name of an entry', () => {
+        const input = { workspaceId: 'payments', after: '../../secrets.json' };
+
+        expect(historyListRequestSchema.safeParse(input).success).toBe(false);
+    });
+});

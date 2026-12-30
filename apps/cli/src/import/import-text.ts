@@ -3,6 +3,7 @@ import type { Degradation } from '@mandor/interop-core';
 import type { Output, Tone } from '../cli/cli-io.js';
 import { APP_LABELS } from '../repos/app-names.js';
 import type { ImportReport, KeptOut, ReportedEntry } from './import-report.js';
+import { keptText } from './kept-text.js';
 
 /** What each class of the plan counts as once it went in, and the tone it is told in. */
 const COUNTED = [
@@ -37,13 +38,13 @@ function namedText({ named, more }: Degradation['values']): string {
     return more === undefined ? `: ${named}` : `: ${named}; and ${more} more`;
 }
 
-function degradationText({ code, values }: Degradation): string {
+function degradationText({ code, values, kept }: Degradation): string {
     const filled = Object.entries(values)
         .filter(([name]) => name !== 'named' && name !== 'more')
         .map(([name, value]) => `${name}: ${value}`);
     const said = filled.length === 0 ? wordsOf(code) : `${wordsOf(code)} (${filled.join(', ')})`;
 
-    return `${said}${namedText(values)}`;
+    return kept === undefined ? `${said}${namedText(values)}` : `${said}: ${keptText(kept)}`;
 }
 
 function headerOf(report: ImportReport, output: Output): string {
@@ -91,9 +92,23 @@ function section(title: string, rows: readonly [string, string][], output: Outpu
     ];
 }
 
+/** The parts of an edited entry its document also changed, named after why it stayed out. */
+function clashedText(degradations: readonly Degradation[]): string {
+    const kept = degradations.find(({ code }) => code === 'keptAsYours')?.kept;
+
+    return kept === undefined ? '' : ` (${keptText(kept)})`;
+}
+
 function keptOutRows(entries: readonly ReportedEntry[]): [string, string][] {
-    return entries.flatMap(({ name, keptOut }) =>
-        keptOut === undefined ? [] : [[name, KEPT_OUT_WORDS[keptOut] ?? wordsOf(keptOut)]],
+    return entries.flatMap(({ name, keptOut, degradations }) =>
+        keptOut === undefined
+            ? []
+            : [
+                  [
+                      name,
+                      `${KEPT_OUT_WORDS[keptOut] ?? wordsOf(keptOut)}${clashedText(degradations)}`,
+                  ],
+              ],
     );
 }
 

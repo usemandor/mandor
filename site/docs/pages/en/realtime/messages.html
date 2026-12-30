@@ -1,152 +1,98 @@
 <!--
-title: Messages and acks · Mandor Docs
-description: Save WebSocket and Socket.IO messages in your collections, open them in any connection, use variables and wait for Socket.IO acknowledgements.
+title: Messages, acks and schemas · Mandor Docs
+description: Save the messages you send, wait for Socket.IO acknowledgements and check sent and received payloads against a JSON Schema.
 -->
 <h1>Messages and acks</h1>
 <p class="lead">
-    A message is a saved item of a collection, with no destination. The connection you have open
-    decides where it goes.
+    A message is a saved item of a collection with no destination: the connection you have open
+    decides where it goes. Write it once and send it over any connection.
 </p>
 
+<h2 id="create">Create and send</h2>
+<ol>
+    <li>
+        <strong>Add</strong> (<strong>+</strong>) on a collection or folder, then
+        <strong>WebSocket message</strong>, <strong>Socket.IO message</strong> or
+        <strong>GraphQL operation</strong>.
+    </li>
+    <li>
+        For Socket.IO write the <strong>Event</strong>; if you leave it empty, the message name is
+        the event.
+    </li>
+    <li>
+        Open it from a connected tab and press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd
+            >Enter</kbd
+        >
+        on macOS).
+    </li>
+</ol>
+<p>
+    Without a connection that can send it, the message opens as a sheet where you can edit it, and
+    <strong>Open here</strong> or <strong>New WebSocket connection</strong> send it. Variables are
+    filled in with the environment of the connection. A JSON payload goes out through Socket.IO as
+    the value it writes (object, list, number or <code>null</code>).
+</p>
 <figure class="shot">
     <picture>
         <source
-            srcset="{{assets}}shots/realtime-message-en-dark.png"
+            srcset="{{assets}}shots/realtime-message-en-dark.webp"
             media="(prefers-color-scheme: dark)"
         />
         <img
-            src="{{assets}}shots/realtime-message-en-light.png"
+            src="{{assets}}shots/realtime-message-en-light.webp"
             width="836"
             height="590"
             loading="lazy"
-            alt="A message open on its own, with its name, type, channel and body"
+            alt="A Socket.IO message with its event, the JSON to send and the reply it got."
         />
     </picture>
-    <figcaption>A message with no connection opens as a sheet you can edit.</figcaption>
+    <figcaption>A message and the answer it got.</figcaption>
 </figure>
 
-<h2 id="create">Create a message</h2>
-
-<ol class="steps">
-    <li>In <strong>Collections</strong>, open the menu of a collection or folder.</li>
-    <li>
-        Choose <strong>New WebSocket message</strong>, <strong>New Socket.IO message</strong> or
-        <strong>New GraphQL operation</strong>.
-    </li>
-    <li>Write it in the <strong>Message</strong> tab.</li>
-</ol>
-
-<p>
-    On a sheet of its own the message saves by itself. Inside a connection, your changes stay in the
-    tab until you press <code>Ctrl+S</code> (<code>Cmd+S</code> on macOS), which saves them back to
-    the collection.
-</p>
-
-<h2 id="open">Where it opens</h2>
-
-<p>
-    Opening a message puts it in the connection of the current tab if that connection can send it;
-    if not, in another open connection that can. With none, it opens as a sheet on its own.
-</p>
-
-<p>
-    On the sheet, click <strong>Edit</strong> to change it, and <strong>Open here</strong> or
-    <strong>New WebSocket connection</strong> to send it. The sheet does not send.
-</p>
-
-<p>If you open another message over one you changed and did not save, Mandor asks first.</p>
-
-<h2 id="parts">Parts of a message</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Part</th>
-            <th>What it is</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>Name</td>
-            <td>How you find it. For Socket.IO, it is also the event when none is written.</td>
-        </tr>
-        <tr>
-            <td>Type</td>
-            <td>WebSocket or Socket.IO. Changing it turns the channel into the event.</td>
-        </tr>
-        <tr>
-            <td>Channel or Event</td>
-            <td>
-                WebSocket: used to match the schema of what arrives. Socket.IO: the event to emit.
-            </td>
-        </tr>
-        <tr>
-            <td>Description</td>
-            <td>Markdown about the message. See <a href="{{docs}}apps/docs.html">Docs</a>.</td>
-        </tr>
-        <tr>
-            <td>Schema</td>
-            <td>
-                What the message must look like. See
-                <a href="{{docs}}realtime/message-schema.html">Schema of a message</a>.
-            </td>
-        </tr>
-        <tr>
-            <td>Message</td>
-            <td>The content, with its language: JSON, Text or Binary.</td>
-        </tr>
-    </tbody>
-</table>
-
-<h2 id="send">Send</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Action</th>
-            <th>How</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>Send</td>
-            <td>
-                <strong>Send</strong>, or <code>Ctrl+Enter</code> (<code>Cmd+Enter</code> on macOS).
-            </td>
-        </tr>
-        <tr>
-            <td>Format the JSON</td>
-            <td><strong>Format</strong></td>
-        </tr>
-        <tr>
-            <td>Fill from the schema</td>
-            <td><strong>Generate from schema</strong></td>
-        </tr>
-        <tr>
-            <td>Wait for ack</td>
-            <td>Socket.IO only.</td>
-        </tr>
-    </tbody>
-</table>
-
-<p>
-    <code>{{variables}}</code> are replaced when you send, with the environment of the connection.
-    One that is not defined stays as written. See
-    <a href="{{docs}}apps/environments.html">Environments and variables</a>.
-</p>
-
 <h2 id="acks">Acknowledgements</h2>
-
 <p>
-    With <strong>Wait for ack</strong>, Socket.IO sends the event and waits for the server to answer
-    it. The answer is listed as a reply to your event, with the time it took.
+    Turn on <strong>Wait for ack</strong> and Socket.IO waits for the answer of the server: it
+    appears linked to your event, with the time it took. After the ack timeout (10 s by default) it
+    says <strong>No reply</strong>; a late answer is shown and marked.
 </p>
 
+<h2 id="schema">Check messages with a schema</h2>
 <p>
-    After the <strong>Ack timeout</strong> of the connection it says <strong>No reply</strong>. An
-    answer that arrives later is shown and marked <strong>late</strong>.
+    The <strong>Schema</strong> tab of a message holds a JSON Schema.
+    <strong>Generate from body</strong> starts one from what you have, and
+    <strong>Generate from schema</strong> writes a payload that meets it. It can call
+    <a href="{{docs}}apps/components.html">models</a> with <code>$ref</code>.
 </p>
+<pre><code class="language-json">{
+    "type": "object",
+    "required": ["event", "ticket"],
+    "properties": {
+        "event": { "const": "ticket.changed" },
+        "ticket": { "$ref": "Ticket" }
+    }
+}</code></pre>
+<p>
+    What you send is checked and warned about, never blocked. What arrives is matched by
+    <strong>event name</strong> in Socket.IO, and in WebSocket by the <code>event</code> field of
+    the payload against the <strong>Channel</strong> of your messages. Only JSON is checked. Filter
+    the activity by <strong>Only what breaks its schema</strong> to see the failures alone.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-schema-en-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-schema-en-light.webp"
+            width="418"
+            height="296"
+            loading="lazy"
+            alt="The Schema tab of a message, with the fields it requires."
+        />
+    </picture>
+    <figcaption>The schema of an incoming message.</figcaption>
+</figure>
 
 <h2 id="next">Next step</h2>
-
-<p>Check payloads with <a href="{{docs}}realtime/message-schema.html">Schema of a message</a>.</p>
+<p><a href="{{docs}}realtime/activity.html">Search, filter and record the activity</a>.</p>

@@ -1,315 +1,85 @@
 <!--
-title: Conexiones · Docs de Mandor
-description: Crea una conexión WebSocket, Socket.IO o GraphQL en Mandor Realtime, ajusta su auth, params y reconexión, y entiende lo que falla.
+title: Conexiones de Realtime · Docs de Mandor
+description: Conéctate por WebSocket, Socket.IO y GraphQL sobre WebSocket, pon auth y headers, y mantén viva la conexión con reconexión.
 -->
 <h1>Conexiones</h1>
 <p class="lead">
-    Una conexión es la dirección de un servidor con sus ajustes. También es la pestaña donde
+    Una conexión es la dirección de un servidor con su configuración, y también la pestaña donde
     trabajas: ahí conectas, envías y lees la actividad.
 </p>
 
+<h2 id="connect">Crea y conecta</h2>
+<ol>
+    <li>
+        Junto a <strong>Conexiones</strong>, elige <strong>Nueva conexión</strong>:
+        <strong>WebSocket</strong>, <strong>Socket.IO</strong> o <strong>GraphQL</strong>.
+    </li>
+    <li>
+        Escribe la URL: <code>ws://</code> o <code>wss://</code>; Socket.IO usa
+        <code>http://</code> o <code>https://</code>. Admite <code>{{variables}}</code>.
+    </li>
+    <li>Haz clic en <strong>Conectar</strong>.</li>
+</ol>
 <figure class="shot">
     <picture>
         <source
-            srcset="{{assets}}shots/realtime-window-es-dark.png"
+            srcset="{{assets}}shots/realtime-window-es-dark.webp"
             media="(prefers-color-scheme: dark)"
         />
         <img
-            src="{{assets}}shots/realtime-window-es-light.png"
+            src="{{assets}}shots/realtime-window-es-light.webp"
             width="1104"
             height="692"
             loading="lazy"
-            alt="Un WebSocket conectado, con un mensaje a la izquierda y su actividad a la derecha"
+            alt="Un WebSocket conectado: la barra de URL, el mensaje a enviar a la izquierda y la lista de actividad a la derecha."
         />
     </picture>
-    <figcaption>
-        La barra de la dirección, el mensaje que envías y lo que cruza el socket.
-    </figcaption>
+    <figcaption>Lo que envías a la izquierda, lo que cruza el socket a la derecha.</figcaption>
 </figure>
-
-<h2 id="create">Crear y conectar</h2>
-
-<ol class="steps">
-    <li>
-        Junto a <strong>Conexiones</strong> en el lateral, pulsa <strong>Nueva conexión</strong> y
-        elige WebSocket, Socket.IO o GraphQL.
-    </li>
-    <li>
-        Escribe la URL. WebSocket y GraphQL usan <code>ws://</code> o <code>wss://</code>; Socket.IO
-        usa <code>http://</code> o <code>https://</code>.
-    </li>
-    <li>Pulsa <strong>Conectar</strong>.</li>
-</ol>
-
 <p>
-    Cada fila de la lista tiene <strong>Acciones de la conexión</strong>:
-    <strong>Renombrar</strong>, <strong>Ajustes</strong>, <strong>Conectar</strong> o
-    <strong>Desconectar</strong> y <strong>Borrar conexión</strong>. Borrar no se puede deshacer.
+    La conexión vive mientras viva su pestaña: cerrarla desconecta y la actividad se va con ella. Si
+    cambias la URL o el entorno con la conexión abierta, la barra lo dice y ofrece reconectar;
+    mientras tanto, lo que envías sale por el socket abierto.
 </p>
 
-<aside class="warning">
-    <strong>Aviso</strong>
-    <p>
-        La conexión vive mientras viva su pestaña. Cerrar la pestaña de una conexión conectada la
-        desconecta, y su actividad se va con ella.
-    </p>
-</aside>
-
-<h2 id="bar">La barra de la dirección</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Parte</th>
-            <th>Qué hace</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>Tipo</td>
-            <td>WebSocket, Socket.IO o GraphQL.</td>
-        </tr>
-        <tr>
-            <td>Entorno</td>
-            <td>El entorno de esta conexión. Sin uno, la conexión usa el de la ventana.</td>
-        </tr>
-        <tr>
-            <td>URL</td>
-            <td>
-                Puede llevar <code>{{variables}}</code>. Los params que añades en
-                <strong>Ajustes</strong> se le suman.
-            </td>
-        </tr>
-        <tr>
-            <td>Estado</td>
-            <td>Conectada, Conectando, Desconectada o Error, con el tiempo que lleva abierta.</td>
-        </tr>
-    </tbody>
-</table>
-
+<h2 id="protocols">Lo propio de cada protocolo</h2>
+<h3 id="websocket">WebSocket</h3>
 <p>
-    Si cambias la URL, los params o el entorno mientras está conectada, la barra dice
-    <strong>Conectado · dirección anterior</strong> y ofrece
-    <strong>Reconectar a la dirección nueva</strong>. Si cambias headers, auth u opciones, dice
-    <strong>Conectado · configuración anterior</strong>. Lo que envíes sigue saliendo por el socket
-    abierto hasta que reconectes.
+    Los subprotocolos, headers y params van con el request de apertura. Un mensaje sale como frame
+    de texto, o binario cuando su tipo es <strong>Binary</strong> (escrito como texto, Base64 o
+    hex).
+</p>
+<h3 id="socketio">Socket.IO</h3>
+<p>
+    Define el <strong>Namespace</strong> del servidor y, si lo montas en otra ruta, la
+    <strong>Path del engine</strong>. El protocolo v3/v4 es el valor de fábrica (v4 llega a
+    servidores v3; un servidor v2 necesita v2). Los pares de <strong>Auth</strong> viajan como el
+    objeto <code>auth</code> del handshake. Si el servidor pide que confirmes un evento, se muestra
+    pero no se responde.
+</p>
+<h3 id="graphql">GraphQL</h3>
+<p>
+    Sobre <code>graphql-transport-ws</code> o el antiguo <code>graphql-ws</code>, se detecta solo;
+    los <strong>Params de conexión</strong> viajan en <code>connection_init</code>. Las operaciones
+    son ítems que envías por la conexión abierta, y una subscription sigue recibiendo hasta que la
+    detienes. <strong>Obtener schema</strong> necesita una conexión viva. Una query que no parsea no
+    se envía, porque el servidor cerraría el socket.
 </p>
 
-<h2 id="settings">Ajustes de una conexión</h2>
-
+<h2 id="auth">Auth y configuración</h2>
 <p>
-    Abre <strong>Ajustes</strong> desde el menú de la fila. Los cambios se aplican al reconectar. Un
-    valor que no cambiaste sigue el de <strong>Configuración</strong> de la app,
-    <strong>Conexiones</strong>.
+    <strong>Configuración</strong>, en el menú de fila de una conexión, reúne auth, headers, params,
+    reintentos, keepalive y <a href="{{docs}}apps/scripts.html">scripts</a>. El auth en
+    <strong>Heredar</strong> viene del workspace. Los cambios se aplican al reconectar.
 </p>
 
-<figure class="shot">
-    <picture>
-        <source
-            srcset="{{assets}}shots/realtime-settings-es-dark.png"
-            media="(prefers-color-scheme: dark)"
-        />
-        <img
-            src="{{assets}}shots/realtime-settings-es-light.png"
-            width="880"
-            height="652"
-            loading="lazy"
-            alt="Los ajustes de una conexión Socket.IO"
-        />
-    </picture>
-    <figcaption>Las secciones cambian según el tipo de conexión.</figcaption>
-</figure>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Sección</th>
-            <th>Qué guarda</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>Conexión</td>
-            <td>
-                Opciones del protocolo, el mensaje más grande, el timeout del handshake y la
-                codificación de la URL.
-            </td>
-        </tr>
-        <tr>
-            <td>Auth del handshake</td>
-            <td>
-                Basic, Bearer, API key (en un header, en la query o en un subprotocolo), OAuth2
-                client credentials o code con PKCE, <strong>Heredar</strong> o
-                <strong>Ninguna</strong>.
-            </td>
-        </tr>
-        <tr>
-            <td>Auth</td>
-            <td>
-                Solo Socket.IO: los pares clave y valor que salen como el objeto
-                <code>auth</code> del handshake.
-            </td>
-        </tr>
-        <tr>
-            <td>Parámetros</td>
-            <td>Params de la query, y la <strong>URL efectiva</strong> que resulta.</td>
-        </tr>
-        <tr>
-            <td>Headers</td>
-            <td>Headers del handshake.</td>
-        </tr>
-        <tr>
-            <td>Reintento</td>
-            <td>Qué hacer cuando el servidor cuelga.</td>
-        </tr>
-        <tr>
-            <td>Keepalive</td>
-            <td>Un ping periódico. Solo WebSocket y GraphQL.</td>
-        </tr>
-        <tr>
-            <td>Scripts</td>
-            <td>
-                Antes de conectar, al conectar y con los mensajes. Mira
-                <a href="{{docs}}apps/scripts.html">Scripts y pruebas</a>.
-            </td>
-        </tr>
-    </tbody>
-</table>
-
+<h2 id="retry">Cuando el servidor corta</h2>
 <p>
-    La auth también puede venir del workspace: mira
-    <a href="{{docs}}apps/inherited-auth.html">Auth heredada</a>.
+    Mandor reconecta por defecto, hasta 5 intentos, esperando 500 ms y duplicando hasta 8 s; al
+    volver, las subscriptions empiezan de nuevo, pero una query o mutation en vuelo se da por
+    perdida y nunca se envía dos veces. WebSocket y GraphQL hacen ping cada 30 s y cortan si no
+    llega el pong en 10 s.
 </p>
-
-<h2 id="timing">Plazos, reconexión y keepalive</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Ajuste</th>
-            <th>Por defecto</th>
-            <th>Qué hace</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>Timeout del handshake</td>
-            <td>20000 ms</td>
-            <td>Cuánto esperar a que el servidor responda la apertura.</td>
-        </tr>
-        <tr>
-            <td>Reconectar cuando el servidor cuelga</td>
-            <td>Encendido</td>
-            <td>No aplica a un primer intento fallido ni a tu propio Desconectar.</td>
-        </tr>
-        <tr>
-            <td>Intentos</td>
-            <td>5</td>
-            <td>Intentos antes de rendirse. La cuenta vuelve a cero tras 5 segundos conectada.</td>
-        </tr>
-        <tr>
-            <td>Espera inicial</td>
-            <td>500 ms</td>
-            <td>Se duplica en cada intento.</td>
-        </tr>
-        <tr>
-            <td>Espera máxima</td>
-            <td>8000 ms</td>
-            <td>La espera más larga entre intentos.</td>
-        </tr>
-        <tr>
-            <td>Dispersión</td>
-            <td>20 %</td>
-            <td>
-                Varía cada espera al azar, para que conexiones que caen juntas no reintenten a la
-                vez.
-            </td>
-        </tr>
-        <tr>
-            <td>Enviar un ping periódico</td>
-            <td>Encendido</td>
-            <td>WebSocket y GraphQL.</td>
-        </tr>
-        <tr>
-            <td>Intervalo</td>
-            <td>30000 ms</td>
-            <td>Tiempo entre pings.</td>
-        </tr>
-        <tr>
-            <td>Plazo del pong</td>
-            <td>10000 ms</td>
-            <td>Sin pong en ese tiempo, la conexión se toma por caída.</td>
-        </tr>
-        <tr>
-            <td>Tamaño máximo de mensaje</td>
-            <td>102400 kB</td>
-            <td>Un frame mayor cierra la conexión.</td>
-        </tr>
-        <tr>
-            <td>Codificar la URL al enviar</td>
-            <td>Encendido</td>
-            <td>Apagado, los params salen como están escritos.</td>
-        </tr>
-    </tbody>
-</table>
-
-<p>
-    Mientras espera para reintentar, la barra muestra el intento y puedes pulsar
-    <strong>Reintentar ahora</strong> o <strong>Cancelar</strong>. Si los intentos se agotaron
-    porque no había red, la conexión se abre otra vez cuando vuelve.
-</p>
-
-<h2 id="errors">Cuando falla</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Mensaje</th>
-            <th>Qué revisar</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>No se pudo llegar al servidor</td>
-            <td>La URL y tu red.</td>
-        </tr>
-        <tr>
-            <td>El servidor rechazó la conexión</td>
-            <td>La URL, los headers y la autenticación.</td>
-        </tr>
-        <tr>
-            <td>No se pudo verificar la conexión segura</td>
-            <td>
-                El certificado. Con <code>wss</code> puedes apagar
-                <strong>Verificar el certificado del servidor</strong>.
-            </td>
-        </tr>
-        <tr>
-            <td>El servidor no respondió a tiempo</td>
-            <td>Sube el timeout del handshake.</td>
-        </tr>
-        <tr>
-            <td>El servidor dejó de responder al latido</td>
-            <td>El servidor, o un proxy que corta conexiones sin tráfico.</td>
-        </tr>
-        <tr>
-            <td>Llegó un mensaje mayor que el límite de la conexión</td>
-            <td>Sube <strong>Tamaño máximo de mensaje</strong>.</td>
-        </tr>
-        <tr>
-            <td>Esta dirección no encaja con el tipo de conexión</td>
-            <td>
-                <code>ws</code> o <code>wss</code> para WebSocket y GraphQL, <code>http</code> o
-                <code>https</code> para Socket.IO.
-            </td>
-        </tr>
-    </tbody>
-</table>
 
 <h2 id="next">Siguiente paso</h2>
-
-<p>
-    Lee sobre tu protocolo: <a href="{{docs}}realtime/websocket.html">WebSocket</a>,
-    <a href="{{docs}}realtime/socketio.html">Socket.IO</a> o
-    <a href="{{docs}}realtime/graphql-ws.html">GraphQL por WebSocket</a>.
-</p>
+<p><a href="{{docs}}realtime/messages.html">Guarda mensajes, pide acks y revísalos</a>.</p>

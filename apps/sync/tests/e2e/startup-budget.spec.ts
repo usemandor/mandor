@@ -48,7 +48,7 @@ async function attachRetainers(text: string): Promise<void> {
     console.log(`heap retainers on ${process.platform}:\n${text}`);
 }
 
-test('a start of the app and the window at rest stay inside the budget', async () => {
+test('a start of the app and the window at rest stay inside the budget @medida', async () => {
     const { defaultRepoRoot, root, userDataDir } = await makeSandbox();
 
     try {

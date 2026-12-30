@@ -1,598 +1,105 @@
 <!--
-title: Build and document an API with an agent · Mandor Docs
-description: From nothing to openapi.yaml: an AI agent writes a small API, saves every request with its contract in Mandor, tests it all and exports the document.
+title: Build an API with an agent · Mandor Docs
+description: From an empty workspace to a tested, exported OpenAPI with your agent: what you ask, what it calls and what appears in Mandor while it works.
 -->
-<h1>Build an API from nothing</h1>
+<h1>Build an API with an agent</h1>
 <p class="lead">
-    An agent writes a small API, documents it in Mandor, tests it and hands you the OpenAPI
-    document. Every call and answer below is real.
+    From an empty workspace to a tested OpenAPI file. Connect the server with
+    <code>--permission test</code>, keep Mandor open and watch.
 </p>
 
-<h2 id="connect">Connect the agent</h2>
+<h2 id="ask">What you ask</h2>
+<blockquote>
+    <p>
+        In a new Request workspace called Shop, design the orders API: create and read an order.
+        Give every status an example with its schema, test each request against my local server and
+        export the OpenAPI to the project.
+    </p>
+</blockquote>
 
-<figure class="example">
-    <pre><code class="language-bash">claude mcp add mandor -- npx -y @usemandor/cli mcp --permission test --app request</code></pre>
-</figure>
-
+<h2 id="work">What it does, and what you see</h2>
 <p>
-    <code>--permission test</code> lets it send what it writes and run its tests;
-    <code>--app request</code> leaves out the tools of Mandor Realtime, which this job does not use.
-    The <a href="{{docs}}mcp/skill.html">Mandor skill</a> teaches the agent the order below on its
-    own.
+    <strong>1. Workspace and environment.</strong> The secret goes by name only; you type its value
+    in the app.
 </p>
-
-<h2 id="ask">What to ask</h2>
-
-<pre class="ask">
-Build a small support tickets API in tickets.mjs (Node, no dependencies), with a bearer token. Document it in Mandor, test it and give me openapi.yaml. The token is demo-token, a test value.</pre>
-
-<h2 id="server">The server</h2>
-
-<p>
-    The agent writes it and starts it with <code>node tickets.mjs</code>. It listens only on this
-    computer.
-</p>
-
-<figure class="example">
-    <pre><code class="language-javascript">import { createServer } from 'node:http';
-
-const tickets = new Map();
-
-function send(res, status, body) {
-    res.writeHead(status, { 'content-type': 'application/json' });
-    res.end(JSON.stringify(body));
-}
-
-createServer(async (req, res) =&gt; {
-    let text = '';
-    for await (const chunk of req) text += chunk;
-    if (req.headers.authorization !== 'Bearer demo-token') {
-        return send(res, 401, { error: 'unauthorized' });
-    }
-    const [, id, action] = /^\/tickets(?:\/([\w-]+))?(\/close)?$/.exec(req.url) ?? [];
-    if (req.url === '/tickets' &amp;&amp; req.method === 'POST') {
-        const { title, priority = 'normal' } = JSON.parse(text || '{}');
-        if (!title) return send(res, 400, { error: 'title is required' });
-        const ticket = { id: `tk_${tickets.size + 1}`, title, priority, status: 'open' };
-        tickets.set(ticket.id, ticket);
-        return send(res, 201, ticket);
-    }
-    if (req.url === '/tickets' &amp;&amp; req.method === 'GET') {
-        return send(res, 200, { tickets: [...tickets.values()] });
-    }
-    const ticket = tickets.get(id);
-    if (!ticket) return send(res, 404, { error: 'ticket not found' });
-    if (req.method === 'POST' &amp;&amp; action) ticket.status = 'closed';
-    return send(res, 200, ticket);
-}).listen(4030, '127.0.0.1');</code></pre>
-</figure>
-
-<h2 id="environment">1. Workspace and environment</h2>
-
-<p>
-    The address goes in <code>baseUrl</code>: each environment becomes a server of the document. The
-    token is a secret, so only its name is saved. <code>ticketId</code> holds a sample id; a test
-    will overwrite it with the real one.
-</p>
-
-<figure class="example">
-    <figcaption><code>create_workspace</code></figcaption>
-    <pre><code class="language-json">{"origin": "Local", "app": "request", "name": "Support"}</code></pre>
-    <pre class="output"><code class="language-json">{
-  "id": "9ryknjzaq6q0",
-  "hash": "cdf096dfbd201072",
-  "name": "Support",
-  "app": "request",
-  "origin": "Local",
-  "committed": true
-}</code></pre>
-</figure>
-
 <figure class="example">
     <figcaption><code>create_environment</code></figcaption>
     <pre><code class="language-json">{
-  "workspace": "Support",
-  "name": "Local",
-  "variables": [
-    {"name": "baseUrl", "value": "http://127.0.0.1:4030"},
-    {"name": "token", "secret": true},
-    {"name": "ticketId", "value": "tk_1"}
-  ]
-}</code></pre>
-    <pre class="output"><code class="language-json">{
-  "id": "3scnh3cqejqa",
-  "hash": "f87877b2b49da96a",
-  "name": "Local",
-  "committed": true
+    "workspace": "Shop",
+    "name": "Local",
+    "variables": [
+        { "name": "baseUrl", "value": "http://127.0.0.1:4010" },
+        { "name": "token", "secret": true }
+    ]
 }</code></pre>
 </figure>
 
-<p>Then that environment becomes the default of the workspace:</p>
-
-<figure class="example">
-    <figcaption><code>update_workspace</code></figcaption>
-    <pre><code class="language-json">{
-  "workspace": "Support",
-  "expectedHash": "cdf096dfbd201072",
-  "defaultEnvironment": "Local"
-}</code></pre>
-    <pre class="output"><code class="language-json">{
-  "id": "9ryknjzaq6q0",
-  "hash": "9f150bf9402e623f",
-  "name": "Support",
-  "committed": true
-}</code></pre>
-</figure>
-
-<h2 id="collection">2. Collection and folder</h2>
-
-<p>The auth goes on the collection, once. A folder becomes a tag of the document.</p>
-
-<figure class="example">
-    <figcaption><code>create_collection</code></figcaption>
-    <pre><code class="language-json">{
-  "workspace": "Support",
-  "name": "Tickets API",
-  "description": "Support tickets. Every call takes a bearer token.",
-  "auth": {"type": "bearer", "token": "{{token}}"}
-}</code></pre>
-    <pre
-        class="output"
-    ><code class="language-json">{"id": "9ryknjzaq6q0/8vt238jsgwvw", "hash": "228d6fca0745b048", "committed": true}</code></pre>
-</figure>
-
-<figure class="example">
-    <figcaption><code>create_folder</code></figcaption>
-    <pre><code class="language-json">{
-  "parent": "9ryknjzaq6q0/8vt238jsgwvw",
-  "name": "Tickets",
-  "description": "A ticket is `open` until it is closed."
-}</code></pre>
-    <pre class="output"><code class="language-json">{
-  "id": "9ryknjzaq6q0/8vt238jsgwvw/t7v0f50eyndw",
-  "hash": "dc0190b8542d17e0",
-  "committed": true
-}</code></pre>
-</figure>
-
-<h2 id="request">3. The first request, whole</h2>
-
-<p>
-    One call carries the request, its test, the schema of the body and one example per status the
-    API answers. <code>operationId</code> and <code>summary</code> name the operation in the
-    document: a generated client takes its function names from them. A shape that repeats goes once,
-    in <code>$defs</code>, with <code>$ref</code> to it.
-</p>
-
+<p><strong>2. Requests.</strong> They appear in the tree of the workspace as they are created.</p>
 <figure class="example">
     <figcaption><code>create_request</code></figcaption>
     <pre><code class="language-json">{
-  "parent": "9ryknjzaq6q0/8vt238jsgwvw/t7v0f50eyndw",
-  "name": "Open a ticket",
-  "method": "POST",
-  "url": "{{baseUrl}}/tickets",
-  "operationId": "openTicket",
-  "summary": "Open a ticket",
-  "body": {
-    "type": "json",
-    "content": "{ \"title\": \"Printer is out of toner\", \"priority\": \"low\" }"
-  },
-  "bodySchema": "{\"type\":\"object\",\"required\":[\"title\"],\"properties\":{\"title\":{\"type\":\"string\",\"minLength\":1},\"priority\":{\"enum\":[\"low\",\"normal\",\"high\"]}}}",
-  "scripts": {
-    "onResponse": {
-      "source": "mandor.test('opens the ticket', () =&gt; {\n    mandor.expect(mandor.response.status).to.equal(201);\n    mandor.expect(mandor.response.json().status).to.equal('open');\n});\nmandor.variables.set('ticketId', mandor.response.json().id);"
-    }
-  },
-  "examples": [
-    {
-      "name": "Opened",
-      "status": "201",
-      "responseDescription": "The ticket, open.",
-      "body": "{ \"id\": \"tk_1\", \"title\": \"Printer is out of toner\", \"priority\": \"low\", \"status\": \"open\" }",
-      "schema": "{\"$ref\":\"#/$defs/Ticket\",\"$defs\":{\"Ticket\":{\"type\":\"object\",\"required\":[\"id\",\"title\",\"priority\",\"status\"],\"properties\":{\"id\":{\"type\":\"string\"},\"title\":{\"type\":\"string\"},\"priority\":{\"enum\":[\"low\",\"normal\",\"high\"]},\"status\":{\"enum\":[\"open\",\"closed\"]}}}}}"
-    },
-    {
-      "name": "No title",
-      "status": "400",
-      "responseDescription": "The title is missing.",
-      "body": "{ \"error\": \"title is required\" }",
-      "schema": "{\"$ref\":\"#/$defs/Problem\",\"$defs\":{\"Problem\":{\"type\":\"object\",\"required\":[\"error\"],\"properties\":{\"error\":{\"type\":\"string\"}}}}}"
-    },
-    {
-      "name": "No token",
-      "status": "401",
-      "responseDescription": "The token is missing or wrong.",
-      "body": "{ \"error\": \"unauthorized\" }",
-      "schema": "{\"$ref\":\"#/$defs/Problem\",\"$defs\":{\"Problem\":{\"type\":\"object\",\"required\":[\"error\"],\"properties\":{\"error\":{\"type\":\"string\"}}}}}"
-    }
-  ]
-}</code></pre>
-    <pre class="output"><code class="language-json">{
-  "id": "9ryknjzaq6q0/8vt238jsgwvw/t7v0f50eyndw/wy6yz6qdrf31",
-  "hash": "3847b4ae1ccc8286",
-  "committed": true
-}</code></pre>
-</figure>
-
-<h2 id="send">4. Send it before going on</h2>
-
-<figure class="example">
-    <figcaption><code>send_request</code></figcaption>
-    <pre><code class="language-json">{
-  "id": "9ryknjzaq6q0/8vt238jsgwvw/t7v0f50eyndw/wy6yz6qdrf31",
-  "variables": {"token": "demo-token"}
-}</code></pre>
-    <pre class="output"><code class="language-json">{
-  "status": 201,
-  "tests": [{"name": "opens the ticket", "passed": true}],
-  "verified": true,
-  "passed": true,
-  "contract": {"result": "matches", "example": "Opened"},
-  "request": {
-    "method": "POST",
-    "url": "http://127.0.0.1:4030/tickets",
-    "headers": [["Authorization", "[redacted]"], ["content-type", "application/json"]]
-  },
-  "response": {
-    "body": {
-      "text": "{\"id\":\"tk_3\",\"title\":\"Printer is out of toner\",\"priority\":\"low\",\"status\":\"open\"}",
-      "bytes": 80,
-      "truncated": false
-    }
-  }
+    "parent": "k3f9a2xq7m1p/a41b8cd0e2f6",
+    "name": "Create order",
+    "url": "{{baseUrl}}/orders"
 }</code></pre>
 </figure>
 
 <p>
-    <code>contract</code> says the answer meets the example of its status, and
-    <code>request</code> shows what really left, with the token hidden. Only some fields are shown.
+    <strong>3. The contract.</strong> Each status gets an example with its schema. Shapes that
+    repeat become <a href="{{docs}}apps/components.html">models</a>, and errors that repeat become
+    shared responses.
 </p>
-
-<h2 id="rest">5. The rest of the requests</h2>
-
-<p>These are the six requests of the collection:</p>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Request</th>
-            <th>Method and path</th>
-            <th>Operation</th>
-            <th>Examples</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>Open a ticket</td>
-            <td><code>POST /tickets</code></td>
-            <td><code>openTicket</code></td>
-            <td>201, 400, 401</td>
-        </tr>
-        <tr>
-            <td>Get a ticket</td>
-            <td><code>GET /tickets/{ticketId}</code></td>
-            <td><code>getTicket</code></td>
-            <td>200, 404</td>
-        </tr>
-        <tr>
-            <td>List tickets</td>
-            <td><code>GET /tickets</code></td>
-            <td><code>listTickets</code></td>
-            <td>200</td>
-        </tr>
-        <tr>
-            <td>Close a ticket</td>
-            <td><code>POST /tickets/{ticketId}/close</code></td>
-            <td><code>closeTicket</code></td>
-            <td>200</td>
-        </tr>
-        <tr>
-            <td>Open a ticket without title</td>
-            <td><code>POST /tickets</code></td>
-            <td>—</td>
-            <td>400</td>
-        </tr>
-        <tr>
-            <td>Open a ticket without token</td>
-            <td><code>POST /tickets</code></td>
-            <td>—</td>
-            <td>401</td>
-        </tr>
-    </tbody>
-</table>
-
-<p>A value between braces in the path takes its value from a path parameter:</p>
-
 <figure class="example">
-    <figcaption><code>create_request</code></figcaption>
+    <figcaption><code>save_example</code></figcaption>
     <pre><code class="language-json">{
-  "parent": "9ryknjzaq6q0/8vt238jsgwvw/t7v0f50eyndw",
-  "name": "Get a ticket",
-  "url": "{{baseUrl}}/tickets/{ticketId}",
-  "pathParams": [
-    {
-      "key": "ticketId",
-      "value": "{{ticketId}}",
-      "description": "Id of the ticket.",
-      "schema": "{\"type\":\"string\"}"
-    }
-  ],
-  "operationId": "getTicket",
-  "summary": "Read one ticket",
-  "scripts": {
-    "onResponse": {
-      "source": "mandor.test('gives the ticket back', () =&gt; {\n    mandor.expect(mandor.response.status).to.equal(200);\n});"
-    }
-  },
-  "examples": [
-    {
-      "name": "Found",
-      "status": "200",
-      "responseDescription": "The ticket.",
-      "body": "{ \"id\": \"tk_1\", \"title\": \"Printer is out of toner\", \"priority\": \"low\", \"status\": \"open\" }",
-      "schema": "{\"$ref\":\"#/$defs/Ticket\",\"$defs\":{\"Ticket\":{\"type\":\"object\",\"required\":[\"id\",\"title\",\"priority\",\"status\"],\"properties\":{\"id\":{\"type\":\"string\"},\"title\":{\"type\":\"string\"},\"priority\":{\"enum\":[\"low\",\"normal\",\"high\"]},\"status\":{\"enum\":[\"open\",\"closed\"]}}}}}"
-    },
-    {
-      "name": "Not found",
-      "status": "404",
-      "responseDescription": "No ticket has that id.",
-      "body": "{ \"error\": \"ticket not found\" }",
-      "schema": "{\"$ref\":\"#/$defs/Problem\",\"$defs\":{\"Problem\":{\"type\":\"object\",\"required\":[\"error\"],\"properties\":{\"error\":{\"type\":\"string\"}}}}}"
-    }
-  ]
-}</code></pre>
-    <pre class="output"><code class="language-json">{
-  "id": "9ryknjzaq6q0/8vt238jsgwvw/t7v0f50eyndw/c95hwn6sa3kf",
-  "hash": "3104fe3a2c15157d",
-  "committed": true
+    "id": "k3f9a2xq7m1p/a41b8cd0e2f6/q9w2e4r6t8y0",
+    "expectedHash": "b227cc708efe5f25",
+    "name": "Created",
+    "status": "201",
+    "body": "{\"id\":\"o-1\",\"status\":\"open\"}",
+    "schema": "{\"type\":\"object\",\"required\":[\"id\",\"status\"]}"
 }</code></pre>
 </figure>
-
-<p>An error you want to check live is a request of its own, after the main one:</p>
-
-<figure class="example">
-    <figcaption><code>create_request</code></figcaption>
-    <pre><code class="language-json">{
-  "parent": "9ryknjzaq6q0/8vt238jsgwvw/t7v0f50eyndw",
-  "name": "Open a ticket without token",
-  "method": "POST",
-  "url": "{{baseUrl}}/tickets",
-  "auth": {"type": "none"},
-  "body": {"type": "json", "content": "{ \"title\": \"No token\" }"},
-  "scripts": {
-    "onResponse": {
-      "source": "mandor.test('asks for a token', () =&gt; {\n    mandor.expect(mandor.response.status).to.equal(401);\n});"
-    }
-  },
-  "examples": [
-    {
-      "name": "No token",
-      "status": "401",
-      "responseDescription": "The token is missing or wrong.",
-      "body": "{ \"error\": \"unauthorized\" }",
-      "schema": "{\"$ref\":\"#/$defs/Problem\",\"$defs\":{\"Problem\":{\"type\":\"object\",\"required\":[\"error\"],\"properties\":{\"error\":{\"type\":\"string\"}}}}}"
-    }
-  ]
-}</code></pre>
-    <pre class="output"><code class="language-json">{
-  "id": "9ryknjzaq6q0/8vt238jsgwvw/t7v0f50eyndw/6ay5mf6g2fnd",
-  "hash": "46335af7363eae9f",
-  "committed": true
-}</code></pre>
-</figure>
-
-<h2 id="guide">6. The guide people read</h2>
-
-<p>Docs of the workspace go into the description of the document.</p>
-
-<figure class="example">
-    <figcaption><code>create_doc</code></figcaption>
-    <pre><code class="language-json">{
-  "workspace": "Support",
-  "title": "Getting started",
-  "text": "## Base url\n\n`{{baseUrl}}`, per environment.\n\n## Token\n\nEvery call takes `Authorization: Bearer &lt;token&gt;`.\n\n## First ticket\n\n1. Open a ticket.\n2. Read it with its id.\n3. Close it.\n"
-}</code></pre>
-    <pre class="output"><code class="language-json">{
-  "name": "hf2mny7jqgx2.md",
-  "title": "Getting started",
-  "hash": "8634446f43b7ff32",
-  "committed": true
-}</code></pre>
-</figure>
-
-<h2 id="run">7. Run everything</h2>
 
 <p>
-    With <code>strict</code>, an answer that differs from its example also fails. It is done when
-    <code>passed</code> is true and <code>unverified</code> and <code>differs</code> are 0.
+    <strong>4. Test.</strong> It writes scripts with tests, sends with <code>send_request</code> or
+    <code>run_collection</code>, and fixes what fails. To run the same scripts yourself in the app,
+    <strong>Trust this workspace</strong>.
 </p>
-
-<figure class="example">
-    <figcaption><code>run_collection</code></figcaption>
-    <pre><code class="language-json">{
-  "id": "9ryknjzaq6q0/8vt238jsgwvw",
-  "strict": true,
-  "variables": {"token": "demo-token"}
-}</code></pre>
-    <pre class="output"><code class="language-json">{
-  "passed": true,
-  "totals": {
-    "requests": 6,
-    "failed": 0,
-    "tests": 6,
-    "testsFailed": 0,
-    "unverified": 0,
-    "differs": 0
-  }
-}</code></pre>
-</figure>
-
-<h2 id="export">8. Export the document</h2>
-
-<p>
-    <code>resolve</code> writes the values of the environment where a request has a variable. The
-    secret stays as <code>{{token}}</code>, and the answer says so in <code>leftAsVariables</code>.
-</p>
-
+<p><strong>5. Deliver.</strong> It writes the file into your project, naming what did not fit.</p>
 <figure class="example">
     <figcaption><code>export_document</code></figcaption>
     <pre><code class="language-json">{
-  "workspace": "Support",
-  "format": "openapi",
-  "path": "/home/ana/support-api/openapi.yaml",
-  "version": "1.0.0",
-  "variables": "resolve",
-  "overwrite": true
-}</code></pre>
-    <pre class="output"><code class="language-json">{
-  "written": ["/home/ana/support-api/openapi.yaml"],
-  "bytes": 5493,
-  "operations": 4,
-  "notWritten": [
-    {
-      "why": "routeNotWritten",
-      "names": [
-        "Tickets API/Tickets/Open a ticket without title",
-        "Tickets API/Tickets/Open a ticket without token"
-      ]
-    }
-  ],
-  "partly": [
-    {"why": "environmentAsServer", "names": ["Local"]},
-    {"why": "authInEachOperation", "names": ["Tickets API"]},
-    {
-      "why": "baseUrlReplaced",
-      "names": [
-        "Tickets API/Tickets/Open a ticket",
-        "Tickets API/Tickets/Get a ticket",
-        "Tickets API/Tickets/List tickets",
-        "Tickets API/Tickets/Close a ticket"
-      ]
-    },
-    {
-      "why": "scriptsNotCarried",
-      "names": [
-        "Tickets API/Tickets/Open a ticket",
-        "Tickets API/Tickets/Get a ticket",
-        "Tickets API/Tickets/List tickets",
-        "Tickets API/Tickets/Close a ticket"
-      ]
-    },
-    {"why": "docInDescription", "names": ["Getting started"]}
-  ],
-  "leftAsVariables": ["token"]
+    "workspace": "Shop",
+    "format": "openapi",
+    "path": "/projects/shop/openapi.yaml"
 }</code></pre>
 </figure>
 
-<p>
-    <code>notWritten</code>: the two error requests repeat <code>POST /tickets</code>, and a
-    document has one operation per method and path. Their statuses are already there, from the
-    examples of the first request. <code>partly</code> names what the format says its own way, such
-    as the environment as a server, and what it has no place for, such as scripts.
-</p>
-
-<h2 id="file">What the file holds</h2>
-
-<p>
-    The shapes of <code>$defs</code> come out once, in <code>components/schemas</code>, and every
-    response refers to them. This is the first operation and the models:
-</p>
-
-<figure class="example">
-    <pre><code class="language-yaml">paths:
-  /tickets:
-    post:
-      operationId: openTicket
-      summary: Open a ticket
-      tags:
-        - Tickets
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - title
-              properties:
-                title:
-                  type: string
-                  minLength: 1
-                priority:
-                  enum:
-                    - low
-                    - normal
-                    - high
-            example:
-              title: Printer is out of toner
-              priority: low
-      responses:
-        "201":
-          description: The ticket, open.
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Ticket"
-              examples:
-                Opened:
-                  value:
-                    id: tk_1
-                    title: Printer is out of toner
-                    priority: low
-                    status: open
-        # … 400 and 401 the same way, with Problem
-components:
-  schemas:
-    Ticket:
-      type: object
-      required:
-        - id
-        - title
-        - priority
-        - status
-      properties:
-        id:
-          type: string
-        title:
-          type: string
-        priority:
-          enum:
-            - low
-            - normal
-            - high
-        status:
-          enum:
-            - open
-            - closed
-    Problem:
-      type: object
-      required:
-        - error
-      properties:
-        error:
-          type: string</code></pre>
-</figure>
-
-<p>
-    Check the file with the OpenAPI validator of your project; <code>mandor validate</code> checks
-    workspace files of Mandor, not API documents.
-</p>
-
-<h2 id="you">What is left to you</h2>
-
-<ol class="steps">
-    <li>Open Mandor Request: the workspace is there, with its requests, examples and guide.</li>
-    <li>Type the value of <code>token</code> in the environment, to send from the app.</li>
+<h2 id="know">Worth knowing</h2>
+<ul>
     <li>
-        Approve the scripts before the app runs them, one by one or with
-        <strong>Trust this workspace</strong>:
-        <a href="{{docs}}apps/scripts.html#approval">scripts</a>.
+        Fields that hold JSON, such as a body or a schema, also take the JSON itself, not only its
+        text.
     </li>
-</ol>
+    <li>
+        Every change carries the hash of what was read. If you edited it meanwhile, the call is
+        refused and the agent reads again.
+    </li>
+    <li>
+        Saving something with a name already taken answers <code>sameNameAs</code>, so it can update
+        instead of duplicating.
+    </li>
+    <li>
+        A request that uses a shared response reads it as
+        <code>{name, shared, status}</code>.
+    </li>
+    <li>
+        Many calls at once: <code>mandor tool --batch</code> answers one line per call. If it is
+        cut, run again from the first line without an answer.
+    </li>
+    <li>Everything it did is in <strong>View changes</strong>, where you can revert it.</li>
+</ul>
 
 <h2 id="next">Next step</h2>
-
-<p>
-    Keep the document true in your pipeline with <a href="{{docs}}cli/ci.html">CI</a>, or read
-    <a href="{{docs}}mcp/import-export.html">what each format carries</a>.
-</p>
+<p><a href="{{docs}}mcp/permissions.html">Decide what your agent may do</a>.</p>

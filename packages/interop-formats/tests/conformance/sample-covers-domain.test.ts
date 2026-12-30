@@ -66,6 +66,9 @@ const EXEMPT_EVERYWHERE = [
     ...BARE_ELSEWHERE,
     // The app a bundle names is the one it was made in: a sample is of one app.
     'bundle.app',
+    // Shared responses round trip with all they say in `mandor/shared-responses.test.ts`: the
+    // samples go through every format, and only two keep them apart from the requests.
+    'bundle.responses',
     // The variables a workspace had of its own before environments: read and moved, never written.
     'bundle.workspace.variables',
     // The claim of the import that wrote an environment: not the user's, the file never carries it.
@@ -92,6 +95,11 @@ const SAMPLES: readonly AppSample[] = [
             // The way files kept the schema of a response before the example owned it: read, never written.
             'request.responseSchemas',
             'graphql.responseSchemas',
+            // A response header written as a `[name, value]` pair: read, never written.
+            'request.examples[].headers[]<array>',
+            // The call to a shared response, which the workspace keeps apart from its items.
+            'request.examples[].$ref',
+            'graphql.examples[].$ref',
             // An example answers in the shape of its item: a form body on an HTTP request, a
             // GraphQL query on a GraphQL one. The schema of the example is one for both, but the
             // other kind's field is no state an item can be in.

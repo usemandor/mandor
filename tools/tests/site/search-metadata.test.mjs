@@ -2,8 +2,8 @@ import { rm } from 'node:fs/promises';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { CODES, landingPagesOf, WORDS } from './support/built-site.mjs';
-import { buildForSearch, factsOf, languageOf } from './support/search-site.mjs';
+import { landingPagesOf, WORDS } from './support/built-site.mjs';
+import { buildForSearch, codesOf, factsOf, languageOf, widthOf } from './support/search-site.mjs';
 
 /** The most a title shows in a result before it is cut, in characters. */
 const TITLE_MAX = 60;
@@ -15,6 +15,13 @@ const DESCRIPTION_MAX = 160;
 /** What an image needs to say to a person who cannot see it: a sentence, not a file name. */
 const ALT_MIN_WORDS = 4;
 const FILE_NAME = /\.(?:png|jpe?g|webp|gif|svg|avif)\b/iu;
+
+/** How many words a text has, in a language that writes spaces between them or in one that does not. */
+function wordsIn(text) {
+    const segments = new Intl.Segmenter(undefined, { granularity: 'word' }).segment(text);
+
+    return [...segments].filter(({ isWordLike }) => isWordLike).length;
+}
 
 /** The pages that say the same text in a field of their facts, which no two pages should. */
 function sharedIn(pages, facts, field) {
@@ -46,8 +53,8 @@ describe('what each page tells a search engine and a person who cannot see it', 
         for (const page of pages) {
             const { title } = facts[page];
 
-            expect(title.length, page).toBeGreaterThan(0);
-            expect(title.length, `${page}: ${title}`).toBeLessThanOrEqual(TITLE_MAX);
+            expect(widthOf(title), page).toBeGreaterThan(0);
+            expect(widthOf(title), `${page}: ${title}`).toBeLessThanOrEqual(TITLE_MAX);
         }
     });
 
@@ -56,10 +63,10 @@ describe('what each page tells a search engine and a person who cannot see it', 
             const { description } = facts[page];
 
             expect(description, page).not.toBeNull();
-            expect(description.length, `${page}: ${description}`).toBeGreaterThanOrEqual(
+            expect(widthOf(description), `${page}: ${description}`).toBeGreaterThanOrEqual(
                 DESCRIPTION_MIN,
             );
-            expect(description.length, `${page}: ${description}`).toBeLessThanOrEqual(
+            expect(widthOf(description), `${page}: ${description}`).toBeLessThanOrEqual(
                 DESCRIPTION_MAX,
             );
         }
@@ -73,9 +80,9 @@ describe('what each page tells a search engine and a person who cannot see it', 
     it('names the locale of each page, and the locales it is also in', () => {
         for (const page of pages) {
             const code = languageOf(page);
-            const others = CODES.filter((other) => other !== code).map(
-                (other) => WORDS[other].language.locale,
-            );
+            const others = codesOf(pages, page)
+                .filter((other) => other !== code)
+                .map((other) => WORDS[other].language.locale);
 
             expect(facts[page].locale, page).toBe(WORDS[code].language.locale);
             expect(facts[page].localeAlternates, page).toEqual(others);
@@ -102,9 +109,7 @@ describe('what each page tells a search engine and a person who cannot see it', 
             if (alt === '') {
                 expect(hidden, `${page}: a decorative image must be hidden`).toBe('true');
             } else {
-                expect(alt.split(/\s+/u).length, `${page}: ${alt}`).toBeGreaterThanOrEqual(
-                    ALT_MIN_WORDS,
-                );
+                expect(wordsIn(alt), `${page}: ${alt}`).toBeGreaterThanOrEqual(ALT_MIN_WORDS);
                 expect(alt, page).not.toMatch(FILE_NAME);
             }
         }

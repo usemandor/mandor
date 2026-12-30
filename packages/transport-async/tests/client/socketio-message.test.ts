@@ -15,6 +15,10 @@ describe('the frame of the arguments an event came with', () => {
 
     it('keeps one argument as it came: text as text, bytes as bytes, a value as its JSON', () => {
         expect(messageOf(['hola'])).toEqual({ kind: 'text', data: 'hola' });
+        expect(messageOf(['5'])).toEqual({ kind: 'text', data: '5', asString: true });
+        expect(messageOf(['null'])).toEqual({ kind: 'text', data: 'null', asString: true });
+        expect(messageOf(['{"id":1}'])).toEqual({ kind: 'text', data: '{"id":1}' });
+        expect(messageOf([5])).toEqual({ kind: 'text', data: '5' });
         expect(messageOf([{ id: 1 }])).toEqual({ kind: 'text', data: '{"id":1}' });
         expect(messageOf([null])).toEqual({ kind: 'text', data: 'null' });
         expect(messageOf([new Uint8Array([1, 2])])).toEqual({

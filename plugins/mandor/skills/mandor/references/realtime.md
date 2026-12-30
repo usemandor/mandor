@@ -35,9 +35,19 @@ Same cycle as Request: create, `test_connection`, read, fix.
 
 ## Messages
 
-`payload` is text. `schema` is the JSON Schema it promises: `test_connection` checks what it sends,
+`payload` of a `json` message is the JSON itself or its text; `text` and `binary` take a string.
+`schema` is the JSON Schema it promises: `test_connection` checks what it sends,
 and what arrives on the channel or event of an `incoming` message, and AsyncAPI export carries it.
-`strict: true` fails the test when either differs.
+`strict: true` fails the test when either differs (`contract`) or could not be checked
+(`contract-unchecked`, read `contract.note`). A frame is judged whole, whatever its size; on
+Socket.IO the payload of an event is judged whatever its form: object, list (also that of several
+arguments), number or text.
+
+A WebSocket frame that names no `event` belongs to no channel. A JSON object like that is read
+against every `incoming` message with a `schema` and no `channel`, as AsyncAPI reads a channel of
+several messages: `contract.message` names the one it meets. When it meets none, `contract.result` is
+`unmatched`, `contract.tried` says how many were read, and `strict` fails. With none documented,
+nothing is compared; a binary frame or plain text is never compared.
 
 `direction` says who sends it: `outgoing` (default), the client, or `incoming`, the server, as an
 event it pushes. Set it on **every** message the server sends. The AsyncAPI export writes `incoming`
@@ -48,8 +58,12 @@ says the client sends it. `list_items` and `get_item` show `direction: "incoming
 {
     "parent": "<id of Events>",
     "name": "Ping",
-    "payload": "{ \"type\": \"ping\" }",
-    "schema": "{\"type\":\"object\",\"required\":[\"type\"],\"properties\":{\"type\":{\"const\":\"ping\"}}}",
+    "payload": { "type": "ping" },
+    "schema": {
+        "type": "object",
+        "required": ["type"],
+        "properties": { "type": { "const": "ping" } }
+    },
     "description": "Keeps the session alive. The server answers it."
 }
 ```
@@ -58,7 +72,7 @@ says the client sends it. `list_items` and `get_item` show `direction: "incoming
 {
     "parent": "<id of Events>",
     "name": "welcome",
-    "payload": "{ \"type\": \"welcome\" }",
+    "payload": { "type": "welcome" },
     "direction": "incoming",
     "description": "First frame the server sends."
 }
@@ -86,7 +100,7 @@ long as the `ackTimeoutMs` of the connection.
     "parent": "<id of Events>",
     "name": "Subscribe to order",
     "event": "order:subscribe",
-    "payload": "{ \"orderId\": \"{{orderId}}\" }",
+    "payload": { "orderId": "{{orderId}}" },
     "expectAck": { "enabled": true, "timeoutMs": 5000 }
 }
 ```
@@ -95,13 +109,14 @@ long as the `ackTimeoutMs` of the connection.
 {
     "parent": "<id of Events>",
     "name": "order.updated",
-    "payload": "{ \"status\": \"paid\" }",
+    "payload": { "status": "paid" },
     "direction": "incoming"
 }
 ```
 
 GraphQL operation: `graphql` as in a GraphQL request. No url: the connection sends it. After a drop
-only a subscription resumes.
+only a subscription resumes. With `strict` and no test that ran, an operation the server refused (an
+`error` frame, or `errors` in a `next`) fails the test with `graphql-errors`, as over HTTP.
 
 ```json create_graphql_operation
 {
@@ -215,15 +230,15 @@ Tests live in the scripts of the connection, on each message. Same rules as
 
 ## Read the report
 
-| Field      | Read                                                                       |
-| ---------- | -------------------------------------------------------------------------- |
-| `passed`   | opened, all sent, `waitFor` met, tests green                               |
-| `verified` | a test looked. Not: judge `frames` yourself                                |
-| `failure`  | `error`, `send`, `ack` (none came), `tests`, `contract` (strict), `wait`   |
-| `tests`    | each test, with its event                                                  |
-| `frames`   | in order, with direction and `ms`; acks carry `replyTo`; long ones are cut |
-| `ended`    | why it stopped listening. Not a verdict: read `passed` and `failure`       |
-| `error`    | why it did not open: `reason`, `message`, `closure`                        |
+| Field      | Read                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------- |
+| `passed`   | opened, all sent, `waitFor` met, tests green                                                                        |
+| `verified` | a test looked. Not: judge `frames` yourself                                                                         |
+| `failure`  | `error`, `send`, `ack` (none came), `tests`, `wait`; strict adds `graphql-errors`, `contract`, `contract-unchecked` |
+| `tests`    | each test, with its event                                                                                           |
+| `frames`   | in order, with direction and `ms`; acks carry `replyTo`; long ones are cut                                          |
+| `ended`    | why it stopped listening. Not a verdict: read `passed` and `failure`                                                |
+| `error`    | why it did not open: `reason`, `message`, `closure`                                                                 |
 
 `send_request` and `run_collection` are for Request only. The connection does not stay open: live use
 is in the app.

@@ -1,0 +1,69 @@
+<!--
+title: Modelos y respuestas compartidas · Docs de Mandor
+description: Nombra un JSON Schema una vez y llámalo con $ref desde cualquier request o mensaje, y comparte una response entre muchos requests.
+-->
+<h1>Modelos y respuestas compartidas</h1>
+<p class="lead">
+    Lo que se repite en una API se escribe una vez por workspace: un modelo es un schema con nombre,
+    una respuesta compartida es una response que devuelven muchos requests. En Request viven en
+    <strong>Componentes</strong>; Realtime tiene <strong>Modelos</strong>.
+</p>
+
+<h2 id="models">Modelos</h2>
+<p>
+    Crea uno con <strong>Nuevo modelo</strong>, ponle nombre (letras, dígitos, <code>.</code>,
+    <code>_</code> y <code>-</code>) y escribe su JSON Schema. Cualquier schema del workspace puede
+    llamarlo: un body, un header, un parámetro, un ejemplo, un mensaje u otro modelo.
+</p>
+<pre><code class="language-json">{
+    "type": "object",
+    "required": ["id", "customer"],
+    "properties": {
+        "id": { "type": "string" },
+        "customer": { "$ref": "Customer" }
+    }
+}</code></pre>
+<p>
+    Dentro del editor, el contenido de <code>Customer</code> se ve bajo su <code>$ref</code>, en un
+    tono más suave y con una flecha para plegarlo. Lo lees sin salir del schema; no es parte de tu
+    texto, así que guardar y validar solo ven lo que escribiste.
+</p>
+<ul>
+    <li>La pestaña del modelo lista dónde se usa; un clic te lleva al lugar exacto.</li>
+    <li>
+        Renombrarlo reescribe cada llamada y nombra los scripts que aún usan el nombre anterior.
+    </li>
+    <li>
+        Un nombre que ningún modelo tiene se marca en el texto, con el parecido, y no bloquea nada.
+    </li>
+</ul>
+
+<h2 id="responses">Respuestas compartidas</h2>
+<p>
+    Un <code>401</code> o un error de validación que devuelven decenas de requests es un componente:
+</p>
+<ol>
+    <li>
+        Elige <strong>Compartir</strong> en el menú de un ejemplo que ya tengas. El request pasa a
+        llamarla en el mismo lugar.
+    </li>
+    <li>
+        En otros requests, agrégala desde <strong>Nuevo ejemplo</strong>, o a una colección o
+        carpeta entera con <strong>Agregar ejemplo a todos</strong>.
+    </li>
+</ol>
+<p>
+    Cuenta como su propio ejemplo: la comparación, <code>--strict</code> en la línea de comandos y
+    la documentación exportada la ven. Editar la respuesta cambia todos los requests que la usan,
+    igual que renombrarla. <strong>Separar</strong> le devuelve a un request su copia propia.
+</p>
+
+<h2 id="import">Desde otras herramientas</h2>
+<p>
+    Al importar OpenAPI o AsyncAPI, cada schema de componentes entra como un modelo, una sola vez,
+    con su <code>$ref</code>; al exportar vuelven como componentes, así que la ida y vuelta los
+    conserva.
+</p>
+
+<h2 id="next">Siguiente paso</h2>
+<p><a href="{{docs}}apps/scripts.html">Scripts y pruebas</a>.</p>

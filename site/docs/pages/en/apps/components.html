@@ -1,0 +1,64 @@
+<!--
+title: Models and shared responses · Mandor Docs
+description: Name a JSON Schema once and call it with $ref from any request or message, and write a response that many requests share.
+-->
+<h1>Models and shared responses</h1>
+<p class="lead">
+    What repeats across an API is written once per workspace: a model is a named schema, a shared
+    response is a response many requests return. In Request they live in
+    <strong>Components</strong>; Realtime has <strong>Models</strong>.
+</p>
+
+<h2 id="models">Models</h2>
+<p>
+    Create one with <strong>New model</strong>, name it (letters, digits, <code>.</code>,
+    <code>_</code> and <code>-</code>) and write its JSON Schema. Any schema of the workspace can
+    call it: a body, a header, a parameter, an example, a message or another model.
+</p>
+<pre><code class="language-json">{
+    "type": "object",
+    "required": ["id", "customer"],
+    "properties": {
+        "id": { "type": "string" },
+        "customer": { "$ref": "Customer" }
+    }
+}</code></pre>
+<p>
+    Inside the editor, the contents of <code>Customer</code> show under its <code>$ref</code>, in a
+    lighter tone and with an arrow to fold them. You read them without leaving the schema; they are
+    not part of your text, so saving and validating see only what you wrote.
+</p>
+<ul>
+    <li>The tab of a model lists where it is used; a click takes you to the exact place.</li>
+    <li>Renaming it rewrites every call, and names the scripts that still use the old name.</li>
+    <li>
+        A name no model has is flagged under the text, with the closest one, and blocks nothing.
+    </li>
+</ul>
+
+<h2 id="responses">Shared responses</h2>
+<p>A <code>401</code> or a validation error that dozens of requests return is one component:</p>
+<ol>
+    <li>
+        Choose <strong>Share</strong> in the menu of an example you already have. The request now
+        calls it from the same spot.
+    </li>
+    <li>
+        In other requests, add it from <strong>New example</strong>, or to a whole collection or
+        folder with <strong>Add example to all</strong>.
+    </li>
+</ol>
+<p>
+    It counts as their own example: the comparison, <code>--strict</code> on the command line and
+    the exported documentation all see it. Editing the response changes every request that uses it,
+    and so does renaming it. <strong>Detach</strong> gives one request its own copy back.
+</p>
+
+<h2 id="import">From other tools</h2>
+<p>
+    Importing OpenAPI or AsyncAPI turns each component schema into a model, once, with its
+    <code>$ref</code>; exporting writes them back as components, so the round trip keeps them.
+</p>
+
+<h2 id="next">Next step</h2>
+<p><a href="{{docs}}apps/scripts.html">Scripts and tests</a>.</p>

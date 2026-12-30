@@ -2,8 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
     setTextZoom,
+    setWheelZoom,
     textZoom,
     watchTextZoom,
+    wheelZooms,
     zoomedTextSize,
     zoomTextBy,
 } from '../../src/lib/text-zoom.js';
@@ -13,6 +15,19 @@ afterEach(() => {
 });
 
 describe('the size the text of the window is read at (text-zoom)', () => {
+    /** The wheel is the only way to move the size by hand: without it, nothing stays enlarged. */
+    it('puts the text back at the size of the app when the wheel stops zooming', () => {
+        setWheelZoom(true);
+        setTextZoom(4);
+
+        expect(wheelZooms()).toBe(true);
+
+        setWheelZoom(false);
+
+        expect(wheelZooms()).toBe(false);
+        expect(textZoom()).toBe(0);
+    });
+
     it('opens at the size of the app', () => {
         expect(textZoom()).toBe(0);
         expect(zoomedTextSize(12)).toBe(12);

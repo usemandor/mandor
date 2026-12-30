@@ -14,7 +14,7 @@ import { launch, makeSandbox, type Sandbox } from './support/launch-app.js';
  * inherits it are open: the section says so, and what the person is typing there is not lost.
  */
 
-const INHERITED = 'The workspace carries the auth that applies.';
+const INHERITED = 'Uses the workspace auth.';
 const CONNECTION = 'Heredada';
 
 let sandbox: Sandbox;
@@ -79,7 +79,7 @@ async function connectionsText(): Promise<string> {
     return texts.join('');
 }
 
-test('the open section says the workspace carries an auth once one is written outside', async () => {
+test('the open section says the workspace carries an auth once one is written outside @sistema', async () => {
     await expect(dialog.getByRole('combobox', { name: 'Type' })).toBeVisible();
     await expect(dialog.getByText(INHERITED)).toHaveCount(0);
 
@@ -92,7 +92,7 @@ test('the open section says the workspace carries an auth once one is written ou
     await expect(dialog.getByText(INHERITED)).toHaveCount(0);
 });
 
-test('what the person types for the connection stays when the workspace changes outside', async () => {
+test('what the person types for the connection stays when the workspace changes outside @sistema', async () => {
     await dialog.getByRole('combobox', { name: 'Type' }).click();
     await page.getByRole('option', { name: 'Bearer' }).click();
 

@@ -1,0 +1,86 @@
+<!--
+title: Realtime 连接 · Mandor 文档
+description: 连接 WebSocket、Socket.IO 和基于 WebSocket 的 GraphQL，设置认证和 headers，并让连接保持活跃、自动重连。
+-->
+<h1>连接</h1>
+<p class="lead">
+    连接是一个服务器地址加上它的设置，同时也是工作用的标签页：在这里连接、发送和查看活动。
+</p>
+
+<h2 id="connect">新建并连接</h2>
+<ol>
+    <li>
+        在<strong>连接</strong>旁选择<strong>新建连接</strong>：<strong>WebSocket</strong>、<strong
+            >Socket.IO</strong
+        >
+        或 <strong>GraphQL</strong>。
+    </li>
+    <li>
+        填写 URL：<code>ws://</code> 或 <code>wss://</code>；Socket.IO 使用 <code>http://</code> 或
+        <code>https://</code>。可以使用 <code>{{variables}}</code>。
+    </li>
+    <li>点击<strong>连接</strong>。</li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-window-zh-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-window-zh-light.webp"
+            width="1104"
+            height="692"
+            loading="lazy"
+            alt="已连接的 WebSocket：URL 栏，左侧是待发送的消息，右侧是活动列表。"
+        />
+    </picture>
+    <figcaption>左侧是发送的消息，右侧是经过 socket 的内容。</figcaption>
+</figure>
+<p>
+    连接的生命周期与标签页一致：关闭标签页即断开连接，活动记录也随之清除。如果在连接状态下修改 URL
+    或环境，地址栏会提示并提供重新连接；在此期间发送的内容仍走已打开的 socket。
+</p>
+
+<h2 id="protocols">各协议的特有功能</h2>
+<h3 id="websocket">WebSocket</h3>
+<p>
+    子协议、headers
+    和参数随建立连接的请求一起发出。消息以文本帧发出；类型为<strong>二进制</strong>时以二进制帧发出（可按文本、Base64
+    或 Hex 编写）。
+</p>
+<h3 id="socketio">Socket.IO</h3>
+<p>
+    设置服务器的<strong>命名空间</strong>；如果挂载在别处，再设置
+    <strong>Engine Path</strong>。默认使用协议 v3/v4（v4 可连接 v3 服务器；v2 服务器需要选
+    v2）。<strong>Auth</strong> 中的键值对作为握手的
+    <code>auth</code> 对象传递。服务器要求确认时，会显示该请求，但不予应答。
+</p>
+<h3 id="graphql">GraphQL</h3>
+<p>
+    基于 <code>graphql-transport-ws</code> 或旧版
+    <code>graphql-ws</code>，默认自动识别；<strong>连接参数</strong>放在
+    <code>connection_init</code>
+    中传递。操作是通过已打开的连接发送的条目，订阅会持续接收，直到点击<strong>停止</strong>。<strong
+        >获取 Schema</strong
+    >
+    需要连接处于活动状态。无法解析的 query 不会发送，因为服务器会因此关闭 socket。
+</p>
+
+<h2 id="auth">认证与设置</h2>
+<p>
+    连接行菜单中的<strong>设置</strong>包含认证、headers、参数、重试、Keepalive 和<a
+        href="{{docs}}apps/scripts.html"
+        >脚本</a
+    >。认证保持<strong>继承</strong>时来自工作区。更改在重新连接后生效。
+</p>
+
+<h2 id="retry">服务器断开时</h2>
+<p>
+    Mandor 默认自动重连，最多尝试 5 次，先等待 500 ms，之后逐次加倍，上限 8
+    s；连接恢复后订阅重新开始，但断开时尚在进行中的查询或变更会报告为丢失，绝不重复发送。WebSocket
+    和 GraphQL 每 30 s 发送一次 ping，10 s 内未收到 pong 即断开连接。
+</p>
+
+<h2 id="next">下一步</h2>
+<p><a href="{{docs}}realtime/messages.html">保存消息、请求 ack 并检查消息</a>。</p>

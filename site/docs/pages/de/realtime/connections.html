@@ -1,0 +1,90 @@
+<!--
+title: Realtime-Verbindungen · Mandor Doku
+description: Mit WebSocket, Socket.IO und GraphQL über WebSocket verbinden, Auth und Header festlegen und die Verbindung am Leben halten und neu aufbauen.
+-->
+<h1>Verbindungen</h1>
+<p class="lead">
+    Eine Verbindung ist eine Serveradresse samt Einstellungen und zugleich der Tab, in dem Sie
+    arbeiten: Dort verbinden Sie, senden und lesen die Aktivität.
+</p>
+
+<h2 id="connect">Anlegen und verbinden</h2>
+<ol>
+    <li>
+        Wählen Sie neben <strong>Verbindungen</strong> die Schaltfläche
+        <strong>Neue Verbindung</strong>: <strong>WebSocket</strong>,
+        <strong>Socket.IO</strong> oder <strong>GraphQL</strong>.
+    </li>
+    <li>
+        Schreiben Sie die URL: <code>ws://</code> oder <code>wss://</code>; Socket.IO nimmt
+        <code>http://</code> oder <code>https://</code>. <code>{{variables}}</code> funktionieren.
+    </li>
+    <li>Klicken Sie auf <strong>Verbinden</strong>.</li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-window-de-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-window-de-light.webp"
+            width="1104"
+            height="692"
+            loading="lazy"
+            alt="Ein verbundener WebSocket: die URL-Leiste, links die zu sendende Nachricht und rechts die Liste der Aktivität."
+        />
+    </picture>
+    <figcaption>Links die Nachricht, die Sie senden, rechts, was über den Socket läuft.</figcaption>
+</figure>
+<p>
+    Die Verbindung lebt so lange wie ihr Tab: Schließen trennt sie, und die Aktivität geht mit. Wenn
+    Sie bei bestehender Verbindung die URL oder die Umgebung ändern, sagt die Leiste das und bietet
+    an, neu zu verbinden; was Sie inzwischen senden, geht über den offenen Socket hinaus.
+</p>
+
+<h2 id="protocols">Was jedes Protokoll mitbringt</h2>
+<h3 id="websocket">WebSocket</h3>
+<p>
+    Subprotokolle, Header und Parameter gehen mit dem Eröffnungs-Request. Eine Nachricht geht als
+    Text-Frame hinaus, oder als Binär-Frame, wenn ihr Typ <strong>Binär</strong> ist (als Text,
+    Base64 oder Hex geschrieben).
+</p>
+<h3 id="socketio">Socket.IO</h3>
+<p>
+    Legen Sie den <strong>Namespace</strong> des Servers fest und, falls Sie ihn anderswo einhängen,
+    den <strong>Engine-Path</strong>. Protokoll v3/v4 ist der Standard (v4 erreicht v3-Server; ein
+    v2-Server braucht v2). Die <strong>Auth</strong>-Paare reisen als <code>auth</code>-Objekt des
+    Handshakes. Fordert ein Server Ihre Bestätigung an, wird das angezeigt, aber nicht beantwortet.
+</p>
+<h3 id="graphql">GraphQL</h3>
+<p>
+    Über <code>graphql-transport-ws</code> oder das ältere <code>graphql-ws</code>, standardmäßig
+    erkannt; <strong>Verbindungsparameter</strong> reisen in <code>connection_init</code>.
+    Operationen sind Einträge, die Sie über die offene Verbindung senden, und eine Subscription
+    empfängt weiter, bis Sie auf <strong>Stoppen</strong> klicken.
+    <strong>Schema abrufen</strong> braucht eine aktive Verbindung. Eine Query, die sich nicht
+    parsen lässt, wird nicht gesendet, weil der Server den Socket schließen würde.
+</p>
+
+<h2 id="auth">Auth und Einstellungen</h2>
+<p>
+    <strong>Einstellungen</strong>, im Zeilenmenü einer Verbindung, enthält Auth, Header, Parameter,
+    Wiederholung, Keepalive und <a href="{{docs}}apps/scripts.html">Skripte</a>. Auth, die auf
+    <strong>Erben</strong> bleibt, kommt vom Workspace. Änderungen gelten ab der nächsten
+    Verbindung.
+</p>
+
+<h2 id="retry">Wenn der Server auflegt</h2>
+<p>
+    Mandor verbindet sich standardmäßig neu, bis zu 5 Versuche, mit 500 ms Wartezeit, die sich bis 8
+    s verdoppelt; ist die Verbindung zurück, starten die Subscriptions erneut, eine Query oder
+    Mutation, die unterwegs war, wird aber als verloren gemeldet und nie doppelt gesendet. WebSocket
+    und GraphQL senden alle 30 s einen Ping und trennen die Verbindung, wenn 10 s lang kein Pong
+    kommt.
+</p>
+
+<h2 id="next">Nächster Schritt</h2>
+<p>
+    <a href="{{docs}}realtime/messages.html">Nachrichten speichern, Acks anfordern und prüfen</a>.
+</p>

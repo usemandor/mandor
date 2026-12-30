@@ -1,5 +1,6 @@
-import { FolderTabKind, ItemTabKind } from '@mandor/collections';
-import { DocPreviewTabKind, DocTabKind } from '@mandor/docs';
+import { FolderTabKind, ItemTabKind, openFolderTab } from '@mandor/collections';
+import { DocPreviewTabKind, DocTabKind, GivenDescription } from '@mandor/docs';
+import { ModelTabKind } from '@mandor/models';
 import { registerSettingsSurface } from '@mandor/prefs';
 import { ChangesTabKind, ConflictsTabKind, OriginsTabKind, switchOriginTo } from '@mandor/repos';
 import { EmptyGroup } from '@mandor/shell';
@@ -11,12 +12,19 @@ import { HistorySettings, HistoryTabKinds } from '../features/history/index.js';
 import {
     GraphqlItemKind,
     LooseRequestTabKind,
+    openUsedExample,
     RequestDefaultsSettings,
     RequestExampleTabKind,
     RequestItemKind,
+    ResponseTabKind,
+    useOpenDraft,
 } from '../features/requests/index.js';
 import { NoTabOpen } from './NoTabOpen.js';
+import { openCaller } from './open-caller.js';
 import { SyncFolderSections } from './SyncFolderSections.js';
+
+/** A request whose file writes no method is sent as a GET, and its row says so. */
+const UNWRITTEN_MARKS = { request: 'GET' };
 
 /**
  * The kinds of tab Mandor Request draws, written out. A request opens onto its own leaf: the item
@@ -27,6 +35,8 @@ import { SyncFolderSections } from './SyncFolderSections.js';
  * A group with nothing in it has no kind to ask, so what it says is declared once for the window.
  */
 export function SyncTabKinds() {
+    const openDraft = useOpenDraft();
+
     useLayoutEffect(() => {
         return registerSettingsSurface();
     }, []);
@@ -37,6 +47,17 @@ export function SyncTabKinds() {
             <ConflictsTabKind />
             <DocTabKind />
             <DocPreviewTabKind />
+            <ModelTabKind
+                onOpenExample={openUsedExample}
+                onOpenFolder={({ workspaceId, path, section, aside }) =>
+                    openFolderTab(workspaceId, path, section, { aside })
+                }
+                onOpenItem={openCaller}
+                unwrittenMarks={UNWRITTEN_MARKS}
+            >
+                <GivenDescription />
+            </ModelTabKind>
+            <ResponseTabKind onOpenItem={openCaller} unwrittenMarks={UNWRITTEN_MARKS} />
             <ItemTabKind />
             <FolderTabKind />
             <SyncFolderSections />
@@ -44,7 +65,7 @@ export function SyncTabKinds() {
             <GraphqlItemKind />
             <LooseRequestTabKind />
             <RequestExampleTabKind />
-            <HistoryTabKinds />
+            <HistoryTabKinds onOpenDraft={openDraft} />
             <OriginsTabKind onSwitch={(id) => switchOriginTo(id, { adopt: adoptOrigin })} />
             <WorkspacesTabKind />
             <RequestDefaultsSettings />

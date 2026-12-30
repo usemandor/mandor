@@ -2,8 +2,9 @@ import { envStore } from '@mandor/env';
 import { success } from '@mandor/ipc';
 import { itemResource } from '@mandor/collections';
 import { REQUEST_ITEM_KIND, type SendableItem, type SendableOf } from '@mandor/schema';
-import { bridge, shellStore } from '@mandor/shell';
+import { askArrival, bridge, shellStore } from '@mandor/shell';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RequestHeaders } from '../../../../src/renderer/features/requests/components/headers/RequestHeaders.js';
@@ -70,6 +71,26 @@ async function showAutoRows(): Promise<NodeListOf<HTMLElement>> {
 }
 
 describe('the headers table of a request', () => {
+    it('takes the focus to the schema of the header somebody asked for', async () => {
+        const line = { key: 'X-Order', value: '', enabled: true, schema: '{"$ref":"Order"}' };
+
+        draw({ ...REQUEST, headers: [line] });
+
+        act(() => {
+            askArrival({
+                resource: RESOURCE,
+                part: 'headers',
+                name: 'Order',
+                row: 'X-Order',
+            });
+        });
+
+        await waitFor(() => {
+            expect(window.getSelection()?.toString()).toBe('Order');
+        });
+        expect(document.activeElement?.textContent).toContain('$ref');
+    });
+
     it('says the rows the request adds behind their count, each one locked', async () => {
         draw(REQUEST);
 
@@ -108,7 +129,7 @@ describe('the headers table of a request', () => {
         draw(REQUEST, onFollow);
 
         fireEvent.click(await screen.findByRole('button', { name: '9 hidden' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Go to Authorization' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Go to Auth' }));
 
         expect(onFollow).toHaveBeenCalledWith('auth');
     });
@@ -184,5 +205,23 @@ describe('the headers table of a request', () => {
         fireEvent.click(await screen.findByRole('button', { name: 'Inherited (1)' }));
 
         expect(screen.getByText('Pedidos')).toBeVisible();
+    });
+
+    it('strikes an inherited header the request writes itself', async () => {
+        vi.spyOn(bridge.collections, 'chain').mockResolvedValue(
+            success([
+                {
+                    level: 'collection',
+                    place: { kind: 'folder', path: 'pedidos' },
+                    name: 'Pedidos',
+                    settings: { headers: [{ enabled: true, key: 'X-Team', value: 'a' }] },
+                },
+            ]),
+        );
+        draw({ ...REQUEST, headers: [{ enabled: true, key: 'x-team', value: 'c' }] });
+
+        fireEvent.click(await screen.findByRole('button', { name: 'Inherited (1)' }));
+
+        expect(screen.getByText('overridden by this request')).toBeVisible();
     });
 });

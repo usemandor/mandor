@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { collectionStore, CollectionSidebar, WorkspaceCollection } from '../src/index.js';
 
 import { AppProviders } from './support/app-providers.js';
+import { openAlready } from './support/open-folders.js';
 import {
     declareRequestWithExamples,
     EXAMPLE_CREADO,
@@ -67,6 +68,7 @@ beforeEach(() => {
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
+    openAlready(['acceso']);
     vi.spyOn(bridge.collections, 'tree').mockResolvedValue(success(WITH_EXAMPLES));
     spies = exampleSpies();
     undo = declareRequestWithExamples(spies);
@@ -199,6 +201,16 @@ describe('CollectionExampleMenu: the menu of an example', () => {
         ]);
     });
 
+    /** A menu where only some lines have a glyph leaves their labels out of line. */
+    it('draws a glyph on every line', async () => {
+        await renderOpenTree();
+        openRowMenu('Creado');
+
+        const lines = await screen.findAllByRole('menuitem');
+
+        expect(lines.filter((line) => line.querySelector('svg') === null)).toEqual([]);
+    });
+
     it('opens it to the side, and kept, from the second line', async () => {
         await renderOpenTree();
         openRowMenu('Creado');
@@ -230,7 +242,7 @@ describe('CollectionExampleMenu: the menu of an example', () => {
         openRowMenu('Creado');
         fireEvent.click(await screen.findByRole('menuitem', { name: /Delete/u }));
 
-        expect(await screen.findByRole('alertdialog')).toHaveTextContent('"Creado"');
+        expect(await screen.findByRole('alertdialog')).toHaveTextContent('“Creado”');
     });
 });
 

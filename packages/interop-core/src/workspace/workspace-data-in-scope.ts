@@ -20,7 +20,16 @@ const CUT_BY_SCOPE: Readonly<
     Record<InteropScope, (data: WorkspaceData, beside: readonly BesideKind[]) => WorkspaceData>
 > = {
     collection: (
-        { name, collections, connections, docs, environments, defaultEnvironment },
+        {
+            name,
+            collections,
+            connections,
+            docs,
+            models,
+            responses,
+            environments,
+            defaultEnvironment,
+        },
         beside,
     ) => ({
         name: collections.length === 1 ? (collections[0]?.name ?? name) : name,
@@ -32,6 +41,8 @@ const CUT_BY_SCOPE: Readonly<
         environments: beside.includes('environment') ? environments : [],
         globals: [],
         docs: beside.includes('doc') ? docs : [],
+        ...(models === undefined ? {} : { models }),
+        ...(responses === undefined ? {} : { responses }),
         collections,
     }),
     workspace: (data) => data,

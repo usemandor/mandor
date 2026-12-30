@@ -1,0 +1,149 @@
+<!--
+title: 发送请求 · Mandor 文档
+description: 编写带查询参数、路径参数、headers 和 body 的请求并发送，粘贴 curl 命令，把请求复制为代码。
+-->
+<h1>发送请求</h1>
+<p class="lead">
+    一个请求由方法、URL、参数、headers 和 body 组成。看到什么就发出什么；保存是单独的一步。
+</p>
+
+<h2 id="create">新建请求</h2>
+<ul>
+    <li>
+        在集合或文件夹上点击<strong>添加</strong>（<strong>+</strong>），然后选择
+        <strong>HTTP 请求</strong>或 <strong>GraphQL 请求</strong>。
+    </li>
+    <li>
+        标签页栏的
+        <strong>+</strong>
+        会新建一个不属于任何集合的独立请求。第一次保存时，<strong>保存到</strong>会询问名称和位置。
+    </li>
+    <li>
+        把 <code>curl</code> 命令粘贴到 URL 中：方法、URL、headers、body 和认证会一并填入。按
+        <kbd>Ctrl</kbd>+<kbd>Z</kbd> 撤销。
+    </li>
+</ul>
+<p>
+    <kbd>Ctrl</kbd>+<kbd>Enter</kbd>
+    发送（发送过程中按钮显示为<strong>中止</strong>），<kbd>Ctrl</kbd>+<kbd>S</kbd> 保存。在 macOS
+    上使用 <kbd>Cmd</kbd>。没有值的变量按原文发送，请求上的任何内容都不会阻止发送。
+</p>
+
+<h2 id="params">参数和路径</h2>
+<p>
+    <strong>参数</strong>标签页和 URL 显示的是同一个查询：可以在
+    <code>?</code> 之后直接输入，也可以填写表格。关闭的行保留在表格中，但不进入 URL。
+</p>
+<p>
+    在路径中写 <code>:name</code> 表示路径参数，例如
+    <code>{{baseUrl}}/orders/:orderId</code>。查询表格下方会出现
+    <strong>Path</strong> 表格，在其中填写它的值。只有以参数开头的路径段才包含参数，因此
+    <code>/things:batch</code> 保持原样；<code>{id}</code> 是普通文本，<code>{{id}}</code> 是变量。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-params-zh-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-params-zh-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="请求 Get order，路径参数 orderId 已在 Path 表格中填写，右侧是响应。"
+        />
+    </picture>
+    <figcaption>URL 中的路径参数在 Path 中取值。</figcaption>
+</figure>
+
+<h2 id="headers">Headers</h2>
+<p>
+    Mandor 会添加常用的 headers（<code>accept</code>、<code>user-agent</code>、body 的
+    <code>content-type</code>、认证）。自行填写的同名 header
+    会替换它，大小写不限。集合和文件夹可以给其下的每个请求添加
+    headers：请求在<strong>继承</strong>下列出它们，并指出覆盖了哪些。参见<a
+        href="{{docs}}start/concepts.html#inheritance"
+        >每个请求继承什么</a
+    >。
+</p>
+
+<h2 id="body">Body</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>类型</th>
+                <th>发送的内容类型</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>JSON</strong>、<strong>XML</strong>、<strong>文本</strong></td>
+                <td>
+                    <code>application/json</code>、<code>application/xml</code>、<code
+                        >text/plain</code
+                    >
+                </td>
+            </tr>
+            <tr>
+                <td><strong>表单</strong></td>
+                <td><code>multipart/form-data</code>，字段为文本或文件</td>
+            </tr>
+            <tr>
+                <td><strong>Urlencoded</strong></td>
+                <td><code>application/x-www-form-urlencoded</code></td>
+            </tr>
+            <tr>
+                <td><strong>二进制文件</strong></td>
+                <td>单个文件，原样发送</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<aside class="note">
+    <strong>注意</strong>
+    <p>
+        文件永远不同步。请求只记录某个字段要发送文件，不记录是哪一个文件：每个人在自己的电脑上选择。缺少文件时发送会中止，并指出是哪个字段。
+    </p>
+</aside>
+
+<h2 id="code">复制为代码</h2>
+<p>
+    <strong>代码</strong>按钮（<code>&lt;/&gt;</code>）把请求写成
+    cURL、JavaScript、Node.js、Python、Go、Java、C#、PHP 或 PowerShell
+    代码，变量已代入实际值。机密变量输出为
+    <code>[redacted]</code>，文件以名称标出，需自行添加，脚本不包含在内。手动输入的凭据按原样复制。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-code-zh-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-code-zh-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="“请求代码”窗口中的 cURL 命令；机密 token 显示为 [redacted]。"
+        />
+    </picture>
+    <figcaption>同一个请求的 cURL 命令。</figcaption>
+</figure>
+
+<h2 id="settings">单个请求的独立设置</h2>
+<p>
+    请求的<strong>设置</strong>标签页可以仅针对该请求覆盖超时、响应大小、HTTP 版本、URL
+    编码、Cookie、重定向和
+    TLS。未改动的项沿用应用设置。中途失败的响应仍会显示，并标记为不完整；<code>POST</code>
+    超时后，再次发送前请先确认服务器做了什么。
+</p>
+
+<h2 id="next">下一步</h2>
+<p>
+    添加<a href="{{docs}}request/auth.html">认证</a>，然后<a
+        href="{{docs}}request/schema-examples.html"
+        >描述每个状态码返回什么</a
+    >。错误和限制见<a href="{{docs}}reference/troubleshooting.html">故障排除</a>。
+</p>

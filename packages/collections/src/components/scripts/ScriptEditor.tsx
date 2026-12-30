@@ -1,7 +1,7 @@
 import { useMessages, useTranslator } from '@mandor/i18n';
 import { scriptTypesOf, type ScriptContext, type ScriptEvent } from '@mandor/script';
-import { CodeEditor } from '@mandor/ui';
-import { useMemo } from 'react';
+import { CodeEditor, type CodeEditorHandle } from '@mandor/ui';
+import { useMemo, type Ref } from 'react';
 
 import { scriptGhostTextOf, scriptSuggestionsOf } from '../../lib/script-completions.js';
 import { conversionsOf, foreignMarksOf } from '../../lib/script-translation.js';
@@ -13,6 +13,7 @@ type ScriptEditorProps = {
     event: ScriptEvent;
     modelKey: string;
     readOnly?: boolean | undefined;
+    ref?: Ref<CodeEditorHandle> | undefined;
     value: string;
     onChange?: ((source: string) => void) | undefined;
 };
@@ -28,7 +29,7 @@ type ScriptEditorProps = {
  * `mandor.`: the lines of the caret, or the whole script. Nothing converts on its own.
  */
 export function ScriptEditor(props: ScriptEditorProps) {
-    const { context, event, modelKey, onChange, readOnly, value } = props;
+    const { context, event, modelKey, onChange, readOnly, ref, value } = props;
     const labels = useMessages('collections');
     const translate = useTranslator();
     /** The editor compares these by identity: a new object each render would rebuild its providers. */
@@ -60,6 +61,7 @@ export function ScriptEditor(props: ScriptEditorProps) {
                 modelKey={modelKey}
                 onValueChange={onChange}
                 options={options}
+                ref={ref}
                 value={value}
             />
         </div>

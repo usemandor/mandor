@@ -1,12 +1,10 @@
 import { useMessages } from '@mandor/i18n';
-import { EmptyState, RowList } from '@mandor/ui';
-import { useId, useMemo } from 'react';
+import { EmptyState } from '@mandor/ui';
 import { useStore } from 'zustand';
 
 import { historyStore } from '../../history-store.js';
-import { historyDays } from '../../lib/history-days.js';
 import { selectHistoryFor } from '../../select-history-for.js';
-import { HistoryDayGroup } from './HistoryDayGroup.js';
+import { HistoryRows } from './HistoryRows.js';
 import { HistoryToolbar } from './HistoryToolbar.js';
 
 type HistoryListProps = {
@@ -14,56 +12,41 @@ type HistoryListProps = {
 };
 
 /**
- * The sends of the workspace, newest first and grouped by day, under the bar that narrows and
- * clears them. Until the first read answers it shows no «nothing yet», because nothing yet is a
- * claim and the disk has not been asked.
+ * The sends of the workspace, newest first and grouped by day, under the band that narrows them.
+ * Escape lets go of the picks, wherever in the list it is pressed.
  */
 export function HistoryList({ workspaceId }: HistoryListProps) {
     const labels = useMessages('history');
-    const headingId = useId();
-    const history = useStore(historyStore, selectHistoryFor(workspaceId));
-    const { filterItemPath, loaded, summaries } = history;
-    const days = useMemo(
-        () =>
-            historyDays(
-                filterItemPath === null
-                    ? summaries
-                    : summaries.filter((summary) => summary.itemPath === filterItemPath),
-            ),
-        [filterItemPath, summaries],
-    );
 
     return (
         <section
-            aria-labelledby={headingId}
+            aria-label={labels('title')}
             className="flex h-full min-h-0 min-w-0 flex-col"
             data-part="history-list"
+            onKeyDown={(event) => {
+                // The keys of a menu or a dialog come through here too, and Escape there is theirs.
+                const own =
+                    event.target instanceof Node && event.currentTarget.contains(event.target);
+
+                if (own && event.key === 'Escape') {
+                    historyStore.getState().clearSelected(workspaceId);
+                }
+            }}
         >
-            <div className="flex h-header shrink-0 items-center px-pad-panel">
-                <h1 className="text-lg font-semibold text-text-primary" id={headingId}>
-                    {labels('title')}
-                </h1>
-            </div>
             <HistoryToolbar workspaceId={workspaceId} />
-            <HistoryListBody
-                days={days}
-                empty={loaded && summaries.length === 0}
-                workspaceId={workspaceId}
-            />
+            <HistoryListBody workspaceId={workspaceId} />
         </section>
     );
 }
 
-function HistoryListBody({
-    days,
-    empty,
-    workspaceId,
-}: {
-    days: ReturnType<typeof historyDays>;
-    empty: boolean;
-    workspaceId: string;
-}) {
+/** Until the first read answers it shows no «nothing yet»: the disk has not been asked. */
+function HistoryListBody({ workspaceId }: HistoryListProps) {
     const labels = useMessages('history');
+    const empty = useStore(historyStore, (state) => {
+        const { loaded, older, summaries } = selectHistoryFor(workspaceId)(state);
+
+        return loaded && older === null && summaries.length === 0;
+    });
 
     if (empty) {
         return (
@@ -71,15 +54,5 @@ function HistoryListBody({
         );
     }
 
-    return (
-        <RowList className="min-h-0 flex-1 overflow-y-auto" label={labels('list')}>
-            {days.map((day) => (
-                <HistoryDayGroup
-                    key={day.day}
-                    summaries={day.summaries}
-                    workspaceId={workspaceId}
-                />
-            ))}
-        </RowList>
-    );
+    return <HistoryRows workspaceId={workspaceId} />;
 }

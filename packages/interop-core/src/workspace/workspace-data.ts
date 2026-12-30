@@ -7,6 +7,7 @@ import type {
     SavedGraphqlSchema,
     RequestLine,
     RequestScripts,
+    ResponseContent,
     Variable,
 } from '@mandor/schema';
 
@@ -58,6 +59,23 @@ export type WorkspaceDoc = {
     folder?: readonly string[] | undefined;
 };
 
+/** One JSON Schema the workspace names: a `$ref` calls it by `name`. */
+export type WorkspaceModel = {
+    name: string;
+    description?: string | undefined;
+    /** The JSON text as it sits on disk, comments and all. */
+    schema: string;
+    /** The names of the folders it is in, outermost first; absent at the top. */
+    folder?: readonly string[] | undefined;
+};
+
+/** One shared response of the workspace: the examples that call it name it. */
+export type WorkspaceResponse = ResponseContent & {
+    name: string;
+    /** The names of the folders it is in, outermost first; absent at the top. */
+    folder?: readonly string[] | undefined;
+};
+
 /**
  * The workspace as the turn to IR receives it: data, never paths. Whoever gathers it reads the
  * disk and the store; nothing here knows where the files live, the same bargain the other way
@@ -102,6 +120,10 @@ export type WorkspaceData = {
     globals: readonly Variable[];
     /** The notes of the workspace, by the name of their file. */
     docs: readonly WorkspaceDoc[];
+    /** The models of the workspace in the order its tree shows them; absent when none were read. */
+    models?: readonly WorkspaceModel[] | undefined;
+    /** The shared responses in the order the tree of models shows them; absent when there are none. */
+    responses?: readonly WorkspaceResponse[] | undefined;
     /** The collections of the workspace, one source per collection, in the order of the top level. */
     collections: readonly WorkspaceCollectionSource[];
     /**

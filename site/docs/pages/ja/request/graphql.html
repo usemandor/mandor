@@ -1,0 +1,68 @@
+<!--
+title: GraphQLリクエスト · Mandorドキュメント
+description: Schemaの補完を使ってQueryと変数を書き、横でSchemaのドキュメントを読んで送信します。
+-->
+<h1>GraphQL</h1>
+<p class="lead">
+    GraphQLリクエストには、Query用と変数用のエディタがあり、横にSchemaのドキュメントが表示されます。<code>POST</code>として送信され、Header、Auth、スクリプト、履歴はほかのリクエストと同じです。
+</p>
+
+<h2 id="write">書いて送信する</h2>
+<ol>
+    <li>
+        コレクションかフォルダの<strong>追加</strong>（<strong>+</strong>）で、<strong>GraphQLリクエスト</strong>を作ります。
+    </li>
+    <li>サーバーのURLを書き、続けてQueryを書きます。</li>
+    <li>エディタの下の<strong>変数</strong>を開き、JSONオブジェクトを書きます。</li>
+    <li>送信します。</li>
+</ol>
+<pre><code class="language-graphql">query Order($id: ID!) {
+    order(id: $id) {
+        total
+        status
+    }
+}</code></pre>
+<pre><code class="language-json">{ "id": "{{orderId}}" }</code></pre>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-graphql-ja-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-graphql-ja-light.webp"
+            width="1440"
+            height="800"
+            loading="lazy"
+            alt="Queryと変数を持つGraphQLリクエスト、レスポンス、エディタの横のSchemaのドキュメント。"
+        />
+    </picture>
+    <figcaption>Query、変数、レスポンス、Schemaのドキュメントです。</figcaption>
+</figure>
+<p>
+    オペレーションが複数ある場合は、カーソル位置のものが実行され、そうでなければ最初の名前付きオペレーションが実行されます。どれが実行されるかは<strong>…を実行</strong>で分かります。<strong>整形</strong>はQueryの体裁を整えます。誤りのあるQueryもそのまま送信されるので、サーバーが応答できます。
+</p>
+
+<h2 id="schema">Schemaの取得元</h2>
+<p>
+    補完、検査、ドキュメントには型情報が必要です。<strong>Schema</strong>タブで<strong>サーバーのintrospection</strong>を選んで<strong>Schemaを取得</strong>するか（後からは<strong>Schemaを更新</strong>）、SDLまたはintrospectionの結果を<strong>ファイルをインポート</strong>で取り込みます。インポートしたSchemaはワークスペースに保存されるので、一緒に持ち運べます。introspectionを無効にしているサーバーは多くあります。
+</p>
+<p>
+    エディタの横のボタンにある<strong>ドキュメント</strong>では、型とフィールドを検索し、ルート型からたどれます。
+</p>
+
+<h2 id="errors">200なのに失敗している場合</h2>
+<p>
+    GraphQLは、中に<code>errors</code>を含めて<code>200 OK</code
+    >を返します。レスポンスにはエラーが件数とともに表示され、コマンドラインでは<code>--strict</code>がそのリクエストを失敗にします。サブスクリプションはソケットを使うので、<a
+        href="{{docs}}realtime/connections.html"
+        >Mandor Realtime</a
+    >で開きます。
+</p>
+
+<h2 id="next">次のステップ</h2>
+<p>
+    サーバーがURL以外のものを要求する場合は、<a href="{{docs}}request/network.html"
+        >証明書、Proxy、Cookie</a
+    >をご覧ください。
+</p>

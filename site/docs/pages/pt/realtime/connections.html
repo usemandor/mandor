@@ -1,0 +1,87 @@
+<!--
+title: Conexões do Realtime · Mandor Docs
+description: Conecte-se a WebSocket, Socket.IO e GraphQL sobre WebSocket, defina auth e headers e mantenha a conexão viva e se reconectando.
+-->
+<h1>Conexões</h1>
+<p class="lead">
+    Uma conexão é o endereço de um servidor com as configurações dele, e também a aba em que você
+    trabalha: conecte, envie e leia a atividade ali.
+</p>
+
+<h2 id="connect">Criar e conectar</h2>
+<ol>
+    <li>
+        Ao lado de <strong>Conexões</strong>, escolha <strong>Nova conexão</strong>:
+        <strong>WebSocket</strong>, <strong>Socket.IO</strong> ou <strong>GraphQL</strong>.
+    </li>
+    <li>
+        Escreva a URL: <code>ws://</code> ou <code>wss://</code>; o Socket.IO usa
+        <code>http://</code> ou <code>https://</code>. <code>{{variables}}</code> funcionam.
+    </li>
+    <li>Clique em <strong>Conectar</strong>.</li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-window-pt-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-window-pt-light.webp"
+            width="1104"
+            height="692"
+            loading="lazy"
+            alt="Um WebSocket conectado: a barra de URL, a mensagem a enviar à esquerda e a lista de atividade à direita."
+        />
+    </picture>
+    <figcaption>
+        A mensagem que você envia à esquerda, o que passa pelo socket à direita.
+    </figcaption>
+</figure>
+<p>
+    A conexão vive enquanto a aba dela existir: fechá-la desconecta, e a atividade vai junto. Se
+    você mudar a URL ou o ambiente enquanto está conectado, a barra avisa e oferece reconectar; o
+    que você enviar nesse meio-tempo sai pelo socket aberto.
+</p>
+
+<h2 id="protocols">O que cada protocolo acrescenta</h2>
+<h3 id="websocket">WebSocket</h3>
+<p>
+    Subprotocolos, headers e params vão no request de abertura. Uma mensagem sai como um frame de
+    texto, ou binário quando o tipo dela é <strong>Binário</strong> (escrita como texto, Base64 ou
+    hex).
+</p>
+<h3 id="socketio">Socket.IO</h3>
+<p>
+    Defina o <strong>Namespace</strong> do servidor e, se você o monta em outro lugar, o
+    <strong>Path do Engine</strong>. O protocolo v3/v4 é o padrão (o v4 alcança servidores v3; um
+    servidor v2 precisa do v2). Os pares de <strong>Auth</strong> vão como o objeto
+    <code>auth</code>
+    do handshake. Um servidor que pede a sua confirmação é exibido, mas não recebe resposta.
+</p>
+<h3 id="graphql">GraphQL</h3>
+<p>
+    Sobre <code>graphql-transport-ws</code> ou o antigo <code>graphql-ws</code>, detectado por
+    padrão; os <strong>Params da conexão</strong> vão em <code>connection_init</code>. As operações
+    são itens que você envia pela conexão aberta, e uma subscription continua recebendo até você
+    escolher <strong>Parar</strong>. <strong>Obter schema</strong> precisa de uma conexão ativa. Uma
+    query com erro de sintaxe não é enviada, porque o servidor fecharia o socket.
+</p>
+
+<h2 id="auth">Auth e configurações</h2>
+<p>
+    <strong>Configurações</strong>, no menu da linha de uma conexão, guarda auth, headers, params,
+    novas tentativas, keepalive e <a href="{{docs}}apps/scripts.html">scripts</a>. A auth deixada em
+    <strong>Herdar</strong> vem do workspace. As alterações valem quando ela se reconecta.
+</p>
+
+<h2 id="retry">Quando o servidor desliga</h2>
+<p>
+    O Mandor se reconecta por padrão, em até 5 tentativas, esperando 500 ms e dobrando até 8 s;
+    quando volta, as subscriptions recomeçam, mas uma query ou mutation que estava em andamento é
+    informada como perdida e nunca é enviada duas vezes. WebSocket e GraphQL fazem ping a cada 30 s
+    e derrubam a conexão que ficar 10 s sem pong.
+</p>
+
+<h2 id="next">Próximo passo</h2>
+<p><a href="{{docs}}realtime/messages.html">Salve mensagens, peça acks e verifique-as</a>.</p>

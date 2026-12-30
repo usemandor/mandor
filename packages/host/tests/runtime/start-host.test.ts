@@ -10,34 +10,10 @@ import { isInstallRun } from '../../src/update/install-update.js';
 import { createWindow } from '../../src/window/create-window.js';
 import { focusWindow } from '../../src/window/focus-window.js';
 
-const doubles = vi.hoisted(() => {
-    const calls: string[] = [];
-    const listeners = new Map<string, () => void>();
-    const logger = { log: vi.fn() };
-    const undo = { window: vi.fn(), handlers: vi.fn(), renderer: vi.fn(), scripts: vi.fn() };
-    const created = { window: { id: 'window' }, dispose: undo.window };
+const doubles = await vi.hoisted(async () => {
+    const { startHostDoubles } = await import('./support/start-host-doubles.js');
 
-    return {
-        calls,
-        listeners,
-        logger,
-        undo,
-        created,
-        app: {
-            commandLine: {},
-            getPath: vi.fn(() => '/data'),
-            on: vi.fn((name: string, listener: () => void) => {
-                listeners.set(name, listener);
-            }),
-            quit: vi.fn(),
-            requestSingleInstanceLock: vi.fn(() => true),
-            whenReady: vi.fn(() => {
-                calls.push('ready');
-
-                return Promise.resolve();
-            }),
-        },
-    };
+    return startHostDoubles();
 });
 
 vi.mock('electron', () => ({ app: doubles.app, ipcMain: { id: 'ipc' }, protocol: { id: 'p' } }));
@@ -106,6 +82,9 @@ vi.mock('../../src/window/renderer-protocol.js', () => ({
         doubles.calls.push('scheme');
     }),
 }));
+vi.mock('../../src/window/window-zoom.js', () => ({
+    createWindowZoom: vi.fn(() => doubles.zoom),
+}));
 vi.mock('../../src/window/window-faults.js', () => ({ watchWindowFaults: vi.fn(() => vi.fn()) }));
 vi.mock('../../src/runtime/chromium-limits.js', () => ({
     applyChromiumLimits: vi.fn(() => {
@@ -165,18 +144,28 @@ describe('bringing an app up', () => {
     it('sets the limits, the scheme and the menu before it waits for the app to be ready', async () => {
         await startHost(CONFIG);
 
-        expect(doubles.calls.slice(0, 5)).toEqual(['limits', 'scheme', 'menu', 'ready', 'origin']);
+        expect(doubles.calls.slice(0, 5)).toEqual(['limits', 'scheme', 'menu', 'ready', 'menu']);
+    });
+
+    /** The window reads the whole list too: what the first start names agrees with what it says. */
+    it('speaks the first language of the system the app has, not only the first one', async () => {
+        doubles.app.getLocale.mockReturnValueOnce('it-IT');
+        doubles.app.getPreferredSystemLanguages.mockReturnValueOnce(['it-IT', 'pt-PT', 'es-PE']);
+
+        await startHost(CONFIG);
+
+        expect(vi.mocked(openStartOrigin).mock.lastCall?.[3]).toBe('pt');
     });
 
     it('opens the origin and then the window, once the app is ready', async () => {
         await startHost(CONFIG);
 
-        expect(doubles.calls.slice(3)).toEqual(['ready', 'origin', 'window']);
+        expect(doubles.calls.slice(3)).toEqual(['ready', 'menu', 'origin', 'window']);
         expect(openStartOrigin).toHaveBeenCalledWith(
             expect.objectContaining({ kind: 'sync', repoFolder: 'request' }),
             '/data',
             doubles.logger,
-            'en',
+            'es',
         );
         expect(bindRuntimeWindow).toHaveBeenCalledWith(doubles.created.window, expect.anything());
         expect(createWindow).toHaveBeenCalledWith(
@@ -184,9 +173,14 @@ describe('bringing an app up', () => {
                 appId: 'com.mandor.sync',
                 entryUrl: 'mandor://app/index.html',
                 mode: 'production',
+                zoomFactor: 1.2,
             }),
             'nonce',
         );
+        expect(doubles.zoom.load).toHaveBeenCalledWith(
+            expect.objectContaining({ file: join('/data', 'window-zoom.json') }),
+        );
+        expect(doubles.zoom.bind).toHaveBeenCalledWith(doubles.created.window);
         expect(doubles.logger.log).toHaveBeenCalledWith('info', 'the host is up for sync');
         expect(electronAboutDeps).toHaveBeenCalledWith(
             'Mandor Request',

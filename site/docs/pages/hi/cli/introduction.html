@@ -1,0 +1,66 @@
+<!--
+title: टर्मिनल में Mandor · Mandor Docs
+description: mandor कमांड इंस्टॉल करें, चीज़ों को ऐप में दिखने वाले नामों से पुकारें, और टर्मिनल से चलाएं, भेजें, इंपोर्ट, एक्सपोर्ट और वैलिडेट करें।
+-->
+<h1>टर्मिनल में Mandor</h1>
+<p class="lead">
+    आप ऐप में जो करते हैं, <code>mandor</code> वही टर्मिनल या CI job से उन्हीं फ़ाइलों पर करता है। न अकाउंट
+    चाहिए, न सर्वर, न ऐप।
+</p>
+
+<h2 id="install">इंस्टॉल करें</h2>
+<pre><code class="language-bash">npm install -g @usemandor/cli   # Node.js 22.19 या नया
+mandor --version
+npx @usemandor/cli ls           # या बिना इंस्टॉल किए</code></pre>
+
+<h2 id="addressing">चीज़ों को ऐप वाले नाम से पुकारें</h2>
+<p>
+    path में वर्कस्पेस, उसके कलेक्शन, फ़ोल्डर और request होते हैं, <code>/</code> से जुड़े हुए:
+    <code>"Payments/Orders/Create order"</code>। अपने अंदर स्लैश वाला नाम, जैसे
+    <code>GET /orders/{id}</code>, जैसा लिखा है वैसा ही काम करता है। <code>mandor ls</code> हर नाम और id
+    दिखाता है, और <code>--id</code> एक id लेता है।
+</p>
+<p>
+    यह वही स्थान पढ़ता है जो Mandor आपकी मशीन पर दिखाता है। ऐप के बिना, जैसे CI में, <code>--repo</code> से उसे
+    किसी फ़ोल्डर पर लगाएं।
+</p>
+
+<h2 id="commands">हर कमांड क्या करती है</h2>
+<pre><code class="language-bash">mandor init shop --app request          # ऐप के बिना एक नई repo
+mandor ls                               # वर्कस्पेस, कलेक्शन और id
+mandor run "Payments/Orders"            # कलेक्शन भेजें और जाँचें
+mandor send https://api.example.com/health   # एक request, कुछ सेव नहीं होता
+mandor curl "Payments/Orders/Create order"   # सेव की हुई request curl के रूप में
+mandor import openapi.yaml --workspace Payments
+mandor export "Payments/Orders" --format openapi --out openapi.yaml
+mandor validate .                       # repo की हर फ़ाइल जाँचें
+mandor schema --out workspace.schema.json    # फ़ाइल का JSON Schema
+mandor mcp                              # AI एजेंट को सेवा दें
+mandor tool list_items '{"workspace":"Payments"}'</code></pre>
+<ul>
+    <li>
+        <strong>send</strong> एक URL या पूरी curl कमांड लेता है; <code>--save</code> उसे कलेक्शन में रखता है
+        और <code>--workspace</code> उसे वेरिएबल देता है।
+    </li>
+    <li>
+        <strong>curl</strong> वही दिखाता है जो भेजा जाएगा, सीक्रेट को <code>{{name}}</code> के रूप में रखते
+        हुए।
+    </li>
+    <li>
+        <strong>import</strong> पहले लिखी चीज़ों को अपडेट करता है और आपके एडिट रखता है;
+        <code>--dry-run</code> सिर्फ़ बताता है।
+    </li>
+    <li>
+        <strong>validate</strong> फ़ाइल या फ़ोल्डर जाँचता है: न पढ़ी जा सकने वाली फ़ाइलें, गायब मॉडल वाले
+        <code>$ref</code>, और अपने schema पर खरे न उतरने वाले उदाहरण और body।
+    </li>
+    <li><strong>export --check</strong> तब फ़ेल होता है जब प्रकाशित कॉन्ट्रैक्ट वर्कस्पेस से मेल नहीं खाता।</li>
+</ul>
+<p>
+    हर flag <a href="{{docs}}reference/cli.html">कमांड संदर्भ</a> में है, वही टेक्स्ट जो
+    <code>mandor &lt;command&gt; --help</code> दिखाता है। गलत टाइप की गई कमांड कारण बताती है और 2 के साथ
+    बाहर निकलती है।
+</p>
+
+<h2 id="next">अगला कदम</h2>
+<p><a href="{{docs}}cli/run.html">कलेक्शन चलाएं और जाँचें</a>।</p>

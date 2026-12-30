@@ -1,0 +1,64 @@
+<!--
+title: Documents et descriptions · Documentation Mandor
+description: Écrire de la documentation Markdown à côté de vos requêtes, avec des diagrammes et des liens entre sections, et l’emporter dans un export.
+-->
+<h1>Documents et descriptions</h1>
+<p class="lead">
+    Expliquez votre API là où vous l’utilisez. Un document appartient au workspace ; une description
+    appartient à une collection, un dossier, une requête ou une connexion.
+</p>
+
+<h2 id="write">Écrire</h2>
+<ol>
+    <li>
+        <strong>Nouveau document</strong> dans la section <strong>Documents</strong> ; des dossiers
+        les regroupent.
+    </li>
+    <li>
+        Écrivez en Markdown et passez à <strong>Lire</strong>, ou gardez l’<strong>Aperçu</strong> à
+        côté (<kbd>Ctrl</kbd>+<kbd>K</kbd>, puis <kbd>V</kbd>).
+    </li>
+    <li>
+        Pour une description, utilisez <strong>Docs</strong> dans le menu d’un dossier, ou l’onglet
+        <strong>Doc</strong> d’une requête.
+    </li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-doc-fr-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-doc-fr-light.webp"
+            width="1104"
+            height="620"
+            loading="lazy"
+            alt="Un document en cours de rédaction en Markdown avec son aperçu à côté."
+        />
+    </picture>
+    <figcaption>Le Markdown et son aperçu.</figcaption>
+</figure>
+
+<h2 id="markdown">Ce qui est rendu</h2>
+<p>
+    Le Markdown de GitHub : tableaux, listes de tâches, blocs de code avec copie, alertes comme
+    <code>&gt; [!WARNING]</code> et diagrammes <code>mermaid</code> que vous pouvez agrandir. Le
+    HTML brut n’est pas dessiné. <strong>Copier le lien vers cette section</strong> sur un titre
+    colle un lien qui y saute depuis un autre document.
+</p>
+<pre><code class="language-http">## Errors
+
+&gt; [!NOTE]
+&gt; Every error has a `code` and a `message`.</code></pre>
+
+<h2 id="export">Les emporter</h2>
+<p>
+    Un document se synchronise avec le workspace. Un
+    <a href="{{docs}}apps/import-export.html">export</a> OpenAPI ou AsyncAPI peut emporter les
+    documents que vous cochez comme sections de la description, à côté des schemas et des exemples
+    de chaque requête.
+</p>
+
+<h2 id="next">Étape suivante</h2>
+<p><a href="{{docs}}apps/import-export.html">Faites entrer votre travail, ressortez-le</a>.</p>

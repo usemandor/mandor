@@ -1,0 +1,138 @@
+<!--
+title: Scripts et tests · Documentation Mandor
+description: Exécuter du JavaScript avant ou après une requête et sur les événements du socket : tester, transmettre des valeurs, signer et approuver les scripts.
+-->
+<h1>Scripts et tests</h1>
+<p class="lead">
+    Un court JavaScript lié à un moment d’une requête ou d’une connexion. Il lit ce qui est envoyé
+    et reçu, le vérifie, transmet des valeurs et, avant l’envoi, modifie ce qui part.
+</p>
+
+<h2 id="when">Quand ils s’exécutent</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Moment</th>
+                <th>Où</th>
+                <th>Aussi dans <code>mandor</code></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Avant la requête</strong></td>
+                <td>Request</td>
+                <td><code>request</code> (modifiable), <code>sendRequest</code></td>
+            </tr>
+            <tr>
+                <td><strong>Après la réponse</strong></td>
+                <td>Request</td>
+                <td><code>request</code>, <code>response</code>, <code>sendRequest</code></td>
+            </tr>
+            <tr>
+                <td><strong>Avant la connexion</strong></td>
+                <td>Realtime</td>
+                <td><code>request</code> (adresse, query, headers)</td>
+            </tr>
+            <tr>
+                <td><strong>À la connexion</strong>, <strong>À chaque message</strong></td>
+                <td>Realtime</td>
+                <td><code>socket</code> ; <code>message</code> sur les messages</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    Dans Request, ils s’enchaînent : la collection, puis chaque dossier en descendant, puis la
+    requête. Dans Realtime, ils sont dans les réglages de la connexion.
+</p>
+
+<h2 id="test">Tester et transmettre des valeurs</h2>
+<p>Placez ceci dans <strong>Après la réponse</strong> d’une requête qui crée une commande :</p>
+<pre><code class="language-javascript">mandor.test('creates the order', () => {
+    mandor.expect(mandor.response.status).to.equal(201);
+    mandor.expect(mandor.response.json()).to.have.property('id');
+});
+
+mandor.variables.set('orderId', mandor.response.json().id);</code></pre>
+<p>
+    Les résultats s’affichent dans l’onglet <strong>Tests</strong>, et <code>{{orderId}}</code> est
+    désormais disponible pour la requête suivante. En CI, un test en échec fait échouer l’exécution.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-tests-fr-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-tests-fr-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Les tests d’une réponse, réussis et échoués, et le script qui les a écrits."
+        />
+    </picture>
+    <figcaption>Les tests d’un envoi.</figcaption>
+</figure>
+
+<h2 id="api">Ce qu’un script peut utiliser</h2>
+<ul>
+    <li>
+        <code>mandor.variables</code> : <code>get</code>, <code>has</code>, <code>set</code>,
+        <code>replaceIn</code>. Un secret ne peut pas être lu.
+    </li>
+    <li>
+        <code>mandor.test</code> et <code>mandor.expect</code>, qui se lit comme Chai
+        (<code>equal</code>, <code>eql</code>, <code>include</code>, <code>property</code>,
+        <code>not</code>…) ; <code>mandor.response.to.have.status(200)</code>,
+        <code>jsonSchema</code> et les autres fonctionnent aussi.
+    </li>
+    <li><code>mandor.crypto.hash</code> et <code>hmac</code>, pour signer une requête.</li>
+    <li>
+        <code>await mandor.sendRequest({ url, method, headers, body })</code>, jusqu’à 10 par
+        exécution, sans cookies, secrets ni redirections.
+    </li>
+    <li><code>socket.send(text)</code> et <code>message.text</code> dans Realtime.</li>
+</ul>
+<p>
+    Aussi <code>console</code>, <code>crypto</code>, <code>URL</code>, les minuteurs et les
+    encodeurs de texte. Pas de <code>require</code>, <code>import</code>, <code>fetch</code> ni
+    d’accès aux fichiers.
+</p>
+
+<h2 id="persist">Ce qui reste</h2>
+<p>
+    Une valeur définie par un script vit uniquement sur votre machine, jamais dans l’environnement
+    ni dans la synchronisation, et l’emporte sur tous les autres niveaux.
+    <strong>Effacer les variables de script</strong>, dans la palette de commandes, les retire. Les
+    scripts eux-mêmes sont enregistrés avec l’élément et se synchronisent.
+</p>
+
+<h2 id="approval">Approbation</h2>
+<p>
+    Un script que vous saisissez s’exécute. Un script qui arrive par import, synchronisation ou
+    modification d’un fichier ne s’exécute pas tant que vous ne choisissez pas
+    <strong>Approuver</strong> sur cet ordinateur ; un envoi dit lesquels il a laissés de côté.
+    <strong>Faire confiance à ce workspace</strong> approuve ce qu’il contient et ce qui arrive
+    ensuite, ce qu’il vous faut pour un workspace qu’écrit votre propre agent.
+    <strong>Exécuter les scripts</strong>, dans les réglages, les désactive tous. Approuver indique
+    qui a écrit le texte, pas qu’il est inoffensif.
+</p>
+<p>
+    Les scripts de Postman, Insomnia ou Bruno sont importés tels quels, non approuvés. Leurs objets
+    (<code>pm</code>, <code>insomnia</code>, <code>bru</code>) n’existent pas ici : l’éditeur les
+    souligne et propose <strong>Convertir vers l’API mandor</strong> avec
+    <kbd>Ctrl</kbd>+<kbd>.</kbd>.
+</p>
+
+<h2 id="limits">Limites</h2>
+<p>
+    Un script dispose de 5 s et lit un body jusqu’à 2 MB (les deux réglables dans les réglages),
+    dans 64 MB de mémoire ; une chaîne entière dispose de 30 s. Si un script avant la requête
+    échoue, rien n’est envoyé (<strong>Envoyer sans scripts</strong> envoie quand même). S’il change
+    l’adresse, l’envoi part sans secrets.
+</p>
+
+<h2 id="next">Étape suivante</h2>
+<p><a href="{{docs}}apps/docs.html">Écrivez la documentation à côté de vos requêtes</a>.</p>

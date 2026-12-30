@@ -40,6 +40,10 @@ function withoutEmptyFile(body: SendableBody): object {
 }
 
 function writtenExample<B extends SendableBody>(example: RequestExample<B>): object {
+    if (example.$ref !== undefined) {
+        return { $ref: example.$ref };
+    }
+
     const body = example.request?.body;
 
     return body === undefined

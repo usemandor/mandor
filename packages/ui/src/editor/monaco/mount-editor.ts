@@ -3,7 +3,7 @@ import './monaco-setup.js';
 import { editor, type IDisposable } from 'monaco-editor/editor/editor.api.js';
 import type { TextRange } from '@mandor/validate';
 
-import type { ViewMemory } from '../../lib/view-memory.js';
+import { createViewMemory, type ViewMemory } from '../../lib/view-memory.js';
 import { isReadOnly, type EditorOptions } from '../editor-options.js';
 import { measureCodeTypeOnArrival } from './code-type-arrival.js';
 import { constructionOptions, type EditorSetup } from './construction-options.js';
@@ -12,9 +12,11 @@ import { extrasOf } from './editor-extras.js';
 import { keepWritten, rememberView, restoreView } from './editor-memory.js';
 import { followCodePreferences } from './follow-code-preferences.js';
 import { followTextZoom } from './follow-text-zoom.js';
+import { followLent } from './follow-lent.js';
 import { overwriteText, replaceText } from './model-text.js';
 import { routeNativeEdits } from './native-edits.js';
 import { runCommand, type EditorCommandId } from './run-command.js';
+import { selectRange } from './select-range.js';
 import { releaseModel, retainModel, type EditorDocument } from './shared-models.js';
 import { typingElsewhere } from './typing-elsewhere.js';
 import { watchCaret, type EditorCaret } from './watch-caret.js';
@@ -37,6 +39,8 @@ export type EditorView = {
 
 /** One editor on the page, for whoever mounted it to talk to. */
 export type MountedEditor = {
+    /** The offset of the text the caret stands at; 0 while nobody has placed it. */
+    caret: () => number;
     dispose: () => void;
     getValue: () => string;
     run: (id: EditorCommandId) => Promise<boolean>;
@@ -147,26 +151,6 @@ export function stepFocusedEditor(step: 'redo' | 'undo'): boolean {
     return true;
 }
 
-/** Selects `[from, to)` of the model, in the middle of the view when it was out of it. */
-function selectRange(
-    shown: editor.IStandaloneCodeEditor,
-    model: editor.ITextModel,
-    range: TextRange,
-) {
-    const start = model.getPositionAt(range.from);
-    const end = model.getPositionAt(range.to);
-    const selection = {
-        endColumn: end.column,
-        endLineNumber: end.lineNumber,
-        startColumn: start.column,
-        startLineNumber: start.lineNumber,
-    };
-
-    shown.setSelection(selection);
-    shown.revealRangeInCenterIfOutsideViewport(selection);
-    shown.focus();
-}
-
 /**
  * Mounts one editor in an element. Every change of its text is handed out, whoever made it:
  * two views of one document both hear what is typed in either, and both hold the same text.
@@ -188,6 +172,7 @@ export function mountEditor(
         overflowWidgetsDomNode: floats.node,
     });
     const mounted: Mounted = { applied: target, extras: extrasOf(shown, model, target), model };
+    const lent = followLent(shown, memory ?? createViewMemory());
     const returning = memory !== null && restoreView(shown, memory, target.modelKey);
     const listeners = [
         routeNativeEdits(shown),
@@ -198,16 +183,20 @@ export function mountEditor(
         }),
     ];
 
+    lent.show(target.options.lent, target.modelKey);
+
     if (!returning && target.options.focusOnMount === true && !typingElsewhere(element)) {
         shown.focus();
     }
 
     return {
+        caret: () => mounted.model.getOffsetAt(shown.getPosition() ?? { column: 1, lineNumber: 1 }),
         dispose: () => {
             if (memory !== null) {
                 leaveBehind(shown, mounted, memory);
             }
 
+            lent.dispose();
             disposeAll([...mounted.extras, ...listeners]);
             shown.dispose();
             floats.release();
@@ -238,6 +227,7 @@ export function mountEditor(
             shown.updateOptions(constructionOptions(next));
             mounted.applied = next;
             mounted.extras = extrasOf(shown, mounted.model, next);
+            lent.show(next.options.lent, next.modelKey);
         },
         view: () => {
             const layout = shown.getLayoutInfo();

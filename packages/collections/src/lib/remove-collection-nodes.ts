@@ -3,7 +3,7 @@ import type { CollectionNode } from '@mandor/schema';
 import { bridge, fireAndForget, reloadPins } from '@mandor/shell';
 
 import { blankItemTabs } from './blank-item-tabs.js';
-import { writeAhead } from './write-ahead.js';
+import { writeTreeAhead } from './write-ahead.js';
 
 /**
  * Takes nodes and everything under them out of the workspace: off the tree at once, and off the
@@ -14,7 +14,7 @@ export async function removeCollectionNodes(
     workspaceId: string,
     nodes: readonly CollectionNode[],
 ): Promise<boolean> {
-    return writeAhead(
+    return writeTreeAhead(
         workspaceId,
         nodes.map((node) => ({
             change: { kind: 'remove', path: node.path },

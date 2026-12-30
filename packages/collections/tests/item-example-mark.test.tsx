@@ -14,6 +14,7 @@ import {
 } from '../src/index.js';
 
 import { AppProviders } from './support/app-providers.js';
+import { openAlready } from './support/open-folders.js';
 import { EXAMPLE_CREADO, exampleSpies, WITH_EXAMPLES } from './support/login-with-examples.js';
 
 /** The mark of the test kind: the example it is drawn for, and the code the tree read. */
@@ -31,6 +32,7 @@ beforeEach(() => {
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
+    openAlready(['acceso']);
     vi.spyOn(bridge.collections, 'tree').mockResolvedValue(success(WITH_EXAMPLES));
 });
 

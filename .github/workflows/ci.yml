@@ -13,11 +13,10 @@
 # `gate` is the only check this workflow owes `main`. It waits for every job, so jobs can be
 # added, renamed or split without touching the ruleset in `.github/rulesets/main.json`.
 #
-# A minute of Windows is billed as two and one of macOS as ten, and most failures fail on every
-# system alike. Linux checks, tests, coverage and build run on independent runners, and Windows and macOS
-# start only when all four have passed, each with the part its system can change, on the build
-# Linux made. Linux opens its windows on the build alone: the unit tests answer in parallel and the
-# end-to-end of each app, split in parts, does not wait for them.
+# The repository is public and its runners are free, so what a run costs is the time until it
+# answers. Linux checks, tests, coverage and build run on independent runners. The windows of the
+# three systems and the node tests of Windows wait for the build and for nothing else: what they
+# open is what Linux made, each system with the part it can change.
 #
 # A fix that only touches e2e tests does not repeat what Windows and macOS already proved on an
 # earlier commit of the pull request: `tools/ci/reused-checks.mjs`. The queue repeats nothing: it
@@ -78,9 +77,7 @@ jobs:
         timeout-minutes: 10
         outputs:
             e2e: ${{ steps.scope.outputs.e2e }}
-            macos: ${{ steps.scope.outputs.macos }}
             verify-windows: ${{ steps.scope.outputs.verify-windows }}
-            e2e-linux: ${{ steps.scope.outputs.e2e-linux }}
             e2e-windows: ${{ steps.scope.outputs.e2e-windows }}
             e2e-macos: ${{ steps.scope.outputs.e2e-macos }}
             cli: ${{ steps.scope.outputs.cli }}
@@ -96,12 +93,11 @@ jobs:
               with:
                   node-version: 26
                   cache: npm
-            # Which windows the change has to open, in how many parts, and whether the pull
-            # request asked for the other systems with `ci:full`. The labels come from the pull
-            # request as it is now: the ones in the event are the ones it had when it was pushed,
-            # and a rerun reads the same event again. A queue entry has no pull request and no
-            # labels: it reads the range the queue built, answers by the files alone, and runs the
-            # other systems by its event.
+            # Which windows the change has to open and whether the pull request asked for the other
+            # systems with `ci:full`. The labels come from the pull request as it is now: the ones
+            # in the event are the ones it had when it was pushed, and a rerun reads the same event
+            # again. A queue entry has no pull request and no labels: it reads the range the queue
+            # built, answers by the files alone, and runs the other systems by its event.
             - id: scope
               env:
                   CI_EVENT: ${{ github.event_name }}
@@ -204,8 +200,8 @@ jobs:
 
     # What Windows and macOS add, which the pull request runs only when it asks with `ci:full` and
     # the queue always runs: `github.event_name == 'merge_group'` or the label, on top of what the
-    # scope of the change decided. Each waits for the build and the three Linux checks to pass, and the
-    # `success()` a job without a status function carries is what holds it back otherwise.
+    # scope of the change decided. Each waits for the build alone, so the queue answers when its
+    # longest job does and not after the checks of Linux and then that one.
     #
     # What Windows can change is what touches its disk, its paths and its processes: the node
     # tests, in two parts on machines of their own. The static checks, the window tests and coverage
@@ -213,7 +209,7 @@ jobs:
     # reads back from an earlier run.
     verify-windows:
         name: verify ${{ matrix.shard }}/2 (windows-latest)
-        needs: [build-linux, checks-linux, tests-linux, coverage-linux]
+        needs: build-linux
         if: needs.build-linux.outputs.verify-windows == 'true' && (github.event_name == 'merge_group' || needs.build-linux.outputs.full == 'true')
         runs-on: windows-latest
         timeout-minutes: 15
@@ -231,81 +227,72 @@ jobs:
                   node-version: 26
                   cache: npm
             - run: npm ci --ignore-scripts
-            - run: npx vitest run '--project=node*' --shard=${{ matrix.shard }}/2
+            # The packages that open a file, a path or a process, the apps and the tools: what is
+            # left behaves the same on every system, and Linux already answered for it.
+            - shell: bash
+              run: npx vitest run '--project=node*' --shard=${{ matrix.shard }}/2 $(node tools/ci/windows-tests.mjs)
 
-    # The windows, one job per system and one machine per part of an app: `changed-scope.mjs` lists
-    # the `{ app, shard }` each system opens, and an empty list skips the job before its matrix is
-    # read. Each part runs one window at a time, as the suite of an app always has: separate
-    # machines give each its own focus, clipboard and Electron processes, and the parts of an app
-    # are what make a suite of a quarter of an hour answer in a few minutes. The name of a part is
-    # what `tools/ci/reused-checks.mjs` reads back from an earlier run.
+    # The windows, on the build of the Linux job. Linux opens every case, in three machines, each
+    # with a third of the spec files of both apps (`tools/workspace/e2e-parts.mjs`): three windows at a
+    # time, and then, one at a time, the cases tagged `@medida`, which read memory or time.
     #
-    # Linux opens its windows in the pull request too: it is the one every change can run, and it
-    # asks the build alone, not the tests.
+    # Windows and macOS open only what leans on them, the cases tagged `@sistema`, on one machine
+    # each and one window at a time: each app runs after the other, so focus and clipboard are
+    # its own. The whole suite on the three systems is `e2e-full.yml`. The name of a job is what
+    # `tools/ci/reused-checks.mjs` reads back from an earlier run.
     e2e-linux:
-        name: e2e ${{ matrix.app }} ${{ matrix.shard }}/2 (ubuntu-latest)
+        name: e2e ${{ matrix.shard }}/3 (ubuntu-latest)
         needs: build-linux
-        if: needs.build-linux.outputs.e2e-linux != '[]'
+        if: needs.build-linux.outputs.e2e == 'true'
         runs-on: ubuntu-latest
         timeout-minutes: 15
         strategy:
             fail-fast: false
             matrix:
-                include: ${{ fromJSON(needs.build-linux.outputs.e2e-linux) }}
+                shard: [1, 2, 3]
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
             - uses: $/.github/actions/e2e
               with:
-                  app: ${{ matrix.app }}
-                  shard: ${{ matrix.shard }}/2
+                  app: all
+                  shard: ${{ matrix.shard }}/3
 
     e2e-windows:
-        name: e2e ${{ matrix.app }} ${{ matrix.shard }}/2 (windows-latest)
-        needs: [build-linux, checks-linux, tests-linux, coverage-linux]
-        if: needs.build-linux.outputs.e2e-windows != '[]' && (github.event_name == 'merge_group' || needs.build-linux.outputs.full == 'true')
+        name: e2e system (windows-latest)
+        needs: build-linux
+        if: needs.build-linux.outputs.e2e-windows == 'true' && (github.event_name == 'merge_group' || needs.build-linux.outputs.full == 'true')
         runs-on: windows-latest
-        timeout-minutes: 20
-        strategy:
-            fail-fast: false
-            matrix:
-                include: ${{ fromJSON(needs.build-linux.outputs.e2e-windows) }}
+        timeout-minutes: 25
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
             - uses: $/.github/actions/e2e
               with:
-                  app: ${{ matrix.app }}
-                  shard: ${{ matrix.shard }}/2
+                  app: all
+                  cases: sistema
 
     # Only where the app meets the system, or with the label `e2e:macos`, and not again once an
-    # earlier commit proved it: the rule is in `tools/ci/changed-scope.mjs`. Each part on its own
-    # runner: an app whole outlasts any ceiling worth having on a hosted Mac. One Mac takes twice
-    # as long as the next, so the ceiling leaves room to retry the longest test on a slow one: a
-    # retry cut short takes with it the reason the first try failed. One at a time: GitHub drops a
-    # job no Mac took in fifteen minutes, and on a busy day it hands out a single one, so the rest
-    # wait for their turn here and not in that line.
+    # earlier commit proved it: the rule is in `tools/ci/changed-scope.mjs`. One Mac takes twice
+    # as long as the next, so the ceiling leaves room to retry the longest case on a slow one: a
+    # retry cut short takes with it the reason the first try failed. One job: GitHub drops a job no
+    # Mac took in fifteen minutes, and on a busy day it hands out a single one.
     e2e-macos:
-        name: e2e ${{ matrix.app }} ${{ matrix.shard }}/2 (macos-latest)
-        needs: [build-linux, checks-linux, tests-linux, coverage-linux]
-        if: needs.build-linux.outputs.e2e-macos != '[]' && (github.event_name == 'merge_group' || needs.build-linux.outputs.full == 'true')
+        name: e2e system (macos-latest)
+        needs: build-linux
+        if: needs.build-linux.outputs.e2e-macos == 'true' && (github.event_name == 'merge_group' || needs.build-linux.outputs.full == 'true')
         runs-on: macos-latest
-        timeout-minutes: 20
-        strategy:
-            fail-fast: false
-            max-parallel: 1
-            matrix:
-                include: ${{ fromJSON(needs.build-linux.outputs.e2e-macos) }}
+        timeout-minutes: 25
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
             - uses: $/.github/actions/e2e
               with:
-                  app: ${{ matrix.app }}
-                  shard: ${{ matrix.shard }}/2
+                  app: all
+                  cases: sistema
 
     # The one check `main` requires of this workflow. A job its own condition skipped passes: the
     # change did not need it, or the pull request did not ask for it. Any other result fails the

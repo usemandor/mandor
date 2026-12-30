@@ -2,7 +2,8 @@ import type { ErrorCode } from '@mandor/ipc';
 import { bridge, createPendingWrites, onceOnDisk } from '@mandor/shell';
 
 import type { TypedChainEdit } from '../env.slice.js';
-import { chainKey, reloadFolderChains } from './folder-chains.js';
+import { chainKey } from './chain-key.js';
+import { reloadFolderChains } from './folder-chains.js';
 import { forgetTyped, showTyped } from './typed-chain-edits.js';
 
 /** What a tab of a folder edits here: its variables have a write of their own. */

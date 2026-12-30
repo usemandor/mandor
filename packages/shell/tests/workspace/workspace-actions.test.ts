@@ -31,6 +31,16 @@ describe('the actions of a workspace', () => {
         expect(persist).toHaveBeenCalledOnce();
     });
 
+    it('forgets the folders left open in a workspace that is gone', () => {
+        const openFolders = { billing: { docs: ['guides'] }, payments: { docs: ['api'] } };
+        const { actions, persist, read } = over({ openFolders });
+
+        actions.forgetWorkspace('billing');
+
+        expect(read().openFolders).toEqual({ payments: { docs: ['api'] } });
+        expect(persist).toHaveBeenCalledOnce();
+    });
+
     it('writes nothing for a workspace it kept nothing of, or the one it is in', () => {
         const { actions, persist } = over({ activeWorkspaceId: 'payments' });
 

@@ -1,7 +1,9 @@
-import { originName, selectTabs, shellStore } from '@mandor/shell';
+import { leavesOf } from '@mandor/ipc';
+import { originName, selectTabs, shellStore, selectOpenResources } from '@mandor/shell';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { itemResource } from '../../src/lib/item-resource.js';
+// `openItem` shows its tab through `show-collection-tab`.
 import { openItem } from '../../src/lib/open-item.js';
 
 const WORKSPACE = 'events';
@@ -57,10 +59,27 @@ describe('opening an item', () => {
         ]);
     });
 
+    it('opens the item beside when asked, and only shows the tab it already has', () => {
+        openItem(WORKSPACE, 'pedidos/cobrar');
+        openItem(WORKSPACE, 'pedidos/crear', { aside: true });
+
+        expect(leavesOf(shellStore.getState().grid)).toHaveLength(2);
+
+        openItem(WORKSPACE, 'pedidos/cobrar', { aside: true });
+
+        expect(selectOpenResources(shellStore.getState())).toHaveLength(2);
+    });
+
     it('keeps two different items as two tabs', () => {
         openItem(WORKSPACE, 'pedidos/cobrar');
         openItem(WORKSPACE, 'pedidos/anular');
 
         expect(selectTabs(shellStore.getState())).toHaveLength(2);
+    });
+
+    it('opens the item on the section asked for', () => {
+        openItem(WORKSPACE, 'pedidos/cobrar', { section: 'body' });
+
+        expect(Object.values(shellStore.getState().sections)).toContain('body');
     });
 });

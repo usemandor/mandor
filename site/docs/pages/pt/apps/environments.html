@@ -1,0 +1,122 @@
+<!--
+title: Ambientes e variáveis · Mandor Docs
+description: Escreva {{name}} onde um valor muda entre servidores ou pessoas, escolha um ambiente e mantenha os valores secretos na sua máquina.
+-->
+<h1>Ambientes e variáveis</h1>
+<p class="lead">
+    Escreva <code>{{name}}</code> onde um valor muda entre servidores ou pessoas. Trocar de ambiente
+    muda todos os valores de uma vez, sem mexer em nenhum request.
+</p>
+
+<h2 id="create">Criar e escolher</h2>
+<ol>
+    <li>
+        Clique no botão de ambiente no topo da janela (<strong>Ambiente: nenhum</strong>) e escolha
+        <strong>Criar ambiente</strong>.
+    </li>
+    <li>
+        Dê um nome e preencha <strong>Chave</strong> e <strong>Valor</strong>. Ele é salvo enquanto
+        você digita.
+    </li>
+    <li>Escolha-o nesse mesmo botão.</li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-environment-pt-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-environment-pt-light.webp"
+            width="880"
+            height="298"
+            loading="lazy"
+            alt="As variáveis de um ambiente, com uma secreta oculta."
+        />
+    </picture>
+    <figcaption>Um ambiente com uma variável secreta.</figcaption>
+</figure>
+<p>
+    O alfinete <strong>Usar como padrão</strong> aplica um ambiente ao workspace enquanto ninguém
+    escolher outro. Uma conexão do Realtime pode ter o próprio, que vence o da janela. As
+    <strong>Globais</strong>, sempre ativas, atendem todos os workspaces da origem.
+</p>
+
+<h2 id="write">O que você pode escrever</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Você escreve</th>
+                <th>O que é enviado</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>{{baseUrl}}</code></td>
+                <td>O valor dela. Um nome não tem espaços nem chaves.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code>{{$uuid}}</code>, <code>{{$timestamp}}</code>, <code>{{$randomInt}}</code>
+                </td>
+                <td>Um UUID novo, segundos Unix, de 0 a 1000; o mesmo valor dentro de um envio.</td>
+            </tr>
+            <tr>
+                <td><code>\{{baseUrl}}</code></td>
+                <td>O texto como está escrito.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    Um valor pode conter outra variável, até dez níveis. Uma variável que nada define é enviada como
+    está escrita; nada bloqueia o envio.
+</p>
+
+<h2 id="precedence">Qual valor vence</h2>
+<p>Vence o primeiro nível que define o nome:</p>
+<ol>
+    <li>um valor definido por um script,</li>
+    <li>a pasta, começando pela mais profunda,</li>
+    <li>o ambiente,</li>
+    <li>a coleção,</li>
+    <li>as globais,</li>
+    <li>os valores dinâmicos <code>$</code>.</li>
+</ol>
+<p>
+    Um workspace não tem variáveis próprias. Passe o mouse sobre uma variável em um campo para ver o
+    valor e de onde ele vem, e altere-o ali mesmo.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-variable-pt-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-variable-pt-light.webp"
+            width="560"
+            height="157"
+            loading="lazy"
+            alt="Um cartão sobre uma variável do endereço: o valor dela e o nível de onde vem."
+        />
+    </picture>
+    <figcaption>De onde vem um valor.</figcaption>
+</figure>
+
+<h2 id="secrets">Segredos</h2>
+<p>
+    O ícone <strong>Variável secreta</strong> de uma linha envia o valor para o chaveiro do sistema
+    em vez dos arquivos. Ele nunca é sincronizado e fica fora do histórico, dos logs e das
+    exportações; um colega vê o nome, vazio, e preenche o próprio valor. Só os valores marcados são
+    protegidos: um token digitado em um header é texto simples e é sincronizado como qualquer outro.
+    No Linux sem chaveiro, os segredos duram até você fechar o aplicativo.
+</p>
+<p>
+    Os valores que os scripts definem ficam na sua máquina e vencem tudo;
+    <strong>Remover o valor definido por um script</strong> apaga um deles.
+</p>
+
+<h2 id="next">Próximo passo</h2>
+<p><a href="{{docs}}apps/components.html">Modelos e responses compartilhados</a>.</p>

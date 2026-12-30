@@ -19,8 +19,12 @@ export type Happened = {
     unfinished: boolean;
     /** `waitFor` was given and never came. */
     missed: boolean;
+    /** `strict` was asked and the server refused a GraphQL operation. */
+    refused: boolean;
     /** `strict` was asked and something sent or received differs from its schema. */
     broken: boolean;
+    /** `strict` was asked and something sent or received could not be checked. */
+    unjudged: boolean;
 };
 
 type Judged = Happened & { tests: readonly Test[] };
@@ -42,7 +46,10 @@ const FAILURES = [
     ],
     ['ack', (judged: Judged) => judged.unacked],
     ['tests', (judged: Judged) => judged.tests.some((each) => !each.passed)],
+    // As over HTTP: where a test ran, the errors of the answer are for it to judge.
+    ['graphql-errors', (judged: Judged) => judged.refused && judged.tests.length === 0],
     ['contract', (judged: Judged) => judged.broken],
+    ['contract-unchecked', (judged: Judged) => judged.unjudged],
     ['wait', (judged: Judged) => judged.missed],
 ] as const;
 

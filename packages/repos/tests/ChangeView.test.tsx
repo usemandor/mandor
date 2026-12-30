@@ -1,6 +1,7 @@
 import { failure, success, type ChangeDetail, type ChangeDiff } from '@mandor/ipc';
 import { bridge, shellStore } from '@mandor/shell';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { allByPart } from '@mandor/ui/testing';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ChangeView } from '../src/components/changes/ChangeView.js';
@@ -79,7 +80,7 @@ describe('one change of an origin (ChangeView, ChangeHeader)', () => {
         expect(asked).toHaveBeenLastCalledWith(expect.objectContaining({ file: 1, view: 'parts' }));
     });
 
-    it('asks for the text of the file when that view is chosen (ChangeDiffBar, ViewSwitch, ViewOption)', async () => {
+    it('asks for the text of the file when that view is chosen (ChangeDiffBar, ChangeViewSwitch, ViewSwitch, ViewOption)', async () => {
         const asked = await open();
 
         act(() => {
@@ -125,8 +126,21 @@ describe('one change of an origin (ChangeView, ChangeHeader)', () => {
     it('shows nothing of a file whose secrets cannot be told apart (ChangeDiffCard)', async () => {
         await open(TWO, { parts: null });
 
-        expect(screen.queryByRole('list', { name: 'The difference' })).toBeNull();
-        expect(screen.getByText("This can't be shown")).toBeVisible();
+        expect(screen.queryByRole('list', { name: 'Differences' })).toBeNull();
+        expect(screen.getByText('This cannot be shown')).toBeVisible();
+    });
+
+    it('holds the shape of the change until it is read (ChangeSkeleton, ChangeHeaderSkeleton, ChangeFilesSkeleton, ChangeDiffSkeleton, ChangeBody, ChangeBodyFiles, ChangeBodyDiff)', async () => {
+        vi.spyOn(bridge.changes, 'read').mockReturnValue(new Promise(() => undefined));
+        render(<ChangeView change={TWO.id} />, { wrapper: Wrapper });
+
+        // One wait is said once, however many places are drawn for it.
+        expect(screen.getAllByRole('status')).toHaveLength(1);
+        expect(screen.getByRole('button', { name: 'Text' })).toBeVisible();
+        expect(allByPart('change-body')).toHaveLength(1);
+        await waitFor(() => {
+            expect(allByPart('skeleton').length).toBeGreaterThan(10);
+        });
     });
 
     it('says a change it cannot read', async () => {

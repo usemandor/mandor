@@ -23,6 +23,7 @@ const HEIGHTS = new Set([
     'h-control-sm',
     'h-field',
     'h-row',
+    'h-row-pair',
     'h-control',
     'h-crumb',
     'h-section',

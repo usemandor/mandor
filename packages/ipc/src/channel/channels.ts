@@ -1,3 +1,6 @@
+import { HISTORY_CHANNELS } from '../history/history-channels.js';
+import { RESPONSE_CHANNELS } from '../named-response/response-channels.js';
+
 /**
  * Every channel of the bridge, declared once. Main registers handlers by these names and the
  * preload invokes by them; nobody writes a channel string by hand.
@@ -71,6 +74,20 @@ export const CHANNELS = {
     docRenameFolder: 'doc:rename-folder',
     docDeleteFolder: 'doc:delete-folder',
     docMove: 'doc:move',
+    modelCreate: 'model:create',
+    modelDelete: 'model:delete',
+    modelList: 'model:list',
+    modelRead: 'model:read',
+    modelWrite: 'model:write',
+    modelRename: 'model:rename',
+    modelRevert: 'model:revert',
+    modelCreateFolder: 'model:create-folder',
+    modelRenameFolder: 'model:rename-folder',
+    modelDeleteFolder: 'model:delete-folder',
+    modelMove: 'model:move',
+    modelUses: 'model:uses',
+    modelSchemas: 'model:schemas',
+    ...RESPONSE_CHANNELS,
     importAdd: 'import:add',
     importStart: 'import:start',
     importStop: 'import:stop',
@@ -87,6 +104,9 @@ export const CHANNELS = {
     windowClose: 'window:close',
     windowMaximized: 'window:maximized',
     windowPopupMenu: 'window:popup-menu',
+    windowTextCommand: 'window:text-command',
+    windowZoom: 'window:zoom',
+    windowZoomed: 'window:zoomed',
     appRelaunch: 'app:relaunch',
     appAbout: 'app:about',
     appOpenLicenses: 'app:open-licenses',
@@ -139,11 +159,7 @@ export const CHANNELS = {
     requestHideSecrets: 'request:hide-secrets',
     requestScriptOutput: 'request:script-output',
     requestSendLog: 'request:send-log',
-    historyList: 'history:list',
-    historyRead: 'history:read',
-    historyDelete: 'history:delete',
-    historyConfigure: 'history:configure',
-    historyAppended: 'history:appended',
+    ...HISTORY_CHANNELS,
     graphqlSchemaRead: 'graphql:schema-read',
     graphqlIntrospect: 'graphql:introspect',
     savedGraphqlSchemaList: 'saved-graphql-schema:list',

@@ -1,8 +1,10 @@
 import { exampleResource, itemResource } from '@mandor/collections';
+import { success } from '@mandor/ipc';
 import { parseCollectionItem } from '@mandor/schema';
-import { act, cleanup, renderHook, screen } from '@testing-library/react';
+import { bridge, shellStore } from '@mandor/shell';
+import { act, cleanup, renderHook, screen, waitFor } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ExampleView } from '../../../../src/renderer/features/requests/hooks/useExample.js';
 import { useExampleSchema } from '../../../../src/renderer/features/requests/hooks/useExampleSchema.js';
@@ -59,13 +61,7 @@ describe('what the Schema tab of an example needs (useExampleSchema)', () => {
     it('carries the text of the schema the example keeps', () => {
         const result = tab(viewWith('{"id":1}', '{"type":"object"}'));
 
-        expect(result.current).toMatchObject({ error: undefined, text: '{"type":"object"}' });
-    });
-
-    it('says why a text that is no schema cannot be read', () => {
-        const result = tab(viewWith('{}', '{"type":'));
-
-        expect(result.current.error).toEqual(expect.any(String));
+        expect(result.current).toMatchObject({ text: '{"type":"object"}' });
     });
 
     it('writes the schema from the expected body as a draft of the example', () => {
@@ -109,7 +105,7 @@ describe('what the Schema tab of an example needs (useExampleSchema)', () => {
     it('has nothing to carry without an example', () => {
         const result = tab(undefined);
 
-        expect(result.current).toMatchObject({ error: undefined, text: undefined });
+        expect(result.current).toMatchObject({ text: undefined });
     });
 
     it.each([
@@ -120,5 +116,37 @@ describe('what the Schema tab of an example needs (useExampleSchema)', () => {
         const result = tab(viewWith(body));
 
         expect(result.current.generateOff).toBe(reason);
+    });
+});
+
+describe('the schema of an example calling a model there is none of', () => {
+    beforeEach(() => {
+        requestsStore.getState().reset();
+        shellStore.setState({ activeWorkspaceId: 'examples' });
+        vi.spyOn(bridge.model, 'schemas').mockResolvedValue(success([]));
+    });
+
+    afterEach(() => {
+        cleanup();
+        vi.restoreAllMocks();
+        shellStore.getState().reset();
+    });
+
+    it('proves nothing while the models are read, nor when one is missing', async () => {
+        const result = tab(viewWith('{"id":1}', '{"$ref": "Pedido"}'));
+
+        expect(result.current).toMatchObject({ unproven: true });
+
+        await waitFor(() => {
+            expect(bridge.model.schemas).toHaveBeenCalledOnce();
+        });
+
+        expect(result.current.unproven).toBe(true);
+    });
+
+    it('leaves a schema that calls none as proven as it was', () => {
+        const result = tab(viewWith('{"id":1}', '{"type":"object"}'));
+
+        expect(result.current).toMatchObject({ unproven: false });
     });
 });

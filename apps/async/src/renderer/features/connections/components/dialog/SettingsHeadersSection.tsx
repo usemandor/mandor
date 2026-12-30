@@ -7,13 +7,16 @@ import {
 } from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
 import type { Connection, Environment, Variable } from '@mandor/schema';
+import { originName } from '@mandor/shell';
 import { useState } from 'react';
 
+import { connectionResource } from '../../lib/connection-resource.js';
 import type { ConnectionWrite } from '../../lib/pending-connection-write.js';
 
 type SettingsHeadersSectionProps = {
     connection: Connection;
     environment: Environment | undefined;
+    workspaceId: string;
     onConnectionChange: (changes: ConnectionWrite) => void;
     onVariablesChange: (variables: readonly Variable[]) => void;
 };
@@ -30,6 +33,7 @@ export function SettingsHeadersSection({
     environment,
     onConnectionChange,
     onVariablesChange,
+    workspaceId,
 }: SettingsHeadersSectionProps) {
     const messages = useMessages('connections');
     const [columns, setColumns] = useState<KeyValueColumns>(OPENING_COLUMNS);
@@ -44,6 +48,10 @@ export function SettingsHeadersSection({
                 {messages('headersHelp', { variables: '{{variables}}' })}
             </p>
             <KeyValueTable
+                arrival={{
+                    resource: connectionResource(originName(), workspaceId, connection.id),
+                    part: 'headers',
+                }}
                 columns={columns}
                 environment={environment}
                 headers

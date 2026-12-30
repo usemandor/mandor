@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 
+import { dockerResources, engineOf } from './docker-resources.mjs';
 import { targetedE2eCommand } from './e2e-command.mjs';
 import { prepareGitSnapshot } from './prepare-git-snapshot.mjs';
 
@@ -49,7 +50,15 @@ const directory = mkdtempSync(join(output, 'input-'));
 const run = basename(directory).toLowerCase();
 const image = `mandor-ci-local:${run}`;
 const container = `mandor-ci-${run}`;
-const env = { ...process.env, MANDOR_CI_INPUT: directory, MANDOR_CI_IMAGE: image };
+const engine = engineOf(
+    execFileSync('docker', ['info', '--format', '{{.NCPU}} {{.MemTotal}}'], { encoding: 'utf8' }),
+);
+const env = {
+    ...process.env,
+    ...dockerResources(engine, process.env),
+    MANDOR_CI_INPUT: directory,
+    MANDOR_CI_IMAGE: image,
+};
 
 prepareGitSnapshot({ cwd: process.cwd(), base, directory });
 

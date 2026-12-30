@@ -76,7 +76,7 @@ describe('the auth of the request on screen', () => {
 
         renderRequestAuth();
 
-        expect(await screen.findByText(/the request goes out without it/u)).toBeVisible();
+        expect(await screen.findByText(/the request is sent without it/u)).toBeVisible();
     });
 
     it('reads the chain again when a level of it was saved', async () => {

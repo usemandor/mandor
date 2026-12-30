@@ -26,7 +26,7 @@ describe('the description of an example in an OpenAPI document', () => {
 
         expect(responsesIn(document)).toMatchObject({
             '200': {
-                description: 'one; two',
+                description: 'First\n\nSecond',
                 content: {
                     [JSON_TYPE]: {
                         examples: {
@@ -38,6 +38,20 @@ describe('the description of an example in an OpenAPI document', () => {
             },
         });
         await expect(errorsOf(document)).resolves.toEqual([]);
+    });
+
+    it('says for the response what every answer says, each text once', () => {
+        const same = documentAnswering(
+            exampleOf({ name: 'one', description: 'No such pet' }),
+            exampleOf({ name: 'two', description: 'No such pet' }),
+        );
+        const some = documentAnswering(
+            exampleOf({ name: 'one', description: 'First' }),
+            exampleOf({ name: 'two' }),
+        );
+
+        expect(responsesIn(same)).toMatchObject({ '200': { description: 'No such pet' } });
+        expect(responsesIn(some)).toMatchObject({ '200': { description: 'one; two' } });
     });
 
     it('leaves the response to the text written for the code', () => {
@@ -66,6 +80,20 @@ describe('the description of an example in an OpenAPI document', () => {
             [
                 exampleOf({ name: 'one', description: 'First', responseDescription: 'Both' }),
                 exampleOf({ name: 'two', description: 'Second' }),
+            ],
+        ],
+        [
+            'several that each say something',
+            [
+                exampleOf({ name: 'one', description: 'First' }),
+                exampleOf({ name: 'two', description: 'Second' }),
+            ],
+        ],
+        [
+            'two types that each say something',
+            [
+                exampleOf({ description: 'As JSON' }),
+                exampleOf({ description: 'As XML', contentType: 'application/xml', body: '<a/>' }),
             ],
         ],
         ['one with a name of its own', [exampleOf({ name: 'A pet' })]],

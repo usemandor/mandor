@@ -1,0 +1,10 @@
+{
+    "statusDownloading": "Загрузка обновления {{progress}}%",
+    "statusAvailable": "Новая версия {{version}}",
+    "download": "Скачать",
+    "restart": "Перезапустить и обновить",
+    "takeIt": "Получить",
+    "toastReadyTitle": "Готова новая версия",
+    "toastReadyDetail": "Версия {{version}} установится при перезапуске.",
+    "toastRestart": "Перезапустить"
+}

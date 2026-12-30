@@ -1,0 +1,125 @@
+<!--
+title: 가져오기와 내보내기 · Mandor 문서
+description: OpenAPI, AsyncAPI, Postman, Insomnia, Bruno, HAR, curl을 Mandor로 가져오고, 다시 가져올 때 편집 내용을 유지하고, 계약을 내보냅니다.
+-->
+<h1>가져오기와 내보내기</h1>
+<p class="lead">이미 가진 것을 가져오고, 다른 사람이 필요로 할 때 계약을 내보냅니다.</p>
+
+<h2 id="import">가져오기</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>위치</th>
+                <th>결과</th>
+                <th>Request</th>
+                <th>Realtime</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>사이드바의 <strong>문서 가져오기</strong></td>
+                <td>이 워크스페이스의 컬렉션</td>
+                <td>OpenAPI, Postman, Insomnia, Bruno, HAR, curl</td>
+                <td>AsyncAPI</td>
+            </tr>
+            <tr>
+                <td><strong>워크스페이스 관리</strong>의 <strong>가져오기</strong></td>
+                <td>새 워크스페이스</td>
+                <td>Mandor, Postman, Insomnia, Bruno</td>
+                <td>Mandor, Insomnia, Bruno</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    파일이나 폴더를 끌어다 놓고, 원하지 않는 항목의 체크를 해제한 뒤 <strong>가져오기</strong>를
+    클릭합니다. 가져오기는 창 뒤에서 실행됩니다.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-import-ko-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-import-ko-light.webp"
+            width="640"
+            height="524"
+            loading="lazy"
+            alt="파일에서 읽은 항목 목록이 있는 가져오기 대화상자."
+        />
+    </picture>
+    <figcaption>가져오기 전에 Mandor가 읽은 내용.</figcaption>
+</figure>
+<p>
+    원본이 바뀌면 다시 가져오세요. <strong>편집한 내용을 유지하며 업데이트</strong>는 새 내용을
+    반영하면서 내 변경 사항을 지킵니다. <strong>전부 교체</strong>는 문서를 그대로 받아들입니다.
+    <strong>복사본으로 가져오기</strong>는 하나를 더 추가합니다. OpenAPI는 이름을 바꾸거나
+    옮겼더라도 <code>operationId</code> 또는 메서드와 path로 각 요청을 찾습니다. 스크립트는
+    <a href="{{docs}}apps/scripts.html#approval">승인되지 않은 상태</a>로 들어옵니다.
+</p>
+
+<h2 id="export">내보내기</h2>
+<p>
+    컬렉션이나 열린 워크스페이스의 메뉴에서 <strong>내보내기</strong>를 선택하고, 내보낼 항목에
+    체크한 뒤 형식을 고릅니다.
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>대상</th>
+                <th>Request</th>
+                <th>Realtime</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>컬렉션</td>
+                <td>OpenAPI, Postman, Insomnia, Bruno</td>
+                <td>AsyncAPI</td>
+            </tr>
+            <tr>
+                <td>워크스페이스</td>
+                <td>Mandor, Postman, Insomnia, Bruno</td>
+                <td>Mandor, Insomnia, Bruno</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-export-ko-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-export-ko-light.webp"
+            width="640"
+            height="524"
+            loading="lazy"
+            alt="형식과 내보낼 항목 목록이 있는 내보내기 대화상자."
+        />
+    </picture>
+    <figcaption>내보내기 전에 무엇이 나가는지 확인합니다.</figcaption>
+</figure>
+
+<h2 id="contract">계약에 담기는 것</h2>
+<ul>
+    <li>
+        OpenAPI 3.1: 폴더는 태그가 되고, 예시는 Header와 Schema가 있는 응답이 되고,
+        <a href="{{docs}}apps/components.html">모델</a>은 컴포넌트가 됩니다. 선택한 문서는 설명에
+        들어가고 환경은 서버가 됩니다.
+    </li>
+    <li>AsyncAPI에는 연결, 메시지, 각각의 Schema와 문서가 담깁니다.</li>
+    <li>
+        <strong>변수를 값으로 바꾸기</strong>에 체크하지 않으면 변수는 <code>{name}</code> 형태로
+        남습니다. 시크릿 값은 절대 나가지 않습니다. 스키마에 자체 예시가 있는 자리에는 변수 대신 그
+        예시가 나옵니다.
+    </li>
+    <li>메서드와 path마다 오퍼레이션은 하나입니다. 중복은 제외하고 알려 줍니다.</li>
+</ul>
+
+<h2 id="next">다음 단계</h2>
+<p><a href="{{docs}}apps/settings.html">언어, 테마, 한도</a>.</p>

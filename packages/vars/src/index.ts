@@ -54,4 +54,11 @@ export { globalsSecretKey, secretKey } from './secret/secret-key.js';
 
 export { answerSpellings } from './redaction/answer-spellings.js';
 export { longestFirst } from './redaction/longest-first.js';
-export { redact, REDACTED, redactSpellings, spellingsToHide } from './redaction/redact.js';
+export {
+    redact,
+    REDACTED,
+    redactSpellings,
+    spellingsOf,
+    spellingsToHide,
+} from './redaction/redact.js';
+export { tooShortToHide } from './redaction/too-short-to-hide.js';

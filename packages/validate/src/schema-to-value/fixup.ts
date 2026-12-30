@@ -1,3 +1,4 @@
+import { leadingLookaheads } from '../compile-schema/leading-lookaheads.js';
 import { schemaEntriesOf } from '../schema-strictness/schema-spots.js';
 import { isRecord } from '../validate-value/schema-issue.js';
 
@@ -5,7 +6,7 @@ import { boundsOf, DRAWS, drawnPattern } from './drawn-pattern.js';
 import { clashingLeftOut, conditionKept, containedPlaced } from './engine-shapes.js';
 import { capFloors } from './sample-bounds.js';
 
-/** A regex that draws nothing: it looks ahead or behind, and no inversion of it is attempted. */
+/** A regex that draws nothing: past its start it looks ahead or behind, and is not inverted. */
 const LOOKAROUND = /\(\?[<!=]/;
 
 /** A format the engine answers with text of another shape, drawn from a pattern instead. */
@@ -178,6 +179,8 @@ function answered(
 /** A `pattern` is answered only where nothing more specific already says what the value is. */
 function drawsNothing(written: Record<string, unknown>, pattern: string): boolean {
     return (
-        written['const'] === undefined && written['enum'] === undefined && !LOOKAROUND.test(pattern)
+        written['const'] === undefined &&
+        written['enum'] === undefined &&
+        !LOOKAROUND.test(leadingLookaheads(pattern).rest)
     );
 }

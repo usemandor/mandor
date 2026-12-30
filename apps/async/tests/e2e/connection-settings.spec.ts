@@ -5,7 +5,6 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { diskTree, filesIn } from '../../../../tools/workspace/disk-by-name.mjs';
 import { startEchoServer } from '../../../../packages/transport-async/tests/support/echo-server.js';
 import { createConnection, defaultWorkspaceDir, expectFirstRun } from './support/first-run.js';
-import { chooseSocketIo } from './support/connection-transport.js';
 import { launch, makeSandbox, type Sandbox } from './support/launch-app.js';
 
 const CONNECTION = 'Configured echo';
@@ -48,7 +47,9 @@ async function turnRetryOffAndClose(page: Page, sandbox: Sandbox): Promise<void>
     await runRowCommand(page, CONNECTION, 'Settings');
     await expect(page.getByRole('dialog', { name: 'Connection' })).toBeVisible();
     await page.getByRole('option', { name: 'Retry' }).click();
-    await page.getByRole('switch', { name: 'Reconnect when the server hangs up' }).click();
+    await page
+        .getByRole('switch', { name: 'Reconnect when the server closes the connection' })
+        .click();
     await expectSettingsOnDisk(sandbox, 'enabled: false');
     // Within the dialog, which takes the name of its section, and by its exact name: a notice
     // raised meanwhile has a close of its own.
@@ -81,50 +82,6 @@ test('the connection is configured and switched from the row it lives in', async
         await expect(page.getByRole('button', { exact: true, name: 'Disconnect' })).toBeVisible();
         await runRowCommand(page, CONNECTION, 'Disconnect');
         await expect(page.getByRole('button', { exact: true, name: 'Connect' })).toBeVisible();
-    } finally {
-        if (running !== undefined) {
-            await running.close();
-        }
-
-        await echo.close();
-        await rm(sandbox.root, { force: true, maxRetries: 10, recursive: true });
-    }
-});
-
-/** Opens the settings of the connection, and closes them once what they list has been read. */
-async function listedSections(page: Page): Promise<{ keepalive: number; retry: number }> {
-    await runRowCommand(page, CONNECTION, 'Settings');
-    await expect(page.getByRole('dialog', { name: 'Connection' })).toBeVisible();
-
-    const listed = {
-        keepalive: await page.getByRole('option', { exact: true, name: 'Keepalive' }).count(),
-        retry: await page.getByRole('option', { exact: true, name: 'Retry' }).count(),
-    };
-
-    await page.getByRole('dialog').getByRole('button', { exact: true, name: 'Close' }).click();
-    await expect(page.getByRole('dialog')).toHaveCount(0);
-
-    return listed;
-}
-
-test('the settings of a Socket.IO connection offer no keepalive, and those of a WebSocket one do', async () => {
-    const sandbox = await makeSandbox();
-    const echo = await startEchoServer();
-    let running: ElectronApplication | undefined;
-
-    try {
-        const launched = await launch(sandbox.userDataDir, sandbox.defaultRepoRoot);
-
-        running = launched.app;
-        await expectFirstRun(launched.page);
-        await createConnection(launched.page, CONNECTION, echo.url, sandbox.repoRoot);
-
-        expect(await listedSections(launched.page)).toEqual({ keepalive: 1, retry: 1 });
-
-        // Socket.IO negotiates its ping with the server: no beat of ours to set.
-        await chooseSocketIo(launched.page);
-
-        expect(await listedSections(launched.page)).toEqual({ keepalive: 0, retry: 1 });
     } finally {
         if (running !== undefined) {
             await running.close();

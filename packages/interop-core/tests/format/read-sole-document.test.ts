@@ -62,4 +62,14 @@ describe('reading the one file of an import', () => {
 
         expect(read.resources[0]?.degradations).toEqual([degradation('pkceAlways')]);
     });
+
+    it('carries the other view of a format whose requests can lean on the workspace', async () => {
+        const read = await readSoleDocument([{ path: 'a.json', text: '{}' }], {
+            parse: () => DOCUMENT,
+            resourcesOf: () => [],
+            leaningOf: () => [RESOURCE],
+        });
+
+        expect(read.leaning).toEqual([RESOURCE]);
+    });
 });

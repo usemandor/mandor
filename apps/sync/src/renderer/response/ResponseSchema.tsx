@@ -1,9 +1,15 @@
 import { useMessages, useSchemaWords } from '@mandor/i18n';
+import { useModelReferences, UseModelButton } from '@mandor/models';
 import type { SchemaIssue } from '@mandor/validate';
-import { EditorRailPalette, SchemaPane, type EditorOptions } from '@mandor/ui';
+import {
+    EditorRailPalette,
+    SchemaPane,
+    type EditorOptions,
+    type SchemaPaneHandle,
+} from '@mandor/ui';
+import { useRef } from 'react';
 
-import { useUncheckedNote } from './hooks/useUncheckedNote.js';
-import { SchemaNote } from './SchemaNote.js';
+import { useUncheckedBody } from './hooks/useUncheckedBody.js';
 
 /**
  * The schema an answer answers to: the one of the example it stands for, among those of the
@@ -22,6 +28,8 @@ export type AnswerSchema = {
     incomplete?: boolean | undefined;
     /** The body of the answer, read for what came where a rule broke. */
     judged: string;
+    /** Nothing says the answer keeps the schema: part of it was not set against the body. */
+    unproven?: boolean | undefined;
     /** Who owns the text: the schema of the example is one document in every view of it. */
     modelKey: string;
     onChange: (text: string) => void;
@@ -101,16 +109,17 @@ export function ResponseSchema({
 }: ResponseSchemaProps) {
     const labels = useMessages('requests');
     const schemaWords = useSchemaWords();
-    const unchecked = useUncheckedNote({ incomplete, unapplied, unread });
+    const unchecked = useUncheckedBody({ incomplete, unapplied, unread });
+    const options = useModelReferences(OPTIONS);
+    const pane = useRef<SchemaPaneHandle>(null);
 
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="response-schema">
-            <SchemaNote>{unchecked}</SchemaNote>
             <SchemaPane
                 editor={{ key: modelKey, language: 'json', onValueChange: onChange, value: text }}
                 issues={schemaWords.issues(
                     labels('exampleSchemaReceived', { status: String(status) }),
-                    issues,
+                    [...unchecked, ...issues],
                 )}
                 judged={judged}
                 labels={{
@@ -120,8 +129,14 @@ export function ResponseSchema({
                 }}
                 generateOff={generateOff}
                 onGenerate={onGenerate}
-                options={OPTIONS}
+                options={options}
+                ref={pane}
             >
+                <UseModelButton
+                    editorOf={() => pane.current?.editor ?? null}
+                    onChange={onChange}
+                    text={text}
+                />
                 <ExampleChoice chosen={chosen} examples={examples} onChoose={onChoose} />
             </SchemaPane>
         </div>

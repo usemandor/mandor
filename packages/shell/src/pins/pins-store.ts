@@ -15,7 +15,7 @@ type PinsState = {
     drawn: Pins;
 };
 
-export const NO_PINS: Pins = { collections: [], docs: [] };
+export const NO_PINS: Pins = { collections: [], docs: [], models: [] };
 
 /** What the person pinned in the open workspace. */
 export const pinsStore = scopeToOrigin(

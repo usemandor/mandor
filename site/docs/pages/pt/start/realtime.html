@@ -1,0 +1,143 @@
+<!--
+title: Primeiros passos com o Realtime · Mandor Docs
+description: Abra uma conexão WebSocket no Mandor Realtime, envie uma mensagem, guarde-a, aponte-a para um ambiente e grave o que passa pelo socket.
+-->
+<h1>Primeiros passos com o Realtime</h1>
+<p class="lead">
+    Conecte-se a um servidor, envie uma mensagem, guarde-a em uma coleção e aponte-a para um
+    ambiente.
+</p>
+
+<h2 id="before">Antes de começar</h2>
+
+<p>
+    Instale o Mandor Realtime a partir de <a href="{{site}}">usemandor.com</a> e abra-o. Você
+    precisa de um servidor para conversar. Os exemplos usam um pequeno feed de tickets na sua
+    máquina. Com o Node.js instalado, execute <code>npm install ws</code> em uma pasta vazia, salve
+    isto lá como <code>feed.mjs</code> e execute <code>node feed.mjs</code>.
+</p>
+
+<pre><code class="language-javascript">import { WebSocketServer } from 'ws';
+
+const server = new WebSocketServer({ host: '127.0.0.1', port: 4014, path: '/tickets' });
+
+server.on('connection', (socket) =&gt; {
+    socket.send(JSON.stringify({ type: 'welcome', server: 'tickets' }));
+    socket.on('message', (data) =&gt; {
+        let message;
+        try {
+            message = JSON.parse(data);
+        } catch {
+            return socket.send(JSON.stringify({ type: 'error', reason: 'not JSON' }));
+        }
+        socket.send(JSON.stringify({ type: 'ticket.changed', ticket: message.ticket, status: 'open' }));
+    });
+});
+
+console.log('ws://127.0.0.1:4014/tickets');</code></pre>
+
+<h2 id="connect">Conectar</h2>
+
+<p>
+    O Mandor Realtime abre no workspace <strong>Pessoal</strong> da origem <strong>Local</strong>,
+    que é o seu trabalho nesta máquina.
+</p>
+
+<ol class="steps">
+    <li>
+        Na barra lateral, ao lado de <strong>Conexões</strong>, escolha
+        <strong>Nova conexão</strong> e depois <strong>WebSocket</strong>.
+    </li>
+    <li>
+        Abra <strong>Ações da conexão</strong> na nova linha, escolha <strong>Renomear</strong> e dê
+        a ela o nome <code>Tickets feed</code>.
+    </li>
+    <li>
+        Digite <code>ws://127.0.0.1:4014/tickets</code> como URL e escolha
+        <strong>Conectar</strong>. A <strong>Atividade</strong> mostra as boas-vindas que o servidor
+        envia.
+    </li>
+</ol>
+
+<h2 id="send">Envie uma mensagem</h2>
+
+<p>Uma mensagem fica em uma coleção: você a escreve uma vez e a envia em qualquer conexão.</p>
+
+<ol class="steps">
+    <li>
+        Na barra lateral, escolha <strong>Nova coleção</strong>, digite <code>Tickets</code> e
+        pressione Enter.
+    </li>
+    <li>
+        Passe o mouse sobre <code>Tickets</code>, clique em
+        <strong>Adicionar</strong> (<strong>+</strong>) e escolha
+        <strong>Mensagem WebSocket</strong>. Abra as opções da linha da nova mensagem, escolha
+        <strong>Renomear</strong> e dê a ela o nome <code>Subscribe to a ticket</code>.
+    </li>
+    <li>
+        Escreva <code>{ "action": "subscribe", "ticket": "tk_1" }</code>. <strong>Formatar</strong>,
+        ao lado do editor, organiza o texto.
+    </li>
+    <li>
+        Escolha <strong>Enviar</strong>, ou pressione <kbd>Ctrl</kbd>+<kbd>Enter</kbd>
+        (<kbd>Cmd</kbd>+<kbd>Enter</kbd> no macOS). A <strong>Atividade</strong> mostra o que saiu e
+        a resposta, <code>ticket.changed</code>.
+    </li>
+    <li>Salve com <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd>).</li>
+</ol>
+
+<h2 id="environment">Mova o endereço para um ambiente</h2>
+
+<p>
+    Um ambiente guarda variáveis, para que a mesma mensagem e a mesma conexão funcionem na sua
+    máquina, em staging ou em produção.
+</p>
+
+<ol class="steps">
+    <li>
+        No topo da janela, abra o botão de ambiente (<strong>Ambiente: nenhum</strong>) e escolha
+        <strong>Criar ambiente</strong>.
+    </li>
+    <li>
+        Dê a ele o nome <code>Local</code>. Adicione a chave <code>feedUrl</code> com o valor
+        <code>ws://127.0.0.1:4014</code> e a chave <code>ticket</code> com o valor
+        <code>tk_1</code>. Feche o diálogo.
+    </li>
+    <li>
+        Mude a URL para <code>{{feedUrl}}/tickets</code> e, na mensagem, troque
+        <code>tk_1</code> por <code>{{ticket}}</code>. Salve a mensagem.
+    </li>
+    <li>
+        Escolha <strong>Desconectar</strong>, depois <strong>Conectar</strong>, e envie de novo. A
+        <strong>Atividade</strong> mostra a mensagem com o valor no lugar.
+    </li>
+</ol>
+
+<p>
+    O ambiente escolhido no topo vale para a janela inteira; uma conexão pode ter o próprio,
+    escolhido ao lado da URL dela. Se a conexão falhar, ou o servidor não está rodando, ou nenhum
+    ambiente está escolhido e <code>{{feedUrl}}</code> foi enviada como está escrita.
+</p>
+
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/start-realtime-pt-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/start-realtime-pt-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="O Mandor Realtime conectado ao feed de tickets: a mensagem com uma variável à esquerda e a atividade à direita."
+        />
+    </picture>
+    <figcaption>A mensagem à esquerda, o que passou pelo socket à direita.</figcaption>
+</figure>
+
+<h2 id="next">Próximo passo</h2>
+<p>
+    Ajuste a <a href="{{docs}}realtime/connections.html">conexão</a> e veja o que mais a
+    <a href="{{docs}}realtime/activity.html">atividade</a> mostra.
+</p>

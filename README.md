@@ -9,13 +9,13 @@
 Send HTTP, GraphQL, WebSocket and Socket.IO from two fast desktop apps.<br />
 No account. No cloud of ours. No telemetry. Free and open source.
 
-[**Download**](https://usemandor.com/#download) · [Website](https://usemandor.com/) · [Español](README.es.md) · [Sponsor](#sponsor-mandor)
+[**Download**](https://usemandor.com/#download) · [Docs](https://docs.usemandor.com/) · [Website](https://usemandor.com/) · [Español](README.es.md) · [Sponsor](#sponsor-mandor)
 
 </div>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="site/shots/request-dark-2560.webp" />
-  <img src="site/shots/request-light-2560.webp" width="100%" alt="Mandor Request after sending POST {{baseUrl}}/v1/orders: the JSON body of the order on the left, the 201 Created response in 16 ms on the right." />
+  <source media="(prefers-color-scheme: dark)" srcset="site/shots/request-en-dark-2560.webp" />
+  <img src="site/shots/request-en-light-2560.webp" width="100%" alt="Mandor Request after sending POST {{baseUrl}}/v1/orders: the JSON body of the order on the left, the 201 Created response in 16 ms on the right." />
 </picture>
 
 ## Open it and send
@@ -38,8 +38,8 @@ in a folder you own, and all of it works offline, today and in ten years.
 ## Two apps, each built for its job
 
 A request that answers once and a socket that keeps talking are different jobs, so each gets its
-own workbench instead of one crowded window. Install one or both: they share collections,
-environments, docs and sync.
+own workbench instead of one crowded window. Install one or both: they look and work the same, and
+each keeps its own workspaces.
 
 ### Mandor Request: for everything that answers once
 
@@ -52,17 +52,17 @@ environments, docs and sync.
   inherited by everything below.
 - **Cookies** kept and sent back the way a browser would, and a **history** of every send with its
   response, kept private and never synced.
-- **JSON Schema validation** of bodies, marked while you type; generate a schema from a response
-  in one click.
-- **Code snippets** in curl, PowerShell, fetch, axios, PHP, Python, Go, Java and C#.
+- **JSON Schema** checks bodies while you type, and an error is underlined where it is. Generate a
+  schema from a response in one click.
+- **Code** in curl, JavaScript, Node.js, Python, Go, Java, C#, PHP and PowerShell.
 - **Bring your collections.** Imports OpenAPI (3.2 included), Postman, Insomnia, Bruno, HAR and
   curl. Import the same document again later and only what changed is updated.
 
 ### Mandor Realtime: for everything that keeps talking
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="site/shots/realtime-dark-2560.webp" />
-  <img src="site/shots/realtime-light-2560.webp" width="100%" alt="Mandor Realtime connected to a Socket.IO server: the order:update message in the composer, and the Activity log with each event sent and its acknowledgement." />
+  <source media="(prefers-color-scheme: dark)" srcset="site/shots/realtime-en-dark-2560.webp" />
+  <img src="site/shots/realtime-en-light-2560.webp" width="100%" alt="Mandor Realtime connected to a Socket.IO server: the order:update message in the composer, and the Activity log with each event sent and its acknowledgement." />
 </picture>
 
 - **WebSocket, Socket.IO (v2 to v4) and GraphQL over WebSocket**, each connection saved with its
@@ -72,15 +72,28 @@ environments, docs and sync.
 - **Socket.IO done right.** JSON goes out as a value, events arrive whole, and each
   acknowledgement is linked to the message it answers, even when it arrives late.
 - **Reconnection that tells you why** a connection dropped, and session recording.
-- **Per-message schemas** that check what you send.
+- **Per-message schemas** that check what you send and what arrives.
 - **AsyncAPI in and out.** Import a document as ready-to-use connections and messages, or export
   your workspace as one.
+
+## A request is also your contract
+
+Keep the response you expect beside the request, with its schema. That one thing is sent, tested in
+CI, read as documentation and exported as OpenAPI.
+
+- **Models by name.** Write `{"$ref": "Customer"}` and the editor shows what `Customer` holds right
+  there, in a fainter tone. The file keeps only the `$ref`.
+- **Shared responses.** Write a 401 once and use it in as many requests as you like.
+- **Checked against the server.** An example is compared with what comes back, and
+  `mandor run --strict` fails when they differ.
+- **OpenAPI out, OpenAPI in.** Models, responses, examples and docs leave together, and importing
+  the document again keeps what you edited.
 
 ## Docs and requests, side by side
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="site/shots/docs-dark-2560.webp" />
-  <img src="site/shots/docs-light-2560.webp" width="100%" alt="Mandor Request split in two: the Orders API doc on the left, with its table of states and a sequence diagram, and the Create order request with its 201 response on the right." />
+  <source media="(prefers-color-scheme: dark)" srcset="site/shots/docs-en-dark-2560.webp" />
+  <img src="site/shots/docs-en-light-2560.webp" width="100%" alt="Mandor Request split in two: the Orders API doc on the left, with its table of states and a sequence diagram, and the Create order request with its 201 response on the right." />
 </picture>
 
 **Your team's knowledge lives with the calls.** Getting started, authentication, error codes,
@@ -117,7 +130,7 @@ the servers and the docs of your workspace that go in it. Your getting started a
 open the document as sections of its description, so any viewer shows them above the endpoints.
 
 **A real desktop tool.** A command palette, keyboard-first navigation, light and dark themes,
-English and Spanish.
+24 editor themes, and an interface in ten languages.
 
 ## Your data, in the open
 
@@ -141,12 +154,9 @@ workspaces/
 No database, no binary blobs, no lock-in. If Mandor disappeared tomorrow, your work would still
 open in any text editor.
 
-A whole workspace also fits in one file of the [open format](https://usemandor.com/open-format.html),
-whose JSON Schema is published, so your editor completes and checks it:
-
-```yaml
-# yaml-language-server: $schema=https://usemandor.com/schemas/workspace/1.1.1/workspace.schema.json
-```
+A whole workspace also fits in one file of the
+[open format](https://docs.usemandor.com/reference/workspace-file.html), whose JSON Schema is
+published, so any tool can read it.
 
 ## The same work, in your terminal and CI
 
@@ -157,80 +167,46 @@ code your pipeline understands. It needs Node 22.19 or later.
 npm install -g @usemandor/cli
 mandor ls                                          # every workspace on this machine
 mandor run "Payments/Orders" --env Staging         # a collection, a folder or one request
+mandor send https://api.example.com/health         # one request, nothing saved
 mandor import openapi.yaml --workspace Payments    # OpenAPI, Postman, Insomnia, Bruno, HAR, AsyncAPI
 mandor export Payments --format openapi --out openapi.yaml
-mandor validate payments.mandor.yaml               # check a file against the open format
 ```
 
-In a terminal the report is drawn live and in color; `--json` prints one JSON document for a
-program instead. Secrets come only from `--var` or from variables named `MANDOR_VAR_<NAME>`, and no
-report prints them. In GitHub Actions:
-
-```yaml
-- uses: actions/checkout@v7
-  with:
-      repository: acme/api-collections # where your Mandor work syncs
-      path: collections
-      token: ${{ secrets.COLLECTIONS_TOKEN }}
-- uses: actions/setup-node@v7
-  with:
-      node-version: 22
-- run: npx @usemandor/cli run "Payments/Orders" --repo collections --env Staging --out reports
-  env:
-      MANDOR_VAR_API_TOKEN: ${{ secrets.API_TOKEN }}
-- uses: actions/upload-artifact@v7
-  if: always()
-  with:
-      name: mandor-reports
-      path: reports # mandor-results.json and mandor-junit.xml
-```
-
-Keep your published OpenAPI honest: `mandor export --check` writes nothing and fails when the file
-in your repository no longer matches the collection it comes from.
-
-Give a client one page with what they need: the requests, the server and the docs you choose, drawn
-by any OpenAPI viewer. With Redocly it is one HTML file you can send or host anywhere, and
-`--inlineBundle` keeps its scripts inside it:
-
-```sh
-mandor export "Payments/Public" --format openapi --env Production \
-  --doc "Getting started" --doc Errors --out payments.yaml
-npx @redocly/cli build-docs payments.yaml --inlineBundle --output payments.html
-```
+It needs no app, account or server in [CI](https://docs.usemandor.com/cli/ci.html): only the folder
+your work syncs. `--out` writes JSON and JUnit reports, secrets come from `MANDOR_VAR_<NAME>` and no
+report prints them. `mandor export --check` fails when the OpenAPI in your repository no longer
+matches the workspace.
 
 ## Let your AI agent use it
 
-`mandor mcp` serves your workspaces to an AI agent over MCP. The agent reads them, creates and
-updates collections, requests, messages and connections, and imports API documents. Every edit
-checks that nothing changed since the agent read it, and lands in the history Mandor syncs.
+`mandor mcp` serves your workspaces to an AI agent. Ask it for an API and watch the requests appear
+in the app: it designs them, gives each status an example with its schema, writes the docs, runs the
+tests and exports the contract. It never overwrites what you edited since it read, and you can undo
+anything it did.
 
-```sh
-claude mcp add mandor -- npx -y @usemandor/cli mcp
-```
-
-Nothing reaches the network unless you allow it:
-
-| Flag                  | Lets the agent                                                    |
-| --------------------- | ----------------------------------------------------------------- |
-| `--allow-execute`     | send requests and run collections, to the URL written in each one |
-| `--allow-secrets-env` | send secrets, read from `MANDOR_VAR_<NAME>` of the server         |
-| `--allow-scripts`     | run the scripts and tests of what it sends                        |
-
-Or say it all in one value: `--permission write`, `send`, `test` or `test-secrets`. The value of
-a secret never reaches the agent.
-
-In Claude Code, the `mandor` plugin installs the server and the skill that teaches the agent to
-work with Mandor, and asks what the agent may do:
+In Claude Code, the plugin brings the server and the skill that teaches the agent to work with
+Mandor, and asks what the agent may do:
 
 ```
 /plugin install mandor --marketplace usemandor/mandor
 ```
 
-Any other agent: install the skill from [skills.sh](https://skills.sh), with `-g` for every project:
+In any other client, start the server with the permission you choose, and add the skill:
 
 ```sh
+npx -y @usemandor/cli mcp --permission test
 npx skills add usemandor/mandor
 ```
+
+| `--permission`    | The agent may                                                  |
+| ----------------- | -------------------------------------------------------------- |
+| `write` (default) | read and write your files, and send nothing                    |
+| `send`            | also send requests and run collections                         |
+| `test`            | also run their scripts and tests                               |
+| `test-secrets`    | also send secrets, read from `MANDOR_VAR_<NAME>` of the server |
+
+It never reads the value of a secret. [How to build an API with an
+agent](https://docs.usemandor.com/mcp/build-api.html).
 
 ## Principles
 

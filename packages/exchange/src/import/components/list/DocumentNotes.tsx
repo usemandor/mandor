@@ -4,6 +4,7 @@ import { IconButton, Popover, PopoverPanel, PopoverTrigger } from '@mandor/ui';
 import { useStore } from 'zustand';
 
 import { importRowsStore } from '../../import-rows-store.js';
+import { keptNames } from '../../lib/kept-names.js';
 import { lossValues } from '../../lib/loss-values.js';
 
 const NONE: readonly Degradation[] = [];
@@ -42,6 +43,7 @@ export function DocumentNotes({ id }: DocumentNotesProps) {
                         <li key={JSON.stringify(note)}>
                             {messages(`loss.${note.code}`, lossValues(note.values))}
                             <LossNames values={note.values} />
+                            <KeptNames kept={note.kept} />
                         </li>
                     ))}
                 </ul>
@@ -83,4 +85,23 @@ function LossMore({ more }: LossMoreProps) {
     }
 
     return <span className="block">{messages('lossMore', { count: Number(more) })}</span>;
+}
+
+type KeptNamesProps = {
+    kept: Degradation['kept'];
+};
+
+/** What stays as the person has it, part by part and in their words. */
+function KeptNames({ kept }: KeptNamesProps) {
+    const messages = useMessages('import');
+
+    if (kept === undefined) {
+        return null;
+    }
+
+    return (
+        <p className="text-text-secondary wrap-break-word">
+            {keptNames(kept, ({ part, detail = '' }) => messages(`part.${part}`, { detail }))}
+        </p>
+    );
 }

@@ -11,7 +11,7 @@ function inSection(id: string | null) {
     };
 }
 
-function folded(): readonly string[] {
+function folded(): readonly string[] | undefined {
     return shellStore.getState().panels.collapsedSections;
 }
 

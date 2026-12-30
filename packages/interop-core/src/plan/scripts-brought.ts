@@ -19,7 +19,10 @@ function sourcesIn(scripts: unknown): string[] {
 }
 
 /** The scripts an entry brings from another app: none when it is not marked or is Mandor's own. */
-export function broughtScriptsOf({ selected, resource }: Entry): string[] {
+export function broughtScriptsOf({ selected, resource: written, brought }: Entry): string[] {
+    // What a person added to a request is theirs, not something the document brings.
+    const resource = brought ?? written;
+
     if (!selected || resource === null || resource.origin.kind === 'mandor') {
         return [];
     }

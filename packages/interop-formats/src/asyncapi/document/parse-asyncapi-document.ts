@@ -1,7 +1,8 @@
-import { type AsyncAPIDocumentInterface, DiagnosticSeverity, Parser } from '@asyncapi/parser';
+import { type AsyncAPIDocumentInterface, DiagnosticSeverity, type Parser } from '@asyncapi/parser';
 
 import { AsyncapiParseError } from './asyncapi-parse-error.js';
-import { referencesSetAside } from './set-aside-references.js';
+import { documentAsWritten, referencesSetAside } from './set-aside-references.js';
+import { SpecCompiledOnceParser } from './spec-compiled-once-parser.js';
 
 type ParserOptions = NonNullable<ConstructorParameters<typeof Parser>[0]>;
 
@@ -34,11 +35,11 @@ const KEEP_EXTERNAL_REFS: ParserOptions = {
     },
 };
 
-const parser = new Parser(KEEP_EXTERNAL_REFS);
+const parser = new SpecCompiledOnceParser(KEEP_EXTERNAL_REFS);
 
 // A schema with a reference set aside says less than the document does: an example cannot be
 // held against it, and two alternatives of a union may read alike.
-const partParser = new Parser({
+const partParser = new SpecCompiledOnceParser({
     ...KEEP_EXTERNAL_REFS,
     ruleset: {
         extends: [],
@@ -68,9 +69,9 @@ type ParsedAsyncapi = {
 /**
  * The one place that reads the parser. The model comes out resolved — local `$ref` followed, 2.x and
  * 3.x wearing one shape — and the raw parsed object comes with it, because extras and bindings
- * read better as they were written than through the model's accessor maze. A model that holds
- * itself, or is too large to write out wherever it is named, stays the reference it was, and
- * `declared` is the document it leads into.
+ * read better as they were written than through the model's accessor maze. A schema of
+ * `components` a schema calls, and one that holds itself or is too large to write out wherever it
+ * is named, stays the reference it was, and `declared` is the document it leads into.
  */
 export async function parseAsyncapiDocument(text: string): Promise<ParsedAsyncapi> {
     const aside = referencesSetAside(text);
@@ -89,7 +90,9 @@ export async function parseAsyncapiDocument(text: string): Promise<ParsedAsyncap
 
     aside?.restore(document.json());
 
-    return { document, raw: document.json(), declared: aside?.declared ?? {} };
+    const declared = aside?.declared ?? documentAsWritten(text) ?? {};
+
+    return { document, raw: document.json(), declared };
 }
 
 function diagnosticMessage(diagnostic: { message: unknown }): string {

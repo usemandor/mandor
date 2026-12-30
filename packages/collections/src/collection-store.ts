@@ -1,12 +1,11 @@
 import type { ErrorCode } from '@mandor/ipc';
 import type { CollectionNode } from '@mandor/schema';
-import { scopeToOrigin } from '@mandor/shell';
+import { scopeToOrigin, withFolders, withoutBranch } from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import { initialCollectionSlice, type CollectionSlice } from './collection.slice.js';
+import { changeCollectionFolders } from './lib/collection-folders.js';
 import { drawnTree, type PendingChange } from './lib/drawn-tree.js';
-import { exampleItemPaths, groupPaths } from './lib/group-nodes.js';
-import { childrenAt } from './lib/node-at.js';
 import { holdsRow } from './lib/holds-row.js';
 
 type CollectionActions = {
@@ -41,32 +40,19 @@ function listedWith(list: readonly string[], path: string, listed: boolean): str
     return list.includes(path) ? [...list] : [...list, path];
 }
 
-/** The list with every one of the paths in it, each once, in the order they first came. */
-function unionOf(list: readonly string[], paths: readonly string[]): string[] {
-    return [...new Set([...list, ...paths])];
-}
-
 /**
- * The folds of a workspace once `folded` is what is closed above and everything under `nodes` is
- * closed too: every group at every depth and the examples of every item. Closing a line closes
- * what it holds, so opening it again shows its first level and nothing deeper.
+ * The open examples of a workspace once those of every item inside `folder` are closed; with no
+ * folder named, all of them. Closing a line closes what it holds.
  */
-function closedUnder(
+function examplesClosed(
     state: CollectionSlice,
     workspaceId: string,
-    nodes: readonly CollectionNode[],
-    folded: readonly string[],
-): Pick<CollectionSlice, 'examplesOpen' | 'folded'> {
-    const closing = new Set(exampleItemPaths(nodes));
+    folder?: string,
+): Pick<CollectionSlice, 'examplesOpen'> {
     const open = state.examplesOpen[workspaceId] ?? [];
+    const kept = folder === undefined ? [] : open.filter((path) => !path.startsWith(`${folder}/`));
 
-    return {
-        examplesOpen: {
-            ...state.examplesOpen,
-            [workspaceId]: open.filter((path) => !closing.has(path)),
-        },
-        folded: { ...state.folded, [workspaceId]: unionOf(folded, groupPaths(nodes)) },
-    };
+    return { examplesOpen: { ...state.examplesOpen, [workspaceId]: kept } };
 }
 
 /**
@@ -88,36 +74,30 @@ function redrawn(
 function actionsFor(set: CollectionStoreApi['setState']): CollectionActions {
     const actions: CollectionActions = {
         /**
-         * Opens or closes one folder of one workspace; closing it closes everything it holds.
-         * Switching workspace and coming back finds the tree as it was left, which is why this
-         * is not state of a component.
+         * Opens or closes one folder of one workspace; closing it closes everything it holds, so
+         * opening it again shows its first level and nothing deeper.
          */
         fold: (workspaceId, path, isFolded) => {
-            set((state) =>
-                closedUnder(
-                    state,
-                    workspaceId,
-                    isFolded ? childrenAt(state.nodes, path) : [],
-                    listedWith(state.folded[workspaceId] ?? [], path, isFolded),
-                ),
-            );
+            if (!isFolded) {
+                changeCollectionFolders(workspaceId, (open) => withFolders(open, [path]));
+
+                return;
+            }
+
+            changeCollectionFolders(workspaceId, (open) => withoutBranch(open, path));
+            set((state) => examplesClosed(state, workspaceId, path));
         },
         /** Closes every line of the tree at once, the deep ones as well. */
         foldAll: (workspaceId) => {
-            set((state) =>
-                closedUnder(state, workspaceId, state.nodes, state.folded[workspaceId] ?? []),
-            );
+            changeCollectionFolders(workspaceId, (open) => (open.length === 0 ? open : []));
+            set((state) => examplesClosed(state, workspaceId));
         },
         /** Closes everything inside one group and leaves the group itself open on its first level. */
         foldInside: (workspaceId, path) => {
-            set((state) =>
-                closedUnder(
-                    state,
-                    workspaceId,
-                    childrenAt(state.nodes, path),
-                    listedWith(state.folded[workspaceId] ?? [], path, false),
-                ),
+            changeCollectionFolders(workspaceId, (open) =>
+                withFolders(withoutBranch(open, path), [path]),
             );
+            set((state) => examplesClosed(state, workspaceId, path));
         },
         /** Shows or hides the examples of one item, as `fold` does for the children of a folder. */
         openExamples: (workspaceId, path, isOpen) => {

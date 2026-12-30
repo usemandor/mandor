@@ -35,6 +35,7 @@ describe('counting what a workspace holds', () => {
             connections: 0,
             docs: 0,
             environments: 0,
+            models: 0,
         });
     });
 
@@ -49,6 +50,7 @@ describe('counting what a workspace holds', () => {
             connections: 0,
             docs: 0,
             environments: 0,
+            models: 0,
         });
     });
 
@@ -62,12 +64,16 @@ describe('counting what a workspace holds', () => {
         await put('environments', 'e1.yaml');
         await put('environments', 'e2.yaml');
         await put('environments', 'e3.yaml');
+        await put('models', 'Order.model.yaml');
+        await put('models', 'shared', 'Money.model.yaml');
+        await put('models', 'notes.md');
 
         await expect(countWorkspaceContents(root, 'w1')).resolves.toEqual({
             collections: 2,
             connections: 1,
             docs: 2,
             environments: 3,
+            models: 2,
         });
     });
 
@@ -85,6 +91,7 @@ describe('counting what a workspace holds', () => {
             connections: 0,
             docs: 0,
             environments: 0,
+            models: 0,
         });
     });
 

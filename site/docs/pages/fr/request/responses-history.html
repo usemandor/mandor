@@ -1,0 +1,99 @@
+<!--
+title: Réponses et historique · Documentation Mandor
+description: Lire le statut, les durées, les headers et le body d’une réponse, et revenir à un envoi passé pour le rouvrir ou le comparer à un autre.
+-->
+<h1>Réponses et historique</h1>
+<p class="lead">
+    La moitié droite montre ce que le serveur a répondu. Chaque envoi est aussi conservé sur votre
+    machine, exactement comme il est parti.
+</p>
+
+<h2 id="read">Lire une réponse</h2>
+<p>
+    En haut : statut, durée et taille. Placez le pointeur sur la durée pour voir DNS, connexion,
+    TLS, premier octet et téléchargement ; sur la taille, ce que pèsent les headers et le body ; sur
+    le globe, la version HTTP, les adresses et le certificat.
+</p>
+<ul>
+    <li>
+        <strong>Body</strong> : formaté (JSON, XML, HTML, JavaScript, Markdown), brut, hex ou
+        Base64. Les pages et les images ont un aperçu.
+    </li>
+    <li><strong>Headers</strong> et <strong>Cookies</strong> : ce qui est arrivé.</li>
+    <li>
+        <strong>Tests</strong> : ce que vos <a href="{{docs}}apps/scripts.html">scripts</a> ont
+        vérifié.
+    </li>
+</ul>
+<p>
+    Avant l’envoi, le panneau est vide ; si la requête a des exemples, vous pouvez les y lire. Pour
+    garder ce qui est arrivé, enregistrez-le
+    <a href="{{docs}}request/schema-examples.html#examples">comme exemple</a> ou dans un fichier
+    depuis <strong>Autres actions</strong>.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-response-fr-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-response-fr-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Une réponse avec son statut, sa durée et sa taille, et le body JSON mis en forme."
+        />
+    </picture>
+    <figcaption>Statut, durée et taille, avec le body en dessous.</figcaption>
+</figure>
+
+<h2 id="history">Historique</h2>
+<p>
+    <strong>Voir dans l’historique</strong>, ou <strong>Ouvrir l’historique</strong> dans la palette
+    de commandes (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>), ouvre un onglet par workspace. Les
+    envois sont groupés par jour : méthode, path, statut et heure.
+</p>
+<ul>
+    <li>
+        <strong>Filtrer</strong> porte sur la méthode, l’URL, le statut et le nom de la requête. Le
+        menu à côté montre tout, seulement les erreurs, ou les envois d’une requête.
+    </li>
+    <li>Choisir un envoi montre sa requête et sa réponse : headers, body et cookies.</li>
+    <li>
+        <strong>Ouvrir comme requête</strong> le ramène sous forme de nouvelle requête, avec les
+        secrets redevenus des variables.
+    </li>
+    <li>
+        Choisissez-en deux puis <strong>Comparer</strong> pour voir statut, headers et body côte à
+        côte.
+    </li>
+</ul>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-compare-fr-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-compare-fr-light.webp"
+            width="1280"
+            height="900"
+            loading="lazy"
+            alt="L’onglet Comparaison de deux envois de la même requête, avec le résumé, les headers et les deux body côte à côte."
+        />
+    </picture>
+    <figcaption>Deux envois de la même requête, côte à côte.</figcaption>
+</figure>
+
+<h2 id="kept">Ce qui est conservé, et où</h2>
+<p>
+    L’historique vit sur votre machine et ne se synchronise jamais. La valeur d’une variable secrète
+    est stockée sous son nom, comme <code>{{token}}</code> ; un token saisi à la main est stocké tel
+    quel. Par défaut, 500 envois sont conservés pendant 30 jours, avec jusqu’à 1 GB de body ;
+    changez cela dans les <a href="{{docs}}apps/settings.html#limits">réglages</a>. Baisser une
+    limite, supprimer des envois ou effacer l’historique ne peut pas être annulé.
+</p>
+
+<h2 id="next">Étape suivante</h2>
+<p><a href="{{docs}}request/graphql.html">GraphQL</a>, avec le schema sous la main.</p>

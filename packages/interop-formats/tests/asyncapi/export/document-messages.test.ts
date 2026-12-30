@@ -123,6 +123,13 @@ describe('the body of a message', () => {
         expect(written['channels']).toEqual({ uno: { a: { 'x-mandor-payload': templated } } });
     });
 
+    it('leaves out a key of the file that AsyncAPI has no place for', () => {
+        const extras = { title: 'Order', laterField: ['a'] };
+        const written = writtenOf([operation('a', 'uno', { extras })]);
+
+        expect(written['channels']).toEqual({ uno: { a: { title: 'Order' } } });
+    });
+
     it('is an empty schema when the text of the schema is no JSON', () => {
         const { channels } = messagesOfDocument({
             operations: [operation('a', 'uno', { payloadSchema: 'roto' })],

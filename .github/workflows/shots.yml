@@ -1,0 +1,106 @@
+name: shots
+
+# Draws the pictures of the site again from the apps of `main` and, when one changed, puts them on
+# a branch with a pull request that shows before, after and the pages that use each picture. It
+# never merges.
+#
+# - `release.yml` starts it once it has published an app, so the pictures follow what was shipped.
+#   It is a dispatch and not a `release` event: the release is published with the token of its run,
+#   which starts no run by that event.
+# - Its button draws every scene, or the ones named.
+#
+# There is one branch and so one pull request: a run finds it open, adds to it and rewrites its
+# text. While the repository does not let a workflow open pull requests, the run leaves the link to
+# open it in its summary; opened by a person, it also starts the checks, which a pull request opened
+# with the token of a run does not.
+on:
+    workflow_dispatch:
+        inputs:
+            scenes:
+                description: Names of the scenes to draw, separated by spaces; empty draws them all.
+                type: string
+                default: ''
+
+permissions:
+    contents: read
+
+# Two runs would write the same branch: the second waits for the first.
+concurrency:
+    group: shots
+    cancel-in-progress: false
+
+jobs:
+    shots:
+        name: shots
+        runs-on: ubuntu-latest
+        timeout-minutes: 40
+        permissions:
+            contents: write
+            pull-requests: write
+        env:
+            BRANCH: chore/site-shots
+            TITLE: 'chore(site): capturas rehechas'
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  ref: main
+                  persist-credentials: false
+                  fetch-depth: 0
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 26
+            # What waits in the open branch is what the new pictures are compared against, with
+            # `main` brought into it; a plain push then adds to it.
+            - name: take up the branch
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  git config user.name 'github-actions[bot]'
+                  git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+                  if git -c credential.helper='!gh auth git-credential' fetch origin "$BRANCH"; then
+                      git switch -c "$BRANCH" FETCH_HEAD
+                      git merge --no-edit -X theirs origin/main
+                  else
+                      git switch -c "$BRANCH"
+                  fi
+            # A scene that fails does not keep the pictures of the others from their review; the
+            # run fails at its end.
+            - name: draw
+              id: draw
+              env:
+                  SCENES: ${{ inputs.scenes }}
+              run: |
+                  set -f
+                  node tools/site/shots/docker.mjs $SCENES || echo 'failed=true' >> "$GITHUB_OUTPUT"
+            - name: propose what changed
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  git add site/shots site/docs/shots
+                  if git diff --cached --quiet; then
+                      echo 'No picture changed.' >> "$GITHUB_STEP_SUMMARY"
+                      exit 0
+                  fi
+                  git commit -m "$TITLE"
+                  git -c credential.helper='!gh auth git-credential' push origin "HEAD:$BRANCH"
+                  body="$RUNNER_TEMP/body.md"
+                  node tools/site/shots/write-pr-body.mjs origin/main "$GITHUB_REPOSITORY" > "$body"
+                  open=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
+                  if [ -n "$open" ]; then
+                      gh pr edit "$open" --body-file "$body"
+                  elif ! gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file "$body"; then
+                      link="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1"
+                      echo "[Open the pull request]($link)" >> "$GITHUB_STEP_SUMMARY"
+                  fi
+                  cat "$body" >> "$GITHUB_STEP_SUMMARY"
+            - name: keep what a failed scene saw
+              if: steps.draw.outputs.failed == 'true'
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: failed-scenes
+                  path: .local-ci/shots/failed
+                  if-no-files-found: ignore
+                  retention-days: 7
+            - name: fail with the scenes
+              if: steps.draw.outputs.failed == 'true'
+              run: exit 1

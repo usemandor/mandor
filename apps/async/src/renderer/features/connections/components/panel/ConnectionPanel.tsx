@@ -1,12 +1,13 @@
 import { envStore } from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
 import { type Connection, namespaceOf, type ResourceUri } from '@mandor/schema';
-import { useFailureToast, usePaneDirection, useResourceSection, useSplit } from '@mandor/shell';
+import { useFailureToast, usePaneDirection, useRecalledSection, useSplit } from '@mandor/shell';
 import { Card, SplitHalf, SplitPane, useToast } from '@mandor/ui';
 import type { ComponentProps, PropsWithChildren } from 'react';
 import { useStore } from 'zustand';
 
 import { FaultActionsContext } from '../../../../activity/fault-actions.js';
+import { useComposedSchemaArrival } from '../../hooks/useComposedSchemaArrival.js';
 import { useComposerEvent } from '../../hooks/useComposerEvent.js';
 import { useComposerSaveShortcut } from '../../hooks/useComposerSaveShortcut.js';
 import { useConnectionEditing } from '../../hooks/useConnectionEditing.js';
@@ -45,7 +46,16 @@ export function ConnectionPanel({ connectionId, resource }: ConnectionPanelProps
     );
     // What is composed goes to its half as the hook hands it out.
     const { composerEvent, ...composed } = useComposerEvent(connectionId);
-    const [section, setSection] = useResourceSection(resource, DEFAULT_CONNECTION_SECTION);
+    const {
+        section,
+        go: setSection,
+        pick,
+    } = useRecalledSection(
+        { resource, kind: 'connection' },
+        (wanted) => wanted ?? DEFAULT_CONNECTION_SECTION,
+    );
+
+    useComposedSchemaArrival(composerEvent?.eventResource, setSection);
     const [split, setSplit] = useSplit('connection', MESSAGE_SHARE);
     const live = isLive(wsState);
     const {
@@ -72,7 +82,7 @@ export function ConnectionPanel({ connectionId, resource }: ConnectionPanelProps
     }
 
     // A plain function, so it can wait for the guard: the actions act on a connection that is.
-    const { onConnectWithoutScripts, onReconnect, onSend, onToggle } = connectionActions({
+    const { faultActions, onReconnect, onSend, onToggle } = connectionActions({
         composerEvent,
         connection,
         connectionId,
@@ -111,7 +121,7 @@ export function ConnectionPanel({ connectionId, resource }: ConnectionPanelProps
                     namespace={namespaceOf(connection)}
                 />
             </Card>
-            <FaultActionsContext value={{ connectWithoutScripts: onConnectWithoutScripts }}>
+            <FaultActionsContext value={faultActions}>
                 <ComposerArea
                     {...composed}
                     connection={connection}
@@ -120,7 +130,7 @@ export function ConnectionPanel({ connectionId, resource }: ConnectionPanelProps
                     environment={environment}
                     event={composerEvent}
                     onDescriptionChange={onDescriptionChange}
-                    onSectionChange={setSection}
+                    onSectionChange={pick}
                     onSend={onSend}
                     onSplitChange={setSplit}
                     onVariablesChange={onVariablesChange}

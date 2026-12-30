@@ -1,10 +1,11 @@
 import type { ItemOrigin } from '@mandor/schema';
 
+import { wholeClaimOf } from '../resource/claim-parts.js';
 import { collectionFingerprint } from '../resource/collection-fingerprint.js';
 import type { ExistingResource } from '../resource/existing-resource.js';
 import type { ImportResource } from '../resource/import-resource.js';
 import type { ResourcePlace } from '../resource/resource-place.js';
-import { fingerprintOf } from './fingerprint-of.js';
+import { claimOfHeld } from './follow-by-parts.js';
 
 type Comparison = (current: ExistingResource, resource: ImportResource) => boolean;
 
@@ -14,7 +15,7 @@ function sameClaim(claim: ItemOrigin | undefined, origin: ItemOrigin): boolean {
         claim?.kind === origin.kind &&
         claim.sourceId === origin.sourceId &&
         claim.key === origin.key &&
-        claim.fingerprint === origin.fingerprint
+        wholeClaimOf(claim.fingerprint ?? '') === wholeClaimOf(origin.fingerprint ?? '')
     );
 }
 
@@ -29,7 +30,7 @@ function claimedAsWritten(current: ExistingResource, resource: ImportResource): 
 
     return (
         fingerprint !== undefined &&
-        current.fingerprint === fingerprint &&
+        wholeClaimOf(current.fingerprint ?? '') === wholeClaimOf(fingerprint) &&
         sameClaim(current.origin, resource.origin)
     );
 }
@@ -40,11 +41,11 @@ function claimedAsWritten(current: ExistingResource, resource: ImportResource): 
  * nothing changed.
  */
 function itemAsWritten(current: ExistingResource, resource: ImportResource): boolean {
-    const hashed = fingerprintOf({ name: resource.name, ...resource.fields });
+    const hashed = claimOfHeld('item', resource.name, resource.fields);
 
     return (
         current.itemKind === resource.itemKind &&
-        resource.origin.fingerprint === hashed &&
+        wholeClaimOf(resource.origin.fingerprint ?? '') === wholeClaimOf(hashed) &&
         claimedAsWritten(current, resource)
     );
 }
@@ -68,8 +69,8 @@ function notComparable(): boolean {
 
 /**
  * How each place tells that the workspace already holds what an import would write. A note
- * carries no claim, and globals are merged into what is there: neither can be read back whole, so
- * neither is ever told unchanged.
+ * carries no claim, and globals are merged into what is there: neither can be read back whole,
+ * so neither is ever told unchanged.
  */
 const COMPARISONS: Record<ResourcePlace, Comparison> = {
     collection: claimedAsWritten,
@@ -80,6 +81,8 @@ const COMPARISONS: Record<ResourcePlace, Comparison> = {
     globals: notComparable,
     'graphql-schema': claimedAsWritten,
     item: itemAsWritten,
+    model: claimedAsWritten,
+    response: claimedAsWritten,
     workspace: claimedAsWritten,
 };
 

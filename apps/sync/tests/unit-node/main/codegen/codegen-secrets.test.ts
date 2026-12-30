@@ -95,6 +95,24 @@ describe('what a snippet never says', () => {
         expect(code).toContain('[redacted]');
     });
 
+    /** Typed a moment ago: until this machine keeps it, the code can only say its name. */
+    it('says the name of a secret not kept yet, and the mark once it is', async () => {
+        const request = {
+            url: 'http://api.test/',
+            headers: [line('Authorization', 'Bearer {{token}}')],
+        };
+
+        harness.keep(null);
+        const before = await codeOf(harness.ipc(), request, 'curl');
+
+        harness.keep('demo-token');
+        const after = await codeOf(harness.ipc(), request, 'curl');
+
+        expect(before.code).toContain('Bearer {{token}}');
+        expect(after.code).toContain('Bearer [redacted]');
+        expect(after.code).not.toContain('demo-token');
+    });
+
     it.each(SNIPPET_TARGETS)('keeps a secret in a path parameter out of %s', async (target) => {
         const { code } = await codeOf(
             harness.ipc(),

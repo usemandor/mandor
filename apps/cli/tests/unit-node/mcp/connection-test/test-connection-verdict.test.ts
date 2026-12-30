@@ -184,6 +184,8 @@ describe('the verdict of a test of a connection', () => {
             id: 'chat/io',
             send: [join],
             waitFor: { messages: 1 },
+            // Nothing ever arrives, so the test lasts its whole time: past the ack's, not more.
+            timeoutMs: 3_000,
         });
 
         expect(report).toMatchObject({ passed: false, failure: 'ack' });

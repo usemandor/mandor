@@ -1,0 +1,103 @@
+<!--
+title: Nachrichten, Acks und Schemas · Mandor Doku
+description: Gesendete Nachrichten speichern, auf Socket.IO-Bestätigungen warten und gesendete wie empfangene Payloads gegen ein JSON Schema prüfen.
+-->
+<h1>Nachrichten und Acks</h1>
+<p class="lead">
+    Eine Nachricht ist ein gespeicherter Eintrag einer Sammlung ohne Ziel: Die Verbindung, die Sie
+    offen haben, entscheidet, wohin sie geht. Schreiben Sie sie einmal und senden Sie sie über jede
+    Verbindung.
+</p>
+
+<h2 id="create">Anlegen und senden</h2>
+<ol>
+    <li>
+        <strong>Hinzufügen</strong> (<strong>+</strong>) an einer Sammlung oder einem Ordner, dann
+        <strong>WebSocket-Nachricht</strong>, <strong>Socket.IO-Nachricht</strong> oder
+        <strong>GraphQL-Operation</strong>.
+    </li>
+    <li>
+        Für Socket.IO schreiben Sie das <strong>Event</strong>; lassen Sie es leer, ist der Name der
+        Nachricht das Event.
+    </li>
+    <li>
+        Öffnen Sie sie aus einem verbundenen Tab und drücken Sie
+        <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd>
+        unter macOS).
+    </li>
+</ol>
+<p>
+    Ohne Verbindung, die sie senden kann, öffnet sich die Nachricht als Blatt, in dem Sie sie
+    bearbeiten können, und <strong>Hier öffnen</strong> oder
+    <strong>Neue WebSocket-Verbindung</strong> senden sie. Variablen werden mit der Umgebung der
+    Verbindung gefüllt. Ein JSON-Payload geht über Socket.IO als der Wert hinaus, den er beschreibt
+    (Objekt, Liste, Zahl oder <code>null</code>).
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-message-de-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-message-de-light.webp"
+            width="836"
+            height="590"
+            loading="lazy"
+            alt="Eine Socket.IO-Nachricht mit ihrem Event, dem zu sendenden JSON und der erhaltenen Antwort."
+        />
+    </picture>
+    <figcaption>Eine Nachricht und die Antwort darauf.</figcaption>
+</figure>
+
+<h2 id="acks">Bestätigungen</h2>
+<p>
+    Schalten Sie <strong>Auf Ack warten</strong> ein, und Socket.IO wartet auf die Antwort des
+    Servers: Sie erscheint mit Ihrem Event verknüpft, samt der benötigten Zeit. Nach dem Ack-Timeout
+    (standardmäßig 10 s) steht dort <strong>Keine Antwort</strong>; eine verspätete Antwort wird
+    angezeigt und markiert.
+</p>
+
+<h2 id="schema">Nachrichten mit einem Schema prüfen</h2>
+<p>
+    Der Tab <strong>Schema</strong> einer Nachricht enthält ein JSON Schema.
+    <strong>Aus Body generieren</strong> beginnt eines aus dem, was Sie haben, und
+    <strong>Aus Schema generieren</strong> schreibt einen Payload, der es erfüllt. Es kann mit
+    <code>$ref</code> <a href="{{docs}}apps/components.html">Modelle</a> aufrufen.
+</p>
+<pre><code class="language-json">{
+    "type": "object",
+    "required": ["event", "ticket"],
+    "properties": {
+        "event": { "const": "ticket.changed" },
+        "ticket": { "$ref": "Ticket" }
+    }
+}</code></pre>
+<p>
+    Was Sie senden, wird geprüft und mit einer Warnung versehen, nie blockiert. Was ankommt, wird in
+    Socket.IO über den <strong>Event-Namen</strong> zugeordnet und in WebSocket über das Feld
+    <code>event</code> des Payloads gegen den <strong>Channel</strong> Ihrer Nachrichten. Nur JSON
+    wird geprüft. Filtern Sie die Aktivität mit <strong>Nur Schema-Verstöße</strong>, um nur die
+    Fehler zu sehen.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-schema-de-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-schema-de-light.webp"
+            width="418"
+            height="296"
+            loading="lazy"
+            alt="Der Tab Schema einer Nachricht mit den Feldern, die es verlangt."
+        />
+    </picture>
+    <figcaption>Das Schema einer eingehenden Nachricht.</figcaption>
+</figure>
+
+<h2 id="next">Nächster Schritt</h2>
+<p>
+    <a href="{{docs}}realtime/activity.html">Die Aktivität durchsuchen, filtern und aufzeichnen</a>.
+</p>

@@ -67,7 +67,9 @@ describe('what the docs leave in the history', () => {
 
         expect(name).toMatch(MINTED);
         await expect(lastSubject(root)).resolves.toBe('create doc Notas');
-        await expect(lastFiles(root)).resolves.toEqual([`${DOCS}/${name}`]);
+        expect((await lastFiles(root)).toSorted()).toEqual(
+            [`${DOCS}/docs.yaml`, `${DOCS}/${name}`].toSorted(),
+        );
         await expect(dirtyFiles(root)).resolves.toEqual([]);
     });
 
@@ -87,7 +89,10 @@ describe('what the docs leave in the history', () => {
         await call(CHANNELS.docDelete, { ...WORKSPACE, name });
 
         await expect(lastSubject(root)).resolves.toBe('delete doc Notas');
-        await expect(lastFiles(root)).resolves.toEqual([`${DOCS}/${name}`]);
+        // git lists them by name, and the one of the doc is drawn at random.
+        expect((await lastFiles(root)).toSorted()).toEqual(
+            [`${DOCS}/docs.yaml`, `${DOCS}/${name}`].toSorted(),
+        );
     });
 
     it('waits for the calm before committing what was typed', async () => {

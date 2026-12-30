@@ -1,0 +1,98 @@
+<!--
+title: Ответы и история · Документация Mandor
+description: Читайте статус, тайминг, headers и body ответа и возвращайтесь к любой прошлой отправке, чтобы открыть ее снова или сравнить с другой.
+-->
+<h1>Ответы и история</h1>
+<p class="lead">
+    Правая половина показывает, что ответил сервер. Каждая отправка также хранится на вашем
+    компьютере ровно в том виде, в каком ушла.
+</p>
+
+<h2 id="read">Чтение ответа</h2>
+<p>
+    Сверху: статус, время и размер. Наведите указатель на время, чтобы увидеть DNS, подключение,
+    TLS, первый байт и загрузку; на размер — сколько весят headers и body; на глобус — версию HTTP,
+    адреса и сертификат.
+</p>
+<ul>
+    <li>
+        <strong>Body</strong>: с форматированием (JSON, XML, HTML, JavaScript, Markdown), Raw, hex
+        или Base64. Для страниц и изображений есть предпросмотр.
+    </li>
+    <li><strong>Headers</strong> и <strong>Cookie</strong>: что пришло.</li>
+    <li>
+        <strong>Тесты</strong>: что проверили ваши <a href="{{docs}}apps/scripts.html">скрипты</a>.
+    </li>
+</ul>
+<p>
+    До отправки панель пуста; если у запроса есть примеры, их можно прочитать там. Чтобы сохранить
+    пришедшее, сохраните его
+    <a href="{{docs}}request/schema-examples.html#examples">как пример</a> или в файл через
+    <strong>Другие действия</strong>.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-response-ru-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-response-ru-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Ответ со статусом, временем и размером и отформатированным JSON body."
+        />
+    </picture>
+    <figcaption>Статус, время и размер, ниже body.</figcaption>
+</figure>
+
+<h2 id="history">История</h2>
+<p>
+    <strong>Показать в истории</strong> или <strong>Открыть историю</strong> в палитре команд
+    (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>) открывает по одной вкладке на воркспейс.
+    Отправки сгруппированы по дням: метод, path, статус и время.
+</p>
+<ul>
+    <li>
+        <strong>Фильтр</strong> ищет по методу, URL, статусу и имени запроса. Меню рядом показывает
+        всё, только ошибки или отправки одного запроса.
+    </li>
+    <li>Выбор отправки показывает ее запрос и ответ: headers, body и cookie.</li>
+    <li>
+        <strong>Открыть как запрос</strong> возвращает ее как новый запрос, где секреты снова
+        заменены переменными.
+    </li>
+    <li>
+        Выберите две и нажмите <strong>Сравнить</strong>, чтобы увидеть статус, headers и body
+        рядом.
+    </li>
+</ul>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-compare-ru-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-compare-ru-light.webp"
+            width="1280"
+            height="900"
+            loading="lazy"
+            alt="Вкладка сравнения двух отправок одного запроса: сводка, headers и два body рядом."
+        />
+    </picture>
+    <figcaption>Две отправки одного запроса рядом.</figcaption>
+</figure>
+
+<h2 id="kept">Что и где хранится</h2>
+<p>
+    История живет на вашем компьютере и никогда не синхронизируется. Значение секретной переменной
+    хранится как ее имя, например <code>{{token}}</code>; token, введенный вручную, хранится как
+    есть. По умолчанию хранятся 500 отправок за 30 дней и до 1 GB body; это меняется в
+    <a href="{{docs}}apps/settings.html#limits">настройках</a>. Уменьшение лимита, удаление отправок
+    и очистку истории отменить нельзя.
+</p>
+
+<h2 id="next">Следующий шаг</h2>
+<p><a href="{{docs}}request/graphql.html">GraphQL</a> со schema под рукой.</p>

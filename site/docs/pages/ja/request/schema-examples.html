@@ -1,0 +1,91 @@
+<!--
+title: Schemaとサンプル · Mandorドキュメント
+description: JSON SchemaはBodyの形を定め、ステータスごとのサンプルは期待するレスポンスを保持します。この2つでコントラクトになります。
+-->
+<h1>Schemaとサンプル</h1>
+<p class="lead">
+    Schemaは、Bodyがどんな形でなければならないかを定めます。サンプルは、あるステータスで期待するレスポンスを保持します。この2つがリクエストのコントラクトです。
+</p>
+
+<h2 id="body-schema">送るBodyのSchema</h2>
+<p>
+    JSONのBodyの隣にある<strong>Schema</strong>タブには、JSON
+    Schemaを入れます。Bodyは入力中に検査され、違反した規則がその下に一覧表示されます。送信が止まることはありません。
+</p>
+<ul>
+    <li><strong>Bodyから生成</strong>は、今あるBodyからSchemaを作ります。</li>
+    <li><strong>Schemaから生成</strong>は、SchemaからBodyを作ります。</li>
+    <li>
+        <strong>Schemaのオプション</strong
+        >では、宣言していないプロパティを拒否し、すべてのプロパティを必須にできます。
+    </li>
+    <li>
+        <code>{"$ref": "Order"}</code>は<a href="{{docs}}apps/components.html"
+            >ワークスペースのモデル</a
+        >を呼び出し、その中身はエディタ内に表示されます。
+    </li>
+</ul>
+
+<h2 id="examples">ステータスごとに1つのサンプル</h2>
+<ol>
+    <li>リクエストを送信します。</li>
+    <li>
+        <strong>その他の操作</strong
+        >で<strong>レスポンスをサンプルとして保存</strong>を選びます。サンプルは<code>200 OK</code
+        >のようなステータス名でリクエストの下に現れ、専用のタブで開きます。<strong>新しいサンプル</strong>は空のサンプルを作ります。意図的に起こせないエラーに使います。
+    </li>
+    <li>
+        サンプルの<strong>Schema</strong>タブを開き、Bodyから生成します。届かなければならない型とフィールドが定まります。
+    </li>
+</ol>
+<p>
+    サンプルは、送信に使うパラメータ、Header、Bodyを独自に持ちます。メソッドとURLはリクエストのものです。
+</p>
+
+<h2 id="compare">届いたものを比較する</h2>
+<p>サンプルのタブの<strong>送信</strong>は、実際のレスポンスと期待するレスポンスを比較します。</p>
+<ul>
+    <li>ステータスの違い。</li>
+    <li>欠けているキーや余分なキー、型の異なる値。</li>
+    <li>宣言したのに届かなかったHeaderやCookie。</li>
+    <li>Bodyが違反しているSchemaの規則。</li>
+</ul>
+<p>
+    型は同じで値だけが変わった場合（合計や日付の違いなど）は、表示されますが差異には数えません。新しいレスポンスが正しければ、<strong>受信内容を反映</strong>を選んで保存します。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-example-ja-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-example-ja-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="送信後のリクエストのサンプル「200 OK」。受信したBodyと期待するBodyが並び、差異が示されています。"
+        />
+    </picture>
+    <figcaption>期待するレスポンスと、実際に届いたレスポンスです。</figcaption>
+</figure>
+
+<h2 id="shared">同じレスポンスを多くのリクエストで使う</h2>
+<p>
+    40件のリクエストが返す<code>401</code>は、一度だけ書きます。サンプルのメニューの<strong>共有</strong>で<strong>コンポーネント</strong>に移すと、各リクエストはそれを参照します。編集すると、すべてに反映されます。<a
+        href="{{docs}}apps/components.html"
+        >コンポーネント</a
+    >をご覧ください。
+</p>
+
+<h2 id="pays">何に役立つか</h2>
+<p>
+    <a href="{{docs}}cli/run.html">コマンドライン</a
+    >は各レスポンスをそのステータスのサンプルと照らし合わせ、<code>--strict</code>を付けると差異がある場合に実行を失敗にします。これでCIでもコントラクトが守られます。同じSchemaとサンプルは、エクスポートするドキュメントと<a
+        href="{{docs}}apps/import-export.html"
+        >OpenAPIファイル</a
+    >にも反映されます。
+</p>
+
+<h2 id="next">次のステップ</h2>
+<p><a href="{{docs}}request/responses-history.html">レスポンスを読み、過去の送信に戻る</a>。</p>

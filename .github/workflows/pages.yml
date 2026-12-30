@@ -1,8 +1,9 @@
 name: pages
 
-# Publishes the public site of Mandor on GitHub Pages: the landing, the docs and the legal pages,
-# in English and Spanish. It is a static site with no script, written by `tools/site/build-site.mjs`
-# from `site/` and the releases of the repository, which fill its downloads.
+# Publishes the public site of Mandor on GitHub Pages: the landing in the languages of the apps and
+# the legal pages in English and Spanish. It is a static site, written by
+# `tools/site/build-site.mjs` from `site/` and the releases of the repository, which fill its
+# downloads; its only scripts keep the theme and the language a person picks.
 #
 # - A change of the site on `main` publishes it again, and so does a change of the contract of the
 #   workspace file or of the list of its published revisions: the site serves them.

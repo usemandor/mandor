@@ -6,7 +6,7 @@ export type DroppedText = { content: string; name: string };
 
 /** The documents the dialog lists, once something was dropped or picked. */
 export function listOf(page: Page): Locator {
-    return page.getByRole('tree', { name: 'What would enter' });
+    return page.getByRole('tree', { name: 'What will be imported' });
 }
 
 /** The drop hands the files over the way the browser does; no path is typed anywhere. */

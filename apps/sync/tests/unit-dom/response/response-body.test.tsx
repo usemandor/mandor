@@ -67,7 +67,7 @@ describe('the body of a response', () => {
         expect(screen.getByRole('button', { name: 'Body format' })).toBeVisible();
         expect(within(rail()).queryByRole('button', { name: 'Preview' })).toBeNull();
         expect(within(rail()).queryByRole('button', { name: 'Copy' })).toBeNull();
-        expect(within(rail()).getByRole('button', { name: 'Save…' })).toBeVisible();
+        expect(within(rail()).getByRole('button', { name: 'Save' })).toBeVisible();
     });
 
     it('shows an image as an image once the whole body is in', () => {
@@ -124,7 +124,7 @@ describe('the body of a response', () => {
 
         drawBody(textBody('plain words'), 'text/plain');
 
-        fireEvent.click(screen.getByRole('button', { name: 'Save…' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
         await waitFor(() => {
             expect(screen.getByText('Saved')).toBeVisible();
@@ -188,8 +188,11 @@ describe('the panel of a response', () => {
         expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
             'Body',
             'Cookies',
-            'Headers1',
+            'Headers',
         ]);
+        expect(screen.getByRole('tab', { name: 'Body' })).toHaveAttribute('data-filled');
+        expect(screen.getByRole('tab', { name: 'Headers' })).toHaveAttribute('data-filled');
+        expect(screen.getByRole('tab', { name: 'Cookies' })).not.toHaveAttribute('data-filled');
 
         fireEvent.mouseDown(screen.getByRole('tab', { name: /^Headers/u }));
         fireEvent.click(screen.getByRole('tab', { name: /^Headers/u }));

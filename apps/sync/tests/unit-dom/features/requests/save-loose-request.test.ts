@@ -209,7 +209,7 @@ describe('saving a GraphQL request saved nowhere', () => {
             createElement(ItemKind, {
                 component: GraphqlIcon,
                 kind: GRAPHQL_REQUEST_ITEM_KIND,
-                newLabel: 'requests:newGraphqlRequest',
+                newLabel: 'requests:graphqlRequest',
                 open,
             }),
         );

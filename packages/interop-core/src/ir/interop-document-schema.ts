@@ -9,11 +9,13 @@ import {
     type InteropChannel,
     type InteropDocument,
     type InteropMessage,
+    type InteropModel,
+    type InteropSharedResponse,
     type InteropOperation,
     type InteropPayloadSchema,
     type InteropSecurityScheme,
 } from './interop-document.js';
-import { interopHttpOperationSchema } from './interop-http-schema.js';
+import { interopHttpOperationSchema, interopResponseExampleSchema } from './interop-http-schema.js';
 import { interopServerSchema } from './interop-server-schema.js';
 import {
     interopEnvironmentSchema,
@@ -24,6 +26,20 @@ import {
 
 const line = z.string().regex(/\S/);
 const extras = z.record(z.string(), z.unknown());
+
+const interopModelSchema = z
+    .object({
+        name: line,
+        key: z.string().optional(),
+        schema: line,
+        description: z.string().optional(),
+    })
+    .strict() satisfies z.ZodType<InteropModel>;
+
+const interopSharedResponseSchema = interopResponseExampleSchema.omit({
+    sentWith: true,
+    shared: true,
+}) satisfies z.ZodType<InteropSharedResponse>;
 
 const interopSecuritySchemeSchema = z
     .object({
@@ -73,6 +89,7 @@ const interopOperationSchema = z
 const interopPayloadSchemaEntrySchema = z
     .object({
         text: z.string(),
+        shape: z.string().optional(),
         extras,
     })
     .strict() satisfies z.ZodType<InteropPayloadSchema>;
@@ -89,6 +106,8 @@ const interopDocumentBody = z
         operations: z.array(interopOperationSchema),
         defaultSecurity: z.array(line),
         payloadSchemas: z.record(z.string(), interopPayloadSchemaEntrySchema),
+        models: z.array(interopModelSchema).optional(),
+        responses: z.array(interopSharedResponseSchema).optional(),
         notes: z.array(degradationSchema),
         extras,
         variables: z.array(interopVariableSchema).optional(),

@@ -13,6 +13,7 @@ import {
     queryValueOf,
     type RequestLine,
     inheritedHeaders,
+    answeredExamples,
     parseHttpSend,
     type RequestExample,
     type ResponseCookie,
@@ -79,14 +80,14 @@ function requestPartOf(request: HttpSend, chain: readonly WorkspaceFolderNode[])
  * preview, which Postman reads it back from, and any other first among the headers.
  */
 function answerOf({ contentType, headers = [] }: RequestExample<SendableBody>): FormatDocument {
-    const says = headers.some(([key]) => key.toLowerCase() === 'content-type');
+    const says = headers.some(({ name }) => name.toLowerCase() === 'content-type');
     const preview = plainWordOf(contentType);
     const unsaid = contentType !== '' && !says && preview === undefined;
 
     return {
         header: [
             ...(unsaid ? [{ key: 'Content-Type', value: contentType }] : []),
-            ...headers.map(([key, value]) => ({ key, value })),
+            ...headers.map(({ name, value }) => ({ key: name, value })),
         ],
         ...(preview === undefined ? {} : { _postman_previewlanguage: preview }),
     };
@@ -114,7 +115,7 @@ function cookieDocumentOf({
 }
 
 function examplesOf(request: HttpSend, chain: readonly WorkspaceFolderNode[]): FormatDocument[] {
-    return request.examples.map((example) => {
+    return answeredExamples(request.examples).map((example) => {
         const code = Number.parseInt(example.status, 10);
         const cookies = example.cookies ?? [];
 

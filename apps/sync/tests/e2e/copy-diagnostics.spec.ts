@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 
+import { holdingClipboard } from './support/clipboard-turn.js';
 import { pickerOf } from './support/import-flow.js';
 import { startLocalHttpServer, type LocalHttpServer } from './support/local-http-server.js';
 import { createEnvironment, createRequest, launchSync, writeUrl } from './support/send-flow.js';
@@ -69,7 +70,7 @@ async function makeSecret(page: Page): Promise<void> {
 async function sentKey(page: Page): Promise<string | null> {
     const before = server.echoes.length;
 
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
     await expect.poll(() => server.echoes.length).toBe(before + 1);
 
     return new URL(server.echoes.at(-1)?.url ?? '/', 'http://echo').searchParams.get('k');
@@ -86,10 +87,13 @@ async function copyDiagnostics(app: ElectronApplication, page: Page): Promise<st
     const dialog = page.getByRole('dialog');
 
     await dialog.getByRole('option', { name: 'About' }).click();
-    await dialog.getByRole('button', { name: 'Copy diagnostics' }).click();
-    await expect(dialog.getByRole('button', { name: 'Copied' })).toBeVisible();
 
-    const copied = await app.evaluate(({ clipboard }) => clipboard.readText());
+    const copied = await holdingClipboard(async () => {
+        await dialog.getByRole('button', { name: 'Copy diagnostics' }).click();
+        await expect(dialog.getByRole('button', { name: 'Copied' })).toBeVisible();
+
+        return app.evaluate(({ clipboard }) => clipboard.readText());
+    });
 
     return copied.replaceAll('\r\n', '\n');
 }
@@ -104,7 +108,7 @@ async function sendTheSecret(page: Page): Promise<void> {
     await expect.poll(() => sentKey(page)).toBe(SECRET);
 }
 
-test('the diagnostics copied carry neither a secret of the session nor the folder of the person', async () => {
+test('the diagnostics copied carry neither a secret of the session nor the folder of the person @sistema', async () => {
     const root = await mkdtemp(join(tmpdir(), 'mandor-sync-diagnostics-'));
     let app: ElectronApplication | undefined;
 

@@ -43,7 +43,7 @@ function show(overrides: Partial<EntryProps> = {}, language: Language = 'en'): E
 }
 
 function holding(connections: number, collections: number, environments: number, docs: number) {
-    return { ...EVENTS, contents: { connections, collections, environments, docs } };
+    return { ...EVENTS, contents: { connections, collections, environments, docs, models: 0 } };
 }
 
 beforeEach(() => {

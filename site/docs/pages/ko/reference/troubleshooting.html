@@ -1,0 +1,154 @@
+<!--
+title: 문제 해결과 한도 · Mandor 문서
+description: 요청이 실패하거나, 변수가 그대로 전송되거나, 스크립트가 실행되지 않거나, CLI가 아무것도 찾지 못할 때 확인할 것과 고정 한도를 설명합니다.
+-->
+<h1>문제 해결</h1>
+<p class="lead">보일 수 있는 메시지, 각각의 대처 방법, Mandor의 한계를 설명합니다.</p>
+
+<h2 id="connect">요청이 전달되지 않을 때</h2>
+<ul>
+    <li>
+        <q>서버에 연결할 수 없습니다. 주소와 네트워크를 확인하세요.</q> 변수가 채워진 URL을
+        확인하세요. 회사 Proxy 뒤에 있다면
+        <a href="{{docs}}request/network.html#proxy">네트워크 설정</a>에서 지정하세요.
+    </li>
+    <li>
+        <q>보안 연결을 검증하지 못했습니다. 인증서를 확인하세요.</q>
+        <a href="{{docs}}request/network.html#tls">인증서</a>에 회사 인증 기관이나 자체 서명 인증
+        기관을 추가하거나, 테스트 서버라면 <strong>TLS 인증서 검증</strong>(Realtime은
+        <strong>서버 인증서 검증</strong>)을 끄세요.
+    </li>
+    <li>
+        <q>전체 응답이 오기 전에 요청 시간이 초과되었습니다.</q> <strong>타임아웃</strong>,
+        Realtime에서는 <strong>Handshake 타임아웃</strong>을 늘리세요. 메시지에 서버가 변경을
+        적용했을 수 있다고 나오면 다시 보내기 전에 확인하세요.
+    </li>
+    <li>
+        <q>응답이 이 요청에서 허용하는 한도보다 큽니다.</q> <strong>최대 응답 크기</strong>를
+        늘리거나 0으로 설정하세요.
+    </li>
+    <li>
+        <q>서버가 요청을 Mandor가 따라가지 않는 곳으로 리디렉션했습니다.</q>
+        <a href="{{docs}}request/network.html#redirects">리디렉션</a>을 참고하세요.
+    </li>
+    <li>
+        WebSocket과 GraphQL은 <code>ws</code> 또는 <code>wss</code> 주소를, Socket.IO는
+        <code>http</code> 또는 <code>https</code> 주소를 씁니다.
+    </li>
+</ul>
+
+<h2 id="variable">{{name}} 텍스트가 그대로 전송될 때</h2>
+<ul>
+    <li>창 위쪽에서 고른 환경과, 변수가 켜져 있는지 확인하세요.</li>
+    <li>
+        이 컴퓨터에 값이 없는 시크릿은 적힌 그대로 남습니다. 값은 동기화되지 않으므로 각자 직접
+        입력합니다.
+    </li>
+    <li><a href="{{docs}}apps/environments.html#precedence">우선하는 값</a>을 참고하세요.</li>
+</ul>
+
+<h2 id="script">스크립트나 파일이 동작하지 않을 때</h2>
+<ul>
+    <li>
+        가져오거나 바뀐 스크립트는 <strong>승인</strong>을 기다리며,
+        <strong>스크립트 실행</strong>이 켜져 있어야 합니다.
+        <a href="{{docs}}apps/scripts.html#approval">승인</a>을 참고하세요.
+    </li>
+    <li>
+        <q
+            >스크립트가 실패해 아무것도 보내지 않았습니다. 어떤 스크립트가 왜 실패했는지는 콘솔에
+            표시됩니다.</q
+        >
+        콘솔을 여세요.
+    </li>
+    <li>
+        <q>이 요청의 파일이 없거나 읽을 수 없습니다. 해당 필드에서 다시 선택하세요.</q> 파일은
+        동기화되지 않으므로 컴퓨터마다 선택해야 합니다.
+    </li>
+    <li><q>네트워크 설정의 인증서 파일을 읽지 못했습니다. 다시 선택하세요.</q></li>
+</ul>
+
+<h2 id="cli">명령줄이 아무것도 찾지 못할 때</h2>
+<ul>
+    <li>
+        <code
+            >Mandor has no origin on this machine yet. Open Mandor once, or pass --repo
+            &lt;dir&gt;.</code
+        >
+        CI 작업처럼 앱이 없는 컴퓨터에서는 <code>--repo</code>로 폴더를 지정하세요.
+        <code>mandor init</code>으로 새로 만들 수 있습니다.
+    </li>
+    <li>
+        <code>No workspace is named ...</code> 또는 <code>Nothing matches "..."</code>:
+        <code>mandor ls</code>는 모든 이름과 id를 출력합니다.
+    </li>
+</ul>
+
+<h2 id="report">문제 신고</h2>
+<p>
+    설정의 정보 섹션에 있는 <strong>진단 정보 복사</strong>는 버전, 시스템, 로그의 마지막 줄을
+    시크릿 값 없이 복사합니다. 아무것도 전송되지 않습니다. 내용을 읽어 본 다음
+    <strong>문제 신고</strong>에 붙여 넣으세요.
+</p>
+
+<h2 id="limits">고정 한도</h2>
+<p>
+    올릴 수 있는 한도는 <a href="{{docs}}apps/settings.html#limits">설정</a>에 있습니다. 아래 한도는
+    컴퓨터를 보호하기 위한 것이며 일반적인 작업에서는 닿지 않습니다.
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>한도</th>
+                <th>값</th>
+                <th>넘으면</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>디스크에서 읽는 워크스페이스 파일</td>
+                <td>64 MB</td>
+                <td>읽지 않습니다.</td>
+            </tr>
+            <tr>
+                <td>응답 Header</td>
+                <td>256 KB</td>
+                <td>요청이 실패합니다.</td>
+            </tr>
+            <tr>
+                <td>서버 연결 수립</td>
+                <td>10초, 또는 더 짧은 타임아웃</td>
+                <td>요청이 실패합니다.</td>
+            </tr>
+            <tr>
+                <td>다른 변수를 가리키는 변수</td>
+                <td>10단계</td>
+                <td><code>{{name}}</code> 표기가 텍스트로 남습니다.</td>
+            </tr>
+            <tr>
+                <td>요청 하나의 변수 치환</td>
+                <td>조회 100,000회, 16 MB</td>
+                <td>나머지는 <code>{{name}}</code> 상태로 남습니다.</td>
+            </tr>
+            <tr>
+                <td>서식을 정리할 JSON 중첩</td>
+                <td>100단계</td>
+                <td>텍스트를 그대로 둡니다.</td>
+            </tr>
+            <tr>
+                <td>OAuth 2.0 token 응답</td>
+                <td>1 MB</td>
+                <td>token을 받지 않습니다.</td>
+            </tr>
+            <tr>
+                <td>HAR 가져오기에서 보관하는 응답</td>
+                <td>요청당 5개</td>
+                <td>나머지는 버렸다고 알립니다.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">다음 단계</h2>
+<p><a href="{{docs}}start/concepts.html">Mandor의 작동 방식</a>.</p>

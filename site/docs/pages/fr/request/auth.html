@@ -1,0 +1,124 @@
+<!--
+title: Auth · Documentation Mandor
+description: Définir l’auth une fois sur un workspace, une collection ou un dossier et la faire hériter : Basic, Bearer, clé API, OAuth2, Digest et AWS.
+-->
+<h1>Auth</h1>
+<p class="lead">
+    Définissez-la une fois, en haut, et tout ce qui est en dessous l’utilise. Une requête dit
+    seulement <strong>Hériter</strong> : changer un token tient en une modification.
+</p>
+
+<h2 id="inherit">Quelle auth s’applique</h2>
+<p>
+    Mandor part de la requête et remonte (ses dossiers, le plus profond d’abord, puis la collection,
+    puis le workspace) jusqu’à ce qu’un niveau dise autre chose que <strong>Hériter</strong>.
+    <strong>Aucune auth</strong> s’arrête là et n’envoie rien. L’onglet de la requête vous dit d’où
+    vient son auth.
+</p>
+<p>
+    Définissez-la dans l’entrée <strong>Auth</strong> des options de ligne d’une collection ou d’un
+    dossier, dans l’option <strong>Authentification</strong> d’un workspace, ou dans l’onglet
+    <strong>Auth</strong> d’une requête. Une connexion Realtime remonte directement au workspace.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-auth-fr-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-auth-fr-light.webp"
+            width="1104"
+            height="330"
+            loading="lazy"
+            alt="Une requête en Hériter : l’onglet Auth indique qu’elle utilise l’auth Bearer de la collection Orders."
+        />
+    </picture>
+    <figcaption>La requête hérite ; l’onglet dit d’où.</figcaption>
+</figure>
+
+<h2 id="types">Types</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Ce qui part</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Basic</strong></td>
+                <td><code>Authorization</code> avec utilisateur et mot de passe en Base64</td>
+            </tr>
+            <tr>
+                <td><strong>Bearer</strong></td>
+                <td><code>Authorization: Bearer …</code> ; le préfixe peut changer</td>
+            </tr>
+            <tr>
+                <td><strong>Clé API</strong></td>
+                <td>
+                    Un header, un paramètre de query ou un cookie (Realtime : ou un sous-protocole)
+                </td>
+            </tr>
+            <tr>
+                <td><strong>OAuth2 client credentials</strong></td>
+                <td>Un token obtenu avec le client secret, envoyé en Bearer</td>
+            </tr>
+            <tr>
+                <td><strong>OAuth2 code avec PKCE</strong></td>
+                <td>Un token que vous obtenez en vous connectant avec votre navigateur</td>
+            </tr>
+            <tr>
+                <td><strong>Digest</strong> (Request)</td>
+                <td>Répond au challenge du serveur et envoie à nouveau</td>
+            </tr>
+            <tr>
+                <td><strong>AWS Signature</strong> (Request)</td>
+                <td>La requête signée pour AWS ; la région et le service sont lus dans le host</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="oauth">Tokens OAuth2</h2>
+<p>
+    Un envoi qui a besoin d’un token en obtient un tout seul ; <strong>Obtenir un token</strong> le
+    récupère sans envoyer et <strong>Oublier le token</strong> le supprime. Les tokens restent sur
+    votre machine, chiffrés avec le trousseau du système (seulement en mémoire là où il n’y en a
+    pas), et ne se synchronisent jamais. Le flux avec code d’autorisation demande une personne
+    devant un navigateur, la ligne de commande ne peut donc pas l’exécuter : utilisez client
+    credentials, ou un token dans une variable.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-auth-fr-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-auth-fr-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="L’onglet Auth avec OAuth2 client credentials rempli et un token valide, à côté d’une réponse 200."
+        />
+    </picture>
+    <figcaption>Un token obtenu avec client credentials.</figcaption>
+</figure>
+
+<h2 id="secrets">Garder les secrets hors du fichier</h2>
+<p>
+    Ce que vous saisissez dans ces champs est enregistré avec la requête et se synchronise avec
+    elle. Placez plutôt le mot de passe ou le token dans une
+    <a href="{{docs}}apps/environments.html#secrets">variable secrète</a> et écrivez
+    <code>{{token}}</code> dans le champ.
+</p>
+<p>
+    Un <code>401</code> ? Les lignes masquées de l’onglet <strong>Headers</strong> montrent
+    exactement ce que l’auth ajoute, et une variable sans valeur est envoyée telle qu’elle est
+    écrite.
+</p>
+
+<h2 id="next">Étape suivante</h2>
+<p><a href="{{docs}}request/schema-examples.html">Décrire ce que renvoie chaque statut</a>.</p>

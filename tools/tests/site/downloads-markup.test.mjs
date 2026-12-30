@@ -3,11 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { downloadsMarkup } from '../../site/downloads-markup.mjs';
 
 const WORDS = {
-    systems: {
-        windows: { name: 'Windows', note: '10 and 11' },
-        macos: { name: 'macOS', note: '12 or later' },
-        linux: { name: 'Linux', note: 'AppImage & deb' },
-    },
+    systems: { windows: 'Windows', macos: 'macOS', linux: 'Linux & more' },
     arch: {
         'windows-x64': 'x64',
         'windows-arm64': 'Arm64',
@@ -17,17 +13,15 @@ const WORDS = {
         'linux-arm64': 'Arm64',
     },
     kind: { exe: 'Installer', dmg: 'Disk image', AppImage: 'AppImage', deb: 'Debian package' },
-    download: 'Download',
     sums: 'Checksums',
     notices: 'Third-party notices',
     source: 'Source',
     page: 'Release notes',
     none: 'Nothing released yet.',
     releases: 'Releases',
-    system: 'Operating system',
 };
 
-const CONTEXT = { words: WORDS, lang: 'en' };
+const CONTEXT = { words: WORDS, lang: 'en', root: '../' };
 
 function offer(tag, version, files) {
     return {
@@ -57,53 +51,46 @@ const LINUX = {
     name: 'Mandor-Request-0.1.0-linux-amd64.deb',
 };
 
-function panelOf(html, system) {
-    return new RegExp(`<div class="panel" data-system="${system}">(.*?)</div></div>`, 'u').exec(
+/** The card of an app, from its opening tag to its end. */
+function cardOf(html, app) {
+    return new RegExp(`<article class="offer" data-app="${app}">(.*?)</article>`, 'u').exec(
         html,
     )?.[1];
 }
 
 describe('the downloads of the page', () => {
-    it('open on Windows, with a radio and a tab for each system', () => {
-        const html = downloadsMarkup({ request: null, realtime: null }, CONTEXT);
+    it('give each app a card with its icon, its name and its version', () => {
+        const request = offer('request-v0.2.0-beta.1', '0.2.0-beta.1', [WINDOWS]);
+        const html = downloadsMarkup({ request, realtime: null }, CONTEXT);
 
-        expect(html.match(/<input class="pick"/gu)).toHaveLength(3);
-        expect(html).toContain(
-            '<div class="tabs" role="radiogroup" aria-label="Operating system"><input class="pick"',
-        );
-        expect(html).toContain('id="sys-windows" value="windows" checked>');
-        expect(html).not.toContain('value="macos" checked');
-        expect(html).toContain(
-            '<label class="tab" for="sys-linux"><span class="tab-name">Linux</span>',
-        );
-        expect(html).toContain('<span class="tab-note">AppImage &amp; deb</span>');
+        expect(cardOf(html, 'request')).toContain('src="../icons/request.png"');
+        expect(cardOf(html, 'request')).toContain('<h3 translate="no">Mandor Request</h3>');
+        expect(cardOf(html, 'request')).toContain('<span class="version">0.2.0-beta.1</span>');
+        expect(cardOf(html, 'realtime')).toContain('<h3 translate="no">Mandor Realtime</h3>');
+        expect(cardOf(html, 'realtime')).not.toContain('class="version"');
     });
 
-    it('show on each tab only the installers for that system, sized in megabytes', () => {
-        const request = offer('request-v0.1.0', '0.1.0', [WINDOWS, LINUX]);
-        const html = downloadsMarkup({ request, realtime: null }, CONTEXT);
-        const windows = panelOf(html, 'windows');
+    it('put on one row the installers of a kind, one link per machine', () => {
+        const arm = { ...WINDOWS, arch: 'arm64', url: 'https://example.test/arm64.exe' };
+        const request = offer('request-v0.1.0', '0.1.0', [WINDOWS, arm, LINUX]);
+        const card = cardOf(downloadsMarkup({ request, realtime: null }, CONTEXT), 'request');
+        const rows = card.match(/<li>.*?<\/li>/gu);
 
-        expect(windows).toContain(`<a class="band" href="${WINDOWS.url}">`);
-        expect(windows).toContain(
-            '<span class="band-title">Installer<span class="band-note">Mandor-Request-0.1.0-win-x64.exe · 98.8\u00a0MB</span></span>',
-        );
-        expect(windows).not.toContain('linux-amd64.deb');
-        expect(panelOf(html, 'linux')).toContain(
-            'Debian package<span class="band-note">Mandor-Request-0.1.0-linux-amd64.deb',
-        );
+        expect(rows).toHaveLength(2);
+        expect(rows[0]).toContain('Windows<small>Installer</small>');
+        expect(rows[0]).toContain(`<a href="${WINDOWS.url}"`);
+        expect(rows[0]).toContain('<a href="https://example.test/arm64.exe"');
+        expect(rows[1]).toContain('Linux &amp; more<small>Debian package</small>');
     });
 
-    it('head the installers of each app with its name and version, once', () => {
-        const request = offer('request-v0.1.0', '0.1.0', [WINDOWS, LINUX]);
+    it('name each link in full for who does not see its row, with its size', () => {
+        const request = offer('request-v0.1.0', '0.1.0', [WINDOWS]);
         const html = downloadsMarkup({ request, realtime: null }, CONTEXT);
-        const windows = panelOf(html, 'windows');
 
-        expect(windows).toContain(
-            '<div class="group" data-app="request"><h4 class="group-title">Mandor Request 0.1.0</h4>',
+        expect(html).toContain(
+            'aria-label="Mandor Request, Windows x64, Installer, 98.8\u00a0MB">x64</a>',
         );
-        expect(windows.match(/Mandor Request 0\.1\.0/gu)).toHaveLength(1);
-        expect(windows).toContain('<h4 class="group-title">Mandor Realtime</h4>');
+        expect(html).toContain('title="Mandor-Request-0.1.0-win-x64.exe · 98.8\u00a0MB"');
     });
 
     it('write the size the way the language of the page writes numbers', () => {
@@ -116,11 +103,8 @@ describe('the downloads of the page', () => {
     it('lead an app with nothing released to where its releases will be', () => {
         const html = downloadsMarkup({ request: null, realtime: null }, CONTEXT);
 
-        expect(html).toContain(
-            'href="https://github.com/usemandor/mandor/releases?q=realtime-v&amp;expanded=true"',
-        );
-        expect(html).toContain(
-            '<h4 class="group-title">Mandor Realtime</h4><ul class="bands"><li><a class="band" href="https://github.com/usemandor/mandor/releases?q=realtime-v&amp;expanded=true"><span class="band-arch"></span><span class="band-title">Nothing released yet.</span>',
+        expect(cardOf(html, 'realtime')).toContain(
+            '<p>Nothing released yet. <a href="https://github.com/usemandor/mandor/releases?q=realtime-v&amp;expanded=true">Releases</a></p>',
         );
     });
 
@@ -135,15 +119,5 @@ describe('the downloads of the page', () => {
             '<a href="https://github.com/usemandor/mandor/tree/request-v0.1.0">Source request-v0.1.0</a>',
         );
         expect(html).not.toContain('Third-party notices');
-    });
-
-    it('offer a beta like any release, named by its version', () => {
-        const beta = offer('request-v0.2.0-beta.1', '0.2.0-beta.1', [
-            { ...WINDOWS, name: 'Mandor-Request-0.2.0-beta.1-win-x64.exe' },
-        ]);
-        const html = downloadsMarkup({ request: beta, realtime: null }, CONTEXT);
-
-        expect(html).toContain('<h4 class="group-title">Mandor Request 0.2.0-beta.1</h4>');
-        expect(html).toContain('Mandor-Request-0.2.0-beta.1-win-x64.exe');
     });
 });

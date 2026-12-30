@@ -29,7 +29,7 @@ describe('importing a schema from where the documentation waits for one', () => 
             .mockResolvedValue(success({ id: 'billing', name: 'Billing' }));
 
         drawImport('w1', onChoose);
-        fireEvent.click(screen.getByRole('button', { name: 'Import schema…' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Import schema' }));
 
         await waitFor(() => {
             expect(onChoose).toHaveBeenCalledWith('billing');
@@ -44,7 +44,7 @@ describe('importing a schema from where the documentation waits for one', () => 
             .mockResolvedValue(success(null));
 
         drawImport('w1', onChoose);
-        fireEvent.click(screen.getByRole('button', { name: 'Import schema…' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Import schema' }));
 
         await waitFor(() => {
             expect(imported).toHaveBeenCalledOnce();
@@ -55,6 +55,6 @@ describe('importing a schema from where the documentation waits for one', () => 
     it('is not offered to a request outside a workspace, which has nowhere to keep it', () => {
         drawImport(undefined, vi.fn());
 
-        expect(screen.queryByRole('button', { name: 'Import schema…' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Import schema' })).toBeNull();
     });
 });

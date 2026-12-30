@@ -9,6 +9,7 @@ import {
     expectRead,
     listOf,
 } from '../../../../packages/exchange/tests/support/import-dialog.js';
+import { openFolders } from '../../../../packages/shell/tests/support/tree-folders.js';
 import { expectFirstRun, DEFAULT_WORKSPACE } from './support/first-run.js';
 import { launch, makeSandbox } from './support/launch-app.js';
 
@@ -32,7 +33,10 @@ async function writeFolder(folder: string): Promise<void> {
 async function chooseFolder(page: Page): Promise<void> {
     await expectFirstRun(page);
     await expect(page.getByRole('button', { name: DEFAULT_WORKSPACE })).toBeVisible();
-    await page.getByRole('button', { name: 'Import a document' }).click();
+    await page
+        .locator('[data-part="sidebar-sections"]')
+        .getByRole('button', { name: 'Import a document' })
+        .click();
     await page.getByRole('button', { exact: true, name: 'Choose folder' }).click();
     await expectRead(page);
 }
@@ -43,12 +47,13 @@ async function importAndExpectCollection(page: Page): Promise<void> {
     await expect(broken).toContainText(/at line \d+/);
     await expect(listOf(page).getByRole('checkbox', { name: 'Pasarela' })).toBeChecked();
     await applyImport(page);
+    await openFolders(page, 'Pasarela');
     await expect(page.getByRole('treeitem', { name: /recibos/ }).first()).toBeVisible();
     await expect(page.getByRole('treeitem', { name: /avisos/ }).first()).toBeVisible();
     await expect(page.getByRole('treeitem', { name: /Rota/ })).toHaveCount(0);
 }
 
-test('a folder of AsyncAPI documents comes in, and the broken one says why', async () => {
+test('a folder of AsyncAPI documents comes in, and the broken one says why @sistema', async () => {
     const sandbox = await makeSandbox();
     const folder = join(sandbox.root, 'entregas');
     let running: ElectronApplication | undefined;

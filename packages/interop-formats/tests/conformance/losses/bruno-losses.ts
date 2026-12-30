@@ -28,6 +28,8 @@ const SETTINGS = [
  * an outline note before the export or in a degradation when it is read.
  */
 export const BRUNO_SYNC_LOSSES: readonly LossRow[] = [
+    // A document has no place for a model: its models leave with the schemas.
+    row('models', { note: 'schemasDropped' }),
     ...HOLDERS.flatMap((holder) =>
         TABLES.flatMap((table) => [
             row(`${holder}.${table}[].meta`, { note: 'lineDetailsDropped' }),
@@ -44,10 +46,12 @@ export const BRUNO_SYNC_LOSSES: readonly LossRow[] = [
     row(`${EXAMPLE}.body.fields[].value`, { degradation: 'fileFieldToCopy' }),
     row(`${EXAMPLE}.body.file`, { degradation: 'fileToCopy' }),
     // Which file a person chose is said by no format: the same advice asks them to choose again.
-    ...HOLDERS.flatMap((holder) => [
-        row(`${holder}.body.fields[].local`, { degradation: 'fileFieldToCopy' }),
-        row(`${holder}.body.local`, { degradation: 'fileToCopy' }),
-    ]),
+    // The request reads back with the id each of its files is chosen under, and an example
+    // with none.
+    row(`${REQUEST}.body.fields[].local.id`, { degradation: 'fileFieldToCopy' }),
+    row(`${REQUEST}.body.local.id`, { degradation: 'fileToCopy' }),
+    row(`${EXAMPLE}.body.fields[].local`, { degradation: 'fileFieldToCopy' }),
+    row(`${EXAMPLE}.body.local`, { degradation: 'fileToCopy' }),
     row(`${REQUEST}.auth.in`, { note: 'authDetailsDropped' }),
     row(`${REQUEST}.auth.name`, { note: 'authDetailsDropped' }),
     row(`${REQUEST}.auth.prefix`, { note: 'authDetailsDropped' }),
@@ -70,6 +74,8 @@ export const BRUNO_SYNC_LOSSES: readonly LossRow[] = [
     row(`${REQUEST}.schema`, { note: 'graphqlSchemaDropped' }),
     row(`${REQUEST}.graphql.operationName`, { note: 'operationNameDropped' }),
     row(`${REQUEST}.examples`, { note: 'examplesDropped' }),
+    row(`${REQUEST}.examples[].headers[].description`, { note: 'exampleDetailsDropped' }),
+    row(`${REQUEST}.examples[].headers[].schema`, { note: 'exampleDetailsDropped' }),
     ...SETTINGS.map((name) => row(`${REQUEST}.settings.${name}`, { note: 'settingsDropped' })),
     // A request that decides only what Bruno has no setting for loses the whole record.
     row(`${REQUEST}.settings`, { note: 'settingsDropped' }),
@@ -100,6 +106,8 @@ const CONNECTION_TABLES = ['headers', 'params'] as const;
  * their rows and their auth; what only a connection of Mandor holds, and the messages, it says.
  */
 export const BRUNO_ASYNC_LOSSES: readonly LossRow[] = [
+    // A document has no place for a model: its models leave with the schemas.
+    row('models', { note: 'schemasDropped' }),
     ...CONNECTION_TABLES.flatMap((table) => [
         row(`connections[].${table}[].meta`, { note: 'lineDetailsDropped' }),
         row(`connections[].${table}[].required`, { note: 'lineDetailsDropped' }),

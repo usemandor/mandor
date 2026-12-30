@@ -1,4 +1,5 @@
 import { fireAndForget } from '@mandor/shell';
+import type { ComponentProps } from 'react';
 import { useStore } from 'zustand';
 
 import { ResponsePanel } from '../../../../response/ResponsePanel.js';
@@ -9,7 +10,9 @@ import { sendWithoutScripts } from '../../lib/send-item.js';
 import type { SendEntry } from '../../responses.slice.js';
 import { ResponseActions } from './ResponseActions.js';
 import { SendAnnouncement } from './SendAnnouncement.js';
+import { SendIdle } from './SendIdle.js';
 import { SendStatus } from './SendStatus.js';
+import { UnansweredHalf } from './UnansweredHalf.js';
 
 type SendResponseProps = {
     entry: SendEntry;
@@ -41,6 +44,25 @@ function SendHalf({ entry, onClear, resource, schema }: SendResponseProps) {
     if (answered !== undefined) {
         return (
             <SendAnswer entry={answered} onClear={onClear} resource={resource} schema={schema} />
+        );
+    }
+
+    if (entry.state === 'idle') {
+        return <SendIdle resource={resource} />;
+    }
+
+    return <SendMade entry={entry} resource={resource} />;
+}
+
+type SendMadeProps = { entry: ComponentProps<typeof SendStatus>['entry']; resource: string };
+
+/** A send with no answer: on its way under the band of the half, or failed with its ways out. */
+function SendMade({ entry, resource }: SendMadeProps) {
+    if (entry.state === 'sending') {
+        return (
+            <UnansweredHalf>
+                <SendStatus entry={entry} />
+            </UnansweredHalf>
         );
     }
 

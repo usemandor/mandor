@@ -58,7 +58,13 @@ export { DialogNavItem } from './components/dialog/DialogNavItem.js';
 export { DialogNavList } from './components/dialog/DialogNavList.js';
 export { SaveChangesDialog } from './components/dialog/SaveChangesDialog.js';
 export { EmptyRow } from './components/row/EmptyRow.js';
+export { EmptyAction } from './components/panel/EmptyAction.js';
+export { EmptyActions } from './components/panel/EmptyActions.js';
+export { EmptyArea } from './components/panel/EmptyArea.js';
+export { EmptyHint } from './components/panel/EmptyHint.js';
 export { EmptyState } from './components/panel/EmptyState.js';
+export { Skeleton } from './components/skeleton/Skeleton.js';
+export { SkeletonArea } from './components/skeleton/SkeletonArea.js';
 export { CodeInput } from './components/input/CodeInput.js';
 export { Field } from './components/input/Field.js';
 export type { FieldVariant } from './components/input/FieldBox.js';
@@ -72,6 +78,11 @@ export { SuggestList, type SuggestOption } from './components/input/SuggestList.
 export { tokenAt, type InputSegment } from './lib/paint-segments.js';
 export type { PasteAround } from './lib/text-around-selection.js';
 export { SearchInput } from './components/input/SearchInput.js';
+export { PickerButton } from './components/input/PickerButton.js';
+export { faceRef } from './lib/face-ref.js';
+export { fontFamilyList, quotedFamily } from './lib/font-family.js';
+export { CodeSample, type CodeSpan } from './components/editor/CodeSample.js';
+export { ColorDots } from './components/editor/ColorDots.js';
 export { Textarea } from './components/input/Textarea.js';
 export { ListRow } from './components/row/ListRow.js';
 export { LogLines, type LogLine, type LogTone } from './components/log/LogLines.js';
@@ -90,6 +101,10 @@ export { MenuButton } from './components/menu/MenuButton.js';
 export { MenuCheckItem } from './components/menu/MenuCheckItem.js';
 export { MenuLabel } from './components/menu/MenuLabel.js';
 export { MenuContent } from './components/menu/MenuContent.js';
+export { MenuFilter } from './components/menu/MenuFilter.js';
+export { MenuSub } from './components/menu/MenuSub.js';
+export { MenuSubContent } from './components/menu/MenuSubContent.js';
+export { MenuSubTrigger } from './components/menu/MenuSubTrigger.js';
 export { MenuItem } from './components/menu/MenuItem.js';
 export { MenuSeparator } from './components/menu/MenuSeparator.js';
 export { MenuShortcut } from './components/menu/MenuShortcut.js';
@@ -169,6 +184,7 @@ export { TooltipProvider } from './components/tooltip/TooltipProvider.js';
 export { Tree } from './components/tree/Tree.js';
 export type { TreeLine } from './components/tree/tree-line.js';
 export { TreeRow } from './components/row/TreeRow.js';
+export { useRowTabIndex } from './components/tree/tree-scope.js';
 export { RowNote } from './components/row/RowNote.js';
 export { TreeRowIndent } from './components/row/TreeRowIndent.js';
 export { walkWithin } from './components/row/walk-options.js';
@@ -204,14 +220,29 @@ export type { SchemaIssueRow } from './editor/schema-issue-list.js';
 export { SchemaPane, type SchemaPaneHandle } from './components/editor/SchemaPane.js';
 export { SchemaSettings, type SchemaSettingsLabels } from './components/editor/SchemaSettings.js';
 export { applyEditStep } from './editor/edit-step.js';
+export { editorSurfaceAt, type EditorSurface } from './editor/editor-surface.js';
 export type { DiagnosticsOf, EditorDiagnostic } from './editor/editor-diagnostic.js';
 export { languageOfFormat, type EditorLanguage } from './editor/editor-language.js';
 export type { EditorOptions, SchemaDocsOf } from './editor/editor-options.js';
+export type { EditorLent, EditorLentLabels } from './editor/editor-lent.js';
+export type { EditorReference, EditorReferences } from './editor/editor-reference.js';
 export type { EditorSuggestion, GhostTextOf, SuggestionsOf } from './editor/editor-suggestion.js';
 export type { EditorFix, FixesOf } from './editor/editor-fix.js';
 export { withSchemaWords } from './editor/schema-words.js';
 export type { EditorVariableHover, EditorVariables } from './editor/editor-variable.js';
 export { formattedJsonc } from './editor/jsonc-format.js';
+export {
+    DEFAULT_EDITOR_THEMES,
+    setEditorThemes,
+    type EditorThemeChoice,
+} from './editor/themes/editor-theme-choice.js';
+export {
+    EDITOR_THEMES,
+    editorThemeOf,
+    type EditorTheme,
+    type EditorThemeTone,
+} from './editor/themes/editor-themes.js';
+export { followCodeColors } from './editor/themes/follow-code-colors.js';
 export {
     DEFAULT_CODE_PREFERENCES,
     setCodePreferences,
@@ -231,8 +262,9 @@ export { useDelayedFlag } from './hooks/useDelayedFlag.js';
 export { useDraftState } from './hooks/useDraftState.js';
 export { useSettledValue } from './hooks/useSettledValue.js';
 export { useToast } from './hooks/useToast.js';
+export { useListWalk } from './hooks/useListWalk.js';
 export { useTextZoomInput } from './hooks/useTextZoomInput.js';
-export { setTextZoom, watchTextZoom } from './lib/text-zoom.js';
+export { setTextZoom, setWheelZoom, watchTextZoom } from './lib/text-zoom.js';
 export { useWindowTheme } from './hooks/useWindowTheme.js';
 export { createViewMemory, type ViewMemory } from './lib/view-memory.js';
 export { ViewMemoryContext } from './lib/view-memory-context.js';

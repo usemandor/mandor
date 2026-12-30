@@ -2,8 +2,8 @@ import { MessagesProvider } from '@mandor/i18n';
 import { PreferencesProvider } from '@mandor/prefs';
 import type * as Repos from '@mandor/repos';
 import { shellStore } from '@mandor/shell';
-import { allByPart } from '@mandor/ui/testing';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { allByPart, byPart } from '@mandor/ui/testing';
+import { act, cleanup, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AsyncApp } from '../../../src/renderer/app/AsyncApp.js';
@@ -52,10 +52,10 @@ afterEach(() => {
 
 describe('the lateral of the async window', () => {
     /** Where each section sits is a decision of the app, not of whoever declares it. */
-    it('draws its three sections in the order the window gives them', async () => {
+    it('draws its four sections in the order the window gives them', async () => {
         await renderApp();
 
-        expect(sectionTitles()).toEqual(['Documentos', 'Colecciones', 'Conexiones']);
+        expect(sectionTitles()).toEqual(['Documentos', 'Colecciones', 'Modelos', 'Conexiones']);
     });
 
     /** The searcher is the header of the bar, always unfolded, above every section. */
@@ -82,6 +82,10 @@ describe('the lateral of the async window', () => {
     it('carries the door to import in the heading of the collections', async () => {
         await renderApp();
 
-        expect(screen.getByRole('button', { name: 'Importar un documento' })).toBeVisible();
+        const door = within(byPart('sidebar-sections')).getByRole('button', {
+            name: 'Importar un documento',
+        });
+
+        expect(door).toBeVisible();
     });
 });

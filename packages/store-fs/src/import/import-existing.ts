@@ -1,8 +1,10 @@
 import {
-    connectionClaimFingerprint,
     environmentFingerprint,
     fingerprintOf,
+    claimOfHeld,
+    modelFingerprint,
     placesInScope,
+    responseFingerprint,
     type ExistingResource,
     type ResourcePlace,
     workspaceFingerprint,
@@ -14,6 +16,8 @@ import { MAX_FILE_BYTES } from '../disk/read-file-text.js';
 import { readDocAt } from '../doc/read-doc.js';
 import { readDocTree } from '../doc/read-doc-tree.js';
 import { listEnvironments } from '../environment/list-environments.js';
+import { readModelContents } from '../named-model/read-model.js';
+import { readResponseContents } from '../named-response/read-response.js';
 import { listSavedGraphqlSchemas } from '../saved-graphql-schema/list-saved-graphql-schemas.js';
 import { readSavedGraphqlSchema } from '../saved-graphql-schema/read-saved-graphql-schema.js';
 import { readWorkspace } from '../workspace/read-workspace.js';
@@ -36,11 +40,13 @@ const BESIDE: readonly (readonly [ResourcePlace, Reader])[] = [
     ['connection', connectionsOf],
     ['doc', docsOf],
     ['graphql-schema', graphqlSchemasOf],
+    ['model', existingModelsOf],
+    ['response', existingResponsesOf],
 ];
 
 /**
- * What the workspace already holds, as the plan sees it: every connection, environment and GraphQL
- * schema with its origin, every folder and every note with none, every item with whatever import wrote it,
+ * What the workspace already holds, as the plan sees it: every connection, environment, model,
+ * shared response and GraphQL schema with its origin, every folder and every note with none, every item with whatever import wrote it,
  * and the auth of the workspace file when there is one. This is the side of the diff the user's own work lives
  * on, so it is read straight from disk and never guessed.
  */
@@ -106,9 +112,43 @@ function connectionOf(connection: Connection): ExistingResource {
         route: connection.id,
         name: connection.name,
         origin: connection.origin,
-        fingerprint: connectionClaimFingerprint(connection.name, connection),
+        fingerprint: claimOfHeld('connection', connection.name, connection),
         fields: connection,
     };
+}
+
+/** Every model, with the schema an arriving one is told apart by. */
+export async function existingModelsOf(
+    root: string,
+    workspaceId: string,
+): Promise<ExistingResource[]> {
+    const contents = await readModelContents(root, workspaceId);
+
+    return [...contents].map(([name, content]) => ({
+        place: 'model',
+        route: name,
+        name,
+        origin: content.origin,
+        fingerprint: modelFingerprint(content),
+        fields: content,
+    }));
+}
+
+/** Every shared response, with what an arriving one is told apart by. */
+export async function existingResponsesOf(
+    root: string,
+    workspaceId: string,
+): Promise<ExistingResource[]> {
+    const contents = await readResponseContents(root, workspaceId);
+
+    return [...contents].map(([name, content]) => ({
+        place: 'response',
+        route: name,
+        name,
+        origin: content.origin,
+        fingerprint: responseFingerprint(content),
+        fields: content,
+    }));
 }
 
 /** Every note, with the hash of what it says: one already there word for word is not brought. */

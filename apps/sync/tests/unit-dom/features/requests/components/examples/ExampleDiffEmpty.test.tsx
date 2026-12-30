@@ -1,3 +1,4 @@
+import { allByPart } from '@mandor/ui/testing';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -20,11 +21,9 @@ describe('the Differences tab before anything was compared (ExampleDiffEmpty)', 
     it('lists the three steps and the key that sends', () => {
         render(<ExampleDiffEmpty />, { wrapper: AppProviders });
 
-        const steps = screen.getAllByRole('listitem').map((step) => step.textContent);
+        const steps = allByPart('empty-hint').map((step) => step.textContent);
 
-        expect(steps).toContain('SendCtrl+Enter');
-        expect(steps).toContain('Review');
-        expect(steps).toContain('Accept');
+        expect(steps).toEqual(['SendCtrlEnter', 'Review', 'Accept']);
         expect(screen.queryByRole('button')).toBeNull();
     });
 

@@ -1,6 +1,8 @@
 import { useId, type PropsWithChildren } from 'react';
 import { Icon, type IconName } from '@mandor/icons';
 
+import { EmptyArea } from './EmptyArea.js';
+
 type EmptyStateProps = PropsWithChildren<{
     description: string;
     icon: IconName;
@@ -9,7 +11,8 @@ type EmptyStateProps = PropsWithChildren<{
 
 /**
  * A region with nothing in it, explained: what is missing, why, and the way out written under
- * the explanation.
+ * the explanation, in `EmptyActions`. It says it the way the lines of a menu do, small and in one
+ * column, because it is an indication and not a poster.
  *
  * The way out is written inside, and there is not always one: a kind of item this window never
  * registered has nothing to offer, and an empty state that demanded a button would be answered
@@ -22,20 +25,24 @@ export function EmptyState({ children, description, icon, title }: EmptyStatePro
     const titleId = useId();
 
     return (
-        <div
-            aria-labelledby={titleId}
-            className="flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center-safe gap-gap-control overflow-y-auto px-gap-group py-gap-section text-center"
-            data-part="empty-state"
-            role="status"
-        >
-            <span className="text-text-secondary" data-part="empty-state-glyph">
-                <Icon name={icon} size="lg" />
-            </span>
-            <h2 className="text-md text-text-primary" id={titleId}>
-                {title}
-            </h2>
-            <div className="max-w-90 text-sm text-balance text-text-secondary">{description}</div>
+        <EmptyArea>
+            <div
+                aria-labelledby={titleId}
+                className="flex min-w-0 items-start gap-gap-icon-text px-pad-control text-sm text-text-secondary"
+                data-part="empty-state"
+                role="status"
+            >
+                <span className="h-lh shrink-0 content-center" data-part="empty-state-glyph">
+                    <Icon name={icon} size="sm" />
+                </span>
+                <div className="flex min-w-0 flex-col gap-gap-tight">
+                    <h2 className="text-text-primary" id={titleId}>
+                        {title}
+                    </h2>
+                    <div className="text-pretty">{description}</div>
+                </div>
+            </div>
             {children}
-        </div>
+        </EmptyArea>
     );
 }

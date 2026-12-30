@@ -63,6 +63,8 @@ export const NOT_A_TEXT_BORDER = {
     'packages/host/src/script/scripts-switch.ts':
         'the switch that turns the scripts off, a boolean of this machine',
     'packages/host/src/runtime/start-host.ts': 'hands ipcMain to the registration that wraps it',
+    'packages/host/src/window/window-zoom.ts':
+        'the zoom of the window of this machine, a number and never a text',
     'packages/host/src/dialogs/last-directory.ts':
         'the folder the last dialog of the system was left in, a path of this machine',
     'packages/runner/src/request/disk-body-spill.ts':
@@ -73,8 +75,6 @@ export const NOT_A_TEXT_BORDER = {
         'the cookies a server set, in `.mandor/cookies`, which is never committed: a marker inside a value would break the session it keeps',
     'apps/sync/src/main/request/save-body.ts':
         'the body of a response the user chose to save, as it arrived: it may be a file, and a marker inside would corrupt it',
-    'apps/cli/src/repos/owed-commits.ts':
-        'the writes the CLI still owes a commit, in `.mandor`, which is never committed: the words of the commit, each path and the mark of its file, never what it says',
     'apps/cli/src/send/out-file.ts':
         'the body of a response written where the person asked, as it arrived: it may be a file, and a marker inside would corrupt it; what the terminal prints of it is redacted',
     'apps/cli/src/validate/schema-command.ts':

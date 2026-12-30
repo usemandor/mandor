@@ -35,7 +35,7 @@ describe('the toggle of the rows the app adds', () => {
 
         expect(screen.getByLabelText('Estado')).toHaveTextContent('auto');
 
-        fireEvent.click(screen.getByRole('button', { name: 'Ocultar filas que añade la app' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Ocultar filas que agrega la app' }));
 
         expect(screen.getByLabelText('Estado')).toBeEmptyDOMElement();
         expect(screen.getByRole('button', { name: '2 ocultas' })).toBeVisible();

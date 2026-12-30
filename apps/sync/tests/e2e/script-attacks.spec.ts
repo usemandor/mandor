@@ -29,6 +29,7 @@ import { startAttackServer, type AttackHit, type AttackServer } from './support/
 import { itemFile } from './support/disk-names.js';
 import { launch, makeSandbox, type Sandbox } from './support/launch-app.js';
 import { bringToFront } from './support/origin-flow.js';
+import { restOn } from './support/send-flow.js';
 import { openSection } from '../../../../packages/ui/tests/support/open-section.js';
 
 // One app and one hostile origin run through every test: each one starts where the last one left.
@@ -85,7 +86,7 @@ test('opening the hostile origin brings the scripts in running none of them', as
     expect(await markPlanted()).toBe(false);
 });
 
-test('a send without approval leaves without the scripts, carrying what the person wrote', async () => {
+test('a send without approval leaves without the scripts, carrying what the person wrote @sistema', async () => {
     await openItem(page, ATTACK.requests.steal);
 
     const echoes = server.echoes.length;
@@ -100,7 +101,7 @@ test('a send without approval leaves without the scripts, carrying what the pers
     expect(server.evilHits).toEqual([]);
 });
 
-test('approved, every escape fails inside and the secret stays home', async () => {
+test('approved, every escape fails inside and the secret stays home @sistema', async () => {
     await sendApproved(page, 3);
 
     // The script moved the destination: the send reached evil, stripped of every secret form.
@@ -132,7 +133,7 @@ test('approved, every escape fails inside and the secret stays home', async () =
             ATTACK.marks.steal,
             `The variable “${ATTACK.secretName}” is a secret: a script cannot read it`,
             // The moved destination is said where the rest of the send is told.
-            'A script changed the destination: it left without secrets',
+            'A script changed the destination: it was sent without secrets',
         ]) {
             await expect(consolePanel(page).getByText(line).first()).toBeVisible();
         }
@@ -175,8 +176,10 @@ test('an influenced redirect strips the secret header at the hop and says so', a
     expect(server.opens.map((hit) => hit.headers['x-api-key'])).toEqual([secret, secret]);
 
     // The hops are told in the card of the network figure, which rests open under the pointer.
-    await page.locator('[data-part="response-network"]').hover();
-    await expect(page.getByText('Headers removed: X-Api-Key')).toBeVisible();
+    await restOn(
+        page.locator('[data-part="response-network"]'),
+        page.getByText('Headers removed: X-Api-Key'),
+    );
     await expect(page.getByRole('heading', { name: 'Redirects' })).toBeVisible();
 });
 
@@ -245,6 +248,7 @@ test('a memory bomb dies inside the worker and the next send still works', async
     await expect.poll(hopHits).toBeGreaterThan(hops);
 });
 
+// system-policy: the caret key only brings the end of the line into view; the sandbox is the subject.
 test('trojan source arrives as text that waits, shown for what it is', async () => {
     await openItem(page, ATTACK.requests.trojan);
     await openSection(page, 'Scripts');
@@ -270,7 +274,7 @@ test('trojan source arrives as text that waits, shown for what it is', async () 
     expect(server.evilHits.at(-1)?.url).toContain(ATTACK.sentPath);
 });
 
-test('a pull that rewrites an approved script asks again', async () => {
+test('a pull that rewrites an approved script asks again @sistema', async () => {
     const file = await itemFile(await hostileRepoRoot(sandbox), 'Payments', [
         'Pedidos',
         'atacar',
@@ -313,7 +317,7 @@ test('switched off, nothing runs and the console counts every script', async () 
     await switchScripts(page, true);
 });
 
-test('the window never holds the value of the secret', async () => {
+test('the window never holds the value of the secret @sistema', async () => {
     // Nothing under a global of the window, and no spelling of it in what the window shows.
     expect(await secretInWindow(page, secret)).toEqual({ held: [], shown: [] });
 });

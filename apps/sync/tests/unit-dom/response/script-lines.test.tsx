@@ -106,8 +106,8 @@ describe('what one moment of a send writes to the console (consoleLines)', () =>
             {
                 key: 'before-destinationMoved',
                 tone: 'warn',
-                text: 'A script changed the destination: it left without secrets',
-                detail: 'Put the host in the environment and the secrets go along.',
+                text: 'A script changed the destination: it was sent without secrets',
+                detail: 'Put the host in the environment and the secrets are sent too.',
             },
         ]);
     });

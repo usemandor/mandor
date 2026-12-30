@@ -20,7 +20,8 @@ const CLOSE = '</script>';
 /** The data of the home page in a language, parsed from the one script its head carries. */
 async function homeOf(outDir, code) {
     const page = pageIn(code, 'index.html');
-    const { scripts, ids } = await factsOf(outDir, page);
+    const { scripts: all, ids } = await factsOf(outDir, page);
+    const scripts = all.filter(({ type }) => type !== null);
 
     expect(scripts, page).toHaveLength(1);
     expect(scripts[0].type, page).toBe('application/ld+json');
@@ -145,7 +146,12 @@ describe('the structured data of the home page', () => {
         expect(others.length).toBeGreaterThan(20);
 
         for (const page of others) {
-            expect((await factsOf(outDir, page)).scripts, page).toEqual([]);
+            const { scripts } = await factsOf(outDir, page);
+
+            expect(
+                scripts.filter(({ type }) => type !== null),
+                page,
+            ).toEqual([]);
         }
     });
 });

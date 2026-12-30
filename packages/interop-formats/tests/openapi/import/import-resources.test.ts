@@ -46,7 +46,7 @@ function documentWith(operations: InteropOperation[]): InteropDocument {
 }
 
 describe('an OpenAPI document as the resources of a workspace', () => {
-    it('lists the workspace auth, the environments, the folders and the requests, in that order', async () => {
+    it('lists the workspace auth, the environments, the folders, the models and the requests in order', async () => {
         const resources = await resourcesOfSample();
 
         expect(resources.map((resource) => `${resource.place}:${resource.route}`)).toEqual([
@@ -56,6 +56,8 @@ describe('an OpenAPI document as the resources of a workspace', () => {
             'collection:sample-shop',
             'folder:sample-shop/orders',
             'folder:sample-shop/files',
+            'model:Order',
+            'model:Node',
             'item:sample-shop/orders/list-orders',
             'item:sample-shop/orders/createorder',
             'item:sample-shop/orders/get-an-order',

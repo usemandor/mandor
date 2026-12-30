@@ -4,6 +4,7 @@ import {
     orderPlacing,
     orderRenaming,
     orderWith,
+    orderWithFolder,
     orderWithout,
 } from '../../src/collection/ordered-names.js';
 
@@ -33,6 +34,44 @@ describe('adding and removing names', () => {
         orderWithout(order, 'a');
 
         expect(order).toEqual(['a', 'b']);
+    });
+});
+
+describe('arranging a new folder', () => {
+    const folders = ['one', 'two'];
+
+    it('goes under the last folder, and leaves the rest of the order as it was', () => {
+        const order = ['one', 'get', 'two', 'post', 'gone'];
+        const shown = ['one', 'get', 'two', 'post'];
+
+        expect(orderWithFolder(order, shown, { folders, name: 'new' })).toEqual([
+            'one',
+            'get',
+            'two',
+            'new',
+            'post',
+            'gone',
+        ]);
+    });
+
+    it('goes above the items of a level with no folder', () => {
+        const shown = ['get', 'post'];
+
+        expect(orderWithFolder(['post'], shown, { folders: [], name: 'new' })).toEqual([
+            'new',
+            'post',
+        ]);
+    });
+
+    it('writes down the folders the order never listed, to go under them', () => {
+        const shown = ['get', 'one', 'two', 'post'];
+
+        expect(orderWithFolder(['get'], shown, { folders, name: 'new' })).toEqual([
+            'get',
+            'one',
+            'two',
+            'new',
+        ]);
     });
 });
 

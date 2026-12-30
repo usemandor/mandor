@@ -12,6 +12,7 @@ type AreaLook = {
         | 'group.docs'
         | 'group.environments'
         | 'group.globals'
+        | 'group.models'
         | 'group.schemas'
         | 'group.workspace';
 };
@@ -22,6 +23,7 @@ const AREAS: Readonly<Record<ChangedArea, AreaLook>> = {
     docs: { icon: 'doc', label: 'group.docs' },
     environments: { icon: 'environment', label: 'group.environments' },
     globals: { icon: 'globe', label: 'group.globals' },
+    models: { icon: 'model', label: 'group.models' },
     schemas: { icon: 'graphql', label: 'group.schemas' },
     workspace: { icon: 'folder', label: 'group.workspace' },
 };

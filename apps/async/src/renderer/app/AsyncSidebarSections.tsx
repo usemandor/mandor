@@ -6,13 +6,14 @@ import {
 } from '@mandor/collections';
 import { DocsSection, workspaceDocEntries } from '@mandor/docs';
 import { openManagedEnvironments, workspaceEnvironmentEntries } from '@mandor/env';
+import { ModelsSection, workspaceModelEntries } from '@mandor/models';
 
 import { ConnectionsSection } from '../features/connections/index.js';
 import { AsyncExportAction } from './AsyncExportAction.js';
 import { AsyncExportLine } from './AsyncExportLine.js';
 import { AsyncImportAction } from './AsyncImportAction.js';
 
-const SEARCH_SOURCES = [workspaceDocEntries, workspaceEnvironmentEntries];
+const SEARCH_SOURCES = [workspaceDocEntries, workspaceModelEntries, workspaceEnvironmentEntries];
 
 /**
  * The order of the lateral, decided by the app and not by whoever declares. A feature says
@@ -38,6 +39,7 @@ export function AsyncSidebarSections() {
                 </CollectionRowAction>
             </CollectionsSection>
             <DocsSection order={10} />
+            <ModelsSection order={25} />
             <WorkspaceSearch openEnvironment={openManagedEnvironments} sources={SEARCH_SOURCES} />
         </>
     );

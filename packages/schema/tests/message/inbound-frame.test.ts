@@ -38,4 +38,10 @@ describe('the payloads a row reads', () => {
     it('weighs a payload past the limit instead of parsing it', () => {
         expect(isParsablePayload(`{"pad":"${'a'.repeat(64 * 1024)}"}`)).toBe(false);
     });
+
+    it('names a frame of any size for a caller that can wait for it', () => {
+        const big = `{"event":"big","pad":"${'a'.repeat(64 * 1024)}"}`;
+
+        expect(eventNameOf(big, Number.POSITIVE_INFINITY)).toBe('big');
+    });
 });

@@ -35,7 +35,9 @@ describe('what an export tells of the document it wrote', () => {
         );
 
         expect(report.operations).toBe(1);
-        expect(report.notWritten).toEqual([{ why: 'routeNotWritten', names: ['Orders/Again'] }]);
+        expect(report.notWritten).toEqual([
+            { why: 'routeNotWritten', names: ['Orders/GET Again'] },
+        ]);
     });
 
     it('lists a few names of a long list and counts the rest', () => {

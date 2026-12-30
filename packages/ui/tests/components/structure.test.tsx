@@ -6,7 +6,8 @@ import { ConnectionIcon, FolderIcon } from '@mandor/icons';
 
 import {
     Badge,
-    Button,
+    EmptyAction,
+    EmptyActions,
     EmptyRow,
     EmptyState,
     ListRow,
@@ -86,15 +87,21 @@ describe('the structural primitives', () => {
     it('writes the way out of an empty region inside it', () => {
         render(
             <EmptyState title="Sin actividad" description="Conecta para empezar" icon="connection">
-                <Button>Conectar</Button>
+                <EmptyActions>
+                    <EmptyAction icon="connect" shortcut="Ctrl+Enter">
+                        Conectar
+                    </EmptyAction>
+                </EmptyActions>
             </EmptyState>,
         );
 
         const emptyState = screen.getByRole('status', { name: 'Sin actividad' });
 
         expect(emptyState).toBeVisible();
-        expect(emptyState.querySelector('svg')).toHaveAttribute('width', '24');
+        expect(emptyState.querySelector('svg')).toHaveAttribute('width', '14');
         expect(screen.getByRole('button', { name: 'Conectar' })).toBeVisible();
+        expect(screen.getByText('Ctrl')).toBeVisible();
+        expect(emptyState.closest('[data-part="empty-area"]')).toHaveTextContent('Conectar');
     });
 
     it('moves the split separator with the keyboard', () => {

@@ -24,6 +24,51 @@ const SESSION: UiSession = {
     sections: { [OPEN]: 'description', [CLOSED]: 'schema' },
 };
 
+describe('the section last picked in each kind of strip', () => {
+    it('is written with the session and comes back when the origin opens again', async () => {
+        const written: UiSession[] = [];
+        const first = createShellStore(
+            createFakeBridge({
+                session: {
+                    save: ({ session }: { session: UiSession }) => {
+                        written.push(session);
+
+                        return Promise.resolve(success({}));
+                    },
+                },
+            }),
+        );
+
+        first.setState({ activeOriginId: ORIGIN });
+        first.getState().pickSection({ key: OPEN, kind: 'request', section: 'body' });
+        await first.getState().flushSession();
+
+        expect(written.at(-1)?.lastSections).toEqual({ request: 'body' });
+
+        const second = createShellStore(
+            createFakeBridge({
+                session: {
+                    load: () => Promise.resolve(success({ ...SESSION, ...written.at(-1) })),
+                },
+            }),
+        );
+
+        await second.getState().loadSession(ORIGIN);
+
+        expect(second.getState().lastSections).toEqual({ request: 'body' });
+    });
+
+    /** It belongs to the origin: letting go of one forgets it, and the next brings its own. */
+    it('goes away with the origin', () => {
+        const store = createShellStore(createFakeBridge({}));
+
+        store.getState().pickSection({ key: OPEN, kind: 'request', section: 'body' });
+        store.getState().closeOrigin();
+
+        expect(store.getState().lastSections).toEqual({});
+    });
+});
+
 describe('the section each open resource was left on', () => {
     it('travels to the session the window writes when it goes away', () => {
         const written: { session: UiSession }[] = [];

@@ -4,8 +4,8 @@ import { expect, type Page } from '@playwright/test';
 const EVENT_FOLDER = 'events';
 
 /** The entry of the menu that makes each kind of message, which the new row is born under. */
-export const NEW_MESSAGE = 'New WebSocket message';
-export const NEW_SOCKETIO_MESSAGE = 'New Socket.IO message';
+export const NEW_MESSAGE = 'WebSocket message';
+export const NEW_SOCKETIO_MESSAGE = 'Socket.IO message';
 
 /**
  * Names the message just made from its row: it is born under its word, and the name changes from
@@ -41,7 +41,7 @@ export async function createEvent(page: Page, name: string, born = NEW_MESSAGE):
     const folder = page.getByRole('treeitem', { name: EVENT_FOLDER });
 
     await expect(folder).toBeVisible();
-    await folder.getByRole('button', { name: 'Row options' }).click();
+    await folder.getByRole('button', { name: 'Add' }).click();
     await page.getByRole('menuitem', { name: born }).click();
     await nameNewMessage(page, name, born);
     await expect(page.getByRole('treeitem', { name })).toBeVisible();
@@ -53,7 +53,22 @@ export async function createEvent(page: Page, name: string, born = NEW_MESSAGE):
  */
 export async function openEvent(page: Page, name: string): Promise<void> {
     await page.getByRole('treeitem', { name }).click();
+    // The composer stays up while it changes event: the trail above it says which one it holds,
+    // and a Send pressed before that sends the one it held.
+    await expect.poll(() => heldEvent(page)).toContain(name);
     await expect(composerOf(page)).toBeVisible();
+}
+
+/**
+ * What the trail over the composer in front says. Where the transport emits events the name is a
+ * field, which shows it as its placeholder until the message has an event of its own.
+ */
+async function heldEvent(page: Page): Promise<string> {
+    const crumbs = page.locator('[data-part="connection-crumbs"]:visible').first();
+
+    return crumbs.evaluate((trail) =>
+        [trail.textContent, trail.querySelector('input')?.placeholder].join('\n'),
+    );
 }
 
 /** The composer of the connection in front, which is the only one the run can type into. */

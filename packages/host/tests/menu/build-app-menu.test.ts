@@ -6,6 +6,7 @@ type MenuEntry = {
     accelerator?: string;
     click?: (item: unknown, window: unknown, event: unknown) => void;
     label?: string;
+    registerAccelerator?: boolean;
     role?: string;
     type?: string;
 };
@@ -131,8 +132,8 @@ describe('the application menu template', () => {
         const mac = submenuOf(buildAppMenu('Mandor Realtime', 'en', 'darwin'), 'Mandor Realtime');
         const windows = submenuOf(buildAppMenu('Mandor Realtime', 'es', 'win32'), 'Archivo');
         const entries = [
-            mac.find((each) => each.label === 'Settings…'),
-            windows.find((each) => each.label === 'Configuración…'),
+            mac.find((each) => each.label === 'Settings'),
+            windows.find((each) => each.label === 'Configuración'),
         ];
 
         for (const entry of entries) {
@@ -142,7 +143,7 @@ describe('the application menu template', () => {
 
     it('hands the window the click on Settings, and says nothing when the click found none', () => {
         const file = submenuOf(buildAppMenu('Mandor Realtime', 'en', 'win32'), 'File');
-        const entry = file.find((each) => each.label === 'Settings…');
+        const entry = file.find((each) => each.label === 'Settings');
         const sent: { channel: string; message: unknown }[] = [];
         const window = {
             isDestroyed: () => false,
@@ -157,6 +158,29 @@ describe('the application menu template', () => {
         expect(() => entry?.click?.(undefined, undefined, undefined)).not.toThrow();
     });
 
+    /**
+     * Electron's own zoom roles have other limits and reach only the menu bar of macOS: the
+     * entries hand the press to the zoom of the window, and only show the keys it listens for.
+     */
+    it('zooms from View through the zoom of the window, on every platform', () => {
+        for (const platform of ['win32', 'darwin'] as const) {
+            const asked: string[] = [];
+            const run = { zoom: (step: string) => asked.push(step) };
+            const view = submenuOf(buildAppMenu('Mandor Realtime', 'en', platform, run), 'View');
+            const zoom = view.filter((each) => each.accelerator !== undefined);
+
+            zoom.forEach((entry) => entry.click?.(undefined, undefined, undefined));
+
+            expect(asked).toEqual(['reset', 'in', 'out']);
+            expect(zoom.map((each) => each.accelerator)).toEqual([
+                'CmdOrCtrl+0',
+                'CmdOrCtrl+Plus',
+                'CmdOrCtrl+-',
+            ]);
+            expect(zoom.filter((each) => each.registerAccelerator === false)).toHaveLength(3);
+        }
+    });
+
     it('closes with Help, which carries the release notes before and after main speaks', () => {
         for (const platform of ['win32', 'darwin'] as const) {
             const template = buildAppMenu('Mandor Realtime', 'en', platform);
@@ -168,13 +192,15 @@ describe('the application menu template', () => {
         }
 
         const spanish = buildAppMenu('Mandor Realtime', 'es', 'win32', {
-            state: {
-                phase: 'ready',
-                support: 'full',
-                current: '0.1.0',
-                next: { version: '0.2.0' },
+            updates: {
+                state: {
+                    phase: 'ready',
+                    support: 'full',
+                    current: '0.1.0',
+                    next: { version: '0.2.0' },
+                },
+                run: () => undefined,
             },
-            run: () => undefined,
         });
 
         expect(submenuOf(spanish, 'Ayuda').map((each) => each.label)).toEqual([

@@ -64,7 +64,7 @@ describe('one message of the timeline', () => {
 
         expect(
             screen.getByRole('img', {
-                name: 'Received · New order · order · 2 arguments · after stop',
+                name: 'Received · New order · order · Arguments: 2 · after stop',
             }),
         ).toBeVisible();
     });
@@ -113,7 +113,7 @@ describe('one message of the timeline', () => {
     it('warns after the text of a frame that did not meet its schema', () => {
         draw({ direction: 'out', schemaUnmet: true });
 
-        const warning = screen.getByRole('img', { name: 'Does not meet its schema' });
+        const warning = screen.getByRole('img', { name: 'Does not match its schema' });
 
         expect(warning).toHaveAttribute('data-part', 'activity-schema-unmet');
         expect(

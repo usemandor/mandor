@@ -1,10 +1,12 @@
 import { useMessages, useSchemaWords } from '@mandor/i18n';
+import { useModelReferences, UseModelAction, UseModelButton } from '@mandor/models';
 import {
-    Button,
     CodeEditor,
     EditorRail,
     EditorRailButton,
     EditorRailFrame,
+    EmptyAction,
+    EmptyActions,
     EmptyState,
     SchemaIssues,
     SchemaSettings,
@@ -13,7 +15,7 @@ import {
     type CodeEditorHandle,
     type EditorOptions,
 } from '@mandor/ui';
-import { fireAndForget } from '@mandor/shell';
+import { fireAndForget, useEditorArrival, useTabResource } from '@mandor/shell';
 import { useMemo, useRef } from 'react';
 
 import {
@@ -22,14 +24,13 @@ import {
     type ExampleComparison,
 } from '../../lib/compare/compare-example.js';
 import { textOfResponse } from '../../lib/example-of.js';
-import { SchemaNote } from '../../../../response/SchemaNote.js';
-import { useUncheckedNote } from '../../../../response/hooks/useUncheckedNote.js';
+import { useUncheckedBody } from '../../../../response/hooks/useUncheckedBody.js';
 
 export type ExampleSchemaTab = {
-    /** Why the text of the schema cannot be read, when it cannot. */
-    error?: string | undefined;
     /** Why the expected body gives nothing to write a schema from. */
     generateOff?: string | undefined;
+    /** Nothing says an answer keeps the schema: a model it calls was not judged by. */
+    unproven?: boolean | undefined;
     /** Writes the schema from the expected body of the example. */
     onGenerate: () => void;
     onChange: (text: string) => void;
@@ -58,7 +59,6 @@ const OPTIONS: EditorOptions = { lineNumbers: 'on', wordWrap: 'on' };
  */
 export function ExampleSchema({
     comparison,
-    error,
     generateOff,
     modelKey,
     onChange,
@@ -70,11 +70,15 @@ export function ExampleSchema({
     const schemaWords = useSchemaWords();
     const editor = useRef<CodeEditorHandle>(null);
     const { docs, uncheckedPattern } = schemaWords.pane;
-    const options = useMemo(
+    const worded = useMemo(
         () => withSchemaWords(OPTIONS, { docs, uncheckedPattern }),
         [docs, uncheckedPattern],
     );
-    const unchecked = useUncheckedNote(uncheckedOf(comparison, text));
+    const options = useModelReferences(worded);
+    const unchecked = useUncheckedBody(uncheckedOf(comparison, text));
+    const resource = useTabResource();
+
+    useEditorArrival(() => editor.current, { resource, part: 'response-schema' }, text);
 
     if (text === undefined) {
         return (
@@ -83,25 +87,27 @@ export function ExampleSchema({
                 icon="schema"
                 title={labels('exampleNoSchema', { status })}
             >
-                <Button
-                    data-part="example-schema-generate"
-                    onClick={onGenerate}
-                    variant="secondary"
-                >
-                    {labels('exampleGenerateSchema')}
-                </Button>
+                <EmptyActions>
+                    <EmptyAction
+                        data-part="example-schema-generate"
+                        icon="generate"
+                        onClick={onGenerate}
+                    >
+                        {labels('exampleGenerateSchema')}
+                    </EmptyAction>
+                    <UseModelAction editorOf={() => editor.current} onChange={onChange} />
+                </EmptyActions>
             </EmptyState>
         );
     }
 
     const issues = schemaWords.issues(
         labels('exampleSchemaReceived', { status: String(comparison?.received.status ?? '') }),
-        violationsAgainst(comparison, text),
+        [...unchecked, ...violationsAgainst(comparison, text)],
     );
 
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="example-schema">
-            <SchemaNote>{error ?? unchecked}</SchemaNote>
             <SchemaIssues
                 issues={issues}
                 judged={comparison === undefined ? undefined : textOfResponse(comparison.received)}
@@ -121,6 +127,11 @@ export function ExampleSchema({
                         value={text}
                     />
                     <EditorRail label={schemaWords.pane.rail}>
+                        <UseModelButton
+                            editorOf={() => editor.current}
+                            onChange={onChange}
+                            text={text}
+                        />
                         <EditorRailButton
                             icon="format"
                             label={schemaWords.pane.format}

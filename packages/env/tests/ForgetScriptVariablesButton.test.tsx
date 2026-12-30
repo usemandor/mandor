@@ -27,7 +27,7 @@ function shown(onNotify: (request: ToastRequest) => void = vi.fn()) {
 
 async function press(): Promise<void> {
     await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: 'Forget what scripts set' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Clear script variables' }));
         await Promise.resolve();
     });
 }
@@ -54,7 +54,7 @@ describe('the button that forgets what scripts set', () => {
 
         expect(onNotify).toHaveBeenCalledWith(
             expect.objectContaining({
-                title: 'That is not there anymore, so nothing was written.',
+                title: 'That item no longer exists, so nothing was saved.',
             }),
         );
         expect(envStore.getState().scriptVariables).toEqual({ pagos: { prod: SET } });

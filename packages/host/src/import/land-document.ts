@@ -99,6 +99,12 @@ export async function landDocument(
 
     try {
         const { apart, together } = piecesOf(landing);
+
+        // Models are named against the ones that stand, so those of the documents ahead count.
+        if (landing.read.resources.some(({ place }) => place === 'model')) {
+            await ahead;
+        }
+
         const ready = await readyEach(landing, apart);
 
         await ahead;
@@ -135,7 +141,8 @@ function piecesOf({ entry, job, prepared, read }: Landing): Record<'apart' | 'to
         return { apart: [], together: [INSIDE, BESIDE] };
     }
 
-    const beside = resourcesInScope(read.resources, job.scope, 'beside');
+    // What a document brings where it leans on the workspace goes beside its collection too.
+    const beside = resourcesInScope(read.leaning ?? read.resources, job.scope, 'beside');
 
     return { apart: [INSIDE], together: beside.length === 0 ? [] : [BESIDE] };
 }

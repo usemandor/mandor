@@ -44,4 +44,19 @@ describe('the door of an import', () => {
         expect(door).toHaveTextContent('Import');
         expect(onOpen).toHaveBeenCalledTimes(1);
     });
+
+    it('says its whole name as a line of an empty region', () => {
+        const onOpen = vi.fn();
+
+        shellStore.getState().setActiveWorkspace('personal');
+        render(<ImportDoor onOpen={onOpen} place="empty" scope="collection" />, {
+            wrapper: AppProviders,
+        });
+        const line = screen.getByRole('button', { name: 'Import a document' });
+
+        fireEvent.click(line);
+
+        expect(line).toHaveTextContent('Import a document');
+        expect(onOpen).toHaveBeenCalledTimes(1);
+    });
 });

@@ -21,6 +21,10 @@ const NAMED: Record<ResourcePlace, boolean> = {
     globals: false,
     'graphql-schema': true,
     item: false,
+    // Told apart before the plan, by what it says: the schemas that call it must follow.
+    model: false,
+    // As a model: told apart before the plan, and the requests that call it follow.
+    response: false,
     workspace: false,
 };
 
@@ -75,8 +79,12 @@ function taken(entry: ImportPlanEntry): ImportPlanEntry {
     }
 
     const unchanged = ALWAYS_WRITTEN.has(entry.place) ? undefined : entry.unchanged;
+    const { brought } = entry;
 
-    return { ...entry, selected: true, unchanged };
+    // What a person kept of a request goes too: the document is written over it.
+    return brought === undefined
+        ? { ...entry, selected: true, unchanged }
+        : { ...entry, name: brought.name, resource: brought, selected: true, unchanged: undefined };
 }
 
 function asItWas(entry: ImportPlanEntry): ImportPlanEntry {

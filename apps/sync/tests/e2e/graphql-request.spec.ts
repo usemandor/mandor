@@ -81,17 +81,17 @@ async function reopenWithOldRequest(): Promise<{ old: string; written: string }>
 }
 
 async function sendAndRead(): Promise<Locator> {
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
 
     return responseOf(page);
 }
 
-test('a GraphQL request born from the add asks for its schema and offers it while the query is written', async () => {
+test('a GraphQL request born from the add asks for its schema and offers it while the query is written @sistema', async () => {
     await createEnvironment(page, server.origin);
     await openLoose(page, 'graphql');
     await writeUrl(page, '{{baseUrl}}/graphql');
 
-    await expect(page.getByRole('tab', { name: /New GraphQL request/ })).toBeVisible();
+    await expect(page.getByRole('tab', { name: /GraphQL request/ })).toBeVisible();
     await expect(page.getByText('Explore the schema')).toBeVisible();
     expect(introspections(server)).toBe(0);
 
@@ -207,7 +207,7 @@ test('a document with two operations sends the one the caret was in, with its va
     expect(arrival?.contentType).toContain('application/json');
 });
 
-test('an answer of 200 that carries an error is marked as one, in the answer and in the history', async () => {
+test('an answer of 200 that carries an error is marked as one, in the answer and in the history @sistema', async () => {
     await writeQuery(page, '{ user(id: "2") { name } }');
 
     await expect(await sendAndRead()).toContainText('GraphQL errors: 1');
@@ -222,12 +222,12 @@ test('an answer of 200 that carries an error is marked as one, in the answer and
     await expect(page.locator('[data-part="history-outcome"][data-fault="true"]')).toHaveCount(1);
 });
 
-test('saved into a collection, the request is a GraphQL item on disk and goes on in its tab', async () => {
-    await page.getByRole('tab', { name: /New GraphQL request/ }).click();
+test('saved into a collection, the request is a GraphQL item on disk and goes on in its tab @sistema', async () => {
+    await page.getByRole('tab', { name: /GraphQL request/ }).click();
     await createCollection(page, 'pedidos');
     await saveRequest(page);
 
-    const dialog = page.getByRole('dialog', { name: 'Save to…' });
+    const dialog = page.getByRole('dialog', { name: 'Save to' });
 
     await dialog.getByRole('textbox', { name: 'Name' }).fill('crear pedido');
     await dialog.getByRole('treeitem', { name: 'pedidos' }).click();
@@ -244,14 +244,14 @@ test('saved into a collection, the request is a GraphQL item on disk and goes on
     expect(text).not.toMatch(/^(method|body):/mu);
 });
 
-test('a schema file imported from the section of the schema is the one the editor suggests from', async () => {
+test('a schema file imported from the section of the schema is the one the editor suggests from @sistema', async () => {
     const file = join(root, 'pedidos.graphql');
 
     await writeFile(file, ORDERS_SCHEMA, 'utf8');
     await pickFile(app, file);
     await openSection(page, 'Schema');
     await page.getByRole('button', { name: 'Server introspection' }).click();
-    await page.getByRole('menuitem', { name: 'Import file…' }).click();
+    await page.getByRole('menuitem', { name: 'Import file' }).click();
 
     await expect(page.getByRole('button', { name: /pedidos/ })).toBeVisible();
 
@@ -273,7 +273,7 @@ test('a schema file imported from the section of the schema is the one the edito
  * GraphQL request, sends the same, and nothing is written until the person saves: then the file
  * changes its kind and what the kind owns, and keeps its comments and the rest.
  */
-test('a request of an older release opens as GraphQL and, saved, changes only what the kind changed', async () => {
+test('a request of an older release opens as GraphQL and, saved, changes only what the kind changed @sistema', async () => {
     const { old, written } = await reopenWithOldRequest();
     const row = page.getByRole('treeitem', { name: /heroe viejo/ });
 
@@ -325,7 +325,7 @@ test('a request saved nowhere turns into GraphQL and back, and its send is told 
     await writeUrl(page, '{{baseUrl}}/graphql');
     await turnInto(page, 'graphql');
 
-    await expect(page.getByRole('tab', { name: /New GraphQL request/ })).toBeVisible();
+    await expect(page.getByRole('tab', { name: /GraphQL request/ })).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'URL' })).toContainText('/graphql');
 
     await writeQuery(page, 'query Probe { user(id: "1") { id } }');
@@ -334,7 +334,7 @@ test('a request saved nowhere turns into GraphQL and back, and its send is told 
 
     await turnInto(page, 'http');
 
-    await expect(page.getByRole('tab', { name: /New request/ })).toBeVisible();
+    await expect(page.getByRole('tab', { name: /HTTP request/ })).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'URL' })).toContainText('/graphql');
 
     await turnInto(page, 'graphql');

@@ -9,6 +9,10 @@ import {
     applyImport,
     dropTexts,
 } from '../../../../packages/exchange/tests/support/import-dialog.js';
+import {
+    openCollections,
+    openFolders,
+} from '../../../../packages/shell/tests/support/tree-folders.js';
 import { expectFirstRun } from './support/first-run.js';
 import { launch, makeSandbox } from './support/launch-app.js';
 
@@ -41,7 +45,10 @@ async function createWorkspace(page: Page, name: string): Promise<void> {
 
 /** The import door of the collections, fed by a drop: the way a document comes in without a path. */
 async function importDocument(page: Page, text: string): Promise<void> {
-    await page.getByRole('button', { name: 'Import a document' }).click();
+    await page
+        .locator('[data-part="sidebar-sections"]')
+        .getByRole('button', { name: 'Import a document' })
+        .click();
 
     await dropTexts(page, [{ content: text, name: 'documento.yaml' }]);
     await applyImport(page);
@@ -61,7 +68,7 @@ async function exportCollection(page: Page, name: string, exportsDir: string): P
     const collection = collections.getByRole('treeitem', { level: 1 }).first();
 
     await collection.getByRole('button', { name: 'Row options' }).click();
-    await page.getByRole('menuitem', { name: 'Export…' }).click();
+    await page.getByRole('menuitem', { name: 'Export' }).click();
 
     const tree = page.locator('[data-part="choice-tree"]');
 
@@ -78,6 +85,7 @@ async function bringDocumentIn(page: Page, workspace: string, text: string): Pro
     await createWorkspace(page, workspace);
     await importDocument(page, text);
 
+    await openFolders(page, 'Almacen');
     await expectEvent(page, 'recibos/salientes');
     await expectEvent(page, 'avisos/salientes');
 }
@@ -88,6 +96,12 @@ async function bringDocumentBack(page: Page, from: string, text: string): Promis
     await createWorkspace(page, 'Otro');
     await importDocument(page, text);
 
+    // The written document comes back with a folder of the same name inside its collection.
+    await openCollections(page);
+    await page
+        .locator('[data-part="collection-tree"]')
+        .getByRole('treeitem', { exact: true, level: 2, name: 'Almacen' })
+        .click();
     await expectEvent(page, 'recibos/salientes');
     await expectEvent(page, 'avisos/salientes');
 }

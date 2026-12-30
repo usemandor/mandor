@@ -2,13 +2,13 @@ import { execFileSync } from 'node:child_process';
 import { readdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-import { initRepo } from '@mandor/git';
 import type * as StoreFs from '@mandor/store-fs';
 import { loadRepo } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { runMandor } from '../../../src/cli/run-mandor.js';
-import { type CliFixture, startCliFixture } from '../support/cli-fixture.js';
+import type { CliFixture } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { type TestIo, testIo } from '../support/test-io.js';
 
 /** What happens once the collections of an import are written, before the import is over. */
@@ -68,11 +68,12 @@ async function expectUntouched(): Promise<void> {
     ).toBe('');
 }
 
+const committed = committedFixtures('request');
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
+    fixture = await committed();
     spec = join(dirname(fixture.root), 'shop.yaml');
 
-    await initRepo(fixture.root);
     await writeFile(spec, SPEC);
 });
 

@@ -33,12 +33,13 @@ test.beforeAll(async () => {
 
     app = launched.app;
     page = launched.page;
-    // Every row has to be drawn to be counted: the tree draws only what fits.
+    await expectFirstRun(page);
+    // Every row has to be drawn to be counted: the tree draws only what fits. Once the window
+    // is up: as its page gets ready the app gives it the zoom it keeps.
     await app.evaluate(({ BrowserWindow }) => {
         BrowserWindow.getAllWindows()[0]?.setSize(1600, 900);
         BrowserWindow.getAllWindows()[0]?.webContents.setZoomFactor(0.4);
     });
-    await expectFirstRun(page);
     place = {
         root: sandbox.repoRoot,
         workspaceId: basename(await defaultWorkspaceDir(sandbox.repoRoot)),
@@ -93,7 +94,7 @@ async function burstInto(collection: string, label: string): Promise<void> {
     await committed();
 }
 
-test('a burst of messages loses none and does not freeze the window', async () => {
+test('a burst of messages loses none and does not freeze the window @medida', async () => {
     const collection = await outsideCollection(place, 'Rafaga');
 
     await unfold('Rafaga');
@@ -102,7 +103,7 @@ test('a burst of messages loses none and does not freeze the window', async () =
     await page.keyboard.press('ArrowLeft');
 });
 
-test('the same burst into a workspace of thousands of messages', async () => {
+test('the same burst into a workspace of thousands of messages @medida', async () => {
     // timing-policy: thousands of files are written and read before the burst starts.
     test.setTimeout(240_000);
 

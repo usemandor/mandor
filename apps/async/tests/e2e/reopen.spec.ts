@@ -47,6 +47,15 @@ async function openFromRow(page: Page, row: string, entry: string): Promise<void
     await page.getByRole('menuitem', { exact: true, name: entry }).click();
 }
 
+/** The add of a folder row, and the line of what it makes. */
+async function addFromRow(page: Page, row: string, entry: string): Promise<void> {
+    const item = page.getByRole('treeitem', { exact: true, name: row });
+
+    await item.hover();
+    await item.getByRole('button', { name: 'Add' }).click();
+    await page.getByRole('menuitem', { exact: true, name: entry }).click();
+}
+
 /** Keeps the tab, which was only open to look at it, and leaves it on the section. */
 async function leaveOn(page: Page, name: string, section: RegExp): Promise<void> {
     await page.getByRole('tab', { name }).first().dblclick();
@@ -58,14 +67,14 @@ async function arrangeSheets(page: Page): Promise<void> {
     await createEvent(page, 'Pedido');
     await page.getByRole('treeitem', { exact: true, name: 'Pedido' }).click();
     await leaveOn(page, 'Pedido', TABS[0].section);
-    await openFromRow(page, 'events', 'New GraphQL operation');
-    await renameBorn(page, 'New GraphQL operation', 'Consulta');
+    await addFromRow(page, 'events', 'GraphQL operation');
+    await renameBorn(page, 'GraphQL operation', 'Consulta');
     await page.getByRole('treeitem', { exact: true, name: 'Consulta' }).click();
     await leaveOn(page, 'Consulta', TABS[1].section);
 }
 
 async function arrangeGroups(page: Page): Promise<void> {
-    await openFromRow(page, 'events', 'New folder');
+    await addFromRow(page, 'events', 'Folder');
     await page.getByRole('textbox', { name: 'New name' }).fill('carpeta');
     await page.getByRole('textbox', { name: 'New name' }).press('Enter');
     await openFromRow(page, 'events', 'Variables');
@@ -76,7 +85,7 @@ async function arrangeGroups(page: Page): Promise<void> {
 
 /** A connection with a message of the collection in its composer. */
 async function arrangeConnection(page: Page): Promise<void> {
-    await openFromRow(page, 'events', NEW_MESSAGE);
+    await addFromRow(page, 'events', NEW_MESSAGE);
     await renameBorn(page, NEW_MESSAGE, 'Envio');
     await page.getByRole('button', { name: CONNECTION }).click();
     await page.getByRole('menuitem', { exact: true, name: 'WebSocket' }).click();
@@ -119,7 +128,7 @@ async function start(sandbox: Sandbox) {
     return launch(sandbox.userDataDir, sandbox.defaultRepoRoot);
 }
 
-test('opens what was left: origin, workspace, tabs, groups and the section of each tab', async () => {
+test('opens what was left: origin, workspace, tabs, groups and the section of each tab @sistema', async () => {
     const sandbox = await makeSandbox();
     let running: Awaited<ReturnType<typeof start>> | undefined;
 
@@ -150,7 +159,7 @@ test('opens what was left: origin, workspace, tabs, groups and the section of ea
     }
 });
 
-test('falls back to Local, and says so, when the origin it was left in cannot be named', async () => {
+test('falls back to Local, and says so, when the origin it was left in cannot be named @sistema', async () => {
     const sandbox = await makeSandbox();
     let running: Awaited<ReturnType<typeof start>> | undefined;
 

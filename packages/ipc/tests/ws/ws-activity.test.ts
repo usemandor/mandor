@@ -117,6 +117,7 @@ describe('ws:activity push', () => {
                 { direction: 'in', data: '', at: 1, event: 'ping', args: 0 },
                 { direction: 'in', data: '["a","b"]', at: 2, event: 'order', args: 2 },
                 { direction: 'in', data: '{}', at: 3, event: 'order' },
+                { direction: 'in', data: '5', at: 4, event: 'order', asString: true },
             ],
         };
 

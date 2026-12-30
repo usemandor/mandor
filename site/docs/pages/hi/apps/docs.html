@@ -1,0 +1,59 @@
+<!--
+title: डॉक और विवरण · Mandor Docs
+description: अपनी requests के पास Markdown डॉक लिखें, डायग्राम और सेक्शन के बीच लिंक के साथ, और एक्सपोर्ट में उन्हें साथ ले जाएं।
+-->
+<h1>डॉक और विवरण</h1>
+<p class="lead">
+    अपनी API को वहीं समझाएं जहाँ आप उसे इस्तेमाल करते हैं। डॉक वर्कस्पेस का होता है; विवरण किसी कलेक्शन, फ़ोल्डर,
+    request या कनेक्शन का।
+</p>
+
+<h2 id="write">लिखें</h2>
+<ol>
+    <li><strong>डॉक</strong> सेक्शन में <strong>नया डॉक</strong>; फ़ोल्डर उन्हें समूह में रखते हैं।</li>
+    <li>
+        Markdown में लिखें और <strong>पढ़ें</strong> पर जाएं, या <strong>प्रीव्यू</strong> को बगल में रखें
+        (<kbd>Ctrl</kbd>+<kbd>K</kbd>, फिर <kbd>V</kbd>)।
+    </li>
+    <li>
+        विवरण के लिए फ़ोल्डर के मेनू में <strong>डॉक</strong> इस्तेमाल करें, या request का
+        <strong>डॉक</strong> टैब।
+    </li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-doc-hi-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-doc-hi-light.webp"
+            width="1104"
+            height="620"
+            loading="lazy"
+            alt="Markdown में लिखा जा रहा डॉक, बगल में उसका प्रीव्यू।"
+        />
+    </picture>
+    <figcaption>Markdown और उसका प्रीव्यू।</figcaption>
+</figure>
+
+<h2 id="markdown">क्या-क्या रेंडर होता है</h2>
+<p>
+    GitHub Markdown: टेबल, टास्क सूची, कॉपी बटन वाले कोड ब्लॉक, <code>&gt; [!WARNING]</code> जैसे अलर्ट और
+    <code>mermaid</code> डायग्राम जिन्हें ज़ूम किया जा सकता है। Raw HTML नहीं बनाया जाता। किसी शीर्षक पर
+    <strong>इस सेक्शन का लिंक कॉपी करें</strong> से ऐसा लिंक मिलता है जो दूसरे डॉक से सीधे वहीं ले जाता है।
+</p>
+<pre><code class="language-http">## Errors
+
+&gt; [!NOTE]
+&gt; Every error has a `code` and a `message`.</code></pre>
+
+<h2 id="export">उन्हें साथ ले जाएं</h2>
+<p>
+    डॉक वर्कस्पेस के साथ सिंक होता है। OpenAPI या AsyncAPI
+    <a href="{{docs}}apps/import-export.html">एक्सपोर्ट</a> में आपके टिक किए डॉक विवरण के सेक्शन बनकर जा सकते
+    हैं, हर request के schema और उदाहरणों के साथ।
+</p>
+
+<h2 id="next">अगला कदम</h2>
+<p><a href="{{docs}}apps/import-export.html">अपना काम अंदर लाएं, बाहर ले जाएं</a>।</p>

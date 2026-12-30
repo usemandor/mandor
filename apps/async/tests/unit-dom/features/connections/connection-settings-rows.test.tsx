@@ -39,9 +39,9 @@ describe('the rows each transport dials with', () => {
         draw(<SocketIoSettingsRows connection={connectionOf({})} onConnectionChange={vi.fn()} />);
 
         expect(screen.getByRole('textbox', { name: 'Namespace' })).toBeVisible();
-        expect(screen.getByRole('textbox', { name: 'Path de engine' })).toBeVisible();
+        expect(screen.getByRole('textbox', { name: 'Path del engine' })).toBeVisible();
         expect(screen.getByRole('combobox', { name: 'Transporte del engine' })).toBeVisible();
-        expect(screen.getByText('Tiempo de ack')).toBeVisible();
+        expect(screen.getByText('Timeout del ack')).toBeVisible();
     });
 
     it('shows the transport a connection that saved none dials with', () => {

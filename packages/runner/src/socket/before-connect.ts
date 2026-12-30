@@ -16,6 +16,7 @@ import { variableSnapshot } from '../script/variable-snapshot.js';
 import { signingScopeOf } from '../script/signing-scope.js';
 import { success, type ErrorCode, type Result, type WsOpenRequest } from '@mandor/ipc';
 import { scriptNotice } from '@mandor/schema';
+import { readModelSchemas } from '@mandor/store-fs';
 
 import {
     applyConnectionEffects,
@@ -101,10 +102,12 @@ type BeforeRun = {
     input: WsOpenRequest;
     entries: ChainEntry[];
     signal: AbortSignal;
+    /** Where the work is, for a script that checks a schema against a model. */
+    root: string;
 };
 
 function runBefore(deps: ConnectionScriptDeps, run: BeforeRun): Promise<ChainResult> {
-    const { scope, at, input, entries, signal } = run;
+    const { scope, at, input, entries, signal, root } = run;
     const script = deps.scriptVariables.values(at);
     const done: ScriptEffect[] = [];
 
@@ -126,6 +129,7 @@ function runBefore(deps: ConnectionScriptDeps, run: BeforeRun): Promise<ChainRes
             },
             signal,
             place: at,
+            models: () => readModelSchemas(root, input.workspaceId),
             secretNames: scope.secretNames,
             signing: (set) => signingScopeOf(scope, set),
             send: chainSenderOf(deps),
@@ -157,7 +161,7 @@ export async function scriptsBeforeConnect(
     const output =
         entries.length === 0
             ? undefined
-            : await runBefore(deps, { scope, at, input, entries, signal });
+            : await runBefore(deps, { scope, at, input, entries, signal, root: place.root });
     const ran = output !== undefined && ranAny(entries, output);
 
     if (output?.error !== undefined) {

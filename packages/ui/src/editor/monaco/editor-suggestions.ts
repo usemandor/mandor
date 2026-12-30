@@ -38,11 +38,27 @@ const TRIGGERS = ['{', '(', ':', '@', '$', '.'];
 
 /** A script names a variable or a header in a string: the quote that opens it opens the list. */
 const TRIGGERS_OF: Partial<Record<string, string[]>> = {
+    // A schema names another one in a string: its quote opens the list of those there are.
+    json: [...TRIGGERS, '"'],
     script: [...TRIGGERS, '"', "'", '`'],
 };
 
+/** The row of a suggestion: its label alone, or with what it is and where it is from. */
+function labelOf({ label, note, summary }: EditorSuggestion): languages.CompletionItem['label'] {
+    if (note === undefined && summary === undefined) {
+        return label;
+    }
+
+    return {
+        label,
+        ...(note === undefined ? {} : { description: note }),
+        ...(summary === undefined ? {} : { detail: ` ${summary}` }),
+    };
+}
+
 function itemOf(suggestion: EditorSuggestion, range: IRange): languages.CompletionItem {
     const rules = RULES_OF[suggestion.kind];
+    const { filterText, sortText } = suggestion;
 
     return {
         ...(suggestion.detail === undefined ? {} : { detail: suggestion.detail }),
@@ -50,22 +66,28 @@ function itemOf(suggestion: EditorSuggestion, range: IRange): languages.Completi
             ? {}
             : { documentation: suggestion.documentation }),
         ...(rules === undefined ? {} : { insertTextRules: rules }),
+        ...(filterText === undefined ? {} : { filterText }),
+        ...(sortText === undefined ? {} : { sortText }),
         insertText: suggestion.insertText,
         kind: KIND_OF[suggestion.kind],
-        label: suggestion.label,
+        label: labelOf(suggestion),
         range,
     };
 }
 
-/** What a suggestion replaces: from the offset it gives, or the word at the caret, to the caret. */
-function rangeOf(model: editor.ITextModel, position: Position, from: number | undefined): IRange {
+/** What a suggestion replaces: what it says, or from the word at the caret up to the caret. */
+function rangeOf(
+    model: editor.ITextModel,
+    position: Position,
+    { from, to }: EditorSuggestion,
+): IRange {
     const start =
         from === undefined
             ? model.getWordUntilPosition(position).startColumn
             : model.getPositionAt(from).column;
 
     return {
-        endColumn: position.column,
+        endColumn: to === undefined ? position.column : model.getPositionAt(to).column,
         endLineNumber: position.lineNumber,
         startColumn: start,
         startLineNumber: position.lineNumber,
@@ -89,7 +111,7 @@ const PROVIDER: languages.CompletionItemProvider = {
 
         return {
             suggestions: suggestionsOf(model.getValue(), model.getOffsetAt(position)).map(
-                (suggestion) => itemOf(suggestion, rangeOf(model, position, suggestion.from)),
+                (suggestion) => itemOf(suggestion, rangeOf(model, position, suggestion)),
             ),
         };
     },

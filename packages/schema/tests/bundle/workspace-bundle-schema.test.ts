@@ -18,6 +18,8 @@ describe('workspaceBundleSchema', () => {
             collections: [],
             globals: [],
             docs: [],
+            models: [],
+            responses: [],
             connections: [],
             graphqlSchemas: [],
         });

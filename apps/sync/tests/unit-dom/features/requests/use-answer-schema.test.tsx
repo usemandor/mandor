@@ -1,10 +1,11 @@
 import { exampleResource, itemResource } from '@mandor/collections';
 import { REQUEST_ITEM_KIND, type RequestExample, type SendableOf } from '@mandor/schema';
-import { shellStore } from '@mandor/shell';
+import { success } from '@mandor/ipc';
+import { bridge, shellStore } from '@mandor/shell';
 import { loadSchemaChecker } from '@mandor/validate';
-import { act, cleanup, renderHook } from '@testing-library/react';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAnswerSchema } from '../../../../src/renderer/features/requests/hooks/useAnswerSchema.js';
 import { requestsStore } from '../../../../src/renderer/features/requests/requests-store.js';
@@ -39,19 +40,16 @@ const REQUEST: SendableOf<'request'> = {
     settings: { followRedirects: true, maxRedirects: 5, timeoutMs: 30000, validateTls: true },
     url: '',
 };
-/** A loop through a `$id` read against another is not seen before the checker runs out of stack. */
+/**
+ * A recursive reference to itself is not seen before the checker runs out of stack, and each level
+ * under it is stack the checker spends without a slow turn of the loop.
+ */
 const UNAPPLIABLE: SendableOf<'request'> = {
     ...REQUEST,
     examples: [
         {
             ...LIST,
-            schema: JSON.stringify({
-                $ref: 'https://example.com/dir/a',
-                $defs: {
-                    a: { $id: 'https://example.com/dir/a', $ref: 'b' },
-                    b: { $id: 'https://example.com/dir/b', $ref: 'a' },
-                },
-            }),
+            schema: `{"$schema":"https://json-schema.org/draft/2019-09/schema","allOf":[${'{"allOf":['.repeat(20)}{"$recursiveRef":"#"}${']}'.repeat(20)}]}`,
         },
     ],
 };
@@ -100,6 +98,42 @@ describe('the schema an answer answers to (useAnswerSchema)', () => {
             modelKey: `${PAGED_RESOURCE}#schema`,
             text: PAGED.schema,
         });
+    });
+
+    it('reads the example the answer keeps among those only their order tells apart', async () => {
+        await loadSchemaChecker();
+
+        const asA = { ...LIST, name: 'A', schema: '{"type":"object","required":["a"]}' };
+        const asB = { ...LIST, name: 'B', schema: '{"type":"object","required":["b"]}' };
+        const request = { ...REQUEST, examples: [asA, asB] };
+        const result = answer(done('{"b":1}', false), request);
+
+        expect(result.current).toMatchObject({ chosen: 'B', issues: [] });
+
+        act(() => {
+            result.current?.onChoose('A');
+        });
+
+        expect(result.current).toMatchObject({ chosen: 'A' });
+        expect(result.current?.issues).toHaveLength(1);
+    });
+
+    it('keeps the editor on the example whose schema is being typed', async () => {
+        await loadSchemaChecker();
+
+        const asA = { ...LIST, name: 'A', schema: '{"type":"object","required":["a"]}' };
+        const asB = { ...LIST, name: 'B', schema: '{"type":"object","required":["b"]}' };
+        const request = { ...REQUEST, examples: [asA, asB] };
+
+        requestsStore.getState().beginRead(ITEM);
+        requestsStore.getState().finishRead(ITEM, request);
+        const result = answer(done('{"b":1}', false), request);
+
+        act(() => {
+            result.current?.onChange('{"type":"array"}');
+        });
+
+        expect(result.current).toMatchObject({ chosen: 'B', text: '{"type":"array"}' });
     });
 
     it('sets the answer against the schema read, and against the one chosen instead', () => {
@@ -172,6 +206,22 @@ describe('the schema an answer answers to (useAnswerSchema)', () => {
         const result = answer({ query: [], response, state: 'done' }, UNAPPLIABLE);
 
         expect(result.current).toMatchObject({ issues: [], unapplied: true });
+    });
+
+    it('proves nothing of the answer when there is no model of a name it calls', async () => {
+        vi.spyOn(bridge.model, 'schemas').mockResolvedValue(success([]));
+
+        const calling = { ...REQUEST, examples: [{ ...LIST, schema: '{"$ref": "Pedido"}' }] };
+        const result = answer(done('[]', false), calling);
+
+        expect(result.current?.unproven).toBe(true);
+
+        await waitFor(() => {
+            expect(bridge.model.schemas).toHaveBeenCalledOnce();
+        });
+
+        expect(result.current).toMatchObject({ issues: [], unproven: true });
+        vi.restoreAllMocks();
     });
 
     it('has no schema before the answer came, nor for a status no example has', () => {

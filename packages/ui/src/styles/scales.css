@@ -1,5 +1,7 @@
 :root {
-    --mandor-font-ui: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+    --mandor-font-ui:
+        var(--mandor-font-chosen, 'Inter Variable'), 'Inter Variable', ui-sans-serif, system-ui,
+        sans-serif;
     --mandor-font-mono: 'IBM Plex Mono', 'Cascadia Code', ui-monospace, monospace;
     --mandor-text-3xs-size: 10px;
     --mandor-text-3xs-line: 12px;
@@ -87,8 +89,7 @@
     --mandor-pad-inline-control: 8px;
     --mandor-pad-inline-panel: 12px;
     --mandor-pad-inline-dialog: 24px;
-    --mandor-indent-tree: 12px;
-    --mandor-indent-choice: 18px;
+    --mandor-indent-tree: 8px;
     --mandor-gap-tight: 4px;
     --mandor-gap-icon-text: 6px;
     --mandor-gap-control: 8px;

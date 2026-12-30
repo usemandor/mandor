@@ -6,7 +6,7 @@ import {
     loadEditorRuntime,
     pendingEditorRuntime,
 } from '../editor/editor-runtime.js';
-import { setTextZoom } from '../lib/text-zoom.js';
+import { setWheelZoom } from '../lib/text-zoom.js';
 
 /** One editor of the page, read and typed into the way a test needs, and nothing more. */
 export type TestEditor = {
@@ -56,12 +56,25 @@ function caretOf(shown: Shown): number {
     return position === null ? 0 : (shown.getModel()?.getOffsetAt(position) ?? 0);
 }
 
+/** What a reference says is wrong with it, drawn as an error of the editor and kept as no marker. */
+function saidOverReferences(model: Monaco.editor.ITextModel): string[] {
+    return model
+        .getAllDecorations()
+        .filter(({ options }) => options.className === 'squiggly-error')
+        .flatMap(({ options }) => options.hoverMessage ?? [])
+        .map(({ value }) => value);
+}
+
 function marksOf(api: typeof Monaco, shown: Shown): readonly string[] {
     const model = shown.getModel();
 
-    return model === null
-        ? []
-        : api.editor.getModelMarkers({ resource: model.uri }).map((mark) => mark.message);
+    if (model === null) {
+        return [];
+    }
+
+    const markers = api.editor.getModelMarkers({ resource: model.uri });
+
+    return [...markers.map((mark) => mark.message), ...saidOverReferences(model)];
 }
 
 function typeOver(shown: Shown, text: string): void {
@@ -205,8 +218,8 @@ export async function settleEditorRuntime(): Promise<void> {
 /**
  * The text of the window back at the size of the app. The step is the window's and lives in a
  * module, and the files of a worker share their modules: each file starts at the size a fresh
- * window opens at, whatever step the file before left it at.
+ * window opens at, whatever step the file before left it at, the wheel not yet allowed to zoom.
  */
 export function forgetTextZoom(): void {
-    setTextZoom(0);
+    setWheelZoom(false);
 }

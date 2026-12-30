@@ -1,4 +1,5 @@
 import {
+    asExample,
     exampleKey,
     exampleKeys,
     examplesApart,
@@ -6,10 +7,13 @@ import {
     REQUEST_ITEM_KIND,
     type RequestExample,
     requestExampleSchema,
+    type ResponseContent,
     uniqueExampleName,
 } from '@mandor/schema';
 
 import { laidOutExample } from './body-layout.js';
+import { assertRepeatedStatus } from './called-examples.js';
+import { withJsonAsText } from './json-text.js';
 import type { ExampleSent } from './example-inputs.js';
 import { withoutRemoved } from './removed-fields.js';
 import { withSchemasLaidOut } from './schema-layout.js';
@@ -46,8 +50,17 @@ function blank(name: string): RequestExample {
 }
 
 /** Where the example of a name stands: two names that read the same in the tree are one. */
-function indexOf(examples: readonly RequestExample[], name: string): number {
+export function exampleAt(examples: readonly RequestExample[], name: string): number {
     return exampleKeys(examples).indexOf(exampleKey(name));
+}
+
+/** Refuses a change to an example that calls a shared response: it says nothing of its own. */
+function assertOwnAnswer({ name, $ref }: RequestExample, isChanged: boolean): void {
+    if ($ref !== undefined && isChanged) {
+        throw new Error(
+            `"${name}" is a shared response: change it with save_response, or send shared: false to give this request its own copy.`,
+        );
+    }
 }
 
 /**
@@ -58,7 +71,7 @@ export function savedExample(
     examples: readonly RequestExample[],
     { name, newName, ...sent }: ExampleSent,
 ): ExampleChange {
-    const found = indexOf(examples, name);
+    const found = exampleAt(examples, name);
     const at = found === -1 ? examples.length : found;
     const held = examples[at] ?? blank(name);
     const others = examples.filter((_, index) => index !== at);
@@ -66,7 +79,19 @@ export function savedExample(
     const patch = Object.fromEntries(
         Object.entries(sent).filter(([, value]) => value !== undefined),
     );
-    const written = laidOutExample(patch, sent.contentType ?? held.contentType);
+
+    assertOwnAnswer(held, newName !== undefined || Object.keys(patch).length > 0);
+
+    const contentType = sent.contentType ?? held.contentType;
+    const written = laidOutExample(
+        withJsonAsText(
+            patch,
+            'body',
+            /json/iu.test(contentType),
+            `The body of a "${contentType}" response is text: send it as a string.`,
+        ),
+        contentType,
+    );
     const example = validated(
         requestExampleSchema,
         withoutRemoved({ ...held, ...written, name: worn }),
@@ -78,7 +103,7 @@ export function savedExample(
 
 /** Takes the example of a name out, the others keeping the names their tabs know them by. */
 export function deletedExample(examples: readonly RequestExample[], name: string): ExampleChange {
-    const at = indexOf(examples, name);
+    const at = exampleAt(examples, name);
 
     if (at === -1) {
         const held = examples.map((example) => `"${example.name}"`).join(', ') || 'none';
@@ -89,21 +114,48 @@ export function deletedExample(examples: readonly RequestExample[], name: string
     return { examples: examplesApart(examples).filter((_, index) => index !== at), name };
 }
 
+/** The shared responses of the workspace of a request, by name. */
+type Responses = ReadonlyMap<string, ResponseContent>;
+
+/** The example that only calls a shared response: it goes by its name and says no more. */
+function calledExample(
+    { name, shared, status, ...said }: ExampleSent & { shared: string },
+    responses: Responses,
+): RequestExample {
+    if (name !== shared || Object.values(said).some((value) => value !== undefined)) {
+        throw new Error(
+            `An example that calls a shared response is {"name": "${shared}", "shared": "${shared}"} and nothing else, but the status get_item tells.`,
+        );
+    }
+
+    assertRepeatedStatus(shared, status, responses.get(shared));
+
+    return asExample({ $ref: shared }) as RequestExample;
+}
+
 /**
  * The examples a request is made with, each checked as save_example checks it. Two names that read
  * the same are refused: the second would change the first.
  */
-export function newExamples(sent: readonly ExampleSent[], kind: string): RequestExample[] {
+export function newExamples(
+    sent: readonly ExampleSent[],
+    kind: string,
+    responses: Responses,
+): RequestExample[] {
     const keys = sent.map(({ name }) => exampleKey(name));
     const twice = sent.find((_, index) => keys.indexOf(keys[index] ?? '') !== index);
 
     if (twice !== undefined) {
-        throw new Error(
-            `The request already has an example named "${twice.name}": use another name.`,
-        );
+        throw new Error(`It already has an example named "${twice.name}": use another name.`);
     }
 
     return sent.reduce<RequestExample[]>((examples, example) => {
+        const { shared } = example;
+
+        if (typeof shared === 'string') {
+            return [...examples, calledExample({ ...example, shared }, responses)];
+        }
+
         assertOwnOverride(example, kind);
 
         return savedExample(examples, withSchemasLaidOut(example)).examples;

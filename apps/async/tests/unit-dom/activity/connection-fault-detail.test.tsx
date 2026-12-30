@@ -77,7 +77,7 @@ describe('the detail of a fault', () => {
         );
 
         expect(byPart('activity-detail').textContent).toBe(
-            `El servidor rechazó la conexión. Revisa la URL, los headers y la autenticación.${answer}`,
+            `El servidor rechazó la conexión. Revisa la URL, los headers y la auth.${answer}`,
         );
     });
 

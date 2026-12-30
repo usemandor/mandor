@@ -10,6 +10,7 @@ import {
     expectRead,
     listOf,
 } from '../../../../packages/exchange/tests/support/import-dialog.js';
+import { openFolders } from '../../../../packages/shell/tests/support/tree-folders.js';
 import { expectFirstRun, DEFAULT_WORKSPACE } from './support/first-run.js';
 import { launch, makeSandbox } from './support/launch-app.js';
 
@@ -26,11 +27,15 @@ const FIXTURE = readFileSync(
 // The door sits in the heading of the collections, beside the one that makes a collection.
 async function openImportDialog(page: Page): Promise<void> {
     await expect(page.getByRole('button', { name: DEFAULT_WORKSPACE })).toBeVisible();
-    await page.getByRole('button', { name: 'Import a document' }).click();
+    await page
+        .locator('[data-part="sidebar-sections"]')
+        .getByRole('button', { name: 'Import a document' })
+        .click();
 }
 
 // The refreshed collection holds the group the document tagged and the event the wire names.
 async function expectCollection(page: Page): Promise<void> {
+    await openFolders(page, 'Pasarela');
     await expect(page.getByRole('treeitem', { name: /recibos/ }).first()).toBeVisible();
     await expect(page.getByRole('treeitem', { name: /avisos/ }).first()).toBeVisible();
 }

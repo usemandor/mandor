@@ -37,8 +37,8 @@ ${SKILL_HINT}`;
 export const LIST_USAGE = `Usage: mandor ls [address] [options]
 
 Lists the workspaces of Mandor Request and Mandor Realtime on this machine as a tree: their
-collections, folders and requests, the method and tags of each request, and the id of each
-one for "mandor run --id".
+collections, folders and requests, the method and tags of each request, the id of each one for
+"mandor run --id", and the models and shared responses each workspace has.
 
 Options:
   --json            Print the listing as one JSON document, for a program
@@ -67,8 +67,9 @@ carries the auth. The document says which app it is for. A workspace file of Man
 this way.
 
 Importing the same document again updates what it wrote before, and counts what it left as it
-was apart, as unchanged. What a person edited since stays as it is, and what the document no
-longer carries stays unless --prune removes it.
+was apart, as unchanged. Of a request a person edited since, each part they did not touch takes
+what the document says now and each one they did stays as it is; what the document no longer
+carries stays unless --prune removes it.
 
 Options:
   --workspace <name>   The workspace to import into, by name or id, as "mandor ls" prints it
@@ -113,21 +114,33 @@ line and the column it is at. It reads only what it is given: it sends nothing t
 writes nothing and opens no origin or secret.
 
 Given a folder, it checks every *.mandor.yaml, *.mandor.yml and *.mandor.json file in it and,
-in one with a mandor.yaml, names the stored files the apps cannot read. A folder with neither is
-a mistake of the command.
+in one with a mandor.yaml, names the stored files the apps cannot read, every "$ref" to a
+model or a shared response its workspace does not have and every example, request body and
+message payload that does not meet the schema written for it, a model or not. A value with a
+{{variable}} is not judged.
+A folder with neither is a mistake of the command.
 
-A key the format does not list is a warning: the apps leave it out and read the rest.
+A key the format does not list is a warning: the apps leave it out and read the rest. So is a
+call to a model or a shared response that is not there: what calls it is sent and read, and
+nothing is judged by it.
+So is an example that does not meet its schema: it is kept and sent as written.
 
 Options:
-  --strict      Make a key the format does not list an error
+  --strict      Make a key the format does not list, a missing model or shared response, or an
+                example that does not meet its schema an error
   --json        Print the report as one JSON document, for a program
   -h, --help    Show this help
 
 --json prints { reportVersion, valid, formatVersion, app, problems }. Each problem has a
 severity ("error" or "warning"), its path (the keys down to the field, joined with "."; empty
 for the file itself), a message, and its line and column, from 1. For a folder it prints
-{ reportVersion, valid, files, unreadable }: each file with its report, and each stored file that
-cannot be read with its reason.
+{ reportVersion, valid, files, unreadable, missingModels, brokenExamples }: each file with its
+report, each stored file that cannot be read with its reason, each missing model with the file,
+its item, the place in it, the name written and, when one resembles it, the name in similar, and
+each broken example with its item, the place in it and each field that differs. missingResponses
+is there when a request calls a shared response nobody has: each with its item, the place in it,
+the name and similar. An item is the address of a request, as ls writes it, or the name of a model
+or a shared response.
 
 Examples:
   mandor validate shop.mandor.yaml
@@ -137,7 +150,7 @@ Examples:
 
 Exit codes:
   0    the file meets the format; a warning is told and does not fail it
-  1    the file has an error, or with --strict a key the format does not list
+  1    the file has an error, or with --strict any warning
   2    the command is written wrong, or the file cannot be read
   130  Ctrl+C, a SIGTERM or a closed terminal cut it
 `;

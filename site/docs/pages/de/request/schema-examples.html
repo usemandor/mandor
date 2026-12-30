@@ -1,0 +1,103 @@
+<!--
+title: Schemas und Beispiele · Mandor Doku
+description: Ein JSON-Schema sagt, wie ein Body aussehen muss; ein Beispiel pro Status hält die erwartete Response fest. Zusammen sind sie der Vertrag.
+-->
+<h1>Schemas und Beispiele</h1>
+<p class="lead">
+    Ein Schema sagt, wie ein Body aussehen muss. Ein Beispiel hält die Response fest, die Sie für
+    einen Status erwarten. Zusammen sind sie der Vertrag eines Requests.
+</p>
+
+<h2 id="body-schema">Schema des gesendeten Bodys</h2>
+<p>
+    Der Tab <strong>Schema</strong> neben einem JSON-Body enthält ein JSON-Schema. Der Body wird
+    beim Tippen geprüft, und verletzte Regeln stehen darunter; nichts hindert Sie am Senden.
+</p>
+<ul>
+    <li><strong>Aus Body generieren</strong> schreibt ein Schema aus dem, was Sie haben.</li>
+    <li><strong>Aus Schema generieren</strong> schreibt daraus einen Body.</li>
+    <li>
+        <strong>Schema-Optionen</strong>: nicht deklarierte Properties ablehnen und jede Property
+        erforderlich machen.
+    </li>
+    <li>
+        <code>{"$ref": "Order"}</code> ruft ein
+        <a href="{{docs}}apps/components.html">Modell des Workspace</a> auf, und dessen Inhalt
+        erscheint im Editor.
+    </li>
+</ul>
+
+<h2 id="examples">Ein Beispiel pro Status</h2>
+<ol>
+    <li>Senden Sie den Request.</li>
+    <li>
+        Wählen Sie <strong>Response als Beispiel speichern</strong> unter
+        <strong>Weitere Aktionen</strong>. Es erscheint unter dem Request, benannt nach seinem
+        Status, etwa <code>200 OK</code>, und öffnet sich in einem eigenen Tab.
+        <strong>Neues Beispiel</strong> beginnt ein leeres, für die Fehler, die Sie nicht auslösen
+        können.
+    </li>
+    <li>
+        Öffnen Sie seinen Tab <strong>Schema</strong> und generieren Sie eines aus dem Body: die
+        Typen und Felder, die ankommen müssen.
+    </li>
+</ol>
+<p>
+    Ein Beispiel behält eigene Parameter, Header und Body zum Senden. Methode und URL gehören zum
+    Request.
+</p>
+
+<h2 id="compare">Vergleichen, was ankommt</h2>
+<p>
+    <strong>Senden</strong> im Tab des Beispiels vergleicht die echte Response mit der erwarteten:
+</p>
+<ul>
+    <li>ein anderer Status,</li>
+    <li>ein fehlender oder zusätzlicher Schlüssel oder ein Wert von anderem Typ,</li>
+    <li>ein deklarierter Header oder Cookie, der nicht angekommen ist,</li>
+    <li>Schema-Regeln, die der Body verletzt.</li>
+</ul>
+<p>
+    Ein Wert, der sich geändert, aber seinen Typ behalten hat (eine andere Summe, ein anderes
+    Datum), wird angezeigt und nicht gezählt. Ist die neue Response die richtige, wählen Sie
+    <strong>Erhaltenes übernehmen</strong> und speichern.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-example-de-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-example-de-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Das Beispiel 200 OK eines Requests nach dem Senden: der erhaltene Body neben dem erwarteten, die Unterschiede markiert."
+        />
+    </picture>
+    <figcaption>Die erwartete Response gegen die angekommene.</figcaption>
+</figure>
+
+<h2 id="shared">Dieselbe Response in vielen Requests</h2>
+<p>
+    Ein <code>401</code>, das vierzig Requests zurückgeben, wird einmal geschrieben:
+    <strong>Teilen</strong> im Menü eines Beispiels verschiebt es zu <strong>Komponenten</strong>,
+    und jeder Request verweist darauf. Wer es bearbeitet, bearbeitet alle. Siehe
+    <a href="{{docs}}apps/components.html">Komponenten</a>.
+</p>
+
+<h2 id="pays">Wozu das gut ist</h2>
+<p>
+    <a href="{{docs}}cli/run.html">Die Befehlszeile</a> beurteilt jede Response am Beispiel ihres
+    Status, und <code>--strict</code> lässt den Lauf bei Abweichungen fehlschlagen, der Vertrag hält
+    also in CI. Dieselben Schemas und Beispiele füllen die exportierte Dokumentation und die
+    <a href="{{docs}}apps/import-export.html">OpenAPI-Datei</a>.
+</p>
+
+<h2 id="next">Nächster Schritt</h2>
+<p>
+    <a href="{{docs}}request/responses-history.html">
+        Responses lesen und zu früheren Sendungen zurückkehren </a
+    >.
+</p>

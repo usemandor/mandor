@@ -1,12 +1,12 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
-import { initRepo } from '@mandor/git';
 import { parseSendableItem, type RequestExample } from '@mandor/schema';
 import { itemFile, readItem } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { type CliFixture, seedOrders, startCliFixture, WORKSPACE } from '../support/cli-fixture.js';
+import { type CliFixture, seedOrders, WORKSPACE } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { lastCommit, type McpSession, startMcpSession } from '../support/mcp-session.js';
 
 const WRITTEN = z.object({ id: z.string(), hash: z.string(), committed: z.boolean() });
@@ -17,11 +17,11 @@ const ID = 'payments/orders/create';
 let fixture: CliFixture;
 let session: McpSession;
 
+const committed = committedFixtures('request', seedOrders);
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
+    fixture = await committed();
     session = await startMcpSession(fixture.appData);
-    await seedOrders(fixture);
-    await initRepo(fixture.root);
 });
 
 afterEach(async () => {
@@ -73,7 +73,7 @@ describe('the examples an agent writes', () => {
             status: '404',
             contentType: 'application/problem+json',
             body: '{"title":"Not found"}',
-            headers: [['X-Trace', '1']],
+            headers: [{ name: 'X-Trace', value: '1', description: 'Who asked.' }],
             cookies: [{ name: 'sid', value: 'a', httpOnly: true, secure: false }],
             schema: '{\n  "type": "object"\n}',
             request: {

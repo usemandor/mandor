@@ -1,4 +1,4 @@
-import { authConfigSchema, responseCookieSchema } from '@mandor/schema';
+import { authConfigSchema, responseCookieSchema, responseHeaderSchema } from '@mandor/schema';
 import { z } from 'zod';
 
 import {
@@ -38,10 +38,12 @@ const interopRequestBodySchema = z
         contentType: line,
         value: z.string(),
         schema: z.string().optional(),
+        shape: z.string().optional(),
         required: z.boolean(),
         fields: z.array(interopBodyFieldSchema).optional(),
         variables: z.string().optional(),
         partTypes: z.record(z.string(), z.string()).optional(),
+        madeUp: z.literal(true).optional(),
     })
     .strict() satisfies z.ZodType<InteropRequestBody>;
 
@@ -54,7 +56,7 @@ const interopExampleRequestSchema = z
     })
     .strict() satisfies z.ZodType<InteropExampleRequest>;
 
-const interopResponseExampleSchema = z
+export const interopResponseExampleSchema = z
     .object({
         name: line,
         status: z.string(),
@@ -63,9 +65,11 @@ const interopResponseExampleSchema = z
         description: z.string().optional(),
         responseDescription: z.string().optional(),
         schema: z.string().optional(),
-        headers: z.array(z.tuple([z.string(), z.string()])).optional(),
+        headers: z.array(responseHeaderSchema).optional(),
         cookies: z.array(responseCookieSchema).optional(),
         sentWith: interopExampleRequestSchema.optional(),
+        shared: line.optional(),
+        madeUp: z.literal(true).optional(),
     })
     .strict() satisfies z.ZodType<InteropResponseExample>;
 

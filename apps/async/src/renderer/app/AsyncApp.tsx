@@ -5,6 +5,7 @@ import { revealCollection, WorkspaceCollection } from '@mandor/collections';
 import { DocCommands, WorkspaceDocs } from '@mandor/docs';
 import { EnvironmentFailures, ManagedEnvironments, ScriptVariableCommands } from '@mandor/env';
 import { ExchangeCards } from '@mandor/exchange';
+import { WorkspaceModels } from '@mandor/models';
 import { NoticeToasts, openSettings, SettingsDialog } from '@mandor/prefs';
 import { ConflictToasts, openOriginsTab, OriginFailureToast, useOriginBoot } from '@mandor/repos';
 import {
@@ -19,6 +20,7 @@ import {
     Sidebar,
     SidebarResizer,
     StatusLine,
+    TextMenu,
     useMenuEditSteps,
     useMenuLanguage,
     useMenuSettings,
@@ -71,6 +73,7 @@ export function AsyncApp() {
                 <EnvironmentFailures />
                 <WorkspaceCollection />
                 <WorkspaceDocs />
+                <WorkspaceModels />
                 <WorkspacePins />
                 <WorkspaceConnections />
                 <AppShell>
@@ -103,6 +106,7 @@ export function AsyncApp() {
                 <OriginSwitching />
                 <UnsavedChangesDialog />
                 <CommandPalette />
+                <TextMenu />
                 <SettingsDialog />
             </NoticeToasts>
         </TooltipProvider>

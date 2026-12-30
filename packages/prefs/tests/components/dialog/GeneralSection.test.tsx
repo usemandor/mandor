@@ -30,22 +30,27 @@ function kept(): Record<string, unknown> {
 }
 
 describe('the general section of the settings', () => {
-    it('opens with the interface, the language its first row, and then the editor', () => {
+    it('parts what changes the application from what changes only the code editors', () => {
         renderGeneral();
 
-        const group = screen.getByRole('region', { name: 'Interface' });
+        const app = screen.getByRole('region', { name: 'Application' });
+        const editors = screen.getByRole('region', { name: 'Code editors' });
 
         expect(screen.getAllByRole('heading').map((heading) => heading.textContent)).toEqual([
-            'Interface',
-            'Editor',
+            'Application',
+            'Code editors',
         ]);
-        expect(within(group).getAllByRole('combobox')[0]).toHaveAccessibleName('Language');
+        expect(within(app).getAllByRole('combobox')[0]).toHaveAccessibleName('Language');
+        expect(within(app).getByRole('button', { name: /^Application font/ })).toBeVisible();
+        expect(within(editors).getByRole('button', { name: /^Editor font/ })).toBeVisible();
+        expect(within(app).queryByRole('button', { name: /^Editor font/ })).toBeNull();
+        expect(within(editors).queryByRole('button', { name: /^Application font/ })).toBeNull();
     });
 
-    it('keeps a switch turned in the interface group for the next window', () => {
+    it('keeps a switch turned in the application group for the next window', () => {
         renderGeneral();
 
-        const group = screen.getByRole('region', { name: 'Interface' });
+        const group = screen.getByRole('region', { name: 'Application' });
 
         fireEvent.click(within(group).getByRole('switch', { name: 'Always open in a new tab' }));
 

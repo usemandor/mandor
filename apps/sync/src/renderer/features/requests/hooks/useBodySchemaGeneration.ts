@@ -1,4 +1,5 @@
 import { useMessages, useOffReasons } from '@mandor/i18n';
+import { useCalledSchema } from '@mandor/models';
 import type { RequestItem } from '@mandor/schema';
 import { useDraftState, useToast } from '@mandor/ui';
 import {
@@ -36,7 +37,9 @@ export function useBodySchemaGeneration(
     const { body } = request;
     const schema = request.bodySchema ?? '';
     const content = 'content' in body ? body.content : '';
-    const schemaRead = useDraftState(schemaState, schema, resource);
+    // What a body is written from, with the models it calls inside; what is replaced is `schema`.
+    const judged = useCalledSchema(schema).text;
+    const schemaRead = useDraftState(schemaState, judged, resource);
     const bodyRead = useDraftState(payloadState, content, resource);
 
     if (body.type !== 'json') {
@@ -59,7 +62,7 @@ export function useBodySchemaGeneration(
 
     function generateBody(): void {
         // The button is off by what was read at the last pause; the click reads the text now.
-        if (schemaState(schema) !== 'ready') {
+        if (schemaState(judged) !== 'ready') {
             return;
         }
 
@@ -69,9 +72,9 @@ export function useBodySchemaGeneration(
                     onChange({ body: { content: generated, type: 'json' } });
                 },
                 ask,
-                generated: schemaToValue(schema),
+                generated: schemaToValue(judged),
                 payload: content,
-                schema,
+                schema: judged,
             });
         });
     }

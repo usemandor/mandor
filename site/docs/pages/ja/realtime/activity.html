@@ -1,0 +1,63 @@
+<!--
+title: アクティビティと記録 · Mandorドキュメント
+description: 接続を流れるすべての内容を読み、フィルターや検索で絞り込み、フレームを開いて、JSON Linesファイルに記録やエクスポートをします。
+-->
+<h1>アクティビティ</h1>
+<p class="lead">
+    接続を流れるすべての内容を、新しい順に表示します。送ったもの、届いたもの、ソケットに起きたことが分かります。
+</p>
+
+<h2 id="read">読み方</h2>
+<p>
+    各行の印が種類を示します。紫は受信、青は送信（とそのack）、緑は接続、赤は失敗、灰色はそれ以外です。行には内容、サイズ、時刻が表示されます。選ぶと、イベント名、返信にかかった時間、JSON、XML、HTML、Raw、16進での内容を確認できます。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-detail-ja-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-detail-ja-light.webp"
+            width="418"
+            height="532"
+            loading="lazy"
+            alt="受信したメッセージの詳細。サイズ、時刻、整形されたJSONが表示されています。"
+        />
+    </picture>
+    <figcaption>メッセージ1件の詳細です。</figcaption>
+</figure>
+
+<h2 id="filter">必要なものを見つける</h2>
+<p>
+    <strong>検索</strong
+    >は、テキストが一致する行を残します。<strong>フィルター</strong>は、受信、送信、エラーの表示を切り替え、Schema違反のものだけを表示したり、keepaliveフレームを追加したりします。非表示にしている行数も表示します。
+</p>
+
+<h2 id="keep">残す</h2>
+<ul>
+    <li>
+        <strong>記録</strong
+        >は、その時点以降のすべてのメッセージを、1行に1オブジェクトの<code>.jsonl</code>ファイルに書き出します。必要なだけ続けられます。
+    </li>
+    <li>
+        <strong>エクスポート</strong
+        >は、Mandorがまだ保持している内容を書き出します。フィルターで非表示のものも含まれます。
+    </li>
+</ul>
+<pre
+    class="output"
+><code>{"at":1798349667912,"direction":"in","data":"{\"type\":\"ticket.changed\"}"}</code></pre>
+<p>どちらも、シークレット変数と認証情報は伏せた状態で書き出します。</p>
+
+<h2 id="limits">保持されないもの</h2>
+<p>
+    アクティビティは保存されず、タブを閉じると消えます。1つの接続が保持するのは500件かつ2
+    MiBまでです。超えると古いものから削除され、一覧にその件数が表示されます。どちらも<a
+        href="{{docs}}apps/settings.html#limits"
+        >設定</a
+    >で変更できます。すべて残すには記録を使います。
+</p>
+
+<h2 id="next">次のステップ</h2>
+<p><a href="{{docs}}apps/scripts.html">接続時とメッセージ受信時のスクリプト</a>。</p>

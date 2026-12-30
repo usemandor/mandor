@@ -107,10 +107,26 @@ describe('the sheet of a message (SheetPage, SheetHeader, SheetName, SheetOrigin
 
     // Its parts: SheetParts, SheetStrip, DescriptionTab, SheetDescription, SheetSchema,
     // SheetFields, SheetCode and SheetFormat.
+    it('opens on the section last picked in a sheet of a message, and on the message without it', () => {
+        shellStore.setState({ lastSections: { message: 'schema' } });
+        draw(FULL);
+
+        expect(screen.getByRole('tab', { name: 'Schema', selected: true })).toBeVisible();
+
+        cleanup();
+        shellStore.getState().reset();
+        shellStore.setState({ lastSections: { message: 'schema' } });
+        draw({ ...FULL, schema: undefined });
+
+        expect(screen.getByRole('tab', { name: 'Message', selected: true })).toBeVisible();
+        expect(shellStore.getState().lastSections).toEqual({ message: 'schema' });
+    });
+
     it('opens on the message, read and not written', async () => {
         draw(FULL);
 
-        expect(parts()).toEqual(['Description', 'Schema2', 'Message']);
+        expect(parts()).toEqual(['Description', 'Schema', 'Message']);
+        expect(screen.getByRole('tab', { name: 'Schema' })).toHaveAttribute('data-filled');
         expect(screen.getByRole('tab', { name: 'Message' })).toHaveAttribute(
             'aria-selected',
             'true',

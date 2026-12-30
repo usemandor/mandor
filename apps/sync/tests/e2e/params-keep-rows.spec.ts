@@ -74,7 +74,7 @@ async function paramOnDisk(key: string): Promise<string> {
     return rows.find((row) => new RegExp(`^ *key: ${key}$`, 'mu').test(row)) ?? '';
 }
 
-test('writing in the url keeps the row that is off, with its description, in its place', async () => {
+test('writing in the url keeps the row that is off, with its description, in its place @sistema', async () => {
     await writeUrl(page, 'http://localhost/echo');
 
     const params = await openParams();
@@ -96,7 +96,7 @@ test('writing in the url keeps the row that is off, with its description, in its
     await expectRows(params, '1');
 });
 
-test('what is typed in the bulk text is saved without going back to the table', async () => {
+test('what is typed in the bulk text is saved without going back to the table @sistema', async () => {
     const params = await openParams();
 
     await params.getByRole('button', { name: 'Bulk edit' }).click();
@@ -122,7 +122,7 @@ test('what is typed in the bulk text is saved without going back to the table', 
     expect(off).toContain(`description: ${DESCRIPTION}`);
 });
 
-test('opening the app again shows the same rows', async () => {
+test('opening the app again shows the same rows @sistema', async () => {
     await app.close();
     await open();
     await page.getByRole('tab', { name: 'crear pedido' }).click();

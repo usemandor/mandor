@@ -7,14 +7,11 @@ import { newWasmModule, type WasmModule } from '../../src/engine/wasm-module.js'
 
 const SCHEMA = '{"type":"object","required":["id"],"properties":{"id":{"type":"number"}}}';
 
-/** A loop through a `$id` read against another is not seen before the checker runs out of stack. */
-const NEVER_ENDS = JSON.stringify({
-    $ref: 'https://example.com/dir/a',
-    $defs: {
-        a: { $id: 'https://example.com/dir/a', $ref: 'b' },
-        b: { $id: 'https://example.com/dir/b', $ref: 'a' },
-    },
-});
+/**
+ * A recursive reference to itself is not seen before the checker runs out of stack, and each level
+ * under it is stack the checker spends without a slow turn of the loop.
+ */
+const NEVER_ENDS = `{"$schema":"https://json-schema.org/draft/2019-09/schema","allOf":[${'{"allOf":['.repeat(20)}{"$recursiveRef":"#"}${']}'.repeat(20)}]}`;
 
 // The checker is there before any test runs: a read before it loads is what the double answers.
 vi.mock(import('@mandor/validate'), async (original) => {
@@ -111,5 +108,31 @@ describe('addSchemaCheck', () => {
         expect(guestAnswer(`${HOST_SCHEMA}('{}', 7)`)).toBe(
             'Error: A schema check reads two texts',
         );
+    });
+});
+
+describe('a schema that calls a model', () => {
+    const models = new Map([['Hero', SCHEMA]]);
+    const call = '{"$ref":"Hero"}';
+
+    it('is checked against the model of the workspace', () => {
+        expect(JSON.parse(schemaCheckOf(call, '{}', models))).toEqual({
+            issues: [expect.stringContaining('id')],
+        });
+        expect(JSON.parse(schemaCheckOf(call, '{"id":7}', models))).toEqual({ issues: [] });
+    });
+
+    it('does not pass while the model it calls is not there', () => {
+        expect(JSON.parse(schemaCheckOf(call, '{}'))).toEqual({
+            issues: ['data was not checked against "Hero": no model is called that'],
+        });
+    });
+
+    it('does not pass by a model that is there and cannot be read, and says so', () => {
+        const blank = new Map([['Hero', '']]);
+
+        expect(JSON.parse(schemaCheckOf(call, '{}', blank))).toEqual({
+            issues: ['data was not checked against "Hero": it cannot be read as a schema'],
+        });
     });
 });

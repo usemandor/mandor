@@ -1,6 +1,10 @@
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { createModel } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { type RunFixture, startRunFixture } from './support/run-fixture.js';
+import { type RunFixture, startRunFixture, WORKSPACE } from './support/run-fixture.js';
 
 let fixture: RunFixture;
 
@@ -112,5 +116,120 @@ describe('a run that checks what each request documents', () => {
 
         expect(value?.steps[0]).not.toHaveProperty('contract');
         expect(value?.totals).toMatchObject({ differs: 0 });
+    });
+});
+
+describe('a run over a request whose documentation calls a model', () => {
+    it('judges the answer and the body that left by the model of the workspace', async () => {
+        await createModel(fixture.server.root, WORKSPACE, {
+            name: 'Echo',
+            schema: '{"type":"object","required":["total"]}',
+        });
+        await fixture.request('orders/kept', {
+            url: '{{baseUrl}}/echo',
+            method: 'POST',
+            body: { type: 'json', content: '{}' },
+            bodySchema: '{"$ref":"Echo"}',
+            examples: [
+                {
+                    name: 'OK',
+                    status: '200',
+                    contentType: 'application/json',
+                    body: '',
+                    schema: '{"$ref":"Echo"}',
+                },
+            ],
+        });
+
+        const run = await fixture.run({ path: 'orders/kept', contract: true });
+        const missing = [{ field: '/total', got: 'missing' }];
+
+        expect(run).toMatchObject({
+            ok: true,
+            value: {
+                steps: [
+                    {
+                        contract: {
+                            result: 'differs',
+                            differences: missing,
+                            sentBody: { differences: missing },
+                        },
+                    },
+                ],
+            },
+        });
+    });
+});
+
+describe('a script of a request that checks an answer against a model', () => {
+    it('fails the case when the answer does not meet the model', async () => {
+        await createModel(fixture.server.root, WORKSPACE, {
+            name: 'Echo',
+            schema: '{"type":"object","required":["total"]}',
+        });
+        await fixture.request('orders/kept', {
+            url: '{{baseUrl}}/echo',
+            scripts: {
+                onResponse: {
+                    source: 'mandor.test("shape", () => mandor.response.to.have.jsonSchema({ $ref: "Echo" }));',
+                },
+            },
+        });
+
+        const run = await fixture.run({ path: 'orders/kept' });
+
+        expect(run).toMatchObject({
+            ok: true,
+            value: {
+                steps: [
+                    {
+                        tests: [
+                            {
+                                name: 'shape',
+                                passed: false,
+                                message: expect.stringContaining('total') as unknown,
+                            },
+                        ],
+                    },
+                ],
+            },
+        });
+    });
+});
+
+describe('the models of the scripts of a run', () => {
+    const checks = {
+        url: '{{baseUrl}}/echo',
+        scripts: {
+            onResponse: {
+                source: 'mandor.test("shape", () => mandor.response.to.have.jsonSchema({ $ref: "Echo" }));',
+            },
+        },
+    };
+
+    it('are read once, so every request of it is judged by the same', async () => {
+        const { root } = fixture.server;
+
+        await createModel(root, WORKSPACE, { name: 'Echo', schema: '{"required":["total"]}' });
+        await fixture.request('orders/kept', checks);
+        await fixture.request('orders/broken', checks);
+        let arrived = 0;
+
+        fixture.onArrive(() => {
+            arrived += 1;
+
+            // Between the two requests the model stops asking for anything.
+            if (arrived === 2) {
+                const file = join(root, 'workspaces', WORKSPACE, 'models', 'Echo.model.yaml');
+
+                writeFileSync(file, 'schema: "{}"\n');
+            }
+        });
+
+        const run = await fixture.run({ path: 'orders' });
+        const failed = { tests: [{ name: 'shape', passed: false }] };
+
+        expect(run).toMatchObject({ ok: true, value: { steps: [failed, failed] } });
+        expect(arrived).toBe(2);
     });
 });

@@ -27,6 +27,11 @@ function editorOfScript(): Locator {
     return dialog.locator('[data-part="event-script"] .monaco-editor').filter({ visible: true });
 }
 
+/** The lines of the script of the moment on screen. */
+function script(): Locator {
+    return editorLines(dialog, 'event-script').filter({ visible: true });
+}
+
 /** A widget of the editor: it floats over the window, wherever the editor puts it. */
 function widget(selector: string): Locator {
     return page.locator(selector).filter({ visible: true });
@@ -37,7 +42,7 @@ function widget(selector: string): Locator {
  * over the editor closes with the next text: an Escape would reach the window too.
  */
 async function typeScript(source: string): Promise<void> {
-    await editorLines(dialog, 'event-script').filter({ visible: true }).first().click();
+    await script().first().click();
     await page.keyboard.press('ControlOrMeta+a');
     await page.keyboard.press('Backspace');
     await page.keyboard.type(source);
@@ -99,9 +104,8 @@ test('opening the call shows its signature', async () => {
 
 test('the pointer over a name tells what it is', async () => {
     await typeScript('mandor.variables;');
-    await hoverWord(editorLines(dialog, 'event-script').filter({ visible: true }), 'variables');
 
-    await expect(widget('.monaco-hover')).toContainText('MandorVariables');
+    await hoverWord(script(), 'variables', 'MandorVariables');
 });
 
 /** Before connecting there is no response: naming it is a mistake the editor underlines. */
@@ -157,31 +161,30 @@ test('where a line starts the editor offers the snippets of the moment, and writ
  * it is, and the bulb writes it in mandor.: the lines of the caret, or the whole script. What has
  * no counterpart stays as it was, underlined.
  */
-test('what a script names of another app is underlined, and the bulb converts it', async () => {
+test('what a script names of another app is underlined, and the bulb converts it @sistema', async () => {
     const underlined = editorOfScript().locator('.squiggly-error');
     const bulb = widget('.action-widget');
 
     await typeScript('pm.environment.get("x");\nbru.runRequest("y");\npm.variables.get("z");');
     await expect(underlined.first()).toBeVisible();
-    await hoverWord(editorLines(dialog, 'event-script').filter({ visible: true }), 'environment');
-    await expect(widget('.monaco-hover')).toContainText('This is from Postman: Convert to mandor.');
+    await hoverWord(
+        script(),
+        'environment',
+        'This comes from Postman. Convert it to the mandor API.',
+    );
 
     await page.keyboard.press('ControlOrMeta+Period');
-    await expect(bulb.getByText('Convert the whole script to mandor.')).toBeVisible();
-    await bulb.getByText('Convert to mandor.', { exact: true }).click();
+    await expect(bulb.getByText('Convert the whole script to the mandor API')).toBeVisible();
+    await bulb.getByText('Convert to the mandor API', { exact: true }).click();
 
     await expect(editorOfScript()).toContainText('mandor.variables.get("z")');
     await expect(editorOfScript()).toContainText('pm.environment.get("x")');
 
     // Back to the first line, by the pointer: a key to the top of the text is not the same key on
     // every system.
-    await editorLines(dialog, 'event-script')
-        .filter({ visible: true })
-        .locator('.view-line')
-        .first()
-        .click();
+    await script().locator('.view-line').first().click();
     await page.keyboard.press('ControlOrMeta+Period');
-    await bulb.getByText('Convert the whole script to mandor.').click();
+    await bulb.getByText('Convert the whole script to the mandor API').click();
 
     await expect(editorOfScript()).toContainText('mandor.variables.get("x")');
     await expect(editorOfScript()).toContainText('bru.runRequest("y")');

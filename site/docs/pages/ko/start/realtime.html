@@ -1,0 +1,138 @@
+<!--
+title: Realtime 시작하기 · Mandor 문서
+description: Mandor Realtime에서 WebSocket 연결을 열고, 메시지를 보내 저장하고, 환경을 가리키게 하고, 소켓을 오가는 내용을 확인합니다.
+-->
+<h1>Realtime 시작하기</h1>
+<p class="lead">서버에 연결해 메시지를 보내고, 컬렉션에 저장하고, 환경을 가리키게 합니다.</p>
+
+<h2 id="before">시작하기 전에</h2>
+
+<p>
+    <a href="{{site}}">usemandor.com</a>에서 Mandor Realtime을 설치해 여세요. 통신할 서버가
+    필요합니다. 예제는 내 컴퓨터의 작은 티켓 피드를 사용합니다. Node.js를 설치한 상태에서 빈 폴더에
+    <code>npm install ws</code> 명령을 실행하고, 아래 코드를 같은 폴더에
+    <code>feed.mjs</code> 파일로 저장한 다음 <code>node feed.mjs</code> 명령을 실행하세요.
+</p>
+
+<pre><code class="language-javascript">import { WebSocketServer } from 'ws';
+
+const server = new WebSocketServer({ host: '127.0.0.1', port: 4014, path: '/tickets' });
+
+server.on('connection', (socket) =&gt; {
+    socket.send(JSON.stringify({ type: 'welcome', server: 'tickets' }));
+    socket.on('message', (data) =&gt; {
+        let message;
+        try {
+            message = JSON.parse(data);
+        } catch {
+            return socket.send(JSON.stringify({ type: 'error', reason: 'not JSON' }));
+        }
+        socket.send(JSON.stringify({ type: 'ticket.changed', ticket: message.ticket, status: 'open' }));
+    });
+});
+
+console.log('ws://127.0.0.1:4014/tickets');</code></pre>
+
+<h2 id="connect">연결하기</h2>
+
+<p>
+    Mandor Realtime은 <strong>Local</strong> 저장 위치의 <strong>개인</strong> 워크스페이스로
+    열립니다. 이 컴퓨터에 있는 내 작업 공간입니다.
+</p>
+
+<ol class="steps">
+    <li>
+        사이드바의 <strong>연결</strong> 옆에서 <strong>새 연결</strong>을 선택한 다음
+        <strong>WebSocket</strong>을 선택하세요.
+    </li>
+    <li>
+        새 행에서 <strong>연결 작업</strong>을 열고 <strong>이름 바꾸기</strong>를 선택해
+        <code>Tickets feed</code>로 지정하세요.
+    </li>
+    <li>
+        URL에 <code>ws://127.0.0.1:4014/tickets</code>를 입력하고 <strong>연결</strong>을
+        선택하세요. <strong>활동</strong>에 서버가 보낸 환영 메시지가 나타납니다.
+    </li>
+</ol>
+
+<h2 id="send">메시지 보내기</h2>
+
+<p>메시지는 컬렉션에 저장됩니다. 한 번 작성하면 어느 연결로든 보낼 수 있습니다.</p>
+
+<ol class="steps">
+    <li>
+        사이드바에서 <strong>새 컬렉션</strong>을 선택하고 <code>Tickets</code>를 입력한 뒤 Enter를
+        누르세요.
+    </li>
+    <li>
+        <code>Tickets</code>에 마우스를 올려 <strong>추가</strong>(<strong>+</strong>)를 클릭하고
+        <strong>WebSocket 메시지</strong>를 선택하세요. 새 메시지 행의 옵션을 열고
+        <strong>이름 바꾸기</strong>를 선택해 <code>Subscribe to a ticket</code>으로 지정하세요.
+    </li>
+    <li>
+        <code>{ "action": "subscribe", "ticket": "tk_1" }</code>을 작성하세요. 편집기 옆의
+        <strong>서식 정리</strong>를 누르면 형식을 맞춰 줍니다.
+    </li>
+    <li>
+        <strong>보내기</strong>를 선택하거나 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>(macOS는
+        <kbd>Cmd</kbd>+<kbd>Enter</kbd>)를 누르세요. <strong>활동</strong>에 보낸 내용과 응답
+        <code>ticket.changed</code>가 나타납니다.
+    </li>
+    <li><kbd>Ctrl</kbd>+<kbd>S</kbd>(<kbd>Cmd</kbd>+<kbd>S</kbd>)로 저장하세요.</li>
+</ol>
+
+<h2 id="environment">주소를 환경으로 옮기기</h2>
+
+<p>
+    환경에는 변수가 담깁니다. 그래서 같은 메시지와 연결을 내 컴퓨터, 스테이징, 운영 환경에 그대로 쓸
+    수 있습니다.
+</p>
+
+<ol class="steps">
+    <li>
+        창 위쪽의 환경 버튼(<strong>환경: 없음</strong>)을 열고 <strong>환경 만들기</strong>를
+        선택하세요.
+    </li>
+    <li>
+        이름을 <code>Local</code>로 지정하세요. 키 <code>feedUrl</code>을 값
+        <code>ws://127.0.0.1:4014</code>와 함께, 키 <code>ticket</code>을 값 <code>tk_1</code>과
+        함께 추가하세요. 대화상자를 닫으세요.
+    </li>
+    <li>
+        URL은 <code>{{feedUrl}}/tickets</code>로, 메시지의 <code>tk_1</code>은
+        <code>{{ticket}}</code>으로 바꾸세요. 메시지를 저장하세요.
+    </li>
+    <li>
+        <strong>연결 해제</strong>를 선택한 다음 <strong>연결</strong>을 누르고 다시 보내세요.
+        <strong>활동</strong>에 값이 채워진 메시지가 나타납니다.
+    </li>
+</ol>
+
+<p>
+    위쪽에서 고른 환경은 창 전체에 적용됩니다. 연결은 URL 옆에서 자체 환경을 고를 수 있습니다.
+    연결에 실패한다면 서버가 실행 중이 아니거나, 환경을 고르지 않아
+    <code>{{feedUrl}}</code> 텍스트가 그대로 전송된 것입니다.
+</p>
+
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/start-realtime-ko-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/start-realtime-ko-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="티켓 피드에 연결한 Mandor Realtime: 왼쪽에 변수를 쓴 메시지, 오른쪽에 활동이 있습니다."
+        />
+    </picture>
+    <figcaption>왼쪽은 메시지, 오른쪽은 소켓을 오간 내용입니다.</figcaption>
+</figure>
+
+<h2 id="next">다음 단계</h2>
+<p>
+    <a href="{{docs}}realtime/connections.html">연결</a>을 조정하고,
+    <a href="{{docs}}realtime/activity.html">활동</a>에서 무엇을 더 알 수 있는지 확인하세요.
+</p>

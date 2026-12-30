@@ -53,3 +53,13 @@ declare module 'monaco-editor/editor/common/diff/linesDiffComputers.js' {
         };
     };
 }
+
+/** The arrows of the folding, so another one in its column looks the same. */
+declare module 'monaco-editor/editor/contrib/folding/browser/foldingDecorations.js' {
+    export const foldingCollapsedIcon: unknown;
+    export const foldingExpandedIcon: unknown;
+}
+
+declare module 'monaco-editor/base/common/themables.js' {
+    export const ThemeIcon: { asClassName: (icon: unknown) => string };
+}

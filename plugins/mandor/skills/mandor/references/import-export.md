@@ -6,8 +6,8 @@ API document exists: import it. Never retype it request by request. No document,
 contract: [design-api.md](design-api.md#mandor-owns-the-contract).
 
 - `import_document`; CLI `mandor import openapi.yaml --workspace Payments --json`.
-- Into Request: OpenAPI, Postman, Insomnia, Bruno, HAR. Into Realtime: AsyncAPI. `.mandor.yaml`:
-  refused, the person imports it in the app.
+- Into Request: OpenAPI, Postman, Insomnia, Bruno, HAR. Into Realtime: AsyncAPI. A `.mandor.yaml`
+  only with `newWorkspace`: it is a whole workspace ([workspace-file.md](workspace-file.md)).
 - A whole contract into a workspace of its own (environments per server, `{{baseUrl}}`, workspace
   auth): `newWorkspace` instead of `workspace`, its name or `""` for the document's; CLI
   `--new-workspace [name]`. Two origins would take it: add `origin`.
@@ -29,7 +29,9 @@ contract: [design-api.md](design-api.md#mandor-owns-the-contract).
 2. Read `outcome` of each entry. `unchanged` is an update that would write what the workspace already
    holds. `kept-out` says why in `keptOut`: `edited` (the person changed it, theirs stays),
    `conflict` (its place is taken), `not-pruned`, or what the app has no place for.
-3. Import. Same document again changes only what changed.
+3. Import. Same document again changes only what changed. An OpenAPI document cannot say
+   `{{var}}`: where a request holds one and the document shows nothing, or the schema's example, the
+   variable stays.
 
 ```json import_document
 { "workspace": "Shop", "paths": ["/path/to/openapi.yaml"] }
@@ -68,10 +70,13 @@ requests made only to test stay out of the contract with `excludeTags: ["check"]
 
 ### Variables: keep or resolve
 
-| `variables`      | Document holds                                            | Use when                                    |
-| ---------------- | --------------------------------------------------------- | ------------------------------------------- |
-| `keep` (default) | names: servers as `{baseUrl}` variables, the rest `{{…}}` | publishing, sharing, committing             |
-| `resolve`        | values of `environment` (or the default one)              | a reader or tool that cannot fill the names |
+| `variables`      | Document holds                                                              | Use when                                    |
+| ---------------- | --------------------------------------------------------------------------- | ------------------------------------------- |
+| `keep` (default) | names, not values: guides and descriptions keep `{{name}}`; `servers` below | publishing, sharing, committing             |
+| `resolve`        | values of `environment` (or the default one)                                | a reader or tool that cannot fill the names |
+
+`keep` and `servers`: each environment with a `baseUrl` is one, with its address; with no
+environment it stays `{baseUrl}`.
 
 `resolve` writes them in guides and descriptions too. Person says nothing: `keep`. A secret is never
 written, either way.
@@ -123,5 +128,20 @@ Read the answer and report: `operations`, `notWritten` and `partly` (did not fit
 why), `leftAsVariables`, `asText` (a `{{name}}` outside quotes in JSON left as text). Then open the
 file and check it says what you expect.
 
+In an OpenAPI example a `{{name}}` gives way to the example its schema brings (`examples` or
+`example`): a parameter or a header writes none of its own, a body field takes the first.
+
+`unresolvedExamples`: an example keeps a `{{name}}` that nothing resolves and so breaks its schema,
+and the schema brings no example to show instead; it is left out. Export with `variables: "resolve"`
+and an `environment` that defines it, write a real value in the example, or give the field an
+example in the schema, `"examples": ["Secret-123"]`. A secret stays out either way.
+
+`missingModels` (`openapi`, `asyncapi`): schemas call these models and none is there, each with
+what calls it. The document points at nothing: `create_models` or fix the call, then export again.
+
+`missingResponses`: the same, of shared responses. No example of them was written: `save_response` or
+fix the call, then export again.
+
 Same method and path twice: one is written, the others are in `notWritten`. A repeated `operationId`
-is written once; the other request gets one from its route. CLI: `mandor export` says both on stderr, with name and place, and exits as before.
+is written once; the other request gets one from its route. CLI: `mandor export` says both on stderr,
+with name and place, and still exits 0. A missing model or shared response exits 1.

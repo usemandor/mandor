@@ -6,6 +6,7 @@ import { editorLines } from '../../../../packages/ui/tests/support/editor-lines.
 import { createEvent, openEvent } from './support/collection-event.js';
 import { createConnection, expectFirstRun } from './support/first-run.js';
 import { launch, makeSandbox } from './support/launch-app.js';
+import { enableWheelZoom, pressZoomKey } from './support/window-zoom.js';
 
 /** A URL nothing answers on. The composer is what is being read here, never the socket. */
 const NOWHERE = 'wss://127.0.0.1:9/socket';
@@ -46,7 +47,10 @@ async function rowHeights(page: Page): Promise<{ line: number; number: number }>
 }
 
 /** A first run that ends with the composer of an event on screen, and the check that reads it. */
-async function inComposer(connection: string, check: (page: Page) => Promise<void>): Promise<void> {
+async function inComposer(
+    connection: string,
+    check: (page: Page, app: ElectronApplication) => Promise<void>,
+): Promise<void> {
     const sandbox = await makeSandbox();
     let running: ElectronApplication | undefined;
 
@@ -59,7 +63,7 @@ async function inComposer(connection: string, check: (page: Page) => Promise<voi
         await createEvent(page, EVENT);
         await openEvent(page, EVENT);
         await expect(editorLines(page.locator(COMPOSER), 'schema-pane-editor')).toBeVisible();
-        await check(page);
+        await check(page, app);
     } finally {
         if (running !== undefined) {
             await running.close();
@@ -69,7 +73,7 @@ async function inComposer(connection: string, check: (page: Page) => Promise<voi
     }
 }
 
-test('draws the payload with the code type of the product and numbers its rows in step', async () => {
+test('draws the payload with the code type of the product and numbers its rows in step @sistema', async () => {
     await inComposer('type', async (page) => {
         expect(await typeOfComposer(page)).toEqual(CODE_TYPE);
 
@@ -85,7 +89,7 @@ test('draws the payload with the code type of the product and numbers its rows i
  * and no more. A shadow of the window that reaches further, put on the widget, would be left
  * lying over the text once it closes.
  */
-test('closes its find widget without leaving a shadow over the text', async () => {
+test('closes its find widget without leaving a shadow over the text @sistema', async () => {
     await inComposer('find', async (page) => {
         const find = page.locator(`${COMPOSER} .find-widget`);
 
@@ -99,23 +103,25 @@ test('closes its find widget without leaving a shadow over the text', async () =
 });
 
 /**
- * The wheel turned with the zoom key held over an editor resizes the type of the editors of the
- * window, a tenth of its size for each notch, and the zoom key with the zero brings it back. The
+ * Once the settings let it, the wheel turned with the zoom key held over an editor resizes the
+ * type of the editors of the window, a tenth of its size for each notch, and the zoom key with the
+ * zero brings it back. The
  * size is the requirement here, so it is read off the computed style the window laid out.
  */
-test('resizes its type under the wheel with the zoom key held, and back with the zero', async () => {
-    await inComposer('zoom', async (page) => {
+test('resizes its type under the wheel with the zoom key held, and back with the zero @sistema', async () => {
+    await inComposer('zoom', async (page, app) => {
         const lines = editorLines(page.locator(COMPOSER), 'schema-pane-editor');
 
+        await enableWheelZoom(page);
         await lines.hover();
-        await page.keyboard.down('Control');
+        await page.keyboard.down('ControlOrMeta');
         await page.mouse.wheel(0, -100);
-        await page.keyboard.up('Control');
+        await page.keyboard.up('ControlOrMeta');
         await expect(lines).toHaveCSS('font-size', '13.2px');
         await expect(lines).toHaveCSS('line-height', '20px');
 
         await lines.click();
-        await page.keyboard.press('Control+0');
+        await pressZoomKey(app, '0');
         await expect(lines).toHaveCSS('font-size', CODE_TYPE.fontSize);
     });
 });

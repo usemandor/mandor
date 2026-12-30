@@ -8,11 +8,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
 import type { RequestItem } from '@mandor/schema';
-import { initRepo } from '@mandor/git';
 import { itemFile } from '@mandor/store-fs';
 
 import { echoIn } from '../support/charset-echo.js';
-import { type CliFixture, startCliFixture, WORKSPACE } from '../support/cli-fixture.js';
+import { type CliFixture, WORKSPACE } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { lastCommit, type McpSession, startMcpSession } from '../support/mcp-session.js';
 import { SECRET } from '../support/runs.js';
 
@@ -84,11 +84,13 @@ async function request(route: string, fields: Partial<RequestItem> = {}): Promis
     return `${WORKSPACE}/kept/${name}`;
 }
 
+const committed = committedFixtures('request', (built) =>
+    built.file('kept/collection.yaml', 'name: Kept\n'),
+);
+
 beforeEach(async () => {
     await serve();
-    fixture = await startCliFixture();
-    await fixture.file('kept/collection.yaml', 'name: Kept\n');
-    await initRepo(fixture.root);
+    fixture = await committed();
     session = await startMcpSession(fixture.appData, {
         allow: { execute: true, secretsEnv: true },
         env: { MANDOR_VAR_TOKEN: SECRET },
@@ -120,7 +122,7 @@ const EXAMPLE = z.object({
     status: z.string(),
     contentType: z.string(),
     body: z.string(),
-    headers: z.array(z.tuple([z.string(), z.string()])).optional(),
+    headers: z.array(z.record(z.string(), z.string())).optional(),
     cookies: z.unknown().optional(),
     schema: z.string().optional(),
     request: z.object({ query: z.array(z.object({ key: z.string() })) }).optional(),
@@ -170,7 +172,7 @@ describe('keeping the answer of a send as an example', () => {
             body: '{\n  "id": 1,\n  "seen": ""\n}',
             request: { query: [{ key: 'fields' }] },
         });
-        expect(example?.headers?.map(([name]) => name)).toEqual(['content-type', 'x-request-id']);
+        expect(example?.headers?.map(({ name }) => name)).toEqual(['content-type', 'x-request-id']);
         expect(example?.cookies).toBeUndefined();
         expect(JSON.parse(example?.schema ?? '{}')).toMatchObject({ required: ['id', 'seen'] });
         expect(await fileOf(id)).not.toContain('abc123');
@@ -230,6 +232,7 @@ describe('keeping the answer of a send as an example', () => {
                     status: '200',
                     contentType: 'text/plain',
                     body: 'old',
+                    headers: [{ name: 'X-Request-Id', value: 'old', description: 'Who asked.' }],
                     cookies: [{ name: 'theirs', value: '1', httpOnly: false, secure: false }],
                     schema,
                 },
@@ -247,6 +250,7 @@ describe('keeping the answer of a send as an example', () => {
             cookies: [{ name: 'theirs' }],
         });
         expect(item.examples[0]?.request).toBeUndefined();
+        expect(item.examples[0]?.headers?.[1]).toMatchObject({ description: 'Who asked.' });
     });
 
     it('keeps an answer with no body as an empty one', async () => {

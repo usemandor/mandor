@@ -1,4 +1,10 @@
-import { ArrowInboundIcon, ArrowOutboundIcon, ErrorIcon, WarningIcon } from '@mandor/icons';
+import {
+    ArrowInboundIcon,
+    ArrowOutboundIcon,
+    ErrorIcon,
+    EyeIcon,
+    WarningIcon,
+} from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
 import {
     IconButton,
@@ -169,6 +175,7 @@ export function ActivityHead({
                                 onNarrowingChange({ ...SHOW_ALL_NARROWING });
                             }}
                         >
+                            <EyeIcon size="sm" />
                             {messages('filterShowAll')}
                         </MenuItem>
                     </MenuContent>

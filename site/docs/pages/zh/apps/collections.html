@@ -1,0 +1,111 @@
+<!--
+title: 集合与文件夹 · Mandor 文档
+description: 用集合和文件夹归类请求或消息，一次性设置变量、认证、headers 和脚本，并整理目录树。
+-->
+<h1>集合与文件夹</h1>
+<p class="lead">
+    一个集合对应一个 API；文件夹把它分开。在集合或文件夹上设置的内容适用于其中所有条目，只需写一次。
+</p>
+
+<h2 id="create">新建</h2>
+<ol>
+    <li>在侧边栏的<strong>集合</strong>部分点击<strong>新建集合</strong>。</li>
+    <li>在其所在行点击<strong>添加</strong>（<strong>+</strong>）：添加文件夹或条目。</li>
+</ol>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Request</th>
+                <th>Realtime</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>HTTP 请求、GraphQL 请求</td>
+                <td>WebSocket 消息、Socket.IO 消息、GraphQL 操作</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-tree-zh-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-tree-zh-light.webp"
+            width="560"
+            height="517"
+            loading="lazy"
+            alt="侧边栏中的一个集合、一个文件夹及其请求。"
+        />
+    </picture>
+    <figcaption>带一个文件夹的集合。</figcaption>
+</figure>
+
+<h2 id="carry">文件夹携带什么</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>菜单项</th>
+                <th>其中所有条目获得什么</th>
+                <th>应用</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="{{docs}}apps/environments.html#precedence">变量</a></td>
+                <td><code>{{name}}</code> 的值</td>
+                <td>两者</td>
+            </tr>
+            <tr>
+                <td><a href="{{docs}}request/auth.html">Auth</a></td>
+                <td>它们继承的认证</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td>Headers</td>
+                <td>添加到每个请求的 headers</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td><a href="{{docs}}apps/scripts.html">脚本</a></td>
+                <td>在每个请求前后运行的代码</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td>文档</td>
+                <td>它的 Markdown 描述</td>
+                <td>两者</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    顺序和继承规则见 <a href="{{docs}}start/concepts.html#inheritance">Mandor 的工作方式</a>。在
+    Realtime 中，认证、headers 和脚本属于<a href="{{docs}}realtime/connections.html">连接</a>。
+</p>
+
+<h2 id="arrange">整理目录树</h2>
+<ul>
+    <li>拖动可调整顺序或移入文件夹；按住 <kbd>Shift</kbd> 或 <kbd>Ctrl</kbd> 点击可多选。</li>
+    <li>
+        单击以预览标签页打开请求，标题为斜体，下一次打开会替换它；双击则保留。Realtime
+        在可发送该消息的连接中打开它。
+    </li>
+    <li>文档和<a href="{{docs}}apps/components.html">模型</a>放在各自的文件夹中，整理方式相同。</li>
+    <li>
+        新文件夹排在同一层级的最后一个文件夹之后；如果没有文件夹，则排在其他所有内容之前。
+        新集合排在最后。
+    </li>
+</ul>
+<p>
+    删除集合或文件夹会移除其中的内容；Mandor
+    会先确认，并提供<strong>撤销</strong>。重命名从不移动文件，因此链接和历史记录保持有效。
+</p>
+
+<h2 id="next">下一步</h2>
+<p><a href="{{docs}}apps/environments.html">环境、变量与机密</a>。</p>

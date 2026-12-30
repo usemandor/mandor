@@ -62,13 +62,13 @@ describe('a mermaid block of a doc', () => {
     it('says it is drawing, and then shows the drawing at its own size', async () => {
         show();
 
-        expect(screen.getByText('Drawing the diagram…')).toBeVisible();
+        expect(screen.getByText('Drawing the diagram')).toBeVisible();
 
         const picture = await screen.findByRole('img', { name: 'Diagram' });
 
         expect(picture).toHaveAttribute('width', '240');
         expect(picture).toHaveAttribute('height', '120');
-        expect(screen.queryByText('Drawing the diagram…')).toBeNull();
+        expect(screen.queryByText('Drawing the diagram')).toBeNull();
     });
 
     it('shows the source it was drawn from instead, and copies it', async () => {
@@ -80,7 +80,7 @@ describe('a mermaid block of a doc', () => {
         expect(screen.queryByRole('img', { name: 'Diagram' })).toBeNull();
         expect(byPart('doc-diagram-source', document.body)).toHaveTextContent('A --> B');
 
-        press('Copy the code of the diagram');
+        press('Copy diagram code');
 
         expect(await screen.findByRole('button', { name: 'Copied' })).toBeVisible();
         expect(writeText).toHaveBeenCalledWith(SOURCE);
@@ -123,7 +123,7 @@ describe('a mermaid block of a doc', () => {
             await screen.findByText('The diagram could not be drawn: Parse error on line 2:'),
         ).toBeVisible();
         expect(screen.queryByRole('img', { name: 'Diagram' })).toBeNull();
-        expect(screen.queryByText('Drawing the diagram…')).toBeNull();
+        expect(screen.queryByText('Drawing the diagram')).toBeNull();
     });
 
     /** A diagram half written is the normal state of one being written: it must not flicker. */

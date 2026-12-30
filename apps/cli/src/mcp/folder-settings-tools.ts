@@ -1,19 +1,6 @@
-import {
-    type FolderSettings,
-    folderSettingsSchema,
-    ownScriptsOrNothing,
-    parseFolderSettings,
-} from '@mandor/schema';
-import {
-    absentWhenEmpty,
-    contentHashOf,
-    nodePlaces,
-    orderFile,
-    readFolderSettings,
-    readHashed,
-    readTextOrNull,
-    writeFolderSettings,
-} from '@mandor/store-fs';
+import { writtenLevelNames } from '@mandor/runner';
+import { type FolderSettings, folderSettingsSchema, ownScriptsOrNothing } from '@mandor/schema';
+import { absentWhenEmpty, nodePlaces, writeFolderSettings } from '@mandor/store-fs';
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 
@@ -21,44 +8,21 @@ import { APP_OF_KIND } from '../repos/app-names.js';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { assertStillRead } from './as-read.js';
 import { UPDATE_FOLDER_INPUT } from './folder-inputs.js';
+import { heldSettings } from './held-settings.js';
 import { toolArguments } from './input-schema.js';
 import type { McpContext } from './mcp-context.js';
-import { assertGroup, findNode, type NodePlace } from './node-place.js';
+import { assertGroup, findNode } from './node-place.js';
 import { jsonResult } from './tool-result.js';
 import { FIELDS_DESCRIPTION, pickedFields } from './picked-fields.js';
 import { TOOL_HINTS } from './tool-hints.js';
 import { validated } from './validated.js';
 import { type Committed, writtenInRepo } from './written-in-repo.js';
 
-type Held = { settings: FolderSettings; hash: string };
-
-/** Where the file of a group is: a group just made has no id of its own to hand out yet. */
-type GroupFile = Pick<NodePlace, 'found' | 'path'>;
-
 /** What an agent reads of a folder: the order and the import mark are not its to write. */
 const FOLDER_READ = folderSettingsSchema.omit({ order: true, importOrigin: true });
 
 /** What only Request sends from a collection: a folder of Realtime holds no requests. */
 const REQUEST_ONLY = ['auth', 'headers', 'scripts'] as const;
-
-/**
- * The settings of a collection or folder and the hash of its file. A file nobody can read is
- * refused, never answered as an empty one; a group with no file says what an empty one would.
- */
-async function held({ found, path }: GroupFile): Promise<Held> {
-    const { repo, workspace } = found;
-    const file = orderFile(repo.root, workspace.id, path);
-
-    if ((await readTextOrNull(file)) === null) {
-        const settings = await readFolderSettings(repo.root, workspace.id, path);
-
-        return { settings, hash: contentHashOf('') };
-    }
-
-    const { value, hash } = await readHashed(file, parseFolderSettings);
-
-    return { settings: value, hash };
-}
 
 const FOLDER_INPUT = toolArguments({
     id: z.string().describe('The id list_items gives.'),
@@ -73,7 +37,7 @@ async function folderRead(
 
     await assertGroup(place);
 
-    const { settings, hash } = await held(place);
+    const { settings, hash } = await heldSettings(place);
     const folder = pickedFields(
         FOLDER_READ.parse(settings),
         fields,
@@ -118,24 +82,19 @@ export function newSettings(
     return keys;
 }
 
-/** The hash the next update of a collection or folder hands back. */
-export async function heldHash(place: GroupFile): Promise<string> {
-    return (await held(place)).hash;
-}
-
 type Update = z.infer<typeof UPDATE_FOLDER_INPUT>;
 
 async function folderUpdated(
     context: McpContext,
     { id, expectedHash, ...patch }: Update,
-): Promise<{ id: string; hash: string } & Committed> {
+): Promise<{ id: string; hash: string; undefinedVariables?: string[] } & Committed> {
     const place = await findNode(context, id);
     const { repo, workspace } = place.found;
     const renamedOnly = Object.keys(patch).join() === 'name';
 
     assertSettingsOfApp(place.found, patch);
 
-    return writtenInRepo({
+    const written = await writtenInRepo({
         repo,
         ended: context.ended,
         paths: nodePlaces(repo.root, workspace.id, place.path),
@@ -143,7 +102,7 @@ async function folderUpdated(
         work: async () => {
             await assertGroup(place);
 
-            const before = await held(place);
+            const before = await heldSettings(place);
             const keys = writtenKeys(patch);
 
             assertStillRead(id, { now: before.hash, read: expectedHash });
@@ -156,9 +115,13 @@ async function folderUpdated(
 
             await writeFolderSettings(repo.root, workspace.id, place.path, keys);
 
-            return { id: place.id, hash: (await held(place)).hash, name };
+            return { id: place.id, hash: (await heldSettings(place)).hash, name };
         },
     });
+
+    const at = { root: repo.root, workspaceId: workspace.id, path: place.path };
+
+    return { ...written, ...(await writtenLevelNames(at)) };
 }
 
 /** The tools that read and write what a collection or folder says about itself. */

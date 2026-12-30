@@ -72,7 +72,7 @@ describe('the folders of the docs from the renderer', () => {
     it('makes a folder and a doc inside it, and lists them nested', async () => {
         const nodes = await tree();
 
-        expect(pathsOf(nodes)).toEqual(['alta.md', 'guias/', 'guias/uso.md']);
+        expect(pathsOf(nodes)).toEqual(['guias/', 'guias/uso.md', 'alta.md']);
         expect(docsOfTree(nodes)).toContainEqual({
             name: 'uso.md',
             title: 'Uso',

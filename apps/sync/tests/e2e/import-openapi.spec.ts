@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 
+import { openFolders } from '../../../../packages/shell/tests/support/tree-folders.js';
 import { environmentsDir, itemText, localRepo, PERSONAL } from './support/disk-names.js';
 import { applyImport, listOf } from '../../../../packages/exchange/tests/support/import-dialog.js';
 import { expectEnvironmentOnDisk } from './support/exchange-flow.js';
@@ -56,10 +57,11 @@ async function requestFile(name: string): Promise<string> {
 
 /** The pet the server knows, asked for by the imported request with its path filled in. */
 async function sendPetSeven(): Promise<void> {
+    await openFolders(page, 'Tienda de mascotas', 'pets');
     await page.getByRole('treeitem', { name: 'Get a pet' }).click();
     await openSection(page, 'Params');
     await typeInto(pathValueOf(page, 'petId'), '7');
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
 }
 
 /** The store document aimed at the server of the run, read into the preview of the open dialog. */
@@ -130,5 +132,6 @@ test('a Swagger 2.0 document enters another workspace as a collection of its own
 
     await previewImport(page, 'Segunda', 'petstore-2.0.json');
     await applyImport(page);
+    await openFolders(page, 'Tienda de mascotas', 'pets');
     await expect(page.getByRole('treeitem', { name: 'Get a pet' })).toBeVisible();
 });

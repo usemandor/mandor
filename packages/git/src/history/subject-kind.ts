@@ -1,4 +1,4 @@
-import { DOCS_ORDER_FILE } from '@mandor/schema';
+import { DOCS_ORDER_FILE, MODELS_ORDER_FILE } from '@mandor/schema';
 import {
     COLLECTION_DEFINITION_FILE,
     COLLECTIONS_FILE,
@@ -17,6 +17,9 @@ export type SubjectKind =
     | 'environment'
     | 'doc'
     | 'docFolder'
+    | 'model'
+    | 'modelFolder'
+    | 'response'
     | 'globals'
     | 'schema'
     | 'order'
@@ -33,12 +36,19 @@ const DOC_KINDS = new Map<string, SubjectKind>([
     [FOLDER_FILE, 'docFolder'],
 ]);
 
+const MODEL_KINDS = new Map<string, SubjectKind>([
+    [MODELS_ORDER_FILE, 'order'],
+    [FOLDER_FILE, 'modelFolder'],
+]);
+
 const KINDS: Record<FileEntity['area'], (name: string) => SubjectKind> = {
     repo: () => 'order',
     globals: () => 'globals',
     workspace: () => 'workspace',
     collections: (name) => COLLECTION_KINDS.get(name) ?? 'request',
     doc: (name) => DOC_KINDS.get(name) ?? 'doc',
+    model: (name) => MODEL_KINDS.get(name) ?? 'model',
+    response: () => 'response',
     environment: () => 'environment',
     connection: () => 'connection',
     'graphql-schema': () => 'schema',
@@ -67,10 +77,14 @@ export function isSetupFile(path: string): boolean {
     );
 }
 
+/** The kinds whose name is the one of their file, which its text does not carry. */
+export const NAMED_BY_FILE: ReadonlySet<SubjectKind> = new Set(['model', 'response']);
+
 /** The kinds whose file speaks for a folder and everything in it. */
 export const CONTAINER_KINDS: ReadonlySet<SubjectKind> = new Set([
     'workspace',
     'collection',
     'folder',
     'docFolder',
+    'modelFolder',
 ]);

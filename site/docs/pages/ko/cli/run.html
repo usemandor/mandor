@@ -1,0 +1,103 @@
+<!--
+title: 터미널에서 실행하고 테스트하기 · Mandor 문서
+description: 컬렉션을 스크립트, 테스트와 함께 실행하고, 시크릿을 넘기고, 응답을 계약과 비교하고, JSON과 JUnit 보고서를 만듭니다.
+-->
+<h1>실행과 테스트</h1>
+<p class="lead">
+    <code>mandor run</code>은 path 아래의 요청을 보이는 순서대로 보내고, 스크립트와 테스트를 실행한
+    뒤, 모두 통과했는지를 종료 코드로 알려 줍니다.
+</p>
+
+<h2 id="run">실행</h2>
+<pre><code class="language-bash">mandor run "Shop/Orders" --env Local
+mandor run Shop/Orders --env Staging --var orderId=o-1042 --tags smoke --bail</code></pre>
+<p>
+    스크립트는 값을 다음으로 넘길 수 있습니다. 앱에서처럼 <code>Create order</code>가 새 id를
+    저장하고 <code>Get order</code>가 그 값을 씁니다.
+</p>
+
+<h2 id="values">변수와 시크릿</h2>
+<p>
+    값은 파일에서 오며 우선순위는 <a href="{{docs}}apps/environments.html#precedence">앱</a>과
+    같습니다. 밖에서는 파일보다 우선하는 <code>--var name=value</code>나
+    <code>MANDOR_VAR_&lt;NAME&gt;</code> 환경 변수로 추가합니다. <code>api-key</code>는
+    <code>MANDOR_VAR_API_KEY</code>에 해당합니다.
+</p>
+<p>
+    시크릿은 파일에 없으므로 이 방법으로만 실행에 전달됩니다. 어떤 보고서에도 출력되지 않고,
+    스크립트가 읽을 수 없으며, 스크립트가 주소를 바꾼 요청에는 전송되지 않습니다. CI에서는 셸 기록에
+    남는
+    <code>--var</code>보다 프로세스의 환경 변수를 쓰세요.
+</p>
+
+<h2 id="contract">--strict로 계약 확인하기</h2>
+<p>
+    기본적으로는 테스트가 실패해야 실행이 실패합니다.
+    <a href="{{docs}}request/schema-examples.html">status별 예시</a>와 다른 응답은 보고만 합니다.
+    <code>--strict</code>를 쓰면 이런 응답도 실패로 처리합니다.
+</p>
+<pre class="output"><code>$ mandor run Shop/Orders --env Local --strict
+Shop  environment Local · 2 requests
+
+✓ POST    Orders › Create order  201 Created  147 ms, server 13 ms
+    ✓ creates the order
+✗ GET     Orders › Get order  200 OK  35 ms, server 2 ms
+    The answer differs from what the request documents
+    contract /total: must be string (got 12.5)
+
+  Requests  1 passed  1 failed  2 total
+     Tests  1 passed  0 failed  1 total</code></pre>
+<p><code>--strict</code>는 다음도 실패로 처리합니다.</p>
+<ul>
+    <li>어떤 테스트도 검사하지 않은 4xx나 5xx,</li>
+    <li><code>errors</code>가 있는 GraphQL 응답,</li>
+    <li>요청이 다른 status는 Schema와 함께 문서화했는데 예시가 없는 status,</li>
+    <li>Schema가 거부하는 Body를 받아들인 2xx.</li>
+</ul>
+<p>
+    한 status에 예시가 여러 개면 응답이 그중 하나만 충족해도 일치로 봅니다. 예시에 Schema가 없으면
+    판정할 것이 없습니다. 객체나 목록의 Schema에 XML처럼 JSON이 아닌 텍스트가 온 경우도
+    마찬가지이며, 검사하지 않음으로 보고되고 실패로 처리하지 않습니다.
+</p>
+
+<h2 id="reports">보고서</h2>
+<pre><code class="language-bash">mandor run Shop/Orders --env Local --out reports   # JSON과 JUnit
+mandor run Shop/Orders --env Local --json          # stdout에 JSON 출력</code></pre>
+<p>
+    <code>--out</code>은 <code>mandor-results.json</code>과 <code>mandor-junit.xml</code>을
+    만듭니다. 각 단계에는 status, 시간, 테스트, 예시와 비교한 결과, 실패 이유가 담깁니다. 어떤
+    테스트도 검사하지 않은 요청은 통과하되 <em>not verified</em>로 집계합니다.
+</p>
+
+<h2 id="exit-codes">종료 코드</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>코드</th>
+                <th>상황</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>0</td>
+                <td>모두 응답했고 통과했습니다.</td>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>요청이나 테스트가 실패했거나 파일을 읽지 못했습니다.</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>명령이 잘못되었거나 그 path에 실행할 것이 없습니다.</td>
+            </tr>
+            <tr>
+                <td>130</td>
+                <td>취소했습니다.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">다음 단계</h2>
+<p><a href="{{docs}}cli/ci.html">변경할 때마다 실행하기</a>.</p>

@@ -1,0 +1,75 @@
+<!--
+title: GraphQL requests · Mandor Docs
+description: schema से completion के साथ query और उसके वेरिएबल लिखें, बगल में schema का दस्तावेज़ीकरण पढ़ें और उसे भेजें।
+-->
+<h1>GraphQL</h1>
+<p class="lead">
+    GraphQL request में query के लिए एक एडिटर और उसके वेरिएबल के लिए एक होता है, बगल में schema के दस्तावेज़ीकरण
+    के साथ। वह <code>POST</code> के रूप में जाती है, और headers, auth, scripts और इतिहास किसी भी request
+    जैसे ही होते हैं।
+</p>
+
+<h2 id="write">लिखें और भेजें</h2>
+<ol>
+    <li>
+        कलेक्शन या फ़ोल्डर पर <strong>जोड़ें</strong> (<strong>+</strong>) से
+        <strong>GraphQL request</strong> बनाएं।
+    </li>
+    <li>सर्वर का URL लिखें, फिर query।</li>
+    <li>एडिटर के नीचे <strong>वेरिएबल</strong> खोलें और एक JSON ऑब्जेक्ट लिखें।</li>
+    <li>इसे भेजें।</li>
+</ol>
+<pre><code class="language-graphql">query Order($id: ID!) {
+    order(id: $id) {
+        total
+        status
+    }
+}</code></pre>
+<pre><code class="language-json">{ "id": "{{orderId}}" }</code></pre>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-graphql-hi-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-graphql-hi-light.webp"
+            width="1440"
+            height="800"
+            loading="lazy"
+            alt="एक GraphQL request, उसकी query और वेरिएबल, response, और एडिटर के बगल में schema का दस्तावेज़ीकरण।"
+        />
+    </picture>
+    <figcaption>query, वेरिएबल, response और schema का दस्तावेज़ीकरण।</figcaption>
+</figure>
+<p>
+    कई ऑपरेशन हों, तो कर्सर वाला चलता है, वरना पहला नाम वाला; <strong>चलाता है</strong> बताता है कि कौन
+    सा। <strong>फ़ॉर्मैट करें</strong> query को सजा देता है। गलतियों वाली query भी भेजी जाती है, ताकि सर्वर
+    जवाब दे सके।
+</p>
+
+<h2 id="schema">schema कहाँ से आता है</h2>
+<p>
+    completion, जाँच और दस्तावेज़ीकरण को types चाहिए। <strong>Schema</strong> टैब में
+    <strong>सर्वर introspection</strong> चुनें, फिर <strong>schema लाएं</strong> (और बाद में
+    <strong>schema रीफ़्रेश करें</strong>), या SDL या introspection के नतीजे वाली
+    <strong>फ़ाइल इंपोर्ट करें</strong>। इंपोर्ट किया schema वर्कस्पेस में रखा जाता है, इसलिए उसके साथ जाता है; कई
+    सर्वर introspection बंद रखते हैं।
+</p>
+<p>
+    एडिटर के बगल के बटनों में <strong>दस्तावेज़ीकरण</strong> types और fields खोजता है और root types से उनमें आगे
+    बढ़ता है।
+</p>
+
+<h2 id="errors">एक 200 जो फ़ेल हुआ</h2>
+<p>
+    GraphQL अंदर <code>errors</code> के साथ <code>200 OK</code> देता है। response उन्हें उनकी संख्या के साथ
+    दिखाता है, और कमांड लाइन पर <code>--strict</code> ऐसी request को फ़ेल करता है। subscription socket पर
+    चलते हैं: उन्हें <a href="{{docs}}realtime/connections.html">Mandor Realtime</a> में खोलें।
+</p>
+
+<h2 id="next">अगला कदम</h2>
+<p>
+    <a href="{{docs}}request/network.html">सर्टिफ़िकेट, proxy और cookie</a>, जब सर्वर URL से ज़्यादा कुछ
+    माँगे।
+</p>

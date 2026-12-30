@@ -1,7 +1,9 @@
 import { CHANNELS } from '@mandor/ipc';
+import { writeItem } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { everyNode, openBench, outlineOf, type ExportBench } from './export-bench.js';
+import { fixtureFormat } from '../interop/fixture-format.js';
 
 let bench: ExportBench;
 
@@ -14,6 +16,52 @@ afterEach(async () => {
 });
 
 describe('the outline of a workspace', () => {
+    it('names the models the document would call and the workspace does not have', async () => {
+        const unkept = { ...fixtureFormat.unkept, namesModels: true };
+        const naming = await openBench([{ ...fixtureFormat, unkept }]);
+
+        await writeItem(naming.dir, 'pasarela', 'pedidosentrantes/registrarpedido', {
+            kind: 'message',
+            name: 'registrarPedido',
+            tags: [],
+            body: {
+                channel: 'pedidos',
+                payload: '{}',
+                payloadType: 'json',
+                schema: '{"$ref":"Zeta"}',
+            },
+        });
+
+        const answer = await outlineOf(naming);
+
+        expect(answer.value).toMatchObject({
+            missingModels: [
+                { name: 'Zeta', callers: [{ path: ['pedidosEntrantes', 'registrarPedido'] }] },
+            ],
+        });
+        await naming.stop();
+    });
+
+    it('names the shared responses the requests call and the workspace does not have', async () => {
+        const writing = await openBench([{ ...fixtureFormat, unwritten: {} }]);
+
+        await writeItem(writing.dir, 'pasarela', 'pedidosentrantes/consultar', {
+            kind: 'request',
+            name: 'consultar',
+            tags: [],
+            body: { method: 'GET', url: '/', examples: [{ $ref: 'Gone' }] },
+        });
+
+        const answer = await outlineOf(writing);
+
+        expect(answer.value).toMatchObject({
+            missingResponses: [
+                { name: 'Gone', callers: [{ path: ['pedidosEntrantes', 'consultar'] }] },
+            ],
+        });
+        await writing.stop();
+    });
+
     it('names the workspace and lists what it holds: its connections and its collections', async () => {
         const answer = await outlineOf(bench);
 

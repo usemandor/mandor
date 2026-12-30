@@ -142,4 +142,33 @@ describe('the panel of a request', () => {
             expect(screen.getByRole('textbox', { name: 'URL' })).toBeValid();
         });
     });
+
+    it('marks the Schema tab while the body breaks a model its schema calls', async () => {
+        vi.spyOn(window.mandor.collections, 'readItem').mockResolvedValue(
+            success({
+                ...BODY,
+                body: { content: '{"id": "x"}', type: 'json' },
+                bodySchema: '{"$ref": "Order"}',
+            }),
+        );
+        const asked = vi
+            .spyOn(window.mandor.model, 'schemas')
+            .mockResolvedValue(
+                success([{ name: 'Order', schema: '{"properties":{"id":{"type":"number"}}}' }]),
+            );
+
+        render(
+            <ItemProvider value={{ resource: RESOURCE, saved: undefined }}>
+                <RequestPanel />
+            </ItemProvider>,
+            { wrapper: AppProviders },
+        );
+
+        const tab = await screen.findByRole('tab', { name: 'Schema' });
+
+        await waitFor(() => {
+            expect(asked).toHaveBeenCalled();
+            expect(tab).toHaveAttribute('data-broken');
+        });
+    });
 });

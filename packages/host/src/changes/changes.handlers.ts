@@ -30,7 +30,6 @@ import { failureOf } from '../ipc/failure-of.js';
 import type { HandlerIpc } from '../ipc/handler-ipc.js';
 import { activeRepo } from '../origin/active-repo.js';
 import { ensureOriginCopy } from '../origin/ensure-origin-copy.js';
-import { flushCommits } from '../repo/commit-scheduler.js';
 import { storedOriginById } from '../origin/stored-origin-by-id.js';
 import { diffOfFile } from './diff-of-file.js';
 import { restoreDeleted, undoInTurn } from './undo-in-turn.js';
@@ -82,12 +81,11 @@ function inOrigin<R extends { id: string }, T>(
 }
 
 function list(deps: ChangesHandlerDeps, raw: unknown): Promise<Result<ChangeList>> {
-    return inOrigin(deps, { schema: changesListRequestSchema, raw }, async (root, request) => {
-        // What was just done is still waiting for its calm: the history asked for shows it.
-        await flushCommits(root);
-
-        return success(await listChanges(root, request));
-    });
+    return inOrigin(deps, { schema: changesListRequestSchema, raw }, async (root, request) =>
+        // What still waits for its calm is not hurried: once it lands the window hears that the
+        // history moved, and a read that saved first would move it itself, time and again.
+        success(await listChanges(root, request)),
+    );
 }
 
 /** A file as the window hears of it, without where it is. */

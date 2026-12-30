@@ -23,6 +23,8 @@ type ScopeRules = {
     above: (document: InteropDocument) => ImportResource[];
     /** What the person has to know of it, said once for the whole document. */
     notes: (document: InteropDocument) => Degradation[];
+    /** The scope this document comes in by where it already leans on the workspace it goes into. */
+    leansAs: InteropScope | undefined;
 };
 
 /** A server address as a person would type it: each `{name}` takes the value the server defaults it to. */
@@ -69,7 +71,8 @@ function firstServerNotesOf(document: InteropDocument): Degradation[] {
  * The workspace has an environment for the servers and a file for the auth, so a request leans on
  * `{{baseUrl}}` and on the scheme the workspace carries. A collection goes where the person already
  * has an environment of their own, whose `baseUrl` would be another: its requests carry the address
- * of the first server and the auth they ask for.
+ * of the first server and the auth they ask for — unless what stands there of this same document
+ * leans on the workspace already.
  */
 const SCOPE_RULES: Readonly<Record<InteropScope, ScopeRules>> = {
     workspace: {
@@ -81,6 +84,7 @@ const SCOPE_RULES: Readonly<Record<InteropScope, ScopeRules>> = {
             ...environmentResourcesOf(document),
         ],
         notes: (document) => [...workspaceAuthNotesOf(document), ...noServerNotesOf(document)],
+        leansAs: undefined,
     },
     collection: {
         base: firstServerOf,
@@ -88,6 +92,7 @@ const SCOPE_RULES: Readonly<Record<InteropScope, ScopeRules>> = {
         inheritedScheme: () => undefined,
         above: () => [],
         notes: (document) => [...noServerNotesOf(document), ...firstServerNotesOf(document)],
+        leansAs: 'workspace',
     },
 };
 

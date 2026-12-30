@@ -3,6 +3,7 @@
 
 export { schemaFields, type SchemaField } from './schema-fields/schema-fields.js';
 export { compileSchema } from './compile-schema/compile-schema.js';
+export { schemaFaults, type SchemaFault } from './compile-schema/schema-faults.js';
 export type { CompiledSchema } from './compiled-schema/compiled-schema.js';
 export {
     loadedSchemaChecker,
@@ -11,6 +12,7 @@ export {
     withSchemaChecker,
 } from './schema-checker/schema-checker.js';
 export { validateValue } from './validate-value/validate-value.js';
+export { refusesText } from './root-text/refuses-text.js';
 export { undocumentedFields } from './undocumented-fields/undocumented-fields.js';
 export type { SchemaIssue } from './validate-value/schema-issue.js';
 export { comparisonOf, type RuleComparison } from './validate-value/rule-comparison.js';
@@ -62,3 +64,18 @@ export {
     instanceSuggestionsAt,
     type InstanceHover,
 } from './instance-assist/instance-assist.js';
+export { resolvedSchema, type ResolvedSchema } from './named-schemas/resolved-schema.js';
+export type { NamedSchemas } from './named-schemas/reached-models.js';
+export { uncheckedReason, type UncheckedModel } from './named-schemas/unchecked-model.js';
+export { namePlaceAt, type NamePlace } from './named-schemas/name-place.js';
+export { namedRefSpans, type NameSpan } from './named-schemas/name-spans.js';
+export { withReferenceAt, type WrittenReference } from './named-schemas/with-reference.js';
+export { namedRefsIn } from './named-schemas/named-refs.js';
+export { refCallIn, refSpanIn } from './named-schemas/ref-span.js';
+export {
+    ownJudge,
+    unusableModels,
+    type OwnFindings,
+    type OwnSchema,
+} from './named-schemas/own-findings.js';
+export { withRefRenamed, withRefsRenamed } from './named-schemas/renamed-refs.js';

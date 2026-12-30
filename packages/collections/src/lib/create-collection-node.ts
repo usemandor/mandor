@@ -1,10 +1,11 @@
 import { childPath, type CollectionNode, freeName, newId } from '@mandor/schema';
-import { bridge, otherWorkspaceIsOpen } from '@mandor/shell';
+import { bridge, ancestorFolders, otherWorkspaceIsOpen, withFolders } from '@mandor/shell';
 
 import { collectionStore } from '../collection-store.js';
+import { changeCollectionFolders } from './collection-folders.js';
 import { openItem } from './open-item.js';
 import { siblingNames } from './sibling-names.js';
-import { writeAhead } from './write-ahead.js';
+import { writeTreeAhead } from './write-ahead.js';
 
 type NewCollectionNode = {
     /** The folder it hangs from. Empty is the top level, which makes a collection. */
@@ -29,7 +30,7 @@ export async function createCollectionNode(
     const path = childPath(parent, id);
     const { nodes } = collectionStore.getState();
     const request = { workspaceId, parent, id, name: freeName(name, siblingNames(nodes, parent)) };
-    const made = writeAhead(workspaceId, [
+    const made = writeTreeAhead(workspaceId, [
         {
             change: { kind: 'add', parent, node: newNode(path, request.name, itemKind) },
             write: () =>
@@ -39,6 +40,8 @@ export async function createCollectionNode(
             },
         },
     ]);
+
+    showNew(workspaceId, path, itemKind);
 
     if (itemKind === null) {
         collectionStore.getState().nameJustMade(path);
@@ -55,6 +58,13 @@ function newNode(path: string, name: string, itemKind: string | null): Collectio
     }
 
     return { kind: path.includes('/') ? 'folder' : 'collection', name, path, children: [] };
+}
+
+/** Opens what would hide the row just made; a new collection or folder stands open itself. */
+function showNew(workspaceId: string, path: string, itemKind: string | null): void {
+    const shown = itemKind === null ? [...ancestorFolders(path), path] : ancestorFolders(path);
+
+    changeCollectionFolders(workspaceId, (open) => withFolders(open, shown));
 }
 
 function openNew(workspaceId: string, path: string, itemKind: string | null): void {

@@ -7,12 +7,13 @@ import { activateCollectionRow } from '../src/lib/activate-collection-row.js';
 import { collectionRows } from '../src/lib/collection-rows.js';
 
 import { declareItemKind } from './support/declare-item-kind.js';
+import { openAlready, openFolders } from './support/open-folders.js';
 import { TWO_FOLDERS } from './support/two-folders.js';
 
 const LOOK = { altKey: false, ctrlKey: false, keep: false, metaKey: false, shiftKey: false };
 
-function rows(folded: readonly string[]) {
-    return collectionRows(TWO_FOLDERS, folded, []);
+function rows(opened: readonly string[]) {
+    return collectionRows(TWO_FOLDERS, opened, []);
 }
 
 afterEach(() => {
@@ -22,32 +23,33 @@ afterEach(() => {
 
 describe('a plain press on a line of the collection', () => {
     it('folds an open folder, and opens a folded one', () => {
-        activateCollectionRow('events', rows([]), 'pedidos', LOOK);
-
-        expect(collectionStore.getState().folded['events']).toEqual(['pedidos']);
-
+        openAlready(['pedidos']);
         activateCollectionRow('events', rows(['pedidos']), 'pedidos', LOOK);
 
-        expect(collectionStore.getState().folded['events']).toEqual([]);
+        expect(openFolders()).toEqual([]);
+
+        activateCollectionRow('events', rows([]), 'pedidos', LOOK);
+
+        expect(openFolders()).toEqual(['pedidos']);
     });
 
     it('looks at an item in the tab kept for a look, and keeps it when asked to', () => {
-        activateCollectionRow('events', rows([]), 'pedidos/pedido-creado', LOOK);
+        activateCollectionRow('events', rows(['pedidos']), 'pedidos/pedido-creado', LOOK);
 
         expect(selectTabs(shellStore.getState()).map((tab) => tab.preview)).toEqual([true]);
 
-        activateCollectionRow('events', rows([]), 'pedidos/pedido-creado', { ...LOOK, keep: true });
+        activateCollectionRow('events', rows(['pedidos']), 'pedidos/pedido-creado', {
+            ...LOOK,
+            keep: true,
+        });
 
         expect(selectTabs(shellStore.getState()).map((tab) => tab.preview)).toEqual([undefined]);
     });
 
     it('does nothing for a line that is not a node', () => {
-        activateCollectionRow('events', rows([]), 'nowhere', LOOK);
+        activateCollectionRow('events', rows(['pedidos']), 'nowhere', LOOK);
 
-        expect([collectionStore.getState().folded, selectTabs(shellStore.getState())]).toEqual([
-            {},
-            [],
-        ]);
+        expect([openFolders(), selectTabs(shellStore.getState())]).toEqual([[], []]);
     });
 
     it('asks the kind of the item to open an example, kept only when asked to keep it', () => {

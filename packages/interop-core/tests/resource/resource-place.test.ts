@@ -13,6 +13,8 @@ describe('the place a resource lands', () => {
             'globals',
             'graphql-schema',
             'item',
+            'model',
+            'response',
             'workspace',
         ]);
     });

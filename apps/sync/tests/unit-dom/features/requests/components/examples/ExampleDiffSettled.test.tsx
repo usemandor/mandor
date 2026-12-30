@@ -1,3 +1,4 @@
+import { allByPart } from '@mandor/ui/testing';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -20,7 +21,7 @@ describe('the Differences tab once nothing differs (ExampleDiffSettled)', () => 
     it('names the key that sends, and has no button of its own', () => {
         render(<ExampleDiffSettled />, { wrapper: AppProviders });
 
-        expect(screen.getByText('Ctrl+Enter')).toBeVisible();
+        expect(allByPart('empty-hint').map((hint) => hint.textContent)).toEqual(['SendCtrlEnter']);
         expect(screen.queryByRole('button')).toBeNull();
     });
 

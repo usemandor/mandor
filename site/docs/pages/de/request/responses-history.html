@@ -1,0 +1,100 @@
+<!--
+title: Responses und Verlauf · Mandor Doku
+description: Status, Zeiten, Header und Body einer Response lesen und zu jedem früheren Senden zurückkehren, um es neu zu öffnen oder zu vergleichen.
+-->
+<h1>Responses und Verlauf</h1>
+<p class="lead">
+    Die rechte Hälfte zeigt, was der Server geantwortet hat. Jeder gesendete Request wird außerdem
+    auf Ihrem Rechner gespeichert, genau so, wie er hinausging.
+</p>
+
+<h2 id="read">Eine Response lesen</h2>
+<p>
+    Oben: Status, Dauer und Größe. Zeigen Sie auf die Dauer, um DNS, Verbindung, TLS, erstes Byte
+    und Download zu sehen; auf die Größe, was Header und Body wiegen; auf den Globus, HTTP-Version,
+    Adressen und Zertifikat.
+</p>
+<ul>
+    <li>
+        <strong>Body</strong>: formatiert (JSON, XML, HTML, JavaScript, Markdown), roh, Hex oder
+        Base64. Seiten und Bilder haben eine Vorschau.
+    </li>
+    <li><strong>Header</strong> und <strong>Cookies</strong>: was angekommen ist.</li>
+    <li>
+        <strong>Tests</strong>: was Ihre <a href="{{docs}}apps/scripts.html">Skripte</a> geprüft
+        haben.
+    </li>
+</ul>
+<p>
+    Vor dem Senden ist der Bereich leer; hat der Request Beispiele, können Sie sie dort lesen. Um zu
+    behalten, was angekommen ist, speichern Sie es
+    <a href="{{docs}}request/schema-examples.html#examples">als Beispiel</a> oder über
+    <strong>Weitere Aktionen</strong> in eine Datei.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-response-de-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-response-de-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Eine Response mit Status, Dauer und Größe und dem formatierten JSON-Body."
+        />
+    </picture>
+    <figcaption>Status, Dauer und Größe, darunter der Body.</figcaption>
+</figure>
+
+<h2 id="history">Verlauf</h2>
+<p>
+    <strong>Im Verlauf anzeigen</strong> oder <strong>Verlauf öffnen</strong> in der Befehlspalette
+    (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>) öffnet einen Tab pro Workspace. Gesendete
+    Requests sind nach Tagen gruppiert: Methode, Path, Status und Uhrzeit.
+</p>
+<ul>
+    <li>
+        <strong>Filtern</strong> durchsucht Methode, URL, Status und Request-Name. Das Menü daneben
+        zeigt alle, nur Fehler oder die Sendungen eines Requests.
+    </li>
+    <li>Ein ausgewählter Eintrag zeigt Request und Response: Header, Body und Cookies.</li>
+    <li>
+        <strong>Als Request öffnen</strong> holt ihn als neuen Request zurück, mit Secrets wieder
+        als Variablen.
+    </li>
+    <li>
+        Wählen Sie zwei und dann <strong>Vergleichen</strong>, um Status, Header und Bodys
+        nebeneinander zu sehen.
+    </li>
+</ul>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-compare-de-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-compare-de-light.webp"
+            width="1280"
+            height="900"
+            loading="lazy"
+            alt="Der Tab Vergleich mit zwei Sendungen desselben Requests: Zusammenfassung, Header und die beiden Bodys nebeneinander."
+        />
+    </picture>
+    <figcaption>Zwei Sendungen desselben Requests, nebeneinander.</figcaption>
+</figure>
+
+<h2 id="kept">Was gespeichert wird, und wo</h2>
+<p>
+    Der Verlauf liegt auf Ihrem Rechner und wird nie synchronisiert. Der Wert einer geheimen
+    Variable wird als ihr Name gespeichert, etwa <code>{{token}}</code>; ein von Hand getipptes
+    Token wird unverändert gespeichert. Die Voreinstellungen behalten 500 Sendungen 30 Tage lang,
+    mit bis zu 1 GB an Bodys; ändern Sie sie in den
+    <a href="{{docs}}apps/settings.html#limits">Einstellungen</a>. Ein Limit zu senken, Sendungen zu
+    löschen oder den Verlauf zu leeren lässt sich nicht rückgängig machen.
+</p>
+
+<h2 id="next">Nächster Schritt</h2>
+<p><a href="{{docs}}request/graphql.html">GraphQL</a>, mit dem Schema zur Hand.</p>

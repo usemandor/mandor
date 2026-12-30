@@ -1,0 +1,82 @@
+<!--
+title: Realtime कनेक्शन · Mandor Docs
+description: WebSocket, Socket.IO और WebSocket पर GraphQL से कनेक्ट करें, auth और headers सेट करें, और कनेक्शन को चालू रखें और दोबारा कनेक्ट करें।
+-->
+<h1>कनेक्शन</h1>
+<p class="lead">
+    कनेक्शन एक सर्वर पता और उसकी सेटिंग है, और वही टैब भी जिसमें आप काम करते हैं: वहीं कनेक्ट करें, भेजें और गतिविधि पढ़ें।
+</p>
+
+<h2 id="connect">बनाएं और कनेक्ट करें</h2>
+<ol>
+    <li>
+        <strong>कनेक्शन</strong> के बगल में <strong>नया कनेक्शन</strong> चुनें: <strong>WebSocket</strong>,
+        <strong>Socket.IO</strong> या <strong>GraphQL</strong>।
+    </li>
+    <li>
+        URL लिखें: <code>ws://</code> या <code>wss://</code>; Socket.IO <code>http://</code> या
+        <code>https://</code> लेता है। <code>{{variables}}</code> काम करते हैं।
+    </li>
+    <li><strong>कनेक्ट करें</strong> पर क्लिक करें।</li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-window-hi-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-window-hi-light.webp"
+            width="1104"
+            height="692"
+            loading="lazy"
+            alt="जुड़ा हुआ WebSocket: URL बार, बाईं ओर भेजने वाला संदेश और दाईं ओर गतिविधि की सूची।"
+        />
+    </picture>
+    <figcaption>बाईं ओर आपका भेजा संदेश, दाईं ओर socket से गुज़रती चीज़ें।</figcaption>
+</figure>
+<p>
+    कनेक्शन तब तक जीता है जब तक उसका टैब: टैब बंद करने से वह डिस्कनेक्ट हो जाता है और गतिविधि भी साथ चली जाती है।
+    कनेक्ट रहते हुए URL या एनवायरनमेंट बदलें, तो बार यह बताता है और दोबारा कनेक्ट करने का विकल्प देता है; इस बीच जो
+    आप भेजें वह खुले socket पर ही जाता है।
+</p>
+
+<h2 id="protocols">हर प्रोटोकॉल क्या जोड़ता है</h2>
+<h3 id="websocket">WebSocket</h3>
+<p>
+    subprotocols, headers और params शुरुआती request के साथ जाते हैं। संदेश text frame के रूप में जाता है, या
+    बाइनरी frame के रूप में जब उसका प्रकार <strong>बाइनरी</strong> हो (टेक्स्ट, Base64 या hex में लिखा हुआ)।
+</p>
+<h3 id="socketio">Socket.IO</h3>
+<p>
+    सर्वर का <strong>Namespace</strong> सेट करें और, अगर आपने उसे कहीं और mount किया है, तो
+    <strong>Engine path</strong> भी। डिफ़ॉल्ट प्रोटोकॉल v3/v4 है (v4 v3 सर्वर तक पहुँचता है; v2 सर्वर को v2
+    चाहिए)। <strong>Auth</strong> के जोड़े handshake के <code>auth</code> ऑब्जेक्ट के रूप में जाते हैं। सर्वर आपसे
+    acknowledgement माँगे तो वह दिखाया जाता है, पर उसका जवाब नहीं दिया जाता।
+</p>
+<h3 id="graphql">GraphQL</h3>
+<p>
+    <code>graphql-transport-ws</code> या पुराने <code>graphql-ws</code> पर, जिसे डिफ़ॉल्ट रूप से पहचाना
+    जाता है; <strong>connection params</strong> <code>connection_init</code> में जाते हैं। ऑपरेशन वे आइटम हैं
+    जिन्हें आप खुले कनेक्शन पर भेजते हैं, और subscription तब तक पाता रहता है जब तक आप उसे <strong>रोकें</strong> से
+    न रोकें। <strong>schema लाएं</strong> के लिए चालू कनेक्शन चाहिए। जो query parse नहीं होती वह भेजी नहीं
+    जाती, क्योंकि सर्वर socket बंद कर देता।
+</p>
+
+<h2 id="auth">Auth और सेटिंग</h2>
+<p>
+    कनेक्शन की पंक्ति के मेनू में <strong>सेटिंग</strong> के अंदर auth, headers, params, दोबारा कोशिश, keepalive
+    और <a href="{{docs}}apps/scripts.html">scripts</a> होते हैं। <strong>ऊपर से लें</strong> पर छोड़ी गई
+    auth वर्कस्पेस से आती है। बदलाव दोबारा कनेक्ट होने पर लागू होते हैं।
+</p>
+
+<h2 id="retry">जब सर्वर कनेक्शन काट दे</h2>
+<p>
+    Mandor डिफ़ॉल्ट रूप से दोबारा कनेक्ट करता है, 5 कोशिशों तक, 500 ms रुककर और हर बार दोगुना करते हुए 8 s तक;
+    कनेक्शन लौटने पर subscription फिर शुरू हो जाते हैं, पर रास्ते में अटकी query या mutation खोई हुई बताई जाती है
+    और दोबारा कभी नहीं भेजी जाती। WebSocket और GraphQL हर 30 s पर ping भेजते हैं और 10 s में pong न मिले तो
+    कनेक्शन तोड़ देते हैं।
+</p>
+
+<h2 id="next">अगला कदम</h2>
+<p><a href="{{docs}}realtime/messages.html">संदेश सेव करें, ack माँगें और उन्हें जाँचें</a>।</p>

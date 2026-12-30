@@ -50,14 +50,11 @@ async function replaced(path: string, contents: string): Promise<void> {
 }
 
 /**
- * A new file of a tree nobody reads until one rename lands it whole: there the tree is the
- * temporary. A name already taken is refused; `flush` waits for the disk.
+ * A file that was not there, written in a single call: the name is claimed and its bytes land
+ * with it, and a name already taken is refused; `flush` waits for the disk. In a tree nobody
+ * reads until one rename lands it whole, it is all the temporary a file needs.
  */
-export async function writeStagedFile(
-    path: string,
-    contents: string,
-    flush: boolean,
-): Promise<void> {
+export async function writeNewFile(path: string, contents: string, flush: boolean): Promise<void> {
     await writeFile(path, contents, { encoding: 'utf8', flag: 'wx', flush });
 }
 

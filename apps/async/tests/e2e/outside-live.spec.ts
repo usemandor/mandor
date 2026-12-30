@@ -69,7 +69,7 @@ async function outsideEvent(collection: string, name: string, payload: string): 
 }
 
 // Before any connection tab is open: without one, a message opens on its own sheet.
-test('a message made outside shows up, and its open sheet reads what is written over it', async () => {
+test('a message made outside shows up, and its open sheet reads what is written over it @sistema', async () => {
     const path = await outsideEvent('Hojas', 'Sin conexion', '{ "texto": "uno" }');
 
     await page.getByRole('treeitem', { exact: true, name: 'Sin conexion' }).click();
@@ -83,7 +83,7 @@ test('a message made outside shows up, and its open sheet reads what is written 
     await expect(sheet).toContainText('dos');
 });
 
-test('a connection made outside is listed, and its open tab follows its file', async () => {
+test('a connection made outside is listed, and its open tab follows its file @sistema', async () => {
     const id = newId();
     const name = 'Eco del agente';
 
@@ -107,7 +107,7 @@ test('a connection made outside is listed, and its open tab follows its file', a
     await expect(page.getByRole('tab', { name: 'Eco renombrado' })).toBeVisible();
 });
 
-test('the composer holding a message reads what is written over its file', async () => {
+test('the composer holding a message reads what is written over its file @sistema', async () => {
     const id = newId();
 
     await createConnection(place.root, place.workspaceId, {
@@ -130,7 +130,7 @@ test('the composer holding a message reads what is written over its file', async
     await expect(composer).toContainText('despues');
 });
 
-test('a doc, a workspace and an origin made outside are offered by the window', async () => {
+test('a doc, a workspace and an origin made outside are offered by the window @sistema', async () => {
     const name = 'guia-agente.md';
 
     await createDoc(place.root, place.workspaceId, { name, title: 'guia-agente' });
@@ -138,6 +138,7 @@ test('a doc, a workspace and an origin made outside are offered by the window', 
 
     const option = page.getByRole('treeitem', { name: 'guia-agente' });
 
+    await page.getByRole('button', { exact: true, name: 'Documents' }).click();
     await expect(option).toBeVisible();
     await option.click();
     await expect(page.getByRole('heading', { name: 'Primera version' })).toBeVisible();

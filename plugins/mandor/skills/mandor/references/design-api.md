@@ -34,9 +34,14 @@ folders → requests with an example per status → tests → export → validat
   `operationId` method and path give one (`patchOrdersById`). Without `summary` the name is used; a
   name that is the route writes none.
 - `name` says what it does (`List roles`), not the route.
-- Shared shapes of a schema: one `$defs` at its root, `$ref` to `#/$defs/Name`. No `$defs` inside `$defs`.
+- A shape two requests share is a model ([models.md](models.md)): `{"$ref": "Name"}`. One used inside
+  a single schema: its `$defs`, `$ref` to `#/$defs/Name`. No `$defs` inside `$defs`.
+- An answer several requests give, as the `401`, is a shared response
+  ([examples.md](examples.md#written-once-for-many-requests)): one `save_response` with `addTo`, once
+  they are written.
 - Same method and path twice: only one is written. Keep one request per route, the rest as examples.
-- Validate with an OpenAPI validator. `mandor validate` checks `.mandor.yaml` files only.
+- Validate with an OpenAPI validator. `mandor validate` checks `.mandor.yaml` files and, given the
+  folder of an origin (`folder` of `list_origins`), its unreadable files and missing models.
 
 ## Example
 
@@ -106,9 +111,13 @@ One request, whole. Test sets `orderId` for the next ones.
     "headers": [{ "key": "Accept", "value": "application/json" }],
     "body": {
         "type": "json",
-        "content": "{\n  \"items\": [{ \"sku\": \"tea\", \"quantity\": 2 }]\n}"
+        "content": { "items": [{ "sku": "tea", "quantity": 2 }] }
     },
-    "bodySchema": "{\"type\":\"object\",\"required\":[\"items\"],\"properties\":{\"items\":{\"type\":\"array\",\"minItems\":1}}}",
+    "bodySchema": {
+        "type": "object",
+        "required": ["items"],
+        "properties": { "items": { "type": "array", "minItems": 1 } }
+    },
     "description": "Creates an order. Answers it with status `pending`.",
     "tags": ["orders"],
     "scripts": {
@@ -120,20 +129,40 @@ One request, whole. Test sets `orderId` for the next ones.
         {
             "name": "Created",
             "status": "201",
-            "body": "{ \"id\": \"ord-1\", \"status\": \"pending\", \"items\": [{ \"sku\": \"tea\", \"quantity\": 2 }] }",
-            "schema": "{\"type\":\"object\",\"required\":[\"id\",\"status\",\"items\"],\"properties\":{\"id\":{\"type\":\"string\"},\"status\":{\"enum\":[\"pending\",\"paid\"]},\"items\":{\"type\":\"array\"}}}"
+            "body": {
+                "id": "ord-1",
+                "status": "pending",
+                "items": [{ "sku": "tea", "quantity": 2 }]
+            },
+            "schema": {
+                "type": "object",
+                "required": ["id", "status", "items"],
+                "properties": {
+                    "id": { "type": "string" },
+                    "status": { "enum": ["pending", "paid"] },
+                    "items": { "type": "array" }
+                }
+            }
         },
         {
             "name": "No items",
             "status": "400",
-            "body": "{ \"error\": \"items must not be empty\" }",
-            "schema": "{\"type\":\"object\",\"required\":[\"error\"],\"properties\":{\"error\":{\"type\":\"string\"}}}"
+            "body": { "error": "items must not be empty" },
+            "schema": {
+                "type": "object",
+                "required": ["error"],
+                "properties": { "error": { "type": "string" } }
+            }
         },
         {
             "name": "No token",
             "status": "401",
-            "body": "{ \"error\": \"unauthorized\" }",
-            "schema": "{\"type\":\"object\",\"required\":[\"error\"],\"properties\":{\"error\":{\"type\":\"string\"}}}"
+            "body": { "error": "unauthorized" },
+            "schema": {
+                "type": "object",
+                "required": ["error"],
+                "properties": { "error": { "type": "string" } }
+            }
         }
     ]
 }
@@ -157,7 +186,7 @@ Error cases you want checked are requests too, after the main one, each with its
     "name": "Create order with no items",
     "method": "POST",
     "url": "{{baseUrl}}/orders",
-    "body": { "type": "json", "content": "{ \"items\": [] }" },
+    "body": { "type": "json", "content": { "items": [] } },
     "description": "An order needs at least one item.",
     "scripts": {
         "onResponse": {
@@ -168,8 +197,12 @@ Error cases you want checked are requests too, after the main one, each with its
         {
             "name": "No items",
             "status": "400",
-            "body": "{ \"error\": \"items must not be empty\" }",
-            "schema": "{\"type\":\"object\",\"required\":[\"error\"],\"properties\":{\"error\":{\"type\":\"string\"}}}"
+            "body": { "error": "items must not be empty" },
+            "schema": {
+                "type": "object",
+                "required": ["error"],
+                "properties": { "error": { "type": "string" } }
+            }
         }
     ]
 }
@@ -182,7 +215,7 @@ Error cases you want checked are requests too, after the main one, each with its
     "method": "POST",
     "url": "{{baseUrl}}/orders",
     "auth": { "type": "none" },
-    "body": { "type": "json", "content": "{ \"items\": [{ \"sku\": \"tea\", \"quantity\": 1 }] }" },
+    "body": { "type": "json", "content": { "items": [{ "sku": "tea", "quantity": 1 }] } },
     "description": "No token, no order.",
     "scripts": {
         "onResponse": {
@@ -193,14 +226,19 @@ Error cases you want checked are requests too, after the main one, each with its
         {
             "name": "No token",
             "status": "401",
-            "body": "{ \"error\": \"unauthorized\" }",
-            "schema": "{\"type\":\"object\",\"required\":[\"error\"],\"properties\":{\"error\":{\"type\":\"string\"}}}"
+            "body": { "error": "unauthorized" },
+            "schema": {
+                "type": "object",
+                "required": ["error"],
+                "properties": { "error": { "type": "string" } }
+            }
         }
     ]
 }
 ```
 
-Path param: `:orderId` in the url, a whole segment of the path, its value in `pathParams`.
+Path param: `:orderId` in the url, at the start of a segment of the path, its value in `pathParams`.
+One segment may hold several: `:lat,:lng`, `:name.:ext`.
 
 ```json create_request
 {
@@ -218,8 +256,16 @@ Path param: `:orderId` in the url, a whole segment of the path, its value in `pa
         {
             "name": "Found",
             "status": "200",
-            "body": "{ \"id\": \"ord-1\", \"status\": \"pending\", \"items\": [] }",
-            "schema": "{\"type\":\"object\",\"required\":[\"id\",\"status\",\"items\"],\"properties\":{\"id\":{\"type\":\"string\"},\"status\":{\"enum\":[\"pending\",\"paid\"]},\"items\":{\"type\":\"array\"}}}"
+            "body": { "id": "ord-1", "status": "pending", "items": [] },
+            "schema": {
+                "type": "object",
+                "required": ["id", "status", "items"],
+                "properties": {
+                    "id": { "type": "string" },
+                    "status": { "enum": ["pending", "paid"] },
+                    "items": { "type": "array" }
+                }
+            }
         }
     ]
 }

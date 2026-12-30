@@ -1,0 +1,105 @@
+<!--
+title: Im Terminal ausführen und testen · Mandor Doku
+description: Eine Sammlung mit Skripten und Tests ausführen, ihr Secrets geben, Responses mit dem Vertrag vergleichen und JSON- und JUnit-Berichte schreiben.
+-->
+<h1>Ausführen und testen</h1>
+<p class="lead">
+    <code>mandor run</code> sendet die Requests unter einem Pfad in der Reihenfolge, die Sie sehen,
+    führt ihre Skripte und Tests aus und sagt mit dem Exit-Code, ob alles bestanden hat.
+</p>
+
+<h2 id="run">Ausführen</h2>
+<pre><code class="language-bash">mandor run "Shop/Orders" --env Local
+mandor run Shop/Orders --env Staging --var orderId=o-1042 --tags smoke --bail</code></pre>
+<p>
+    Ein Skript kann Werte weitergeben: <code>Create order</code> speichert die neue ID, und
+    <code>Get order</code> verwendet sie, wie in der App.
+</p>
+
+<h2 id="values">Variablen und Secrets</h2>
+<p>
+    Die Werte kommen aus den Dateien, mit derselben Rangfolge wie in
+    <a href="{{docs}}apps/environments.html#precedence">der App</a>. Von außen fügen Sie sie mit
+    <code>--var name=value</code> hinzu, das über den Dateien steht, oder mit
+    <code>MANDOR_VAR_&lt;NAME&gt;</code>: <code>api-key</code> ist <code>MANDOR_VAR_API_KEY</code>.
+</p>
+<p>
+    Ein Secret steht nicht in den Dateien, ein Lauf bekommt es also nur auf diesem Weg. Kein Bericht
+    gibt es aus, kein Skript liest es, und es geht nie dorthin, wohin ein Skript einen Request
+    umgelenkt hat. Ziehen Sie in CI die Variablen des Prozesses <code>--var</code> vor, denn das
+    bleibt im Verlauf der Shell stehen.
+</p>
+
+<h2 id="contract">Den Vertrag mit --strict prüfen</h2>
+<p>
+    Standardmäßig lässt nur ein fehlgeschlagener Test einen Lauf scheitern. Antworten, die vom
+    <a href="{{docs}}request/schema-examples.html">Beispiel ihres Status</a> abweichen, werden
+    gemeldet; mit <code>--strict</code> lassen sie ihn scheitern:
+</p>
+<pre class="output"><code>$ mandor run Shop/Orders --env Local --strict
+Shop  environment Local · 2 requests
+
+✓ POST    Orders › Create order  201 Created  147 ms, server 13 ms
+    ✓ creates the order
+✗ GET     Orders › Get order  200 OK  35 ms, server 2 ms
+    The answer differs from what the request documents
+    contract /total: must be string (got 12.5)
+
+  Requests  1 passed  1 failed  2 total
+     Tests  1 passed  0 failed  1 total</code></pre>
+<p><code>--strict</code> lässt den Lauf auch scheitern bei:</p>
+<ul>
+    <li>einem 4xx oder 5xx, das kein Test geprüft hat,</li>
+    <li>einer GraphQL-Response mit <code>errors</code>,</li>
+    <li>einem Status ohne Beispiel, wenn der Request andere mit Schema dokumentiert,</li>
+    <li>einem 2xx, das einen Body angenommen hat, den sein Schema ablehnt.</li>
+</ul>
+<p>
+    Gibt es zu einem Status mehrere Beispiele, passt die Response, wenn sie eines davon erfüllt.
+    Ohne Schema im Beispiel gibt es nichts zu beurteilen, ebenso wenig bei XML oder einem anderen
+    Text, der kein JSON ist, unter dem Schema eines Objekts oder einer Liste: Das wird als nicht
+    geprüft gemeldet und lässt den Lauf nicht scheitern.
+</p>
+
+<h2 id="reports">Berichte</h2>
+<pre><code class="language-bash">mandor run Shop/Orders --env Local --out reports   # JSON und JUnit
+mandor run Shop/Orders --env Local --json          # JSON auf stdout</code></pre>
+<p>
+    <code>--out</code> schreibt <code>mandor-results.json</code> und <code>mandor-junit.xml</code>.
+    Jeder Schritt enthält Status, Zeiten, Tests, das Ergebnis gegenüber seinem Beispiel und den
+    Grund des Scheiterns. Ein Request, den kein Test geprüft hat, besteht und zählt als
+    <em>nicht verifiziert</em>.
+</p>
+
+<h2 id="exit-codes">Exit-Codes</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Wann</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>0</td>
+                <td>Alles hat geantwortet und bestanden.</td>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>Ein Request oder Test ist fehlgeschlagen, oder eine Datei war nicht lesbar.</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>Falscher Befehl oder unter diesem Pfad nichts auszuführen.</td>
+            </tr>
+            <tr>
+                <td>130</td>
+                <td>Abgebrochen.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">Nächster Schritt</h2>
+<p><a href="{{docs}}cli/ci.html">Bei jeder Änderung ausführen</a>.</p>

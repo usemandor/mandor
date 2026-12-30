@@ -202,7 +202,7 @@ test.afterAll(async () => {
 });
 
 for (const format of ['Postman', 'Insomnia', 'Bruno']) {
-    test(`a workspace leaves in ${format} and its requests and variables come back`, async () => {
+    test(`a workspace leaves in ${format} and its requests and variables come back @sistema`, async () => {
         const [own = ''] = await readdir(await exportAs(format));
         const before = await readdir(join(sandbox.repoRoot, 'workspaces'));
 
@@ -223,7 +223,7 @@ for (const format of ['Postman', 'Insomnia', 'Bruno']) {
     });
 }
 
-test('a second export to the same folder writes beside the first and changes none of it', async () => {
+test('a second export to the same folder writes beside the first and changes none of it @sistema', async () => {
     const folder = join(exportsDir, 'Postman');
     const first = await written(folder);
 

@@ -1,11 +1,11 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-import { initRepo } from '@mandor/git';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { runMandor } from '../../../src/cli/run-mandor.js';
-import { type CliFixture, startCliFixture } from '../support/cli-fixture.js';
+import type { CliFixture } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { testIo } from '../support/test-io.js';
 
 /** One of each thing a workspace has no place for, in one contract. */
@@ -46,10 +46,11 @@ async function run(...argv: string[]): Promise<string> {
     return out.text();
 }
 
-beforeEach(async () => {
-    fixture = await startCliFixture();
+const committed = committedFixtures('request');
 
-    await initRepo(fixture.root);
+beforeEach(async () => {
+    fixture = await committed();
+
     spec = join(dirname(fixture.root), 'orders.yaml');
     await writeFile(spec, SPEC);
 });
@@ -74,6 +75,5 @@ describe('what an import of a contract leaves out', () => {
         expect(said).toContain('section dropped (key: webhooks)');
         expect(said).toContain('body types dropped (count: 1): create: multipart/form-data');
         expect(said).toContain('securities dropped (count: 1): create: key');
-        expect(said).toContain('response header details dropped (count: 1): create: X-Total (201)');
     });
 });

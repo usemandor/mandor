@@ -22,8 +22,8 @@ async function createRequest(page: Page): Promise<void> {
     const folder = page.getByRole('treeitem', { name: 'pedidos' });
 
     await expect(folder).toBeVisible();
-    await folder.getByRole('button', { name: 'Row options' }).click();
-    await page.getByRole('menuitem', { name: 'New request' }).click();
+    await folder.getByRole('button', { name: 'Add' }).click();
+    await page.getByRole('menuitem', { name: 'HTTP request' }).click();
     await nameNewRequest(page, 'crear pedido');
     await page.getByRole('treeitem', { name: 'crear pedido' }).click();
 
@@ -87,7 +87,7 @@ async function expectSurvival(page: Page, root: string): Promise<void> {
     expect(yaml).toContain('X-Tag');
 }
 
-test('a request of the collection survives the window: its tab comes back as written', async () => {
+test('a request of the collection survives the window: its tab comes back as written @sistema', async () => {
     const { defaultRepoRoot, root, userDataDir } = await makeSandbox();
     let running: ElectronApplication | undefined;
 

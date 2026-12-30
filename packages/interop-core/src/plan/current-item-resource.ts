@@ -1,4 +1,4 @@
-import { currentItemOf, requestLineSchema } from '@mandor/schema';
+import { currentItemOf, requestLineSchema, writtenItemFields } from '@mandor/schema';
 import { withRowsOfPath } from '@mandor/vars';
 
 import type { ImportResource } from '../resource/import-resource.js';
@@ -7,7 +7,7 @@ import { fingerprintOf } from './fingerprint-of.js';
 const PATH_ROWS = requestLineSchema.array().default([]);
 
 /** The resource with other fields, hashed again as the mappers hash an item. */
-function rewritten(resource: ImportResource, fields: Record<string, unknown>): ImportResource {
+function withFields(resource: ImportResource, fields: Record<string, unknown>): ImportResource {
     return {
         ...resource,
         fields,
@@ -27,7 +27,7 @@ function inCurrentKind(resource: ImportResource): ImportResource {
         resource.itemKind === null ? undefined : currentItemOf(resource.itemKind, resource.fields);
 
     return current?.converted
-        ? rewritten({ ...resource, itemKind: current.kind }, current.fields)
+        ? withFields({ ...resource, itemKind: current.kind }, current.fields)
         : resource;
 }
 
@@ -44,7 +44,20 @@ function withPathRows(resource: ImportResource): ImportResource {
 
     return all.length === rows.data.length
         ? resource
-        : rewritten(resource, { ...resource.fields, pathParams: all });
+        : withFields(resource, { ...resource.fields, pathParams: all });
+}
+
+/** What writing an item changes of it, such as the names of its examples, before it is hashed. */
+function asWritten(resource: ImportResource): ImportResource {
+    if (resource.itemKind === null) {
+        return resource;
+    }
+
+    const fields = writtenItemFields(resource.fields);
+
+    return fingerprintOf(fields) === fingerprintOf(resource.fields)
+        ? resource
+        : withFields(resource, fields);
 }
 
 /**
@@ -52,5 +65,5 @@ function withPathRows(resource: ImportResource): ImportResource {
  * wrote untouched. Every other resource stays as its mapper made it.
  */
 export function currentItemResource(resource: ImportResource): ImportResource {
-    return withPathRows(inCurrentKind(resource));
+    return asWritten(withPathRows(inCurrentKind(resource)));
 }

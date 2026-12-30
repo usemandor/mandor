@@ -6,7 +6,7 @@ import {
     writableExample,
 } from '@mandor/interop-core';
 
-import { exampleValue } from './example-value.js';
+import { exampleValue, readSchema } from './example-value.js';
 import type { LabelledResponse } from './response-headers.js';
 
 /** The key OpenAPI gives the response that answers no code of its own. */
@@ -38,9 +38,12 @@ export function labelledOf(
     });
 }
 
+/** The type the apps give an answer on their own: with nothing in it, it says nothing. */
+const FILLED_IN = 'application/json';
+
 /**
  * The body of the answers of one code, by media type. None for a code that carries no body, nor
- * for answers that say nothing of one: no text and no schema.
+ * for answers that say nothing of one: no text, no schema and no type of their own.
  */
 export function contentOf(
     code: CodeContent,
@@ -73,7 +76,13 @@ function isUnsaid(status: string): boolean {
 }
 
 function saysABody({ response }: LabelledResponse): boolean {
-    return response.body !== '' || parsedSchema(response.schema) !== undefined;
+    const { contentType } = response;
+
+    return holdsSomething(response) || (contentType !== '' && contentType !== FILLED_IN);
+}
+
+function holdsSomething({ body, schema }: InteropResponseExample): boolean {
+    return body !== '' || parsedSchema(schema) !== undefined;
 }
 
 /**
@@ -146,9 +155,14 @@ function mediaTypeOf(
     const schema = schemaOf(media, hoisted);
     const [lone, ...others] = media;
 
+    // A file: its type is all there is to say of it.
+    if (media.every(({ response }) => !holdsSomething(response))) {
+        return {};
+    }
+
     if (lone !== undefined && others.length === 0 && isBare(lone, key)) {
         if (told(lone.response) === undefined) {
-            const value = shownBy(lone.response, contentType);
+            const value = shownBy(lone.response, contentType, hoisted);
 
             return { schema, ...(value !== undefined && { example: value }) };
         }
@@ -156,7 +170,7 @@ function mediaTypeOf(
 
     const examples = media.flatMap(({ response, label }) => {
         const description = told(response);
-        const value = shownBy(response, contentType);
+        const value = shownBy(response, contentType, hoisted);
         const example = {
             ...(description !== undefined && { description }),
             ...(value !== undefined && { value }),
@@ -172,6 +186,12 @@ function mediaTypeOf(
 }
 
 /** What an answer shows of itself; nothing when a variable left in it breaks its schema. */
-function shownBy({ body, schema }: InteropResponseExample, contentType: string): unknown {
-    return writableExample(exampleValue(body, contentType), parsedSchema(schema));
+function shownBy(
+    { body, schema }: InteropResponseExample,
+    contentType: string,
+    hoisted: Hoisted,
+): unknown {
+    return body === ''
+        ? undefined
+        : writableExample(exampleValue(body, contentType), readSchema(schema, hoisted));
 }

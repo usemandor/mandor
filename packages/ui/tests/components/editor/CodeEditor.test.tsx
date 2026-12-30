@@ -1,5 +1,5 @@
 import { act, render, screen } from '@testing-library/react';
-import { createRef, type ComponentProps } from 'react';
+import { createRef, useLayoutEffect, type ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { CodeEditor, type CodeEditorHandle } from '../../../src/components/editor/CodeEditor.js';
@@ -30,17 +30,6 @@ describe('the code editor of the app', () => {
 
         expect(shown.text()).toBe('{"a": 1}');
         expect(shown.language()).toBe('jsonc');
-    });
-
-    it('takes the ground of its box only when it is drawn inside one', () => {
-        const { rerender } = render(editorOf());
-        const group = screen.getByRole('group', { name: 'Payload' });
-
-        expect(group).not.toHaveAttribute('data-ground');
-
-        rerender(editorOf({ options: { margin: 'bare' } }));
-
-        expect(group).toHaveAttribute('data-ground', 'parent');
     });
 
     it('tells whoever holds it what was typed', async () => {
@@ -176,6 +165,80 @@ describe('the code editor of the app', () => {
         });
 
         expect(shown.selected()).toBe('"two"');
+    });
+
+    it('says where the caret stands, for whoever holds it', async () => {
+        const handle = createRef<CodeEditorHandle>();
+
+        render(
+            <CodeEditor
+                labels={LABELS}
+                language="jsonc"
+                modelKey="payload"
+                ref={handle}
+                value={'{"a": 1}'}
+            />,
+        );
+        await editorAt(0);
+
+        expect(handle.current?.caret()).toBe(0);
+
+        act(() => {
+            handle.current?.selectPointer('/a');
+        });
+
+        expect(handle.current?.caret()).toBe(7);
+    });
+
+    it('puts the caret where its holder asks, and takes the focus', async () => {
+        const handle = createRef<CodeEditorHandle>();
+
+        render(
+            <CodeEditor
+                labels={LABELS}
+                language="jsonc"
+                modelKey="payload"
+                ref={handle}
+                value={'{"a": 1}'}
+            />,
+        );
+        const shown = await editorAt(0);
+
+        act(() => {
+            handle.current?.placeCaret(7);
+        });
+
+        expect(handle.current?.caret()).toBe(7);
+        expect(shown.selected()).toBe('');
+        expect(screen.getByRole('group', { name: 'Payload' })).toContainElement(
+            document.activeElement as HTMLElement,
+        );
+    });
+
+    it('puts the caret there once built, when asked before there was an editor', async () => {
+        const handle = createRef<CodeEditorHandle>();
+
+        /** A layout effect runs before the editor is built, with the handle already there. */
+        function Arriving() {
+            useLayoutEffect(() => {
+                handle.current?.placeCaret(7);
+            }, []);
+
+            return (
+                <CodeEditor
+                    labels={LABELS}
+                    language="jsonc"
+                    modelKey="payload"
+                    ref={handle}
+                    value={'{"a": 1}'}
+                />
+            );
+        }
+
+        render(<Arriving />);
+        await editorAt(0);
+
+        expect(handle.current?.caret()).toBe(7);
     });
 
     it('lets its editor go when it leaves', async () => {

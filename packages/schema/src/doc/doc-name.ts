@@ -12,7 +12,7 @@ const FORBIDDEN_IN_NAME = /[\p{Cc}"*/:<>?\\|]/u;
  * device there, and git for Windows refuses to check out a repo that holds one. A doc written on
  * another system would stop every Windows copy of the origin from taking what it holds.
  */
-const WINDOWS_DEVICE = /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])\s*(?:\.|$)/iu;
+export const WINDOWS_DEVICE = /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])\s*(?:\.|$)/iu;
 
 /**
  * One markdown file of `docs/`, named the way a person names a document: spaces and accents

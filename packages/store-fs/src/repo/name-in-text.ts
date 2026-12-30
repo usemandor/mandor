@@ -1,11 +1,16 @@
-import { isDocName } from '@mandor/schema';
+import { isDocName, MODELS_ORDER_FILE } from '@mandor/schema';
 
+import { FOLDER_FILE } from '../collection/collection-path.js';
 import { nameOfYaml } from '../disk/name-of-yaml.js';
 import { titleOfDoc } from '../doc/doc-parts.js';
 import { entityOfPath, type FileEntity } from './entity-of-path.js';
 
 type Area = FileEntity['area'];
 type EntityOf<A extends Area> = Extract<FileEntity, { area: A }>;
+
+function nameOfComponent(text: string, entity: { name: string }): string {
+    return [MODELS_ORDER_FILE, FOLDER_FILE].includes(entity.name) ? nameOfYaml(text) : entity.name;
+}
 
 /** Where the visible name of each kind of file is: in its yaml, or in the front matter of a doc. */
 const NAME_IN_TEXT: { [A in Area]: (text: string, entity: EntityOf<A>) => string } = {
@@ -17,6 +22,9 @@ const NAME_IN_TEXT: { [A in Area]: (text: string, entity: EntityOf<A>) => string
     // The other file of the docs is the yaml of a level.
     doc: (text, entity) =>
         isDocName(entity.name) ? titleOfDoc(text, entity.name) : nameOfYaml(text),
+    // A model is called like its file; the other files of the models are the yaml of a level.
+    model: nameOfComponent,
+    response: nameOfComponent,
     environment: (text) => nameOfYaml(text),
     connection: (text) => nameOfYaml(text),
     'graphql-schema': (text) => nameOfYaml(text),

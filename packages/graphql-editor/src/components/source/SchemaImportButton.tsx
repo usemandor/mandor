@@ -1,6 +1,6 @@
 import { useMessages } from '@mandor/i18n';
 import { bridge, useFailureToast } from '@mandor/shell';
-import { Button } from '@mandor/ui';
+import { EmptyAction } from '@mandor/ui';
 
 import { changeSavedSchemas } from '../../lib/change-saved-schemas.js';
 
@@ -23,7 +23,8 @@ export function SchemaImportButton({ onChoose, workspaceId }: SchemaImportButton
     }
 
     return (
-        <Button
+        <EmptyAction
+            icon="import"
             onClick={() => {
                 changeSavedSchemas(
                     bridge.savedGraphqlSchemas.import({ workspaceId }),
@@ -35,9 +36,8 @@ export function SchemaImportButton({ onChoose, workspaceId }: SchemaImportButton
                     },
                 );
             }}
-            size="sm"
         >
             {labels('docsImport')}
-        </Button>
+        </EmptyAction>
     );
 }

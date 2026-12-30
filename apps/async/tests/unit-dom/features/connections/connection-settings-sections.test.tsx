@@ -66,7 +66,7 @@ describe('the sections of the settings dialog, one by one', () => {
         );
 
         expect(screen.getByRole('combobox', { name: 'Protocolo' })).toBeVisible();
-        expect(screen.getByText('Parámetros de conexión')).toBeVisible();
+        expect(screen.getByText('Params de conexión')).toBeVisible();
 
         // The row of the schema loads apart, the first time a GraphQL connection draws it: the test
         // waits for that load, so it does not land in the middle of another file.
@@ -91,6 +91,7 @@ describe('the sections of the settings dialog, one by one', () => {
 
         draw(
             <SettingsHeadersSection
+                workspaceId="events"
                 connection={connection}
                 environment={ENVIRONMENT}
                 onConnectionChange={vi.fn()}
@@ -122,6 +123,7 @@ describe('the sections of the settings dialog, one by one', () => {
 
         draw(
             <SettingsHeadersSection
+                workspaceId="events"
                 connection={connection}
                 environment={ENVIRONMENT}
                 onConnectionChange={onConnectionChange}
@@ -148,6 +150,7 @@ describe('the sections of the settings dialog, one by one', () => {
 
         draw(
             <SettingsHeadersSection
+                workspaceId="events"
                 connection={connectionOf({ headers: [] })}
                 environment={ENVIRONMENT}
                 onConnectionChange={onConnectionChange}
@@ -170,7 +173,9 @@ describe('the sections of the settings dialog, one by one', () => {
         draw(<SettingsRetrySection connection={connection} onConnectionChange={vi.fn()} />);
 
         expect(
-            screen.getByRole('switch', { name: 'Reconectar cuando el servidor cuelga' }),
+            screen.getByRole('switch', {
+                name: 'Reconectar cuando el servidor cierra la conexión',
+            }),
         ).toHaveAttribute('aria-checked', 'true');
         expect(screen.getByText('5')).toBeVisible();
     });

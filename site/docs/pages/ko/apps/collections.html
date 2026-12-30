@@ -1,0 +1,120 @@
+<!--
+title: 컬렉션과 폴더 · Mandor 문서
+description: 요청이나 메시지를 컬렉션과 폴더로 묶고, 변수, Auth, Header, 스크립트를 한 번만 설정하고, 트리를 정리합니다.
+-->
+<h1>컬렉션과 폴더</h1>
+<p class="lead">
+    컬렉션 하나는 API 하나이고, 폴더는 이를 나눕니다. 둘 중 어디에 설정하든 안의 모든 항목에
+    적용되므로 한 번만 작성합니다.
+</p>
+
+<h2 id="create">만들기</h2>
+<ol>
+    <li>사이드바의 <strong>컬렉션</strong> 섹션에서 <strong>새 컬렉션</strong>을 선택합니다.</li>
+    <li>해당 행의 <strong>추가</strong>(<strong>+</strong>)로 폴더나 항목을 만듭니다.</li>
+</ol>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Request</th>
+                <th>Realtime</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>HTTP 요청, GraphQL 요청</td>
+                <td>WebSocket 메시지, Socket.IO 메시지, GraphQL 오퍼레이션</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-tree-ko-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-tree-ko-light.webp"
+            width="560"
+            height="517"
+            loading="lazy"
+            alt="컬렉션, 폴더와 그 요청이 보이는 사이드바."
+        />
+    </picture>
+    <figcaption>폴더가 있는 컬렉션.</figcaption>
+</figure>
+
+<h2 id="carry">폴더에 담기는 설정</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>메뉴 항목</th>
+                <th>안의 모든 항목이 받는 것</th>
+                <th>앱</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="{{docs}}apps/environments.html#precedence">변수</a></td>
+                <td><code>{{name}}</code> 자리에 들어갈 값</td>
+                <td>둘 다</td>
+            </tr>
+            <tr>
+                <td><a href="{{docs}}request/auth.html">Auth</a></td>
+                <td>상속받는 Auth</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td>Header</td>
+                <td>모든 요청에 더해지는 Header</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td><a href="{{docs}}apps/scripts.html">스크립트</a></td>
+                <td>모든 요청의 앞뒤에서 실행되는 코드</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td>문서</td>
+                <td>Markdown으로 쓴 설명</td>
+                <td>둘 다</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    순서와 상속은 <a href="{{docs}}start/concepts.html#inheritance">Mandor의 작동 방식</a>에서
+    설명합니다. Realtime에서는 Auth, Header, 스크립트가
+    <a href="{{docs}}realtime/connections.html">연결</a>에 속합니다.
+</p>
+
+<h2 id="arrange">트리 정리하기</h2>
+<ul>
+    <li>
+        끌어서 순서를 바꾸거나 폴더로 옮깁니다. <kbd>Shift</kbd> 또는 <kbd>Ctrl</kbd> 클릭으로 여러
+        개를 선택합니다.
+    </li>
+    <li>
+        한 번 클릭하면 요청이 기울임꼴의 미리 보기 탭으로 열리고, 다음 항목이 이 탭을 대체합니다. 두
+        번 클릭하면 탭이 유지됩니다. Realtime은 메시지를 보낼 수 있는 연결에서 엽니다.
+    </li>
+    <li>
+        문서와 <a href="{{docs}}apps/components.html">모델</a>은 각자의 폴더에 있으며 같은 방식으로
+        정리합니다.
+    </li>
+    <li>
+        새 폴더는 같은 수준의 마지막 폴더 뒤에 들어가며, 폴더가 없으면 다른 모든 항목 위에
+        들어갑니다. 새 컬렉션은 맨 끝에 들어갑니다.
+    </li>
+</ul>
+<p>
+    컬렉션이나 폴더를 삭제하면 안의 내용도 삭제됩니다. Mandor는 먼저 확인하고
+    <strong>실행 취소</strong>를 제공합니다. 이름을 바꿔도 파일은 이동하지 않으므로 링크와 기록이
+    유지됩니다.
+</p>
+
+<h2 id="next">다음 단계</h2>
+<p><a href="{{docs}}apps/environments.html">환경, 변수, 시크릿</a>.</p>

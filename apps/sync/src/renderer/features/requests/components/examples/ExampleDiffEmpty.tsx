@@ -1,6 +1,6 @@
 import { useMessages } from '@mandor/i18n';
 import { isApplePlatform, shortcutLabel } from '@mandor/shell';
-import { EmptyState } from '@mandor/ui';
+import { EmptyActions, EmptyHint, EmptyState } from '@mandor/ui';
 
 /**
  * The tab before anything was compared: what it is for and the three steps that fill it. It
@@ -16,19 +16,13 @@ export function ExampleDiffEmpty() {
             icon="compare"
             title={labels('exampleUnchecked')}
         >
-            <ol
-                className="flex items-center gap-gap-control text-xs text-text-secondary"
-                data-part="example-diff-steps"
-            >
-                <li className="flex items-center gap-gap-tight">
+            <EmptyActions>
+                <EmptyHint icon="send" shortcut={sendKey}>
                     {labels('exampleStepSend')}
-                    <kbd className="font-mono text-text-secondary">{sendKey}</kbd>
-                </li>
-                <li aria-hidden="true">›</li>
-                <li>{labels('exampleStepReview')}</li>
-                <li aria-hidden="true">›</li>
-                <li>{labels('exampleStepAccept')}</li>
-            </ol>
+                </EmptyHint>
+                <EmptyHint icon="compare">{labels('exampleStepReview')}</EmptyHint>
+                <EmptyHint icon="check">{labels('exampleStepAccept')}</EmptyHint>
+            </EmptyActions>
         </EmptyState>
     );
 }

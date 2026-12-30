@@ -27,7 +27,7 @@ describe('the window while the origin under it is replaced', () => {
     it('draws nothing while the work stays where it was', () => {
         draw();
 
-        expect(screen.queryByText('Changing where the work lives…')).toBeNull();
+        expect(screen.queryByText('Changing where the work lives')).toBeNull();
         expect(document.querySelector('[data-part="origin-switching"]')).toBeNull();
     });
 
@@ -38,7 +38,7 @@ describe('the window while the origin under it is replaced', () => {
             shellStore.getState().setSwitchingOrigin(true);
         });
 
-        expect(byPart('origin-switching').textContent).toBe('Changing where the work lives…');
+        expect(byPart('origin-switching').textContent).toBe('Changing where the work lives');
 
         act(() => {
             shellStore.getState().setSwitchingOrigin(false);

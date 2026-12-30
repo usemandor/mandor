@@ -29,7 +29,7 @@ describe('the row of a network failure', () => {
         });
 
         expect(byPart('activity-fault-row')).toHaveTextContent(
-            'HTTP 401 Unauthorized · El servidor rechazó la conexión. Revisa la URL, los headers y la autenticación.',
+            'HTTP 401 Unauthorized · El servidor rechazó la conexión. Revisa la URL, los headers y la auth.',
         );
         expect(byPart('activity-fault-row')).not.toHaveTextContent('content-type');
     });

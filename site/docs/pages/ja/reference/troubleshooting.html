@@ -1,0 +1,154 @@
+<!--
+title: トラブルシューティングと上限 · Mandorドキュメント
+description: リクエストが失敗する、変数が書いたまま送られる、スクリプトが実行されない、CLIが何も見つけないときの確認点と、固定の上限を説明します。
+-->
+<h1>トラブルシューティング</h1>
+<p class="lead">表示される可能性のあるメッセージと、それぞれの対処、Mandorの上限をまとめます。</p>
+
+<h2 id="connect">リクエストが届かない</h2>
+<ul>
+    <li>
+        <q>サーバーに接続できませんでした。アドレスとネットワークを確認してください。</q
+        >変数を展開した状態のURLを確認します。社内プロキシがある場合は、<a
+            href="{{docs}}request/network.html#proxy"
+            >ネットワーク設定</a
+        >で指定します。
+    </li>
+    <li>
+        <q>安全な接続を検証できませんでした。証明書を確認してください。</q
+        >社内または自己署名の認証局を<a href="{{docs}}request/network.html#tls">証明書</a
+        >に追加するか、テストサーバーであれば<strong>TLS証明書を検証</strong>（Realtimeでは<strong>サーバー証明書を検証</strong>）をオフにします。
+    </li>
+    <li>
+        <q>レスポンスを受け取りきる前にタイムアウトしました。</q
+        ><strong>タイムアウト</strong
+        >（Realtimeでは<strong>handshakeのタイムアウト</strong>）を引き上げます。サーバーが変更を適用した可能性があるとメッセージに示された場合は、再送する前に確認してください。
+    </li>
+    <li>
+        <q>レスポンスがこのリクエストの上限を超えています。</q
+        ><strong>レスポンスの上限</strong>を引き上げるか、0を指定します。
+    </li>
+    <li>
+        <q>サーバーがMandorでは追跡しない宛先へリダイレクトしました。</q
+        ><a href="{{docs}}request/network.html#redirects">リダイレクト</a>を参照してください。
+    </li>
+    <li>
+        WebSocketとGraphQLのアドレスは<code>ws</code>か<code>wss</code>、Socket.IOは<code>http</code>か<code>https</code>です。
+    </li>
+</ul>
+
+<h2 id="variable">{{name}}が書いたまま送られる</h2>
+<ul>
+    <li>ウィンドウ上部で選んでいる環境と、変数が有効になっていることを確認します。</li>
+    <li>
+        このマシンに値がないシークレットは、書いたままになります。値は同期されないため、各自で入力します。
+    </li>
+    <li>
+        <a href="{{docs}}apps/environments.html#precedence">優先される値</a>を参照してください。
+    </li>
+</ul>
+
+<h2 id="script">スクリプトやファイルが動作しない</h2>
+<ul>
+    <li>
+        インポートしたスクリプトや変更されたスクリプトは<strong>承認</strong>を待っています。また、<strong>スクリプトを実行</strong>がオンになっている必要があります。<a
+            href="{{docs}}apps/scripts.html#approval"
+            >承認</a
+        >を参照してください。
+    </li>
+    <li>
+        <q
+            >スクリプトが失敗したため、何も送信していません。どのスクリプトがなぜ失敗したかはコンソールで確認できます。</q
+        >コンソールを開きます。
+    </li>
+    <li>
+        <q
+            >このリクエストのファイルが見つからないか、読み込めません。該当するフィールドで選び直してください。</q
+        >ファイルは同期されません。マシンごとに選びます。
+    </li>
+    <li><q>ネットワーク設定の証明書ファイルを読み込めませんでした。選び直してください。</q></li>
+</ul>
+
+<h2 id="cli">コマンドラインで何も見つからない</h2>
+<ul>
+    <li>
+        <code
+            >Mandor has no origin on this machine yet. Open Mandor once, or pass --repo
+            &lt;dir&gt;.</code
+        >CIのジョブなど、アプリのないマシンでは、<code>--repo</code>で自分のフォルダを指定します。<code
+            >mandor init</code
+        >で新しいフォルダを作れます。
+    </li>
+    <li>
+        <code>No workspace is named ...</code>または<code>Nothing matches "..."</code>：<code
+            >mandor ls</code
+        >ですべての名前とidを確認できます。
+    </li>
+</ul>
+
+<h2 id="report">問題を報告する</h2>
+<p>
+    設定のバージョン情報セクションの<strong>診断情報をコピー</strong>は、バージョン、システム、ログの末尾の行を、シークレット値を除いてコピーします。何も送信されません。内容を確認してから、<strong>問題を報告</strong>に貼り付けます。
+</p>
+
+<h2 id="limits">固定の上限</h2>
+<p>
+    引き上げられる上限は<a href="{{docs}}apps/settings.html#limits">設定</a
+    >にあります。次の上限はマシンを保護するためのもので、通常の作業で達することはありません。
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>対象</th>
+                <th>値</th>
+                <th>超えた場合</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>ディスクから読み込むワークスペースのファイル</td>
+                <td>64 MB</td>
+                <td>読み込みません。</td>
+            </tr>
+            <tr>
+                <td>レスポンスのHeader</td>
+                <td>256 KB</td>
+                <td>リクエストは失敗します。</td>
+            </tr>
+            <tr>
+                <td>サーバーへの接続の確立</td>
+                <td>10 s、またはそれより短いタイムアウト</td>
+                <td>リクエストは失敗します。</td>
+            </tr>
+            <tr>
+                <td>変数を参照する変数の入れ子</td>
+                <td>10段</td>
+                <td><code>{{name}}</code>はテキストのまま残ります。</td>
+            </tr>
+            <tr>
+                <td>1回のリクエストでの変数の展開</td>
+                <td>参照100,000回、16 MB</td>
+                <td>残りは<code>{{name}}</code>のままです。</td>
+            </tr>
+            <tr>
+                <td>整形するJSONの入れ子</td>
+                <td>100階層</td>
+                <td>テキストはそのままになります。</td>
+            </tr>
+            <tr>
+                <td>OAuth 2.0のtokenレスポンス</td>
+                <td>1 MB</td>
+                <td>tokenを受け付けません。</td>
+            </tr>
+            <tr>
+                <td>HARのインポートで保持するレスポンス</td>
+                <td>リクエストごとに5件</td>
+                <td>残りは除外したものとして報告します。</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">次のステップ</h2>
+<p><a href="{{docs}}start/concepts.html">Mandorの仕組み</a>。</p>

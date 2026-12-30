@@ -37,7 +37,7 @@ type MenuButtonProps = {
 export function MenuButton({ host, icon, label, tone, variant }: MenuButtonProps) {
     return (
         <MenuTrigger>
-            <Button className="max-w-full" variant={variant}>
+            <Button className="min-w-0 max-w-full" variant={variant}>
                 <span
                     aria-hidden="true"
                     className="relative flex shrink-0 items-center"

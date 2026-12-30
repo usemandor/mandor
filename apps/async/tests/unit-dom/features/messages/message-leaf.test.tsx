@@ -54,8 +54,8 @@ describe('the message leaf in the collection', () => {
 
     /** The icon is the registry's answer: the row only asks the leaf what a message looks like. */
     it.each([
-        [MESSAGE_ITEM_KIND, WebSocketGlyph, 'websocket', 'messages:newMessage'],
-        [SOCKETIO_MESSAGE_ITEM_KIND, SocketIoGlyph, 'socketio', 'messages:newSocketIoMessage'],
+        [MESSAGE_ITEM_KIND, WebSocketGlyph, 'websocket', 'messages:websocketMessage'],
+        [SOCKETIO_MESSAGE_ITEM_KIND, SocketIoGlyph, 'socketio', 'messages:socketioMessage'],
     ])('wears on a %s the mark of its connection', (kind, Glyph, transport, newLabel) => {
         const { container } = render(<Glyph size="sm" />);
 

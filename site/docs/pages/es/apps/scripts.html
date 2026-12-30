@@ -1,415 +1,134 @@
 <!--
 title: Scripts y pruebas · Docs de Mandor
-description: JavaScript corto que corre junto a un request o una conexión: probar la response, fijar variables y cambiar lo que sale. API completa, límites y aprobación.
+description: Corre JavaScript antes o después de un request y en eventos del socket: prueba responses, pasa valores, firma requests y aprueba lo que llega.
 -->
 <h1>Scripts y pruebas</h1>
 <p class="lead">
-    Un <strong>script</strong> es un trozo corto de JavaScript unido a un momento de un request o de
-    una conexión. Lee lo que se envía o se recibe, fija variables, escribe pruebas y, donde el
-    momento lo permite, cambia lo que sale.
+    JavaScript corto atado a un momento de un request o de una conexión. Lee lo que se envía y lo
+    que llega, lo comprueba, pasa valores al siguiente y, antes de enviar, cambia lo que sale.
 </p>
 
-<h2 id="moments">Cuándo corren</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Momento</th>
-            <th>En el código</th>
-            <th>App</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Antes del request</strong></td>
-            <td><code>onBeforeRequest</code></td>
-            <td>Request</td>
-        </tr>
-        <tr>
-            <td><strong>Tras la response</strong></td>
-            <td><code>onResponse</code></td>
-            <td>Request</td>
-        </tr>
-        <tr>
-            <td><strong>Antes de conectar</strong></td>
-            <td><code>onBeforeConnect</code></td>
-            <td>Realtime</td>
-        </tr>
-        <tr>
-            <td><strong>Al conectar</strong></td>
-            <td><code>onConnect</code></td>
-            <td>Realtime</td>
-        </tr>
-        <tr>
-            <td><strong>Con los mensajes</strong></td>
-            <td><code>onMessage</code></td>
-            <td>Realtime</td>
-        </tr>
-    </tbody>
-</table>
-
-<ul>
-    <li>
-        En Request se escriben en <strong>Scripts</strong> de un request, una carpeta o una
-        colección. Corren en cadena: colección, luego carpetas, luego request.
-    </li>
-    <li>
-        En Realtime se escriben en la sección <strong>Scripts</strong> de los
-        <a href="{{docs}}realtime/connections.html#settings">ajustes de la conexión</a>.
-    </li>
-    <li>
-        Cada lugar tiene un script por momento, con su interruptor <strong>Activo</strong>. Se
-        guardan con el elemento, así que se sincronizan.
-    </li>
-</ul>
-
-<h2 id="write">Escribir una prueba</h2>
-
+<h2 id="when">Cuándo corren</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Momento</th>
+                <th>Dónde</th>
+                <th>Además en <code>mandor</code></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Antes del request</strong></td>
+                <td>Request</td>
+                <td><code>request</code> (editable), <code>sendRequest</code></td>
+            </tr>
+            <tr>
+                <td><strong>Después de la response</strong></td>
+                <td>Request</td>
+                <td><code>request</code>, <code>response</code>, <code>sendRequest</code></td>
+            </tr>
+            <tr>
+                <td><strong>Antes de conectar</strong></td>
+                <td>Realtime</td>
+                <td><code>request</code> (URL, query, headers)</td>
+            </tr>
+            <tr>
+                <td><strong>Al conectar</strong>, <strong>Al recibir mensajes</strong></td>
+                <td>Realtime</td>
+                <td><code>socket</code>; <code>message</code> al recibir</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
 <p>
-    Ponla en <strong>Tras la response</strong> y envía. El resultado sale en la pestaña
-    <strong>Tests</strong> de la response; en Realtime, en la línea de actividad del script.
+    En Request corren en cadena: colección, luego cada carpeta hacia abajo y luego el request. En
+    Realtime están en la configuración de la conexión.
 </p>
 
-<pre><code class="language-javascript">mandor.test('creates the order', () =&gt; {
+<h2 id="test">Prueba y pasa valores</h2>
+<p>Pon esto en <strong>Después de la response</strong> de un request que crea un pedido:</p>
+<pre><code class="language-javascript">mandor.test('creates the order', () => {
     mandor.expect(mandor.response.status).to.equal(201);
     mandor.expect(mandor.response.json()).to.have.property('id');
-});</code></pre>
+});
 
+mandor.variables.set('orderId', mandor.response.json().id);</code></pre>
+<p>
+    El resultado aparece en la pestaña <strong>Tests</strong> y <code>{{orderId}}</code> queda
+    disponible para el request siguiente. En CI, una prueba fallida hace fallar la corrida.
+</p>
 <figure class="shot">
     <picture>
         <source
-            srcset="{{assets}}shots/request-tests-es-dark.png"
+            srcset="{{assets}}shots/request-tests-es-dark.webp"
             media="(prefers-color-scheme: dark)"
         />
         <img
-            src="{{assets}}shots/request-tests-es-light.png"
+            src="{{assets}}shots/request-tests-es-light.webp"
             width="1120"
             height="700"
             loading="lazy"
-            alt="El request Create order con su script tras la response, y la prueba superada con status 201 Created"
+            alt="Las pruebas de una response, pasadas y fallidas, y el script que las escribió."
         />
     </picture>
-    <figcaption>El script a la izquierda, su resultado a la derecha.</figcaption>
+    <figcaption>Las pruebas de un envío.</figcaption>
 </figure>
 
-<h2 id="mandor">Qué puede usar un script</h2>
-
+<h2 id="api">Lo que puede usar un script</h2>
+<ul>
+    <li>
+        <code>mandor.variables</code>: <code>get</code>, <code>has</code>, <code>set</code>,
+        <code>replaceIn</code>. Un secreto no se puede leer.
+    </li>
+    <li>
+        <code>mandor.test</code> y <code>mandor.expect</code>, que se lee como Chai
+        (<code>equal</code>, <code>eql</code>, <code>include</code>, <code>property</code>,
+        <code>not</code>…); también <code>mandor.response.to.have.status(200)</code>,
+        <code>jsonSchema</code> y demás.
+    </li>
+    <li><code>mandor.crypto.hash</code> y <code>hmac</code>, para firmar un request.</li>
+    <li>
+        <code>await mandor.sendRequest({ url, method, headers, body })</code>, hasta 10 por corrida,
+        sin cookies, secretos ni redirecciones.
+    </li>
+    <li><code>socket.send(text)</code> y <code>message.text</code> en Realtime.</li>
+</ul>
 <p>
-    <code>console</code>, <code>atob</code>, <code>btoa</code>, <code>URLSearchParams</code> y un
-    objeto, <code>mandor</code>. También, como en Node, <code>crypto</code>, <code>URL</code>,
-    <code>TextEncoder</code>, <code>TextDecoder</code>, <code>structuredClone</code>,
-    <code>setTimeout</code> y <code>setInterval</code>. No hay <code>require</code>,
-    <code>import</code> ni <code>fetch</code>, ni acceso a tus archivos.
+    También <code>console</code>, <code>crypto</code>, <code>URL</code>, temporizadores y los
+    codificadores de texto. No hay <code>require</code>, <code>import</code>, <code>fetch</code> ni
+    acceso a archivos.
 </p>
 
+<h2 id="persist">Qué se queda</h2>
 <p>
-    <code>mandor.crypto.hash</code> y <code>mandor.crypto.hmac</code> firman un request. El texto se
-    rellena como al enviarlo, y <code>{{name}}</code> firma con un secreto que el script no lee.
+    Un valor que pone un script vive solo en tu equipo, nunca en el entorno ni en la sincronización,
+    y gana a todos los demás niveles. <strong>Borrar las variables de scripts</strong>, en la paleta
+    de comandos, los quita. Los scripts en sí se guardan con el elemento y se sincronizan.
 </p>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Momento</th>
-            <th>Además en mandor</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Antes del request</strong></td>
-            <td><code>request</code> (se puede cambiar), <code>sendRequest</code></td>
-        </tr>
-        <tr>
-            <td><strong>Tras la response</strong></td>
-            <td>
-                <code>request</code> (solo lectura), <code>response</code>, <code>sendRequest</code>
-            </td>
-        </tr>
-        <tr>
-            <td><strong>Antes de conectar</strong></td>
-            <td><code>request</code> (URL, query, headers), <code>sendRequest</code></td>
-        </tr>
-        <tr>
-            <td><strong>Al conectar</strong></td>
-            <td><code>socket</code>, <code>sendRequest</code></td>
-        </tr>
-        <tr>
-            <td><strong>Con los mensajes</strong></td>
-            <td><code>message</code>, <code>socket</code></td>
-        </tr>
-    </tbody>
-</table>
-
-<h2 id="variables">mandor.variables</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Llamada</th>
-            <th>Qué hace</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><code>get(name)</code></td>
-            <td>El valor, o nada. Un secreto nunca se puede leer.</td>
-        </tr>
-        <tr>
-            <td><code>has(name)</code></td>
-            <td>Si existe, secreta o no.</td>
-        </tr>
-        <tr>
-            <td><code>set(name, value)</code></td>
-            <td>Fija una variable de script, como texto.</td>
-        </tr>
-        <tr>
-            <td><code>replaceIn(text)</code></td>
-            <td>Rellena <code>{{name}}</code> con lo que un script puede leer.</td>
-        </tr>
-    </tbody>
-</table>
-
-<p>
-    Lo que fija un script se queda en tu equipo, nunca en el entorno ni en la sincronización, y gana
-    a todos los demás niveles. Ver
-    <a href="{{docs}}apps/environments.html">Entornos y variables</a>. El comando
-    <strong>Olvidar lo que fijaron los scripts</strong> lo borra todo.
-</p>
-
-<h2 id="request">mandor.request y mandor.response</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Miembro</th>
-            <th>Qué da</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><code>request.url</code>, <code>request.method</code></td>
-            <td>Texto. Se pueden cambiar antes de enviar.</td>
-        </tr>
-        <tr>
-            <td><code>request.headers</code>, <code>request.query</code></td>
-            <td><code>get</code>, <code>has</code>, <code>set</code>, <code>delete</code>.</td>
-        </tr>
-        <tr>
-            <td><code>request.body</code></td>
-            <td>El body como texto, para JSON, texto y XML.</td>
-        </tr>
-        <tr>
-            <td><code>response.status</code>, <code>response.time</code></td>
-            <td>El código de estado y los milisegundos.</td>
-        </tr>
-        <tr>
-            <td><code>response.headers</code></td>
-            <td><code>get</code> y <code>has</code>.</td>
-        </tr>
-        <tr>
-            <td><code>response.text()</code>, <code>response.json()</code></td>
-            <td>El body. Nada si pasa del límite de tamaño.</td>
-        </tr>
-    </tbody>
-</table>
-
-<p>La auth, TLS, el proxy y los ajustes no forman parte del request que ve un script.</p>
-
-<h2 id="assert">mandor.test y mandor.expect</h2>
-
-<p>
-    <code>mandor.test(name, fn)</code> declara un caso. Un caso que lanza falla; los demás corren
-    igual. <code>mandor.expect(value)</code> se lee como Chai:
-</p>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Palabras</th>
-            <th>Significado</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><code>equal</code>, <code>eql</code></td>
-            <td>Igual estricto; igual en profundidad.</td>
-        </tr>
-        <tr>
-            <td><code>include</code>, <code>match</code></td>
-            <td>Contiene una parte; cumple un patrón.</td>
-        </tr>
-        <tr>
-            <td><code>a</code>, <code>an</code></td>
-            <td>El tipo: <code>'string'</code>, <code>'array'</code>…</td>
-        </tr>
-        <tr>
-            <td><code>property</code>, <code>lengthOf</code></td>
-            <td>Tiene una clave (y valor); tiene un largo.</td>
-        </tr>
-        <tr>
-            <td><code>above</code>, <code>below</code></td>
-            <td>Mayor; menor.</td>
-        </tr>
-        <tr>
-            <td>
-                <code>true</code>, <code>false</code>, <code>null</code>, <code>undefined</code>,
-                <code>exist</code>
-            </td>
-            <td>Es ese valor.</td>
-        </tr>
-        <tr>
-            <td><code>not</code></td>
-            <td>Niega lo que sigue.</td>
-        </tr>
-    </tbody>
-</table>
-
-<p>
-    <code>mandor.response.to</code> tiene las palabras de response de Postman:
-    <code>have.status(200)</code>, <code>have.header(name)</code>,
-    <code>have.jsonBody(path, value)</code>, <code>have.jsonSchema(schema)</code>,
-    <code>be.ok</code>, <code>be.notFound</code>, <code>be.serverError</code> y otras.
-</p>
-
-<h2 id="other">sendRequest, socket y message</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Miembro</th>
-            <th>Qué hace</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><code>await sendRequest({ url, method, headers, body })</code></td>
-            <td>
-                Una llamada HTTP, hasta 10 por ejecución, 10 segundos cada una. Sin secretos, sin
-                cookies, sin redirecciones.
-            </td>
-        </tr>
-        <tr>
-            <td><code>socket.send(text)</code></td>
-            <td>Envía un mensaje de texto por la conexión abierta.</td>
-        </tr>
-        <tr>
-            <td>
-                <code>message.text</code>, <code>message.direction</code>,
-                <code>message.event</code>, <code>message.binary</code>
-            </td>
-            <td>El mensaje que llegó o salió.</td>
-        </tr>
-    </tbody>
-</table>
-
-<h2 id="patterns">Usos comunes</h2>
-
-<p>Guardar el token de un login y usarlo después como <code>{{token}}</code>:</p>
-
-<pre><code class="language-javascript">const body = mandor.response.json();
-mandor.variables.set('token', body.access_token);</code></pre>
-
-<p>Añadir la hora a un body JSON antes de enviar:</p>
-
-<pre><code class="language-javascript">if (mandor.request.body !== undefined) {
-    const data = JSON.parse(mandor.request.body);
-    data.sentAt = new Date().toISOString();
-    mandor.request.body = JSON.stringify(data);
-}</code></pre>
 
 <h2 id="approval">Aprobación</h2>
-
 <p>
-    Un script que escribes corre. Uno que llega de otra forma (importado, sincronizado o cambiado en
-    disco) no corre hasta que lo apruebes en este equipo: la sección
-    <strong>Scripts</strong> muestra <strong>No corre hasta que lo apruebes</strong> con
-    <strong>Aprobar</strong>. Un envío corre los aprobados y dice cuáles dejó fuera.
+    Un script que escribes corre. Uno que llega por importación, sincronización o un cambio de
+    archivo no corre hasta que lo apruebas con <strong>Aprobar</strong> en este equipo; el envío
+    dice cuáles dejó fuera. <strong>Confiar en este workspace</strong> aprueba lo que tiene y lo que
+    llegue después: es lo que quieres para un workspace que escribe tu propio agente.
+    <strong>Ejecutar scripts</strong>, en la configuración, los apaga todos. Aprobar dice quién
+    escribió el texto, no que sea inofensivo.
 </p>
-
 <p>
-    Para que no vuelva a preguntar, pulsa <strong>Confiar en este workspace</strong> en esa sección:
-    todos sus scripts corren en este equipo sin pedir aprobación, también los que lleguen después al
-    sincronizar o importar. Es lo que quieres para un workspace que escribe un agente tuyo. Se quita
-    en <a href="{{docs}}apps/settings.html">Configuración</a>, en <strong>Scripts</strong>.
+    Los scripts de Postman, Insomnia o Bruno se importan como venían, sin aprobar. Sus objetos
+    (<code>pm</code>, <code>insomnia</code>, <code>bru</code>) no existen aquí: el editor los
+    subraya y ofrece <strong>Convertir a la API de mandor</strong> con <kbd>Ctrl</kbd>+<kbd>.</kbd>.
 </p>
-
-<ul>
-    <li>
-        <strong>Correr scripts</strong>, en <a href="{{docs}}apps/settings.html">Configuración</a>,
-        los apaga todos.
-    </li>
-    <li>
-        <strong>Olvidar aprobaciones</strong>, allí mismo, vuelve a pedir cada una, también las de
-        los workspaces en los que confiaste.
-    </li>
-    <li>Aprobar dice quién escribió el texto. No dice que el script sea inofensivo.</li>
-</ul>
-
-<h2 id="secrets">Secretos</h2>
-
-<ul>
-    <li>Un script no puede leer una variable secreta.</li>
-    <li>Un campo que escribe un script se rellena sin secretos.</li>
-    <li>
-        Si un script cambia la dirección a la que envía, el envío entero va sin secretos y queda
-        marcado.
-    </li>
-</ul>
 
 <h2 id="limits">Límites</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Límite</th>
-            <th>Valor</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>Tiempo de un script</td>
-            <td>5 s (de 5 a 60 s en Configuración)</td>
-        </tr>
-        <tr>
-            <td>Tamaño de un body que lee un script</td>
-            <td>2 MB (de 2 a 25 MB en Configuración)</td>
-        </tr>
-        <tr>
-            <td>Una cadena entera, esperas incluidas</td>
-            <td>30 s</td>
-        </tr>
-        <tr>
-            <td>Scripts en una cadena</td>
-            <td>32</td>
-        </tr>
-        <tr>
-            <td>Memoria</td>
-            <td>64 MB</td>
-        </tr>
-        <tr>
-            <td>Variables de script</td>
-            <td>200, hasta 64 KB cada una</td>
-        </tr>
-    </tbody>
-</table>
-
 <p>
-    Si falla un script antes del request, no se envía nada: <strong>Enviar sin scripts</strong> lo
-    manda igual. Si falla uno tras la response, la response se muestra igual.
-</p>
-
-<h2 id="import">Scripts de otras apps</h2>
-
-<p>
-    Importar conserva los scripts de Postman, Insomnia y Bruno tal como llegan, sin aprobar. Sus
-    objetos (<code>pm</code>, <code>insomnia</code>, <code>bru</code>) aquí no existen: el editor
-    los subraya y ofrece <strong>Convertir a mandor.</strong> con <code>Ctrl</code>+<code>.</code>
-    (<code>Cmd</code>+<code>.</code> en macOS).
+    Un script tiene 5 s y lee un body de hasta 2 MB (ambos se ajustan en la configuración), en 64 MB
+    de memoria; una cadena entera tiene 30 s. Si falla un script antes del request, no sale nada
+    (<strong>Enviar sin scripts</strong> envía igual). Si cambia la URL, el envío va sin secretos.
 </p>
 
 <h2 id="next">Siguiente paso</h2>
-
-<p>
-    Guarda la explicación junto al request con
-    <a href="{{docs}}apps/docs.html">docs y descripciones</a>.
-</p>
+<p><a href="{{docs}}apps/docs.html">Escribe la documentación junto a tus requests</a>.</p>

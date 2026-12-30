@@ -79,5 +79,8 @@ function filesOf(data: WorkspaceData): FormatFile[] {
 
 /** The files with the dynamic variables under the names this app knows. */
 export function documentsOf(data: WorkspaceData): FormatFile[] {
-    return filesOf(data).map((file) => ({ ...file, document: withTheirDynamics(file.document) }));
+    return filesOf(data).map((file) => ({
+        ...file,
+        document: withTheirDynamics(file.document),
+    }));
 }

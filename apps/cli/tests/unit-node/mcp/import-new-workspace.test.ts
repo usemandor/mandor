@@ -1,13 +1,13 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-import { initRepo } from '@mandor/git';
 import { loadRepo, readEnvironment, rememberOrigin, writeRepoTree } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
 import { userDataOf } from '../../../src/repos/known-repos.js';
-import { type CliFixture, startCliFixture } from '../support/cli-fixture.js';
+import type { CliFixture } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { type McpSession, startMcpSession } from '../support/mcp-session.js';
 
 const SPEC = `openapi: 3.0.3
@@ -67,12 +67,13 @@ async function writtenText(): Promise<string> {
     return texts.join('');
 }
 
+const committed = committedFixtures('request');
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
+    fixture = await committed();
     session = await startMcpSession(fixture.appData);
     spec = join(dirname(fixture.root), 'shop.yaml');
 
-    await initRepo(fixture.root);
     await writeFile(spec, SPEC);
 });
 

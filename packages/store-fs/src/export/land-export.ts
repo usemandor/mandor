@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { lstat, mkdir, readdir, rm } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 
-import { writeStagedFile } from '../disk/atomic-write.js';
+import { writeNewFile } from '../disk/atomic-write.js';
 import { FOLDER_ATTEMPTS, renameWithRetry } from '../disk/rename-with-retry.js';
 import { ExportPathError } from './export-path-error.js';
 
@@ -114,7 +114,7 @@ async function writeStaged(
 
         signal.throwIfAborted();
         await mkdir(dirname(target), { recursive: true });
-        await writeStagedFile(target, text, flush);
+        await writeNewFile(target, text, flush);
     }
 
     signal.throwIfAborted();

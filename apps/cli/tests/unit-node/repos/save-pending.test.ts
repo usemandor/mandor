@@ -2,11 +2,11 @@ import { execFileSync } from 'node:child_process';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { initRepo } from '@mandor/git';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { savePending } from '../../../src/repos/save-pending.js';
-import { type CliFixture, startCliFixture } from '../support/cli-fixture.js';
+import type { CliFixture } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 
 let fixture: CliFixture;
 
@@ -14,9 +14,10 @@ function git(...args: string[]): string {
     return execFileSync('git', args, { cwd: fixture.root, encoding: 'utf8' }).trim();
 }
 
+const committed = committedFixtures('request');
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
-    await initRepo(fixture.root);
+    fixture = await committed();
 });
 
 afterEach(async () => {

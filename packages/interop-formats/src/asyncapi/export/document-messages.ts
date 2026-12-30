@@ -9,6 +9,7 @@ import {
     type Hoisted,
     isRecord,
     schemaComponents,
+    standardExtras,
 } from '@mandor/interop-core';
 
 import { CONTENT_TYPE_SAID } from '../document/content-types.js';
@@ -38,9 +39,9 @@ export type WrittenMessages = {
  * says its name inside.
  */
 export function messagesOfDocument(
-    ir: Pick<InteropDocument, 'operations' | 'payloadSchemas'>,
+    ir: Pick<InteropDocument, 'operations' | 'payloadSchemas' | 'models'>,
 ): WrittenMessages {
-    const models = schemaComponents();
+    const models = schemaComponents(ir.models);
     const bodies = new Map(
         ir.operations.flatMap((operation) =>
             operation.message === undefined
@@ -134,6 +135,21 @@ function sameWords(left: Message, right: Message | undefined): boolean {
     return exactJsonText(left) === exactJsonText(right);
 }
 
+/** What AsyncAPI lists on a message and no field of ours holds: an import keeps them loose. */
+const LOOSE_KEYS = new Set([
+    'bindings',
+    'contentType',
+    'correlationId',
+    'description',
+    'externalDocs',
+    'headers',
+    'name',
+    'summary',
+    'tags',
+    'title',
+    'traits',
+]);
+
 /**
  * One message as the document speaks it: the schema it promises, the samples it shipped, and
  * whatever else it carried. The schema travels as the object the format wants; text that does
@@ -154,7 +170,7 @@ function bodyOf(
             ? {}
             : { [ENCODING_BESIDE]: message.binaryEncoding }),
         ...samplesOfTexts(message.examples, type),
-        ...withSchemaPlaces(message.extras, hoisted),
+        ...withSchemaPlaces(standardExtras(message.extras, LOOSE_KEYS), hoisted),
     };
 }
 

@@ -115,7 +115,7 @@ describe('one origin of the page (OriginEntry)', () => {
     });
 
     it.each([
-        ['syncing', 'Syncing…'],
+        ['syncing', 'Syncing'],
         ['syncConflict', 'There are conflicts'],
         ['syncFailed', 'Could not sync'],
     ] as const)(

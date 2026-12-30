@@ -1,0 +1,120 @@
+<!--
+title: Coleções e pastas · Mandor Docs
+description: Agrupe requests ou mensagens em coleções e pastas, defina variáveis, auth, headers e scripts uma única vez e organize a árvore.
+-->
+<h1>Coleções e pastas</h1>
+<p class="lead">
+    Uma coleção é uma API; as pastas a dividem. O que você define em uma delas vale para tudo o que
+    está dentro, então você escreve uma vez só.
+</p>
+
+<h2 id="create">Criar</h2>
+<ol>
+    <li><strong>Nova coleção</strong> na seção <strong>Coleções</strong> da barra lateral.</li>
+    <li><strong>Adicionar</strong> (<strong>+</strong>) na linha dela: uma pasta ou um item.</li>
+</ol>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Request</th>
+                <th>Realtime</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Request HTTP, Request GraphQL</td>
+                <td>Mensagem WebSocket, Mensagem Socket.IO, Operação GraphQL</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-tree-pt-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-tree-pt-light.webp"
+            width="560"
+            height="517"
+            loading="lazy"
+            alt="A barra lateral com uma coleção, uma pasta e os requests dela."
+        />
+    </picture>
+    <figcaption>Uma coleção com uma pasta.</figcaption>
+</figure>
+
+<h2 id="carry">O que uma pasta carrega</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>No menu dela</th>
+                <th>O que tudo o que está dentro recebe</th>
+                <th>Aplicativos</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="{{docs}}apps/environments.html#precedence">Variáveis</a></td>
+                <td>Valores para <code>{{name}}</code></td>
+                <td>Os dois</td>
+            </tr>
+            <tr>
+                <td><a href="{{docs}}request/auth.html">Auth</a></td>
+                <td>A auth que eles herdam</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td>Headers</td>
+                <td>Headers adicionados a todos os requests</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td><a href="{{docs}}apps/scripts.html">Scripts</a></td>
+                <td>Código em volta de todos os requests</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td>Documentos</td>
+                <td>A descrição dela, em Markdown</td>
+                <td>Os dois</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    A ordem e a herança estão explicadas em
+    <a href="{{docs}}start/concepts.html#inheritance">Como o Mandor funciona</a>. No Realtime, auth,
+    headers e scripts pertencem à <a href="{{docs}}realtime/connections.html">conexão</a>.
+</p>
+
+<h2 id="arrange">Organize a árvore</h2>
+<ul>
+    <li>
+        Arraste para reordenar ou para mover para uma pasta; selecione vários com
+        <kbd>Shift</kbd> ou <kbd>Ctrl</kbd> e clique.
+    </li>
+    <li>
+        Um clique abre um request em uma aba de prévia, em itálico, que o próximo substitui; o
+        clique duplo a mantém. O Realtime abre uma mensagem em uma conexão que possa enviá-la.
+    </li>
+    <li>
+        Documentos e <a href="{{docs}}apps/components.html">modelos</a> ficam em pastas próprias,
+        organizadas do mesmo jeito.
+    </li>
+    <li>
+        Uma pasta nova entra depois da última pasta do seu nível ou, se não houver nenhuma, antes de
+        todo o resto. Uma coleção nova vai para o fim.
+    </li>
+</ul>
+<p>
+    Excluir uma coleção ou pasta remove o que está dentro; o Mandor pergunta antes e oferece
+    <strong>Desfazer</strong>. Renomear nunca move um arquivo, então links e histórico continuam
+    valendo.
+</p>
+
+<h2 id="next">Próximo passo</h2>
+<p><a href="{{docs}}apps/environments.html">Ambientes, variáveis e segredos</a>.</p>

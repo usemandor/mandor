@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { setActiveOrigin } from '../../src/origin/active-origin.js';
 import { fixtureFormat } from '../interop/fixture-format.js';
-import { idsOf, openBench, writeOf, type ExportBench } from './export-bench.js';
+import { idsOf, openBench, writeOf, writeRequestsLike, type ExportBench } from './export-bench.js';
 
 /** The handlers as `export-writer` and `export-build` run them: a file per resource. */
 let bench: ExportBench;
@@ -296,7 +296,7 @@ describe('what a write is made of', () => {
         const order: string[] = [];
         let other: Promise<unknown> | undefined;
 
-        await Promise.all(names.map((name) => writeRequest(name, name)));
+        await writeRequestsLike(bench.dir, 'consultarpedido', names);
 
         const chosen = await everything();
 

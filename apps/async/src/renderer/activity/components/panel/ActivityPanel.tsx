@@ -25,6 +25,7 @@ import {
 import { ActivityDetail } from '../dock/ActivityDetail.js';
 
 import { ActivityDropped } from './ActivityDropped.js';
+import { ActivityEmpty } from './ActivityEmpty.js';
 import { ActivityFoot } from './ActivityFoot.js';
 import { ActivityHead } from './ActivityHead.js';
 import { ActivityLog } from './ActivityLog.js';
@@ -148,13 +149,14 @@ export function ActivityPanel({
                         </ActivityHead>
                         <LiveOperations connectionId={connectionId} />
                         <ActivityDropped count={dropped} />
-                        <div className="min-h-0 flex-1" data-part="activity-body">
+                        <div className="relative min-h-0 flex-1" data-part="activity-body">
                             <ActivityLog
                                 entries={visible}
                                 label={label}
                                 onSelect={select}
                                 selectedId={selected?.id ?? null}
                             />
+                            <ActivityEmpty count={entries.length} />
                         </div>
                         <ActivityFoot hidden={hidden} onShowAll={onShowAll} />
                     </Card>

@@ -1,0 +1,19 @@
+{
+    "descriptionEditor": "説明エディタ",
+    "graphqlOperation": "GraphQLオペレーション",
+    "websocketMessage": "WebSocketメッセージ",
+    "socketioMessage": "Socket.IOメッセージ",
+    "payloadTypeBinary": "バイナリ",
+    "payloadTypeJson": "JSON",
+    "payloadTypeLabel": "Payloadの種類",
+    "payloadTypeText": "テキスト",
+    "schemaEditor": "Schemaエディタ",
+    "schemaPaneGenerate": "Payloadから生成",
+    "generateFromSchema": "Schemaから生成",
+    "binaryEncodingBase64": "Base64",
+    "binaryEncodingHex": "Hex",
+    "binaryEncodingLabel": "バイナリのエンコーディング",
+    "binaryEncodingText": "テキスト（UTF-8）",
+    "binaryUnreadableBase64": "Base64ではないため、送信されません。",
+    "binaryUnreadableHex": "Hexではないため、送信されません。"
+}

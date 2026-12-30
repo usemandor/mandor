@@ -21,22 +21,13 @@ services:
     ci:
         <<: *ci
         command:
-            [
-                sh,
-                -c,
-                'node tools/ci/docker-qa.mjs && npm run verify && xvfb-run -a npm run e2e -w apps/async && xvfb-run -a npm run e2e -w apps/sync',
-            ]
+            [sh, -c, 'node tools/ci/docker-qa.mjs && npm run verify && bash tools/ci/run-e2e.sh']
     verify:
         <<: *ci
         command: [sh, -c, 'npm run verify']
     e2e:
         <<: *ci
-        command:
-            [
-                sh,
-                -c,
-                'npm run build && xvfb-run -a npm run e2e -w apps/async && xvfb-run -a npm run e2e -w apps/sync',
-            ]
+        command: [sh, -c, 'npm run build && bash tools/ci/run-e2e.sh']
     installers:
         <<: *ci
         command:

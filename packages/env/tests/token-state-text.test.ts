@@ -34,7 +34,7 @@ describe('what the row of the token says', () => {
                 messages,
                 'en',
             ),
-        ).toContain(`valid until ${day}`);
+        ).toContain(`Valid until ${day}`);
     });
 
     it('writes the time in the language the window speaks, not in the one of the system', () => {

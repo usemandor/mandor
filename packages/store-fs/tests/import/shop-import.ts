@@ -118,6 +118,7 @@ export async function bring(
             stores: ['request'],
             folderSettings: ['auth', 'variables', 'headers', 'description'],
             held: new Map(),
+            overEdits,
             collections: await homesOf(root, resources, way),
             as,
         },

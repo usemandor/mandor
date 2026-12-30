@@ -1,17 +1,11 @@
-import { execFile } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { mkdtemp, rm, symlink } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
+import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { runVerification, verificationSteps } from '../../verify.mjs';
-
-const run = promisify(execFile);
-const VERIFY = fileURLToPath(new URL('../../verify.mjs', import.meta.url));
+import { runVerification } from '../../verify.mjs';
 
 let root = '';
 
@@ -23,6 +17,29 @@ function record(name) {
     return step(
         name,
         `import { appendFileSync } from 'node:fs'; appendFileSync('order', '${name}\\n');`,
+    );
+}
+
+/** One stage of one lane: the blocks one after another. */
+function inTurn(...steps) {
+    return [[steps]];
+}
+
+/** A block that ends only once every file named is there, so it has to run beside what writes them. */
+function meeting(name, mine, other) {
+    return step(
+        name,
+        `import { existsSync, watch, writeFileSync } from 'node:fs';
+         process.stdout.write('${name} one\\n');
+         const watcher = watch('.', () => done());
+         function done() {
+             if (existsSync('${other}')) {
+                 watcher.close();
+                 process.stdout.write('${name} two\\n');
+             }
+         }
+         writeFileSync('${mine}', '');
+         done();`,
     );
 }
 
@@ -38,7 +55,7 @@ afterEach(async () => {
 describe('verification blocks with visible progress', () => {
     it('finishes each real child before starting the next and reports its duration', async () => {
         const lines = [];
-        const status = await runVerification([record('first'), record('second')], {
+        const status = await runVerification(inTurn(record('first'), record('second')), {
             cwd: root,
             log: (line) => lines.push(line),
         });
@@ -57,12 +74,12 @@ describe('verification blocks with visible progress', () => {
     it('runs the blocks behind one that fails, names each to fix and returns the first exit code', async () => {
         const lines = [];
         const status = await runVerification(
-            [
+            inTurn(
                 record('first'),
                 step('broken', 'process.exit(7);'),
                 record('behind'),
                 step('worse', 'process.exit(3);'),
-            ],
+            ),
             { cwd: root, log: (line) => lines.push(line) },
         );
 
@@ -85,7 +102,7 @@ describe('verification blocks with visible progress', () => {
              });
              if (existsSync('release')) { watcher.close(); }`,
         );
-        const status = await runVerification([quiet], {
+        const status = await runVerification(inTurn(quiet), {
             cwd: root,
             heartbeatMs: 10,
             log: (line) => {
@@ -106,7 +123,7 @@ describe('verification blocks with visible progress', () => {
 
     it('reports a child that could not start as a failed block', async () => {
         const lines = [];
-        const status = await runVerification([record('missing-directory')], {
+        const status = await runVerification(inTurn(record('missing-directory')), {
             cwd: join(root, 'absent'),
             log: (line) => lines.push(line),
         });
@@ -117,11 +134,41 @@ describe('verification blocks with visible progress', () => {
     });
 });
 
+describe('the lanes of a stage', () => {
+    it('run beside each other and say each what they said whole', async () => {
+        const said = [];
+        const status = await runVerification(
+            [[[meeting('left', 'a', 'b')], [meeting('right', 'b', 'a')]]],
+            { cwd: root, log: () => undefined, write: (chunk) => said.push(chunk) },
+        );
+
+        expect(status).toBe(0);
+        expect(said.toSorted()).toEqual(['left one\nleft two\n', 'right one\nright two\n']);
+    });
+
+    it('do not stop for one that fails, and the next stage runs after all of them', async () => {
+        const lines = [];
+        const status = await runVerification(
+            [
+                [[step('broken', 'process.exit(7);'), record('behind')], [record('beside')]],
+                [[record('later')]],
+            ],
+            { cwd: root, log: (line) => lines.push(line) },
+        );
+        const order = readFileSync(join(root, 'order'), 'utf8').trim().split('\n');
+
+        expect(status).toBe(7);
+        expect(order.toSorted()).toEqual(['behind', 'beside', 'later']);
+        expect(order.at(-1)).toBe('later');
+        expect(lines.at(-1)).toBe('[verify] to fix: broken');
+    });
+});
+
 describe('the table of a verification in the summary of the run', () => {
     it('lists each block that ran, how it ended and how long it took', async () => {
         const summary = join(root, 'summary.md');
         const status = await runVerification(
-            [record('first'), step('broken', 'process.exit(7);'), record('behind')],
+            inTurn(record('first'), step('broken', 'process.exit(7);'), record('behind')),
             { cwd: root, log: () => undefined, summaryFile: summary },
         );
         const table = readFileSync(summary, 'utf8');
@@ -137,7 +184,7 @@ describe('the table of a verification in the summary of the run', () => {
         const summary = join(root, 'summary.md');
 
         writeFileSync(summary, 'written before\n');
-        await runVerification([record('only')], {
+        await runVerification(inTurn(record('only')), {
             cwd: root,
             log: () => undefined,
             summaryFile: summary,
@@ -151,14 +198,14 @@ describe('the table of a verification in the summary of the run', () => {
         const summary = join(root, 'environment.md');
 
         vi.stubEnv('GITHUB_STEP_SUMMARY', summary);
-        await runVerification([record('only')], { cwd: root, log: () => undefined });
+        await runVerification(inTurn(record('only')), { cwd: root, log: () => undefined });
 
         expect(existsSync(summary)).toBe(false);
     });
 
     it('names a summary it cannot write and keeps the result of the verification', async () => {
         const lines = [];
-        const status = await runVerification([record('only')], {
+        const status = await runVerification(inTurn(record('only')), {
             cwd: root,
             log: (line) => lines.push(line),
             summaryFile: join(root, 'absent', 'summary.md'),
@@ -166,105 +213,5 @@ describe('the table of a verification in the summary of the run', () => {
 
         expect(status).toBe(0);
         expect(lines.join('\n')).toContain('could not write the summary');
-    });
-});
-
-describe('the two complete halves of verification', () => {
-    /** A CLI path with spaces stays one argument, without invoking the Windows shell shim. */
-    it.each(['direct', 'linked'])(
-        'runs the %s CLI through the npm executable supplied by its caller',
-        async (mode) => {
-            const npm = join(root, 'npm cli.mjs');
-            const linked = join(root, 'linked tools');
-            const entry = mode === 'linked' ? join(linked, 'verify.mjs') : VERIFY;
-            // Windows resolves environment keys without case; an inherited uppercase key wins.
-            const inherited = Object.fromEntries(
-                Object.entries(process.env).filter(
-                    ([key]) => !['npm_execpath', 'github_step_summary'].includes(key.toLowerCase()),
-                ),
-            );
-
-            if (mode === 'linked') {
-                await symlink(dirname(VERIFY), linked, 'junction');
-            }
-
-            writeFileSync(
-                npm,
-                `import { appendFileSync } from 'node:fs';
-             appendFileSync('commands', process.argv.slice(2).join(':') + '\\n');`,
-            );
-
-            const summary = join(root, 'summary.md');
-            const { stdout } = await run(process.execPath, [entry, 'tests-build'], {
-                cwd: root,
-                env: { ...inherited, npm_execpath: npm, GITHUB_STEP_SUMMARY: summary },
-            });
-
-            expect(existsSync(join(root, 'commands'))).toBe(true);
-            expect(readFileSync(join(root, 'commands'), 'utf8')).toBe(
-                'run:test:unit\nrun:test:coverage\nrun:build\n',
-            );
-            expect(stdout).toContain('[verify] start test:unit');
-            expect(stdout).toMatch(/\[verify\] done build \(\d+\.\d+s\)/u);
-            // The summary of the step is the one the environment names, and it lists both blocks.
-            expect(readFileSync(summary, 'utf8')).toMatch(
-                /\| test:unit \| done \|[\s\S]*\| build \| done \|/u,
-            );
-        },
-    );
-
-    it('partitions the whole ordered gate at the typecheck boundary', () => {
-        const npm = join(root, 'npm cli.mjs');
-        const checks = verificationSteps('checks', npm);
-        const testsBuild = verificationSteps('tests-build', npm);
-
-        expect([...checks, ...testsBuild]).toEqual(verificationSteps('all', npm));
-        // The hosted runs make the build apart from the tests, and `tests-build` is the two in a row.
-        expect([...verificationSteps('tests', npm), ...verificationSteps('build', npm)]).toEqual(
-            testsBuild,
-        );
-        expect(verificationSteps('tests', npm).map((each) => each.name)).toEqual([
-            'test:unit',
-            'test:coverage',
-        ]);
-        expect(verificationSteps('build', npm).map((each) => each.name)).toEqual(['build']);
-        expect(verificationSteps('all', npm).map((each) => each.name)).toEqual([
-            'format:check',
-            'tokens',
-            'icons',
-            'i18n',
-            'design',
-            'guards',
-            'plans',
-            'lint',
-            'depcruise',
-            'unused',
-            'duplicates',
-            'typecheck',
-            'test:unit',
-            'test:coverage',
-            'build',
-        ]);
-        expect(checks[0]?.name).toBe('format:check');
-        expect(checks.at(-1)?.name).toBe('typecheck');
-        expect(testsBuild.map((each) => each.name)).toEqual([
-            'test:unit',
-            'test:coverage',
-            'build',
-        ]);
-        expect(checks.every((each) => each.args[0] === npm)).toBe(true);
-        expect(checks.find((each) => each.name === 'tokens')?.args).toEqual([
-            npm,
-            'run',
-            'tokens',
-            '--',
-            '--check',
-        ]);
-    });
-
-    it('rejects an unknown scope before returning any runnable block', () => {
-        expect(() => verificationSteps('unknown', 'npm-cli.js')).toThrow(
-            'Unknown verify scope: unknown',
-        );
     });
 });

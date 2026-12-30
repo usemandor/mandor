@@ -47,6 +47,12 @@ describe('the places a plan changes', () => {
         expect(paths([entry('doc', 'a.md')])).toEqual([join('workspaces', 'ws', 'docs')]);
     });
 
+    it('takes the whole tree of models for a shared response, which is filed in it', () => {
+        expect(paths([entry('response', 'NotFound')])).toEqual([
+            join('workspaces', 'ws', 'models'),
+        ]);
+    });
+
     it('takes the globals from the origin and not from the workspace', () => {
         expect(paths([entry('globals', 'globals')])).toEqual(['globals.yaml']);
     });

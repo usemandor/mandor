@@ -37,6 +37,21 @@ describe('the one place an address names', () => {
         );
     });
 
+    it('tells each by the address with its method, to copy, beside its id', () => {
+        const named: AddressTarget = {
+            ...target('Local'),
+            places: [
+                { path: 'keys/read', nodes: [], written: 'Payments/Keys/GET /a/:id' },
+                { path: 'keys/change', nodes: [], written: 'Payments/Keys/PATCH /a/:id' },
+            ],
+        };
+
+        expect(() => oneTarget([named], 'Payments/Keys//a/:id')).toThrow(
+            '\n  "Payments/Keys/GET /a/:id"  --id payments/keys/read  (Request · Local)' +
+                '\n  "Payments/Keys/PATCH /a/:id"  --id payments/keys/change  (Request · Local)',
+        );
+    });
+
     /** Two places are never guessed between: each is told with the id that names it alone. */
     it('is refused when it reaches more than one, telling each by its id, app and origin', () => {
         const read = (): unknown =>

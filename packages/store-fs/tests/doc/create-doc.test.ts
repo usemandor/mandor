@@ -45,6 +45,14 @@ describe('creating a doc of a workspace', () => {
         expect(docParts(await readDoc(root, WORKSPACE, DOC)).body).toBe('');
     });
 
+    it('is born with the body handed to it, under the title asked for', async () => {
+        await createDoc(root, WORKSPACE, { name: DOC, title: 'Notas', body: '# Otro\n\nHola.\n' });
+
+        expect(await readDoc(root, WORKSPACE, DOC)).toBe(
+            '---\ntitle: Notas\n---\n# Otro\n\nHola.\n',
+        );
+    });
+
     it('creates the docs folder when the workspace has none yet', async () => {
         await createDoc(root, WORKSPACE, { name: DOC, title: 'Notas' });
 

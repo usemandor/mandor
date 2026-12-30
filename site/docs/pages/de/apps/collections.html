@@ -1,0 +1,127 @@
+<!--
+title: Sammlungen und Ordner · Mandor Doku
+description: Requests oder Nachrichten in Sammlungen und Ordnern gruppieren, Variablen, Auth, Header und Skripte einmal festlegen und den Baum ordnen.
+-->
+<h1>Sammlungen und Ordner</h1>
+<p class="lead">
+    Eine Sammlung ist eine API; Ordner teilen sie auf. Was Sie an einem von beiden festlegen, gilt
+    für alles darin, Sie schreiben es also nur einmal.
+</p>
+
+<h2 id="create">Anlegen</h2>
+<ol>
+    <li>
+        <strong>Neue Sammlung</strong> im Abschnitt <strong>Sammlungen</strong> der Seitenleiste.
+    </li>
+    <li>
+        <strong>Hinzufügen</strong> (<strong>+</strong>) in ihrer Zeile: ein Ordner oder ein
+        Eintrag.
+    </li>
+</ol>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Request</th>
+                <th>Realtime</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>HTTP-Request, GraphQL-Request</td>
+                <td>WebSocket-Nachricht, Socket.IO-Nachricht, GraphQL-Operation</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-tree-de-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-tree-de-light.webp"
+            width="560"
+            height="517"
+            loading="lazy"
+            alt="Die Seitenleiste mit einer Sammlung, einem Ordner und seinen Requests."
+        />
+    </picture>
+    <figcaption>Eine Sammlung mit einem Ordner.</figcaption>
+</figure>
+
+<h2 id="carry">Was ein Ordner mitgibt</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>In seinem Menü</th>
+                <th>Was alles darin bekommt</th>
+                <th>Apps</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="{{docs}}apps/environments.html#precedence">Variablen</a></td>
+                <td>Werte für <code>{{name}}</code></td>
+                <td>Beide</td>
+            </tr>
+            <tr>
+                <td><a href="{{docs}}request/auth.html">Auth</a></td>
+                <td>Die Auth, die sie erben</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td>Header</td>
+                <td>Header, die jedem Request hinzugefügt werden</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td><a href="{{docs}}apps/scripts.html">Skripte</a></td>
+                <td>Code rund um jeden Request</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td>Doku</td>
+                <td>Seine Beschreibung, in Markdown</td>
+                <td>Beide</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    Reihenfolge und Vererbung sind unter
+    <a href="{{docs}}start/concepts.html#inheritance">So funktioniert Mandor</a> erklärt. In
+    Realtime gehören Auth, Header und Skripte zur
+    <a href="{{docs}}realtime/connections.html">Verbindung</a>.
+</p>
+
+<h2 id="arrange">Den Baum ordnen</h2>
+<ul>
+    <li>
+        Ziehen Sie, um umzusortieren oder in einen Ordner zu verschieben; wählen Sie mehrere mit
+        <kbd>Shift</kbd>- oder <kbd>Ctrl</kbd>-Klick.
+    </li>
+    <li>
+        Ein Klick öffnet einen Request in einem Vorschau-Tab, kursiv, den der nächste ersetzt; ein
+        Doppelklick behält ihn. Realtime öffnet eine Nachricht in einer Verbindung, die sie senden
+        kann.
+    </li>
+    <li>
+        Dokumente und <a href="{{docs}}apps/components.html">Modelle</a> liegen in eigenen Ordnern,
+        die genauso geordnet werden.
+    </li>
+    <li>
+        Ein neuer Ordner kommt hinter den letzten Ordner seiner Ebene oder, wenn es keinen gibt, vor
+        alles andere. Eine neue Sammlung kommt ans Ende.
+    </li>
+</ul>
+<p>
+    Wer eine Sammlung oder einen Ordner löscht, entfernt auch den Inhalt; Mandor fragt vorher und
+    bietet <strong>Rückgängig</strong> an. Umbenennen verschiebt nie eine Datei, Links und Verlauf
+    bleiben also gültig.
+</p>
+
+<h2 id="next">Nächster Schritt</h2>
+<p><a href="{{docs}}apps/environments.html">Umgebungen, Variablen und Secrets</a>.</p>

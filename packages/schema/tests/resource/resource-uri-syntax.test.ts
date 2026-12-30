@@ -24,7 +24,7 @@ describe('the grammar of a resource URI', () => {
         expect(SEGMENT.test(SETTINGS_PATH)).toBe(true);
     });
 
-    it('lists the nine kinds a workspace resource can be, each one an id', () => {
+    it('lists the kinds a workspace resource can be, each one an id', () => {
         expect([...RESOURCE_KINDS]).toEqual([
             'conflict',
             'connection',
@@ -35,6 +35,8 @@ describe('the grammar of a resource URI', () => {
             'history',
             'item',
             'loose',
+            'model',
+            'response',
         ]);
 
         for (const kind of RESOURCE_KINDS) {

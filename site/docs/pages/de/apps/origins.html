@@ -1,0 +1,127 @@
+<!--
+title: Workspaces und Speicherorte · Mandor Doku
+description: Wo Ihre Arbeit liegt, wie ein Team sie über eine Adresse teilt, wie man Änderungen sieht und zurücknimmt, Konflikte löst und die Dateien findet.
+-->
+<h1>Workspaces und Speicherorte</h1>
+<p class="lead">
+    Ein Workspace ist ein Projekt. Ein Speicherort ist, wo Workspaces liegen:
+    <strong>Local</strong> ist nur Ihr Rechner; jeder andere Speicherort wird mit einer Adresse, die
+    Ihr Team teilt, aktuell gehalten.
+</p>
+
+<h2 id="workspaces">Workspaces</h2>
+<p>
+    Wechseln Sie über den Namen oben im Fenster; jeder behält seine eigenen Tabs und seine
+    Anordnung. <strong>Workspaces verwalten</strong> erstellt, importiert, benennt um und löscht sie
+    und legt die <strong>Authentifizierung</strong> fest, die sie alle erben. Request und Realtime
+    halten getrennte Workspaces.
+</p>
+
+<h2 id="share">Einen Speicherort teilen</h2>
+<ol>
+    <li>
+        Öffnen Sie <strong>Speicherorte verwalten</strong> über den Namen des Speicherorts, dann
+        <strong>Speicherort hinzufügen</strong>.
+    </li>
+    <li>
+        Geben Sie einen Namen und die Adresse eines privaten git-Repositorys an (HTTPS, SSH oder ein
+        <code>file:///</code>-Ordner), leer oder schon von Mandor genutzt.
+    </li>
+    <li>Wählen Sie <strong>Öffnen</strong> in seiner Zeile.</li>
+</ol>
+<p>
+    Mandor nutzt die Anmeldung, die Ihr System schon hat. Von da an synchronisiert es von selbst:
+    beim Öffnen, nach jeder Änderung, jede Minute, solange Sie das Fenster sehen, und wenn Sie
+    dorthin zurückkehren. Offline arbeiten Sie weiter, und Ihre Änderungen gehen später hinaus.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-origins-de-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-origins-de-light.webp"
+            width="1104"
+            height="460"
+            loading="lazy"
+            alt="Die Seite Speicherorte mit dem Speicherort Local und der Schaltfläche, um weitere hinzuzufügen."
+        />
+    </picture>
+    <figcaption>Local ist ein Speicherort wie jeder andere.</figcaption>
+</figure>
+<p>
+    Was mitreist und was bleibt, steht unter
+    <a href="{{docs}}start/concepts.html#shared">So funktioniert Mandor</a>: Kurz gesagt, geheime
+    Werte, Verlauf, Cookies, Tabs und gewählte Dateien bleiben auf Ihrem Rechner.
+</p>
+
+<h2 id="changes">Änderungen: wer was getan hat, und zurücknehmen</h2>
+<p>
+    <strong>Änderungen anzeigen</strong> im Menü eines Speicherorts zeigt den Verlauf nach Tagen mit
+    der Angabe, wer jede Änderung gemacht hat. Wählen Sie eine, um die Unterschiede zu sehen, und
+    nutzen Sie <strong>Wiederherstellen</strong> oder <strong>Zurücksetzen</strong> für eine Sache
+    oder für alles. Zurückgehen ist immer eine neue Änderung obendrauf, und geheime Werte kommen nie
+    aus dem Verlauf heraus. Wer etwas löscht, bekommt auch sofort <strong>Rückgängig</strong>
+    angeboten.
+</p>
+
+<h2 id="conflicts">Konflikte</h2>
+<p>
+    Änderungen an verschiedenen Dingen werden von selbst zusammengeführt. Haben zwei Personen
+    denselben Wert geändert, listet der Tab <strong>Konflikte</strong>, was wartet: Wählen Sie für
+    jeden <strong>Meine verwenden</strong>, die Seite der anderen Person oder
+    <strong>Beide verwenden</strong>, prüfen Sie das Ergebnis und wählen Sie <strong>Lösen</strong>.
+    Nichts wird je gewaltsam über die Arbeit anderer geschrieben.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-conflict-de-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-conflict-de-light.webp"
+            width="1104"
+            height="300"
+            loading="lazy"
+            alt="Der Tab Konflikte mit einem Wert, der sich zwischen Ihrer Version und der eingehenden unterscheidet."
+        />
+    </picture>
+    <figcaption>Ein Wert, von zwei Personen geändert.</figcaption>
+</figure>
+
+<h2 id="files">Die Dateien</h2>
+<p>
+    Ihre Arbeit ist einfaches YAML und Markdown, eine Datei pro Eintrag, sie liest sich gut und
+    lässt sich gut vergleichen. Sie können sie außerhalb der App bearbeiten: Mandor übernimmt die
+    Änderung ohne Neuladen.
+</p>
+<pre class="output"><code>Documents/Mandor/request/local/     (realtime/local/ for Realtime)
+├─ mandor.yaml
+├─ globals.yaml
+├─ workspaces/&lt;id&gt;/
+│  ├─ workspace.yaml
+│  ├─ environments/
+│  ├─ collections/
+│  ├─ connections/     (Realtime)
+│  ├─ docs/
+│  ├─ models/          (models and shared responses)
+│  └─ graphql-schemas/
+└─ .mandor/           (never syncs)</code></pre>
+<p>
+    <code>.mandor/</code> enthält Verlauf, Cookies, Token, Sitzung und gewählte Dateien. Geheime
+    Werte liegen nicht einmal dort: Der Schlüsselbund des Systems verschlüsselt sie. Setzen Sie
+    <code>MANDOR_DEFAULT_REPO_ROOT</code>, um den Ordner <code>Mandor</code> anderswo abzulegen.
+</p>
+<aside class="note">
+    <strong>Warnung</strong>
+    <p>
+        <strong>Leeren</strong> entfernt bei einem geteilten Speicherort dessen Workspaces und
+        globale Variablen für alle, sobald synchronisiert wird. Über
+        <strong>Änderungen anzeigen</strong> holen Sie sie zurück.
+    </p>
+</aside>
+
+<h2 id="next">Nächster Schritt</h2>
+<p><a href="{{docs}}apps/collections.html">Requests in Sammlungen ordnen</a>.</p>

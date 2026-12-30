@@ -2,12 +2,15 @@ import {
     type FormatFile,
     type WorkspaceData,
     type WorkspaceFolderNode,
+    type WorkspaceModel,
+    type WorkspaceResponse,
     wholeFile,
     withoutFiles,
 } from '@mandor/interop-core';
 import {
     BUNDLE_FORMAT,
     ownScriptsOrNothing,
+    withResponseRefs,
     type CollectionItem,
     type Connection,
     type Environment,
@@ -58,9 +61,24 @@ function graphqlSchemaOf(schema: SavedGraphqlSchema): Document {
 }
 
 function itemOf(item: CollectionItem): Document {
-    const body = withoutFiles(item.body);
+    // A shared response leaves once, beside the models: the request says its name.
+    const body = withoutFiles(withResponseRefs(item).body);
 
     return { kind: item.kind, name: item.name, ...present({ tags: item.tags }), body };
+}
+
+/** A model leaves as it is written, comments and all, and says its folders only when it has any. */
+function modelOf({ name, description, schema, folder }: WorkspaceModel): Document {
+    return { name, ...present({ description }), schema, ...present({ folder }) };
+}
+
+/** A shared response leaves as a model does: the import that wrote it stays behind. */
+function responseOf(response: WorkspaceResponse): Document {
+    const { name, folder, ...content } = response;
+
+    delete content.origin;
+
+    return { name, ...content, ...present({ folder }) };
 }
 
 /** A collection or a folder: what it declares of itself, then what hangs from it. */
@@ -102,6 +120,8 @@ function bundleOf(data: WorkspaceData, app: WorkspaceKind): Document {
         // Only Realtime has connections: a workspace without any writes no key for them, nor for
         // GraphQL schemas when it keeps none.
         ...present({
+            models: data.models?.map(modelOf),
+            responses: data.responses?.map(responseOf),
             connections: data.connections.map(connectionOf),
             globals: data.globals.map(variableOf),
             graphqlSchemas: data.graphqlSchemas?.map(graphqlSchemaOf),

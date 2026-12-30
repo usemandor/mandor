@@ -1,10 +1,4 @@
-import {
-    collectionStore,
-    exampleItemOf,
-    examplePartsOf,
-    itemPartsOf,
-    readItemFile,
-} from '@mandor/collections';
+import { collectionStore, exampleItemOf, examplePartsOf, itemPartsOf } from '@mandor/collections';
 import type { ErrorCode } from '@mandor/ipc';
 import {
     exampleKey,
@@ -14,37 +8,9 @@ import {
     type RequestExample,
 } from '@mandor/schema';
 
+import { exampleOnDisk } from './example-on-disk.js';
 import { followExample, resourceOf } from './example-operations.js';
-import { requestOf } from './load-request.js';
 import { inExampleTurn, type ExampleWriter } from './write-example-parts.js';
-
-type ExampleOnDisk = { code: ErrorCode | null } | { example: RequestExample | undefined };
-
-async function exampleOnDisk(item: string, key: string): Promise<ExampleOnDisk> {
-    const parts = itemPartsOf(item);
-
-    if (parts === null) {
-        return { example: undefined };
-    }
-
-    const read = await readItemFile(parts);
-
-    if (read === null) {
-        return { code: null };
-    }
-
-    if (!read.ok) {
-        return { code: read.error.code };
-    }
-
-    const disk = requestOf(read.value);
-
-    if (disk === null) {
-        return { code: 'fs-read' };
-    }
-
-    return { example: examplesApart(disk.examples)[exampleKeys(disk.examples).indexOf(key)] };
-}
 
 type Carried = { code: ErrorCode | null } | { name: string };
 
@@ -61,6 +27,13 @@ function carryInTurn(from: { item: string; key: string }, target: string): Promi
     });
 }
 
+function calling(
+    examples: readonly RequestExample[],
+    ref: string | undefined,
+): RequestExample | undefined {
+    return ref === undefined ? undefined : examples.find((each) => each.$ref === ref);
+}
+
 /** Writes the example at the destination, then takes it from where it was. Answers its new name. */
 async function carry(
     write: ExampleWriter,
@@ -70,6 +43,15 @@ async function carry(
 ): Promise<Carried> {
     let name = example.name;
     const arrived = await write(target, (disk) => {
+        const called = calling(disk.examples, example.$ref);
+
+        // One that calls the response already needs no second call: the move only takes this one.
+        if (called !== undefined) {
+            name = called.name;
+
+            return disk;
+        }
+
         name = uniqueExampleName(disk.examples, example.name);
 
         return { examples: [...disk.examples, { ...example, name }] };

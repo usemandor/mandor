@@ -4,6 +4,7 @@ import { PANE_LAYOUT_COMMANDS } from './pane-layout-commands.js';
 import { TAB_COMMANDS } from './tab-commands.js';
 import { TAB_WALK_COMMANDS } from './tab-walk-commands.js';
 import { WINDOW_COMMANDS } from './window-commands.js';
+import { ZOOM_COMMANDS } from './zoom-commands.js';
 import { registerCommand } from './command-registry.js';
 
 /**
@@ -23,6 +24,7 @@ export function registerShellCommands(): () => void {
         ...TAB_COMMANDS,
         ...TAB_WALK_COMMANDS,
         ...WINDOW_COMMANDS,
+        ...ZOOM_COMMANDS,
     ];
     const undo = all.map((command) => registerCommand(command));
 

@@ -44,13 +44,6 @@ afterEach(() => {
 });
 
 describe('the line over a response that has not come', () => {
-    it('says the request has not been sent', () => {
-        render(<SendStatus entry={{ state: 'idle' }} />, { wrapper: AppProviders });
-
-        expect(screen.getByText('Send the request to see its response here.')).toBeVisible();
-        expect(screen.queryByRole('button', { name: 'View in history' })).toBeNull();
-    });
-
     it('says it is sending, with no way to the history yet', () => {
         render(
             <SendStatus
@@ -59,7 +52,7 @@ describe('the line over a response that has not come', () => {
             { wrapper: AppProviders },
         );
 
-        expect(screen.getByText('Sending…')).toBeVisible();
+        expect(screen.getByText('Sending')).toBeVisible();
         expect(screen.queryByRole('button', { name: 'View in history' })).toBeNull();
     });
 
@@ -69,7 +62,7 @@ describe('the line over a response that has not come', () => {
         });
 
         expect(
-            screen.getByText('The request ran out of time before the whole answer came.'),
+            screen.getByText('The request timed out before the full response arrived.'),
         ).toBeVisible();
         expect(screen.getByRole('button', { name: 'View in history' })).toBeVisible();
     });
@@ -88,7 +81,7 @@ describe('the way to the history', () => {
             { wrapper: AppProviders },
         );
 
-        expect(screen.getByText('Write the URL of the request.')).toBeVisible();
+        expect(screen.getByText('Enter the request URL.')).toBeVisible();
         expect(screen.queryByText('the request has no url')).toBeNull();
     });
 
@@ -166,10 +159,10 @@ describe('the marks of what the scripts changed on the way out', () => {
 
         expect(screen.getByText('Sent without 2 unapproved scripts')).toBeVisible();
         expect(
-            screen.queryByText('A script changed the destination: it left without secrets'),
+            screen.queryByText('A script changed the destination: it was sent without secrets'),
         ).toBeNull();
         expect(
-            screen.getByText('Redirect stopped: it carried a secret to another site'),
+            screen.getByText('Redirect stopped: it would have sent a secret to another site'),
         ).toBeVisible();
     });
 

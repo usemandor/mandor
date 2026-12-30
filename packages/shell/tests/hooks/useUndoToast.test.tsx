@@ -36,7 +36,7 @@ async function undo(): Promise<void> {
     const { result } = renderHook(() => useUndoToast(), { wrapper: Window });
 
     act(() => {
-        result.current({ title: 'Tienda se eliminó', things: THINGS });
+        result.current({ title: 'Se borró Tienda', things: THINGS });
     });
     await press(0);
 }
@@ -60,7 +60,7 @@ describe('the notice of a deletion', () => {
 
         await undo();
 
-        expect(told[0]).toMatchObject({ title: 'Tienda se eliminó', tone: 'removed' });
+        expect(told[0]).toMatchObject({ title: 'Se borró Tienda', tone: 'removed' });
         expect(told[0]?.action?.label).toBe('Deshacer');
         expect(restore).toHaveBeenCalledWith({ things: THINGS, rename: false });
         expect(told).toHaveLength(1);
@@ -90,7 +90,7 @@ describe('the notice of a deletion', () => {
 
         await undo();
 
-        expect(told[1]).toMatchObject({ title: 'No volvió QA copia', tone: 'warning' });
+        expect(told[1]).toMatchObject({ title: 'No se restauró QA copia', tone: 'warning' });
         expect(told[1]?.detail).toContain('valores secretos');
     });
 
@@ -131,7 +131,7 @@ describe('the notice of a deletion', () => {
     it('names one thing and counts several', () => {
         const { result } = renderHook(() => useDeletedTitle(), { wrapper: Window });
 
-        expect(result.current(['Pagos'])).toBe('Pagos se eliminó');
-        expect(result.current(['a', 'b', 'c'])).toBe('3 elementos se eliminaron');
+        expect(result.current(['Pagos'])).toBe('Se borró Pagos');
+        expect(result.current(['a', 'b', 'c'])).toBe('Se borraron 3 elementos');
     });
 });

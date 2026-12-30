@@ -1,0 +1,66 @@
+<!--
+title: Atividade e gravações · Mandor Docs
+description: Leia tudo o que passa por uma conexão, filtre e pesquise, abra um frame e grave ou exporte para um arquivo JSON Lines.
+-->
+<h1>Atividade</h1>
+<p class="lead">
+    Tudo o que passa por uma conexão, do mais novo para o mais antigo: o que você enviou, o que
+    chegou e o que aconteceu com o socket.
+</p>
+
+<h2 id="read">Como ler</h2>
+<p>
+    A marca de cada linha diz o que ela é: violeta chegou, azul foi enviado (e o ack dele), verde
+    conectou, vermelho falhou, cinza é todo o resto. Uma linha mostra conteúdo, tamanho e hora;
+    escolha-a para ver o nome do evento, quanto tempo uma resposta levou e o conteúdo como JSON,
+    XML, HTML, bruto ou hex.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-detail-pt-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-detail-pt-light.webp"
+            width="418"
+            height="532"
+            loading="lazy"
+            alt="O detalhe de uma mensagem recebida, com o tamanho, a hora e o JSON formatado."
+        />
+    </picture>
+    <figcaption>O detalhe de uma mensagem.</figcaption>
+</figure>
+
+<h2 id="filter">Encontre o que importa</h2>
+<p>
+    <strong>Pesquisar</strong> mantém as linhas cujo texto corresponde.
+    <strong>Filtrar</strong> liga ou desliga recebidas, enviadas e erros, mostra só o que quebra o
+    schema ou inclui os frames de keepalive; ele informa quantas linhas estão ocultas.
+</p>
+
+<h2 id="keep">Guarde</h2>
+<ul>
+    <li>
+        <strong>Gravar</strong> escreve cada mensagem a partir daquele momento em um arquivo
+        <code>.jsonl</code>, um objeto por linha, pelo tempo que você quiser.
+    </li>
+    <li>
+        <strong>Exportar</strong> grava o que o Mandor ainda guarda, incluindo o que o filtro
+        oculta.
+    </li>
+</ul>
+<pre
+    class="output"
+><code>{"at":1798349667912,"direction":"in","data":"{\"type\":\"ticket.changed\"}"}</code></pre>
+<p>Os dois gravam variáveis secretas e credenciais como ocultas.</p>
+
+<h2 id="limits">O que não é guardado</h2>
+<p>
+    A atividade não é salva: ela se vai quando você fecha a aba. Uma conexão guarda 500 entradas e 2
+    MiB; além disso, as mais antigas saem e a lista informa quantas. Altere os dois nas
+    <a href="{{docs}}apps/settings.html#limits">configurações</a>, ou grave para guardar tudo.
+</p>
+
+<h2 id="next">Próximo passo</h2>
+<p><a href="{{docs}}apps/scripts.html">Scripts ao conectar e ao receber mensagens</a>.</p>

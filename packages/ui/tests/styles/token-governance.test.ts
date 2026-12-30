@@ -84,8 +84,8 @@ describe('the token source of truth', () => {
     });
 
     /**
-     * No overlay is requested any more, so there is no native safe area to keep clear of: the
-     * row is draggable in full and the controls the renderer paints are carved out of it.
+     * The row is draggable and the controls the renderer paints are carved out of it. The only
+     * safe area to keep clear of is the one of the traffic lights macOS draws over it.
      */
     it('makes the shared title bar draggable and carves its buttons out', async () => {
         const runtime = await cssOf('runtime.css');
@@ -94,7 +94,22 @@ describe('the token source of truth', () => {
         expect(runtime).toMatch(
             /\[data-part='titlebar'\] :where\(button[^)]*\)[^{]*{[^}]*app-region:\s*no-drag;/s,
         );
-        expect(runtime).not.toContain('titlebar-area');
+    });
+
+    it('leaves the room of the traffic lights inside a half of the title row, never around the row', async () => {
+        const runtime = await cssOf('runtime.css');
+        const rules = [...runtime.matchAll(/([^{}]*)\{([^{}]*)titlebar-area-x[^{}]*\}/gu)];
+
+        expect(rules.map(([, selector = '', declared = '']) => [selector, declared])).toEqual([
+            [
+                expect.stringContaining("[data-part='title-start'] > :first-child"),
+                expect.stringContaining('margin-inline-start:'),
+            ],
+            [
+                expect.stringContaining("[dir='rtl'] [data-part='title-end'] > :last-child"),
+                expect.stringContaining('margin-inline-end:'),
+            ],
+        ]);
     });
 
     /**

@@ -8,14 +8,11 @@ const SCHEMA = JSON.stringify({
     type: 'object',
 });
 
-/** A loop through a `$id` read against another is not seen before the checker runs out of stack. */
-const NEVER_ENDS = JSON.stringify({
-    $ref: 'https://example.com/dir/a',
-    $defs: {
-        a: { $id: 'https://example.com/dir/a', $ref: 'b' },
-        b: { $id: 'https://example.com/dir/b', $ref: 'a' },
-    },
-});
+/**
+ * A recursive reference to itself is not seen before the checker runs out of stack, and each level
+ * under it is stack the checker spends without a slow turn of the loop.
+ */
+const NEVER_ENDS = `{"$schema":"https://json-schema.org/draft/2019-09/schema","allOf":[${'{"allOf":['.repeat(20)}{"$recursiveRef":"#"}${']}'.repeat(20)}]}`;
 
 describe('the rules an answer breaks under its schema (schemaViolations)', () => {
     it('breaks nothing without a schema, nor without a body', () => {

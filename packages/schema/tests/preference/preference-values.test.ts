@@ -35,7 +35,7 @@ describe('resolvePreferenceValues', () => {
     it('falls back to the default, not to a wider scope, when a narrower value is invalid', () => {
         const resolved = resolvePreferenceValues({
             app: { 'appearance.language': 'es' },
-            workspace: { 'appearance.language': 'fr' },
+            workspace: { 'appearance.language': 'tlh' },
         });
 
         expect(resolved['appearance.language']).toBe('en');
@@ -47,7 +47,7 @@ describe('resolvePreferenceValues', () => {
         );
     });
 
-    it('takes a text up to its length and falls back to the default past it', () => {
+    it('takes a font name up to its length and falls back to the default past it', () => {
         expect(
             resolvePreferenceValues({ app: { 'editor.fontFamily': 'JetBrains Mono' } })[
                 'editor.fontFamily'

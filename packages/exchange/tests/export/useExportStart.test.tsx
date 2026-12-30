@@ -12,6 +12,8 @@ const SHOWN: ShownExport = {
     ask: { collection: undefined, format: 'mandor', workspaceId: 'personal' },
     ids: new Map([['key', 'collection/0/item/0']]),
     startsOut: [],
+    missing: [],
+    missingResponses: [],
     top: { children: [], icon: null, id: 'key', label: 'Shop' },
 };
 

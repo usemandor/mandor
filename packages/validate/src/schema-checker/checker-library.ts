@@ -13,6 +13,7 @@ import { addFormats } from 'json-schema-library/formats';
 import { withOwnChildren } from './checker-children.js';
 import { withEvaluatingConditions } from './checker-conditions.js';
 import { withOwnFormats } from './checker-formats.js';
+import { withOwnPatterns } from './checker-patterns.js';
 import { withFollowedRefs } from './checker-refs.js';
 
 /**
@@ -25,7 +26,9 @@ const DRAFTS = [draft04, draft06, draft07, draft2019, draft2020];
 addFormats(DRAFTS);
 DRAFTS.forEach((draft) => {
     draft.formats = withOwnFormats(draft.formats);
-    draft.keywords = withEvaluatingConditions(withFollowedRefs(withOwnChildren(draft.keywords)));
+    draft.keywords = withOwnPatterns(
+        withEvaluatingConditions(withFollowedRefs(withOwnChildren(draft.keywords))),
+    );
 });
 
 /**

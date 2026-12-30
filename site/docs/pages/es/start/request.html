@@ -1,5 +1,5 @@
 <!--
-title: Primeros pasos con Request · Mandor Docs
+title: Primeros pasos con Request · Docs de Mandor
 description: Envía tu primer request HTTP con Mandor Request, lleva su dirección a un entorno, agrega un token y comprueba la respuesta con un test.
 -->
 <h1>Primeros pasos con Request</h1>
@@ -17,34 +17,24 @@ description: Envía tu primer request HTTP con Mandor Request, lleva su direcci�
 </p>
 <pre><code class="language-javascript">import { createServer } from 'node:http';
 
-const orders = [
-    { id: 'ord_1001', customer: 'Acme Co', total: 129.9, status: 'paid' },
-    { id: 'ord_1002', customer: 'Globex', total: 48.5, status: 'pending' },
-];
-
 createServer(async (request, response) =&gt; {
+    let text = '';
+    for await (const chunk of request) text += chunk;
+
     function send(status, body) {
         response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
     }
 
-    let text = '';
-    for await (const chunk of request) text += chunk;
+    if (request.method === 'GET') return send(200, { orders: [{ id: 'ord_1001', total: 129.9 }] });
+    if (request.headers.authorization !== 'Bearer demo-token') return send(401, { error: 'unauthorized' });
 
-    if (request.url === '/orders' &amp;&amp; request.method === 'GET') return send(200, { orders });
-    if (request.url === '/orders' &amp;&amp; request.method === 'POST') {
-        if (request.headers.authorization !== 'Bearer demo-token') return send(401, { error: 'unauthorized' });
-        return send(201, { id: 'ord_1003', ...JSON.parse(text), status: 'pending' });
-    }
-
-    const order = orders.find(({ id }) =&gt; request.url === `/orders/${id}`);
-    return order ? send(200, order) : send(404, { error: 'order not found' });
-}).listen(4010, '127.0.0.1', () =&gt; console.log('http://127.0.0.1:4010'));</code></pre>
+    send(201, { id: 'ord_1002', ...JSON.parse(text) });
+}).listen(4010, '127.0.0.1');</code></pre>
 
 <h2 id="send">Envía un request</h2>
 <p>
-    Mandor Request abre en el workspace <strong>Personal</strong> del origen <strong>Local</strong>,
-    que es tu trabajo en este equipo. Los nombres de abajo son los de la interfaz en español, que se
-    elige en <strong>Settings</strong>, en <strong>Language</strong>.
+    Mandor Request abre en el workspace <strong>Personal</strong> del origen <strong>Local</strong>:
+    tu trabajo en este equipo.
 </p>
 <ol class="steps">
     <li>
@@ -52,8 +42,8 @@ createServer(async (request, response) =&gt; {
         presiona Enter.
     </li>
     <li>
-        Apunta a <code>Orders</code>, abre <strong>Opciones de la fila</strong> y elige
-        <strong>Nuevo request</strong>. Abre las opciones de la fila del request nuevo, elige
+        Apunta a <code>Orders</code>, pulsa <strong>Agregar</strong> (<strong>+</strong>) y elige
+        <strong>Request HTTP</strong>. Abre las opciones de la fila del request nuevo, elige
         <strong>Renombrar</strong> y llámalo <code>List orders</code>.
     </li>
     <li>
@@ -68,10 +58,7 @@ createServer(async (request, response) =&gt; {
         pestaña indica que hay cambios sin guardar.
     </li>
 </ol>
-<p>
-    La response aparece junto al request: su estado, cuánto tardó y su tamaño, con las pestañas
-    <strong>Body</strong>, <strong>Cookies</strong> y <strong>Headers</strong>.
-</p>
+<p>La response aparece junto al request, con su estado, cuánto tardó y su tamaño.</p>
 
 <h2 id="environment">Lleva la dirección a un entorno</h2>
 <p>
@@ -80,7 +67,7 @@ createServer(async (request, response) =&gt; {
 </p>
 <ol class="steps">
     <li>
-        Arriba en la ventana, abre <strong>Entorno: ninguno</strong> y elige
+        Arriba en la ventana, abre el botón de entorno (<strong>Entorno: ninguno</strong>) y elige
         <strong>Crear entorno</strong>.
     </li>
     <li>
@@ -96,14 +83,18 @@ createServer(async (request, response) =&gt; {
         vez y guarda.
     </li>
 </ol>
+<p>
+    El entorno elegido arriba vale para toda la ventana. Una variable sin valor sale tal como está
+    escrita: si el request dice que no encuentra <code>{{baseUrl}}</code>, no hay entorno elegido.
+</p>
 <figure class="shot">
     <picture>
         <source
-            srcset="{{assets}}shots/request-environment-es-dark.png"
+            srcset="{{assets}}shots/request-environment-es-dark.webp"
             media="(prefers-color-scheme: dark)"
         />
         <img
-            src="{{assets}}shots/request-environment-es-light.png"
+            src="{{assets}}shots/request-environment-es-light.webp"
             width="880"
             height="298"
             loading="lazy"
@@ -118,11 +109,11 @@ createServer(async (request, response) =&gt; {
 <figure class="shot">
     <picture>
         <source
-            srcset="{{assets}}shots/request-response-es-dark.png"
+            srcset="{{assets}}shots/request-response-es-dark.webp"
             media="(prefers-color-scheme: dark)"
         />
         <img
-            src="{{assets}}shots/request-response-es-light.png"
+            src="{{assets}}shots/request-response-es-light.webp"
             width="1120"
             height="700"
             loading="lazy"
@@ -131,14 +122,6 @@ createServer(async (request, response) =&gt; {
     </picture>
     <figcaption>El request a la izquierda, su response a la derecha.</figcaption>
 </figure>
-<aside class="note">
-    <strong>Nota</strong>
-    <p>
-        El entorno elegido arriba vale para toda la ventana. Una variable sin valor sale tal como
-        está escrita, así que un request que pide <code>{{baseUrl}}</code> sin entorno elegido no
-        encuentra su servidor.
-    </p>
-</aside>
 
 <h2 id="create">Envía un body y un token</h2>
 <ol class="steps">
@@ -166,7 +149,7 @@ createServer(async (request, response) =&gt; {
 <ol class="steps">
     <li>
         En <code>Create order</code>, abre <strong>Scripts</strong> y elige
-        <strong>Tras la response</strong>.
+        <strong>Después de la response</strong>.
     </li>
     <li>
         <p>Escribe este test:</p>
@@ -182,11 +165,11 @@ createServer(async (request, response) =&gt; {
 <figure class="shot">
     <picture>
         <source
-            srcset="{{assets}}shots/request-tests-es-dark.png"
+            srcset="{{assets}}shots/request-tests-es-dark.webp"
             media="(prefers-color-scheme: dark)"
         />
         <img
-            src="{{assets}}shots/request-tests-es-light.png"
+            src="{{assets}}shots/request-tests-es-light.webp"
             width="1120"
             height="700"
             loading="lazy"
@@ -195,37 +178,6 @@ createServer(async (request, response) =&gt; {
     </picture>
     <figcaption>El script a la izquierda, su resultado a la derecha.</figcaption>
 </figure>
-
-<h2 id="problems">Si algo sale mal</h2>
-<div class="table-wrap">
-    <table>
-        <thead>
-            <tr>
-                <th>Ves</th>
-                <th>Por qué</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>El request no encuentra <code>{{baseUrl}}</code></td>
-                <td>No hay un entorno elegido o la variable tiene otro nombre.</td>
-            </tr>
-            <tr>
-                <td>La conexión es rechazada</td>
-                <td>
-                    El servicio no está corriendo. Vuelve a correr <code>node orders.mjs</code>.
-                </td>
-            </tr>
-            <tr>
-                <td><code>401 Unauthorized</code></td>
-                <td>
-                    Falta <code>token</code> en el entorno elegido o su valor no es
-                    <code>demo-token</code>.
-                </td>
-            </tr>
-        </tbody>
-    </table>
-</div>
 
 <h2 id="next">Siguiente paso</h2>
 <p>

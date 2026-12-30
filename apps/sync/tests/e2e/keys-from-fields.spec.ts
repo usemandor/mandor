@@ -48,7 +48,7 @@ async function expectCloseAsks(page: Page): Promise<void> {
     await expect(tab).toHaveCount(0);
 }
 
-test('the keys of the tabs answer from the editor and from a field', async () => {
+test('the keys of the tabs answer from the editor and from a field @sistema', async () => {
     const sandbox = await makeSandbox();
     const { app, page } = await launch(sandbox.userDataDir, sandbox.defaultRepoRoot);
 

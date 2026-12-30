@@ -79,11 +79,11 @@ describe('the fields a chosen type carries', () => {
     it.each(['integer', 'number'] as const)('writes the bounds of a %s', (type) => {
         const onMetaChange = draw({ max: '9', min: '1', type });
 
-        expect(screen.getByRole('textbox', { name: 'Valor mín' })).toHaveTextContent('1');
-        expect(screen.getByRole('textbox', { name: 'Valor máx' })).toHaveTextContent('9');
+        expect(screen.getByRole('textbox', { name: 'Valor mín.' })).toHaveTextContent('1');
+        expect(screen.getByRole('textbox', { name: 'Valor máx.' })).toHaveTextContent('9');
 
-        write(screen.getByRole('textbox', { name: 'Valor mín' }), '0');
-        write(screen.getByRole('textbox', { name: 'Valor máx' }), '10');
+        write(screen.getByRole('textbox', { name: 'Valor mín.' }), '0');
+        write(screen.getByRole('textbox', { name: 'Valor máx.' }), '10');
 
         expect(onMetaChange).toHaveBeenNthCalledWith(1, { max: '9', min: '0', type });
         expect(onMetaChange).toHaveBeenNthCalledWith(2, { max: '10', min: '1', type });
@@ -93,11 +93,11 @@ describe('the fields a chosen type carries', () => {
     it('hints the minimum as what is at least, and the maximum as what is at most', () => {
         draw({ type: 'integer' });
 
-        expect(screen.getByRole('textbox', { name: 'Valor mín' })).toHaveAttribute(
+        expect(screen.getByRole('textbox', { name: 'Valor mín.' })).toHaveAttribute(
             'data-placeholder',
             '>=x',
         );
-        expect(screen.getByRole('textbox', { name: 'Valor máx' })).toHaveAttribute(
+        expect(screen.getByRole('textbox', { name: 'Valor máx.' })).toHaveAttribute(
             'data-placeholder',
             '<=x',
         );
@@ -106,7 +106,7 @@ describe('the fields a chosen type carries', () => {
     it.each(['string', 'boolean'] as const)('has no bounds to write for a %s', (type) => {
         draw({ type });
 
-        expect(screen.queryByRole('textbox', { name: 'Valor mín' })).toBeNull();
-        expect(screen.queryByRole('textbox', { name: 'Valor máx' })).toBeNull();
+        expect(screen.queryByRole('textbox', { name: 'Valor mín.' })).toBeNull();
+        expect(screen.queryByRole('textbox', { name: 'Valor máx.' })).toBeNull();
     });
 });

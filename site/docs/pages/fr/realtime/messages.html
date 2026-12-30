@@ -1,0 +1,101 @@
+<!--
+title: Messages, acks et schemas · Documentation Mandor
+description: Enregistrer les messages envoyés, attendre les accusés de réception Socket.IO et vérifier les payloads envoyés et reçus avec un JSON Schema.
+-->
+<h1>Messages et acks</h1>
+<p class="lead">
+    Un message est un élément enregistré d’une collection, sans destination : c’est la connexion
+    ouverte qui décide où il va. Écrivez-le une fois et envoyez-le sur n’importe quelle connexion.
+</p>
+
+<h2 id="create">Créer et envoyer</h2>
+<ol>
+    <li>
+        <strong>Ajouter</strong> (<strong>+</strong>) sur une collection ou un dossier, puis
+        <strong>Message WebSocket</strong>, <strong>Message Socket.IO</strong> ou
+        <strong>Opération GraphQL</strong>.
+    </li>
+    <li>
+        Pour Socket.IO, saisissez l’<strong>Événement</strong> ; si vous le laissez vide, le nom du
+        message sert d’événement.
+    </li>
+    <li>
+        Ouvrez-le depuis un onglet connecté et appuyez sur
+        <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Cmd</kbd>+<kbd>Enter</kbd>
+        sous macOS).
+    </li>
+</ol>
+<p>
+    Sans connexion capable de l’envoyer, le message s’ouvre comme une feuille où vous pouvez le
+    modifier, et <strong>Ouvrir ici</strong> ou
+    <strong>Nouvelle connexion WebSocket</strong> l’envoient. Les variables sont remplies avec
+    l’environnement de la connexion. Un payload JSON part par Socket.IO comme la valeur qu’il écrit
+    (objet, liste, nombre ou <code>null</code>).
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-message-fr-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-message-fr-light.webp"
+            width="836"
+            height="590"
+            loading="lazy"
+            alt="Un message Socket.IO avec son événement, le JSON à envoyer et la réponse reçue."
+        />
+    </picture>
+    <figcaption>Un message et la réponse qu’il a reçue.</figcaption>
+</figure>
+
+<h2 id="acks">Accusés de réception</h2>
+<p>
+    Activez <strong>Attendre l’ack</strong> et Socket.IO attend la réponse du serveur : elle
+    apparaît liée à votre événement, avec le temps qu’elle a pris. Après le délai de l’ack (10 s par
+    défaut), l’indication <strong>Sans réponse</strong> apparaît ; une réponse tardive est affichée
+    et marquée.
+</p>
+
+<h2 id="schema">Vérifier les messages avec un schema</h2>
+<p>
+    L’onglet <strong>Schema</strong> d’un message contient un JSON Schema.
+    <strong>Générer à partir du body</strong> en démarre un à partir de ce que vous avez, et
+    <strong>Générer à partir du schema</strong> écrit un payload qui le respecte. Il peut appeler
+    des <a href="{{docs}}apps/components.html">modèles</a> avec <code>$ref</code>.
+</p>
+<pre><code class="language-json">{
+    "type": "object",
+    "required": ["event", "ticket"],
+    "properties": {
+        "event": { "const": "ticket.changed" },
+        "ticket": { "$ref": "Ticket" }
+    }
+}</code></pre>
+<p>
+    Ce que vous envoyez est vérifié et signalé par un avertissement, jamais bloqué. Ce qui arrive
+    est associé par le <strong>nom de l’événement</strong> avec Socket.IO, et avec WebSocket par le
+    champ <code>event</code> du payload comparé au <strong>Canal</strong> de vos messages. Seul le
+    JSON est vérifié. Filtrez l’activité avec
+    <strong>Seulement ce qui ne respecte pas son schema</strong>
+    pour voir uniquement les échecs.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-schema-fr-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-schema-fr-light.webp"
+            width="418"
+            height="296"
+            loading="lazy"
+            alt="L’onglet Schema d’un message, avec les champs qu’il exige."
+        />
+    </picture>
+    <figcaption>Le schema d’un message entrant.</figcaption>
+</figure>
+
+<h2 id="next">Étape suivante</h2>
+<p><a href="{{docs}}realtime/activity.html">Rechercher, filtrer et enregistrer l’activité</a>.</p>

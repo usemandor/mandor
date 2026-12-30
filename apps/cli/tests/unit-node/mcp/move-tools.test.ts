@@ -2,12 +2,12 @@
 import { execFileSync } from 'node:child_process';
 import { readdir, readFile } from 'node:fs/promises';
 
-import { initRepo } from '@mandor/git';
 import { collectionDir, readCollectionTree } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { type CliFixture, seedOrders, startCliFixture, WORKSPACE } from '../support/cli-fixture.js';
+import { type CliFixture, seedOrders, WORKSPACE } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { lastCommit, type McpSession, startMcpSession } from '../support/mcp-session.js';
 
 const MOVED = z.object({ id: z.string() });
@@ -15,13 +15,15 @@ const MOVED = z.object({ id: z.string() });
 let fixture: CliFixture;
 let session: McpSession;
 
+const committed = committedFixtures('request', async (built) => {
+    await seedOrders(built);
+    await built.file('billing/collection.yaml', 'name: Billing\n');
+    await built.file('orders/drafts/folder.yaml', 'name: Drafts\n');
+});
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
+    fixture = await committed();
     session = await startMcpSession(fixture.appData);
-    await seedOrders(fixture);
-    await fixture.file('billing/collection.yaml', 'name: Billing\n');
-    await fixture.file('orders/drafts/folder.yaml', 'name: Drafts\n');
-    await initRepo(fixture.root);
 });
 
 afterEach(async () => {

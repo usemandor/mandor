@@ -7,6 +7,7 @@ import { expect, test, type ElectronApplication, type Locator, type Page } from 
 
 import { startSocketIoServer } from '../../../../packages/transport-async/tests/support/socketio-server.js';
 import { editorLines } from '../../../../packages/ui/tests/support/editor-lines.js';
+import { openFolders } from '../../../../packages/shell/tests/support/tree-folders.js';
 import { createEvent, NEW_SOCKETIO_MESSAGE, openEvent } from './support/collection-event.js';
 import { chooseSocketIo } from './support/connection-transport.js';
 import { createWorkspace, importDocument, openWorkspacesPanel } from './support/workspace-doc.js';
@@ -107,6 +108,7 @@ async function bringDocumentIn(page: Page): Promise<void> {
 
     // What the document carries is now the collection of the workspace: the events the client can
     // send, grouped as the document tags them, each one named as the wire calls it.
+    await openFolders(page, 'Pasarela', 'recibos', 'avisos');
     await expect(page.getByRole('treeitem', { name: /recibos/ }).first()).toBeVisible();
     await expect(page.getByRole('treeitem', { name: /recibos\/salientes/ })).toBeVisible();
     await expect(page.getByRole('treeitem', { name: /avisos\/salientes/ })).toBeVisible();
@@ -179,7 +181,7 @@ async function bringDocumentBackOut(page: Page, exportsDir: string): Promise<str
     const collection = collections.getByRole('treeitem', { level: 1 }).first();
 
     await collection.getByRole('button', { name: 'Row options' }).click();
-    await page.getByRole('menuitem', { name: 'Export…' }).click();
+    await page.getByRole('menuitem', { name: 'Export' }).click();
 
     const tree = page.locator('[data-part="choice-tree"]');
 
@@ -205,6 +207,7 @@ async function bringItInAgain(page: Page, text: string): Promise<void> {
     await createWorkspace(page, 'Otro');
     await importDocument(page, 'pasarela.yaml', text);
 
+    await openFolders(page, 'Pasarela', 'recibos', 'avisos');
     await expect(page.getByRole('treeitem', { name: /recibos\/salientes/ })).toBeVisible();
     await expect(page.getByRole('treeitem', { name: /avisos\/salientes/ })).toBeVisible();
 }

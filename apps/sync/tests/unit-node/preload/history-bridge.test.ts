@@ -58,6 +58,15 @@ describe('the history bridge', () => {
         expect(ipc.calls).toEqual([[CHANNELS.historyRead, { workspaceId: 'demo', id: ID }]]);
     });
 
+    it('asks for one send as a request again', async () => {
+        const ipc = spyBridgeIpc();
+
+        expect(
+            await createHistoryBridge(bridgeKitOf(ipc)).draft({ workspaceId: 'demo', id: ID }),
+        ).toEqual(REFUSED);
+        expect(ipc.calls).toEqual([[CHANNELS.historyDraft, { workspaceId: 'demo', id: ID }]]);
+    });
+
     /** What main answers is validated here: an answer out of contract is a bug in main. */
     it('throws on an answer that does not match its contract', async () => {
         const ipc = spyBridgeIpc({
@@ -91,5 +100,23 @@ describe('the history bridge', () => {
         expect(() => {
             ipc.emit(CHANNELS.historyAppended, { workspaceId: 'demo' });
         }).toThrow();
+    });
+});
+
+describe('the push of what the limits took out', () => {
+    it('delivers it, and refuses one out of contract', () => {
+        const ipc = spyBridgeIpc();
+        const seen: unknown[] = [];
+        const stop = createHistoryBridge(bridgeKitOf(ipc)).onPruned((push) => seen.push(push));
+        const push = { workspaceId: 'demo', removed: [ID] };
+
+        ipc.emit(CHANNELS.historyPruned, push);
+
+        expect(seen).toEqual([push]);
+        expect(() => {
+            ipc.emit(CHANNELS.historyPruned, { workspaceId: 'demo' });
+        }).toThrow();
+        stop();
+        expect(ipc.listeners.get(CHANNELS.historyPruned)).toEqual([]);
     });
 });

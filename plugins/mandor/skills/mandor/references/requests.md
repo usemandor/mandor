@@ -19,7 +19,7 @@ the folder that fits. API document already exists: import it
 | `headers`     | lines. Shared by many: put them on the collection or folder                   |
 | `auth`        | absent: inherited. Set once on the collection                                 |
 | `body`        | by `type`                                                                     |
-| `bodySchema`  | JSON Schema of the request body, as JSON **text**. Goes into OpenAPI          |
+| `bodySchema`  | JSON Schema of the request body. Goes into OpenAPI                            |
 | `description` | markdown: what it does, rules, side effects ([docs.md](docs.md))              |
 | `tags`        | pick requests in a run: `smoke`, `slow`                                       |
 | `settings`    | only what differs from the app: `timeoutMs`, `followRedirects`, `validateTls` |
@@ -31,7 +31,7 @@ the folder that fits. API document already exists: import it
 ## Lines
 
 `key`, `value`. Optional: `enabled` (`false` keeps it unsent), `description`, `required`, `schema`
-(JSON text), `meta` (what the value may be). `meta` values are **strings**; `enumValues` is comma
+(a JSON Schema), `meta` (what the value may be). `meta` values are **strings**; `enumValues` is comma
 separated.
 
 ```json create_request
@@ -105,7 +105,9 @@ contenido
 
 ## Body
 
-One object, by `type`. `content` is text: JSON goes in as a string.
+One object, by `type`. `content` of a `json` body is the JSON itself; send it as a string when it
+carries a `{{variable}}` outside quotes or a number to keep exactly. `text` and `xml` take a string.
+The same two forms go in `bodySchema`, every `schema`, and the `body` of an example.
 
 ```json create_request
 { "parent": "<id of Orders>", "name": "Body probe", "method": "POST", "url": "{{baseUrl}}/orders" }
@@ -115,7 +117,7 @@ One object, by `type`. `content` is text: JSON goes in as a string.
 {
     "id": "<id of Body probe>",
     "expectedHash": "<hash of Body probe>",
-    "body": { "type": "json", "content": "{ \"sku\": \"{{sku}}\" }" }
+    "body": { "type": "json", "content": { "sku": "{{sku}}" } }
 }
 ```
 
@@ -296,7 +298,9 @@ GraphQL test: `errors` absent too ([scripts.md](scripts.md)). Change one with
 { "parent": "<id of Shop API>", "name": "Probes" }
 ```
 
-`move_node` moves a collection, folder or item; its id changes, the answer gives the new one.
+A new folder goes after the last folder of its level, or above the requests when there is none.
+`mandor run` goes top to bottom, so check where the folder of a step landed. `move_node` moves a
+collection, folder or item; its id changes, the answer gives the new one.
 
 ```json move_node
 { "id": "<id of Body probe>", "parent": "<id of Probes>", "position": 0 }

@@ -3,11 +3,11 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
 
-import { initRepo } from '@mandor/git';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { type CliFixture, seedOrders, startCliFixture, WORKSPACE } from '../support/cli-fixture.js';
+import { type CliFixture, seedOrders, WORKSPACE } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { type McpSession, startMcpSession } from '../support/mcp-session.js';
 
 const ROW = z.object({ id: z.string(), title: z.string() });
@@ -61,11 +61,11 @@ async function committed(): Promise<void> {
     await git('git', ['commit', '-q', '-m', 'outside'], { cwd: fixture.root });
 }
 
+const copied = committedFixtures('request', seedOrders);
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
-    await seedOrders(fixture);
+    fixture = await copied();
     session = await startMcpSession(fixture.appData);
-    await initRepo(fixture.root);
 });
 
 afterEach(async () => {
@@ -110,7 +110,8 @@ describe('reading the history of an origin for an agent', () => {
 
         await held.close();
 
-        expect(told).toContain('only the folders');
+        expect(told).toContain('Only the folders');
+        expect(told).not.toContain('server');
     });
 });
 

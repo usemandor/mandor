@@ -11,10 +11,12 @@ OpenAPI.
 | `name`        | names it; a new name adds, the same name changes    |
 | `status`      | **text**: `"200"`, `"404"`, `"default"`             |
 | `contentType` | `application/json` when none                        |
-| `body`        | the response body, as **text**                      |
-| `headers`     | `[["Location", "/orders/1"]]`                       |
-| `schema`      | JSON Schema, as JSON **text**                       |
+| `body`        | the response body: the JSON itself, or text         |
+| `headers`     | `[{"name": "Location", "value": "/orders/1"}]`      |
+| `schema`      | JSON Schema, itself or as text                      |
 | `request`     | what the request sends otherwise to get this answer |
+
+A header also takes `description` and `schema`; `["Location", "/orders/1"]` is read too.
 
 A new request takes them all in `examples`. Later: `save_example` changes only the fields sent; to
 rewrite the whole list at once, `update_request` with `examples`.
@@ -25,9 +27,13 @@ rewrite the whole list at once, `update_request` with `examples`.
     "expectedHash": "<hash of Get order>",
     "name": "Not found",
     "status": "404",
-    "body": "{ \"error\": \"not found\" }",
-    "headers": [["Cache-Control", "no-store"]],
-    "schema": "{\"type\":\"object\",\"required\":[\"error\"],\"properties\":{\"error\":{\"type\":\"string\"}}}",
+    "body": { "error": "not found" },
+    "headers": [{ "name": "Cache-Control", "value": "no-store" }],
+    "schema": {
+        "type": "object",
+        "required": ["error"],
+        "properties": { "error": { "type": "string" } }
+    },
     "request": { "pathParams": [{ "key": "orderId", "value": "nope" }] }
 }
 ```
@@ -50,8 +56,12 @@ it a request with its own test and example:
         {
             "name": "Not found",
             "status": "404",
-            "body": "{ \"error\": \"not found\" }",
-            "schema": "{\"type\":\"object\",\"required\":[\"error\"],\"properties\":{\"error\":{\"type\":\"string\"}}}"
+            "body": { "error": "not found" },
+            "schema": {
+                "type": "object",
+                "required": ["error"],
+                "properties": { "error": { "type": "string" } }
+            }
         }
     ]
 }
@@ -60,6 +70,52 @@ it a request with its own test and example:
 ```json send_request
 { "id": "<id of Get unknown order>" }
 ```
+
+## Written once for many requests
+
+A `401` or a `500` many requests answer the same way is a **shared response** of the workspace, not
+an example copied into each. `save_response` makes it; with `addTo` every request of a collection
+or folder calls it. Realtime keeps none.
+
+```json save_response
+{
+    "workspace": "Shop",
+    "name": "Unauthorized",
+    "status": "401",
+    "body": { "error": "token" },
+    "schema": { "type": "object", "required": ["error"] },
+    "addTo": "<id of Orders>"
+}
+```
+
+```json get_response
+{ "workspace": "Shop", "name": "Unauthorized" }
+```
+
+```json save_response
+{
+    "workspace": "Shop",
+    "name": "Unauthorized",
+    "expectedHash": "<hash of Unauthorized>",
+    "body": { "error": "invalid token" }
+}
+```
+
+- Its name: letters without accents, digits, `.`, `_` and `-`, no spaces, never a dot first
+  (`NotFound`). A model may have the same.
+- A request holds it as one of its examples, under its name: one change reaches all of them.
+- `addTo` again, after adding requests: `added` are the new ones, `had` the rest.
+- One request: `save_example` with `shared`, the name. `"shared": false` gives it its own copy.
+- A new request takes `{name, shared}` in `examples`.
+- `get_item` tells such an example as `{name, shared, status}`: `get_response` reads what it
+  answers. Send it back as it is, in `examples` or `save_example`, and nothing changes. A missing
+  response has no `status`; another status is refused, `save_response` changes it.
+- `4XX` and `default` are codes too. The most exact one judges an answer; its own example wins.
+- `contract` says `shared` when the example that judged was one of these.
+- `list_models` lists them with the models; `move_node` moves one among their folders.
+- `delete_response` takes one away, used or not: `usedBy` says who still calls it.
+- `missingResponses` in the answer of a write, of `export_document` or of `mandor validate`: a
+  request calls one that is not there. It is saved all the same, and says no answer until it is.
 
 ## Schema that catches things
 
@@ -77,7 +133,13 @@ it a request with its own test and example:
 | `no-schema`    | example has no `schema`             | add it; fine for an empty body          |
 | `unchecked`    | says why                            | tell the person                         |
 
-The example is picked by the status that came. Its `Content-Type` is compared, the type only:
+The example is picked by the status that came. Several of one code are all tried: it `matches` if
+it meets any, and `differs` is told against the closest, with a `note`. A `request` that names
+query params still picks first, and so does the content type that came. An XML, or any text that is
+not JSON, under a schema of an object or a list is `unchecked`: no schema reads it, `strict` lets it
+pass, and a script test is what checks it.
+
+Its `Content-Type` is compared, the type only:
 another one is `differs`; an example with a JSON shape and none declared expects JSON. A documented
 header that did not come is named in `missingHeaders`; no header value is compared, and `result`
 stays.
@@ -117,6 +179,12 @@ token the server made is kept as it came and travels with the repo. Use `save_ex
 invented value.
 
 ## Remove
+
+`addTo` wrote in the requests, so read again for the hash.
+
+```json get_item
+{ "id": "<id of Get order>" }
+```
 
 ```json delete_example
 { "id": "<id of Get order>", "expectedHash": "<hash of Get order>", "name": "Not found" }

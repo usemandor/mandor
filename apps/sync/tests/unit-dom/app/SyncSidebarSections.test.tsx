@@ -3,7 +3,7 @@ import type * as Repos from '@mandor/repos';
 import { PreferencesProvider } from '@mandor/prefs';
 import { shellStore } from '@mandor/shell';
 import { allByPart, byPart } from '@mandor/ui/testing';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SyncApp } from '../../../src/renderer/app/SyncApp.js';
@@ -52,10 +52,10 @@ afterEach(() => {
 
 describe('the lateral of the sync window', () => {
     /** The lateral of Sync is the collection and the documentation. Connections are of Async. */
-    it('draws its two sections in the order the window gives them, and no connections', async () => {
+    it('draws its three sections in the order the window gives them, and no connections', async () => {
         await renderApp();
 
-        expect(sectionTitles()).toEqual(['Documentos', 'Colecciones']);
+        expect(sectionTitles()).toEqual(['Documentos', 'Colecciones', 'Componentes']);
         expect(
             allByPart('sidebar-slot').find((slot) => slot.dataset['fills'] === 'true'),
         ).toHaveTextContent('Colecciones');
@@ -73,6 +73,8 @@ describe('the lateral of the sync window', () => {
     it('carries the door to import in the heading of the collections', async () => {
         await renderApp();
 
-        expect(screen.getByRole('button', { name: 'Importar un documento' })).toBeVisible();
+        const lateral = within(byPart('sidebar'));
+
+        expect(lateral.getByRole('button', { name: 'Importar un documento' })).toBeVisible();
     });
 });

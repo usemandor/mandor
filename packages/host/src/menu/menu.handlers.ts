@@ -13,16 +13,16 @@ export type MenuHandlerDeps = {
  * in the renderer, and the menu lives in main, so the language has to cross the bridge.
  */
 export function registerMenuHandlers(ipc: HandlerIpc, deps: MenuHandlerDeps): () => void {
-    ipc.handle(CHANNELS.menuLanguage, (_event, raw) => {
+    ipc.handle(CHANNELS.menuLanguage, async (_event, raw) => {
         const request = menuLanguageRequestSchema.safeParse(raw);
 
         if (!request.success) {
-            return Promise.resolve(failure('bad-request', request.error.message));
+            return failure('bad-request', request.error.message);
         }
 
-        deps.holder.speak(request.data.language);
+        await deps.holder.speak(request.data.language);
 
-        return Promise.resolve(success({}));
+        return success({});
     });
 
     return () => {

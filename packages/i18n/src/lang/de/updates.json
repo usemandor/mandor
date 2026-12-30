@@ -1,0 +1,10 @@
+{
+    "statusDownloading": "Update wird geladen: {{progress}} %",
+    "statusAvailable": "Neue Version {{version}}",
+    "download": "Herunterladen",
+    "restart": "Zum Aktualisieren neu starten",
+    "takeIt": "Herunterladen",
+    "toastReadyTitle": "Eine neue Version ist bereit",
+    "toastReadyDetail": "Version {{version}} wird beim Neustart installiert.",
+    "toastRestart": "Neu starten"
+}

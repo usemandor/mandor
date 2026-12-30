@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import {
     generatedSchema,
-    schemaErrorOf,
     withSchemaText,
 } from '../../../../../src/renderer/features/requests/lib/example-schema.js';
 
@@ -38,17 +37,5 @@ describe('the schema of the answer of an example (example-schema)', () => {
 
         expect(cleared).toEqual(EXAMPLE);
         expect(cleared).not.toHaveProperty('schema');
-    });
-});
-
-describe('why a schema cannot be read (schemaErrorOf)', () => {
-    it('finds nothing wrong with a schema that reads, nor with none', () => {
-        expect(schemaErrorOf('{"type":"object"}')).toBeUndefined();
-        expect(schemaErrorOf(undefined)).toBeUndefined();
-        expect(schemaErrorOf('  ')).toBeUndefined();
-    });
-
-    it('answers the words of the checker for a text that does not read', () => {
-        expect(schemaErrorOf('{"type":')).toEqual(expect.any(String));
     });
 });

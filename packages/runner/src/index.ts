@@ -103,7 +103,13 @@ export { deleteHistory, forgetWorkspaceHistory } from './history/delete-history.
 export { historyElsewhere } from './history/history-elsewhere.js';
 
 /// The send: a request item resolved, sent through the transport it is handed, and its answer.
-export { bodyHold, type BodyHold, removeUnheldBodies } from './request/body-holds.js';
+export {
+    bodyHold,
+    type BodyHold,
+    bodyRemoval,
+    type BodyRemoval,
+    removeUnheldBodies,
+} from './request/body-holds.js';
 export { diskBodySpill } from './request/disk-body-spill.js';
 export { type DispatchContext, dispatchItem } from './request/dispatch-item.js';
 export { failureOfSend, graphqlPayloadCode } from './request/failure-of-send.js';
@@ -115,11 +121,21 @@ export { questionGuard } from './request/question-guard.js';
 export { resolvedRequestOf, resolveRequest } from './request/resolve-request.js';
 export type { ResolvedRequest } from './request/resolved-request.js';
 export { decodedBytes, encodingOf } from './request/response-of.js';
-export { textContract } from './request/response-contract.js';
+export { textContract } from './request/schema-verdict.js';
+export { callsModel, exampleMismatch } from './request/example-mismatch.js';
+export type { ContractDifferences } from './request/contract-differences.js';
+export { calledModels } from './named-model/called-models.js';
 export { REGEX_FLAGS } from './request/regex-flags.js';
-export { writtenNames } from './request/written-names.js';
-export { type WrittenWarnings, writtenWarnings } from './request/written-warnings.js';
+export { writtenLevelNames, writtenNames } from './request/written-names.js';
+export {
+    modelsCalledBy,
+    type SchemaWarnings,
+    writtenSchemaWarnings,
+    type WrittenWarnings,
+    writtenWarnings,
+} from './request/written-warnings.js';
 export { responsesInFlight } from './request/responses-in-flight.js';
+export { type NamedSecret, namedSecretsOf } from './request/named-secrets.js';
 export type { SendEvent, SendObserver, SentRequest } from './request/send-event.js';
 export { sendItem, type SendItemDeps } from './request/send-item.js';
 export type { SyncTransport } from './request/sync-transport.js';

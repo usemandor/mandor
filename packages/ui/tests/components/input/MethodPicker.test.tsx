@@ -13,7 +13,7 @@ function renderPicker(value: string, onValueChange = vi.fn()) {
             methods={METHODS}
             onValueChange={onValueChange}
             otherField="Método propio"
-            otherLabel="Otro método…"
+            otherLabel="Otro método"
             value={value}
         />,
     );
@@ -73,7 +73,7 @@ describe('the verb of the address bar (MethodPicker)', () => {
         const onValueChange = renderPicker('GET');
 
         open();
-        fireEvent.click(await screen.findByRole('menuitem', { name: 'Otro método…' }));
+        fireEvent.click(await screen.findByRole('menuitem', { name: 'Otro método' }));
 
         const field = await screen.findByRole('textbox', { name: 'Método propio' });
 
@@ -88,7 +88,7 @@ describe('the verb of the address bar (MethodPicker)', () => {
         const onValueChange = renderPicker('GET');
 
         open();
-        fireEvent.click(await screen.findByRole('menuitem', { name: 'Otro método…' }));
+        fireEvent.click(await screen.findByRole('menuitem', { name: 'Otro método' }));
 
         const field = await screen.findByRole('textbox', { name: 'Método propio' });
 

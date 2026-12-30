@@ -1,158 +1,97 @@
 <!--
-title: Mensajes y acks · Docs de Mandor
-description: Guarda mensajes de WebSocket y Socket.IO en tus colecciones, ábrelos en cualquier conexión, usa variables y espera los acks de Socket.IO.
+title: Mensajes, acks y schemas · Docs de Mandor
+description: Guarda los mensajes que envías, espera los acks de Socket.IO y revisa lo enviado y lo recibido contra un JSON Schema.
 -->
 <h1>Mensajes y acks</h1>
 <p class="lead">
-    Un mensaje es un elemento guardado de una colección, sin destino. La conexión que tienes abierta
-    decide a dónde va.
+    Un mensaje es un ítem guardado de una colección, sin destino: la conexión que tienes abierta
+    decide adónde va. Lo escribes una vez y lo envías por cualquier conexión.
 </p>
 
+<h2 id="create">Crea y envía</h2>
+<ol>
+    <li>
+        <strong>Agregar</strong> (<strong>+</strong>) en una colección o carpeta y luego
+        <strong>Mensaje WebSocket</strong>, <strong>Mensaje Socket.IO</strong> u
+        <strong>Operación GraphQL</strong>.
+    </li>
+    <li>
+        En Socket.IO escribe el <strong>Evento</strong>; si lo dejas vacío, el nombre del mensaje es
+        el evento.
+    </li>
+    <li>
+        Ábrelo desde una pestaña conectada y presiona <kbd>Ctrl</kbd>+<kbd>Enter</kbd>
+        (<kbd>Cmd</kbd>+<kbd>Enter</kbd> en macOS).
+    </li>
+</ol>
+<p>
+    Sin una conexión que pueda enviarlo, el mensaje se abre como hoja: ahí lo editas, y
+    <strong>Abrir aquí</strong> o <strong>Nueva conexión WebSocket</strong> lo envían. Las variables
+    se resuelven con el entorno de la conexión. Un payload JSON sale por Socket.IO como el valor que
+    escribe (objeto, lista, número o <code>null</code>).
+</p>
 <figure class="shot">
     <picture>
         <source
-            srcset="{{assets}}shots/realtime-message-es-dark.png"
+            srcset="{{assets}}shots/realtime-message-es-dark.webp"
             media="(prefers-color-scheme: dark)"
         />
         <img
-            src="{{assets}}shots/realtime-message-es-light.png"
+            src="{{assets}}shots/realtime-message-es-light.webp"
             width="836"
             height="590"
             loading="lazy"
-            alt="Un mensaje abierto por su cuenta, con nombre, tipo, canal y payload"
+            alt="Un mensaje Socket.IO con su evento, el JSON a enviar y la respuesta que obtuvo."
         />
     </picture>
-    <figcaption>Un mensaje sin conexión se abre como una ficha que puedes editar.</figcaption>
+    <figcaption>Un mensaje y la respuesta que obtuvo.</figcaption>
 </figure>
 
-<h2 id="create">Crear un mensaje</h2>
-
-<ol class="steps">
-    <li>En <strong>Colecciones</strong>, abre el menú de una colección o carpeta.</li>
-    <li>
-        Elige <strong>Nuevo mensaje WebSocket</strong>, <strong>Nuevo mensaje Socket.IO</strong> o
-        <strong>Nueva operación GraphQL</strong>.
-    </li>
-    <li>Escríbelo en la pestaña <strong>Mensaje</strong>.</li>
-</ol>
-
-<p>
-    En su propia ficha el mensaje se guarda solo. Dentro de una conexión, los cambios se quedan en
-    la pestaña hasta que pulsas <code>Ctrl+S</code> (<code>Cmd+S</code> en macOS), que los guarda en
-    la colección.
-</p>
-
-<h2 id="open">Dónde se abre</h2>
-
-<p>
-    Al abrir un mensaje va a la conexión de la pestaña actual, si puede enviarlo; si no, a otra
-    conexión abierta que pueda. Sin ninguna, se abre como una ficha suelta.
-</p>
-
-<p>
-    En la ficha, pulsa <strong>Editar</strong> para cambiarlo, y <strong>Abrir aquí</strong> o
-    <strong>Nueva conexión WebSocket</strong> para enviarlo. La ficha no envía.
-</p>
-
-<p>Si abres otro mensaje encima de uno que cambiaste y no guardaste, Mandor pregunta antes.</p>
-
-<h2 id="parts">Partes de un mensaje</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Parte</th>
-            <th>Qué es</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>Nombre</td>
-            <td>
-                Con lo que lo encuentras. En Socket.IO también es el evento si no escribes otro.
-            </td>
-        </tr>
-        <tr>
-            <td>Tipo</td>
-            <td>WebSocket o Socket.IO. Al cambiarlo, el canal pasa a ser el evento.</td>
-        </tr>
-        <tr>
-            <td>Canal o Evento</td>
-            <td>
-                WebSocket: sirve para elegir el schema de lo que llega. Socket.IO: el evento que se
-                emite.
-            </td>
-        </tr>
-        <tr>
-            <td>Descripción</td>
-            <td>Markdown sobre el mensaje. Mira <a href="{{docs}}apps/docs.html">Docs</a>.</td>
-        </tr>
-        <tr>
-            <td>Schema</td>
-            <td>
-                Cómo debe ser el mensaje. Mira
-                <a href="{{docs}}realtime/message-schema.html">Schema de un mensaje</a>.
-            </td>
-        </tr>
-        <tr>
-            <td>Mensaje</td>
-            <td>El contenido, con su lenguaje: JSON, Texto o Binary.</td>
-        </tr>
-    </tbody>
-</table>
-
-<h2 id="send">Enviar</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Acción</th>
-            <th>Cómo</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>Enviar</td>
-            <td>
-                <strong>Enviar</strong>, o <code>Ctrl+Enter</code> (<code>Cmd+Enter</code> en
-                macOS).
-            </td>
-        </tr>
-        <tr>
-            <td>Ordenar el JSON</td>
-            <td><strong>Formatear</strong></td>
-        </tr>
-        <tr>
-            <td>Rellenar desde el schema</td>
-            <td><strong>Generar desde el schema</strong></td>
-        </tr>
-        <tr>
-            <td>Esperar ack</td>
-            <td>Solo Socket.IO.</td>
-        </tr>
-    </tbody>
-</table>
-
-<p>
-    Las <code>{{variables}}</code> se reemplazan al enviar, con el entorno de la conexión. Una sin
-    definir queda como está escrita. Mira
-    <a href="{{docs}}apps/environments.html">Entornos y variables</a>.
-</p>
-
 <h2 id="acks">Acks</h2>
-
 <p>
-    Con <strong>Esperar ack</strong>, Socket.IO envía el evento y espera a que el servidor lo
-    responda. La respuesta queda en la lista como respuesta a tu evento, con lo que tardó.
+    Activa <strong>Esperar ack</strong> y Socket.IO espera la respuesta del servidor: aparece
+    enlazada a tu evento, con el tiempo que tardó. Pasado el timeout del ack (10 s de fábrica) dice
+    <strong>Sin respuesta</strong>; una respuesta tardía se muestra y se marca.
 </p>
 
+<h2 id="schema">Revisa los mensajes con un schema</h2>
 <p>
-    Pasado el <strong>Tiempo de ack</strong> de la conexión dice <strong>Sin respuesta</strong>. Una
-    respuesta que llega después se muestra marcada como <strong>tardía</strong>.
+    La pestaña <strong>Schema</strong> de un mensaje tiene un JSON Schema.
+    <strong>Generar desde el body</strong> arranca uno con lo que tienes y
+    <strong>Generar desde el schema</strong> escribe un payload que lo cumple. Puede llamar
+    <a href="{{docs}}apps/components.html">modelos</a> con <code>$ref</code>.
 </p>
+<pre><code class="language-json">{
+    "type": "object",
+    "required": ["event", "ticket"],
+    "properties": {
+        "event": { "const": "ticket.changed" },
+        "ticket": { "$ref": "Ticket" }
+    }
+}</code></pre>
+<p>
+    Lo que envías se revisa y se avisa, nunca se bloquea. Lo que llega se asocia por el nombre del
+    evento en Socket.IO, y en WebSocket por el campo
+    <code>event</code> del payload contra el <strong>Canal</strong> de tus mensajes. Solo se revisa
+    JSON. Filtra la actividad por <strong>Solo lo que no cumple su schema</strong> para ver solo los
+    fallos.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-schema-es-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-schema-es-light.webp"
+            width="418"
+            height="296"
+            loading="lazy"
+            alt="La pestaña Schema de un mensaje, con los campos que exige."
+        />
+    </picture>
+    <figcaption>El schema de un mensaje entrante.</figcaption>
+</figure>
 
 <h2 id="next">Siguiente paso</h2>
-
-<p>
-    Revisa los payloads con <a href="{{docs}}realtime/message-schema.html">Schema de un mensaje</a>.
-</p>
+<p><a href="{{docs}}realtime/activity.html">Busca, filtra y graba la actividad</a>.</p>

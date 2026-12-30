@@ -23,6 +23,21 @@ describe('what a person has to answer in a file', () => {
         ]);
     });
 
+    it.each([
+        ['one by one', 500, 500],
+        ['as one question', 501, 1],
+    ])('asks %s about a body with %i clashes', (_how, clashes, asked) => {
+        const file = (value: string): string => {
+            const lines = Array.from({ length: clashes }, (_, at) => {
+                return `  ${value}${String(at)}\n  same ${String(at)}\n`;
+            });
+
+            return `name: a\ncontent: |\n${lines.join('')}`;
+        };
+
+        expect(unitsFor('a.yaml', file('a'), file('b'), file('c'))).toHaveLength(asked);
+    });
+
     it('counts the clashes of a text that neither side had before', () => {
         const added = (text: string): string => `name: a\ndescription: |\n  ${text}\n  end\n`;
 

@@ -11,7 +11,7 @@ test.skip(INSTALLERS === '', 'there is no release to install');
  * Before a person approves a release of Mandor Realtime, the installer of this system installs,
  * opens on its first screen as the version the release names, and quits.
  */
-test('the installer of the release opens as its version', async () => {
+test('the installer of the release opens as its version @sistema', async () => {
     const agent = await releaseAgent({
         installers: INSTALLERS,
         executable: 'mandor-realtime',

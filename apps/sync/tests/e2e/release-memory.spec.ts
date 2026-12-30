@@ -38,8 +38,8 @@ async function createRequest(name: string): Promise<void> {
 
     const folder = page.getByRole('treeitem', { name: `carpeta ${name}` });
 
-    await folder.getByRole('button', { name: 'Row options' }).click();
-    await page.getByRole('menuitem', { name: 'New request' }).click();
+    await folder.getByRole('button', { name: 'Add' }).click();
+    await page.getByRole('menuitem', { name: 'HTTP request' }).click();
     await nameNewRequest(page, name);
     await expect(page.getByRole('treeitem', { exact: true, name })).toBeVisible();
 }
@@ -56,7 +56,7 @@ async function visit(name: string): Promise<void> {
     await url.click();
     await page.keyboard.press('ControlOrMeta+a');
     await page.keyboard.insertText(`${server.origin}/echo`);
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
     await expect(responseOf(page).locator('[data-part="response-status"]')).toHaveText('200');
     // The draft nobody saved holds the end of the tab: the close is uncovered by pointing at it.
     await tab.hover();
@@ -106,11 +106,11 @@ test.afterAll(async () => {
     await rm(sandbox.root, { force: true, maxRetries: 10, recursive: true });
 });
 
-test('closing the last tab of a request lets go of what it loaded', async () => {
+test('closing the last tab of a request lets go of what it loaded @medida', async () => {
     await expectNoGrowth(visitAll);
 });
 
-test('leaving an origin and coming back leaves the window where it was', async () => {
+test('leaving an origin and coming back leaves the window where it was @medida', async () => {
     const bare = await makeSharedRepo(sandbox.root);
     const url = await linkTo(bare, `${sandbox.root}/link`);
 
@@ -126,7 +126,7 @@ test('leaving an origin and coming back leaves the window where it was', async (
     });
 });
 
-test('switching workspace and back leaves the window where it was', async () => {
+test('switching workspace and back leaves the window where it was @medida', async () => {
     await createWorkspaceIn(page, 'Personal', 'Tienda');
     await expectNoGrowth(async () => {
         await page.getByRole('button', { exact: true, name: 'Tienda' }).click();

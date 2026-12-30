@@ -1,0 +1,615 @@
+{
+    "delete": "削除",
+    "deleteBody": "「{{name}}」とその中身がすべてワークスペースから削除されます。開いているタブは残りますが、中身は空になります。",
+    "deleteCancel": "キャンセル",
+    "deleteConfirm": "削除",
+    "deleteExampleBody": "「{{name}}」がリクエストのサンプルから削除されます。開いているタブは残りますが、中身は空になります。",
+    "deleteManyBody_other": "{{count, number}}件の項目とその中身がすべてワークスペースから削除されます。開いているタブは残りますが、中身は空になります。",
+    "deleteManyExamplesBody_other": "{{count, number}}件のサンプルがリクエストから削除されます。開いているタブは残りますが、中身は空になります。",
+    "deleteTitle": "コレクションから削除",
+    "duplicate": "複製",
+    "foldCollections": "コレクションを折りたたむ",
+    "foldFolders": "フォルダを折りたたむ",
+    "folderDocs": "ドキュメント",
+    "folderGone": "このフォルダはもうありません",
+    "goneReason": "このウィンドウの外で削除または移動されました。",
+    "itemGone": "この項目はもうありません",
+    "folderNoSections": "このフォルダにはセクションがありません",
+    "folderSections": "フォルダのセクション",
+    "folderVariables": "変数",
+    "heading": "コレクション",
+    "itemActions": "その他の操作",
+    "newCollection": "新しいコレクション",
+    "newFolder": "新しいフォルダ",
+    "openBeside": "横に並べて開く",
+    "sharedExample": "共有",
+    "openExample": "開く",
+    "reading": "コレクションを読み込み中",
+    "rename": "名前を変更",
+    "renameField": "新しい名前",
+    "rowOptions": "行のオプション",
+    "script": {
+        "editor": "スクリプト",
+        "api": {
+            "console": {
+                "log": "コンソールに1行出力します。",
+                "info": "コンソールに情報を1行出力します。",
+                "warn": "コンソールに警告を出力します。",
+                "error": "コンソールにエラーを出力します。",
+                "debug": "logと同じく、コンソールに1行出力します。",
+                "dirxml": "logと同じく、コンソールに1行出力します。",
+                "dir": "値を1つコンソールに出力します。",
+                "trace": "Traceで始まる行をコンソールに出力します。",
+                "assert": "条件が成り立たない場合にエラーを出力します。スクリプトは続行します。",
+                "table": "配列やオブジェクトをテキストの表にして出力します。",
+                "group": "groupEndまで、以降の行をインデントします。",
+                "groupCollapsed": "groupと同じく、以降の行をインデントします。",
+                "groupEnd": "直前のグループを終了します。",
+                "count": "このラベルで呼び出された回数を出力します。",
+                "countReset": "カウントをリセットします。",
+                "time": "タイマーを開始します。",
+                "timeLog": "タイマーの経過時間を出力します。",
+                "timeEnd": "タイマーの経過時間を出力して終了します。",
+                "clear": "何もしません。コンソールの出力は残ります。"
+            },
+            "atob": "base64の文字列をデコードします。",
+            "btoa": "文字列をbase64にエンコードします。",
+            "URLSearchParams": "Query文字列を読み取り、または組み立てます。",
+            "variables": {
+                "get": "変数の値です。シークレットの場合はundefinedになります。",
+                "set": "以降の送信で使うスクリプト変数を設定します。",
+                "has": "変数が存在するかどうかを返します。",
+                "replaceIn": "テキスト内の変数を解決します。シークレットは置き換えません。"
+            },
+            "test": "テストを宣言します。関数が例外を投げなければ成功です。doneを受け取る関数は、done()を呼ぶと成功します。",
+            "expect": "テスト内で値を検証します。",
+            "request": {
+                "url": "リクエストのURLです。送信前は書き換えできます。",
+                "method": "リクエストのメソッドです。送信前は書き換えできます。",
+                "body": "テキストとしてのリクエストBodyです。送信前は書き換えできます。",
+                "headers": {
+                    "get": "リクエストHeaderの値です。",
+                    "has": "リクエストにそのHeaderがあるかを返します。",
+                    "set": "リクエストHeaderを設定または変更します。",
+                    "delete": "リクエストHeaderを削除します。",
+                    "forEach": "Headerごとに、値と名前を引数にして関数を呼び出します。",
+                    "toObject": "リクエストHeaderをオブジェクトで返します。同じ名前が複数ある場合、値はリストになります。"
+                },
+                "query": {
+                    "get": "Queryパラメータの値です。",
+                    "has": "Queryにそのパラメータがあるかを返します。",
+                    "set": "Queryパラメータを設定または変更します。",
+                    "delete": "Queryパラメータを削除します。",
+                    "forEach": "Queryパラメータごとに、値と名前を引数にして関数を呼び出します。",
+                    "toObject": "Queryパラメータをオブジェクトで返します。同じ名前が複数ある場合、値はリストになります。"
+                }
+            },
+            "response": {
+                "status": "レスポンスのステータスコードです。",
+                "time": "レスポンスにかかった時間（ミリ秒）です。",
+                "text": "テキストとしてのレスポンスBodyです。",
+                "json": "JSONとして読み取ったレスポンスBodyです。",
+                "headers": {
+                    "get": "レスポンスHeaderの値です。",
+                    "has": "レスポンスにそのHeaderがあるかを返します。",
+                    "forEach": "レスポンスのHeaderごとに、値と名前を引数にして関数を呼び出します。",
+                    "toObject": "レスポンスHeaderをオブジェクトで返します。同じ名前が複数ある場合、値はリストになります。"
+                },
+                "to": "レスポンスに対するアサーションです。status、header、bodyといった、Postmanと同じ書き方です。"
+            },
+            "message": {
+                "text": "メッセージのテキストです。",
+                "direction": "メッセージが受信か送信かを表します。",
+                "binary": "メッセージがバイナリかどうかを表します。",
+                "event": "メッセージのSocket.IOイベント名です。",
+                "json": "JSONとして読み取ったメッセージのテキストです。"
+            },
+            "socket": {
+                "send": "接続を通じてメッセージを送信します。"
+            },
+            "sendRequest": "別のリクエストを送信してレスポンスを待ちます。変数は解決されず、リダイレクトも追跡しません。",
+            "crypto": {
+                "hash": "テキストまたはバイト列のダイジェストです。二重中かっこで名前を書いたシークレットは、スクリプトから参照できない形で埋め込まれます。",
+                "hmac": "テキストまたはバイト列にキーで署名します。二重中かっこで名前を書いたシークレットは、スクリプトから参照できない形で埋め込まれます。",
+                "randomUUID": "新しいランダムなUUIDです。",
+                "getRandomValues": "整数の配列をランダムな値で埋めます。",
+                "subtle": {
+                    "digest": "バイト列のSHAダイジェストです。",
+                    "importKey": "バイト列からHMACキーを作成します。",
+                    "sign": "HMACキーでバイト列に署名します。",
+                    "verify": "署名がバイト列と一致するかを返します。"
+                }
+            },
+            "URL": "URLを読み取り、または組み立てます。",
+            "TextEncoder": "テキストをUTF-8のバイト列に変換します。",
+            "TextDecoder": "UTF-8のバイト列をテキストに変換します。",
+            "setTimeout": "指定時間の経過後に関数を呼び出します。待ち時間はスクリプトの実行時間に含まれます。",
+            "clearTimeout": "setTimeoutを取り消します。",
+            "setInterval": "解除するかスクリプトが時間切れになるまで、関数を繰り返し呼び出します。",
+            "clearInterval": "setIntervalを解除します。",
+            "queueMicrotask": "実行中のコードが終わった直後に関数を呼び出します。",
+            "structuredClone": "値のディープコピーを作成します。"
+        },
+        "param": {
+            "console": {
+                "log": {
+                    "values": "出力する値。スペースで区切ります。"
+                },
+                "info": {
+                    "values": "出力する値。スペースで区切ります。"
+                },
+                "warn": {
+                    "values": "出力する値。スペースで区切ります。"
+                },
+                "error": {
+                    "values": "出力する値。スペースで区切ります。"
+                },
+                "debug": {
+                    "values": "出力する値。スペースで区切ります。"
+                },
+                "dirxml": {
+                    "values": "出力する値。スペースで区切ります。"
+                },
+                "dir": {
+                    "value": "出力する値。"
+                },
+                "trace": {
+                    "values": "出力する値。スペースで区切ります。"
+                },
+                "assert": {
+                    "condition": "成り立つべき条件。",
+                    "values": "成り立たない場合に出力する値。"
+                },
+                "table": {
+                    "data": "行となるデータを持つ配列またはオブジェクト。",
+                    "columns": "表示する列。省略するとすべて表示します。"
+                },
+                "group": {
+                    "label": "グループのタイトル。"
+                },
+                "groupCollapsed": {
+                    "label": "グループのタイトル。"
+                },
+                "count": {
+                    "label": "カウンターの名前。"
+                },
+                "countReset": {
+                    "label": "カウンターの名前。"
+                },
+                "time": {
+                    "label": "タイマーの名前。"
+                },
+                "timeLog": {
+                    "label": "タイマーの名前。",
+                    "values": "時間の後に出力する値。"
+                },
+                "timeEnd": {
+                    "label": "タイマーの名前。"
+                }
+            },
+            "atob": {
+                "data": "base64の文字列。"
+            },
+            "btoa": {
+                "data": "エンコードする文字列。"
+            },
+            "URLSearchParams": {
+                "init": "初期値となるQuery文字列、オブジェクト、またはペアのリスト。"
+            },
+            "variables": {
+                "get": {
+                    "name": "変数の名前。"
+                },
+                "set": {
+                    "name": "変数の名前。",
+                    "value": "変数に設定する値。"
+                },
+                "has": {
+                    "name": "変数の名前。"
+                },
+                "replaceIn": {
+                    "text": "二重中かっこの変数を含むテキスト。"
+                }
+            },
+            "test": {
+                "name": "結果に表示するテスト名。",
+                "body": "テストの関数。asyncも使えます。"
+            },
+            "expect": {
+                "actual": "検証する値。",
+                "message": "エラーの前に付けるテキスト。"
+            },
+            "request": {
+                "headers": {
+                    "get": {
+                        "name": "Headerの名前。"
+                    },
+                    "has": {
+                        "name": "Headerの名前。"
+                    },
+                    "set": {
+                        "name": "Headerの名前。",
+                        "value": "Headerの値。"
+                    },
+                    "delete": {
+                        "name": "Headerの名前。"
+                    },
+                    "forEach": {
+                        "body": "各要素に対して呼び出す関数。"
+                    }
+                },
+                "query": {
+                    "get": {
+                        "name": "パラメータの名前。"
+                    },
+                    "has": {
+                        "name": "パラメータの名前。"
+                    },
+                    "set": {
+                        "name": "パラメータの名前。",
+                        "value": "パラメータの値。"
+                    },
+                    "delete": {
+                        "name": "パラメータの名前。"
+                    },
+                    "forEach": {
+                        "body": "各要素に対して呼び出す関数。"
+                    }
+                }
+            },
+            "response": {
+                "headers": {
+                    "get": {
+                        "name": "Headerの名前。"
+                    },
+                    "has": {
+                        "name": "Headerの名前。"
+                    },
+                    "forEach": {
+                        "body": "各要素に対して呼び出す関数。"
+                    }
+                }
+            },
+            "socket": {
+                "send": {
+                    "text": "メッセージのテキスト。"
+                }
+            },
+            "sendRequest": {
+                "options": "リクエストのURL、メソッド、Header、Body。",
+                "callback": "Postmanと同じく、エラーとレスポンスを引数にして呼び出されます。"
+            },
+            "crypto": {
+                "hash": {
+                    "algorithm": "md5、sha1、sha256、sha384、sha512のいずれか。",
+                    "data": "テキスト、バイト列、またはダイジェスト。"
+                },
+                "hmac": {
+                    "algorithm": "md5、sha1、sha256、sha384、sha512のいずれか。",
+                    "key": "テキスト、バイト列、またはダイジェスト。",
+                    "data": "テキスト、バイト列、またはダイジェスト。"
+                },
+                "getRandomValues": {
+                    "array": "値で埋める整数の配列。"
+                },
+                "subtle": {
+                    "digest": {
+                        "algorithm": "SHA-1、SHA-256、SHA-384、SHA-512のいずれか。",
+                        "data": "ダイジェストを計算するバイト列。"
+                    },
+                    "importKey": {
+                        "format": "常にraw。",
+                        "keyData": "キーのバイト列。",
+                        "algorithm": "HMACとそのhash。",
+                        "extractable": "キーを取り出せるかどうか。",
+                        "usages": "sign、verify、またはその両方。"
+                    },
+                    "sign": {
+                        "algorithm": "HMAC。",
+                        "key": "importKeyで作成したキー。",
+                        "data": "署名するバイト列。"
+                    },
+                    "verify": {
+                        "algorithm": "HMAC。",
+                        "key": "importKeyで作成したキー。",
+                        "signature": "検証する署名。",
+                        "data": "署名されたバイト列。"
+                    }
+                }
+            },
+            "URL": {
+                "url": "URLの文字列。",
+                "base": "相対URLの基準となるURL。"
+            },
+            "TextDecoder": {
+                "label": "エンコーディング。UTF-8のみです。",
+                "options": "UTF-8でないバイトの扱い方。"
+            },
+            "setTimeout": {
+                "callback": "呼び出す関数。",
+                "delay": "待ち時間（ミリ秒）。",
+                "values": "関数に渡す値。"
+            },
+            "clearTimeout": {
+                "id": "setTimeoutの戻り値。"
+            },
+            "setInterval": {
+                "callback": "呼び出す関数。",
+                "delay": "呼び出しの間隔（ミリ秒）。",
+                "values": "関数に渡す値。"
+            },
+            "clearInterval": {
+                "id": "setIntervalの戻り値。"
+            },
+            "queueMicrotask": {
+                "callback": "呼び出す関数。"
+            },
+            "structuredClone": {
+                "value": "コピーする値。"
+            }
+        },
+        "assertion": {
+            "not": "以降の条件を否定します。",
+            "chain": "読みやすくするためのつなぎ語で、何も検証しません。",
+            "deep": "以降は、オブジェクトやリストを内容で比較します。",
+            "nested": "以降は、a.b[0].cのようなPathでプロパティを読み取ります。",
+            "own": "以降は、自身のプロパティだけを対象にします。",
+            "ordered": "membersの順序も一致する必要があります。",
+            "any": "keysは、いずれか1つ以上を要求します。",
+            "all": "keysは、すべてを要求します。",
+            "itself": "respondToは、prototypeではなく値そのものを調べます。",
+            "equal": "===で等しい。",
+            "eql": "深い比較で等しい。オブジェクトやリストは内容で比較します。",
+            "include": "テキスト、リストの要素、またはオブジェクトのペアを含みます。",
+            "a": "指定の型です: string、number、object、array、nullなど。",
+            "lengthOf": "指定の長さ（MapとSetはサイズ）です。プロパティとして読むと長さを検証します: length.above(2)。",
+            "match": "テキストが正規表現に一致します。",
+            "string": "テキストに指定の文字列が含まれます。",
+            "property": "プロパティを持ちます。値を指定した場合は値も一致します。以降はその値が対象になります。",
+            "ownProperty": "指定の自身のプロパティを持ちます。値を指定した場合は値も一致します。",
+            "keys": "指定のキーと完全に一致します。includeを付けると、少なくともそれらを持ちます。",
+            "members": "リストの要素が一致します。includeを付けると、少なくともそれらを含みます。",
+            "oneOf": "リスト内のいずれかの値です。",
+            "instanceof": "指定のコンストラクターのインスタンスです。",
+            "throw": "関数が例外を投げます。クラス、エラー、メッセージを指定した場合は、それに一致します。",
+            "respondTo": "指定の名前のメソッドを持ちます。",
+            "satisfy": "その値に対して関数がtrueを返します。",
+            "above": "より大きい。",
+            "least": "以上。",
+            "below": "より小さい。",
+            "most": "以下。",
+            "within": "2つの値の間です。両端を含みます。",
+            "closeTo": "指定の数値との差がdelta以内です。",
+            "ok": "truthyです。",
+            "true": "trueです。",
+            "false": "falseです。",
+            "null": "nullです。",
+            "undefined": "undefinedです。",
+            "NaN": "NaNです。",
+            "empty": "空のテキスト、リスト、Map、Set、またはオブジェクトです。",
+            "finite": "有限の数値です。",
+            "exist": "nullでもundefinedでもありません。"
+        },
+        "assertionParam": {
+            "equal": {
+                "expected": "期待する値。",
+                "message": "エラーの前に付けるテキスト。"
+            },
+            "eql": {
+                "expected": "期待する値。",
+                "message": "エラーの前に付けるテキスト。"
+            },
+            "include": {
+                "item": "含まれるべきテキスト、要素、またはペア。",
+                "message": "エラーの前に付けるテキスト。"
+            },
+            "a": {
+                "type": "型の名前。",
+                "message": "エラーの前に付けるテキスト。"
+            },
+            "lengthOf": {
+                "length": "期待する長さ。",
+                "message": "エラーの前に付けるテキスト。"
+            },
+            "match": {
+                "pattern": "正規表現。",
+                "message": "エラーの前に付けるテキスト。"
+            },
+            "string": {
+                "text": "含まれるべきテキスト。",
+                "message": "エラーの前に付けるテキスト。"
+            },
+            "property": {
+                "name": "プロパティの名前。",
+                "value": "期待する値（省略可）。",
+                "message": "エラーの前に付けるテキスト。"
+            },
+            "ownProperty": {
+                "name": "プロパティの名前。",
+                "value": "期待する値（省略可）。",
+                "message": "エラーの前に付けるテキスト。"
+            },
+            "keys": {
+                "keys": "キーの名前。または、それらをまとめたリストかオブジェクト1つ。"
+            },
+            "members": {
+                "members": "リストの要素。",
+                "message": "エラーの前に付けるテキスト。"
+            },
+            "oneOf": {
+                "values": "許容する値のリスト。",
+                "message": "エラーの前に付けるテキスト。"
+            },
+            "instanceof": {
+                "type": "コンストラクター。",
+                "message": "エラーの前に付けるテキスト。"
+            },
+            "throw": {
+                "error": "投げるべきクラスまたはエラー（省略可）。",
+                "matcher": "メッセージが満たすべきテキストまたは正規表現（省略可）。",
+                "message": "エラーの前に付けるテキスト。"
+            },
+            "respondTo": {
+                "method": "メソッドの名前。",
+                "message": "エラーの前に付けるテキスト。"
+            },
+            "satisfy": {
+                "matcher": "値を受け取る関数。",
+                "message": "エラーの前に付けるテキスト。"
+            },
+            "above": {
+                "limit": "超えるべき数値または日付。",
+                "message": "エラーの前に付けるテキスト。"
+            },
+            "least": {
+                "limit": "下限の数値または日付。",
+                "message": "エラーの前に付けるテキスト。"
+            },
+            "below": {
+                "limit": "下回るべき数値または日付。",
+                "message": "エラーの前に付けるテキスト。"
+            },
+            "most": {
+                "limit": "上限の数値または日付。",
+                "message": "エラーの前に付けるテキスト。"
+            },
+            "within": {
+                "start": "下限。",
+                "finish": "上限。",
+                "message": "エラーの前に付けるテキスト。"
+            },
+            "closeTo": {
+                "expected": "期待する数値。",
+                "delta": "許容する差。",
+                "message": "エラーの前に付けるテキスト。"
+            }
+        },
+        "responseAssertion": {
+            "status": "指定のステータスコードです。テキストを指定した場合は理由フレーズを比較します。",
+            "statusCode": "指定のステータスコードです。",
+            "statusCodeClass": "ステータスコードがその数字で始まります。2は2XXです。",
+            "statusReason": "指定の理由フレーズ（ステータスの標準の文言）です。",
+            "header": "Headerがあります。値を指定した場合は完全に一致します。",
+            "body": "Bodyがあります。指定した場合は、正規表現への一致、テキストとの一致、またはそのJSONであることを検証します。",
+            "jsonBody": "BodyがJSONです。Pathを指定するとその存在を検証し、値を指定した場合は値も比較します。オブジェクトを指定するとBodyと比較します。",
+            "info": "ステータスが1XXです。",
+            "success": "ステータスが2XXです。",
+            "redirection": "ステータスが3XXです。",
+            "clientError": "ステータスが4XXです。",
+            "serverError": "ステータスが5XXです。",
+            "error": "ステータスが4XXか5XXです。",
+            "ok": "ステータスが200です。",
+            "accepted": "ステータスが202です。",
+            "withoutContent": "ステータスが204です。",
+            "badRequest": "ステータスが400です。",
+            "unauthorized": "ステータスが401です。",
+            "unauthorised": "ステータスが401です。",
+            "forbidden": "ステータスが403です。",
+            "notFound": "ステータスが404です。",
+            "notAcceptable": "ステータスが406です。",
+            "rateLimited": "ステータスが429です。",
+            "json": "Bodyが有効なJSONです。",
+            "withBody": "Bodyが空ではありません。",
+            "jsonSchema": "BodyのJSONがJSON Schemaを満たします。",
+            "responseTime": "指定のミリ秒かかっています。プロパティとして読むと時間を検証します: responseTime.below(500)。",
+            "responseSize": "HeaderとBodyを合わせて指定のバイト数です。プロパティとして読むとサイズを検証します: responseSize.below(1024)。"
+        },
+        "responseAssertionParam": {
+            "status": {
+                "expected": "ステータスコードまたは理由フレーズ。"
+            },
+            "statusCode": {
+                "code": "期待するステータスコード。"
+            },
+            "statusCodeClass": {
+                "digit": "ステータスの最初の数字（1〜5）。"
+            },
+            "statusReason": {
+                "reason": "期待する理由フレーズ。例: Not Found。"
+            },
+            "header": {
+                "name": "Headerの名前。",
+                "value": "期待する値（省略可）。"
+            },
+            "body": {
+                "expected": "テキスト、正規表現、またはJSON（省略可）。"
+            },
+            "jsonBody": {
+                "path": "JSON内のPath（例: items[0].id）、またはJSON全体（省略可）。",
+                "value": "そのPathの値（省略可）。"
+            },
+            "jsonSchema": {
+                "schema": "Bodyが満たすべきJSON Schema。"
+            },
+            "responseTime": {
+                "expected": "かかるはずの時間（ミリ秒、省略可）。"
+            },
+            "responseSize": {
+                "expected": "期待するバイト数（省略可）。"
+            }
+        },
+        "completion": {
+            "origin": {
+                "collection": "コレクション",
+                "environment": "環境",
+                "script": "スクリプトで宣言"
+            },
+            "secret": "シークレット"
+        },
+        "snippet": {
+            "fieldTest": "フィールドをテスト",
+            "headerFromVariable": "変数からHeaderを設定",
+            "sendRequest": "リクエストを送信",
+            "statusTest": "ステータスをテスト",
+            "variableFromMessage": "メッセージのフィールドを保存",
+            "variableFromResponse": "レスポンスのフィールドを保存"
+        },
+        "foreign": {
+            "translatable": "これは{{app}}の書き方です。mandor APIに変換してください。",
+            "untranslatable": "これは{{app}}の書き方で、mandor APIに対応する機能はありません。"
+        },
+        "convert": {
+            "line": "mandor APIに変換",
+            "script": "スクリプト全体をmandor APIに変換"
+        }
+    },
+    "scriptApprove": "承認",
+    "scriptHidden_other": "非表示の文字{{count, number}}個",
+    "scriptTooLarge": "上限を超えているため実行されません",
+    "scriptTrust": "このワークスペースを信頼",
+    "scriptTrustHelp": "このワークスペースを信頼すると、そのすべてのスクリプトが確認なしでこのマシン上で実行されます。後から追加されるスクリプトも同じです。取り消しは「設定 → スクリプト」で行えます。",
+    "scriptUnapproved": "承認するまで実行されません",
+    "searchEmpty": "一致するものはありません。",
+    "searchHeading": "検索",
+    "searchLabel": "ワークスペース内を検索",
+    "searchMatch": {
+        "content": "内容",
+        "name": "名前",
+        "tag": "タグ",
+        "trail": "場所"
+    },
+    "searchPlaceholder": "名前、場所、タグ、内容",
+    "searchResults": "検索結果",
+    "unknownItem": "このウィンドウでは種類「{{kind}}」の項目を開けません。",
+    "skippedTitle_other": "{{count, number}}件のスクリプトを除外しました",
+    "skippedList": "送信時に除外されたスクリプト",
+    "skippedClose": "閉じる",
+    "skippedPlace": "{{level}} · {{event}}",
+    "skippedApproved": "承認しました。次の送信から実行されます",
+    "skippedNotShown": "サイズが{{size}}あり、ここには表示できません。エディタで開いて確認してください。",
+    "scriptLevel-request": "リクエスト",
+    "scriptLevel-folder": "フォルダ",
+    "scriptLevel-collection": "コレクション",
+    "scriptLevel-connection": "接続",
+    "scriptEvent-onBeforeRequest": "リクエスト前",
+    "scriptEvent-onResponse": "レスポンス後",
+    "scriptEvent-onBeforeConnect": "接続前",
+    "scriptEvent-onConnect": "接続時",
+    "scriptEvent-onMessage": "メッセージ受信時",
+    "scriptEvents-send": "送信のタイミング",
+    "scriptEvents-connection": "接続のタイミング",
+    "scriptEnabled": "有効",
+    "reviewSkipped": "確認",
+    "searchSkipped_other": "{{count, number}}件のファイルは大きすぎるため検索できません",
+    "searchTruncated": "{{count, number}}件で検索を打ち切りました"
+}

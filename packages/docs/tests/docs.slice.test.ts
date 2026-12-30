@@ -11,7 +11,6 @@ describe('the state of the docs at birth', () => {
             folderDescriptions: {},
             listed: false,
             nodes: [],
-            folded: {},
             selected: [],
             onDisk: [],
             pending: [],

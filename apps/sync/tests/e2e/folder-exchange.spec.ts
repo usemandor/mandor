@@ -209,7 +209,7 @@ test('the export says what Postman does not keep of a folder, on the row of that
         .locator('[role^="menuitem"]')
         .filter({ hasText: /^Postman$/u })
         .click();
-    await expectNoteOn('Uno', 'Postman does not resolve the variables of a folder');
+    await expectNoteOn('Uno', 'Postman does not resolve folder variables');
 });
 
 test('two Postman collections send each its auth, and the environment rules their variable', async () => {

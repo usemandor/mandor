@@ -1,9 +1,12 @@
+import type { CollectionNode } from '@mandor/schema';
+import { readCollectionTree } from '@mandor/store-fs';
+
 import type { CliIo } from '../cli/cli-io.js';
 import { EXIT_CODE } from '../cli/exit-code.js';
 import { IMPORT_USAGE } from '../cli/usage.js';
 import { APP_LABELS, APP_OF_KIND } from '../repos/app-names.js';
 import { knownRepos } from '../repos/known-repos.js';
-import { repoWorkspaces } from '../repos/repo-workspaces.js';
+import { type FoundWorkspace, repoWorkspaces } from '../repos/repo-workspaces.js';
 import { APP_IMPORTS } from './app-imports.js';
 import { withConvertedScripts } from './converted-scripts.js';
 import { importDocument } from './import-document.js';
@@ -35,6 +38,23 @@ async function standingTarget(io: CliIo, options: ImportOptions) {
     return { found, keeps, format: format.label, read };
 }
 
+function marksIn(nodes: readonly CollectionNode[]): [string, string][] {
+    return nodes.flatMap((node) => {
+        if (node.kind !== 'item') {
+            return marksIn(node.children);
+        }
+
+        return node.mark === undefined ? [] : [[node.path, node.mark]];
+    });
+}
+
+/** The method of every request that stands, by its path: what names one the document drops. */
+async function standingMarks({ repo, workspace }: FoundWorkspace) {
+    const { nodes } = await readCollectionTree(repo.root, workspace.id);
+
+    return new Map(marksIn(nodes));
+}
+
 /**
  * Finds the workspace, or makes the one asked for, reads the document as its app would, writes the
  * plan and saves it: what `mandor import` prints and the tool of the MCP answers.
@@ -48,9 +68,10 @@ export async function importReportOf(io: CliIo, options: ImportOptions): Promise
         ? await withConvertedScripts(found, read.resources)
         : read.resources;
     const brought = { ...read, resources };
+    const marks = await standingMarks(found);
     const done = await writeImport({ io, found, read: brought, keeps, options, creates });
 
-    return importReport({ ...done, found, document: done.name, format, converted });
+    return importReport({ ...done, found, document: done.name, format, converted, marks });
 }
 
 /**

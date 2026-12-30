@@ -64,7 +64,7 @@ describe('the origins panel', () => {
         await panel();
 
         expect(entryNames()).toEqual(['Local', 'Team']);
-        expect(screen.getByText('2 origins')).toHaveAttribute('role', 'status');
+        expect(screen.getByText('Origins: 2')).toHaveAttribute('role', 'status');
     });
 
     it('narrows by name or address, says how many are left and offers the way back', async () => {

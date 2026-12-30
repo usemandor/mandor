@@ -37,6 +37,14 @@ const TreeLineContext = createContext<TreeLineScope | null>(null);
 
 export const TreeLineProvider = TreeLineContext.Provider;
 
+/**
+ * The tab order of a control written in a line: it joins the order only on the line the keyboard
+ * is on, so the tree stays one stop and Tab goes from that line to what can be done to it.
+ */
+export function useRowTabIndex(): 0 | -1 {
+    return useContext(TreeLineContext)?.tabStop === true ? 0 : -1;
+}
+
 /** The scope of the line being drawn. A row outside a tree has none, and that is a mistake. */
 export function useTreeLine(): TreeLineScope {
     const line = useContext(TreeLineContext);

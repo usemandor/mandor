@@ -1,0 +1,118 @@
+<!--
+title: वर्कस्पेस और स्थान · Mandor Docs
+description: आपका काम कहाँ रहता है, टीम उसे एक पते से कैसे साझा करती है, बदलाव कैसे देखें और अनडू करें, टकराव कैसे हल करें और फ़ाइलें कहाँ मिलती हैं।
+-->
+<h1>वर्कस्पेस और स्थान</h1>
+<p class="lead">
+    वर्कस्पेस एक प्रोजेक्ट है। स्थान वह जगह है जहाँ वर्कस्पेस रहते हैं: <strong>Local</strong> सिर्फ़ आपका कंप्यूटर है;
+    बाकी हर स्थान आपकी टीम के साझा पते के साथ अप टू डेट रखा जाता है।
+</p>
+
+<h2 id="workspaces">वर्कस्पेस</h2>
+<p>
+    विंडो के ऊपर वाले नाम से वर्कस्पेस बदलें; हर वर्कस्पेस के अपने टैब और लेआउट रहते हैं।
+    <strong>वर्कस्पेस मैनेज करें</strong> से उन्हें बनाएं, इंपोर्ट करें, उनका नाम बदलें और मिटाएं, और वह
+    <strong>Authentication</strong> सेट करें जो सबको ऊपर से मिलती है। Request और Realtime के वर्कस्पेस अलग
+    रहते हैं।
+</p>
+
+<h2 id="share">स्थान साझा करें</h2>
+<ol>
+    <li>स्थान के नाम से <strong>स्थान मैनेज करें</strong> खोलें, फिर <strong>स्थान जोड़ें</strong>।</li>
+    <li>
+        एक नाम और किसी निजी git repository का पता दें (HTTPS, SSH या कोई
+        <code>file:///</code> फ़ोल्डर), जो खाली हो या Mandor पहले से उसे इस्तेमाल करता हो।
+    </li>
+    <li>उसकी पंक्ति पर <strong>खोलें</strong> चुनें।</li>
+</ol>
+<p>
+    Mandor वही साइन-इन इस्तेमाल करता है जो आपके सिस्टम में पहले से है। इसके बाद वह अपने आप सिंक करता है: खोलने पर,
+    हर बदलाव के बाद, विंडो दिखते रहने पर हर मिनट और जब आप उस पर लौटते हैं। ऑफ़लाइन रहते हुए भी आप काम करते रहते
+    हैं और आपके बदलाव बाद में भेजे जाते हैं।
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-origins-hi-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-origins-hi-light.webp"
+            width="1104"
+            height="460"
+            loading="lazy"
+            alt="स्थान वाला पेज, जिसमें Local स्थान और और स्थान जोड़ने का बटन है।"
+        />
+    </picture>
+    <figcaption>Local भी बाकियों जैसा एक स्थान है।</figcaption>
+</figure>
+<p>
+    क्या साथ जाता है और क्या यहीं रहता है, यह
+    <a href="{{docs}}start/concepts.html#shared">Mandor कैसे काम करता है</a> में लिखा है: संक्षेप में, सीक्रेट
+    वैल्यू, इतिहास, cookie, टैब और चुनी हुई फ़ाइलें आपकी मशीन पर रहती हैं।
+</p>
+
+<h2 id="changes">बदलाव: किसने क्या किया, और उसे अनडू करें</h2>
+<p>
+    किसी स्थान के मेनू में <strong>बदलाव देखें</strong> दिन के हिसाब से इतिहास दिखाता है, और यह भी कि हर बदलाव
+    किसने किया। किसी एक को चुनकर देखें कि क्या अलग है, और एक चीज़ या सब कुछ <strong>रीस्टोर करें</strong> या
+    <strong>रिवर्ट करें</strong>। पीछे जाना हमेशा ऊपर एक नया बदलाव होता है, और सीक्रेट वैल्यू इतिहास से कभी बाहर
+    नहीं आतीं। कुछ मिटाने पर तुरंत <strong>अनडू करें</strong> का विकल्प भी मिलता है।
+</p>
+
+<h2 id="conflicts">टकराव</h2>
+<p>
+    अलग-अलग चीज़ों के बदलाव अपने आप मिल जाते हैं। जब दो लोगों ने एक ही वैल्यू बदली हो, तो
+    <strong>टकराव</strong> टैब में लंबित टकराव दिखते हैं: हर टकराव के लिए <strong>मेरा रखें</strong>, दूसरे व्यक्ति
+    वाला पक्ष या <strong>दोनों रखें</strong> चुनें, नतीजा जाँचें और <strong>हल करें</strong>। दूसरों के काम के ऊपर
+    कभी कुछ ज़बरदस्ती नहीं लिखा जाता।
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-conflict-hi-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-conflict-hi-light.webp"
+            width="1104"
+            height="300"
+            loading="lazy"
+            alt="टकराव टैब, जिसमें एक वैल्यू आपके वर्शन और आने वाले वर्शन में अलग है।"
+        />
+    </picture>
+    <figcaption>एक वैल्यू, जिसे दो लोगों ने बदला।</figcaption>
+</figure>
+
+<h2 id="files">फ़ाइलें</h2>
+<p>
+    आपका काम सादा YAML और Markdown है, हर आइटम की एक फ़ाइल, इसलिए वह आसानी से पढ़ा जाता है और उसका diff
+    भी साफ़ रहता है। आप उसे ऐप के बाहर भी एडिट कर सकते हैं: Mandor बिना रीलोड किए बदलाव पकड़ लेता है।
+</p>
+<pre class="output"><code>Documents/Mandor/request/local/     (realtime/local/ for Realtime)
+├─ mandor.yaml
+├─ globals.yaml
+├─ workspaces/&lt;id&gt;/
+│  ├─ workspace.yaml
+│  ├─ environments/
+│  ├─ collections/
+│  ├─ connections/     (Realtime)
+│  ├─ docs/
+│  ├─ models/          (models and shared responses)
+│  └─ graphql-schemas/
+└─ .mandor/           (never syncs)</code></pre>
+<p>
+    <code>.mandor/</code> में इतिहास, cookie, token, सेशन और चुनी हुई फ़ाइलें रहती हैं। सीक्रेट वैल्यू वहाँ भी नहीं
+    होतीं: सिस्टम कीचेन उन्हें एन्क्रिप्ट करता है। <code>Mandor</code> फ़ोल्डर को कहीं और रखने के लिए
+    <code>MANDOR_DEFAULT_REPO_ROOT</code> सेट करें।
+</p>
+<aside class="note">
+    <strong>चेतावनी</strong>
+    <p>
+        किसी साझा स्थान पर <strong>खाली करें</strong> सिंक होते ही उसके वर्कस्पेस और ग्लोबल सबके लिए हटा देता है।
+        आप उन्हें <strong>बदलाव देखें</strong> से वापस ला सकते हैं।
+    </p>
+</aside>
+
+<h2 id="next">अगला कदम</h2>
+<p><a href="{{docs}}apps/collections.html">requests को कलेक्शन में व्यवस्थित करें</a>।</p>

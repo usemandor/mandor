@@ -125,8 +125,8 @@ test('a variable one request sets reaches the next one', async () => {
 
     const folder = page.getByRole('treeitem', { name: 'pedidos' });
 
-    await folder.getByRole('button', { name: 'Row options' }).click();
-    await page.getByRole('menuitem', { name: 'New request' }).click();
+    await folder.getByRole('button', { name: 'Add' }).click();
+    await page.getByRole('menuitem', { name: 'HTTP request' }).click();
     await nameNewRequest(page, 'ver pedido');
     await aim(page, 'GET', '/echo/{{pedido}}');
     await send();
@@ -142,7 +142,7 @@ test('an expect that does not hold shows as failed among the tests', async () =>
     await send();
     await openSection(responseOf(page), /^Tests/u);
 
-    const tests = page.getByRole('list', { name: 'Tests of the scripts' });
+    const tests = page.getByRole('list', { name: 'Script tests' });
 
     await expect(tests.getByText('es 201')).toBeVisible();
     await expect(tests.getByText(/^Failed/u)).toBeVisible();
@@ -158,7 +158,7 @@ test('a script that never ends does not freeze the window, and the request goes 
         await expect(consolePanel()).toBeVisible();
     });
     await expect(page.locator('[data-part="send-status"]')).toContainText(
-        'A script failed, so nothing went out',
+        'A script failed, so nothing was sent',
         { timeout: 20_000 },
     );
 
@@ -170,7 +170,7 @@ test('a script that never ends does not freeze the window, and the request goes 
     await writeScript(BEFORE, '');
 });
 
-test('a script brought on disk waits for approval, goes out without it, and runs once approved', async () => {
+test('a script brought on disk waits for approval, goes out without it, and runs once approved @sistema', async () => {
     await page.getByRole('treeitem', { name: 'crear pedido' }).click();
     await writeScript(BEFORE, 'console.log("marca uno");');
     await saveRequest(page);
@@ -195,7 +195,7 @@ test('a script brought on disk waits for approval, goes out without it, and runs
     });
 });
 
-test('a text changed on disk again asks again, and the band approves it', async () => {
+test('a text changed on disk again asks again, and the band approves it @sistema', async () => {
     await rewriteOnDisk('marca dos', 'marca tres');
 
     await expect(page.getByText(BAND)).toBeVisible();
@@ -227,7 +227,7 @@ test('switched off, no script runs and the console counts them; on again, they r
     });
 });
 
-test('a trusted workspace runs what arrives on disk, until the settings take the trust back', async () => {
+test('a trusted workspace runs what arrives on disk, until the settings take the trust back @sistema', async () => {
     await rewriteOnDisk('marca tres', 'marca cuatro');
     await page.getByRole('button', { exact: true, name: 'Trust this workspace' }).click();
     await expect(page.getByText(BAND)).toHaveCount(0);

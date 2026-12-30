@@ -1,0 +1,136 @@
+<!--
+title: Realtimeを始める · Mandorドキュメント
+description: Mandor RealtimeでWebSocket接続を開き、メッセージを送信して保存し、環境を使うように変えて、ソケットを流れる内容を記録します。
+-->
+<h1>Realtimeを始める</h1>
+<p class="lead">
+    サーバーに接続してメッセージを送信し、コレクションに保存して、環境を使うように変えます。
+</p>
+
+<h2 id="before">始める前に</h2>
+
+<p>
+    <a href="{{site}}">usemandor.com</a>からMandor
+    Realtimeをインストールして開きます。通信相手のサーバーが必要です。このページの例では、手元のマシンで動く小さなチケット配信サーバーを使います。Node.jsをインストールした状態で、空のフォルダで<code
+        >npm install ws</code
+    >を実行し、次の内容をそのフォルダに<code>feed.mjs</code>として保存して、<code
+        >node feed.mjs</code
+    >を実行します。
+</p>
+
+<pre><code class="language-javascript">import { WebSocketServer } from 'ws';
+
+const server = new WebSocketServer({ host: '127.0.0.1', port: 4014, path: '/tickets' });
+
+server.on('connection', (socket) =&gt; {
+    socket.send(JSON.stringify({ type: 'welcome', server: 'tickets' }));
+    socket.on('message', (data) =&gt; {
+        let message;
+        try {
+            message = JSON.parse(data);
+        } catch {
+            return socket.send(JSON.stringify({ type: 'error', reason: 'not JSON' }));
+        }
+        socket.send(JSON.stringify({ type: 'ticket.changed', ticket: message.ticket, status: 'open' }));
+    });
+});
+
+console.log('ws://127.0.0.1:4014/tickets');</code></pre>
+
+<h2 id="connect">接続する</h2>
+
+<p>
+    Mandor
+    Realtimeを起動すると、保存場所<strong>Local</strong>のワークスペース<strong>個人用</strong>が開きます。このマシン上の作業内容です。
+</p>
+
+<ol class="steps">
+    <li>
+        サイドバーの<strong>接続</strong>の横で<strong>新しい接続</strong>を選び、続けて<strong>WebSocket</strong>を選びます。
+    </li>
+    <li>
+        新しい行の<strong>接続の操作</strong>を開き、<strong>名前を変更</strong>を選んで、<code
+            >Tickets feed</code
+        >という名前にします。
+    </li>
+    <li>
+        URLに<code>ws://127.0.0.1:4014/tickets</code>と入力し、<strong>接続</strong>を選びます。<strong>アクティビティ</strong>に、サーバーが送る歓迎メッセージが表示されます。
+    </li>
+</ol>
+
+<h2 id="send">メッセージを送信する</h2>
+
+<p>メッセージはコレクションに入ります。一度書けば、どの接続でも送信できます。</p>
+
+<ol class="steps">
+    <li>
+        サイドバーで<strong>新しいコレクション</strong>を選び、<code>Tickets</code>と入力してEnterを押します。
+    </li>
+    <li>
+        <code>Tickets</code
+        >にポインターを合わせ、<strong>追加</strong>（<strong>+</strong>）をクリックして<strong>WebSocketメッセージ</strong>を選びます。新しいメッセージの行のオプションを開き、<strong>名前を変更</strong>を選んで、<code
+            >Subscribe to a ticket</code
+        >という名前にします。
+    </li>
+    <li>
+        <code>{ "action": "subscribe", "ticket": "tk_1" }</code
+        >と書きます。エディタの横の<strong>整形</strong>で体裁が整います。
+    </li>
+    <li>
+        <strong>送信</strong
+        >を選ぶか、<kbd>Ctrl</kbd>+<kbd>Enter</kbd>（macOSでは<kbd>Cmd</kbd>+<kbd>Enter</kbd>）を押します。<strong>アクティビティ</strong>に、送った内容と応答の<code>ticket.changed</code>が表示されます。
+    </li>
+    <li><kbd>Ctrl</kbd>+<kbd>S</kbd>（<kbd>Cmd</kbd>+<kbd>S</kbd>）で保存します。</li>
+</ol>
+
+<h2 id="environment">アドレスを環境に移す</h2>
+
+<p>
+    環境には変数を入れます。同じメッセージと接続を、手元のマシン、ステージング、本番のそれぞれで使えます。
+</p>
+
+<ol class="steps">
+    <li>
+        ウィンドウ上部の環境ボタン（<strong>環境: なし</strong
+        >）を開き、<strong>環境を作成</strong>を選びます。
+    </li>
+    <li>
+        名前を<code>Local</code>にします。キー<code>feedUrl</code>を値<code>ws://127.0.0.1:4014</code>で、キー<code>ticket</code>を値<code>tk_1</code>で追加します。ダイアログを閉じます。
+    </li>
+    <li>
+        URLを<code>{{feedUrl}}/tickets</code>に、メッセージの<code>tk_1</code>を<code>{{ticket}}</code>に変えます。メッセージを保存します。
+    </li>
+    <li>
+        <strong>切断</strong
+        >を選んでから<strong>接続</strong>を選び、もう一度送信します。<strong>アクティビティ</strong>には、値が入ったメッセージが表示されます。
+    </li>
+</ol>
+
+<p>
+    上部で選んだ環境は、ウィンドウ全体に適用されます。接続には、URLの横で独自の環境を選ぶこともできます。接続に失敗する場合は、サーバーが動いていないか、環境が選ばれておらず<code>{{feedUrl}}</code>が書いたまま送られています。
+</p>
+
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/start-realtime-ja-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/start-realtime-ja-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="チケット配信に接続したMandor Realtime。左側に変数を含むメッセージ、右側にアクティビティが表示されています。"
+        />
+    </picture>
+    <figcaption>左がメッセージ、右がソケットを流れた内容です。</figcaption>
+</figure>
+
+<h2 id="next">次のステップ</h2>
+<p>
+    <a href="{{docs}}realtime/connections.html">接続</a>を調整し、<a
+        href="{{docs}}realtime/activity.html"
+        >アクティビティ</a
+    >でほかに何が分かるかを確認します。
+</p>

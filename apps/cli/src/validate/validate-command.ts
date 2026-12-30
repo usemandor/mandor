@@ -30,7 +30,7 @@ async function folderValidated(io: CliIo, { written, strict, json }: Given): Pro
     const folder = resolve(written);
     const report = await folderReport({ folder, written, strict, signal: io.signal });
 
-    io.out.write(json ? jsonText(report) : folderText(written, report, io.out));
+    io.out.write(json ? jsonText(report) : folderText(written, report, strict, io.out));
 
     return report.valid;
 }

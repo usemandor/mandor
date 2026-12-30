@@ -1,8 +1,10 @@
 import { envStore } from '@mandor/env';
-import { ROOT_GROUP_ID } from '@mandor/ipc';
+import { ROOT_GROUP_ID, success } from '@mandor/ipc';
+import { modelsStore } from '@mandor/models';
 import { shellStore } from '@mandor/shell';
 import { byPart } from '@mandor/ui/testing';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { editorAt } from '@mandor/ui/testing/editors-in';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { activityStore } from '../../../../src/renderer/activity/activity-store.js';
@@ -114,5 +116,56 @@ describe('the Schema tab of the event being composed', () => {
 
         expect(tab).toHaveAttribute('data-broken');
         expect(tab.querySelector('[data-part="tabs-broken"]')).not.toBeNull();
+    });
+
+    it('marks the tab while the payload breaks a model the schema calls', async () => {
+        vi.spyOn(window.mandor.model, 'schemas').mockResolvedValue(
+            success([{ name: 'Greeting', schema: '{"properties": {"id": {"type": "string"}}}' }]),
+        );
+        composerEventsStore.getState().select('alpha', {
+            ...EVENT,
+            payload: '{"id": 1}',
+            schema: '{"$ref": "Greeting"}',
+        });
+        show();
+
+        const tab = screen.getByRole('tab', { name: 'Schema' });
+
+        await waitFor(() => {
+            expect(tab).toHaveAttribute('data-broken');
+        });
+
+        act(() => {
+            composerEventsStore.getState().select('alpha', {
+                ...EVENT,
+                payload: '{"id": "uno"}',
+                schema: '{"$ref": "Greeting"}',
+            });
+        });
+
+        // A reference nothing resolves would break any payload: a met model breaks none.
+        await waitFor(() => {
+            expect(tab).not.toHaveAttribute('data-broken');
+        });
+    });
+});
+
+describe('the Schema tab of an event calling a model there is none of', () => {
+    it('marks the name in the schema, and never says that the payload meets it', async () => {
+        vi.spyOn(window.mandor.model, 'schemas').mockResolvedValue(success([]));
+        modelsStore.getState().setTree([]);
+        composerEventsStore.getState().select('alpha', { ...EVENT, schema: '{"$ref": "Pedido"}' });
+        show();
+
+        const tab = screen.getByRole('tab', { name: 'Schema' });
+
+        expect(tab.querySelector('[data-part="tabs-filled"]')).toBeNull();
+
+        fireEvent.mouseDown(tab);
+
+        const schema = await editorAt(0, byPart('connection-schema'));
+
+        expect(schema.marks()).toEqual(['No model is called “Pedido”']);
+        expect(tab.querySelector('[data-part="tabs-filled"]')).toBeNull();
     });
 });

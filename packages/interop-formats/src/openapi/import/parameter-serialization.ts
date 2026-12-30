@@ -4,8 +4,11 @@ import { COLLECTION_FORMAT } from '../document/collection-format.js';
 import { contentOf, declares, requiredChoice, textOf, valueOf } from './parameter-value.js';
 import { markedPathText } from './path-styles.js';
 
-/** One name and value as it goes out, with the schema that value answers to. */
-type SentValue = { name: string; text: string; schema: Record<string, unknown> };
+/**
+ * One name and value as it goes out, with the schema that value answers to and the properties that
+ * lead to it from the schema of its parameter.
+ */
+type SentValue = { name: string; text: string; schema: Record<string, unknown>; path: string[] };
 
 export type Sent = { values: SentValue[]; explode: boolean };
 
@@ -111,7 +114,7 @@ function listAs(value: unknown[], writing: Writing): Sent {
         return one(name, items.join(joinedBy), schema, repeats(writing));
     }
 
-    return { values: items.map((text) => ({ name, text, schema })), explode: true };
+    return { values: items.map((text) => ({ name, text, schema, path: [] })), explode: true };
 }
 
 /** The rows an object takes where its style writes one for each key; none when it is joined. */
@@ -147,7 +150,9 @@ function keyValues(value: Record<string, unknown>, schema: Record<string, unknow
     return Object.entries(value).flatMap(([key, item]) => {
         const property = recordAt(recordAt(schema, 'properties'), key);
 
-        return [item].flat().map((each) => ({ name: key, text: textOf(each), schema: property }));
+        return [item]
+            .flat()
+            .map((each) => ({ name: key, text: textOf(each), schema: property, path: [key] }));
     });
 }
 
@@ -155,19 +160,22 @@ function deepValues(
     prefix: string,
     value: Record<string, unknown>,
     schema: Record<string, unknown>,
+    path: string[] = [],
 ): SentValue[] {
     return Object.entries(value).flatMap(([key, item]) => {
         const name = `${prefix}[${key}]`;
         const property = recordAt(recordAt(schema, 'properties'), key);
 
         if (isRecord(item)) {
-            return deepValues(name, item, property);
+            return deepValues(name, item, property, [...path, key]);
         }
 
-        return [item].flat().map((each) => ({ name, text: textOf(each), schema: property }));
+        return [item]
+            .flat()
+            .map((each) => ({ name, text: textOf(each), schema: property, path: [...path, key] }));
     });
 }
 
 function one(name: string, text: string, schema: Record<string, unknown>, explode = false): Sent {
-    return { values: [{ name, text, schema }], explode };
+    return { values: [{ name, text, schema, path: [] }], explode };
 }

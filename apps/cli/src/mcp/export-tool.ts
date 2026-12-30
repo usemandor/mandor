@@ -173,7 +173,7 @@ export function registerExportTool(server: McpServer, context: McpContext): void
         {
             title: 'Export a document',
             description:
-                'Writes what a workspace, or one collection, folder or request of it, holds as an API document into a file of this machine: OpenAPI, AsyncAPI and the other formats of its app. Answers where it went, its size, how many operations it carries, and by name what did not fit in the format and why.',
+                'Writes what a workspace, or one collection, folder or request of it, holds as an API document into a file of this machine: OpenAPI, AsyncAPI and the other formats of its app. Answers where it went, its size, how many operations it carries, and by name what did not fit in the format and why. An openapi or an asyncapi that calls a model the workspace does not have is written all the same, and `missingModels` names each one and what calls it: fix them before handing it over. `missingResponses` names the shared responses the requests call and the workspace does not have: no example of them was written.',
             inputSchema: INPUT,
             annotations: TOOL_HINTS.export,
         },

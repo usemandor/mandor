@@ -8,10 +8,12 @@ import {
     type SendableKind,
     type SendableOf,
 } from '@mandor/schema';
+import { selectSection, shellStore } from '@mandor/shell';
 
 import { requestsStore } from '../requests-store.js';
 import { looseNames } from './open-loose-request.js';
 import { editRequest } from './pending-request-write.js';
+import { defaultSectionOf } from './request-section.js';
 
 /** The word each kind names a request saved nowhere after, in the language on screen. */
 type KindWords = Readonly<Record<SendableKind, string>>;
@@ -77,6 +79,18 @@ function nameIn(current: SendableItem, to: SendableKind, words: KindWords): stri
 }
 
 /**
+ * A request still on the section its kind opens on goes to the one the new kind opens on: GraphQL
+ * is turned into to write its query. A section the person went to stays open if both kinds have it.
+ */
+function followFirstSection(resource: string, from: SendableItem, to: SendableItem): void {
+    const shell = shellStore.getState();
+
+    if (selectSection(shell, resource) === defaultSectionOf(from)) {
+        shell.setSection(resource, defaultSectionOf(to));
+    }
+}
+
+/**
  * Turns a request saved nowhere into the other kind. Name, url, parameters, headers, auth,
  * settings, scripts and description stay, and so does a name the person gave it; how it sent is set aside in the window and comes back
  * if the kind does, and a kind never written starts blank. What was set aside never reaches the
@@ -95,5 +109,6 @@ export function changeRequestKind(resource: string, to: SendableKind, words: Kin
         state.asides[resource]?.[to] ?? createSendableItem({ kind: to, name: current.name });
 
     state.setAside(resource, current);
+    followFirstSection(resource, current, target);
     editRequest(resource, { ...withShared(target, current), name: nameIn(current, to, words) });
 }

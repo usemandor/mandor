@@ -1,9 +1,15 @@
 import { type RequestSendRequest, type Result, type SendResult, success } from '@mandor/ipc';
-import { declaredTypeOf, httpSendOf, type HttpResponse } from '@mandor/schema';
+import {
+    declaredTypeOf,
+    type FolderChainLevel,
+    httpSendOf,
+    type HttpResponse,
+} from '@mandor/schema';
 
 import type { OAuthAccess } from '../auth/oauth/token-for.js';
 import type { CookieJars } from '../cookies/cookie-jars.js';
 import type { EnvironmentPlace } from '../environment/environment-scope.js';
+import { modelsReadOnce } from '../named-model/run-models.js';
 import { bodyHold, type BodyHold } from './body-holds.js';
 import { dispatchItem } from './dispatch-item.js';
 import { failureOfSend, withCutResponse } from './failure-of-send.js';
@@ -11,10 +17,11 @@ import { graphqlVerdictOf } from './graphql-verdict.js';
 import type { HttpSendRequest } from './http-send.js';
 import type { SendGuard } from './guarded-resolution.js';
 import { scriptsBeforeSend, type SendScripts } from './request-scripts.js';
+import { namedSecretsOf, type NamedSecret } from './named-secrets.js';
 import { httpResponseOf } from './response-of.js';
 import { responseBody, scriptsOnResponse } from './response-scripts.js';
-import { scriptOutputPush, type SendMarks } from './script-output-push.js';
-import type { ScriptsOutput, SendRun } from './send-chain.js';
+import { tellScriptOutput, type SendMarks } from './script-output-push.js';
+import type { SendRun } from './send-chain.js';
 import { limitsOf } from '../script/run-chain.js';
 import { scriptPlaceOf } from '../script/script-place.js';
 import type { SendObserver, SentRequest } from './send-event.js';
@@ -40,6 +47,8 @@ export type SendItemDeps = SendScripts & {
      * its history names them. A run that keeps no history hands its own, and drops it at the end.
      */
     bodiesRoot?: string | undefined;
+    /** What the models its scripts call are read once for: a run; absent, this one send. */
+    modelsOwner?: object | undefined;
 };
 
 /**
@@ -50,6 +59,8 @@ type Trace = {
     signal: AbortSignal;
     sent: SentRequest | undefined;
     unfilled?: Unfilled;
+    chain?: FolderChainLevel[];
+    secrets?: NamedSecret[];
     /** The root whose store the bodies of the send go to, and are read from. */
     bodies: string;
     hold: BodyHold;
@@ -126,15 +137,6 @@ async function dispatch(
     }
 }
 
-function tell(
-    deps: SendScripts,
-    at: { sendId: string; phase: 'before' | 'response' },
-    output: ScriptsOutput | undefined,
-    trace: Trace,
-): void {
-    deps.tell?.(scriptOutputPush(at, output, trace));
-}
-
 /**
  * Launches the scripts of `onResponse` and lets the answer go without them. The body they read
  * is taken now, while the send holds it. The chain is counted in flight until it ends, so the next
@@ -160,7 +162,7 @@ async function launchOnResponse(
     };
     const running = scriptsOnResponse(deps, run, answered).then(
         (output) => {
-            tell(deps, { sendId: input.sendId, phase: 'response' }, output, trace);
+            tellScriptOutput(deps, { sendId: input.sendId, phase: 'response' }, output, trace);
         },
         (error: unknown) => {
             deps.logger.log('error', `the scripts of an answer ended: ${String(error)}`);
@@ -185,23 +187,28 @@ async function sendWithScripts(
         place: at,
         generation: deps.scriptVariables.generation(at),
         signal: trace.signal,
+        models: () => modelsReadOnce(deps.modelsOwner ?? trace, place.root, input.workspaceId),
     };
     const before = await scriptsBeforeSend(deps, place, input, run);
     const phase = { sendId: input.sendId, phase: 'before' } as const;
 
     if (!before.result.ok) {
-        tell(deps, phase, before.output, trace);
+        tellScriptOutput(deps, phase, before.output, trace);
 
         return before.result;
     }
 
     const guarded = { input, guard: before.result.value };
+
+    trace.chain = guarded.guard.scope.chain;
+    trace.secrets = namedSecretsOf(guarded.guard);
+
     let answer: Result<HttpResponse>;
 
     try {
         answer = await dispatch(deps, place, guarded, trace);
     } finally {
-        tell(deps, phase, before.output, trace);
+        tellScriptOutput(deps, phase, before.output, trace);
     }
 
     if (answer.ok && input.skipScripts !== true) {
@@ -246,6 +253,8 @@ export async function sendItem(
             startedAt,
             sent: trace.sent,
             unfilled: trace.unfilled,
+            chain: trace.chain,
+            secrets: trace.secrets,
             outcome,
             hold: trace.hold,
         });

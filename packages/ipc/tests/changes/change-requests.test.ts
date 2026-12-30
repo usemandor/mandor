@@ -55,6 +55,16 @@ describe('what a window may ask of the history', () => {
         expect(restoring({ area: 'globals' })).toBe(false);
     });
 
+    it('names a deleted model or response as the window does, by its name or its folder', () => {
+        const here = { workspaceId: 'shop' };
+
+        expect(restoring({ area: 'model', ...here, name: 'Order' })).toBe(true);
+        expect(restoring({ area: 'model', ...here, name: 'sales' })).toBe(true);
+        expect(restoring({ area: 'model', ...here, name: '../Order' })).toBe(false);
+        expect(restoring({ area: 'response', ...here, name: 'NotFound' })).toBe(true);
+        expect(restoring({ area: 'response', ...here, name: '../NotFound' })).toBe(false);
+    });
+
     it('puts a title in parts, so the window can say it in its language', () => {
         const title = {
             undoes: null,
@@ -63,6 +73,8 @@ describe('what a window may ask of the history', () => {
             name: '',
             from: '',
             count: 4,
+            also: { what: 'folder', count: 2 },
+            more: 1,
         };
 
         expect(changeTitleSchema.safeParse(title).success).toBe(true);

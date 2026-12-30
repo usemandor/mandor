@@ -11,13 +11,13 @@ import { requestsStore } from '../../../../src/renderer/features/requests/reques
 
 /** The words a request saved nowhere is first named after, by kind. */
 const WORDS = {
-    [GRAPHQL_REQUEST_ITEM_KIND]: 'New GraphQL request',
-    [REQUEST_ITEM_KIND]: 'New request',
+    [GRAPHQL_REQUEST_ITEM_KIND]: 'GraphQL request',
+    [REQUEST_ITEM_KIND]: 'HTTP request',
 };
 
 /** A request saved nowhere, of HTTP, with every part a person writes filled in. */
 function looseWritten(): string {
-    openLooseRequest(ROOT_GROUP_ID, REQUEST_ITEM_KIND, 'New request', (blank) => ({
+    openLooseRequest(ROOT_GROUP_ID, REQUEST_ITEM_KIND, 'HTTP request', (blank) => ({
         ...blank,
         auth: { token: 'abc', type: 'bearer' },
         body: { content: '{"total":3}', type: 'json' },
@@ -59,6 +59,29 @@ afterEach(() => {
 });
 
 describe('changing the kind of a request saved nowhere (change-request-kind)', () => {
+    /** Opening files the section drawn, so without this GraphQL would come up on Params. */
+    it('goes from the first section of a kind to the first of the other, and back', () => {
+        const resource = looseWritten();
+
+        shellStore.getState().setSection(resource, 'params');
+        changeRequestKind(resource, GRAPHQL_REQUEST_ITEM_KIND, WORDS);
+
+        expect(shellStore.getState().sections[resource]).toBe('query');
+
+        changeRequestKind(resource, REQUEST_ITEM_KIND, WORDS);
+
+        expect(shellStore.getState().sections[resource]).toBe('params');
+    });
+
+    it('stays on the section the person went to', () => {
+        const resource = looseWritten();
+
+        shellStore.getState().setSection(resource, 'auth');
+        changeRequestKind(resource, GRAPHQL_REQUEST_ITEM_KIND, WORDS);
+
+        expect(shellStore.getState().sections[resource]).toBe('auth');
+    });
+
     it('keeps all the person wrote but how it sends, which starts blank in the new kind', () => {
         const resource = looseWritten();
         const before = requestAt(resource);
@@ -124,7 +147,7 @@ describe('changing the kind of a request saved nowhere (change-request-kind)', (
 
     /** Volver no es cambiar: a blank one taken to GraphQL and back has nothing to save. */
     it('lets go of the draft when the change lands back on what the request started as', () => {
-        openLooseRequest(ROOT_GROUP_ID, REQUEST_ITEM_KIND, 'New request');
+        openLooseRequest(ROOT_GROUP_ID, REQUEST_ITEM_KIND, 'HTTP request');
 
         const resource = leavesOf(shellStore.getState().grid)[0]?.tabs[0]?.resource ?? '';
 
@@ -156,8 +179,8 @@ describe('changing the kind of a request saved nowhere (change-request-kind)', (
         changeRequestKind(first, REQUEST_ITEM_KIND, WORDS);
         changeRequestKind(second, REQUEST_ITEM_KIND, WORDS);
 
-        expect(requestAt(first)?.name).toBe('New request');
-        expect(requestAt(second)?.name).toBe('New request 2');
+        expect(requestAt(first)?.name).toBe('HTTP request');
+        expect(requestAt(second)?.name).toBe('HTTP request 2');
     });
 
     it('keeps the name the person gave it, whatever the kind', () => {

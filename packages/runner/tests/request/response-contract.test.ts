@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { responseContract, textContract } from '../../src/request/response-contract.js';
+import { responseContract } from '../../src/request/response-contract.js';
+import { textContract } from '../../src/request/schema-verdict.js';
 import { answered, example, item } from './support/contract-fixture.js';
 
 describe('an answer against what its request documents', () => {
@@ -63,6 +64,15 @@ describe('an answer against what its request documents', () => {
         expect(contract.differences).toEqual([
             { field: '(the whole body)', expected: 'must be object', got: '[1]' },
         ]);
+    });
+
+    it('says that the example that judged is a shared response', async () => {
+        const shared = item([example({ name: 'NotFound', $ref: 'NotFound' })]);
+        const contract = await responseContract(shared, answered('{"id":1,"name":"Ada"}'));
+        const own = await responseContract(item([example()]), answered('{"id":1,"name":"Ada"}'));
+
+        expect(contract).toMatchObject({ example: 'NotFound', shared: true });
+        expect(own.shared).toBeUndefined();
     });
 
     it('says beside the verdict how the body that left breaks its own shape', async () => {
@@ -199,15 +209,12 @@ describe('an answer that cannot be checked', () => {
         },
     );
 
-    /** A loop through a `$id` read against another is not seen before the checker runs into it. */
+    /**
+     * A recursive reference to itself is not seen before the checker runs into it, and each level
+     * under it is stack the checker spends without a slow turn of the loop.
+     */
     it('says so for a schema the checker runs out of stack on', async () => {
-        const schema = JSON.stringify({
-            $ref: 'https://example.com/dir/a',
-            $defs: {
-                a: { $id: 'https://example.com/dir/a', $ref: 'b' },
-                b: { $id: 'https://example.com/dir/b', $ref: 'a' },
-            },
-        });
+        const schema = `{"$schema":"https://json-schema.org/draft/2019-09/schema","allOf":[${'{"allOf":['.repeat(20)}{"$recursiveRef":"#"}${']}'.repeat(20)}]}`;
         const contract = await responseContract(item([example({ schema })]), answered('{}'));
 
         expect(contract).toMatchObject({

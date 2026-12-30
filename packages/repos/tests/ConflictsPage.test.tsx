@@ -102,7 +102,7 @@ describe('one file (ConflictFile, ConflictHeader, ConflictAuthorFact, ConflictTo
     it('calls a side nobody is known for the incoming one', async () => {
         await open([detailOf({ theirs: undefined })]);
 
-        expect(screen.getByRole('button', { name: 'All of the incoming' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'All incoming' })).toBeVisible();
         expect(screen.getByRole('button', { name: 'Use incoming in URL' })).toBeVisible();
     });
 
@@ -136,11 +136,11 @@ describe('one file (ConflictFile, ConflictHeader, ConflictAuthorFact, ConflictTo
     it('shows the file as it will be written, without the marks of the merge', async () => {
         await open();
 
-        expect(screen.getByText('Came together on its own')).toBeInTheDocument();
+        expect(screen.getByText('Combined automatically')).toBeInTheDocument();
 
         await press('Result');
 
-        expect(screen.queryByText('Came together on its own')).toBeNull();
+        expect(screen.queryByText('Combined automatically')).toBeNull();
         expect(screen.queryByRole('button', { name: 'Use mine in URL' })).toBeNull();
 
         await press('Conflicts');
@@ -196,7 +196,7 @@ describe('one file (ConflictFile, ConflictHeader, ConflictAuthorFact, ConflictTo
 
         expect(screen.getByText('The conflict could not be read')).toBeVisible();
 
-        await press('Try again');
+        await press('Retry');
 
         expect(read).toHaveBeenCalledTimes(2);
         expect(screen.getByRole('button', { name: 'Use mine in URL' })).toBeVisible();

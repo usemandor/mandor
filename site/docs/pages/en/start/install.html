@@ -1,155 +1,110 @@
 <!--
-title: Install and verify · Mandor Docs
-description: Download Mandor for Windows, macOS or Linux, check that the file came out of its repository and open it the first time.
+title: Install, verify and update · Mandor Docs
+description: Download Mandor for Windows, macOS or Linux, check that the file came from its repository, open it and choose how updates arrive.
 -->
-<h1>Install and verify</h1>
+<h1>Install, verify and update</h1>
 <p class="lead">Pick the file for your system, check it, and open it.</p>
 
 <h2 id="file">Pick the file</h2>
-
 <p>
-    Mandor is two apps, each with its own releases: <strong>Request</strong> and
-    <strong>Realtime</strong>. Install one or both. A release holds one installer per system and
-    processor, named <code>Mandor-&lt;App&gt;-&lt;version&gt;-&lt;system&gt;</code>. The
-    <a href="{{site}}#download">downloads</a> list the latest ones; every release is on
+    Mandor is two apps with their own releases: <strong>Request</strong> and
+    <strong>Realtime</strong>. Install one or both. Each release holds one installer per system and
+    processor, named <code>Mandor-&lt;App&gt;-&lt;version&gt;-&lt;system&gt;</code>. Get the latest
+    from the <a href="{{site}}#download">downloads</a>; every release is on
     <a href="https://github.com/usemandor/mandor/releases">GitHub</a>.
 </p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>System</th>
+                <th>The name ends in</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Windows (x64, Arm64)</td>
+                <td><code>-win-x64.exe</code>, <code>-win-arm64.exe</code></td>
+            </tr>
+            <tr>
+                <td>macOS (Apple silicon, Intel)</td>
+                <td><code>-mac-arm64.dmg</code>, <code>-mac-x64.dmg</code></td>
+            </tr>
+            <tr>
+                <td>Linux x64</td>
+                <td><code>-linux-x86_64.AppImage</code>, <code>-linux-amd64.deb</code></td>
+            </tr>
+            <tr>
+                <td>Linux Arm64</td>
+                <td><code>-linux-arm64.AppImage</code>, <code>-linux-arm64.deb</code></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
 
-<table class="options">
-    <thead>
-        <tr>
-            <th>System</th>
-            <th>Processor</th>
-            <th>The name ends in</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>Windows</td>
-            <td>x64</td>
-            <td><code>-win-x64.exe</code></td>
-        </tr>
-        <tr>
-            <td>Windows</td>
-            <td>Arm64</td>
-            <td><code>-win-arm64.exe</code></td>
-        </tr>
-        <tr>
-            <td>macOS</td>
-            <td>Apple silicon</td>
-            <td><code>-mac-arm64.dmg</code></td>
-        </tr>
-        <tr>
-            <td>macOS</td>
-            <td>Intel</td>
-            <td><code>-mac-x64.dmg</code></td>
-        </tr>
-        <tr>
-            <td>Linux</td>
-            <td>x64</td>
-            <td><code>-linux-x86_64.AppImage</code> / <code>-linux-amd64.deb</code></td>
-        </tr>
-        <tr>
-            <td>Linux</td>
-            <td>Arm64</td>
-            <td><code>-linux-arm64.AppImage</code> / <code>-linux-arm64.deb</code></td>
-        </tr>
-    </tbody>
-</table>
-
-<p>Download <code>SHA256SUMS</code> from the same release, into the same folder.</p>
-
-<h2 id="checksum">Check the checksum</h2>
-
+<h2 id="verify">Check the download</h2>
 <p>
-    <code>SHA256SUMS</code> lists the SHA-256 of every file in its release. In PowerShell on
-    Windows, compare what this prints with the line of your file; capitals do not matter:
+    Download <code>SHA256SUMS</code> from the same release, into the same folder. On macOS and
+    Linux, this prints <code>OK</code> next to the file you have:
 </p>
-
+<pre><code class="language-bash">shasum -a 256 -c SHA256SUMS --ignore-missing    # macOS
+sha256sum -c SHA256SUMS --ignore-missing        # Linux</code></pre>
+<p>On Windows, compare this with the line of your file (capitals do not matter):</p>
 <pre><code class="language-bash">(Get-FileHash .\Mandor-Request-&lt;version&gt;-win-x64.exe -Algorithm SHA256).Hash</code></pre>
-
-<p>On macOS:</p>
-
-<pre><code class="language-bash">shasum -a 256 -c SHA256SUMS --ignore-missing</code></pre>
-
-<p>On Linux:</p>
-
-<pre><code class="language-bash">sha256sum -c SHA256SUMS --ignore-missing</code></pre>
-
 <p>
-    Run it in the folder that holds both files. It prints <code>OK</code> next to each file it found
-    and checked.
+    Every file also carries a provenance attestation signed by GitHub. With the
+    <a href="https://cli.github.com">GitHub CLI</a>, this succeeds only for a file built by the
+    release workflow of Mandor:
 </p>
-
-<h2 id="attestation">Check where it was built</h2>
-
-<p>
-    Every file of a release carries a provenance attestation, signed by GitHub for the release
-    workflow of <code>usemandor/mandor</code>. With the
-    <a href="https://cli.github.com">GitHub CLI</a> installed:
-</p>
-
 <pre><code class="language-bash">gh attestation verify Mandor-Request-&lt;version&gt;-win-x64.exe --repo usemandor/mandor</code></pre>
 
+<h2 id="open">Open it the first time</h2>
+<ul>
+    <li>
+        <strong>Windows</strong>: SmartScreen says <q>Windows protected your PC</q>. Choose
+        <strong>More info</strong>, then <strong>Run anyway</strong>. With Smart App Control on,
+        Windows does not run the app at all.
+    </li>
+    <li>
+        <strong>macOS</strong>: drag the app to Applications and open it. macOS refuses once; choose
+        <q>Open Anyway</q> in System Settings → Privacy &amp; Security.
+    </li>
+    <li>
+        <strong>Linux</strong>: <code>chmod +x</code> the AppImage and run it (it needs FUSE 2:
+        <code>libfuse2</code> or <code>libfuse2t64</code>), or
+        <code>sudo apt install ./Mandor-Request-&lt;version&gt;-linux-amd64.deb</code>.
+    </li>
+</ul>
 <p>
-    It succeeds only for a file built by that workflow. A file changed afterwards, or built
-    elsewhere, fails.
+    The apps carry no paid code-signing certificate yet. The checksum and the attestation are how
+    you know where they come from.
 </p>
 
-<h2 id="windows">Windows</h2>
-
-<ol class="steps">
-    <li>Run the installer.</li>
-    <li>SmartScreen says <q>Windows protected your PC</q>. Choose <strong>More info</strong>.</li>
-    <li>Choose <strong>Run anyway</strong>. Windows asks once per file.</li>
-</ol>
-
-<aside class="warning">
-    <strong>Warning</strong>
+<h2 id="updates">Updates</h2>
+<p>
+    In the settings of each app, <strong>Updates</strong> has three modes:
+    <strong>Automatic</strong> (the default) looks when the app opens and every six hours and
+    downloads what it finds; <strong>Notify</strong> waits for you to download;
+    <strong>Manual</strong> looks only when you ask. Mandor never restarts by itself.
+</p>
+<p>
+    Windows and AppImage update themselves. On macOS and the Debian package, the app tells you of a
+    new version and opens the page to download it.
+</p>
+<aside class="note">
+    <strong>Note</strong>
     <p>
-        The apps carry no code-signing certificate yet. With Smart App Control on, Windows does not
-        run them at all.
+        Mandor is in beta and has no stable version yet. If an install finds nothing new, set
+        <strong>Channel</strong> to <strong>Beta</strong>.
     </p>
 </aside>
-
-<h2 id="macos">macOS</h2>
-
-<ol class="steps">
-    <li>Open the disk image and drag the app to Applications.</li>
-    <li>Open the app. macOS refuses the first launch.</li>
-    <li>
-        Open <strong>System Settings → Privacy &amp; Security</strong>, find the message about the
-        app under Security and choose <strong>Open Anyway</strong>.
-    </li>
-    <li>Confirm. macOS asks once.</li>
-</ol>
-
 <p>
-    The apps are signed ad hoc, without an Apple developer certificate: the checksum and the
-    attestation are how you know where they come from.
+    Looking for updates is one request to GitHub. It carries your IP address and the version of the
+    app, and nothing of your work.
 </p>
-
-<h2 id="linux">Linux</h2>
-
-<p>As an AppImage:</p>
-
-<pre><code class="language-bash">chmod +x Mandor-Request-&lt;version&gt;-linux-x86_64.AppImage
-./Mandor-Request-&lt;version&gt;-linux-x86_64.AppImage</code></pre>
-
-<p>
-    An AppImage needs FUSE 2: <code>libfuse2</code> on Ubuntu 22.04, <code>libfuse2t64</code> on
-    24.04.
-</p>
-
-<p>As a Debian package:</p>
-
-<pre><code class="language-bash">sudo apt install ./Mandor-Request-&lt;version&gt;-linux-amd64.deb</code></pre>
 
 <h2 id="next">Next step</h2>
-
 <p>
-    Send your first request in
-    <a href="{{docs}}start/request.html">Getting started with Request</a>, or open a connection in
-    <a href="{{docs}}start/realtime.html">Getting started with Realtime</a>. The command line
-    installs apart: see <a href="{{docs}}cli/introduction.html">the CLI</a>.
+    <a href="{{docs}}start/request.html">Send your first request</a>, or
+    <a href="{{docs}}start/realtime.html">open your first connection</a>.
 </p>

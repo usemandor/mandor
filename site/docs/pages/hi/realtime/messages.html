@@ -1,0 +1,92 @@
+<!--
+title: संदेश, ack और schema · Mandor Docs
+description: अपने भेजे संदेश सेव करें, Socket.IO acknowledgement का इंतज़ार करें और भेजे और मिले payload को JSON Schema से जाँचें।
+-->
+<h1>संदेश और ack</h1>
+<p class="lead">
+    संदेश कलेक्शन का एक सेव किया आइटम है जिसकी कोई मंज़िल तय नहीं होती: वह कहाँ जाएगा, यह आपका खुला कनेक्शन तय
+    करता है। उसे एक बार लिखें और किसी भी कनेक्शन पर भेजें।
+</p>
+
+<h2 id="create">बनाएं और भेजें</h2>
+<ol>
+    <li>
+        कलेक्शन या फ़ोल्डर पर <strong>जोड़ें</strong> (<strong>+</strong>), फिर
+        <strong>WebSocket संदेश</strong>, <strong>Socket.IO संदेश</strong> या
+        <strong>GraphQL ऑपरेशन</strong>।
+    </li>
+    <li>Socket.IO के लिए <strong>इवेंट</strong> लिखें; खाली छोड़ने पर संदेश का नाम ही इवेंट होता है।</li>
+    <li>
+        उसे किसी जुड़े हुए टैब से खोलें और <kbd>Ctrl</kbd>+<kbd>Enter</kbd> दबाएं (macOS पर
+        <kbd>Cmd</kbd>+<kbd>Enter</kbd>)।
+    </li>
+</ol>
+<p>
+    उसे भेज सकने वाला कोई कनेक्शन न हो, तो संदेश एक शीट के रूप में खुलता है जहाँ आप उसे एडिट कर सकते हैं, और
+    <strong>यहाँ खोलें</strong> या <strong>नया WebSocket कनेक्शन</strong> से उसे भेज सकते हैं। वेरिएबल की वैल्यू
+    कनेक्शन के एनवायरनमेंट से भरी जाती हैं। JSON payload Socket.IO से उसी वैल्यू के रूप में जाता है जो उसमें लिखी है
+    (ऑब्जेक्ट, सूची, संख्या या <code>null</code>)।
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-message-hi-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-message-hi-light.webp"
+            width="836"
+            height="590"
+            loading="lazy"
+            alt="एक Socket.IO संदेश: उसका इवेंट, भेजने वाला JSON और उसे मिला जवाब।"
+        />
+    </picture>
+    <figcaption>एक संदेश और उसे मिला जवाब।</figcaption>
+</figure>
+
+<h2 id="acks">Acknowledgement</h2>
+<p>
+    <strong>ack का इंतज़ार करें</strong> चालू करें और Socket.IO सर्वर के जवाब का इंतज़ार करता है: वह आपके इवेंट से
+    जुड़ा दिखता है, लगे समय के साथ। ack टाइमआउट (डिफ़ॉल्ट 10 s) के बाद वह <strong>कोई जवाब नहीं</strong>
+    बताता है; देर से आया जवाब दिखाया जाता है और उस पर निशान लगता है।
+</p>
+
+<h2 id="schema">संदेशों को schema से जाँचें</h2>
+<p>
+    संदेश के <strong>Schema</strong> टैब में JSON Schema रहता है। <strong>body से बनाएं</strong> आपके पास मौजूद
+    चीज़ से उसे शुरू करता है, और <strong>schema से बनाएं</strong> उस पर खरा उतरने वाला payload लिखता है। वह
+    <code>$ref</code> से <a href="{{docs}}apps/components.html">मॉडल</a> बुला सकता है।
+</p>
+<pre><code class="language-json">{
+    "type": "object",
+    "required": ["event", "ticket"],
+    "properties": {
+        "event": { "const": "ticket.changed" },
+        "ticket": { "$ref": "Ticket" }
+    }
+}</code></pre>
+<p>
+    आपका भेजा संदेश जाँचा जाता है और चेतावनी मिलती है, पर उसे कभी रोका नहीं जाता। आने वाले संदेश Socket.IO में
+    <strong>इवेंट के नाम</strong> से मिलाए जाते हैं, और WebSocket में payload के <code>event</code> फ़ील्ड को
+    आपके संदेशों के <strong>channel</strong> से मिलाकर। सिर्फ़ JSON जाँचा जाता है। गतिविधि को
+    <strong>सिर्फ़ वे जो अपने schema पर खरे नहीं</strong> से फ़िल्टर करें, तो सिर्फ़ गड़बड़ियाँ दिखेंगी।
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-schema-hi-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-schema-hi-light.webp"
+            width="418"
+            height="296"
+            loading="lazy"
+            alt="एक संदेश का Schema टैब, ज़रूरी फ़ील्ड के साथ।"
+        />
+    </picture>
+    <figcaption>आने वाले संदेश का schema।</figcaption>
+</figure>
+
+<h2 id="next">अगला कदम</h2>
+<p><a href="{{docs}}realtime/activity.html">गतिविधि खोजें, फ़िल्टर करें और रिकॉर्ड करें</a>।</p>

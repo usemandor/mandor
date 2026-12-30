@@ -8,6 +8,7 @@
         "tools/vitest/stores.ts",
         "tools/vitest/electron.ts",
         "tools/vitest/main.ts",
+        "tools/vitest/messages.ts",
         "tools/vitest/timers.ts",
         "tools/vitest/regexp.ts",
         "tools/vitest/frames.ts",

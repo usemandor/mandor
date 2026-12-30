@@ -49,3 +49,55 @@ describe('an example the document cannot write with a variable left in it', () =
         expect(noteOf(request)).toEqual([]);
     });
 });
+
+describe('a variable where the document already shows an example of the schema', () => {
+    const LISTED = '{"type":"string","pattern":"^L-","examples":["L-1"]}';
+    const FIELD = `{"type":"object","properties":{"a":${LISTED}}}`;
+
+    it.each([
+        ['a row', { query: [row('{{a}}', { schema: LISTED })] }],
+        [
+            'an item of a list',
+            { query: [row('1,{{a}}', { schema: `{"type":"array","items":${LISTED}}` })] },
+        ],
+        [
+            'a field of a body',
+            { body: { type: 'json', content: '{"a":"{{a}}"}' }, bodySchema: FIELD },
+        ],
+        [
+            'a whole body with an example at its root',
+            {
+                body: { type: 'json', content: '{"a":"{{a}}"}' },
+                bodySchema:
+                    '{"type":"object","properties":{"a":{"pattern":"^L-"}},"example":{"a":"L-1"}}',
+            },
+        ],
+        ['a saved answer', { examples: [{ body: '{"a":"{{a}}"}', schema: FIELD }] }],
+    ])('says nothing of %s', (_name, request) => {
+        expect(noteOf(request)).toEqual([]);
+    });
+
+    it('follows the model a schema calls by name', () => {
+        const request = {
+            body: { type: 'json', content: '{"a":"{{a}}"}' },
+            bodySchema: '{"$ref":"Book"}',
+        };
+        const lost = { unresolvedExample: 'unresolvedExamples' } as const;
+
+        expect(detailLossesOf(request, lost, new Map([['Book', FIELD]]))).toEqual([]);
+        expect(
+            detailLossesOf(
+                request,
+                lost,
+                new Map([['Book', FIELD.replace(',"examples":["L-1"]', '')]]),
+            ),
+        ).toEqual(NOTE);
+    });
+
+    it('still tells of a body whose other field has no example to show', () => {
+        const schema = `{"type":"object","properties":{"a":${LISTED},"b":${WHOLE}}}`;
+        const body = { type: 'json', content: '{"a":"{{a}}","b":"{{b}}"}' };
+
+        expect(noteOf({ body, bodySchema: schema })).toEqual(NOTE);
+    });
+});

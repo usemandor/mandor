@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { collectionStore } from '../../src/collection-store.js';
 import { foldWorkspaceCollections } from '../../src/lib/fold-workspace-collections.js';
+import { openAlready, openFolders } from '../support/open-folders.js';
 
 const TREE: CollectionNode[] = [
     {
@@ -16,6 +17,7 @@ const TREE: CollectionNode[] = [
 
 beforeEach(() => {
     collectionStore.getState().setNodes(TREE);
+    openAlready(['pedidos', 'pedidos/pagos']);
 });
 
 afterEach(() => {
@@ -29,7 +31,7 @@ describe('folding the tree of the open workspace', () => {
 
         foldWorkspaceCollections();
 
-        expect(collectionStore.getState().folded['events']).toEqual(['pedidos', 'pedidos/pagos']);
+        expect(openFolders()).toEqual([]);
     });
 
     it('closes nothing while no workspace is open', () => {
@@ -37,6 +39,6 @@ describe('folding the tree of the open workspace', () => {
 
         foldWorkspaceCollections();
 
-        expect(collectionStore.getState().folded).toEqual({});
+        expect(openFolders()).toEqual(['pedidos', 'pedidos/pagos']);
     });
 });

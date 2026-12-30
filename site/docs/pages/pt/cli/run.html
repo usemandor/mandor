@@ -1,0 +1,102 @@
+<!--
+title: Executar e testar pelo terminal · Mandor Docs
+description: Execute uma coleção com os scripts e testes dela, forneça segredos, compare responses com o contrato e gere relatórios JSON e JUnit.
+-->
+<h1>Executar e testar</h1>
+<p class="lead">
+    <code>mandor run</code> envia os requests de um caminho na ordem em que você os vê, executa os
+    scripts e testes deles e informa pelo código de saída se tudo passou.
+</p>
+
+<h2 id="run">Executar</h2>
+<pre><code class="language-bash">mandor run "Shop/Orders" --env Local
+mandor run Shop/Orders --env Staging --var orderId=o-1042 --tags smoke --bail</code></pre>
+<p>
+    Um script pode passar valores adiante: <code>Create order</code> salva o novo id e
+    <code>Get order</code> o usa, como no aplicativo.
+</p>
+
+<h2 id="values">Variáveis e segredos</h2>
+<p>
+    Os valores vêm dos arquivos, com a precedência do
+    <a href="{{docs}}apps/environments.html#precedence">aplicativo</a>. De fora, adicione-os com
+    <code>--var name=value</code>, acima dos arquivos, ou com <code>MANDOR_VAR_&lt;NAME&gt;</code>:
+    <code>api-key</code> é <code>MANDOR_VAR_API_KEY</code>.
+</p>
+<p>
+    Um segredo não está nos arquivos, então uma execução só o recebe assim. Nenhum relatório o
+    mostra, nenhum script o lê e ele nunca vai para onde um script tenha desviado um request. Na CI,
+    prefira as variáveis do processo a <code>--var</code>, que fica no histórico do shell.
+</p>
+
+<h2 id="contract">Verifique o contrato com --strict</h2>
+<p>
+    Por padrão, só um teste que falha faz a execução falhar. Os responses que diferem do
+    <a href="{{docs}}request/schema-examples.html">exemplo do status deles</a> são informados; com
+    <code>--strict</code>, eles fazem a execução falhar:
+</p>
+<pre class="output"><code>$ mandor run Shop/Orders --env Local --strict
+Shop  environment Local · 2 requests
+
+✓ POST    Orders › Create order  201 Created  147 ms, server 13 ms
+    ✓ creates the order
+✗ GET     Orders › Get order  200 OK  35 ms, server 2 ms
+    The answer differs from what the request documents
+    contract /total: must be string (got 12.5)
+
+  Requests  1 passed  1 failed  2 total
+     Tests  1 passed  0 failed  1 total</code></pre>
+<p><code>--strict</code> também faz falhar:</p>
+<ul>
+    <li>um 4xx ou 5xx que nenhum teste verificou,</li>
+    <li>um response GraphQL com <code>errors</code>,</li>
+    <li>um status sem exemplo, quando o request documenta outros com schema,</li>
+    <li>um 2xx que aceitou um body rejeitado pelo schema.</li>
+</ul>
+<p>
+    Com vários exemplos para um status, o response está de acordo se atender a qualquer um deles.
+    Sem um schema no exemplo, não há o que julgar, nem em um XML ou outro texto que não seja JSON
+    sob o schema de um objeto ou de uma lista: ele é informado como não verificado e não faz falhar.
+</p>
+
+<h2 id="reports">Relatórios</h2>
+<pre><code class="language-bash">mandor run Shop/Orders --env Local --out reports   # JSON e JUnit
+mandor run Shop/Orders --env Local --json          # JSON no stdout</code></pre>
+<p>
+    <code>--out</code> grava <code>mandor-results.json</code> e <code>mandor-junit.xml</code>. Cada
+    passo traz status, tempos, testes, o resultado contra o exemplo e o motivo da falha. Um request
+    que nenhum teste verificou passa e conta como <em>not verified</em>.
+</p>
+
+<h2 id="exit-codes">Códigos de saída</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Quando</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>0</td>
+                <td>Tudo respondeu e passou.</td>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>Um request ou teste falhou, ou um arquivo não pôde ser lido.</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>Comando errado, ou nada para executar nesse caminho.</td>
+            </tr>
+            <tr>
+                <td>130</td>
+                <td>Cancelado.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">Próximo passo</h2>
+<p><a href="{{docs}}cli/ci.html">Execute a cada alteração</a>.</p>

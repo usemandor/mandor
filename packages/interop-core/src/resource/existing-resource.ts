@@ -30,7 +30,8 @@ export type ExistingResource = {
     /**
      * What the file of an environment or a connection says, for the comparisons that go part by
      * part: whether it already holds everything another one brings, and whether a person changed
-     * what the document says of it or only added to it.
+     * what the document says of it or only added to it. Of a model, its schema, by which an
+     * arriving one is told apart from it.
      */
     fields?: Readonly<Record<string, unknown>> | undefined;
 };

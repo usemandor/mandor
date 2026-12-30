@@ -34,6 +34,8 @@ export type UnkeptLevels = {
     connections?: OutlineLoss;
     /** Where the auth of the workspace ends up, for a format with no level above the collection. */
     workspaceAuth?: OutlineLoss;
+    /** Set when the document can say the auth of the levels once, when all its requests ask for one. */
+    authOnce?: OutlineLoss;
     /** Set when the document has no field for the name of the workspace. */
     workspaceName?: OutlineLoss;
     /** Set when the document has no global variables: they end up in the collection. */
@@ -59,6 +61,8 @@ export type UnkeptLevels = {
      */
     writesScripts?: boolean;
     request?: UnkeptOfRequest;
+    /** Set when the document writes each model once and a call to one as a reference to it. */
+    namesModels?: boolean;
     message?: UnkeptOfMessage;
 };
 

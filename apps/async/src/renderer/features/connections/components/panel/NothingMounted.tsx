@@ -1,21 +1,22 @@
 import { useMessages } from '@mandor/i18n';
 import type { ConnectionTransport } from '@mandor/schema';
-import { EmptyState, type IconName } from '@mandor/ui';
+import { EmptyState } from '@mandor/ui';
 import type { PropsWithChildren } from 'react';
+
+import { TRANSPORT_ICONS } from '../../lib/transport-icons.js';
 
 /** What is missing, said in the words of what each transport sends. */
 type Words = {
     body: 'noMessageOpenBody' | 'noOperationOpenBody';
-    icon: IconName;
     title: 'noMessageOpen' | 'noOperationOpen';
 };
 
 const MESSAGE = { body: 'noMessageOpenBody', title: 'noMessageOpen' } as const;
 
 const WORDS: Readonly<Record<ConnectionTransport, Words>> = {
-    graphql: { body: 'noOperationOpenBody', icon: 'graphql', title: 'noOperationOpen' },
-    socketio: { ...MESSAGE, icon: 'transport-socketio' },
-    websocket: { ...MESSAGE, icon: 'transport-websocket' },
+    graphql: { body: 'noOperationOpenBody', title: 'noOperationOpen' },
+    socketio: MESSAGE,
+    websocket: MESSAGE,
 };
 
 type NothingMountedProps = PropsWithChildren<{ transport: ConnectionTransport }>;
@@ -30,11 +31,15 @@ type NothingMountedProps = PropsWithChildren<{ transport: ConnectionTransport }>
  */
 export function NothingMounted({ children, transport }: NothingMountedProps) {
     const messages = useMessages('connections');
-    const { body, icon, title } = WORDS[transport];
+    const { body, title } = WORDS[transport];
 
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="nothing-mounted">
-            <EmptyState description={messages(body)} icon={icon} title={messages(title)}>
+            <EmptyState
+                description={messages(body)}
+                icon={TRANSPORT_ICONS[transport]}
+                title={messages(title)}
+            >
                 {children}
             </EmptyState>
         </div>

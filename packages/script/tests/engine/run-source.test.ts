@@ -146,7 +146,8 @@ describe('runSource', () => {
             expect(result).toEqual({
                 ok: false,
                 error: {
-                    message: 'The script did not finish: it waits for something that cannot come',
+                    message:
+                        'The script did not finish: it is waiting for something that will never happen',
                     errorName: 'ScriptPending',
                 },
             });

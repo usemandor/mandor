@@ -43,12 +43,12 @@ function variants(shape: Shape): Shape[] {
     return union === undefined ? [shape] : union.flatMap(variants);
 }
 
-/** What the values of a list or of a map are, when the shape says. */
+/** What the values of a list or of a map are, when the shape says: `items: {}` says nothing. */
 function held(shape: Shape): Shape | null {
     const { items, additionalProperties } = shape;
     const [item] = [items].flat();
 
-    if (typeof item === 'object') {
+    if (typeof item === 'object' && Object.keys(item).length > 0) {
         return item;
     }
 

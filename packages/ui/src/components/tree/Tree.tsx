@@ -4,6 +4,7 @@ import { useRowWindow } from '../../hooks/useRowWindow.js';
 import { scaleTokenValues } from '../../styles/token-scale-values.js';
 
 import type { TreeHandlers } from './tree-actions.js';
+import { activeGuideOf, guideAt } from './tree-guides.js';
 import { placesOf, tabStopOf, type TreeLine } from './tree-line.js';
 import { lineScopeOf, type TreeDrawing } from './tree-drawing.js';
 import { TreeLineProvider } from './tree-scope.js';
@@ -95,6 +96,7 @@ export function Tree({
     const rows = Children.toArray(children);
     const places = useMemo(() => placesOf(lines), [lines]);
     const takenIds = new Set(taken);
+    const guide = activeGuideOf(lines, { focused: focus.id, followed, taken: takenIds });
     const drawing: TreeDrawing = {
         chevrons,
         flat,
@@ -125,6 +127,7 @@ export function Tree({
                 {view.drawn.map(({ index, key, start }) => (
                     <div
                         data-chevrons={chevrons ? '' : undefined}
+                        data-guide={guideAt(guide, index)}
                         data-level={String(lines[index]?.level ?? 1)}
                         data-offset={`${String(start)}px`}
                         data-part="tree-line"

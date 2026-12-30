@@ -5,7 +5,7 @@ import {
     claimOf,
     holdsSettings,
     replacingPatchOf,
-    setByHand,
+    editedByHand,
     settingsPatchOf,
 } from './carried-settings.js';
 import { FolderImportTakenError } from './folder-import-taken-error.js';
@@ -31,7 +31,7 @@ export async function writeFolderEntry(
     const carried = carriedBy(entry);
     const origin = entry.resource.origin;
     const incoming = holdsSettings(carried);
-    const byHand = setByHand(folder, origin, ownFolderFingerprint(folder));
+    const byHand = editedByHand(folder, origin, ownFolderFingerprint(folder));
 
     if (byHand && incoming && !overEdits) {
         throw new FolderImportTakenError(entry.route);

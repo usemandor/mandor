@@ -12,17 +12,26 @@ function readable(stored: unknown, area: PinArea): string[] {
         : [];
 }
 
+/** How many pins the lists hold in all. */
+function heldBy({ collections, docs, models }: Pins): number {
+    return collections.length + docs.length + models.length;
+}
+
 /** The pins of a workspace as they are on disk. */
 export async function storedPins(root: string, workspaceId: string): Promise<Pins> {
     const stored = await readPins(root, workspaceId);
 
-    return { collections: readable(stored, 'collections'), docs: readable(stored, 'docs') };
+    return {
+        collections: readable(stored, 'collections'),
+        docs: readable(stored, 'docs'),
+        models: readable(stored, 'models'),
+    };
 }
 
 /** The same without what is gone, which leaves the file too. */
 export async function presentPins(root: string, workspaceId: string): Promise<Pins> {
     const stored = await storedPins(root, workspaceId);
-    const held = stored.collections.length + stored.docs.length;
+    const held = heldBy(stored);
 
     if (held === 0) {
         return stored;
@@ -32,9 +41,10 @@ export async function presentPins(root: string, workspaceId: string): Promise<Pi
     const present = {
         collections: stored.collections.filter((key) => targets.collections.has(key)),
         docs: stored.docs.filter((key) => targets.docs.has(key)),
+        models: stored.models.filter((key) => targets.models.has(key)),
     };
 
-    if (present.collections.length + present.docs.length < held) {
+    if (heldBy(present) < held) {
         await writePins(root, workspaceId, present);
     }
 

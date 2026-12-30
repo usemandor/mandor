@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
+import {
+    DEFAULT_CODE_PREFERENCES,
+    setCodePreferences,
+} from '../../../src/editor/code-preferences.js';
 import type { EditorOptions } from '../../../src/editor/editor-options.js';
 import { constructionOptions } from '../../../src/editor/monaco/construction-options.js';
 import { setTextZoom } from '../../../src/lib/text-zoom.js';
@@ -9,6 +13,7 @@ function optionsFor(options: EditorOptions, language: 'binary' | 'jsonc' = 'json
 }
 
 afterEach(() => {
+    setCodePreferences(DEFAULT_CODE_PREFERENCES);
     setTextZoom(0);
 });
 
@@ -70,6 +75,16 @@ describe('what an editor is built with', () => {
         expect(optionsFor({}).fontFamily).toContain('IBM Plex Mono');
     });
 
+    it('writes in the font the reader picked, the type of the product behind it', () => {
+        setCodePreferences({ ...DEFAULT_CODE_PREFERENCES, fontFamily: '8514oem' });
+
+        expect(optionsFor({}).fontFamily).toMatch(/^"8514oem", .*IBM Plex Mono/);
+
+        setCodePreferences({ ...DEFAULT_CODE_PREFERENCES, fontFamily: 'Fira Code, Consolas' });
+
+        expect(optionsFor({}).fontFamily).toMatch(/^Fira Code, Consolas, .*IBM Plex Mono/);
+    });
+
     /** A reader who enlarges a long document enlarges the air between its lines with it. */
     it('writes at the step the reader put the text of the window at, the lines as far apart', () => {
         setTextZoom(5);
@@ -77,20 +92,21 @@ describe('what an editor is built with', () => {
         expect(optionsFor({})).toMatchObject({ fontSize: 18, lineHeight: 27 });
     });
 
-    /** The editor looks the way Monaco ships it: its menu, colours and margins. */
+    /** The window draws the menu of every text, so the editor opens none. */
+    it('opens no menu of its own at the pointer', () => {
+        expect(optionsFor({}).contextmenu).toBe(false);
+    });
+
+    /** The editor looks the way Monaco ships it: its colours and margins. */
     it('draws what Monaco draws, the minimap aside', () => {
         const options = optionsFor({});
 
         expect(options.minimap).toEqual({ enabled: false });
-        [
-            'bracketPairColorization',
-            'contextmenu',
-            'glyphMargin',
-            'padding',
-            'renderLineHighlight',
-        ].forEach((name) => {
-            expect(options).not.toHaveProperty(name);
-        });
+        ['bracketPairColorization', 'glyphMargin', 'padding', 'renderLineHighlight'].forEach(
+            (name) => {
+                expect(options).not.toHaveProperty(name);
+            },
+        );
     });
 
     /** Scrolling past the last line would give a three-line payload a scrollbar of its own. */

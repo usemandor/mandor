@@ -50,7 +50,22 @@ describe('the release workflow', () => {
         expect(runs).toContain(`"$GITHUB_REF" != 'refs/heads/main'`);
         expect(checkoutOf(plan).with).toEqual({ 'fetch-depth': 0, 'persist-credentials': false });
         expect(runs).toContain('node tools/publish/release-plan.mjs "$APP" "$CHANNEL" "$VERSION"');
-        expect(build.needs).toBe('plan');
+        expect(build.needs).toEqual(['plan', 'suite']);
+    });
+
+    /** No installer is built from a commit the three systems have not opened whole. */
+    it('builds nothing for an app until the whole suite passed on the commit of the plan', () => {
+        const { suite } = workflow.jobs;
+
+        expect(suite).toEqual({
+            name: 'suite',
+            needs: 'plan',
+            if: build.if,
+            uses: '$/.github/workflows/e2e-full.yml',
+            with: { ref: '${{ needs.plan.outputs.sha }}' },
+        });
+        // A job that needs a failed or skipped one is skipped, unless it says otherwise.
+        expect(build.if).not.toMatch(/always|failure|cancelled/u);
     });
 
     /** The plan says what an app ships: installers go one way, the package of the CLI another. */
@@ -248,6 +263,21 @@ describe('the release workflow', () => {
         expect(runs[feed]).toContain('gh release download "$TAG"');
         expect(runs[feed]).toContain('--clobber');
         expect(runs[feed]).toContain('--prerelease --latest=false');
+    });
+
+    /** Part of this run, the drawing would hold the next release of the app and turn this one red. */
+    it('starts the pictures of the site once an app is out, as a run it does not wait for', () => {
+        const { shots } = workflow.jobs;
+        const waiting = Object.values(workflow.jobs).filter((job) =>
+            [job.needs].flat().includes('shots'),
+        );
+
+        expect(shots.needs).toBe('publish');
+        expect(shots.uses).toBeUndefined();
+        expect(shots['continue-on-error']).toBe(true);
+        expect(shots.permissions).toEqual({ actions: 'write' });
+        expect(runsOf(shots)).toEqual(['gh workflow run shots.yml --ref main']);
+        expect(waiting).toEqual([]);
     });
 
     /** Two releases of one app write the same feed: the second waits, and neither is cut short. */

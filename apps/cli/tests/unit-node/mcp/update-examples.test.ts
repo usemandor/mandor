@@ -3,13 +3,13 @@
 import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 
-import { initRepo } from '@mandor/git';
 import { parseSendableItem, type SendableItem } from '@mandor/schema';
 import { itemFile, readItem } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { type CliFixture, seedOrders, startCliFixture, WORKSPACE } from '../support/cli-fixture.js';
+import { type CliFixture, seedOrders, WORKSPACE } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { type McpSession, startMcpSession } from '../support/mcp-session.js';
 
 const WRITTEN = z.object({ id: z.string(), hash: z.string(), committed: z.boolean() });
@@ -25,11 +25,11 @@ const EXAMPLES = [
 let fixture: CliFixture;
 let session: McpSession;
 
+const committed = committedFixtures('request', seedOrders);
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
+    fixture = await committed();
     session = await startMcpSession(fixture.appData);
-    await seedOrders(fixture);
-    await initRepo(fixture.root);
 });
 
 afterEach(async () => {
@@ -81,7 +81,7 @@ describe('writing the examples of a request again', () => {
 
         expect(examples.map(({ name }) => name)).toEqual(['Made', 'Refused']);
         expect(examples[0]).toMatchObject({ status: '201', schema: '{\n  "type": "object"\n}' });
-        expect(examples[1]).toMatchObject({ headers: [['Retry-After', '1']] });
+        expect(examples[1]).toMatchObject({ headers: [{ name: 'Retry-After', value: '1' }] });
     });
 
     it('leaves the file as it was, and no commit, when the same list is written again', async () => {

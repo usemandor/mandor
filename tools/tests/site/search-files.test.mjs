@@ -9,6 +9,7 @@ import { CODES, exists, landingPagesOf } from './support/built-site.mjs';
 import {
     addressOf,
     buildForSearch,
+    codesOf,
     factsOf,
     languageOf,
     pageIn,
@@ -45,7 +46,7 @@ describe('what a search engine reads at the root of the site', () => {
         expect(entries.map((entry) => entry.loc).sort()).toEqual(expected);
     });
 
-    it('gives each page the page in every language, itself included, and the first one as default', () => {
+    it('gives each page the page in every language it is in, itself included, and the first one as default', () => {
         for (const { loc, alternates } of entries) {
             const page = found.find((candidate) => addressOf(SITE_URL, candidate) === loc);
 
@@ -55,7 +56,7 @@ describe('what a search engine reads at the root of the site', () => {
             const first = addressOf(SITE_URL, pageIn(CODES[0], slug));
 
             expect(alternates, loc).toEqual([
-                ...CODES.map((code) => ({
+                ...codesOf(found, page).map((code) => ({
                     rel: 'alternate',
                     hreflang: code,
                     href: addressOf(SITE_URL, pageIn(code, slug)),

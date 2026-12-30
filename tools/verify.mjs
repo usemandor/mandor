@@ -3,36 +3,48 @@ import { appendFileSync, realpathSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 
+/**
+ * The blocks of the gate in stages, and each stage in lanes: the lanes of a stage run beside each
+ * other, the blocks of a lane one after another. The lint takes longer than the short checks put
+ * together, so it has a lane of its own and they cost the run nothing. The types come after: they
+ * hold a compiler per core, and beside the lint the two would outgrow the memory. The tests and
+ * the build take every core, so they are a lane alone: beside something else, a test that reads
+ * time would read the other's.
+ */
 const CHECKS = [
-    ['format:check'],
-    ['tokens', '--', '--check'],
-    ['icons', '--', '--check'],
-    ['i18n', '--', '--check'],
-    ['design'],
-    ['guards'],
-    ['plans'],
-    ['lint'],
-    ['depcruise'],
-    ['unused'],
-    ['duplicates'],
-    ['typecheck'],
+    [['lint']],
+    [
+        ['format:check'],
+        ['tokens', '--', '--check'],
+        ['icons', '--', '--check'],
+        ['i18n', '--', '--check'],
+        ['design'],
+        ['guards'],
+        ['plans'],
+        ['depcruise'],
+        ['unused'],
+        ['duplicates'],
+    ],
 ];
-const TESTS = [['test:unit'], ['test:coverage']];
-const BUILD = [['build']];
+const TYPES = [[['typecheck']]];
+const TESTS = [[['test:unit'], ['test:coverage']]];
+const BUILD = [[['build']]];
 const SCOPES = {
-    all: [...CHECKS, ...TESTS, ...BUILD],
-    checks: CHECKS,
-    tests: TESTS,
-    build: BUILD,
-    'tests-build': [...TESTS, ...BUILD],
+    all: [CHECKS, TYPES, TESTS, BUILD],
+    checks: [CHECKS, TYPES],
+    tests: [TESTS],
+    build: [BUILD],
+    'tests-build': [TESTS, BUILD],
 };
 
 /** @typedef {{ name: string; args: string[] }} Step */
+/** @typedef {Step[][]} Stage lanes of blocks */
 /**
  * `summaryFile` is where the table of the blocks goes when the run keeps one: the summary of the
  * step in GitHub Actions. Only `main` reads it from the environment, so a test of this module
- * never writes into the summary of the run that is running it.
- * @typedef {{ cwd?: string; log?: (line: string) => unknown; heartbeatMs?: number; summaryFile?: string }} Options
+ * never writes into the summary of the run that is running it. `write` receives what a block said
+ * when it ran beside another and so could not say it as it went.
+ * @typedef {{ cwd?: string; log?: (line: string) => unknown; write?: (said: string) => unknown; heartbeatMs?: number; summaryFile?: string }} Options
  */
 
 function secondsSince(started) {
@@ -43,16 +55,27 @@ function elapsed(started) {
     return `${secondsSince(started).toFixed(1)}s`;
 }
 
-function childExit(args, cwd) {
+/** Runs one child. A block that is `held` keeps its output until it ends, then gives it whole. */
+function childExit(args, { cwd, write, held }) {
     return new Promise((resolveExit, reject) => {
-        const child = spawn(process.execPath, args, { cwd, stdio: 'inherit' });
+        const child = spawn(process.execPath, args, { cwd, stdio: held ? 'pipe' : 'inherit' });
+        const said = [];
 
+        child.stdout?.on('data', (chunk) => said.push(chunk));
+        child.stderr?.on('data', (chunk) => said.push(chunk));
         child.once('error', reject);
-        child.once('close', (code) => resolveExit(code ?? 1));
+        child.once('close', (code) => {
+            if (said.length > 0) {
+                write(Buffer.concat(said).toString('utf8'));
+            }
+
+            resolveExit(code ?? 1);
+        });
     });
 }
 
-async function runBlock(step, { cwd, log, heartbeatMs }) {
+async function runBlock(step, settings) {
+    const { log, heartbeatMs } = settings;
     const started = performance.now();
 
     log(`[verify] start ${step.name}`);
@@ -62,7 +85,7 @@ async function runBlock(step, { cwd, log, heartbeatMs }) {
     }, heartbeatMs);
 
     try {
-        const code = await childExit(step.args, cwd);
+        const code = await childExit(step.args, settings);
         const status = code === 0 ? 'done' : 'failed';
         const result = code === 0 ? elapsed(started) : `exit ${String(code)}; ${elapsed(started)}`;
 
@@ -108,19 +131,26 @@ function writeSummary(rows, { summaryFile, log }) {
     }
 }
 
-/** Every block runs, whatever the ones before it said: one run names everything there is to fix. */
-async function runBlocks(steps, settings, rows) {
-    const failed = [];
+async function runLane(lane, settings) {
+    const rows = [];
 
-    for (const step of steps) {
-        const { code, outcome, seconds } = await runBlock(step, settings);
-
-        rows.push({ name: step.name, outcome, seconds });
-
-        if (code !== 0) {
-            failed.push({ name: step.name, code });
-        }
+    for (const step of lane) {
+        rows.push({ name: step.name, ...(await runBlock(step, settings)) });
     }
+
+    return rows;
+}
+
+/** Every block runs, whatever the others said: one run names everything there is to fix. */
+async function runStages(stages, settings, rows) {
+    for (const lanes of stages) {
+        const held = lanes.length > 1;
+        const done = await Promise.all(lanes.map((lane) => runLane(lane, { ...settings, held })));
+
+        rows.push(...done.flat());
+    }
+
+    const failed = rows.filter(({ code }) => code !== 0);
 
     if (failed.length > 0) {
         settings.log(`[verify] to fix: ${failed.map(({ name }) => name).join(', ')}`);
@@ -130,35 +160,42 @@ async function runBlocks(steps, settings, rows) {
 }
 
 /**
- * Runs real Node children in order, keeping the active block visible until it exits. One that
- * fails does not stop the rest.
- * @param {readonly Step[]} steps
+ * Runs real Node children, stage after stage, keeping each active block visible until it exits.
+ * One that fails does not stop the rest.
+ * @param {readonly Stage[]} stages
  * @param {Options} options
- * @returns {Promise<number>} the first failing exit code, or zero when every block passes
+ * @returns {Promise<number>} the first failing exit code in the order of the stages, or zero
  */
-export async function runVerification(steps, options = {}) {
-    const settings = { log: console.log, heartbeatMs: 15_000, ...options };
+export async function runVerification(stages, options = {}) {
+    const settings = {
+        log: console.log,
+        write: (said) => process.stdout.write(said),
+        heartbeatMs: 15_000,
+        ...options,
+    };
     const rows = [];
 
     try {
-        return await runBlocks(steps, settings, rows);
+        return await runStages(stages, settings, rows);
     } finally {
         writeSummary(rows, settings);
     }
 }
 
 /**
- * Selects complete ordered scopes; npm runs through Node so Windows needs no shell shim.
+ * Selects complete scopes; npm runs through Node so Windows needs no shell shim.
  * @param {string} scope
  * @param {string} npm the npm CLI provided by npm_execpath
- * @returns {Step[]}
+ * @returns {Stage[]}
  */
-export function verificationSteps(scope, npm) {
+export function verificationStages(scope, npm) {
     if (!Object.hasOwn(SCOPES, scope)) {
         throw new Error(`Unknown verify scope: ${scope}`);
     }
 
-    return SCOPES[scope].map(([name, ...args]) => ({ name, args: [npm, 'run', name, ...args] }));
+    const stepOf = ([name, ...args]) => ({ name, args: [npm, 'run', name, ...args] });
+
+    return SCOPES[scope].map((lanes) => lanes.map((lane) => lane.map(stepOf)));
 }
 
 async function main() {
@@ -170,7 +207,7 @@ async function main() {
         );
     }
 
-    process.exitCode = await runVerification(verificationSteps(process.argv[2] ?? 'all', npm), {
+    process.exitCode = await runVerification(verificationStages(process.argv[2] ?? 'all', npm), {
         summaryFile: process.env['GITHUB_STEP_SUMMARY'],
     });
 }

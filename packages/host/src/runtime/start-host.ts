@@ -2,6 +2,7 @@ import { join } from 'node:path';
 
 import { app, ipcMain, protocol } from 'electron';
 
+import { spokenLanguageOf, type Language } from '@mandor/i18n';
 import type { WorkspaceKind } from '@mandor/schema';
 
 import { electronAboutDeps } from '../about/electron-about-deps.js';
@@ -38,6 +39,7 @@ import {
 import { watchFocusEvents } from '../window/focus-events.js';
 import { nativeAsk } from '../window/native-ask.js';
 import { createRendererProtocol, registerRendererScheme } from '../window/renderer-protocol.js';
+import { createWindowZoom } from '../window/window-zoom.js';
 import { watchWindowFaults } from '../window/window-faults.js';
 import { windowSeen } from '../window/window-seen.js';
 import { applyChromiumLimits } from './chromium-limits.js';
@@ -86,10 +88,15 @@ export async function startHost(config: StartHostConfig): Promise<void> {
     timeline.mark('host-start');
     applyChromiumLimits(app.commandLine);
     registerRendererScheme(protocol);
-    // The menu speaks the provisional language until the renderer says which one it prefers.
+    const zoom = createWindowZoom();
+
+    // The menu speaks the language of the system until the renderer says which one it prefers.
     const holder = createAppMenuHolder({
         build: (language, updates) =>
-            buildAppMenu(config.productName, language, process.platform, updates),
+            buildAppMenu(config.productName, language, process.platform, {
+                updates,
+                zoom: zoom.step,
+            }),
         install: (template) => installAppMenu(electronMenuPort(), template, process.platform),
         kind: config.kind,
     });
@@ -104,17 +111,30 @@ export async function startHost(config: StartHostConfig): Promise<void> {
 
     await app.whenReady();
     timeline.mark('app-ready');
-    await run(config, { holder, timeline });
+    // What the first start writes, the names of the local origin, is said in it.
+    await holder.speak(systemLanguage());
+    await run(config, { holder, timeline, zoom });
+}
+
+/**
+ * The language of the system, read off the same list the window reads: the one Electron runs in
+ * and then the others the person asked the system for.
+ */
+function systemLanguage(): Language {
+    return spokenLanguageOf(app.getLocale(), ...app.getPreferredSystemLanguages());
 }
 
 /** What runs once `ready` is in: what lasts the whole run, and then the first window. */
 async function run(
     config: StartHostConfig,
-    started: Pick<OpenDeps, 'holder' | 'timeline'>,
+    started: Pick<OpenDeps, 'holder' | 'timeline' | 'zoom'>,
 ): Promise<void> {
     const userDataDir = app.getPath('userData');
     const logFile = join(userDataDir, 'mandor.log');
     const logger = createLogger({ file: logFile, level: logLevelOf(process.env[LEVEL_VARIABLE]) });
+
+    await started.zoom.load({ file: join(userDataDir, 'window-zoom.json'), logger });
+
     const layout = appLayout(config.mainDir, unpackagedVariable(DEV_SERVER_VARIABLE));
     const renderer = createRendererProtocol(layout.entryUrl);
     // One value for the whole run, made before anything is served: the document quotes it and
@@ -156,7 +176,7 @@ type OpenDeps = Pick<
     HandlerDeps,
     'about' | 'appearance' | 'holder' | 'logger' | 'scripts' | 'timeline' | 'update' | 'userDataDir'
 > &
-    Pick<HandlerDeps, 'imports'> & {
+    Pick<HandlerDeps, 'imports' | 'zoom'> & {
         cspNonce: string;
     };
 
@@ -174,10 +194,11 @@ async function openSession(config: OpenConfig, deps: OpenDeps): Promise<CreatedW
 type OpenConfig = StartHostConfig & CreateWindowOptions;
 
 function open(config: OpenConfig, deps: OpenDeps, lost: boolean): CreatedWindow {
-    const { cspNonce, holder, logger, timeline } = deps;
+    const { cspNonce, holder, logger, timeline, zoom } = deps;
     const created = createWindow(
         {
             ...config,
+            zoomFactor: zoom.factor(),
             onShown: () => {
                 timeline.mark('ready-to-show');
             },
@@ -209,6 +230,7 @@ function open(config: OpenConfig, deps: OpenDeps, lost: boolean): CreatedWindow 
         }),
         bindRuntimeWindow(created.window, () => windowSeen(created.window)),
         bindDialogParent(created.window),
+        zoom.bind(created.window),
         closeOriginRuntime,
         installDevTools(created.window, logger),
         // The choices of the app (kind, handlers, formats, stores) go through as it gave them.

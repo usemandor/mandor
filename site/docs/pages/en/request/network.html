@@ -1,218 +1,78 @@
 <!--
-title: Certificates, proxy and redirects · Mandor Docs
-description: Follow or stop redirects, choose TLS versions and ciphers, send through a proxy and add certificate authorities or client certificates in Mandor.
+title: Certificates, proxy and cookies · Mandor Docs
+description: How a request reaches its server: redirects, TLS verification, your own certificates, proxy, and the cookie jar of each environment.
 -->
-<h1>Certificates, proxy and redirects</h1>
+<h1>Certificates, proxy and cookies</h1>
 <p class="lead">
-    How a request reaches its server: what happens with a redirect, how the secure connection is
-    checked, which proxy it takes and which certificates it shows.
+    What happens between your request and the server. The settings live on your machine and never
+    sync; a single request can override redirects, TLS and cookies in its
+    <strong>Settings</strong> tab.
+</p>
+
+<h2 id="tls">Certificates</h2>
+<p>In the app settings, under <strong>Certificates</strong>:</p>
+<ul>
+    <li>
+        <strong>Add authority</strong> trusts a PEM file on top of the usual ones: your company
+        root, or a server that signs its own certificate.
+    </li>
+    <li>
+        <strong>Add certificate</strong> sets the client certificate for a host
+        (<code>api.example.com</code>, <code>*.example.com</code> or <code>host:port</code>), as
+        certificate and key in PEM or a PKCS#12 bundle.
+    </li>
+</ul>
+<p>
+    <strong>Verify the TLS certificate</strong> is on by default. Turning it off lets anyone in the
+    middle read what you send; adding the authority is better.
+</p>
+
+<h2 id="proxy">Proxy</h2>
+<p>
+    Under <strong>Proxy</strong>: follow the operating system (the default), read
+    <code>HTTP_PROXY</code>, <code>HTTPS_PROXY</code>, <code>ALL_PROXY</code> and
+    <code>NO_PROXY</code>, use your own (HTTP, HTTPS or SOCKS5) or none. The command line reads the
+    environment variables only, not these settings.
 </p>
 
 <h2 id="redirects">Redirects</h2>
 <p>
-    These are in the <strong>Settings</strong> tab of a request. Their defaults for every request
-    are in the settings of the app, under <strong>Requests</strong>.
+    Followed by default, 5 at most. A <code>POST</code> answered with 301 or 302 becomes a
+    <code>GET</code> unless you keep the method. On another host, credential headers are dropped and
+    the response says which; cookies never cross. If a script put a secret in the body or URL, the
+    redirect to another host is not followed at all.
 </p>
-<table class="options">
-    <thead>
-        <tr>
-            <th>Option</th>
-            <th>Value</th>
-            <th>Default</th>
-            <th>What it does</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Follow redirects</strong></td>
-            <td>on, off</td>
-            <td>on</td>
-            <td>A <code>3xx</code> response is followed to where it points.</td>
-        </tr>
-        <tr>
-            <td><strong>Redirect ceiling</strong></td>
-            <td>number</td>
-            <td><code>5</code></td>
-            <td>Past it the send fails. <code>0</code> follows none.</td>
-        </tr>
-        <tr>
-            <td><strong>Keep the method on a redirect</strong></td>
-            <td>on, off</td>
-            <td>off</td>
-            <td>
-                On, a <code>301</code> or <code>302</code> repeats the method and body. Off, a
-                <code>POST</code> becomes a <code>GET</code>. A <code>303</code> is always a
-                <code>GET</code>.
-            </td>
-        </tr>
-        <tr>
-            <td><strong>Keep the authorization on another host</strong></td>
-            <td>on, off</td>
-            <td>off</td>
-            <td>
-                On, the <code>Authorization</code> header goes along to another host. Cookies never
-                cross.
-            </td>
-        </tr>
-    </tbody>
-</table>
+
+<h2 id="cookies">Cookies</h2>
 <p>
-    A redirect to another host drops the credential headers, and the response names them:
-    <code>Headers removed: authorization</code>. Redirects go only to <code>http:</code> and
-    <code>https:</code> addresses. When a script put a secret in the body or the address, the
-    redirect to another host is not followed, and the response says
-    <code>Redirect stopped: it carried a secret to another site</code>.
+    Mandor keeps what a server sets and sends it back, like a browser. Each environment has its own
+    jar, so your test session never reaches production. <strong>Cookies</strong>, beside the request
+    tabs, opens it: add, edit or delete them there. A run from the command line starts with an empty
+    jar and drops it at the end.
 </p>
-
-<h2 id="tls">Secure connections</h2>
-<table class="options">
-    <thead>
-        <tr>
-            <th>Option</th>
-            <th>Value</th>
-            <th>Default</th>
-            <th>What it does</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Verify the TLS certificate</strong></td>
-            <td>on, off</td>
-            <td>on</td>
-            <td>
-                On, a certificate that does not verify stops the send. Off, any certificate is
-                trusted.
-            </td>
-        </tr>
-        <tr>
-            <td><strong>Oldest TLS version</strong></td>
-            <td>Auto, TLS 1.0 to 1.3</td>
-            <td>Auto</td>
-            <td>The handshake refuses anything older.</td>
-        </tr>
-        <tr>
-            <td><strong>Newest TLS version</strong></td>
-            <td>Auto, TLS 1.0 to 1.3</td>
-            <td>Auto</td>
-            <td>The handshake offers nothing newer.</td>
-        </tr>
-        <tr>
-            <td><strong>Cipher suites</strong></td>
-            <td>OpenSSL names, separated by colons</td>
-            <td>empty</td>
-            <td>Empty offers the usual ones.</td>
-        </tr>
-    </tbody>
-</table>
-<aside class="warning">
-    <strong>Warning</strong>
-    <p>
-        With verification off, anyone between you and the server can read what you send. Keep it for
-        a test server of your own, or add its certificate authority instead.
-    </p>
-</aside>
-
-<h2 id="proxy">Proxy</h2>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-cookies-en-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-cookies-en-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="The Cookies window with one domain and its session cookie open in the line editor."
+        />
+    </picture>
+    <figcaption>The cookie jar of the environment.</figcaption>
+</figure>
 <p>
-    The settings of the app, under <strong>Proxy</strong>. They belong to this machine and do not
-    sync.
+    Signed out unexpectedly? Check the environment: the session lives in the jar of the one you had
+    when you signed in.
 </p>
-<table class="options">
-    <thead>
-        <tr>
-            <th>Mode</th>
-            <th>What it does</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>System settings</strong></td>
-            <td>Follows the operating system, its automatic configuration included.</td>
-        </tr>
-        <tr>
-            <td><strong>Environment variables</strong></td>
-            <td>
-                Reads <code>HTTP_PROXY</code>, <code>HTTPS_PROXY</code>, <code>ALL_PROXY</code> and
-                <code>NO_PROXY</code> from the environment Mandor was started in.
-            </td>
-        </tr>
-        <tr>
-            <td><strong>Custom</strong></td>
-            <td>
-                Your proxy: <strong>Address</strong> (HTTP, HTTPS or SOCKS5),
-                <strong>Bypass</strong>, <strong>User</strong> and <strong>Password</strong>, which
-                is kept in the keychain.
-            </td>
-        </tr>
-        <tr>
-            <td><strong>No proxy</strong></td>
-            <td>Goes straight to the server.</td>
-        </tr>
-    </tbody>
-</table>
-<p>
-    In <strong>Bypass</strong>, <code>*.example.com</code> covers the hosts under it and
-    <code>.example.com</code> the domain too.
-</p>
-<p>
-    The command line reads the proxy from the same environment variables and does not read the
-    network settings of the app.
-</p>
-
-<h2 id="certificates">Certificates</h2>
-<p>The settings of the app, under <strong>Certificates</strong>.</p>
-<ul>
-    <li>
-        <strong>Add authority</strong> trusts a PEM file beside the authorities Mandor ships with,
-        for the root of your company or a server that signs its own certificate.
-    </li>
-    <li>
-        <strong>Add certificate</strong> sets the certificate shown to a host that asks the client
-        for one: a <strong>Host</strong> (<code>api.example.com</code>,
-        <code>*.example.com</code> or <code>host:port</code>), then a certificate and key in PEM, or
-        a PKCS#12 bundle, with its passphrase. The first one whose host matches is used.
-    </li>
-</ul>
-
-<h2 id="problems">If something goes wrong</h2>
-<div class="table-wrap">
-    <table>
-        <thead>
-            <tr>
-                <th>Message</th>
-                <th>Why</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>
-                    <code>The secure connection could not be verified. Check the certificate.</code>
-                </td>
-                <td>The authority of the server is not trusted. Add it.</td>
-            </tr>
-            <tr>
-                <td>
-                    <code>The server redirected the request somewhere Mandor will not follow.</code>
-                </td>
-                <td>The redirect ceiling was passed, or it points to another scheme.</td>
-            </tr>
-            <tr>
-                <td>
-                    <code
-                        >A certificate file of the network settings could not be read. Pick it
-                        again.</code
-                    >
-                </td>
-                <td>The file was moved or deleted.</td>
-            </tr>
-        </tbody>
-    </table>
-</div>
-
-<p>The defaults of every request are in <a href="{{docs}}apps/settings.html">Settings</a>.</p>
 
 <h2 id="next">Next step</h2>
 <p>
-    Take the request to your program with
-    <a href="{{docs}}request/copy-as-code.html">Copy as code</a>.
+    Error messages of connections are in
+    <a href="{{docs}}reference/troubleshooting.html">troubleshooting</a>.
 </p>

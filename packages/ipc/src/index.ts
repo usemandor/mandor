@@ -91,6 +91,61 @@ export { docReadRequestSchema, docReadResultSchema } from './doc/doc-read.js';
 export { docRenameRequestSchema } from './doc/doc-rename.js';
 export { docRevertRequestSchema, docRevertResultSchema } from './doc/doc-revert.js';
 export { docWriteRequestSchema } from './doc/doc-write.js';
+export type { ModelBridge } from './named-model/model-bridge.js';
+export { modelCreateRequestSchema, modelCreateResultSchema } from './named-model/model-create.js';
+export { modelDeleteRequestSchema } from './named-model/model-delete.js';
+export {
+    modelFolderCreateRequestSchema,
+    modelFolderDeleteRequestSchema,
+    modelFolderRenameRequestSchema,
+} from './named-model/model-folder.js';
+export { modelListRequestSchema, modelListResultSchema } from './named-model/model-list.js';
+export { modelMoveRequestSchema, type ModelMoveRequest } from './named-model/model-move.js';
+export {
+    modelReadRequestSchema,
+    modelReadResultSchema,
+    type ModelRead,
+} from './named-model/model-read.js';
+export {
+    modelRenameRequestSchema,
+    modelRenameResultSchema,
+    type ModelRenameAnswer,
+} from './named-model/model-rename.js';
+export { modelRevertRequestSchema } from './named-model/model-revert.js';
+export {
+    modelSchemasRequestSchema,
+    modelSchemasResultSchema,
+    type ModelSchema,
+} from './named-model/model-schemas.js';
+export {
+    modelUsesRequestSchema,
+    modelUsesResultSchema,
+    type ModelUsed,
+} from './named-model/model-uses.js';
+export { modelWriteRequestSchema } from './named-model/model-write.js';
+export type { ResponseBridge } from './named-response/response-bridge.js';
+export {
+    type ResponseAddAnswer,
+    responseAddRequestSchema,
+    responseAddResultSchema,
+    responseRemoveRequestSchema,
+} from './named-response/response-calls.js';
+export {
+    responseCreateRequestSchema,
+    responseCreateResultSchema,
+} from './named-response/response-create.js';
+export { responseDeleteRequestSchema } from './named-response/response-delete.js';
+export {
+    type ResponseRead,
+    responseReadRequestSchema,
+    responseReadResultSchema,
+} from './named-response/response-read.js';
+export {
+    responseRenameRequestSchema,
+    responseRenameResultSchema,
+} from './named-response/response-rename.js';
+export { responseUsesRequestSchema } from './named-response/response-uses.js';
+export { responseWriteRequestSchema } from './named-response/response-write.js';
 export type { SavedGraphqlSchemaArea } from './saved-graphql-schema/saved-graphql-schema-area.js';
 export { savedGraphqlSchemaDeleteRequestSchema } from './saved-graphql-schema/saved-graphql-schema-delete.js';
 export {
@@ -408,7 +463,21 @@ export { conflictListResultSchema, type ConflictSummary } from './conflict/confl
 export { windowMaximizedPushSchema } from './window/window-maximized.js';
 export { windowMinimizeRequestSchema } from './window/window-minimize.js';
 export { windowPopupMenuRequestSchema } from './window/window-popup-menu.js';
+export {
+    type TextCommand,
+    type WindowTextCommandRequest,
+    windowTextCommandRequestSchema,
+} from './window/window-text-command.js';
 export { windowToggleMaximizeRequestSchema } from './window/window-toggle-maximize.js';
+export {
+    windowZoomedPushSchema,
+    windowZoomRequestSchema,
+    windowZoomResultSchema,
+    type WindowZoom,
+    type WindowZoomedPush,
+    type WindowZoomRequest,
+    type WindowZoomStep,
+} from './window/window-zoom.js';
 
 export {
     ACTIVITY_WINDOW_BYTES,
@@ -546,11 +615,21 @@ export {
 } from './cookies/cookies-list.js';
 export { cookiesSetRequestSchema } from './cookies/cookies-set.js';
 export { historyAppendedPushSchema, type HistoryAppendedPush } from './history/history-appended.js';
+export { historyPrunedPushSchema, type HistoryPrunedPush } from './history/history-pruned.js';
 export type { HistoryArea } from './history/history-area.js';
 export {
     historyConfigureRequestSchema,
     type HistoryConfigureRequest,
 } from './history/history-configure.js';
 export { historyDeleteRequestSchema, type HistoryDeleteRequest } from './history/history-delete.js';
-export { historyListRequestSchema, historyListResultSchema } from './history/history-list.js';
-export { historyReadRequestSchema, historyReadResultSchema } from './history/history-read.js';
+export { historyDraftResultSchema, type HistoryDraft } from './history/history-draft.js';
+export {
+    type HistoryListRequest,
+    historyListRequestSchema,
+    historyListResultSchema,
+} from './history/history-list.js';
+export {
+    historyReadRequestSchema,
+    historyReadResultSchema,
+    type HistoryReadRequest,
+} from './history/history-read.js';

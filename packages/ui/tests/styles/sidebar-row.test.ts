@@ -18,44 +18,49 @@ function valueOf(rule: string, property: string): string {
     return value.replaceAll(/\s+/g, ' ').replaceAll('( ', '(').replaceAll(' )', ')').trim();
 }
 
-const ROW =
-    "[data-part='sidebar-content'] :is([data-part='tree-row'], [data-part='list-row'])[data-level]";
-
-/** Where the box of a row of the lateral opens: on the row's own column, the search field's at level one. */
-const BOX_START =
+/** Where what a level shows starts: the one measure the padding and the drop line share. */
+const LEVEL_START =
     'calc(var(--mandor-pad-inline-panel) + (attr(data-level type(<number>), 1) - 1) * var(--mandor-indent-tree))';
 
-/** Where it closes: the same inset short of the end, so it never runs into the edge. */
-const BOX_END = 'calc(var(--mandor-pad-inline-panel) - var(--mandor-pad-inline-control))';
-
 /** The rows of the lateral that can be dropped on: the collections' and the docs'. */
-const DROPPABLE = ":is([data-part='collection-row'], [data-part='doc-row'])";
+const DROPPABLE = ":is([data-part='collection-row'], [data-part='filed-row'])";
 
 /**
- * A row of the lateral lights a box of its own, the way the sidebar of Postman draws it, instead
- * of a band from edge to edge: the box opens on the column of the row and stops a little short of
- * the end, rounded on every corner.
+ * A row of the lateral lights from one edge to the other at every level, the way the explorer of
+ * VS Code does: the depth is padding inside the row, never a margin around it.
  */
-describe('the box a row of the lateral lights', () => {
-    it('opens on the column of the row, stops short of the end and rounds every corner', async () => {
-        const rule = ruleFor(await cssOf('runtime.css'), ROW);
+describe('a row of the lateral', () => {
+    it('steps in with its level and keeps the whole width', async () => {
+        const runtime = await cssOf('runtime.css');
+        const rule = ruleFor(
+            runtime,
+            "[data-part='tree-row'][data-level],\n[data-part='list-row'][data-level]",
+        );
 
-        expect(valueOf(rule, 'margin-inline')).toBe(`${BOX_START} ${BOX_END}`);
-        expect(valueOf(rule, 'border-radius')).toBe('var(--mandor-radius-xl)');
+        expect(valueOf(rule, 'padding-inline-start')).toBe(LEVEL_START);
+        expect(rule).not.toMatch(/margin|border-radius/);
+        expect(runtime).not.toContain(
+            "[data-part='sidebar-content'] :is([data-part='tree-row'], [data-part='list-row'])[data-level]",
+        );
     });
 
-    /**
-     * The depth moves from the padding to the margin, so the margin is the old padding and the
-     * box keeps none of its own at the start: nothing the row shows moves.
-     */
-    it('keeps what the row shows where it stood', async () => {
-        const rule = ruleFor(await cssOf('runtime.css'), ROW);
+    it('spends one control inset before the first level', async () => {
+        const rule = ruleFor(await cssOf('runtime.css'), "[data-part='sidebar-content']");
 
-        expect(valueOf(rule, 'padding-inline-start')).toBe('0');
+        expect(valueOf(rule, '--mandor-pad-inline-panel')).toBe('var(--mandor-pad-inline-control)');
     });
 
-    /** A drop says where it lands in the same box the row lights, not across the whole lateral. */
-    it('draws where a drop lands inside that same box', async () => {
+    it('never scrolls sideways', async () => {
+        const rule = ruleFor(
+            await cssOf('runtime.css'),
+            "[data-part='sidebar-content'] [data-part='tree']",
+        );
+
+        expect(valueOf(rule, 'overflow-x')).toBe('hidden');
+    });
+
+    /** Gray, as every state of the lateral: a drop inside fills the row, one between is a line. */
+    it('draws where a drop lands across the row', async () => {
         const runtime = await cssOf('runtime.css');
         const lines = ruleFor(
             runtime,
@@ -63,9 +68,35 @@ describe('the box a row of the lateral lights', () => {
         );
         const inside = ruleFor(runtime, `${DROPPABLE}[data-drop='inside']::before`);
 
-        expect(valueOf(lines, 'inset-inline')).toBe(`${BOX_START} ${BOX_END}`);
-        expect(valueOf(inside, 'inset-inline')).toBe(`${BOX_START} ${BOX_END}`);
-        expect(valueOf(inside, 'border-radius')).toBe('var(--mandor-radius-xl)');
-        expect(valueOf(inside, 'background')).toBe('var(--surface-accent-tint)');
+        expect(valueOf(lines, 'inset-inline')).toBe(`${LEVEL_START} 0`);
+        expect(valueOf(inside, 'inset')).toBe('0');
+        expect(valueOf(inside, 'border-radius')).toBe('');
+        expect(valueOf(inside, 'background')).toBe('var(--surface-control-active)');
+        expect(valueOf(lines, 'background')).toBe('var(--border-control)');
+    });
+
+    /** Gray both ways: the tree that holds the keyboard keeps the stronger one. */
+    it('steps the selection back in a tree that does not hold the keyboard', async () => {
+        const rule = ruleFor(
+            await cssOf('focus.css'),
+            "[data-part='sidebar-content']\n    [data-part='tree']:not(:focus-within)\n    :is([data-part='tree-row'], [data-part='list-row'])[aria-selected='true']",
+        );
+
+        expect(valueOf(rule, 'background-color')).toBe('var(--surface-selected-rest)');
+        expect(valueOf(rule, '--row-tint')).toBe('var(--surface-selected-rest)');
+    });
+
+    it('shows the guides under the pointer and keeps the one of the chosen folder', async () => {
+        const runtime = await cssOf('runtime.css');
+        const resting = ruleFor(runtime, "[data-part='tree-line'][data-level]::before");
+        const under = ruleFor(
+            runtime,
+            "[data-part='tree']:hover [data-part='tree-line'][data-level]::before",
+        );
+        const active = ruleFor(runtime, "[data-part='tree-line'][data-guide]::after");
+
+        expect(valueOf(resting, 'opacity')).toBe('0');
+        expect(valueOf(under, 'opacity')).toBe('1');
+        expect(valueOf(active, 'background')).toBe('var(--border-strong)');
     });
 });

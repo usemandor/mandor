@@ -1,0 +1,69 @@
+<!--
+title: GraphQL 请求 · Mandor 文档
+description: 借助 Schema 补全编写 query 及其变量，在旁边查阅 Schema 文档，然后发送。
+-->
+<h1>GraphQL</h1>
+<p class="lead">
+    GraphQL 请求有一个 query 编辑器和一个变量编辑器，旁边是 Schema 文档。它以
+    <code>POST</code> 发出，headers、认证、脚本和历史记录与其他请求相同。
+</p>
+
+<h2 id="write">编写并发送</h2>
+<ol>
+    <li>
+        在集合或文件夹上点击<strong>添加</strong>（<strong>+</strong>），创建一个
+        <strong>GraphQL 请求</strong>。
+    </li>
+    <li>填写服务器 URL，再编写 query。</li>
+    <li>打开编辑器下方的<strong>变量</strong>，写入一个 JSON 对象。</li>
+    <li>发送。</li>
+</ol>
+<pre><code class="language-graphql">query Order($id: ID!) {
+    order(id: $id) {
+        total
+        status
+    }
+}</code></pre>
+<pre><code class="language-json">{ "id": "{{orderId}}" }</code></pre>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-graphql-zh-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-graphql-zh-light.webp"
+            width="1440"
+            height="800"
+            loading="lazy"
+            alt="一个 GraphQL 请求，包含 query 和变量、响应，以及编辑器旁的 Schema 文档。"
+        />
+    </picture>
+    <figcaption>query、变量、响应和 Schema 文档。</figcaption>
+</figure>
+<p>
+    有多个操作时，运行光标所在的那个，否则运行第一个具名操作；<strong>运行</strong>后面标出是哪一个。<strong>美化</strong>格式化
+    query。有错误的 query 仍会发送，由服务器回应。
+</p>
+
+<h2 id="schema">Schema 从哪里来</h2>
+<p>
+    补全、检查和文档都需要类型信息。在
+    <strong>Schema</strong> 标签页中选择<strong>服务器内省</strong>，然后<strong>获取 Schema</strong
+    >（以后用<strong>刷新 Schema</strong>），或用<strong>导入文件</strong>导入 SDL
+    或内省结果。导入的 Schema 保存在工作区中，随工作区一起同步；许多服务器关闭了内省。
+</p>
+<p><strong>文档</strong>位于编辑器旁的按钮中，可以搜索类型和字段，并从根类型开始逐级浏览。</p>
+
+<h2 id="errors">状态 200 但执行失败</h2>
+<p>
+    GraphQL 返回 <code>200 OK</code>，错误放在其中的
+    <code>errors</code> 里。响应会显示这些错误及数量；在命令行中，<code>--strict</code>
+    会让这样的请求判为失败。订阅通过 socket 运行：请在
+    <a href="{{docs}}realtime/connections.html">Mandor Realtime</a> 中打开。
+</p>
+
+<h2 id="next">下一步</h2>
+<p>
+    服务器要求的不只是 URL 时，参见<a href="{{docs}}request/network.html">证书、代理与 Cookie</a>。
+</p>

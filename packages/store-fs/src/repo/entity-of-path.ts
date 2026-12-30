@@ -1,4 +1,12 @@
-import { type ChangedEntity, DOCS_ORDER_FILE, isDocName, SEGMENT } from '@mandor/schema';
+import {
+    type ChangedEntity,
+    DOCS_ORDER_FILE,
+    isDocName,
+    modelNameOfFile,
+    MODELS_ORDER_FILE,
+    responseNameOfFile,
+    SEGMENT,
+} from '@mandor/schema';
 
 import {
     COLLECTION_DEFINITION_FILE,
@@ -22,6 +30,8 @@ const DIRECTORY_FILES = [COLLECTION_DEFINITION_FILE, FOLDER_FILE];
 const REPO_FILE = repoFile('');
 const GLOBALS = globalsFile('');
 const WORKSPACES = workspacesDir('');
+
+type EntityIn = (workspaceId: string, tail: string[]) => FileEntity | null;
 
 function isSegment(value: string | undefined): value is string {
     return value !== undefined && SEGMENT.test(value);
@@ -51,16 +61,27 @@ function inCollection(workspaceId: string, rest: string[]): FileEntity | null {
         : null;
 }
 
-/** A doc at any depth, or the file of a level: what changes it changes the tree of docs. */
-function inDocs(workspaceId: string, tail: string[]): FileEntity | null {
-    const name = tail.at(-1) ?? '';
-    const folders = tail.slice(0, -1);
-    const levelFile = folders.length === 0 ? DOCS_ORDER_FILE : FOLDER_FILE;
+/**
+ * A file of a tree at any depth, or the file of one of its levels: what changes it changes that
+ * tree. `nameOf` answers the name a file is known by, or nothing when it is not of the tree.
+ */
+function inTree(
+    area: 'doc' | 'model' | 'response',
+    orderFile: string,
+    nameOf: (fileName: string) => string | undefined,
+): EntityIn {
+    return (workspaceId, tail) => {
+        const fileName = tail.at(-1) ?? '';
+        const folders = tail.slice(0, -1);
+        const levelFile = folders.length === 0 ? orderFile : FOLDER_FILE;
+        const name = fileName === levelFile ? fileName : nameOf(fileName);
 
-    return folders.every(isSegment) && (isDocName(name) || name === levelFile)
-        ? { area: 'doc', workspaceId, name }
-        : null;
+        return folders.every(isSegment) && name !== undefined ? { area, workspaceId, name } : null;
+    };
 }
+
+const inModels = inTree('model', MODELS_ORDER_FILE, modelNameOfFile);
+const inResponses = inTree('response', MODELS_ORDER_FILE, responseNameOfFile);
 
 /** An environment or a connection: one yaml file named by its id, directly in its folder. */
 function inYamlFolder(
@@ -81,8 +102,6 @@ function inSchemas(workspaceId: string, tail: string[]): FileEntity | null {
     return id === undefined ? null : { area: 'graphql-schema', workspaceId, id };
 }
 
-type EntityIn = (workspaceId: string, tail: string[]) => FileEntity | null;
-
 /**
  * What each name directly inside a workspace holds. A map and not an object: the name comes
  * from a path on disk, and `constructor` must find nothing rather than the prototype.
@@ -93,7 +112,12 @@ const ENTITY_IN_FOLDER: ReadonlyMap<string, EntityIn> = new Map<string, EntityIn
         (workspaceId, tail) => (tail.length === 0 ? { area: 'workspace', workspaceId } : null),
     ],
     ['collections', inCollection],
-    ['docs', inDocs],
+    ['docs', inTree('doc', DOCS_ORDER_FILE, (name) => (isDocName(name) ? name : undefined))],
+    // The shared responses are filed with the models, whose order files speak for both.
+    [
+        'models',
+        (workspaceId, tail) => inModels(workspaceId, tail) ?? inResponses(workspaceId, tail),
+    ],
     ['environments', (workspaceId, tail) => inYamlFolder('environment', workspaceId, tail)],
     ['connections', (workspaceId, tail) => inYamlFolder('connection', workspaceId, tail)],
     ['graphql-schemas', inSchemas],

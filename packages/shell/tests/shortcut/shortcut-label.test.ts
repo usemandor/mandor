@@ -13,6 +13,8 @@ describe('the written form of a shortcut', () => {
         expect(shortcutLabel('$mod+Alt+ArrowRight', false)).toBe('Ctrl+Alt+→');
         expect(shortcutLabel('$mod+Backslash', false)).toBe('Ctrl+\\');
         expect(shortcutLabel('$mod+Comma', false)).toBe('Ctrl+,');
+        expect(shortcutLabel('$mod+Equal', false)).toBe('Ctrl++');
+        expect(shortcutLabel('$mod+Minus', true)).toBe('⌘-');
     });
 
     /** `Ctrl+Comma` is the name of a code, not of a key anybody presses. */

@@ -12,24 +12,14 @@ import { OpenHistoryButton } from './OpenHistoryButton.js';
 import { ScriptMarks } from './ScriptMarks.js';
 
 type SendStatusProps = {
-    entry: SendEntry;
+    /** A send that was made: before the first one the half is `SendIdle`. */
+    entry: Exclude<SendEntry, { state: 'idle' }>;
     /** Sends the same again with no script run; without it, a script that broke offers no way out. */
     onSendWithoutScripts?: (() => void) | undefined;
 };
 
 /**
- * What the half says while no answer is due yet, and whether it turns while it waits. A send on
- * its way is also told to the ear by the `SendAnnouncement` beside the half, so its words are
- * left out of the reading order here; the idle words are the only copy there is.
- */
-const WAIT_OF_STATE = {
-    idle: { heard: false, spins: false, word: 'responseIdle' },
-    sending: { heard: true, spins: true, word: 'sending' },
-} as const;
-
-/**
- * Where a send stands apart from its answer. Waiting to send and sending fill the half, centred,
- * the way an empty panel says what will appear in it. A send that failed says so on the line
+ * Where a send stands apart from its answer. Sending fills the half, centred. A send that failed says so on the line
  * where the answer would have stood, and keeps no response of the one before under it, because
  * what the line shows is the answer to this send; a script that broke it adds what the scripts
  * wrote and the way to send it without them. Over an answer that came, it marks only what the
@@ -39,17 +29,17 @@ const WAIT_OF_STATE = {
 export function SendStatus({ entry, onSendWithoutScripts }: SendStatusProps) {
     const labels = useMessages('requests');
 
-    if (entry.state === 'idle' || entry.state === 'sending') {
-        const wait = WAIT_OF_STATE[entry.state];
-
+    if (entry.state === 'sending') {
         return (
             <div
                 className="flex h-full min-h-0 min-w-0 flex-col items-center justify-center gap-gap-control p-pad-panel text-center text-sm text-text-secondary"
                 data-part="response-summary"
                 data-state={entry.state}
             >
-                <WaitSpinner spins={wait.spins} />
-                <span aria-hidden={wait.heard || undefined}>{labels(wait.word)}</span>
+                <span className="flex size-icon-md items-center justify-center" data-spin="">
+                    <LoadingIcon />
+                </span>
+                <span aria-hidden>{labels('sending')}</span>
             </div>
         );
     }
@@ -175,17 +165,5 @@ function SendWithoutScriptsButton({ broke, children, onSend }: SendWithoutScript
         <Button onClick={onSend} size="sm">
             {children}
         </Button>
-    );
-}
-
-function WaitSpinner({ spins }: { spins: boolean }) {
-    if (!spins) {
-        return null;
-    }
-
-    return (
-        <span className="flex size-icon-md items-center justify-center" data-spin="">
-            <LoadingIcon />
-        </span>
     );
 }

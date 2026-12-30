@@ -54,7 +54,7 @@ describe('the status of the schema, at the foot of the documentation', () => {
     it('says it is asking again, and cannot be pressed meanwhile', () => {
         const foot = footOf({ ...answeredFacts(GRAPHQL_CACHE), loading: true });
 
-        expect(foot.getByText('Fetching schema…')).toBeVisible();
+        expect(foot.getByText('Fetching schema')).toBeVisible();
         expect(foot.getByRole('button', { name: 'Refresh schema' })).toBeDisabled();
     });
 });

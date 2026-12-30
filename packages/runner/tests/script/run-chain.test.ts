@@ -1,5 +1,5 @@
 import { runLimitsOf, SCRIPT_LIMITS } from '@mandor/script';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { runChain } from '../../src/script/run-chain.js';
 import { createScriptVariables } from '../../src/script/script-variables.js';
@@ -57,6 +57,20 @@ describe('runChain', () => {
         ]);
         expect(deps.variables.values(PLACE)).toEqual({});
         expect(deps.started()).toBe(0);
+    });
+
+    it('reads the models only for a script that checks a schema', async () => {
+        const models = vi.fn(() => Promise.resolve(new Map<string, string>()));
+        const checks = 'const none = () => mandor.response.to.have.jsonSchema({})';
+
+        await runChain(runOf([script('1;')], { models }), depsOf());
+
+        expect(models).not.toHaveBeenCalled();
+
+        const result = await runChain(runOf([script(checks)], { models }), depsOf());
+
+        expect(models).toHaveBeenCalledOnce();
+        expect(result.error).toBeUndefined();
     });
 
     it('leaves out a script switched off, as if it were not there', async () => {

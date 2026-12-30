@@ -1,3 +1,4 @@
+import { withHelps } from './docs-cli.mjs';
 import { coloured, decoded, unbroken } from './docs-code.mjs';
 import { withTools } from './docs-tools.mjs';
 import { escapeHtml } from './page-source.mjs';
@@ -37,23 +38,24 @@ export function textOf(html) {
 }
 
 /**
- * A screenshot with a link to each of its two files at full size, one for each scheme, laid over
- * the picture: no script, and the one of the scheme on screen is the one that is shown.
+ * A screenshot in both themes, each a link to its own file at full size: no script, and the one of
+ * the theme on screen is the one that is shown and the only one the browser asks for.
  */
 function enlarged(figure, words) {
-    const light = /<img[^>]*?\ssrc="(?<at>[^"]+)"/u.exec(figure).groups.at;
+    const [image] = /<img[^>]*>/u.exec(figure);
+    const light = /\ssrc="(?<at>[^"]+)"/u.exec(image).groups.at;
     const dark = /<source[^>]*?\ssrcset="(?<at>[^"]+)"/u.exec(figure).groups.at;
-    const alt = /<img[^>]*?\salt="(?<text>[^"]*)"/u.exec(figure).groups.text;
+    const alt = /\salt="(?<text>[^"]*)"/u.exec(image).groups.text;
     const label = `${escapeHtml(words.fullSize)}: ${alt}`;
     const links = [
         ['for-light', light],
         ['for-dark', dark],
-    ].map(([scheme, at]) => `<a class="full ${scheme}" href="${at}" aria-label="${label}"></a>`);
-
-    return figure.replace(
-        PICTURE,
-        (picture) => `<div class="frame">${picture}${links.join('')}</div>`,
+    ].map(
+        ([scheme, at]) =>
+            `<a class="full ${scheme}" href="${at}" aria-label="${label}">${image.replace(light, at)}</a>`,
     );
+
+    return figure.replace(PICTURE, links.join(''));
 }
 
 /** Each cell told its column, which a narrow window writes beside it when the rows stack. */
@@ -108,10 +110,8 @@ function sectionsOf(body) {
  * tables and blocks of code ready for a narrow window; beside it, its sections.
  */
 export function contentOf(source, { gaps, words, name, reference }) {
-    const body = withTools(
-        source.replace(GAP, (gap, key) => gaps[key]),
-        { ...reference, words: words.tool, name },
-    );
+    const filled = source.replace(GAP, (gap, key) => gaps[key]);
+    const body = withHelps(withTools(filled, { ...reference, words: words.tool, name }));
     const sections = sectionsOf(body);
     const marked = body
         .replace(HEADING, (...match) => headingOf(match.at(-1), { words, name }))

@@ -8,7 +8,7 @@ export function holderOf<W>(menu: () => OpenedMenu<W>): AppMenuHolder<W> {
     return {
         current: menu,
         language: () => 'en',
-        speak: () => undefined,
+        speak: () => Promise.resolve(),
         updates: () => undefined,
     };
 }

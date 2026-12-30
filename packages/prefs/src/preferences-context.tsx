@@ -1,9 +1,4 @@
-import {
-    resolvePreferenceValues,
-    type PreferenceKey,
-    type PreferenceValues,
-    type ResolvedPreferenceValues,
-} from '@mandor/schema';
+import type { PreferenceKey, PreferenceValues, ResolvedPreferenceValues } from '@mandor/schema';
 import {
     createContext,
     useCallback,
@@ -14,6 +9,7 @@ import {
 } from 'react';
 
 import { readAppPreferences, writeAppPreferences } from './preferences-storage.js';
+import { resolveWindowPreferences } from './window-preferences.js';
 
 type PreferencesContextValue = {
     values: ResolvedPreferenceValues;
@@ -26,7 +22,7 @@ const PreferencesContext = createContext<PreferencesContextValue | null>(null);
 
 export function PreferencesProvider({ children }: PreferencesProviderProps) {
     const [stored, setStored] = useState<PreferenceValues>(readAppPreferences);
-    const values = useMemo(() => resolvePreferenceValues({ app: stored }), [stored]);
+    const values = useMemo(() => resolveWindowPreferences(stored), [stored]);
     const writePreference = useCallback((key: PreferenceKey, value: string) => {
         const next = { ...readAppPreferences(), [key]: value };
 

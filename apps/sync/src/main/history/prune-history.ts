@@ -9,10 +9,13 @@ import {
     readHistoryFiles,
     removeHistoryFiles,
 } from '@mandor/store-fs';
-import { historyElsewhere, removeUnheldBodies } from '@mandor/runner';
+import { bodyRemoval, historyElsewhere, type BodyRemoval } from '@mandor/runner';
 
 import { DEFAULT_PRUNE_LIMITS, type PruneLimits } from './history-limits.js';
 import { bodiesFit } from './known-bodies.js';
+
+/** The workspace being held to the limits, and the removal of bodies this prune began. */
+type Pruned = { root: string; workspaceId: string; bodies: BodyRemoval };
 
 /**
  * The entries that may still name a body of what goes: the kept ones of this workspace and every
@@ -41,8 +44,7 @@ async function keptEntries(
 
 /** Takes out the files past the count and the age, and the bodies only they named. */
 async function pruneByNames(
-    root: string,
-    workspaceId: string,
+    { root, workspaceId, bodies }: Pruned,
     split: { keep: string[]; remove: string[] },
 ): Promise<string[]> {
     if (split.remove.length === 0) {
@@ -53,7 +55,7 @@ async function pruneByNames(
     const kept = await keptEntries(root, workspaceId, removed.entries, split.keep);
 
     await removeHistoryFiles(root, workspaceId, split.remove);
-    await removeUnheldBodies(root, orphanBodies(removed.entries, kept));
+    await bodies.remove(orphanBodies(removed.entries, kept));
 
     return removed.entries.map((entry) => entry.id);
 }
@@ -65,8 +67,7 @@ async function pruneByNames(
  * the sends not counted before.
  */
 async function pruneByBytes(
-    root: string,
-    workspaceId: string,
+    { root, workspaceId, bodies }: Pruned,
     names: readonly string[],
     budget: number,
 ): Promise<string[]> {
@@ -92,7 +93,7 @@ async function pruneByBytes(
         workspaceId,
         over.map((entry) => historyFileName(entry.sentAt, entry.id)),
     );
-    await removeUnheldBodies(root, orphanBodies(over, [...kept, ...elsewhere]));
+    await bodies.remove(orphanBodies(over, [...kept, ...elsewhere]));
 
     return over.map((entry) => entry.id);
 }
@@ -103,7 +104,7 @@ async function pruneByBytes(
  * names and the size of the store, and opens entries only when something goes. A body goes when
  * no kept entry names it, and never by a sweep of the folder. One just spilled whose send has not
  * written its entry yet is named by nobody, and the send holds it: an old entry of the same bytes
- * that goes leaves it where it is.
+ * that goes leaves it where it is. The same holds for a send that ends while this one reads.
  */
 export async function pruneHistory(
     root: string,
@@ -111,9 +112,15 @@ export async function pruneHistory(
     now: Date,
     limits: PruneLimits = DEFAULT_PRUNE_LIMITS,
 ): Promise<string[]> {
-    const split = historyToPrune(await historyFileNames(root, workspaceId), now, limits);
-    const byNames = await pruneByNames(root, workspaceId, split);
-    const byBytes = await pruneByBytes(root, workspaceId, split.keep, limits.maxBodyBytes);
+    const pruned = { root, workspaceId, bodies: bodyRemoval(root) };
 
-    return [...byNames, ...byBytes];
+    try {
+        const split = historyToPrune(await historyFileNames(root, workspaceId), now, limits);
+        const byNames = await pruneByNames(pruned, split);
+        const byBytes = await pruneByBytes(pruned, split.keep, limits.maxBodyBytes);
+
+        return [...byNames, ...byBytes];
+    } finally {
+        pruned.bodies.done();
+    }
 }

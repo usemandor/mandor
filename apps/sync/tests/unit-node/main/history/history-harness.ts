@@ -23,6 +23,7 @@ import { createWorkspace, writeRepoTree, writeEnvironment } from '@mandor/store-
 
 import { createCookieJarStore } from '../../../../src/main/cookies/cookie-jar-store.js';
 import { createHistoryRetention } from '../../../../src/main/history/history-retention.js';
+import { createHistorySweep } from '../../../../src/main/history/history-sweep.js';
 import { registerHistoryHandlers } from '../../../../src/main/history/history.handlers.js';
 import { createSendRecorder } from '../../../../src/main/history/send-recorder.js';
 import { registerRequestHandlers } from '../../../../src/main/request/request.handlers.js';
@@ -93,7 +94,8 @@ async function seedOrigin(root: string, baseUrl: string): Promise<void> {
     );
 }
 
-export async function startHarness(): Promise<Harness> {
+/** `secret` is what this machine keeps for `token`. */
+export async function startHarness(secret: string = SECRET): Promise<Harness> {
     const root = await mkdtemp(join(tmpdir(), 'mandor-history-handlers-'));
     const arrived: string[] = [];
     const { server, origin } = await startEcho(arrived);
@@ -119,7 +121,7 @@ export async function startHarness(): Promise<Harness> {
     openRepo(root);
 
     const stopRequests = registerRequestHandlers(redactingIpc(ipc), {
-        ...testDialing(() => Promise.resolve(SECRET)),
+        ...testDialing(() => Promise.resolve(secret)),
         cookieJars: createCookieJarStore(),
         chooseSavePath: () => Promise.resolve(null),
         afterSend: createSendRecorder(context, retention),
@@ -127,7 +129,10 @@ export async function startHarness(): Promise<Harness> {
         scriptVariables: context.scriptVariables,
         logger: context.logger,
     });
-    const stopHistory = registerHistoryHandlers(redactingIpc(ipc), retention);
+    const keeping = { retention, sweep: createHistorySweep(context, retention) };
+    const stopHistory = registerHistoryHandlers(redactingIpc(ipc), keeping, () =>
+        Promise.resolve(secret),
+    );
 
     return {
         root,

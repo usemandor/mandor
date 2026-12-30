@@ -25,39 +25,28 @@ import { CODES, SITE_DIR } from './support/built-site.mjs';
 import { buildDocsInTemp, docsPagesOf, documentOf } from './support/docs-site.mjs';
 import { pageIn } from './support/search-site.mjs';
 
-/** The pages that hold the reference of the tools, each with the tools it tells. */
-const TOOL_PAGES = [
-    'workspaces',
-    'collections',
-    'requests',
-    'graphql',
-    'examples',
-    'environments',
-    'docs',
-    'connections',
-    'send-and-test',
-    'import-export',
-].map((slug) => `mcp/${slug}.html`);
-
-/** The page of each command and the help it must tell the options of. */
+/** The help of each command, which the reference shows under its name. */
 const COMMANDS = [
-    ['init', 'cli/init.html', INIT_USAGE],
-    ['run', 'cli/run-options.html', RUN_USAGE],
-    ['ls', 'cli/ls.html', LIST_USAGE],
-    ['send', 'cli/send.html', SEND_USAGE],
-    ['curl', 'cli/curl.html', CURL_USAGE],
-    ['import', 'cli/import.html', IMPORT_USAGE],
-    ['export', 'cli/export.html', EXPORT_USAGE],
-    ['validate', 'cli/validate.html', VALIDATE_USAGE],
-    ['schema', 'cli/schema.html', SCHEMA_USAGE],
-    ['tool', 'cli/tool.html', TOOL_USAGE],
-    ['mcp', 'cli/mcp.html', MCP_USAGE],
+    ['init', INIT_USAGE],
+    ['run', RUN_USAGE],
+    ['ls', LIST_USAGE],
+    ['send', SEND_USAGE],
+    ['curl', CURL_USAGE],
+    ['import', IMPORT_USAGE],
+    ['export', EXPORT_USAGE],
+    ['validate', VALIDATE_USAGE],
+    ['schema', SCHEMA_USAGE],
+    ['tool', TOOL_USAGE],
+    ['mcp', MCP_USAGE],
 ];
+
+const CLI_REFERENCE = 'reference/cli.html';
+const TOOL_REFERENCE = 'reference/tools.html';
 
 /** Names a client gives its own files and settings, written where it is told how to add Mandor. */
 const CLIENT_NAMES = new Set(['claude_desktop_config', 'mcp_servers']);
 
-const USAGES = [MAIN_USAGE, ...COMMANDS.map(([, , usage]) => usage)];
+const USAGES = [MAIN_USAGE, ...COMMANDS.map(([, usage]) => usage)];
 
 let outDir;
 let tools;
@@ -82,11 +71,11 @@ function flagsOf(text) {
     return new Set(text.match(/--[a-z][a-z-]*[a-z]/gu));
 }
 
-/** The options a help lists, one per line, by their long name. */
-function optionsOf(usage) {
-    return [...usage.matchAll(/^ {2}(?:-\w, )?(?<flag>--[a-z][a-z-]*)/gmu)].map(
-        ({ groups }) => groups.flag,
-    );
+/** The help the reference shows under the heading of a command. */
+async function helpOf(page, command) {
+    const document = await documentOf(outDir, page);
+
+    return document.querySelector(`h2#${command} + div pre`)?.textContent;
 }
 
 /** The objects a value may be, through unions, lists and maps. */
@@ -162,40 +151,29 @@ async function codeOf(page) {
 }
 
 describe.each(CODES)('the reference in %s', (code) => {
-    it('tells every flag of mandor run in its table of options', async () => {
-        const rows = await rowsOf(pageIn(code, 'cli/run-options.html'), 'mandor run');
-        const told = flagsOf(rows.map(({ named }) => named).join(' '));
-
-        expect([...told].sort()).toEqual([...flagsOf(RUN_USAGE)].sort());
-    });
-
     it('names no flag that mandor run does not take', async () => {
-        const pages = (await docsPagesOf(outDir, code)).filter((page) =>
-            page.startsWith('cli/run'),
-        );
-        const written = await Promise.all(pages.map((page) => codeOf(pageIn(code, page))));
+        const written = await codeOf(pageIn(code, 'cli/run.html'));
         const known = flagsOf(RUN_USAGE);
 
-        expect(pages).toHaveLength(3);
-        expect([...flagsOf(written.join('\n'))].filter((flag) => !known.has(flag))).toEqual([]);
+        expect([...flagsOf(written)].filter((flag) => !known.has(flag))).toEqual([]);
     });
 
-    it.each(COMMANDS)('tells every option of mandor %s', async (command, page, usage) => {
-        const rows = await rowsOf(pageIn(code, page), `mandor ${command}`);
-        const told = rows.flatMap(({ named }) => [...flagsOf(named)]);
-
-        expect([...new Set(told)].sort()).toEqual([...new Set(optionsOf(usage))].sort());
+    it.each(COMMANDS)('shows the help of mandor %s as it prints it', async (command, usage) => {
+        expect(await helpOf(pageIn(code, CLI_REFERENCE), command)).toBe(usage);
     });
 
-    it('has a page for every command of the help', async () => {
-        const pages = await docsPagesOf(outDir, code);
+    it('has the help of every command the program lists', async () => {
         const [listed] = MAIN_USAGE.split('Commands:\n')[1].split('\n\n');
         const commands = [...listed.matchAll(/^ {2}(?<name>[a-z]+) /gmu)].map(
-            ({ groups }) => `cli/${groups.name}.html`,
+            ({ groups }) => groups.name,
+        );
+        const shown = await Promise.all(
+            commands.map((command) => helpOf(pageIn(code, CLI_REFERENCE), command)),
         );
 
         expect(commands.length).toBeGreaterThan(5);
-        expect(commands.filter((page) => !pages.includes(page))).toEqual([]);
+        expect(commands.filter((_, at) => shown[at] === undefined)).toEqual([]);
+        expect(await helpOf(pageIn(code, CLI_REFERENCE), 'mandor')).toBe(MAIN_USAGE);
     });
 
     it('names no flag on its command line pages that no command takes', async () => {
@@ -215,27 +193,19 @@ describe.each(CODES)('the reference in %s', (code) => {
             return taken === undefined || given.some((field) => !(field in taken));
         });
 
-        expect(calls.flat().length).toBeGreaterThan(20);
+        expect(calls.flat().length).toBeGreaterThan(3);
         expect(wrong).toEqual([]);
     });
 
-    it('tells each tool of the server on one page, field by field', async () => {
-        const found = await Promise.all(
-            TOOL_PAGES.map(async (page) => {
-                const document = await documentOf(outDir, pageIn(code, page));
+    it('tells each tool of the server once, field by field', async () => {
+        const page = pageIn(code, TOOL_REFERENCE);
+        const document = await documentOf(outDir, page);
+        const told = [...document.querySelectorAll('[data-tool]')].map((node) => node.dataset.tool);
 
-                return [...document.querySelectorAll('[data-tool]')].map((node) => ({
-                    name: node.dataset.tool,
-                    page,
-                }));
-            }),
-        );
-        const told = found.flat();
+        expect(told.sort()).toEqual([...tools.keys()].sort());
 
-        expect(told.map(({ name }) => name).sort()).toEqual([...tools.keys()].sort());
-
-        for (const { name, page } of told) {
-            const rows = await rowsOf(pageIn(code, page), name);
+        for (const name of told) {
+            const rows = await rowsOf(page, name);
             const byName = (a, b) => a.name.localeCompare(b.name);
             const wanted = fieldsOf(tools.get(name)).map(({ name, required }) => ({
                 name,
@@ -250,7 +220,9 @@ describe.each(CODES)('the reference in %s', (code) => {
     });
 
     it('names no tool that the server does not have', async () => {
-        const pages = (await docsPagesOf(outDir, code)).filter((page) => page.startsWith('mcp/'));
+        const pages = (await docsPagesOf(outDir, code)).filter(
+            (page) => page.startsWith('mcp/') || page === TOOL_REFERENCE,
+        );
         const written = await Promise.all(pages.map((page) => codeOf(pageIn(code, page))));
         const named = written.join('\n').match(/\b[a-z]+(?:_[a-z]+)+\b/gu);
 

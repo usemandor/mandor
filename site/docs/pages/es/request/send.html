@@ -1,243 +1,149 @@
 <!--
-title: Enviar un request HTTP · Docs de Mandor
-description: Crea un request en Mandor Request, pégalo como curl, elige el método, envíalo o abórtalo y ajusta su timeout, su tamaño máximo y la versión HTTP.
+title: Enviar requests · Docs de Mandor
+description: Escribe un request con params de query y de path, headers y body, envíalo, pega un comando curl y cópialo como código.
 -->
-<h1>Enviar un request</h1>
+<h1>Enviar requests</h1>
 <p class="lead">
-    Un request es un método, una URL y lo que viaja con ellos. Aquí ves cómo crearlo, enviarlo y
-    entender qué pasó cuando no llega.
+    Un request es un método, una URL, params, headers y un body. Sale lo que ves en pantalla;
+    guardarlo es un paso aparte.
 </p>
 
-<h2 id="create">Crear un request</h2>
+<h2 id="create">Crea uno</h2>
+<ul>
+    <li>
+        <strong>Agregar</strong> (<strong>+</strong>) en una colección o carpeta y luego
+        <strong>Request HTTP</strong> o <strong>Request GraphQL</strong>.
+    </li>
+    <li>
+        El <strong>+</strong> de la barra de pestañas crea un request suelto, en ninguna colección.
+        Al guardarlo, <strong>Guardar en</strong> pide su nombre y su lugar.
+    </li>
+    <li>
+        Pega un comando <code>curl</code> en la URL: entran método, URL, headers, body y auth.
+        <kbd>Ctrl</kbd>+<kbd>Z</kbd> lo deshace.
+    </li>
+</ul>
+<p>
+    <kbd>Ctrl</kbd>+<kbd>Enter</kbd> envía (mientras corre, el botón dice <strong>Abortar</strong>)
+    y <kbd>Ctrl</kbd>+<kbd>S</kbd> guarda. En macOS, <kbd>Cmd</kbd>. Una variable sin valor sale tal
+    como está escrita y nada del request bloquea el envío.
+</p>
+
+<h2 id="params">Params y path</h2>
+<p>
+    La pestaña <strong>Params</strong> y la URL muestran la misma query: escribe después de
+    <code>?</code> o llena la tabla. Una fila apagada sigue en la tabla y fuera de la URL.
+</p>
+<p>
+    Escribe <code>:nombre</code> en el path para un parámetro de path, como en
+    <code>{{baseUrl}}/orders/:orderId</code>. Debajo de la query aparece la tabla
+    <strong>Path</strong> con su valor. Un segmento lleva parámetros solo si empieza con uno, así
+    que <code>/things:batch</code> queda igual; <code>{id}</code> es texto y <code>{{id}}</code> es
+    una variable.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-params-es-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-params-es-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="El request Get order con el parámetro de path orderId completado en la tabla Path, y la response a la derecha."
+        />
+    </picture>
+    <figcaption>El parámetro de path de la URL recibe su valor en Path.</figcaption>
+</figure>
+
+<h2 id="headers">Headers</h2>
+<p>
+    Mandor agrega los habituales (<code>accept</code>, <code>user-agent</code>, el
+    <code>content-type</code> del body, el auth). Un header que escribas con el mismo nombre, sin
+    importar mayúsculas, lo reemplaza. La colección y las carpetas pueden poner headers a todos sus
+    requests: cada request los lista en <strong>Heredados</strong> y dice cuáles pisa. Mira
+    <a href="{{docs}}start/concepts.html#inheritance">qué hereda cada request</a>.
+</p>
+
+<h2 id="body">Body</h2>
 <div class="table-wrap">
     <table>
         <thead>
             <tr>
-                <th>Forma</th>
-                <th>Qué obtienes</th>
+                <th>Tipo</th>
+                <th>Content type que sale</th>
             </tr>
         </thead>
         <tbody>
             <tr>
+                <td><strong>JSON</strong>, <strong>XML</strong>, <strong>Texto</strong></td>
                 <td>
-                    <strong>Opciones de la fila</strong> de una colección o carpeta y luego
-                    <strong>Nuevo request</strong> o <strong>Nuevo request GraphQL</strong>
-                </td>
-                <td>Un request guardado en ese lugar.</td>
-            </tr>
-            <tr>
-                <td>
-                    El botón <strong>+</strong> de la barra de pestañas y luego
-                    <strong>Request HTTP</strong> o <strong>Request GraphQL</strong>
-                </td>
-                <td>
-                    Un request suelto, en ninguna colección. Al guardar por primera vez,
-                    <strong>Guardar en…</strong> pide su nombre y su lugar.
+                    <code>application/json</code>, <code>application/xml</code>,
+                    <code>text/plain</code>
                 </td>
             </tr>
             <tr>
-                <td>Pega un comando curl en <strong>URL</strong></td>
-                <td>El método, la URL, los headers, el body y la autorización del comando.</td>
+                <td><strong>Form</strong></td>
+                <td><code>multipart/form-data</code>, con campos de texto o archivo</td>
             </tr>
             <tr>
-                <td>
-                    <strong>Importar un documento</strong> y luego
-                    <strong>Pega un curl</strong>
-                </td>
-                <td>Un request suelto hecho desde el comando.</td>
+                <td><strong>URL-encoded</strong></td>
+                <td><code>application/x-www-form-urlencoded</code></td>
+            </tr>
+            <tr>
+                <td><strong>Archivo binario</strong></td>
+                <td>Un archivo, tal cual</td>
             </tr>
         </tbody>
     </table>
 </div>
-<p>
-    Justo después de pegar un curl, <kbd>Ctrl</kbd>+<kbd>Z</kbd> (<kbd>Cmd</kbd>+<kbd>Z</kbd> en
-    macOS) devuelve el request como estaba. Lo que Mandor no puede tomar de un comando, como un
-    archivo que no puede leer desde aquí, aparece en la consola. Un texto que no es un curl legible
-    se queda en la URL como lo pegaste. Un request GraphQL no lee curl.
-</p>
-
-<h2 id="method">Método y URL</h2>
-<p>
-    Abre el método para elegir <code>GET</code>, <code>POST</code>, <code>PUT</code>,
-    <code>PATCH</code>, <code>DELETE</code>, <code>HEAD</code>, <code>OPTIONS</code> o
-    <code>QUERY</code>. <strong>Otro método…</strong> acepta un método propio, en mayúsculas,
-    dígitos y guiones.
-</p>
 <aside class="note">
     <strong>Nota</strong>
     <p>
-        <code>QUERY</code> es un método reciente: lee como <code>GET</code> y lleva un body. Un
-        servidor que no lo conoce puede responder <code>405</code> o <code>501</code>.
-    </p>
-</aside>
-<p>
-    La URL se guarda como la escribes y se codifica una sola vez al enviar; lo que ya escribiste
-    como <code>%20</code> sale tal cual. Puede llevar variables, como <code>{{baseUrl}}</code>, y
-    parámetros de ruta, como <code>{orderId}</code>. Los dos se explican en
-    <a href="{{docs}}request/params-headers-body.html">Params, headers y body</a>.
-</p>
-
-<h2 id="send">Enviar, abortar y guardar</h2>
-<div class="table-wrap">
-    <table>
-        <thead>
-            <tr>
-                <th>Acción</th>
-                <th>Teclas</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>
-                    <strong>Enviar</strong>. Mientras corre, el botón dice <strong>Abortar</strong>.
-                </td>
-                <td><kbd>Ctrl</kbd>+<kbd>Enter</kbd>, <kbd>Cmd</kbd>+<kbd>Enter</kbd> en macOS</td>
-            </tr>
-            <tr>
-                <td>
-                    <strong>Guardar</strong>. Un punto en la pestaña significa cambios sin guardar.
-                </td>
-                <td><kbd>Ctrl</kbd>+<kbd>S</kbd>, <kbd>Cmd</kbd>+<kbd>S</kbd> en macOS</td>
-            </tr>
-        </tbody>
-    </table>
-</div>
-<p>
-    Enviar no pide guardar antes: sale lo que ves en pantalla. Una variable sin valor se envía tal
-    como está escrita.
-</p>
-
-<h2 id="settings">Ajustes del request</h2>
-<p>
-    La pestaña <strong>Ajustes</strong> de un request cambia cómo se envía. Lo que no toques sigue
-    los valores por defecto de <strong>Configuración</strong> de la app, en
-    <strong>Requests</strong>, y cada fila avisa cuando es así.
-</p>
-<table class="options">
-    <thead>
-        <tr>
-            <th>Opción</th>
-            <th>Valor</th>
-            <th>Por defecto</th>
-            <th>Qué hace</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Timeout</strong></td>
-            <td>milisegundos</td>
-            <td><code>30000</code></td>
-            <td>Cuánto espera el envío la response entera.</td>
-        </tr>
-        <tr>
-            <td><strong>Response máxima</strong></td>
-            <td>MiB</td>
-            <td><code>50</code></td>
-            <td>
-                Pasado el límite, el envío se detiene y no se muestra nada. <code>0</code> acepta
-                cualquier tamaño.
-            </td>
-        </tr>
-        <tr>
-            <td><strong>Versión de HTTP</strong></td>
-            <td>Automática, HTTP/1.1, HTTP/2</td>
-            <td>Automática</td>
-            <td>
-                En Automática el servidor elige al abrirse la conexión. Fijada una, el envío falla
-                si el servidor no la habla.
-            </td>
-        </tr>
-        <tr>
-            <td><strong>Codificar la URL al enviar</strong></td>
-            <td>activado, desactivado</td>
-            <td>activado</td>
-            <td>Desactivado, la query y los parámetros de ruta salen como los escribiste.</td>
-        </tr>
-        <tr>
-            <td><strong>Usar el cookie jar</strong></td>
-            <td>activado, desactivado</td>
-            <td>activado</td>
-            <td>
-                Envía las <a href="{{docs}}request/cookies.html">cookies</a> guardadas para la URL y
-                guarda las que pone la response.
-            </td>
-        </tr>
-    </tbody>
-</table>
-<p>
-    Las opciones de redirecciones y TLS están en
-    <a href="{{docs}}request/network.html">Certificados, proxy y redirecciones</a>.
-</p>
-
-<h2 id="problems">Si un envío falla</h2>
-<p>
-    La mitad de la response dice qué pasó, con el detalle del fallo debajo, y ofrece
-    <strong>Ver en la consola</strong> y <strong>Ver en el historial</strong>.
-</p>
-<p>
-    Si el status y los headers ya habían llegado cuando el envío falló, la response queda debajo del
-    mensaje con el body recibido hasta ahí. No está entera, así que no se comprueba contra el schema
-    y no corre ninguna prueba de script. Puedes copiarla, guardarla como ejemplo y volver a
-    encontrarla en el historial.
-</p>
-<div class="table-wrap">
-    <table>
-        <thead>
-            <tr>
-                <th>Mensaje</th>
-                <th>Qué revisar</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td><code>No se pudo llegar al servidor. Revisa la URL y tu red.</code></td>
-                <td>
-                    El detalle los distingue: <code>ECONNREFUSED</code> significa que nada escucha
-                    en ese puerto y <code>ENOTFOUND</code> que el nombre del host no existe. Un
-                    nombre como <code>{{baseUrl}}</code> en el detalle es una variable sin valor:
-                    elige el entorno.
-                </td>
-            </tr>
-            <tr>
-                <td><code>Se agotó el tiempo antes de recibir la respuesta completa.</code></td>
-                <td>Sube el <strong>Timeout</strong> o revisa el servidor.</td>
-            </tr>
-            <tr>
-                <td>
-                    <code>La response supera el tamaño que este request permite.</code>
-                </td>
-                <td>Sube la <strong>Response máxima</strong> o ponla en <code>0</code>.</td>
-            </tr>
-            <tr>
-                <td>
-                    <code>No se pudo verificar la conexión segura. Revisa el certificado.</code>
-                </td>
-                <td>Mira los <a href="{{docs}}request/network.html">certificados</a>.</td>
-            </tr>
-            <tr>
-                <td>
-                    <code>Un script falló y no salió nada. La consola dice cuál y por qué.</code>
-                </td>
-                <td>Corrige el script o elige <strong>Enviar sin scripts</strong>.</td>
-            </tr>
-        </tbody>
-    </table>
-</div>
-<aside class="warning">
-    <strong>Aviso</strong>
-    <p>
-        Cuando un request que escribe, como un <code>POST</code>, se queda sin tiempo, el servidor
-        pudo aplicar el cambio. Compruébalo antes de enviarlo otra vez.
+        Los archivos nunca se sincronizan. El request recuerda que un campo envía un archivo, pero
+        no cuál: cada persona lo elige en su equipo. Sin él, el envío se detiene y nombra el campo.
     </p>
 </aside>
 
+<h2 id="code">Copiar como código</h2>
 <p>
-    El código que corre antes y después de un envío está en
-    <a href="{{docs}}apps/scripts.html">Scripts y pruebas</a>.
+    El botón <strong>Código</strong> (<code>&lt;/&gt;</code>) escribe el request como cURL,
+    JavaScript, Node.js, Python, Go, Java, C#, PHP o PowerShell, con las variables resueltas. Las
+    secretas salen como <code>[redacted]</code>, un archivo se nombra para que lo agregues y los
+    scripts no van. Una credencial escrita a mano se copia tal cual.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-code-es-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-code-es-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="La ventana Request como código con un comando cURL; el token secreto aparece como [redacted]."
+        />
+    </picture>
+    <figcaption>El mismo request como comando cURL.</figcaption>
+</figure>
+
+<h2 id="settings">Un request con sus propios ajustes</h2>
+<p>
+    La pestaña <strong>Configuración</strong> de un request cambia solo para él el timeout, el
+    tamaño máximo de response, la versión de HTTP, la codificación de la URL, las cookies, las
+    redirecciones y TLS. Lo que no tocas sigue la configuración de la app. Una response que falló a
+    medias se muestra igual, marcada como incompleta; si un <code>POST</code> vence por tiempo,
+    revisa qué hizo el servidor antes de repetirlo.
 </p>
 
 <h2 id="next">Siguiente paso</h2>
 <p>
-    Añade lo que viaja con la URL en
-    <a href="{{docs}}request/params-headers-body.html">Params, headers y body</a>.
+    Agrega <a href="{{docs}}request/auth.html">auth</a> y luego
+    <a href="{{docs}}request/schema-examples.html">describe qué devuelve cada estado</a>. Los
+    errores y límites están en
+    <a href="{{docs}}reference/troubleshooting.html">solución de problemas</a>.
 </p>

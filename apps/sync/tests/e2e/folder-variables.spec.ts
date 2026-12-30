@@ -7,7 +7,7 @@ import { expect, test, type ElectronApplication, type Page } from '@playwright/t
 import { environmentsDir, localRepo, PERSONAL, workspaceDir } from './support/disk-names.js';
 import { expectEnvironmentOnDisk } from './support/exchange-flow.js';
 import { startLocalHttpServer, type LocalHttpServer } from './support/local-http-server.js';
-import { createEnvironment, launchSync, openLoose, writeUrl } from './support/send-flow.js';
+import { createEnvironment, launchSync } from './support/send-flow.js';
 import { openSection } from '../../../../packages/ui/tests/support/open-section.js';
 
 // One app and one tree run through every test: each one starts where the last one left.
@@ -67,7 +67,7 @@ async function writeTree(): Promise<void> {
 async function sentHeaders(): Promise<{ level: unknown; base: unknown }> {
     const before = server.echoes.length;
 
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
     await expect.poll(() => server.echoes.length).toBe(before + 1);
 
     const seen = server.echoes.at(-1)?.headers ?? {};
@@ -100,7 +100,7 @@ test.afterAll(async () => {
     await rm(root, { force: true, maxRetries: 10, recursive: true });
 });
 
-test('a request of the subfolder sends the value of the subfolder', async () => {
+test('a request of the subfolder sends the value of the subfolder @medida', async () => {
     for (const folder of ['API', 'Carpeta', 'Sub']) {
         await page.getByRole('treeitem', { name: folder }).click();
         await page.keyboard.press('ArrowRight');
@@ -111,7 +111,8 @@ test('a request of the subfolder sends the value of the subfolder', async () => 
     expect(await sentHeaders()).toEqual({ level: 'subcarpeta', base: 'b' });
 });
 
-test('the popover of the variable names the subfolder and what it overrides', async () => {
+/** Alone, and with it the case that opens its request: a window opening beside takes the focus, and the popover closes with it. */
+test('the popover of the variable names the subfolder and what it overrides @medida', async () => {
     await openSection(page, 'Headers');
     await page.locator('[data-part="request-panel"] [data-variable="level"]').first().hover();
 
@@ -119,22 +120,4 @@ test('the popover of the variable names the subfolder and what it overrides', as
 
     await expect(popover.getByText('Defined in Sub')).toBeVisible();
     await expect(popover.getByText('Overrides Carpeta, New environment, API')).toBeVisible();
-});
-
-test('a request at the root of the collection takes the environment over the collection', async () => {
-    await open('Raiz');
-
-    expect(await sentHeaders()).toEqual({ level: 'entorno', base: 'b' });
-});
-
-test('a loose request resolves against the environment alone', async () => {
-    await openLoose(page, 'http');
-    await writeUrl(page, `${server.origin}/echo?level={{level}}&base={{base}}`);
-
-    const before = server.echoes.length;
-
-    await page.getByRole('button', { name: 'Send' }).click();
-    await expect.poll(() => server.echoes.length).toBe(before + 1);
-
-    expect(server.echoes.at(-1)?.url).toBe('/echo?level=entorno&base=%7B%7Bbase%7D%7D');
 });

@@ -9,19 +9,40 @@ import {
     authConfigSchema,
     collectionItemFields,
     environmentSchema,
-    examplesApart,
     folderSettingsSchema,
     parseCollectionItem,
     parseConnection,
+    parseResponseFile,
     savedGraphqlSchemaSchema,
     variableSchema,
     type AuthConfig,
     type CollectionItem,
     type ConcreteAuth,
+    type ResponseContent,
+    withExamplesApart,
+    withSharedResponses,
 } from '@mandor/schema';
 import { z } from 'zod';
 
 const docFieldsSchema = z.object({ text: z.string(), folder: z.array(z.string()).optional() });
+
+const modelFieldsSchema = z.object({
+    schema: z.string(),
+    description: z.string().optional(),
+    folder: z.array(z.string()).optional(),
+});
+
+/** What each shared response answers, by its name. */
+type Answers = ReadonlyMap<string, ResponseContent>;
+
+const filedSchema = z.object({ folder: z.array(z.string()).optional() });
+
+/** The folders a shared response is filed in, when it says any. */
+function filedIn(fields: Record<string, unknown>): { folder?: string[] } {
+    const { folder } = filedSchema.parse(fields);
+
+    return folder === undefined ? {} : { folder };
+}
 
 /** The block a doc opens with to say its title, which is not what it says. */
 const FRONT_MATTER = /^---\n[\s\S]*?\n---\n/u;
@@ -50,25 +71,8 @@ function settingsOf(file: z.infer<typeof folderSettingsSchema>): WorkspaceFolder
     };
 }
 
-function isNamed(value: unknown): value is { name: string } {
-    return (
-        typeof value === 'object' &&
-        value !== null &&
-        typeof Reflect.get(value, 'name') === 'string'
-    );
-}
-
-/** Two examples of a request may share a name in a format: the tree files each under its own. */
-function withExamplesApart(fields: Record<string, unknown>): Record<string, unknown> {
-    const examples = fields['examples'];
-
-    return Array.isArray(examples)
-        ? { ...fields, examples: examplesApart(examples.filter(isNamed)) }
-        : fields;
-}
-
 /** The item as the tree reads it back from the file the import writes: the envelope apart from the body. */
-function itemOf(resource: ImportResource): CollectionItem {
+function itemOf(resource: ImportResource, answers: Answers): CollectionItem {
     if (resource.itemKind === null) {
         throw new Error(`the item ${resource.route} names no kind`);
     }
@@ -84,8 +88,9 @@ function itemOf(resource: ImportResource): CollectionItem {
             body: withExamplesApart(body),
         }),
     );
+    const item = { kind: stored.kind, name: stored.name, tags: stored.tags, body: stored.body };
 
-    return { kind: stored.kind, name: stored.name, tags: stored.tags, body: stored.body };
+    return withSharedResponses(item, answers);
 }
 
 /** The route of what holds a resource: everything before its last segment. */
@@ -94,7 +99,11 @@ function parentOf(route: string): string {
 }
 
 /** A collection or a folder, with what hangs from it in the arrangement the import gave it. */
-function levelOf(level: ImportResource, below: readonly ImportResource[]): WorkspaceFolderNode {
+function levelOf(
+    level: ImportResource,
+    below: readonly ImportResource[],
+    answers: Answers,
+): WorkspaceFolderNode {
     const children = below.filter((each) => parentOf(each.route) === level.route);
     const order = children.map((each): 'folder' | 'item' =>
         each.place === 'folder' ? 'folder' : 'item',
@@ -106,8 +115,10 @@ function levelOf(level: ImportResource, below: readonly ImportResource[]): Works
         settings: settingsOf(folderSettingsSchema.parse({ ...level.fields, name: level.name })),
         folders: children
             .filter((each) => each.place === 'folder')
-            .map((each) => levelOf(each, below)),
-        items: children.filter((each) => each.place === 'item').map(itemOf),
+            .map((each) => levelOf(each, below, answers)),
+        items: children
+            .filter((each) => each.place === 'item')
+            .map((each) => itemOf(each, answers)),
         ...(firstItem !== -1 && firstItem < order.lastIndexOf('folder') ? { sequence: order } : {}),
     };
 }
@@ -127,6 +138,19 @@ function placed(
 export function workspaceOfPlan(name: string, plan: ImportPlan): WorkspaceData {
     const written = writtenBy(plan);
     const below = written.filter(({ place }) => place === 'folder' || place === 'item');
+    const models = placed(written, 'model').map(({ fields, route }) => ({
+        name: route,
+        ...modelFieldsSchema.parse(fields),
+    }));
+    const responses = placed(written, 'response').map(({ fields, route }) => ({
+        name: route,
+        ...parseResponseFile(fields),
+        ...filedIn(fields),
+    }));
+    // What a request reads of one is its file, which does not say where it is filed.
+    const answers: Answers = new Map(
+        placed(written, 'response').map(({ fields, route }) => [route, parseResponseFile(fields)]),
+    );
 
     return {
         name,
@@ -148,9 +172,13 @@ export function workspaceOfPlan(name: string, plan: ImportPlan): WorkspaceData {
 
             return { name: route, title, text, body: text.replace(FRONT_MATTER, ''), ...filed };
         }),
-        collections: placed(written, 'collection').map((collection) => levelOf(collection, below)),
+        collections: placed(written, 'collection').map((collection) =>
+            levelOf(collection, below, answers),
+        ),
         graphqlSchemas: placed(written, 'graphql-schema').map(({ fields, route }) =>
             savedGraphqlSchemaSchema.parse({ ...fields, id: route }),
         ),
+        ...(models.length > 0 && { models }),
+        ...(responses.length > 0 && { responses }),
     };
 }

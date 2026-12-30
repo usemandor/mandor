@@ -30,6 +30,7 @@ export function runOf(
         send?: ScriptSender;
         secretNames?: string[];
         signing?: ChainRun['signing'];
+        models?: ChainRun['models'];
     } = {},
 ): ChainRun {
     return {
@@ -41,6 +42,7 @@ export function runOf(
         secretNames: extra.secretNames ?? [],
         send: extra.send,
         signing: extra.signing,
+        models: extra.models,
     };
 }
 

@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { InlineNameInput } from '../../../src/components/input/InlineNameInput.js';
+import { TooltipProvider } from '../../../src/components/tooltip/TooltipProvider.js';
 
 describe('the inline name in place of a row name', () => {
     it('melts into the row: no border, no height, one solid surface of its own', () => {
@@ -84,6 +85,25 @@ describe('the inline name in place of a row name', () => {
         expect(onCancel).not.toHaveBeenCalled();
     });
 
+    it('takes nothing on leaving when the caller says what leaving means', () => {
+        const onCommit = vi.fn(() => true);
+        const onLeave = vi.fn();
+
+        render(
+            <InlineNameInput
+                label="Nombre"
+                value="gateway"
+                onCancel={vi.fn()}
+                onCommit={onCommit}
+                onLeave={onLeave}
+            />,
+        );
+        fireEvent.blur(screen.getByRole('textbox', { name: 'Nombre' }));
+
+        expect(onLeave).toHaveBeenCalledOnce();
+        expect(onCommit).not.toHaveBeenCalled();
+    });
+
     /** A field nobody filled, or filled with a name the row refuses, does not stay behind. */
     it('lets go when the focus leaves it empty or refused', () => {
         const onCancel = vi.fn();
@@ -164,5 +184,29 @@ describe('the inline name in place of a row name', () => {
 
         expect(onCommit).not.toHaveBeenCalled();
         expect(onCancel).not.toHaveBeenCalled();
+    });
+
+    it('says why a draft cannot be taken, and keeps the field open', () => {
+        const commit = vi.fn(() => true);
+
+        render(
+            <TooltipProvider>
+                <InlineNameInput
+                    label="Nombre"
+                    value="Pedido"
+                    onCancel={vi.fn()}
+                    onCommit={commit}
+                    refusal={(draft) => (draft === 'Pedido' ? 'Ya existe' : undefined)}
+                />
+            </TooltipProvider>,
+        );
+
+        const line = screen.getByRole('textbox', { name: 'Nombre' });
+
+        fireEvent.keyDown(line, { key: 'Enter' });
+
+        expect(screen.getByRole('tooltip')).toHaveTextContent('Ya existe');
+        expect(line).toHaveAttribute('aria-invalid', 'true');
+        expect(commit).not.toHaveBeenCalled();
     });
 });

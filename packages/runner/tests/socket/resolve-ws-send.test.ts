@@ -19,14 +19,11 @@ let root: string;
 const SCHEMA =
     '{"properties":{"id":{"type":"number"}},"required":["id"],"additionalProperties":false}';
 
-/** A loop through a `$id` read against another is not seen before the checker runs out of stack. */
-const NEVER_ENDS = JSON.stringify({
-    $ref: 'https://example.com/dir/a',
-    $defs: {
-        a: { $id: 'https://example.com/dir/a', $ref: 'b' },
-        b: { $id: 'https://example.com/dir/b', $ref: 'a' },
-    },
-});
+/**
+ * A recursive reference to itself is not seen before the checker runs out of stack, and each level
+ * under it is stack the checker spends without a slow turn of the loop.
+ */
+const NEVER_ENDS = `{"$schema":"https://json-schema.org/draft/2019-09/schema","allOf":[${'{"allOf":['.repeat(20)}{"$recursiveRef":"#"}${']}'.repeat(20)}]}`;
 
 /** The socket opened against the environment `local`, with its secrets on. */
 const LOCAL = { environmentId: 'local', secretsOff: null } as const;

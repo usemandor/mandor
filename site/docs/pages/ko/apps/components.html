@@ -1,0 +1,65 @@
+<!--
+title: 모델과 공유 응답 · Mandor 문서
+description: JSON Schema에 한 번 이름을 붙여 어느 요청이나 메시지에서든 $ref로 호출하고, 여러 요청이 함께 쓰는 응답을 작성합니다.
+-->
+<h1>모델과 공유 응답</h1>
+<p class="lead">
+    API에서 반복되는 것은 워크스페이스마다 한 번만 작성합니다. 모델은 이름이 있는 Schema이고, 공유
+    응답은 여러 요청이 반환하는 응답입니다. Request에서는 <strong>컴포넌트</strong>에 있고,
+    Realtime에는 <strong>모델</strong>이 있습니다.
+</p>
+
+<h2 id="models">모델</h2>
+<p>
+    <strong>새 모델</strong>로 만들고, 이름(문자, 숫자, <code>.</code>, <code>_</code>,
+    <code>-</code>)을 정한 뒤 JSON Schema를 작성합니다. 워크스페이스의 모든 Schema에서 호출할 수
+    있습니다. Body, Header, 파라미터, 예시, 메시지, 다른 모델 모두 가능합니다.
+</p>
+<pre><code class="language-json">{
+    "type": "object",
+    "required": ["id", "customer"],
+    "properties": {
+        "id": { "type": "string" },
+        "customer": { "$ref": "Customer" }
+    }
+}</code></pre>
+<p>
+    편집기 안에서는 <code>Customer</code>의 내용이 <code>$ref</code> 아래에 더 옅은 색으로 표시되고,
+    화살표로 접을 수 있습니다. Schema를 벗어나지 않고 읽을 수 있습니다. 이 내용은 작성한 텍스트의
+    일부가 아니므로 저장과 검증은 직접 쓴 내용만 봅니다.
+</p>
+<ul>
+    <li>모델 탭에는 모델을 쓰는 곳이 나열되며, 클릭하면 정확한 위치로 이동합니다.</li>
+    <li>이름을 바꾸면 모든 호출이 다시 작성되고, 이전 이름을 아직 쓰는 스크립트를 알려 줍니다.</li>
+    <li>
+        어떤 모델에도 없는 이름은 텍스트 아래에 가장 비슷한 이름과 함께 표시되며, 아무것도 막지
+        않습니다.
+    </li>
+</ul>
+
+<h2 id="responses">공유 응답</h2>
+<p>수십 개의 요청이 반환하는 <code>401</code>이나 유효성 검사 오류는 컴포넌트 하나로 만듭니다.</p>
+<ol>
+    <li>
+        이미 있는 예시의 메뉴에서 <strong>공유</strong>를 선택합니다. 이제 요청은 같은 자리에서 이
+        응답을 호출합니다.
+    </li>
+    <li>
+        다른 요청에는 <strong>새 예시</strong>에서 추가하고, 컬렉션이나 폴더 전체에는
+        <strong>모두에 예시 추가</strong>로 추가합니다.
+    </li>
+</ol>
+<p>
+    공유 응답은 요청 자체의 예시로 간주됩니다. 비교, 명령줄의 <code>--strict</code>, 내보낸 문서에
+    모두 반영됩니다. 응답을 편집하면 이를 쓰는 모든 요청이 바뀌며, 이름을 바꿔도 마찬가지입니다.
+    <strong>분리</strong>하면 해당 요청만 자기 사본을 돌려받습니다.
+</p>
+
+<h2 id="import">다른 도구에서 가져오기</h2>
+<p>
+    OpenAPI나 AsyncAPI를 가져오면 각 컴포넌트 Schema가 <code>$ref</code>와 함께 모델이 되며, 한 번만
+    만들어집니다. 내보내면 다시 컴포넌트로 기록되므로 오가도 유지됩니다.
+</p>
+
+<h2 id="next">다음 단계</h2>
+<p><a href="{{docs}}apps/scripts.html">스크립트와 테스트</a>.</p>

@@ -1,0 +1,153 @@
+<!--
+title: Requests senden · Mandor Doku
+description: Einen Request mit Query- und Path-Parametern, Headern und Body schreiben, ihn senden, einen curl-Befehl einfügen und den Request als Code kopieren.
+-->
+<h1>Requests senden</h1>
+<p class="lead">
+    Ein Request besteht aus Methode, URL, Parametern, Headern und Body. Gesendet wird, was Sie
+    sehen; das Speichern ist ein eigener Schritt.
+</p>
+
+<h2 id="create">Einen anlegen</h2>
+<ul>
+    <li>
+        <strong>Hinzufügen</strong> (<strong>+</strong>) an einer Sammlung oder einem Ordner, dann
+        <strong>HTTP-Request</strong> oder <strong>GraphQL-Request</strong>.
+    </li>
+    <li>
+        Das <strong>+</strong> der Tab-Leiste erzeugt einen losen Request ohne Sammlung. Beim ersten
+        Speichern fragt <strong>Speichern in</strong> nach Name und Ort.
+    </li>
+    <li>
+        Fügen Sie einen <code>curl</code>-Befehl in die URL ein: Methode, URL, Header, Body und Auth
+        werden übernommen. <kbd>Ctrl</kbd>+<kbd>Z</kbd> nimmt es zurück.
+    </li>
+</ul>
+<p>
+    <kbd>Ctrl</kbd>+<kbd>Enter</kbd> sendet (solange der Request läuft, heißt die Schaltfläche
+    <strong>Abbrechen</strong>) und <kbd>Ctrl</kbd>+<kbd>S</kbd> speichert. Unter macOS
+    <kbd>Cmd</kbd>. Eine Variable ohne Wert wird so gesendet, wie sie dasteht, und nichts am Request
+    blockiert das Senden.
+</p>
+
+<h2 id="params">Parameter und Path</h2>
+<p>
+    Der Tab <strong>Parameter</strong> und die URL zeigen dieselbe Query: Tippen Sie hinter
+    <code>?</code> oder füllen Sie die Tabelle. Eine abgeschaltete Zeile bleibt in der Tabelle und
+    fehlt in der URL.
+</p>
+<p>
+    Schreiben Sie <code>:name</code> in den Path für einen Path-Parameter, wie in
+    <code>{{baseUrl}}/orders/:orderId</code>. Unter der Query erscheint eine Tabelle
+    <strong>Path</strong> mit seinem Wert. Ein Segment enthält nur dann Parameter, wenn es mit einem
+    beginnt, <code>/things:batch</code> bleibt also wie geschrieben; <code>{id}</code> ist normaler
+    Text und <code>{{id}}</code> eine Variable.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-params-de-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-params-de-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Der Request Get order mit dem ausgefüllten Path-Parameter orderId in der Tabelle Path und rechts die Response."
+        />
+    </picture>
+    <figcaption>Der Path-Parameter der URL bekommt seinen Wert unter Path.</figcaption>
+</figure>
+
+<h2 id="headers">Header</h2>
+<p>
+    Mandor ergänzt die üblichen (<code>accept</code>, <code>user-agent</code>, den
+    <code>content-type</code> des Bodys, die Auth). Ein Header, den Sie mit demselben Namen in
+    beliebiger Schreibweise eintragen, ersetzt ihn. Sammlung und Ordner können jedem Request
+    darunter Header mitgeben: Der Request listet sie unter <strong>Vererbt</strong> auf und zeigt,
+    welche er überschreibt. Siehe
+    <a href="{{docs}}start/concepts.html#inheritance">was jeder Request erbt</a>.
+</p>
+
+<h2 id="body">Body</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Typ</th>
+                <th>Gesendeter Content-Type</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>JSON</strong>, <strong>XML</strong>, <strong>Text</strong></td>
+                <td>
+                    <code>application/json</code>, <code>application/xml</code>,
+                    <code>text/plain</code>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Formular</strong></td>
+                <td><code>multipart/form-data</code>, mit Text- oder Dateifeldern</td>
+            </tr>
+            <tr>
+                <td><strong>Urlencoded</strong></td>
+                <td><code>application/x-www-form-urlencoded</code></td>
+            </tr>
+            <tr>
+                <td><strong>Binärdatei</strong></td>
+                <td>Eine Datei, so wie sie ist</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<aside class="note">
+    <strong>Hinweis</strong>
+    <p>
+        Dateien werden nie synchronisiert. Ein Request merkt sich, dass ein Feld eine Datei sendet,
+        aber nicht, welche: Jede Person wählt sie auf ihrem Rechner. Fehlt sie beim Senden, bricht
+        der Vorgang ab und nennt das Feld.
+    </p>
+</aside>
+
+<h2 id="code">Als Code kopieren</h2>
+<p>
+    Die Schaltfläche <strong>Code</strong> (<code>&lt;/&gt;</code>) schreibt den Request als cURL,
+    JavaScript, Node.js, Python, Go, Java, C#, PHP oder PowerShell, mit eingesetzten Variablen.
+    Geheime Variablen erscheinen als <code>[redacted]</code>, eine Datei wird benannt, damit Sie sie
+    ergänzen, und Skripte fehlen. Eine von Hand eingetippte Zugangsangabe wird unverändert kopiert.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-code-de-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-code-de-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Das Fenster Request als Code mit einem cURL-Befehl; das geheime Token erscheint als [redacted]."
+        />
+    </picture>
+    <figcaption>Derselbe Request als cURL-Befehl.</figcaption>
+</figure>
+
+<h2 id="settings">Ein Request mit eigenen Einstellungen</h2>
+<p>
+    Der Tab <strong>Einstellungen</strong> eines Requests überschreibt Timeout, Response-Größe,
+    HTTP-Version, URL-Codierung, Cookies, Weiterleitungen und TLS nur für diesen Request. Was Sie
+    nicht anfassen, folgt den Einstellungen der App. Eine Response, die mittendrin abbrach, wird
+    trotzdem angezeigt und als unvollständig markiert; prüfen Sie nach einem Timeout bei einem
+    <code>POST</code>, was der Server getan hat, bevor Sie erneut senden.
+</p>
+
+<h2 id="next">Nächster Schritt</h2>
+<p>
+    Ergänzen Sie <a href="{{docs}}request/auth.html">Auth</a> und
+    <a href="{{docs}}request/schema-examples.html">beschreiben Sie, was jeder Status liefert</a>.
+    Fehler und Grenzen stehen unter
+    <a href="{{docs}}reference/troubleshooting.html">Fehlerbehebung</a>.
+</p>

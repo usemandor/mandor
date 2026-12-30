@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { createDocFolder, moveDocNode, NameTakenError, readDoc } from '../../src/index.js';
-import { FolderIntoItselfError } from '../../src/doc/folder-into-itself-error.js';
+import { FolderIntoItselfError } from '../../src/tree/folder-into-itself-error.js';
 import {
     freshWorkspace,
     read,
@@ -54,7 +54,7 @@ describe('moving a doc or a folder', () => {
         const path = await moveDocNode(repo.root, WORKSPACE, { from: 'guias', parent: 'api' });
 
         expect(path).toBe('api/guias');
-        expect(await tree()).toEqual(['Alfa', ['API', ['Guías', 'Uno']], 'Zeta']);
+        expect(await tree()).toEqual(['Alfa', 'Zeta', ['API', ['Guías', 'Uno']]]);
         expect(await readDoc(repo.root, WORKSPACE, 'uno.md')).toBe('---\ntitle: Uno\n---\n');
     });
 

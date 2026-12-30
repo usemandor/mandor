@@ -1,0 +1,175 @@
+<!--
+title: Request 入门 · Mandor 文档
+description: 用 Mandor Request 发送第一个 HTTP 请求，把地址移到环境中，添加 token，并用测试检查响应。
+-->
+<h1>Request 入门</h1>
+<p class="lead">发送第一个请求，保存到集合中，让它指向某个环境，再用测试检查响应。</p>
+
+<h2 id="before">开始之前</h2>
+<p>
+    从 <a href="{{site}}">usemandor.com</a> 安装 Mandor Request 并打开。需要有一个可调用的
+    API。本页示例使用一个运行在本机的小型订单服务，照着每一步操作即可看到相同的响应。安装 Node.js
+    后，把下面的内容保存为 <code>orders.mjs</code>，然后运行 <code>node orders.mjs</code>。
+</p>
+<pre><code class="language-javascript">import { createServer } from 'node:http';
+
+createServer(async (request, response) =&gt; {
+    let text = '';
+    for await (const chunk of request) text += chunk;
+
+    function send(status, body) {
+        response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
+    }
+
+    if (request.method === 'GET') return send(200, { orders: [{ id: 'ord_1001', total: 129.9 }] });
+    if (request.headers.authorization !== 'Bearer demo-token') return send(401, { error: 'unauthorized' });
+
+    send(201, { id: 'ord_1002', ...JSON.parse(text) });
+}).listen(4010, '127.0.0.1');</code></pre>
+
+<h2 id="send">发送请求</h2>
+<p>
+    Mandor Request 启动后打开存储位置
+    <strong>Local</strong> 中的工作区<strong>个人</strong>：即本机上的工作内容。
+</p>
+<ol class="steps">
+    <li>在侧边栏中选择<strong>新建集合</strong>，输入 <code>Orders</code>，按 Enter。</li>
+    <li>
+        将指针移到 <code>Orders</code> 上，点击<strong>添加</strong>（<strong>+</strong>），选择
+        <strong>HTTP 请求</strong>。打开新请求的行选项，选择<strong>重命名</strong>，命名为
+        <code>List orders</code>。
+    </li>
+    <li>
+        在 <strong>URL</strong> 中输入
+        <code>http://127.0.0.1:4010/orders</code>，选择<strong>发送</strong>，或按
+        <kbd>Ctrl</kbd>+<kbd>Enter</kbd>（macOS 上为 <kbd>Cmd</kbd>+<kbd>Enter</kbd>）。
+    </li>
+    <li>
+        按
+        <kbd>Ctrl</kbd
+        >+<kbd>S</kbd>（<kbd>Cmd</kbd>+<kbd>S</kbd>）保存。标签页上的圆点表示有未保存的更改。
+    </li>
+</ol>
+<p>响应显示在请求旁边，包括状态、耗时和大小。</p>
+
+<h2 id="environment">把地址移到环境中</h2>
+<p>环境用来存放变量，这样同一批请求可以分别对本机、预发布或生产环境运行。</p>
+<ol class="steps">
+    <li>在窗口顶部打开环境按钮（<strong>环境：无</strong>），选择<strong>创建环境</strong>。</li>
+    <li>
+        命名为 <code>Local</code>。添加键 <code>baseUrl</code>，值为
+        <code>http://127.0.0.1:4010</code>。
+    </li>
+    <li>
+        添加键 <code>token</code>，值为
+        <code>demo-token</code>，并在该行选择<strong>机密变量</strong>。关闭对话框。
+    </li>
+    <li>
+        在 <code>List orders</code> 中，把 URL 改为
+        <code>{{baseUrl}}/orders</code>，再次发送并保存。
+    </li>
+</ol>
+<p>
+    顶部选中的环境对整个窗口生效。没有值的变量按原文发送：如果请求找不到
+    <code>{{baseUrl}}</code>，说明没有选择环境。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-environment-zh-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-environment-zh-light.webp"
+            width="880"
+            height="298"
+            loading="lazy"
+            alt="“环境”对话框，其中是环境 Local：baseUrl 以明文显示，token 已隐藏并标记为机密。"
+        />
+    </picture>
+    <figcaption>机密值处于隐藏状态，经系统加密后保存在本机，永远不同步。</figcaption>
+</figure>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-response-zh-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-response-zh-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Mandor Request 中已发送的请求 List orders：右侧是状态 200 OK 和 JSON 格式的两条订单。"
+        />
+    </picture>
+    <figcaption>左侧是请求，右侧是响应。</figcaption>
+</figure>
+
+<h2 id="create">发送 body 和 token</h2>
+<ol class="steps">
+    <li>在 <code>Orders</code> 中再添加一个请求，命名为 <code>Create order</code>。</li>
+    <li>
+        打开方法 <strong>GET</strong>，选择 <strong>POST</strong>。URL 填
+        <code>{{baseUrl}}/orders</code>。
+    </li>
+    <li>
+        在 <strong>Body</strong> 中选择 <strong>JSON</strong>，写入
+        <code>{"customer": "Initech", "total": 75}</code>。
+    </li>
+    <li>
+        在 <strong>Auth</strong> 中，<strong>类型</strong>选择 <strong>Bearer</strong>，在
+        <strong>Token</strong> 中填写 <code>{{token}}</code>。
+    </li>
+    <li>发送。服务返回 <code>201 Created</code> 和新订单。保存请求。</li>
+</ol>
+
+<h2 id="test">用测试检查响应</h2>
+<p>脚本在请求前或响应后运行。脚本里的测试用来判断响应是否符合预期。</p>
+<ol class="steps">
+    <li>在 <code>Create order</code> 中打开<strong>脚本</strong>，选择<strong>响应后</strong>。</li>
+    <li>
+        <p>写入这个测试：</p>
+        <pre><code class="language-javascript">mandor.test('creates the order', () =&gt;
+    mandor.expect(mandor.response.status).to.equal(201),
+);</code></pre>
+    </li>
+    <li>发送请求。响应中会多出<strong>测试</strong>标签页，列出该测试以及是否通过。保存。</li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-tests-zh-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-tests-zh-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="请求 Create order 及其响应后脚本，右侧是已通过的测试 creates the order 和状态 201 Created。"
+        />
+    </picture>
+    <figcaption>左侧是脚本，右侧是运行结果。</figcaption>
+</figure>
+
+<h2 id="next">下一步</h2>
+<p>
+    用
+    <a href="{{docs}}cli/run.html">mandor run</a>
+    在终端中运行集合。机密不在文件里，需要在运行时传入：
+</p>
+<pre><code class="language-bash">mandor run "个人/Orders" --env Local --var token=demo-token</code></pre>
+<pre class="output"><code>个人  environment Local · 2 requests
+
+○ GET     Orders › List orders  200 OK  27 ms
+✓ POST    Orders › Create order  201 Created  93 ms
+    ✓ creates the order
+
+  Requests  2 passed  0 failed  2 total
+     Tests  1 passed  0 failed  1 total
+  Duration  132 ms
+
+○ 1 not verified: no test checked it.
+
+✓ Passed</code></pre>

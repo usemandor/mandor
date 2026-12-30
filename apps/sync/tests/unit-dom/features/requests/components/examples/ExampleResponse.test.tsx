@@ -19,8 +19,8 @@ const EXAMPLE: RequestExample = {
     contentType: 'application/json',
     cookies: [{ httpOnly: true, name: 'sid', secure: false, value: 'abc' }],
     headers: [
-        ['Content-Type', 'application/json'],
-        ['X-Trace', 't1'],
+        { name: 'Content-Type', value: 'application/json' },
+        { name: 'X-Trace', value: 't1' },
     ],
     name: 'Creado',
     status: '201',
@@ -39,19 +39,17 @@ function Harness({ comparison, example, onChange, schema }: HarnessProps) {
 
     return (
         <ExampleResponse
-            comparison={comparison}
-            entry={{ state: 'idle' }}
             example={example}
             modelKey="r1-example"
             onChange={onChange}
             onSection={setSection}
-            review={{ accept: vi.fn() }}
             schema={{
                 onChange: vi.fn(),
                 onGenerate: vi.fn(),
                 text: schema,
             }}
             section={section}
+            send={{ comparison, entry: { state: 'idle' }, review: { accept: vi.fn() } }}
         />
     );
 }
@@ -67,17 +65,20 @@ function draw(
 }
 
 describe('the answer an example promises', () => {
-    it('counts the cookies and the headers it carries', () => {
+    it('marks the body, the cookies and the headers it carries with a dot, and says no figure', () => {
         draw();
 
-        expect(screen.getByRole('tab', { name: /^Cookies/u })).toHaveTextContent('1');
-        expect(screen.getByRole('tab', { name: /^Headers/u })).toHaveTextContent('2');
+        for (const name of ['Body', 'Cookies', 'Headers']) {
+            expect(screen.getByRole('tab', { name })).toHaveAttribute('data-filled');
+        }
     });
 
-    it('counts none for an example that carries none', () => {
+    it('marks neither cookies nor headers for an example that carries none', () => {
         draw({ ...EXAMPLE, cookies: undefined, headers: undefined });
 
-        expect(screen.getByRole('tab', { name: /^Headers/u })).not.toHaveTextContent('2');
+        for (const name of ['Cookies', 'Headers']) {
+            expect(screen.getByRole('tab', { name })).not.toHaveAttribute('data-filled');
+        }
     });
 
     it('reads the headers it carries, as a response reads them', () => {
@@ -97,6 +98,27 @@ describe('the answer an example promises', () => {
         fireEvent.mouseDown(screen.getByRole('tab', { name: /^Differences/u }));
 
         expect(screen.getByRole('heading', { name: 'Not checked yet' })).toBeVisible();
+    });
+
+    /** `ExampleDiffTab` and `ExampleDiffPanel` draw nothing without a send. */
+    it('has no Differences tab for an answer no request sends', () => {
+        render(
+            <ExampleResponse
+                example={EXAMPLE}
+                modelKey="folder-response"
+                onChange={vi.fn()}
+                onSection={vi.fn()}
+                schema={{ onChange: vi.fn(), onGenerate: vi.fn(), text: undefined }}
+                section="headers"
+            />,
+            { wrapper: AppProviders },
+        );
+
+        expect(screen.queryByRole('tab', { name: /^Differences/u })).toBeNull();
+        expect(screen.getByRole('tab', { name: /^Headers/u })).toHaveAttribute(
+            'aria-selected',
+            'true',
+        );
     });
 
     it('puts the Schema tab before the body, filled once there is a schema', () => {
@@ -185,6 +207,39 @@ describe('the answer an example promises', () => {
                 example={EXAMPLE}
                 onChange={vi.fn()}
                 schema={schema}
+            />,
+            { wrapper: AppProviders },
+        );
+
+        for (const name of [/^Schema/u, /^Differences/u]) {
+            expect(
+                screen.getByRole('tab', { name }).querySelector('[data-part="tabs-filled"]'),
+            ).toBeNull();
+        }
+    });
+
+    it('fills neither Schema nor Differences for a schema that proves nothing', () => {
+        const response = httpResponseWith({ body: textBody('{"id":1}'), status: 201 });
+        const bare = { ...EXAMPLE, cookies: undefined, headers: undefined };
+
+        render(
+            <ExampleResponse
+                example={bare}
+                modelKey="r1-unproven"
+                onChange={vi.fn()}
+                onSection={vi.fn()}
+                schema={{
+                    onChange: vi.fn(),
+                    onGenerate: vi.fn(),
+                    text: '{"$ref": "Pedido"}',
+                    unproven: true,
+                }}
+                section="body"
+                send={{
+                    comparison: compareExample(bare, response),
+                    entry: { state: 'idle' },
+                    review: { accept: vi.fn() },
+                }}
             />,
             { wrapper: AppProviders },
         );

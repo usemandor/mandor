@@ -22,6 +22,8 @@ afterEach(cleanup);
 describe('what emptying an origin says it takes', () => {
     it.each([
         [LOCAL, 0, 'Its workspaces and global variables are removed.'],
+        [LOCAL, 1, 'Its workspace and global variables are removed. You can'],
+        [TEAM, 1, 'Its workspace and global variables are removed, also for everyone'],
         [LOCAL, 2, 'Its 2 workspaces and global variables are removed. You can'],
         [TEAM, 3, 'also for everyone who shares it'],
     ])('of %o with %i workspaces reads %s', (origin, workspaces, text) => {

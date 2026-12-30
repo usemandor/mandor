@@ -1,0 +1,86 @@
+<!--
+title: Schema 与示例 · Mandor 文档
+description: JSON Schema 规定 body 应有的结构；每个状态码一个示例，保存预期的响应。两者合起来就是契约。
+-->
+<h1>Schema 与示例</h1>
+<p class="lead">
+    Schema 规定 body 应有的结构。示例保存某个状态码下预期的响应。两者合起来就是一个请求的契约。
+</p>
+
+<h2 id="body-schema">发送 body 的 Schema</h2>
+<p>
+    JSON body 旁的 <strong>Schema</strong> 标签页保存一份 JSON Schema。输入时即时检查
+    body，违反的规则列在下方；不会阻止发送。
+</p>
+<ul>
+    <li><strong>根据 Body 生成</strong>用现有内容生成 Schema。</li>
+    <li><strong>根据 Schema 生成</strong>用 Schema 生成 body。</li>
+    <li><strong>Schema 选项</strong>：拒绝未声明的属性，并把所有属性设为必填。</li>
+    <li>
+        <code>{"$ref": "Order"}</code> 引用<a href="{{docs}}apps/components.html">工作区的模型</a
+        >，其内容在编辑器中直接显示。
+    </li>
+</ul>
+
+<h2 id="examples">每个状态码一个示例</h2>
+<ol>
+    <li>发送请求。</li>
+    <li>
+        在<strong>更多操作</strong>中选择<strong>将响应保存为示例</strong>。它出现在请求下方，以状态码命名，例如
+        <code>200 OK</code
+        >，并在单独的标签页中打开。<strong>新建示例</strong>创建一个空示例，用于无法实际触发的错误。
+    </li>
+    <li>
+        打开示例的 <strong>Schema</strong> 标签页，根据 body 生成一份
+        Schema：即必须返回的类型和字段。
+    </li>
+</ol>
+<p>示例保存自己发送时使用的参数、headers 和 body。方法和 URL 属于请求。</p>
+
+<h2 id="compare">比较实际响应</h2>
+<p>在示例标签页中点击<strong>发送</strong>，会把真实响应与预期响应进行比较：</p>
+<ul>
+    <li>状态码不同，</li>
+    <li>键缺失或多出，或值的类型不同，</li>
+    <li>声明过的 header 或 Cookie 没有返回，</li>
+    <li>body 违反了 Schema 中的规则。</li>
+</ul>
+<p>
+    值变了但类型不变（不同的总额、不同的日期），会显示出来但不计为差异。如果新响应才是正确的，选择<strong>接受收到的内容</strong>并保存。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-example-zh-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-example-zh-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="某请求的示例 200 OK 发送之后：收到的 body 与预期 body 并排显示，差异已标出。"
+        />
+    </picture>
+    <figcaption>预期响应与实际收到的响应对照。</figcaption>
+</figure>
+
+<h2 id="shared">多个请求共用同一个响应</h2>
+<p>
+    四十个请求都返回的
+    <code>401</code>
+    只需写一次：示例菜单中的<strong>共享</strong>把它移到<strong>组件</strong>，各个请求改为指向它。修改它就修改了全部。参见<a
+        href="{{docs}}apps/components.html"
+        >组件</a
+    >。
+</p>
+
+<h2 id="pays">有什么用</h2>
+<p>
+    <a href="{{docs}}cli/run.html">命令行</a>按状态码对应的示例判定每个响应，<code>--strict</code>
+    在有差异时让运行失败，因此契约在 CI 中得到保证。同一套 Schema 和示例也用于生成导出的文档和
+    <a href="{{docs}}apps/import-export.html">OpenAPI 文件</a>。
+</p>
+
+<h2 id="next">下一步</h2>
+<p><a href="{{docs}}request/responses-history.html">阅读响应并查看过去的发送记录</a>。</p>

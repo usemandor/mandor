@@ -22,6 +22,21 @@ export function orderWith(order: readonly string[], name: string): string[] {
 }
 
 /**
+ * A new folder goes under the last folder of its level and, in a level with none, above the items.
+ * `shown` is the level as it reads: it is written down no further than that folder, and the rest
+ * of the order stays as it was.
+ */
+export function orderWithFolder(
+    order: readonly string[],
+    shown: readonly string[],
+    { folders, name }: { folders: readonly string[]; name: string },
+): string[] {
+    const above = shown.slice(0, shown.findLastIndex((entry) => folders.includes(entry)) + 1);
+
+    return [...above, name, ...order.filter((entry) => !above.includes(entry))];
+}
+
+/**
  * The same names with one of them taken out and put back above another. A sibling the order
  * never mentioned is the end of the list, which is where a node the order forgot already sits.
  */

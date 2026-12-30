@@ -1,0 +1,74 @@
+<!--
+title: Realtimeの接続 · Mandorドキュメント
+description: WebSocket、Socket.IO、GraphQL over WebSocketに接続し、AuthとHeaderを設定して、接続の維持と再接続を行います。
+-->
+<h1>接続</h1>
+<p class="lead">
+    接続は、サーバーのアドレスとその設定であり、作業するタブでもあります。そこで接続し、送信して、アクティビティを読みます。
+</p>
+
+<h2 id="connect">作成して接続する</h2>
+<ol>
+    <li>
+        <strong>接続</strong
+        >の横で<strong>新しい接続</strong>を選び、<strong>WebSocket</strong>、<strong>Socket.IO</strong>、<strong>GraphQL</strong>のいずれかを選びます。
+    </li>
+    <li>
+        URLを書きます。<code>ws://</code>か<code>wss://</code>です。Socket.IOは<code>http://</code>か<code>https://</code>を使います。<code>{{variables}}</code>も使えます。
+    </li>
+    <li><strong>接続</strong>をクリックします。</li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-window-ja-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-window-ja-light.webp"
+            width="1104"
+            height="692"
+            loading="lazy"
+            alt="接続中のWebSocket。URLバー、左側に送るメッセージ、右側にアクティビティの一覧が表示されています。"
+        />
+    </picture>
+    <figcaption>左が送るメッセージ、右がソケットを流れる内容です。</figcaption>
+</figure>
+<p>
+    接続はタブが開いている間だけ続きます。タブを閉じると切断され、アクティビティも消えます。接続中にURLや環境を変えると、バーにその旨が表示され、再接続を提案します。それまでに送る内容は、開いているソケットに送られます。
+</p>
+
+<h2 id="protocols">プロトコルごとの機能</h2>
+<h3 id="websocket">WebSocket</h3>
+<p>
+    サブプロトコル、Header、パラメータは、接続を開くリクエストと一緒に送られます。メッセージはテキストフレームで送られ、種類が<strong>バイナリ</strong>の場合はバイナリフレームで送られます（テキスト、Base64、16進で記述します）。
+</p>
+<h3 id="socketio">Socket.IO</h3>
+<p>
+    サーバーの<strong>ネームスペース</strong>を設定し、別の場所にマウントしている場合は<strong
+        >Engine Path</strong
+    >も設定します。プロトコルは既定でv3/v4です（v4はv3のサーバーにも接続できます。v2のサーバーにはv2が必要です）。<strong>Auth</strong>のペアは、handshakeの<code>auth</code>オブジェクトとして送られます。サーバーがackを求めてきた場合は、表示はしますが応答しません。
+</p>
+<h3 id="graphql">GraphQL</h3>
+<p>
+    <code>graphql-transport-ws</code
+    >か旧式の<code>graphql-ws</code>を使い、既定では自動判別します。<strong>接続パラメータ</strong>は<code>connection_init</code>で送られます。オペレーションは、開いている接続で送る項目です。サブスクリプションは、<strong>停止</strong>するまで受信し続けます。<strong>Schemaを取得</strong>にはライブ接続が必要です。構文解析できないQueryは、サーバーがソケットを閉じてしまうため送信しません。
+</p>
+
+<h2 id="auth">Authと設定</h2>
+<p>
+    接続の行のメニューにある<strong>設定</strong>に、Auth、Header、パラメータ、再試行、keepalive、<a
+        href="{{docs}}apps/scripts.html"
+        >スクリプト</a
+    >があります。Authを<strong>継承</strong>のままにすると、ワークスペースのものを使います。変更は再接続時に反映されます。
+</p>
+
+<h2 id="retry">サーバーが切断した場合</h2>
+<p>
+    Mandorは既定で、最大5回まで再接続します。待ち時間は500 msから倍々に増え、最大8
+    sです。接続が戻るとサブスクリプションは再開しますが、応答待ちだったQueryやmutationは失われたと報告し、二重に送ることはありません。WebSocketとGraphQLは30
+    sごとにpingを送り、10 s以内にpongがなければ接続を切ります。
+</p>
+
+<h2 id="next">次のステップ</h2>
+<p><a href="{{docs}}realtime/messages.html">メッセージを保存し、ackを要求して確認する</a>。</p>

@@ -3,10 +3,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { GRAPHQL_REQUEST_ITEM_KIND } from '@mandor/schema';
-import { writeSavedGraphqlSchema } from '@mandor/store-fs';
+import { createResponses, writeSavedGraphqlSchema } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { writtenWarnings } from '../../src/request/written-warnings.js';
+import {
+    modelsCalledBy,
+    writtenSchemaWarnings,
+    writtenWarnings,
+} from '../../src/request/written-warnings.js';
 
 const ORDER = JSON.stringify({
     type: 'object',
@@ -84,7 +88,7 @@ describe('what a write says of what it wrote', () => {
     });
 
     it('names each pattern it saved but will not check, and the field it left unchecked', async () => {
-        const pattern = '^(?=.)([a-z]+-?)+$';
+        const pattern = '^(?=.)([a-z]+-?){1,40}$';
         const schema = JSON.stringify({ properties: { slug: { type: 'string', pattern } } });
         const warnings = await warningsOf({
             bodySchema: schema,
@@ -99,6 +103,32 @@ describe('what a write says of what it wrote', () => {
 });
 
 /** The rules of `written-query`, asked through the write that calls it. */
+describe('what a write says of the shared responses it calls', () => {
+    let root: string;
+
+    beforeEach(async () => {
+        root = await mkdtemp(join(tmpdir(), 'mandor-written-'));
+        await createResponses(root, 'shop', [{ name: 'NotFound', status: '404' }]);
+    });
+
+    afterEach(async () => {
+        await rm(root, { recursive: true, maxRetries: 10, force: true });
+    });
+
+    function calling(...names: string[]) {
+        const body = { examples: names.map((name) => ({ $ref: name })) };
+
+        return writtenWarnings({ kind: 'request', body }, { root, workspaceId: 'shop' });
+    }
+
+    it('names the ones the workspace does not have, and nothing of the ones it has', async () => {
+        await expect(calling('NotFound')).resolves.toEqual({});
+        await expect(calling('NotFound', 'Gone')).resolves.toEqual({
+            missingResponses: [{ at: '/examples/Gone', name: 'Gone' }],
+        });
+    });
+});
+
 describe('what a write says of a query of GraphQL', () => {
     const SDL = 'type Query { user(id: ID!): User }\ntype User { name: String }\n';
 
@@ -151,5 +181,38 @@ describe('what a write says of a query of GraphQL', () => {
 
     it('says nothing of a schema nobody saved', async () => {
         await expect(written('query { nope }', 'gone')).resolves.toEqual({});
+    });
+});
+
+describe('schemas written on their own, such as those of models', () => {
+    it('says of each why it is no schema or which model is not there', async () => {
+        const written = [
+            { name: 'Bad', schema: '{"type": "nope"}' },
+            { name: 'Call', schema: '{"$ref": "Order"}' },
+            { name: 'Later', schema: '{{shape}}' },
+        ];
+
+        const empty = { root: tmpdir(), workspaceId: 'w1' };
+
+        await expect(writtenSchemaWarnings(empty, written)).resolves.toEqual({
+            schemaErrors: [{ at: '/Bad/schema', error: expect.any(String) as string }],
+            missingModels: [{ at: '/Call/schema', name: 'Order' }],
+        });
+    });
+});
+
+describe('the models an item calls', () => {
+    it('are told once each, from its body and its examples', () => {
+        const order = '{"$ref": "Order"}';
+        const examples = [
+            example({ schema: '{"items": {"$ref": "Line"}}' }),
+            example({ schema: order }),
+        ];
+
+        expect(modelsCalledBy({ kind: 'request', body: { bodySchema: order, examples } })).toEqual([
+            'Line',
+            'Order',
+        ]);
+        expect(modelsCalledBy({ kind: 'request', body: {} })).toEqual([]);
     });
 });

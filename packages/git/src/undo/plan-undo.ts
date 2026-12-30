@@ -1,4 +1,4 @@
-import { blobNames } from '../history/blob-names.js';
+import { blobNames, nameKey } from '../history/blob-names.js';
 import { changeUnits } from '../history/change-units.js';
 import type { ChangedFile, HistoryEntry } from '../history/history-entry.js';
 import { sidesOf } from '../history/change-title.js';
@@ -38,7 +38,7 @@ function returningOf(plan: UndoPlan, files: readonly ChangedFile[]): Returning[]
 function calledIn(names: ReadonlyMap<string, string>, file: ChangedFile): string {
     const held = sidesOf(file)
         .toReversed()
-        .flatMap((side) => names.get(side.blob) ?? []);
+        .flatMap((side) => names.get(nameKey(side.path, side.blob)) ?? []);
 
     return held[0] ?? '';
 }

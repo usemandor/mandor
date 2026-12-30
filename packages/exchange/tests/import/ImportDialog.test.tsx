@@ -99,7 +99,10 @@ describe('the import dialog with documents (DocumentList, DocumentRow, LineMark,
             'Pedidos',
         ]);
         expect(line('roto.json').getAttribute('aria-disabled')).toBe('true');
-        expect(byPart('line-reason', line('roto.json'))).not.toBeNull();
+        expect(byPart('line-reason', line('roto.json'))).toHaveTextContent(
+            'Not a format Mandor reads',
+        );
+        expect(line('roto.json').querySelector('[data-part="checkbox"]')).toBeNull();
     });
 
     it('starts the marked ones with the way chosen for each (WaySelect), closes and forgets the rest', async () => {
@@ -200,7 +203,7 @@ describe('the import dialog with documents (DocumentList, DocumentRow, LineMark,
 
         await waitFor(() => {
             expect(
-                screen.getByText('2 scripts from another app come in, not approved'),
+                screen.getByText('2 scripts from another app are imported and not yet approved'),
             ).toBeVisible();
         });
         expect(pedidos.getAttribute('aria-checked')).toBe('true');

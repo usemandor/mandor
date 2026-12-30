@@ -1,9 +1,15 @@
 import { backtracksLittle } from './bounded-backtracking.js';
+import { leadingLookaheads } from './leading-lookaheads.js';
 import { kindOf, type Piece, PIECES } from './pattern-pieces.js';
 
 // Most patterns read the same with or without `u`; a property escape, a code point escape or a
 // character past U+FFFF does not, and keeps it.
 export const NEEDS_UNICODE = /\\[pP]\{|\\u\{|[\uD800-\uDFFF]/;
+
+/** The flags a pattern is read with, by itself and by parts. */
+export function flagsOf(pattern: string): string {
+    return NEEDS_UNICODE.test(pattern) ? 'u' : '';
+}
 
 /** A group as the walk finds it: whether something inside it repeats, or chooses. */
 type Group = { repeats: boolean; chooses: boolean };
@@ -70,7 +76,7 @@ const STEP_OF_PIECE: Record<Piece, (walk: Walk) => void> = {
  * Whether a pattern is built the way an exponential pattern is: a lookahead, a backreference, or a
  * group repeated over what repeats or chooses inside it.
  */
-function builtToBacktrack(pattern: string): boolean {
+function builtExponential(pattern: string): boolean {
     const walk: Walk = {
         top: { repeats: false, chooses: false },
         outer: [],
@@ -91,27 +97,63 @@ function builtToBacktrack(pattern: string): boolean {
     return walk.risky;
 }
 
+/** Words told apart by bars, as reserved names are refused: nothing in it repeats. */
+const WORDS = /^\(?(?:\?:)?[\w-]+(?:\|[\w-]+)*\)?\$?$/;
+
+/**
+ * Whether one part of a pattern is answered in time whatever the text: by the linear engine, or
+ * because how it is written holds it within bounds. `written` is what a lookahead writes inside.
+ */
+function answeredInTime(part: string, written: string, flags: string): boolean {
+    return (
+        linearReads(part, flags) ||
+        (!builtExponential(part) && (WORDS.test(written) || backtracksLittle(part)))
+    );
+}
+
+/**
+ * Whether a pattern can run away on a text shaped against it. One that opens with lookaheads is
+ * judged, as it is checked, part by part: each is asked once, so their costs only add up. A
+ * lookahead anywhere else is asked again at every turn.
+ */
+function builtToBacktrack(pattern: string): boolean {
+    const { asked, rest } = leadingLookaheads(pattern);
+
+    if (asked.length === 0) {
+        return builtExponential(pattern);
+    }
+
+    const flags = flagsOf(pattern);
+    const parts = [...asked, { inside: rest, part: rest }];
+
+    return !parts.every(({ inside, part }) => answeredInTime(part, inside, flags));
+}
+
 /**
  * Whether a pattern is written the way an exponential pattern is: built to backtrack, or read
  * with `u`, which no engine but the backtracking one takes, and not held within bounds by how it
  * is written.
  */
 function writtenRisky(pattern: string): boolean {
-    return builtToBacktrack(pattern) || (NEEDS_UNICODE.test(pattern) && !backtracksLittle(pattern));
+    const { rest } = leadingLookaheads(pattern);
+
+    return builtToBacktrack(pattern) || (NEEDS_UNICODE.test(pattern) && !backtracksLittle(rest));
 }
 
 /**
- * Whether V8's linear engine reads the pattern: the app turns it on, and past a number of
- * backtracks V8 answers with it. A runtime without it reads nothing with it.
+ * The pattern on V8's linear engine, `null` when it does not read it: the app turns it on, and
+ * past a number of backtracks V8 answers with it. A runtime without it reads nothing with it.
  */
-function linearReads(pattern: string, flags: string): boolean {
+export function linearRegex(pattern: string, flags: string): RegExp | null {
     try {
-        new RegExp(pattern, `l${flags}`);
-
-        return true;
+        return new RegExp(pattern, `l${flags}`);
     } catch {
-        return false;
+        return null;
     }
+}
+
+function linearReads(pattern: string, flags: string): boolean {
+    return linearRegex(pattern, flags) !== null;
 }
 
 function isRegex(pattern: string, flags: string): boolean {
@@ -126,13 +168,14 @@ function isRegex(pattern: string, flags: string): boolean {
 
 /**
  * True for a pattern the checker leaves out: written the way an exponential pattern is, and out
- * of reach of the linear engine, the one answer in time for a text shaped against it. The schema
+ * of reach of the linear engine, the one answer in time for a text shaped against it. One read by
+ * parts is out of reach whole, and was already judged by each of them. The schema
  * and the frames it judges can come from the same hand, and a check that never ends holds the
  * window. A long repetition of one thing is out of reach too, and checked: it grows with the
  * text, not past it. A text that is no regex at all is the checker's to refuse.
  */
 export function uncheckedPattern(pattern: string): boolean {
-    const flags = NEEDS_UNICODE.test(pattern) ? 'u' : '';
+    const flags = flagsOf(pattern);
 
     return writtenRisky(pattern) && isRegex(pattern, flags) && !linearReads(pattern, flags);
 }
@@ -142,22 +185,7 @@ export function uncheckedPattern(pattern: string): boolean {
  * reach of the linear engine. One that only needs `u` stays: a name means what unicode says.
  */
 export function uncheckedName(pattern: string): boolean {
-    const flags = NEEDS_UNICODE.test(pattern) ? 'u' : '';
+    const flags = flagsOf(pattern);
 
     return builtToBacktrack(pattern) && isRegex(pattern, flags) && !linearReads(pattern, flags);
-}
-
-/**
- * The regex property names are read with, as the checker reads them: without `u` unless the
- * pattern needs it, so one that backtracks too much goes to the linear engine. `null` for a text
- * that is no regex, and for a pattern the checker leaves out.
- */
-export function nameRegex(pattern: string): RegExp | null {
-    const flags = NEEDS_UNICODE.test(pattern) ? 'u' : '';
-
-    if (!isRegex(pattern, flags) || uncheckedName(pattern)) {
-        return null;
-    }
-
-    return new RegExp(pattern, flags);
 }

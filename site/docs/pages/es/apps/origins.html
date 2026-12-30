@@ -1,262 +1,123 @@
 <!--
-title: Orígenes, sincronización y conflictos · Docs de Mandor
-description: Guarda tus workspaces en tu equipo o compártelos con una URL. Cómo funciona la sincronización, cuándo corre y cómo resolver un conflicto.
+title: Workspaces y orígenes · Docs de Mandor
+description: Dónde vive tu trabajo, cómo lo comparte un equipo con una URL, cómo ver y deshacer cambios, resolver conflictos y ver los archivos.
 -->
-<h1>Orígenes, sincronización y conflictos</h1>
+<h1>Workspaces y orígenes</h1>
 <p class="lead">
-    Un <strong>origen</strong> es donde vive tu trabajo. <strong>Local</strong> se queda en tu
-    equipo. Cualquier otro origen mantiene tus workspaces al día con una URL que le das, para
-    compartirlos con un equipo.
+    Un workspace es un proyecto. Un origen es donde viven los workspaces: <strong>Local</strong>
+    es solo tu equipo; cualquier otro origen se mantiene al día con una URL que comparte tu equipo.
 </p>
 
-<h2 id="add">Añadir un origen</h2>
-
-<ol class="steps">
-    <li>
-        Pulsa el botón con el nombre del origen, arriba en la ventana, y elige
-        <strong>Administrar orígenes</strong>.
-    </li>
-    <li>Pulsa <strong>Añadir origen</strong>.</li>
-    <li>
-        Escribe un <strong>Nombre</strong> y la <strong>URL</strong>, y pulsa
-        <strong>Añadir</strong>.
-    </li>
-    <li>En su fila, pulsa <strong>Abrir</strong>. Desde ahí trabajas en él.</li>
-</ol>
-
+<h2 id="workspaces">Workspaces</h2>
 <p>
-    La URL es la de un espacio privado que guarda archivos, como uno de GitHub, GitLab o un servidor
-    propio. Puede estar vacío o ser uno que Mandor ya usa.
+    Cambias con el nombre de arriba de la ventana; cada uno conserva sus pestañas y su disposición.
+    <strong>Administrar workspaces</strong> los crea, importa, renombra y borra, y define la
+    <strong>Autenticación</strong> que todos sus requests heredan. Request y Realtime tienen
+    workspaces separados.
 </p>
 
-<table class="options">
-    <thead>
-        <tr>
-            <th>URL</th>
-            <th>Ejemplo</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>HTTPS</td>
-            <td><code>https://example.com/team/apis</code></td>
-        </tr>
-        <tr>
-            <td>SSH</td>
-            <td>
-                <code>user@example.com:team/apis</code> o
-                <code>ssh://user@example.com/team/apis</code>
-            </td>
-        </tr>
-        <tr>
-            <td>Carpeta</td>
-            <td><code>file:///srv/team-apis</code></td>
-        </tr>
-    </tbody>
-</table>
-
-<ul>
+<h2 id="share">Comparte un origen</h2>
+<ol>
     <li>
-        Mandor usa el inicio de sesión que tu sistema ya tiene. Cuando hace falta, lo pide tu
-        sistema, solo al añadir el origen, al abrirlo por primera vez o al comprobar la conexión.
+        Abre <strong>Administrar orígenes</strong> desde el nombre del origen y luego
+        <strong>Agregar origen</strong>.
     </li>
     <li>
-        Un token escrito dentro de la URL se guarda en el llavero de tu sistema, no en los archivos.
+        Dale un nombre y la URL de un repositorio git privado (HTTPS, SSH o una carpeta
+        <code>file:///</code>), vacío o ya usado por Mandor.
     </li>
-</ul>
-
+    <li>Elige <strong>Abrir</strong> en su fila.</li>
+</ol>
+<p>
+    Mandor usa el inicio de sesión que tu sistema ya tiene. Desde ahí sincroniza solo: al abrir,
+    tras cada cambio, cada minuto mientras ves la ventana y cuando vuelves a ella. Sin conexión
+    sigues trabajando y tus cambios salen después.
+</p>
 <figure class="shot">
     <picture>
         <source
-            srcset="{{assets}}shots/apps-origins-es-dark.png"
+            srcset="{{assets}}shots/apps-origins-es-dark.webp"
             media="(prefers-color-scheme: dark)"
         />
         <img
-            src="{{assets}}shots/apps-origins-es-light.png"
+            src="{{assets}}shots/apps-origins-es-light.webp"
             width="1104"
             height="460"
             loading="lazy"
-            alt="La página Orígenes con el origen Local"
+            alt="La página de orígenes con el origen Local y el botón para agregar más."
         />
     </picture>
-    <figcaption>Local siempre está.</figcaption>
+    <figcaption>Local es un origen más.</figcaption>
 </figure>
-
-<h2 id="sync">Qué se sincroniza y cuándo</h2>
-
-<p>Sincronizar trae los cambios de los demás y envía los tuyos. Corre solo:</p>
-
-<ul>
-    <li>al abrir el origen,</li>
-    <li>después de cada cambio que haces,</li>
-    <li>cada minuto mientras puedes ver la ventana,</li>
-    <li>al volver a la ventana.</li>
-</ul>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Se sincroniza</th>
-            <th>Se queda en tu equipo</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>Workspaces: colecciones, entornos, docs y conexiones</td>
-            <td>Valores de las variables secretas</td>
-        </tr>
-        <tr>
-            <td>Globales</td>
-            <td>Historial y cookies</td>
-        </tr>
-        <tr>
-            <td></td>
-            <td>Pestañas abiertas y configuración</td>
-        </tr>
-        <tr>
-            <td></td>
-            <td>Valores que fijan los scripts</td>
-        </tr>
-    </tbody>
-</table>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Barra de estado</th>
-            <th>Significado</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Sincronizando…</strong></td>
-            <td>Está ocurriendo ahora.</td>
-        </tr>
-        <tr>
-            <td><strong>No se pudo sincronizar</strong></td>
-            <td>
-                No hubo respuesta. Mandor vuelve a intentarlo solo, esperando cada vez más, hasta un
-                minuto.
-            </td>
-        </tr>
-        <tr>
-            <td><strong>Hay conflictos</strong></td>
-            <td>Algo espera tu respuesta.</td>
-        </tr>
-    </tbody>
-</table>
-
-<p>Sin conexión sigues trabajando. Tus cambios salen cuando la URL vuelve a responder.</p>
-
-<h2 id="conflicts">Resolver un conflicto</h2>
-
 <p>
-    Los cambios en cosas distintas se combinan solos. Cuando tú y otra persona cambian el mismo
-    valor, Mandor te pregunta cuál se queda.
+    Qué viaja y qué se queda está en
+    <a href="{{docs}}start/concepts.html#shared">Cómo funciona Mandor</a>: en corto, los valores
+    secretos, el historial, las cookies, las pestañas y los archivos elegidos se quedan en tu
+    equipo.
 </p>
 
-<ol class="steps">
-    <li>
-        Pulsa <strong>Resolver</strong> en el aviso, o <strong>Resolver conflicto</strong> en el
-        menú del elemento marcado.
-    </li>
-    <li>
-        En la pestaña <strong>Conflictos</strong>, cada diferencia muestra <strong>Lo mío</strong> y
-        <strong>Lo entrante</strong>. Marca las líneas que se quedan.
-    </li>
-    <li>Revisa <strong>Resultado</strong> y pulsa <strong>Resolver</strong>.</li>
-</ol>
+<h2 id="changes">Cambios: quién hizo qué, y deshacerlo</h2>
+<p>
+    <strong>Ver cambios</strong>, en el menú de un origen, muestra el historial por días con quién
+    hizo cada cambio. Elige uno para ver qué difiere, y usa <strong>Restaurar</strong> o
+    <strong>Revertir</strong> sobre una cosa o sobre todo. Volver atrás es siempre un cambio nuevo
+    encima, y los valores secretos nunca salen del historial. Al borrar algo además aparece
+    <strong>Deshacer</strong> en el momento.
+</p>
 
+<h2 id="conflicts">Conflictos</h2>
+<p>
+    Los cambios en cosas distintas se unen solos. Cuando dos personas cambiaron el mismo valor, la
+    pestaña <strong>Conflictos</strong> lista lo que espera: en cada choque elige
+    <strong>Usar lo mío</strong>, lo de la otra persona o <strong>Usar los dos</strong>, revisa el
+    resultado y <strong>Resolver</strong>. Nunca se fuerza nada sobre el trabajo de otros.
+</p>
 <figure class="shot">
     <picture>
         <source
-            srcset="{{assets}}shots/apps-conflict-es-dark.png"
+            srcset="{{assets}}shots/apps-conflict-es-dark.webp"
             media="(prefers-color-scheme: dark)"
         />
         <img
-            src="{{assets}}shots/apps-conflict-es-light.png"
+            src="{{assets}}shots/apps-conflict-es-light.webp"
             width="1104"
             height="300"
             loading="lazy"
-            alt="La pestaña Conflictos con dos URL del request List orders"
+            alt="La pestaña Conflictos con un valor distinto entre tu versión y la entrante."
         />
     </picture>
-    <figcaption>Cada diferencia es una pregunta.</figcaption>
+    <figcaption>Un valor que cambiaron dos personas.</figcaption>
 </figure>
 
-<table class="options">
-    <thead>
-        <tr>
-            <th>Botón</th>
-            <th>Qué hace</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Marcar todo lo mío</strong> / <strong>Marcar todo lo entrante</strong></td>
-            <td>Marca un lado entero.</td>
-        </tr>
-        <tr>
-            <td><strong>Quedarme con lo mío</strong></td>
-            <td>Cierra el conflicto con tu versión.</td>
-        </tr>
-        <tr>
-            <td><strong>Anterior</strong> / <strong>Siguiente</strong></td>
-            <td>Pasa de una diferencia a otra.</td>
-        </tr>
-        <tr>
-            <td><strong>Cerrar sin resolver</strong></td>
-            <td>Lo deja esperando. Lo que marcaste se pierde.</td>
-        </tr>
-    </tbody>
-</table>
-
-<h2 id="manage">Administrar un origen</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Línea</th>
-            <th>Qué hace</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Renombrar</strong></td>
-            <td>Cambia el nombre que se ve aquí.</td>
-        </tr>
-        <tr>
-            <td><strong>Comprobar conexión</strong></td>
-            <td>Vuelve a preguntar a la URL, y te hace iniciar sesión si lo pide.</td>
-        </tr>
-        <tr>
-            <td><strong>Vaciar</strong></td>
-            <td>
-                Quita todos sus workspaces y sus variables globales. El origen se queda en la lista.
-                Puedes restaurarlos desde <strong>Cambios</strong>; el valor de un secreto no vuelve
-                con ellos.
-            </td>
-        </tr>
-        <tr>
-            <td><strong>Quitar de la lista</strong></td>
-            <td>Lo saca de la lista y borra su copia en este equipo.</td>
-        </tr>
-    </tbody>
-</table>
-
-<p><strong>Local</strong> solo tiene <strong>Vaciar</strong>.</p>
-
-<aside class="warning">
+<h2 id="files">Los archivos</h2>
+<p>
+    Tu trabajo es YAML y Markdown en texto plano, un archivo por cosa, así que se lee y se compara
+    bien. Puedes editarlo fuera de la app: Mandor toma el cambio sin recargar.
+</p>
+<pre class="output"><code>Documents/Mandor/request/local/     (realtime/local/ en Realtime)
+├─ mandor.yaml
+├─ globals.yaml
+├─ workspaces/&lt;id&gt;/
+│  ├─ workspace.yaml
+│  ├─ environments/
+│  ├─ collections/
+│  ├─ connections/     (Realtime)
+│  ├─ docs/
+│  ├─ models/          (modelos y respuestas compartidas)
+│  └─ graphql-schemas/
+└─ .mandor/           (nunca se sincroniza)</code></pre>
+<p>
+    <code>.mandor/</code> guarda historial, cookies, tokens, sesión y archivos elegidos. Los valores
+    secretos ni siquiera están ahí: los cifra el llavero del sistema. Con
+    <code>MANDOR_DEFAULT_REPO_ROOT</code> pones la carpeta <code>Mandor</code> en otro lugar.
+</p>
+<aside class="note">
     <strong>Aviso</strong>
     <p>
-        Vaciar un origen compartido quita sus workspaces y variables globales para todos cuando se
-        sincroniza.
+        <strong>Vaciar</strong> un origen compartido quita sus workspaces y globales para todos
+        cuando se sincroniza. Los recuperas desde <strong>Ver cambios</strong>.
     </p>
 </aside>
 
 <h2 id="next">Siguiente paso</h2>
-
-<p>
-    Organiza el trabajo dentro de un workspace con
-    <a href="{{docs}}apps/collections.html">colecciones y carpetas</a>.
-</p>
+<p><a href="{{docs}}apps/collections.html">Organiza los requests en colecciones</a>.</p>

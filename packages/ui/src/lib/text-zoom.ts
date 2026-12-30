@@ -7,7 +7,7 @@ const SMALLEST = -2;
 
 const LARGEST = 10;
 
-const state = { level: 0 };
+const state = { level: 0, wheel: false };
 
 const listeners = new Set<(level: number) => void>();
 
@@ -28,6 +28,23 @@ export function setTextZoom(level: number): void {
     listeners.forEach((listener) => {
         listener(next);
     });
+}
+
+/** Whether the wheel, turned with the zoom key held, resizes the text. */
+export function wheelZooms(): boolean {
+    return state.wheel;
+}
+
+/**
+ * Lets the wheel resize the text, or takes that back: then the text returns to the size of the
+ * app, since the wheel that moved it could not bring it back.
+ */
+export function setWheelZoom(enabled: boolean): void {
+    state.wheel = enabled;
+
+    if (!enabled) {
+        setTextZoom(0);
+    }
 }
 
 /** Moves the text some steps up, or down for a negative count. */

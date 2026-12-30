@@ -1,0 +1,176 @@
+<!--
+title: Mandor 的工作方式 · Mandor 文档
+description: 工作内容存放在哪里、如何组织、各层继承什么、哪个值优先、哪些内容会共享、哪些永远不离开本机。
+-->
+<h1>Mandor 的工作方式</h1>
+<p class="lead">
+    API
+    工作内容是一组普通文件，按树状结构排列。了解这棵树，就知道每样东西在哪里、继承了什么，以及团队能看到什么。
+</p>
+
+<h2 id="where">工作内容存放在哪里</h2>
+<p>
+    <strong>存储位置</strong>是存放工作区的地方。<strong>Local</strong>
+    就是其中一个：它位于本机，无法删除。共享的存储位置存放同样的文件，并与指定的地址保持同步，例如
+    GitHub、GitLab 或自有服务器上的私有仓库。Mandor Request 和 Mandor Realtime
+    各自保存文件，互不混用。
+</p>
+
+<h2 id="tree">组织方式</h2>
+<figure class="map">
+    <ul>
+        <li>
+            <p>
+                <span class="map-name">存储位置</span>
+                <span class="map-gives">全局变量</span>
+            </p>
+            <ul>
+                <li>
+                    <p>
+                        <span class="map-name">工作区</span>
+                        <span class="map-gives">auth</span>
+                        <span class="map-holds">环境、文档、模型</span>
+                    </p>
+                    <ul>
+                        <li>
+                            <p>
+                                <span class="map-name">集合</span>
+                                <span class="map-gives">auth</span>
+                                <span class="map-gives">headers</span>
+                                <span class="map-gives">变量</span>
+                                <span class="map-gives">脚本</span>
+                            </p>
+                            <ul>
+                                <li>
+                                    <p>
+                                        <span class="map-name">文件夹</span>
+                                        <span class="map-gives">auth</span>
+                                        <span class="map-gives">headers</span>
+                                        <span class="map-gives">变量</span>
+                                        <span class="map-gives">脚本</span>
+                                    </p>
+                                    <ul>
+                                        <li>
+                                            <p>
+                                                <span class="map-name">请求</span>
+                                                <span class="map-holds"
+                                                    >URL、参数、headers、body、示例</span
+                                                >
+                                            </p>
+                                        </li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+    </ul>
+    <figcaption>Mandor Request 的树。每个带框的词，是该层向其内部所有内容传递的东西。</figcaption>
+</figure>
+<p>
+    Mandor Realtime 的树相同，只有一处区别：工作区还包含<a href="{{docs}}realtime/connections.html"
+        >连接</a
+    >，集合里存放的是消息。认证、headers 和脚本设置在连接上；文件夹只提供变量和文档。
+</p>
+
+<h2 id="inheritance">每个请求继承什么</h2>
+<table class="options">
+    <thead>
+        <tr>
+            <th>内容</th>
+            <th>各层如何合并</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Auth</td>
+            <td>
+                最近的、取值不是<strong>继承</strong>的层级生效。<strong>无 Auth</strong>
+                会终止查找。
+            </td>
+        </tr>
+        <tr>
+            <td>Headers</td>
+            <td>
+                按名称添加，不区分大小写。离得最近的文件夹优先于集合，请求上写的 header
+                优先于所有层级。
+            </td>
+        </tr>
+        <tr>
+            <td>脚本</td>
+            <td>全部运行：先是集合，然后是各级文件夹，最后是请求。</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="precedence">哪个值优先</h2>
+<p><code>{{baseUrl}}</code> 可以在多处定义。优先级从高到低：</p>
+<ol>
+    <li>脚本，通过 <code>mandor.variables.set</code> 设置。</li>
+    <li>文件夹，层级最深的优先。</li>
+    <li>
+        <a href="{{docs}}apps/environments.html">环境</a>。在 Realtime 中，连接可以选择自己的环境。
+    </li>
+    <li>集合。</li>
+    <li>存储位置的全局变量。</li>
+    <li>内置值，例如 <code>{{$uuid}}</code> 或 <code>{{$timestamp}}</code>。</li>
+</ol>
+<p>
+    也就是说，集合保存可被环境覆盖的默认值，文件夹则是覆盖环境的例外。没有任何地方定义的名称按原文发送：发送不会因此被阻止。
+</p>
+
+<h2 id="shared">哪些内容共享，哪些留在本机</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>同步到共享存储位置</th>
+                <th>永远不离开本机</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>工作区、集合、文件夹、请求、消息和连接</td>
+                <td>每个标记为机密的变量的值</td>
+            </tr>
+            <tr>
+                <td>环境和全局变量，不含其中的机密值</td>
+                <td>历史记录和 Cookie</td>
+            </tr>
+            <tr>
+                <td>文档、模型、示例和共享响应</td>
+                <td>打开的标签页和设置</td>
+            </tr>
+            <tr>
+                <td>某个字段发送文件这一事实，以及文件的内容类型</td>
+                <td>文件本身及其名称和路径；脚本设置的值</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<div class="warning">
+    <p>
+        只有标记为机密的内容才会留在本机。直接写在 header、URL 或 body 里的 token
+        是普通文本，会像其他内容一样同步。
+    </p>
+</div>
+
+<h2 id="reuse">写一次，反复使用</h2>
+<p>带有<a href="{{docs}}request/schema-examples.html">示例和 Schema</a> 的请求同时是：</p>
+<ul>
+    <li>可发送的请求，从应用、命令行或代理发出；</li>
+    <li>
+        一项测试：<a href="{{docs}}cli/run.html">mandor run</a>
+        把每个响应与其状态码对应的示例进行比较；
+    </li>
+    <li>一份可阅读的<a href="{{docs}}apps/docs.html">文档</a>，与手写的 Markdown 并列；</li>
+    <li>
+        一份可<a href="{{docs}}apps/import-export.html">导出</a>为 OpenAPI 的契约，在 Realtime
+        中导出为 AsyncAPI。
+    </li>
+</ul>
+
+<h2 id="next">下一步</h2>
+<p><a href="{{docs}}start/install.html">安装 Mandor 并验证下载文件。</a></p>

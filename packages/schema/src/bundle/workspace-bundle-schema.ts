@@ -10,6 +10,10 @@ import { savedGraphqlSchemaSchema } from '../saved-graphql-schema/saved-graphql-
 import { WORKSPACE_KINDS } from '../workspace/workspace-kinds.js';
 import { plainVariableSchema } from '../environment/plain-variable-schema.js';
 import { variableSchema } from '../environment/variable-schema.js';
+import { modelNameSchema } from '../named-model/model-name-schema.js';
+import { MODEL_NAME } from '../named-model/model-name.js';
+import { responseContentSchema } from '../named-response/response-file.js';
+import { isResponseName } from '../named-response/response-name.js';
 import { requestLineSchema } from '../request/request-item-schema.js';
 import { requestScriptsSchema } from '../script/own-scripts-schema.js';
 
@@ -52,6 +56,22 @@ const bundleDocSchema = z.object({
     folder: z.array(z.string().min(1)).optional(),
 });
 
+/** A model as a file carries it: its name, its JSON Schema as written and where it is filed. */
+export const bundleModelSchema = z.object({
+    name: modelNameSchema,
+    description: z.string().optional(),
+    schema: z.string(),
+    /** The titles of the folders it is in, outermost first. */
+    folder: z.array(z.string().min(1)).optional(),
+});
+
+/** A shared response as a file carries it: its name, what it answers and where it is filed. */
+export const bundleResponseSchema = responseContentSchema.omit({ origin: true }).extend({
+    name: z.string().regex(MODEL_NAME).refine(isResponseName, { error: 'Not a response name' }),
+    /** The titles of the folders it is in, outermost first. */
+    folder: z.array(z.string().min(1)).optional(),
+});
+
 const bundleWorkspaceSchema = z.object({
     name: entityNameSchema,
     auth: authConfigSchema.optional(),
@@ -60,7 +80,7 @@ const bundleWorkspaceSchema = z.object({
 
 /**
  * A whole workspace as one file: its settings, environments, collections with their folders and
- * items, notes, GraphQL schemas and, in Realtime, connections. It is the native format of the exchange, so it
+ * items, notes, models, GraphQL schemas and, in Realtime, connections. It is the native format of the exchange, so it
  * carries what the domain does and nothing of how a disk lays it out. `formatVersion` is the
  * one of the repo: a bundle of another version is refused whole instead of read in part.
  */
@@ -75,6 +95,8 @@ export const workspaceBundleSchema = z.object({
     // names the variable.
     globals: z.array(variableSchema).default([]),
     docs: z.array(bundleDocSchema).default([]),
+    models: z.array(bundleModelSchema).default([]),
+    responses: z.array(bundleResponseSchema).default([]),
     connections: z.array(connectionSchema).default([]),
     graphqlSchemas: z.array(savedGraphqlSchemaSchema).default([]),
 });

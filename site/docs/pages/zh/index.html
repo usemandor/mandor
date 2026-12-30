@@ -1,0 +1,56 @@
+<!--
+title: 什么是 Mandor · Mandor 文档
+description: 把工作成果以文件形式保存在本机的 API 客户端，包括两个桌面应用、命令行和面向 AI 代理的服务器。
+-->
+<h1>什么是 Mandor</h1>
+<p class="lead">
+    Mandor 是一款 API
+    客户端，工作成果以文件形式保存在本机：发送、测试、编写文档和导出，用的是同一批请求。两个桌面应用、命令行和面向
+    AI 代理的服务器读取的都是这些文件，无需账户，中间也没有 Mandor 服务器。
+</p>
+<p>它面向工程师。团队需要协作时，把这些文件同步到团队自己的仓库即可。</p>
+
+<h2 id="map">先记住一件事</h2>
+<p>所有内容组成一棵树，每一层把设置传给下一层。</p>
+<ol class="chain">
+    <li>存储位置</li>
+    <li>工作区</li>
+    <li>集合</li>
+    <li>文件夹</li>
+    <li>请求</li>
+</ol>
+<p>
+    <a href="{{docs}}start/concepts.html">Mandor 的工作方式</a
+    >说明哪些内容沿着这棵树向下传递、哪个值优先，以及哪些内容永远不离开本机。
+</p>
+
+<h2 id="start">选择入口</h2>
+<div class="cards">
+    <div class="card card-request">
+        <h3 id="start-request">Request</h3>
+        <p>HTTP 和 GraphQL：发送、保存、测试和编写文档。</p>
+        <ul>
+            <li><a href="{{docs}}start/request.html">开始使用 Mandor Request</a></li>
+        </ul>
+    </div>
+    <div class="card card-realtime">
+        <h3 id="start-realtime">Realtime</h3>
+        <p>WebSocket、Socket.IO 和 GraphQL 订阅，运行在实时连接上。</p>
+        <ul>
+            <li><a href="{{docs}}start/realtime.html">开始使用 Mandor Realtime</a></li>
+        </ul>
+    </div>
+    <div class="card">
+        <h3 id="start-agents">代理与 CI</h3>
+        <p>在流水线中运行集合，或让代理构建并检查 API。</p>
+        <ul>
+            <li><a href="{{docs}}cli/introduction.html">命令行</a></li>
+            <li><a href="{{docs}}mcp/overview.html">与 AI 代理协作</a></li>
+        </ul>
+    </div>
+</div>
+<p>
+    之前在用其他客户端？<a href="{{docs}}start/migrate.html"
+        >从 Postman、Insomnia 或 Bruno 迁移集合</a
+    >。
+</p>

@@ -116,15 +116,6 @@ describe('validateValue of a value nested past what a document is read at', () =
     });
 });
 
-/** A loop through a `$id` read against another is not seen before the checker runs out of stack. */
-const NEVER_ENDS = JSON.stringify({
-    $ref: 'https://example.com/dir/a',
-    $defs: {
-        a: { $id: 'https://example.com/dir/a', $ref: 'b' },
-        b: { $id: 'https://example.com/dir/b', $ref: 'a' },
-    },
-});
-
 function checked(schema: string, value: unknown) {
     const compiled = compileSchema(schema);
 
@@ -137,6 +128,12 @@ function checked(schema: string, value: unknown) {
 
 describe('validateValue when the checker fails on a value', () => {
     it('says it was not checked, and does not throw', () => {
-        expect(checked(NEVER_ENDS, {})).toBeNull();
+        const value = {
+            get name(): string {
+                throw new RangeError('Maximum call stack size exceeded');
+            },
+        };
+
+        expect(checked('{"properties":{"name":{"type":"string"}}}', value)).toBeNull();
     });
 });

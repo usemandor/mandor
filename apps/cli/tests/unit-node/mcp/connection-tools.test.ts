@@ -1,11 +1,11 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
-import { initRepo } from '@mandor/git';
 import { connectionFile, readConnection } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { type CliFixture, startCliFixture } from '../support/cli-fixture.js';
+import type { CliFixture } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { lastCommit, type McpSession, startMcpSession } from '../support/mcp-session.js';
 
 const WRITTEN = z.object({ id: z.string(), hash: z.string(), committed: z.boolean() });
@@ -17,10 +17,11 @@ const LISTED = z.object({
 let fixture: CliFixture;
 let session: McpSession;
 
+const committed = committedFixtures('realtime');
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
+    fixture = await committed();
     session = await startMcpSession(fixture.appData);
-    await initRepo(fixture.realtimeRoot);
 });
 
 afterEach(async () => {
@@ -63,6 +64,17 @@ describe('registering connections from an agent', () => {
             environmentId: null,
         });
         expect(lastCommit(fixture.realtimeRoot)).toBe('create connection Live');
+    });
+
+    it('says which connections already had the name of a new one', async () => {
+        const first = await live();
+        const second = await session.json(
+            'create_connection',
+            { workspace: 'Chat', name: 'Live', url: 'wss://chat.test/socket' },
+            WRITTEN.extend({ sameNameAs: z.array(z.string()) }),
+        );
+
+        expect(second.sameNameAs).toEqual([first.id]);
     });
 
     it('makes a GraphQL connection with the settings of its protocol, which the app reads', async () => {

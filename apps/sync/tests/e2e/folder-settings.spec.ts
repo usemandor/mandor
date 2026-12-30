@@ -92,7 +92,7 @@ async function sentLevel(name: string): Promise<unknown> {
 
     const before = server.echoes.length;
 
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
     await expect.poll(() => server.echoes.length).toBe(before + 1);
 
     return server.echoes.at(-1)?.headers['x-level'];
@@ -119,7 +119,7 @@ test.afterAll(async () => {
     await rm(root, { force: true, maxRetries: 10, recursive: true });
 });
 
-test('the words of a folder are kept and come back when its tab opens again', async () => {
+test('the words of a folder are kept and come back when its tab opens again @sistema', async () => {
     await openSettings('Carpeta', 'Docs');
 
     const docs = page.locator('[data-part="folder-docs"]');
@@ -177,7 +177,7 @@ test('the files keep what Mandor wrote and what it does not know', async () => {
     expect(collection).toContain('custom: kept');
 });
 
-test('renaming the folder leaves its tab open, under the new name', async () => {
+test('renaming the folder leaves its tab open, under the new name @sistema', async () => {
     await openSettings('Carpeta');
 
     const row = page.getByRole('treeitem', { exact: true, name: 'Carpeta' });

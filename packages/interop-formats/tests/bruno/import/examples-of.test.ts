@@ -56,8 +56,8 @@ describe('the examples of a request of Bruno', () => {
             contentType: 'text/csv',
             body: '{}',
             headers: [
-                ['Content-Type', 'Text/CSV; charset=utf-8'],
-                ['x-a', '1'],
+                { name: 'Content-Type', value: 'Text/CSV; charset=utf-8' },
+                { name: 'x-a', value: '1' },
             ],
         });
     });
@@ -81,9 +81,9 @@ describe('the examples of a request of Bruno', () => {
             { name: 'sid', value: 'abc', path: '/', httpOnly: true, secure: true, sameSite: 'lax' },
         ]);
         expect(answer?.headers).toEqual([
-            ['Set-Cookie', 'sid=abc; Path=/; HttpOnly; Secure; SameSite=Lax'],
-            ['x-a', '1'],
-            ['Set-Cookie', 'raro'],
+            { name: 'Set-Cookie', value: 'sid=abc; Path=/; HttpOnly; Secure; SameSite=Lax' },
+            { name: 'x-a', value: '1' },
+            { name: 'Set-Cookie', value: 'raro' },
         ]);
     });
 

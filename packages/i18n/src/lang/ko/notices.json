@@ -1,0 +1,19 @@
+{
+    "bell": "알림",
+    "bellUnread_other": "알림, 읽지 않음 {{count, number}}개",
+    "clearAll": "모두 지우기",
+    "dismiss": "알림 닫기",
+    "emptyDescription": "이번 세션의 오류와 경고가 여기에 표시됩니다.",
+    "emptyTitle": "알림 없음",
+    "files-held-back-unnamed_other": "파일 {{count, number}}개에 시크릿 값이 있어 이 컴퓨터에만 남습니다",
+    "files-held-back_other": "파일 {{count, number}}개에 시크릿 값이 있어 이 컴퓨터에만 남습니다: {{names}}",
+    "files-unreadable-unnamed_other": "파일 {{count, number}}개를 읽지 못했습니다",
+    "files-unreadable_other": "파일 {{count, number}}개를 읽지 못했습니다: {{names}}",
+    "keychain-missing": "이 시스템에는 키체인이 없어 비밀번호와 token은 Mandor를 닫을 때까지만 유지됩니다. 보관하려면 GNOME Keyring이나 KWallet을 설치하세요",
+    "main-fault": "앱 내부에서 문제가 발생했습니다",
+    "origin-not-reopened": "작업하던 위치로 돌아가지 못했습니다. 지금은 Local입니다",
+    "relaunch": "다시 시작",
+    "title": "알림",
+    "update-failed": "업데이트를 확인하지 못했습니다",
+    "window-restarted": "창이 다시 시작되었습니다"
+}

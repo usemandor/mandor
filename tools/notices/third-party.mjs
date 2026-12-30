@@ -13,6 +13,9 @@ const MARKER = '/node_modules/';
 /** The files of a package that state its license or its notices, whatever their extension. */
 const LICENSE_FILE = /^(?:licen[cs]e|copying|notice)(?:[.\-_].*)?$/iu;
 
+/** Where a package of the repo states what it copied from others, with its notices. */
+const COPIED_FILE = 'COPIED-NOTICES.txt';
+
 /** How a manifest names its repository, read into an address a person can open. */
 const SOURCE_SHAPES = [
     { shape: /^github:(?<path>[^/\s]+\/[^/\s]+)$/u, address: 'https://github.com/$<path>' },
@@ -121,6 +124,28 @@ export function readEntry(root) {
         license: licenseOf(manifest),
         source: sourceOf(manifest),
         texts,
+    };
+}
+
+/**
+ * What a package of the repo copied from others, as one more entry of the notices: the copy
+ * travels in the installer like any package. Nothing for a package that copied nothing.
+ */
+export function readCopied(root) {
+    const path = join(root, COPIED_FILE);
+
+    if (!existsSync(path)) {
+        return undefined;
+    }
+
+    const manifest = readJson(join(root, 'package.json'));
+
+    return {
+        name: `${manifest.name} (copied material)`,
+        version: manifest.version,
+        license: 'as each notice below states',
+        source: undefined,
+        texts: [{ file: COPIED_FILE, text: readFileSync(path, 'utf8').trimEnd() }],
     };
 }
 

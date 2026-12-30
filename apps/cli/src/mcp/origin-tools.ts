@@ -65,7 +65,13 @@ async function origins(context: McpContext, asked: AppName | undefined): Promise
         apps.map(async (app) => {
             const stored = await listOrigins(userDataOf(context.io.appData, app));
 
-            return stored.map(({ name, kind, url }) => ({ app, name, kind, url }));
+            return stored.map(({ name, kind, url, root }) => ({
+                app,
+                name,
+                kind,
+                url,
+                folder: root,
+            }));
         }),
     );
     const served = listed
@@ -118,7 +124,7 @@ export function registerOriginTools(server: McpServer, context: McpContext): voi
         {
             title: 'List origins',
             description:
-                'The origins of Mandor on this machine, the places its workspaces live: app, name, kind and url. Local is the one with no url. A server kept to some folders lists those folders instead.',
+                'The origins of Mandor on this machine, the places its workspaces live: app, name, kind, url and `folder`, where its files are. Local is the one with no url. A server kept to some folders lists those folders instead.',
             inputSchema: LIST_INPUT,
             annotations: TOOL_HINTS.read,
         },

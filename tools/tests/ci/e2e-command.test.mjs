@@ -3,13 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { targetedE2eCommand } from '../../ci/e2e-command.mjs';
 
 describe('the command of a targeted e2e', () => {
-    it('builds once, then runs each app with the filters and passes where nothing matches', () => {
+    it('builds once, then opens the apps with the filters', () => {
         const [shell, flag, script] = targetedE2eCommand(['workload-memory']);
 
         expect([shell, flag]).toEqual(['sh', '-c']);
-        expect(script.startsWith('npm run build && ')).toBe(true);
-        expect(script).toContain('npm run e2e -w apps/async -- --pass-with-no-tests "$@"');
-        expect(script).toContain('npm run e2e -w apps/sync -- --pass-with-no-tests "$@"');
+        expect(script).toBe('npm run build && bash tools/ci/run-e2e.sh "$@"');
     });
 
     /** A filter written into the script would be parsed by the shell; as an argument it is not. */

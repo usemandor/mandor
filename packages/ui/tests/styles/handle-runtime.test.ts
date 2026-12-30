@@ -12,7 +12,11 @@ function ruleOf(css: string, selectors: string): string {
     return new RegExp(`${escaped} \\{([^}]*)\\}`).exec(css)?.[1] ?? '';
 }
 
-const HANDLES = ["[data-part='split-handle']", "[data-part='sidebar-handle']"] as const;
+const HANDLES = [
+    "[data-part='split-handle']",
+    "[data-part='sidebar-handle']",
+    "[data-part='section-line']",
+] as const;
 
 function bothHandles(state: string): string {
     return HANDLES.map((handle) => `${handle}${state}::before`).join(',\n');

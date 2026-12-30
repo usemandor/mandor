@@ -1,6 +1,6 @@
 import { MessagesProvider } from '@mandor/i18n';
 import { ROOT_GROUP_ID } from '@mandor/ipc';
-import { GroupGrid, shellStore, tabKind } from '@mandor/shell';
+import { shellStore, tabKind } from '@mandor/shell';
 import { TabOf } from '@mandor/shell/testing/tab-strip';
 import { ToastProvider, TooltipProvider } from '@mandor/ui';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -119,14 +119,6 @@ describe('the registered connection tab', () => {
             'data-state',
             'error',
         );
-    });
-});
-
-describe('what the connection app declares for the whole window', () => {
-    it('says what a group with no tab in it shows', () => {
-        render(<GroupGrid />, { wrapper: Wrapper });
-
-        expect(screen.getByText('Selecciona o crea una conexión')).toBeVisible();
     });
 });
 

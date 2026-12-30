@@ -11,6 +11,7 @@ import {
     createRequest,
     launchSync,
     responseOf,
+    restOn,
     saveRequest,
 } from './support/send-flow.js';
 import { chooseOnOpenWorkspace } from './support/exchange-flow.js';
@@ -97,7 +98,7 @@ async function answerBody(): Promise<string> {
  */
 async function sendTo(path: string): Promise<void> {
     await aimAt(path);
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
     await expect(responseOf(page).locator('[data-part="response-status"]')).toHaveText('200');
 }
 
@@ -111,7 +112,7 @@ async function openJar(): Promise<ReturnType<Page['getByRole']>> {
     return dialog;
 }
 
-test('a request that inherits asks the server for a token and sends it as a bearer', async () => {
+test('a request that inherits asks the server for a token and sends it as a bearer @sistema', async () => {
     await sendTo('/whoami');
 
     await expect.poll(() => server.authorizations).toEqual(['Bearer tok-1']);
@@ -125,7 +126,7 @@ test('the next send reuses the token while it is valid', async () => {
     expect(server.tokenRequests()).toBe(1);
 });
 
-test('no token is ever written to disk in plain text', async () => {
+test('no token is ever written to disk in plain text @sistema', async () => {
     const entries = await readdir(join(root, 'origins'), { recursive: true });
     const files = entries.filter((entry) => /\.mandor[\\/]tokens[\\/][^\\/]+\.json$/.test(entry));
 
@@ -142,7 +143,10 @@ test('a login sets a cookie, and the hop it redirects to carries it back', async
 
     await expect.poll(answerBody).toContain('"cookie": "sid=e2e-session"');
 
-    await responseOf(page).locator('[data-part="response-network"]').hover();
+    await restOn(
+        responseOf(page).locator('[data-part="response-network"]'),
+        page.locator('[data-part="redirect-hop"]'),
+    );
     await expect(page.locator('[data-part="redirect-hop"]')).toHaveCount(1);
 });
 
@@ -150,7 +154,7 @@ test('the jar of the environment lists that cookie', async () => {
     const dialog = await openJar();
 
     await dialog.getByRole('button', { exact: true, name: 'sid' }).click();
-    await expect(dialog.getByRole('textbox', { name: /^Cookie of /u })).toHaveValue(
+    await expect(dialog.getByRole('textbox', { name: /^Cookie for /u })).toHaveValue(
         /^sid=e2e-session; /u,
     );
     await dialog.getByRole('button', { exact: true, name: 'Close' }).click();
@@ -160,7 +164,7 @@ test('the jar of the environment lists that cookie', async () => {
 test('emptying the jar sends the next request with no cookie', async () => {
     const dialog = await openJar();
 
-    await dialog.getByRole('button', { name: 'Clear all…' }).click();
+    await dialog.getByRole('button', { name: 'Clear all' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Clear all' }).click();
     await expect(dialog.getByText('No cookies')).toBeVisible();
     await dialog.getByRole('button', { exact: true, name: 'Close' }).click();

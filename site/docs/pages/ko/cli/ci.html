@@ -1,0 +1,50 @@
+<!--
+title: CI에서 실행하기 · Mandor 문서
+description: CI의 시크릿, JUnit 보고서, 게시한 OpenAPI가 최신인지 확인하는 검사로 변경할 때마다 Mandor 컬렉션을 실행합니다.
+-->
+<h1>CI</h1>
+<p class="lead">
+    작업에는 Node.js 22.19, Mandor 작업이 동기화되는 저장소의 체크아웃, 그리고
+    <code>MANDOR_VAR_&lt;NAME&gt;</code> 형식의 시크릿이 필요합니다. 앱, 계정, 서버는 필요 없습니다.
+</p>
+
+<h2 id="github">GitHub Actions</h2>
+<pre><code class="language-yaml">- uses: actions/checkout@v7
+  with:
+      repository: acme/api-collections   # Mandor 작업이 동기화되는 저장소
+      path: collections
+      token: ${{ secrets.COLLECTIONS_TOKEN }}
+- uses: actions/setup-node@v7
+  with:
+      node-version: 22
+- run: npx @usemandor/cli run "Payments/Orders" --repo collections --env Staging --strict --out reports
+  env:
+      MANDOR_VAR_TOKEN: ${{ secrets.API_TOKEN }}
+- uses: actions/upload-artifact@v7
+  if: always()
+  with:
+      name: mandor-reports
+      path: reports</code></pre>
+<p>
+    실행이 실패하면 작업도 실패합니다. <code>if: always()</code>를 쓰면 그래도 보고서가 남습니다.
+    대부분의 CI 서비스는 JUnit 파일을 보여 줍니다.
+</p>
+
+<h2 id="others">다른 CI</h2>
+<pre><code class="language-bash">export MANDOR_VAR_TOKEN="$API_TOKEN"
+npx @usemandor/cli run "Payments/Orders" --repo collections --env Staging --out reports</code></pre>
+
+<h2 id="contract">게시한 계약이 사실과 맞는지 확인하기</h2>
+<p>
+    서비스 저장소에 OpenAPI가 있다면, 그 파이프라인에서 워크스페이스의 내용과 여전히 같은지
+    검사하세요.
+</p>
+<pre><code class="language-bash">mandor export Payments --format openapi --out contracts/payments.yaml --check --repo collections</code></pre>
+<p>
+    아무것도 쓰지 않으며, 없거나 다른 파일의 이름을 알려 주고 종료 코드 1로 끝납니다.
+    <code>mandor validate collections</code>는 파일 자체를 검사합니다. <code>--repo</code>를 쓰면
+    아무것도 커밋하거나 push하지 않습니다.
+</p>
+
+<h2 id="next">다음 단계</h2>
+<p><a href="{{docs}}mcp/overview.html">AI 에이전트에게 작업 맡기기</a>.</p>

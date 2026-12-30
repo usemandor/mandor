@@ -1,4 +1,4 @@
-import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -8,9 +8,12 @@ import { SITE_URL } from './build-site.mjs';
 import { contractGapsOf } from './contract-files.mjs';
 import { contentOf, textOf, tocOf } from './docs-content.mjs';
 import { crumbsMarkup, navOf, pagerMarkup, sectionsMarkup, sidebarMarkup } from './docs-nav.mjs';
+import { writtenOf } from './docs-pages.mjs';
 import { toolsByName } from './docs-tools.mjs';
+import { hasTexts, pagesOfSite } from './page-list.mjs';
+import { glyphsMarkup } from './pictures.mjs';
 import { languagesOf, localesOf, switcherOf } from './languages.mjs';
-import { DOCS_URL } from './moved.mjs';
+import { DOCS_URL, writeDocsMoved } from './moved.mjs';
 import { escapeHtml, escapeWords, fill, parsePage } from './page-source.mjs';
 import { indexingOf, NOINDEX, robotsOf, SITEMAP_FILE, sitemapOf } from './search.mjs';
 
@@ -20,6 +23,8 @@ const CONTRACT = contractGapsOf(SITE_URL, PUBLISHED_CONTRACT_REVISIONS);
 /** What the documentation serves as it is, from the folders of the site. */
 const ASSETS = [
     ['docs/docs.css', 'docs.css'],
+    ['language.js', 'language.js'],
+    ['theme.js', 'theme.js'],
     ['docs/scripts', 'scripts'],
     ['docs/shots', 'shots'],
     ['fonts', 'fonts'],
@@ -34,37 +39,6 @@ function fileOf(slug) {
 function addressOf(url) {
     return (language, slug) =>
         `${url}${language.folder}${fileOf(slug).replace(/(?:^|(?<=\/))index\.html$/u, '')}`;
-}
-
-async function sourcesOf(docsDir, { code }) {
-    const folder = join(docsDir, 'pages', code);
-    const files = await readdir(folder, { recursive: true });
-
-    return files
-        .map((file) => file.replaceAll('\\', '/'))
-        .filter((file) => file.endsWith('.html'))
-        .map((file) => file.slice(0, -'.html'.length))
-        .sort();
-}
-
-/** The pages written, which every language has and the navigation names, or the build stops. */
-async function writtenOf(docsDir, languages, nav) {
-    const sets = await Promise.all(languages.map((language) => sourcesOf(docsDir, language)));
-    const written = new Set(sets.flat());
-
-    for (const slug of written) {
-        const missing = languages.filter((language, index) => !sets[index].includes(slug));
-
-        if (missing.length > 0) {
-            throw new Error(`${slug} is not written in ${missing.map(({ code }) => code).join()}.`);
-        }
-
-        if (!nav.pages.has(slug)) {
-            throw new Error(`${slug} is in no group of site/docs/nav.json.`);
-        }
-    }
-
-    return written;
 }
 
 /** Every address a page needs, told from the folder it sits in. */
@@ -85,7 +59,14 @@ function placesOf({ url, languages }, language, slug) {
 /** The layout with a page inside: what the layout asks for that does not change by page. */
 function render(build, { language, page, content, places, at }) {
     const words = escapeWords(build.strings[language.code]);
-    const current = { ...at, words, code: language.code, written: build.written };
+    const current = {
+        ...at,
+        words,
+        code: language.code,
+        written: build.written,
+        glyphs: build.glyphs,
+    };
+    const legal = hasTexts(build.sitePages, language) ? language.folder : '';
 
     return fill(
         build.layout,
@@ -93,11 +74,14 @@ function render(build, { language, page, content, places, at }) {
             lang: language.code,
             dir: language.dir,
             t: words,
+            theme: escapeWords(build.siteWords[language.code].theme),
+            glyph: build.glyphs,
             title: escapeHtml(page.fields.title),
             description: escapeHtml(page.fields.description),
             assets: places.assets,
             docs: places.docs,
             landing: `${SITE_URL}${language.folder}`,
+            legal: `${SITE_URL}${legal}`,
             indexing: places.indexing,
             locales: localesOf(build.languages, language),
             languageName: escapeHtml(language.name),
@@ -195,11 +179,13 @@ async function readJson(file) {
  * Writes the documentation into `outDir`: the pages of each language around the layout, the
  * index of the search of each, the 404 page, `robots.txt`, the sitemap and the shared files.
  *
- * @param {{ siteDir?: string; outDir: string; url?: string }} options
+ * @param {{ siteDir?: string; outDir: string; url?: string; readTools?: typeof toolsByName }} options
  */
-export async function buildDocs({ siteDir = SITE_DIR, outDir, url = DOCS_URL }) {
+export async function buildDocs(options) {
+    const { siteDir = SITE_DIR, outDir, url = DOCS_URL, readTools = toolsByName } = options;
     const docsDir = join(siteDir, 'docs');
-    const languages = languagesOf(await readJson(join(siteDir, 'i18n.json')));
+    const siteWords = await readJson(join(siteDir, 'i18n.json'));
+    const languages = languagesOf(siteWords);
     const nav = navOf(await readJson(join(docsDir, 'nav.json')));
     const build = {
         docsDir,
@@ -207,10 +193,13 @@ export async function buildDocs({ siteDir = SITE_DIR, outDir, url = DOCS_URL }) 
         url,
         languages,
         nav,
+        siteWords,
+        sitePages: await pagesOfSite(siteDir, languages),
+        glyphs: glyphsMarkup(join(siteDir, 'glyphs')),
         written: await writtenOf(docsDir, languages, nav),
         strings: await readJson(join(docsDir, 'strings.json')),
         layout: await readFile(join(docsDir, 'layout.html'), 'utf8'),
-        tools: await toolsByName(),
+        tools: await readTools(),
         texts: await readJson(join(docsDir, 'tools.json')),
     };
     const slugs = [...nav.pages.keys()].filter((slug) => build.written.has(slug));
@@ -219,15 +208,18 @@ export async function buildDocs({ siteDir = SITE_DIR, outDir, url = DOCS_URL }) 
     await mkdir(outDir, { recursive: true });
 
     for (const language of languages) {
-        await mkdir(join(outDir, language.folder), { recursive: true });
         await writeLanguage(build, language);
     }
 
+    await writeDocsMoved({ siteDir, outDir, url });
     await writeMissing(build);
     await writeFile(join(outDir, 'robots.txt'), robotsOf(url));
     await writeFile(
         join(outDir, SITEMAP_FILE),
-        sitemapOf({ slugs, languages, addressOf: addressOf(url) }),
+        sitemapOf({
+            pages: slugs.map((slug) => ({ slug, languages })),
+            addressOf: addressOf(url),
+        }),
     );
 
     for (const [from, to] of ASSETS) {

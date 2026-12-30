@@ -25,6 +25,13 @@ const ENDLESS = {
     },
     'an anchor': { $ref: '#node', $defs: { a: { $anchor: 'node', allOf: [{ $ref: '#node' }] } } },
     'its own $id': { $id: 'https://example.com/tree', $ref: 'https://example.com/tree' },
+    'two ids read against another': {
+        $ref: 'https://example.com/dir/a',
+        $defs: {
+            a: { $id: 'https://example.com/dir/a', $ref: 'b' },
+            b: { $id: 'https://example.com/dir/b', $ref: 'a' },
+        },
+    },
     'the $id of a definition': {
         $ref: 'urn:a',
         $defs: { a: { $id: 'urn:a', allOf: [{ $ref: 'urn:a' }] } },

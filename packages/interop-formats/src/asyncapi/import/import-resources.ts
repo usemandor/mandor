@@ -6,6 +6,7 @@ import {
     type InteropChannel,
     type InteropDocument,
     type InteropOperation,
+    modelResourceOf,
     givenNameOf,
     nameSaid,
     type TakenRoutes,
@@ -58,7 +59,11 @@ export function importResourcesOf(document: InteropDocument): ImportResource[] {
     const { connections, notes } = heldConnections(connectionsOfServers(document));
     const noted = { ...collection, degradations: [...collection.degradations, ...notes] };
 
-    return [...connections, noted, ...placing.folders.values(), ...items];
+    const models = (document.models ?? []).map((model) =>
+        modelResourceOf(model, { kind: 'asyncapi', sourceId: document.sourceId }),
+    );
+
+    return [...connections, noted, ...placing.folders.values(), ...models, ...items];
 }
 
 /** Where the items of a document go: its folders by the group they hold, and the ids taken in each. */

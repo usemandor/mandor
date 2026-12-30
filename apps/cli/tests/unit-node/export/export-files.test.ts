@@ -1,9 +1,10 @@
+import { createCollectionFolder, createModel, createResponses } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { UsageError } from '../../../src/cli/usage-error.js';
 import { exportFiles } from '../../../src/export/export-files.js';
 import { writtenFormats } from '../../../src/import/app-imports.js';
-import { type CliFixture, startCliFixture } from '../support/cli-fixture.js';
+import { type CliFixture, startCliFixture, WORKSPACE } from '../support/cli-fixture.js';
 import {
     EVERY,
     exportedText,
@@ -73,6 +74,70 @@ describe('the files of an export', () => {
         expect(without).toContain('/orders/list');
         expect(without).not.toContain('/internal/audit');
         expect(without).toContain('Create');
+    });
+
+    it('keeps an empty folder under what it names, unless tags choose the requests', async () => {
+        const empty = { id: 'later', name: 'Later' };
+
+        await createCollectionFolder(fixture.root, WORKSPACE, 'orders', empty);
+
+        await expect(textOf('Payments/Orders', 'mandor')).resolves.toContain('name: Later');
+        await expect(textOf('Payments/Orders/Public', 'mandor')).resolves.not.toContain('Later');
+        await expect(
+            textOf('Payments/Orders', 'mandor', { tags: ['partner'], excludeTags: [] }),
+        ).resolves.not.toContain('Later');
+        await expect(textOf('Payments/Orders/Later', 'mandor')).rejects.toThrow(
+            'Nothing to export',
+        );
+    });
+
+    it('takes every model with the whole workspace, and part of it the ones it calls', async () => {
+        await createModel(fixture.root, WORKSPACE, { name: 'Order', schema: '{"type":"object"}' });
+        await createModel(fixture.root, WORKSPACE, { name: 'Spare', schema: '{"type":"string"}' });
+        await fixture.request('orders/public/pay', {
+            name: 'Pay',
+            method: 'POST',
+            url: '{{baseUrl}}/pay',
+            body: { type: 'json', content: '{}' },
+            bodySchema: '{"$ref":"Order"}',
+        });
+
+        const whole = await textOf('Payments', 'openapi');
+        const part = await textOf('Payments/Orders/Public', 'openapi');
+
+        expect(whole).toContain('#/components/schemas/Order');
+        expect(whole).toContain('Spare:');
+        expect(part).toContain('#/components/schemas/Order');
+        expect(part).not.toContain('Spare:');
+    });
+
+    it('takes every shared response with the whole workspace, and part of it the ones it calls', async () => {
+        await createResponses(fixture.root, WORKSPACE, [
+            { name: 'Missing', status: '404' },
+            { name: 'Spare', status: '409' },
+        ]);
+        await fixture.request(
+            'orders/public/pay',
+            {
+                name: 'Pay',
+                url: '{{baseUrl}}/pay',
+                examples: [
+                    { name: 'Missing', status: '', contentType: '', body: '', $ref: 'Missing' },
+                ],
+            },
+            ['paying'],
+        );
+
+        const whole = await textOf('Payments', 'openapi');
+        const part = await textOf('Payments/Orders/Public', 'openapi');
+        const tagged = await textOf('Payments', 'openapi', { tags: ['paying'], excludeTags: [] });
+
+        expect(whole).toContain('Spare:');
+
+        for (const cut of [part, tagged]) {
+            expect(cut).toContain('#/components/responses/Missing');
+            expect(cut).not.toContain('Spare');
+        }
     });
 
     it('is the file of Mandor itself for a whole workspace of Realtime, connections and all', async () => {

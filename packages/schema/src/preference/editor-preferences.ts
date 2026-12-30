@@ -5,13 +5,14 @@ export const EDITOR_PREFERENCES = [
     {
         // Empty writes in the mono type of the product; a family the system lacks falls back to it.
         defaultValue: '',
+        fixedFirst: true,
         helpKey: 'preferences:editorFontFamilyHelp',
         key: 'editor.fontFamily',
         labelKey: 'preferences:editorFontFamily',
         maxLength: 200,
         scope: 'app',
         section: 'editor',
-        type: 'text',
+        type: 'font',
     },
     {
         defaultValue: '12',
@@ -23,6 +24,17 @@ export const EDITOR_PREFERENCES = [
         type: 'select',
         unitKey: 'preferences:unitPixels',
         values: ['10', '11', '12', '13', '14', '15', '16', '18', '20'],
+    },
+    {
+        // Off until asked for: a wheel turned with the key held by accident resizes nothing.
+        defaultValue: 'off',
+        helpKey: 'preferences:editorWheelZoomHelp',
+        key: 'editor.wheelZoom',
+        labelKey: 'preferences:editorWheelZoom',
+        scope: 'app',
+        section: 'editor',
+        type: 'switch',
+        values: SWITCH_VALUES,
     },
     {
         defaultValue: '4',

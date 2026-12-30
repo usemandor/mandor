@@ -1,0 +1,12 @@
+{
+    "crashedAgainDetail": "La fenêtre s’est arrêtée deux fois de suite. Vos onglets et votre travail sont enregistrés.",
+    "crashedAgainTitle": "La fenêtre s’arrête sans cesse",
+    "hungDetail": "Vous pouvez attendre qu’elle réponde ou la recharger. Votre travail est enregistré.",
+    "hungTitle": "La fenêtre ne répond pas",
+    "quit": "Quitter",
+    "reload": "Recharger",
+    "reopen": "Rouvrir",
+    "startFailedDetail": "Cause : {{cause}}",
+    "startFailedTitle": "L’application n’a pas pu démarrer",
+    "wait": "Attendre"
+}

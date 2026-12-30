@@ -6,8 +6,11 @@ type NlsGlobals = { _VSCODE_NLS_LANGUAGE?: string; _VSCODE_NLS_MESSAGES?: readon
 
 const nls = globalThis as NlsGlobals;
 
+/** The bundle writes globals the editor of a later file would read: they go with the test. */
 afterEach(() => {
     document.documentElement.removeAttribute('lang');
+    delete nls._VSCODE_NLS_LANGUAGE;
+    delete nls._VSCODE_NLS_MESSAGES;
 });
 
 describe('the language the editor is read in', () => {
@@ -21,12 +24,29 @@ describe('the language the editor is read in', () => {
     });
 
     /** The window says which language it is read in, and the editor is read in that one too. */
-    it('loads the messages Monaco ships for the language of the window', async () => {
-        document.documentElement.lang = 'es';
+    it.each([
+        ['de', 'de'],
+        ['es', 'es'],
+        ['fr', 'fr'],
+        ['ja', 'ja'],
+        ['ko', 'ko'],
+        ['pt', 'pt-br'],
+        ['ru', 'ru'],
+        ['zh', 'zh-cn'],
+    ])('loads for %s the messages Monaco ships as %s', async (language, bundle) => {
+        document.documentElement.lang = language;
 
         await loadEditorMessages();
 
-        expect(nls._VSCODE_NLS_LANGUAGE).toBe('es');
+        expect(nls._VSCODE_NLS_LANGUAGE).toBe(bundle);
         expect(nls._VSCODE_NLS_MESSAGES?.length).toBeGreaterThan(0);
+    });
+
+    it('stays in English for Hindi, which Monaco does not ship', async () => {
+        document.documentElement.lang = 'hi';
+
+        await loadEditorMessages();
+
+        expect(nls._VSCODE_NLS_LANGUAGE).toBeUndefined();
     });
 });

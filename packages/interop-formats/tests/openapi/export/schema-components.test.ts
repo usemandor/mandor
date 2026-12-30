@@ -131,12 +131,16 @@ describe('the definitions of a schema in an OpenAPI document', () => {
         await expect(errorsOf(document)).resolves.toEqual([]);
     });
 
-    it('come back into the schema of the example and out again as the same components', async () => {
+    it('come back as a model the schema of the example calls, and out again as the same', async () => {
         const first = written(withRole());
         const ir = await documentToInterop(documentYamlOf(first));
         const second = irToDocument(ir);
 
-        expect(JSON.parse(ir.operations[0]?.http?.responses[0]?.schema ?? '')).toEqual(withRole());
+        expect(ir.models?.map(({ name }) => name)).toEqual(['Role']);
+        expect(JSON.parse(ir.operations[0]?.http?.responses[0]?.schema ?? '')).toEqual({
+            type: 'object',
+            properties: { role: { $ref: 'Role' } },
+        });
         expect(second['components']).toEqual(first['components']);
         expect(second['paths']).toEqual(first['paths']);
     });
@@ -233,7 +237,7 @@ describe('the references a schema cannot take to components as they are', () => 
 
         hoist.hoisted({ $ref: '#/$defs/Rol~1Año', $defs: { 'Rol/Año': ROLE } });
 
-        expect(Object.keys(hoist.components())).toEqual(['Rol_A_o']);
+        expect(Object.keys(hoist.components())).toEqual(['Rol_Ano']);
     });
 
     it('reads definitions under the older key, and leaves data that looks like a reference', () => {

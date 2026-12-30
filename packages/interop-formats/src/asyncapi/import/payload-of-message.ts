@@ -5,6 +5,7 @@ import {
     maskNumbers,
     shortSchema,
 } from '@mandor/interop-core';
+import type { MessagePayloadType } from '@mandor/schema';
 import { withSchemaToValue } from '@mandor/validate';
 
 import { textOfSample } from '../document/payload-samples.js';
@@ -25,15 +26,17 @@ export function payloadOf(message: InteropMessage | undefined, document: Interop
         return example;
     }
 
-    const text = schemaOf(message, document);
+    const text = sampledSchemaOf(message, document);
 
-    if (text === undefined) {
-        return '';
-    }
+    return text === undefined ? '' : sampledPayload(text, message?.payloadType ?? 'json');
+}
 
+/** The sample a schema gives a message that shows none; none while the generator is not loaded. */
+export function sampledPayload(text: string, type: MessagePayloadType): string {
     const mask = maskNumbers(sampledText(text));
+    const sample = sampleOf(mask.text);
 
-    return mask.restore(textOfSample(sampleOf(mask.text), message?.payloadType ?? 'json'));
+    return sample === undefined ? '' : mask.restore(textOfSample(sample, type));
 }
 
 /**
@@ -61,6 +64,17 @@ function sampleOf(schema: string): unknown {
     });
 
     return sample;
+}
+
+/** The schema a sample of the message is drawn from, with what its models say. */
+function sampledSchemaOf(
+    message: InteropMessage | undefined,
+    document: InteropDocument,
+): string | undefined {
+    const name = message?.payloadSchema;
+    const shape = name === undefined ? undefined : document.payloadSchemas[name]?.shape;
+
+    return shape ?? schemaOf(message, document);
 }
 
 /** The text of the schema the message promises, as the document wrote it. */

@@ -42,7 +42,7 @@ describe('exampleOf', () => {
         expect(example).toEqual({
             body: '{}',
             contentType: 'application/json',
-            headers: [['Content-Type', 'application/json']],
+            headers: [{ name: 'Content-Type', value: 'application/json' }],
             name: '201 Created',
             status: '201',
         });

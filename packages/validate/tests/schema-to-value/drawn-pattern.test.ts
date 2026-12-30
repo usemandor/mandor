@@ -16,6 +16,9 @@ describe('a string drawn of a pattern', () => {
         '^\\p{Lu}\\p{Ll}+ \\p{Nd}{3}$',
         '^\\p{Script=Greek}{3}$',
         '^[áé]{3}ñ$',
+        '^P(?=[0-9]|T[0-9])([0-9]{1,6}D)?(?:T([0-9]{1,6}H)?([0-9]{1,6}M)?)?$',
+        '^(?=.*[A-Z])(?=.*\\d)[A-Za-z\\d]{8,}$',
+        '^(?!0+$)\\d{1,3}$',
     ])('meets %s', (pattern) => {
         expect(refusedSamples({ type: 'string', pattern })).toEqual([]);
     });

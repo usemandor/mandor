@@ -77,8 +77,10 @@ import { LinkIcon } from './link.js';
 import { LoadingIcon } from './loading.js';
 import { MarkdownIcon } from './markdown.js';
 import { MenuIcon } from './menu.js';
+import { ModelIcon } from './model.js';
 import { MoreHorizontalIcon } from './more-horizontal.js';
 import { NoneIcon } from './none.js';
+import { OpenIcon } from './open.js';
 import { OriginAzureIcon } from './origin-azure.js';
 import { OriginBitbucketIcon } from './origin-bitbucket.js';
 import { OriginGithubIcon } from './origin-github.js';
@@ -95,6 +97,7 @@ import { PulseIcon } from './pulse.js';
 import { RecordIcon } from './record.js';
 import { RefreshIcon } from './refresh.js';
 import { RenameIcon } from './rename.js';
+import { ResponseIcon } from './response.js';
 import { SaveIcon } from './save.js';
 import { SchemaIcon } from './schema.js';
 import { SearchIcon } from './search.js';
@@ -205,8 +208,10 @@ export const ICONS = {
     loading: LoadingIcon,
     markdown: MarkdownIcon,
     menu: MenuIcon,
+    model: ModelIcon,
     'more-horizontal': MoreHorizontalIcon,
     none: NoneIcon,
+    open: OpenIcon,
     'origin-azure': OriginAzureIcon,
     'origin-bitbucket': OriginBitbucketIcon,
     'origin-github': OriginGithubIcon,
@@ -223,6 +228,7 @@ export const ICONS = {
     record: RecordIcon,
     refresh: RefreshIcon,
     rename: RenameIcon,
+    response: ResponseIcon,
     save: SaveIcon,
     schema: SchemaIcon,
     search: SearchIcon,

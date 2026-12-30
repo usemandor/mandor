@@ -1,8 +1,9 @@
-import { forgetWorkspaceHistory } from '@mandor/runner';
+import { forgetWorkspaceHistory, writtenLevelNames } from '@mandor/runner';
 import { type AuthConfig, newId, parseWorkspace, workspaceSchema } from '@mandor/schema';
 import {
     createWorkspace,
     deleteWorkspace,
+    loadRepo,
     readHashed,
     renameWorkspace,
     repoFile,
@@ -21,6 +22,7 @@ import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { asRead } from './as-read.js';
 import { namedEnvironment } from './environment-tools.js';
 import type { McpContext } from './mcp-context.js';
+import { idsCalled, sameNameAs } from './same-name.js';
 import { findWorkspace, originRepo } from './served-workspace.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
@@ -55,11 +57,14 @@ async function created(
         paths: workspacePlaces(repo.root, input.id),
         change: () => ({ kind: 'create-workspace', name: input.name }),
         work: async () => {
+            const { workspaces } = await loadRepo(repo.root);
+            const twins = idsCalled(workspaces, input.name);
+
             await createWorkspace(repo.root, input);
 
             const { hash } = await hashedWorkspace(repo.root, input.id);
 
-            return { id: input.id, hash, name: input.name, app, origin };
+            return { id: input.id, hash, name: input.name, app, origin, ...sameNameAs(twins) };
         },
     });
 }
@@ -113,7 +118,7 @@ async function updated(context: McpContext, update: Update): Promise<object & Co
             : validated(workspaceSchema.shape.name, update.name, 'name');
     const environment = await defaultId(found, update.defaultEnvironment);
 
-    return writtenInRepo({
+    const written = await writtenInRepo({
         repo,
         ended: context.ended,
         paths: [repoRelative(repo.root, workspaceFile(repo.root, id))],
@@ -133,6 +138,9 @@ async function updated(context: McpContext, update: Update): Promise<object & Co
             return { id, hash, name: value.name };
         },
     });
+    const names = await writtenLevelNames({ root: repo.root, workspaceId: id, path: null });
+
+    return { ...written, ...names };
 }
 
 async function deleted(

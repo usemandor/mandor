@@ -1,0 +1,297 @@
+<!--
+title: Tool reference · Mandor Docs
+description: Every tool of mandor mcp with what the agent is told and each field it takes, grouped by job and written from the server itself.
+-->
+<h1>Tool reference</h1>
+<p class="lead">
+    The tools of <code>mandor mcp</code>, also runnable with <code>mandor tool</code>. Written from
+    the server itself; open one to see what it takes.
+</p>
+
+<h2 id="origins">Origins and history</h2>
+<p>Add and remove origins, and read or restore what changed.</p>
+<details class="fold" id="list_origins">
+    <summary><code>list_origins</code></summary>
+    <!-- tool:list_origins -->
+</details>
+<details class="fold" id="add_origin">
+    <summary><code>add_origin</code></summary>
+    <!-- tool:add_origin -->
+</details>
+<details class="fold" id="remove_origin">
+    <summary><code>remove_origin</code></summary>
+    <!-- tool:remove_origin -->
+</details>
+<details class="fold" id="empty_origin">
+    <summary><code>empty_origin</code></summary>
+    <!-- tool:empty_origin -->
+</details>
+<details class="fold" id="list_changes">
+    <summary><code>list_changes</code></summary>
+    <!-- tool:list_changes -->
+</details>
+<details class="fold" id="get_change">
+    <summary><code>get_change</code></summary>
+    <!-- tool:get_change -->
+</details>
+<details class="fold" id="restore_change">
+    <summary><code>restore_change</code></summary>
+    <!-- tool:restore_change -->
+</details>
+
+<h2 id="workspaces">Workspaces</h2>
+<p>List, create, change and delete projects.</p>
+<details class="fold" id="list_workspaces">
+    <summary><code>list_workspaces</code></summary>
+    <!-- tool:list_workspaces -->
+</details>
+<details class="fold" id="create_workspace">
+    <summary><code>create_workspace</code></summary>
+    <!-- tool:create_workspace -->
+</details>
+<details class="fold" id="update_workspace">
+    <summary><code>update_workspace</code></summary>
+    <!-- tool:update_workspace -->
+</details>
+<details class="fold" id="delete_workspace">
+    <summary><code>delete_workspace</code></summary>
+    <!-- tool:delete_workspace -->
+</details>
+
+<h2 id="tree">Collections and folders</h2>
+<p>Read the tree, and create, move and delete what is in it.</p>
+<details class="fold" id="list_items">
+    <summary><code>list_items</code></summary>
+    <!-- tool:list_items -->
+</details>
+<details class="fold" id="get_item">
+    <summary><code>get_item</code></summary>
+    <!-- tool:get_item -->
+</details>
+<details class="fold" id="create_collection">
+    <summary><code>create_collection</code></summary>
+    <!-- tool:create_collection -->
+</details>
+<details class="fold" id="create_folder">
+    <summary><code>create_folder</code></summary>
+    <!-- tool:create_folder -->
+</details>
+<details class="fold" id="get_folder">
+    <summary><code>get_folder</code></summary>
+    <!-- tool:get_folder -->
+</details>
+<details class="fold" id="update_folder">
+    <summary><code>update_folder</code></summary>
+    <!-- tool:update_folder -->
+</details>
+<details class="fold" id="delete_folder">
+    <summary><code>delete_folder</code></summary>
+    <!-- tool:delete_folder -->
+</details>
+<details class="fold" id="move_node">
+    <summary><code>move_node</code></summary>
+    <!-- tool:move_node -->
+</details>
+<details class="fold" id="delete_items">
+    <summary><code>delete_items</code></summary>
+    <!-- tool:delete_items -->
+</details>
+
+<h2 id="requests">Requests</h2>
+<p>Write HTTP and GraphQL requests and keep their schemas.</p>
+<details class="fold" id="create_request">
+    <summary><code>create_request</code></summary>
+    <!-- tool:create_request -->
+</details>
+<details class="fold" id="update_request">
+    <summary><code>update_request</code></summary>
+    <!-- tool:update_request -->
+</details>
+<details class="fold" id="create_graphql_request">
+    <summary><code>create_graphql_request</code></summary>
+    <!-- tool:create_graphql_request -->
+</details>
+<details class="fold" id="update_graphql_request">
+    <summary><code>update_graphql_request</code></summary>
+    <!-- tool:update_graphql_request -->
+</details>
+<details class="fold" id="list_graphql_schemas">
+    <summary><code>list_graphql_schemas</code></summary>
+    <!-- tool:list_graphql_schemas -->
+</details>
+<details class="fold" id="save_graphql_schema">
+    <summary><code>save_graphql_schema</code></summary>
+    <!-- tool:save_graphql_schema -->
+</details>
+<details class="fold" id="delete_graphql_schema">
+    <summary><code>delete_graphql_schema</code></summary>
+    <!-- tool:delete_graphql_schema -->
+</details>
+
+<h2 id="examples">Examples and shared responses</h2>
+<p>The contract of each status, of one request or many.</p>
+<details class="fold" id="save_example">
+    <summary><code>save_example</code></summary>
+    <!-- tool:save_example -->
+</details>
+<details class="fold" id="delete_example">
+    <summary><code>delete_example</code></summary>
+    <!-- tool:delete_example -->
+</details>
+<details class="fold" id="get_response">
+    <summary><code>get_response</code></summary>
+    <!-- tool:get_response -->
+</details>
+<details class="fold" id="save_response">
+    <summary><code>save_response</code></summary>
+    <!-- tool:save_response -->
+</details>
+<details class="fold" id="delete_response">
+    <summary><code>delete_response</code></summary>
+    <!-- tool:delete_response -->
+</details>
+
+<h2 id="models">Models</h2>
+<p>Named schemas that others call with <code>$ref</code>.</p>
+<details class="fold" id="list_models">
+    <summary><code>list_models</code></summary>
+    <!-- tool:list_models -->
+</details>
+<details class="fold" id="get_model">
+    <summary><code>get_model</code></summary>
+    <!-- tool:get_model -->
+</details>
+<details class="fold" id="create_models">
+    <summary><code>create_models</code></summary>
+    <!-- tool:create_models -->
+</details>
+<details class="fold" id="update_model">
+    <summary><code>update_model</code></summary>
+    <!-- tool:update_model -->
+</details>
+<details class="fold" id="delete_model">
+    <summary><code>delete_model</code></summary>
+    <!-- tool:delete_model -->
+</details>
+
+<h2 id="environments">Environments and globals</h2>
+<p>Variables per environment and per origin; secrets by name only.</p>
+<details class="fold" id="list_environments">
+    <summary><code>list_environments</code></summary>
+    <!-- tool:list_environments -->
+</details>
+<details class="fold" id="create_environment">
+    <summary><code>create_environment</code></summary>
+    <!-- tool:create_environment -->
+</details>
+<details class="fold" id="update_environment">
+    <summary><code>update_environment</code></summary>
+    <!-- tool:update_environment -->
+</details>
+<details class="fold" id="delete_environment">
+    <summary><code>delete_environment</code></summary>
+    <!-- tool:delete_environment -->
+</details>
+<details class="fold" id="get_globals">
+    <summary><code>get_globals</code></summary>
+    <!-- tool:get_globals -->
+</details>
+<details class="fold" id="update_globals">
+    <summary><code>update_globals</code></summary>
+    <!-- tool:update_globals -->
+</details>
+
+<h2 id="docs">Docs</h2>
+<p>Read and write the Markdown pages of a workspace.</p>
+<details class="fold" id="list_docs">
+    <summary><code>list_docs</code></summary>
+    <!-- tool:list_docs -->
+</details>
+<details class="fold" id="get_doc">
+    <summary><code>get_doc</code></summary>
+    <!-- tool:get_doc -->
+</details>
+<details class="fold" id="create_doc">
+    <summary><code>create_doc</code></summary>
+    <!-- tool:create_doc -->
+</details>
+<details class="fold" id="update_doc">
+    <summary><code>update_doc</code></summary>
+    <!-- tool:update_doc -->
+</details>
+<details class="fold" id="delete_doc">
+    <summary><code>delete_doc</code></summary>
+    <!-- tool:delete_doc -->
+</details>
+
+<h2 id="realtime">Realtime</h2>
+<p>Connections, messages and GraphQL operations.</p>
+<details class="fold" id="list_connections">
+    <summary><code>list_connections</code></summary>
+    <!-- tool:list_connections -->
+</details>
+<details class="fold" id="create_connection">
+    <summary><code>create_connection</code></summary>
+    <!-- tool:create_connection -->
+</details>
+<details class="fold" id="update_connection">
+    <summary><code>update_connection</code></summary>
+    <!-- tool:update_connection -->
+</details>
+<details class="fold" id="create_message">
+    <summary><code>create_message</code></summary>
+    <!-- tool:create_message -->
+</details>
+<details class="fold" id="update_message">
+    <summary><code>update_message</code></summary>
+    <!-- tool:update_message -->
+</details>
+<details class="fold" id="create_socketio_message">
+    <summary><code>create_socketio_message</code></summary>
+    <!-- tool:create_socketio_message -->
+</details>
+<details class="fold" id="update_socketio_message">
+    <summary><code>update_socketio_message</code></summary>
+    <!-- tool:update_socketio_message -->
+</details>
+<details class="fold" id="create_graphql_operation">
+    <summary><code>create_graphql_operation</code></summary>
+    <!-- tool:create_graphql_operation -->
+</details>
+<details class="fold" id="update_graphql_operation">
+    <summary><code>update_graphql_operation</code></summary>
+    <!-- tool:update_graphql_operation -->
+</details>
+
+<h2 id="send">Send and test</h2>
+<p>Reach the network: they need permission to send.</p>
+<details class="fold" id="send_request">
+    <summary><code>send_request</code></summary>
+    <!-- tool:send_request -->
+</details>
+<details class="fold" id="run_collection">
+    <summary><code>run_collection</code></summary>
+    <!-- tool:run_collection -->
+</details>
+<details class="fold" id="test_connection">
+    <summary><code>test_connection</code></summary>
+    <!-- tool:test_connection -->
+</details>
+
+<h2 id="documents">Import and export</h2>
+<p>Bring documents in and write the contract out.</p>
+<details class="fold" id="import_document">
+    <summary><code>import_document</code></summary>
+    <!-- tool:import_document -->
+</details>
+<details class="fold" id="export_document">
+    <summary><code>export_document</code></summary>
+    <!-- tool:export_document -->
+</details>
+<details class="fold" id="export_document-reasons">
+    <summary>Reasons of notWritten and partly</summary>
+    <!-- export-reasons -->
+</details>
+
+<h2 id="next">Next step</h2>
+<p><a href="{{docs}}reference/workspace-file.html">The workspace file</a>.</p>

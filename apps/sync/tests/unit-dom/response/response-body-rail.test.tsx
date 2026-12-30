@@ -51,7 +51,7 @@ describe('the rail of ResponseBodyRail beside a body, with its BodyFormatPalette
     it('names what it holds in order: the format, the layout, a line, then copy and save', () => {
         draw(actions(), { preview: false });
 
-        expect(names()).toEqual(['Body format', 'Preview', 'Wrap long lines', 'Copy', 'Save…']);
+        expect(names()).toEqual(['Body format', 'Preview', 'Wrap long lines', 'Copy', 'Save']);
         expect(
             screen.getByRole('toolbar').querySelector('[data-part="editor-rail-rule"]'),
         ).not.toBeNull();
@@ -126,7 +126,7 @@ describe('the rail of ResponseBodyRail beside a body, with its BodyFormatPalette
 
         draw(acts);
         fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Save…' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
         expect(acts.copy).toHaveBeenCalledTimes(1);
         expect(acts.save).toHaveBeenCalledTimes(1);

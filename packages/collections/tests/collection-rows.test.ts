@@ -7,8 +7,8 @@ import { collectionRows } from '../src/lib/collection-rows.js';
 import { TWO_FOLDERS } from './support/two-folders.js';
 
 describe('flattening the tree into rows', () => {
-    it('draws every folder and every item when nothing is folded', () => {
-        const rows = collectionRows(TWO_FOLDERS, [], []);
+    it('draws every folder and every item when all of them are open', () => {
+        const rows = collectionRows(TWO_FOLDERS, ['pedidos', 'envios'], []);
 
         expect(rows.map((row) => row.node.path)).toEqual([
             'pedidos',
@@ -21,13 +21,13 @@ describe('flattening the tree into rows', () => {
     });
 
     it('counts the level from one, so a child of the top level is level two', () => {
-        const rows = collectionRows(TWO_FOLDERS, [], []);
+        const rows = collectionRows(TWO_FOLDERS, ['pedidos', 'envios'], []);
 
         expect(rows.map((row) => row.level)).toEqual([1, 2, 2, 1, 2, 2]);
     });
 
-    it('leaves the children of a folded folder out', () => {
-        const rows = collectionRows(TWO_FOLDERS, ['pedidos'], []);
+    it('leaves the children of a folder nobody opened out', () => {
+        const rows = collectionRows(TWO_FOLDERS, ['envios'], []);
 
         expect(rows.map((row) => row.node.path)).toEqual([
             'pedidos',
@@ -39,7 +39,7 @@ describe('flattening the tree into rows', () => {
 
     /** The rows are the lines of the tree: the id of a node, and whether a folder stands open. */
     it('says of every folder whether it is open, and nothing of an item', () => {
-        const rows = collectionRows(TWO_FOLDERS, ['envios'], []);
+        const rows = collectionRows(TWO_FOLDERS, ['pedidos'], []);
 
         expect(rows.map(({ expanded, id, level }) => ({ expanded, id, level }))).toEqual([
             { expanded: true, id: 'pedidos', level: 1 },
@@ -85,7 +85,7 @@ describe('flattening the tree into rows', () => {
         ];
 
         it('stands closed until somebody opens it, with the chevron saying so', () => {
-            const rows = collectionRows(TREE, [], []);
+            const rows = collectionRows(TREE, ['acceso'], []);
 
             expect(rows.map(({ expanded, id }) => ({ expanded, id }))).toEqual([
                 { expanded: true, id: 'acceso' },
@@ -94,7 +94,7 @@ describe('flattening the tree into rows', () => {
         });
 
         it('draws one line under it for each example, a level further in', () => {
-            const rows = collectionRows(TREE, [], ['acceso/login']);
+            const rows = collectionRows(TREE, ['acceso'], ['acceso/login']);
 
             expect(rows.map(({ expanded, id, level }) => ({ expanded, id, level }))).toEqual([
                 { expanded: true, id: 'acceso', level: 1 },
@@ -105,14 +105,14 @@ describe('flattening the tree into rows', () => {
         });
 
         it('hands the item and the example to the line of the example', () => {
-            const [, , created] = collectionRows(TREE, [], ['acceso/login']);
+            const [, , created] = collectionRows(TREE, ['acceso'], ['acceso/login']);
 
             expect(created?.node).toBe(LOGIN);
             expect(created?.example).toEqual({ key: 'Creado', name: 'Creado', mark: '201' });
         });
 
-        it('leaves them out with their folder when it is folded', () => {
-            const rows = collectionRows(TREE, ['acceso'], ['acceso/login']);
+        it('leaves them out with their folder while it is closed', () => {
+            const rows = collectionRows(TREE, [], ['acceso/login']);
 
             expect(rows.map((row) => row.id)).toEqual(['acceso']);
         });

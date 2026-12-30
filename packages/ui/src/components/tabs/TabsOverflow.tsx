@@ -3,6 +3,7 @@ import { Menu } from '../menu/Menu.js';
 import { MenuContent } from '../menu/MenuContent.js';
 import { MenuItem } from '../menu/MenuItem.js';
 import { MenuTrigger } from '../menu/MenuTrigger.js';
+import { TabsMark } from './TabsMark.js';
 
 type TabsOverflowProps = {
     /** The sections the list leaves out of view, as it drew them. */
@@ -14,8 +15,8 @@ type TabsOverflowProps = {
 
 /**
  * The menu at the end of a strip too narrow for its sections: one line per section left out of
- * view, with its count and its dot of unsent work, read off the section as it stands when the
- * menu opens. Choosing one opens it, and the strip scrolls to keep the open section in view; the
+ * view, with the dot the strip gives it, read off the section as it stands when the menu
+ * opens. Choosing one opens it, and the strip scrolls to keep the open section in view; the
  * focus goes back to the menu, which still holds the rest.
  *
  * It is named like the list, because it is the rest of it.
@@ -39,27 +40,14 @@ export function TabsOverflow({ hidden, label, onChoose }: TabsOverflowProps) {
                         }}
                     >
                         <span className="min-w-0 flex-1 truncate">{section.dataset['label']}</span>
-                        <OverflowCount count={section.dataset['count']} />
-                        <OverflowDirty dirty={section.dataset['dirty']} />
+                        <TabsMark
+                            broken={section.dataset['broken'] !== undefined}
+                            dirty={section.dataset['dirty'] !== undefined}
+                            filled={section.dataset['filled'] !== undefined}
+                        />
                     </MenuItem>
                 ))}
             </MenuContent>
         </Menu>
     );
-}
-
-function OverflowCount({ count }: { count: string | undefined }) {
-    if (count === undefined) {
-        return null;
-    }
-
-    return <span className="text-xs tabular-nums text-text-secondary">{count}</span>;
-}
-
-function OverflowDirty({ dirty }: { dirty: string | undefined }) {
-    if (dirty === undefined) {
-        return null;
-    }
-
-    return <span className="size-1.5 rounded-full bg-text-accent" data-part="tabs-dirty" />;
 }

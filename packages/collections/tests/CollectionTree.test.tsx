@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { collectionStore, CollectionSidebar, WorkspaceCollection } from '../src/index.js';
 
 import { AppProviders } from './support/app-providers.js';
+import { openAlready } from './support/open-folders.js';
 import { TWO_FOLDERS } from './support/two-folders.js';
 
 function renderCollection(): ReturnType<typeof render> {
@@ -43,6 +44,7 @@ beforeEach(() => {
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
+    openAlready(['envios', 'pedidos']);
     vi.spyOn(bridge.collections, 'tree').mockResolvedValue(success(TWO_FOLDERS));
 });
 
@@ -151,7 +153,7 @@ describe('taking many rows of the collection', () => {
         fireEvent.click(row('Envio creado'), { ctrlKey: true });
         fireEvent.keyDown(row('Envio creado'), { key: 'Delete' });
 
-        expect(await screen.findByRole('alertdialog')).toHaveTextContent('2 entries');
+        expect(await screen.findByRole('alertdialog')).toHaveTextContent('2 items');
     });
 });
 

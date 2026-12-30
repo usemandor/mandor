@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta
             http-equiv="Content-Security-Policy"
-            content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; script-src 'none'; base-uri 'none'; form-action 'none'"
+            content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'"
         />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
         <meta name="color-scheme" content="light dark" />
@@ -33,65 +33,109 @@
             crossorigin
         />
         <link rel="stylesheet" href="{{root}}styles.css" />
+        <script src="{{root}}language.js"></script>
+        <script src="{{root}}theme.js"></script>
         {{structured}}
     </head>
     <body>
         <a class="skip" href="#main">{{t.skip}}</a>
         <header class="top">
-            <a class="wordmark" href="{{index}}" translate="no">Mandor</a>
-            <nav class="top-nav" aria-label="{{t.nav.label}}">
-                <a class="top-section" href="{{index}}#request">{{t.nav.request}}</a>
-                <a class="top-section" href="{{index}}#realtime">{{t.nav.realtime}}</a>
-                <a class="top-section" href="{{index}}#cli">{{t.nav.cli}}</a>
-                <a class="top-section" href="{{index}}#download">{{t.nav.download}}</a>
-                <a href="{{docs}}">{{t.nav.docs}}</a>
-                <button
-                    class="top-lang"
-                    type="button"
-                    popovertarget="languages"
-                    aria-label="{{t.nav.language}}: {{t.language.name}}"
-                >
-                    {{t.language.name}}
-                </button>
-                <a
-                    class="code-link"
-                    href="https://github.com/usemandor/mandor"
-                    aria-label="{{t.code}}"
-                    title="{{t.code}}"
-                ></a>
-            </nav>
-            <nav class="languages" id="languages" popover aria-label="{{t.nav.language}}">
+            <div class="wrap">
+                <a class="brand" href="{{index}}" translate="no">
+                    <img
+                        src="{{root}}brand/mandor.png"
+                        alt=""
+                        aria-hidden="true"
+                        width="28"
+                        height="28"
+                    />
+                    Mandor
+                </a>
+                <nav class="top-nav" aria-label="{{t.nav.label}}">
+                    <a href="{{index}}#request" translate="no">{{t.nav.request}}</a>
+                    <a href="{{index}}#realtime" translate="no">{{t.nav.realtime}}</a>
+                    <a href="{{index}}#cli">{{t.nav.cli}}</a>
+                    <a href="{{docs}}">{{t.nav.docs}}</a>
+                </nav>
+                <div class="top-end">
+                    <button
+                        class="top-button"
+                        type="button"
+                        popovertarget="languages"
+                        aria-label="{{t.nav.language}}: {{t.language.name}}"
+                    >
+                        {{glyph.globe}}<span>{{t.language.name}}</span>
+                    </button>
+                    <button
+                        class="top-button"
+                        type="button"
+                        popovertarget="theme"
+                        aria-label="{{t.theme.label}}"
+                        title="{{t.theme.label}}"
+                        data-theme-menu
+                        hidden
+                    >
+                        {{glyph.color-mode}}
+                    </button>
+                    <a
+                        class="top-button"
+                        href="https://github.com/usemandor/mandor"
+                        aria-label="{{t.code}}"
+                        title="{{t.code}}"
+                        >{{glyph.github}}</a
+                    >
+                    <a class="button button-small" href="{{index}}#download">{{t.nav.download}}</a>
+                </div>
+            </div>
+            <nav class="menu" id="languages" popover aria-label="{{t.nav.language}}">
                 <ul>
                     {{languages}}
                 </ul>
             </nav>
+            <fieldset class="menu" id="theme" popover>
+                <legend class="hidden">{{t.theme.label}}</legend>
+                <label><input type="radio" name="theme" value="system" />{{t.theme.system}}</label>
+                <label><input type="radio" name="theme" value="light" />{{t.theme.light}}</label>
+                <label><input type="radio" name="theme" value="dark" />{{t.theme.dark}}</label>
+            </fieldset>
         </header>
         <main id="main">{{content}}</main>
-        <footer class="tiles">
-            <div class="tile tile-statement">
-                <p class="tile-lead">{{t.footer.statement}}</p>
-                <p class="tile-legal">{{t.footer.legal}}</p>
-            </div>
-            <div class="tile tile-nav">
-                <nav aria-label="{{t.footer.legalNav}}">
+        <footer class="foot">
+            <div class="wrap">
+                <div>
+                    <strong translate="no">Mandor</strong>
+                    <p>{{t.footer.statement}}</p>
+                    <p class="foot-legal">{{t.footer.legal}}</p>
+                </div>
+                <nav aria-labelledby="foot-product">
+                    <strong id="foot-product">{{t.footer.product}}</strong>
                     <ul>
-                        <li><a href="{{home}}privacy.html">{{t.footer.privacy}}</a></li>
-                        <li><a href="{{home}}terms.html">{{t.footer.terms}}</a></li>
-                        <li><a href="{{home}}licenses.html">{{t.footer.licenses}}</a></li>
-                        <li><a href="{{home}}trademarks.html">{{t.footer.trademarks}}</a></li>
-                        <li><a href="{{home}}security.html">{{t.footer.security}}</a></li>
+                        <li><a href="{{index}}#request" translate="no">Mandor Request</a></li>
+                        <li><a href="{{index}}#realtime" translate="no">Mandor Realtime</a></li>
+                        <li><a href="{{index}}#cli">{{t.footer.cli}}</a></li>
                     </ul>
                 </nav>
-                <p><a href="{{docs}}reference/workspace-file.html">{{t.footer.format}}</a></p>
-                <a class="source-link" href="https://github.com/usemandor/mandor">{{t.code}}</a>
+                <nav aria-labelledby="foot-resources">
+                    <strong id="foot-resources">{{t.footer.resources}}</strong>
+                    <ul>
+                        <li><a href="{{docs}}">{{t.footer.docs}}</a></li>
+                        <li><a href="https://github.com/usemandor/mandor">{{t.code}}</a></li>
+                        <li>
+                            <a href="{{docs}}reference/workspace-file.html">{{t.footer.format}}</a>
+                        </li>
+                    </ul>
+                </nav>
+                <nav aria-labelledby="foot-legal">
+                    <strong id="foot-legal">{{t.footer.legalNav}}</strong>
+                    <ul>
+                        <li><a href="{{legal}}privacy.html">{{t.footer.privacy}}</a></li>
+                        <li><a href="{{legal}}terms.html">{{t.footer.terms}}</a></li>
+                        <li><a href="{{legal}}licenses.html">{{t.footer.licenses}}</a></li>
+                        <li><a href="{{legal}}trademarks.html">{{t.footer.trademarks}}</a></li>
+                        <li><a href="{{legal}}security.html">{{t.footer.security}}</a></li>
+                    </ul>
+                </nav>
             </div>
-            <div class="tile tile-mark" aria-hidden="true" translate="no">Mandor</div>
-            <a class="tile tile-cta" href="{{index}}#download">
-                <span class="tile-cta-text">{{t.footer.cta}}</span>
-                <svg class="tile-arrow" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-                    <path d="M10 38 38 10M16 10h22v22" />
-                </svg>
-            </a>
         </footer>
     </body>
 </html>

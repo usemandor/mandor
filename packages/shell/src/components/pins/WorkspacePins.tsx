@@ -29,7 +29,7 @@ export function WorkspacePins() {
 
     useRepoChanged(
         (entity) =>
-            (entity.area === 'collections' || entity.area === 'doc') &&
+            (entity.area === 'collections' || entity.area === 'doc' || entity.area === 'model') &&
             entity.workspaceId === workspaceId,
         () => {
             if (workspaceId !== null) {

@@ -12,7 +12,11 @@ const WINDOW_MARGIN = 8;
  * enough from its 16 px trigger to stand 8 px above the status line that holds it.
  */
 const SHAPES = {
+    // A list to choose from: as wide as its trigger and as tall as the room it has, from the sheet.
+    choice: { box: 'flex flex-col p-1', offset: 4 },
     form: { box: 'w-80 p-3', offset: 4 },
+    // Rows of a list, each with a name, a line about it and where it is.
+    list: { box: 'w-100 p-1', offset: 10 },
     record: { box: 'w-toast p-1', offset: 12 },
 } as const;
 
@@ -26,7 +30,16 @@ type PopoverPanelProps = PropsWithChildren<{
      */
     autofocus?: boolean | undefined;
     label: string;
+    /**
+     * Heard as the panel leaves; `true` says the focus was put somewhere else, and it does not
+     * go back to the trigger.
+     */
+    onCloseFocus?: (() => boolean) | undefined;
+    /** Says whether Escape was spent inside, which leaves the panel open: a step taken back. */
+    onEscape?: (() => boolean) | undefined;
     shape?: keyof typeof SHAPES | undefined;
+    /** The side of the trigger it opens on; a button of a rail opens toward what it acts on. */
+    side?: 'left' | 'right' | undefined;
 }>;
 
 /** What the popover opens: a small form, named so it can be reached without seeing it. */
@@ -35,7 +48,10 @@ export function PopoverPanel({
     autofocus = true,
     children,
     label,
+    onCloseFocus,
+    onEscape,
     shape = 'form',
+    side,
 }: PopoverPanelProps) {
     return (
         <PopoverPrimitive.Portal>
@@ -50,12 +66,24 @@ export function PopoverPanel({
                 )}
                 collisionPadding={WINDOW_MARGIN}
                 data-part="popover-panel"
+                data-shape={shape}
+                onCloseAutoFocus={(event) => {
+                    if (onCloseFocus?.() === true) {
+                        event.preventDefault();
+                    }
+                }}
+                onEscapeKeyDown={(event) => {
+                    if (onEscape?.() === true) {
+                        event.preventDefault();
+                    }
+                }}
                 onOpenAutoFocus={(event) => {
                     if (!autofocus) {
                         event.preventDefault();
                     }
                 }}
                 role="dialog"
+                {...(side === undefined ? {} : { side })}
                 sideOffset={SHAPES[shape].offset}
             >
                 <HeaderActionsContext value={false}>{children}</HeaderActionsContext>

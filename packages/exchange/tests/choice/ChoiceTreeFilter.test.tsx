@@ -74,7 +74,7 @@ describe('the filter and the folds of a choice tree', () => {
     it('says it is reading, in place of the tree, while it waits for the nodes', () => {
         renderTree(ALL, { loading: true });
 
-        expect(screen.getByText('Reading…')).toBeVisible();
+        expect(screen.getByText('Reading')).toBeVisible();
         expect(screen.queryByRole('tree')).toBeNull();
     });
 });

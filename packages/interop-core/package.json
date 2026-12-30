@@ -13,6 +13,7 @@
     },
     "dependencies": {
         "@mandor/schema": "0.0.0",
+        "@mandor/validate": "0.0.0",
         "@mandor/vars": "0.0.0",
         "jsonc-parser": "3.3.1",
         "mdast-util-from-markdown": "2.1.0",

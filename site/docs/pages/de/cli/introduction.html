@@ -1,0 +1,69 @@
+<!--
+title: Mandor im Terminal · Mandor Doku
+description: Den Befehl mandor installieren, alles mit den Namen der App ansprechen und im Terminal ausführen, senden, importieren, exportieren und validieren.
+-->
+<h1>Mandor im Terminal</h1>
+<p class="lead">
+    <code>mandor</code> erledigt im Terminal oder in einem CI-Job, was Sie in den Apps tun, mit
+    denselben Dateien. Sie brauchen weder Konto noch Server noch App.
+</p>
+
+<h2 id="install">Installieren</h2>
+<pre><code class="language-bash">npm install -g @usemandor/cli   # Node.js 22.19 oder neuer
+mandor --version
+npx @usemandor/cli ls           # oder ohne Installation</code></pre>
+
+<h2 id="addressing">Benennen wie in der App</h2>
+<p>
+    Ein Pfad besteht aus Workspace, Sammlungen, Ordnern und Request, verbunden mit <code>/</code>:
+    <code>"Payments/Orders/Create order"</code>. Ein Name mit eigenem Schrägstrich wie
+    <code>GET /orders/{id}</code> funktioniert so, wie er dasteht. <code>mandor ls</code> gibt jeden
+    Namen und jede ID aus, und <code>--id</code> nimmt eine ID entgegen.
+</p>
+<p>
+    Gelesen werden die Speicherorte, die Mandor auf Ihrem Rechner anzeigt. Ohne die App, etwa in CI,
+    zeigen Sie mit <code>--repo</code> auf einen Ordner.
+</p>
+
+<h2 id="commands">Was jeder Befehl tut</h2>
+<pre><code class="language-bash">mandor init shop --app request          # ein neues Repo, ohne die App
+mandor ls                               # Workspaces, Sammlungen und IDs
+mandor run "Payments/Orders"            # eine Sammlung senden und testen
+mandor send https://api.example.com/health   # ein Request, nichts gespeichert
+mandor curl "Payments/Orders/Create order"   # ein gespeicherter Request als curl
+mandor import openapi.yaml --workspace Payments
+mandor export "Payments/Orders" --format openapi --out openapi.yaml
+mandor validate .                       # jede Datei eines Repos prüfen
+mandor schema --out workspace.schema.json    # JSON Schema der Datei
+mandor mcp                              # einen KI-Agenten bedienen
+mandor tool list_items '{"workspace":"Payments"}'</code></pre>
+<ul>
+    <li>
+        <strong>send</strong> nimmt eine URL oder einen ganzen curl-Befehl; <code>--save</code> legt
+        ihn in einer Sammlung ab, und <code>--workspace</code> gibt ihm Variablen.
+    </li>
+    <li>
+        <strong>curl</strong> gibt aus, was beim Senden hinausginge, und lässt Secrets als
+        <code>{{name}}</code> stehen.
+    </li>
+    <li>
+        <strong>import</strong> aktualisiert, was es früher geschrieben hat, und behält Ihre
+        Änderungen; <code>--dry-run</code> berichtet nur.
+    </li>
+    <li>
+        <strong>validate</strong> prüft eine Datei oder einen Ordner: unlesbare Dateien,
+        <code>$ref</code> auf fehlende Modelle, Beispiele und Bodys, die ihr Schema verletzen.
+    </li>
+    <li>
+        <strong>export --check</strong> schlägt fehl, wenn der veröffentlichte Vertrag nicht mehr
+        zum Workspace passt.
+    </li>
+</ul>
+<p>
+    Jede Option steht in der <a href="{{docs}}reference/cli.html">Befehlsreferenz</a>, derselbe Text
+    wie bei <code>mandor &lt;command&gt; --help</code>. Ein vertippter Befehl sagt, warum, und endet
+    mit Code 2.
+</p>
+
+<h2 id="next">Nächster Schritt</h2>
+<p><a href="{{docs}}cli/run.html">Eine Sammlung ausführen und testen</a>.</p>

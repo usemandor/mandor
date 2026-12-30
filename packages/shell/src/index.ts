@@ -16,6 +16,8 @@ export { WindowControls } from './components/title-bar/WindowControls.js';
 /** The one reading of the bridge in the renderer: the core every app exposes. */
 export { bridge } from './bridge.js';
 export { fireAndForget } from './fire-and-forget.js';
+export { CommandAction } from './components/command/CommandAction.js';
+export { StartPage } from './components/start/StartPage.js';
 export { FaultBoundary } from './components/fault/FaultBoundary.js';
 export { IncomingMessageMark } from './components/message/IncomingMessageMark.js';
 export { rootErrorOptions, watchRendererFaults } from './fault/root-error-options.js';
@@ -46,7 +48,18 @@ export { usePaneDirection } from './hooks/usePaneDirection.js';
 export { usePaneLayout } from './hooks/usePaneLayout.js';
 export { useWindowReady } from './hooks/useWindowReady.js';
 export { useFollowedResource } from './hooks/useFollowedResource.js';
+export { useEditorArrival } from './hooks/useEditorArrival.js';
+export { useTabResource } from './hooks/useTabResource.js';
+export {
+    askArrival,
+    takeArrival,
+    useArrival,
+    type Arrival,
+    type ArrivalPart,
+} from './arrival/arrival.js';
+export { useRecalledSection } from './hooks/useRecalledSection.js';
 export { useResourceSection } from './hooks/useResourceSection.js';
+export { useFoldedSections } from './hooks/useFoldedSections.js';
 export { useShellStore } from './hooks/useShellStore.js';
 export { useSplit } from './hooks/useSplit.js';
 export { useUnfoldSection } from './hooks/useUnfoldSection.js';
@@ -117,6 +130,7 @@ export { revealInSidebar } from './sidebar/reveal-in-sidebar.js';
 export { DEFAULT_SHORTCUTS } from './shortcut/default-shortcuts.js';
 export { isApplePlatform } from './shortcut/apple-platform.js';
 export { shortcutLabel } from './shortcut/shortcut-label.js';
+export { TextMenu } from './components/text-menu/TextMenu.js';
 export { SidebarSection } from './components/sidebar/SidebarSection.js';
 export { SidebarSectionActions } from './components/sidebar/SidebarSectionActions.js';
 export { SidebarSectionBody } from './components/sidebar/SidebarSectionBody.js';
@@ -175,3 +189,55 @@ export {
 } from './tree/tree-change.js';
 export { applyChange, type TreeWords } from './tree/apply-change.js';
 export { drawnChanges, type PendingOf } from './tree/drawn-changes.js';
+
+/**
+ * A tree of folders and named leaves of the lateral, as docs and models file them: its store, its
+ * writes and every part it draws.
+ */
+export { initialFiledSlice, type FiledSlice } from './filed-tree/filed-slice.js';
+export { filedActions, type FiledActions } from './filed-tree/filed-actions.js';
+export { applyFiledChange } from './filed-tree/filed-changes.js';
+export type { FiledLine } from './filed-tree/filed-lines.js';
+export type { FiledNode } from './filed-tree/filed-node.js';
+export { createFiledTree } from './filed-tree/filed-tree.js';
+export type { FiledTree } from './filed-tree/filed-tree-shape.js';
+export type { FiledView } from './filed-tree/filed-view.js';
+export { makeFiledFolder } from './filed-tree/filed-folder.js';
+export { isCopy } from './filed-tree/is-copy.js';
+export { deleteFiled, type FiledHold, type FiledLeaves } from './filed-tree/filed-delete.js';
+export { useDrawnFiled } from './filed-tree/useDrawnFiled.js';
+export { useFiledLines } from './filed-tree/useFiledLines.js';
+export { landFiledTree } from './filed-tree/land-filed-tree.js';
+export { useDoomed } from './filed-tree/useDoomed.js';
+export { FiledTreeView } from './components/filed-tree/FiledTreeView.js';
+export { FiledRow } from './components/filed-tree/FiledRow.js';
+export { FiledRowName } from './components/filed-tree/FiledRowName.js';
+export { FiledRowMenu } from './components/filed-tree/FiledRowMenu.js';
+export { AddMenu } from './components/add-menu/AddMenu.js';
+export { AddFolderItem } from './components/add-menu/AddFolderItem.js';
+export { FiledPinMark } from './components/filed-tree/FiledPinMark.js';
+export { FiledCopyMark } from './components/filed-tree/FiledCopyMark.js';
+export { NewFiledButton } from './components/filed-tree/NewFiledButton.js';
+export { FoldAllButton } from './components/sidebar/FoldAllButton.js';
+export { FiledDeleteDialog } from './components/filed-tree/FiledDeleteDialog.js';
+export { workspaceResource } from './resource/workspace-resource.js';
+export {
+    DescriptionContext,
+    useGivenDescription,
+    type Description,
+} from './description/description-context.js';
+export { sectionKey } from './sidebar/open-sections.js';
+export { useOpenFolders } from './hooks/useOpenFolders.js';
+export {
+    ancestorFolders,
+    movedFolders,
+    refusedFolders,
+    standingFolders,
+    withFolders,
+    withoutBranch,
+    withoutFolder,
+    type FolderMove,
+    type OpenFolders,
+} from './sidebar/open-folders.js';
+export { createHeldWrites } from './writes/held-writes.js';
+export { closeTabsOf, openResourceTab, showTab, tabShowing } from './resource/resource-tabs.js';

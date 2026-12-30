@@ -3,8 +3,8 @@ import { join } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { CODES, pagesOf, SITE_DIR } from './support/built-site.mjs';
-import { buildDocsInTemp, docsPagesOf, documentOf } from './support/docs-site.mjs';
+import { CODES, SITE_DIR } from './support/built-site.mjs';
+import { buildDocsInTemp, docsPagesOf, documentOf, writtenPagesOf } from './support/docs-site.mjs';
 import { pageIn } from './support/search-site.mjs';
 
 /** What a block of code may be written in. */
@@ -21,16 +21,17 @@ afterAll(async () => {
 });
 
 async function everyDocument() {
-    const pages = (await pagesOf(outDir)).filter((page) => page !== '404.html');
+    const pages = await writtenPagesOf(outDir);
 
     return Promise.all(pages.map(async (page) => [page, await documentOf(outDir, page)]));
 }
 
-/** The colours a block of `docs.css` declares, by their name. */
+/** The colours `docs.css` declares, by their name: each one is a pair, light and dark. */
 function coloursIn(css) {
-    const found = css.matchAll(/--(?<name>[a-z0-9-]+):\s*(?<value>#[0-9a-f]{6});/giu);
+    const pair =
+        /--(?<name>[a-z0-9-]+):\s*light-dark\((?<light>#[0-9a-f]{6}), (?<dark>#[0-9a-f]{6})\);/giu;
 
-    return new Map([...found].map(({ groups }) => [groups.name, groups.value]));
+    return new Map([...css.matchAll(pair)].map(({ groups }) => [groups.name, groups]));
 }
 
 function luminanceOf(hex) {
@@ -47,6 +48,15 @@ function contrastOf(first, second) {
     const [light, dark] = [luminanceOf(first), luminanceOf(second)].sort((a, b) => b - a);
 
     return (light + 0.05) / (dark + 0.05);
+}
+
+/** A link to a picture at full size shows that picture, and says in words what it is. */
+function expectPictureIn(link) {
+    const image = link.querySelector('img');
+
+    expect(image.getAttribute('src')).toBe(link.getAttribute('href'));
+    expect(image.getAttribute('alt')).toBeTruthy();
+    expect(link.getAttribute('aria-label')).toContain(image.getAttribute('alt'));
 }
 
 describe('the code of the documentation', () => {
@@ -70,18 +80,19 @@ describe('the code of the documentation', () => {
 
     it('reads each of its colours at 4.5 to 1, in light and in dark', async () => {
         const css = await readFile(join(SITE_DIR, 'docs/docs.css'), 'utf8');
-        const [light, dark] = css.split('@media (prefers-color-scheme: dark)').map(coloursIn);
-        const names = [...light.keys()].filter((name) => name.startsWith('code-'));
+        const colours = coloursIn(css);
+        const names = [...colours.keys()].filter((name) => name.startsWith('code-'));
 
         expect(names.length).toBeGreaterThan(3);
 
-        const dimmed = [
-            ['light', light],
-            ['dark', new Map([...light, ...dark])],
-        ].flatMap(([scheme, colours]) =>
+        const dimmed = ['light', 'dark'].flatMap((scheme) =>
             names.flatMap((name) =>
                 ['ground', 'ground-2']
-                    .filter((ground) => contrastOf(colours.get(name), colours.get(ground)) < 4.5)
+                    .filter(
+                        (ground) =>
+                            contrastOf(colours.get(name)[scheme], colours.get(ground)[scheme]) <
+                            4.5,
+                    )
                     .map((ground) => `${scheme} ${name} on ${ground}`),
             ),
         );
@@ -90,23 +101,23 @@ describe('the code of the documentation', () => {
     });
 
     it('breaks no inline code after one of its hyphens', async () => {
-        const document = await documentOf(outDir, 'mcp/send-and-test.html');
+        const document = await documentOf(outDir, 'mcp/permissions.html');
         const words = [...document.querySelectorAll('p code .word')];
 
-        expect(words.map((word) => word.textContent)).toContain('--permission');
+        expect(words.map((word) => word.textContent)).toContain('--allow-execute');
     });
 });
 
 describe('what the build does to a page', () => {
     it('keeps the cells of a table apart in what the search shows', async () => {
         const entries = JSON.parse(await readFile(join(outDir, 'search.json'), 'utf8'));
-        const codes = entries.find(({ u }) => u === 'cli/run-reports.html#exit-codes');
+        const codes = entries.find(({ u }) => u === 'cli/run.html#exit-codes');
 
         expect(codes.x).toContain('Code · When');
         expect(codes.x).toContain(' | 0 · ');
     });
 
-    it.each(CODES)('opens each screenshot at full size in %s, in either scheme', async (code) => {
+    it.each(CODES)('opens each screenshot at full size in %s, in either theme', async (code) => {
         let figures = 0;
 
         for (const page of await docsPagesOf(outDir, code)) {
@@ -117,13 +128,11 @@ describe('what the build does to a page', () => {
                 const dark = figure.querySelector('a.full.for-dark');
 
                 figures += 1;
-                expect(light.getAttribute('href')).toBe(
-                    figure.querySelector('img').getAttribute('src'),
-                );
-                expect(dark.getAttribute('href')).toBe(
-                    figure.querySelector('source').getAttribute('srcset'),
-                );
-                expect(light.getAttribute('aria-label')).toBeTruthy();
+                expect(light.getAttribute('href')).toMatch(/-light\.webp$/u);
+                expect(dark.getAttribute('href')).toMatch(/-dark\.webp$/u);
+
+                expectPictureIn(light);
+                expectPictureIn(dark);
             }
         }
 

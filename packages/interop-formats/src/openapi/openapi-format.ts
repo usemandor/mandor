@@ -43,7 +43,7 @@ const REQUEST: NonNullable<InteropFormat['unkept']['request']> = {
         formFieldUnsaid: 'formFieldDetailsDropped',
         graphqlSchema: 'graphqlSchemaDropped',
         headerNotParameter: 'headersNotParameters',
-        lineMeta: 'lineDetailsDropped',
+        lineMetaUnsaid: 'lineDetailsDropped',
         pathParamOff: 'rowsOnWhenRequired',
         repeatedNameApart: 'repeatedNamesGrouped',
         rowsOnOff: 'rowsOnWhenRequired',
@@ -75,6 +75,9 @@ export const openapiFormat: InteropFormat = {
         asServer: { environment: 'environmentAsServer', noAddress: 'noServerAddress' },
         docs: 'docInDescription',
         writesScripts: false,
+        // A level has no place for them: each operation points at the component of the ones it takes.
+        namesModels: true,
+        authOnce: 'authOnceInDocument',
         request: REQUEST,
     },
     sniff: sniffSoleFile(sniffOpenapi),

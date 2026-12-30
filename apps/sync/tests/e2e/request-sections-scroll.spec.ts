@@ -50,7 +50,7 @@ async function boxOf(locator: Locator): Promise<Box> {
  * brings the last row into the section, instead of leaving it cut at the edge of the card. The
  * geometry is the requirement, so it is measured.
  */
-test('the wheel reaches the last setting of a request in the smallest window', async () => {
+test('the wheel reaches the last setting of a request in the smallest window @sistema', async () => {
     await openSection(page, 'Settings');
 
     const panel = page.getByRole('tabpanel', { name: 'Settings' });

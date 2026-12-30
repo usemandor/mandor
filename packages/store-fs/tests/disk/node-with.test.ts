@@ -42,4 +42,14 @@ describe('the node that says what is wanted', () => {
         expect(nodeWith(edited, list, edited.createNode(['b', 'a']))).toBe(list);
         expect(String(edited)).toBe('list:\n  - b\n  - "a" # primera\n');
     });
+
+    it('keeps a header written as a pair while the row asked for says the same', () => {
+        const written = 'headers:\n  - [ X-Total, "3" ]\n  - [ ETag, v1 ]\n';
+        const edited = parseDocument(written);
+        const headers = edited.get('headers', true);
+        const wanted = [{ name: 'ETag', value: 'v1' }];
+
+        expect(nodeWith(edited, headers, edited.createNode(wanted))).toBe(headers);
+        expect(String(edited)).toBe('headers:\n  - [ ETag, v1 ]\n');
+    });
 });

@@ -1,0 +1,92 @@
+<!--
+title: 응답과 기록 · Mandor 문서
+description: 응답의 status, 시간, Header, Body를 읽고, 과거의 전송을 다시 열거나 다른 전송과 비교합니다.
+-->
+<h1>응답과 기록</h1>
+<p class="lead">
+    오른쪽 절반에는 서버의 응답이 나타납니다. 모든 전송은 보낸 그대로 내 컴퓨터에도 보관됩니다.
+</p>
+
+<h2 id="read">응답 읽기</h2>
+<p>
+    위에는 status, 시간, 크기가 있습니다. 시간에 마우스를 올리면 DNS, 연결, TLS, 첫 바이트,
+    다운로드를 볼 수 있습니다. 크기에 올리면 Header와 Body의 크기를, 지구본에 올리면 HTTP 버전,
+    주소, 인증서를 볼 수 있습니다.
+</p>
+<ul>
+    <li>
+        <strong>Body</strong>: 서식 정리(JSON, XML, HTML, JavaScript, Markdown), Raw, Hex, Base64.
+        페이지와 이미지는 미리 보기를 지원합니다.
+    </li>
+    <li><strong>Header</strong>와 <strong>Cookie</strong>: 받은 내용.</li>
+    <li>
+        <strong>테스트</strong>: <a href="{{docs}}apps/scripts.html">스크립트</a>가 검사한 결과.
+    </li>
+</ul>
+<p>
+    보내기 전에는 패널이 비어 있습니다. 요청에 예시가 있으면 여기에서 읽을 수 있습니다. 받은 내용을
+    남기려면
+    <a href="{{docs}}request/schema-examples.html#examples">예시로</a> 저장하거나
+    <strong>추가 작업</strong>에서 파일로 저장하세요.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-response-ko-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-response-ko-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="status, 시간, 크기와 서식을 정리한 JSON Body가 있는 응답."
+        />
+    </picture>
+    <figcaption>status, 시간, 크기와 아래의 Body.</figcaption>
+</figure>
+
+<h2 id="history">기록</h2>
+<p>
+    <strong>기록에서 보기</strong>나 명령 팔레트(<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>)의
+    <strong>기록 열기</strong>는 워크스페이스마다 탭 하나를 엽니다. 전송은 날짜별로 묶이며 메서드,
+    path, status, 시간이 보입니다.
+</p>
+<ul>
+    <li>
+        <strong>필터</strong>는 메서드, URL, status, 요청 이름을 찾습니다. 옆의 메뉴에서 전체,
+        오류만, 요청 하나의 전송을 고릅니다.
+    </li>
+    <li>전송을 선택하면 요청과 응답이 보입니다: Header, Body, Cookie.</li>
+    <li><strong>요청으로 열기</strong>는 시크릿을 다시 변수로 바꾼 새 요청으로 되살립니다.</li>
+    <li>
+        두 개를 선택하고 <strong>비교</strong>하면 status, Header, Body를 나란히 볼 수 있습니다.
+    </li>
+</ul>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-compare-ko-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-compare-ko-light.webp"
+            width="1280"
+            height="900"
+            loading="lazy"
+            alt="같은 요청의 전송 두 건을 요약, Header, 두 Body로 나란히 보여 주는 비교 탭."
+        />
+    </picture>
+    <figcaption>같은 요청의 전송 두 건을 나란히.</figcaption>
+</figure>
+
+<h2 id="kept">무엇이 어디에 보관되는가</h2>
+<p>
+    기록은 내 컴퓨터에 있으며 동기화되지 않습니다. 시크릿 변수의 값은 <code>{{token}}</code> 같은
+    이름으로 저장되고, 직접 입력한 token은 그대로 저장됩니다. 기본값은 전송 500건을 30일 동안, Body
+    최대 1 GB까지 보관하며 <a href="{{docs}}apps/settings.html#limits">설정</a>에서 바꿀 수
+    있습니다. 한도를 낮추거나 전송을 삭제하거나 기록을 지우면 되돌릴 수 없습니다.
+</p>
+
+<h2 id="next">다음 단계</h2>
+<p>Schema를 곁에 두고 쓰는 <a href="{{docs}}request/graphql.html">GraphQL</a>.</p>

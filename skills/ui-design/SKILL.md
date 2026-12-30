@@ -49,7 +49,7 @@ skill de iconografía. Aquí: cómo se ve, cómo se arma y cómo se usa.
 | ¿Texto base?                  | 13 px, la misma familia en toda la interfaz, URL y tablas incluidas; monoespaciada solo en código.   |
 | ¿Color de un estado?          | Gris: velo al apuntar, un paso más para seleccionado. Nunca el acento.                               |
 | ¿Elegir un valor guardado?    | Desplegable: control relleno con el valor y un chevrón; > 10 opciones, con búsqueda.                 |
-| ¿Ejecutar una orden?          | Menú, o la paleta desde el centro de comandos. Termina en `…` si abre otro paso.                     |
+| ¿Ejecutar una orden?          | Menú, o la paleta desde el centro de comandos. Sin `…` al final, aunque abra otro paso.              |
 | ¿Algo que tiene sus diálogos? | Pestaña, no diálogo: nunca un diálogo sobre otro.                                                    |
 | ¿Editar un dato corto?        | En sitio. Nunca un diálogo para un campo.                                                            |
 | ¿Confirmar?                   | Solo lo irreversible, en un diálogo de alerta sin icono. Lo reversible se hace y ofrece deshacer.    |

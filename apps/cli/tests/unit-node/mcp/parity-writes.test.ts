@@ -1,4 +1,3 @@
-import { initRepo } from '@mandor/git';
 import {
     folderSettingsSchema,
     graphqlRequestItemSchema,
@@ -14,7 +13,8 @@ import { itemFile, readFolderSettings, readHashed } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { type CliFixture, startCliFixture } from '../support/cli-fixture.js';
+import type { CliFixture } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { type McpSession, startMcpSession } from '../support/mcp-session.js';
 
 /** What the file keeps of a request that no tool is sent: its examples are written by name. */
@@ -25,11 +25,11 @@ const EXAMPLE = requestExampleSchema.shape;
 let fixture: CliFixture;
 let session: McpSession;
 
+const committed = committedFixtures('both');
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
+    fixture = await committed();
     session = await startMcpSession(fixture.appData);
-    await initRepo(fixture.root);
-    await initRepo(fixture.realtimeRoot);
 });
 
 afterEach(async () => {
@@ -78,7 +78,7 @@ const EXAMPLE_SENT = {
     body: 'Not found',
     description: 'No such order.',
     responseDescription: 'The order was not found',
-    headers: [['X-Trace', '1']],
+    headers: [{ name: 'X-Trace', value: '1', description: 'Who asked.', schema: '{}' }],
     cookies: [
         {
             name: 'session',
@@ -256,7 +256,8 @@ describe('what the tools are sent is what the file keeps', () => {
         );
 
         expect(await itemAt(fixture.root, made.id)).toMatchObject({ examples: [sent] });
-        expect(Object.keys(EXAMPLE).filter((key) => !(key in sent))).toEqual([]);
+        // `$ref` calls a shared response: no example says it beside an answer of its own.
+        expect(Object.keys(EXAMPLE).filter((key) => !(key in sent))).toEqual(['$ref']);
         expect(
             Object.keys(EXAMPLE.request.unwrap().shape).filter(
                 (key) => key !== 'graphql' && !(key in EXAMPLE_SENT.request),

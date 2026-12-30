@@ -1,0 +1,128 @@
+<!--
+title: Environnements et variables · Documentation Mandor
+description: Écrire {{name}} là où une valeur change selon le serveur ou la personne, choisir un environnement et garder les secrets sur votre machine.
+-->
+<h1>Environnements et variables</h1>
+<p class="lead">
+    Écrivez <code>{{name}}</code> partout où une valeur change selon le serveur ou la personne.
+    Changer d’environnement change toutes les valeurs d’un coup, sans toucher à une requête.
+</p>
+
+<h2 id="create">Créer et choisir</h2>
+<ol>
+    <li>
+        Cliquez sur le bouton d’environnement en haut de la fenêtre (<strong
+            >Environnement : aucun</strong
+        >) et choisissez <strong>Créer un environnement</strong>.
+    </li>
+    <li>
+        Nommez-le et remplissez <strong>Clé</strong> et <strong>Valeur</strong>. Il s’enregistre
+        pendant que vous saisissez.
+    </li>
+    <li>Choisissez-le dans ce même bouton.</li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-environment-fr-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-environment-fr-light.webp"
+            width="880"
+            height="298"
+            loading="lazy"
+            alt="Les variables d’un environnement, dont une secrète, masquée."
+        />
+    </picture>
+    <figcaption>Un environnement avec une variable secrète.</figcaption>
+</figure>
+<p>
+    L’épingle <strong>Utiliser par défaut</strong> applique un environnement au workspace tant que
+    personne n’en a choisi un. Une connexion Realtime peut avoir le sien, qui l’emporte sur celui de
+    la fenêtre. Les <strong>variables globales</strong>, toujours actives, servent tous les
+    workspaces de l’origine.
+</p>
+
+<h2 id="write">Ce que vous pouvez écrire</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Vous écrivez</th>
+                <th>Ce qui part</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>{{baseUrl}}</code></td>
+                <td>Sa valeur. Un nom n’a ni espaces ni accolades.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code>{{$uuid}}</code>, <code>{{$timestamp}}</code>, <code>{{$randomInt}}</code>
+                </td>
+                <td>
+                    Un nouvel UUID, des secondes Unix, de 0 à 1000 ; la même valeur au sein d’un
+                    envoi.
+                </td>
+            </tr>
+            <tr>
+                <td><code>\{{baseUrl}}</code></td>
+                <td>Le texte tel qu’il est écrit.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    Une valeur peut contenir une autre variable, jusqu’à dix niveaux. Une variable que rien ne
+    définit part telle qu’elle est écrite ; rien ne bloque l’envoi.
+</p>
+
+<h2 id="precedence">Quelle valeur l’emporte</h2>
+<p>Le premier niveau qui définit le nom l’emporte :</p>
+<ol>
+    <li>une valeur définie par un script,</li>
+    <li>le dossier, le plus profond d’abord,</li>
+    <li>l’environnement,</li>
+    <li>la collection,</li>
+    <li>les variables globales,</li>
+    <li>les valeurs dynamiques en <code>$</code>.</li>
+</ol>
+<p>
+    Un workspace n’a pas de variables à lui. Survolez une variable dans un champ pour voir sa valeur
+    et sa provenance, et modifiez-la là.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-variable-fr-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-variable-fr-light.webp"
+            width="560"
+            height="157"
+            loading="lazy"
+            alt="Une carte au-dessus d’une variable de l’adresse : sa valeur et le niveau d’où elle vient."
+        />
+    </picture>
+    <figcaption>D’où vient une valeur.</figcaption>
+</figure>
+
+<h2 id="secrets">Secrets</h2>
+<p>
+    L’icône <strong>Variable secrète</strong> sur une ligne envoie sa valeur dans le trousseau du
+    système au lieu des fichiers. Elle ne se synchronise jamais et reste hors de l’historique, des
+    logs et des exports ; un collègue voit le nom, vide, et remplit la sienne. Seules les valeurs
+    marquées sont protégées : un token saisi dans un header est du texte brut et se synchronise
+    comme le reste. Sous Linux sans trousseau, les secrets durent jusqu’à la fermeture de
+    l’application.
+</p>
+<p>
+    Les valeurs définies par les scripts restent sur votre machine et l’emportent sur tout ;
+    <strong>Retirer la valeur définie par un script</strong> en enlève une.
+</p>
+
+<h2 id="next">Étape suivante</h2>
+<p><a href="{{docs}}apps/components.html">Modèles et réponses partagées</a>.</p>

@@ -10,6 +10,7 @@ import { writeWarnings } from '../repos/write-warnings.js';
 import { listingOf } from './listing.js';
 import { listOptions } from './list-options.js';
 import { listText } from './list-text.js';
+import { withComponents } from './with-components.js';
 
 /**
  * `mandor ls`: the workspaces of both apps on this machine and what they hold, with the ids
@@ -32,7 +33,7 @@ export async function listCommand(io: CliIo, args: readonly string[]): Promise<n
     });
     const address = options.address === null ? EVERY_WORKSPACE : nameAddress(options.address);
     const targets = await addressTargets(await repoWorkspaces(repos, io.err), address);
-    const listing = listingOf(targets);
+    const listing = listingOf(await Promise.all(targets.map(withComponents)));
 
     targets.forEach(({ found, warnings }) => {
         writeWarnings(io.err, found.repo, warnings);

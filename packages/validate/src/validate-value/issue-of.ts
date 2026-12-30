@@ -1,5 +1,6 @@
 import type { JsonError } from 'json-schema-library';
 
+import { namingModels } from '../named-schemas/model-address.js';
 import { placeOf, type SchemaPlaces } from '../schema-places/schema-places.js';
 
 import { MESSAGE_OF_KEYWORD, PARAMS_OF_KEYWORD, pathOf, type Refusal } from './issue-words.js';
@@ -92,6 +93,6 @@ export function issueOf(error: JsonError, places: SchemaPlaces): SchemaIssue {
         keyword,
         params,
         schemaPath: schemaPathOf(refusal, places, params),
-        message: MESSAGE_OF_KEYWORD[keyword]?.(params) ?? error.message,
+        message: MESSAGE_OF_KEYWORD[keyword]?.(params) ?? namingModels(error.message),
     };
 }

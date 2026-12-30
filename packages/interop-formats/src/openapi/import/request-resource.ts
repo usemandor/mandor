@@ -7,6 +7,7 @@ import {
     type ImportResource,
     type InteropHttpOperation,
     type InteropOperation,
+    type InteropResponseExample,
     type InteropSecurityScheme,
     type InteropServer,
     givenNameOf,
@@ -40,6 +41,29 @@ export type RequestContext = {
     ownBase: (server: InteropServer) => string;
 };
 
+/** An answer of the operation as the request keeps it: a shared one is its name and no more. */
+function asEntry(response: Omit<InteropResponseExample, 'madeUp'>): HttpSend['examples'][number] {
+    const { shared } = response;
+
+    return shared === undefined
+        ? response
+        : { name: shared, $ref: shared, status: '', contentType: '', body: '' };
+}
+
+/** The answers as the request keeps them, and the places whose value the document does not show. */
+function answersOf({ requestBody, responses }: InteropHttpOperation) {
+    const places = requestBody?.madeUp ? ['body'] : [];
+    const examples = responses.map(({ madeUp, ...response }) => {
+        if (madeUp) {
+            places.push(`${response.status} ${response.name}`);
+        }
+
+        return asEntry(response);
+    });
+
+    return { examples, standIns: places.length === 0 ? {} : { madeUp: places } };
+}
+
 /**
  * One operation as a request of the collection. The url is the path of the document in the
  * notation of Mandor, `:petId` where it writes `{petId}`, behind the base the scope gives it; the
@@ -62,6 +86,7 @@ export function requestResourceOf(
     const own = http.servers?.[0];
     const base = own === undefined ? context.base : context.ownBase(own);
     const name = givenNameOf(operation);
+    const { examples, standIns } = answersOf(http);
     const request: HttpSend = {
         name,
         method: http.method,
@@ -71,7 +96,7 @@ export function requestResourceOf(
         body,
         bodySchema: http.requestBody?.schema,
         bodyRequired: optionalBody(body.type, http.requestBody),
-        examples: http.responses,
+        examples,
         settings: {},
         description: http.description,
     };
@@ -102,6 +127,7 @@ export function requestResourceOf(
             ...security.degradations,
             ...partsAsVariables(path, declared.pathParams),
         ],
+        ...standIns,
     };
 }
 

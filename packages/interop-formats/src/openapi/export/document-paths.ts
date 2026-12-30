@@ -8,6 +8,7 @@ import {
     givenNameOf,
     NAME_BESIDE,
     parsedSchema,
+    standardExtras,
     writableExample,
 } from '@mandor/interop-core';
 
@@ -16,7 +17,7 @@ import { HTTP_METHODS } from '../http-methods.js';
 import { parametersOfDocument } from './document-parameters.js';
 import { responsesOf } from './document-responses.js';
 import { serversOfDocument } from './document-servers.js';
-import { bodyExample } from './example-value.js';
+import { bodyExample, readSchema } from './example-value.js';
 import { operationIds } from './operation-ids.js';
 
 /**
@@ -129,14 +130,20 @@ function operationOf(
     };
 }
 
+/** What OpenAPI lists on an operation and no field of ours holds: an import keeps them loose. */
+const LOOSE_KEYS = new Set(['callbacks', 'deprecated', 'externalDocs', 'operationId']);
+
 /** The loose keys but the name beside: that one is written only where an import needs it. */
 function looseOf(extras: Record<string, unknown>): Record<string, unknown> {
-    return Object.fromEntries(Object.entries(extras).filter(([key]) => key !== NAME_BESIDE));
+    const loose = Object.entries(standardExtras(extras, LOOSE_KEYS));
+
+    return Object.fromEntries(loose.filter(([key]) => key !== NAME_BESIDE));
 }
 
 /** The body as the content of one media type: the schema it promises, and the example it sends. */
 function requestBodyOf(body: InteropRequestBody, hoisted: Hoisted): Record<string, unknown> {
     const schema = parsedSchema(body.schema);
+    const read = readSchema(body.schema, hoisted);
 
     return {
         ...(body.required ? { required: true } : {}),
@@ -144,7 +151,7 @@ function requestBodyOf(body: InteropRequestBody, hoisted: Hoisted): Record<strin
             [body.contentType]: {
                 ...bodyMediaTypeOf(
                     schema === undefined ? undefined : hoisted(schema),
-                    writableExample(bodyExample(body, schema), schema),
+                    writableExample(bodyExample(body, read), read),
                 ),
                 ...encodingOf(body.partTypes),
             },

@@ -81,7 +81,7 @@ export function registerImportTool(server: McpServer, context: McpContext): void
         {
             title: 'Import a document',
             description:
-                'Brings the collection of an API document into a workspace: new requests are added, ones an earlier import wrote are updated, and what a person edited since stays as it is. With "newWorkspace" the whole contract comes into one of its own, its environments and auth too; a workspace file of Mandor goes only that way. Answers what went in, what stayed out and why.',
+                'Brings the collection of an API document into a workspace: new requests are added, ones an earlier import wrote are updated, and each part of one a person edited since stays as they have it while the rest follows the document. With "newWorkspace" the whole contract comes into one of its own, its environments and auth too; a workspace file of Mandor goes only that way. Answers what went in, what stayed out and why.',
             inputSchema: INPUT,
             annotations: TOOL_HINTS.import,
         },

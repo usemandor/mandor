@@ -3,7 +3,7 @@ import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 
-import { inTurn } from '@mandor/store-fs';
+import { claimBatch, inTurn, saveOwedWrites } from '@mandor/store-fs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { flushCommits } from '../../src/repo/commit-scheduler.js';
@@ -52,6 +52,24 @@ describe('what the tree held when the origin opened', () => {
 
         expect(await repo.subjects()).toEqual([`update ${FILE}`, 'init repo']);
         expect(await repo.dirty()).toBe('');
+    });
+
+    it('leaves what a batch still writes to be saved once it ends', async () => {
+        const release = await claimBatch(repo.root(), 'one');
+
+        await seed(FILE, 'name: Pagos\n');
+        await saveOwedWrites(repo.root(), [
+            { message: 'add', files: [{ path: FILE, mark: null }], batch: 'one' },
+        ]);
+        await open();
+        await commitLeftovers(repo.root(), () => false);
+
+        expect(await repo.subjects()).toEqual(['init repo']);
+
+        await release();
+        await flushCommits(repo.root());
+
+        expect(await repo.subjects()).toEqual([`update ${FILE}`, 'init repo']);
     });
 
     it('commits nothing when the tree is clean', async () => {

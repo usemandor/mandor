@@ -42,7 +42,11 @@ export {
 } from './collection/collection-path-schema.js';
 export { collectionsFileSchema } from './collection/collections-file-schema.js';
 export { collectionItemFields } from './collection/collection-item-fields.js';
-export { collectionItemMark } from './collection/collection-item-mark.js';
+export {
+    collectionItemMark,
+    effectiveItemMark,
+    itemFileMark,
+} from './collection/collection-item-mark.js';
 export { collectionItemExamples } from './collection/collection-item-examples.js';
 export {
     collectionItemEnvelopeSchema,
@@ -154,6 +158,34 @@ export {
 } from './connection/websocket-options.js';
 
 export { assertDocName, DOC_EXTENSION, isDocName } from './doc/doc-name.js';
+export {
+    assertModelName,
+    isModelName,
+    MODEL_SUFFIX,
+    modelFileName,
+    modelNameOfFile,
+} from './named-model/model-name.js';
+export { MODELS_ORDER_FILE, parseModelFile, type ModelContent } from './named-model/model-file.js';
+export { modelFileNameSchema, modelNameSchema } from './named-model/model-name-schema.js';
+export { modelNodeSchema, type ModelNode } from './named-model/model-node.js';
+export {
+    assertResponseName,
+    isResponseName,
+    RESPONSE_SUFFIX,
+    responseFileName,
+    responseNameOfFile,
+} from './named-response/response-name.js';
+export { responseFileNameSchema } from './named-response/response-name-schema.js';
+export { parseResponseFile, type ResponseContent } from './named-response/response-file.js';
+export {
+    answeredExamples,
+    answerOf,
+    asExample,
+    namedResponses,
+    responseRefOf,
+    withResponseRefs,
+    withSharedResponses,
+} from './named-response/shared-entry.js';
 export { docNameSchema } from './doc/doc-name-schema.js';
 export { byDocTitle, docFileName, docTitle } from './doc/doc-title.js';
 export { arrangedDocs, type ArrangedEntry } from './doc/arranged-docs.js';
@@ -195,6 +227,7 @@ export {
 export { type Globals, globalsSchema, parseGlobals } from './globals/globals-schema.js';
 export { REPO_FORMAT } from './repo/repo-format.js';
 
+export { componentName } from './id/component-name.js';
 export { fitsFileName } from './id/fits-file-name.js';
 export { IdError } from './id/id-error.js';
 export { assertSegment, segmentsOf } from './id/path-id.js';
@@ -230,6 +263,7 @@ export {
     type InboundKind,
     inboundAddressOf,
     judgeableFrame,
+    judgedPayload,
 } from './message/inbound-message.js';
 export { messageItemBody } from './message/message-item-body.js';
 export { messageItemSchema } from './message/message-item-schema.js';
@@ -304,15 +338,24 @@ export {
 export type { RequestItem, SendableBase } from './request/request-item.js';
 export { type LocalFile, localFileSchema } from './request/local-file.js';
 export { withFileIds } from './request/with-file-ids.js';
+export { writtenItemFields } from './request/written-item-fields.js';
 export type { RequestBody, RequestBodyOf, RequestFormField } from './request/request-body.js';
 export { bodyContentType } from './request/body-content-type.js';
 export { bodyAccept, GRAPHQL_RESPONSE_ACCEPT } from './request/body-accept.js';
 export { SEND_DEFAULT_HEADERS, withSendDefaults } from './request/send-default-headers.js';
 export { REQUEST_BODY_TYPES, type RequestBodyType } from './request/request-body-type.js';
 export { METHOD_PATTERN, STANDARD_METHODS } from './request/request-methods.js';
-export { KEY_VALUE_TYPES, type KeyValueMeta } from './request/request-line-meta.js';
+export {
+    KEY_VALUE_TYPES,
+    type KeyValueMeta,
+    keyValueMetaSchema,
+} from './request/request-line-meta.js';
 export { parseRequestItem } from './request/parse-request-item.js';
-export type { RequestExample, RequestExampleOverrides } from './request/request-example.js';
+export type {
+    RequestExample,
+    RequestExampleOverrides,
+    ResponseExample,
+} from './request/request-example.js';
 export {
     EXAMPLE_OVERRIDE_KEYS,
     exampleOverrides,
@@ -327,6 +370,9 @@ export {
 } from './request/example-keys.js';
 export { statusMatches } from './request/status-matches.js';
 export { answeringExamples, type AnsweringExample } from './request/answering-examples.js';
+export { competingExamples } from './request/competing-examples.js';
+export { judgementRank, type Judgement } from './request/judgement-rank.js';
+export { arrivedType, exampleType, isJsonType, typeAsked } from './request/answer-type.js';
 export { typedRequestLines, type TextMemory } from './request/typed-request-lines.js';
 export { unchangedEdges } from './request/unchanged-edges.js';
 export type { RequestLine } from './request/request-line.js';
@@ -372,6 +418,13 @@ export {
     type ResponseCookie,
 } from './response/http-response.js';
 export { bodyTextOf } from './response/body-text.js';
+export {
+    type ResponseHeader,
+    responseHeaderRowSchema,
+    responseHeaderSchema,
+} from './response/response-header.js';
+export { withHeaderDetails } from './response/with-header-details.js';
+export { isTransportHeader } from './response/transport-headers.js';
 export { charsetOf, declaredAsUtf8, declaredTypeOf } from './response/declared-charset.js';
 export { httpStatusSchema } from './response/http-status.js';
 export { HTTP_STATUS_PHRASES } from './response/http-status-phrases.js';
@@ -412,8 +465,8 @@ export {
 export {
     acceptsPreferenceValue,
     type ChoicePreference,
+    type FontPreference,
     type PreferenceDefinition,
-    type TextPreference,
 } from './preference/preference-definition.js';
 export {
     INTERFACE_LANGUAGES,
@@ -421,7 +474,9 @@ export {
     type InterfaceLanguage,
     type LanguageDirection,
 } from './preference/interface-languages.js';
+export { interfaceLanguageOf } from './preference/interface-language-of.js';
 export { PREFERENCE_DEFINITIONS } from './preference/preference-definitions.js';
+export { EDITOR_THEME_PREFERENCES } from './preference/editor-theme-preferences.js';
 export { LIMIT_PREFERENCES } from './preference/limit-preferences.js';
 export { KIB_BYTES, MIB_BYTES, sizeNameOf } from './preference/size-name.js';
 export { THEME_IDS, type ThemeId } from './preference/theme-id.js';
@@ -451,6 +506,7 @@ export { parseResourceUri } from './resource/parse-resource-uri.js';
 export { resourceUriSchema } from './resource/resource-uri-schema.js';
 export { RESOURCE_URI_SCHEME } from './resource/resource-uri-syntax.js';
 export type { ResourceUri, ResourceUriParts } from './resource/resource-uri.js';
+export type { ResourceKind } from './resource/resource-uri-syntax.js';
 
 export { changedEntitySchema, type ChangedEntity } from './repo/changed-entity.js';
 export { createRepo } from './repo/create-repo.js';

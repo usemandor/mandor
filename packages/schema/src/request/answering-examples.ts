@@ -55,13 +55,22 @@ function fitOf<A extends AnsweringExample>(
     };
 }
 
-function byFit<A>(one: Fit<A>, other: Fit<A>): number {
-    return (
-        one.misses - other.misses ||
-        other.matches - one.matches ||
-        one.reach - other.reach ||
-        one.at - other.at
-    );
+/** What tells one fit from another before the order of the file has its say. */
+function byNeed<A>(one: Fit<A>, other: Fit<A>): number {
+    return one.misses - other.misses || other.matches - one.matches || one.reach - other.reach;
+}
+
+function fitsOf<A extends AnsweringExample>(
+    answers: readonly A[],
+    status: number,
+    sent: readonly RequestLine[] | undefined,
+): Fit<A>[] {
+    const values = sentValues(sent);
+
+    return answers
+        .filter(({ example }) => statusMatches(example.status, status))
+        .map((answer) => fitOf(answer, answers.indexOf(answer), values))
+        .sort((one, other) => byNeed(one, other) || one.at - other.at);
 }
 
 /**
@@ -77,11 +86,22 @@ export function answeringExamples<A extends AnsweringExample>(
     status: number,
     sent: readonly RequestLine[] | undefined,
 ): A[] {
-    const values = sentValues(sent);
+    return fitsOf(answers, status, sent).map(({ answer }) => answer);
+}
 
-    return answers
-        .filter(({ example }) => statusMatches(example.status, status))
-        .map((answer) => fitOf(answer, answers.indexOf(answer), values))
-        .sort(byFit)
+/**
+ * The best of them that only the order of the file tells apart: they pin the same of what was
+ * sent and reach the code as closely, so any of them may be the answer.
+ */
+export function tiedExamples<A extends AnsweringExample>(
+    answers: readonly A[],
+    status: number,
+    sent: readonly RequestLine[] | undefined,
+): A[] {
+    const fits = fitsOf(answers, status, sent);
+    const [best] = fits;
+
+    return fits
+        .filter((fit) => best !== undefined && byNeed(best, fit) === 0)
         .map(({ answer }) => answer);
 }

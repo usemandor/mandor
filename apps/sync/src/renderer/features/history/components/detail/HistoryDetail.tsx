@@ -1,6 +1,6 @@
 import { useMessages } from '@mandor/i18n';
 import { useFailureToast } from '@mandor/shell';
-import { EmptyState } from '@mandor/ui';
+import { Card, EmptyState } from '@mandor/ui';
 import { useEffect, useEffectEvent } from 'react';
 import { useStore } from 'zustand';
 
@@ -8,6 +8,7 @@ import { historyStore } from '../../history-store.js';
 import { useHistoryEntry } from '../../hooks/useHistoryEntry.js';
 import { readFailure } from '../../lib/diff-failure.js';
 import { selectHistoryFor } from '../../select-history-for.js';
+import { HistoryEntrySkeleton } from './HistoryEntrySkeleton.js';
 import { HistoryEntryView } from './HistoryEntryView.js';
 
 type HistoryDetailProps = {
@@ -35,26 +36,30 @@ export function HistoryDetail({ resource, workspaceId }: HistoryDetailProps) {
 
     if (openId === null) {
         return (
-            <EmptyState
-                description={labels('detailEmpty')}
-                icon="send"
-                title={labels('detailEmptyTitle')}
-            />
+            <Card>
+                <EmptyState
+                    description={labels('detailEmpty')}
+                    icon="send"
+                    title={labels('detailEmptyTitle')}
+                />
+            </Card>
         );
     }
 
     if (failure !== null) {
         return (
-            <EmptyState
-                description={labels('entryGone')}
-                icon="warning"
-                title={labels('entryGoneTitle')}
-            />
+            <Card>
+                <EmptyState
+                    description={labels('entryGone')}
+                    icon="warning"
+                    title={labels('entryGoneTitle')}
+                />
+            </Card>
         );
     }
 
     if (read.state !== 'ready') {
-        return null;
+        return <HistoryEntrySkeleton />;
     }
 
     return <HistoryEntryView entry={read.entry} resource={resource} />;

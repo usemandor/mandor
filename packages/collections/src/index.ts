@@ -5,12 +5,14 @@ export { ItemTab } from './components/tab/ItemTab.js';
 export { WorkspaceCollection } from './components/workspace/WorkspaceCollection.js';
 export { ItemBody } from './components/item-kind/ItemBody.js';
 export { ItemKind } from './components/item-kind/ItemKind.js';
+export { ItemKindItem } from './components/menu/ItemKindItem.js';
 export { ItemExampleMark } from './components/item-kind/ItemExampleMark.js';
 export { ItemMark } from './components/item-kind/ItemMark.js';
 export { ItemStatus } from './components/item-kind/ItemStatus.js';
 export { useItem } from './hooks/useItem.js';
+export { useGroupItemCount } from './hooks/useGroupItemCount.js';
 export { ItemProvider } from './item-context.js';
-export { itemLeaf, type ItemExamplesLogic } from './item-leaf-registry.js';
+export { itemLeaf, type ExampleOpening, type ItemExamplesLogic } from './item-leaf-registry.js';
 export { useItemFromDisk } from './hooks/useItemFromDisk.js';
 export {
     exampleItemOf,

@@ -18,12 +18,28 @@ export const exportOutlineRequestSchema = z
 
 export type ExportOutlineRequest = z.infer<typeof exportOutlineRequestSchema>;
 
+const callerSchema = z
+    .object({
+        path: z.array(z.string()),
+        mark: z.string().optional(),
+        model: z.literal(true).optional(),
+        response: z.literal(true).optional(),
+    })
+    .strict();
+
+/** A model or a shared response called and not there, with what calls it by name. */
+const missingModelSchema = z
+    .object({ name: z.string().min(1), callers: z.array(callerSchema) })
+    .strict();
+
 const exportOutlineSchema = z
     .object({
         /** What the workspace is called, as the document will want to name it. */
         name: entityNameSchema,
         /** The nodes with a reason are the ones the format does not write. */
         nodes: z.array(outlineNodeSchema),
+        missingModels: z.array(missingModelSchema).optional(),
+        missingResponses: z.array(missingModelSchema).optional(),
     })
     .strict();
 

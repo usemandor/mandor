@@ -12,16 +12,19 @@ type HistoryTabProps = {
     workspaceId: string;
 };
 
+/** The share of the list, and the narrowest tab that still holds a send beside it. */
+const LIST_SHARE = 32;
+const ROOM = 720;
+
 /**
  * The history of a workspace as a tab: the list at the left and the send it has open at the
- * right, the way the request keeps what it asks at the left and what comes back at the right.
- * The split is state of the view, kept only while the tab is open. Each side rests on a card of its own, the
- * gutter of the frame between them.
+ * right, on cards of their own with the gutter of the frame between them. The split is state of
+ * the view, kept only while the tab is open; too narrow for both, the send goes under the list.
  */
 export function HistoryTab({ resource, workspaceId }: HistoryTabProps) {
     const labels = useMessages('history');
     const notifyFailure = useEffectEvent(useFailureToast());
-    const [split, setSplit] = useRemembered('history-split', 40);
+    const [split, setSplit] = useRemembered('history-split', LIST_SHARE);
 
     useEffect(() => {
         fireAndForget(
@@ -36,9 +39,15 @@ export function HistoryTab({ resource, workspaceId }: HistoryTabProps) {
     return (
         <SplitPane
             className="h-full min-h-0 flex-1"
+            direction="fit"
             gap="gutter"
+            grip
+            initial={LIST_SHARE}
             label={labels('resizeSplit')}
+            max={50}
+            min={22}
             onValueChange={setSplit}
+            room={ROOM}
             value={split}
         >
             <SplitHalf>
@@ -47,9 +56,7 @@ export function HistoryTab({ resource, workspaceId }: HistoryTabProps) {
                 </Card>
             </SplitHalf>
             <SplitHalf>
-                <Card>
-                    <HistoryDetail resource={resource} workspaceId={workspaceId} />
-                </Card>
+                <HistoryDetail resource={resource} workspaceId={workspaceId} />
             </SplitHalf>
         </SplitPane>
     );

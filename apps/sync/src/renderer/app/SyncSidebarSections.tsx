@@ -6,13 +6,20 @@ import {
 } from '@mandor/collections';
 import { DocsSection, workspaceDocEntries } from '@mandor/docs';
 import { openManagedEnvironments, workspaceEnvironmentEntries } from '@mandor/env';
+import { ComponentsSection, workspaceModelEntries } from '@mandor/models';
 
-import { ExampleRowActions, RequestExampleRowActions } from '../features/requests/index.js';
+import {
+    AddToAllLine,
+    ExampleRowActions,
+    ExampleShareActions,
+    exampleTone,
+    RequestExampleRowActions,
+} from '../features/requests/index.js';
 import { SyncExportAction } from './SyncExportAction.js';
 import { SyncExportLine } from './SyncExportLine.js';
 import { SyncImportAction } from './SyncImportAction.js';
 
-const SEARCH_SOURCES = [workspaceDocEntries, workspaceEnvironmentEntries];
+const SEARCH_SOURCES = [workspaceDocEntries, workspaceModelEntries, workspaceEnvironmentEntries];
 
 /**
  * The lateral of Mandor Request: the collection of the workspace and its documentation, in that
@@ -32,17 +39,27 @@ export function SyncSidebarSections() {
                 <CollectionsSectionAction id="export">
                     <SyncExportAction />
                 </CollectionsSectionAction>
+                <CollectionRowAction id="add-to-all-collection" kind="collection">
+                    <AddToAllLine />
+                </CollectionRowAction>
+                <CollectionRowAction id="add-to-all-folder" kind="folder">
+                    <AddToAllLine />
+                </CollectionRowAction>
                 <CollectionRowAction id="export" kind="collection">
                     <SyncExportLine />
                 </CollectionRowAction>
                 <CollectionRowAction id="request-examples" kind="item">
                     <RequestExampleRowActions />
                 </CollectionRowAction>
+                <CollectionRowAction id="example-share" kind="example">
+                    <ExampleShareActions />
+                </CollectionRowAction>
                 <CollectionRowAction id="example-as-request" kind="example">
                     <ExampleRowActions />
                 </CollectionRowAction>
             </CollectionsSection>
             <DocsSection order={10} />
+            <ComponentsSection order={25} statusTone={exampleTone} />
             <WorkspaceSearch openEnvironment={openManagedEnvironments} sources={SEARCH_SOURCES} />
         </>
     );

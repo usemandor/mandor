@@ -1,0 +1,74 @@
+# The whole end-to-end suite of both apps on the three systems. A pull request and the merge queue
+# open every case on Linux and only the ones tagged `@sistema` on Windows and macOS (`ci.yml`);
+# this is where the rest of them run on those two: once a week, before an app is released
+# (`release.yml` calls it and builds nothing until it is green) and by hand, with
+# `gh workflow run e2e-full`.
+name: e2e-full
+
+on:
+    workflow_call:
+        inputs:
+            ref:
+                description: The commit to test; the one the run started from when empty.
+                type: string
+                default: ''
+    workflow_dispatch:
+    schedule:
+        - cron: '17 4 * * 1'
+
+permissions:
+    contents: read
+
+env:
+    TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+    # The build every window opens, plain JavaScript and the same on every system: made once.
+    build:
+        name: build (ubuntu-latest)
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+                  ref: ${{ inputs.ref }}
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 26
+                  cache: npm
+            - run: npm ci --ignore-scripts
+            - run: npm run build
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: build
+                  path: apps/*/out
+                  if-no-files-found: error
+                  retention-days: 1
+
+    # Linux and Windows in two machines, each with half the spec files of both apps. macOS in one:
+    # GitHub drops a job no Mac took in fifteen minutes, and on a busy day it hands out a single
+    # one, so a second job could be lost waiting for the first. The ceiling is that one Mac's.
+    e2e:
+        name: e2e ${{ matrix.shard }} (${{ matrix.system }}-latest)
+        needs: build
+        runs-on: ${{ matrix.system }}-latest
+        timeout-minutes: 60
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - { system: ubuntu, shard: 1/2 }
+                    - { system: ubuntu, shard: 2/2 }
+                    - { system: windows, shard: 1/2 }
+                    - { system: windows, shard: 2/2 }
+                    - { system: macos, shard: 1/1 }
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+                  ref: ${{ inputs.ref }}
+            - uses: $/.github/actions/e2e
+              with:
+                  app: all
+                  shard: ${{ matrix.shard }}

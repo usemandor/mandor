@@ -1,0 +1,101 @@
+<!--
+title: Postman、Insomnia、Brunoから移行する · Mandorドキュメント
+description: Postman、Insomnia、Brunoのコレクション、環境、グローバル変数を、アプリまたはコマンドラインからMandorに取り込みます。
+-->
+<h1>Postman、Insomnia、Brunoから移行する</h1>
+<p class="lead">
+    使っているアプリからエクスポートし、ファイルをMandorにドロップして、シークレットを入力します。どこにも何も送信しません。
+</p>
+
+<h2 id="import">インポート</h2>
+<ol class="steps">
+    <li>
+        <strong>Postman</strong>では、各コレクションを<em>Collection v2.1</em
+        >でエクスポートし、使っている環境もエクスポートします。<strong>Insomnia</strong>では、プロジェクトかコレクションをエクスポートします（v4またはv5）。<strong>Bruno</strong>はエクスポート不要です。コレクションがそのままフォルダです。
+    </li>
+    <li>Mandor Requestのサイドバーで<strong>ドキュメントをインポート</strong>を選びます。</li>
+    <li>
+        ファイルをダイアログにドロップするか、<strong>ファイルを選択</strong>を使います。Brunoの場合は<strong>フォルダを選択</strong>を使います。
+    </li>
+    <li>
+        不要なもののチェックを外して<strong>インポート</strong>を選びます。読み込めなかったものは<strong>インポート失敗</strong>に一覧表示されます。
+    </li>
+</ol>
+<p>
+    コマンドラインでも同じことができ、既存のワークスペースにも新しいワークスペースにも取り込めます。
+</p>
+<pre><code class="language-bash">mandor import orders.postman_collection.json local.postman_environment.json --workspace Shop</code></pre>
+<pre class="output"><code>Imported "Orders" (Postman) into Shop (Request) · Local
+5 added · 0 updated · 0 removed
+Secret values left out: token. Fill them in Mandor.</code></pre>
+
+<h2 id="map">何に変換されるか</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>元のデータ</th>
+                <th>Mandorでの扱い</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>コレクション、フォルダ、リクエストとそのAuth</td>
+                <td>そのまま取り込まれ、変数も含まれます</td>
+            </tr>
+            <tr>
+                <td>環境、Insomniaのサブ環境</td>
+                <td>環境</td>
+            </tr>
+            <tr>
+                <td>Postmanのグローバル変数</td>
+                <td>保存場所のグローバル変数</td>
+            </tr>
+            <tr>
+                <td>Insomniaのベース環境</td>
+                <td>コレクションの変数</td>
+            </tr>
+            <tr>
+                <td>スクリプトとテスト</td>
+                <td>リクエストのスクリプト。承認待ちになります</td>
+            </tr>
+            <tr>
+                <td>InsomniaかBrunoのWebSocketリクエスト</td>
+                <td>
+                    Mandor
+                    Realtimeの<strong>ワークスペース</strong>ページからインポートすると、新しいワークスペースの接続になります
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="after">インポート後の確認</h2>
+<ul>
+    <li>
+        <strong>シークレット。</strong
+        >PostmanとBrunoはシークレット値を書き出しません。値を入力し、それぞれに<strong>シークレット変数</strong>を指定します。Insomniaにはシークレットの指定がないため、値は平文で取り込まれ、共有の保存場所と同期されます。先に機密性の高いものを指定してください。
+    </li>
+    <li>
+        <strong>スクリプト</strong>は元のアプリのオブジェクトを使っています。エディタで<strong
+            >mandor APIに変換</strong
+        >（<kbd>Ctrl</kbd>+<kbd>.</kbd>）を選ぶと書き換わります。その後で承認します。
+    </li>
+    <li>
+        フォームやバイナリのBodyの<strong>ファイル</strong>は引き継がれません。リクエストで選び直します。
+    </li>
+    <li>
+        Postmanが無視していた<strong>フォルダの変数</strong>は有効になります。Mandorでは環境より優先されます。<a
+            href="{{docs}}start/concepts.html#precedence"
+            >優先される値</a
+        >をご覧ください。
+    </li>
+</ul>
+
+<h2 id="next">次のステップ</h2>
+<p>
+    <a href="{{docs}}start/concepts.html">Mandorの仕組み</a>を理解するか、<a
+        href="{{docs}}apps/import-export.html"
+        >インポートとエクスポート</a
+    >で対応範囲の全体を確認します。
+</p>

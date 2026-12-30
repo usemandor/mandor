@@ -1,7 +1,7 @@
 import type { DocNode } from '@mandor/schema';
 import { bridge } from '@mandor/shell';
 
-import { writeDocsAhead } from './doc-list.js';
+import { docTree } from './doc-tree.js';
 
 /**
  * Gives a doc or a folder another name, on screen at once. Nothing moves on disk, so tabs do not
@@ -19,7 +19,7 @@ export async function renameDocLine(
         return;
     }
 
-    await writeDocsAhead(workspaceId, [
+    await docTree.write(workspaceId, [
         {
             change: { kind: 'rename', path: node.path, name: title },
             write: () =>

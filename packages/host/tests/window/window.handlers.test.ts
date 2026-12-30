@@ -14,6 +14,7 @@ type TargetSpy = WindowTarget & {
     closed: number;
     maximizedActions: ('maximize' | 'unmaximize')[];
     maximized: boolean;
+    edits: string[];
 };
 
 let ipc: IpcSpy;
@@ -25,11 +26,28 @@ let dispose: () => void;
 let relaunch: () => Promise<void>;
 const onReady = vi.fn<() => void>();
 
+/** A zoom that counts its presses: the levels themselves belong to the zoom of the window. */
+let zoomed: string[];
+const zoom = {
+    factor: () => 1.2 ** zoomed.length,
+    percent: () => 100 + 20 * zoomed.length,
+    step: (step: string) => {
+        zoomed.push(step);
+    },
+};
+
 function spyTarget(): TargetSpy {
     const spy: TargetSpy = {
         closed: 0,
         maximizedActions: [],
         maximized: false,
+        edits: [],
+        webContents: {
+            copy: () => spy.edits.push('copy'),
+            cut: () => spy.edits.push('cut'),
+            paste: () => spy.edits.push('paste'),
+            selectAll: () => spy.edits.push('selectAll'),
+        },
         close: () => {
             spy.closed += 1;
         },
@@ -55,6 +73,7 @@ beforeEach(() => {
     window = spyWindow();
     target = spyTarget();
     notifies = [];
+    zoomed = [];
     appMenu = { popup: vi.fn() };
     relaunch = vi.fn(() => Promise.resolve());
     dispose = registerWindowHandlers(ipc, {
@@ -66,6 +85,7 @@ beforeEach(() => {
         holder: holderOf(() => appMenu),
         relaunch,
         onReady,
+        zoom,
     });
 });
 
@@ -74,6 +94,20 @@ afterEach(() => {
 });
 
 describe('the window handlers of main', () => {
+    /** The clipboard is read by main alone: the page only says which command. */
+    it('runs a command of the text menu over the window that asked, and no other', async () => {
+        const answers = await Promise.all(
+            ['cut', 'copy', 'paste', 'selectAll'].map((command) =>
+                call(CHANNELS.windowTextCommand, { command }),
+            ),
+        );
+        const refused = await call(CHANNELS.windowTextCommand, { command: 'undo' });
+
+        expect(answers.map((answer) => answer.ok)).toEqual([true, true, true, true]);
+        expect(refused.ok).toBe(false);
+        expect(target.edits).toEqual(['cut', 'copy', 'paste', 'selectAll']);
+    });
+
     it('tells the start the window is ready, and refuses a payload with anything in it', async () => {
         const answer = await call(CHANNELS.windowReady, undefined);
         const refused = await call(CHANNELS.windowReady, { at: 12 });
@@ -139,6 +173,7 @@ describe('the window handlers of main', () => {
             holder: holderOf(() => appMenu),
             relaunch,
             onReady: () => undefined,
+            zoom,
         });
         const answer = (await gone.call(CHANNELS.windowClose, {})) as { ok: boolean };
 
@@ -163,6 +198,7 @@ describe('the window handlers of main', () => {
             holder: holderOf(() => appMenu),
             relaunch,
             onReady: () => undefined,
+            zoom,
         });
         const answer = (await gone.call(CHANNELS.windowPopupMenu, { x: 12, y: 39 })) as {
             ok: boolean;
@@ -170,6 +206,31 @@ describe('the window handlers of main', () => {
 
         expect(answer.ok).toBe(false);
         expect(appMenu.popup).not.toHaveBeenCalled();
+    });
+
+    it('moves the zoom a step when asked one, and always says where it stands', async () => {
+        await expect(ipc.call(CHANNELS.windowZoom, {})).resolves.toEqual({
+            ok: true,
+            value: { percent: 100 },
+        });
+        await expect(ipc.call(CHANNELS.windowZoom, { step: 'in' })).resolves.toEqual({
+            ok: true,
+            value: { percent: 120 },
+        });
+        await expect(ipc.call(CHANNELS.windowZoom, { step: 'far' })).resolves.toMatchObject({
+            ok: false,
+        });
+
+        expect(zoomed).toEqual(['in']);
+    });
+
+    /** The renderer measures in its own pixels; a menu opens in those of the window. */
+    it('opens the menu under the button at whatever zoom the window is drawn', async () => {
+        zoomed.push('in');
+
+        await call(CHANNELS.windowPopupMenu, { x: 10, y: 40 });
+
+        expect(appMenu.popup).toHaveBeenCalledWith({ window: target, x: 12, y: 48 });
     });
 
     it('starts the app over when the window asks, and answers before it is gone', async () => {

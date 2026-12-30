@@ -7,8 +7,10 @@ import { collectionsFile, folderDir } from '../collection/collection-path.js';
 import { connectionFile } from '../connection/connection-path.js';
 import { docsDir } from '../doc/doc-path.js';
 import { environmentFile } from '../environment/environment-path.js';
+import { modelsSpace } from '../named-model/models-space.js';
 import { globalsFile } from '../repo/repo-path.js';
 import { savedGraphqlSchemaFiles } from '../saved-graphql-schema/saved-graphql-schema-path.js';
+import { treeDir } from '../tree/tree-path.js';
 import { workspaceFile } from '../workspace/workspace-path.js';
 
 type PathsOf = (root: string, workspaceId: string, route: string) => string[];
@@ -32,6 +34,9 @@ const WRITTEN: Record<ResourcePlace, PathsOf> = {
     globals: (root) => [globalsFile(root)],
     'graphql-schema': (root, ws, route) => Object.values(savedGraphqlSchemaFiles(root, ws, route)),
     item: inCollection,
+    // The whole tree of models, as with the docs; the shared responses are filed in it.
+    model: (root, ws) => [treeDir(modelsSpace(root, ws))],
+    response: (root, ws) => [treeDir(modelsSpace(root, ws))],
     workspace: (root, ws) => [workspaceFile(root, ws)],
 };
 

@@ -1,0 +1,85 @@
+<!--
+title: 响应与历史记录 · Mandor 文档
+description: 查看响应的状态、耗时、headers 和 body，并回到任意一次发送记录，重新打开或与另一次比较。
+-->
+<h1>响应与历史记录</h1>
+<p class="lead">右半部分显示服务器的回应。每一次发送也会按实际发出的样子保存在本机。</p>
+
+<h2 id="read">查看响应</h2>
+<p>
+    顶部是状态、耗时和大小。指针停在耗时上可查看
+    DNS、连接、TLS、首字节和下载各阶段；停在大小上可查看 headers 和 body
+    各占多少；停在地球图标上可查看 HTTP 版本、地址和证书。
+</p>
+<ul>
+    <li>
+        <strong>Body</strong>：格式化（JSON、XML、HTML、JavaScript、Markdown）、原始、Hex 或
+        Base64。页面和图片可以预览。
+    </li>
+    <li><strong>Headers</strong> 和 <strong>Cookie</strong>：实际收到的内容。</li>
+    <li><strong>测试</strong>：<a href="{{docs}}apps/scripts.html">脚本</a>检查的内容。</li>
+</ul>
+<p>
+    发送之前面板是空的；如果请求有示例，可以在这里查看。要保留收到的内容，可以<a
+        href="{{docs}}request/schema-examples.html#examples"
+        >保存为示例</a
+    >，或通过<strong>更多操作</strong>保存到文件。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-response-zh-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-response-zh-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="一个响应的状态、耗时和大小，以及排版后的 JSON body。"
+        />
+    </picture>
+    <figcaption>状态、耗时和大小，下方是 body。</figcaption>
+</figure>
+
+<h2 id="history">历史记录</h2>
+<p>
+    <strong>在历史记录中查看</strong
+    >，或命令面板（<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>）中的<strong>打开历史记录</strong>，为每个工作区打开一个标签页。发送记录按天分组：方法、路径、状态和时间。
+</p>
+<ul>
+    <li>
+        <strong>筛选</strong
+        >按方法、URL、状态和请求名称匹配。旁边的菜单可选择显示全部、仅错误，或某一个请求的发送记录。
+    </li>
+    <li>选中一条发送记录即可查看其请求和响应：headers、body 和 Cookie。</li>
+    <li><strong>作为请求打开</strong>把它还原成一个新请求，机密重新以变量表示。</li>
+    <li>选中两条后点击<strong>比较</strong>，状态、headers 和 body 并排显示。</li>
+</ul>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-compare-zh-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-compare-zh-light.webp"
+            width="1280"
+            height="900"
+            loading="lazy"
+            alt="同一请求两次发送的“比较”标签页，摘要、headers 和两个 body 并排显示。"
+        />
+    </picture>
+    <figcaption>同一请求的两次发送，并排对照。</figcaption>
+</figure>
+
+<h2 id="kept">保存什么，保存在哪里</h2>
+<p>
+    历史记录保存在本机，永远不同步。机密变量的值按变量名保存，例如
+    <code>{{token}}</code>；手动输入的 token 按原样保存。默认保留 30 天内的 500 条发送记录，body
+    最多 1 GB；可在<a href="{{docs}}apps/settings.html#limits">设置</a
+    >中修改。调低限制、删除发送记录或清空历史记录都无法撤销。
+</p>
+
+<h2 id="next">下一步</h2>
+<p><a href="{{docs}}request/graphql.html">GraphQL</a>，Schema 随手可查。</p>

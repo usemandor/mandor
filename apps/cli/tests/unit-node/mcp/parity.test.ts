@@ -1,4 +1,3 @@
-import { initRepo } from '@mandor/git';
 import { CLAIMED_BODY_KEYS } from '@mandor/interop-core';
 import {
     collectionItemEnvelopeSchema,
@@ -18,7 +17,8 @@ import {
 } from '@mandor/schema';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { type CliFixture, startCliFixture } from '../support/cli-fixture.js';
+import type { CliFixture } from '../support/cli-fixture.js';
+import { committedFixtures } from '../support/committed-fixture.js';
 import { type McpSession, startMcpSession } from '../support/mcp-session.js';
 
 /**
@@ -69,7 +69,10 @@ const PARITY: Parity[] = [
         what: 'a collection or folder',
         keys: Object.keys(folderSettingsSchema.shape),
         tools: ['update_folder'],
-        exceptions: { order: 'move_node sets it', importOrigin: IMPORTED },
+        exceptions: {
+            order: 'move_node sets it',
+            importOrigin: IMPORTED,
+        },
     },
     {
         what: 'the envelope of an item',
@@ -98,6 +101,7 @@ const PARITY: Parity[] = [
         what: 'an example',
         keys: Object.keys(EXAMPLE),
         tools: ['save_example'],
+        exceptions: { $ref: 'a shared response is its own file, which an example only names' },
     },
     {
         what: 'what an example sends otherwise',
@@ -192,10 +196,11 @@ async function surface(session: McpSession): Promise<Map<string, string[]>> {
 let fixture: CliFixture;
 let session: McpSession;
 
+const committed = committedFixtures('request');
+
 beforeEach(async () => {
-    fixture = await startCliFixture();
+    fixture = await committed();
     session = await startMcpSession(fixture.appData);
-    await initRepo(fixture.root);
 });
 
 afterEach(async () => {

@@ -30,9 +30,7 @@ function isContentType({ name }: BrunoRow): boolean {
 function headersOf(rows: readonly BrunoRow[]): Pick<RequestExample, 'headers'> {
     const named = rows.filter((row) => row.name.trim() !== '');
 
-    return named.length === 0
-        ? {}
-        : { headers: named.map(({ name, value }): [string, string] => [name, value]) };
+    return named.length === 0 ? {} : { headers: named.map(({ name, value }) => ({ name, value })) };
 }
 
 /** Of the request it answered, Mandor keeps what it changes of `parent`. */

@@ -1,0 +1,121 @@
+<!--
+title: कलेक्शन और फ़ोल्डर · Mandor Docs
+description: requests या संदेशों को कलेक्शन और फ़ोल्डर में रखें, वेरिएबल, auth, headers और scripts एक बार सेट करें और पेड़ को व्यवस्थित करें।
+-->
+<h1>कलेक्शन और फ़ोल्डर</h1>
+<p class="lead">
+    एक कलेक्शन एक API है; फ़ोल्डर उसे हिस्सों में बाँटते हैं। इन दोनों पर जो सेट करें, वह अंदर की हर चीज़ पर लागू होता है,
+    इसलिए एक बार लिखना काफ़ी है।
+</p>
+
+<h2 id="create">बनाएं</h2>
+<ol>
+    <li>साइडबार के <strong>कलेक्शन</strong> सेक्शन में <strong>नया कलेक्शन</strong>।</li>
+    <li>उसकी पंक्ति पर <strong>जोड़ें</strong> (<strong>+</strong>): कोई फ़ोल्डर या आइटम।</li>
+</ol>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Request</th>
+                <th>Realtime</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>HTTP request, GraphQL request</td>
+                <td>WebSocket संदेश, Socket.IO संदेश, GraphQL ऑपरेशन</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-tree-hi-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-tree-hi-light.webp"
+            width="560"
+            height="517"
+            loading="lazy"
+            alt="एक कलेक्शन, एक फ़ोल्डर और उसकी requests वाला साइडबार।"
+        />
+    </picture>
+    <figcaption>फ़ोल्डर वाला एक कलेक्शन।</figcaption>
+</figure>
+
+<h2 id="carry">फ़ोल्डर क्या-क्या रखता है</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>उसके मेनू में</th>
+                <th>अंदर की हर चीज़ को क्या मिलता है</th>
+                <th>ऐप</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><a href="{{docs}}apps/environments.html#precedence">वेरिएबल</a></td>
+                <td><code>{{name}}</code> की वैल्यू</td>
+                <td>दोनों</td>
+            </tr>
+            <tr>
+                <td><a href="{{docs}}request/auth.html">Auth</a></td>
+                <td>वह auth जो उन्हें ऊपर से मिलती है</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td>Headers</td>
+                <td>हर request में जुड़ने वाले headers</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td><a href="{{docs}}apps/scripts.html">Scripts</a></td>
+                <td>हर request के आगे-पीछे चलने वाला कोड</td>
+                <td>Request</td>
+            </tr>
+            <tr>
+                <td>डॉक</td>
+                <td>उसका विवरण, Markdown में</td>
+                <td>दोनों</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    क्रम और ऊपर से मिलने वाली चीज़ें
+    <a href="{{docs}}start/concepts.html#inheritance">Mandor कैसे काम करता है</a> में समझाई गई हैं।
+    Realtime में auth, headers और scripts <a href="{{docs}}realtime/connections.html">कनेक्शन</a> के होते
+    हैं।
+</p>
+
+<h2 id="arrange">पेड़ को व्यवस्थित करें</h2>
+<ul>
+    <li>
+        क्रम बदलने या किसी फ़ोल्डर में ले जाने के लिए खींचें; <kbd>Shift</kbd> या <kbd>Ctrl</kbd> के साथ क्लिक करके
+        कई चीज़ें चुनें।
+    </li>
+    <li>
+        एक क्लिक request को प्रीव्यू टैब में तिरछे अक्षरों के साथ खोलता है, जिसे अगली request बदल देती है; डबल क्लिक
+        उसे रखे रखता है। Realtime संदेश को ऐसे कनेक्शन में खोलता है जो उसे भेज सके।
+    </li>
+    <li>
+        डॉक और <a href="{{docs}}apps/components.html">मॉडल</a> अपने अलग फ़ोल्डरों में रहते हैं, जो इसी तरह
+        व्यवस्थित होते हैं।
+    </li>
+    <li>
+        नया फ़ोल्डर अपने स्तर के आख़िरी फ़ोल्डर के बाद आता है, और कोई फ़ोल्डर न हो तो बाकी सब से ऊपर। नया कलेक्शन
+        सबसे आख़िर में आता है।
+    </li>
+</ul>
+<p>
+    कलेक्शन या फ़ोल्डर मिटाने पर अंदर की चीज़ें भी हट जाती हैं; Mandor पहले पूछता है और
+    <strong>अनडू करें</strong> का विकल्प देता है। नाम बदलने से कोई फ़ाइल अपनी जगह नहीं बदलती, इसलिए लिंक और
+    इतिहास बने रहते हैं।
+</p>
+
+<h2 id="next">अगला कदम</h2>
+<p><a href="{{docs}}apps/environments.html">एनवायरनमेंट, वेरिएबल और सीक्रेट</a>।</p>

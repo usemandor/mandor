@@ -8,7 +8,7 @@ import {
     type InteropResponseExample,
 } from '@mandor/interop-core';
 
-import { answersNamed } from '../export/document-responses.js';
+import { answersNamed, answersSaid } from '../export/document-responses.js';
 import { phraseOfStatus } from '../export/status-phrases.js';
 import { AS_FOLLOWED, describedBy, type Written } from './as-written.js';
 import { exampleText } from './example-text.js';
@@ -76,20 +76,35 @@ function examplesUnder(
     });
     const examples = [...bodies, ...bodylessOf(key, response, bodies)];
 
-    return described(
-        key,
-        response,
-        examples.map((example) => {
-            const headers = headersShown(response, example.name);
+    const headed = examples.map((example) => {
+        const headers = headersShown(response, example.name, reading.written);
 
-            return { ...example, ...(headers !== undefined && { headers }) };
-        }),
-    );
+        return { ...example, ...(headers !== undefined && { headers }) };
+    });
+
+    return described(key, response, asShared(key, headed, reading.written.component));
+}
+
+/** The lone answer of a response of the components is the shared response of that name. */
+function asShared(
+    key: string,
+    examples: InteropResponseExample[],
+    component: string | undefined,
+): InteropResponseExample[] {
+    const [only, ...others] = examples;
+
+    if (component === undefined || only === undefined || others.length > 0) {
+        return examples;
+    }
+
+    // Its status is the key it is called under, `default` included.
+    return [{ ...only, name: component, status: key, shared: component }];
 }
 
 /**
- * The answers with no body: one per name the headers tell and no body does, and one for a status
- * that shows no body at all.
+ * The answers with no body: one per name the headers tell and no body does. A status that shows no
+ * body at all is one too, or one per type it offers: a file is told by its type alone, and the
+ * response stays with its words.
  */
 function bodylessOf(
     key: string,
@@ -99,10 +114,23 @@ function bodylessOf(
     const names = headerLabels(response).filter((label) =>
         bodies.every(({ name }) => name !== label),
     );
-    const empty = Object.keys(recordAt(response, 'content')).length === 0;
-    const alone = empty && names.length === 0 ? [key] : names;
+    const types = bodies.length === 0 ? Object.keys(recordAt(response, 'content')) : [];
+    const bare = (name: string, contentType = ''): InteropResponseExample => ({
+        name,
+        status: statusOf(key),
+        contentType,
+        body: '',
+    });
 
-    return alone.map((name) => ({ name, status: statusOf(key), contentType: '', body: '' }));
+    if (names.length > 0) {
+        return names.map((name) => bare(name, types[0]));
+    }
+
+    if (types.length > 0) {
+        return types.map((contentType) => bare(key, contentType));
+    }
+
+    return bodies.length === 0 ? [bare(key)] : [];
 }
 
 /**
@@ -117,7 +145,8 @@ function described(
     const text = firstText(response['description']);
     const [first, ...others] = examples;
 
-    const derived = [phraseOfStatus(key), answersNamed(key, examples)];
+    // What an export writes for a response nobody described, which is said again on its own.
+    const derived = [phraseOfStatus(key), answersNamed(key, examples), answersSaid(examples)];
 
     if (text === undefined || first === undefined || derived.includes(text)) {
         return examples;
@@ -176,24 +205,35 @@ function examplesOf(media: Record<string, unknown>): Shown[] {
     return media['example'] === undefined ? named : [{ value: media['example'] }];
 }
 
-/** The answer of a media type that shows none, as its schema describes it; named by its key. */
+/**
+ * The answer a media type that shows none makes by itself: its value as the schema describes it,
+ * or no value for a file, which has no text to make up. None without a schema that tells either.
+ */
 function madeUpOf(
     key: string,
     [contentType, media]: MediaEntry,
     reading: Reading,
 ): InteropResponseExample[] {
     const schema = asRecord(media)['schema'];
-    const text = reading.textOf(contentType, asRecord(media));
+    const text = isRecord(schema) ? reading.textOf(contentType, asRecord(media)) : undefined;
 
     if (!isRecord(schema) || text === undefined) {
         return [];
     }
 
     const followed = { schema, root: reading.document };
-    const made = isXmlType(contentType)
-        ? undefined
-        : sampleOf(followed, describedBy(reading.written, contentType), ANSWERED);
-    const body = bodyText(made, contentType, asRecord(media), reading);
+    const made =
+        isFile(schema) || isXmlType(contentType)
+            ? undefined
+            : sampleOf(followed, describedBy(reading.written, contentType), ANSWERED);
+    const body = isFile(schema) ? '' : bodyText(made, contentType, asRecord(media), reading);
 
-    return [{ name: key, status: statusOf(key), contentType, body, schema: text }];
+    const answer = { name: key, status: statusOf(key), contentType, body, schema: text };
+
+    return [{ ...answer, madeUp: true }];
+}
+
+/** A schema of bytes: what answers to it is a file, and no text stands for it. */
+function isFile(schema: Record<string, unknown>): boolean {
+    return schema['format'] === 'binary' || schema['contentMediaType'] !== undefined;
 }

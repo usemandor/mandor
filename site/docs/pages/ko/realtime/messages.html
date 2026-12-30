@@ -1,0 +1,95 @@
+<!--
+title: 메시지, ack, Schema · Mandor 문서
+description: 보내는 메시지를 저장하고, Socket.IO acknowledgement를 기다리고, 주고받는 Payload를 JSON Schema로 검사합니다.
+-->
+<h1>메시지와 ack</h1>
+<p class="lead">
+    메시지는 대상이 없는 컬렉션 항목입니다. 어디로 갈지는 열어 둔 연결이 정합니다. 한 번 작성해 어느
+    연결로든 보내세요.
+</p>
+
+<h2 id="create">만들고 보내기</h2>
+<ol>
+    <li>
+        컬렉션이나 폴더의 <strong>추가</strong>(<strong>+</strong>)에서
+        <strong>WebSocket 메시지</strong>, <strong>Socket.IO 메시지</strong>,
+        <strong>GraphQL 오퍼레이션</strong> 중 하나를 선택합니다.
+    </li>
+    <li>
+        Socket.IO는 <strong>이벤트</strong>를 작성합니다. 비워 두면 메시지 이름이 이벤트가 됩니다.
+    </li>
+    <li>
+        연결된 탭에서 메시지를 열고 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>(macOS는
+        <kbd>Cmd</kbd>+<kbd>Enter</kbd>)를 누릅니다.
+    </li>
+</ol>
+<p>
+    보낼 수 있는 연결이 없으면 메시지는 편집할 수 있는 시트로 열리고,
+    <strong>여기에서 열기</strong>나 <strong>새 WebSocket 연결</strong>로 보낼 수 있습니다. 변수는
+    연결의 환경으로 채웁니다. JSON Payload는 Socket.IO에서 적힌 값(객체, 목록, 숫자 또는
+    <code>null</code>) 그대로 전송됩니다.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-message-ko-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-message-ko-light.webp"
+            width="836"
+            height="590"
+            loading="lazy"
+            alt="이벤트, 보낼 JSON, 받은 응답이 있는 Socket.IO 메시지."
+        />
+    </picture>
+    <figcaption>메시지와 받은 응답.</figcaption>
+</figure>
+
+<h2 id="acks">Acknowledgement</h2>
+<p>
+    <strong>ack 대기</strong>를 켜면 Socket.IO가 서버의 응답을 기다립니다. 응답은 보낸 이벤트에
+    연결되어 걸린 시간과 함께 나타납니다. ack 타임아웃(기본 10초)이 지나면
+    <strong>응답 없음</strong>이 표시됩니다. 늦게 온 응답은 표시를 달아 보여 줍니다.
+</p>
+
+<h2 id="schema">Schema로 메시지 검사하기</h2>
+<p>
+    메시지의 <strong>Schema</strong> 탭에는 JSON Schema가 있습니다. <strong>Body에서 생성</strong>은
+    작성한 내용으로 Schema를 시작하고, <strong>Schema에서 생성</strong>은 Schema에 맞는 Payload를
+    만듭니다. <code>$ref</code>로 <a href="{{docs}}apps/components.html">모델</a>을 호출할 수
+    있습니다.
+</p>
+<pre><code class="language-json">{
+    "type": "object",
+    "required": ["event", "ticket"],
+    "properties": {
+        "event": { "const": "ticket.changed" },
+        "ticket": { "$ref": "Ticket" }
+    }
+}</code></pre>
+<p>
+    보내는 내용은 검사해 경고할 뿐 막지 않습니다. 받는 내용은 Socket.IO에서는
+    <strong>이벤트 이름</strong>으로, WebSocket에서는 Payload의 <code>event</code> 필드를 메시지의
+    <strong>채널</strong>과 맞춰 찾습니다. JSON만 검사합니다. 실패만 보려면 활동을
+    <strong>Schema에 어긋난 것만</strong>으로 필터링하세요.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-schema-ko-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-schema-ko-light.webp"
+            width="418"
+            height="296"
+            loading="lazy"
+            alt="필수 필드가 보이는 메시지의 Schema 탭."
+        />
+    </picture>
+    <figcaption>수신 메시지의 Schema.</figcaption>
+</figure>
+
+<h2 id="next">다음 단계</h2>
+<p><a href="{{docs}}realtime/activity.html">활동 검색, 필터링, 레코딩</a>.</p>

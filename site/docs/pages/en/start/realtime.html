@@ -67,8 +67,8 @@ console.log('ws://127.0.0.1:4014/tickets');</code></pre>
         Enter.
     </li>
     <li>
-        Point at <code>Tickets</code>, open <strong>Row options</strong> and choose
-        <strong>New WebSocket message</strong>. Open the row options of the new message, choose
+        Point at <code>Tickets</code>, click <strong>Add</strong> (<strong>+</strong>) and choose
+        <strong>WebSocket message</strong>. Open the row options of the new message, choose
         <strong>Rename</strong> and call it <code>Subscribe to a ticket</code>.
     </li>
     <li>
@@ -94,8 +94,8 @@ console.log('ws://127.0.0.1:4014/tickets');</code></pre>
 
 <ol class="steps">
     <li>
-        At the top of the window, open <strong>Environment: none</strong> and choose
-        <strong>Create environment</strong>.
+        At the top of the window, open the environment button (<strong>Environment: none</strong>)
+        and choose <strong>Create environment</strong>.
     </li>
     <li>
         Name it <code>Local</code>. Add the key <code>feedUrl</code> with the value
@@ -112,14 +112,20 @@ console.log('ws://127.0.0.1:4014/tickets');</code></pre>
     </li>
 </ol>
 
+<p>
+    The environment chosen at the top applies to the whole window; a connection can have its own,
+    chosen beside its URL. If the connection fails, either the server is not running or no
+    environment is chosen and <code>{{feedUrl}}</code> was sent as written.
+</p>
+
 <figure class="shot">
     <picture>
         <source
-            srcset="{{assets}}shots/start-realtime-en-dark.png"
+            srcset="{{assets}}shots/start-realtime-en-dark.webp"
             media="(prefers-color-scheme: dark)"
         />
         <img
-            src="{{assets}}shots/start-realtime-en-light.png"
+            src="{{assets}}shots/start-realtime-en-light.webp"
             width="1120"
             height="700"
             loading="lazy"
@@ -129,59 +135,8 @@ console.log('ws://127.0.0.1:4014/tickets');</code></pre>
     <figcaption>The message on the left, what crossed the socket on the right.</figcaption>
 </figure>
 
-<aside class="note">
-    <strong>Note</strong>
-    <p>
-        The environment chosen at the top applies to the whole window; a connection can have its
-        own, chosen beside its URL. A variable with no value is sent as written.
-    </p>
-</aside>
-
-<h2 id="record">Record the session</h2>
-
-<ol class="steps">
-    <li>
-        In <strong>Activity</strong>, choose <strong>Record</strong> and pick where to save the
-        <code>.jsonl</code> file.
-    </li>
-    <li>
-        Keep sending. The button shows <strong>Recording</strong> and how many entries it has
-        written.
-    </li>
-    <li>Choose it again to stop. <strong>Show in folder</strong> takes you to the file.</li>
-</ol>
-
-<h2 id="problems">If something goes wrong</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>You see</th>
-            <th>Why</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>The connection ends in an error</td>
-            <td>The server is not running. Run <code>node feed.mjs</code> again.</td>
-        </tr>
-        <tr>
-            <td><code>{{feedUrl}}</code> left as written</td>
-            <td>No environment is chosen, or the variable has another name.</td>
-        </tr>
-        <tr>
-            <td>The answer <code>not JSON</code></td>
-            <td>The message is not valid JSON.</td>
-        </tr>
-    </tbody>
-</table>
-
 <h2 id="next">Next step</h2>
-
 <p>
-    Learn the settings of a connection in
-    <a href="{{docs}}realtime/connections.html">Connections</a>, and what each protocol adds in
-    <a href="{{docs}}realtime/websocket.html">WebSocket</a>,
-    <a href="{{docs}}realtime/socketio.html">Socket.IO</a> and
-    <a href="{{docs}}realtime/graphql-ws.html">GraphQL over WebSocket</a>.
+    Tune the <a href="{{docs}}realtime/connections.html">connection</a> and see what else the
+    <a href="{{docs}}realtime/activity.html">activity</a> tells you.
 </p>

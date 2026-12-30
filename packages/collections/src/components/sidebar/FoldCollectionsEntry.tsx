@@ -1,6 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import { useShellStore } from '@mandor/shell';
-import { IconButton } from '@mandor/ui';
+import { FoldAllButton } from '@mandor/shell';
 
 import { foldWorkspaceCollections } from '../../lib/fold-workspace-collections.js';
 
@@ -10,15 +9,6 @@ import { foldWorkspaceCollections } from '../../lib/fold-workspace-collections.j
  */
 export function FoldCollectionsEntry() {
     const messages = useMessages('collections');
-    const workspaceId = useShellStore((state) => state.activeWorkspaceId);
 
-    return (
-        <IconButton
-            disabled={workspaceId === null}
-            disabledReason={messages('foldCollections')}
-            icon="collapse-all"
-            label={messages('foldCollections')}
-            onClick={foldWorkspaceCollections}
-        />
-    );
+    return <FoldAllButton label={messages('foldCollections')} onFold={foldWorkspaceCollections} />;
 }

@@ -18,6 +18,17 @@ describe('what a change did, as it is listed', () => {
         expect(entries[0]).toMatchObject({ collection: 'Users', workspace: 'Payments' });
     });
 
+    it('keeps the models and their folders together, under the models', () => {
+        const entries = changedEntries([
+            fileOf({ kind: 'model', name: 'Order', collection: '' }),
+            fileOf({ kind: 'modelFolder', name: 'sales', collection: '' }),
+        ]);
+
+        expect(entries.map((each) => (each.kind === 'place' ? each.area : each.file.kind))).toEqual(
+            ['models', 'model', 'modelFolder'],
+        );
+    });
+
     it('draws the parts that have lines under their names, flat', () => {
         const parts = DIFF.parts ?? [];
 

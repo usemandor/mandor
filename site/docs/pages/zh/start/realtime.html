@@ -1,0 +1,132 @@
+<!--
+title: Realtime 入门 · Mandor 文档
+description: 在 Mandor Realtime 中打开 WebSocket 连接，发送并保存消息，让它指向某个环境，并记录经过 socket 的内容。
+-->
+<h1>Realtime 入门</h1>
+<p class="lead">连接到服务器，发送一条消息，保存到集合中，再让它指向某个环境。</p>
+
+<h2 id="before">开始之前</h2>
+
+<p>
+    从 <a href="{{site}}">usemandor.com</a> 安装 Mandor Realtime
+    并打开。需要有一个可通信的服务器。本页示例使用一个运行在本机的小型工单推送服务。安装 Node.js
+    后，在一个空文件夹中运行 <code>npm install ws</code>，把下面的内容在其中保存为
+    <code>feed.mjs</code>，然后运行 <code>node feed.mjs</code>。
+</p>
+
+<pre><code class="language-javascript">import { WebSocketServer } from 'ws';
+
+const server = new WebSocketServer({ host: '127.0.0.1', port: 4014, path: '/tickets' });
+
+server.on('connection', (socket) =&gt; {
+    socket.send(JSON.stringify({ type: 'welcome', server: 'tickets' }));
+    socket.on('message', (data) =&gt; {
+        let message;
+        try {
+            message = JSON.parse(data);
+        } catch {
+            return socket.send(JSON.stringify({ type: 'error', reason: 'not JSON' }));
+        }
+        socket.send(JSON.stringify({ type: 'ticket.changed', ticket: message.ticket, status: 'open' }));
+    });
+});
+
+console.log('ws://127.0.0.1:4014/tickets');</code></pre>
+
+<h2 id="connect">连接</h2>
+
+<p>
+    Mandor Realtime 启动后打开存储位置
+    <strong>Local</strong> 中的工作区<strong>个人</strong>，即本机上的工作内容。
+</p>
+
+<ol class="steps">
+    <li>
+        在侧边栏中，在<strong>连接</strong>旁选择<strong>新建连接</strong>，再选择
+        <strong>WebSocket</strong>。
+    </li>
+    <li>
+        在新行上打开<strong>连接操作</strong>，选择<strong>重命名</strong>，命名为
+        <code>Tickets feed</code>。
+    </li>
+    <li>
+        URL 输入
+        <code>ws://127.0.0.1:4014/tickets</code
+        >，选择<strong>连接</strong>。<strong>活动</strong>中会显示服务器发来的欢迎消息。
+    </li>
+</ol>
+
+<h2 id="send">发送消息</h2>
+
+<p>消息保存在集合中，写一次即可在任意连接上发送。</p>
+
+<ol class="steps">
+    <li>在侧边栏中选择<strong>新建集合</strong>，输入 <code>Tickets</code>，按 Enter。</li>
+    <li>
+        将指针移到 <code>Tickets</code> 上，点击<strong>添加</strong>（<strong>+</strong>），选择
+        <strong>WebSocket 消息</strong>。打开新消息的行选项，选择<strong>重命名</strong>，命名为
+        <code>Subscribe to a ticket</code>。
+    </li>
+    <li>
+        写入
+        <code>{ "action": "subscribe", "ticket": "tk_1" }</code
+        >。编辑器旁的<strong>格式化</strong>可以整理排版。
+    </li>
+    <li>
+        选择<strong>发送</strong>，或按 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>（macOS 上为
+        <kbd>Cmd</kbd>+<kbd>Enter</kbd>）。<strong>活动</strong>中显示发出的内容和回复
+        <code>ticket.changed</code>。
+    </li>
+    <li>按 <kbd>Ctrl</kbd>+<kbd>S</kbd>（<kbd>Cmd</kbd>+<kbd>S</kbd>）保存。</li>
+</ol>
+
+<h2 id="environment">把地址移到环境中</h2>
+
+<p>环境用来存放变量，这样同一条消息和同一个连接可以用于本机、预发布或生产环境。</p>
+
+<ol class="steps">
+    <li>在窗口顶部打开环境按钮（<strong>环境：无</strong>），选择<strong>创建环境</strong>。</li>
+    <li>
+        命名为 <code>Local</code>。添加键 <code>feedUrl</code>，值为
+        <code>ws://127.0.0.1:4014</code>；添加键 <code>ticket</code>，值为
+        <code>tk_1</code>。关闭对话框。
+    </li>
+    <li>
+        把 URL 改为 <code>{{feedUrl}}/tickets</code>，把消息中的 <code>tk_1</code> 改为
+        <code>{{ticket}}</code>。保存消息。
+    </li>
+    <li>
+        选择<strong>断开连接</strong>，再选择<strong>连接</strong>，然后重新发送。<strong>活动</strong>中显示的消息已代入实际值。
+    </li>
+</ol>
+
+<p>
+    顶部选中的环境对整个窗口生效；连接可以有自己的环境，在其 URL
+    旁选择。如果连接失败，要么是服务器没有运行，要么是没有选择环境，<code>{{feedUrl}}</code>
+    按原文发送了。
+</p>
+
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/start-realtime-zh-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/start-realtime-zh-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Mandor Realtime 已连接到工单推送服务：左侧是带变量的消息，右侧是活动。"
+        />
+    </picture>
+    <figcaption>左侧是消息，右侧是经过 socket 的内容。</figcaption>
+</figure>
+
+<h2 id="next">下一步</h2>
+<p>
+    调整<a href="{{docs}}realtime/connections.html">连接</a>设置，并了解<a
+        href="{{docs}}realtime/activity.html"
+        >活动</a
+    >还能提供哪些信息。
+</p>

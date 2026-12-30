@@ -108,6 +108,7 @@ function UrlencodedBody({
     return (
         <BodyFields>
             <RequestPairs
+                part="fields"
                 environment={environment}
                 lines={body.fields}
                 onChange={(fields) => {

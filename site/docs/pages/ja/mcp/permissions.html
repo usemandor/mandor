@@ -1,0 +1,81 @@
+<!--
+title: エージェントの権限とシークレット · Mandorドキュメント
+description: 既定では、エージェントはワークスペースの読み書きだけを行います。送信、スクリプト、シークレットを1段階ずつ許可し、隠されたままになるものを確認します。
+-->
+<h1>権限とシークレット</h1>
+<p class="lead">
+    何も指定しなければ、エージェントはワークスペースを読み書きするだけで、どこにも何も送信しません。権限は自分で1段階ずつ広げます。エージェントが自分の権限を引き上げることはできません。
+</p>
+
+<h2 id="levels">4つのレベル</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th><code>--permission</code></th>
+                <th>エージェントにできること</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>write</code></td>
+                <td>ファイルの読み書き。既定値です。</td>
+            </tr>
+            <tr>
+                <td><code>send</code></td>
+                <td>加えて、リクエストの送信、コレクションの実行、接続のテスト。</td>
+            </tr>
+            <tr>
+                <td><code>test</code></td>
+                <td>加えて、それらのスクリプトを実行し、テストで検証。</td>
+            </tr>
+            <tr>
+                <td><code>test-secrets</code></td>
+                <td>加えて、<code>MANDOR_VAR_&lt;NAME&gt;</code>のシークレット値を使用。</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    この指定はサーバーの起動時に読み込まれます。クライアントの設定（Claude Codeでは<code
+        >/plugin configure mandor@usemandor</code
+    >）で変更し、エージェントを再起動します。同じレベルは<code>--allow-execute</code>、<code>--allow-scripts</code>、<code>--allow-secrets-env</code>でも指定できます。クライアントが呼び出しの前に確認を求めることもあります。各ツールは、読み取りのみか、削除するか、ネットワークにアクセスするかを示します。
+</p>
+
+<h2 id="secrets">シークレット</h2>
+<p>
+    エージェントは、値を持たないシークレットを名前だけで作成します。値は自分でアプリに入力し、アプリがシステムのキーチェーンに保持します。サーバーはそこから値を読めません。送信で使うには、次のように指定します。
+</p>
+<pre><code class="language-json">{
+    "mcpServers": {
+        "mandor": {
+            "command": "npx",
+            "args": ["-y", "@usemandor/cli", "mcp", "--permission", "test-secrets"],
+            "env": { "MANDOR_VAR_TOKEN": "value-of-your-token" }
+        }
+    }
+}</code></pre>
+<ul>
+    <li>値がなければ、<code>{{token}}</code>は書いたまま送られ、APIに拒否されます。</li>
+    <li>
+        レスポンス内のシークレット値は、サーバーがどのような形で返しても、すべて<code>[redacted]</code>と表示されます。
+    </li>
+    <li>
+        <code>test-secrets</code
+        >では、エージェントは自分が指定する任意のURLにシークレットを送れます。その値を任せられるエージェントにだけ許可してください。
+    </li>
+    <li>そのファイルにはシークレットが含まれます。リポジトリに含めないでください。</li>
+</ul>
+<p>
+    HeaderやBodyにそのまま入力したtokenはシークレットではありません。エージェントは読むことができ、同期もされます。手元のマシンから出したくない場合は、環境でシークレットに指定します。
+</p>
+
+<h2 id="only-you">自分にしかできないこと</h2>
+<ul>
+    <li>シークレットの値の入力。</li>
+    <li>アプリで実行するためのスクリプトの承認、またはワークスペースの信頼。</li>
+    <li>ファイルフィールドのファイルの選択。エージェントがファイルを選ぶことはありません。</li>
+</ul>
+
+<h2 id="next">次のステップ</h2>
+<p><a href="{{docs}}reference/tools.html">すべてのツールとそのフィールド</a>。</p>

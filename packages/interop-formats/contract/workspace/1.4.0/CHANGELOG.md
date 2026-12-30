@@ -13,7 +13,13 @@ The same file as 1.3.0, version 1. A minor: it adds optional keys and takes noth
 - A binary message may carry `binaryEncoding`, `base64` or `hex`: how its `payload` is written.
 - A doc may carry `folder`: the titles of the folders it is filed in, the outermost first. Without
   it the doc is at the top. The order of `docs` is the order they are read in.
+- A workspace may carry `models`: its named JSON Schemas, each with `name`, `schema` as the text
+  its person wrote, and optionally `description` and `folder`, as a doc has. A schema calls a model
+  with `{"$ref": "Name"}`. The order of `models` is the order they are read in.
 - A reader of 1.3.0 accepts a file that holds any of these keys and pays it no attention.
+- A header of a response of an example is written `{name, value}`, and may carry `description`
+  and `schema`, the JSON Schema of its value. The pair `[name, value]` of earlier revisions is
+  still read.
 
 ## What it covers
 

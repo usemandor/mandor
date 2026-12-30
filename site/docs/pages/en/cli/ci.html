@@ -1,148 +1,50 @@
 <!--
-title: Run Mandor collections in CI · Mandor Docs
-description: Run your Mandor collections in GitHub Actions or any CI: point mandor at the folder your work syncs to, pass secrets and keep JUnit reports.
+title: Run in CI · Mandor Docs
+description: Run your Mandor collections on every change, with secrets from the CI, JUnit reports, and a check that the published OpenAPI is up to date.
 -->
-
 <h1>CI</h1>
-
-<p class="lead">Run the collections on every change: the job fails when a test does.</p>
-
-<h2 id="need">What the job needs</h2>
-
-<ul>
-    <li>Node.js 22.19 or later.</li>
-    <li>
-        A checkout of the repository your Mandor work syncs to: the folder with
-        <code>mandor.yaml</code>.
-    </li>
-    <li>The secrets of your CI, as <code>MANDOR_VAR_&lt;NAME&gt;</code>.</li>
-</ul>
-
-<h2 id="shell">Any CI</h2>
-
-<p>Here <code>collections</code> is that folder, and the secret is <code>token</code>:</p>
-
-<pre><code class="language-bash">export MANDOR_VAR_TOKEN="$API_TOKEN"</code></pre>
-
-<figure class="example">
-    <pre><code class="language-bash">npx @usemandor/cli run "Payments/Orders" --repo collections --env Local --strict --out reports</code></pre>
-    <pre class="output">
-Payments  environment Local · 3 requests
-
-✓ GET     Orders › List orders  200 OK  136 ms, server 109 ms
-    ✓ answers 200
-    ✓ lists orders
-✓ POST    Orders › Create order  201 Created  23 ms, server 18 ms
-    ✓ creates the order
-○ GET     Orders › Get order  200 OK  11 ms, server 9 ms
-
-  Requests  3 passed  0 failed  3 total
-     Tests  3 passed  0 failed  3 total
-  Duration  187 ms
-
-○ 1 not verified: no test checked it.
-
-✓ Passed</pre>
-</figure>
-
-<p>
-    <code>reports</code> now holds <code>mandor-results.json</code> and
-    <code>mandor-junit.xml</code>; most CI services show the JUnit file.
-</p>
-
-<p>
-    With <code>--strict</code> the job also fails when an answer differs from the
-    <a href="{{docs}}cli/tests-contract.html#contract">example of its request</a>.
+<p class="lead">
+    The job needs Node.js 22.19, a checkout of the repository your Mandor work syncs to, and the
+    secrets as <code>MANDOR_VAR_&lt;NAME&gt;</code>. No app, account or server.
 </p>
 
 <h2 id="github">GitHub Actions</h2>
-
 <pre><code class="language-yaml">- uses: actions/checkout@v7
   with:
-      repository: acme/api-collections # where your Mandor work syncs
+      repository: acme/api-collections   # where your Mandor work syncs
       path: collections
       token: ${{ secrets.COLLECTIONS_TOKEN }}
 - uses: actions/setup-node@v7
   with:
       node-version: 22
-- run: npx @usemandor/cli run "Payments/Orders" --repo collections --env Staging --out reports
+- run: npx @usemandor/cli run "Payments/Orders" --repo collections --env Staging --strict --out reports
   env:
-      MANDOR_VAR_API_TOKEN: ${{ secrets.API_TOKEN }}
+      MANDOR_VAR_TOKEN: ${{ secrets.API_TOKEN }}
 - uses: actions/upload-artifact@v7
   if: always()
   with:
       name: mandor-reports
       path: reports</code></pre>
-
-<p><code>if: always()</code> keeps the reports when the run fails.</p>
-
-<h2 id="reports">Reports</h2>
-
-<div class="table-wrap">
-    <table>
-        <thead>
-            <tr>
-                <th>Flag</th>
-                <th>Does</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td><code>--out &lt;dir&gt;</code></td>
-                <td>Writes <code>mandor-results.json</code> and <code>mandor-junit.xml</code>.</td>
-            </tr>
-            <tr>
-                <td><code>--reporter json|junit</code></td>
-                <td>Writes only that one. Needs <code>--out</code>.</td>
-            </tr>
-        </tbody>
-    </table>
-</div>
-
-<div class="table-wrap">
-    <table>
-        <thead>
-            <tr>
-                <th>Message</th>
-                <th>Exit</th>
-                <th>What to do</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>
-                    <code
-                        >error: --reporter names the files --out writes: pass --out
-                        &lt;dir&gt;.</code
-                    >
-                </td>
-                <td><code>2</code></td>
-                <td>Add <code>--out</code>.</td>
-            </tr>
-            <tr>
-                <td><code>error: Unknown reporter "html". The reporters: json, junit.</code></td>
-                <td><code>2</code></td>
-                <td>Use <code>json</code> or <code>junit</code>.</td>
-            </tr>
-        </tbody>
-    </table>
-</div>
-
-<aside class="note">
-    <strong>Note</strong>
-    <p>
-        In a folder given with <code>--repo</code> the command commits nothing, and it never pushes.
-    </p>
-</aside>
-
-<h2 id="contract">The published contract</h2>
-
 <p>
-    To check that the OpenAPI in your repository is up to date, see
-    <a href="{{docs}}cli/export.html#check"><code>mandor export</code> with <code>--check</code></a
-    >.
+    The job fails when the run does; <code>if: always()</code> keeps the reports anyway. Most CI
+    services show the JUnit file.
+</p>
+
+<h2 id="others">Any other CI</h2>
+<pre><code class="language-bash">export MANDOR_VAR_TOKEN="$API_TOKEN"
+npx @usemandor/cli run "Payments/Orders" --repo collections --env Staging --out reports</code></pre>
+
+<h2 id="contract">Keep the published contract honest</h2>
+<p>
+    If your service repository holds its OpenAPI, check in its pipeline that it still is what the
+    workspace says:
+</p>
+<pre><code class="language-bash">mandor export Payments --format openapi --out contracts/payments.yaml --check --repo collections</code></pre>
+<p>
+    It writes nothing and exits with 1, naming each file that is missing or differs.
+    <code>mandor validate collections</code> checks the files themselves. With
+    <code>--repo</code> nothing is committed or pushed.
 </p>
 
 <h2 id="next">Next step</h2>
-
-<p><a href="{{docs}}cli/exit-codes.html">The exit codes your job reads</a>.</p>
+<p><a href="{{docs}}mcp/overview.html">Let an AI agent work on it</a>.</p>

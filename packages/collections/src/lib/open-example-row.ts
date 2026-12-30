@@ -16,6 +16,7 @@ export function openExampleRow(
 ): void {
     itemLeaf(node.itemKind)?.examples?.open(
         exampleResource(originName(), workspaceId, node.path, example.key),
-        options,
+        // What a shared example shows is the response it calls, which is named like it.
+        { ...options, shared: example.shared === true ? example.name : undefined },
     );
 }

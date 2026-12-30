@@ -1,0 +1,10 @@
+{
+    "statusDownloading": "업데이트 다운로드 중 {{progress}}%",
+    "statusAvailable": "새 버전 {{version}}",
+    "download": "다운로드",
+    "restart": "다시 시작해 업데이트",
+    "takeIt": "받기",
+    "toastReadyTitle": "새 버전이 준비되었습니다",
+    "toastReadyDetail": "다시 시작하면 {{version}} 버전이 설치됩니다.",
+    "toastRestart": "다시 시작"
+}

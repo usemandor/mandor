@@ -49,7 +49,7 @@ function actionsOf(changes: Record<string, unknown> = {}) {
 
 describe('the actions of one connection', () => {
     it('opens the socket past its scripts, in the workspace it is in', () => {
-        actionsOf().onConnectWithoutScripts();
+        actionsOf().faultActions.connectWithoutScripts();
 
         expect(openSocket).toHaveBeenCalledWith(
             { id: 'alpha' },
@@ -76,7 +76,7 @@ describe('the actions of one connection', () => {
 
     it('opens nothing past the scripts while no workspace is open', () => {
         vi.mocked(openSocket).mockClear();
-        actionsOf({ scope: null }).onConnectWithoutScripts();
+        actionsOf({ scope: null }).faultActions.connectWithoutScripts();
 
         expect(openSocket).not.toHaveBeenCalled();
     });

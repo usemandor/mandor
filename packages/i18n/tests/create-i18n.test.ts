@@ -21,12 +21,12 @@ describe('createI18n', () => {
         const instance = createI18n('es');
 
         expect(instance.t('connections:dumpHead', { limit: 1_048_576, total: '6,3 MB' })).toBe(
-            'Se muestra solo el principio: 1 MB de 6,3 MB.',
+            'Se muestran los primeros 1 MB de 6,3 MB.',
         );
     });
 
     it('falls back to the default language for one it does not speak', () => {
-        expect(createI18n('fr').t('menu:quit')).toBe('Quit');
+        expect(createI18n('ca').t('menu:quit')).toBe('Quit');
     });
 
     it('keeps one instance apart from the next', () => {

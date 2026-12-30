@@ -175,6 +175,28 @@ describe('buildImportPlan', () => {
         ]);
     });
 
+    it('asks the whole document who calls a model before one half proposes to remove it', async () => {
+        const ask = { ...KEEPS, workspaceId: 'pasarela', scope: 'collection' } as const;
+        const item = { ...resource('collection', { name: 'produccion' }), route: 'api' };
+        const model = { ...resource('model', { schema: '{}' }), route: 'Money', name: 'Money' };
+        const first = await buildImportPlan(root, readOf(item, model), {
+            ...ask,
+            held: new Map(),
+        });
+
+        await applyImportPlan(root, 'pasarela', first.plan);
+
+        const beside = await buildImportPlan(root, readOf(item), {
+            ...ask,
+            half: 'beside',
+            held: new Map(),
+        });
+
+        expect(beside.plan.entries.map((entry) => [entry.route, entry.class])).toEqual([
+            ['Money', 'removal'],
+        ]);
+    });
+
     it('keeps out a leaf the app has no place for, and says why', async () => {
         const built = await buildImportPlan(root, readOf(CONNECTION), {
             stores: ['request'],

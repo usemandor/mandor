@@ -6,7 +6,7 @@
     "quit": "Quit",
     "reload": "Reload",
     "reopen": "Reopen",
-    "startFailedDetail": "What stopped it: {{cause}}",
+    "startFailedDetail": "Cause: {{cause}}",
     "startFailedTitle": "The app could not start",
     "wait": "Wait"
 }

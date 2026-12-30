@@ -17,7 +17,7 @@ export type ReshapeRepoRequest<T = unknown> = {
     root: string;
     paths: string[] | ((result: T) => string[]);
     /** Paths of files that can move while the change waits: asked in its turn, before the work. */
-    found?: () => string[];
+    found?: () => string[] | Promise<string[]>;
     change: RepoChange | (() => Promise<RepoChange>);
 };
 
@@ -25,6 +25,8 @@ export type ReshapeRepoRequest<T = unknown> = {
 const UNREAD_BY_WINDOW: ReadonlySet<RepoChange['kind']> = new Set([
     // The window is told where the file is, never what it holds, and it may be large.
     'resolve-conflict',
+    // What calls the model was rewritten under an open tab: its next save is laid over the rename.
+    'rename-model',
     'migrate-format',
 ]);
 
@@ -63,7 +65,7 @@ function reshape<T>(
     });
 
     return inRepoTurn(root, async () => {
-        const found = request.found?.() ?? [];
+        const found = (await request.found?.()) ?? [];
         const places = [...(typeof paths === 'function' ? repoDocuments(root) : paths), ...found];
 
         // What the tree already held at a place is committed before the work changes it.

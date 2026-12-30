@@ -1,0 +1,12 @@
+{
+    "crashedAgainDetail": "ウィンドウが2回続けて停止しました。タブと作業内容は保存されています。",
+    "crashedAgainTitle": "ウィンドウが繰り返し停止しています",
+    "hungDetail": "応答を待つか、再読み込みできます。作業内容は保存されています。",
+    "hungTitle": "ウィンドウが応答しません",
+    "quit": "終了",
+    "reload": "再読み込み",
+    "reopen": "開き直す",
+    "startFailedDetail": "原因: {{cause}}",
+    "startFailedTitle": "アプリを起動できませんでした",
+    "wait": "待つ"
+}

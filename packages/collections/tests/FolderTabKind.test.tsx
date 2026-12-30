@@ -1,7 +1,14 @@
 import { BracesIcon, DocIcon } from '@mandor/icons';
-import { success } from '@mandor/ipc';
+import { leavesOf, success } from '@mandor/ipc';
 import type { CollectionNode } from '@mandor/schema';
-import { bridge, selectTabs, shellStore, tabKind, TabProvider } from '@mandor/shell';
+import {
+    bridge,
+    selectTabs,
+    shellStore,
+    tabKind,
+    TabProvider,
+    selectOpenResources,
+} from '@mandor/shell';
 import { translatorIn } from '@mandor/shell/testing/tab-kind';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -105,6 +112,17 @@ describe('the kind of tab of a folder', () => {
     });
 });
 
+describe('opening a folder beside', () => {
+    it('splits the window for it, and only shows the tab it already has', () => {
+        openFolderTab('events', 'pedidos');
+        openFolderTab('events', 'pedidos/altas', 'variables', { aside: true });
+        openFolderTab('events', 'pedidos', undefined, { aside: true });
+
+        expect(leavesOf(shellStore.getState().grid)).toHaveLength(2);
+        expect(selectOpenResources(shellStore.getState())).toHaveLength(2);
+    });
+});
+
 describe('the tab of a folder', () => {
     it('shows the sections the app declared, the first in sight, and changes on a click', () => {
         showTab();
@@ -117,11 +135,53 @@ describe('the tab of a folder', () => {
         expect(shellStore.getState().sections[ALTAS]).toBe('variables');
     });
 
+    it('opens on the section picked in another of its kind, collections apart from folders', () => {
+        const orders = folderResource('Local APIs', 'events', 'pedidos');
+
+        showTab(orders);
+        fireEvent.mouseDown(screen.getByRole('tab', { name: 'Variables' }));
+        cleanup();
+        showTab();
+
+        expect(screen.getByText('the docs')).toBeVisible();
+
+        cleanup();
+        shellStore.getState().closeOrigin();
+        shellStore.setState({ lastSections: { folder: 'variables' } });
+        showTab();
+
+        expect(screen.getByText('the variables')).toBeVisible();
+    });
+
+    /** The bar of the tab adds what the row of the folder adds, and shows the row it goes to. */
+    it('adds inside its folder, opening the lateral on it (FolderTabAdd)', async () => {
+        const create = vi
+            .spyOn(bridge.collections, 'create')
+            .mockResolvedValue(success('pedidos/altas/new-folder'));
+
+        showTab();
+        fireEvent.pointerDown(screen.getByRole('button', { name: 'Add' }), {
+            button: 0,
+            ctrlKey: false,
+        });
+        const line = await screen.findByRole('menuitem', { name: 'Folder' });
+
+        await act(async () => {
+            fireEvent.click(line);
+            await Promise.resolve();
+        });
+
+        expect(create).toHaveBeenCalledWith(
+            expect.objectContaining({ parent: 'pedidos/altas', name: 'New folder' }),
+        );
+        expect(shellStore.getState().revealing).toBe(ALTAS);
+    });
+
     it('stays open and says so once its group is gone', () => {
         showTab(folderResource('Local APIs', 'events', 'pedidos/nadie'));
 
         expect(screen.getByRole('status', { name: 'This folder is gone' })).toHaveTextContent(
-            'It was deleted or moved outside this window.',
+            'Something outside this window deleted or moved it.',
         );
     });
 

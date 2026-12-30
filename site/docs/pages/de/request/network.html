@@ -1,0 +1,80 @@
+<!--
+title: Zertifikate, Proxy und Cookies · Mandor Doku
+description: Wie ein Request seinen Server erreicht: Weiterleitungen, TLS-Prüfung, eigene Zertifikate, Proxy und das Cookie-Glas jeder Umgebung.
+-->
+<h1>Zertifikate, Proxy und Cookies</h1>
+<p class="lead">
+    Was zwischen Ihrem Request und dem Server passiert. Die Einstellungen liegen auf Ihrem Rechner
+    und werden nie synchronisiert; ein einzelner Request kann Weiterleitungen, TLS und Cookies in
+    seinem Tab <strong>Einstellungen</strong> überschreiben.
+</p>
+
+<h2 id="tls">Zertifikate</h2>
+<p>In den Einstellungen der App unter <strong>Zertifikate</strong>:</p>
+<ul>
+    <li>
+        <strong>Stelle hinzufügen</strong> vertraut einer PEM-Datei zusätzlich zu den üblichen: dem
+        Stammzertifikat Ihrer Firma oder einem Server, der sein Zertifikat selbst signiert.
+    </li>
+    <li>
+        <strong>Zertifikat hinzufügen</strong> legt das Client-Zertifikat für einen Host fest
+        (<code>api.example.com</code>, <code>*.example.com</code> oder <code>host:port</code>), als
+        Zertifikat und Schlüssel in PEM oder als PKCS#12-Bundle.
+    </li>
+</ul>
+<p>
+    <strong>TLS-Zertifikat prüfen</strong> ist standardmäßig an. Wer es ausschaltet, erlaubt jedem
+    dazwischen, mitzulesen, was Sie senden; die Stelle hinzuzufügen ist besser.
+</p>
+
+<h2 id="proxy">Proxy</h2>
+<p>
+    Unter <strong>Proxy</strong>: dem Betriebssystem folgen (Standard), <code>HTTP_PROXY</code>,
+    <code>HTTPS_PROXY</code>, <code>ALL_PROXY</code> und <code>NO_PROXY</code> lesen, einen eigenen
+    (HTTP, HTTPS oder SOCKS5) oder keinen verwenden. Die Befehlszeile liest nur die
+    Umgebungsvariablen, nicht diese Einstellungen.
+</p>
+
+<h2 id="redirects">Weiterleitungen</h2>
+<p>
+    Standardmäßig wird ihnen gefolgt, höchstens 5. Ein <code>POST</code>, der mit 301 oder 302
+    beantwortet wird, wird zu einem <code>GET</code>, sofern Sie die Methode nicht beibehalten. Auf
+    einem anderen Host entfallen die Header mit Zugangsdaten, und die Response nennt sie; Cookies
+    wechseln nie mit. Hat ein Skript ein Secret in den Body oder die URL gesetzt, wird der
+    Weiterleitung auf einen anderen Host gar nicht gefolgt.
+</p>
+
+<h2 id="cookies">Cookies</h2>
+<p>
+    Mandor behält, was ein Server setzt, und sendet es zurück, wie ein Browser. Jede Umgebung hat
+    ihr eigenes Cookie-Glas, Ihre Testsitzung erreicht also nie die Produktion.
+    <strong>Cookies</strong>, neben den Request-Tabs, öffnet es: Dort fügen Sie Cookies hinzu,
+    bearbeiten oder löschen sie. Ein Lauf über die Befehlszeile beginnt mit einem leeren Glas und
+    verwirft es am Ende.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-cookies-de-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-cookies-de-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Das Fenster Cookies mit einer Domain und ihrem Sitzungscookie, offen im Zeileneditor."
+        />
+    </picture>
+    <figcaption>Das Cookie-Glas der Umgebung.</figcaption>
+</figure>
+<p>
+    Unerwartet abgemeldet? Prüfen Sie die Umgebung: Die Sitzung liegt im Cookie-Glas der Umgebung,
+    die beim Anmelden gewählt war.
+</p>
+
+<h2 id="next">Nächster Schritt</h2>
+<p>
+    Fehlermeldungen zu Verbindungen stehen unter
+    <a href="{{docs}}reference/troubleshooting.html">Fehlerbehebung</a>.
+</p>

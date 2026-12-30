@@ -1,0 +1,241 @@
+<!--
+title: 工作区文件格式 · Mandor 文档
+description: Mandor 工作区文件包含什么、公开的 JSON Schema、校验方法、格式版本，以及读取方如何处理文件。
+-->
+<h1>工作区文件格式</h1>
+<p class="lead">
+    一个工作区以单个 <code>.mandor.yaml</code> 文件传递，采用带公开 JSON Schema 的开放格式。
+</p>
+
+<h2 id="what">文件包含什么</h2>
+
+<p>
+    某一个应用的一个工作区：它的环境和全局变量、集合及其中的文件夹和条目、文档、模型、共享响应（Request）、保存的
+    GraphQL Schema 和连接（Realtime）。机密变量只记录名称和机密标记，从不包含值。
+</p>
+
+<p>两个应用都可以<a href="{{docs}}apps/import-export.html">导出并重新导入它</a>。在命令行中：</p>
+
+<pre><code class="language-bash">mandor export Shop --format mandor --out shop.mandor.yaml</code></pre>
+
+<h2 id="shape">文件结构</h2>
+
+<p>
+    开头的几个键说明文件是什么、格式版本以及所属应用：<code>sync</code> 表示 Request，<code
+        >async</code
+    >
+    表示 Realtime。
+</p>
+
+<pre><code class="language-yaml">mandor: workspace
+formatVersion: 1
+app: sync
+workspace:
+  name: Shop
+environments:
+  - id: local
+    name: Local
+    variables:
+      - name: baseUrl
+        value: http://127.0.0.1:4010
+        enabled: true
+        secret: false
+      - name: token
+        value: ""
+        enabled: true
+        secret: true
+collections:
+  - name: Orders
+    folders:
+      - name: Customers
+        items:
+          - kind: request
+            name: List customers
+            body:
+              method: GET
+              url: "{{baseUrl}}/customers"</code></pre>
+
+<p>每个应用各有一个完整示例文件，包含它能容纳的所有条目类型：</p>
+
+<ul>
+    <li>
+        <a href="{{contract}}workspace/{{revision}}/examples/request.mandor.yaml"
+            >Request 工作区示例</a
+        >
+    </li>
+    <li>
+        <a href="{{contract}}workspace/{{revision}}/examples/realtime.mandor.yaml"
+            >Realtime 工作区示例</a
+        >
+    </li>
+</ul>
+
+<h2 id="schema">Schema 及相关文件</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>文件</th>
+            <th>说明</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/workspace.schema.json"
+                    ><code>workspace.schema.json</code></a
+                >
+            </td>
+            <td>JSON Schema，draft 7，每个应用各一个分支。</td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/conformance/cases.json"
+                    ><code>conformance/cases.json</code></a
+                >
+            </td>
+            <td>读取方必须接受哪些测试文件、必须拒绝哪些，以及第一个问题出在哪里。</td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/CHANGELOG.md"
+                    ><code>CHANGELOG.md</code></a
+                >
+            </td>
+            <td>本修订版的改动。</td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/SHA256SUMS"><code>SHA256SUMS</code></a>
+            </td>
+            <td>
+                其余每个文件的校验和：在文件夹内运行
+                <code>sha256sum -c SHA256SUMS</code> 即可检查副本。
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/LICENSE"><code>LICENSE</code></a>
+            </td>
+            <td>Apache-2.0。</td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}index.json"><code>schemas/index.json</code></a>
+            </td>
+            <td>所有已发布的修订版及其中最新的一个。</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="validate">校验文件</h2>
+
+<p>
+    <a href="{{docs}}cli/introduction.html">mandor validate</a>
+    按应用导入时的读取方式检查文件。它也接受一个工作区文件夹。
+</p>
+
+<pre><code class="language-bash">mandor validate shop.mandor.yaml</code></pre>
+
+<pre class="output"><code>shop.mandor.yaml is valid.</code></pre>
+
+<p>每个问题都附带行号、列号和键路径：</p>
+
+<pre
+    class="output"
+><code>broken.mandor.yaml:33:15  error  collections.0.items.0.kind  Invalid discriminator value. Expected 'request' | 'graphql'
+broken.mandor.yaml:23:19  error  collections.0.folders.0.items.0.kind  Invalid discriminator value. Expected 'request' | 'graphql'
+broken.mandor.yaml has 2 errors.</code></pre>
+
+<p>
+    要在输入时检查文件，让编辑器指向该 Schema。使用 VS Code 的 YAML
+    扩展时，在第一行写一条注释即可；<code>mandor schema --out workspace.schema.json</code>
+    可生成本地副本。
+</p>
+
+<pre><code class="language-yaml"># yaml-language-server: $schema={{contract}}workspace/{{revision}}/workspace.schema.json</code></pre>
+
+<aside class="note">
+    <strong>注意</strong>
+    <p>
+        Schema 无法表达所有规则。文档名称必须是合法文件名、连接 URL 必须能解析为带有其传输方式可用
+        scheme 的 URL、重试的最长等待时间不短于首次等待时间，这些由 mandor validate
+        和应用检查，编辑器检查不了。模式是按 ECMA-262 解释、带 <code>u</code> 标志的正则表达式：id
+        按 Unicode 类别接受任意文字的字母（<code>\p{Ll}</code>
+        等），因此使用其他正则方言的校验器（如 Python 的 <code>re</code>）需要自行转换。
+    </p>
+</aside>
+
+<h2 id="numbers">版本</h2>
+
+<p>
+    文件中写的 <code>formatVersion</code> 只有在旧版读取方会丢失内容时才递增。契约的修订号（例如
+    <code>1.3.0</code>）是 Schema
+    的版本：次版本号增加可选键或一种条目类型，修订号更正文字。应用版本号独立递增。
+</p>
+
+<h2 id="revisions">已发布的修订版</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>修订版</th>
+            <th>新增内容</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>1.0.0</code></td>
+            <td>首个版本。</td>
+        </tr>
+        <tr>
+            <td><code>1.1.0</code></td>
+            <td>可选键 <code>encodeUrl</code>。</td>
+        </tr>
+        <tr>
+            <td><code>1.1.1</code></td>
+            <td>拒绝同一列表中重复的 id，比较时不区分大小写。</td>
+        </tr>
+        <tr>
+            <td><code>1.2.0</code></td>
+            <td>条目类型 <code>socketio</code>，即 Socket.IO 消息；1.1.x 的读取方会拒绝它。</td>
+        </tr>
+        <tr>
+            <td><code>1.3.0</code></td>
+            <td>
+                若干可选键，用于更完整地描述请求及其示例的契约；1.2.0 的读取方会忽略它们。最新版本。
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="rules">读取方如何处理文件</h2>
+
+<ul>
+    <li>
+        <strong>格式中未列出的键</strong>会被略去，其余内容照常读取。<code>mandor validate</code>
+        将它报告为警告，加上 <code>--strict</code> 时报告为错误。
+    </li>
+    <li>
+        <strong>值的类型不对</strong
+        >，或条目类型不存在时，在写入任何内容之前拒绝整个文件，并给出行号和列号。
+    </li>
+    <li>
+        比应用可读版本<strong>更新的格式</strong>会被拒绝，消息中说明是哪个版本。更新应用即可读取。
+    </li>
+</ul>
+
+<h2 id="license">许可证</h2>
+
+<p>
+    Schema、示例和一致性测试文件采用
+    <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a
+    >：任何工具都可以复制和分发它们。应用采用 AGPL-3.0-only。
+</p>
+
+<h2 id="next">下一步</h2>
+
+<p>
+    Mandor 在电脑上把工作内容保存在哪里，见<a href="{{docs}}apps/origins.html#files">磁盘上的文件</a
+    >。
+</p>

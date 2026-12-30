@@ -18,9 +18,9 @@ describe('the cases the scripts named (ScriptTestsTab)', () => {
             { wrapper: AppProviders },
         );
 
-        const items = within(
-            screen.getByRole('list', { name: 'Tests of the scripts' }),
-        ).getAllByRole('listitem');
+        const items = within(screen.getByRole('list', { name: 'Script tests' })).getAllByRole(
+            'listitem',
+        );
 
         expect(items.map((item) => item.textContent)).toEqual([
             'status is 200Passed',

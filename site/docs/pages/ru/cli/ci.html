@@ -1,0 +1,51 @@
+<!--
+title: Запуск в CI · Документация Mandor
+description: Запускайте коллекции Mandor при каждом изменении, с секретами из CI, отчетами JUnit и проверкой того, что опубликованный OpenAPI актуален.
+-->
+<h1>CI</h1>
+<p class="lead">
+    Задаче нужны Node.js 22.19, checkout репозитория, с которым синхронизируется ваша работа в
+    Mandor, и секреты в виде <code>MANDOR_VAR_&lt;NAME&gt;</code>. Ни приложения, ни учетной записи,
+    ни сервера.
+</p>
+
+<h2 id="github">GitHub Actions</h2>
+<pre><code class="language-yaml">- uses: actions/checkout@v7
+  with:
+      repository: acme/api-collections   # where your Mandor work syncs
+      path: collections
+      token: ${{ secrets.COLLECTIONS_TOKEN }}
+- uses: actions/setup-node@v7
+  with:
+      node-version: 22
+- run: npx @usemandor/cli run "Payments/Orders" --repo collections --env Staging --strict --out reports
+  env:
+      MANDOR_VAR_TOKEN: ${{ secrets.API_TOKEN }}
+- uses: actions/upload-artifact@v7
+  if: always()
+  with:
+      name: mandor-reports
+      path: reports</code></pre>
+<p>
+    Задача падает, когда падает запуск; <code>if: always()</code> всё равно сохраняет отчеты.
+    Большинство CI-сервисов показывают файл JUnit.
+</p>
+
+<h2 id="others">Любой другой CI</h2>
+<pre><code class="language-bash">export MANDOR_VAR_TOKEN="$API_TOKEN"
+npx @usemandor/cli run "Payments/Orders" --repo collections --env Staging --out reports</code></pre>
+
+<h2 id="contract">Следите, чтобы опубликованный контракт был верным</h2>
+<p>
+    Если репозиторий вашего сервиса хранит его OpenAPI, проверяйте в его пайплайне, что он
+    по-прежнему совпадает с тем, что говорит воркспейс:
+</p>
+<pre><code class="language-bash">mandor export Payments --format openapi --out contracts/payments.yaml --check --repo collections</code></pre>
+<p>
+    Команда ничего не записывает и завершается с кодом 1, называя каждый отсутствующий или
+    отличающийся файл. <code>mandor validate collections</code> проверяет сами файлы. С
+    <code>--repo</code> ничего не коммитится и не пушится.
+</p>
+
+<h2 id="next">Следующий шаг</h2>
+<p><a href="{{docs}}mcp/overview.html">Поручите работу ИИ-агенту</a>.</p>

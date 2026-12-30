@@ -9,7 +9,7 @@ export function outlinedObject<T>(outline: string, schema: z.ZodType<T>) {
     return z.unknown().meta({ type: 'object', description: outline }).pipe(schema);
 }
 
-/** The same for a list. */
+/** The same for a list. Some clients refuse a tool with a list that does not say what it holds. */
 export function outlinedList<T>(outline: string, schema: z.ZodType<T>) {
-    return z.unknown().meta({ type: 'array', description: outline }).pipe(schema);
+    return z.unknown().meta({ type: 'array', items: {}, description: outline }).pipe(schema);
 }

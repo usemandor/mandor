@@ -7,8 +7,10 @@ import {
     createCollection,
     createDoc,
     createDocFolder,
+    createModel,
     createWorkspace,
     deleteDocFolder,
+    deleteComponent,
     moveDocNode,
     pinsFile,
     removeCollectionNode,
@@ -35,6 +37,7 @@ const freshRepo = copiedRepo(async (root) => {
     await createDocFolder(root, 'ws', '', { id: 'guias', name: 'Guias' });
     await createDocFolder(root, 'ws', '', { id: 'otras', name: 'Otras' });
     await createDoc(root, 'ws', { name: 'Notas.md', title: 'Notas', folder: 'guias' });
+    await createModel(root, 'ws', { name: 'Order' });
     await initRepo(root);
 });
 
@@ -73,7 +76,8 @@ async function pinAll(): Promise<void> {
     await Promise.all([pin('collections', 'pagos'), pin('docs', 'guias'), pin('docs', 'Notas.md')]);
 }
 
-const ALL = { collections: ['pagos'], docs: ['guias', 'Notas.md'] };
+const ALL = { collections: ['pagos'], docs: ['guias', 'Notas.md'], models: [] };
+const NONE = { collections: [], docs: [], models: [] };
 
 describe('the pins handlers', () => {
     it('saves every pin of a gesture and reads them back', async () => {
@@ -87,7 +91,7 @@ describe('the pins handlers', () => {
 
         await pin('docs', 'guias', false);
 
-        await expect(pinned()).resolves.toEqual({ collections: ['pagos'], docs: ['Notas.md'] });
+        await expect(pinned()).resolves.toEqual({ ...ALL, docs: ['Notas.md'] });
     });
 
     it('keeps the pins through a rename', async () => {
@@ -97,6 +101,16 @@ describe('the pins handlers', () => {
         await retitleDoc(root, 'ws', 'Notas.md', 'Apuntes');
 
         await expect(pinned()).resolves.toEqual(ALL);
+    });
+
+    it('keeps the pin of a model until it is deleted', async () => {
+        await pin('models', 'Order.model.yaml');
+
+        await expect(pinned()).resolves.toEqual({ ...NONE, models: ['Order.model.yaml'] });
+
+        await deleteComponent(root, 'ws', { kind: 'model', name: 'Order' });
+
+        await expect(pinned()).resolves.toEqual(NONE);
     });
 
     it('keeps the pins through a move', async () => {
@@ -114,7 +128,7 @@ describe('the pins handlers', () => {
         await removeCollectionNode(root, 'ws', 'pagos');
         await deleteDocFolder(root, 'ws', 'guias');
 
-        await expect(pinned()).resolves.toEqual({ collections: [], docs: [] });
+        await expect(pinned()).resolves.toEqual(NONE);
         await expect(readFile(pinsFile(root, 'ws'), 'utf8')).resolves.not.toContain('guias');
     });
 
@@ -123,25 +137,25 @@ describe('the pins handlers', () => {
 
         await rm(join(root, 'workspaces', 'ws', 'docs', 'guias', 'Notas.md'));
 
-        await expect(pinned()).resolves.toEqual({ collections: ['pagos'], docs: ['guias'] });
+        await expect(pinned()).resolves.toEqual({ ...ALL, docs: ['guias'] });
     });
 
     it('reads a broken file as nothing pinned, and pins over it', async () => {
         await mkdir(dirname(pinsFile(root, 'ws')), { recursive: true });
         await writeFile(pinsFile(root, 'ws'), 'collections: [pagos\n', 'utf8');
 
-        await expect(pinned()).resolves.toEqual({ collections: [], docs: [] });
+        await expect(pinned()).resolves.toEqual(NONE);
 
         await pin('collections', 'pagos');
 
-        await expect(pinned()).resolves.toEqual({ collections: ['pagos'], docs: [] });
+        await expect(pinned()).resolves.toEqual({ ...ALL, docs: [] });
     });
 
     it('drops the entries of a hand-edited file that name nothing', async () => {
         await mkdir(dirname(pinsFile(root, 'ws')), { recursive: true });
         await writeFile(pinsFile(root, 'ws'), 'collections: [pagos, ../x, 3]\ndocs: nope\n');
 
-        await expect(pinned()).resolves.toEqual({ collections: ['pagos'], docs: [] });
+        await expect(pinned()).resolves.toEqual({ ...ALL, docs: [] });
     });
 
     it('says when the disk refuses, to read and to write', async () => {

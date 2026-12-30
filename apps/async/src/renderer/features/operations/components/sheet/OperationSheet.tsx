@@ -2,7 +2,7 @@ import { useItem, useItemName } from '@mandor/collections';
 import { declaredVariablesOf, runOperationKind } from '@mandor/graphql';
 import { useMessages } from '@mandor/i18n';
 import type { GraphqlBlock, OperationItem } from '@mandor/schema';
-import { useResourceSection } from '@mandor/shell';
+import { useRecalledSection } from '@mandor/shell';
 import { TabsList, TabsPanel, TabsTab, type CodeEditorHandle } from '@mandor/ui';
 import { useRef } from 'react';
 
@@ -50,7 +50,6 @@ function Page({ operation, resource }: { operation: OperationItem; resource: str
     const description = operation.description ?? '';
     const { lead, rest } = splitDescription(description);
     const variables = declaredVariablesOf(block.query, block.operationName, block.variables);
-    const [chosen, choose] = useResourceSection(resource, 'query', 'sheet');
     const described = writing || rest !== '';
     const declared = writing || variables.length > 0;
     const shown: Readonly<Record<string, boolean>> = {
@@ -58,7 +57,10 @@ function Page({ operation, resource }: { operation: OperationItem; resource: str
         query: true,
         variables: declared,
     };
-    const section = shown[chosen] === true ? chosen : 'query';
+    const { section, pick } = useRecalledSection(
+        { resource, kind: 'operation', strip: 'sheet' },
+        (wanted = '') => (shown[wanted] === true ? wanted : 'query'),
+    );
     const room = useHeldRoom(writing, { lines: linesOf(block.query), rows: variables.length });
 
     function onBlock(graphql: GraphqlBlock): void {
@@ -72,12 +74,12 @@ function Page({ operation, resource }: { operation: OperationItem; resource: str
                     <SheetTitle name={name} resource={resource} writing={writing} />
                 </SheetHeader>
                 <SheetLead text={lead} />
-                <SheetParts {...room} onValueChange={choose} value={section} writing={writing}>
+                <SheetParts {...room} onValueChange={pick} value={section} writing={writing}>
                     <SheetStrip>
                         <Sections
-                            count={variables.length}
                             declared={declared}
                             described={described}
+                            filled={variables.length > 0}
                         />
                         <Format block={block} shown={section === 'query' && !writing} />
                     </SheetStrip>
@@ -127,29 +129,29 @@ function Page({ operation, resource }: { operation: OperationItem; resource: str
     );
 }
 
-type SectionsProps = { count: number; declared: boolean; described: boolean };
+type SectionsProps = { declared: boolean; described: boolean; filled: boolean };
 
-function Sections({ count, declared, described }: SectionsProps) {
+function Sections({ declared, described, filled }: SectionsProps) {
     const sheet = useMessages('sheet');
 
     return (
         <TabsList label={sheet('sections')}>
             <DescriptionTab shown={described} />
-            <VariablesTab count={count} shown={declared} />
+            <VariablesTab filled={filled} shown={declared} />
             <TabsTab label={sheet('operation')} value="query" />
         </TabsList>
     );
 }
 
-/** The variables of the operation, and how many it declares. */
-function VariablesTab({ count, shown }: { count: number; shown: boolean }) {
+/** The variables of the operation, marked when it declares some. */
+function VariablesTab({ filled, shown }: { filled: boolean; shown: boolean }) {
     const sheet = useMessages('sheet');
 
     if (!shown) {
         return null;
     }
 
-    return <TabsTab count={count} label={sheet('variables')} value="variables" />;
+    return <TabsTab filled={filled} label={sheet('variables')} value="variables" />;
 }
 
 function Format({ block, shown }: { block: GraphqlBlock; shown: boolean }) {

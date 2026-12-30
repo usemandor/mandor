@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
+import { INTERFACE_LANGUAGES } from '@mandor/schema';
+
 import { languageSchema } from '../../src/language/language-schema.js';
 
 describe('languageSchema', () => {
-    it('accepts the languages the interface ships with', () => {
-        expect(languageSchema.parse('en')).toBe('en');
-        expect(languageSchema.parse('es')).toBe('es');
+    it.each(INTERFACE_LANGUAGES.map(({ code }) => code))('accepts %s, which ships', (code) => {
+        expect(languageSchema.parse(code)).toBe(code);
     });
 
     it('rejects a language nobody translated to', () => {
-        expect(languageSchema.safeParse('fr').success).toBe(false);
+        expect(languageSchema.safeParse('ca').success).toBe(false);
     });
 });

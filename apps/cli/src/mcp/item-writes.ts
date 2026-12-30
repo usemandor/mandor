@@ -1,29 +1,24 @@
 import {
     childPath,
     type CollectionItem,
-    effectiveItemKind,
     itemParentOf,
     newId,
     parseCollectionItem,
 } from '@mandor/schema';
-import { type WrittenWarnings, writtenNames, writtenWarnings } from '@mandor/runner';
-import {
-    createCollectionItem,
-    editItem,
-    itemFile,
-    nodePlaces,
-    readHashed,
-    writeItem,
-} from '@mandor/store-fs';
+import type { WrittenWarnings } from '@mandor/runner';
+import { createCollectionItem, editItem, itemFile, nodePlaces, readHashed } from '@mandor/store-fs';
 import { colonPathOfBraces, withRowsOfPath } from '@mandor/vars';
 import type { z } from 'zod';
 
 import type { AppName } from '../repos/app-names.js';
 import { withoutAgentFiles } from './agent-files.js';
 import { asRead } from './as-read.js';
-import { withBlocksLaidOut, withPayloadLaidOut } from './body-layout.js';
-import { newExamples } from './example-change.js';
+import { assertKind } from './assert-item-kind.js';
+import { withBlocksLaidOut, withPayloadAsText, withPayloadLaidOut } from './body-layout.js';
+import { twinsOf } from './same-name.js';
 import { withSchemasLaidOut } from './schema-layout.js';
+import { examplesSent } from './sent-examples.js';
+import { toldOf } from './similar-names.js';
 import type { ExampleSent } from './example-inputs.js';
 import type { McpContext } from './mcp-context.js';
 import { assertGroup, findNode, nodeIdOf } from './node-place.js';
@@ -38,14 +33,7 @@ import { type Committed, writtenInRepo } from './written-in-repo.js';
  * request names that nothing defines.
  */
 export type WrittenItem = { id: string; hash: string } & Committed &
-    WrittenWarnings & { undefinedVariables?: string[] };
-
-/** What a write has to say of what it left: the names nothing defines and what is wrong. */
-async function toldOf(written: Parameters<typeof writtenNames>[0]) {
-    const names = await writtenNames(written);
-
-    return { ...names, ...(await writtenWarnings(written.item, written)) };
-}
+    WrittenWarnings & { undefinedVariables?: string[]; sameNameAs?: readonly string[] };
 
 /** Where a new item goes and what it is, already checked: nothing is written for a bad one. */
 export type NewItem = { app: AppName; parent: string; item: CollectionItem };
@@ -70,19 +58,19 @@ export async function createItem(context: McpContext, created: NewItem): Promise
         change: () => ({ kind: 'create-item', name: item.name }),
         work: async () => {
             await assertGroup(place);
-            await createCollectionItem(repo.root, workspace.id, place.path, {
-                id,
-                kind: item.kind,
-                name: item.name,
-            });
-            await writeItem(repo.root, workspace.id, path, item);
+
+            const twins = await twinsOf(place, item);
+
+            await createCollectionItem(repo.root, workspace.id, place.path, { ...item, id });
+
+            const same = await twins.made(path);
 
             const { hash } = await readHashed(
                 itemFile(repo.root, workspace.id, path),
                 parseCollectionItem,
             );
 
-            return { id: nodeIdOf(workspace.id, path), hash };
+            return { id: nodeIdOf(workspace.id, path), hash, ...same };
         },
     });
 
@@ -98,7 +86,11 @@ export type ItemUpdate = {
     id: string;
     expectedHash: string;
     change: (item: CollectionItem) => CollectionItem;
+    beside?: Beside;
 };
+
+/** What a write of an item makes besides the item, committed with it. */
+export type Beside = { paths: readonly string[]; write: () => Promise<void> };
 
 /**
  * Edits an item that still says what the agent read, inside its own file, in one commit. A file
@@ -114,7 +106,10 @@ export async function updateItem(context: McpContext, update: ItemUpdate): Promi
     const written = await writtenInRepo({
         repo,
         ended: context.ended,
-        paths: nodePlaces(repo.root, workspace.id, place.path),
+        paths: [
+            ...nodePlaces(repo.root, workspace.id, place.path),
+            ...(update.beside?.paths ?? []),
+        ],
         change: ({ name }) => ({ kind: 'update-item', name }),
         work: async () => {
             const edited = await asRead(update.id, () =>
@@ -125,6 +120,7 @@ export async function updateItem(context: McpContext, update: ItemUpdate): Promi
             );
 
             kept = edited.value;
+            await update.beside?.write();
 
             return { id: place.id, hash: edited.hash, name: edited.value.name };
         },
@@ -138,24 +134,6 @@ export async function updateItem(context: McpContext, update: ItemUpdate): Promi
     });
 
     return { ...written, ...told };
-}
-
-/** The kind with the article it takes, for a sentence an agent reads: «an operation», «a note». */
-function withArticle(kind: string): string {
-    return /^[aeiou]/.test(kind) ? `an ${kind}` : `a ${kind}`;
-}
-
-/**
- * Refuses an item of another kind than the tool writes: a message never becomes a request. The
- * kind is the one the item reads as, so a request an old file saved with a GraphQL body is a
- * GraphQL request here too.
- */
-function assertKind(item: CollectionItem, kind: string, id: string): void {
-    const read = effectiveItemKind(item.kind, item.body);
-
-    if (read !== kind) {
-        throw new Error(`"${id}" is ${withArticle(read)}, not ${withArticle(kind)}.`);
-    }
 }
 
 /**
@@ -224,7 +202,8 @@ function pathRowsOf({ url }: Sent, { pathParams = [] }: Sent): Sent {
  * came, as a signed body has to be.
  */
 function asKept<T extends Sent>(sent: T, keepFormat: boolean | undefined, payloadType: unknown): T {
-    const schemas = withSchemasLaidOut(withColonPath(sent));
+    const worded = withPayloadAsText(sent, payloadType);
+    const schemas = withSchemasLaidOut(withColonPath(worded));
 
     return keepFormat === true
         ? schemas
@@ -241,7 +220,7 @@ export async function createOfKind<T extends { name: string }>(
     { parent, examples, keepFormat, ...fields }: Created,
 ): Promise<WrittenItem> {
     const blank = { kind: written.kind, name: '', tags: [], body: {} };
-    const made = examples && { examples: newExamples(examples, written.kind) };
+    const made = await examplesSent(context, parent, examples, written.kind);
     const kept = asKept(fields, keepFormat, fields['payloadType']);
     const item = itemOf(written, { ...kept, ...pathRowsOf(kept, kept), ...made }, blank);
 
@@ -268,7 +247,7 @@ export async function updateOfKind<T extends { name: string }>(
     written: WrittenKind<T>,
     { id, expectedHash, examples, keepFormat, ...patch }: Changed,
 ): Promise<WrittenItem> {
-    const made = examples && { examples: newExamples(examples, written.kind) };
+    const made = await examplesSent(context, id, examples, written.kind);
 
     return updateItem(context, {
         app: written.app,

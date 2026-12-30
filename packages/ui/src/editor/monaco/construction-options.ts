@@ -1,5 +1,6 @@
 import type { editor } from 'monaco-editor/editor/editor.api.js';
 
+import { fontFamilyList } from '../../lib/font-family.js';
 import { zoomedTextSize } from '../../lib/text-zoom.js';
 import { tokenValues } from '../../styles/token-values.js';
 import { CODE_FONT_SIZE } from '../code-font-size.js';
@@ -28,7 +29,7 @@ export const CODE_TYPE = `${String(CODE_FONT_SIZE)}px ${CODE_FAMILY}`;
 
 /**
  * What every editor of the app changes of the editor Monaco ships. Everything it draws is
- * Monaco's own but the minimap. The type, the indent and what it closes are the person's
+ * Monaco's own but the minimap and the menu at the pointer, which the window draws. The type, the indent and what it closes are the person's
  * (`codeWriting`). The rest is how it sits in the window: it fills a box the user
  * resizes, a text that fits the box does not scroll, what floats over it is not cut by the panel
  * that holds it, and a wheel that reaches the end of the text scrolls the panel under it.
@@ -39,6 +40,8 @@ export const CODE_TYPE = `${String(CODE_FONT_SIZE)}px ${CODE_FAMILY}`;
  */
 const SHARED: CodeOptions = {
     automaticLayout: true,
+    // The window draws the menu of every text, editors included.
+    contextmenu: false,
     detectIndentation: false,
     editContext: false,
     fixedOverflowWidgets: true,
@@ -88,7 +91,7 @@ export function codeSize(): CodeOptions {
  */
 function codeWriting(): CodeOptions {
     const { autoClose, fontFamily, indentSize, indentWithTabs } = codePreferences();
-    const named = fontFamily.trim();
+    const named = fontFamilyList(fontFamily);
     const closing = autoClose ? 'languageDefined' : 'never';
 
     return {

@@ -56,7 +56,7 @@ export async function holdDrag(
 
     measured(target);
     act(() => {
-        send(source, 'dragstart');
+        unstyled(source, () => send(source, 'dragstart'));
     });
     // Read now, as the browser takes its picture: the view throws the element away a turn later.
     const pictured = image?.textContent ?? '';
@@ -112,6 +112,28 @@ async function frames(count: number): Promise<void> {
 function ghostGone(): void {
     for (const ghost of document.querySelectorAll('.dv-dragged')) {
         ghost.remove();
+    }
+}
+
+/**
+ * Lifts while the window reads no style off what is lifted. The view dresses the copy it hangs
+ * under the pointer with every computed property of the tab, one write at a time, and a test
+ * document rewrites the whole style on each: the cost is the square of the properties, and an
+ * editor drawn earlier in the same window declares well over a thousand more. Nothing paints
+ * that copy here.
+ */
+function unstyled(source: Element, lift: () => void): void {
+    const own: unknown = Reflect.get(window, 'getComputedStyle');
+    const read = window.getComputedStyle.bind(window);
+    const none = document.createElement('div').style;
+
+    window.getComputedStyle = (element, pseudo) =>
+        element === source ? none : read(element, pseudo);
+
+    try {
+        lift();
+    } finally {
+        Reflect.set(window, 'getComputedStyle', own);
     }
 }
 

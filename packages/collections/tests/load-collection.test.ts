@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { collectionStore } from '../src/collection-store.js';
 import { loadCollection } from '../src/lib/load-collection.js';
+import { openAlready, openFolders } from './support/open-folders.js';
 import { TWO_FOLDERS } from './support/two-folders.js';
 
 const WORKSPACE = 'events';
@@ -85,6 +86,19 @@ describe('loadCollection', () => {
         expect(main.asked).toEqual(['whole']);
         expect(onScreen()).toEqual(['Pedidos', 'Envios']);
         expect(collectionStore.getState().treeOf).toBe(WORKSPACE);
+    });
+
+    it('forgets the folders left open that the tree no longer holds', async () => {
+        const main = heldMain();
+
+        openAlready(['pedidos', 'gone'], WORKSPACE);
+
+        const done = loadCollection(WORKSPACE, ['pedidos']);
+
+        await main.answer(TWO_FOLDERS);
+        await done;
+
+        expect(openFolders(WORKSPACE)).toEqual(['pedidos']);
     });
 
     it('reads only the collections that changed, and leaves the rest as it was', async () => {

@@ -4,7 +4,7 @@
     "createAction": "Create",
     "defaultName": "Personal",
     "deleteAction": "Delete",
-    "deleteBody": "Everything {{name}} holds leaves with it. This cannot be undone.",
+    "deleteBody": "Everything in {{name}} is deleted with it.",
     "deleteConfirm": "Delete",
     "deleteTitle": "Delete {{name}}?",
     "emptyBody": "Create one to start keeping your work.",
@@ -36,6 +36,8 @@
     "contentsCollections_other": "{{count, number}} collections",
     "contentsEnvironments_one": "{{count, number}} environment",
     "contentsEnvironments_other": "{{count, number}} environments",
+    "contentsModels_one": "{{count, number}} model",
+    "contentsModels_other": "{{count, number}} models",
     "contentsDocs_one": "{{count, number}} doc",
     "contentsDocs_other": "{{count, number}} docs"
 }

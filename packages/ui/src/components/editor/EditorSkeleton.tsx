@@ -1,8 +1,8 @@
 import { useEditorRuntime } from '../../hooks/useEditorRuntime.js';
-import { cn } from '../../lib/cn.js';
+import { Skeleton } from '../skeleton/Skeleton.js';
 
 /** How far each line of the shape runs: a short text, no two lines alike. */
-const LINE_WIDTHS = ['w-1/3', 'w-2/3', 'w-1/2', 'w-3/4', 'w-2/5'] as const;
+const LINES = ['h-2 w-1/3', 'h-2 w-2/3', 'h-2 w-1/2', 'h-2 w-3/4', 'h-2 w-2/5'] as const;
 
 /**
  * The shape of a text, drawn where an editor is about to open while the editor and its type
@@ -18,18 +18,12 @@ export function EditorSkeleton() {
 
     return (
         <div
-            aria-hidden
+            aria-hidden="true"
             className="flex flex-col items-start gap-gap-control px-pad-panel py-2"
             data-part="editor-skeleton"
         >
-            {LINE_WIDTHS.map((width) => (
-                <span
-                    className={cn(
-                        'h-2 rounded-sm bg-surface-control motion-safe:animate-pulse',
-                        width,
-                    )}
-                    key={width}
-                />
+            {LINES.map((line) => (
+                <Skeleton className={line} key={line} />
             ))}
         </div>
     );

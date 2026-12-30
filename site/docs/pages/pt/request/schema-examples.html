@@ -1,0 +1,98 @@
+<!--
+title: Schemas e exemplos · Mandor Docs
+description: Um JSON Schema diz como um body deve ser; um exemplo por status guarda o response que você espera. Juntos, eles são o contrato.
+-->
+<h1>Schemas e exemplos</h1>
+<p class="lead">
+    Um schema diz como um body deve ser. Um exemplo guarda o response que você espera para um
+    status. Juntos, eles são o contrato de um request.
+</p>
+
+<h2 id="body-schema">Schema do body que você envia</h2>
+<p>
+    A aba <strong>Schema</strong>, ao lado de um body JSON, guarda um JSON Schema. O body é
+    verificado enquanto você digita e as regras quebradas são listadas abaixo dele; nada impede o
+    envio.
+</p>
+<ul>
+    <li><strong>Gerar a partir do body</strong> escreve um schema a partir do que você tem.</li>
+    <li><strong>Gerar a partir do schema</strong> escreve um body a partir dele.</li>
+    <li>
+        <strong>Opções do schema</strong>: rejeitar propriedades não declaradas e tornar todas as
+        propriedades obrigatórias.
+    </li>
+    <li>
+        <code>{"$ref": "Order"}</code> chama um
+        <a href="{{docs}}apps/components.html">modelo do workspace</a>, e o conteúdo dele aparece
+        dentro do editor.
+    </li>
+</ul>
+
+<h2 id="examples">Um exemplo por status</h2>
+<ol>
+    <li>Envie o request.</li>
+    <li>
+        Escolha <strong>Salvar response como exemplo</strong> em <strong>Mais ações</strong>. Ele
+        aparece abaixo do request, com o nome do status, como <code>200 OK</code>, e abre em uma aba
+        própria. <strong>Novo exemplo</strong> começa um vazio, para os erros que você não consegue
+        provocar.
+    </li>
+    <li>
+        Abra a aba <strong>Schema</strong> dele e gere um a partir do body: os tipos e campos que
+        precisam chegar.
+    </li>
+</ol>
+<p>
+    Um exemplo guarda os próprios params, headers e body para enviar. O método e a URL pertencem ao
+    request.
+</p>
+
+<h2 id="compare">Compare o que chega</h2>
+<p><strong>Enviar</strong>, na aba do exemplo, compara o response real com o esperado:</p>
+<ul>
+    <li>um status diferente,</li>
+    <li>uma chave faltando ou sobrando, ou um valor de outro tipo,</li>
+    <li>um header ou cookie que você declarou e não chegou,</li>
+    <li>regras do schema que o body quebra.</li>
+</ul>
+<p>
+    Um valor que mudou mas manteve o tipo (outro total, outra data) é exibido e não é contado. Se o
+    novo response for o correto, escolha <strong>Aceitar o recebido</strong> e salve.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-example-pt-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-example-pt-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="O exemplo 200 OK de um request depois do envio: o body recebido ao lado do esperado, com as diferenças marcadas."
+        />
+    </picture>
+    <figcaption>O response esperado contra o que chegou.</figcaption>
+</figure>
+
+<h2 id="shared">O mesmo response em vários requests</h2>
+<p>
+    Um <code>401</code> que quarenta requests devolvem é escrito uma vez:
+    <strong>Compartilhar</strong>, no menu de um exemplo, o move para <strong>Componentes</strong>,
+    e cada request aponta para ele. Editá-lo edita todos. Veja
+    <a href="{{docs}}apps/components.html">componentes</a>.
+</p>
+
+<h2 id="pays">Para que serve</h2>
+<p>
+    <a href="{{docs}}cli/run.html">A linha de comando</a> julga cada response contra o exemplo do
+    status dele, e o <code>--strict</code> faz a execução falhar quando há diferença, então o
+    contrato se mantém na CI. Os mesmos schemas e exemplos preenchem a documentação exportada e o
+    <a href="{{docs}}apps/import-export.html">arquivo OpenAPI</a>.
+</p>
+
+<h2 id="next">Próximo passo</h2>
+<p>
+    <a href="{{docs}}request/responses-history.html">Leia responses e volte a envios anteriores</a>.
+</p>

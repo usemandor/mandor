@@ -1,0 +1,92 @@
+<!--
+title: 消息、ack 与 Schema · Mandor 文档
+description: 保存要发送的消息，等待 Socket.IO 确认，并用 JSON Schema 检查收发的 payload。
+-->
+<h1>消息与 ack</h1>
+<p class="lead">
+    消息是集合中保存的条目，没有固定目的地：由当前打开的连接决定发往哪里。写一次，即可通过任意连接发送。
+</p>
+
+<h2 id="create">新建并发送</h2>
+<ol>
+    <li>
+        在集合或文件夹上点击<strong>添加</strong>（<strong>+</strong>），然后选择
+        <strong>WebSocket 消息</strong>、<strong>Socket.IO 消息</strong>或
+        <strong>GraphQL 操作</strong>。
+    </li>
+    <li>Socket.IO 消息需填写<strong>事件</strong>；留空时以消息名称作为事件名。</li>
+    <li>
+        从已连接的标签页中打开它，按 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>（macOS 上为
+        <kbd>Cmd</kbd>+<kbd>Enter</kbd>）。
+    </li>
+</ol>
+<p>
+    没有可发送它的连接时，消息以工作表形式打开，可在其中编辑，并通过<strong>在此打开</strong>或<strong
+        >新建 WebSocket 连接</strong
+    >发送。变量用连接的环境代入。JSON payload 经 Socket.IO
+    发出时，发送的是它所表示的值（对象、列表、数字或 <code>null</code>）。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-message-zh-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-message-zh-light.webp"
+            width="836"
+            height="590"
+            loading="lazy"
+            alt="一条 Socket.IO 消息，包含事件、待发送的 JSON 和收到的回复。"
+        />
+    </picture>
+    <figcaption>消息及其收到的回复。</figcaption>
+</figure>
+
+<h2 id="acks">确认（ack）</h2>
+<p>
+    开启<strong>等待 ack</strong> 后，Socket.IO
+    会等待服务器应答：应答与发出的事件关联显示，并附耗时。超过 ack 超时（默认 10
+    s）后显示<strong>无回复</strong>；迟到的应答仍会显示并加以标记。
+</p>
+
+<h2 id="schema">用 Schema 检查消息</h2>
+<p>
+    消息的 <strong>Schema</strong> 标签页保存一份 JSON Schema。<strong>根据 Body 生成</strong
+    >用现有内容起草，<strong>根据 Schema 生成</strong>写出符合它的 payload。它可以用
+    <code>$ref</code> 引用<a href="{{docs}}apps/components.html">模型</a>。
+</p>
+<pre><code class="language-json">{
+    "type": "object",
+    "required": ["event", "ticket"],
+    "properties": {
+        "event": { "const": "ticket.changed" },
+        "ticket": { "$ref": "Ticket" }
+    }
+}</code></pre>
+<p>
+    发送的内容会被检查并给出警告，但从不阻止。收到的内容在 Socket.IO
+    中按<strong>事件名</strong>匹配；在 WebSocket 中用 payload 的
+    <code>event</code> 字段匹配消息的<strong>频道</strong>。只检查 JSON。在活动中按<strong
+        >仅不符合 Schema 的</strong
+    >筛选，即可只看不通过的消息。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-schema-zh-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-schema-zh-light.webp"
+            width="418"
+            height="296"
+            loading="lazy"
+            alt="一条消息的 Schema 标签页，列出必填字段。"
+        />
+    </picture>
+    <figcaption>一条接收消息的 Schema。</figcaption>
+</figure>
+
+<h2 id="next">下一步</h2>
+<p><a href="{{docs}}realtime/activity.html">搜索、筛选和录制活动</a>。</p>

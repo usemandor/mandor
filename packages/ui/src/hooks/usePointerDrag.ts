@@ -22,6 +22,8 @@ export function usePointerDrag(
             dragging.current = false;
         },
         onPointerDown: (event) => {
+            // Or the drag selects the text it passes over, and the next one drags that text instead.
+            event.preventDefault();
             dragging.current = true;
             event.currentTarget.setPointerCapture(event.pointerId);
         },

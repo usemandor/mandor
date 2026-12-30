@@ -121,7 +121,7 @@ test.afterAll(async () => {
     await rm(sandbox.root, { force: true, maxRetries: 10, recursive: true });
 });
 
-test('the words of a folder are kept and come back when its tab opens again', async () => {
+test('the words of a folder are kept and come back when its tab opens again @sistema', async () => {
     await openSettings('Carpeta', 'Docs');
 
     const docs = page.locator('[data-part="folder-docs"]');
@@ -181,7 +181,7 @@ test('the files keep what Mandor wrote and what it does not know', async () => {
     expect(collection).toContain('custom: kept');
 });
 
-test('renaming the folder leaves its tab open, under the new name', async () => {
+test('renaming the folder leaves its tab open, under the new name @sistema', async () => {
     await openSettings('Carpeta');
 
     const row = page.getByRole('treeitem', { exact: true, name: 'Carpeta' });

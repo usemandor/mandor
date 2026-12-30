@@ -12,6 +12,9 @@ export { parseMandorDocument } from './mandor/document/parse-mandor-document.js'
 export { asyncapiFormat } from './asyncapi/asyncapi-format.js';
 export { brunoFormat } from './bruno/bruno-format.js';
 export { harFormat } from './har/har-format.js';
+// What a recorded request reads as, for whoever keeps its own record of requests.
+export { DROPPED_HEADERS } from './har/import/entry-operation.js';
+export { postDataBodyOf } from './har/import/har-body.js';
 export { insomniaFormat } from './insomnia/insomnia-format.js';
 export { openapiFormat } from './openapi/openapi-format.js';
 export { postmanFormat } from './postman/postman-format.js';

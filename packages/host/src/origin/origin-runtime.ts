@@ -4,7 +4,6 @@ import type { ChangedEntity, OriginKind, OriginSyncState } from '@mandor/schema'
 import {
     entityOfPath,
     forgetListedItems,
-    type RepoWatcher,
     type StoredOrigin,
     inTurn,
     recoverStages,
@@ -26,11 +25,11 @@ import { startSyncLoop, type SyncLoop } from '../sync/sync-loop.js';
 import { onSyncStateChanged, syncStateOf } from '../sync/sync-state.js';
 import { syncStep } from '../sync/sync-step.js';
 import { tracedStep } from '../sync/traced-step.js';
-import { watchOrigin } from './watch-origin.js';
+import { type OriginWatcher, watchOrigin } from './watch-origin.js';
 
 type Running = {
     root: string;
-    watcher: RepoWatcher;
+    watcher: OriginWatcher;
     loop: SyncLoop | null;
     /** Once the repo can be read: put right, and no value typed into a secret left in a file. */
     ready: Promise<void>;
@@ -136,6 +135,11 @@ export function announceImport(root: string, changes: ChangedEntity[]): void {
     if (running?.root === root) {
         pushChanges(changes);
     }
+}
+
+/** Runs a write of thousands of files of the origin at `root` with its watch closed. */
+export function unwatched<T>(root: string, work: () => Promise<T>): Promise<T> {
+    return running?.root === root ? running.watcher.quietly(work) : work();
 }
 
 /** Tells the window that another process changed the list of origins of this machine. */

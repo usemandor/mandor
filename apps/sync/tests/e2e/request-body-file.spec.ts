@@ -63,12 +63,12 @@ async function writeFileField(): Promise<void> {
 }
 
 async function sendAndRead(): Promise<Locator> {
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
 
     return page.getByRole('region', { exact: true, name: 'Response' });
 }
 
-test('sending with no file chosen says which field has none, and sends nothing', async ({
+test('sending with no file chosen says which field has none, and sends nothing @sistema', async ({
     browserName,
 }) => {
     expect(browserName).toBeDefined();
@@ -79,7 +79,7 @@ test('sending with no file chosen says which field has none, and sends nothing',
     expect(server.echoes).toHaveLength(0);
 });
 
-test('the chosen file goes out, and neither its path nor its name reaches the workspace', async ({
+test('the chosen file goes out, and neither its path nor its name reaches the workspace @sistema', async ({
     browserName,
 }) => {
     expect(browserName).toBeDefined();
@@ -98,12 +98,14 @@ test('the chosen file goes out, and neither its path nor its name reaches the wo
     expect(written).not.toContain('te-verde');
     expect(written).not.toContain(FOLDER);
 
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
     await expect.poll(() => server.echoes.length).toBe(1);
     expect(server.echoes[0]?.body).toContain('contenido del te verde');
 });
 
-test('a chosen file that is gone is named when the request is sent', async ({ browserName }) => {
+test('a chosen file that is gone is named when the request is sent @sistema', async ({
+    browserName,
+}) => {
     expect(browserName).toBeDefined();
     await rm(chosen);
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));

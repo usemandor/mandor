@@ -1,4 +1,5 @@
 import { useEditorIssueMessage, useMessages } from '@mandor/i18n';
+import { useCalledSchema } from '@mandor/models';
 import { useLimitBytes } from '@mandor/prefs';
 import { schemaLintOf, type CodeEditorHandle, type EditorOptions } from '@mandor/ui';
 import { useMemo, type Ref } from 'react';
@@ -27,12 +28,12 @@ export function MessagePayloadPart({
     const sheet = useMessages('sheet');
     const issueMessage = useEditorIssueMessage();
     const limit = useLimitBytes('limits.formatMb');
-    const { schema } = message;
+    const judged = useCalledSchema(message.schema).text;
     const options = useMemo<EditorOptions>(() => {
-        const schemaLint = schemaLintOf(schema);
+        const schemaLint = schemaLintOf(judged);
 
         return { translate: issueMessage, ...(schemaLint === undefined ? {} : { schemaLint }) };
-    }, [issueMessage, schema]);
+    }, [issueMessage, judged]);
 
     return (
         <>

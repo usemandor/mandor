@@ -1,0 +1,99 @@
+<!--
+title: 设置、搜索与按键 · Mandor 文档
+description: 十种界面语言、编辑器主题和字体、可调高的上限、工作区内搜索、标签页和命令面板。
+-->
+<h1>设置、搜索与按键</h1>
+<p class="lead">
+    <kbd>Ctrl</kbd>+<kbd>,</kbd>
+    打开设置。设置属于本机，立即生效；单个请求或连接可以覆盖其中自己的部分。
+</p>
+
+<h2 id="language">语言与外观</h2>
+<ul>
+    <li>
+        Mandor
+        支持英语、西班牙语、中文、印地语、葡萄牙语、法语、德语、日语、俄语和韩语。在手动选择之前，如果系统语言在此列表中，就以系统语言打开。
+    </li>
+    <li>
+        <strong>主题</strong
+        >：浅色和深色，各有高对比度版本，可跟随系统或固定。编辑器的日间和夜间主题单独设置，共 24
+        种可选（GitHub、One、Catppuccin、Solarized、Gruvbox、Night Owl、Dracula、Darcula、Tokyo
+        Night、Nord、Monokai 等）。
+    </li>
+    <li><strong>应用字体</strong>和<strong>编辑器字体</strong>可使用本机安装的任意字体。</li>
+</ul>
+
+<h2 id="limits">上限</h2>
+<p>所有可能触及的上限都是设置项，默认值很宽裕，是否调高由使用者决定：</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>项目</th>
+                <th>默认值</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>响应大小、超时</td>
+                <td>50 MB、30 s</td>
+            </tr>
+            <tr>
+                <td>WebSocket 或 Socket.IO 消息</td>
+                <td>100 MB</td>
+            </tr>
+            <tr>
+                <td>保留的发送记录数、保留天数、body 占用空间</td>
+                <td>500 条、30 天、1 GB</td>
+            </tr>
+            <tr>
+                <td>每个连接的活动</td>
+                <td>500 条、2 MB</td>
+            </tr>
+            <tr>
+                <td>导入：单个文件、总计、时间</td>
+                <td>256 MB、1 GB、1 分钟</td>
+            </tr>
+            <tr>
+                <td>格式化与着色、Hex、Markdown</td>
+                <td>5 MB、1 MB、256 kB</td>
+            </tr>
+            <tr>
+                <td>脚本：时间、body</td>
+                <td>5 s、2 MB</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="search">搜索</h2>
+<p>
+    <strong>搜索工作区</strong
+    >（<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>）搜索名称、文件夹、标签以及请求、消息、文档和环境的内容。<strong>搜索命令</strong>（<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>）按名称执行任意操作。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-search-zh-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-search-zh-light.webp"
+            width="270"
+            height="420"
+            loading="lazy"
+            alt="侧边栏的搜索框及匹配结果。"
+        />
+    </picture>
+    <figcaption>按内容匹配。</figcaption>
+</figure>
+
+<h2 id="tabs">标签页</h2>
+<p>
+    标签页可拆分成多个组，并排拖放；每个工作区各自保留。<kbd>Ctrl</kbd>+<kbd>\</kbd>
+    拆分，<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> 重新打开已关闭的标签页。在 Realtime
+    中，关闭连接标签页即断开连接。全部按键见<a href="{{docs}}reference/shortcuts.html">快捷键</a>。
+</p>
+
+<h2 id="next">下一步</h2>
+<p><a href="{{docs}}cli/introduction.html">在终端中使用同一个工作区</a>。</p>

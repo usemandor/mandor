@@ -1,3 +1,4 @@
+import { byPart } from '@mandor/ui/testing';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -15,6 +16,8 @@ function flowOf(overrides: Partial<ExportFlow> = {}): ExportFlow {
         format: 'asyncapi',
         leave: vi.fn(),
         load: vi.fn(),
+        missing: [],
+        missingResponses: [],
         reading: false,
         resolve: false,
         save: vi.fn(),
@@ -57,6 +60,15 @@ describe('the export dialog', () => {
         expect(flow.save).toHaveBeenCalledTimes(1);
     });
 
+    it('warns of the models that do not exist and lets go on', () => {
+        const callers = [{ path: ['Orders', 'create'] }];
+
+        renderDialog(flowOf({ missing: [{ name: 'Zeta', callers }] }), [OPENAPI]);
+
+        expect(byPart('export-missing')).toHaveTextContent('Zeta');
+        expect(screen.getByRole('button', { name: 'Export' })).toBeEnabled();
+    });
+
     it('leaves the variables as written until its switch asks for their values', () => {
         const flow = flowOf();
 
@@ -78,7 +90,7 @@ describe('the export dialog', () => {
         renderDialog(flow);
         fireEvent.click(screen.getByRole('button', { name: 'Export' }));
 
-        expect(screen.getByText('Reading…')).toBeInTheDocument();
+        expect(screen.getByText('Reading')).toBeInTheDocument();
         expect(flow.save).toHaveBeenCalledTimes(1);
     });
 

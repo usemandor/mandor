@@ -1,4 +1,10 @@
-import { DeleteIcon, DuplicateIcon, RenameIcon } from '@mandor/icons';
+import {
+    DeleteIcon,
+    DuplicateIcon,
+    OpenIcon,
+    RenameIcon,
+    SplitHorizontalIcon,
+} from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
 import type { CollectionItemExample, CollectionItemNode } from '@mandor/schema';
 import {
@@ -16,6 +22,7 @@ import {
     MenuSeparator,
     MenuShortcut,
     MenuTrigger,
+    useRowTabIndex,
 } from '@mandor/ui';
 
 import { CollectionRowProvider } from '../../collection-row-context.js';
@@ -23,6 +30,7 @@ import { collectionStore } from '../../collection-store.js';
 import { useItemLeaf } from '../../hooks/useItemLeaf.js';
 import { exampleResource } from '../../lib/example-resource.js';
 import { exampleRowId } from '../../lib/example-row-id.js';
+import { openExampleRow } from '../../lib/open-example-row.js';
 import { CollectionRowActions } from './CollectionRowActions.js';
 
 type CollectionExampleMenuProps = {
@@ -43,6 +51,7 @@ export function CollectionExampleMenu({ example, node, workspaceId }: Collection
     const rowId = exampleRowId(node.path, example.key);
     const resource = exampleResource(originName(), workspaceId, node.path, example.key);
     const apple = isApplePlatform();
+    const tabIndex = useRowTabIndex();
 
     if (examples === undefined) {
         return null;
@@ -63,22 +72,30 @@ export function CollectionExampleMenu({ example, node, workspaceId }: Collection
                             icon="more-horizontal"
                             label={messages('rowOptions')}
                             size="sm"
-                            tabIndex={-1}
+                            tabIndex={tabIndex}
                         />
                     </MenuTrigger>
                     <MenuContent>
                         <MenuItem
                             onSelect={() => {
-                                examples.open(resource, { beside: false, preview: false });
+                                openExampleRow(workspaceId, node, example, {
+                                    beside: false,
+                                    preview: false,
+                                });
                             }}
                         >
+                            <OpenIcon />
                             {messages('openExample')}
                         </MenuItem>
                         <MenuItem
                             onSelect={() => {
-                                examples.open(resource, { beside: true, preview: false });
+                                openExampleRow(workspaceId, node, example, {
+                                    beside: true,
+                                    preview: false,
+                                });
                             }}
                         >
+                            <SplitHorizontalIcon />
                             {messages('openBeside')}
                         </MenuItem>
                         <MenuItem

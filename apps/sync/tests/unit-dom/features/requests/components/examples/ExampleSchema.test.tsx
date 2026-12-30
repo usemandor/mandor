@@ -1,4 +1,8 @@
+import { success } from '@mandor/ipc';
+import { modelsStore, WorkspaceModels } from '@mandor/models';
+import { askArrival, bridge, shellStore, TabProvider } from '@mandor/shell';
 import { editorAt } from '@mandor/ui/testing/editors-in';
+import { loadSchemaChecker } from '@mandor/validate';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,14 +15,11 @@ afterEach(cleanup);
 
 const SCHEMA = '{"type": "object", "properties": {"id": {"type": "string"}}}';
 
-/** A loop through a `$id` read against another is not seen before the checker runs out of stack. */
-const NEVER_ENDS = JSON.stringify({
-    $ref: 'https://example.com/dir/a',
-    $defs: {
-        a: { $id: 'https://example.com/dir/a', $ref: 'b' },
-        b: { $id: 'https://example.com/dir/b', $ref: 'a' },
-    },
-});
+/**
+ * A recursive reference to itself is not seen before the checker runs out of stack, and each level
+ * under it is stack the checker spends without a slow turn of the loop.
+ */
+const NEVER_ENDS = `{"$schema":"https://json-schema.org/draft/2019-09/schema","allOf":[${'{"allOf":['.repeat(20)}{"$recursiveRef":"#"}${']}'.repeat(20)}]}`;
 
 /** The answer `{"id": 2}` came with a 401 and was set against the schema given. */
 function answeredAgainst(schema: string) {
@@ -64,7 +65,7 @@ describe('the Schema tab of an example (ExampleSchema)', () => {
         expect(screen.getByRole('heading', { name: 'No schema for 401' })).toBeVisible();
         expect(screen.getByText(/^It is generated from the expected body/u)).toBeVisible();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Generate from the body' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Generate from body' }));
 
         expect(onGenerate).toHaveBeenCalledOnce();
     });
@@ -75,7 +76,7 @@ describe('the Schema tab of an example (ExampleSchema)', () => {
         expect(screen.getByRole('toolbar', { name: 'Editor actions' })).toBeVisible();
         expect(document.querySelector('[data-part="example-schema-bar"]')).toBeNull();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Regenerate from the body' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Regenerate from body' }));
 
         expect(onGenerate).toHaveBeenCalledOnce();
     });
@@ -91,10 +92,13 @@ describe('the Schema tab of an example (ExampleSchema)', () => {
         });
     });
 
-    it('tells why the text cannot be read, and keeps the editor', () => {
-        draw({ error: 'Unexpected end of JSON', text: '{"type":' });
+    it('marks where it is written what keeps the schema from being read', async () => {
+        await loadSchemaChecker();
+        draw({ text: '{"properties": {"id": {"$ref": "#/$defs/Id"}}}' });
 
-        expect(screen.getByText('Unexpected end of JSON')).toBeVisible();
+        const editor = await editorAt(0);
+
+        expect(editor.marks()).toEqual(['“#/$defs/Id” is not in this schema']);
         expect(screen.getByRole('toolbar', { name: 'Editor actions' })).toBeVisible();
     });
 
@@ -139,7 +143,7 @@ describe('the Schema tab of an example (ExampleSchema)', () => {
         const { onChange } = draw({ text: '{"properties": {"id": {}}}' });
 
         fireEvent.click(screen.getByRole('button', { name: 'Schema options' }));
-        fireEvent.click(screen.getByRole('switch', { name: 'Refuse undeclared properties' }));
+        fireEvent.click(screen.getByRole('switch', { name: 'Reject undeclared properties' }));
 
         expect(onChange).toHaveBeenCalledWith(
             expect.stringContaining('"unevaluatedProperties": false'),
@@ -151,11 +155,87 @@ describe('the Schema tab of an example (ExampleSchema)', () => {
             generateOff: 'The body has errors',
             text: '{"type":"object"}',
         });
-        const regenerate = screen.getByRole('button', { name: 'Regenerate from the body' });
+        const regenerate = screen.getByRole('button', { name: 'Regenerate from body' });
 
         fireEvent.click(regenerate);
 
         expect(regenerate).toHaveAttribute('aria-disabled', 'true');
         expect(onGenerate).not.toHaveBeenCalled();
+    });
+});
+
+describe('the Schema tab of an example and the models', () => {
+    afterEach(() => {
+        cleanup();
+        vi.restoreAllMocks();
+        shellStore.getState().reset();
+    });
+
+    it('offers a model before there is any schema, and writes it as the whole one', async () => {
+        const tree = [
+            { kind: 'model' as const, path: 'Pedido.model.yaml', name: 'Pedido', title: 'Pedido' },
+        ];
+
+        vi.spyOn(bridge.model, 'list').mockResolvedValue(success(tree));
+        shellStore.setState({ activeWorkspaceId: 'empty-example' });
+        // The app lists the models of the open workspace; the view only reads them.
+        render(
+            <AppProviders>
+                <WorkspaceModels />
+            </AppProviders>,
+        );
+
+        const { onChange } = draw();
+
+        fireEvent.click(screen.getByRole('button', { name: 'Use a model' }));
+
+        const option = await screen.findByRole('option', { name: 'Pedido' });
+
+        expect(screen.queryByRole('option', { name: 'Save this schema as a model' })).toBeNull();
+
+        fireEvent.click(option);
+
+        expect(JSON.parse(String(onChange.mock.lastCall?.[0]))).toEqual({ $ref: 'Pedido' });
+    });
+
+    it('marks the name of a model there is none of', async () => {
+        modelsStore.getState().setTree([]);
+        draw({
+            text: '{"$ref": "Pedido"}',
+            unproven: true,
+        });
+
+        const editor = await editorAt(0);
+
+        expect(editor.marks()).toEqual(['No model is called “Pedido”']);
+    });
+});
+
+describe('being taken into the schema of a response', () => {
+    it('lands the caret on the call to the model, in the tab asked for', async () => {
+        const text = '{ "$ref": "Pedido" }';
+        const resource = 'mandor://ejemplo';
+
+        vi.spyOn(bridge.model, 'schemas').mockResolvedValue(success([]));
+        render(
+            <TabProvider value={{ resource, tabId: resource }}>
+                <ExampleSchema
+                    modelKey={`${resource}#1`}
+                    onChange={() => undefined}
+                    onGenerate={() => undefined}
+                    status="200"
+                    text={text}
+                />
+            </TabProvider>,
+            { wrapper: AppProviders },
+        );
+        const editor = await editorAt(0);
+
+        act(() => {
+            askArrival({ resource, part: 'response-schema', name: 'Pedido' });
+        });
+
+        expect(editor.caret()).toBe(text.indexOf('Pedido') + 'Pedido'.length);
+        vi.restoreAllMocks();
     });
 });

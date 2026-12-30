@@ -23,12 +23,14 @@ import { z } from 'zod';
 
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { asRead } from './as-read.js';
-import { docFolderOf, levelOf } from './doc-folder-of.js';
-import { docIdOf } from './doc-node-id.js';
 import { toolArguments } from './input-schema.js';
+import { levelOf, lineFolderOf } from './line-folder-of.js';
+import { lineIdOf } from './line-id.js';
 import type { McpContext } from './mcp-context.js';
+import { docsTitled, sameNameAs } from './same-name.js';
 import { findWorkspace } from './served-workspace.js';
 import { jsonResult } from './tool-result.js';
+import { DOC_LINES } from './tree-lines.js';
 import { TOOL_HINTS } from './tool-hints.js';
 import { writtenInRepo } from './written-in-repo.js';
 // jscpd:ignore-end
@@ -87,7 +89,8 @@ function placeOf({ repo, workspace }: FoundWorkspace, name: string) {
 /** What a write of a doc answers: its id, file, title and the hash of what it holds now. */
 async function answer(root: string, workspaceId: string, name: string) {
     const text = await readDoc(root, workspaceId, name);
-    const id = docIdOf(workspaceId, childPath(folderOfDoc(root, workspaceId, name), name));
+    const path = childPath(folderOfDoc(root, workspaceId, name), name);
+    const id = lineIdOf(DOC_LINES, workspaceId, path);
 
     return { id, name, title: titleOfDoc(text, name), hash: contentHashOf(text) };
 }
@@ -113,7 +116,7 @@ async function created(
     const found = await findWorkspace(context, written);
     const { root } = found.repo;
     const workspaceId = found.workspace.id;
-    const folder = await docFolderOf(context, found, into ?? workspaceId);
+    const folder = await lineFolderOf(context, DOC_LINES, found, into ?? workspaceId);
     const name = docFileName(newId());
 
     return writtenInRepo({
@@ -122,18 +125,16 @@ async function created(
         paths: pathsOf(root, workspaceId, folder, name),
         change: () => ({ kind: 'create-doc', name: title }),
         work: async () => {
-            await createDoc(root, workspaceId, { name, title, folder });
-
-            const born = await readDoc(root, workspaceId, name);
+            const twins = await docsTitled(root, workspaceId, { folder, title });
 
             // The title asked for wins over one the text may open with.
-            await replaceDoc(root, workspaceId, name, docTextWith(born, { body: text, title }));
+            await createDoc(root, workspaceId, { name, title, folder, body: text });
 
             if (position !== undefined) {
                 await placed(root, workspaceId, { folder, name, position });
             }
 
-            return answer(root, workspaceId, name);
+            return { ...(await answer(root, workspaceId, name)), ...sameNameAs(twins) };
         },
     });
 }

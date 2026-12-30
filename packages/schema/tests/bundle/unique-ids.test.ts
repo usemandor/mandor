@@ -22,6 +22,7 @@ describe('refuseRepeatedIds', () => {
         ['connections', 'id'],
         ['graphqlSchemas', 'id'],
         ['docs', 'name'],
+        ['models', 'name'],
     ])('refuses two entries of %s with one %s, at the second, naming the value', (list, field) => {
         const entry = { [field]: 'staging' };
 

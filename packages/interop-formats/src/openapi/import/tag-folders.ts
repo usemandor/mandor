@@ -35,10 +35,11 @@ export function tagFoldersOf(
             const path = names.slice(0, at + 1).join(TAG_SEPARATOR);
             const folder =
                 folders.get(path) ??
-                folderResource(name, claimRoute(taken, parent, name, 'folder'), docs.get(path), {
-                    kind: 'openapi',
-                    sourceId: document.sourceId,
-                });
+                folderResource(
+                    claimRoute(taken, parent, name, 'folder'),
+                    { name, description: docs.get(path) },
+                    { kind: 'openapi', sourceId: document.sourceId },
+                );
 
             folders.set(path, folder);
             parent = folder.route;
@@ -72,17 +73,21 @@ function tagsInOrder(document: InteropDocument, docs: ReadonlyMap<string, unknow
 }
 
 function folderResource(
-    name: string,
     route: string,
-    description: string | undefined,
+    said: { name: string; description: string | undefined },
     origin: ImportResource['origin'],
 ): ImportResource {
+    const { name, description } = said;
+
     return {
         place: 'folder',
         itemKind: null,
         route,
         name,
-        fields: { name, ...(description === undefined ? {} : { description }) },
+        fields: {
+            name,
+            ...(description === undefined ? {} : { description }),
+        },
         origin,
         degradations: [],
     };

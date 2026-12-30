@@ -22,7 +22,10 @@ const KEEPS: Record<
     WorkspaceKind,
     { stores: readonly StorableKind[]; folderSettings: readonly FolderSetting[] }
 > = {
-    sync: { stores: ['request'], folderSettings: ['description', 'variables', 'auth', 'headers'] },
+    sync: {
+        stores: ['request'],
+        folderSettings: ['description', 'variables', 'auth', 'headers'],
+    },
     async: { stores: ['message', 'connection'], folderSettings: ['description', 'variables'] },
 };
 

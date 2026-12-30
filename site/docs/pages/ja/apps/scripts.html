@@ -1,0 +1,121 @@
+<!--
+title: スクリプトとテスト · Mandorドキュメント
+description: リクエストの前後やソケットのイベントでJavaScriptを実行し、レスポンスのテスト、値の受け渡し、リクエストの署名、取り込んだスクリプトの承認を行います。
+-->
+<h1>スクリプトとテスト</h1>
+<p class="lead">
+    リクエストや接続の特定のタイミングに結び付けた、短いJavaScriptです。送受信する内容を読み、検査し、値を引き継ぎ、送信前には送る内容を変更します。
+</p>
+
+<h2 id="when">実行されるタイミング</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>タイミング</th>
+                <th>対象</th>
+                <th><code>mandor</code>でほかに使えるもの</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>リクエスト前</strong></td>
+                <td>Request</td>
+                <td><code>request</code>（書き換え可能）、<code>sendRequest</code></td>
+            </tr>
+            <tr>
+                <td><strong>レスポンス後</strong></td>
+                <td>Request</td>
+                <td><code>request</code>、<code>response</code>、<code>sendRequest</code></td>
+            </tr>
+            <tr>
+                <td><strong>接続前</strong></td>
+                <td>Realtime</td>
+                <td><code>request</code>（アドレス、Query、Header）</td>
+            </tr>
+            <tr>
+                <td><strong>接続時</strong>、<strong>メッセージ受信時</strong></td>
+                <td>Realtime</td>
+                <td><code>socket</code>。メッセージ受信時は<code>message</code>も</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    Requestでは連鎖します。コレクション、上から順に各フォルダ、最後にリクエストです。Realtimeでは、接続の設定にあります。
+</p>
+
+<h2 id="test">テストして値を引き継ぐ</h2>
+<p>注文を作成するリクエストの<strong>レスポンス後</strong>に、次のコードを入れます。</p>
+<pre><code class="language-javascript">mandor.test('creates the order', () => {
+    mandor.expect(mandor.response.status).to.equal(201);
+    mandor.expect(mandor.response.json()).to.have.property('id');
+});
+
+mandor.variables.set('orderId', mandor.response.json().id);</code></pre>
+<p>
+    結果は<strong>テスト</strong>タブに表示され、<code>{{orderId}}</code>は次のリクエストで使えるようになります。CIでは、テストが失敗すると実行も失敗します。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-tests-ja-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-tests-ja-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="レスポンスの合格したテストと失敗したテスト、それを書いたスクリプト。"
+        />
+    </picture>
+    <figcaption>1回の送信のテストです。</figcaption>
+</figure>
+
+<h2 id="api">スクリプトで使えるもの</h2>
+<ul>
+    <li>
+        <code>mandor.variables</code
+        >：<code>get</code>、<code>has</code>、<code>set</code>、<code>replaceIn</code>。シークレットは読めません。
+    </li>
+    <li>
+        <code>mandor.test</code
+        >と<code>mandor.expect</code>。Chaiのように書けます（<code>equal</code>、<code>eql</code>、<code>include</code>、<code>property</code>、<code>not</code>…）。<code>mandor.response.to.have.status(200)</code>や<code>jsonSchema</code>なども使えます。
+    </li>
+    <li><code>mandor.crypto.hash</code>と<code>hmac</code>。リクエストの署名に使います。</li>
+    <li>
+        <code>await mandor.sendRequest({ url, method, headers, body })</code
+        >。1回の実行につき10回まで。Cookie、シークレット、リダイレクトは使いません。
+    </li>
+    <li>Realtimeでは<code>socket.send(text)</code>と<code>message.text</code>。</li>
+</ul>
+<p>
+    <code>console</code
+    >、<code>crypto</code>、<code>URL</code>、タイマー、テキストエンコーダーも使えます。<code>require</code>、<code>import</code>、<code>fetch</code>、ファイルアクセスは使えません。
+</p>
+
+<h2 id="persist">残るもの</h2>
+<p>
+    スクリプトが設定した値は手元のマシンだけに残り、環境や同期には含まれず、ほかのすべての階層に優先します。コマンドパレットの<strong>スクリプト変数を消去</strong>で削除できます。スクリプト自体は項目と一緒に保存され、同期されます。
+</p>
+
+<h2 id="approval">承認</h2>
+<p>
+    自分で入力したスクリプトは実行されます。インポート、同期、ファイルの変更で届いたスクリプトは、このコンピューターで<strong>承認</strong>するまで実行されません。送信時には、除外したスクリプトが示されます。<strong>このワークスペースを信頼</strong>は、今あるものと後から届くものを承認します。自分のエージェントが書くワークスペースに向いています。設定の<strong>スクリプトを実行</strong>をオフにすると、すべて無効になります。承認は誰が書いたテキストかを示すもので、無害であることを保証するものではありません。
+</p>
+<p>
+    Postman、Insomnia、Brunoのスクリプトは、元のまま未承認で取り込まれます。それらのオブジェクト（<code>pm</code>、<code>insomnia</code>、<code>bru</code>）はここにはありません。エディタは下線を引き、<kbd>Ctrl</kbd>+<kbd>.</kbd>で<strong
+        >mandor APIに変換</strong
+    >を提示します。
+</p>
+
+<h2 id="limits">上限</h2>
+<p>
+    スクリプト1つにつき、実行時間は5 s、読めるBodyは2 MBまで（どちらも設定で変更可能）、メモリは64
+    MBです。連鎖全体では30
+    sです。リクエスト前のスクリプトが失敗すると、何も送信しません（<strong>スクリプトなしで送信</strong>を選ぶと送信します）。スクリプトがアドレスを変えた場合は、シークレットを含めずに送信します。
+</p>
+
+<h2 id="next">次のステップ</h2>
+<p><a href="{{docs}}apps/docs.html">リクエストのそばにドキュメントを書く</a>。</p>

@@ -45,11 +45,11 @@ describe('a preference as a row of the settings', () => {
         const choice = screen.getByRole('combobox', { name: 'Appearance' });
 
         expect(choice).toHaveAccessibleDescription(
-            'Follow the system, with a theme for day and another for night, or hold one theme.',
+            'Follow the system, with a theme for day and another for night, or keep a single theme.',
         );
 
         fireEvent.keyDown(choice, { key: 'ArrowDown' });
-        fireEvent.click(await screen.findByRole('option', { name: 'Hold one theme' }));
+        fireEvent.click(await screen.findByRole('option', { name: 'Single theme' }));
 
         expect(onValueChange).toHaveBeenCalledWith('appearance.themeMode', 'manual');
     });
@@ -77,15 +77,12 @@ describe('a preference as a row of the settings', () => {
         expect(onValueChange).toHaveBeenCalledWith('editor.wordWrap', 'off');
     });
 
-    it('writes a value typed by hand as it is typed, with the default of the app as its hint', () => {
-        const onValueChange = renderRow('editor.fontFamily', '');
-        const field = screen.getByRole('textbox', { name: 'Font family' });
+    it('picks a font from a list instead of having its name typed', () => {
+        renderRow('editor.fontFamily', '');
 
-        expect(field).toHaveAttribute('data-placeholder', "Mandor's font");
+        const trigger = screen.getByRole('button', { name: /^Editor font/ });
 
-        field.textContent = 'Fira Code';
-        fireEvent.input(field);
-
-        expect(onValueChange).toHaveBeenCalledWith('editor.fontFamily', 'Fira Code');
+        expect(trigger).toHaveTextContent("Mandor's font");
+        expect(screen.queryByRole('textbox')).toBeNull();
     });
 });

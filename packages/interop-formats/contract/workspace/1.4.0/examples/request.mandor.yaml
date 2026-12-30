@@ -476,10 +476,15 @@ collections:
                               "estado": "nuevo"
                             }
                           headers:
-                            - - X-Request-Id
-                              - abc
-                            - - Location
-                              - /pedidos/42
+                            - name: X-Request-Id
+                              value: abc
+                            - name: Location
+                              value: /pedidos/42
+                              description: Dónde queda.
+                              schema: |-
+                                {
+                                  "type": "string"
+                                }
                           cookies:
                             - name: sesion
                               value: abc123
@@ -1306,10 +1311,15 @@ collections:
                   "estado": "nuevo"
                 }
               headers:
-                - - X-Request-Id
-                  - abc
-                - - Location
-                  - /pedidos/42
+                - name: X-Request-Id
+                  value: abc
+                - name: Location
+                  value: /pedidos/42
+                  description: Dónde queda.
+                  schema: |-
+                    {
+                      "type": "string"
+                    }
               cookies:
                 - name: sesion
                   value: abc123
@@ -1507,14 +1517,14 @@ collections:
                   "id": 42
                 }
               headers:
-                - - Content-Type
-                  - application/json; charset=utf-8
-                - - Set-Cookie
-                  - carrito=7; Domain=tienda.test; Path=/; HttpOnly
-                - - Set-Cookie
-                  - sesion=9; Path=/; Max-Age=3600; Secure
-                - - X-Request-Id
-                  - def
+                - name: Content-Type
+                  value: application/json; charset=utf-8
+                - name: Set-Cookie
+                  value: carrito=7; Domain=tienda.test; Path=/; HttpOnly
+                - name: Set-Cookie
+                  value: sesion=9; Path=/; Max-Age=3600; Secure
+                - name: X-Request-Id
+                  value: def
               cookies:
                 - name: carrito
                   value: "7"
@@ -1655,6 +1665,20 @@ docs:
       2. Dos
     folder:
       - Guías
+models:
+  - name: Pedido
+    description: Lo que un cliente encarga
+    schema: |-
+      {
+        // Una línea por cada artículo.
+        "type": "object",
+        "properties": { "lineas": { "type": "array", "items": { "$ref": "Linea" } } }
+      }
+  - name: Linea
+    schema: '{"type":"object","properties":{"pedido":{"$ref":"Pedido"}}}'
+    folder:
+      - Ventas
+      - Detalle
 globals:
   - name: region
     value: eu

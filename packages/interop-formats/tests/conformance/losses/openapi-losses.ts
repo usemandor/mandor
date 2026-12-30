@@ -25,7 +25,7 @@ const GRAPHQL_AS_POST = [
 const FIELD_DETAILS = [
     'description',
     'enabled',
-    'local',
+    'local.id',
     'meta',
     'required',
     'schema',
@@ -93,6 +93,7 @@ export const OPENAPI_LOSSES: readonly LossRow[] = [
     row(`${REQUEST}.settings`, { note: 'settingsDropped' }),
     row(`${REQUEST}.scripts`, { note: 'scriptsNotCarried' }),
     row(`${REQUEST}.examples<order>`, { note: 'exampleDetailsDropped' }),
+    row(`${REQUEST}.examples[].headers[].schema`, { note: 'exampleDetailsDropped' }),
     // The media type of the answer says its type: a header that says more has no other place.
     row(
         `${REQUEST}.examples[].headers[]`,

@@ -43,15 +43,25 @@ function context() {
     };
 }
 
+/**
+ * The tools of a loaded module of the catalog, by their name.
+ *
+ * @param {{ toolCatalog: (asked: object) => Promise<{ name: string }[]> }} catalog
+ */
+export async function toolsOf({ toolCatalog }) {
+    const tools = await toolCatalog(context());
+
+    return new Map(tools.map((tool) => [tool.name, tool]));
+}
+
 async function load() {
     const { module } = await runnerImport(CATALOG, {
         configFile: false,
         logLevel: 'error',
         resolve: { alias: libraryFiles },
     });
-    const tools = await module.toolCatalog(context());
 
-    return new Map(tools.map((tool) => [tool.name, tool]));
+    return toolsOf(module);
 }
 
 /** Every tool of the server by its name, read once. */
@@ -66,15 +76,23 @@ function marked(text) {
     return escapeHtml(text).replace(/`(?<code>[^`]+)`/gu, '<code>$<code></code>');
 }
 
-/** What the server says, in the language of the page, or the build stops at what is missing. */
+/** The languages `site/docs/tools.json` puts the words of the server into. */
+const PUT_INTO = new Set(['es']);
+
+/**
+ * What the server says: in the language of the page, or the build stops at what is missing. In a
+ * language it is not put into, it is shown as the agent gets it, in English.
+ */
 function told(text, translated, { code, what }) {
-    const found = code === 'en' ? text : translated;
+    const found = PUT_INTO.has(code) ? translated : text;
 
     if (found === undefined) {
         throw new Error(`site/docs/tools.json has no ${code} text for ${what}.`);
     }
 
-    return marked(found);
+    return PUT_INTO.has(code) || code === 'en'
+        ? marked(found)
+        : `<span lang="en" dir="ltr">${marked(found)}</span>`;
 }
 
 /** What a field does: what the server says of it, or what the documentation says instead. */
@@ -87,7 +105,7 @@ function about(tool, field, { code, texts }) {
         field.name,
     ];
     const written = keys.map((key) => texts.fields[key]).find(Boolean);
-    const note = texts.notes[`${tool}.${field.path}`]?.[code];
+    const note = texts.notes[`${tool}.${field.path}`]?.[PUT_INTO.has(code) ? code : 'en'];
     const own =
         description === undefined
             ? told(written?.en, written?.[code], { code, what: keys[0] })

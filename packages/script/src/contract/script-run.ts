@@ -74,6 +74,11 @@ export const scriptRunInputSchema = z.strictObject({
      * out. Only for a script that names `crypto`, and they never enter QuickJS.
      */
     signing: z.array(signingLevelSchema).optional(),
+    /**
+     * The schemas of the workspace a `jsonSchema` may call by name. Only for a script that names
+     * it.
+     */
+    models: z.record(z.string(), z.string()).optional(),
 });
 
 export type ScriptRunInput = z.infer<typeof scriptRunInputSchema>;

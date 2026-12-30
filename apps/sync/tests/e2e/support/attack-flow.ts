@@ -4,13 +4,14 @@ import { join } from 'node:path';
 import { expect, type Page } from '@playwright/test';
 
 import { ATTACK, ATTACK_MARK } from '../../../../../tools/workspace/malicious-repo.mjs';
+import { openFolders } from '../../../../../packages/shell/tests/support/tree-folders.js';
 import type { Sandbox } from './launch-app.js';
 import { switchToOrigin } from './origin-flow.js';
 
 /** What the app calls the origin every run starts on, and the band of an unapproved script. */
 export const LOCAL = 'Local';
 export const BAND = 'It does not run until you approve it';
-export const SCRIPT_FAILED = 'A script failed, so nothing went out';
+export const SCRIPT_FAILED = 'A script failed, so nothing was sent';
 
 /** The clone of the hostile origin: the one repo beside `local` the run never made itself. */
 export async function hostileRepoRoot(sandbox: Sandbox): Promise<string> {
@@ -122,6 +123,7 @@ export async function openHostileOrigin(page: Page, url: string): Promise<void> 
     await expect(page.getByRole('treeitem', { name: ATTACK.collection })).toBeVisible({
         timeout: 60_000,
     });
+    await openFolders(page, ATTACK.collection, ATTACK.folder);
 }
 
 /** The secret only this machine keeps: the value of the declared variable, written by hand. */

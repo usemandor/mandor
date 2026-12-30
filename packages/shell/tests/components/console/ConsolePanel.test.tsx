@@ -18,7 +18,7 @@ function draw() {
 }
 
 function shown(): (string | undefined)[][] {
-    return within(screen.getByRole('list', { name: 'Lo escrito en la consola' }))
+    return within(screen.getByRole('list', { name: 'Salida de la consola' }))
         .getAllByRole('listitem')
         .map((item) => [item.dataset['level'], item.textContent]);
 }
@@ -37,7 +37,7 @@ describe('the console panel', () => {
         draw();
 
         expect(screen.getByRole('region', { name: 'Consola' })).toBeVisible();
-        expect(screen.getByText('Nada escrito en la consola todavía.')).toBeVisible();
+        expect(screen.getByText('Todavía no hay nada en la consola.')).toBeVisible();
     });
 
     it('draws every entry in the order it was written, with where it came from', () => {
@@ -117,7 +117,7 @@ describe('the console panel', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Limpiar la consola' }));
 
         expect(consoleStore.getState().entries).toEqual([]);
-        expect(screen.getByText('Nada escrito en la consola todavía.')).toBeVisible();
+        expect(screen.getByText('Todavía no hay nada en la consola.')).toBeVisible();
 
         fireEvent.click(screen.getByRole('button', { name: 'Ocultar la consola' }));
 

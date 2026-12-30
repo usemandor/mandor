@@ -3,10 +3,12 @@ import {
     compileSchema,
     type CompiledSchema,
     loadSchemaChecker,
+    type NamedSchemas,
     type SchemaIssue,
     validateValue,
 } from '@mandor/validate';
 
+import { judgedSchema } from '../named-model/judged-schema.js';
 import {
     type ContractDifferences,
     differencesOf,
@@ -152,7 +154,7 @@ function verdictOf(
     format: Format,
     schema: CompiledSchema,
     value: unknown,
-    text: string,
+    { text, skipped }: ReturnType<typeof judgedSchema>,
 ): SentVerdict | undefined {
     const issues = format.judge(schema, value);
 
@@ -162,11 +164,13 @@ function verdictOf(
 
     const left = uncheckedOf(text);
 
-    if (issues.length === 0 && left.uncheckedPatterns === undefined) {
+    if (issues.length === 0 && left.uncheckedPatterns === undefined && skipped === undefined) {
         return undefined;
     }
 
-    return { ...differencesOf(issues, value), ...left };
+    const note = skipped === undefined ? {} : { note: skipped };
+
+    return { ...differencesOf(issues, value), ...left, ...note };
 }
 
 /** The bytes judged: of a streamed body what was typed, since its files are part of no schema. */
@@ -183,6 +187,7 @@ function judgedBytes(body: SentRequest['bytes']): Uint8Array | undefined {
 export async function sentBodyContract(
     item: SendableItem,
     sent: SentRequest | undefined,
+    models?: NamedSchemas,
 ): Promise<SentVerdict | undefined> {
     const asked = declared(item);
     const bytes = judgedBytes(sent?.bytes);
@@ -193,7 +198,8 @@ export async function sentBodyContract(
 
     await loadSchemaChecker();
 
-    const compiled = compileSchema(asked.text);
+    const schema = judgedSchema(asked.text, models);
+    const compiled = compileSchema(schema.text);
     const body = compiled.ok ? await asked.format.read(sent, bytes) : undefined;
 
     if (!compiled.ok || body === undefined || 'empty' in body) {
@@ -202,5 +208,5 @@ export async function sentBodyContract(
 
     return 'unchecked' in body
         ? notJudged(body.unchecked)
-        : verdictOf(asked.format, compiled.schema, body.value, asked.text);
+        : verdictOf(asked.format, compiled.schema, body.value, schema);
 }

@@ -41,7 +41,7 @@ describe('useLanguage', () => {
     });
 
     it.each([
-        ['fr', 'en'],
+        ['ca', 'en'],
         ['es-ES', 'es'],
     ])('answers %s with the language the interface speaks for it, %s', (preference, spoken) => {
         const { result } = renderHook(() => useLanguage(), {

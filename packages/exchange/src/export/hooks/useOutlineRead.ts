@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import type { InteropScope } from '@mandor/interop-core';
+import type { InteropScope, AbsentModel } from '@mandor/interop-core';
 import { bridge, settlePendingWrites, useFailureToast } from '@mandor/shell';
 import { useRef, useState } from 'react';
 
@@ -13,8 +13,12 @@ export type ExportAsk = {
     workspaceId: string;
 };
 
-/** A tree on screen, and what it was asked with: the write asks the same. */
-export type ShownExport = OfferedTree & { ask: ExportAsk };
+/** A tree on screen, what it was asked with, which the write asks too, and what it will miss. */
+export type ShownExport = OfferedTree & {
+    ask: ExportAsk;
+    missing: readonly AbsentModel[];
+    missingResponses: readonly AbsentModel[];
+};
 
 type OutlineReadOptions = {
     formats: ExportChoices;
@@ -26,6 +30,17 @@ type OutlineReadOptions = {
 /** The part of a request that says what it covers; a workspace names no collection. */
 export function coverageOf(scope: InteropScope, { collection }: ExportAsk) {
     return collection === undefined ? { scope } : { scope, collection };
+}
+
+/** The names what leaves calls and nobody has; the outline says none when all are there. */
+function calledAndMissing(outline: {
+    missingModels?: AbsentModel[] | undefined;
+    missingResponses?: AbsentModel[] | undefined;
+}) {
+    return {
+        missing: outline.missingModels ?? [],
+        missingResponses: outline.missingResponses ?? [],
+    };
 }
 
 /**
@@ -92,7 +107,7 @@ export function useOutlineRead({ formats, onClose, onRead, scope }: OutlineReadO
 
         drawn.current = true;
         setFormat(ask.format);
-        setShown({ ...tree, ask });
+        setShown({ ...tree, ask, ...calledAndMissing(result.value) });
         onRead(tree);
     };
 

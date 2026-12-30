@@ -4,10 +4,13 @@ import {
     type ImportResource,
     type InteropDocument,
     type InteropScope,
+    modelResourceOf,
+    responseResourceOf,
     type TakenRoutes,
     givenNameOf,
 } from '@mandor/interop-core';
 
+import type { HttpOperation } from './map-operations.js';
 import { requestResourceOf } from './request-resource.js';
 import { scopeRulesOf } from './scope-rules.js';
 import { folderTagOf, tagFoldersOf } from './tag-folders.js';
@@ -21,6 +24,9 @@ export function importResourcesOf(
     document: InteropDocument,
     scope: InteropScope,
 ): ImportResource[] {
+    const operations = document.operations.filter(
+        (operation): operation is HttpOperation => operation.http !== undefined,
+    );
     const collection = collectionResourceOf({
         name: document.name,
         description: document.description,
@@ -39,21 +45,29 @@ export function importResourcesOf(
         base: rules.base(document),
         ownBase: rules.ownBase,
     };
-    const items = document.operations.flatMap((operation) =>
-        operation.http === undefined
-            ? []
-            : [
-                  requestResourceOf(operation, operation.http, {
-                      ...context,
-                      route: claimRoute(
-                          taken,
-                          folders.get(folderTagOf(operation))?.route ?? collection.route,
-                          givenNameOf(operation),
-                          'request',
-                      ),
-                  }),
-              ],
+    const items = operations.map((operation) =>
+        requestResourceOf(operation, operation.http, {
+            ...context,
+            route: claimRoute(
+                taken,
+                folders.get(folderTagOf(operation))?.route ?? collection.route,
+                givenNameOf(operation),
+                'request',
+            ),
+        }),
     );
 
-    return [...rules.above(document), collection, ...folders.values(), ...items];
+    const origin = { kind: 'openapi', sourceId: document.sourceId } as const;
+    const models = (document.models ?? []).map((model) => modelResourceOf(model, origin));
+
+    const responses = (document.responses ?? []).map((each) => responseResourceOf(each, origin));
+
+    return [
+        ...rules.above(document),
+        collection,
+        ...folders.values(),
+        ...models,
+        ...responses,
+        ...items,
+    ];
 }

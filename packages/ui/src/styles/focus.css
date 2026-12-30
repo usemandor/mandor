@@ -30,6 +30,15 @@
     background-color: var(--surface-selected);
 }
 
+/* The selection of the lateral steps back while its tree does not hold the keyboard, so the line
+   the keys act on reads apart from the one another tree keeps. */
+[data-part='sidebar-content']
+    [data-part='tree']:not(:focus-within)
+    :is([data-part='tree-row'], [data-part='list-row'])[aria-selected='true'] {
+    --row-tint: var(--surface-selected-rest);
+    background-color: var(--surface-selected-rest);
+}
+
 /**
  * A field that only narrows what its panel shows takes the focus without the accent: its edge
  * darkens a step and it comes forward to the surface of the page, the way a field on the panel
@@ -72,7 +81,8 @@
  * the pointer darkens it, and nothing is drawn around it.
  */
 [data-part='split-handle']:focus-visible::before,
-[data-part='sidebar-handle']:focus-visible::before {
+[data-part='sidebar-handle']:focus-visible::before,
+[data-part='section-line']:focus-visible::before {
     background-color: var(--focus-ring);
 }
 

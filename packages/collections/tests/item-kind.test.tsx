@@ -21,6 +21,7 @@ import {
 import { itemLeaves } from '../src/item-leaf-registry.js';
 
 import { AppProviders } from './support/app-providers.js';
+import { openAlready } from './support/open-folders.js';
 import { TWO_FOLDERS } from './support/two-folders.js';
 
 const PEDIDO = 'mandor://local-apis/events/item/pedidos/pedido-creado';
@@ -32,6 +33,7 @@ beforeEach(() => {
     shellStore.getState().reset();
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
+    openAlready(['envios', 'pedidos']);
     vi.spyOn(bridge.collections, 'tree').mockResolvedValue(success(TWO_FOLDERS));
 });
 
@@ -132,7 +134,7 @@ describe('a kind of item declared in the tree', () => {
             );
         }).not.toThrow();
 
-        expect(screen.getByText(/kind "message"/)).toBeInTheDocument();
+        expect(screen.getByText(/kind “message”/)).toBeInTheDocument();
     });
 
     /** The tab lays no card: the page of an unknown kind brings its own, and a declared body its. */
@@ -144,7 +146,7 @@ describe('a kind of item declared in the tree', () => {
             { wrapper: AppProviders },
         );
 
-        expect(byPart('card')).toContainElement(screen.getByText(/kind "message"/));
+        expect(byPart('card')).toContainElement(screen.getByText(/kind “message”/));
 
         view.unmount();
         render(

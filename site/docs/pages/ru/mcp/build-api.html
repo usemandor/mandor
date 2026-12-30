@@ -1,0 +1,108 @@
+<!--
+title: Создание API с агентом · Документация Mandor
+description: От пустого воркспейса до протестированного и экспортированного OpenAPI с агентом: что просить, что он вызывает и что появляется в Mandor, пока он работает.
+-->
+<h1>Создание API с агентом</h1>
+<p class="lead">
+    От пустого воркспейса до протестированного файла OpenAPI. Подключите сервер с
+    <code>--permission test</code>, держите Mandor открытым и наблюдайте.
+</p>
+
+<h2 id="ask">Что вы просите</h2>
+<blockquote>
+    <p>
+        В новом воркспейсе Request под названием Shop спроектируй API заказов: создание и чтение
+        заказа. Дай каждому статусу пример со schema, проверь каждый запрос на моем локальном
+        сервере и экспортируй OpenAPI в проект.
+    </p>
+</blockquote>
+
+<h2 id="work">Что делает агент и что видите вы</h2>
+<p>
+    <strong>1. Воркспейс и окружение.</strong> Секрет передается только по имени; значение вы
+    вводите в приложении.
+</p>
+<figure class="example">
+    <figcaption><code>create_environment</code></figcaption>
+    <pre><code class="language-json">{
+    "workspace": "Shop",
+    "name": "Local",
+    "variables": [
+        { "name": "baseUrl", "value": "http://127.0.0.1:4010" },
+        { "name": "token", "secret": true }
+    ]
+}</code></pre>
+</figure>
+
+<p><strong>2. Запросы.</strong> Они появляются в дереве воркспейса по мере создания.</p>
+<figure class="example">
+    <figcaption><code>create_request</code></figcaption>
+    <pre><code class="language-json">{
+    "parent": "k3f9a2xq7m1p/a41b8cd0e2f6",
+    "name": "Create order",
+    "url": "{{baseUrl}}/orders"
+}</code></pre>
+</figure>
+
+<p>
+    <strong>3. Контракт.</strong> Каждый статус получает пример со schema. Повторяющиеся структуры
+    становятся <a href="{{docs}}apps/components.html">моделями</a>, а повторяющиеся ошибки — общими
+    ответами.
+</p>
+<figure class="example">
+    <figcaption><code>save_example</code></figcaption>
+    <pre><code class="language-json">{
+    "id": "k3f9a2xq7m1p/a41b8cd0e2f6/q9w2e4r6t8y0",
+    "expectedHash": "b227cc708efe5f25",
+    "name": "Created",
+    "status": "201",
+    "body": "{\"id\":\"o-1\",\"status\":\"open\"}",
+    "schema": "{\"type\":\"object\",\"required\":[\"id\",\"status\"]}"
+}</code></pre>
+</figure>
+
+<p>
+    <strong>4. Тесты.</strong> Агент пишет скрипты с тестами, отправляет через
+    <code>send_request</code> или <code>run_collection</code> и исправляет то, что не прошло. Чтобы
+    выполнить те же скрипты самому в приложении, выберите
+    <strong>Доверять этому воркспейсу</strong>.
+</p>
+<p>
+    <strong>5. Сдача.</strong> Агент записывает файл в ваш проект и называет то, что в него не
+    вошло.
+</p>
+<figure class="example">
+    <figcaption><code>export_document</code></figcaption>
+    <pre><code class="language-json">{
+    "workspace": "Shop",
+    "format": "openapi",
+    "path": "/projects/shop/openapi.yaml"
+}</code></pre>
+</figure>
+
+<h2 id="know">Полезно знать</h2>
+<ul>
+    <li>
+        Поля, которые хранят JSON, например body или schema, принимают и сам JSON, а не только его
+        текст.
+    </li>
+    <li>
+        Каждое изменение несет hash прочитанного. Если вы тем временем это отредактировали, вызов
+        отклоняется, и агент читает заново.
+    </li>
+    <li>
+        Сохранение с уже занятым именем отвечает <code>sameNameAs</code>, так что можно обновить
+        вместо создания дубликата.
+    </li>
+    <li>Запрос, использующий общий ответ, читает его как <code>{name, shared, status}</code>.</li>
+    <li>
+        Много вызовов сразу: <code>mandor tool --batch</code> отвечает по строке на вызов. Если
+        выполнение оборвалось, запустите снова с первой строки без ответа.
+    </li>
+    <li>
+        Всё, что сделал агент, есть в <strong>Смотреть изменения</strong>, где это можно откатить.
+    </li>
+</ul>
+
+<h2 id="next">Следующий шаг</h2>
+<p><a href="{{docs}}mcp/permissions.html">Решите, что можно вашему агенту</a>.</p>

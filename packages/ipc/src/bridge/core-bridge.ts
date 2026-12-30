@@ -28,6 +28,8 @@ import type {
 } from '../collection/collection-tree.js';
 import type { ImportArea } from '../import/import-area.js';
 import type { DocBridge } from '../doc/doc-bridge.js';
+import type { ModelBridge } from '../named-model/model-bridge.js';
+import type { ResponseBridge } from '../named-response/response-bridge.js';
 import type { SavedGraphqlSchemaArea } from '../saved-graphql-schema/saved-graphql-schema-area.js';
 import type { EnvironmentCreateRequest } from '../environment/environment-create.js';
 import type { ActiveEnvironments } from '../environment/environment-active-load.js';
@@ -68,6 +70,8 @@ import type { MenuLanguageRequest } from '../menu/menu-language.js';
 import type { RepoArea } from './repo-area.js';
 import type { WindowMaximizedPush } from '../window/window-maximized.js';
 import type { WindowPopupMenuRequest } from '../window/window-popup-menu.js';
+import type { WindowTextCommandRequest } from '../window/window-text-command.js';
+import type { WindowZoom, WindowZoomedPush, WindowZoomRequest } from '../window/window-zoom.js';
 
 /** What a subscription returns: its own unsubscribe. The emitter never crosses the bridge. */
 export type Unsubscribe = () => void;
@@ -165,6 +169,8 @@ export type CoreBridge = {
         onProgress: (handler: (push: ExportProgress) => void) => Unsubscribe;
     };
     doc: DocBridge;
+    model: ModelBridge;
+    response: ResponseBridge;
     /** The GraphQL schemas the workspace keeps, which either app reads to build and check a query. */
     savedGraphqlSchemas: SavedGraphqlSchemaArea;
     /** What this person keeps on top of the lateral. It stays on this machine. */
@@ -192,6 +198,11 @@ export type CoreBridge = {
         onMaximizedChange: (handler: (push: WindowMaximizedPush) => void) => Unsubscribe;
         /** The coordinates are the corner of the button that was clicked, in the window. */
         popupAppMenu: (input: WindowPopupMenuRequest) => Promise<Result<Empty>>;
+        /** Cuts, copies, pastes or selects in whatever holds the focus of the window. */
+        textCommand: (input: WindowTextCommandRequest) => Promise<Result<Empty>>;
+        /** Moves the zoom of the whole window a step, or only asks where it stands. */
+        zoom: (input: WindowZoomRequest) => Promise<Result<WindowZoom>>;
+        onZoomed: (handler: (push: WindowZoomedPush) => void) => Unsubscribe;
         /** Starts the app over once what was being written has landed. */
         relaunch: () => Promise<Result<Empty>>;
         /** Says the window drew what it restored: main notes the moment in the log of the start. */

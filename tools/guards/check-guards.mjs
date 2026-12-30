@@ -5,6 +5,7 @@
  */
 
 import { sourceFiles } from '../design/source-files.mjs';
+import { e2eTagProblems } from './e2e-tags.mjs';
 import { interfaceLanguageProblems } from './interface-language.mjs';
 import { lazyFormProblems } from './lazy-form.mjs';
 import { productionOnlyProblems } from './production-only.mjs';
@@ -13,12 +14,14 @@ import { testFiles } from './test-files.mjs';
 import { testRuleProblems } from './test-rules.mjs';
 
 const files = await sourceFiles();
+const tests = testFiles(process.cwd());
 const problems = [
     ...productionOnlyProblems(files),
     ...interfaceLanguageProblems(files),
     ...storeScopeProblems(files),
     ...lazyFormProblems(files),
-    ...testRuleProblems(testFiles(process.cwd())),
+    ...testRuleProblems(tests),
+    ...e2eTagProblems(tests),
 ];
 
 if (problems.length === 0) {

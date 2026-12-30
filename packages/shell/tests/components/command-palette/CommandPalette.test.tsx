@@ -305,7 +305,7 @@ describe('the command palette', () => {
         openPalette();
         press('End');
 
-        expect(highlighted()).toBe('Move tab to the group beside');
+        expect(highlighted()).toBe('Move tab to the side');
 
         press('Home');
 
@@ -313,7 +313,7 @@ describe('the command palette', () => {
 
         press('ArrowUp');
 
-        expect(highlighted()).toBe('Move tab to the group beside');
+        expect(highlighted()).toBe('Move tab to the side');
     });
 
     it('groups the commands under the part of the window they belong to', () => {

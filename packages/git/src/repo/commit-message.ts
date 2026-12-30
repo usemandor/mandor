@@ -36,6 +36,16 @@ export type RepoChange =
     | { kind: 'rename-doc'; name: string }
     | { kind: 'move-doc'; name: string; to: string }
     | { kind: 'delete-doc'; name: string }
+    | { kind: 'create-model'; name: string }
+    | { kind: 'update-model'; name: string }
+    | { kind: 'rename-model'; name: string }
+    | { kind: 'move-model'; name: string; to: string }
+    | { kind: 'delete-model'; name: string }
+    | { kind: 'create-response'; name: string }
+    | { kind: 'update-response'; name: string }
+    | { kind: 'rename-response'; name: string }
+    | { kind: 'move-response'; name: string; to: string }
+    | { kind: 'delete-response'; name: string }
     | { kind: 'import-graphql-schema'; name: string }
     | { kind: 'update-graphql-schema'; name: string }
     | { kind: 'rename-graphql-schema'; name: string }
@@ -97,6 +107,16 @@ const BUILDERS: {
     'rename-doc': (change) => `rename doc ${named(change.name)}`,
     'move-doc': (change) => `move doc ${named(change.name)} to ${named(change.to)}`,
     'delete-doc': (change) => `delete doc ${named(change.name)}`,
+    'create-model': (change) => `create model ${named(change.name)}`,
+    'update-model': (change) => `update model ${named(change.name)}`,
+    'rename-model': (change) => `rename model ${named(change.name)}`,
+    'move-model': (change) => `move model ${named(change.name)} to ${named(change.to)}`,
+    'delete-model': (change) => `delete model ${named(change.name)}`,
+    'create-response': (change) => `create response ${named(change.name)}`,
+    'update-response': (change) => `update response ${named(change.name)}`,
+    'rename-response': (change) => `rename response ${named(change.name)}`,
+    'move-response': (change) => `move response ${named(change.name)} to ${named(change.to)}`,
+    'delete-response': (change) => `delete response ${named(change.name)}`,
     'import-graphql-schema': (change) => `import graphql schema ${named(change.name)}`,
     'update-graphql-schema': (change) => `update graphql schema ${named(change.name)}`,
     'rename-graphql-schema': (change) => `rename graphql schema ${named(change.name)}`,

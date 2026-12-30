@@ -111,7 +111,7 @@ describe('the sections of a GraphQL request (GraphqlSections)', () => {
             .mockResolvedValue(success({ id: 'orders', name: 'Orders' }));
 
         draw(onChange);
-        fireEvent.click(await screen.findByRole('button', { name: 'Import schema…' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Import schema' }));
 
         await waitFor(() => {
             expect(onChange).toHaveBeenCalledWith({ schema: 'orders' });

@@ -11,6 +11,7 @@ import {
     createRequest,
     launchSync,
     responseOf,
+    restOn,
 } from './support/send-flow.js';
 import { startLocalHttpServer, type LocalHttpServer } from './support/local-http-server.js';
 import { openSection } from '../../../../packages/ui/tests/support/open-section.js';
@@ -42,7 +43,7 @@ test.afterAll(async () => {
 
 async function send(method: string, path: string): Promise<void> {
     await aim(page, method, path);
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
 }
 
 /** The files under the bodies directory of the repo of the run, wherever the repo is. */
@@ -84,9 +85,11 @@ test('a POST to the echo comes back as 200 with its body laid out, its headers a
         '',
     ]);
 
-    await response.locator('[data-part="response-time"]').hover();
+    const lastPhase = page.locator('[data-part="timing-row"]').last();
+
+    await restOn(response.locator('[data-part="response-time"]'), lastPhase);
     // "10 ms" is a time too: only a lone zero means nothing was measured.
-    await expect(page.locator('[data-part="timing-row"]').last()).not.toHaveText(/\D0 ms$/u);
+    await expect(lastPhase).not.toHaveText(/\D0 ms$/u);
 });
 
 test('an HTML answer can be previewed in a frame under the production policy', async () => {
@@ -107,7 +110,7 @@ test('an HTML answer can be previewed in a frame under the production policy', a
     await expect(response.locator('[data-part="code-editor"]')).toBeVisible();
 });
 
-test('a body bigger than memory is spilled to disk and still read from there', async () => {
+test('a body bigger than memory is spilled to disk and still read from there @sistema', async () => {
     await send('GET', '/big');
 
     const response = responseOf(page);
@@ -136,7 +139,7 @@ test('a slow send is aborted from the same button and the panel says so', async 
     await expect(
         page.getByText('The request was cancelled before it finished.').first(),
     ).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Send' })).toBeVisible();
+    await expect(page.getByRole('button', { exact: true, name: 'Send' })).toBeVisible();
 });
 
 test('a stream that is aborted keeps what had arrived, under the word that it was cut', async () => {
@@ -163,7 +166,10 @@ test('a redirect shows its hop in the network of the summary', async () => {
     const response = responseOf(page);
 
     await expect(response.locator('[data-part="response-status"]')).toHaveText('200');
-    await response.locator('[data-part="response-network"]').hover();
+    await restOn(
+        response.locator('[data-part="response-network"]'),
+        page.locator('[data-part="redirect-hop"]'),
+    );
     await expect(page.locator('[data-part="redirect-hop"]')).toHaveCount(1);
     await expect(page.locator('[data-part="redirect-hop"]')).toContainText('302 →');
 });
@@ -178,7 +184,7 @@ test('a QUERY says it is new, travels with its JSON body and comes back named by
 
     // The notice stands apart from the request: it does not hold the send back.
     await expect(page.getByText('QUERY is a new method', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
 
     const response = responseOf(page);
 

@@ -14,6 +14,7 @@ const CELL_COLUMNS: Readonly<Record<KeyValueCell, TableColumn>> = {
     contentType: { id: 'contentType', kind: 'fluid', min: 'sm', weight: 0.8 },
     description: { id: 'description', kind: 'fluid', min: 'sm', weight: 1.2 },
     key: { id: 'key', kind: 'fluid', min: 'sm', weight: 1.1 },
+    schema: { id: 'schema', kind: 'fluid', min: 'sm', weight: 1.1 },
     value: { id: 'value', kind: 'fluid', min: 'sm', weight: 1 },
 };
 

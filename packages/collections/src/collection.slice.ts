@@ -21,13 +21,8 @@ export type CollectionSlice = {
     /** Whether a read of the tree is on its way, or asked for behind the one that is. */
     reading: boolean;
     /**
-     * Folded folders, by workspace. What is written down is what somebody closed, because a
-     * tree arrives open: storing the open ones instead would fold everything nobody touched.
-     */
-    folded: Record<string, string[]>;
-    /**
-     * The items, by workspace, whose examples somebody opened. The other way round from `folded`:
-     * an item arrives closed, so a tree of hundreds of requests reads as its requests.
+     * The items, by workspace, whose examples somebody opened: an item arrives closed, so a tree
+     * of hundreds of requests reads as its requests.
      */
     examplesOpen: Record<string, string[]>;
     /** The path being renamed in place, if any. */
@@ -52,7 +47,6 @@ export function initialCollectionSlice(): CollectionSlice {
         pending: [],
         treeOf: null,
         reading: false,
-        folded: {},
         examplesOpen: {},
         renaming: null,
         justMade: false,

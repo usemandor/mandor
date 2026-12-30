@@ -1,4 +1,4 @@
-import { blobNames } from './blob-names.js';
+import { blobNames, nameKey } from './blob-names.js';
 import { changeUnits } from './change-units.js';
 import { sidesOf } from './change-title.js';
 import type { HistoryEntry } from './history-entry.js';
@@ -50,7 +50,8 @@ async function matching(
     return sided
         .filter(
             ({ entry, files }) =>
-                holds(entry.author) || files.some((file) => holds(names.get(file.blob) ?? '')),
+                holds(entry.author) ||
+                files.some((file) => holds(names.get(nameKey(file.path, file.blob)) ?? '')),
         )
         .map(({ entry }) => entry);
 }

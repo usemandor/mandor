@@ -55,7 +55,7 @@ async function answered(): Promise<void> {
 }
 
 function dialog() {
-    return screen.getByRole('dialog', { name: 'Save to…' });
+    return screen.getByRole('dialog', { name: 'Save to' });
 }
 
 beforeEach(() => {
@@ -188,7 +188,7 @@ describe('saving a request saved nowhere (SaveRequestDialog, useSaveTo)', () => 
     });
 });
 
-describe('the question «Save to…» (save-to-question)', () => {
+describe('the question «Save to» (save-to-question)', () => {
     it('is asked once at a time: a second ask keeps the first where it was', async () => {
         const first = saveToQuestion.getState().ask('mandor://local/local/loose/a', true);
 

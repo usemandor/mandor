@@ -11,8 +11,13 @@ import type { WriteBatch } from './write-batch.js';
 export async function saveBatch({ roots }: WriteBatch): Promise<string[]> {
     const refusals: string[] = [];
 
-    for (const root of roots) {
-        const refusal = await inRepoTurn(root, () => commitOwedWrites(root).catch(refusalOf));
+    for (const [root, release] of roots) {
+        const refusal = await inRepoTurn(root, async () => {
+            // Let go of in the turn of the commit: nobody else saves its files in between.
+            await release();
+
+            return commitOwedWrites(root).catch(refusalOf);
+        });
 
         if (refusal !== undefined) {
             refusals.push(refusal);

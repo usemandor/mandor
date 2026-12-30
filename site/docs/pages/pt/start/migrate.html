@@ -1,0 +1,103 @@
+<!--
+title: Migrar do Postman, Insomnia ou Bruno · Mandor Docs
+description: Traga suas coleções, ambientes e globais do Postman, Insomnia ou Bruno para o Mandor, pelo aplicativo ou pela linha de comando.
+-->
+<h1>Migrar do Postman, Insomnia ou Bruno</h1>
+<p class="lead">
+    Exporte do aplicativo que você usa, solte os arquivos no Mandor e preencha os segredos. Nada é
+    enviado para lugar nenhum.
+</p>
+
+<h2 id="import">Importar</h2>
+<ol class="steps">
+    <li>
+        No <strong>Postman</strong>, exporte cada coleção como <em>Collection v2.1</em> e os
+        ambientes que você usa. No <strong>Insomnia</strong>, exporte o projeto ou uma coleção (v4
+        ou v5). O <strong>Bruno</strong> não precisa de exportação: a coleção dele é uma pasta.
+    </li>
+    <li>Na barra lateral do Mandor Request, escolha <strong>Importar um documento</strong>.</li>
+    <li>
+        Solte os arquivos no diálogo ou use <strong>Escolher arquivos</strong>. Para o Bruno, use
+        <strong>Escolher pasta</strong>.
+    </li>
+    <li>
+        Desmarque o que você não quer e escolha <strong>Importar</strong>. O que não pôde ser lido
+        aparece em <strong>Não importado</strong>.
+    </li>
+</ol>
+<p>A linha de comando faz o mesmo, em um workspace que já existe ou em um novo:</p>
+<pre><code class="language-bash">mandor import orders.postman_collection.json local.postman_environment.json --workspace Shop</code></pre>
+<pre class="output"><code>Imported "Orders" (Postman) into Shop (Request) · Local
+5 added · 0 updated · 0 removed
+Secret values left out: token. Fill them in Mandor.</code></pre>
+
+<h2 id="map">No que cada coisa se transforma</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Você tem</th>
+                <th>No Mandor</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Coleções, pastas, requests e a auth deles</td>
+                <td>O mesmo, com as variáveis deles</td>
+            </tr>
+            <tr>
+                <td>Ambientes; subambientes do Insomnia</td>
+                <td>Ambientes</td>
+            </tr>
+            <tr>
+                <td>Globais do Postman</td>
+                <td>Globais da origem</td>
+            </tr>
+            <tr>
+                <td>Ambiente base do Insomnia</td>
+                <td>Variáveis da coleção</td>
+            </tr>
+            <tr>
+                <td>Scripts e testes</td>
+                <td>Scripts do request, à espera da sua aprovação</td>
+            </tr>
+            <tr>
+                <td>Requests WebSocket do Insomnia ou do Bruno</td>
+                <td>
+                    Conexões em um workspace novo, quando você importa pela página
+                    <strong>Workspaces</strong> do Mandor Realtime
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="after">O que conferir depois</h2>
+<ul>
+    <li>
+        <strong>Segredos.</strong> O Postman e o Bruno deixam os valores secretos de fora:
+        preencha-os e marque cada um com <strong>Variável secreta</strong>. O Insomnia não tem marca
+        de segredo, então os valores dele chegam como texto simples e seriam sincronizados com uma
+        origem compartilhada: marque primeiro os sensíveis.
+    </li>
+    <li>
+        Os <strong>Scripts</strong> usam os objetos do outro aplicativo. No editor,
+        <strong>Converter para a API mandor</strong> (<kbd>Ctrl</kbd>+<kbd>.</kbd>) reescreve os
+        scripts; depois aprove-os.
+    </li>
+    <li>
+        <strong>Arquivos</strong> de um formulário ou de um body binário não vêm junto. Escolha-os
+        de novo no request.
+    </li>
+    <li>
+        As <strong>variáveis de pasta</strong> que o Postman ignorava agora contam: no Mandor elas
+        vencem o ambiente. Veja
+        <a href="{{docs}}start/concepts.html#precedence">qual valor vence</a>.
+    </li>
+</ul>
+
+<h2 id="next">Próximo passo</h2>
+<p>
+    Aprenda <a href="{{docs}}start/concepts.html">como o Mandor funciona</a> ou leia o que a
+    <a href="{{docs}}apps/import-export.html">importação e exportação</a> cobrem por completo.
+</p>

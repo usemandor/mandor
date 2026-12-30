@@ -1,4 +1,5 @@
 import { commitMessage, type RepoChange } from '@mandor/git';
+import { claimBatch } from '@mandor/store-fs';
 
 import { commitChange, type CommitOutcome } from './commit-change.js';
 import type { KnownRepo } from './known-repos.js';
@@ -28,11 +29,10 @@ async function heldWrite<T>(
     // What was owed before the batch touched the repo lands under its own words.
     if (!batch.roots.has(root)) {
         await unless(commitOwedWrites(root));
+        batch.roots.set(root, await claimBatch(root, batch.id));
     }
 
     const result = await work();
-
-    batch.roots.add(root);
 
     try {
         const owed = await oweWrite(root, commitMessage(change(result)), paths, batch.id);

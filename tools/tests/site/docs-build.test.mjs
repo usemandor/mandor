@@ -6,8 +6,14 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DOCS_URL } from '../../site/moved.mjs';
 
 import { brokenOf, CODES, pagesOf } from './support/built-site.mjs';
-import { buildDocsInTemp, copyOfSources, docsPagesOf, documentOf } from './support/docs-site.mjs';
-import { factsOf, pageIn, sitemapEntriesOf } from './support/search-site.mjs';
+import {
+    buildDocsInTemp,
+    copyOfSources,
+    docsPagesOf,
+    documentOf,
+    writtenPagesOf,
+} from './support/docs-site.mjs';
+import { factsOf, languageOf, pageIn, sitemapEntriesOf, widthOf } from './support/search-site.mjs';
 
 const made = [];
 let outDir;
@@ -30,7 +36,7 @@ function addressOf(base, page) {
 
 /** Every page of every language, by its file from the root of the build. */
 async function everyPage() {
-    return (await pagesOf(outDir)).filter((page) => page !== '404.html');
+    return writtenPagesOf(outDir);
 }
 
 describe('the documentation site', () => {
@@ -54,20 +60,24 @@ describe('the documentation site', () => {
         expect(broken.flat()).toEqual([]);
     });
 
-    it('gives each page one heading, a short title and a description of its own', async () => {
+    it('gives each page one heading, a short title and a description', async () => {
         const facts = await Promise.all((await everyPage()).map((page) => factsOf(outDir, page)));
-        const titles = facts.map(({ title }) => title);
-        const descriptions = facts.map(({ description }) => description);
 
         for (const { headings, title, description } of facts) {
             expect(headings).toHaveLength(1);
-            expect(title.length, title).toBeLessThanOrEqual(60);
-            expect(description.length, description).toBeGreaterThanOrEqual(70);
-            expect(description.length, description).toBeLessThanOrEqual(160);
+            expect(widthOf(title), title).toBeLessThanOrEqual(60);
+            expect(widthOf(description), description).toBeGreaterThanOrEqual(70);
+            expect(widthOf(description), description).toBeLessThanOrEqual(160);
         }
+    });
 
-        expect(new Set(titles).size).toBe(titles.length);
-        expect(new Set(descriptions).size).toBe(descriptions.length);
+    it.each(CODES)('repeats no title nor description among the pages in %s', async (code) => {
+        const pages = (await everyPage()).filter((page) => languageOf(page) === code);
+        const facts = await Promise.all(pages.map((page) => factsOf(outDir, page)));
+
+        expect(pages.length).toBeGreaterThan(20);
+        expect(new Set(facts.map(({ title }) => title)).size).toBe(pages.length);
+        expect(new Set(facts.map(({ description }) => description)).size).toBe(pages.length);
     });
 
     it('names each page and its translation by its address on the domain of the docs', async () => {
@@ -85,8 +95,10 @@ describe('the documentation site', () => {
 
         expect(canonical).toBe(`${DOCS_URL}es/cli/run.html`);
         expect(alternates).toEqual([
-            { hreflang: 'en', href: `${DOCS_URL}cli/run.html` },
-            { hreflang: 'es', href: `${DOCS_URL}es/cli/run.html` },
+            ...CODES.map((code) => ({
+                hreflang: code,
+                href: `${DOCS_URL}${pageIn(code, 'cli/run.html')}`,
+            })),
             { hreflang: 'x-default', href: `${DOCS_URL}cli/run.html` },
         ]);
     });
@@ -192,8 +204,9 @@ describe('the sources of the documentation', () => {
 
         await expect(
             refusalOf(async (pages) => {
-                await writeFile(join(pages, 'en/stray.html'), stray);
-                await writeFile(join(pages, 'es/stray.html'), stray);
+                await Promise.all(
+                    CODES.map((code) => writeFile(join(pages, code, 'stray.html'), stray)),
+                );
             }),
         ).rejects.toThrow('stray');
     });

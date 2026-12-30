@@ -32,7 +32,7 @@ describe('the toast of a version that is ready', () => {
         ready('0.2.0');
 
         expect(screen.getByText(TITLE)).toBeVisible();
-        expect(screen.getByText('Version 0.2.0 is installed when you restart.')).toBeVisible();
+        expect(screen.getByText('Version 0.2.0 will be installed when you restart.')).toBeVisible();
     });
 
     it('is not raised again for the same version, however often main repeats it', () => {

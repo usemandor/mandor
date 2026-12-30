@@ -48,7 +48,9 @@ function itemsOf(items: readonly BundleItem[], parent: string, walk: TreeWalk): 
 }
 
 /** What a folder declares of itself: an absent value and an empty list are no decision. */
-function settingsOf({ description, variables, auth, headers, scripts }: BundleFolder) {
+function settingsOf(folder: BundleFolder) {
+    const { description, variables, auth, headers, scripts } = folder;
+
     return Object.fromEntries(
         Object.entries({
             description,

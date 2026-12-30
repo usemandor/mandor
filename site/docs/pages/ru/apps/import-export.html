@@ -1,0 +1,131 @@
+<!--
+title: Импорт и экспорт · Документация Mandor
+description: Перенесите в Mandor OpenAPI, AsyncAPI, Postman, Insomnia, Bruno, HAR или curl, сохраняйте свои правки при повторном импорте и экспортируйте контракт.
+-->
+<h1>Импорт и экспорт</h1>
+<p class="lead">
+    Перенесите то, что у вас уже есть, и выгружайте контракт, когда он нужен кому-то еще.
+</p>
+
+<h2 id="import">Импорт</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Откуда</th>
+                <th>Что получается</th>
+                <th>Request</th>
+                <th>Realtime</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Импорт документа</strong> в боковой панели</td>
+                <td>Коллекции в этом воркспейсе</td>
+                <td>OpenAPI, Postman, Insomnia, Bruno, HAR, curl</td>
+                <td>AsyncAPI</td>
+            </tr>
+            <tr>
+                <td>
+                    <strong>Импортировать</strong> на странице
+                    <strong>Управление воркспейсами</strong>
+                </td>
+                <td>Новый воркспейс</td>
+                <td>Mandor, Postman, Insomnia, Bruno</td>
+                <td>Mandor, Insomnia, Bruno</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    Перетащите файлы или папку, снимите отметки с того, что не нужно, и нажмите
+    <strong>Импортировать</strong>. Импорт идет в фоне окна.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-import-ru-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-import-ru-light.webp"
+            width="640"
+            height="524"
+            loading="lazy"
+            alt="Диалог импорта со списком того, что прочитано из файлов."
+        />
+    </picture>
+    <figcaption>Что прочитал Mandor, до импорта.</figcaption>
+</figure>
+<p>
+    Когда источник изменится, импортируйте его снова:
+    <strong>Обновить, сохранив ваши правки</strong> приносит новое и сохраняет ваши изменения;
+    <strong>Заменить всё</strong> берет документ как есть;
+    <strong>Импортировать как копию</strong> добавляет еще одну. В OpenAPI каждый запрос находится
+    по <code>operationId</code> или по методу и path, даже если вы его переименовали или
+    переместили. Скрипты приходят <a href="{{docs}}apps/scripts.html#approval">неразрешенными</a>.
+</p>
+
+<h2 id="export">Экспорт</h2>
+<p>
+    Выберите <strong>Экспортировать</strong> в меню коллекции или открытого воркспейса, отметьте,
+    что уходит, и выберите формат.
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Что экспортируется</th>
+                <th>Request</th>
+                <th>Realtime</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Коллекция</td>
+                <td>OpenAPI, Postman, Insomnia, Bruno</td>
+                <td>AsyncAPI</td>
+            </tr>
+            <tr>
+                <td>Воркспейс</td>
+                <td>Mandor, Postman, Insomnia, Bruno</td>
+                <td>Mandor, Insomnia, Bruno</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-export-ru-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-export-ru-light.webp"
+            width="640"
+            height="524"
+            loading="lazy"
+            alt="Диалог экспорта с форматом и списком того, что уходит."
+        />
+    </picture>
+    <figcaption>Вы видите, что уйдет, до того как это уйдет.</figcaption>
+</figure>
+
+<h2 id="contract">Что несет контракт</h2>
+<ul>
+    <li>
+        OpenAPI 3.1: папки становятся тегами, примеры — ответами со своими headers и schema,
+        <a href="{{docs}}apps/components.html">модели</a> — компонентами, отмеченные документы
+        добавляются в описание, а окружения становятся серверами.
+    </li>
+    <li>AsyncAPI несет подключения, сообщения, их schema и документы.</li>
+    <li>
+        Переменные остаются в виде <code>{name}</code>, если не отметить
+        <strong>Подставить переменные</strong>. Секретные значения никогда не уходят. Если у схемы
+        есть свой пример, вместо переменной выводится он.
+    </li>
+    <li>Одна операция на метод и path; дубликат пропускается, и об этом сообщается.</li>
+</ul>
+
+<h2 id="next">Следующий шаг</h2>
+<p><a href="{{docs}}apps/settings.html">Язык, темы и лимиты</a>.</p>

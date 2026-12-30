@@ -1,3 +1,4 @@
+import type { ResponseHeader } from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -33,9 +34,9 @@ describe('an example against a response (compare-example)', () => {
         const example = {
             ...EXAMPLE,
             headers: [
-                ['x-gone', '1'],
-                ['x-kept', 'old'],
-            ] as [string, string][],
+                { name: 'x-gone', value: '1' },
+                { name: 'x-kept', value: 'old' },
+            ] as ResponseHeader[],
         };
         const response = httpResponseWith({
             body: textBody(EXAMPLE.body),
@@ -161,6 +162,16 @@ describe('a body that was not read: it went to disk, or came as bytes', () => {
         expect(result.count).toBe(0);
         expect(result.valuesDiffer).toBe(false);
         expect(result.violations).toEqual([]);
+    });
+
+    it('judges no XML by the schema of an object its XML example declares', () => {
+        const example = { ...EXAMPLE, body: '<a/>', contentType: 'application/xml' };
+        const response = httpResponseWith({ body: textBody('<a/>'), status: 200 });
+
+        expect(compareExample(example, response, '{"type":"object"}')).toMatchObject({
+            unapplied: true,
+            violations: [],
+        });
     });
 
     it('still tells the status apart', () => {

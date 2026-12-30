@@ -6,27 +6,32 @@ import { useStore } from 'zustand';
 import { useHeld } from '../../hooks/useHeld.js';
 import { useViewedOrigin } from '../../hooks/useViewedOrigin.js';
 import { changesPageStore } from '../../lib/changes-page-store.js';
+import { ChangeBody } from './ChangeBody.js';
+import { ChangeBodyDiff } from './ChangeBodyDiff.js';
+import { ChangeBodyFiles } from './ChangeBodyFiles.js';
 import { ChangeDiffCard } from './ChangeDiffCard.js';
 import { ChangeFiles } from './ChangeFiles.js';
 import { ChangeHeader } from './ChangeHeader.js';
+import { ChangeSkeleton } from './ChangeSkeleton.js';
 
 type ChangeViewProps = { change: string };
 
-/** One change: what it did over its files and the difference of the one on screen. */
+/**
+ * One change: what it did over its files and the difference of the one on screen. The last one
+ * stays drawn while the next is read.
+ */
 export function ChangeView({ change }: ChangeViewProps) {
     const messages = useMessages('changes');
     const origin = useViewedOrigin();
     const file = useStore(changesPageStore, (state) => state.file);
-    const detail = useHeld(`${origin.id}:${change}`, () =>
-        bridge.changes.read({ id: origin.id, change }),
-    );
+    const detail = useHeld('change', {
+        of: origin.id,
+        key: change,
+        ask: () => bridge.changes.read({ id: origin.id, change }),
+    });
 
     if (detail === undefined) {
-        return (
-            <Card>
-                <p className="p-pad-panel text-sm text-text-secondary">{messages('reading')}</p>
-            </Card>
-        );
+        return <ChangeSkeleton />;
     }
 
     if (detail === null) {
@@ -46,22 +51,14 @@ export function ChangeView({ change }: ChangeViewProps) {
     return (
         <>
             <ChangeHeader change={detail} />
-            <div className="@container flex min-h-0 flex-1 flex-col" data-part="change-body">
-                <div className="flex min-h-0 flex-1 flex-col gap-gap-gutter @xl:flex-row">
-                    <div
-                        className="flex h-44 shrink-0 flex-col @xl:h-auto @xl:w-60"
-                        data-part="change-body-files"
-                    >
-                        <ChangeFiles files={detail.files} selected={at} />
-                    </div>
-                    <div
-                        className="flex min-h-0 min-w-0 flex-1 flex-col"
-                        data-part="change-body-diff"
-                    >
-                        <ChangeDiffCard at={at} change={detail} />
-                    </div>
-                </div>
-            </div>
+            <ChangeBody>
+                <ChangeBodyFiles>
+                    <ChangeFiles files={detail.files} key={detail.id} selected={at} />
+                </ChangeBodyFiles>
+                <ChangeBodyDiff>
+                    <ChangeDiffCard at={at} change={detail} />
+                </ChangeBodyDiff>
+            </ChangeBody>
         </>
     );
 }

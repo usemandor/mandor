@@ -2,19 +2,34 @@ import type { ConflictSummary } from '@mandor/ipc';
 
 export type ConflictAreaName = ConflictSummary['entity']['area'];
 
+/** The area a group is of: the shared responses are filed with the models. */
+export type ConflictGroupArea = Exclude<ConflictAreaName, 'response'>;
+
 /** One line of the list of files: the heading of a group, or a file of it. */
 export type FileEntry =
     | {
           kind: 'group';
           key: string;
-          area: ConflictAreaName;
+          area: ConflictGroupArea;
           workspace: string;
           collection: string;
       }
     | { kind: 'file'; key: string; file: ConflictSummary };
 
+function isGroupArea(area: ConflictAreaName): area is ConflictGroupArea {
+    return area !== 'response';
+}
+
+function groupAreaOf(area: ConflictAreaName): ConflictGroupArea {
+    return isGroupArea(area) ? area : 'model';
+}
+
 function groupOf({ entity, place }: ConflictSummary): string {
-    return JSON.stringify([entity.area, place.workspace ?? '', place.collection ?? '']);
+    return JSON.stringify([
+        groupAreaOf(entity.area),
+        place.workspace ?? '',
+        place.collection ?? '',
+    ]);
 }
 
 /** The files under the place each sits in, the places in the order they first turn up. */
@@ -31,7 +46,7 @@ export function fileEntries(files: readonly ConflictSummary[]): FileEntry[] {
         {
             kind: 'group',
             key,
-            area: members[0]?.entity.area ?? 'repo',
+            area: groupAreaOf(members[0]?.entity.area ?? 'repo'),
             workspace: members[0]?.place.workspace ?? '',
             collection: members[0]?.place.collection ?? '',
         } satisfies FileEntry,

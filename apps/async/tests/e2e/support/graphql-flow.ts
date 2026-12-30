@@ -81,9 +81,9 @@ export async function createOperation(page: Page, name: string): Promise<void> {
     const folder = page.getByRole('treeitem', { name: OPERATION_FOLDER });
 
     await expect(folder).toBeVisible();
-    await folder.getByRole('button', { name: 'Row options' }).click();
-    await page.getByRole('menuitem', { name: 'New GraphQL operation' }).click();
-    await renameBorn(page, 'New GraphQL operation', name);
+    await folder.getByRole('button', { name: 'Add' }).click();
+    await page.getByRole('menuitem', { name: 'GraphQL operation' }).click();
+    await renameBorn(page, 'GraphQL operation', name);
     await expect(page.getByRole('treeitem', { name })).toBeVisible();
 }
 

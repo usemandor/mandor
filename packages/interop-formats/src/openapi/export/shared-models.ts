@@ -9,7 +9,7 @@ import {
 } from '@mandor/interop-core';
 
 import { signatures } from './model-signatures.js';
-import { hasAddress, labelOf, modelTitle, titleName } from './model-titles.js';
+import { hasAddress, labelOf, modelTitle } from './model-titles.js';
 import { mapSchemaSlots, type MapSlot, type Paths } from './schema-slots.js';
 
 type Signature = (node: unknown) => number;
@@ -19,19 +19,30 @@ type Found = { title: string; count: number };
 /** The component each shared model goes under, and the components that change their name. */
 type Names = { shared: Map<number, string>; renames: Map<string, string> };
 
+/** The components there are, how each is told apart and which ones nothing may change. */
+type Components = {
+    components: Readonly<Schema>;
+    idOf: Signature;
+    fixed: ReadonlySet<string>;
+};
+
 /**
  * A model somebody titled and wrote in several places is one component, and each place points at
  * it. Two of one title that say something else keep a name each; what is written once stays where
- * it is.
+ * it is. A component of `fixed` is a model of the workspace: it keeps its name and what it says.
  */
 export function sharedModels(
     paths: Paths,
     components: Readonly<Schema>,
+    fixed: ReadonlySet<string> = new Set(),
 ): { paths: Paths; schemas: Schema } {
     const idOf = signatures(components);
     const found = inlineModels(paths, components, idOf);
 
-    return rewritten(paths, components, idOf, namesOf(found, components, idOf));
+    return rewritten(paths, components, idOf, {
+        ...namesOf(found, { components, idOf, fixed }),
+        fixed,
+    });
 }
 
 /** The titled models written where they are used, each with how many places write it. */
@@ -95,8 +106,7 @@ function inlineModels(
  */
 function namesOf(
     found: ReadonlyMap<number, Found>,
-    components: Readonly<Schema>,
-    idOf: Signature,
+    { components, idOf, fixed }: Components,
 ): Names {
     const taken = new Map(Object.entries(components).map(([name, node]) => [name, idOf(node)]));
     const names: Names = { shared: new Map(), renames: new Map() };
@@ -104,11 +114,17 @@ function namesOf(
     for (const [id, { title, count }] of found) {
         const held = Object.keys(components).filter((name) => idOf(components[name]) === id);
 
-        if (held.length === 0 && count < 2) {
+        const model = held.find((each) => fixed.has(each));
+
+        if (model !== undefined) {
+            names.shared.set(id, model);
+        }
+
+        if (model !== undefined || (held.length === 0 && count < 2)) {
             continue;
         }
 
-        const name = freeName(titleName(title), id, taken);
+        const name = freeName(title, id, taken);
         const [first] = held;
 
         taken.set(name, id);
@@ -127,7 +143,7 @@ function rewritten(
     paths: Paths,
     components: Readonly<Schema>,
     idOf: Signature,
-    { shared, renames }: Names,
+    { shared, renames, fixed }: Names & { fixed: ReadonlySet<string> },
 ): { paths: Paths; schemas: Schema } {
     const made: Schema = {};
     const pointed = pointedInto(paths, components);
@@ -162,14 +178,16 @@ function rewritten(
     };
 
     const kept = Object.entries(components).map(([name, node]) => {
-        const inside = isRecord(node) && !pointed.has(name) ? under(node) : node;
+        const whole = fixed.has(name) || pointed.has(name);
+        const inside = isRecord(node) && !whole ? under(node) : node;
 
         return [renames.get(name) ?? name, inside] as const;
     });
     const rootsWritten = mapSchemaSlots(paths, slot);
     const schemas = [...kept, ...Object.entries(made)].map(([name, node]) => [
         name,
-        isRecord(node) ? withReferences(node, renamed) : node,
+        // The definitions a model carries are part of what it says.
+        isRecord(node) ? withReferences(node, renamed, fixed.has(name) ? [] : undefined) : node,
     ]);
 
     return { paths: rootsWritten, schemas: Object.fromEntries(schemas) as Schema };

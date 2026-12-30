@@ -45,11 +45,12 @@ describe('the bridge a preload exposes', () => {
                 'import',
                 'limits',
                 'menu',
+                'model',
                 'network',
                 'origin',
                 'pins',
             ]
-                .concat(['repo', 'savedGraphqlSchemas', 'scripts', 'secret', 'session'])
+                .concat(['repo', 'response', 'savedGraphqlSchemas', 'scripts', 'secret', 'session'])
                 .concat(['window', 'workspace'])
                 .sort(),
         );

@@ -18,6 +18,8 @@ export type CreateWindowOptions = {
     preload: string;
     entryUrl: string;
     mode: CspMode;
+    /** How large the last run left the window, so it is laid out that way from its first paint. */
+    zoomFactor?: number | undefined;
     /** Told when the window is first shown; nothing by default. */
     onShown?: (() => void) | undefined;
 };
@@ -40,7 +42,6 @@ export function createWindow(options: CreateWindowOptions, cspNonce: string): Cr
     app.setAppUserModelId(options.appId);
 
     const releaseCsp = applyCspHeaders(session.defaultSession.webRequest, options.mode, cspNonce);
-    const releasePermissions = denyUnusedPermissions(session.defaultSession);
 
     const window = new BrowserWindow({
         ...WINDOW_SIZE,
@@ -57,9 +58,16 @@ export function createWindow(options: CreateWindowOptions, cspNonce: string): Cr
             nodeIntegration: false,
             sandbox: true,
             webSecurity: true,
+            zoomFactor: options.zoomFactor ?? 1,
             ...RENDERER_LIMITS,
         },
     });
+
+    // Set before the first load, so no page is answered by Electron's own «yes to all».
+    const releasePermissions = denyUnusedPermissions(
+        session.defaultSession,
+        (contents) => contents === window.webContents,
+    );
 
     guardNavigation(window, options.entryUrl);
 

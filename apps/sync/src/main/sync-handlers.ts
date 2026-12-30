@@ -16,6 +16,7 @@ import { createCookieJarStore } from './cookies/cookie-jar-store.js';
 import { registerCookiesHandlers } from './cookies/cookies.handlers.js';
 import { registerGraphqlHandlers } from './graphql/graphql.handlers.js';
 import { createHistoryRetention } from './history/history-retention.js';
+import { createHistorySweep } from './history/history-sweep.js';
 import { registerHistoryHandlers } from './history/history.handlers.js';
 import { createSendRecorder } from './history/send-recorder.js';
 import { registerRequestHandlers } from './request/request.handlers.js';
@@ -65,8 +66,15 @@ const requestHandlers: AppHandlers = (ipc, context) => [
     }),
 ];
 
-/** What was sent and what came back, listed, read and deleted. */
-const historyHandlers: AppHandlers = (ipc) => [registerHistoryHandlers(ipc, historyRetention)];
+/** What was sent and what came back, listed, read, deleted and held to its limits. */
+const historyHandlers: AppHandlers = (ipc, context) => {
+    const keeping = {
+        retention: historyRetention,
+        sweep: createHistorySweep(context, historyRetention),
+    };
+
+    return [registerHistoryHandlers(ipc, keeping, (key) => readSecret(context.userDataDir, key))];
+};
 
 /** The schema of the server a GraphQL request points at, kept and asked for. */
 const graphqlHandlers: AppHandlers = (ipc, context) => [

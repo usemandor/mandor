@@ -19,7 +19,7 @@ async function expectAll(page: Page): Promise<void> {
     }
 }
 
-test('connections asked for one after another are all made, and stay', async () => {
+test('connections asked for one after another are all made, and stay @sistema', async () => {
     const { defaultRepoRoot, root, userDataDir } = await makeSandbox();
     let running: ElectronApplication | undefined;
 

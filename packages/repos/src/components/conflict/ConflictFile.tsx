@@ -1,6 +1,6 @@
 import type { ConflictSummary } from '@mandor/ipc';
 import { useMessages } from '@mandor/i18n';
-import { Button, Card, EmptyState } from '@mandor/ui';
+import { Card, EmptyAction, EmptyActions, EmptyState } from '@mandor/ui';
 
 import { useConflictRead, type ConflictReading } from '../../hooks/useConflictRead.js';
 import { ConflictHeader } from './ConflictHeader.js';
@@ -41,7 +41,11 @@ function ConflictDocument({ reading, waiting }: ConflictDocumentProps) {
                 icon="warning"
                 title={messages('readFailed')}
             >
-                <Button onClick={retry}>{messages('retry')}</Button>
+                <EmptyActions>
+                    <EmptyAction icon="refresh" onClick={retry}>
+                        {messages('retry')}
+                    </EmptyAction>
+                </EmptyActions>
             </EmptyState>
         );
     }

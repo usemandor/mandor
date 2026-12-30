@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { commitAll } from '@mandor/git';
 import type { ChangedEntity } from '@mandor/schema';
-import { writeConflict, type DiskChange } from '@mandor/store-fs';
+import { claimBatch, saveOwedWrites, writeConflict, type DiskChange } from '@mandor/store-fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { flushCommits } from '../../src/repo/commit-scheduler.js';
@@ -284,5 +284,43 @@ describe('following what was deleted without the app, of files nobody opened', (
                 { kind: 'removed', path: FOLDER },
             ]),
         ).toEqual([]);
+    });
+});
+
+describe('what a batch of the command line is still writing', () => {
+    const OTHER = 'workspaces/pagos/notes.txt';
+
+    /** A batch that wrote `FILE`, as it notes what it owes. */
+    async function batchWrote(): Promise<() => Promise<void>> {
+        const release = await claimBatch(repo.root(), 'one');
+
+        await seed('name: Pagos\n');
+        await saveOwedWrites(repo.root(), [
+            { message: 'add', files: [{ path: FILE, mark: null }], batch: 'one' },
+        ]);
+
+        return release;
+    }
+
+    it('waits for the batch to end, and lets the rest be saved', async () => {
+        const release = await batchWrote();
+
+        await repo.write(OTHER, 'by hand\n');
+        await follow([
+            { kind: 'changed', path: FILE },
+            { kind: 'changed', path: OTHER },
+        ]);
+        await flushCommits(repo.root());
+
+        expect(await repo.subjects()).toEqual([`update ${OTHER}`, 'init repo']);
+
+        await flushCommits(repo.root());
+
+        expect(await repo.subjects()).toHaveLength(2);
+
+        await release();
+        await flushCommits(repo.root());
+
+        expect(await repo.subjects()).toEqual([`update ${FILE}`, `update ${OTHER}`, 'init repo']);
     });
 });

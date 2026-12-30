@@ -107,7 +107,7 @@ describe('the settings of a request', () => {
 
         draw(<RequestSettingsForm onSettings={onSettings} settings={{}} />);
 
-        fireEvent.input(screen.getByRole('textbox', { name: 'Redirect ceiling' }), {
+        fireEvent.input(screen.getByRole('textbox', { name: 'Maximum redirects' }), {
             target: { textContent: '0' },
         });
 
@@ -119,12 +119,12 @@ describe('the settings of a request', () => {
 
         const keepMethod = { name: 'Keep the method on a redirect' };
 
-        expect(screen.getByRole('textbox', { name: 'Redirect ceiling' })).toBeVisible();
+        expect(screen.getByRole('textbox', { name: 'Maximum redirects' })).toBeVisible();
         expect(screen.getByRole('switch', keepMethod)).toBeVisible();
 
         fireEvent.click(screen.getByRole('switch', { name: 'Follow redirects' }));
 
-        expect(screen.queryByRole('textbox', { name: 'Redirect ceiling' })).toBeNull();
+        expect(screen.queryByRole('textbox', { name: 'Maximum redirects' })).toBeNull();
         expect(screen.queryByRole('switch', keepMethod)).toBeNull();
     });
 
@@ -155,10 +155,10 @@ describe('the settings of a request', () => {
     it('turning the TLS check off says so in place, not in a toast', () => {
         draw(<Harness />);
 
-        expect(screen.queryByText(/trusts any certificate/)).toBeNull();
+        expect(screen.queryByText(/trusts any server certificate/)).toBeNull();
 
         fireEvent.click(screen.getByRole('switch', { name: 'Verify the TLS certificate' }));
 
-        expect(screen.getByText(/trusts any certificate/)).toBeVisible();
+        expect(screen.getByText(/trusts any server certificate/)).toBeVisible();
     });
 });

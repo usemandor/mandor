@@ -9,11 +9,11 @@ function variants(shape) {
     return union === undefined ? [shape] : union.flatMap(variants);
 }
 
-/** What the values of a list or of a map are, when the shape says. */
+/** What the values of a list or of a map are, when the shape says: `items: {}` says nothing. */
 function held(shape) {
     const [item] = [shape.items].flat();
 
-    if (item !== undefined) {
+    if (item !== undefined && Object.keys(item).length > 0) {
         return item;
     }
 

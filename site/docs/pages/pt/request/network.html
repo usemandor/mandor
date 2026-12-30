@@ -1,0 +1,79 @@
+<!--
+title: Certificados, proxy e cookies · Mandor Docs
+description: Como um request chega ao servidor: redirecionamentos, verificação TLS, seus certificados, proxy e o pote de cookies de cada ambiente.
+-->
+<h1>Certificados, proxy e cookies</h1>
+<p class="lead">
+    O que acontece entre o seu request e o servidor. Essas configurações ficam na sua máquina e
+    nunca são sincronizadas; um único request pode substituir redirecionamentos, TLS e cookies na
+    aba
+    <strong>Configurações</strong> dele.
+</p>
+
+<h2 id="tls">Certificados</h2>
+<p>Nas configurações do aplicativo, em <strong>Certificados</strong>:</p>
+<ul>
+    <li>
+        <strong>Adicionar autoridade</strong> passa a confiar em um arquivo PEM além dos habituais:
+        a raiz da sua empresa, ou um servidor que assina o próprio certificado.
+    </li>
+    <li>
+        <strong>Adicionar certificado</strong> define o certificado de cliente de um host
+        (<code>api.example.com</code>, <code>*.example.com</code> ou <code>host:port</code>), como
+        certificado e chave em PEM ou um pacote PKCS#12.
+    </li>
+</ul>
+<p>
+    <strong>Verificar o certificado TLS</strong> vem ligado por padrão. Desligar permite que
+    qualquer um no meio do caminho leia o que você envia; é melhor adicionar a autoridade.
+</p>
+
+<h2 id="proxy">Proxy</h2>
+<p>
+    Em <strong>Proxy</strong>: seguir o sistema operacional (o padrão), ler <code>HTTP_PROXY</code>,
+    <code>HTTPS_PROXY</code>, <code>ALL_PROXY</code> e <code>NO_PROXY</code>, usar o seu (HTTP,
+    HTTPS ou SOCKS5) ou nenhum. A linha de comando lê apenas as variáveis de ambiente, não essas
+    configurações.
+</p>
+
+<h2 id="redirects">Redirecionamentos</h2>
+<p>
+    São seguidos por padrão, no máximo 5. Um <code>POST</code> respondido com 301 ou 302 vira um
+    <code>GET</code>, a menos que você mantenha o método. Em outro host, os headers de credenciais
+    são removidos e o response informa quais; os cookies nunca passam de um host para outro. Se um
+    script colocou um segredo no body ou na URL, o redirecionamento para outro host nem é seguido.
+</p>
+
+<h2 id="cookies">Cookies</h2>
+<p>
+    O Mandor guarda o que um servidor define e envia de volta, como um navegador. Cada ambiente tem
+    o próprio pote, então a sua sessão de teste nunca chega à produção. <strong>Cookies</strong>, ao
+    lado das abas do request, abre o pote: ali você adiciona, edita ou exclui. Uma execução pela
+    linha de comando começa com um pote vazio e o descarta no final.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-cookies-pt-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-cookies-pt-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="A janela Cookies com um domínio e o cookie de sessão dele aberto no editor de linha."
+        />
+    </picture>
+    <figcaption>O pote de cookies do ambiente.</figcaption>
+</figure>
+<p>
+    Saiu da sessão sem esperar? Confira o ambiente: a sessão fica no pote do ambiente que estava
+    escolhido quando você fez login.
+</p>
+
+<h2 id="next">Próximo passo</h2>
+<p>
+    As mensagens de erro das conexões estão em
+    <a href="{{docs}}reference/troubleshooting.html">solução de problemas</a>.
+</p>

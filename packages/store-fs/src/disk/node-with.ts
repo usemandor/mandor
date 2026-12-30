@@ -20,6 +20,21 @@ function saidBy(document: Document, node: unknown): unknown {
 }
 
 /**
+ * A header of a response an earlier release wrote as `[name, value]` says what the row of those
+ * two says: it stays as written until somebody changes it.
+ */
+function asRow(said: unknown): unknown {
+    const pair = Array.isArray(said) && said.length === 2 ? (said as unknown[]) : [];
+    const [name, value] = pair;
+
+    return typeof name === 'string' && typeof value === 'string' ? { name, value } : said;
+}
+
+function saysTheSame(said: unknown, asked: unknown): boolean {
+    return isDeepStrictEqual(said, asked) || isDeepStrictEqual(asRow(said), asked);
+}
+
+/**
  * The node that says what `wanted` says, keeping as much of `old` as it can: a part that says the
  * same stays the very node it was, with its comments and its quotes, and inside a list or a map
  * only what changed is written. A list or a map that was empty has no style worth keeping.
@@ -29,7 +44,7 @@ export function nodeWith(document: Document, old: unknown, wanted: unknown): unk
         return wanted;
     }
 
-    if (isDeepStrictEqual(saidBy(document, old), saidBy(document, wanted))) {
+    if (saysTheSame(saidBy(document, old), saidBy(document, wanted))) {
         return old;
     }
 
@@ -92,7 +107,7 @@ function pairsWith(document: Document, old: Pair[], wanted: Pair[]): Pair[] {
 /** The rows asked for, each written over the old row it comes from: see `rowSources`. */
 function rowsWith(document: Document, old: unknown[], wanted: unknown[]): unknown[] {
     const said = (rows: unknown[]): unknown[] => rows.map((row) => saidBy(document, row));
-    const sources = rowSources(said(old), said(wanted));
+    const sources = rowSources(said(old).map(asRow), said(wanted));
 
     return wanted.map((row, index) => {
         const source = sources[index];

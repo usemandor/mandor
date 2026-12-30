@@ -33,7 +33,12 @@ export type ScriptsOutput = ChainResult;
  * What both chains of one send share: where they write what they set, the generation of that place
  * when the send began, and what cuts them. A place cleared while the send flies stays cleared.
  */
-export type SendRun = { place: ScriptVariablesPlace; generation: number; signal: AbortSignal };
+export type SendRun = {
+    place: ScriptVariablesPlace;
+    generation: number;
+    signal: AbortSignal;
+    models?: ChainRun['models'];
+};
 
 /** One chain of a send: its scripts, the photo the first one starts on, and how the photo moves. */
 type SendChain = SendRun &

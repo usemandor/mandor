@@ -1,0 +1,101 @@
+<!--
+title: 에이전트로 API 만들기 · Mandor 문서
+description: 빈 워크스페이스에서 테스트하고 내보낸 OpenAPI까지 에이전트와 함께 만듭니다. 무엇을 요청하고, 에이전트가 무엇을 호출하고, Mandor에 무엇이 나타나는지 설명합니다.
+-->
+<h1>에이전트로 API 만들기</h1>
+<p class="lead">
+    빈 워크스페이스에서 테스트한 OpenAPI 파일까지 만듭니다. <code>--permission test</code>로 서버를
+    연결하고, Mandor를 열어 둔 채 지켜보세요.
+</p>
+
+<h2 id="ask">요청하는 내용</h2>
+<blockquote>
+    <p>
+        Shop이라는 새 Request 워크스페이스에서 주문 API를 설계해 줘. 주문 생성과 조회야. 모든
+        status에 Schema가 있는 예시를 달고, 각 요청을 내 로컬 서버에 테스트한 다음, OpenAPI를
+        프로젝트로 내보내 줘.
+    </p>
+</blockquote>
+
+<h2 id="work">에이전트가 하는 일과 화면에 보이는 것</h2>
+<p>
+    <strong>1. 워크스페이스와 환경.</strong> 시크릿은 이름만 전달합니다. 값은 앱에서 직접
+    입력합니다.
+</p>
+<figure class="example">
+    <figcaption><code>create_environment</code></figcaption>
+    <pre><code class="language-json">{
+    "workspace": "Shop",
+    "name": "Local",
+    "variables": [
+        { "name": "baseUrl", "value": "http://127.0.0.1:4010" },
+        { "name": "token", "secret": true }
+    ]
+}</code></pre>
+</figure>
+
+<p><strong>2. 요청.</strong> 만들어지는 대로 워크스페이스 트리에 나타납니다.</p>
+<figure class="example">
+    <figcaption><code>create_request</code></figcaption>
+    <pre><code class="language-json">{
+    "parent": "k3f9a2xq7m1p/a41b8cd0e2f6",
+    "name": "Create order",
+    "url": "{{baseUrl}}/orders"
+}</code></pre>
+</figure>
+
+<p>
+    <strong>3. 계약.</strong> status마다 Schema가 있는 예시가 생깁니다. 반복되는 형태는
+    <a href="{{docs}}apps/components.html">모델</a>이 되고, 반복되는 오류는 공유 응답이 됩니다.
+</p>
+<figure class="example">
+    <figcaption><code>save_example</code></figcaption>
+    <pre><code class="language-json">{
+    "id": "k3f9a2xq7m1p/a41b8cd0e2f6/q9w2e4r6t8y0",
+    "expectedHash": "b227cc708efe5f25",
+    "name": "Created",
+    "status": "201",
+    "body": "{\"id\":\"o-1\",\"status\":\"open\"}",
+    "schema": "{\"type\":\"object\",\"required\":[\"id\",\"status\"]}"
+}</code></pre>
+</figure>
+
+<p>
+    <strong>4. 테스트.</strong> 테스트가 있는 스크립트를 작성하고 <code>send_request</code>나
+    <code>run_collection</code>으로 보낸 뒤 실패한 것을 고칩니다. 같은 스크립트를 앱에서 직접
+    실행하려면 <strong>이 워크스페이스 신뢰</strong>를 선택하세요.
+</p>
+<p><strong>5. 전달.</strong> 파일을 프로젝트에 쓰고, 담지 못한 항목을 알려 줍니다.</p>
+<figure class="example">
+    <figcaption><code>export_document</code></figcaption>
+    <pre><code class="language-json">{
+    "workspace": "Shop",
+    "format": "openapi",
+    "path": "/projects/shop/openapi.yaml"
+}</code></pre>
+</figure>
+
+<h2 id="know">알아 둘 것</h2>
+<ul>
+    <li>Body나 Schema처럼 JSON을 담는 필드에는 텍스트뿐 아니라 JSON 자체를 넘겨도 됩니다.</li>
+    <li>
+        모든 변경에는 읽은 내용의 hash가 함께 갑니다. 그사이에 직접 편집했다면 호출이 거부되고
+        에이전트는 다시 읽습니다.
+    </li>
+    <li>
+        이미 있는 이름으로 저장하면 <code>sameNameAs</code>로 응답하므로, 중복을 만드는 대신
+        업데이트할 수 있습니다.
+    </li>
+    <li>공유 응답을 쓰는 요청은 이를 <code>{name, shared, status}</code> 형태로 읽습니다.</li>
+    <li>
+        여러 호출을 한 번에: <code>mandor tool --batch</code>는 호출마다 한 줄씩 응답합니다. 중간에
+        끊기면 응답이 없는 첫 줄부터 다시 실행하세요.
+    </li>
+    <li>
+        에이전트가 한 일은 모두 <strong>변경 사항 보기</strong>에 있으며, 거기에서 되돌릴 수
+        있습니다.
+    </li>
+</ul>
+
+<h2 id="next">다음 단계</h2>
+<p><a href="{{docs}}mcp/permissions.html">에이전트에게 허용할 범위 정하기</a>.</p>

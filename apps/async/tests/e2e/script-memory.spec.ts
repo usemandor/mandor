@@ -163,7 +163,7 @@ test.afterAll(async () => {
     await rm(sandbox.root, { force: true, maxRetries: 10, recursive: true });
 });
 
-test('ten thousand frames through one worker leave the window where it started', async () => {
+test('ten thousand frames through one worker leave the window where it started @medida', async () => {
     await approveScript(page, 'Memoria', ON_MESSAGE);
     await openConnection(page, 'Memoria');
     await connect(page);
@@ -192,7 +192,7 @@ test('ten thousand frames through one worker leave the window where it started',
     });
 });
 
-test('a frame that kills its worker dies alone and the memory comes back', async () => {
+test('a frame that kills its worker dies alone and the memory comes back @medida', async () => {
     const base = await settledMemory(app, page, until);
 
     await approveScript(page, 'Roto', ON_MESSAGE);
@@ -219,7 +219,7 @@ test('a frame that kills its worker dies alone and the memory comes back', async
     await disconnect(page);
 });
 
-test('a connection gone quiet closes its worker and gives the memory back', async () => {
+test('a connection gone quiet closes its worker and gives the memory back @medida', async () => {
     const quiet = await rssMb(app);
 
     // The connection of the frame before is the one on screen: it opens again, takes one frame,
@@ -241,7 +241,7 @@ test('a connection gone quiet closes its worker and gives the memory back', asyn
 });
 
 /** The service weighs megabytes: a window that closed its last script carries none of them. */
-test('the script service stops when no script editor is open', async () => {
+test('the script service stops when no script editor is open @medida', async () => {
     await expectBackAfterRounds({ app, page, until, noDrift }, openAndCloseTheScript, 5);
     await expect.poll(scriptThreads, { timeout: 60_000 }).toBe(0);
 });

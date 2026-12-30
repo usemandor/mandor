@@ -31,12 +31,14 @@ const NAMED_BY_PLACE: Record<ResourcePlace, (itemKind: string | null) => string 
     globals: nothing,
     'graphql-schema': nothing,
     item: (itemKind) => (itemKind === null ? null : (ITEM_KEPT_AS.get(itemKind) ?? itemKind)),
+    model: nothing,
+    response: nothing,
     workspace: nothing,
 };
 
 /**
  * Which kind of leaf a resource is, or null for the structure around the leaves (collections,
- * folders, environments, notes, the workspace), which every app keeps whatever it is for.
+ * folders, environments, notes, models, the workspace), which every app keeps whatever it is for.
  */
 export function storableKindOf({
     place,

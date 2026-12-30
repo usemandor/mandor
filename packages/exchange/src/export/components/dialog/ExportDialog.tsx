@@ -7,6 +7,7 @@ import { ChoiceTree } from '../../../choice/components/tree/ChoiceTree.js';
 import { useChoiceView } from '../../../choice/hooks/useChoiceView.js';
 import type { ExportFlow } from '../../hooks/useExportFlow.js';
 import { ExportFormatMenu, type ExportChoices } from './ExportFormatMenu.js';
+import { ExportMissingModels } from './ExportMissingModels.js';
 
 type ExportDialogProps = {
     flow: ExportFlow;
@@ -60,6 +61,8 @@ export function ExportDialog({ flow, formats }: ExportDialogProps): ReactNode {
                     >
                         <ExportFormats flow={flow} formats={formats} />
                     </ChoiceTree>
+                    <ExportMissingModels missing={flow.missing} />
+                    <ExportMissingModels missing={flow.missingResponses} of="responses" />
                     <ExportVariables flow={flow} />
                 </div>
             </DialogBody>

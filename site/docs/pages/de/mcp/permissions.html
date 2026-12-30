@@ -1,0 +1,90 @@
+<!--
+title: Berechtigungen und Secrets für Agenten · Mandor Doku
+description: Standardmäßig liest und schreibt ein Agent nur Ihre Workspaces. Senden, Skripte und Secrets Stufe für Stufe freigeben und sehen, was verborgen bleibt.
+-->
+<h1>Berechtigungen und Secrets</h1>
+<p class="lead">
+    Ohne weitere Angabe liest und schreibt ein Agent Ihre Workspaces und sendet nirgendwohin etwas.
+    Sie geben Stufe für Stufe mehr frei, und er kann seine eigene Stufe nicht anheben.
+</p>
+
+<h2 id="levels">Die vier Stufen</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th><code>--permission</code></th>
+                <th>Was der Agent darf</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>write</code></td>
+                <td>Dateien lesen und schreiben. Der Standard.</td>
+            </tr>
+            <tr>
+                <td><code>send</code></td>
+                <td>Außerdem Requests senden, Sammlungen ausführen und Verbindungen testen.</td>
+            </tr>
+            <tr>
+                <td><code>test</code></td>
+                <td>Außerdem deren Skripte ausführen, damit die Tests prüfen.</td>
+            </tr>
+            <tr>
+                <td><code>test-secrets</code></td>
+                <td>Außerdem Secret-Werte aus <code>MANDOR_VAR_&lt;NAME&gt;</code> verwenden.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    Die Stufe wird beim Start des Servers gelesen: Ändern Sie sie in den Einstellungen des Clients
+    (oder mit <code>/plugin configure mandor@usemandor</code> in Claude Code) und starten Sie den
+    Agenten neu. Dieselben Stufen gibt es als <code>--allow-execute</code>,
+    <code>--allow-scripts</code> und <code>--allow-secrets-env</code>. Ihr Client fragt
+    möglicherweise auch vor einem Aufruf: Jedes Tool sagt, ob es nur liest, löscht oder auf das
+    Netzwerk zugreift.
+</p>
+
+<h2 id="secrets">Secrets</h2>
+<p>
+    Ein Agent legt ein Secret mit seinem Namen an, ohne Wert; den Wert tippen Sie in der App ein,
+    die ihn im Schlüsselbund des Systems aufbewahrt. Von dort kann der Server ihn nicht lesen. Damit
+    ein Senden ihn nutzen kann:
+</p>
+<pre><code class="language-json">{
+    "mcpServers": {
+        "mandor": {
+            "command": "npx",
+            "args": ["-y", "@usemandor/cli", "mcp", "--permission", "test-secrets"],
+            "env": { "MANDOR_VAR_TOKEN": "value-of-your-token" }
+        }
+    }
+}</code></pre>
+<ul>
+    <li>Ohne Wert geht <code>{{token}}</code> wie geschrieben hinaus, und die API lehnt es ab.</li>
+    <li>
+        In der Antwort steht jeder Wert eines Secrets als <code>[redacted]</code>, egal wie der
+        Server ihn zurückgibt.
+    </li>
+    <li>
+        Mit <code>test-secrets</code> kann der Agent ein Secret an jede URL senden, die er schreibt.
+        Geben Sie die Stufe nur einem Agenten, dem Sie diese Werte anvertrauen.
+    </li>
+    <li>Diese Datei enthält ein Secret: Halten Sie sie aus Repositorys heraus.</li>
+</ul>
+<p>
+    Ein als normaler Text in einen Header oder Body getipptes Token ist kein Secret: Der Agent liest
+    es, und es wird synchronisiert. Markieren Sie es in einer Umgebung als geheim, wenn es Ihren
+    Rechner nicht verlassen darf.
+</p>
+
+<h2 id="only-you">Was nur Sie tun können</h2>
+<ul>
+    <li>Den Wert eines Secrets eintippen.</li>
+    <li>Skripte freigeben, damit sie in der App laufen, oder dem Workspace vertrauen.</li>
+    <li>Die Datei eines Dateifelds wählen: Ein Agent wählt nie eine aus.</li>
+</ul>
+
+<h2 id="next">Nächster Schritt</h2>
+<p><a href="{{docs}}reference/tools.html">Jedes Tool, Feld für Feld</a>.</p>

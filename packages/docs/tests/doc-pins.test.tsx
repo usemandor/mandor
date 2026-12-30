@@ -1,12 +1,12 @@
 import { success } from '@mandor/ipc';
-import { bridge, shellStore, Sidebar, WorkspacePins } from '@mandor/shell';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { bridge, shellStore, Sidebar, useDrawnFiled, WorkspacePins } from '@mandor/shell';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DocsSection, WorkspaceDocs } from '../src/index.js';
 import { docsStore } from '../src/docs-store.js';
-import { useDrawnDocs } from '../src/hooks/useDrawnDocs.js';
-import { docPinKey, drawnDocs, placeDrawnDocs } from '../src/lib/doc-pins.js';
+import { docPinKey } from '../src/lib/doc-pins.js';
+import { docTree } from '../src/lib/doc-tree.js';
 
 import { AppProviders } from './support/app-providers.js';
 import { docNode, folderNode } from './support/doc-tree.js';
@@ -22,7 +22,7 @@ const TREE = [INTRO, GUIDES, NOTES];
 function Drawn() {
     return (
         <output aria-label="drawn">
-            {useDrawnDocs()
+            {useDrawnFiled(docTree)
                 .map((node) => node.title)
                 .join(' ')}
         </output>
@@ -51,9 +51,9 @@ async function renderDocs(): Promise<void> {
 
 async function openMenu(name: RegExp): Promise<void> {
     const row = screen.getByRole('treeitem', { name });
-    const button = row.querySelector('button[aria-haspopup="menu"]');
+    const button = within(row).getByRole('button', { name: 'Row options' });
 
-    fireEvent.pointerDown(button ?? row, { button: 0, ctrlKey: false });
+    fireEvent.pointerDown(button, { button: 0, ctrlKey: false });
     await screen.findByRole('menu');
 }
 
@@ -61,11 +61,14 @@ beforeEach(() => {
     vi.restoreAllMocks();
     docsStore.getState().reset();
     shellStore.getState().reset();
+    // The section ships folded.
+    shellStore.getState().setPanels({ collapsedSections: [] });
     shellStore.getState().setOrigins([{ id: 'local', name: 'Local APIs', kind: 'local' }]);
     shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
+    docTree.fold('events', 'guides', false);
     vi.spyOn(bridge.doc, 'list').mockResolvedValue(success(TREE));
     vi.spyOn(bridge.pins, 'load').mockResolvedValue(
-        success({ collections: [], docs: ['notes.md', 'usage.md'] }),
+        success({ collections: [], docs: ['notes.md', 'usage.md'], models: [] }),
     );
 });
 
@@ -84,7 +87,11 @@ describe('pinned docs', () => {
             'Notes Intro Guides',
         );
         expect(screen.getAllByRole('img', { name: 'Pinned' })).toHaveLength(2);
-        expect(drawnDocs().map((node) => node.path)).toEqual(['notes.md', 'intro.md', 'guides']);
+        expect(docTree.drawn().map((node) => node.path)).toEqual([
+            'notes.md',
+            'intro.md',
+            'guides',
+        ]);
     });
 
     it('are pinned by the id of a folder and the file of a doc, never by a copy', () => {
@@ -118,7 +125,7 @@ describe('pinned docs', () => {
 
         await renderDocs();
         await act(() => {
-            placeDrawnDocs('events', [GUIDES], { parent: '', before: 'notes.md' });
+            docTree.placeDrawn('events', [GUIDES], { parent: '', before: 'notes.md' });
 
             return Promise.resolve();
         });

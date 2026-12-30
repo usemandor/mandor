@@ -46,7 +46,7 @@ export async function createEnvironment(
 export async function nameNewRequest(page: Page, name: string): Promise<void> {
     await expect(page.getByRole('textbox', { name: 'URL' })).toBeFocused();
 
-    const born = page.getByRole('treeitem', { exact: true, name: 'New request' });
+    const born = page.getByRole('treeitem', { exact: true, name: 'HTTP request' });
 
     await born.getByRole('button', { name: 'Row options' }).click();
     await page.getByRole('menuitem', { exact: true, name: 'Rename' }).click();
@@ -60,8 +60,8 @@ export async function createRequestRow(page: Page): Promise<void> {
 
     const folder = page.getByRole('treeitem', { name: 'pedidos' });
 
-    await folder.getByRole('button', { name: 'Row options' }).click();
-    await page.getByRole('menuitem', { name: 'New request' }).click();
+    await folder.getByRole('button', { name: 'Add' }).click();
+    await page.getByRole('menuitem', { name: 'HTTP request' }).click();
     await nameNewRequest(page, 'crear pedido');
 }
 
@@ -135,4 +135,17 @@ async function writeVariableRow(
         name,
         value,
     );
+}
+
+/**
+ * Rests the pointer on a figure of an answer until what it opens is up. The strip fits itself
+ * again after an answer lands, and a figure that moves from under a resting pointer opens
+ * nothing: the pointer goes back to it, as a hand would.
+ */
+export async function restOn(figure: Locator, opens: Locator): Promise<void> {
+    await expect(async () => {
+        await figure.page().mouse.move(0, 0);
+        await figure.hover();
+        await expect(opens).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
 }

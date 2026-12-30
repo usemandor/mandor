@@ -1,6 +1,6 @@
 // What an editor of the app can do: each feature is a contribution of its own, and one left out
-// is code that never reaches the bundle. The menu and the clipboard are the editor's own, the
-// way it ships them. Suggestions are in for whoever gives them: the schema, which the language
+// is code that never reaches the bundle. The clipboard is the editor's own, the way it ships it;
+// the menu at the pointer is the window's, the same as in every field. Suggestions are in for whoever gives them: the schema, which the language
 // service completes out of the standard itself, and the caller of an editor, which hands the
 // list of its own language.
 import 'monaco-editor/features/bracketMatching/register.js';
@@ -9,7 +9,6 @@ import 'monaco-editor/features/clipboard/register.js';
 import 'monaco-editor/features/codeAction/register.js';
 import 'monaco-editor/features/codicon/register.js';
 import 'monaco-editor/features/comment/register.js';
-import 'monaco-editor/features/contextmenu/register.js';
 import 'monaco-editor/features/dnd/register.js';
 import 'monaco-editor/features/find/register.js';
 import 'monaco-editor/features/folding/register.js';
@@ -65,11 +64,12 @@ import 'monaco-editor/languages/definitions/yaml/register.js';
 
 import { editor, KeyCode, KeyMod, languages } from 'monaco-editor/editor/editor.api.js';
 
-import { WINDOW_THEMES, watchWindowTheme, windowTheme, type WindowTheme } from '../window-theme.js';
+import { editorPalette, watchEditorPalette } from '../themes/editor-theme-choice.js';
+import { windowTheme, type WindowTheme } from '../window-theme.js';
+import { editorTheme } from './editor-theme.js';
 import { HEXDUMP_MONARCH } from './hexdump-monarch.js';
 import { JSONC_CONFIGURATION, JSONC_MONARCH } from './jsonc-monarch.js';
 import './markdown-language.js';
-import { markdownTheme } from './markdown-theme.js';
 import './schema-language.js';
 import './script-language.js';
 
@@ -83,11 +83,7 @@ languages.setLanguageConfiguration('jsonc', JSONC_CONFIGURATION);
 languages.register({ id: 'binary' });
 languages.setMonarchTokensProvider('binary', HEXDUMP_MONARCH);
 
-/**
- * The theme of each theme of the window: the one Monaco ships, with the colours of GitHub on
- * markdown and on nothing else. One theme holds every editor of a window, so markdown cannot
- * have a theme of its own; its tokens can, and no other language emits them.
- */
+/** The name each theme of the window goes by in Monaco, where one theme holds every editor. */
 const MONACO_THEMES = {
     dark: 'mandor-dark',
     'dark-contrast': 'mandor-dark-contrast',
@@ -95,15 +91,17 @@ const MONACO_THEMES = {
     'light-contrast': 'mandor-light-contrast',
 } as const satisfies Record<WindowTheme, string>;
 
-for (const theme of WINDOW_THEMES) {
-    editor.defineTheme(MONACO_THEMES[theme], markdownTheme(theme));
+// One theme holds every editor of the window, so the window's theme and the chosen theme of the
+// editor are followed once, here.
+function dressEditors(): void {
+    const theme = windowTheme();
+
+    editor.defineTheme(MONACO_THEMES[theme], editorTheme(theme, editorPalette()));
+    editor.setTheme(MONACO_THEMES[theme]);
 }
 
-// One theme holds every editor of the window, so the window's theme is followed once, here.
-editor.setTheme(MONACO_THEMES[windowTheme()]);
-watchWindowTheme((theme) => {
-    editor.setTheme(MONACO_THEMES[theme]);
-});
+dressEditors();
+watchEditorPalette(dressEditors);
 
 /*
  * Lines break with LF in every document of the app, whatever machine it runs on. Left to

@@ -7,16 +7,19 @@ import {
 } from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
 import type { Connection, Environment, Variable } from '@mandor/schema';
+import { originName } from '@mandor/shell';
 import { useState } from 'react';
 import { useStore } from 'zustand';
 
 import { connectionDefaultsStore } from '../../connection-defaults-store.js';
+import { connectionResource } from '../../lib/connection-resource.js';
 import { effectiveUrlOf } from '../../lib/effective-url.js';
 import type { ConnectionWrite } from '../../lib/pending-connection-write.js';
 
 type SettingsParamsSectionProps = {
     connection: Connection;
     environment: Environment | undefined;
+    workspaceId: string;
     onConnectionChange: (changes: ConnectionWrite) => void;
     onVariablesChange: (variables: readonly Variable[]) => void;
 };
@@ -36,6 +39,7 @@ export function SettingsParamsSection({
     environment,
     onConnectionChange,
     onVariablesChange,
+    workspaceId,
 }: SettingsParamsSectionProps) {
     const messages = useMessages('connections');
     const [columns, setColumns] = useState<KeyValueColumns>(OPENING_COLUMNS);
@@ -62,6 +66,10 @@ export function SettingsParamsSection({
                 </p>
             </div>
             <KeyValueTable
+                arrival={{
+                    resource: connectionResource(originName(), workspaceId, connection.id),
+                    part: 'query',
+                }}
                 columns={columns}
                 environment={environment}
                 lines={keyValueLinesOf(params)}

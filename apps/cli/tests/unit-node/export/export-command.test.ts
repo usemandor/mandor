@@ -86,7 +86,7 @@ describe('mandor export', () => {
         expect(code).toBe(EXIT_CODE.passed);
         expect(out.text().match(/^ {2}\/health:$/gmu)).toHaveLength(1);
         expect(err.text()).toMatch(
-            /^Not written: (?:Users\/Health|Roles\/Alive)\. OpenAPI writes one operation for each method and address/mu,
+            /^Not written: (?:Users\/GET Health|Roles\/GET Alive)\. OpenAPI writes one operation for each method and address/mu,
         );
     });
 

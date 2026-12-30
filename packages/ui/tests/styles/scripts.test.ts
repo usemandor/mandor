@@ -37,6 +37,18 @@ describe('the type of each script', () => {
         });
     });
 
+    /** Russian is the one of the ten languages whose letters come from a subset of their own. */
+    it('loads Cyrillic for every weight the code is written in', async () => {
+        const index = await cssOf('index.css');
+        const weightsOf = (subset: string) =>
+            [...index.matchAll(new RegExp(`ibm-plex-mono/${subset}-([\\w-]+)\\.css`, 'g'))].map(
+                ([, weight]) => weight,
+            );
+
+        expect(weightsOf('cyrillic')).toEqual(weightsOf('latin'));
+        expect(index).toContain('@fontsource-variable/inter/wght.css');
+    });
+
     it('drops the tracking in the scripts that space their own glyphs', async () => {
         const { body, selector } = ruleOf(await cssOf('scripts.css'), UNTRACKED_RULE);
 
@@ -53,13 +65,10 @@ describe('the type of each script', () => {
         const css = await cssOf('scripts.css');
         const ui = declarationsOf(ruleOf(css, UNTRACKED_RULE).body)['mandor-font-ui'];
 
-        expect(ui?.split(',').map((font) => font.trim())).toEqual([
-            "'Inter Variable'",
-            'var(--mandor-font-script)',
-            'ui-sans-serif',
-            'system-ui',
-            'sans-serif',
-        ]);
+        expect(ui?.replaceAll(/\s+/g, ' ').trim()).toBe(
+            "var(--mandor-font-chosen, 'Inter Variable'), 'Inter Variable', " +
+                'var(--mandor-font-script), ui-sans-serif, system-ui, sans-serif',
+        );
         expect(stacksOf(css).length).toBeGreaterThanOrEqual(8);
         expect(stacksOf(css).filter((stack) => stack.includes('Inter'))).toEqual([]);
     });

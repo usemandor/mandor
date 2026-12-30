@@ -1,0 +1,182 @@
+<!--
+title: Mandorの仕組み · Mandorドキュメント
+description: 作業内容の保存先、構成、各階層が引き継ぐもの、優先される値、共有されるもの、マシンの外に出ないものを説明します。
+-->
+<h1>Mandorの仕組み</h1>
+<p class="lead">
+    APIの作業内容は、ツリー状に並んだプレーンなファイルの集まりです。ツリーが分かれば、何がどこにあり、何を引き継ぎ、チームに何が見えるかが分かります。
+</p>
+
+<h2 id="where">作業内容の保存先</h2>
+<p>
+    <strong>保存場所</strong
+    >は、ワークスペースを入れておく場所です。<strong>Local</strong>はその1つで、手元のマシンにあり、削除できません。共有の保存場所にも同じ種類のファイルが入り、指定したアドレス（GitHub、GitLab、自前のサーバー上の非公開リポジトリなど）と同期されます。Mandor
+    RequestとMandor Realtimeは、それぞれ別々にファイルを持ちます。
+</p>
+
+<h2 id="tree">構成</h2>
+<figure class="map">
+    <ul>
+        <li>
+            <p>
+                <span class="map-name">保存場所</span>
+                <span class="map-gives">グローバル変数</span>
+            </p>
+            <ul>
+                <li>
+                    <p>
+                        <span class="map-name">ワークスペース</span>
+                        <span class="map-gives">Auth</span>
+                        <span class="map-holds">環境、ドキュメント、モデル</span>
+                    </p>
+                    <ul>
+                        <li>
+                            <p>
+                                <span class="map-name">コレクション</span>
+                                <span class="map-gives">Auth</span>
+                                <span class="map-gives">Header</span>
+                                <span class="map-gives">変数</span>
+                                <span class="map-gives">スクリプト</span>
+                            </p>
+                            <ul>
+                                <li>
+                                    <p>
+                                        <span class="map-name">フォルダ</span>
+                                        <span class="map-gives">Auth</span>
+                                        <span class="map-gives">Header</span>
+                                        <span class="map-gives">変数</span>
+                                        <span class="map-gives">スクリプト</span>
+                                    </p>
+                                    <ul>
+                                        <li>
+                                            <p>
+                                                <span class="map-name">リクエスト</span>
+                                                <span class="map-holds"
+                                                    >URL、パラメータ、Header、Body、サンプル</span
+                                                >
+                                            </p>
+                                        </li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+    </ul>
+    <figcaption>
+        Mandor Requestのツリーです。枠で囲んだ語は、その階層が中のすべてに引き継ぐものです。
+    </figcaption>
+</figure>
+<p>
+    Mandor Realtimeのツリーもほぼ同じで、違いは1つです。ワークスペースには<a
+        href="{{docs}}realtime/connections.html"
+        >接続</a
+    >も入り、コレクションにはメッセージが入ります。Auth、Header、スクリプトは接続に設定します。フォルダが引き継ぐのは変数とドキュメントだけです。
+</p>
+
+<h2 id="inheritance">各リクエストが引き継ぐもの</h2>
+<table class="options">
+    <thead>
+        <tr>
+            <th>対象</th>
+            <th>階層の組み合わせ方</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Auth</td>
+            <td>
+                <strong>継承</strong
+                >以外を指定している、いちばん近い階層が優先されます。<strong>Authなし</strong>を指定すると、そこで探索が止まります。
+            </td>
+        </tr>
+        <tr>
+            <td>Header</td>
+            <td>
+                名前ごとに追加され、大文字と小文字は区別しません。近いフォルダはコレクションより優先され、リクエストに書いたHeaderがすべてに優先します。
+            </td>
+        </tr>
+        <tr>
+            <td>スクリプト</td>
+            <td>すべて実行されます。コレクション、各フォルダ、最後にリクエストの順です。</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="precedence">優先される値</h2>
+<p><code>{{baseUrl}}</code>は複数の場所で定義できます。強い順に次のとおりです。</p>
+<ol>
+    <li><code>mandor.variables.set</code>で設定するスクリプト。</li>
+    <li>フォルダ。深い階層ほど優先されます。</li>
+    <li>
+        <a href="{{docs}}apps/environments.html">環境</a>。Realtimeでは、接続ごとに環境を選べます。
+    </li>
+    <li>コレクション。</li>
+    <li>保存場所のグローバル変数。</li>
+    <li><code>{{$uuid}}</code>や<code>{{$timestamp}}</code>などの組み込みの値。</li>
+</ol>
+<p>
+    つまり、コレクションには環境で上書きできる既定値を置き、フォルダには環境より優先する例外を置きます。どこにも定義されていない名前は書いたまま送信され、送信が止まることはありません。
+</p>
+
+<h2 id="shared">共有されるものと残るもの</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>共有の保存場所と同期するもの</th>
+                <th>マシンの外に出ないもの</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>ワークスペース、コレクション、フォルダ、リクエスト、メッセージ、接続</td>
+                <td>シークレットに指定した各変数の値</td>
+            </tr>
+            <tr>
+                <td>環境とグローバル変数（シークレット値を除く）</td>
+                <td>履歴とCookie</td>
+            </tr>
+            <tr>
+                <td>ドキュメント、モデル、サンプル、共有レスポンス</td>
+                <td>開いているタブと設定</td>
+            </tr>
+            <tr>
+                <td>フィールドがファイルを送るという事実と、そのコンテンツタイプ</td>
+                <td>ファイル本体とその名前、パス。スクリプトが設定した値</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<div class="warning">
+    <p>
+        手元に残るのは、シークレットに指定したものだけです。Header、URL、Bodyに直接入力したtokenは通常のテキストなので、ほかと同じように同期されます。
+    </p>
+</div>
+
+<h2 id="reuse">一度書けば何度も使える</h2>
+<p>
+    <a href="{{docs}}request/schema-examples.html">サンプルとSchema</a
+    >を持つリクエストは、次のすべてになります。
+</p>
+<ul>
+    <li>アプリ、コマンドライン、エージェントから送信するもの。</li>
+    <li>
+        テスト。<a href="{{docs}}cli/run.html">mandor run</a
+        >は、各レスポンスをそのステータスのサンプルと比較します。
+    </li>
+    <li>自分で書くMarkdownと並べて読める<a href="{{docs}}apps/docs.html">ドキュメント</a>。</li>
+    <li>
+        OpenAPIとして<a href="{{docs}}apps/import-export.html">エクスポート</a
+        >できるコントラクト。RealtimeからはAsyncAPIになります。
+    </li>
+</ul>
+
+<h2 id="next">次のステップ</h2>
+<p>
+    <a href="{{docs}}start/install.html"
+        >Mandorをインストールして、ダウンロードしたファイルを検証します。</a
+    >
+</p>

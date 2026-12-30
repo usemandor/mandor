@@ -1,0 +1,187 @@
+<!--
+title: Request के साथ शुरुआत · Mandor Docs
+description: Mandor Request से अपनी पहली HTTP request भेजें, उसका पता एनवायरनमेंट में ले जाएं, token जोड़ें और टेस्ट से response जाँचें।
+-->
+<h1>Request के साथ शुरुआत</h1>
+<p class="lead">अपनी पहली request भेजें, उसे कलेक्शन में रखें, उसे एनवायरनमेंट से जोड़ें और टेस्ट से response जाँचें।</p>
+
+<h2 id="before">शुरू करने से पहले</h2>
+<p>
+    <a href="{{site}}">usemandor.com</a> से Mandor Request इंस्टॉल करें और खोलें। आपको कॉल करने के लिए एक API
+    चाहिए। उदाहरण आपकी मशीन पर चलने वाली ऑर्डर की एक छोटी सेवा इस्तेमाल करते हैं, ताकि आप हर कदम कर सकें और
+    वही responses देखें। Node.js इंस्टॉल हो तो इसे <code>orders.mjs</code> नाम से सेव करें और
+    <code>node orders.mjs</code> चलाएं।
+</p>
+<pre><code class="language-javascript">import { createServer } from 'node:http';
+
+createServer(async (request, response) =&gt; {
+    let text = '';
+    for await (const chunk of request) text += chunk;
+
+    function send(status, body) {
+        response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
+    }
+
+    if (request.method === 'GET') return send(200, { orders: [{ id: 'ord_1001', total: 129.9 }] });
+    if (request.headers.authorization !== 'Bearer demo-token') return send(401, { error: 'unauthorized' });
+
+    send(201, { id: 'ord_1002', ...JSON.parse(text) });
+}).listen(4010, '127.0.0.1');</code></pre>
+
+<h2 id="send">request भेजें</h2>
+<p>
+    Mandor Request <strong>Local</strong> स्थान के <strong>पर्सनल</strong> वर्कस्पेस में खुलता है: यह इस मशीन
+    पर आपका काम है।
+</p>
+<ol class="steps">
+    <li>साइडबार में <strong>नया कलेक्शन</strong> चुनें, <code>Orders</code> टाइप करें और Enter दबाएं।</li>
+    <li>
+        <code>Orders</code> पर पॉइंटर ले जाएं, <strong>जोड़ें</strong> (<strong>+</strong>) पर क्लिक करें और
+        <strong>HTTP request</strong> चुनें। नई request की पंक्ति के विकल्प खोलें,
+        <strong>नाम बदलें</strong> चुनें और उसका नाम <code>List orders</code> रखें।
+    </li>
+    <li>
+        <strong>URL</strong> में <code>http://127.0.0.1:4010/orders</code> टाइप करें और
+        <strong>भेजें</strong> चुनें, या <kbd>Ctrl</kbd>+<kbd>Enter</kbd> दबाएं (macOS पर
+        <kbd>Cmd</kbd>+<kbd>Enter</kbd>)।
+    </li>
+    <li>
+        <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd>) से सेव करें। टैब पर बिंदु का मतलब है कि
+        कुछ बदलाव अभी सेव नहीं हुए।
+    </li>
+</ol>
+<p>response request के बगल में दिखता है, अपने status, लगे समय और आकार के साथ।</p>
+
+<h2 id="environment">पता एनवायरनमेंट में ले जाएं</h2>
+<p>एनवायरनमेंट में वेरिएबल रहते हैं, ताकि वही requests आपकी मशीन, staging या production पर चल सकें।</p>
+<ol class="steps">
+    <li>
+        विंडो के ऊपर एनवायरनमेंट बटन (<strong>एनवायरनमेंट: कोई नहीं</strong>) खोलें और
+        <strong>एनवायरनमेंट बनाएं</strong> चुनें।
+    </li>
+    <li>
+        उसका नाम <code>Local</code> रखें। key <code>baseUrl</code> जोड़ें, वैल्यू
+        <code>http://127.0.0.1:4010</code> के साथ।
+    </li>
+    <li>
+        key <code>token</code> जोड़ें, वैल्यू <code>demo-token</code> के साथ, और उसकी पंक्ति पर
+        <strong>सीक्रेट वेरिएबल</strong> चुनें। डायलॉग बंद करें।
+    </li>
+    <li>
+        <code>List orders</code> में URL को <code>{{baseUrl}}/orders</code> करें, फिर से भेजें और सेव करें।
+    </li>
+</ol>
+<p>
+    ऊपर चुना गया एनवायरनमेंट पूरी विंडो पर लागू होता है। बिना वैल्यू वाला वेरिएबल जैसा लिखा है वैसा ही भेजा जाता है:
+    अगर request को <code>{{baseUrl}}</code> नहीं मिलता, तो कोई एनवायरनमेंट चुना नहीं गया है।
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-environment-hi-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-environment-hi-light.webp"
+            width="880"
+            height="298"
+            loading="lazy"
+            alt="एनवायरनमेंट Local वाला एनवायरनमेंट डायलॉग: baseUrl सादे टेक्स्ट में और token छिपा हुआ, सीक्रेट के रूप में चिह्नित।"
+        />
+    </picture>
+    <figcaption>
+        सीक्रेट वैल्यू छिपी रहती है, इस मशीन पर सिस्टम से एन्क्रिप्ट होकर रखी जाती है और कभी सिंक नहीं होती।
+    </figcaption>
+</figure>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-response-hi-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-response-hi-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="List orders request भेजने के बाद Mandor Request: दाईं ओर status 200 OK और JSON में दो ऑर्डर की सूची।"
+        />
+    </picture>
+    <figcaption>बाईं ओर request, दाईं ओर उसका response।</figcaption>
+</figure>
+
+<h2 id="create">body और token भेजें</h2>
+<ol class="steps">
+    <li><code>Orders</code> में एक और request जोड़ें और उसका नाम <code>Create order</code> रखें।</li>
+    <li>
+        method <strong>GET</strong> खोलें और <strong>POST</strong> चुनें। URL में
+        <code>{{baseUrl}}/orders</code> टाइप करें।
+    </li>
+    <li>
+        <strong>Body</strong> में <strong>JSON</strong> चुनें और
+        <code>{"customer": "Initech", "total": 75}</code> लिखें।
+    </li>
+    <li>
+        <strong>Auth</strong> में <strong>प्रकार</strong> के लिए <strong>Bearer</strong> चुनें और
+        <strong>Token</strong> में <code>{{token}}</code> लिखें।
+    </li>
+    <li>इसे भेजें। सेवा नए ऑर्डर के साथ <code>201 Created</code> लौटाती है। इसे सेव करें।</li>
+</ol>
+
+<h2 id="test">टेस्ट से response जाँचें</h2>
+<p>
+    script request से पहले या response के बाद चलती है। उसमें लिखा टेस्ट बताता है कि response वही है या नहीं
+    जिसकी आपको उम्मीद है।
+</p>
+<ol class="steps">
+    <li>
+        <code>Create order</code> में <strong>Scripts</strong> खोलें और
+        <strong>response के बाद</strong> चुनें।
+    </li>
+    <li>
+        <p>यह टेस्ट लिखें:</p>
+        <pre><code class="language-javascript">mandor.test('creates the order', () =&gt;
+    mandor.expect(mandor.response.status).to.equal(201),
+);</code></pre>
+    </li>
+    <li>
+        request भेजें। response में <strong>टेस्ट</strong> टैब आ जाता है, जिसमें टेस्ट और उसके पास होने या न होने की
+        जानकारी होती है। सेव करें।
+    </li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-tests-hi-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-tests-hi-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Create order request और response के बाद वाली उसकी script, और दाईं ओर creates the order टेस्ट, पास, status 201 Created के साथ।"
+        />
+    </picture>
+    <figcaption>बाईं ओर script, दाईं ओर उसका नतीजा।</figcaption>
+</figure>
+
+<h2 id="next">अगला कदम</h2>
+<p>
+    टर्मिनल से <a href="{{docs}}cli/run.html">mandor run</a> के ज़रिए कलेक्शन चलाएं। सीक्रेट फ़ाइलों में नहीं
+    होता, इसलिए उसे चलाते समय दें:
+</p>
+<pre><code class="language-bash">mandor run "पर्सनल/Orders" --env Local --var token=demo-token</code></pre>
+<pre class="output"><code>पर्सनल  environment Local · 2 requests
+
+○ GET     Orders › List orders  200 OK  27 ms
+✓ POST    Orders › Create order  201 Created  93 ms
+    ✓ creates the order
+
+  Requests  2 passed  0 failed  2 total
+     Tests  1 passed  0 failed  1 total
+  Duration  132 ms
+
+○ 1 not verified: no test checked it.
+
+✓ Passed</code></pre>

@@ -15,15 +15,17 @@ async function pin(page: Page, name: string): Promise<void> {
 
 /** A folder with a doc in it: the tree of the docs is then exactly as tall as its lines. */
 async function writeFolderDoc(page: Page): Promise<void> {
-    await page.getByRole('button', { exact: true, name: 'New folder' }).click();
+    const docs = page.getByRole('group', { name: 'Documents' });
+
+    await docs.getByRole('button', { exact: true, name: 'New folder' }).click();
     await page.getByRole('textbox', { name: 'New name' }).fill('guides');
     await page.getByRole('textbox', { name: 'New name' }).press('Enter');
 
     const folder = page.getByRole('treeitem', { name: 'guides' });
 
     await folder.hover();
-    await folder.getByRole('button', { name: 'Row options' }).click();
-    await page.getByRole('menuitem', { exact: true, name: 'New doc' }).click();
+    await folder.getByRole('button', { name: 'Add' }).click();
+    await page.getByRole('menuitem', { exact: true, name: 'Document' }).click();
     await expect(page.getByRole('treeitem', { name: 'New doc' })).toBeVisible();
 }
 
@@ -41,7 +43,7 @@ async function expectPinnedOnTop(page: Page): Promise<void> {
     await expect(rows.first().getByRole('img', { name: 'Pinned' })).toBeVisible();
 }
 
-test('a pinned collection stays on top once the app is opened again', async () => {
+test('a pinned collection stays on top once the app is opened again @sistema', async () => {
     const { defaultRepoRoot, root, userDataDir } = await makeSandbox();
     let running: ElectronApplication | undefined;
 

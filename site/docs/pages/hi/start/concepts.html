@@ -1,0 +1,180 @@
+<!--
+title: Mandor कैसे काम करता है · Mandor Docs
+description: आपका काम कहाँ रहता है, कैसे व्यवस्थित है, हर स्तर को ऊपर से क्या मिलता है, कौन सी वैल्यू लागू होती है, क्या साझा होता है और क्या मशीन पर रहता है।
+-->
+<h1>Mandor कैसे काम करता है</h1>
+<p class="lead">
+    आपका API का काम सादी फ़ाइलों का एक समूह है, जो पेड़ की तरह सजा है। पेड़ को समझ लेने पर आप जानते हैं कि चीज़ें कहाँ
+    हैं, उन्हें ऊपर से क्या मिलता है और आपकी टीम क्या देखती है।
+</p>
+
+<h2 id="where">आपका काम कहाँ रहता है</h2>
+<p>
+    <strong>स्थान</strong> वह जगह है जहाँ वर्कस्पेस रहते हैं। <strong>Local</strong> ऐसा ही एक स्थान है: यह
+    आपकी मशीन पर है और इसे मिटाया नहीं जा सकता। साझा स्थान में वैसी ही फ़ाइलें रहती हैं और वह उन्हें आपके दिए पते के
+    साथ एक जैसा रखता है, जैसे GitHub, GitLab या आपके अपने सर्वर पर कोई निजी रिपॉज़िटरी। Mandor Request और
+    Mandor Realtime अपनी फ़ाइलें अलग-अलग रखते हैं।
+</p>
+
+<h2 id="tree">यह कैसे व्यवस्थित है</h2>
+<figure class="map">
+    <ul>
+        <li>
+            <p>
+                <span class="map-name">स्थान</span>
+                <span class="map-gives">ग्लोबल</span>
+            </p>
+            <ul>
+                <li>
+                    <p>
+                        <span class="map-name">वर्कस्पेस</span>
+                        <span class="map-gives">auth</span>
+                        <span class="map-holds">एनवायरनमेंट, डॉक, मॉडल</span>
+                    </p>
+                    <ul>
+                        <li>
+                            <p>
+                                <span class="map-name">कलेक्शन</span>
+                                <span class="map-gives">auth</span>
+                                <span class="map-gives">headers</span>
+                                <span class="map-gives">वेरिएबल</span>
+                                <span class="map-gives">scripts</span>
+                            </p>
+                            <ul>
+                                <li>
+                                    <p>
+                                        <span class="map-name">फ़ोल्डर</span>
+                                        <span class="map-gives">auth</span>
+                                        <span class="map-gives">headers</span>
+                                        <span class="map-gives">वेरिएबल</span>
+                                        <span class="map-gives">scripts</span>
+                                    </p>
+                                    <ul>
+                                        <li>
+                                            <p>
+                                                <span class="map-name">Request</span>
+                                                <span class="map-holds">
+                                                    URL, params, headers, body, उदाहरण
+                                                </span>
+                                            </p>
+                                        </li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+    </ul>
+    <figcaption>
+        Mandor Request का पेड़। डिब्बे में लिखा हर शब्द वह चीज़ है जो कोई स्तर अपने अंदर की हर चीज़ को देता है।
+    </figcaption>
+</figure>
+<p>
+    Mandor Realtime का पेड़ भी ऐसा ही है, बस एक फ़र्क है: वर्कस्पेस में
+    <a href="{{docs}}realtime/connections.html">कनेक्शन</a> भी होते हैं, और उसके कलेक्शन में संदेश रहते हैं। auth,
+    headers और scripts कनेक्शन पर सेट होते हैं; फ़ोल्डर सिर्फ़ वेरिएबल और डॉक देते हैं।
+</p>
+
+<h2 id="inheritance">हर request को ऊपर से क्या मिलता है</h2>
+<table class="options">
+    <thead>
+        <tr>
+            <th>क्या</th>
+            <th>स्तर कैसे जुड़ते हैं</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Auth</td>
+            <td>
+                सबसे पास का वह स्तर लागू होता है जिसमें <strong>ऊपर से लें</strong> के अलावा कुछ और चुना हो।
+                <strong>auth नहीं</strong> पर खोज रुक जाती है।
+            </td>
+        </tr>
+        <tr>
+            <td>Headers</td>
+            <td>
+                नाम के आधार पर जुड़ते हैं, छोटे-बड़े अक्षरों का फ़र्क नहीं होता। सबसे पास वाला फ़ोल्डर कलेक्शन पर भारी
+                पड़ता है, और request में लिखा header सब पर।
+            </td>
+        </tr>
+        <tr>
+            <td>Scripts</td>
+            <td>सब चलती हैं: पहले कलेक्शन की, फिर हर फ़ोल्डर की, आखिर में request की।</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="precedence">कौन सी वैल्यू लागू होती है</h2>
+<p><code>{{baseUrl}}</code> कई जगह तय की जा सकती है। सबसे मज़बूत से सबसे कमज़ोर तक:</p>
+<ol>
+    <li>कोई script, <code>mandor.variables.set</code> से।</li>
+    <li>कोई फ़ोल्डर, सबसे गहरा सबसे पहले।</li>
+    <li>
+        <a href="{{docs}}apps/environments.html">एनवायरनमेंट</a>। Realtime में कोई कनेक्शन अपना अलग
+        एनवायरनमेंट चुन सकता है।
+    </li>
+    <li>कलेक्शन।</li>
+    <li>स्थान के ग्लोबल।</li>
+    <li>पहले से बनी वैल्यू, जैसे <code>{{$uuid}}</code> या <code>{{$timestamp}}</code>।</li>
+</ol>
+<p>
+    यानी कलेक्शन में वे डिफ़ॉल्ट रहते हैं जिन्हें एनवायरनमेंट बदल देता है, और फ़ोल्डर वह अपवाद है जो एनवायरनमेंट को भी बदल
+    देता है। जिस नाम को कहीं तय नहीं किया गया, वह जैसा लिखा है वैसा ही भेजा जाता है: कोई चीज़ भेजने से नहीं रोकती।
+</p>
+
+<h2 id="shared">क्या साझा होता है और क्या यहीं रहता है</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>साझा स्थान से सिंक होता है</th>
+                <th>आपकी मशीन से कभी बाहर नहीं जाता</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>वर्कस्पेस, कलेक्शन, फ़ोल्डर, requests, संदेश और कनेक्शन</td>
+                <td>सीक्रेट के रूप में चिह्नित हर वेरिएबल की वैल्यू</td>
+            </tr>
+            <tr>
+                <td>एनवायरनमेंट और ग्लोबल, उनकी सीक्रेट वैल्यू के बिना</td>
+                <td>इतिहास और cookies</td>
+            </tr>
+            <tr>
+                <td>डॉक, मॉडल, उदाहरण और साझा responses</td>
+                <td>खुले टैब और सेटिंग</td>
+            </tr>
+            <tr>
+                <td>यह कि कोई फ़ील्ड फ़ाइल भेजता है, और उसका content type</td>
+                <td>फ़ाइल, उसका नाम और path; scripts की सेट की हुई वैल्यू</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<div class="warning">
+    <p>
+        सिर्फ़ वही रोका जाता है जिसे आप सीक्रेट के रूप में चिह्नित करते हैं। किसी header, URL या body में सीधे टाइप
+        किया गया token साधारण टेक्स्ट है, और बाकी सब की तरह सिंक होता है।
+    </p>
+</div>
+
+<h2 id="reuse">एक बार लिखें, बार-बार इस्तेमाल करें</h2>
+<p><a href="{{docs}}request/schema-examples.html">उदाहरण और schema</a> वाली request यह सब है:</p>
+<ul>
+    <li>ऐसी चीज़ जिसे आप ऐप, कमांड लाइन या किसी एजेंट से भेजते हैं;</li>
+    <li>
+        एक टेस्ट: <a href="{{docs}}cli/run.html">mandor run</a> हर response की तुलना उसके status वाले
+        उदाहरण से करता है;
+    </li>
+    <li>एक <a href="{{docs}}apps/docs.html">दस्तावेज़</a> जिसे आप पढ़ सकते हैं, आपके लिखे Markdown के साथ;</li>
+    <li>
+        एक कॉन्ट्रैक्ट जिसे आप OpenAPI के रूप में, या Realtime से AsyncAPI के रूप में
+        <a href="{{docs}}apps/import-export.html">एक्सपोर्ट</a> करते हैं।
+    </li>
+</ul>
+
+<h2 id="next">अगला कदम</h2>
+<p><a href="{{docs}}start/install.html">Mandor इंस्टॉल करें और डाउनलोड की जाँच करें।</a></p>

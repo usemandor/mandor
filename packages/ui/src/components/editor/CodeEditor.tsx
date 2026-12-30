@@ -1,9 +1,9 @@
 import { useImperativeHandle, useRef, type Ref } from 'react';
-import { rangeOfPointer } from '@mandor/validate';
+import { rangeOfPointer, refSpanIn } from '@mandor/validate';
 
 import type { EditorLanguage } from '../../editor/editor-language.js';
 import { isReadOnly, type EditorOptions } from '../../editor/editor-options.js';
-import type { EditorView } from '../../editor/monaco/mount-editor.js';
+import type { EditorView, MountedEditor } from '../../editor/monaco/mount-editor.js';
 import type { EditorCommandId } from '../../editor/monaco/run-command.js';
 import type { EditorCaret } from '../../editor/monaco/watch-caret.js';
 import { useCodeEditor } from '../../hooks/useCodeEditor.js';
@@ -30,7 +30,16 @@ type CodeEditorProps = {
 
 /** What a holder runs on its editor from a button of its own. A run never fails; it says `false`. */
 export type CodeEditorHandle = {
+    /** Where the caret stands in the text, and 0 while there is no view to ask. */
+    caret: () => number;
+    /** Takes the focus with the caret at an offset; before the editor is built, once it is. */
+    placeCaret: (offset: number) => void;
     run: (id: EditorCommandId) => Promise<boolean>;
+    /**
+     * Selects the name where the text calls a model first — from the field `after` on — with the
+     * caret there; before the editor is built, once it is. Says whether the text calls it.
+     */
+    selectReference: (name: string, after?: string) => boolean;
     /**
      * Selects the value a JSON Pointer names in the text and brings it into view. A pointer that
      * lands nowhere, or a view that is not mounted, leaves everything where it was.
@@ -74,9 +83,15 @@ export function CodeEditor({
 }: CodeEditorProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const readOnly = isReadOnly(language, options);
+    /** What a holder asked for before there was an editor to do it in. */
+    const arriving = useRef<((mounted: MountedEditor) => void) | null>(null);
     const editor = useCodeEditor({
         containerRef,
         onCaretMove,
+        onMounted: (mounted) => {
+            arriving.current?.(mounted);
+            arriving.current = null;
+        },
         onScroll,
         onValueChange: readOnly ? undefined : onValueChange,
         target: { ariaLabel: labels.editor, language, modelKey, options, value },
@@ -84,8 +99,40 @@ export function CodeEditor({
     const run = (id: EditorCommandId): Promise<boolean> =>
         editor.current?.run(id) ?? Promise.resolve(false);
 
+    /** Runs on the editor there is, or keeps it for the one being built; a new ask replaces it. */
+    const whenBuilt = (act: (mounted: MountedEditor) => void) => {
+        const mounted = editor.current;
+
+        arriving.current = mounted === null ? act : null;
+
+        if (mounted !== null) {
+            act(mounted);
+        }
+    };
+
     useImperativeHandle(ref, () => ({
+        caret: () => editor.current?.caret() ?? 0,
+        placeCaret: (offset: number) => {
+            whenBuilt((mounted) => {
+                mounted.select({ from: offset, to: offset });
+            });
+        },
         run,
+        selectReference: (name: string, after?: string) => {
+            if (refSpanIn(editor.current?.getValue() ?? value, name, after) === undefined) {
+                return false;
+            }
+
+            whenBuilt((mounted) => {
+                const span = refSpanIn(mounted.getValue(), name, after);
+
+                if (span !== undefined) {
+                    mounted.select(span);
+                }
+            });
+
+            return true;
+        },
         selectPointer: (pointer: string) => {
             const mounted = editor.current;
             const range =
@@ -106,7 +153,6 @@ export function CodeEditor({
         <div
             aria-label={labels.editor}
             className="h-full min-h-0 min-w-0"
-            data-ground={options.margin === undefined ? undefined : 'parent'}
             data-language={language}
             dir="ltr"
             data-part="code-editor"

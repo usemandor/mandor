@@ -15,6 +15,7 @@ import { workspaceFile } from '../workspace/workspace-path.js';
 import { applyImportPlan, inApplyOrder, type ApplyImportOptions } from './apply-import-plan.js';
 import { arrangeAdded } from './arrange-added.js';
 import type { ImportStage } from './import-stage.js';
+import { sparingCalledModels } from './keep-called-models.js';
 import { isThere } from './recover-stages.js';
 import { placesOf } from './staged-places.js';
 import { WorkspaceGoneError } from './workspace-gone-error.js';
@@ -48,7 +49,10 @@ type Apart = { collections: Set<string>; entries: ImportPlanEntry[]; answers: An
  * Writes into the stage all that hangs from a collection the plan adds, which no save can touch,
  * and hands back the rest of the work for the turn of the repo.
  */
-export async function stageImportPlan(stage: ImportStage, ask: StageAsk): Promise<StagedImport> {
+export async function stageImportPlan(stage: ImportStage, staged: StageAsk): Promise<StagedImport> {
+    // Against what stands: the stage holds only part of the files that may call a model.
+    const plan = await sparingCalledModels(staged.root, staged.workspaceId, staged.plan);
+    const ask = { ...staged, plan };
     const collections = addedIn(ask.plan);
     const entries = ask.plan.entries.filter((entry) => hangsFrom(collections, entry));
     const answers = await answered(stage, ask, entries);

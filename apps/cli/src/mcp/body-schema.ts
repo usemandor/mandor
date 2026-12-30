@@ -1,6 +1,8 @@
 import type { RequestBodyType } from '@mandor/schema';
 import { z } from 'zod';
 
+import { toolArguments } from './input-schema.js';
+import { JSON_TEXT } from './json-text.js';
 import { LINE } from './line-schema.js';
 import { outlinedObject } from './outlined.js';
 
@@ -12,10 +14,11 @@ const LOCAL = z.strictObject({ id: z.string() }).optional();
  * what it names is checked here; what each field may hold is checked with the whole request.
  */
 const BODY_BY_TYPE = z.discriminatedUnion('type', [
-    z.strictObject({ type: z.literal('none') }),
-    z.strictObject({ type: z.enum(['json', 'text', 'xml']), content: z.string().optional() }),
-    z.strictObject({ type: z.literal('urlencoded'), fields: z.array(LINE).optional() }),
-    z.strictObject({
+    toolArguments({ type: z.literal('none') }),
+    toolArguments({ type: z.literal('json'), content: JSON_TEXT.optional() }),
+    toolArguments({ type: z.enum(['text', 'xml']), content: z.string().optional() }),
+    toolArguments({ type: z.literal('urlencoded'), fields: z.array(LINE).optional() }),
+    toolArguments({
         type: z.literal('form'),
         fields: z
             .array(
@@ -27,11 +30,11 @@ const BODY_BY_TYPE = z.discriminatedUnion('type', [
             )
             .optional(),
     }),
-    z.strictObject({ type: z.literal('binary'), file: z.string().optional(), local: LOCAL }),
+    toolArguments({ type: z.literal('binary'), file: z.string().optional(), local: LOCAL }),
 ]) satisfies z.ZodType<{ type: RequestBodyType }>;
 
 /** Every body an agent may send, in one line each. */
 export const BODY_OUTLINE =
-    '{type: "none"} | {type: "json"|"text"|"xml", content} | {type: "urlencoded", fields: lines} | {type: "form", fields: lines, each with kind?: "text"|"file" and contentType?: the type its part is sent as} | {type: "binary"}. A file field has no value and a binary body no file: you never choose or name one, the person does in the app; a file field or a binary body you read may hold local: {id}, which keeps that choice, so hand it back as it came. For a GraphQL operation use create_graphql_request.';
+    '{type: "none"} | {type: "json", content: text or the JSON itself} | {type: "text"|"xml", content} | {type: "urlencoded", fields: lines} | {type: "form", fields: lines, each with kind?: "text"|"file" and contentType?: the type its part is sent as} | {type: "binary"}. A file field has no value and a binary body no file: you never choose or name one, the person does in the app; a file field or a binary body you read may hold local: {id}, which keeps that choice, so hand it back as it came. For a GraphQL operation use create_graphql_request.';
 
 export const BODY = outlinedObject(BODY_OUTLINE, BODY_BY_TYPE);

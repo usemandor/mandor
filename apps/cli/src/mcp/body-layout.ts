@@ -1,3 +1,4 @@
+import { withJsonAsText } from './json-text.js';
 import { laidOut } from './schema-layout.js';
 
 type Sent = Record<string, unknown>;
@@ -44,6 +45,14 @@ export function withPayloadLaidOut<T extends Sent>(sent: T, payloadType: unknown
     }
 
     return withTextLaidOut(sent, 'payload');
+}
+
+/** A payload sent as the JSON itself as its text, when the message is one of JSON. */
+export function withPayloadAsText<T extends Sent>(sent: T, payloadType: unknown): T {
+    const type = typeof payloadType === 'string' ? payloadType : 'json';
+    const refused = `A "${type}" payload is text: send it as a string.`;
+
+    return withJsonAsText(sent, 'payload', type === 'json', refused);
 }
 
 /** What was sent of an example laid out: what it sends, and its response when that is JSON. */

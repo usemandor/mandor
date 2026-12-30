@@ -1,4 +1,4 @@
-import type { HistoryAppendedPush } from '@mandor/ipc';
+import type { HistoryAppendedPush, HistoryPrunedPush } from '@mandor/ipc';
 import {
     availableCommands,
     registeredCommands,
@@ -36,7 +36,7 @@ function commandOpen(): boolean {
 
 describe('teaching the window what the history is', () => {
     it('registers the tab kind, closable, and takes it away with the baja', () => {
-        unregister = render(<HistoryTabKinds />).unmount;
+        unregister = render(<HistoryTabKinds onOpenDraft={vi.fn()} />).unmount;
 
         expect(tabKind('history')?.closable).toBe(true);
 
@@ -49,7 +49,7 @@ describe('teaching the window what the history is', () => {
     });
 
     it('draws the history of the workspace in the resource of the tab', async () => {
-        unregister = render(<HistoryTabKinds />).unmount;
+        unregister = render(<HistoryTabKinds onOpenDraft={vi.fn()} />).unmount;
 
         render(
             <AppProviders>
@@ -65,7 +65,7 @@ describe('teaching the window what the history is', () => {
     });
 
     it('draws nothing for a resource of the history that is not the list', () => {
-        unregister = render(<HistoryTabKinds />).unmount;
+        unregister = render(<HistoryTabKinds onOpenDraft={vi.fn()} />).unmount;
 
         const { container } = render(
             <DrawnTabPart
@@ -79,7 +79,7 @@ describe('teaching the window what the history is', () => {
     });
 
     it('registers the comparison tab, draws it from its resource and titles it', () => {
-        unregister = render(<HistoryTabKinds />).unmount;
+        unregister = render(<HistoryTabKinds onOpenDraft={vi.fn()} />).unmount;
 
         const resource = diffResource('local', 'demo', ID_A, ID_B);
 
@@ -115,14 +115,14 @@ describe('teaching the window what the history is', () => {
     it('titles the tab History, in the language it is asked in', () => {
         const resource = 'mandor://local/demo/history/all';
 
-        unregister = render(<HistoryTabKinds />).unmount;
+        unregister = render(<HistoryTabKinds onOpenDraft={vi.fn()} />).unmount;
 
         expect(tabKind('history')?.title(resource, translatorIn())).toBe('History');
         expect(tabKind('history')?.title(resource, translatorIn('es'))).toBe('Historial');
     });
 
     it('offers the command only inside a workspace', () => {
-        unregister = render(<HistoryTabKinds />).unmount;
+        unregister = render(<HistoryTabKinds onOpenDraft={vi.fn()} />).unmount;
 
         expect(commandOpen()).toBe(false);
 
@@ -132,7 +132,7 @@ describe('teaching the window what the history is', () => {
     });
 
     it('opens the history of the active workspace as a tab, once, from the surface', () => {
-        unregister = render(<HistoryTabKinds />).unmount;
+        unregister = render(<HistoryTabKinds onOpenDraft={vi.fn()} />).unmount;
         shellStore.getState().setActiveWorkspace('demo');
 
         windowSurface('history')?.open(shellStore.getState());
@@ -145,7 +145,7 @@ describe('teaching the window what the history is', () => {
     });
 
     it('opens nothing from the surface without a workspace', () => {
-        unregister = render(<HistoryTabKinds />).unmount;
+        unregister = render(<HistoryTabKinds onOpenDraft={vi.fn()} />).unmount;
 
         windowSurface('history')?.open(shellStore.getState());
 
@@ -162,9 +162,42 @@ describe('teaching the window what the history is', () => {
             return off;
         });
 
-        unregister = render(<HistoryTabKinds />).unmount;
+        unregister = render(<HistoryTabKinds onOpenDraft={vi.fn()} />).unmount;
         push({ removed: [], summary: summaryOf(ID_A), workspaceId: 'demo' });
         push({ removed: [ID_A], summary: summaryOf(ID_B), workspaceId: 'demo' });
+
+        expect(
+            selectHistoryFor('demo')(historyStore.getState()).summaries.map((each) => each.id),
+        ).toEqual([ID_B]);
+
+        unregister();
+        unregister = undefined;
+
+        expect(off).toHaveBeenCalledOnce();
+    });
+});
+
+describe('hearing what the limits took out', () => {
+    it('lets those sends go from the list of their workspace, until the baja', () => {
+        let push: (value: HistoryAppendedPush) => void = () => undefined;
+        let prune: (value: HistoryPrunedPush) => void = () => undefined;
+        const off = vi.fn();
+
+        vi.spyOn(syncBridge.history, 'onAppended').mockImplementation((handler) => {
+            push = handler;
+
+            return () => undefined;
+        });
+        vi.spyOn(syncBridge.history, 'onPruned').mockImplementation((handler) => {
+            prune = handler;
+
+            return off;
+        });
+
+        unregister = render(<HistoryTabKinds onOpenDraft={vi.fn()} />).unmount;
+        push({ removed: [], summary: summaryOf(ID_A), workspaceId: 'demo' });
+        push({ removed: [], summary: summaryOf(ID_B), workspaceId: 'demo' });
+        prune({ removed: [ID_A], workspaceId: 'demo' });
 
         expect(
             selectHistoryFor('demo')(historyStore.getState()).summaries.map((each) => each.id),

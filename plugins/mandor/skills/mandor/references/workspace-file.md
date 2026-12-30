@@ -1,7 +1,10 @@
 # Workspace file
 
-One whole workspace in one `.mandor.yaml`. The person imports it in its app, **Import a workspace**:
-makes a new workspace. No tool and no command imports it.
+One whole workspace in one `.mandor.yaml`. Importing it always makes a new workspace:
+
+- the person, in its app: **Import a workspace**;
+- `mandor import shop.mandor.yaml --new-workspace`;
+- `import_document` with `newWorkspace`, its name or `""` for the one in the file.
 
 Use it for a new project with its environments, docs or connections in one go. Items for a workspace
 that exists: MCP tools, or import the API document.
@@ -11,12 +14,13 @@ that exists: MCP tools, or import the API document.
 1. Start from the file below of the right app.
 2. Unsure of a field: look it up, never guess. `mandor schema` prints the JSON Schema. A complete file
    of each app, every kind and field:
-   [Request](https://usemandor.com/schemas/workspace/1.1.0/examples/request.mandor.yaml),
-   [Realtime](https://usemandor.com/schemas/workspace/1.1.0/examples/realtime.mandor.yaml).
+   [Request](https://usemandor.com/schemas/workspace/1.4.0/examples/request.mandor.yaml),
+   [Realtime](https://usemandor.com/schemas/workspace/1.4.0/examples/realtime.mandor.yaml).
 3. `mandor validate shop.mandor.yaml --strict --json`. Reads that one file; no network. Fix each
    problem at its `line` and `column`. Run again.
-4. Done when exit is 0, `valid` is true and `problems` is empty. Only then hand it over.
-5. Tell the person: which app imports it, which secrets to type, which scripts to approve.
+4. Done when exit is 0, `valid` is true and `problems` is empty. Only then import it or hand it
+   over, as the person asked.
+5. Tell the person: which app it is for, which secrets to type, which scripts to approve.
 
 Exit 1: the file has problems. Exit 2: wrong command, or the file cannot be read. Always `--strict`:
 without it a key the format does not list is only a warning, and the app drops that key.
@@ -44,6 +48,14 @@ graphqlSchemas:
       name: Shop
       sdl: |
           type Query { total(days: Int!): Int! }
+models:
+    - { name: Error, schema: '{ "type": "object", "required": ["error"] }' }
+responses:
+    - name: Unauthorized
+      status: '401'
+      contentType: application/json
+      body: '{ "error": "no token" }'
+      schema: '{ "$ref": "Error" }'
 collections:
     - name: Orders
       auth: { type: bearer, token: '{{token}}' }
@@ -67,7 +79,7 @@ collections:
             tags: [smoke]
             body:
                 method: POST
-                url: '{{baseUrl}}/shops/{shop}/orders'
+                url: '{{baseUrl}}/shops/:shop/orders'
                 pathParams:
                     - { key: shop, value: lima }
                 query:
@@ -76,6 +88,13 @@ collections:
                     type: json
                     content: |-
                         { "item": "book", "count": 1 }
+                examples:
+                    - name: Created
+                      status: '201'
+                      contentType: application/json
+                      body: '{ "id": "ord-1" }'
+                      schema: '{ "type": "object", "required": ["id"] }'
+                    - { $ref: Unauthorized }
                 scripts:
                     onResponse:
                         source: |-
@@ -163,7 +182,7 @@ collections:
 
 ## Rules of the format
 
-- `formatVersion: 1`, a number. Not the app version, not the contract revision `1.0.0`. App 0.1.0
+- `formatVersion: 1`, a number. Not the app version, not the revision of the contract. App 0.1.0
   exported this same format with a `2`: change it to `1`. Newer than 1 from any other app: do not
   touch it, the CLI and the app need an update.
 - `app` decides the item kinds: `sync` takes `request` and `graphql`; `async` takes `message`
@@ -191,13 +210,16 @@ collections:
   `null` to follow the environment of the app window; in the CLI, the workspace default). `transport` absent is `websocket`. Its group (`websocket`, `socketio`, `graphql`) and each
   key in it are optional. `websocket` and `graphql` dial `ws:` or `wss:`; `socketio` dials `http:` or
   `https:`.
-- Also carried, all optional: `settings` and `examples` of a request; `retry`, `keepalive`,
+- Also carried, all optional: `settings` of a request; `retry`, `keepalive`,
   `handshake` and `scripts` of a connection; `auth`, `headers`, `variables` and `scripts` of a
   collection or folder; `auth` and `variables` of `workspace`. Keys: in the schema.
 - Order shown and run: every folder, then every item. To mix them: `sequence`, beside `items` and
   `folders`, with one bare word, `item` or `folder`, per child. The first `item` is the first of
   `items`, the first `folder` the first of `folders`, and so on.
 - Folders nest at any depth, under `folders`.
+- `models`: JSON Schemas with a name, called by it from any `schema` or `bodySchema`
+  ([models.md](models.md)). `responses`, only in `sync`: answers with a name; a request calls one
+  with `{ $ref: Name }` and no more, as one of its `examples`. Both take `folder`, as a doc does.
 - Doc `name`: a file name ending in `.md`, unique among docs with upper and lower case taken as one
   (`Notes.md` and `notes.md` are one file). Its title is the `title` of the front matter of its
   `text`, else its file name: a `title` key beside `name` is accepted and not used.

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { collectionItemMark, parseCollectionItem } from '../../src/index.js';
+import {
+    collectionItemMark,
+    effectiveItemMark,
+    itemFileMark,
+    parseCollectionItem,
+} from '../../src/index.js';
 
 describe('the mark an item wears in the tree', () => {
     it('is the method of a request', () => {
@@ -29,5 +34,22 @@ describe('the mark an item wears in the tree', () => {
 
         expect(collectionItemMark(lower)).toBeUndefined();
         expect(collectionItemMark(missing)).toBeUndefined();
+    });
+});
+
+describe('the mark of an item by what it reads as', () => {
+    it('is GQL for an old request whose body is GraphQL', () => {
+        const body = { type: 'graphql', query: '{ a }' };
+        const item = parseCollectionItem({ kind: 'request', name: 'hero', method: 'POST', body });
+
+        expect(effectiveItemMark(item)).toBe('GQL');
+    });
+});
+
+describe('the mark of a file read as it is', () => {
+    it('is the one of the item it holds, and nothing for a file that is no item', () => {
+        expect(itemFileMark({ kind: 'request', name: 'Login', method: 'POST' })).toBe('POST');
+        expect(itemFileMark({ name: 'Orders', headers: [] })).toBeUndefined();
+        expect(itemFileMark(null)).toBeUndefined();
     });
 });

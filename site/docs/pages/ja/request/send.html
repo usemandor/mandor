@@ -1,0 +1,135 @@
+<!--
+title: リクエストを送信する · Mandorドキュメント
+description: QueryパラメータとPathパラメータ、Header、Bodyを持つリクエストを書いて送信し、curlコマンドを貼り付け、リクエストをコードとしてコピーします。
+-->
+<h1>リクエストを送信する</h1>
+<p class="lead">
+    リクエストは、メソッド、URL、パラメータ、Header、Bodyでできています。画面に見えるものがそのまま送信されます。保存は別の操作です。
+</p>
+
+<h2 id="create">リクエストを作る</h2>
+<ul>
+    <li>
+        コレクションかフォルダの<strong>追加</strong>（<strong>+</strong>）を選び、<strong>HTTPリクエスト</strong>か<strong>GraphQLリクエスト</strong>を選びます。
+    </li>
+    <li>
+        タブバーの<strong>+</strong>は、どのコレクションにも属さないリクエストを作ります。初めて保存するときに<strong>保存先を指定</strong>で名前と場所を聞かれます。
+    </li>
+    <li>
+        <code>curl</code
+        >コマンドをURLに貼り付けると、メソッド、URL、Header、Body、Authが取り込まれます。<kbd>Ctrl</kbd>+<kbd>Z</kbd>で元に戻せます。
+    </li>
+</ul>
+<p>
+    <kbd>Ctrl</kbd
+    >+<kbd>Enter</kbd>で送信し（実行中はボタンが<strong>中止</strong>になります）、<kbd>Ctrl</kbd>+<kbd>S</kbd>で保存します。macOSでは<kbd>Cmd</kbd>です。値のない変数は書いたまま送信されます。リクエストの内容が原因で送信が止まることはありません。
+</p>
+
+<h2 id="params">パラメータとPath</h2>
+<p>
+    <strong>パラメータ</strong
+    >タブとURLは同じQueryを表示します。<code>?</code>の後に入力しても、表に入力してもかまいません。オフにした行は表に残り、URLには入りません。
+</p>
+<p>
+    Pathパラメータは、<code>{{baseUrl}}/orders/:orderId</code>のように、Pathに<code>:name</code>と書きます。Queryの下に<strong>Path</strong>の表が現れ、値を入力できます。セグメントにパラメータが含まれるのは、パラメータで始まる場合だけです。そのため<code>/things:batch</code>は書いたままになります。<code>{id}</code>は通常のテキストで、<code>{{id}}</code>は変数です。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-params-ja-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-params-ja-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Pathの表でPathパラメータorderIdを入力したリクエスト「Get order」と、右側のレスポンス。"
+        />
+    </picture>
+    <figcaption>URLのPathパラメータの値は、Pathで入力します。</figcaption>
+</figure>
+
+<h2 id="headers">Header</h2>
+<p>
+    一般的なHeader（<code>accept</code>、<code>user-agent</code>、Bodyの<code>content-type</code>、Auth）はMandorが追加します。同じ名前のHeaderを自分で書くと、大文字と小文字の違いに関係なく置き換わります。コレクションとフォルダは、下にあるすべてのリクエストにHeaderを追加できます。リクエストではそれが<strong>継承</strong>に一覧表示され、どれを上書きしているかも分かります。<a
+        href="{{docs}}start/concepts.html#inheritance"
+        >各リクエストが引き継ぐもの</a
+    >をご覧ください。
+</p>
+
+<h2 id="body">Body</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>種類</th>
+                <th>送信されるコンテンツタイプ</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>JSON</strong>、<strong>XML</strong>、<strong>テキスト</strong></td>
+                <td>
+                    <code>application/json</code>、<code>application/xml</code>、<code
+                        >text/plain</code
+                    >
+                </td>
+            </tr>
+            <tr>
+                <td><strong>フォーム</strong></td>
+                <td><code>multipart/form-data</code>。テキストまたはファイルのフィールド</td>
+            </tr>
+            <tr>
+                <td><strong>Urlencoded</strong></td>
+                <td><code>application/x-www-form-urlencoded</code></td>
+            </tr>
+            <tr>
+                <td><strong>バイナリファイル</strong></td>
+                <td>ファイル1つをそのまま送信</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<aside class="note">
+    <strong>メモ</strong>
+    <p>
+        ファイルは同期されません。リクエストは、フィールドがファイルを送ることは記憶しますが、どのファイルかは記憶しません。各自が手元のマシンで選びます。ファイルがないまま送信すると中断し、対象のフィールドを示します。
+    </p>
+</aside>
+
+<h2 id="code">コードとしてコピーする</h2>
+<p>
+    <strong>コード</strong
+    >ボタン（<code>&lt;/&gt;</code>）は、変数に値を入れた状態で、リクエストをcURL、JavaScript、Node.js、Python、Go、Java、C#、PHP、PowerShellのコードにします。シークレット変数は<code>[redacted]</code>になり、ファイルは追加する名前が示され、スクリプトは含まれません。手で入力した認証情報は、そのままコピーされます。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-code-ja-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-code-ja-light.webp"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="cURLコマンドを表示した「コードとしてのリクエスト」ウィンドウ。シークレットのtokenは[redacted]になっています。"
+        />
+    </picture>
+    <figcaption>同じリクエストをcURLコマンドにしたものです。</figcaption>
+</figure>
+
+<h2 id="settings">リクエストごとの設定</h2>
+<p>
+    リクエストの<strong>設定</strong>タブでは、タイムアウト、レスポンスサイズ、HTTPバージョン、URLエンコード、Cookie、リダイレクト、TLSを、そのリクエストだけ変更できます。変更しない項目はアプリの設定に従います。途中で失敗したレスポンスも、不完全と示して表示します。<code>POST</code>がタイムアウトした場合は、サーバーで何が行われたかを確認してから再送信してください。
+</p>
+
+<h2 id="next">次のステップ</h2>
+<p>
+    <a href="{{docs}}request/auth.html">Auth</a>を追加し、<a
+        href="{{docs}}request/schema-examples.html"
+        >各ステータスが返す内容を記述します</a
+    >。エラーと制限は<a href="{{docs}}reference/troubleshooting.html">トラブルシューティング</a
+    >にまとめています。
+</p>

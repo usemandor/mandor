@@ -139,6 +139,8 @@ function AppliesOnNextConnect({ connectionId }: { connectionId: string }) {
 type ConnectionSettingsDialogProps = {
     closeLabel: string;
     connection: Connection;
+    /** The section it opens on; the first one when nobody asked for another. */
+    initialSection?: SettingsSection | undefined;
     onOpenChange: (open: boolean) => void;
     open: boolean;
     scope: WorkspaceScope;
@@ -154,6 +156,7 @@ type ConnectionSettingsDialogProps = {
 export function ConnectionSettingsDialog({
     closeLabel,
     connection,
+    initialSection = 'connection',
     onOpenChange,
     open,
     scope,
@@ -161,7 +164,7 @@ export function ConnectionSettingsDialog({
     const messages = useMessages('connections');
     const environments = useStore(envStore, (state) => state.environments);
     const sections = SECTIONS[connection.transport];
-    const [chosen, setSection] = useState<SettingsSection>('connection');
+    const [chosen, setSection] = useState<SettingsSection>(initialSection);
     // The transport moved under the reader's feet: a section it does not carry reads as the first.
     const section = sections.some((entry) => entry.id === chosen) ? chosen : 'connection';
     const environmentId = useConnectionEnvironmentId(connection);

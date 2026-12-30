@@ -12,6 +12,8 @@ const TABLES = ['query', 'headers', 'pathParams', 'body.fields'] as const;
  * an outline note before the export or in a degradation when it is read.
  */
 export const INSOMNIA_SYNC_LOSSES: readonly LossRow[] = [
+    // A document has no place for a model: its models leave with the schemas.
+    row('models', { note: 'schemasDropped' }),
     ...TABLES.flatMap((table) => [
         row(`${REQUEST}.${table}[].meta`, { note: 'lineDetailsDropped' }),
         row(`${REQUEST}.${table}[].required`, { note: 'lineDetailsDropped' }),
@@ -27,13 +29,14 @@ export const INSOMNIA_SYNC_LOSSES: readonly LossRow[] = [
     row(`${REQUEST}.body.fields[].contentType`, { note: 'fileFieldTypeDropped' }),
     row(`${REQUEST}.body.file`, { degradation: 'fileToCopy' }),
     // Which file a person chose is said by no format: the same advice asks them to choose again.
-    row(`${REQUEST}.body.fields[].local`, { degradation: 'fileFieldToCopy' }),
-    row(`${REQUEST}.body.local`, { degradation: 'fileToCopy' }),
+    row(`${REQUEST}.body.fields[].local.id`, { degradation: 'fileFieldToCopy' }),
+    row(`${REQUEST}.body.local.id`, { degradation: 'fileToCopy' }),
     row(`${REQUEST}.auth.in`, { note: 'authDetailsDropped' }),
     row(`${REQUEST}.auth.name`, { note: 'authDetailsDropped' }),
     row(`${REQUEST}.bodySchema`, { note: 'schemasDropped' }),
     row(`${REQUEST}.schema`, { note: 'graphqlSchemaDropped' }),
     row(`${REQUEST}.examples`, { note: 'examplesDropped' }),
+    // Insomnia keeps no answers, and those of a level would have gone on its requests.
     row('collections[].…items[].tags', { note: 'tagsDropped' }),
     row(`${REQUEST}.settings`, { note: 'settingsDropped' }),
     row(`${REQUEST}.settings.followAuthorizationOnRedirect`, { note: 'settingsDropped' }),
@@ -87,6 +90,8 @@ const CONNECTION_TABLES = ['headers', 'params'] as const;
  * their rows and their auth; what only a connection of Mandor holds, and the messages, it says.
  */
 export const INSOMNIA_ASYNC_LOSSES: readonly LossRow[] = [
+    // A document has no place for a model: its models leave with the schemas.
+    row('models', { note: 'schemasDropped' }),
     ...CONNECTION_TABLES.flatMap((table) => [
         row(`connections[].${table}[].meta`, { note: 'lineDetailsDropped' }),
         row(`connections[].${table}[].required`, { note: 'lineDetailsDropped' }),

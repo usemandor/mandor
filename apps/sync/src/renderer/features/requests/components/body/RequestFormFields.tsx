@@ -1,6 +1,7 @@
 import { type FileChoices, KeyValueTable, type KeyValueColumns } from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
 import type { Environment, RequestFormField, Variable } from '@mandor/schema';
+import { useTabResource } from '@mandor/shell';
 import { useRemembered } from '@mandor/ui';
 
 import {
@@ -38,9 +39,11 @@ export function RequestFormFields({
     const [picked, setPicked] = useRemembered('shown-columns:form', NOTHING_PICKED);
     const columns = shownColumnsOf(picked, fields);
     const rows = formRowsOf(fields);
+    const resource = useTabResource();
 
     return (
         <KeyValueTable
+            arrival={{ resource, part: 'fields' }}
             columns={columns}
             environment={environment}
             files={files}

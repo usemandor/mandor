@@ -1,3 +1,4 @@
+import type { HistoryDraft } from '@mandor/ipc';
 import { registerCommand, registerSurface, TabBody, TabKind, useTab } from '@mandor/shell';
 import { Card } from '@mandor/ui';
 import { useEffect } from 'react';
@@ -9,6 +10,11 @@ import { historyStore } from './history-store.js';
 import { historyPartsOf } from './lib/history-resource.js';
 import { HISTORY_TAB_KIND, openHistory } from './lib/open-history.js';
 import { DIFF_TAB_KIND } from './lib/open-comparison.js';
+import { OpenDraftContext } from './open-draft-context.js';
+
+type HistoryTabKindsProps = {
+    onOpenDraft: (draft: HistoryDraft) => void;
+};
 
 function HistoryBody() {
     const { resource } = useTab();
@@ -40,7 +46,7 @@ function DiffBody() {
  * a command for the palette, and the listener that keeps its list current while a send is
  * written. The list is read from disk once per workspace; from then on a push adds a row.
  */
-export function HistoryTabKinds() {
+export function HistoryTabKinds({ onOpenDraft }: HistoryTabKindsProps) {
     useEffect(() => {
         const stops = [
             registerSurface({ id: HISTORY_TAB_KIND, open: openHistory }),
@@ -54,6 +60,9 @@ export function HistoryTabKinds() {
             }),
             syncBridge.history.onAppended(({ removed, summary, workspaceId }) => {
                 historyStore.getState().append(workspaceId, summary, removed);
+            }),
+            syncBridge.history.onPruned(({ removed, workspaceId }) => {
+                historyStore.getState().removeIds(workspaceId, removed);
             }),
         ];
 
@@ -73,7 +82,9 @@ export function HistoryTabKinds() {
                 title={(_resource, translate) => translate('history:title')}
             >
                 <TabBody>
-                    <HistoryBody />
+                    <OpenDraftContext value={onOpenDraft}>
+                        <HistoryBody />
+                    </OpenDraftContext>
                 </TabBody>
             </TabKind>
             <TabKind

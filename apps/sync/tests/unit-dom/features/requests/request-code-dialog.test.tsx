@@ -72,7 +72,7 @@ describe('the request as code', () => {
     it('says it is writing, and cannot copy yet', () => {
         draw({ state: 'loading' });
 
-        expect(screen.getByText('Writing the code…')).toBeVisible();
+        expect(screen.getByText('Writing the code')).toBeVisible();
         expect(screen.getByRole('button', { name: 'Copy' })).toBeDisabled();
     });
 
@@ -140,9 +140,7 @@ describe('the request as code', () => {
         draw({ state: 'failed', error: 'request-invalid' });
 
         expect(
-            screen.getByText(
-                'The request carries something HTTP does not allow. The detail says what.',
-            ),
+            screen.getByText('The request has something HTTP does not allow. See the details.'),
         ).toBeVisible();
         expect(screen.getByRole('button', { name: 'Copy' })).toBeDisabled();
     });

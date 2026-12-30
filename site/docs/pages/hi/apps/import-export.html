@@ -1,0 +1,125 @@
+<!--
+title: इंपोर्ट और एक्सपोर्ट · Mandor Docs
+description: OpenAPI, AsyncAPI, Postman, Insomnia, Bruno, HAR या curl को Mandor में लाएं, दोबारा इंपोर्ट पर अपने एडिट रखें और कॉन्ट्रैक्ट एक्सपोर्ट करें।
+-->
+<h1>इंपोर्ट और एक्सपोर्ट</h1>
+<p class="lead">जो आपके पास पहले से है उसे लाएं, और जब किसी और को चाहिए तब कॉन्ट्रैक्ट निकालें।</p>
+
+<h2 id="import">इंपोर्ट करें</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>कहाँ से</th>
+                <th>आपको क्या मिलता है</th>
+                <th>Request</th>
+                <th>Realtime</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>साइडबार में <strong>डॉक्यूमेंट इंपोर्ट करें</strong></td>
+                <td>इस वर्कस्पेस में कलेक्शन</td>
+                <td>OpenAPI, Postman, Insomnia, Bruno, HAR, curl</td>
+                <td>AsyncAPI</td>
+            </tr>
+            <tr>
+                <td><strong>वर्कस्पेस मैनेज करें</strong> में <strong>इंपोर्ट करें</strong></td>
+                <td>एक नया वर्कस्पेस</td>
+                <td>Mandor, Postman, Insomnia, Bruno</td>
+                <td>Mandor, Insomnia, Bruno</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    फ़ाइलें या फ़ोल्डर छोड़ें, जो नहीं चाहिए उसका टिक हटाएं और <strong>इंपोर्ट करें</strong> पर क्लिक करें। यह विंडो के
+    पीछे चलता है।
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-import-hi-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-import-hi-light.webp"
+            width="640"
+            height="524"
+            loading="lazy"
+            alt="इंपोर्ट डायलॉग, फ़ाइलों से पढ़ी गई चीज़ों की सूची के साथ।"
+        />
+    </picture>
+    <figcaption>इंपोर्ट से पहले Mandor ने क्या पढ़ा।</figcaption>
+</figure>
+<p>
+    स्रोत बदलने पर उसे दोबारा इंपोर्ट करें: <strong>अपने एडिट रखकर अपडेट करें</strong> नई चीज़ें लाता है और आपके
+    बदलाव रखता है; <strong>सब कुछ बदल दें</strong> दस्तावेज़ को जैसा है वैसा लेता है;
+    <strong>कॉपी के रूप में इंपोर्ट करें</strong> एक और कॉपी जोड़ता है। OpenAPI हर request को
+    <code>operationId</code> से या method और path से पहचानता है, चाहे आपने उसका नाम बदला हो या उसे कहीं और
+    रखा हो। scripts <a href="{{docs}}apps/scripts.html#approval">बिना मंज़ूरी</a> के आती हैं।
+</p>
+
+<h2 id="export">एक्सपोर्ट करें</h2>
+<p>
+    किसी कलेक्शन या खुले वर्कस्पेस के मेनू में <strong>एक्सपोर्ट करें</strong> चुनें, बाहर जाने वाली चीज़ों पर टिक लगाएं और
+    फ़ॉर्मैट चुनें।
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>क्या एक्सपोर्ट कर रहे हैं</th>
+                <th>Request</th>
+                <th>Realtime</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>कलेक्शन</td>
+                <td>OpenAPI, Postman, Insomnia, Bruno</td>
+                <td>AsyncAPI</td>
+            </tr>
+            <tr>
+                <td>वर्कस्पेस</td>
+                <td>Mandor, Postman, Insomnia, Bruno</td>
+                <td>Mandor, Insomnia, Bruno</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-export-hi-dark.webp"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-export-hi-light.webp"
+            width="640"
+            height="524"
+            loading="lazy"
+            alt="एक्सपोर्ट डायलॉग, फ़ॉर्मैट और बाहर जाने वाली चीज़ों की सूची के साथ।"
+        />
+    </picture>
+    <figcaption>जाने से पहले आप देखते हैं कि क्या जाएगा।</figcaption>
+</figure>
+
+<h2 id="contract">कॉन्ट्रैक्ट में क्या-क्या होता है</h2>
+<ul>
+    <li>
+        OpenAPI 3.1: फ़ोल्डर tags बनते हैं, उदाहरण अपने headers और schema के साथ responses बनते हैं,
+        <a href="{{docs}}apps/components.html">मॉडल</a> components बनते हैं, टिक किए डॉक विवरण में जुड़ते हैं
+        और एनवायरनमेंट servers बनते हैं।
+    </li>
+    <li>AsyncAPI में कनेक्शन, संदेश, उनके schema और डॉक होते हैं।</li>
+    <li>
+        वेरिएबल <code>{name}</code> के रूप में रहते हैं, जब तक आप <strong>वेरिएबल की वैल्यू भरें</strong> पर टिक न
+        लगाएं। सीक्रेट वैल्यू कभी बाहर नहीं जातीं। जहाँ स्कीमा का अपना उदाहरण हो, वहाँ वेरिएबल की जगह वही दिखता
+        है।
+    </li>
+    <li>हर method और path पर एक ऑपरेशन; डुप्लिकेट को छोड़ दिया जाता है और बताया जाता है।</li>
+</ul>
+
+<h2 id="next">अगला कदम</h2>
+<p><a href="{{docs}}apps/settings.html">भाषा, थीम और सीमाएँ</a>।</p>

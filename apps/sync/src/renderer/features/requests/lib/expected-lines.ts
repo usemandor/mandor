@@ -1,25 +1,35 @@
 import type { KeyValueLine } from '@mandor/env';
-import type { RequestExample, ResponseCookie } from '@mandor/schema';
+import type { RequestExample, ResponseCookie, ResponseHeader } from '@mandor/schema';
 
-/** What an example declares of its answer, as a table of pairs shows it. */
-export type ExpectedPair = [name: string, value: string];
+/** One row of what an example declares: a header with what it says of itself, or a cookie. */
+export type ExpectedRow = Pick<ResponseHeader, 'description' | 'name' | 'schema' | 'value'>;
 
-export function expectedHeadersOf(example: RequestExample): readonly ExpectedPair[] {
+export function expectedHeadersOf(example: RequestExample): readonly ExpectedRow[] {
     return example.headers ?? [];
 }
 
-export function expectedCookiesOf(example: RequestExample): readonly ExpectedPair[] {
-    return (example.cookies ?? []).map((cookie) => [cookie.name, cookie.value]);
+export function expectedCookiesOf(example: RequestExample): readonly ExpectedRow[] {
+    return (example.cookies ?? []).map(({ name, value }) => ({ name, value }));
+}
+
+/** A row as it is kept: what it does not say is left out. */
+function rowOf({ description = '', name, schema = '', value }: ExpectedRow): ExpectedRow {
+    return {
+        name,
+        value,
+        ...(description !== '' && { description }),
+        ...(schema !== '' && { schema }),
+    };
 }
 
 /** The example declaring these headers; with none, it says nothing of them. */
 export function withExpectedHeaders(
     example: RequestExample,
-    pairs: readonly ExpectedPair[],
+    rows: readonly ExpectedRow[],
 ): RequestExample {
-    const next: RequestExample = { ...example, headers: [...pairs] };
+    const next: RequestExample = { ...example, headers: rows.map(rowOf) };
 
-    if (pairs.length === 0) {
+    if (rows.length === 0) {
         delete next.headers;
     }
 
@@ -28,11 +38,11 @@ export function withExpectedHeaders(
 
 function fewerRows(
     name: string,
-    pairs: readonly ExpectedPair[],
+    rows: readonly ExpectedRow[],
     kept: readonly ResponseCookie[],
 ): boolean {
     return (
-        pairs.filter((pair) => pair[0] === name).length <
+        rows.filter((row) => row.name === name).length <
         kept.filter((cookie) => cookie.name === name).length
     );
 }
@@ -42,13 +52,13 @@ function fewerRows(
  * they are kept. With rows of a name gone, a row first takes the one holding its value.
  */
 function cookiesOf(
-    pairs: readonly ExpectedPair[],
+    rows: readonly ExpectedRow[],
     kept: readonly ResponseCookie[],
 ): ResponseCookie[] {
     const spare = [...kept];
 
-    return pairs.map(([name, value]) => {
-        const exact = fewerRows(name, pairs, kept)
+    return rows.map(({ name, value }) => {
+        const exact = fewerRows(name, rows, kept)
             ? spare.findIndex((cookie) => cookie.name === name && cookie.value === value)
             : -1;
         const at = exact === -1 ? spare.findIndex((cookie) => cookie.name === name) : exact;
@@ -61,34 +71,35 @@ function cookiesOf(
 /** The example declaring these cookies, each with the attributes it already had under its name. */
 export function withExpectedCookies(
     example: RequestExample,
-    pairs: readonly ExpectedPair[],
+    rows: readonly ExpectedRow[],
 ): RequestExample {
-    const next: RequestExample = { ...example, cookies: cookiesOf(pairs, example.cookies ?? []) };
+    const next: RequestExample = { ...example, cookies: cookiesOf(rows, example.cookies ?? []) };
 
-    if (pairs.length === 0) {
+    if (rows.length === 0) {
         delete next.cookies;
     }
 
     return next;
 }
 
-export function linesOfPairs(pairs: readonly ExpectedPair[]): KeyValueLine[] {
-    return pairs.map(([name, value], at) => ({
-        disabled: false,
-        id: String(at),
-        name,
-        value,
-    }));
+export function linesOfRows(rows: readonly ExpectedRow[]): KeyValueLine[] {
+    return rows.map((row, at) => ({ ...rowOf(row), disabled: false, id: String(at) }));
 }
 
 /** A line with no name yet declares nothing: it stays on the table and out of the example. */
-export function pairsOfLines(lines: readonly KeyValueLine[]): ExpectedPair[] {
-    return lines.filter((line) => line.name.trim() !== '').map((line) => [line.name, line.value]);
+export function rowsOfLines(lines: readonly KeyValueLine[]): ExpectedRow[] {
+    return lines.filter((line) => line.name.trim() !== '').map(rowOf);
 }
 
-export function samePairs(left: readonly ExpectedPair[], right: readonly ExpectedPair[]): boolean {
+function sameRow(left: ExpectedRow, right: ExpectedRow | undefined): boolean {
     return (
-        left.length === right.length &&
-        left.every(([name, value], at) => right[at]?.[0] === name && right[at][1] === value)
+        left.name === right?.name &&
+        left.value === right.value &&
+        (left.description ?? '') === (right.description ?? '') &&
+        (left.schema ?? '') === (right.schema ?? '')
     );
+}
+
+export function sameRows(left: readonly ExpectedRow[], right: readonly ExpectedRow[]): boolean {
+    return left.length === right.length && left.every((row, at) => sameRow(row, right[at]));
 }

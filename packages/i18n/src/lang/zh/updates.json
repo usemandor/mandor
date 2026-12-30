@@ -1,0 +1,10 @@
+{
+    "statusDownloading": "正在下载更新 {{progress}}%",
+    "statusAvailable": "新版本 {{version}}",
+    "download": "下载",
+    "restart": "重启以更新",
+    "takeIt": "获取",
+    "toastReadyTitle": "新版本已就绪",
+    "toastReadyDetail": "版本 {{version}} 将在重启后安装。",
+    "toastRestart": "重启"
+}

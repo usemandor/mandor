@@ -1,12 +1,18 @@
 import { z } from 'zod';
 
 import { authConfigSchema } from '../auth/auth-config-schema.js';
-import { itemBodySchemas, writtenSettingsWith } from '../collection/item-bodies.js';
+import {
+    itemBodySchemas,
+    writtenExampleWith,
+    writtenSettingsWith,
+} from '../collection/item-bodies.js';
+import { writtenEntrySchema } from '../named-response/shared-entry.js';
 import { connectionAsWrittenSchema } from '../connection/connection-schema.js';
 import { docNameSchema } from '../doc/doc-name-schema.js';
 import { environmentSchema } from '../environment/environment-schema.js';
 import { plainVariableSchema } from '../environment/plain-variable-schema.js';
 import { variableSchema } from '../environment/variable-schema.js';
+import { writtenResponseHeaderSchema } from '../response/response-header.js';
 import { entityNameSchema } from '../fields/entity-name-schema.js';
 import { MESSAGE_ITEM_KIND } from '../message/message-item-kind.js';
 import { SOCKETIO_MESSAGE_ITEM_KIND } from '../message/socketio-message-item-kind.js';
@@ -19,6 +25,7 @@ import { savedGraphqlSchemaSchema } from '../saved-graphql-schema/saved-graphql-
 import { requestScriptsSchema } from '../script/own-scripts-schema.js';
 import { BUNDLE_FORMAT } from './bundle-format.js';
 import { refuseRepeatedIds } from './unique-ids.js';
+import { bundleModelSchema, bundleResponseSchema } from './workspace-bundle-schema.js';
 
 /** An item of one kind: the envelope of the collection, and the body that kind keeps in a file. */
 function itemOf<Kind extends string, Body extends z.ZodType>(kind: Kind, body: Body) {
@@ -59,6 +66,11 @@ const operationFields = {
         }),
 };
 
+/** The examples here may name a shared response, and nothing of them is rewritten. */
+const writtenSettings = writtenSettingsWith(
+    writtenEntrySchema(writtenExampleWith(writtenRequestBodySchema)),
+);
+
 /**
  * The kinds of item each app opens, each with the schema its body is read with on the disk, the
  * old GraphQL body of a request included. The name travels in the envelope, so the body does not
@@ -69,14 +81,14 @@ const syncItemSchema = z.discriminatedUnion('kind', [
         REQUEST_ITEM_KIND,
         itemBodySchemas[REQUEST_ITEM_KIND].extend({
             body: writtenRequestBodySchema.default({ type: 'none' }),
-            ...writtenSettingsWith(writtenRequestBodySchema),
+            ...writtenSettings,
             ...operationFields,
         }),
     ),
     itemOf(
         GRAPHQL_REQUEST_ITEM_KIND,
         itemBodySchemas[GRAPHQL_REQUEST_ITEM_KIND].extend({
-            ...writtenSettingsWith(writtenRequestBodySchema),
+            ...writtenSettings,
             ...operationFields,
         }),
     ),
@@ -121,7 +133,12 @@ function folderSchemaOf<Item extends z.ZodType>(
     return folder;
 }
 
-/** What both apps write alike: the workspace, its environments, globals, notes and GraphQL schemas. */
+/** A shared response as a person may write it, the headers in either form as they stand. */
+const writtenResponseSchema = bundleResponseSchema.extend({
+    headers: z.array(writtenResponseHeaderSchema).optional(),
+});
+
+/** What both apps write alike: all but their collections and, in Realtime, their connections. */
 const sharedFields = {
     mandor: z.literal('workspace'),
     formatVersion: z.literal(BUNDLE_FORMAT),
@@ -142,6 +159,7 @@ const sharedFields = {
             }),
         )
         .default([]),
+    models: z.array(bundleModelSchema).default([]),
     graphqlSchemas: z.array(savedGraphqlSchemaSchema).default([]),
 };
 
@@ -149,6 +167,8 @@ const syncDocumentSchema = z
     .object({
         ...sharedFields,
         app: z.literal('sync'),
+        // Only a request has answers to share.
+        responses: z.array(writtenResponseSchema).default([]),
         collections: z.array(folderSchemaOf(syncItemSchema)).default([]),
     })
     .superRefine(refuseRepeatedIds);
@@ -166,8 +186,8 @@ const asyncDocumentSchema = z
  * The workspace file of the current format, as someone who writes one has to meet it. Each app has
  * its own: the kinds of item it opens, the body of each as the disk reads it (a request may still
  * hold the GraphQL body of an older release), and, only in Realtime, its connections. The id of
- * an environment, a connection or a GraphQL schema and the name of a doc are each one file on
- * disk, so two of one list may not share it, upper and lower case taken for the same. A key it
+ * an environment, a connection or a GraphQL schema and the name of a doc or a model are each one
+ * file on disk, so two of one list may not share it, upper and lower case taken for the same. A key it
  * does not know is ignored, so a file of a later release of the same format still reads; a value
  * of another type, or an item of a kind the app does not open, is an error. It checks the shape
  * and changes none of it, and what a key may leave out keeps its default.

@@ -49,13 +49,28 @@ function nodeBranches(nodes: readonly ListedNode[], output: Output): Branch[] {
     });
 }
 
+/** The models or shared responses of a workspace under one branch, by the names they are called. */
+function namedBranches(head: string, names: readonly string[], output: Output): Branch[] {
+    if (names.length === 0) {
+        return [];
+    }
+
+    const children = names.map((name) => ({ text: name, children: [] }));
+
+    return [{ text: output.paint('dim', head), children }];
+}
+
 function workspaceBranch(workspace: ListedWorkspace, output: Output): Branch {
     const app = output.paint('dim', `(${APP_LABELS[workspace.app]})`);
     const id = output.paint('dim', workspace.id);
 
     return {
         text: `${output.paint('bold', workspace.name)} ${app}  ${id}`,
-        children: nodeBranches(workspace.collections, output),
+        children: [
+            ...nodeBranches(workspace.collections, output),
+            ...namedBranches('Models', workspace.models ?? [], output),
+            ...namedBranches('Shared responses', workspace.responses ?? [], output),
+        ],
     };
 }
 

@@ -13,8 +13,9 @@ appears on screen while you work. One workspace belongs to one app.
 | Request  | `request`  | HTTP and GraphQL requests                                  |
 | Realtime | `realtime` | WebSocket, Socket.IO and GraphQL connections, and messages |
 
-Tree: origin → workspace → collection → folder → item. A workspace also holds environments and docs,
-which are read in order and may sit in folders.
+Tree: origin → workspace → collection → folder → item. A workspace also holds environments, docs,
+which are read in order, models, JSON Schemas with a name, and, in Request, shared responses,
+answers with a name. Docs, and models with shared responses, may sit in folders.
 
 ## Way in
 
@@ -39,6 +40,7 @@ which are read in order and may sit in folders.
 | Build an API and its documentation, from nothing or from code       | [references/design-api.md](references/design-api.md)         |
 | Requests: url, params, headers, auth, body, settings, moves         | [references/requests.md](references/requests.md)             |
 | Examples and schemas: the contract of each status                   | [references/examples.md](references/examples.md)             |
+| Models: types with a name that any schema calls                     | [references/models.md](references/models.md)                 |
 | Scripts, tests, chaining requests                                   | [references/scripts.md](references/scripts.md)               |
 | Environments, variables, secrets, globals                           | [references/environments.md](references/environments.md)     |
 | Docs and descriptions: getting started, guides                      | [references/docs.md](references/docs.md)                     |
@@ -80,6 +82,8 @@ Strict. Every job.
 12. **A real answer becomes an example only after its test is green.** Before, you document a
     failure. `saveExample` hides only what a variable marks as secret: an answer with a token the
     server made (login, OAuth) gets `save_example` with an invented value instead.
+13. **A response many requests share is written once,** as a shared response: `save_response`
+    with `addTo`.
 
 ## The cycle
 
@@ -114,6 +118,8 @@ No permission to send: register all, read back with `get_item`, say **nothing wa
 | Environments        | `list_environments`, `create_environment`, `update_environment`, `delete_environment`    |
 | Globals             | `get_globals`, `update_globals`                                                          |
 | Docs                | `list_docs`, `get_doc`, `create_doc`, `update_doc`, `delete_doc`                         |
+| Models              | `list_models`, `get_model`, `create_models`, `update_model`, `delete_model`              |
+| Shared responses    | `get_response`, `save_response`, `delete_response`                                       |
 | Connections         | `list_connections`, `create_connection`, `update_connection`                             |
 | Realtime messages   | `create_message`, `update_message`, `create_socketio_message`, `update_socketio_message` |
 | Realtime GraphQL    | `create_graphql_operation`, `update_graphql_operation`                                   |
@@ -149,22 +155,30 @@ timed out, cancelled, too large), `send_request` still answers `response` with w
 | `failure: "graphql-unread"`        | Strict, no test, GraphQL too large to read   | Read it yourself; add a test                   |
 | `failure: "contract"`              | Strict, the answer differs from its example  | Read `contract.differences`                    |
 | `failure: "contract-unchecked"`    | Strict, a schema was there, nothing judged   | Read `contract.note`; not a pass               |
-| `failure: "contract-undocumented"` | Strict, status with no example, others have  | Add the example of that status                 |
+| `failure: "contract-undocumented"` | Strict, no example of status, own ones exist | Add the example of that status                 |
 | `failure: "contract-sent-body"`    | Strict, 2xx to a body `bodySchema` refuses   | Fix the server, or the schema                  |
-| `contract.result` `matches`        | Body meets the schema of its status example  | Good                                           |
+| `contract.result` `matches`        | Body meets a schema among its status ones    | Good                                           |
 | `contract.result` `differs`        | Field, expected, got: in `differences`       | Fix the server, or the example if it was wrong |
 | `contract.result` `undocumented`   | No example of that status                    | Add one                                        |
 | `contract.result` `no-schema`      | Example of that status has no schema         | Add the schema                                 |
+| `contract.note` on non-JSON        | XML or text under an object schema: unread   | Say not checked; write a test                  |
 | `contract.undocumentedFields`      | Came, the schema does not name it            | Add it to the schema, or fix the server        |
+| `contract.uncheckedPatterns`       | A `pattern` too costly to run was skipped    | Drop its nested repeats; test that field       |
 | `contract.sentBody`                | The body you sent breaks `bodySchema`        | Fix it, unless wrong on purpose                |
 | `contract.sentBody.note`           | The body you sent could not be checked       | Not a pass: say it was not checked             |
 | `schemaErrors`                     | A write saved a schema that is none          | Fix it now                                     |
 | `exampleMismatches`                | A write saved an example its schema refuses  | Fix it now                                     |
+| `missingModels`                    | A schema calls a model nobody has            | Take `similar`, or make the model              |
+| `missingResponses`                 | A request calls a shared response nobody has | Take `similar`, or make the response           |
+| `undefinedVariables`               | Nothing defines it: saved or sent as written | Define it, or a script sets it; send again     |
+| `brokenExamples`                   | A new schema of a model breaks these         | Fix each, or the schema                        |
 | `queryErrors`                      | The saved GraphQL schema refuses the query   | Fix it now                                     |
 | `logsOmitted`, `requestsOmitted`   | The run was cut to fit                       | `send_request` the one you need                |
 | `itemsOmitted` of `list_items`     | The listing was cut to fit                   | `list_items` with `under`                      |
 | `redirects`, `serverMs`            | Where it went before answering; server time  | Check the method after a 301, 302, 303         |
 | `committed: false`, `commitError`  | On disk, not in the history                  | Stop, tell the person; never create it again   |
+| `commitPending`                    | The batch is still open: saved when it ends  | Go on                                          |
+| `sameNameAs`                       | Another there had the name (and method)      | Sent twice? Delete one, if the person says so  |
 | `skippedScripts` not empty         | Permission below `test`: tests never ran     | Say so                                         |
 | `unreadable` not empty             | A file did not load; never sent              | Say which                                      |
 | `secretsWithheld`                  | These secrets went as `{{name}}`, on purpose | Do what `secretsHint` says; not a server fault |
@@ -173,7 +187,8 @@ timed out, cancelled, too large), `send_request` still answers `response` with w
 - `request` of `send_request`: what really left, secrets hidden. A 401 or 400 you do not understand: read
   it before touching the request.
 - `test_connection` gives the same verdict: `passed`, `verified`, `failure`, `tests`. Its `failure`:
-  `error`, `send`, `ack`, `tests`, `contract` or `wait`. `ended` is no verdict.
+  `error`, `send`, `ack`, `tests`, `graphql-errors`, `contract`, `contract-unchecked` or `wait`.
+  `ended` is no verdict.
   [references/realtime.md](references/realtime.md).
 - `totals.unverified` counts requests no test looked at; `totals.differs`, contracts that differ.
   `strict: true` in `run_collection` (`--strict` in the CLI) fails bad ones.

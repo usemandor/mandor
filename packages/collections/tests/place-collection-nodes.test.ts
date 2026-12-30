@@ -7,6 +7,7 @@ import { collectionStore } from '../src/index.js';
 import { nodeAt } from '../src/lib/node-at.js';
 import { placeCollectionNodes } from '../src/lib/place-collection-nodes.js';
 
+import { openAlready, openFolders } from './support/open-folders.js';
 import { treeOnDisk } from './support/tree-on-disk.js';
 import { TWO_FOLDERS } from './support/two-folders.js';
 
@@ -118,6 +119,34 @@ describe('placing many entries of the collection at once (placeCollectionNodes)'
         });
 
         expect(shellStore.getState().resources[LANDED]?.tabs).toEqual(['one']);
+    });
+
+    it('keeps a moved folder open where it lands, and opens what it lands in', async () => {
+        vi.spyOn(bridge.collections, 'move').mockResolvedValue(success({}));
+
+        treeOnDisk(ENVIOS_INSIDE);
+        openAlready(['envios']);
+
+        await placeCollectionNodes('events', nodesAt('envios'), {
+            parent: 'pedidos',
+            before: null,
+        });
+
+        expect(openFolders()).toEqual(['pedidos', 'pedidos/envios']);
+    });
+
+    it('leaves a folder open where it was when the move is refused', async () => {
+        vi.spyOn(bridge.collections, 'move').mockResolvedValue(failure('name-taken', 'taken'));
+
+        treeOnDisk(TWO_FOLDERS);
+        openAlready(['pedidos', 'envios']);
+
+        await placeCollectionNodes('events', nodesAt('envios'), {
+            parent: 'pedidos',
+            before: null,
+        });
+
+        expect(openFolders()).toEqual(['envios', 'pedidos']);
     });
 
     /** Taken before the move, taken after it: the selection follows the nodes, not the paths. */

@@ -1,6 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
-import { createPlainI18n, DEFAULT_LANGUAGE, LANGUAGE_CODES, type Language } from '@mandor/i18n';
+import { loadPlainI18n } from '@mandor/i18n';
+import { interfaceLanguageOf } from '@mandor/schema';
 import { AuthTokenError } from '@mandor/runner';
 
 import { listenOnLoopback, LOOPBACK_HOST } from './listen-on-loopback.js';
@@ -101,37 +102,32 @@ function answer(
         return null;
     }
 
-    const page = createPlainI18n(pageLanguageOf(request.headers['accept-language']));
+    void thank(response, pageLanguageOf(request.headers['accept-language']), server);
+    server.close();
+
+    return searchParams;
+}
+
+/** Says the authorization arrived, in the language of the browser that reads the page. */
+async function thank(response: ServerResponse, language: string, server: Server): Promise<void> {
+    const page = await loadPlainI18n(language);
 
     send(response, 200, page.t('auth:loopbackReceived'), () => {
         server.closeAllConnections();
     });
-    server.close();
-
-    return searchParams;
 }
 
 /**
  * The language of the thanks: the first one the browser asks for that the app speaks. The page
  * is read in the browser, not in the window, and the browser says in which language it reads.
  */
-function pageLanguageOf(accepted: string | undefined): Language {
-    const asked = (accepted ?? '').split(',').map(primaryTagOf);
-
-    for (const tag of asked) {
-        const spoken = LANGUAGE_CODES.find((code) => code === tag);
-
-        if (spoken !== undefined) {
-            return spoken;
-        }
-    }
-
-    return DEFAULT_LANGUAGE;
+function pageLanguageOf(accepted: string | undefined): string {
+    return interfaceLanguageOf((accepted ?? '').split(',').map(tagOf));
 }
 
-/** `es-PE;q=0.9` asks for `es`: the app speaks languages, not the regions of one. */
-function primaryTagOf(range: string): string {
-    return range.trim().split(/[-;]/)[0]?.toLowerCase() ?? '';
+/** `es-PE;q=0.9` asks for `es-PE`: what follows the semicolon only weighs it. */
+function tagOf(range: string): string {
+    return range.split(';')[0]?.trim() ?? '';
 }
 
 function send(response: ServerResponse, status: number, text: string, done?: () => void): void {

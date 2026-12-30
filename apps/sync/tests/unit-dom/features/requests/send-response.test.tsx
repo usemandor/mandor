@@ -1,3 +1,4 @@
+import { itemResource } from '@mandor/collections';
 import { consoleStore, registerSurface } from '@mandor/shell';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -8,10 +9,13 @@ import type { SendEntry } from '../../../../src/renderer/features/requests/respo
 import { AppProviders } from '../../support/app-providers.js';
 import { httpResponseWith, textBody } from '../../support/http-response.js';
 
+/** A request of the root of a workspace: the half reads where it is filed. */
+const RESOURCE = itemResource('Local', 'local', 'crear');
+
 afterEach(cleanup);
 
 function draw(entry: SendEntry, onClear = vi.fn()): void {
-    render(<SendResponse entry={entry} onClear={onClear} resource="r1" />, {
+    render(<SendResponse entry={entry} onClear={onClear} resource={RESOURCE} />, {
         wrapper: AppProviders,
     });
 }
@@ -32,7 +36,7 @@ describe('the response beside a request, with its ResponseActions', () => {
     it('asks to send before anything was sent', () => {
         draw({ state: 'idle' });
 
-        expect(screen.getByText('Send the request to see its response here.')).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Send the request' })).toBeVisible();
         expect(screen.queryByRole('tab')).toBeNull();
         expect(summary()).toHaveAttribute('data-state', 'idle');
     });
@@ -40,7 +44,7 @@ describe('the response beside a request, with its ResponseActions', () => {
     it('says it is sending while the answer is on its way', () => {
         draw({ sendId: '6f0c2f8e-7a3b-4c52-9a38-0d3f8b8c3e11', state: 'sending' });
 
-        expect(screen.getByRole('status')).toHaveTextContent('Sending…');
+        expect(screen.getByRole('status')).toHaveTextContent('Sending');
         expect(summary()).toHaveAttribute('data-state', 'sending');
     });
 
@@ -48,7 +52,7 @@ describe('the response beside a request, with its ResponseActions', () => {
         draw({ error: 'request-timeout', state: 'failed' });
 
         expect(screen.getByRole('status')).toHaveTextContent(
-            'The request ran out of time before the whole answer came.',
+            'The request timed out before the full response arrived.',
         );
         expect(screen.queryByText('HTTP/2')).toBeNull();
         expect(summary()).toHaveAttribute('data-fault', 'true');
@@ -102,20 +106,22 @@ describe('the response beside a request, with its ResponseActions', () => {
         expect(screen.getAllByRole('tab')).toHaveLength(3);
     });
 
-    it('offers the way to the history from an answer, and from a send that failed', async () => {
+    it('offers the way to the history on its way, from an answer, and once it failed', async () => {
         const open = vi.fn();
         const unregister = registerSurface({ id: 'history', open });
 
+        draw({ sendId: '6f0c2f8e-7a3b-4c52-9a38-0d3f8b8c3e11', state: 'sending' });
+        fireEvent.click(screen.getByRole('button', { name: 'Open history' }));
+        cleanup();
         draw({ response: httpResponseWith(), state: 'done' });
-        openMore();
-        fireEvent.click(await screen.findByRole('menuitem', { name: 'View in history' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Open history' }));
         cleanup();
         draw({ error: 'request-timeout', state: 'failed' });
         fireEvent.click(screen.getByRole('button', { name: 'View in history' }));
         unregister();
 
         await waitFor(() => {
-            expect(open).toHaveBeenCalledTimes(2);
+            expect(open).toHaveBeenCalledTimes(3);
         });
     });
 
@@ -149,7 +155,7 @@ describe('the response beside a request, with its ResponseActions', () => {
             <SendResponse
                 entry={{ response, state: 'done' }}
                 onClear={vi.fn()}
-                resource="r1"
+                resource={RESOURCE}
                 schema={{
                     chosen: 'ok',
                     examples: [
