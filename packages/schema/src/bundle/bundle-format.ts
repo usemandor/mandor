@@ -24,6 +24,7 @@ export const PUBLISHED_CONTRACT_REVISIONS: readonly string[] = [
     '1.1.1',
     '1.2.0',
     '1.3.0',
+    '1.4.0',
 ];
 
 /** Where the schema of this revision is published, and what the schema calls itself. */
