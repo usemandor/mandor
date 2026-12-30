@@ -59,6 +59,29 @@ afterEach(() => {
 });
 
 describe('changing the kind of a request saved nowhere (change-request-kind)', () => {
+    /** Opening files the section drawn, so without this GraphQL would come up on Params. */
+    it('goes from the first section of a kind to the first of the other, and back', () => {
+        const resource = looseWritten();
+
+        shellStore.getState().setSection(resource, 'params');
+        changeRequestKind(resource, GRAPHQL_REQUEST_ITEM_KIND, WORDS);
+
+        expect(shellStore.getState().sections[resource]).toBe('query');
+
+        changeRequestKind(resource, REQUEST_ITEM_KIND, WORDS);
+
+        expect(shellStore.getState().sections[resource]).toBe('params');
+    });
+
+    it('stays on the section the person went to', () => {
+        const resource = looseWritten();
+
+        shellStore.getState().setSection(resource, 'auth');
+        changeRequestKind(resource, GRAPHQL_REQUEST_ITEM_KIND, WORDS);
+
+        expect(shellStore.getState().sections[resource]).toBe('auth');
+    });
+
     it('keeps all the person wrote but how it sends, which starts blank in the new kind', () => {
         const resource = looseWritten();
         const before = requestAt(resource);

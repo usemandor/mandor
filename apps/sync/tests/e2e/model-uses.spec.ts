@@ -63,7 +63,7 @@ async function narrow(app: ElectronApplication): Promise<void> {
 
 async function openUses(app: ElectronApplication, page: Page): Promise<void> {
     await narrow(app);
-    const heading = page.getByRole('button', { exact: true, name: 'Models' });
+    const heading = page.getByRole('button', { exact: true, name: 'Components' });
 
     await expect(heading).toBeVisible();
 
