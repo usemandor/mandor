@@ -8,11 +8,11 @@
     "payloadTypeLabel": "Payload 유형",
     "payloadTypeText": "텍스트",
     "schemaEditor": "Schema 편집기",
-    "schemaPaneGenerate": "Body에서 생성",
+    "schemaPaneGenerate": "Payload에서 생성",
     "generateFromSchema": "Schema에서 생성",
     "binaryEncodingBase64": "Base64",
     "binaryEncodingHex": "Hex",
-    "binaryEncodingLabel": "바이너리 표기 방식",
+    "binaryEncodingLabel": "바이너리 인코딩",
     "binaryEncodingText": "텍스트 (UTF-8)",
     "binaryUnreadableBase64": "Base64가 아니어서 전송하지 않습니다.",
     "binaryUnreadableHex": "Hex가 아니어서 전송하지 않습니다."

@@ -2,7 +2,7 @@
     "changes": "변경 사항",
     "cancel": "취소",
     "createAction": "만들기",
-    "defaultName": "Personal",
+    "defaultName": "개인",
     "deleteAction": "삭제",
     "deleteBody": "{{name}}에 담긴 모든 항목이 함께 삭제됩니다.",
     "deleteConfirm": "삭제",

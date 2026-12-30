@@ -11,7 +11,7 @@
     "conflictRecorded": "{{name}}に競合があります",
     "conflictRecordedUnnamed": "名称未設定のファイルに競合があります",
     "conflictsHeading": "競合",
-    "conflictsList": "回答待ちの変更",
+    "conflictsList": "解決待ちの変更",
     "conflictsRecorded_other": "競合のあるファイル{{count, number}}件",
     "countShown_other": "保存場所{{count, number}}件中{{shown, number}}件",
     "count_other": "保存場所{{count, number}}件",

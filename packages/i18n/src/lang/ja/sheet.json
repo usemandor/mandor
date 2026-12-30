@@ -30,7 +30,7 @@
     "openOperation": "接続で開く",
     "operation": "オペレーション",
     "operationType": "{{transport}}オペレーション",
-    "query": "query",
+    "query": "Query",
     "required": "必須",
     "schema": "Schema",
     "sections": "シートの構成",

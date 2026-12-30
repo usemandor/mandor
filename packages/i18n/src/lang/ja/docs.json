@@ -10,7 +10,7 @@
     "foldDocs": "ドキュメントを折りたたむ",
     "delete": "削除",
     "deleteTitle": "ドキュメントを削除",
-    "deleteBody": "「{{name}}」がワークスペースから削除されます。開いているタブは閉じませんが、参照先がなくなります。",
+    "deleteBody": "「{{name}}」がワークスペースから削除されます。開いているタブは残りますが、中身は空になります。",
     "deleteCancel": "キャンセル",
     "deleteConfirm": "削除",
     "rename": "名前を変更",
@@ -50,8 +50,8 @@
     "newFolder": "新しいフォルダ",
     "deleteFolderTitle": "フォルダを削除",
     "deleteEmptyFolderBody": "「{{name}}」がワークスペースから削除されます。中にドキュメントはありません。",
-    "deleteFolderBody_other": "「{{name}}」と中のドキュメント{{count, number}}件がワークスペースから削除されます。開いているタブは閉じませんが、参照先がなくなります。",
+    "deleteFolderBody_other": "「{{name}}」と中のドキュメント{{count, number}}件がワークスペースから削除されます。開いているタブは残りますが、中身は空になります。",
     "deleteManyTitle": "ドキュメントから削除",
-    "deleteManyBody_other": "{{count, number}}件の項目とその中身がすべてワークスペースから削除されます。開いているタブは閉じませんが、参照先がなくなります。",
+    "deleteManyBody_other": "{{count, number}}件の項目とその中身がすべてワークスペースから削除されます。開いているタブは残りますが、中身は空になります。",
     "document": "ドキュメント"
 }

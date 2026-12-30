@@ -39,7 +39,7 @@
         "scalar": "scalar",
         "union": "union"
     },
-    "query": "查询",
+    "query": "Query",
     "runs": "运行 {{name}}",
     "runsAnonymous": "匿名",
     "schemaFetch": "获取 Schema",
@@ -52,7 +52,7 @@
     "sourceCancel": "取消",
     "sourceDelete": "删除",
     "sourceDeleteConfirm": "删除",
-    "sourceDeleteDescription": "读取它的请求会提示它已不存在，并可改回使用其服务器的内省结果。",
+    "sourceDeleteDescription": "使用它的请求会提示它已不存在，并可改回使用其服务器的内省结果。",
     "sourceDeleteTitle": "删除 {{name}}？",
     "sourceHelp": "代码补全、校验和文档读取类型的来源。",
     "sourceImport": "导入文件",
@@ -62,7 +62,7 @@
     "sourceRenameField": "Schema 名称",
     "sourceReplace": "从文件替换",
     "sourceUseIntrospection": "使用内省",
-    "split": "调整查询与变量的大小",
+    "split": "调整 Query 与变量的大小",
     "variables": "变量",
     "variablesCount": "变量（{{count, number}}）"
 }

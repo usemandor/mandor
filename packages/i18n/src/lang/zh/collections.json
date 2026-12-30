@@ -1,21 +1,21 @@
 {
     "delete": "删除",
-    "deleteBody": "将从工作区删除“{{name}}”及其全部内容。正在查看它的标签页会保持打开，但不再指向任何内容。",
+    "deleteBody": "将从工作区删除“{{name}}”及其全部内容。正在查看它的标签页会保持打开，但内容为空。",
     "deleteCancel": "取消",
     "deleteConfirm": "删除",
-    "deleteExampleBody": "将从所属请求中删除示例“{{name}}”。正在查看它的标签页会保持打开，但不再指向任何内容。",
-    "deleteManyBody_other": "将从工作区删除 {{count, number}} 项及其全部内容。正在查看它们的标签页会保持打开，但不再指向任何内容。",
-    "deleteManyExamplesBody_other": "将从所属请求中删除 {{count, number}} 个示例。正在查看它们的标签页会保持打开，但不再指向任何内容。",
+    "deleteExampleBody": "将从所属请求中删除示例“{{name}}”。正在查看它的标签页会保持打开，但内容为空。",
+    "deleteManyBody_other": "将从工作区删除 {{count, number}} 项及其全部内容。正在查看它们的标签页会保持打开，但内容为空。",
+    "deleteManyExamplesBody_other": "将从所属请求中删除 {{count, number}} 个示例。正在查看它们的标签页会保持打开，但内容为空。",
     "deleteTitle": "从集合中删除",
     "duplicate": "创建副本",
     "foldCollections": "折叠集合",
     "foldFolders": "折叠文件夹",
     "folderDocs": "文档",
     "folderGone": "此文件夹已不存在",
-    "goneReason": "它已在此窗口之外被删除或移动。",
+    "goneReason": "它在此窗口之外被删除或移动了。",
     "itemGone": "此项已不存在",
-    "folderNoSections": "此文件夹没有分区",
-    "folderSections": "文件夹分区",
+    "folderNoSections": "此文件夹没有任何部分",
+    "folderSections": "文件夹各部分",
     "folderVariables": "变量",
     "heading": "集合",
     "itemActions": "更多操作",
@@ -54,7 +54,7 @@
             },
             "atob": "解码 base64 文本。",
             "btoa": "将文本编码为 base64。",
-            "URLSearchParams": "读取或构建查询字符串。",
+            "URLSearchParams": "读取或构建 Query 字符串。",
             "variables": {
                 "get": "变量的值。机密返回 undefined。",
                 "set": "为之后的发送设置脚本变量。",
@@ -76,33 +76,33 @@
                     "toObject": "以对象形式返回请求 Headers。重复的名称对应其值的列表。"
                 },
                 "query": {
-                    "get": "某个查询参数的值。",
-                    "has": "查询中是否带有该参数。",
-                    "set": "设置或修改查询参数。",
-                    "delete": "移除查询参数。",
-                    "forEach": "对每个查询参数调用函数，传入值和名称。",
-                    "toObject": "以对象形式返回查询参数。重复的名称对应其值的列表。"
+                    "get": "某个 Query 参数的值。",
+                    "has": "Query 中是否带有该参数。",
+                    "set": "设置或修改 Query 参数。",
+                    "delete": "移除 Query 参数。",
+                    "forEach": "对每个 Query 参数调用函数，传入值和名称。",
+                    "toObject": "以对象形式返回 Query 参数。重复的名称对应其值的列表。"
                 }
             },
             "response": {
                 "status": "响应的状态码。",
                 "time": "响应耗时（毫秒）。",
                 "text": "响应 Body（文本）。",
-                "json": "按 JSON 读取的响应 Body。",
+                "json": "解析为 JSON 的响应 Body。",
                 "headers": {
                     "get": "某个响应 Header 的值。",
                     "has": "响应是否带有该 Header。",
                     "forEach": "对响应的每个 Header 调用函数，传入值和名称。",
                     "toObject": "以对象形式返回响应 Headers。重复的名称对应其值的列表。"
                 },
-                "to": "对响应进行断言，写法同 Postman：status、header、body…"
+                "to": "对响应进行断言，写法同 Postman：status、Header、Body 等"
             },
             "message": {
                 "text": "消息的文本。",
                 "direction": "消息是收到的还是发出的。",
                 "binary": "消息是否为二进制。",
                 "event": "消息的 Socket.IO 事件名称。",
-                "json": "按 JSON 读取的消息文本。"
+                "json": "解析为 JSON 的消息文本。"
             },
             "socket": {
                 "send": "通过连接发送消息。"
@@ -194,7 +194,7 @@
                 "data": "要编码的文本。"
             },
             "URLSearchParams": {
-                "init": "作为初始内容的查询字符串、对象或键值对列表。"
+                "init": "作为初始内容的 Query 字符串、对象或键值对列表。"
             },
             "variables": {
                 "get": {
@@ -300,7 +300,7 @@
                     "importKey": {
                         "format": "固定为 raw。",
                         "keyData": "密钥的字节。",
-                        "algorithm": "HMAC 及其哈希算法。",
+                        "algorithm": "HMAC 及其 hash 算法。",
                         "extractable": "密钥是否可导出。",
                         "usages": "sign、verify 或两者。"
                     },
@@ -350,7 +350,7 @@
         },
         "assertion": {
             "not": "对后续断言取反。",
-            "chain": "仅用于增强可读性，不改变断言。",
+            "chain": "仅让语句更易读，不做任何检查。",
             "deep": "后续断言按内容比较对象和列表。",
             "nested": "后续断言按路径读取属性：a.b[0].c。",
             "own": "后续断言只检查自身属性。",
@@ -361,8 +361,8 @@
             "equal": "使用 === 判断相等。",
             "eql": "深度相等：对象和列表按内容比较。",
             "include": "包含指定文本、列表项或对象键值对。",
-            "a": "属于该类型：string、number、object、array、null…",
-            "lengthOf": "长度等于指定值（Map 和 Set 为大小）；直接读取时对长度断言：length.above(2)。",
+            "a": "属于该类型：string、number、object、array、null 等",
+            "lengthOf": "长度等于指定值（Map 和 Set 为大小）；作为属性使用时对长度断言：length.above(2)。",
             "match": "文本匹配正则表达式。",
             "string": "文本包含指定文本。",
             "property": "具有该属性；如给出值，则值也须一致。后续断言针对该属性值。",
@@ -511,8 +511,8 @@
             "json": "Body 是有效的 JSON。",
             "withBody": "Body 不为空。",
             "jsonSchema": "Body 的 JSON 符合 JSON Schema。",
-            "responseTime": "耗时为指定毫秒数；直接读取时对耗时断言：responseTime.below(500)。",
-            "responseSize": "大小为指定字节数（含 Headers 和 Body）；直接读取时对大小断言：responseSize.below(1024)。"
+            "responseTime": "耗时为指定毫秒数；作为属性使用时对耗时断言：responseTime.below(500)。",
+            "responseSize": "大小为指定字节数（含 Headers 和 Body）；作为属性使用时对大小断言：responseSize.below(1024)。"
         },
         "responseAssertionParam": {
             "status": {
@@ -565,12 +565,12 @@
             "variableFromResponse": "保存响应中的字段"
         },
         "foreign": {
-            "translatable": "这是 {{app}} 的写法：可转换为 mandor。",
-            "untranslatable": "这是 {{app}} 的写法，mandor 中没有对应功能。"
+            "translatable": "这是 {{app}} 的写法，请转换为 mandor API。",
+            "untranslatable": "这是 {{app}} 的写法，mandor API 中没有对应功能。"
         },
         "convert": {
-            "line": "转换为 mandor。",
-            "script": "将整个脚本转换为 mandor。"
+            "line": "转换为 mandor API",
+            "script": "将整个脚本转换为 mandor API"
         }
     },
     "scriptApprove": "批准",

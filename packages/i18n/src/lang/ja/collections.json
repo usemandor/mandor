@@ -1,11 +1,11 @@
 {
     "delete": "削除",
-    "deleteBody": "「{{name}}」とその中身がすべてワークスペースから削除されます。開いているタブは閉じませんが、参照先がなくなります。",
+    "deleteBody": "「{{name}}」とその中身がすべてワークスペースから削除されます。開いているタブは残りますが、中身は空になります。",
     "deleteCancel": "キャンセル",
     "deleteConfirm": "削除",
-    "deleteExampleBody": "「{{name}}」がリクエストのサンプルから削除されます。開いているタブは閉じませんが、参照先がなくなります。",
-    "deleteManyBody_other": "{{count, number}}件の項目とその中身がすべてワークスペースから削除されます。開いているタブは閉じませんが、参照先がなくなります。",
-    "deleteManyExamplesBody_other": "{{count, number}}件のサンプルがリクエストから削除されます。開いているタブは閉じませんが、参照先がなくなります。",
+    "deleteExampleBody": "「{{name}}」がリクエストのサンプルから削除されます。開いているタブは残りますが、中身は空になります。",
+    "deleteManyBody_other": "{{count, number}}件の項目とその中身がすべてワークスペースから削除されます。開いているタブは残りますが、中身は空になります。",
+    "deleteManyExamplesBody_other": "{{count, number}}件のサンプルがリクエストから削除されます。開いているタブは残りますが、中身は空になります。",
     "deleteTitle": "コレクションから削除",
     "duplicate": "複製",
     "foldCollections": "コレクションを折りたたむ",
@@ -66,14 +66,14 @@
             "request": {
                 "url": "リクエストのURLです。送信前は書き換えできます。",
                 "method": "リクエストのメソッドです。送信前は書き換えできます。",
-                "body": "テキストとしてのリクエストbodyです。送信前は書き換えできます。",
+                "body": "テキストとしてのリクエストBodyです。送信前は書き換えできます。",
                 "headers": {
-                    "get": "リクエストheaderの値です。",
-                    "has": "リクエストにそのheaderがあるかを返します。",
-                    "set": "リクエストheaderを設定または変更します。",
-                    "delete": "リクエストheaderを削除します。",
-                    "forEach": "headerごとに、値と名前を引数にして関数を呼び出します。",
-                    "toObject": "リクエストheaderをオブジェクトで返します。同じ名前が複数ある場合、値はリストになります。"
+                    "get": "リクエストHeaderの値です。",
+                    "has": "リクエストにそのHeaderがあるかを返します。",
+                    "set": "リクエストHeaderを設定または変更します。",
+                    "delete": "リクエストHeaderを削除します。",
+                    "forEach": "Headerごとに、値と名前を引数にして関数を呼び出します。",
+                    "toObject": "リクエストHeaderをオブジェクトで返します。同じ名前が複数ある場合、値はリストになります。"
                 },
                 "query": {
                     "get": "Queryパラメータの値です。",
@@ -87,15 +87,15 @@
             "response": {
                 "status": "レスポンスのステータスコードです。",
                 "time": "レスポンスにかかった時間（ミリ秒）です。",
-                "text": "テキストとしてのレスポンスbodyです。",
-                "json": "JSONとして読み取ったレスポンスbodyです。",
+                "text": "テキストとしてのレスポンスBodyです。",
+                "json": "JSONとして読み取ったレスポンスBodyです。",
                 "headers": {
-                    "get": "レスポンスheaderの値です。",
-                    "has": "レスポンスにそのheaderがあるかを返します。",
-                    "forEach": "レスポンスのheaderごとに、値と名前を引数にして関数を呼び出します。",
-                    "toObject": "レスポンスheaderをオブジェクトで返します。同じ名前が複数ある場合、値はリストになります。"
+                    "get": "レスポンスHeaderの値です。",
+                    "has": "レスポンスにそのHeaderがあるかを返します。",
+                    "forEach": "レスポンスのHeaderごとに、値と名前を引数にして関数を呼び出します。",
+                    "toObject": "レスポンスHeaderをオブジェクトで返します。同じ名前が複数ある場合、値はリストになります。"
                 },
-                "to": "レスポンスに対するアサーションです。status、header、bodyなど、Postmanと同じ書き方です。"
+                "to": "レスポンスに対するアサーションです。status、Header、Bodyといった、Postmanと同じ書き方です。"
             },
             "message": {
                 "text": "メッセージのテキストです。",
@@ -222,17 +222,17 @@
             "request": {
                 "headers": {
                     "get": {
-                        "name": "headerの名前。"
+                        "name": "Headerの名前。"
                     },
                     "has": {
-                        "name": "headerの名前。"
+                        "name": "Headerの名前。"
                     },
                     "set": {
-                        "name": "headerの名前。",
-                        "value": "headerの値。"
+                        "name": "Headerの名前。",
+                        "value": "Headerの値。"
                     },
                     "delete": {
-                        "name": "headerの名前。"
+                        "name": "Headerの名前。"
                     },
                     "forEach": {
                         "body": "各要素に対して呼び出す関数。"
@@ -260,10 +260,10 @@
             "response": {
                 "headers": {
                     "get": {
-                        "name": "headerの名前。"
+                        "name": "Headerの名前。"
                     },
                     "has": {
-                        "name": "headerの名前。"
+                        "name": "Headerの名前。"
                     },
                     "forEach": {
                         "body": "各要素に対して呼び出す関数。"
@@ -276,7 +276,7 @@
                 }
             },
             "sendRequest": {
-                "options": "リクエストのURL、メソッド、header、body。",
+                "options": "リクエストのURL、メソッド、Header、Body。",
                 "callback": "Postmanと同じく、エラーとレスポンスを引数にして呼び出されます。"
             },
             "crypto": {
@@ -350,7 +350,7 @@
         },
         "assertion": {
             "not": "以降の条件を否定します。",
-            "chain": "読みやすくするためのもので、アサーションは変わりません。",
+            "chain": "読みやすくするためのつなぎ語で、何も検証しません。",
             "deep": "以降は、オブジェクトやリストを内容で比較します。",
             "nested": "以降は、a.b[0].cのようなPathでプロパティを読み取ります。",
             "own": "以降は、自身のプロパティだけを対象にします。",
@@ -489,9 +489,9 @@
             "statusCode": "指定のステータスコードです。",
             "statusCodeClass": "ステータスコードがその数字で始まります。2は2XXです。",
             "statusReason": "指定の理由フレーズ（ステータスの標準の文言）です。",
-            "header": "headerがあります。値を指定した場合は完全に一致します。",
-            "body": "bodyがあります。指定した場合は、正規表現への一致、テキストとの一致、またはそのJSONであることを検証します。",
-            "jsonBody": "bodyがJSONです。Pathを指定するとその存在を検証し、値を指定した場合は値も比較します。オブジェクトを指定するとbodyと比較します。",
+            "header": "Headerがあります。値を指定した場合は完全に一致します。",
+            "body": "Bodyがあります。指定した場合は、正規表現への一致、テキストとの一致、またはそのJSONであることを検証します。",
+            "jsonBody": "BodyがJSONです。Pathを指定するとその存在を検証し、値を指定した場合は値も比較します。オブジェクトを指定するとBodyと比較します。",
             "info": "ステータスが1XXです。",
             "success": "ステータスが2XXです。",
             "redirection": "ステータスが3XXです。",
@@ -508,11 +508,11 @@
             "notFound": "ステータスが404です。",
             "notAcceptable": "ステータスが406です。",
             "rateLimited": "ステータスが429です。",
-            "json": "bodyが有効なJSONです。",
-            "withBody": "bodyが空ではありません。",
-            "jsonSchema": "bodyのJSONがJSON Schemaを満たします。",
+            "json": "Bodyが有効なJSONです。",
+            "withBody": "Bodyが空ではありません。",
+            "jsonSchema": "BodyのJSONがJSON Schemaを満たします。",
             "responseTime": "指定のミリ秒かかっています。プロパティとして読むと時間を検証します: responseTime.below(500)。",
-            "responseSize": "headerとbodyを合わせて指定のバイト数です。プロパティとして読むとサイズを検証します: responseSize.below(1024)。"
+            "responseSize": "HeaderとBodyを合わせて指定のバイト数です。プロパティとして読むとサイズを検証します: responseSize.below(1024)。"
         },
         "responseAssertionParam": {
             "status": {
@@ -528,7 +528,7 @@
                 "reason": "期待する理由フレーズ。例: Not Found。"
             },
             "header": {
-                "name": "headerの名前。",
+                "name": "Headerの名前。",
                 "value": "期待する値（省略可）。"
             },
             "body": {
@@ -539,7 +539,7 @@
                 "value": "そのPathの値（省略可）。"
             },
             "jsonSchema": {
-                "schema": "bodyが満たすべきJSON Schema。"
+                "schema": "Bodyが満たすべきJSON Schema。"
             },
             "responseTime": {
                 "expected": "かかるはずの時間（ミリ秒、省略可）。"
@@ -558,19 +558,19 @@
         },
         "snippet": {
             "fieldTest": "フィールドをテスト",
-            "headerFromVariable": "変数からheaderを設定",
+            "headerFromVariable": "変数からHeaderを設定",
             "sendRequest": "リクエストを送信",
             "statusTest": "ステータスをテスト",
             "variableFromMessage": "メッセージのフィールドを保存",
             "variableFromResponse": "レスポンスのフィールドを保存"
         },
         "foreign": {
-            "translatable": "これは{{app}}の書き方です。mandorに変換します。",
-            "untranslatable": "これは{{app}}の書き方で、mandorに対応する機能はありません。"
+            "translatable": "これは{{app}}の書き方です。mandor APIに変換してください。",
+            "untranslatable": "これは{{app}}の書き方で、mandor APIに対応する機能はありません。"
         },
         "convert": {
-            "line": "mandorに変換します。",
-            "script": "スクリプト全体をmandorに変換します。"
+            "line": "mandor APIに変換",
+            "script": "スクリプト全体をmandor APIに変換"
         }
     },
     "scriptApprove": "承認",
