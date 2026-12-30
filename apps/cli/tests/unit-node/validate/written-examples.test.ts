@@ -62,4 +62,21 @@ describe('the values a workspace writes beside their schemas', () => {
 
         expect(written.map(({ item }) => item)).toEqual(['C/POST add']);
     });
+
+    /** Sent on purpose to be refused, its body is not held to the schema. */
+    it('leave out the body of a request whose every documented answer is a 4xx', () => {
+        const items = [
+            sending('refused', ['400', '422']),
+            sending('both', ['201', '422']),
+            sending('broken', ['500']),
+            sending('undocumented', []),
+        ];
+        const bodies = writtenExamples(shop(items)).filter(({ at }) => at === '/body');
+
+        expect(bodies.map(({ item }) => item)).toEqual([
+            'C/POST both',
+            'C/POST broken',
+            'C/POST undocumented',
+        ]);
+    });
 });

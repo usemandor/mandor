@@ -29,11 +29,25 @@ function payloadOf({ kind, body }: CollectionItem): Pair[] {
     return [{ at: '/payload', schema: body['schema'], body: body['payload'] }];
 }
 
-/** What a request sends, when it is JSON. */
-function sentOf({ body }: CollectionItem): Pair[] {
+function examplesOf({ body }: CollectionItem): Record<string, unknown>[] {
+    const examples = body['examples'];
+
+    return (Array.isArray(examples) ? examples : []).map(asRecord);
+}
+
+/** A request whose every documented answer is a 4xx is there to send what gets refused. */
+function sentToBeRefused(item: CollectionItem): boolean {
+    const examples = examplesOf(item);
+
+    return examples.length > 0 && examples.every(({ status }) => /^4\d\d$/.test(String(status)));
+}
+
+/** What a request sends, when it is JSON and meant to be taken. */
+function sentOf(item: CollectionItem): Pair[] {
+    const { body } = item;
     const sent = asRecord(body['body']);
 
-    if (sent['type'] !== 'json') {
+    if (sent['type'] !== 'json' || sentToBeRefused(item)) {
         return [];
     }
 
@@ -41,10 +55,8 @@ function sentOf({ body }: CollectionItem): Pair[] {
 }
 
 /** The examples a request keeps. */
-function answersOf({ body }: CollectionItem): Pair[] {
-    const examples = body['examples'];
-
-    return (Array.isArray(examples) ? examples : []).map(asRecord).map((example) => ({
+function answersOf(item: CollectionItem): Pair[] {
+    return examplesOf(item).map((example) => ({
         at: `/examples/${String(example['name'])}`,
         schema: example['schema'],
         body: example['body'],
