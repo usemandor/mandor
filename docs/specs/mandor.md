@@ -682,6 +682,8 @@ test falla si pierde algo sin declararlo.
   encuentra por ruta como siempre y gana la clave al reimportarse. Si dos items comparten clave
   (una copia hecha en la app) gana el de la ruta que el documento traía, si no el primero por
   ruta, y cada item responde a un solo recurso. Carpetas, entornos y conexiones no llevan clave.
+  En cualquier formato, reimportar no crea la carpeta que quedaría vacía porque todo lo que el
+  documento pone en ella ya está en otro sitio; la que el documento trae vacía se crea.
 - Un archivo roto, cortado o con un byte cambiado se lee o termina en el error de lectura de su
   formato, nunca en otra cosa. Un BOM o los finales de línea de Windows no son roturas: se lee lo
   mismo que sin ellos. El lector de curl contesta `invalid`, nunca lanza.
