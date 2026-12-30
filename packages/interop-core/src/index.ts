@@ -174,6 +174,7 @@ export {
 } from './workspace/workspace-data.js';
 export { mapSchemaTexts, schemaTextsIn } from './workspace/schema-texts.js';
 export { modelsCalledBy, withReachedModels } from './workspace/workspace-models.js';
+export { withReachedResponses } from './workspace/workspace-responses.js';
 export {
     missingModelsOf,
     missingResponsesOf,
