@@ -117,8 +117,11 @@ test('two sends of the same request are still in the history after the app is cl
 
 test('comparing the two sends shows the line that moved, once added and once removed', async () => {
     // The box of a row shows once it is pointed at; with one picked, every row carries its own.
-    await sends().nth(0).hover();
-    await sends().nth(0).getByRole('checkbox').click();
+    // The page may still be settling as the pointer arrives, and leave it off the row: it points again.
+    await expect(async () => {
+        await sends().nth(0).hover();
+        await sends().nth(0).getByRole('checkbox').click({ timeout: 1000 });
+    }).toPass();
     await sends().nth(1).getByRole('checkbox').click();
     await page.getByRole('button', { name: 'Compare' }).click();
 
