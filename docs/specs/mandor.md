@@ -584,8 +584,9 @@ test falla si pierde algo sin declararlo.
   valor de ejemplo. Una dirección de servidor no acaba en `/`. Se elige en el diálogo, con
   `mandor export --variables` y en `export_document`.
 - **Operaciones de OpenAPI.** La descripción de una colección o carpeta va en su `tag`; cada response
-  lleva, por orden, el texto escrito, la descripción de su único ejemplo, los nombres que alguien puso
-  a sus ejemplos o la frase de su estado; `example` sale con su tipo. Un request admite `summary` y
+  lleva, por orden, el texto escrito, lo que dicen sus ejemplos cuando todos dicen algo (cada texto
+  una vez, en párrafos aparte), los nombres que alguien les puso o la frase de su estado; una
+  compartida cuyo código no tiene frase de HTTP usa su nombre. `example` sale con su tipo. Un request admite `summary` y
   `operationId`; sin el primero vale su nombre, salvo que sea la ruta, y sin el segundo sale uno del
   método y la ruta, único en el documento, que al importar no se guarda. Un body que solo es JSON al
   resolver sus variables sale como texto y se dice. El archivo es JSON si se llama `.json`.
