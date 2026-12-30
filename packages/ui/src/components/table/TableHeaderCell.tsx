@@ -61,7 +61,6 @@ function TableResizeEdge({ column }: { column: string }) {
             data-part="table-resize"
             {...drag}
             onPointerDown={(event) => {
-                event.preventDefault();
                 lastX.current = axis.pointOf(event);
                 drag.onPointerDown(event);
             }}

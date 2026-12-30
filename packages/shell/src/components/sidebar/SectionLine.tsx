@@ -36,8 +36,6 @@ export function SectionLine({ line }: SectionLineProps) {
     });
 
     function onPointerDown(event: PointerEvent<HTMLElement>): void {
-        // Or the press selects the titles it passes over, and the browser drags them instead.
-        event.preventDefault();
         start.current = { boxes: measuredSections(event.currentTarget), y: event.clientY };
         drag.onPointerDown(event);
     }

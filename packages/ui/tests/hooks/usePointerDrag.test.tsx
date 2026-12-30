@@ -54,6 +54,13 @@ describe('the drag of a line between two zones', () => {
         expect(onDrag.mock.calls[0]?.[1]).toBe(line.parentElement);
     });
 
+    /** Without it the drag selects the text it passes over, and the next one drags that text. */
+    it('takes the press for itself, so the drag selects nothing on its way', () => {
+        const { line } = drawn(vi.fn());
+
+        expect(fireEvent.pointerDown(line, { pointerId: 1 })).toBe(false);
+    });
+
     it('lets the pointer go on release and stops hearing', () => {
         const onDrag = vi.fn();
         const { line, release } = drawn(onDrag);
