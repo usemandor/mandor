@@ -1,6 +1,6 @@
 import { parse, type JSONPath } from 'jsonc-parser';
 
-import { nameRegex } from '../compile-schema/pattern-risk.js';
+import { nameRegex } from '../compile-schema/pattern-matcher.js';
 import { resourcesOf } from '../schema-resources/schema-resources.js';
 import { isRecord } from '../validate-value/schema-issue.js';
 

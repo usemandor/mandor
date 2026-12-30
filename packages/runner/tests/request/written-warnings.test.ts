@@ -88,7 +88,7 @@ describe('what a write says of what it wrote', () => {
     });
 
     it('names each pattern it saved but will not check, and the field it left unchecked', async () => {
-        const pattern = '^(?=.)([a-z]+-?)+$';
+        const pattern = '^(?=.)([a-z]+-?){1,40}$';
         const schema = JSON.stringify({ properties: { slug: { type: 'string', pattern } } });
         const warnings = await warningsOf({
             bodySchema: schema,

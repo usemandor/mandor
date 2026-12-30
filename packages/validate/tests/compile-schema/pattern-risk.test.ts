@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    nameRegex,
-    uncheckedName,
-    uncheckedPattern,
-} from '../../src/compile-schema/pattern-risk.js';
+import { patternMatcher } from '../../src/compile-schema/pattern-matcher.js';
+import { uncheckedName, uncheckedPattern } from '../../src/compile-schema/pattern-risk.js';
 
 /**
  * The runner sets the regex flags of the app: V8 reads a pattern that backtracks too much again
@@ -12,11 +9,16 @@ import {
  */
 describe('the patterns a schema keeps but no check reads', () => {
     it.each([
-        ['a lookahead with two endless repetitions inside', '^(?=.*.*x)'],
-        ['a lookahead that repeats a repetition', '^(?=(a+)+b)'],
-        ['a lookahead with a long chain of choices inside', `^(?=.*${'a?'.repeat(9)}x)`],
-        ['a lookahead before a repetition of a repetition', '^(?=a)(a+)+$'],
-        ['a lookahead before two endless repetitions', '^(?=x)\\d*\\d*y$'],
+        ['a lookahead that repeats what no engine but the slow one takes', '^(?=(a|aa){1,40}b)'],
+        ['a lookahead of a u pattern with two endless repetitions', '^(?=.*.*x)\\p{L}'],
+        ['a lookahead of a u pattern that repeats a repetition', '^(?=(a+)+b)\\p{L}'],
+        ['a lookahead with two endless repetitions and a wide one', '^(?=.*.*x{1,40})'],
+        ['a lookahead before a rest no engine reads in time', '^(?=x)(a|aa){1,40}$'],
+        ['a lookahead before two endless repetitions and a long one', '^(?=x)\\d*\\d*y{40}$'],
+        ['a lookahead after a class', '^[ab](?=c)'],
+        ['a lookahead before a branch at the top', '^(?=a)b|c'],
+        ['a backreference to a group of a lookahead', '^(?=(a+))\\1$'],
+        ['more lookaheads than are read apart', `^${'(?=a)'.repeat(11)}a`],
         ['a repeated lookahead', '^(?=.*a){1,100}b'],
         ['a lookahead past the start', '^a+(?!b)$'],
         ['a lookahead asked at every character', '^(?:(?!admin).)*$'],
@@ -53,6 +55,17 @@ describe('the patterns a schema keeps but no check reads', () => {
         ['an escaped digit inside a class', '^[\\x31-\\x39]{1,300}$'],
         ['a brace that is no quantifier', '^a\\{{1,300}$'],
         ['a plain pattern', '^[0-9a-f]{8}-[0-9a-f]{4}$'],
+        [
+            'an ISO duration that looks ahead after its first letter',
+            '^P(?=[0-9]|T[0-9])([0-9]{1,6}W)?([0-9]{1,6}D)?(?:T([0-9]{1,6}H)?([0-9]{1,6}M)?([0-9]{1,6}S)?)?$',
+        ],
+        [
+            'an ISO duration that looks ahead at the start',
+            '^(?=P[0-9]|PT[0-9])P([0-9]{1,6}W)?([0-9]{1,6}D)?(?:T([0-9]{1,6}H)?([0-9]{1,6}M)?([0-9]{1,6}S)?)?$',
+        ],
+        ['a path held to a length', '^(?=.{1,64}$)[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+-]+)*$'],
+        ['a lookahead the linear engine reads on its own', '^(?=.*.*x)'],
+        ['a lookahead before a rest the linear engine reads', '^(?=a)(a+)+$'],
         ['a pattern that is no regex at all', '^(a'],
         ['a risky pattern that is no regex at all', '^(a+)+)$'],
     ])('checks %s', (_name, pattern) => {
@@ -61,14 +74,14 @@ describe('the patterns a schema keeps but no check reads', () => {
 });
 
 /** A hundred thousand of one character, alone and with one that breaks the match at the end. */
-const HOSTILE = ['a', 'A', '1', ' ', '.', '/', '-'].flatMap((unit) => {
+const HOSTILE = ['a', 'A', '1', ' ', '.', '/', '-', 'a/'].flatMap((unit) => {
     const body = unit.repeat(100_000);
 
-    return [body, `${body}!`, `admin${body}`];
+    return [body, `${body}!`, `admin${body}`, `P${body}`];
 });
 
 describe('a pattern that opens with lookaheads', () => {
-    /** The linear engine reads none of these: the time measured is the backtracking one's. */
+    /** The linear engine reads none of these whole: the time measured is that of their parts. */
     it.each([
         '^(?!admin$)[a-z]+$',
         '^(?=.*[A-Z])(?=.*\\d).{8,}$',
@@ -78,8 +91,12 @@ describe('a pattern that opens with lookaheads', () => {
         '^(?!(?:admin|root|system|support|null|undefined|me|owner|staff)$)[a-z0-9_]{3,20}$',
         '^(?=.{1,253}$)(?!-)[A-Za-z0-9.-]+(?<!-)$',
         '^(?!(?:.*\\/)?\\.\\.(?:\\/|$))',
+        '^P(?=[0-9]|T[0-9])([0-9]{1,6}W)?([0-9]{1,6}D)?(?:T([0-9]{1,6}H)?([0-9]{1,6}M)?)?$',
+        '^(?=.{1,64}$)[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+-]+)*$',
+        '^(?=(a+)+b)',
+        '^(?=a)(a+)+$',
     ])('is checked and answers %s in time on a hostile text', (pattern) => {
-        const regex = new RegExp(pattern);
+        const regex = patternMatcher(pattern);
         const from = performance.now();
 
         for (const text of HOSTILE) {
@@ -101,20 +118,5 @@ describe('the patterns of property names the checker leaves out', () => {
         expect(uncheckedName('^\\p{L}+$')).toBe(false);
         expect(uncheckedName('^(a+)+$')).toBe(false);
         expect(uncheckedName('^(?!x-)[a-z-]+$')).toBe(false);
-    });
-});
-
-describe('the regex property names are read with', () => {
-    /** With `u`, a pattern built to backtrack never reaches the linear engine. */
-    it('reads without u a pattern that does not need it', () => {
-        expect(nameRegex('^(a+)+$')?.flags).toBe('');
-        expect(nameRegex('^\\p{L}+$')?.flags).toBe('u');
-        expect(nameRegex('\\p{L}+')?.flags).toBe('u');
-    });
-
-    it('gives none for a text that is no regex, or for a pattern the checker leaves out', () => {
-        expect(nameRegex('(')).toBeNull();
-        expect(nameRegex('^(a|aa){1,40}$')).toBeNull();
-        expect(nameRegex('^(\\p{L}+)+$')).toBeNull();
     });
 });

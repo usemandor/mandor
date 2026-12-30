@@ -26,3 +26,14 @@ const KIND_OF_PIECE: readonly [RegExp, Piece][] = [
 export function kindOf(piece: string): Piece {
     return KIND_OF_PIECE.find(([test]) => test.test(piece))?.[1] ?? 'atom';
 }
+
+/** A bar outside every group: each of its branches starts wherever it likes. */
+export function branchesAtTheTop(kinds: readonly Piece[]): boolean {
+    let depth = 0;
+
+    return kinds.some((kind) => {
+        depth += DEPTH_OF_PIECE[kind] ?? 0;
+
+        return kind === 'bar' && depth === 0;
+    });
+}
