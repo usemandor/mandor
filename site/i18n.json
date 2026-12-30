@@ -328,5 +328,995 @@
                 "cliMore": "Empieza con la CLI"
             }
         }
+    },
+    "ru": {
+        "language": {
+            "name": "Русский",
+            "dir": "ltr",
+            "locale": "ru_RU"
+        },
+        "skip": "Перейти к содержимому",
+        "nav": {
+            "label": "Основное меню",
+            "request": "Request",
+            "realtime": "Realtime",
+            "cli": "CLI и агенты",
+            "download": "Скачать",
+            "docs": "Документация",
+            "language": "Язык"
+        },
+        "theme": {
+            "label": "Тема",
+            "system": "Как в системе",
+            "light": "Светлая",
+            "dark": "Темная"
+        },
+        "moved": {
+            "title": "Переехало в документацию",
+            "link": "Эта страница теперь в документации."
+        },
+        "code": "Исходный код на GitHub",
+        "card": "Mandor Request после отправки POST-запроса: слева JSON body, справа ответ 201 Created.",
+        "seo": {
+            "request": "API-клиент для HTTP- и GraphQL-запросов. Сохраняет каждую коллекцию в обычных файлах, которые можно читать, сравнивать и коммитить, без учетной записи и без нашего облака.",
+            "realtime": "API-клиент для WebSocket, Socket.IO и подписок GraphQL: все фреймы в одном живом журнале. Сохраняет вашу работу в обычных файлах, без учетной записи и без нашего облака."
+        },
+        "footer": {
+            "statement": "Свободное ПО по лицензии AGPL-3.0-only. Ваша работа остается на вашем компьютере.",
+            "legal": "© 2026 Alejandro Vilchez. Свободное ПО по лицензии AGPL-3.0-only, без каких-либо гарантий. Mandor не связан с владельцами других названий, упомянутых на этом сайте.",
+            "product": "Продукт",
+            "resources": "Ресурсы",
+            "legalNav": "Правовая информация",
+            "cli": "Командная строка",
+            "docs": "Документация",
+            "format": "Формат файла воркспейса",
+            "privacy": "Конфиденциальность",
+            "terms": "Условия",
+            "licenses": "Лицензии",
+            "trademarks": "Товарные знаки",
+            "security": "Безопасность"
+        },
+        "downloads": {
+            "systems": {
+                "windows": "Windows",
+                "macos": "macOS",
+                "linux": "Linux"
+            },
+            "arch": {
+                "windows-x64": "x64",
+                "windows-arm64": "Arm64",
+                "macos-arm64": "Apple silicon",
+                "macos-x64": "Intel",
+                "linux-x64": "x64",
+                "linux-arm64": "Arm64"
+            },
+            "kind": {
+                "exe": "Установщик",
+                "dmg": "Образ диска",
+                "AppImage": "AppImage",
+                "deb": "Пакет Debian"
+            },
+            "sums": "SHA256SUMS",
+            "notices": "Сторонние уведомления",
+            "source": "Исходный код",
+            "page": "Примечания к выпуску",
+            "none": "Выпусков пока нет. Первый появится на GitHub.",
+            "releases": "Выпуски"
+        },
+        "home": {
+            "title": "Mandor: проектируйте, тестируйте и документируйте API",
+            "description": "Открытый API-клиент для десктопа: HTTP, GraphQL, WebSocket и Socket.IO. Ваша работа — файлы на вашем компьютере, без учетной записи и облака.",
+            "hero": {
+                "title": "Проектируйте, тестируйте и документируйте API",
+                "lead": "Mandor — это API-клиент с открытым кодом для десктопа. Всё, что вы делаете, сохраняется в файлах на вашем компьютере, без учетной записи и облака.",
+                "download": "Скачать бесплатно",
+                "docs": "Читать документацию",
+                "note": "Для Windows, macOS и Linux. Бета.",
+                "choose": "Приложение на экране"
+            },
+            "facts": {
+                "label": "Что такое Mandor",
+                "open": "Открытый код",
+                "openText": "Каждая строка есть на GitHub, под AGPL-3.0.",
+                "account": "Без учетной записи",
+                "accountText": "Установите, введите URL и отправьте.",
+                "telemetry": "Без телеметрии",
+                "telemetryText": "Мы ничего не собираем ни о вас, ни о ваших API.",
+                "offline": "Работает офлайн",
+                "offlineText": "Ваша работа на вашем компьютере и открывается всегда."
+            },
+            "shots": {
+                "request": "Mandor Request с POST-запросом и его ответом 201 Created",
+                "realtime": "Mandor Realtime с открытым подключением Socket.IO и его сообщениями",
+                "components": "Schema модели с раскрытой внутри вызываемой моделью, рядом ее структура",
+                "docs": "Документ с таблицей и диаграммой рядом с запросом, который он объясняет"
+            },
+            "apps": {
+                "title": "Два приложения, каждое для своей задачи",
+                "lead": "С запросом, который получает ответ, и подключением, которое остается открытым, работают по-разному. Установите нужное приложение или оба.",
+                "requestA": "Наследуемые окружения, переменные и OAuth 2.0",
+                "requestB": "Скрипты и тесты в каждом запросе",
+                "requestC": "История того, что вы отправили и что вернулось",
+                "realtimeA": "Все входящие и исходящие сообщения вживую",
+                "realtimeB": "Каждый ack рядом с сообщением, на которое он отвечает",
+                "realtimeC": "Объясняет, почему оборвалось подключение"
+            },
+            "contract": {
+                "title": "Запрос — это и ваш контракт",
+                "lead": "Сохраните ожидаемый ответ рядом с запросом. С ним вы тестируете в CI, документируете и экспортируете OpenAPI.",
+                "a": "Модели вызываются по имени и читаются прямо в редакторе",
+                "b": "Ответы, общие для многих запросов",
+                "c": "CI падает, когда сервер отвечает иначе",
+                "more": "Модели и общие ответы"
+            },
+            "docs": {
+                "title": "Документация рядом с запросом",
+                "lead": "Пишите руководства и читайте их, отправляя запрос, который они объясняют.",
+                "a": "Markdown с таблицами и диаграммами Mermaid",
+                "b": "Документ и запрос рядом",
+                "c": "Ваши руководства входят в OpenAPI, которым вы делитесь",
+                "more": "Как устроены документы"
+            },
+            "files": {
+                "title": "Ваша работа — это ваши файлы",
+                "lead": "YAML и Markdown в папке на вашем компьютере. Синхронизируйте ее с репозиторием, который у вас уже есть, и команда работает над одним и тем же без платы за пользователя.",
+                "a": "Один файл на запрос, легко проверять",
+                "b": "Когда двое меняют одно и то же, выбираете вы",
+                "c": "Секреты остаются на вашем компьютере",
+                "more": "Как всё сохраняется и синхронизируется",
+                "environment": "Staging без секретов",
+                "collection": "Orders: auth, headers, переменные",
+                "model": "Модель"
+            },
+            "cli": {
+                "title": "В терминале, в CI и с вашим агентом",
+                "lead": "Командная строка читает те же файлы, что и приложение. Ей не нужны ни сервер, ни учетная запись.",
+                "ci": "Запускайте коллекции в CI",
+                "ciText": "Со скриптами и тестами, а также с отчетами JSON и JUnit.",
+                "ciMore": "Mandor в CI",
+                "ask": "Попросите агента:",
+                "prompt": "Прочитай маршруты этого проекта и собери его API\nв Mandor, с примерами, тестами и документацией.",
+                "agent": "Пусть агент соберет API",
+                "agentText": "Через MCP, и отправляет только с вашего разрешения. Ваши секреты он не видит никогда.",
+                "agentMore": "Подключить агента"
+            },
+            "formats": {
+                "title": "Возьмите с собой то, что уже есть",
+                "lead": "Импортируйте коллекции и продолжайте с того же места. Их можно и экспортировать и забрать с собой.",
+                "more": "Переход на Mandor"
+            },
+            "download": {
+                "title": "Скачайте Mandor",
+                "lead": "Бесплатно и без регистрации. Это бета: она часто обновляется, а файлы остаются вашими.",
+                "cli": "Командная строка",
+                "cliText": "Для терминала, CI и вашего агента. Нужен Node 22.19 или новее.",
+                "cliMore": "Начать работу с CLI"
+            }
+        }
+    },
+    "hi": {
+        "language": {
+            "name": "हिन्दी",
+            "dir": "ltr",
+            "locale": "hi_IN"
+        },
+        "skip": "सीधे सामग्री पर जाएं",
+        "nav": {
+            "label": "मुख्य",
+            "request": "Request",
+            "realtime": "Realtime",
+            "cli": "CLI और एजेंट",
+            "download": "डाउनलोड",
+            "docs": "दस्तावेज़",
+            "language": "भाषा"
+        },
+        "theme": {
+            "label": "थीम",
+            "system": "सिस्टम",
+            "light": "लाइट",
+            "dark": "डार्क"
+        },
+        "moved": {
+            "title": "दस्तावेज़ में ले जाया गया",
+            "link": "यह पेज अब दस्तावेज़ में है।"
+        },
+        "code": "GitHub पर सोर्स कोड",
+        "card": "POST request भेजने के बाद Mandor Request: बाईं ओर JSON body और दाईं ओर 201 Created response।",
+        "seo": {
+            "request": "HTTP और GraphQL requests के लिए API क्लाइंट। वह हर कलेक्शन सादी फ़ाइलों के रूप में सेव करता है जिन्हें आप पढ़, diff और commit कर सकते हैं, बिना खाते और हमारे किसी क्लाउड के।",
+            "realtime": "WebSocket, Socket.IO और GraphQL subscriptions के लिए API क्लाइंट, जिसमें हर frame एक लाइव लॉग में दिखता है। वह आपका काम सादी फ़ाइलों के रूप में सेव करता है, बिना खाते और हमारे किसी क्लाउड के।"
+        },
+        "footer": {
+            "statement": "AGPL-3.0-only लाइसेंस के तहत मुफ़्त सॉफ़्टवेयर। आपका काम आपके कंप्यूटर पर रहता है।",
+            "legal": "© 2026 Alejandro Vilchez. AGPL-3.0-only के तहत मुफ़्त सॉफ़्टवेयर, बिना किसी वारंटी के। इस साइट पर आए दूसरे नामों के मालिकों से Mandor का कोई संबंध नहीं है।",
+            "product": "प्रोडक्ट",
+            "resources": "संसाधन",
+            "legalNav": "कानूनी",
+            "cli": "कमांड लाइन",
+            "docs": "दस्तावेज़",
+            "format": "वर्कस्पेस फ़ाइल का फ़ॉर्मैट",
+            "privacy": "निजता",
+            "terms": "शर्तें",
+            "licenses": "लाइसेंस",
+            "trademarks": "ट्रेडमार्क",
+            "security": "सुरक्षा"
+        },
+        "downloads": {
+            "systems": {
+                "windows": "Windows",
+                "macos": "macOS",
+                "linux": "Linux"
+            },
+            "arch": {
+                "windows-x64": "x64",
+                "windows-arm64": "Arm64",
+                "macos-arm64": "Apple silicon",
+                "macos-x64": "Intel",
+                "linux-x64": "x64",
+                "linux-arm64": "Arm64"
+            },
+            "kind": {
+                "exe": "इंस्टॉलर",
+                "dmg": "डिस्क इमेज",
+                "AppImage": "AppImage",
+                "deb": "Debian पैकेज"
+            },
+            "sums": "SHA256SUMS",
+            "notices": "तृतीय-पक्ष की सूचनाएँ",
+            "source": "सोर्स कोड",
+            "page": "रिलीज़ नोट्स",
+            "none": "अभी कोई रिलीज़ नहीं है। पहली रिलीज़ GitHub पर दिखेगी।",
+            "releases": "रिलीज़"
+        },
+        "home": {
+            "title": "Mandor: API डिज़ाइन, टेस्ट और दस्तावेज़ीकरण",
+            "description": "डेस्कटॉप के लिए ओपन सोर्स API क्लाइंट: HTTP, GraphQL, WebSocket और Socket.IO। आपका काम आपके कंप्यूटर की फ़ाइलें हैं, बिना खाते और क्लाउड के।",
+            "hero": {
+                "title": "API डिज़ाइन करें, जाँचें और दस्तावेज़ बनाएं",
+                "lead": "Mandor आपके डेस्कटॉप के लिए एक ओपन सोर्स API क्लाइंट है। आप जो भी करते हैं वह आपके कंप्यूटर पर फ़ाइलों के रूप में सेव होता है, बिना खाते और क्लाउड के।",
+                "download": "मुफ़्त डाउनलोड करें",
+                "docs": "दस्तावेज़ पढ़ें",
+                "note": "Windows, macOS और Linux के लिए। बीटा।",
+                "choose": "स्क्रीन पर ऐप"
+            },
+            "facts": {
+                "label": "Mandor क्या है",
+                "open": "ओपन सोर्स",
+                "openText": "हर पंक्ति GitHub पर है, AGPL-3.0 के तहत।",
+                "account": "बिना खाते के",
+                "accountText": "इंस्टॉल करें, URL लिखें और भेजें।",
+                "telemetry": "कोई टेलीमेट्री नहीं",
+                "telemetryText": "हम आपके या आपकी API के बारे में कुछ भी इकट्ठा नहीं करते।",
+                "offline": "ऑफ़लाइन चलता है",
+                "offlineText": "आपका काम आपके कंप्यूटर पर है और हमेशा खुलता है।"
+            },
+            "shots": {
+                "request": "POST request और उसके 201 Created response के साथ Mandor Request",
+                "realtime": "खुले Socket.IO कनेक्शन और उसके संदेशों के साथ Mandor Realtime",
+                "components": "एक मॉडल का schema, जिसमें बुलाया गया मॉडल अंदर खुला है, और बगल में उसकी संरचना",
+                "docs": "एक टेबल और डायग्राम वाला डॉक, उस request के बगल में जिसे वह समझाता है"
+            },
+            "apps": {
+                "title": "दो ऐप, हर एक अपने काम के लिए",
+                "lead": "जवाब देने वाली request और खुला रहने वाला कनेक्शन एक तरह से नहीं संभाले जाते। जो चाहिए वह इंस्टॉल करें, या दोनों।",
+                "requestA": "ऊपर से मिलने वाले एनवायरनमेंट, वेरिएबल और OAuth 2.0",
+                "requestB": "हर request पर scripts और टेस्ट",
+                "requestC": "आपने क्या भेजा और क्या लौटा, उसका इतिहास",
+                "realtimeA": "आने-जाने वाला हर संदेश, लाइव",
+                "realtimeB": "हर ack उस संदेश के बगल में जिसका वह जवाब है",
+                "realtimeC": "बताता है कि कनेक्शन क्यों टूटा"
+            },
+            "contract": {
+                "title": "request ही आपका कॉन्ट्रैक्ट भी है",
+                "lead": "जिस response की उम्मीद है उसे request के साथ सेव करें। उसी से CI में टेस्ट करें, दस्तावेज़ बनाएं और OpenAPI एक्सपोर्ट करें।",
+                "a": "नाम से बुलाए जाने वाले मॉडल, जो एडिटर के अंदर ही पढ़े जाते हैं",
+                "b": "कई requests में साझा responses",
+                "c": "सर्वर कुछ और लौटाए तो CI फ़ेल होता है",
+                "more": "मॉडल और साझा responses"
+            },
+            "docs": {
+                "title": "दस्तावेज़, request के बगल में",
+                "lead": "गाइड लिखें और जिस request को वे समझाती हैं, उसे भेजते हुए पढ़ें।",
+                "a": "टेबल और Mermaid डायग्राम वाला Markdown",
+                "b": "एक डॉक और एक request, अगल-बगल",
+                "c": "आपकी गाइड साझा की गई OpenAPI के अंदर जाती हैं",
+                "more": "डॉक कैसे काम करते हैं"
+            },
+            "files": {
+                "title": "आपका काम आपकी अपनी फ़ाइलें हैं",
+                "lead": "आपके कंप्यूटर के एक फ़ोल्डर में YAML और Markdown। उसे अपनी मौजूदा रिपॉज़िटरी से सिंक करें और आपकी पूरी टीम उसी पर काम करे, हर user का अलग दाम दिए बिना।",
+                "a": "हर request की एक फ़ाइल, जाँचने में आसान",
+                "b": "दो लोग एक ही चीज़ बदलें तो आप चुनते हैं",
+                "c": "सीक्रेट आपके कंप्यूटर पर ही रहते हैं",
+                "more": "यह कैसे सेव और सिंक होता है",
+                "environment": "Staging, उसके सीक्रेट के बिना",
+                "collection": "Orders: auth, headers, वेरिएबल",
+                "model": "एक मॉडल"
+            },
+            "cli": {
+                "title": "टर्मिनल, CI और आपके एजेंट के साथ",
+                "lead": "कमांड लाइन वही फ़ाइलें पढ़ती है जो ऐप पढ़ता है। उसे न सर्वर चाहिए, न खाता।",
+                "ci": "CI में अपने कलेक्शन चलाएं",
+                "ciText": "उनकी scripts और टेस्ट के साथ, और JSON व JUnit रिपोर्ट।",
+                "ciMore": "CI में Mandor",
+                "ask": "अपने एजेंट से कहें:",
+                "prompt": "इस प्रोजेक्ट के route पढ़ो और Mandor में उसकी API बनाओ,\nउदाहरण, टेस्ट और दस्तावेज़ के साथ।",
+                "agent": "API अपने एजेंट से बनवाएं",
+                "agentText": "MCP के ज़रिए, और वह तभी भेजता है जब आप अनुमति दें। वह आपके सीक्रेट कभी नहीं देखता।",
+                "agentMore": "अपना एजेंट जोड़ें"
+            },
+            "formats": {
+                "title": "जो आपके पास है, उसे साथ लाएं",
+                "lead": "अपने कलेक्शन इंपोर्ट करें और वहीं से आगे बढ़ें। आप उन्हें एक्सपोर्ट करके साथ ले भी जा सकते हैं।",
+                "more": "Mandor पर आएं"
+            },
+            "download": {
+                "title": "Mandor डाउनलोड करें",
+                "lead": "मुफ़्त, बिना साइन अप। यह बीटा में है: अक्सर अपडेट होता है और आपकी फ़ाइलें आपकी ही रहती हैं।",
+                "cli": "कमांड लाइन",
+                "cliText": "टर्मिनल, CI और आपके एजेंट के लिए। Node 22.19 या उससे नया चाहिए।",
+                "cliMore": "CLI से शुरू करें"
+            }
+        }
+    },
+    "pt": {
+        "language": {
+            "name": "Português (Brasil)",
+            "dir": "ltr",
+            "locale": "pt_BR"
+        },
+        "skip": "Pular para o conteúdo",
+        "nav": {
+            "label": "Principal",
+            "request": "Request",
+            "realtime": "Realtime",
+            "cli": "CLI e agentes",
+            "download": "Baixar",
+            "docs": "Documentação",
+            "language": "Idioma"
+        },
+        "theme": {
+            "label": "Tema",
+            "system": "Sistema",
+            "light": "Claro",
+            "dark": "Escuro"
+        },
+        "moved": {
+            "title": "Movido para a documentação",
+            "link": "Esta página agora está na documentação."
+        },
+        "code": "Código-fonte no GitHub",
+        "card": "O Mandor Request depois de enviar um request POST: o body JSON à esquerda e o response 201 Created à direita.",
+        "seo": {
+            "request": "Cliente de API para requests HTTP e GraphQL. Salva cada coleção como arquivos simples que você pode ler, comparar e commitar, sem conta e sem nuvem nossa.",
+            "realtime": "Cliente de API para WebSocket, Socket.IO e subscriptions GraphQL, com cada frame em um único log ao vivo. Salva seu trabalho como arquivos simples, sem conta e sem nuvem nossa."
+        },
+        "footer": {
+            "statement": "Software livre sob a licença AGPL-3.0-only. Seu trabalho fica no seu computador.",
+            "legal": "© 2026 Alejandro Vilchez. Software livre sob a AGPL-3.0-only, sem garantia. O Mandor não é afiliado aos donos dos outros nomes mencionados neste site.",
+            "product": "Produto",
+            "resources": "Recursos",
+            "legalNav": "Legal",
+            "cli": "Linha de comando",
+            "docs": "Documentação",
+            "format": "Formato do arquivo de workspace",
+            "privacy": "Privacidade",
+            "terms": "Termos",
+            "licenses": "Licenças",
+            "trademarks": "Marcas",
+            "security": "Segurança"
+        },
+        "downloads": {
+            "systems": {
+                "windows": "Windows",
+                "macos": "macOS",
+                "linux": "Linux"
+            },
+            "arch": {
+                "windows-x64": "x64",
+                "windows-arm64": "Arm64",
+                "macos-arm64": "Apple silicon",
+                "macos-x64": "Intel",
+                "linux-x64": "x64",
+                "linux-arm64": "Arm64"
+            },
+            "kind": {
+                "exe": "Instalador",
+                "dmg": "Imagem de disco",
+                "AppImage": "AppImage",
+                "deb": "Pacote Debian"
+            },
+            "sums": "SHA256SUMS",
+            "notices": "Avisos de terceiros",
+            "source": "Código-fonte em",
+            "page": "Notas da versão",
+            "none": "Ainda não há versão. A primeira vai aparecer no GitHub.",
+            "releases": "Versões"
+        },
+        "home": {
+            "title": "Mandor: projete, teste e documente suas APIs",
+            "description": "Cliente de API de código aberto para desktop: HTTP, GraphQL, WebSocket e Socket.IO. Seu trabalho são arquivos no seu computador, sem conta nem nuvem.",
+            "hero": {
+                "title": "Projete, teste e documente suas APIs",
+                "lead": "O Mandor é um cliente de API de código aberto para o seu desktop. Tudo o que você faz é salvo em arquivos no seu computador, sem conta e sem nuvem.",
+                "download": "Baixar grátis",
+                "docs": "Ler a documentação",
+                "note": "Para Windows, macOS e Linux. Beta.",
+                "choose": "App na tela"
+            },
+            "facts": {
+                "label": "O que é o Mandor",
+                "open": "Código aberto",
+                "openText": "Cada linha está no GitHub, sob a licença AGPL-3.0.",
+                "account": "Sem conta",
+                "accountText": "Instale, digite uma URL e envie.",
+                "telemetry": "Sem telemetria",
+                "telemetryText": "Não coletamos nada sobre você nem sobre suas APIs.",
+                "offline": "Funciona offline",
+                "offlineText": "Seu trabalho fica no seu computador e sempre abre."
+            },
+            "shots": {
+                "request": "O Mandor Request com um request POST e o response 201 Created",
+                "realtime": "O Mandor Realtime com uma conexão Socket.IO aberta e suas mensagens",
+                "components": "O schema de um modelo com o modelo que ele chama aberto dentro, ao lado da estrutura",
+                "docs": "Um documento com uma tabela e um diagrama ao lado do request que ele explica"
+            },
+            "apps": {
+                "title": "Dois apps, cada um feito para o seu trabalho",
+                "lead": "Um request que responde e uma conexão que continua aberta não se trabalham do mesmo jeito. Instale o que precisar, ou os dois.",
+                "requestA": "Ambientes, variáveis e OAuth 2.0 herdados",
+                "requestB": "Scripts e testes em cada request",
+                "requestC": "Histórico do que você enviou e do que voltou",
+                "realtimeA": "Cada mensagem que entra e sai, ao vivo",
+                "realtimeB": "Cada ack ao lado da mensagem que ele responde",
+                "realtimeC": "Diz por que uma conexão caiu"
+            },
+            "contract": {
+                "title": "Um request também é o seu contrato",
+                "lead": "Salve o response esperado ao lado do request. Com isso você testa na CI, documenta e exporta OpenAPI.",
+                "a": "Modelos chamados pelo nome e lidos dentro do editor",
+                "b": "Responses compartilhados entre muitos requests",
+                "c": "A CI falha quando o servidor responde outra coisa",
+                "more": "Modelos e responses compartilhados"
+            },
+            "docs": {
+                "title": "A documentação, ao lado do request",
+                "lead": "Escreva guias e leia-os enquanto envia o request que eles explicam.",
+                "a": "Markdown com tabelas e diagramas Mermaid",
+                "b": "Um documento e um request, lado a lado",
+                "c": "Seus guias vão dentro do OpenAPI que você compartilha",
+                "more": "Como os documentos funcionam"
+            },
+            "files": {
+                "title": "Seu trabalho são arquivos seus",
+                "lead": "YAML e Markdown em uma pasta do seu computador. Sincronize com um repositório que você já tem e sua equipe trabalha na mesma coisa, sem preço por usuário.",
+                "a": "Um arquivo por request, fácil de revisar",
+                "b": "Quando duas pessoas mudam a mesma coisa, você escolhe",
+                "c": "Os segredos ficam no seu computador",
+                "more": "Como é salvo e sincronizado",
+                "environment": "Staging, sem os segredos",
+                "collection": "Orders: auth, headers, variáveis",
+                "model": "Um modelo"
+            },
+            "cli": {
+                "title": "No terminal, na CI e com seu agente",
+                "lead": "A linha de comando lê os mesmos arquivos que o app. Não precisa de servidor nem de conta.",
+                "ci": "Execute suas coleções na CI",
+                "ciText": "Com seus scripts e testes, e relatórios JSON e JUnit.",
+                "ciMore": "Mandor na CI",
+                "ask": "Peça ao seu agente:",
+                "prompt": "Leia as rotas deste projeto e monte a API dele\nno Mandor, com exemplos, testes e documentação.",
+                "agent": "Deixe seu agente criar a API",
+                "agentText": "Por MCP, e ele só envia se você permitir. Nunca vê seus segredos.",
+                "agentMore": "Conecte seu agente"
+            },
+            "formats": {
+                "title": "Traga o que você já tem",
+                "lead": "Importe suas coleções e continue de onde parou. Você também pode exportá-las e levá-las com você.",
+                "more": "Migrar para o Mandor"
+            },
+            "download": {
+                "title": "Baixe o Mandor",
+                "lead": "Grátis, sem cadastro. Está em beta: atualiza com frequência e seus arquivos continuam sendo seus.",
+                "cli": "Linha de comando",
+                "cliText": "Para o terminal, a CI e seu agente. Requer Node 22.19 ou posterior.",
+                "cliMore": "Comece com a CLI"
+            }
+        }
+    },
+    "zh": {
+        "language": {
+            "name": "简体中文",
+            "dir": "ltr",
+            "locale": "zh_CN"
+        },
+        "skip": "跳到正文",
+        "nav": {
+            "label": "主导航",
+            "request": "Request",
+            "realtime": "Realtime",
+            "cli": "CLI 与代理",
+            "download": "下载",
+            "docs": "文档",
+            "language": "语言"
+        },
+        "theme": {
+            "label": "主题",
+            "system": "跟随系统",
+            "light": "浅色",
+            "dark": "深色"
+        },
+        "moved": {
+            "title": "已移至文档",
+            "link": "本页内容现在在文档中。"
+        },
+        "code": "GitHub 上的源代码",
+        "card": "发送 POST 请求后的 Mandor Request：左侧是 JSON Body，右侧是 201 Created 响应。",
+        "seo": {
+            "request": "用于 HTTP 和 GraphQL 请求的 API 客户端。每个集合都保存为可阅读、比较和提交的纯文本文件，无需账户，也不经过我们的云。",
+            "realtime": "用于 WebSocket、Socket.IO 和 GraphQL 订阅的 API 客户端，所有帧汇总在一个实时日志中。工作内容保存为纯文本文件，无需账户，也不经过我们的云。"
+        },
+        "footer": {
+            "statement": "采用 AGPL-3.0-only 许可证的自由软件。工作内容保留在本机。",
+            "legal": "© 2026 Alejandro Vilchez。依据 AGPL-3.0-only 发布的自由软件，不提供任何担保。Mandor 与本站提及的其他名称的所有者没有关联。",
+            "product": "产品",
+            "resources": "资源",
+            "legalNav": "法律信息",
+            "cli": "命令行",
+            "docs": "文档",
+            "format": "工作区文件格式",
+            "privacy": "隐私",
+            "terms": "条款",
+            "licenses": "许可证",
+            "trademarks": "商标",
+            "security": "安全"
+        },
+        "downloads": {
+            "systems": {
+                "windows": "Windows",
+                "macos": "macOS",
+                "linux": "Linux"
+            },
+            "arch": {
+                "windows-x64": "x64",
+                "windows-arm64": "Arm64",
+                "macos-arm64": "Apple silicon",
+                "macos-x64": "Intel",
+                "linux-x64": "x64",
+                "linux-arm64": "Arm64"
+            },
+            "kind": {
+                "exe": "安装程序",
+                "dmg": "磁盘映像",
+                "AppImage": "AppImage",
+                "deb": "Debian 软件包"
+            },
+            "sums": "SHA256SUMS",
+            "notices": "第三方声明",
+            "source": "源代码",
+            "page": "发行说明",
+            "none": "尚无发行版本。首个版本会列在 GitHub 上。",
+            "releases": "发行版本"
+        },
+        "home": {
+            "title": "Mandor：API 的设计、测试与文档",
+            "description": "面向桌面的开源 API 客户端，支持 HTTP、GraphQL、WebSocket 和 Socket.IO。工作内容就是本机上的文件，无需账户，也不依赖云端。",
+            "hero": {
+                "title": "API 的设计、测试与文档",
+                "lead": "Mandor 是面向桌面的开源 API 客户端。所有操作都保存为本机上的文件，无需账户，也不用云端。",
+                "download": "免费下载",
+                "docs": "阅读文档",
+                "note": "支持 Windows、macOS 和 Linux。测试版。",
+                "choose": "当前显示的应用"
+            },
+            "facts": {
+                "label": "Mandor 是什么",
+                "open": "开源",
+                "openText": "每一行代码都在 GitHub 上，采用 AGPL-3.0 许可证。",
+                "account": "无需账户",
+                "accountText": "安装后输入 URL 即可发送。",
+                "telemetry": "无遥测",
+                "telemetryText": "不收集任何关于使用者或 API 的数据。",
+                "offline": "离线可用",
+                "offlineText": "工作内容在本机上，随时都能打开。"
+            },
+            "shots": {
+                "request": "Mandor Request 中的一个 POST 请求及其 201 Created 响应",
+                "realtime": "Mandor Realtime 中已打开的 Socket.IO 连接及其消息",
+                "components": "模型的 JSON Schema 内展开着它调用的模型，旁边是 Schema 结构",
+                "docs": "一篇文档，含表格和图表，旁边是它说明的请求"
+            },
+            "apps": {
+                "title": "两个应用，各司其职",
+                "lead": "等待响应的请求和持续打开的连接，用法并不相同。按需安装其中一个，或两个都装。",
+                "requestA": "可继承的环境、变量和 OAuth 2.0",
+                "requestB": "每个请求都有脚本和测试",
+                "requestC": "发送内容与返回结果的历史记录",
+                "realtimeA": "实时显示每条收发的消息",
+                "realtimeB": "每个 ack 都显示在所回应的消息旁",
+                "realtimeC": "说明连接断开的原因"
+            },
+            "contract": {
+                "title": "请求同时也是契约",
+                "lead": "把预期的响应和请求保存在一起，就能在 CI 中测试、编写文档并导出 OpenAPI。",
+                "a": "按名称调用模型，并在编辑器中阅读",
+                "b": "多个请求共享同一响应",
+                "c": "服务器返回不符时 CI 失败",
+                "more": "模型与共享响应"
+            },
+            "docs": {
+                "title": "文档就在请求旁边",
+                "lead": "编写指南，并在发送它所说明的请求时阅读。",
+                "a": "支持表格和 Mermaid 图的 Markdown",
+                "b": "文档与请求并排显示",
+                "c": "指南包含在分享的 OpenAPI 中",
+                "more": "文档的工作方式"
+            },
+            "files": {
+                "title": "工作内容就是自己的文件",
+                "lead": "本机文件夹中的 YAML 和 Markdown。与已有的仓库同步，团队就能处理同一份内容，不按用户收费。",
+                "a": "每个请求一个文件，便于评审",
+                "b": "两人改了同一处时，自行选择",
+                "c": "机密保留在本机",
+                "more": "保存与同步方式",
+                "environment": "Staging 环境，不含机密",
+                "collection": "Orders：认证、Header、变量",
+                "model": "一个模型"
+            },
+            "cli": {
+                "title": "终端、CI 和 AI 代理都能用",
+                "lead": "命令行读取与应用相同的文件。无需服务器，也无需账户。",
+                "ci": "在 CI 中运行集合",
+                "ciText": "连同脚本和测试一起运行，并生成 JSON 和 JUnit 报告。",
+                "ciMore": "CI 中的 Mandor",
+                "ask": "对代理说：",
+                "prompt": "读取这个项目的路由，并在 Mandor 中\n构建它的 API，附带示例、测试和文档。",
+                "agent": "让代理构建 API",
+                "agentText": "通过 MCP 连接，只有获得许可才会发送请求。它永远看不到机密。",
+                "agentMore": "连接代理"
+            },
+            "formats": {
+                "title": "带上已有的内容",
+                "lead": "导入集合，接着原来的进度工作。也可以导出带走。",
+                "more": "迁移到 Mandor"
+            },
+            "download": {
+                "title": "下载 Mandor",
+                "lead": "免费，无需注册。目前是测试版：更新频繁，文件始终归自己所有。",
+                "cli": "命令行",
+                "cliText": "用于终端、CI 和代理。需要 Node 22.19 或更高版本。",
+                "cliMore": "CLI 入门"
+            }
+        }
+    },
+    "ja": {
+        "language": {
+            "name": "日本語",
+            "dir": "ltr",
+            "locale": "ja_JP"
+        },
+        "skip": "本文へ移動",
+        "nav": {
+            "label": "メイン",
+            "request": "Request",
+            "realtime": "Realtime",
+            "cli": "CLIとエージェント",
+            "download": "ダウンロード",
+            "docs": "ドキュメント",
+            "language": "言語"
+        },
+        "theme": {
+            "label": "テーマ",
+            "system": "システム",
+            "light": "ライト",
+            "dark": "ダーク"
+        },
+        "moved": {
+            "title": "ドキュメントに移動しました",
+            "link": "このページの内容はドキュメントに移りました。"
+        },
+        "code": "GitHubのソースコード",
+        "card": "POSTリクエストを送信した後のMandor Request。左にJSONのBody、右に201 Createdのレスポンス。",
+        "seo": {
+            "request": "HTTPとGraphQLのリクエストに使うAPIクライアントです。すべてのコレクションを、読めて、差分を取れて、コミットできるプレーンなファイルに保存します。アカウントもMandorのクラウドも使いません。",
+            "realtime": "WebSocket、Socket.IO、GraphQLサブスクリプションに使うAPIクライアントです。すべてのフレームを1つのライブログにまとめ、作業内容をプレーンなファイルに保存します。アカウントもMandorのクラウドも不要です。"
+        },
+        "footer": {
+            "statement": "AGPL-3.0-onlyライセンスの自由ソフトウェアです。作業内容は手元のコンピューターに残ります。",
+            "legal": "© 2026 Alejandro Vilchez。AGPL-3.0-onlyで公開する自由ソフトウェアで、無保証です。Mandorは、このサイトで言及するほかの名称の所有者とは提携していません。",
+            "product": "製品",
+            "resources": "リソース",
+            "legalNav": "法的情報",
+            "cli": "コマンドライン",
+            "docs": "ドキュメント",
+            "format": "ワークスペースのファイル形式",
+            "privacy": "プライバシー",
+            "terms": "利用規約",
+            "licenses": "ライセンス",
+            "trademarks": "商標",
+            "security": "セキュリティ"
+        },
+        "downloads": {
+            "systems": {
+                "windows": "Windows",
+                "macos": "macOS",
+                "linux": "Linux"
+            },
+            "arch": {
+                "windows-x64": "x64",
+                "windows-arm64": "Arm64",
+                "macos-arm64": "Apple silicon",
+                "macos-x64": "Intel",
+                "linux-x64": "x64",
+                "linux-arm64": "Arm64"
+            },
+            "kind": {
+                "exe": "インストーラー",
+                "dmg": "ディスクイメージ",
+                "AppImage": "AppImage",
+                "deb": "Debianパッケージ"
+            },
+            "sums": "SHA256SUMS",
+            "notices": "サードパーティに関する通知",
+            "source": "ソースコード",
+            "page": "リリースノート",
+            "none": "まだリリースはありません。最初のリリースはGitHubに掲載します。",
+            "releases": "リリース"
+        },
+        "home": {
+            "title": "Mandor：APIの設計、テスト、ドキュメント作成",
+            "description": "デスクトップ向けのオープンソースAPIクライアントです。HTTP、GraphQL、WebSocket、Socket.IOに対応します。作業内容は手元のファイルで、アカウントもクラウドも不要です。",
+            "hero": {
+                "title": "APIの設計、テスト、文書化",
+                "lead": "Mandorは、デスクトップ向けのオープンソースAPIクライアントです。操作はすべて手元のファイルに保存され、アカウントもクラウドも不要です。",
+                "download": "無料でダウンロード",
+                "docs": "ドキュメントを読む",
+                "note": "Windows、macOS、Linux向け。ベータ版です。",
+                "choose": "表示するアプリ"
+            },
+            "facts": {
+                "label": "Mandorとは",
+                "open": "オープンソース",
+                "openText": "すべてのコードをGitHubで公開しています。ライセンスはAGPL-3.0です。",
+                "account": "アカウント不要",
+                "accountText": "インストールして、URLを入力し、送信するだけです。",
+                "telemetry": "テレメトリなし",
+                "telemetryText": "利用者やAPIに関する情報は一切収集しません。",
+                "offline": "オフラインで動作",
+                "offlineText": "作業内容は手元にあり、いつでも開けます。"
+            },
+            "shots": {
+                "request": "Mandor RequestのPOSTリクエストと、201 Createdのレスポンス",
+                "realtime": "Mandor Realtimeで開いている Socket.IO接続と、そのメッセージ",
+                "components": "モデルの JSON Schemaの中に呼び出し先のモデルが展開され、横にSchemaの構造が表示されている",
+                "docs": "表と図を含むドキュメントと、その横に並ぶ、説明の対象の リクエスト"
+            },
+            "apps": {
+                "title": "用途ごとに2つのアプリ",
+                "lead": "応答が返るリクエストと、開いたままの接続では、扱い方が異なります。必要な方を、または両方をインストールします。",
+                "requestA": "継承できる環境、変数、OAuth 2.0",
+                "requestB": "すべてのリクエストにスクリプトとテスト",
+                "requestC": "送った内容と返ってきた内容の履歴",
+                "realtimeA": "送受信する全メッセージをライブ表示",
+                "realtimeB": "ackは対応するメッセージの横に表示",
+                "realtimeC": "接続が切れた理由を表示"
+            },
+            "contract": {
+                "title": "リクエストがコントラクトに",
+                "lead": "期待するレスポンスをリクエストと一緒に保存します。それを使ってCIでテストし、ドキュメントを作成し、OpenAPIをエクスポートします。",
+                "a": "モデルを名前で呼び出し、エディタ内で読める",
+                "b": "多くのリクエストで共有するレスポンス",
+                "c": "サーバーの応答が異なるとCIが失敗",
+                "more": "モデルと共有レスポンス"
+            },
+            "docs": {
+                "title": "リクエストの横にドキュメント",
+                "lead": "ガイドを書き、説明の対象となるリクエストを送りながら読めます。",
+                "a": "表とMermaidの図に対応したMarkdown",
+                "b": "ドキュメントとリクエストを並べて表示",
+                "c": "ガイドは共有するOpenAPIに含まれる",
+                "more": "ドキュメントの仕組み"
+            },
+            "files": {
+                "title": "作業内容は自分のファイル",
+                "lead": "手元のフォルダにあるYAMLとMarkdownです。すでにあるリポジトリと同期すれば、チームで同じ内容を扱えます。ユーザー単位の料金はありません。",
+                "a": "リクエストごとに1ファイルで、レビューが簡単",
+                "b": "2人が同じ箇所を変えたら、自分で選ぶ",
+                "c": "シークレットは手元に残る",
+                "more": "保存と同期の仕組み",
+                "environment": "Staging（シークレットを除く）",
+                "collection": "Orders：Auth、Header、変数",
+                "model": "モデル"
+            },
+            "cli": {
+                "title": "ターミナル、CI、エージェントで",
+                "lead": "コマンドラインはアプリと同じファイルを読みます。サーバーもアカウントも不要です。",
+                "ci": "コレクションをCIで実行",
+                "ciText": "スクリプトとテストを実行し、JSONとJUnitのレポートを出力します。",
+                "ciMore": "CIでMandorを使う",
+                "ask": "エージェントに依頼：",
+                "prompt": "このプロジェクトのルートを読んで、そのAPIを\nMandorに作ってください。サンプル、テスト、ドキュメントも。",
+                "agent": "エージェントにAPIを作らせる",
+                "agentText": "MCPで接続し、送信は許可した場合だけです。シークレットがエージェントに見えることはありません。",
+                "agentMore": "エージェントを接続する"
+            },
+            "formats": {
+                "title": "今ある資産を持ち込む",
+                "lead": "コレクションをインポートして、続きから作業できます。エクスポートして持ち出すこともできます。",
+                "more": "Mandorに移行する"
+            },
+            "download": {
+                "title": "Mandorをダウンロード",
+                "lead": "無料で、登録は不要です。ベータ版のため頻繁にアップデートしますが、ファイルは自分のもののままです。",
+                "cli": "コマンドライン",
+                "cliText": "ターミナル、CI、エージェント向けです。Node 22.19以降が必要です。",
+                "cliMore": "CLIを始める"
+            }
+        }
+    },
+    "ko": {
+        "language": {
+            "name": "한국어",
+            "dir": "ltr",
+            "locale": "ko_KR"
+        },
+        "skip": "본문으로 건너뛰기",
+        "nav": {
+            "label": "주 메뉴",
+            "request": "Request",
+            "realtime": "Realtime",
+            "cli": "CLI와 에이전트",
+            "download": "다운로드",
+            "docs": "문서",
+            "language": "언어"
+        },
+        "theme": {
+            "label": "테마",
+            "system": "시스템",
+            "light": "밝게",
+            "dark": "어둡게"
+        },
+        "moved": {
+            "title": "문서로 옮겼습니다",
+            "link": "이 페이지는 이제 문서에 있습니다."
+        },
+        "code": "GitHub의 소스 코드",
+        "card": "POST 요청을 보낸 뒤의 Mandor Request: 왼쪽에는 JSON body, 오른쪽에는 201 Created 응답.",
+        "seo": {
+            "request": "HTTP와 GraphQL 요청을 위한 API 클라이언트입니다. 모든 컬렉션을 읽고, 비교하고, 커밋할 수 있는 일반 파일로 저장하며, 계정도 Mandor의 클라우드도 없습니다.",
+            "realtime": "WebSocket, Socket.IO, GraphQL 구독을 위한 API 클라이언트이며, 모든 프레임이 하나의 실시간 로그에 남습니다. 작업은 일반 파일로 저장하며, 계정도 Mandor의 클라우드도 없습니다."
+        },
+        "footer": {
+            "statement": "AGPL-3.0-only 라이선스의 자유 소프트웨어입니다. 작업은 내 컴퓨터에 남습니다.",
+            "legal": "© 2026 Alejandro Vilchez. AGPL-3.0-only 자유 소프트웨어이며 어떠한 보증도 없습니다. Mandor는 이 사이트에서 언급하는 다른 이름의 소유자와 관계가 없습니다.",
+            "product": "제품",
+            "resources": "자료",
+            "legalNav": "법적 고지",
+            "cli": "명령줄",
+            "docs": "문서",
+            "format": "워크스페이스 파일 형식",
+            "privacy": "개인정보 보호",
+            "terms": "이용 약관",
+            "licenses": "라이선스",
+            "trademarks": "상표",
+            "security": "보안"
+        },
+        "downloads": {
+            "systems": {
+                "windows": "Windows",
+                "macos": "macOS",
+                "linux": "Linux"
+            },
+            "arch": {
+                "windows-x64": "x64",
+                "windows-arm64": "Arm64",
+                "macos-arm64": "Apple silicon",
+                "macos-x64": "Intel",
+                "linux-x64": "x64",
+                "linux-arm64": "Arm64"
+            },
+            "kind": {
+                "exe": "설치 프로그램",
+                "dmg": "디스크 이미지",
+                "AppImage": "AppImage",
+                "deb": "Debian 패키지"
+            },
+            "sums": "SHA256SUMS",
+            "notices": "서드파티 고지",
+            "source": "소스 코드",
+            "page": "릴리스 노트",
+            "none": "아직 릴리스가 없습니다. 첫 릴리스는 GitHub에 올라옵니다.",
+            "releases": "릴리스"
+        },
+        "home": {
+            "title": "Mandor: API 설계, 테스트, 문서화",
+            "description": "데스크톱용 오픈 소스 API 클라이언트입니다. HTTP, GraphQL, WebSocket, Socket.IO를 지원합니다. 작업은 내 컴퓨터의 파일로 남고, 계정도 클라우드도 없습니다.",
+            "hero": {
+                "title": "API 설계부터 테스트와 문서까지",
+                "lead": "Mandor는 데스크톱용 오픈 소스 API 클라이언트입니다. 하는 일은 모두 내 컴퓨터의 파일로 저장되며, 계정도 클라우드도 없습니다.",
+                "download": "무료로 다운로드",
+                "docs": "문서 읽기",
+                "note": "Windows, macOS, Linux용. 베타.",
+                "choose": "화면에 표시할 앱"
+            },
+            "facts": {
+                "label": "Mandor란",
+                "open": "오픈 소스",
+                "openText": "모든 코드가 AGPL-3.0으로 GitHub에 있습니다.",
+                "account": "계정 없음",
+                "accountText": "설치하고, URL을 입력해 보내면 됩니다.",
+                "telemetry": "텔레메트리 없음",
+                "telemetryText": "사용자나 API에 관한 어떤 것도 수집하지 않습니다.",
+                "offline": "오프라인 동작",
+                "offlineText": "작업은 내 컴퓨터에 있어 언제든 열립니다."
+            },
+            "shots": {
+                "request": "POST 요청과 201 Created 응답을 보여 주는 Mandor Request",
+                "realtime": "열려 있는 Socket.IO 연결과 그 메시지를 보여 주는 Mandor Realtime",
+                "components": "호출하는 모델이 안에 펼쳐진 모델의 Schema와 그 옆의 구조",
+                "docs": "설명 대상인 요청 옆에 놓인, 표와 다이어그램이 있는 문서"
+            },
+            "apps": {
+                "title": "앱 두 개, 각자의 일에 맞게",
+                "lead": "응답이 돌아오는 요청과 계속 열려 있는 연결은 다루는 방식이 다릅니다. 필요한 앱 하나를, 또는 둘 다 설치하세요.",
+                "requestA": "상속되는 환경, 변수, OAuth 2.0",
+                "requestB": "모든 요청의 스크립트와 테스트",
+                "requestC": "보낸 것과 돌아온 것의 기록",
+                "realtimeA": "들어오고 나가는 모든 메시지를 실시간으로",
+                "realtimeB": "각 ack가 응답하는 메시지 옆에 표시",
+                "realtimeC": "연결이 끊긴 이유를 알려 줍니다"
+            },
+            "contract": {
+                "title": "요청은 곧 계약이기도 합니다",
+                "lead": "기대하는 응답을 요청 옆에 저장하세요. 그것으로 CI에서 테스트하고, 문서화하고, OpenAPI로 내보냅니다.",
+                "a": "이름으로 호출하고 편집기 안에서 읽는 모델",
+                "b": "여러 요청이 함께 쓰는 응답",
+                "c": "서버가 다르게 답하면 CI가 실패합니다",
+                "more": "모델과 공유 응답"
+            },
+            "docs": {
+                "title": "요청 옆에 있는 문서",
+                "lead": "가이드를 쓰고, 그 가이드가 설명하는 요청을 보내면서 읽으세요.",
+                "a": "표와 Mermaid 다이어그램이 있는 Markdown",
+                "b": "문서와 요청을 나란히",
+                "c": "공유하는 OpenAPI 안에 가이드가 함께 담깁니다",
+                "more": "문서 작동 방식"
+            },
+            "files": {
+                "title": "작업은 모두 내 파일입니다",
+                "lead": "내 컴퓨터의 폴더에 담긴 YAML과 Markdown입니다. 이미 쓰는 저장소와 동기화하면 팀이 같은 작업을 함께하며, 사용자당 요금은 없습니다.",
+                "a": "요청마다 파일 하나, 검토하기 쉽습니다",
+                "b": "두 사람이 같은 것을 바꾸면 직접 선택합니다",
+                "c": "시크릿은 내 컴퓨터에 남습니다",
+                "more": "저장하고 동기화하는 방법",
+                "environment": "시크릿을 뺀 Staging",
+                "collection": "Orders: auth, headers, 변수",
+                "model": "모델 하나"
+            },
+            "cli": {
+                "title": "터미널, CI, 에이전트에서",
+                "lead": "명령줄은 앱과 같은 파일을 읽습니다. 서버도 계정도 필요 없습니다.",
+                "ci": "CI에서 컬렉션 실행",
+                "ciText": "스크립트와 테스트를 함께 실행하고 JSON, JUnit 리포트를 만듭니다.",
+                "ciMore": "CI의 Mandor",
+                "ask": "에이전트에게 요청하세요:",
+                "prompt": "이 프로젝트의 라우트를 읽고 API를 Mandor에 만들어 줘.\n예시, 테스트, 문서도 함께.",
+                "agent": "에이전트에게 API를 맡기세요",
+                "agentText": "MCP를 사용하며, 허용해야만 보냅니다. 시크릿은 절대 보지 못합니다.",
+                "agentMore": "에이전트 연결하기"
+            },
+            "formats": {
+                "title": "쓰던 것을 그대로 가져오세요",
+                "lead": "컬렉션을 가져와 하던 곳에서 이어 가세요. 다시 내보내 가져갈 수도 있습니다.",
+                "more": "Mandor로 옮기기"
+            },
+            "download": {
+                "title": "Mandor 다운로드",
+                "lead": "무료이며 가입할 것이 없습니다. 베타라서 자주 업데이트되지만, 파일은 계속 내 것입니다.",
+                "cli": "명령줄",
+                "cliText": "터미널, CI, 에이전트용입니다. Node 22.19 이상이 필요합니다.",
+                "cliMore": "CLI 시작하기"
+            }
+        }
     }
 }

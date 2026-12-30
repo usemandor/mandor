@@ -25,11 +25,11 @@ description: WebSocket, Socket.IO, GraphQL over WebSocket에 연결하고, Auth�
 <figure class="shot">
     <picture>
         <source
-            srcset="{{assets}}shots/realtime-window-ko-dark.png"
+            srcset="{{assets}}shots/realtime-window-ko-dark.webp"
             media="(prefers-color-scheme: dark)"
         />
         <img
-            src="{{assets}}shots/realtime-window-ko-light.png"
+            src="{{assets}}shots/realtime-window-ko-light.webp"
             width="1104"
             height="692"
             loading="lazy"
@@ -64,7 +64,7 @@ description: WebSocket, Socket.IO, GraphQL over WebSocket에 연결하고, Auth�
     <code>graphql-transport-ws</code> 또는 레거시 <code>graphql-ws</code>를 사용하며 기본적으로 자동
     감지합니다. <strong>연결 파라미터</strong>는 <code>connection_init</code>에 담깁니다.
     오퍼레이션은 열린 연결로 보내는 항목이며, 구독은 <strong>중지</strong>할 때까지 계속 수신합니다.
-    <strong>Schema 가져오기</strong>에는 실제 연결이 필요합니다. 파싱되지 않는 query는 서버가 소켓을
+    <strong>Schema 불러오기</strong>에는 실제 연결이 필요합니다. 파싱되지 않는 query는 서버가 소켓을
     닫기 때문에 보내지 않습니다.
 </p>
 
