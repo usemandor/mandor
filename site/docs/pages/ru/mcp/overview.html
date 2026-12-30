@@ -1,0 +1,63 @@
+<!--
+title: Mandor для ИИ-агентов · Документация Mandor
+description: Пусть ИИ-агент проектирует, тестирует и документирует ваш API в тех же воркспейсах, что видите вы. Установите MCP-сервер в Claude Code, Codex и другие клиенты.
+-->
+<h1>Mandor для ИИ-агентов</h1>
+<p class="lead">
+    <code>mandor mcp</code> — это локальный сервер, который запускает ваш агент. Он работает с
+    файлами ваших воркспейсов, поэтому всё, что он делает, появляется в Mandor у вас на глазах, и
+    там же вы можете это поправить.
+</p>
+
+<h2 id="can">Что он умеет</h2>
+<ul>
+    <li>Проектировать API: запросы, примеры с их schema, модели, документы.</li>
+    <li>Отправлять и тестировать, а затем исправлять то, что не прошло.</li>
+    <li>Импортировать документ, экспортировать контракт.</li>
+    <li>Настраивать подключения WebSocket и Socket.IO и их сообщения.</li>
+</ul>
+<p>
+    Он читает, прежде чем писать, и никогда не перезаписывает то, что вы изменили после этого.
+    Значение секрета он прочитать не может и ничего не отправляет, пока вы
+    <a href="{{docs}}mcp/permissions.html">не разрешите</a>.
+</p>
+
+<h2 id="claude-code">Claude Code</h2>
+<p>Плагин приносит сервер и skill и спрашивает, что агенту можно делать:</p>
+<pre><code class="language-bash">/plugin install mandor --marketplace usemandor/mandor</code></pre>
+<p>Или только сервер, для проекта (<code>--scope user</code> — для всех):</p>
+<pre><code class="language-bash">claude mcp add mandor -- npx -y @usemandor/cli mcp --permission test</code></pre>
+
+<h2 id="codex">Codex</h2>
+<pre><code class="language-bash">codex mcp add mandor -- npx -y @usemandor/cli mcp --permission test</code></pre>
+
+<h2 id="other-clients">Любой другой клиент</h2>
+<p>Claude Desktop, Cursor, VS Code и остальные принимают тот же сервер в своих настройках MCP:</p>
+<pre><code class="language-json">{
+    "mcpServers": {
+        "mandor": {
+            "command": "npx",
+            "args": ["-y", "@usemandor/cli", "mcp", "--permission", "test"]
+        }
+    }
+}</code></pre>
+<p>
+    <code>--app request</code> или <code>--app realtime</code> дает инструменты только одного
+    приложения. На компьютере, где Mandor еще не запускался, откройте его один раз или добавьте
+    <code>--repo</code> с папкой. Затем спросите “List my Mandor workspaces”.
+</p>
+
+<h2 id="skill">Skill</h2>
+<p>
+    Инструменты говорят, что можно сделать, а skill <strong>mandor</strong> — как: зарегистрировать
+    один запрос с примером и тестом, отправить его, проверить, потом следующий; никогда не
+    спрашивать значение секрета. Плагин включает его. В других клиентах:
+</p>
+<pre><code class="language-bash">npx skills add usemandor/mandor</code></pre>
+<p>
+    Все инструменты перечислены в
+    <a href="{{docs}}reference/tools.html">справочнике инструментов</a>.
+</p>
+
+<h2 id="next">Следующий шаг</h2>
+<p><a href="{{docs}}mcp/build-api.html">Соберите API вместе с агентом</a>.</p>

@@ -1,0 +1,143 @@
+<!--
+title: Начало работы с Realtime · Документация Mandor
+description: Откройте WebSocket-подключение в Mandor Realtime, отправьте сообщение, сохраните его, направьте на окружение и записывайте то, что проходит через сокет.
+-->
+<h1>Начало работы с Realtime</h1>
+<p class="lead">
+    Подключитесь к серверу, отправьте сообщение, сохраните его в коллекции и направьте на окружение.
+</p>
+
+<h2 id="before">Перед началом</h2>
+
+<p>
+    Установите Mandor Realtime с <a href="{{site}}">usemandor.com</a> и откройте его. Нужен сервер,
+    с которым можно обмениваться сообщениями. В примерах используется небольшая лента тикетов на
+    вашем компьютере. Установив Node.js, выполните <code>npm install ws</code> в пустой папке,
+    сохраните в ней этот код как <code>feed.mjs</code> и выполните <code>node feed.mjs</code>.
+</p>
+
+<pre><code class="language-javascript">import { WebSocketServer } from 'ws';
+
+const server = new WebSocketServer({ host: '127.0.0.1', port: 4014, path: '/tickets' });
+
+server.on('connection', (socket) =&gt; {
+    socket.send(JSON.stringify({ type: 'welcome', server: 'tickets' }));
+    socket.on('message', (data) =&gt; {
+        let message;
+        try {
+            message = JSON.parse(data);
+        } catch {
+            return socket.send(JSON.stringify({ type: 'error', reason: 'not JSON' }));
+        }
+        socket.send(JSON.stringify({ type: 'ticket.changed', ticket: message.ticket, status: 'open' }));
+    });
+});
+
+console.log('ws://127.0.0.1:4014/tickets');</code></pre>
+
+<h2 id="connect">Подключение</h2>
+
+<p>
+    Mandor Realtime открывается в воркспейсе <strong>Личный</strong> источника
+    <strong>Local</strong>: это ваша работа на этом компьютере.
+</p>
+
+<ol class="steps">
+    <li>
+        В боковой панели рядом с разделом <strong>Подключения</strong> выберите
+        <strong>Новое подключение</strong>, а затем <strong>WebSocket</strong>.
+    </li>
+    <li>
+        В новой строке откройте <strong>Действия с подключением</strong>, выберите
+        <strong>Переименовать</strong> и назовите его <code>Tickets feed</code>.
+    </li>
+    <li>
+        Введите <code>ws://127.0.0.1:4014/tickets</code> в качестве URL и выберите
+        <strong>Подключиться</strong>. В панели <strong>Активность</strong> появится приветствие,
+        которое отправляет сервер.
+    </li>
+</ol>
+
+<h2 id="send">Отправка сообщения</h2>
+
+<p>Сообщение лежит в коллекции: напишите его один раз и отправляйте в любое подключение.</p>
+
+<ol class="steps">
+    <li>
+        В боковой панели выберите <strong>Новая коллекция</strong>, введите <code>Tickets</code> и
+        нажмите Enter.
+    </li>
+    <li>
+        Наведите курсор на <code>Tickets</code>, нажмите
+        <strong>Добавить</strong> (<strong>+</strong>) и выберите
+        <strong>WebSocket-сообщение</strong>. Откройте действия в строке нового сообщения, выберите
+        <strong>Переименовать</strong> и назовите его <code>Subscribe to a ticket</code>.
+    </li>
+    <li>
+        Напишите <code>{ "action": "subscribe", "ticket": "tk_1" }</code>. Кнопка
+        <strong>Формат</strong> рядом с редактором отформатирует текст.
+    </li>
+    <li>
+        Выберите <strong>Отправить</strong> или нажмите <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (в macOS —
+        <kbd>Cmd</kbd>+<kbd>Enter</kbd>). В панели <strong>Активность</strong> видно, что ушло, и
+        ответ <code>ticket.changed</code>.
+    </li>
+    <li>Сохраните с помощью <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd>).</li>
+</ol>
+
+<h2 id="environment">Перенос адреса в окружение</h2>
+
+<p>
+    Окружение хранит переменные, поэтому одно и то же сообщение и подключение работают с вашим
+    компьютером, staging или продакшеном.
+</p>
+
+<ol class="steps">
+    <li>
+        Вверху окна откройте кнопку окружения (<strong>Окружение: нет</strong>) и выберите
+        <strong>Создать окружение</strong>.
+    </li>
+    <li>
+        Назовите его <code>Local</code>. Добавьте ключ <code>feedUrl</code> со значением
+        <code>ws://127.0.0.1:4014</code> и ключ <code>ticket</code> со значением <code>tk_1</code>.
+        Закройте диалог.
+    </li>
+    <li>
+        Замените URL на <code>{{feedUrl}}/tickets</code>, а <code>tk_1</code> в сообщении — на
+        <code>{{ticket}}</code>. Сохраните сообщение.
+    </li>
+    <li>
+        Выберите <strong>Отключиться</strong>, затем <strong>Подключиться</strong> и отправьте
+        снова. В панели <strong>Активность</strong> сообщение появится с подставленным значением.
+    </li>
+</ol>
+
+<p>
+    Окружение, выбранное вверху, действует во всем окне; у подключения может быть свое, оно
+    выбирается рядом с URL. Если подключиться не удается, значит, сервер не запущен либо окружение
+    не выбрано и
+    <code>{{feedUrl}}</code> отправлен как написано.
+</p>
+
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/start-realtime-ru-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/start-realtime-ru-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Mandor Realtime, подключенный к ленте тикетов: слева сообщение с переменной, справа активность."
+        />
+    </picture>
+    <figcaption>Слева сообщение, справа то, что прошло через сокет.</figcaption>
+</figure>
+
+<h2 id="next">Следующий шаг</h2>
+<p>
+    Настройте <a href="{{docs}}realtime/connections.html">подключение</a> и посмотрите, что еще
+    показывает <a href="{{docs}}realtime/activity.html">активность</a>.
+</p>

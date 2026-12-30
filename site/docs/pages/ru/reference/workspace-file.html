@@ -1,0 +1,257 @@
+<!--
+title: Формат файла воркспейса · Документация Mandor
+description: Что содержит файл воркспейса Mandor, опубликованная JSON Schema для него, как его проверить, версии формата и что делает с файлом тот, кто его читает.
+-->
+<h1>Формат файла воркспейса</h1>
+<p class="lead">
+    Воркспейс передается одним файлом <code>.mandor.yaml</code> в открытом формате с опубликованной
+    JSON Schema.
+</p>
+
+<h2 id="what">Что содержит файл</h2>
+
+<p>
+    Один воркспейс одного приложения: его окружения и глобальные переменные, коллекции с папками и
+    элементами, документы, модели, общие ответы (Request), сохраненные GraphQL schema и подключения
+    (Realtime). Секретная переменная есть там по имени и пометке, но никогда по значению.
+</p>
+
+<p>
+    Оба приложения
+    <a href="{{docs}}apps/import-export.html">экспортируют его и импортируют обратно</a>. В
+    командной строке:
+</p>
+
+<pre><code class="language-bash">mandor export Shop --format mandor --out shop.mandor.yaml</code></pre>
+
+<h2 id="shape">Как он выглядит</h2>
+
+<p>
+    Первые ключи говорят, что это за файл, его формат и приложение: <code>sync</code> для Request,
+    <code>async</code> для Realtime.
+</p>
+
+<pre><code class="language-yaml">mandor: workspace
+formatVersion: 1
+app: sync
+workspace:
+  name: Shop
+environments:
+  - id: local
+    name: Local
+    variables:
+      - name: baseUrl
+        value: http://127.0.0.1:4010
+        enabled: true
+        secret: false
+      - name: token
+        value: ""
+        enabled: true
+        secret: true
+collections:
+  - name: Orders
+    folders:
+      - name: Customers
+        items:
+          - kind: request
+            name: List customers
+            body:
+              method: GET
+              url: "{{baseUrl}}/customers"</code></pre>
+
+<p>Полный файл каждого приложения со всеми видами элементов, которые он может содержать:</p>
+
+<ul>
+    <li>
+        <a href="{{contract}}workspace/{{revision}}/examples/request.mandor.yaml"
+            >Воркспейс Request</a
+        >
+    </li>
+    <li>
+        <a href="{{contract}}workspace/{{revision}}/examples/realtime.mandor.yaml"
+            >Воркспейс Realtime</a
+        >
+    </li>
+</ul>
+
+<h2 id="schema">Schema и ее файлы</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Файл</th>
+            <th>Что это</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/workspace.schema.json"
+                    ><code>workspace.schema.json</code></a
+                >
+            </td>
+            <td>JSON Schema, draft 7, с веткой для каждого приложения.</td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/conformance/cases.json"
+                    ><code>conformance/cases.json</code></a
+                >
+            </td>
+            <td>
+                Какие тестовые файлы читающая программа обязана принять, какие отклонить и где
+                первая ошибка.
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/CHANGELOG.md"
+                    ><code>CHANGELOG.md</code></a
+                >
+            </td>
+            <td>Что изменила эта ревизия.</td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/SHA256SUMS"><code>SHA256SUMS</code></a>
+            </td>
+            <td>
+                Контрольные суммы всех остальных файлов: <code>sha256sum -c SHA256SUMS</code> внутри
+                папки проверяет копию.
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/LICENSE"><code>LICENSE</code></a>
+            </td>
+            <td>Apache-2.0.</td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}index.json"><code>schemas/index.json</code></a>
+            </td>
+            <td>Все опубликованные ревизии и самая новая.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="validate">Проверка файла</h2>
+
+<p>
+    <a href="{{docs}}cli/introduction.html">mandor validate</a> проверяет файл так же, как
+    приложения читают его при импорте. Принимает и папку воркспейса.
+</p>
+
+<pre><code class="language-bash">mandor validate shop.mandor.yaml</code></pre>
+
+<pre class="output"><code>shop.mandor.yaml is valid.</code></pre>
+
+<p>Каждая ошибка сопровождается строкой, столбцом и путем из ключей:</p>
+
+<pre
+    class="output"
+><code>broken.mandor.yaml:33:15  error  collections.0.items.0.kind  Invalid discriminator value. Expected 'request' | 'graphql'
+broken.mandor.yaml:23:19  error  collections.0.folders.0.items.0.kind  Invalid discriminator value. Expected 'request' | 'graphql'
+broken.mandor.yaml has 2 errors.</code></pre>
+
+<p>
+    Чтобы проверять файл прямо при наборе, укажите редактору schema. С расширением YAML для VS Code
+    это делает комментарий в первой строке;
+    <code>mandor schema --out workspace.schema.json</code> дает локальную копию.
+</p>
+
+<pre><code class="language-yaml"># yaml-language-server: $schema={{contract}}workspace/{{revision}}/workspace.schema.json</code></pre>
+
+<aside class="note">
+    <strong>Примечание</strong>
+    <p>
+        Schema не может сказать всё. То, что имя документа является именем файла, что URL
+        подключения читается как URL со схемой, которую поддерживает его транспорт, и что самая
+        долгая пауза между повторами не короче первой, проверяют mandor validate и приложения, а не
+        редактор. Шаблоны — это регулярные выражения ECMA-262, читаемые с флагом <code>u</code>: id
+        принимает буквы любой письменности по их классу Unicode (<code>\p{Ll}</code> и подобные),
+        поэтому валидатор на другом диалекте, например <code>re</code> из Python, должен их
+        перевести.
+    </p>
+</aside>
+
+<h2 id="numbers">Версии</h2>
+
+<p>
+    <code>formatVersion</code>, записанный в файле, меняется только тогда, когда более старая
+    программа что-то потеряла бы. Ревизия контракта, например <code>1.3.0</code>, задает версию
+    schema: minor добавляет необязательные ключи или вид элемента, patch исправляет текст. Версии
+    приложений меняются отдельно.
+</p>
+
+<h2 id="revisions">Опубликованные ревизии</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Ревизия</th>
+            <th>Что добавляет</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>1.0.0</code></td>
+            <td>Первая.</td>
+        </tr>
+        <tr>
+            <td><code>1.1.0</code></td>
+            <td>Необязательный ключ <code>encodeUrl</code>.</td>
+        </tr>
+        <tr>
+            <td><code>1.1.1</code></td>
+            <td>Отклоняет id, повторяющийся в своем списке, без учета регистра букв.</td>
+        </tr>
+        <tr>
+            <td><code>1.2.0</code></td>
+            <td>
+                Вид элемента <code>socketio</code>, сообщение Socket.IO; программа для 1.1.x
+                отклоняет его.
+            </td>
+        </tr>
+        <tr>
+            <td><code>1.3.0</code></td>
+            <td>
+                Необязательные ключи, которые больше говорят о контракте запроса и его примеров;
+                программа для 1.2.0 не обращает на них внимания. Самая новая.
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="rules">Что делает с файлом читающая программа</h2>
+
+<ul>
+    <li>
+        <strong>Ключ, которого нет в формате</strong>, пропускается, а остальное читается.
+        <code>mandor validate</code> сообщает о нем как о предупреждении, а с
+        <code>--strict</code> — как об ошибке.
+    </li>
+    <li>
+        <strong>Значение другого типа</strong> или несуществующий вид элемента отклоняет весь файл
+        до того, как что-либо будет записано, с указанием строки и столбца.
+    </li>
+    <li>
+        <strong>Более новый формат</strong>, чем читает приложение, отклоняется, и сообщение
+        называет, какой именно. Обновите приложение, чтобы прочитать его.
+    </li>
+</ul>
+
+<h2 id="license">Лицензия</h2>
+
+<p>
+    Schema, примеры и conformance-файлы распространяются по
+    <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>: любой инструмент
+    может копировать и поставлять их. Приложения — AGPL-3.0-only.
+</p>
+
+<h2 id="next">Следующий шаг</h2>
+
+<p>
+    Где Mandor хранит вашу работу на компьютере, читайте в разделе
+    <a href="{{docs}}apps/origins.html#files">Файлы на диске</a>.
+</p>

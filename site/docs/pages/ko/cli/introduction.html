@@ -1,0 +1,69 @@
+<!--
+title: 터미널의 Mandor · Mandor 문서
+description: mandor 명령을 설치하고, 앱에 보이는 이름으로 대상을 지정하고, 터미널에서 실행, 전송, 가져오기, 내보내기, 검증을 합니다.
+-->
+<h1>터미널의 Mandor</h1>
+<p class="lead">
+    <code>mandor</code>는 앱에서 하는 일을 터미널이나 CI 작업에서 같은 파일로 처리합니다. 계정,
+    서버, 앱은 필요 없습니다.
+</p>
+
+<h2 id="install">설치</h2>
+<pre><code class="language-bash">npm install -g @usemandor/cli   # Node.js 22.19 이상
+mandor --version
+npx @usemandor/cli ls           # 설치 없이 실행</code></pre>
+
+<h2 id="addressing">앱과 같은 이름으로 지정하기</h2>
+<p>
+    path는 워크스페이스, 컬렉션, 폴더, 요청을 <code>/</code>로 이은 것입니다.
+    <code>"Payments/Orders/Create order"</code>처럼 씁니다. <code>GET /orders/{id}</code>처럼 이름
+    자체에 슬래시가 있어도 그대로 쓸 수 있습니다. <code>mandor ls</code>는 모든 이름과 id를
+    출력하고, <code>--id</code>는 id를 받습니다.
+</p>
+<p>
+    내 컴퓨터에서 Mandor가 보여 주는 저장 위치를 읽습니다. CI처럼 앱이 없는 곳에서는
+    <code>--repo</code>로 폴더를 지정하세요.
+</p>
+
+<h2 id="commands">명령별 기능</h2>
+<pre><code class="language-bash">mandor init shop --app request          # 앱 없이 새 저장소 만들기
+mandor ls                               # 워크스페이스, 컬렉션, id
+mandor run "Payments/Orders"            # 컬렉션을 보내고 테스트
+mandor send https://api.example.com/health   # 요청 하나, 저장 안 함
+mandor curl "Payments/Orders/Create order"   # 저장한 요청을 curl로
+mandor import openapi.yaml --workspace Payments
+mandor export "Payments/Orders" --format openapi --out openapi.yaml
+mandor validate .                       # 저장소의 모든 파일 검사
+mandor schema --out workspace.schema.json    # 파일 형식의 JSON Schema
+mandor mcp                              # AI 에이전트용 서버 실행
+mandor tool list_items '{"workspace":"Payments"}'</code></pre>
+<ul>
+    <li>
+        <strong>send</strong>는 URL이나 curl 명령 전체를 받습니다. <code>--save</code>는 컬렉션에
+        저장하고 <code>--workspace</code>는 변수를 제공합니다.
+    </li>
+    <li>
+        <strong>curl</strong>은 전송할 내용을 출력하며 시크릿은 <code>{{name}}</code> 형태로
+        남깁니다.
+    </li>
+    <li>
+        <strong>import</strong>는 이전에 쓴 것을 업데이트하고 편집한 내용은 유지합니다.
+        <code>--dry-run</code>은 결과만 알려 줍니다.
+    </li>
+    <li>
+        <strong>validate</strong>는 파일이나 폴더를 검사합니다. 읽을 수 없는 파일, 없는 모델을
+        가리키는 <code>$ref</code>, Schema에 어긋난 예시와 Body를 찾습니다.
+    </li>
+    <li>
+        <strong>export --check</strong>는 게시한 계약이 워크스페이스와 더 이상 일치하지 않으면
+        실패합니다.
+    </li>
+</ul>
+<p>
+    모든 플래그는 <a href="{{docs}}reference/cli.html">명령 참조</a>에 있으며,
+    <code>mandor &lt;command&gt; --help</code>와 같은 내용입니다. 명령을 잘못 입력하면 이유를 알려
+    주고 종료 코드 2로 끝납니다.
+</p>
+
+<h2 id="next">다음 단계</h2>
+<p><a href="{{docs}}cli/run.html">컬렉션 실행과 테스트</a>.</p>

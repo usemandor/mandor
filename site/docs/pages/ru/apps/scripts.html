@@ -1,0 +1,137 @@
+<!--
+title: Скрипты и тесты · Документация Mandor
+description: Выполняйте JavaScript до или после запроса и на событиях сокета: проверяйте ответы, передавайте значения дальше, подписывайте запросы и разрешайте то, что приходит извне.
+-->
+<h1>Скрипты и тесты</h1>
+<p class="lead">
+    Короткий JavaScript, привязанный к одному моменту запроса или подключения. Он читает то, что
+    отправляется и приходит, проверяет это, передает значения дальше, а перед отправкой меняет то,
+    что уйдет.
+</p>
+
+<h2 id="when">Когда они выполняются</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Момент</th>
+                <th>Где</th>
+                <th>Есть и в <code>mandor</code></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>До запроса</strong></td>
+                <td>Request</td>
+                <td><code>request</code> (можно изменять), <code>sendRequest</code></td>
+            </tr>
+            <tr>
+                <td><strong>После ответа</strong></td>
+                <td>Request</td>
+                <td><code>request</code>, <code>response</code>, <code>sendRequest</code></td>
+            </tr>
+            <tr>
+                <td><strong>До подключения</strong></td>
+                <td>Realtime</td>
+                <td><code>request</code> (адрес, query, headers)</td>
+            </tr>
+            <tr>
+                <td><strong>При подключении</strong>, <strong>При сообщениях</strong></td>
+                <td>Realtime</td>
+                <td><code>socket</code>; <code>message</code> в сообщениях</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    В Request они выполняются по цепочке: коллекция, затем каждая папка вниз, затем запрос. В
+    Realtime они задаются в настройках подключения.
+</p>
+
+<h2 id="test">Проверка и передача значений</h2>
+<p>Поместите это в <strong>После ответа</strong> запроса, который создает заказ:</p>
+<pre><code class="language-javascript">mandor.test('creates the order', () => {
+    mandor.expect(mandor.response.status).to.equal(201);
+    mandor.expect(mandor.response.json()).to.have.property('id');
+});
+
+mandor.variables.set('orderId', mandor.response.json().id);</code></pre>
+<p>
+    Результаты появляются на вкладке <strong>Тесты</strong>, а <code>{{orderId}}</code> теперь
+    доступен следующему запросу. В CI проваленный тест проваливает запуск.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-tests-ru-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-tests-ru-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Тесты ответа, пройденные и проваленные, и скрипт, который их написал."
+        />
+    </picture>
+    <figcaption>Тесты одной отправки.</figcaption>
+</figure>
+
+<h2 id="api">Что доступно скрипту</h2>
+<ul>
+    <li>
+        <code>mandor.variables</code>: <code>get</code>, <code>has</code>, <code>set</code>,
+        <code>replaceIn</code>. Секрет прочитать нельзя.
+    </li>
+    <li>
+        <code>mandor.test</code> и <code>mandor.expect</code>, который читается как Chai
+        (<code>equal</code>, <code>eql</code>, <code>include</code>, <code>property</code>,
+        <code>not</code>…); работают также <code>mandor.response.to.have.status(200)</code>,
+        <code>jsonSchema</code> и подобные.
+    </li>
+    <li><code>mandor.crypto.hash</code> и <code>hmac</code>, чтобы подписать запрос.</li>
+    <li>
+        <code>await mandor.sendRequest({ url, method, headers, body })</code>, до 10 за запуск, без
+        cookie, секретов и редиректов.
+    </li>
+    <li><code>socket.send(text)</code> и <code>message.text</code> в Realtime.</li>
+</ul>
+<p>
+    Есть также <code>console</code>, <code>crypto</code>, <code>URL</code>, таймеры и кодировщики
+    текста. Нет <code>require</code>, <code>import</code>, <code>fetch</code> и доступа к файлам.
+</p>
+
+<h2 id="persist">Что сохраняется</h2>
+<p>
+    Значение, заданное скриптом, живет только на вашем компьютере, не попадает ни в окружение, ни в
+    синхронизацию и важнее всех остальных уровней. <strong>Очистить скриптовые переменные</strong> в
+    палитре команд удаляет их. Сами скрипты сохраняются вместе с элементом и синхронизируются.
+</p>
+
+<h2 id="approval">Разрешение</h2>
+<p>
+    Скрипт, который вы набрали, выполняется. Скрипт, пришедший через импорт, синхронизацию или
+    изменение файла, не выполняется, пока вы не нажмете <strong>Разрешить</strong> на этом
+    компьютере; при отправке сообщается, какие пропущены.
+    <strong>Доверять этому воркспейсу</strong> разрешает то, что в нем есть, и то, что придет позже,
+    — это нужно для воркспейса, который пишет ваш собственный агент.
+    <strong>Запускать скрипты</strong> в настройках отключает их все. Разрешение говорит о том, кто
+    написал текст, а не о том, что он безвреден.
+</p>
+<p>
+    Скрипты из Postman, Insomnia или Bruno импортируются как есть, неразрешенными. Их объектов
+    (<code>pm</code>, <code>insomnia</code>, <code>bru</code>) здесь нет: редактор подчеркивает их и
+    предлагает <strong>Преобразовать в API mandor</strong> с помощью <kbd>Ctrl</kbd>+<kbd>.</kbd>.
+</p>
+
+<h2 id="limits">Лимиты</h2>
+<p>
+    Один скрипт получает 5 с и читает body до 2 MB (оба значения меняются в настройках) в пределах
+    64 MB памяти; вся цепочка — 30 с. Если скрипт до запроса падает, ничего не отправляется (<strong
+        >Отправить без скриптов</strong
+    >
+    отправит всё равно). Если он меняет адрес, запрос уходит без секретов.
+</p>
+
+<h2 id="next">Следующий шаг</h2>
+<p><a href="{{docs}}apps/docs.html">Напишите документы рядом с запросами</a>.</p>

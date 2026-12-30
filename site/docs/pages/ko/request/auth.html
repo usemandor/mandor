@@ -1,0 +1,118 @@
+<!--
+title: Auth · Mandor 문서
+description: 워크스페이스, 컬렉션, 폴더에 Auth를 한 번 설정해 모든 요청이 상속받게 합니다: Basic, Bearer, API 키, OAuth2, Digest, AWS.
+-->
+<h1>Auth</h1>
+<p class="lead">
+    위쪽에서 한 번 설정하면 아래의 모든 것이 씁니다. 요청은 <strong>상속</strong>이라고만 지정하므로
+    token을 바꿀 때 한 곳만 고치면 됩니다.
+</p>
+
+<h2 id="inherit">적용되는 Auth</h2>
+<p>
+    Mandor는 요청에서 시작해 위로 올라갑니다(가장 깊은 폴더부터 각 폴더, 컬렉션, 워크스페이스 순서).
+    <strong>상속</strong>이 아닌 값을 가진 단계에서 멈춥니다. <strong>Auth 없음</strong>은 거기에서
+    멈추고 아무것도 보내지 않습니다. 요청 탭은 Auth가 어디에서 오는지 알려 줍니다.
+</p>
+<p>
+    컬렉션이나 폴더는 행 옵션의 <strong>Auth</strong> 항목에서, 워크스페이스는
+    <strong>인증</strong> 옵션에서, 요청은 <strong>Auth</strong> 탭에서 설정합니다. Realtime 연결은
+    곧바로 워크스페이스로 올라갑니다.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-auth-ko-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-auth-ko-light.png"
+            width="1104"
+            height="330"
+            loading="lazy"
+            alt="상속을 쓰는 요청: Auth 탭에 Orders 컬렉션의 Bearer Auth를 사용한다고 표시됩니다."
+        />
+    </picture>
+    <figcaption>요청은 상속받고, 탭은 어디에서 받는지 알려 줍니다.</figcaption>
+</figure>
+
+<h2 id="types">유형</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>유형</th>
+                <th>전송되는 내용</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Basic</strong></td>
+                <td>user와 password를 Base64로 담은 <code>Authorization</code></td>
+            </tr>
+            <tr>
+                <td><strong>Bearer</strong></td>
+                <td><code>Authorization: Bearer …</code>. 접두사는 바꿀 수 있습니다</td>
+            </tr>
+            <tr>
+                <td><strong>API 키</strong></td>
+                <td>Header, Query 파라미터 또는 Cookie(Realtime은 서브프로토콜도 가능)</td>
+            </tr>
+            <tr>
+                <td><strong>OAuth2 client credentials</strong></td>
+                <td>client secret으로 받은 token을 Bearer로 전송</td>
+            </tr>
+            <tr>
+                <td><strong>OAuth2 code + PKCE</strong></td>
+                <td>브라우저에서 로그인해 받는 token</td>
+            </tr>
+            <tr>
+                <td><strong>Digest</strong>(Request)</td>
+                <td>서버의 challenge에 응답해 다시 전송</td>
+            </tr>
+            <tr>
+                <td><strong>AWS Signature</strong>(Request)</td>
+                <td>AWS용으로 서명한 요청. region과 service는 host에서 읽습니다</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="oauth">OAuth2 token</h2>
+<p>
+    token이 필요한 전송은 스스로 token을 받습니다. <strong>Token 받기</strong>는 보내지 않고 token만
+    받고, <strong>Token 지우기</strong>는 token을 버립니다. token은 시스템 키체인으로 암호화해 내
+    컴퓨터에 보관하며(키체인이 없으면 메모리에만) 동기화되지 않습니다. authorization code flow는
+    브라우저 앞에 사람이 있어야 하므로 명령줄에서는 실행할 수 없습니다. client credentials를 쓰거나
+    token을 변수에 넣으세요.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-auth-ko-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-auth-ko-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="OAuth2 client credentials를 채우고 유효한 token이 있는 Auth 탭과, 옆의 200 응답."
+        />
+    </picture>
+    <figcaption>client credentials로 받은 token.</figcaption>
+</figure>
+
+<h2 id="secrets">시크릿을 파일에 남기지 않기</h2>
+<p>
+    이 필드에 입력한 내용은 요청과 함께 저장되고 동기화됩니다. password나 token은
+    <a href="{{docs}}apps/environments.html#secrets">시크릿 변수</a>에 넣고 필드에는
+    <code>{{token}}</code>처럼 적으세요.
+</p>
+<p>
+    <code>401</code> 응답이 온다면 <strong>Header</strong> 탭의 숨은 행에서 Auth가 정확히 무엇을
+    더하는지 확인하세요. 값이 없는 변수는 적힌 그대로 전송됩니다.
+</p>
+
+<h2 id="next">다음 단계</h2>
+<p><a href="{{docs}}request/schema-examples.html">status별 응답 정의하기</a>.</p>

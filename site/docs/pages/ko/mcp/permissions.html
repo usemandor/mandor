@@ -1,0 +1,88 @@
+<!--
+title: 에이전트의 권한과 시크릿 · Mandor 문서
+description: 기본적으로 에이전트는 워크스페이스를 읽고 쓰기만 합니다. 전송, 스크립트, 시크릿을 한 단계씩 열고, 무엇이 가려지는지 확인하세요.
+-->
+<h1>권한과 시크릿</h1>
+<p class="lead">
+    아무 지정이 없으면 에이전트는 워크스페이스를 읽고 쓰며 어디에도 전송하지 않습니다. 권한은 한
+    단계씩 직접 열고, 에이전트는 자기 권한을 올릴 수 없습니다.
+</p>
+
+<h2 id="levels">네 가지 단계</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th><code>--permission</code></th>
+                <th>에이전트가 할 수 있는 일</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>write</code></td>
+                <td>파일 읽기와 쓰기. 기본값입니다.</td>
+            </tr>
+            <tr>
+                <td><code>send</code></td>
+                <td>추가로 요청 보내기, 컬렉션 실행, 연결 테스트.</td>
+            </tr>
+            <tr>
+                <td><code>test</code></td>
+                <td>추가로 스크립트 실행. 테스트가 검증합니다.</td>
+            </tr>
+            <tr>
+                <td><code>test-secrets</code></td>
+                <td>추가로 <code>MANDOR_VAR_&lt;NAME&gt;</code>의 시크릿 값 사용.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    이 값은 서버가 시작할 때 읽습니다. 클라이언트 설정에서(Claude Code에서는
+    <code>/plugin configure mandor@usemandor</code>로) 바꾸고 에이전트를 다시 시작하세요. 같은
+    단계는 <code>--allow-execute</code>, <code>--allow-scripts</code>,
+    <code>--allow-secrets-env</code> 플래그로도 지정할 수 있습니다. 클라이언트가 호출 전에 물어볼
+    수도 있습니다. 각 도구는 읽기만 하는지, 삭제하는지, 네트워크에 접속하는지를 알려 줍니다.
+</p>
+
+<h2 id="secrets">시크릿</h2>
+<p>
+    에이전트는 값 없이 이름만으로 시크릿을 만듭니다. 값은 앱에서 직접 입력하며, 앱은 이를 시스템
+    키체인에 보관합니다. 서버는 키체인에서 값을 읽을 수 없습니다. 전송에 그 값을 쓰게 하려면 다음과
+    같이 설정합니다.
+</p>
+<pre><code class="language-json">{
+    "mcpServers": {
+        "mandor": {
+            "command": "npx",
+            "args": ["-y", "@usemandor/cli", "mcp", "--permission", "test-secrets"],
+            "env": { "MANDOR_VAR_TOKEN": "value-of-your-token" }
+        }
+    }
+}</code></pre>
+<ul>
+    <li>값이 없으면 <code>{{token}}</code> 텍스트가 그대로 전송되고 API가 거부합니다.</li>
+    <li>
+        응답에서는 서버가 어떤 형태로 돌려주든 모든 시크릿 값이 <code>[redacted]</code>로
+        표시됩니다.
+    </li>
+    <li>
+        <code>test-secrets</code> 단계의 에이전트는 자신이 작성하는 어떤 URL로든 시크릿을 보낼 수
+        있습니다. 그 값을 맡길 수 있는 에이전트에게만 허용하세요.
+    </li>
+    <li>이 설정 파일에는 시크릿이 있으므로 저장소에 넣지 마세요.</li>
+</ul>
+<p>
+    Header나 Body에 일반 텍스트로 입력한 token은 시크릿이 아닙니다. 에이전트가 읽을 수 있고
+    동기화됩니다. 내 컴퓨터를 벗어나면 안 되는 값은 환경에서 시크릿으로 표시하세요.
+</p>
+
+<h2 id="only-you">직접 해야 하는 일</h2>
+<ul>
+    <li>시크릿 값 입력하기.</li>
+    <li>앱에서 실행되도록 스크립트를 승인하거나 워크스페이스 신뢰하기.</li>
+    <li>파일 필드의 파일 고르기. 에이전트는 파일을 고르지 않습니다.</li>
+</ul>
+
+<h2 id="next">다음 단계</h2>
+<p><a href="{{docs}}reference/tools.html">모든 도구와 필드</a>.</p>

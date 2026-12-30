@@ -1,0 +1,58 @@
+<!--
+title: AI 에이전트용 Mandor · Mandor 문서
+description: 내가 보는 것과 같은 워크스페이스에서 AI 에이전트가 API를 설계, 테스트, 문서화하게 합니다. Claude Code, Codex 등에 MCP 서버를 설치합니다.
+-->
+<h1>AI 에이전트용 Mandor</h1>
+<p class="lead">
+    <code>mandor mcp</code>는 에이전트가 실행하는 로컬 서버입니다. 워크스페이스의 파일을 직접
+    다루므로 에이전트가 한 일이 Mandor에 나타나는 것을 지켜보고, 거기에서 바로 고칠 수 있습니다.
+</p>
+
+<h2 id="can">할 수 있는 일</h2>
+<ul>
+    <li>API 설계: 요청, Schema가 있는 예시, 모델, 문서.</li>
+    <li>보내고 테스트한 뒤 실패한 것 고치기.</li>
+    <li>문서 가져오기, 계약 내보내기.</li>
+    <li>WebSocket과 Socket.IO 연결과 메시지 설정.</li>
+</ul>
+<p>
+    쓰기 전에 먼저 읽으며, 그 뒤에 직접 편집한 내용을 덮어쓰지 않습니다. 시크릿 값은 읽을 수 없고,
+    <a href="{{docs}}mcp/permissions.html">허용하지 않으면</a> 아무것도 보내지 않습니다.
+</p>
+
+<h2 id="claude-code">Claude Code</h2>
+<p>플러그인은 서버와 스킬을 함께 설치하고, 에이전트에게 무엇을 허용할지 묻습니다.</p>
+<pre><code class="language-bash">/plugin install mandor --marketplace usemandor/mandor</code></pre>
+<p>서버만 프로젝트에 추가할 수도 있습니다(전체에 적용하려면 <code>--scope user</code>).</p>
+<pre><code class="language-bash">claude mcp add mandor -- npx -y @usemandor/cli mcp --permission test</code></pre>
+
+<h2 id="codex">Codex</h2>
+<pre><code class="language-bash">codex mcp add mandor -- npx -y @usemandor/cli mcp --permission test</code></pre>
+
+<h2 id="other-clients">그 밖의 클라이언트</h2>
+<p>Claude Desktop, Cursor, VS Code 등은 MCP 설정에 같은 서버를 등록합니다.</p>
+<pre><code class="language-json">{
+    "mcpServers": {
+        "mandor": {
+            "command": "npx",
+            "args": ["-y", "@usemandor/cli", "mcp", "--permission", "test"]
+        }
+    }
+}</code></pre>
+<p>
+    <code>--app request</code>나 <code>--app realtime</code>은 한 앱의 도구만 제공합니다. Mandor를
+    실행한 적이 없는 컴퓨터에서는 앱을 한 번 열거나 <code>--repo</code>로 폴더를 지정하세요. 그런
+    다음 “내 Mandor 워크스페이스 목록을 보여 줘”라고 요청해 보세요.
+</p>
+
+<h2 id="skill">스킬</h2>
+<p>
+    도구는 무엇을 할 수 있는지 알려 주고, <strong>mandor</strong> 스킬은 어떻게 할지 알려 줍니다.
+    요청 하나를 예시, 테스트와 함께 등록하고, 보내고, 확인한 뒤 다음으로 넘어가며, 시크릿 값은 묻지
+    않습니다. 플러그인에 포함되어 있습니다. 다른 곳에서는 다음 명령을 쓰세요.
+</p>
+<pre><code class="language-bash">npx skills add usemandor/mandor</code></pre>
+<p>모든 도구는 <a href="{{docs}}reference/tools.html">도구 참조</a>에 있습니다.</p>
+
+<h2 id="next">다음 단계</h2>
+<p><a href="{{docs}}mcp/build-api.html">에이전트로 API 만들기</a>.</p>
