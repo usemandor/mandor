@@ -49,6 +49,24 @@ async function rightClickSelection(): Promise<void> {
     await expect(page.getByRole('menu')).toBeVisible();
 }
 
+/**
+ * Asks for the menu with the keyboard. macOS has no key for it: there the text is asked what the key
+ * of the other two makes the window ask, with no button of the pointer.
+ */
+async function openWithKey(): Promise<void> {
+    if (process.platform !== 'darwin') {
+        await page.keyboard.press('Shift+F10');
+
+        return;
+    }
+
+    await page.evaluate(() => {
+        document.activeElement?.dispatchEvent(
+            new MouseEvent('contextmenu', { bubbles: true, button: 0, cancelable: true }),
+        );
+    });
+}
+
 async function choose(line: 'Cut' | 'Copy' | 'Paste' | 'Select all'): Promise<void> {
     await page.getByRole('menuitem', { name: new RegExp(`^${line}`) }).click();
     await expect(page.getByRole('menu')).toHaveCount(0);
@@ -102,7 +120,7 @@ test('cuts, copies and pastes in the address, over its selection, and takes it b
         await expect(address()).toHaveText('https://example.test/');
 
         await onClipboard('dos');
-        await page.keyboard.press('Shift+F10');
+        await openWithKey();
         await choose('Paste');
         await expect(address()).toHaveText('https://example.test/dos');
 
@@ -143,7 +161,7 @@ test('works in the body editor with every cursor it has, and keeps its undo @sis
 
         await body.click({ button: 'right' });
         await choose('Select all');
-        await page.keyboard.press('Shift+F10');
+        await openWithKey();
         await choose('Copy');
         await expect.poll(copied).toBe('ab\nab');
 
