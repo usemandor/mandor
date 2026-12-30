@@ -1,6 +1,7 @@
-import { mkdir, mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 
@@ -50,6 +51,40 @@ async function historyFiles(): Promise<string[]> {
     return entries.filter((entry) => /\.mandor[\\/]history[\\/].+\.json$/.test(entry));
 }
 
+/** A send of twenty days ago: kept by the thirty days of the settings, not by seven. */
+async function writeOldSend(): Promise<void> {
+    const [file = ''] = await historyFiles();
+    const path = join(root, 'origins', file);
+    const entry = JSON.parse(await readFile(path, 'utf8')) as object;
+    const sentAt = new Date(Date.now() - 20 * 86_400_000).toISOString();
+    const id = randomUUID();
+    const name = `${sentAt.replaceAll(/[-:.]/g, '')}-${id}.json`;
+
+    await writeFile(join(dirname(path), name), JSON.stringify({ ...entry, id, sentAt }));
+}
+
+/** The sends of the list, newest first: the days that head them are not rows of it. */
+function sends() {
+    return page.locator('[data-part="history-list"] [data-part="list-row"]');
+}
+
+/** Drags a line of the history and says where it stood before and after. */
+async function dragged(name: string): Promise<[number, number]> {
+    const line = page.getByRole('separator', { name });
+    const before = Number(await line.getAttribute('aria-valuenow'));
+    const box = await line.boundingBox();
+    const x = (box?.x ?? 0) + (box?.width ?? 0) / 2;
+    const y = (box?.y ?? 0) + (box?.height ?? 0) / 2;
+
+    // Both ways: the line between the two sides stands across once they are stacked.
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 60, y + 60, { steps: 6 });
+    await page.mouse.up();
+
+    return [before, Number(await line.getAttribute('aria-valuenow'))];
+}
+
 async function openHistory(): Promise<void> {
     await page.keyboard.press('ControlOrMeta+Shift+P');
     await page.getByRole('textbox', { name: 'Search commands' }).fill('history');
@@ -70,21 +105,21 @@ test('two sends of the same request are still in the history after the app is cl
     await expect.poll(async () => (await historyFiles()).length).toBe(2);
 
     await app.close();
+    await writeOldSend();
     app = await launchSync(root);
     page = await app.firstWindow();
     await expect(page.getByRole('button', { name: 'Personal', exact: true })).toBeVisible();
 
     await openHistory();
 
-    await expect(page.getByRole('heading', { name: 'History', level: 1 })).toBeVisible();
-    await expect(page.getByRole('checkbox', { name: /to compare/ })).toHaveCount(2);
+    await expect(sends()).toHaveCount(3);
 });
 
 test('comparing the two sends shows the line that moved, once added and once removed', async () => {
-    const [first, second] = await page.getByRole('checkbox', { name: /to compare/ }).all();
-
-    await first?.click();
-    await second?.click();
+    // The box of a row shows once it is pointed at; with one picked, every row carries its own.
+    await sends().nth(0).hover();
+    await sends().nth(0).getByRole('checkbox').click();
+    await sends().nth(1).getByRole('checkbox').click();
     await page.getByRole('button', { name: 'Compare' }).click();
 
     await expect(page.getByRole('heading', { name: 'Comparison', level: 1 })).toBeVisible();
@@ -94,6 +129,49 @@ test('comparing the two sends shows the line that moved, once added and once rem
 
     await expect(body.locator('.line-delete').first()).toBeVisible();
     await expect(body.locator('.line-insert').first()).toBeVisible();
+});
+
+test('a send shows the body it carried, and its panes are dragged without selecting text', async () => {
+    await page.getByRole('tab', { name: 'History' }).click();
+    await page.keyboard.press('Escape');
+    await sends().first().click();
+
+    const sent = page.getByRole('region', { name: 'Sent request' });
+
+    await sent.getByRole('tab', { name: 'Body' }).click();
+    await expect(sent).toContainText('"at"');
+
+    for (const name of ['Resize the list', 'Resize request and response']) {
+        const [before, after] = await dragged(name);
+
+        expect(after).toBeGreaterThan(before);
+    }
+
+    expect(await page.evaluate(() => String(getSelection()))).toBe('');
+});
+
+test('a send opens as a request of its own, with its address and its body', async () => {
+    await page.getByRole('button', { name: 'Open as a request' }).click();
+
+    await expect(page.getByRole('button', { name: 'Method POST' })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'URL' })).toContainText('/echo');
+    await openSection(page, 'Body');
+    await expect(editorLines(page, 'code-editor')).toContainText('"at"');
+});
+
+test('lowering the days of the settings deletes the older sends at once', async () => {
+    await page.getByRole('button', { exact: true, name: 'Settings' }).click();
+
+    const dialog = page.getByRole('dialog');
+
+    await dialog.getByRole('option', { name: 'History' }).click();
+    await dialog.getByRole('combobox', { name: 'Keep sends for' }).click();
+    await page.getByRole('option', { name: '7 days' }).click();
+    await expect.poll(async () => (await historyFiles()).length).toBe(2);
+    await dialog.getByRole('button', { name: 'Close settings' }).click();
+
+    await page.getByRole('tab', { name: 'History' }).click();
+    await expect(sends()).toHaveCount(2);
 });
 
 test('the history on disk holds one file per send, each with the answer @sistema', async () => {
