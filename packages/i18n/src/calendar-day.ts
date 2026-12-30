@@ -11,6 +11,21 @@ const NEAR = ['today', 'yesterday'] as const;
 
 const DAY = 86_400_000;
 
+/** A list asks once per entry, and each formatter built holds native memory until collected. */
+const FORMATS = new Map<string, Intl.DateTimeFormat>();
+
+function dayFormat(language: string, year: 'numeric' | undefined): Intl.DateTimeFormat {
+    const key = `${language} ${String(year)}`;
+    let format = FORMATS.get(key);
+
+    if (format === undefined) {
+        format = new Intl.DateTimeFormat(language, { day: 'numeric', month: 'long', year });
+        FORMATS.set(key, format);
+    }
+
+    return format;
+}
+
 function startOfDay(date: Date): number {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 }
@@ -23,6 +38,6 @@ export function calendarDayOf(at: Date, now: Date, language: string): CalendarDa
     return {
         near: NEAR[Math.round((startOfDay(now) - start) / DAY)] ?? null,
         start,
-        text: new Intl.DateTimeFormat(language, { day: 'numeric', month: 'long', year }).format(at),
+        text: dayFormat(language, year).format(at),
     };
 }

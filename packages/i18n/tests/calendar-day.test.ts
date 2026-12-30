@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { calendarDayOf } from '../src/index.js';
 
@@ -21,5 +21,15 @@ describe('the day of a moment', () => {
     it('says the year only of another one', () => {
         expect(calendarDayOf(new Date(2026, 8, 2, 12), NOW, 'en').text).toBe('September 2');
         expect(calendarDayOf(new Date(2025, 8, 2, 12), NOW, 'es').text).toContain('2025');
+    });
+
+    it('builds the formatter of a language once, however many moments a list holds', () => {
+        const built = vi.spyOn(Intl, 'DateTimeFormat');
+
+        calendarDayOf(new Date(2026, 8, 2, 12), NOW, 'fi');
+        calendarDayOf(new Date(2026, 8, 3, 12), NOW, 'fi');
+
+        expect(built).toHaveBeenCalledTimes(1);
+        built.mockRestore();
     });
 });
