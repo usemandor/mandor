@@ -1,4 +1,10 @@
+import { mkdir } from 'node:fs/promises';
+import { dirname } from 'node:path';
+
 import { childPath, reconciledOrder, slugSchema } from '@mandor/schema';
+
+import { FOLDER_ATTEMPTS, renameWithRetry } from '../disk/rename-with-retry.js';
+import { dropStage, openStage } from '../import/import-stage.js';
 
 import { collectionEntries } from './collection-entries.js';
 import { holderOf } from './collection-level.js';
@@ -40,6 +46,28 @@ async function arrival(
 }
 
 /**
+ * Puts a new group together where no sync looks and moves it in whole: cut anywhere, its
+ * directory is never there without the file that names it.
+ */
+async function landGroup(
+    root: string,
+    workspaceId: string,
+    path: string,
+    settings: FolderSettingsPatch,
+): Promise<void> {
+    const stage = await openStage(root);
+    const home = folderDir(root, workspaceId, path);
+
+    try {
+        await writeFolderSettings(stage.new, workspaceId, path, settings);
+        await mkdir(dirname(home), { recursive: true });
+        await renameWithRetry(folderDir(stage.new, workspaceId, path), home, FOLDER_ATTEMPTS);
+    } finally {
+        await dropStage(stage);
+    }
+}
+
+/**
  * Makes an empty group under `parent` and answers with the path it took. A collection and a
  * folder are made the same way: the level of the path picks the file, and the parent's order
  * lists the newcomer, a folder after the folders already there. The name is data inside the file
@@ -59,7 +87,7 @@ export async function createCollectionGroup(
     // Read before the group is there: the level as it was, without the newcomer.
     const arranged = await arrival(root, workspaceId, { parent, id });
 
-    await writeFolderSettings(root, workspaceId, path, {
+    await landGroup(root, workspaceId, path, {
         name: group.name,
         order: [],
         ...group.settings,

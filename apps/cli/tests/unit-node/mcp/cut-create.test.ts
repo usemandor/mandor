@@ -89,6 +89,16 @@ describe('a create cut before the order of its level was written', () => {
         });
     });
 
+    it('leaves no folder behind when cut before its own file was written', async () => {
+        const list = async () => (await session.call('list_items', { workspace: 'payments' })).text;
+        const before = await list();
+
+        cut.before = 'folder.yaml';
+        await session.refusal('create_folder', { parent: 'payments/orders', name: 'Cut' });
+
+        expect(await list()).toBe(before);
+    });
+
     it('left the doc with its text', async () => {
         const input = { workspace: 'payments', title: 'Cut', text: 'Its body.' };
 
