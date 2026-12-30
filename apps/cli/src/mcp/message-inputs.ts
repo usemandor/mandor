@@ -8,6 +8,7 @@ import {
 import { z } from 'zod';
 
 import { toolArguments } from './input-schema.js';
+import { JSON_OR_TEXT, JSON_TEXT } from './json-text.js';
 import type { WrittenKind } from './item-writes.js';
 import { KEEP_FORMAT } from './keep-format.js';
 
@@ -22,7 +23,9 @@ const DIRECTION_FIELD = z
 /** What a message of any transport may say beside what it is addressed by. */
 const SHARED_FIELDS = {
     direction: DIRECTION_FIELD,
-    payload: z.string().optional().describe('What is sent, as written. May hold {{variables}}.'),
+    payload: JSON_OR_TEXT.optional().describe(
+        'What is sent: text as written, or a JSON one as the JSON. May hold {{variables}}.',
+    ),
     payloadType: z
         .enum(MESSAGE_PAYLOAD_TYPES)
         .optional()
@@ -33,11 +36,9 @@ const SHARED_FIELDS = {
         .describe(
             'How the payload of a binary message is written: text (sent as UTF-8, the default), base64 or hex. Other payload types ignore it.',
         ),
-    schema: z
-        .string()
-        .nullable()
+    schema: JSON_TEXT.nullable()
         .optional()
-        .describe('The JSON Schema the payload promises, as text. null takes it away.'),
+        .describe('The JSON Schema the payload promises, or its text. null takes it away.'),
     description: z
         .string()
         .nullable()

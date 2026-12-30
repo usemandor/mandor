@@ -11,6 +11,7 @@ import { listingOf } from '../list/listing.js';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { unreadableField, unreadableFiles } from '../repos/unreadable-files.js';
 import { itemCurl, leftOutNotes } from '../send/item-curl.js';
+import { withCallsTold } from './called-examples.js';
 import { itemFieldNames } from './item-field-names.js';
 import { toolArguments } from './input-schema.js';
 import { type McpContext, servedWorkspaces } from './mcp-context.js';
@@ -156,7 +157,7 @@ async function item(context: McpContext, input: GetInput): Promise<CallToolResul
 
     const models = modelsCalledBy(value);
     const called = models.length === 0 ? {} : { models };
-    const picked = pickedFields(held, fields, valid);
+    const picked = pickedFields(withCallsTold(held), fields, valid);
 
     return jsonResult({ id: nodeId, hash, item: picked, ...called });
 }

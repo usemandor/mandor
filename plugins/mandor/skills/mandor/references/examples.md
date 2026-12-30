@@ -11,9 +11,9 @@ OpenAPI.
 | `name`        | names it; a new name adds, the same name changes    |
 | `status`      | **text**: `"200"`, `"404"`, `"default"`             |
 | `contentType` | `application/json` when none                        |
-| `body`        | the response body, as **text**                      |
+| `body`        | the response body: the JSON itself, or text         |
 | `headers`     | `[{"name": "Location", "value": "/orders/1"}]`      |
-| `schema`      | JSON Schema, as JSON **text**                       |
+| `schema`      | JSON Schema, itself or as text                      |
 | `request`     | what the request sends otherwise to get this answer |
 
 A header also takes `description` and `schema`; `["Location", "/orders/1"]` is read too.
@@ -27,9 +27,13 @@ rewrite the whole list at once, `update_request` with `examples`.
     "expectedHash": "<hash of Get order>",
     "name": "Not found",
     "status": "404",
-    "body": "{ \"error\": \"not found\" }",
+    "body": { "error": "not found" },
     "headers": [{ "name": "Cache-Control", "value": "no-store" }],
-    "schema": "{\"type\":\"object\",\"required\":[\"error\"],\"properties\":{\"error\":{\"type\":\"string\"}}}",
+    "schema": {
+        "type": "object",
+        "required": ["error"],
+        "properties": { "error": { "type": "string" } }
+    },
     "request": { "pathParams": [{ "key": "orderId", "value": "nope" }] }
 }
 ```
@@ -52,8 +56,12 @@ it a request with its own test and example:
         {
             "name": "Not found",
             "status": "404",
-            "body": "{ \"error\": \"not found\" }",
-            "schema": "{\"type\":\"object\",\"required\":[\"error\"],\"properties\":{\"error\":{\"type\":\"string\"}}}"
+            "body": { "error": "not found" },
+            "schema": {
+                "type": "object",
+                "required": ["error"],
+                "properties": { "error": { "type": "string" } }
+            }
         }
     ]
 }
@@ -74,8 +82,8 @@ or folder calls it. Realtime keeps none.
     "workspace": "Shop",
     "name": "Unauthorized",
     "status": "401",
-    "body": "{ \"error\": \"token\" }",
-    "schema": "{\"type\":\"object\",\"required\":[\"error\"]}",
+    "body": { "error": "token" },
+    "schema": { "type": "object", "required": ["error"] },
     "addTo": "<id of Orders>"
 }
 ```
@@ -89,7 +97,7 @@ or folder calls it. Realtime keeps none.
     "workspace": "Shop",
     "name": "Unauthorized",
     "expectedHash": "<hash of Unauthorized>",
-    "body": "{ \"error\": \"invalid token\" }"
+    "body": { "error": "invalid token" }
 }
 ```
 
@@ -97,6 +105,9 @@ or folder calls it. Realtime keeps none.
 - `addTo` again, after adding requests: `added` are the new ones, `had` the rest.
 - One request: `save_example` with `shared`, the name. `"shared": false` gives it its own copy.
 - A new request takes `{name, shared}` in `examples`.
+- `get_item` tells such an example as `{name, shared, status}`: `get_response` reads what it
+  answers. Send it back as it is, in `examples` or `save_example`, and nothing changes. A missing
+  response has no `status`; another status is refused, `save_response` changes it.
 - `4XX` and `default` are codes too. The most exact one judges an answer; its own example wins.
 - `contract` says `shared` when the example that judged was one of these.
 - `list_models` lists them with the models; `move_node` moves one among their folders.

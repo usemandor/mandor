@@ -1,6 +1,7 @@
 import { answerOf, asExample, type RequestExample, type ResponseContent } from '@mandor/schema';
 import { createResponses, type NewResponse, readResponseContents } from '@mandor/store-fs';
 
+import { assertRepeatedStatus } from './called-examples.js';
 import { assertFreeName, componentPaths } from './component-lookup.js';
 import { exampleAt, type ExampleChange, savedExample } from './example-change.js';
 import type { ExampleSent } from './example-inputs.js';
@@ -84,13 +85,18 @@ function calling(
         throw new Error(`The request already calls "${shared}".`);
     }
 
-    const isThere = responses.has(shared);
+    const held = responses.get(shared);
+    const { status, ...said } = { ...sent, name: undefined };
 
-    if (isThere && hasFields({ ...sent, name: undefined })) {
+    if (held !== undefined && hasFields(said)) {
         throw new Error(`"${shared}" is there already: change it with save_response.`);
     }
 
-    const made = isThere ? {} : { made: madeOf(examples[at], sent, shared) };
+    assertRepeatedStatus(shared, status, held);
+
+    // A call sent back as it is read stays as it is, its response there or gone.
+    const isKept = examples[at]?.$ref === shared && !hasFields(said);
+    const made = held !== undefined || isKept ? {} : { made: madeOf(examples[at], sent, shared) };
     const entry = asExample({ $ref: shared }) as RequestExample;
     const left =
         at === -1 ? [...examples, entry] : examples.map((each, i) => (i === at ? entry : each));

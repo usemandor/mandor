@@ -6,6 +6,7 @@ import { deletedComponent } from './component-delete.js';
 import { assertThere, componentAnswer } from './component-lookup.js';
 import { createdModels, FOLDER_OF_MODELS } from './create-models.js';
 import { toolArguments } from './input-schema.js';
+import { JSON_TEXT } from './json-text.js';
 import { listedLines } from './line-listing.js';
 import type { McpContext } from './mcp-context.js';
 import { updatedModel } from './model-changes.js';
@@ -17,11 +18,9 @@ import { MODEL_LINES } from './tree-lines.js';
 
 const WORKSPACE = z.string().describe('The workspace, by its name or its id.');
 const NAME = z.string().describe('The name of the model, as list_models gives it.');
-const SCHEMA = z
-    .string()
-    .describe(
-        'Its JSON Schema, as text. Another model is called by its name alone: {"$ref": "Order"}.',
-    );
+const SCHEMA = JSON_TEXT.describe(
+    'Its JSON Schema, or its text. Another model is called by its name alone: {"$ref": "Order"}.',
+);
 const ALL_USES = z
     .boolean()
     .optional()

@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { AUTH } from './auth-input.js';
 import { BODY } from './body-schema.js';
 import { toolArguments } from './input-schema.js';
+import { JSON_OR_TEXT, JSON_TEXT } from './json-text.js';
 import { LINES } from './line-schema.js';
 import { outlinedList } from './outlined.js';
 import { SETTINGS } from './request-fields.js';
@@ -21,7 +22,10 @@ const OVERRIDES = z.strictObject({
 });
 
 /** A header a response is expected to have: its row, or only the name and the value. */
-const HEADER = z.union([responseHeaderRowSchema.strict(), z.tuple([z.string(), z.string()])]);
+const HEADER = z.union([
+    toolArguments({ ...responseHeaderRowSchema.shape, schema: JSON_TEXT.optional() }),
+    z.tuple([z.string(), z.string()]),
+]);
 
 /** What keeps the example written, the read of it, and the example by its name. */
 export const EXAMPLE_TARGET = {
@@ -34,7 +38,7 @@ export const EXAMPLE_TARGET = {
 export const ANSWER_FIELDS = {
     status: z.string().optional().describe('As text: "200", "404", "default". A new one is 200.'),
     contentType: z.string().optional().describe('A new one is application/json.'),
-    body: z.string().optional().describe('The response body, as text.'),
+    body: JSON_OR_TEXT.optional().describe('The response body: text, or a JSON one as the JSON.'),
     description: z
         .string()
         .nullable()
@@ -52,18 +56,16 @@ export const ANSWER_FIELDS = {
         .nullable()
         .optional()
         .describe(
-            'The response headers, {name, value, description?, schema? (JSON text)} or [name, value] each. null takes them away.',
+            'The response headers, {name, value, description?, schema?} or [name, value] each. null takes them away.',
         ),
     cookies: z
         .array(responseCookieSchema.strict())
         .nullable()
         .optional()
         .describe('The cookies the response sets. null takes them away.'),
-    schema: z
-        .string()
-        .nullable()
+    schema: JSON_TEXT.nullable()
         .optional()
-        .describe('The JSON Schema of the response, as JSON text. null takes it away.'),
+        .describe('The JSON Schema of the response, or its text. null takes it away.'),
 };
 
 /** What an example says: the response it answers with, and what the request sends to get it. */
@@ -95,7 +97,7 @@ const NEW_EXAMPLE = z.strictObject({
 
 /** The examples a request is made with, told in one line: save_example lists their fields. */
 export const NEW_EXAMPLES = outlinedList(
-    'Each as save_example takes it, without id and expectedHash: {name, status? (text), contentType?, body?, description?, responseDescription?, headers? [{name, value, description?, schema?} or [name, value]], cookies?, schema? (JSON text), request?}, or {name, shared} with the name of a shared response in both.',
+    'Each as save_example takes it, without id and expectedHash: {name, status? (text), contentType?, body?, description?, responseDescription?, headers? [{name, value, description?, schema?} or [name, value]], cookies?, schema?, request?}, or {name, shared} with the name of a shared response in both.',
     z.array(NEW_EXAMPLE),
 ).optional();
 

@@ -18,6 +18,7 @@ import { z } from 'zod';
 
 import { savedExample } from './example-change.js';
 import { editExamples } from './example-writes.js';
+import { JSON_TEXT } from './json-text.js';
 import type { McpContext } from './mcp-context.js';
 import type { NodePlace } from './node-place.js';
 import { withSchemasLaidOut } from './schema-layout.js';
@@ -25,12 +26,9 @@ import { withSchemasLaidOut } from './schema-layout.js';
 /** How a send asks for its answer to be kept as an example of the request. */
 export const SAVE_ANSWER = z.strictObject({
     name: z.string().min(1).describe('The example; one of that name is written over.'),
-    schema: z
-        .string()
-        .optional()
-        .describe(
-            'The JSON Schema of the response, as JSON text. Absent keeps the one of the example, or writes the one the body tells.',
-        ),
+    schema: JSON_TEXT.optional().describe(
+        'The JSON Schema of the response, or its text. Absent keeps the one of the example, or writes the one the body tells.',
+    ),
 });
 
 type Wanted = z.infer<typeof SAVE_ANSWER>;

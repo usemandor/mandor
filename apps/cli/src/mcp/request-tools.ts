@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { BODY } from './body-schema.js';
 import { NEW_EXAMPLES } from './example-inputs.js';
 import { toolArguments } from './input-schema.js';
+import { JSON_TEXT } from './json-text.js';
 import { createOfKind, updateOfKind, type WrittenKind } from './item-writes.js';
 import { KEEP_FORMAT } from './keep-format.js';
 import type { McpContext } from './mcp-context.js';
@@ -23,11 +24,9 @@ const REQUEST_FIELDS = {
     ...SENDABLE_FIELDS,
     method: z.string().optional().describe('GET when a new request names none.'),
     body: BODY.optional(),
-    bodySchema: z
-        .string()
-        .nullable()
+    bodySchema: JSON_TEXT.nullable()
         .optional()
-        .describe('The JSON Schema of the body, as JSON text. null takes it away.'),
+        .describe('The JSON Schema of the body, or its text. null takes it away.'),
     bodyRequired: z
         .boolean()
         .optional()

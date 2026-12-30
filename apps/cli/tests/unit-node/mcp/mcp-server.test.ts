@@ -102,6 +102,21 @@ async function toolNames(allow: Partial<McpAllow> = {}): Promise<string[]> {
     return tools.map(({ name }) => name).toSorted();
 }
 
+/** Whether a JSON Schema, or one inside it, takes a list and does not say what is in it. */
+function hasBareList(schema: unknown): boolean {
+    if (typeof schema !== 'object' || schema === null) {
+        return false;
+    }
+
+    const takesList = 'type' in schema && [schema.type].flat().includes('array');
+
+    if (takesList && !('items' in schema) && !('prefixItems' in schema)) {
+        return true;
+    }
+
+    return Object.values(schema).some(hasBareList);
+}
+
 describe('the tools the server of mandor mcp offers an agent', () => {
     it('lists the ones that read, write, delete and import, and none that sends', async () => {
         expect(await toolNames()).toEqual([...READS, ...DELETES, ...WRITES].toSorted());
@@ -181,5 +196,14 @@ describe('the tools the server of mandor mcp offers an agent', () => {
             expect(description?.length ?? 0, name).toBeGreaterThan(20);
             expect(inputSchema.type, name).toBe('object');
         }
+    });
+
+    /** Without it some clients refuse the tool, and with it every tool of the server. */
+    it('says of every list it takes that it holds something', async () => {
+        const { tools } = await (await served({ execute: true })).client.listTools();
+        const bare = tools.filter(({ inputSchema }) => hasBareList(inputSchema));
+
+        expect(bare.map(({ name }) => name)).toEqual([]);
+        expect(hasBareList({ properties: { a: { type: ['string', 'array'] } } })).toBe(true);
     });
 });

@@ -1181,7 +1181,10 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
     - Respuestas compartidas: `get_response`, `save_response` (con `addTo`, la pone en todos los
       requests de una colección o carpeta en un commit y dice cuántos ya la tenían) y
       `delete_response`; `list_models` las lista y `move_node` las mueve. `save_example` con
-      `shared` pasa un ejemplo a compartida y `shared: false` le devuelve su copia.
+      `shared` pasa un ejemplo a compartida y `shared: false` le devuelve su copia. `get_item`
+      responde el ejemplo que llama a una como `{name, shared, status}`, sin `status` si ya no está
+      (el resto lo da `get_response`), y las tools que escriben ejemplos la reciben tal cual: otro
+      `status` se rechaza, se cambia con `save_response`.
     - El contrato compara también el `Content-Type` (el tipo, sin parámetros) y, sin cambiar el
       veredicto, nombra `undocumentedFields`, `missingHeaders` y `sentBody` (el body enviado contra
       `bodySchema`). Un patrón que ningún motor revisa se nombra con su campo en
@@ -1225,6 +1228,10 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
       responde lo mismo, juzgado contra todos los entornos, los globales y las carpetas del workspace,
       sin contar lo que un script previo al envío, del request o de sus carpetas, fija por nombre
       literal. Es un aviso: se envía y se guarda igual.
+    - Los campos que guardan JSON como texto (`schema`, `bodySchema`, el body `json` de un
+      request, el `body` de un ejemplo o respuesta JSON y el payload de un mensaje JSON) toman
+      también el JSON: entra como una línea de él, que la escritura acomoda o conserva como a un
+      texto. En un body o payload de otro tipo se rechaza.
     - Donde se pide el id de una colección, carpeta o request (también `parent` y `under`) vale la
       dirección de `mandor run`; ambigua o inexistente, el error cita lo escrito entero.
     - Ids `<workspace>/<ruta>`, los que `run --json` escribe enteros y `--id` acepta. Todo lo leído
