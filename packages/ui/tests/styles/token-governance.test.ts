@@ -98,11 +98,18 @@ describe('the token source of truth', () => {
 
     it('leaves the room of the traffic lights inside a half of the title row, never around the row', async () => {
         const runtime = await cssOf('runtime.css');
-        const rules = [...runtime.matchAll(/([^{}]*)\{[^{}]*titlebar-area-x[^{}]*\}/gu)];
+        const rules = [...runtime.matchAll(/([^{}]*)\{([^{}]*)titlebar-area-x[^{}]*\}/gu)];
 
-        expect(rules).toHaveLength(1);
-        expect(rules[0]?.[1]).toContain("[data-part='title-start'] > :first-child");
-        expect(rules[0]?.[1]).toContain("[dir='rtl'] [data-part='title-end'] > :last-child");
+        expect(rules.map(([, selector = '', declared = '']) => [selector, declared])).toEqual([
+            [
+                expect.stringContaining("[data-part='title-start'] > :first-child"),
+                expect.stringContaining('margin-inline-start:'),
+            ],
+            [
+                expect.stringContaining("[dir='rtl'] [data-part='title-end'] > :last-child"),
+                expect.stringContaining('margin-inline-end:'),
+            ],
+        ]);
     });
 
     /**
