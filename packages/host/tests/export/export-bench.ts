@@ -1,6 +1,6 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 import type { InteropFormat, OutlineNode } from '@mandor/interop-core';
 import { CHANNELS } from '@mandor/ipc';
@@ -175,4 +175,27 @@ export async function writeOf(
         chosen: ids,
         ...covers,
     });
+}
+
+/**
+ * Copies of a request on disk, one per name. A thousand saves of the app would each wait for the
+ * disk, and what is measured here is the write of an export and not theirs.
+ */
+export async function writeRequestsLike(
+    dir: string,
+    id: string,
+    names: readonly string[],
+): Promise<void> {
+    const files = await readdir(dir, { recursive: true });
+    const [source = ''] = files.filter((file) => basename(file).startsWith(`${id}.`));
+    const text = await readFile(join(dir, source), 'utf8');
+
+    await Promise.all(
+        names.map((name) =>
+            writeFile(
+                join(dir, source.replace(id, name)),
+                text.replace(/^name: .*$/mu, `name: ${name}`),
+            ),
+        ),
+    );
 }

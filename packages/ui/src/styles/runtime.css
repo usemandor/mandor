@@ -1,15 +1,16 @@
 [data-part='titlebar'] {
     app-region: drag;
-    /*
-     * macOS draws its traffic lights over the left end of the row, however far the window is
-     * zoomed. The variable exists only there: elsewhere this is nothing.
-     */
-    margin-inline-start: env(titlebar-area-x, 0px);
 }
 
-/* The lights stay on the left when the words run from the right. */
-:root[dir='rtl'] [data-part='titlebar'] {
-    margin-inline: 0 env(titlebar-area-x, 0px);
+/*
+ * macOS draws its traffic lights over the left end of the row, however far the window is zoomed.
+ * The variable exists only there: elsewhere this is nothing. The first piece makes the room, and
+ * not the row nor its half: the two halves keep the same weight and the command centre stays on
+ * the middle of the window. The lights stay on the left when the words run from the right.
+ */
+:root:not([dir='rtl']) [data-part='title-start'] > :first-child,
+:root[dir='rtl'] [data-part='title-end'] > :last-child {
+    margin-left: env(titlebar-area-x, 0px);
 }
 
 [data-part='titlebar'] :where(button, [role='button'], [contenteditable]) {

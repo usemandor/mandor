@@ -94,7 +94,15 @@ describe('the token source of truth', () => {
         expect(runtime).toMatch(
             /\[data-part='titlebar'\] :where\(button[^)]*\)[^{]*{[^}]*app-region:\s*no-drag;/s,
         );
-        expect(runtime).toContain('margin-inline-start: env(titlebar-area-x, 0px);');
+    });
+
+    it('leaves the room of the traffic lights inside a half of the title row, never around the row', async () => {
+        const runtime = await cssOf('runtime.css');
+        const rules = [...runtime.matchAll(/([^{}]*)\{[^{}]*titlebar-area-x[^{}]*\}/gu)];
+
+        expect(rules).toHaveLength(1);
+        expect(rules[0]?.[1]).toContain("[data-part='title-start'] > :first-child");
+        expect(rules[0]?.[1]).toContain("[dir='rtl'] [data-part='title-end'] > :last-child");
     });
 
     /**

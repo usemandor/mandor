@@ -51,6 +51,16 @@ async function historyFiles(): Promise<string[]> {
     return entries.filter((entry) => /\.mandor[\\/]history[\\/].+\.json$/.test(entry));
 }
 
+/** One file per send, each with the answer it got. */
+async function expectAnswersOnDisk(): Promise<void> {
+    const files = await historyFiles();
+    const texts = await Promise.all(
+        files.map((file) => readFile(join(root, 'origins', file), 'utf8')),
+    );
+
+    expect(texts.filter((text) => text.includes('"kind": "response"'))).toHaveLength(files.length);
+}
+
 /** A send of twenty days ago: kept by the thirty days of the settings, not by seven. */
 async function writeOldSend(): Promise<void> {
     const [file = ''] = await historyFiles();
@@ -91,7 +101,7 @@ async function openHistory(): Promise<void> {
     await page.getByRole('option', { name: /Open history/ }).click();
 }
 
-test('two sends of the same request are still in the history after the app is closed and opened again @sistema', async () => {
+test('two sends of the same request are a file each, with its answer, and still in the history after the app is closed and opened again @sistema', async () => {
     await createEnvironment(page, server.origin);
     await createRequest(page);
 
@@ -103,6 +113,7 @@ test('two sends of the same request are still in the history after the app is cl
     await sendOnce();
     await sendOnce();
     await expect.poll(async () => (await historyFiles()).length).toBe(2);
+    await expectAnswersOnDisk();
 
     await app.close();
     await writeOldSend();
@@ -175,16 +186,4 @@ test('lowering the days of the settings deletes the older sends at once', async 
 
     await page.getByRole('tab', { name: 'History' }).click();
     await expect(sends()).toHaveCount(2);
-});
-
-test('the history on disk holds one file per send, each with the answer @sistema', async () => {
-    const files = await historyFiles();
-
-    expect(files).toHaveLength(2);
-
-    for (const file of files) {
-        const text = await readFile(join(root, 'origins', file), 'utf8');
-
-        expect(text).toContain('"kind": "response"');
-    }
 });

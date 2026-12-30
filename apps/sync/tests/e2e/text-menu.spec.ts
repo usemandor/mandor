@@ -22,8 +22,11 @@ function address(): Locator {
     return page.getByRole('textbox', { name: 'URL' });
 }
 
+/** What the clipboard holds, its lines broken alike: Windows keeps them there with a return. */
 async function copied(): Promise<string> {
-    return app.evaluate(({ clipboard }) => clipboard.readText());
+    const text = await app.evaluate(({ clipboard }) => clipboard.readText());
+
+    return text.replaceAll('\r\n', '\n');
 }
 
 async function onClipboard(text: string): Promise<void> {
