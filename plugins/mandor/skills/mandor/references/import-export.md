@@ -128,7 +128,8 @@ file and check it says what you expect.
 
 `unresolvedExamples`: an example keeps a `{{name}}` that nothing resolves and so breaks its schema;
 it is left out. Export with `variables: "resolve"` and an `environment` that defines it, or write a
-real value in the example.
+real value in the example. A secret stays out either way: give its field a made-up value in the
+schema, `"examples": ["Secret-123"]`, and the contract shows it.
 
 `missingModels` (`openapi`, `asyncapi`): schemas call these models and none is there, each with
 what calls it. The document points at nothing: `create_models` or fix the call, then export again.
