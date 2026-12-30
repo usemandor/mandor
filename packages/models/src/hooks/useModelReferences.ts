@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { useStore } from 'zustand';
 
 import { modelIndex } from '../lib/model-index.js';
+import { modelLent } from '../lib/model-lent.js';
 import { modelReferences } from '../lib/model-references.js';
 import { modelSuggestions } from '../lib/model-suggestions.js';
 import { openModel } from '../lib/open-model.js';
@@ -44,5 +45,18 @@ export function useModelReferences(options: EditorOptions): EditorOptions {
         [nodes],
     );
 
-    return useMemo(() => ({ ...options, references, suggest }), [options, references, suggest]);
+    // It reads the models as it goes, so it stays one and what was opened stays open.
+    const lent = useMemo(
+        () =>
+            modelLent(messages, {
+                note: messages('missingNote'),
+                warning: (name) => messages('missingWarning', { name }),
+            }),
+        [messages],
+    );
+
+    return useMemo(
+        () => ({ ...options, lent, references, suggest }),
+        [options, lent, references, suggest],
+    );
 }
