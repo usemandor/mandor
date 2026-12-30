@@ -114,15 +114,6 @@ async function arrived(page, count) {
         .waitFor();
 }
 
-/** Picks a line of the menu of a connection of the sidebar. */
-export async function connectionCommand(page, say, name, command) {
-    const row = page.getByRole('option', { name: new RegExp(name, 'u') });
-
-    await row.hover();
-    await row.getByRole('button', { name: say('connections:rowOptions') }).click();
-    await page.getByRole('menuitem', { exact: true, name: command }).click();
-}
-
 /** Opens the saved example of a request, which hangs under it in the tree. */
 export async function openExample(page, request, example) {
     await page.getByRole('treeitem', { name: new RegExp(`${request}$`, 'u') }).press('ArrowRight');

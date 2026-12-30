@@ -10,7 +10,7 @@ import { contentOf, textOf, tocOf } from './docs-content.mjs';
 import { crumbsMarkup, navOf, pagerMarkup, sectionsMarkup, sidebarMarkup } from './docs-nav.mjs';
 import { toolsByName } from './docs-tools.mjs';
 import { languagesOf, localesOf, switcherOf } from './languages.mjs';
-import { DOCS_URL } from './moved.mjs';
+import { DOCS_URL, writeDocsMoved } from './moved.mjs';
 import { escapeHtml, escapeWords, fill, parsePage } from './page-source.mjs';
 import { indexingOf, NOINDEX, robotsOf, SITEMAP_FILE, sitemapOf } from './search.mjs';
 
@@ -220,10 +220,10 @@ export async function buildDocs(options) {
     await mkdir(outDir, { recursive: true });
 
     for (const language of languages) {
-        await mkdir(join(outDir, language.folder), { recursive: true });
         await writeLanguage(build, language);
     }
 
+    await writeDocsMoved({ siteDir, outDir, url });
     await writeMissing(build);
     await writeFile(join(outDir, 'robots.txt'), robotsOf(url));
     await writeFile(

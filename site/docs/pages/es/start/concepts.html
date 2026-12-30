@@ -1,131 +1,189 @@
 <!--
-title: Conceptos · Docs de Mandor
-description: Las palabras que usa Mandor (origen, workspace, colección, conexión, entorno) y cómo encajan entre sí.
+title: Cómo funciona Mandor · Docs de Mandor
+description: Dónde vive tu trabajo, cómo se ordena, qué hereda cada nivel, qué valor gana, qué se comparte y qué nunca sale de tu equipo.
 -->
-<h1>Conceptos</h1>
-<p class="lead">Unas pocas palabras cubren todo lo que hay en Mandor.</p>
+<h1>Cómo funciona Mandor</h1>
+<p class="lead">
+    Tu trabajo con APIs es un conjunto de archivos, ordenado como un árbol. Si conoces el árbol,
+    sabes dónde está cada cosa, qué hereda y qué ve tu equipo.
+</p>
 
-<h2 id="words">Las palabras</h2>
+<h2 id="where">Dónde vive tu trabajo</h2>
+<p>
+    Un <strong>origen</strong> es un lugar que guarda workspaces. <strong>Local</strong> es uno:
+    está en tu equipo y no se puede borrar. Un origen compartido guarda el mismo tipo de archivos y
+    los mantiene al día con una URL que le das, como un repositorio privado en GitHub, GitLab o tu
+    propio servidor. Mandor Request y Mandor Realtime guardan archivos separados.
+</p>
 
+<h2 id="tree">Cómo se ordena</h2>
+<figure class="map">
+    <ul>
+        <li>
+            <p>
+                <span class="map-name">Origen</span>
+                <span class="map-gives">globales</span>
+            </p>
+            <ul>
+                <li>
+                    <p>
+                        <span class="map-name">Workspace</span>
+                        <span class="map-gives">auth</span>
+                        <span class="map-holds">entornos, docs, modelos</span>
+                    </p>
+                    <ul>
+                        <li>
+                            <p>
+                                <span class="map-name">Colección</span>
+                                <span class="map-gives">auth</span>
+                                <span class="map-gives">headers</span>
+                                <span class="map-gives">variables</span>
+                                <span class="map-gives">scripts</span>
+                            </p>
+                            <ul>
+                                <li>
+                                    <p>
+                                        <span class="map-name">Carpeta</span>
+                                        <span class="map-gives">auth</span>
+                                        <span class="map-gives">headers</span>
+                                        <span class="map-gives">variables</span>
+                                        <span class="map-gives">scripts</span>
+                                    </p>
+                                    <ul>
+                                        <li>
+                                            <p>
+                                                <span class="map-name">Request</span>
+                                                <span class="map-holds">
+                                                    URL, params, headers, body, ejemplos
+                                                </span>
+                                            </p>
+                                        </li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+    </ul>
+    <figcaption>
+        El árbol de Mandor Request. Cada palabra enmarcada es lo que un nivel entrega a todo lo que
+        contiene.
+    </figcaption>
+</figure>
+<p>
+    Mandor Realtime tiene el mismo árbol con una diferencia: un workspace también guarda
+    <a href="{{docs}}realtime/connections.html">conexiones</a>, y sus colecciones guardan mensajes.
+    El auth, los headers y los scripts se ponen en la conexión; las carpetas solo dan variables y
+    docs.
+</p>
+
+<h2 id="inheritance">Qué hereda cada request</h2>
 <table class="options">
     <thead>
         <tr>
-            <th>Palabra</th>
-            <th>Qué es</th>
-            <th>Más</th>
+            <th>Qué</th>
+            <th>Cómo se combinan los niveles</th>
         </tr>
     </thead>
     <tbody>
         <tr>
-            <td><strong>Origen</strong></td>
+            <td>Auth</td>
             <td>
-                Dónde vive tu trabajo. Local es uno, en tu equipo, y no se puede borrar. Los demás
-                mantienen tus workspaces al día con una dirección, para que un equipo los comparta.
+                Gana el nivel más cercano que diga algo distinto de <strong>Heredar</strong>.
+                <strong>Ninguna</strong> corta la búsqueda.
             </td>
-            <td><a href="{{docs}}apps/origins.html">Orígenes y sincronización</a></td>
         </tr>
         <tr>
-            <td><strong>Workspace</strong></td>
+            <td>Headers</td>
             <td>
-                Un proyecto: sus colecciones, entornos y docs, y en Realtime sus conexiones. Request
-                y Realtime guardan los suyos aparte.
+                Se suman por nombre, sin distinguir mayúsculas. La carpeta más cercana gana a la
+                colección, y el header escrito en el request gana a todos.
             </td>
-            <td><a href="{{docs}}apps/workspaces.html">Workspaces</a></td>
         </tr>
         <tr>
-            <td><strong>Colección</strong></td>
-            <td>
-                Un grupo de los requests o mensajes de una API, repartido en carpetas. Lo que pones
-                en una carpeta vale para todo lo de dentro.
-            </td>
-            <td><a href="{{docs}}apps/collections.html">Colecciones y carpetas</a></td>
-        </tr>
-        <tr>
-            <td><strong>Request</strong></td>
-            <td>
-                En Mandor Request, una llamada HTTP o GraphQL: método, dirección, headers, body,
-                auth, scripts y ejemplos.
-            </td>
-            <td><a href="{{docs}}request/send.html">Enviar un request</a></td>
-        </tr>
-        <tr>
-            <td><strong>Conexión</strong></td>
-            <td>
-                En Mandor Realtime, una línea abierta con un servidor: WebSocket, Socket.IO o
-                GraphQL.
-            </td>
-            <td><a href="{{docs}}realtime/connections.html">Conexiones</a></td>
-        </tr>
-        <tr>
-            <td><strong>Mensaje</strong></td>
-            <td>
-                En Realtime, lo que envías por una conexión. Vive en una colección, aparte de la
-                conexión.
-            </td>
-            <td><a href="{{docs}}realtime/messages.html">Mensajes y acks</a></td>
-        </tr>
-        <tr>
-            <td><strong>Entorno</strong></td>
-            <td>
-                Un conjunto de variables, escritas como <code>{{name}}</code>, para apuntar el mismo
-                trabajo a otro servidor.
-            </td>
-            <td><a href="{{docs}}apps/environments.html">Entornos y variables</a></td>
-        </tr>
-        <tr>
-            <td><strong>Globales</strong></td>
-            <td>Variables del origen que leen todos los workspaces.</td>
-            <td><a href="{{docs}}apps/environments.html#globals">Globales</a></td>
-        </tr>
-        <tr>
-            <td><strong>Variable secreta</strong></td>
-            <td>
-                Un valor que se queda en tu equipo, cifrado por el sistema, y nunca se sincroniza.
-            </td>
-            <td><a href="{{docs}}apps/environments.html#secrets">Secretos</a></td>
+            <td>Scripts</td>
+            <td>Corren todos: primero la colección, luego cada carpeta y al final el request.</td>
         </tr>
     </tbody>
 </table>
 
-<h2 id="nesting">Cómo encajan</h2>
-
-<ul>
-    <li>Un origen tiene workspaces.</li>
-    <li>Un workspace tiene colecciones, entornos y docs; en Realtime, también conexiones.</li>
-    <li>Una colección tiene carpetas, y las dos tienen requests o mensajes.</li>
+<h2 id="precedence">Qué valor gana</h2>
+<p><code>{{baseUrl}}</code> se puede definir en varios lugares. Del más fuerte al más débil:</p>
+<ol>
+    <li>Un script, con <code>mandor.variables.set</code>.</li>
+    <li>Una carpeta, primero la más profunda.</li>
     <li>
-        Cada cosa hereda de lo que la contiene: variables, auth, headers, scripts y docs, donde la
-        app los tiene.
+        El <a href="{{docs}}apps/environments.html">entorno</a>. En Realtime una conexión puede
+        elegir el suyo.
+    </li>
+    <li>La colección.</li>
+    <li>Las globales del origen.</li>
+    <li>Los valores incorporados, como <code>{{$uuid}}</code> o <code>{{$timestamp}}</code>.</li>
+</ol>
+<p>
+    Es decir: la colección trae los valores por defecto que un entorno cambia, y una carpeta es la
+    excepción que le gana al entorno. Un nombre que nadie define sale tal como está escrito: nada
+    bloquea el envío.
+</p>
+
+<h2 id="shared">Qué se comparte y qué se queda</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Se sincroniza con un origen compartido</th>
+                <th>Nunca sale de tu equipo</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Workspaces, colecciones, carpetas, requests, mensajes y conexiones</td>
+                <td>El valor de cada variable marcada como secreta</td>
+            </tr>
+            <tr>
+                <td>Entornos y globales, sin sus valores secretos</td>
+                <td>Historial y cookies</td>
+            </tr>
+            <tr>
+                <td>Docs, modelos, ejemplos y respuestas compartidas</td>
+                <td>Pestañas abiertas y configuración</td>
+            </tr>
+            <tr>
+                <td>Que un campo envía un archivo, y su content type</td>
+                <td>El archivo, su nombre y su ruta; lo que fijan los scripts</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<div class="warning">
+    <p>
+        Solo se retiene lo que marcas como secreto. Un token escrito a mano en un header, una URL o
+        un body es texto normal y se sincroniza como cualquier otro.
+    </p>
+</div>
+
+<h2 id="reuse">Lo que escribes una vez, lo vuelves a usar</h2>
+<p>
+    Un request con su <a href="{{docs}}request/schema-examples.html">ejemplo y su schema</a> sirve
+    como:
+</p>
+<ul>
+    <li>algo que envías, desde la app, la línea de comandos o un agente;</li>
+    <li>
+        una prueba: <a href="{{docs}}cli/run.html">mandor run</a> compara cada response con el
+        ejemplo de su estado;
+    </li>
+    <li>
+        un <a href="{{docs}}apps/docs.html">documento</a> que se puede leer, junto al Markdown que
+        escribas;
+    </li>
+    <li>
+        un contrato que <a href="{{docs}}apps/import-export.html">exportas</a> como OpenAPI, o como
+        AsyncAPI desde Realtime.
     </li>
 </ul>
 
-<h2 id="values">Qué valor gana</h2>
-
-<p>
-    La misma variable puede estar en las globales, el entorno, una colección, una carpeta o la puede
-    poner un script. <a href="{{docs}}apps/environments.html#precedence">Qué valor gana</a> da el
-    orden.
-</p>
-
-<h2 id="local">Qué se queda en tu equipo</h2>
-
-<p>
-    Los workspaces se sincronizan con el origen. Los valores secretos, las globales, el historial,
-    las cookies, las pestañas abiertas y la configuración se quedan donde están. La lista completa
-    está en <a href="{{docs}}apps/origins.html#sync">Qué se sincroniza y cuándo</a>.
-</p>
-
-<aside class="note">
-    <strong>Nota</strong>
-    <p>
-        No hay cuenta, ni servidor de Mandor en medio, ni telemetría. Tu trabajo son archivos de
-        texto.
-    </p>
-</aside>
-
 <h2 id="next">Siguiente paso</h2>
-
-<p>
-    Ponlas en marcha en <a href="{{docs}}start/request.html">Primeros pasos con Request</a> o en
-    <a href="{{docs}}start/realtime.html">Primeros pasos con Realtime</a>.
-</p>
+<p><a href="{{docs}}start/install.html">Instala Mandor y verifica la descarga.</a></p>

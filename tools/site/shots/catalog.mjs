@@ -11,7 +11,6 @@ import { appsOrigins } from './scenes/apps-origins.mjs';
 import { appsSearch } from './scenes/apps-search.mjs';
 import { appsTree } from './scenes/apps-tree.mjs';
 import { appsVariable } from './scenes/apps-variable.mjs';
-import { appsWorkspaces } from './scenes/apps-workspaces.mjs';
 import { requestAuth } from './scenes/request-auth.mjs';
 import { requestCode } from './scenes/request-code.mjs';
 import { requestCompare } from './scenes/request-compare.mjs';
@@ -24,10 +23,7 @@ import { requestResponse } from './scenes/request-response.mjs';
 import { requestTests } from './scenes/request-tests.mjs';
 import { startRealtime } from './scenes/start-realtime.mjs';
 import { realtimeWindow } from './scenes/realtime-window.mjs';
-import { realtimeSocketio } from './scenes/realtime-socketio.mjs';
 import { realtimeDetail } from './scenes/realtime-detail.mjs';
-import { realtimeSettings } from './scenes/realtime-settings.mjs';
-import { realtimeGraphql } from './scenes/realtime-graphql.mjs';
 import { realtimeSchema } from './scenes/realtime-schema.mjs';
 import { realtimeMessage } from './scenes/realtime-message.mjs';
 
@@ -46,7 +42,6 @@ export const SCENES = [
     appsSearch,
     appsTree,
     appsVariable,
-    appsWorkspaces,
     requestAuth,
     requestCode,
     requestCompare,
@@ -59,10 +54,7 @@ export const SCENES = [
     requestTests,
     startRealtime,
     realtimeWindow,
-    realtimeSocketio,
     realtimeDetail,
-    realtimeSettings,
-    realtimeGraphql,
     realtimeSchema,
     realtimeMessage,
 ];

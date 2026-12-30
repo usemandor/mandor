@@ -1,76 +1,23 @@
 <!--
 title: Entornos y variables · Docs de Mandor
-description: Escribe {{nombre}} en una URL, un header o un body y cambia de servidor al cambiar de entorno: globales, variables de colección y carpeta, y secretos.
+description: Escribe {{name}} donde un valor cambia entre servidores o personas, elige un entorno y deja los secretos en tu equipo.
 -->
 <h1>Entornos y variables</h1>
 <p class="lead">
-    Escribe <code>{{nombre}}</code> donde un valor cambia entre servidores o personas, y Mandor pone
-    el valor al enviar. Cambiar de <strong>entorno</strong> cambia todos los valores a la vez, sin
-    tocar ningún request.
+    Escribe <code>{{name}}</code> donde un valor cambia entre servidores o personas. Cambiar de
+    entorno cambia todos los valores a la vez, sin tocar un request.
 </p>
 
-<h2 id="syntax">Escribir una variable</h2>
-<table class="options">
-    <thead>
-        <tr>
-            <th>Escribes</th>
-            <th>Qué sale</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><code>{{baseUrl}}</code></td>
-            <td>El valor de <code>baseUrl</code>. Un nombre no lleva espacios ni llaves.</td>
-        </tr>
-        <tr>
-            <td><code>{{$uuid}}</code></td>
-            <td>Un UUID nuevo (versión 4).</td>
-        </tr>
-        <tr>
-            <td><code>{{$timestamp}}</code></td>
-            <td>La hora actual en segundos Unix.</td>
-        </tr>
-        <tr>
-            <td><code>{{$randomInt}}</code></td>
-            <td>Un número entero del 0 al 1000.</td>
-        </tr>
-        <tr>
-            <td><code>\{{baseUrl}}</code></td>
-            <td>El texto <code>{{baseUrl}}</code>, sin reemplazo.</td>
-        </tr>
-    </tbody>
-</table>
-<ul>
+<h2 id="create">Crea y elige</h2>
+<ol>
     <li>
-        Una variable que nada define sale como está escrita, llaves incluidas. Nada bloquea el
-        envío.
+        Haz clic en el botón de entorno de arriba de la ventana (<strong>Entorno: ninguno</strong>)
+        y elige <strong>Crear entorno</strong>.
     </li>
     <li>
-        Un valor puede contener otra variable, hasta diez niveles. Una variable que vuelve a sí
-        misma queda como está escrita.
+        Ponle nombre y llena <strong>Clave</strong> y <strong>Valor</strong>. Se guarda al escribir.
     </li>
-    <li>
-        Los tres valores con <code>$</code> se generan de nuevo en cada envío, y dentro de él son el
-        mismo. Tus nombres no pueden empezar con <code>$</code>.
-    </li>
-</ul>
-
-<h2 id="create">Crear un entorno</h2>
-<ol class="steps">
-    <li>
-        Haz clic en el botón de <strong>Entorno</strong> en la parte superior de la ventana, el que
-        dice <strong>Entorno: ninguno</strong> al pasar el puntero.
-    </li>
-    <li>
-        Elige <strong>Crear entorno</strong>. Si ya hay entornos, elige
-        <strong>Administrar entornos</strong> y después <strong>Crear entorno</strong>.
-    </li>
-    <li>Ponle nombre en <strong>Nombre del entorno</strong>.</li>
-    <li>
-        Llena cada fila de <strong>Variables</strong> con una <strong>Clave</strong> y un
-        <strong>Valor</strong>. Los cambios se guardan solos.
-    </li>
-    <li>Cierra la ventana y elige el entorno en ese mismo botón.</li>
+    <li>Elígelo en ese mismo botón.</li>
 </ol>
 <figure class="shot">
     <picture>
@@ -83,106 +30,64 @@ description: Escribe {{nombre}} en una URL, un header o un body y cambia de serv
             width="880"
             height="298"
             loading="lazy"
-            alt="La ventana Entornos con el entorno Local y sus variables baseUrl y token"
+            alt="Las variables de un entorno, con una secreta oculta."
         />
     </picture>
-    <figcaption>
-        Una variable secreta muestra puntos y una etiqueta <strong>secreta</strong>.
-    </figcaption>
+    <figcaption>Un entorno con una variable secreta.</figcaption>
 </figure>
-
-<h2 id="choose">Elegir el entorno</h2>
-<table class="options">
-    <thead>
-        <tr>
-            <th>Elección</th>
-            <th>Qué se aplica</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Un entorno</strong></td>
-            <td>Sus variables, para todo lo de la ventana.</td>
-        </tr>
-        <tr>
-            <td><strong>Sin entorno</strong></td>
-            <td>
-                Solo globales, variables de colección y de carpeta. Si hay uno por defecto, la línea
-                dice su nombre seguido de (por defecto), y se aplica ese.
-            </td>
-        </tr>
-        <tr>
-            <td><strong>Usar por defecto</strong></td>
-            <td>
-                El pin junto a un entorno en la ventana <strong>Entornos</strong>. Se aplica al
-                workspace mientras nadie elija otro.
-            </td>
-        </tr>
-    </tbody>
-</table>
 <p>
-    En Mandor Realtime una conexión puede tener además su propio entorno, que gana al de la ventana.
-    Mira <a href="{{docs}}realtime/connections.html">Conexiones y sus ajustes</a>.
+    El pin <strong>Usar por defecto</strong> aplica un entorno al workspace mientras nadie elija
+    uno. Una conexión de Realtime puede tener el suyo, que gana al de la ventana. Los
+    <strong>Globales</strong>, siempre activos, sirven a todos los workspaces del origen.
 </p>
 
-<h2 id="globals">Globales</h2>
+<h2 id="write">Lo que puedes escribir</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Escribes</th>
+                <th>Qué sale</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>{{baseUrl}}</code></td>
+                <td>Su valor. Un nombre no lleva espacios ni llaves.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code>{{$uuid}}</code>, <code>{{$timestamp}}</code>, <code>{{$randomInt}}</code>
+                </td>
+                <td>
+                    Un UUID nuevo, segundos Unix, de 0 a 1000; el mismo valor dentro de un envío.
+                </td>
+            </tr>
+            <tr>
+                <td><code>\{{baseUrl}}</code></td>
+                <td>El texto tal cual.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
 <p>
-    Las <strong>Globales</strong>, la primera fila de la ventana <strong>Entornos</strong>, están
-    siempre activas: las leen todos los workspaces del origen, en esta app. No se pueden renombrar
-    ni borrar.
-</p>
-
-<h2 id="levels">Variables de colección y carpeta</h2>
-<p>
-    Una colección o carpeta puede llevar sus propias variables. Abre
-    <strong>Opciones de la fila</strong> en su fila y elige <strong>Variables</strong>. Todo lo que
-    está debajo las lee.
+    Un valor puede contener otra variable, hasta diez niveles. Una variable que nada define sale
+    como está escrita; nada bloquea el envío.
 </p>
 
 <h2 id="precedence">Qué valor gana</h2>
-<p>Cuando un mismo nombre está definido dos veces, gana la primera fila de esta tabla.</p>
-<table class="options">
-    <thead>
-        <tr>
-            <th>Nivel</th>
-            <th>Dónde se define</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Script</strong></td>
-            <td>Un script lo escribe con <code>mandor.variables.set</code>.</td>
-        </tr>
-        <tr>
-            <td><strong>Carpeta</strong></td>
-            <td>Las <strong>Variables</strong> de una carpeta; primero la más profunda.</td>
-        </tr>
-        <tr>
-            <td><strong>Entorno</strong></td>
-            <td>El entorno en uso.</td>
-        </tr>
-        <tr>
-            <td><strong>Colección</strong></td>
-            <td>Las <strong>Variables</strong> de la colección.</td>
-        </tr>
-        <tr>
-            <td><strong>Globales</strong></td>
-            <td>Las <strong>Globales</strong> del origen.</td>
-        </tr>
-        <tr>
-            <td><strong>Dinámicas</strong></td>
-            <td><code>{{$uuid}}</code> y las otras dos.</td>
-        </tr>
-    </tbody>
-</table>
-<p>Un workspace no tiene variables propias.</p>
-
-<h2 id="popover">Ver y cambiar un valor en el sitio</h2>
+<p>Gana el primer nivel que define el nombre:</p>
+<ol>
+    <li>un valor que puso un script,</li>
+    <li>la carpeta, la más profunda primero,</li>
+    <li>el entorno,</li>
+    <li>la colección,</li>
+    <li>los globales,</li>
+    <li>los valores dinámicos <code>$</code>.</li>
+</ol>
 <p>
-    Pasa el puntero sobre una variable en la dirección o en un campo. Una tarjeta muestra su valor y
-    el nivel del que viene, y permite cambiar el valor que da el entorno. Para un nombre que nada
-    define ofrece crearlo en el entorno en uso. <strong>Ver todas las variables</strong> abre los
-    entornos.
+    Un workspace no tiene variables propias. Pon el puntero sobre una variable en un campo para ver
+    su valor y de dónde viene, y cambiarlo ahí.
 </p>
 <figure class="shot">
     <picture>
@@ -195,44 +100,24 @@ description: Escribe {{nombre}} en una URL, un header o un body y cambia de serv
             width="560"
             height="157"
             loading="lazy"
-            alt="La tarjeta de la variable baseUrl, con su valor y el entorno Local"
+            alt="Una tarjeta sobre una variable de la URL: su valor y el nivel del que viene."
         />
     </picture>
-    <figcaption>La tarjeta dice qué nivel da el valor.</figcaption>
+    <figcaption>De dónde viene un valor.</figcaption>
 </figure>
 
 <h2 id="secrets">Secretos</h2>
 <p>
-    Marca una variable como secreta con <strong>Variable secreta</strong>, el icono de su fila. Su
-    valor va al llavero de tu sistema, no a los archivos del workspace:
+    El icono <strong>Variable secreta</strong> de una fila manda su valor al llavero del sistema en
+    vez de a los archivos. Nunca se sincroniza y queda fuera del historial, los logs y las
+    exportaciones; otra persona ve el nombre, vacío, y pone el suyo. Solo lo marcado se protege: un
+    token escrito en un header es texto normal y se sincroniza como todo. En Linux sin llavero, los
+    secretos duran hasta que cierras la app.
 </p>
-<ul>
-    <li>No se sincroniza nunca.</li>
-    <li>Los logs, el historial y lo que exportas lo dejan fuera.</li>
-    <li>Otra persona que abre el workspace ve el nombre con el valor vacío y pone el suyo.</li>
-</ul>
 <p>
-    Solo se protegen los valores marcados así. Un token que escribes directamente en un header es
-    texto normal y se sincroniza como cualquier otro.
-</p>
-<aside class="note">
-    <strong>Nota</strong>
-    <p>
-        En un Linux sin llavero, Mandor avisa que las contraseñas y los tokens duran hasta cerrarlo.
-        Instala GNOME Keyring o KWallet para conservarlos.
-    </p>
-</aside>
-
-<h2 id="script-values">Valores que pone un script</h2>
-<p>
-    Lo que un script escribe se queda en tu equipo: no se guarda en el entorno ni se sincroniza.
-    Gana a todo lo demás. El campo entonces dice
-    <strong>Un script definió otro valor y es el que se envía</strong>, y
-    <strong>Quitar el valor que puso un script</strong> lo elimina.
+    Los valores que ponen los scripts se quedan en tu equipo y ganan a todo;
+    <strong>Quitar el valor que puso un script</strong> lo retira.
 </p>
 
 <h2 id="next">Siguiente paso</h2>
-<p>
-    Mira cómo una carpeta firma todos los requests que contiene con la
-    <a href="{{docs}}apps/inherited-auth.html">auth heredada</a>.
-</p>
+<p><a href="{{docs}}apps/components.html">Modelos y respuestas compartidas</a>.</p>

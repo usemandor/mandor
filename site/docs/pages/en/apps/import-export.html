@@ -1,0 +1,127 @@
+<!--
+title: Import and export · Mandor Docs
+description: Bring OpenAPI, AsyncAPI, Postman, Insomnia, Bruno, HAR or curl into Mandor, keep your edits on re-import, and export a contract.
+-->
+<h1>Import and export</h1>
+<p class="lead">
+    Bring what you already have and take a contract out whenever someone else needs it.
+</p>
+
+<h2 id="import">Import</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>From</th>
+                <th>You get</th>
+                <th>Request</th>
+                <th>Realtime</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Import a document</strong>, in the sidebar</td>
+                <td>Collections in this workspace</td>
+                <td>OpenAPI, Postman, Insomnia, Bruno, HAR, curl</td>
+                <td>AsyncAPI</td>
+            </tr>
+            <tr>
+                <td><strong>Import</strong>, in <strong>Manage workspaces</strong></td>
+                <td>A new workspace</td>
+                <td>Mandor, Postman, Insomnia, Bruno</td>
+                <td>Mandor, Insomnia, Bruno</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    Drop files or a folder, untick what you do not want and click <strong>Import</strong>. It runs
+    behind the window.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-import-en-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-import-en-light.png"
+            width="640"
+            height="524"
+            loading="lazy"
+            alt="The import dialog with the list of what was read from the files."
+        />
+    </picture>
+    <figcaption>What Mandor read, before importing.</figcaption>
+</figure>
+<p>
+    Import it again when the source changes:
+    <strong>Update, keeping your edits</strong> brings the news and keeps your changes;
+    <strong>Replace everything</strong> takes the document as is;
+    <strong>Import as a copy</strong> adds another. An OpenAPI finds each request by
+    <code>operationId</code> or by method and path, even if you renamed or moved it. Scripts arrive
+    <a href="{{docs}}apps/scripts.html#approval">unapproved</a>.
+</p>
+
+<h2 id="export">Export</h2>
+<p>
+    Choose <strong>Export</strong> in the menu of a collection or of the open workspace, tick what
+    leaves and pick the format.
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Exporting</th>
+                <th>Request</th>
+                <th>Realtime</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>A collection</td>
+                <td>OpenAPI, Postman, Insomnia, Bruno</td>
+                <td>AsyncAPI</td>
+            </tr>
+            <tr>
+                <td>A workspace</td>
+                <td>Mandor, Postman, Insomnia, Bruno</td>
+                <td>Mandor, Insomnia, Bruno</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-export-en-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-export-en-light.png"
+            width="640"
+            height="524"
+            loading="lazy"
+            alt="The export dialog with the format and the list of what leaves."
+        />
+    </picture>
+    <figcaption>You see what leaves before it does.</figcaption>
+</figure>
+
+<h2 id="contract">What a contract carries</h2>
+<ul>
+    <li>
+        OpenAPI 3.1: folders become tags, examples become responses with their headers and schemas,
+        <a href="{{docs}}apps/components.html">models</a> become components, ticked docs join the
+        description and environments become servers.
+    </li>
+    <li>AsyncAPI carries connections, messages, their schemas and docs.</li>
+    <li>
+        Variables stay as <code>{name}</code> unless you tick <strong>Resolve variables</strong>.
+        Secret values never leave.
+    </li>
+    <li>One operation per method and path; a duplicate is left out and reported.</li>
+</ul>
+
+<h2 id="next">Next step</h2>
+<p><a href="{{docs}}apps/settings.html">Language, themes and limits</a>.</p>

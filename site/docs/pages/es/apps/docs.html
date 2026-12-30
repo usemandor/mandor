@@ -1,25 +1,27 @@
 <!--
 title: Docs y descripciones · Docs de Mandor
-description: Escribe documentación en Markdown junto a tus requests: docs del workspace, descripciones de carpetas y requests, diagramas, enlaces y cómo se exportan.
+description: Escribe docs en Markdown junto a tus requests, con diagramas y enlaces entre secciones, y llévatelos en una exportación.
 -->
 <h1>Docs y descripciones</h1>
 <p class="lead">
-    Escribe lo que hace tu API junto a los propios requests. Un <strong>doc</strong> es del
-    workspace; una <strong>descripción</strong> es de una colección, carpeta, request o conexión.
+    Explica tu API donde la usas. Un doc es del workspace; una descripción es de una colección,
+    carpeta, request o conexión.
 </p>
 
-<h2 id="doc">Escribir un doc</h2>
-
-<ol class="steps">
-    <li>Pulsa <strong>Nuevo doc</strong> en la sección <strong>Docs</strong> del lateral.</li>
-    <li>Pulsa <strong>Editar</strong> en la columna de botones y escribe en Markdown.</li>
+<h2 id="write">Escribe</h2>
+<ol>
     <li>
-        Pulsa <strong>Leer</strong> para verlo dibujado. <strong>Vista previa</strong>, o
-        <code>Ctrl</code>+<code>K</code> y luego <code>V</code>, lo muestra al lado de lo que
-        escribes.
+        <strong>Nuevo doc</strong> en la sección <strong>Docs</strong>; las carpetas los agrupan.
+    </li>
+    <li>
+        Escribe en Markdown y cambia a <strong>Leer</strong>, o deja la
+        <strong>Vista previa</strong> al lado (<kbd>Ctrl</kbd>+<kbd>K</kbd> y luego <kbd>V</kbd>).
+    </li>
+    <li>
+        Para una descripción, usa <strong>Docs</strong> en el menú de una carpeta o la pestaña
+        <strong>Doc</strong> de un request.
     </li>
 </ol>
-
 <figure class="shot">
     <picture>
         <source
@@ -31,93 +33,31 @@ description: Escribe documentación en Markdown junto a tus requests: docs del w
             width="1104"
             height="620"
             loading="lazy"
-            alt="Un doc llamado Orders API, con su título, texto y una tabla"
+            alt="Un doc que se escribe en Markdown con su vista previa al lado."
         />
     </picture>
-    <figcaption>Un doc se abre listo para leer.</figcaption>
+    <figcaption>El Markdown y su vista previa.</figcaption>
 </figure>
 
-<h2 id="where">Dónde están las descripciones</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Descripción de</th>
-            <th>Cómo abrirla</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>Una colección o carpeta</td>
-            <td><strong>Opciones de la fila</strong> en su fila, luego <strong>Docs</strong>.</td>
-        </tr>
-        <tr>
-            <td>Un request</td>
-            <td>Su pestaña <strong>Doc</strong>.</td>
-        </tr>
-    </tbody>
-</table>
-
-<h2 id="markdown">Qué puedes escribir</h2>
-
+<h2 id="markdown">Qué se dibuja</h2>
 <p>
-    Markdown de GitHub: títulos, listas, tablas, bloques de código, listas de tareas y diagramas
-    Mermaid. El HTML escrito no se dibuja.
+    Markdown de GitHub: tablas, listas de tareas, bloques de código con botón de copiar, alertas
+    como <code>&gt; [!WARNING]</code> y diagramas <code>mermaid</code> que puedes ampliar. El HTML
+    crudo no se dibuja. <strong>Copiar enlace a la sección</strong> en un título pega un enlace que
+    salta ahí desde otro doc.
 </p>
+<pre><code class="language-http">## Errores
 
-<table class="options">
-    <thead>
-        <tr>
-            <th>Escribes</th>
-            <th>Obtienes</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><code>> [!NOTE]</code></td>
-            <td>
-                Un recuadro destacado. También <code>TIP</code>, <code>IMPORTANT</code>,
-                <code>WARNING</code> y <code>CAUTION</code>.
-            </td>
-        </tr>
-        <tr>
-            <td><code>```mermaid</code></td>
-            <td>Un diagrama que puedes acercar, o ver como código.</td>
-        </tr>
-        <tr>
-            <td>Un bloque cercado</td>
-            <td>Código con color y <strong>Copiar código</strong>.</td>
-        </tr>
-    </tbody>
-</table>
+&gt; [!NOTE]
+&gt; Cada error trae un `code` y un `message`.</code></pre>
 
-<h2 id="links">Enlazar otras cosas</h2>
-
+<h2 id="export">Llévatelos</h2>
 <p>
-    Apunta a un título y elige <strong>Copiar enlace a la sección</strong>. Pégalo en otro doc para
-    saltar allí. Un enlace a algo fuera del workspace o del origen abierto se deja como está, y
-    Mandor lo dice.
+    Un doc se sincroniza con el workspace. Una
+    <a href="{{docs}}apps/import-export.html">exportación</a> OpenAPI o AsyncAPI puede llevar los
+    docs que marques como secciones de la descripción, junto a los schemas y ejemplos de cada
+    request.
 </p>
-
-<aside class="note">
-    <strong>Nota</strong>
-    <p>
-        Los docs muy grandes, de más de 256 kB, se muestran como texto. Puedes subir ese límite en
-        Configuración.
-    </p>
-</aside>
-
-<h2 id="export">Docs al exportar</h2>
-
-<p>
-    Un export OpenAPI o AsyncAPI puede llevar los docs que marques, como secciones de la
-    descripción. Ver <a href="{{docs}}apps/export.html">Exportar</a>.
-</p>
-
-<h2 id="delete">Borrar</h2>
-
-<p><strong>Borrar</strong> en el menú de un doc lo saca del workspace.</p>
 
 <h2 id="next">Siguiente paso</h2>
-
-<p>Trae una API que ya tienes con <a href="{{docs}}apps/import.html">importar</a>.</p>
+<p><a href="{{docs}}apps/import-export.html">Trae tu trabajo y llévatelo</a>.</p>

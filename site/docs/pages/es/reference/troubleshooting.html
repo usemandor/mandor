@@ -1,171 +1,157 @@
 <!--
-title: Problemas frecuentes · Docs de Mandor
-description: Qué revisar cuando falla un request o una conexión, una variable no se rellena, un script no corre o la CLI no encuentra nada.
+title: Problemas frecuentes y límites · Docs de Mandor
+description: Qué revisar si un request falla, una variable sale como está escrita, un script no corre o la CLI no encuentra nada, y los límites fijos.
 -->
 <h1>Problemas frecuentes</h1>
-<p class="lead">Los mensajes que puedes ver y qué hacer con cada uno.</p>
+<p class="lead">Los mensajes que puedes ver, qué hacer con cada uno y dónde se detiene Mandor.</p>
 
-<p>El texto exacto de cada mensaje va entre comillas.</p>
-
-<h2 id="unreachable">No se puede llegar al servidor</h2>
-
-<p><q>No se pudo llegar al servidor. Revisa la URL y tu red.</q></p>
-
-<ul>
-    <li>Revisa la URL ya con las variables puestas, y que el servidor esté encendido.</li>
-    <li>
-        Detrás de un proxy de empresa, configúralo en
-        <a href="{{docs}}apps/settings.html#proxy">Configuración, Proxy</a>.
-    </li>
-</ul>
-
-<h2 id="certificate">El certificado se rechaza</h2>
-
-<p><q>No se pudo verificar la conexión segura. Revisa el certificado.</q></p>
-
+<h2 id="connect">El request no llega</h2>
 <ul>
     <li>
-        Para un certificado de empresa o autofirmado, agrega la autoridad en
-        <a href="{{docs}}apps/settings.html#certificates">Configuración, Certificados</a>.
+        <q>No se pudo llegar al servidor. Revisa la URL y tu red.</q> Mira la URL ya con sus
+        variables puestas. Detrás de un proxy de empresa, ponlo en la
+        <a href="{{docs}}request/network.html#proxy">configuración de red</a>.
     </li>
     <li>
-        Para saltar la comprobación en un servidor de pruebas, apaga
-        <strong>Verificar el certificado TLS</strong> (Request) o
-        <strong>Verificar el certificado del servidor</strong> (Realtime).
-    </li>
-</ul>
-
-<h2 id="timeout">El servidor no responde a tiempo</h2>
-
-<p>
-    <q>Se agotó el tiempo antes de recibir la respuesta completa.</q> (Request) o
-    <q>El servidor no respondió a tiempo.</q> (Realtime).
-</p>
-
-<ul>
-    <li>
-        Sube <strong>Timeout</strong> (Request) o <strong>Timeout del handshake</strong> (Realtime).
+        <q>No se pudo verificar la conexión segura. Revisa el certificado.</q> Agrega la autoridad
+        de tu empresa o autofirmada en los
+        <a href="{{docs}}request/network.html#tls">certificados</a>, o apaga
+        <strong>Verificar el certificado TLS</strong> (Realtime:
+        <strong>Verificar el certificado del servidor</strong>) en un servidor de pruebas.
     </li>
     <li>
-        Si el mensaje dice que el servidor pudo aplicar el cambio, compruébalo antes de enviar otra
-        vez.
+        <q>Se agotó el tiempo antes de recibir la response completa.</q> Sube
+        <strong>Timeout</strong>, o <strong>Timeout del handshake</strong> en Realtime. Si el
+        mensaje dice que el servidor pudo aplicar el cambio, compruébalo antes de reenviar.
     </li>
-</ul>
-
-<h2 id="large">La response es demasiado grande</h2>
-
-<p><q>La response supera el tamaño que este request permite.</q></p>
-
-<p>
-    Sube <strong>Response máxima</strong> en los ajustes del request o en Configuración, o pon 0
-    para no poner límite.
-</p>
-
-<h2 id="redirect">No se sigue una redirección</h2>
-
-<p><q>El servidor redirigió el request a un sitio que Mandor no seguirá.</q></p>
-
-<ul>
-    <li>Sube <strong>Tope de redirecciones</strong> si la cadena es larga.</li>
-    <li>Mira <a href="{{docs}}request/network.html#redirects">Redirecciones</a>.</li>
+    <li>
+        <q>La response supera el tamaño que este request permite.</q> Sube
+        <strong>Response máxima</strong> o pon 0.
+    </li>
+    <li>
+        <q>El servidor redirigió el request a un destino que Mandor no sigue.</q> Mira
+        <a href="{{docs}}request/network.html#redirects">redirecciones</a>.
+    </li>
+    <li>
+        WebSocket y GraphQL usan direcciones <code>ws</code> o <code>wss</code>; Socket.IO usa
+        <code>http</code> o <code>https</code>.
+    </li>
 </ul>
 
 <h2 id="variable">Un {{nombre}} sale como está escrito</h2>
-
 <ul>
-    <li>Revisa el entorno elegido arriba de la ventana.</li>
-    <li>Revisa que la variable esté definida y encendida en algún nivel.</li>
-    <li>Un secreto sin valor en este equipo se deja como está escrito: vuelve a escribirlo.</li>
+    <li>Revisa el entorno elegido arriba de la ventana y que la variable esté encendida.</li>
     <li>
-        Una variable que apunta a sí misma queda como texto. Mira
-        <a href="{{docs}}apps/environments.html#precedence">Qué valor gana</a>.
+        Un secreto sin valor en este equipo queda como está escrito: los valores no se sincronizan,
+        cada persona escribe el suyo.
     </li>
+    <li>Mira <a href="{{docs}}apps/environments.html#precedence">qué valor gana</a>.</li>
 </ul>
 
-<h2 id="file">No se lee un archivo de un body</h2>
-
-<p><q>No se pudo leer un archivo que el request nombra desde este workspace.</q></p>
-
-<p>
-    La ruta se lee desde la carpeta del origen: mira
-    <a href="{{docs}}request/params-headers-body.html#body">Body</a>.
-</p>
-
-<h2 id="script">Un script no corre</h2>
-
+<h2 id="script">No funciona un script o un archivo</h2>
 <ul>
-    <li>Un script importado o cambiado espera <strong>Aprobar</strong>.</li>
     <li>
-        <strong>Correr scripts</strong>, en
-        <a href="{{docs}}apps/settings.html#scripts">Configuración, Scripts</a>, debe estar
-        encendido.
+        Un script importado o cambiado espera <strong>Aprobar</strong>, y
+        <strong>Ejecutar scripts</strong> debe estar encendido. Mira la
+        <a href="{{docs}}apps/scripts.html#approval">aprobación</a>.
     </li>
     <li>
-        <q>Un script falló y no salió nada. La consola dice cuál y por qué.</q> Abre la consola.
+        <q>Un script falló, así que no se envió nada. La consola muestra cuál y por qué.</q> Abre la
+        consola.
+    </li>
+    <li>
+        <q>Falta un archivo de este request, o no se puede leer. Elígelo en su campo.</q> Los
+        archivos no se sincronizan: elígelo en cada equipo.
+    </li>
+    <li>
+        <q
+            >No se pudo leer un archivo de certificado de la configuración de red. Vuelve a
+            elegirlo.</q
+        >
     </li>
 </ul>
-
-<h2 id="scheme">La dirección no encaja con la conexión</h2>
-
-<p>
-    WebSocket y GraphQL usan direcciones ws o wss; Socket.IO usa http o https. Cambia la URL o el
-    tipo de la conexión.
-</p>
-
-<h2 id="secrets">Los secretos están vacíos en otro equipo</h2>
-
-<p>Los valores secretos se quedan en el equipo donde los escribiste. Complétalos en cada uno.</p>
 
 <h2 id="cli">La línea de comandos no encuentra nada</h2>
-
-<p>
-    <code
-        >Mandor has no origin on this machine yet. Open Mandor once, or pass --repo
-        &lt;dir&gt;.</code
-    >
-</p>
-
 <ul>
-    <li>En una máquina sin las apps, como un job de CI, apunta a una carpeta con --repo.</li>
     <li>
-        <code>No workspace is named ...</code>: ejecuta <code>mandor ls</code> para ver los nombres
-        y los ids.
+        <code
+            >Mandor has no origin on this machine yet. Open Mandor once, or pass --repo
+            &lt;dir&gt;.</code
+        >
+        En una máquina sin las apps, como un job de CI, apunta <code>--repo</code> a tu carpeta;
+        <code>mandor init</code> crea una.
     </li>
     <li>
-        <code>Nothing matches "..."</code>: la dirección no nombra nada; el mismo
-        <code>mandor ls</code> las muestra.
-    </li>
-    <li>
-        Sin ninguna app: <a href="{{docs}}cli/init.html">mandor init</a> empieza una carpeta que
-        <code>--repo</code> acepta.
+        <code>No workspace is named ...</code> o <code>Nothing matches "..."</code>:
+        <code>mandor ls</code> muestra cada nombre e id.
     </li>
 </ul>
 
-<h2 id="updates">No llega una versión nueva</h2>
-
-<p>
-    Mandor está en beta: elige el canal <strong>Beta</strong>. Mira
-    <a href="{{docs}}start/update.html#channel">Actualizar</a>.
-</p>
-
-<h2 id="open">La app no abre la primera vez</h2>
-
-<p>
-    SmartScreen de Windows y macOS avisan sobre apps sin firma: mira
-    <a href="{{docs}}start/install.html">Instalar y verificar</a>.
-</p>
-
 <h2 id="report">Reportar un problema</h2>
-
 <p>
-    En <strong>Configuración</strong>, <strong>Acerca de</strong>,
-    <strong>Copiar diagnóstico</strong> copia la versión, el sistema y las últimas líneas del log,
-    sin valores secretos. No se envía nada: léelo y pégalo en <strong>Reportar un problema</strong>.
+    <strong>Copiar diagnóstico</strong>, en Acerca de dentro de la configuración, copia la versión,
+    el sistema y las últimas líneas del log, sin valores secretos. No se envía nada: léelo y pégalo
+    en <strong>Reportar un problema</strong>.
 </p>
+
+<h2 id="limits">Límites fijos</h2>
+<p>
+    Los que puedes subir están en <a href="{{docs}}apps/settings.html#limits">Configuración</a>.
+    Estos protegen tu equipo; el trabajo normal no los alcanza.
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Límite</th>
+                <th>Valor</th>
+                <th>Si se pasa</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Un archivo de workspace leído del disco</td>
+                <td>64 MB</td>
+                <td>No se lee.</td>
+            </tr>
+            <tr>
+                <td>Headers de una response</td>
+                <td>256 KB</td>
+                <td>El request falla.</td>
+            </tr>
+            <tr>
+                <td>Abrir la conexión con el servidor</td>
+                <td>10 s, o un timeout menor</td>
+                <td>El request falla.</td>
+            </tr>
+            <tr>
+                <td>Variables que apuntan a variables</td>
+                <td>10 niveles</td>
+                <td>El <code>{{nombre}}</code> queda como texto.</td>
+            </tr>
+            <tr>
+                <td>Expansión de variables en un request</td>
+                <td>100 000 búsquedas, 16 MB</td>
+                <td>El resto queda como <code>{{nombre}}</code>.</td>
+            </tr>
+            <tr>
+                <td>Anidamiento de un JSON al formatear</td>
+                <td>100 niveles</td>
+                <td>El texto se deja como está.</td>
+            </tr>
+            <tr>
+                <td>Respuesta de un token OAuth 2.0</td>
+                <td>1 MB</td>
+                <td>No se toma el token.</td>
+            </tr>
+            <tr>
+                <td>Responses que guarda una importación HAR</td>
+                <td>5 por request</td>
+                <td>El resto se informa como descartado.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
 
 <h2 id="next">Siguiente paso</h2>
-
-<p>
-    Los números detrás de estos mensajes están en
-    <a href="{{docs}}reference/limits.html">Límites</a>.
-</p>
+<p><a href="{{docs}}start/concepts.html">Cómo funciona Mandor</a>.</p>

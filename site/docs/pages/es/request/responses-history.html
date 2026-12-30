@@ -1,51 +1,36 @@
 <!--
-title: Respuesta e historial · Docs de Mandor
-description: Lee el estado, el tiempo, el tamaño y el body de una response, guárdala en un archivo, y busca, compara y borra los envíos que Mandor guarda.
+title: Responses e historial · Docs de Mandor
+description: Lee estado, tiempos, headers y body de una response, y vuelve a cualquier envío pasado para reabrirlo o compararlo con otro.
 -->
-<h1>Respuesta e historial</h1>
+<h1>Responses e historial</h1>
 <p class="lead">
-    La mitad derecha de un request muestra lo que respondió el servidor. Además cada envío se
-    guarda, para volver a él y compararlo con otro.
+    La mitad derecha muestra lo que respondió el servidor. Cada envío además queda guardado en tu
+    equipo, tal como salió.
 </p>
 
-<h2 id="response">Leer una response</h2>
+<h2 id="read">Lee una response</h2>
 <p>
-    Sobre el body están el estado, el tiempo y el tamaño. Deja el puntero sobre el tiempo o el
-    tamaño para verlos desglosados, y sobre el globo para ver la conexión.
+    Arriba: estado, tiempo y tamaño. Deja el puntero sobre el tiempo para ver DNS, conexión, TLS,
+    primer byte y descarga; sobre el tamaño, cuánto pesan headers y body; sobre el globo, la versión
+    de HTTP, las direcciones y el certificado.
 </p>
-<div class="table-wrap">
-    <table>
-        <thead>
-            <tr>
-                <th>Sobre</th>
-                <th>Ves</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>El tiempo</td>
-                <td>
-                    Búsqueda DNS, conexión, negociación TLS, primer byte y descarga. A través de un
-                    proxy las fases no se pueden medir.
-                </td>
-            </tr>
-            <tr>
-                <td>El tamaño</td>
-                <td>
-                    Headers y body de la response y del request, y el body descomprimido cuando es
-                    mayor que lo que viajó.
-                </td>
-            </tr>
-            <tr>
-                <td><strong>Red</strong> (globo)</td>
-                <td>
-                    Versión HTTP y direcciones; con TLS, además el protocolo, el cifrado y el
-                    certificado.
-                </td>
-            </tr>
-        </tbody>
-    </table>
-</div>
+<ul>
+    <li>
+        <strong>Body</strong>: con formato (JSON, XML, HTML, JavaScript, Markdown), crudo, hex o
+        Base64. Las páginas e imágenes tienen vista previa.
+    </li>
+    <li><strong>Headers</strong> y <strong>Cookies</strong>: lo que llegó.</li>
+    <li>
+        <strong>Tests</strong>: lo que comprobaron tus
+        <a href="{{docs}}apps/scripts.html">scripts</a>.
+    </li>
+</ul>
+<p>
+    Antes de enviar, el panel está vacío; si el request tiene ejemplos, ahí los puedes leer. Para
+    conservar lo que llegó, guárdalo
+    <a href="{{docs}}request/schema-examples.html#examples">como ejemplo</a> o en un archivo desde
+    <strong>Más acciones</strong>.
+</p>
 <figure class="shot">
     <picture>
         <source
@@ -60,61 +45,29 @@ description: Lee el estado, el tiempo, el tamaño y el body de una response, gu�
             alt="Una response con su estado, tiempo y tamaño, y el body JSON formateado."
         />
     </picture>
-    <figcaption>Una response: estado, tiempo y tamaño sobre el body.</figcaption>
+    <figcaption>Estado, tiempo y tamaño, con el body debajo.</figcaption>
 </figure>
-<h2 id="views">Pestañas y vistas</h2>
-<table class="options">
-    <thead>
-        <tr>
-            <th>Parte</th>
-            <th>Qué hace</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Body</strong></td>
-            <td>
-                Formateado como JSON, XML, HTML, JavaScript o Markdown, o tal como llegó:
-                <strong>Raw</strong>, <strong>Hex</strong> o <strong>Base64</strong>. Las páginas y
-                las imágenes tienen <strong>Vista previa</strong>.
-            </td>
-        </tr>
-        <tr>
-            <td><strong>Cookies</strong></td>
-            <td>Las que puso la response.</td>
-        </tr>
-        <tr>
-            <td><strong>Headers</strong></td>
-            <td>Los que llegaron, con su cantidad.</td>
-        </tr>
-        <tr>
-            <td><strong>Tests</strong></td>
-            <td>Las comprobaciones que corrieron tus scripts. Aparece cuando hay alguna.</td>
-        </tr>
-    </tbody>
-</table>
-<p>
-    Junto al body: <strong>Ajustar líneas largas</strong>, <strong>Copiar</strong> y
-    <strong>Guardar</strong>. <strong>Más acciones</strong> tiene
-    <strong>Guardar response en un archivo</strong>, <strong>Limpiar response</strong> y
-    <strong>Ver en el historial</strong>.
-</p>
 
 <h2 id="history">Historial</h2>
 <p>
-    Ábrelo con <strong>Ver en el historial</strong> o con <strong>Abrir historial</strong> en la
-    paleta de comandos (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>,
-    <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> en macOS). Los envíos se agrupan por día;
-    <strong>Todos los requests</strong> permite quedarse con uno. Al elegir un envío ves lo que
-    salió y lo que volvió.
+    <strong>Ver en el historial</strong>, o <strong>Abrir el historial</strong> en la paleta de
+    comandos (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>), abre una pestaña por workspace. Los
+    envíos van agrupados por día: método, ruta, estado y hora.
 </p>
-<p>
-    <strong>Borrar elegidos…</strong> quita los que marques y <strong>Vaciar historial…</strong>
-    quita todos los del workspace. Ninguno se puede deshacer.
-</p>
-
-<h2 id="compare">Comparar dos envíos</h2>
-<p>Marca dos envíos y elige <strong>Comparar</strong>.</p>
+<ul>
+    <li>
+        <strong>Filtrar</strong> busca por método, URL, estado y nombre del request. El menú de al
+        lado muestra todos, solo los errores o los envíos de un request.
+    </li>
+    <li>Al elegir un envío ves su request y su response: headers, body y cookies.</li>
+    <li>
+        <strong>Abrir como request</strong> lo trae como un request nuevo, con los secretos otra vez
+        como variables.
+    </li>
+    <li>
+        Elige dos y usa <strong>Comparar</strong> para ver estado, headers y bodies lado a lado.
+    </li>
+</ul>
 <figure class="shot">
     <picture>
         <source
@@ -129,54 +82,17 @@ description: Lee el estado, el tiempo, el tamaño y el body de una response, gu�
             alt="La pestaña Comparación de dos envíos del mismo request, con el resumen, los headers y los dos bodies lado a lado."
         />
     </picture>
-    <figcaption>Lo que difiere entre los dos envíos queda marcado.</figcaption>
+    <figcaption>Dos envíos del mismo request, lado a lado.</figcaption>
 </figure>
-<p>
-    <strong>Antes</strong> y <strong>Después</strong> se muestran lado a lado: un resumen con
-    estado, versión, tiempo y tamaño, luego los headers y los bodies. Un envío sin response no tiene
-    nada que comparar.
-</p>
 
-<h2 id="keep">Qué se guarda</h2>
+<h2 id="kept">Qué se guarda y dónde</h2>
 <p>
-    El historial se queda en esta máquina y no se sincroniza. El valor de una variable secreta se
-    guarda como <code>[redacted]</code>; un token escrito a mano se guarda tal cual. Cuánto conserva
-    se define en la configuración de la app, en <strong>Historial</strong>.
-</p>
-<table class="options">
-    <thead>
-        <tr>
-            <th>Ajuste</th>
-            <th>Opciones</th>
-            <th>Por defecto</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Envíos guardados</strong></td>
-            <td>100, 500, 1000, 5000</td>
-            <td><code>500</code></td>
-        </tr>
-        <tr>
-            <td><strong>Conservar envíos durante</strong></td>
-            <td>7, 30, 90 o 365 días</td>
-            <td><code>30</code></td>
-        </tr>
-        <tr>
-            <td><strong>Espacio para los bodies</strong></td>
-            <td>256 MB, 1 GB, 2 GB o 5 GB</td>
-            <td><code>1 GB</code></td>
-        </tr>
-    </tbody>
-</table>
-
-<p>
-    Cuántos envíos se guardan, y durante cuánto, se cambia en
-    <a href="{{docs}}apps/settings.html">Configuración</a>.
+    El historial vive en tu equipo y nunca se sincroniza. El valor de una variable secreta se guarda
+    como su nombre, por ejemplo <code>{{token}}</code>; un token escrito a mano se guarda tal cual.
+    Por defecto se conservan 500 envíos durante 30 días, con hasta 1 GB de bodies; se cambia en la
+    <a href="{{docs}}apps/settings.html#limits">configuración</a>. Bajar un límite, borrar envíos o
+    vaciar el historial no se puede deshacer.
 </p>
 
 <h2 id="next">Siguiente paso</h2>
-<p>
-    Mantén una sesión entre requests con
-    <a href="{{docs}}request/cookies.html">cookies</a>.
-</p>
+<p><a href="{{docs}}request/graphql.html">GraphQL</a>, con el schema a mano.</p>

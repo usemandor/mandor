@@ -1,166 +1,151 @@
 <!--
-title: Troubleshooting · Mandor Docs
-description: What to check when a request or connection fails, a variable stays unfilled, a script does not run or the CLI finds nothing.
+title: Troubleshooting and limits · Mandor Docs
+description: What to check when a request fails, a variable goes out as written, a script does not run or the CLI finds nothing, and the fixed limits.
 -->
 <h1>Troubleshooting</h1>
-<p class="lead">The messages you may see, and what to do about each.</p>
+<p class="lead">The messages you may see, what to do about each and where Mandor stops.</p>
 
-<p>The exact text of each message is in quotes.</p>
-
-<h2 id="unreachable">The server cannot be reached</h2>
-
-<p><q>The server could not be reached. Check the address and your network.</q></p>
-
-<ul>
-    <li>Check the URL after the variables are filled in, and that the server is running.</li>
-    <li>
-        Behind a company proxy, set it under
-        <a href="{{docs}}apps/settings.html#proxy">Settings, Proxy</a>.
-    </li>
-</ul>
-
-<h2 id="certificate">The certificate is refused</h2>
-
-<p><q>The secure connection could not be verified. Check the certificate.</q></p>
-
+<h2 id="connect">The request does not get through</h2>
 <ul>
     <li>
-        For a company or self-signed certificate, add the authority under
-        <a href="{{docs}}apps/settings.html#certificates">Settings, Certificates</a>.
+        <q>The server could not be reached. Check the address and your network.</q> Look at the URL
+        with its variables filled in. Behind a company proxy, set it in the
+        <a href="{{docs}}request/network.html#proxy">network settings</a>.
     </li>
     <li>
-        To skip the check for a test server, turn off
-        <strong>Verify the TLS certificate</strong> (Request) or
-        <strong>Verify the server certificate</strong> (Realtime).
-    </li>
-</ul>
-
-<h2 id="timeout">The server does not answer in time</h2>
-
-<p>
-    <q>The request ran out of time before the whole answer came.</q> (Request) or
-    <q>The server did not answer in time.</q> (Realtime).
-</p>
-
-<ul>
-    <li>
-        Raise <strong>Timeout</strong> (Request) or <strong>Handshake timeout</strong> (Realtime).
+        <q>The secure connection could not be verified. Check the certificate.</q> Add your company
+        or self-signed authority in the <a href="{{docs}}request/network.html#tls">certificates</a>,
+        or turn off <strong>Verify the TLS certificate</strong> (Realtime:
+        <strong>Verify the server certificate</strong>) for a test server.
     </li>
     <li>
-        If the message says the server may have applied the change, check before you send again.
+        <q>The request timed out before the full response arrived.</q> Raise
+        <strong>Timeout</strong>, or <strong>Handshake timeout</strong> in Realtime. If the message
+        says the server may have applied the change, check before you send again.
     </li>
-</ul>
-
-<h2 id="large">The response is too large</h2>
-
-<p><q>The response is larger than the limit this request allows.</q></p>
-
-<p>
-    Raise <strong>Largest response</strong> in the settings of the request or the app, or set 0 for
-    no limit.
-</p>
-
-<h2 id="redirect">A redirect is not followed</h2>
-
-<p><q>The server redirected the request somewhere Mandor will not follow.</q></p>
-
-<ul>
-    <li>Raise <strong>Redirect ceiling</strong> if the chain is long.</li>
-    <li>See <a href="{{docs}}request/network.html#redirects">Redirects</a>.</li>
+    <li>
+        <q>The response is larger than the limit this request allows.</q> Raise
+        <strong>Largest response</strong>, or set 0.
+    </li>
+    <li>
+        <q>The server redirected the request somewhere Mandor will not follow.</q> See
+        <a href="{{docs}}request/network.html#redirects">redirects</a>.
+    </li>
+    <li>
+        WebSocket and GraphQL take <code>ws</code> or <code>wss</code> addresses; Socket.IO takes
+        <code>http</code> or <code>https</code>.
+    </li>
 </ul>
 
 <h2 id="variable">A {{name}} goes out as written</h2>
-
 <ul>
-    <li>Check the environment chosen at the top of the window.</li>
-    <li>Check the variable is defined and turned on at some level.</li>
-    <li>A secret with no value on this computer is left as written: write it again.</li>
+    <li>Check the environment chosen at the top of the window, and that the variable is on.</li>
     <li>
-        A variable that points to itself stays as text. See
-        <a href="{{docs}}apps/environments.html#precedence">Which value wins</a>.
+        A secret with no value on this machine stays as written: values do not sync, so each person
+        types their own.
     </li>
+    <li>See <a href="{{docs}}apps/environments.html#precedence">which value wins</a>.</li>
 </ul>
 
-<h2 id="file">A file of a body is not read</h2>
-
-<p><q>A file the request names could not be read from this workspace.</q></p>
-
-<p>
-    The path is read from the folder of the origin: see
-    <a href="{{docs}}request/params-headers-body.html#body">Body</a>.
-</p>
-
-<h2 id="script">A script does not run</h2>
-
+<h2 id="script">A script or a file does not work</h2>
 <ul>
-    <li>An imported or changed script waits for <strong>Approve</strong>.</li>
     <li>
-        <strong>Run scripts</strong> in
-        <a href="{{docs}}apps/settings.html#scripts">Settings, Scripts</a> must be on.
+        An imported or changed script waits for <strong>Approve</strong>, and
+        <strong>Run scripts</strong> must be on. See
+        <a href="{{docs}}apps/scripts.html#approval">approval</a>.
     </li>
     <li>
-        <q>A script failed, so nothing went out. The console says which one and why.</q> Open the
+        <q>A script failed, so nothing was sent. The console shows which one and why.</q> Open the
         console.
     </li>
+    <li>
+        <q>A file of this request is missing or cannot be read. Choose it in its field.</q> Files do
+        not sync: pick it on each machine.
+    </li>
+    <li><q>A certificate file of the network settings could not be read. Pick it again.</q></li>
 </ul>
-
-<h2 id="scheme">The address does not fit the connection</h2>
-
-<p>
-    WebSocket and GraphQL take ws or wss addresses; Socket.IO takes http or https. Change the URL or
-    the type of the connection.
-</p>
-
-<h2 id="secrets">Secrets are empty on another computer</h2>
-
-<p>Secret values stay on the computer where you wrote them. Fill them in on each one.</p>
 
 <h2 id="cli">The command line finds nothing</h2>
-
-<p>
-    <code
-        >Mandor has no origin on this machine yet. Open Mandor once, or pass --repo
-        &lt;dir&gt;.</code
-    >
-</p>
-
 <ul>
-    <li>On a machine without the apps, such as a CI job, point at a folder with --repo.</li>
     <li>
-        <code>No workspace is named ...</code>: run <code>mandor ls</code> to see the names and ids.
+        <code
+            >Mandor has no origin on this machine yet. Open Mandor once, or pass --repo
+            &lt;dir&gt;.</code
+        >
+        On a machine without the apps, such as a CI job, point <code>--repo</code> at your folder;
+        <code>mandor init</code> starts one.
     </li>
     <li>
-        <code>Nothing matches "..."</code>: the address names nothing; the same
-        <code>mandor ls</code> shows them.
-    </li>
-    <li>
-        No app at all: <a href="{{docs}}cli/init.html">mandor init</a> starts a folder that
-        <code>--repo</code> takes.
+        <code>No workspace is named ...</code> or <code>Nothing matches "..."</code>:
+        <code>mandor ls</code> prints every name and id.
     </li>
 </ul>
 
-<h2 id="updates">No new version arrives</h2>
-
-<p>
-    Mandor is in beta: pick <strong>Beta</strong> as the channel. See
-    <a href="{{docs}}start/update.html#channel">Update</a>.
-</p>
-
-<h2 id="open">The app does not open the first time</h2>
-
-<p>
-    Windows SmartScreen and macOS warn about unsigned apps: see
-    <a href="{{docs}}start/install.html">Install and verify</a>.
-</p>
-
 <h2 id="report">Report a problem</h2>
-
 <p>
-    In <strong>Settings</strong>, <strong>About</strong>, <strong>Copy diagnostics</strong> copies
-    the version, the system and the last lines of the log, without secret values. Nothing is sent:
-    read it, then paste it into <strong>Report a problem</strong>.
+    <strong>Copy diagnostics</strong> in the About section of the settings copies the version, the
+    system and the last lines of the log, without secret values. Nothing is sent: read it, then
+    paste it into <strong>Report a problem</strong>.
 </p>
+
+<h2 id="limits">Fixed limits</h2>
+<p>
+    The ones you can raise are in <a href="{{docs}}apps/settings.html#limits">Settings</a>. These
+    protect your machine; normal work does not reach them.
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Limit</th>
+                <th>Value</th>
+                <th>Past it</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>A workspace file read from disk</td>
+                <td>64 MB</td>
+                <td>It is not read.</td>
+            </tr>
+            <tr>
+                <td>Response headers</td>
+                <td>256 KB</td>
+                <td>The request fails.</td>
+            </tr>
+            <tr>
+                <td>Opening a connection to the server</td>
+                <td>10 s, or a shorter timeout</td>
+                <td>The request fails.</td>
+            </tr>
+            <tr>
+                <td>Variables pointing to variables</td>
+                <td>10 levels</td>
+                <td>The <code>{{name}}</code> stays as text.</td>
+            </tr>
+            <tr>
+                <td>Variable expansion in one request</td>
+                <td>100,000 lookups, 16 MB</td>
+                <td>The rest stays as <code>{{name}}</code>.</td>
+            </tr>
+            <tr>
+                <td>JSON nesting to format</td>
+                <td>100 levels</td>
+                <td>The text is left as it is.</td>
+            </tr>
+            <tr>
+                <td>OAuth 2.0 token answer</td>
+                <td>1 MB</td>
+                <td>The token is not taken.</td>
+            </tr>
+            <tr>
+                <td>Responses a HAR import keeps</td>
+                <td>5 per request</td>
+                <td>The rest are reported as dropped.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
 
 <h2 id="next">Next step</h2>
-
-<p>The numbers behind these messages are in <a href="{{docs}}reference/limits.html">Limits</a>.</p>
+<p><a href="{{docs}}start/concepts.html">How Mandor works</a>.</p>

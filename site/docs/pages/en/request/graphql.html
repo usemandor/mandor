@@ -1,23 +1,31 @@
 <!--
-title: GraphQL queries in Mandor · Mandor Docs
-description: Write a GraphQL query with variables, read the schema documentation beside it, choose where the schema comes from and understand its errors.
+title: GraphQL requests · Mandor Docs
+description: Write a query and its variables with completion from the schema, read the schema documentation beside it, and send it.
 -->
 <h1>GraphQL</h1>
 <p class="lead">
-    A GraphQL request has an editor for the query and its variables, and the documentation of the
-    schema beside it. It is always sent as a <code>POST</code>.
+    A GraphQL request has an editor for the query and one for its variables, with the schema
+    documentation beside them. It goes out as a <code>POST</code>, with the same headers, auth,
+    scripts and history as any request.
 </p>
 
 <h2 id="write">Write and send</h2>
-<ol class="steps">
+<ol>
     <li>
-        Create it with <strong>GraphQL request</strong>, from the <strong>+</strong> button of the
-        tab strip or from <strong>Add</strong> (<strong>+</strong>) on a collection or folder.
+        Create a <strong>GraphQL request</strong> with <strong>Add</strong> (<strong>+</strong>) on
+        a collection or folder.
     </li>
-    <li>Write the address of the server and the query in the <strong>Query</strong> tab.</li>
-    <li>Open <strong>Variables</strong>, under the editor, and write them as a JSON object.</li>
-    <li>Press <strong>Send</strong>.</li>
+    <li>Write the server URL, then the query.</li>
+    <li>Open <strong>Variables</strong> under the editor and write a JSON object.</li>
+    <li>Send it.</li>
 </ol>
+<pre><code class="language-graphql">query Order($id: ID!) {
+    order(id: $id) {
+        total
+        status
+    }
+}</code></pre>
+<pre><code class="language-json">{ "id": "{{orderId}}" }</code></pre>
 <figure class="shot">
     <picture>
         <source
@@ -29,96 +37,40 @@ description: Write a GraphQL query with variables, read the schema documentation
             width="1440"
             height="800"
             loading="lazy"
-            alt="A GraphQL request with its query and variables, the schema documentation beside them and the response on the right."
+            alt="A GraphQL request with its query and variables, the response, and the schema documentation beside the editor."
         />
     </picture>
-    <figcaption>
-        The query, its variables, the documentation of the schema and the response.
-    </figcaption>
+    <figcaption>Query, variables, response and schema documentation.</figcaption>
 </figure>
 <p>
-    With several operations in the query, the one where the cursor is runs, or else the first named
-    one; <strong>Runs</strong> says which. <strong>Beautify</strong> lays the query out. A query
-    with mistakes is still sent, so the server can answer.
-</p>
-
-<h2 id="docs">Documentation of the schema</h2>
-<p>
-    <strong>Documentation</strong>, among the buttons beside the editor, opens and closes it. Search
-    types and fields, start from the root types, or browse all types of the schema. On a narrow
-    panel it opens below the editors.
+    With several operations, the one under the cursor runs, or else the first named one;
+    <strong>Runs</strong> says which. <strong>Beautify</strong> formats the query. A query with
+    mistakes is still sent, so the server can answer.
 </p>
 
 <h2 id="schema">Where the schema comes from</h2>
-<p>The <strong>Schema</strong> tab chooses the source for completion, checks and documentation.</p>
-<table class="options">
-    <thead>
-        <tr>
-            <th>Source</th>
-            <th>What it does</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Server introspection</strong></td>
-            <td>
-                Asks the server for its schema. <strong>Fetch schema</strong> gets it and
-                <strong>Refresh schema</strong> gets it again.
-            </td>
-        </tr>
-        <tr>
-            <td><strong>Import file</strong></td>
-            <td>
-                Reads a file in SDL or with the result of an introspection, and keeps it in the
-                workspace. It can be renamed, replaced or deleted.
-            </td>
-        </tr>
-    </tbody>
-</table>
-
-<h2 id="problems">If something goes wrong</h2>
 <p>
-    A response can be <code>200 OK</code> and still carry errors: <strong>GraphQL errors</strong>
-    with their count lists them. A response over 16 MB is not read for errors.
+    Completion, checks and documentation need the types. In the <strong>Schema</strong> tab choose
+    <strong>Server introspection</strong>, then <strong>Fetch schema</strong> (and
+    <strong>Refresh schema</strong> later), or <strong>Import file</strong> with an SDL or
+    introspection result. An imported schema is kept in the workspace, so it travels with it; many
+    servers switch introspection off.
 </p>
-<div class="table-wrap">
-    <table>
-        <thead>
-            <tr>
-                <th>Message</th>
-                <th>Why</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td><code>The variables must be a JSON object.</code></td>
-                <td>The variables are a list, a text or are not valid JSON.</td>
-            </tr>
-            <tr>
-                <td><code>The query has a syntax error.</code></td>
-                <td>Look for the mark in the editor.</td>
-            </tr>
-            <tr>
-                <td>
-                    <code
-                        >The server did not hand over its schema. Check that it serves GraphQL and
-                        allows introspection.</code
-                    >
-                </td>
-                <td>Many servers switch introspection off. Import a schema file.</td>
-            </tr>
-            <tr>
-                <td>
-                    <code>A subscription runs over a socket. Open it in Mandor Realtime.</code>
-                </td>
-                <td>Subscriptions belong to Mandor Realtime.</td>
-            </tr>
-        </tbody>
-    </table>
-</div>
+<p>
+    <strong>Documentation</strong>, among the buttons beside the editor, searches types and fields
+    and walks them from the root types.
+</p>
+
+<h2 id="errors">A 200 that failed</h2>
+<p>
+    GraphQL answers <code>200 OK</code> with <code>errors</code> inside. The response shows them
+    with their count, and on the command line <code>--strict</code> fails such a request.
+    Subscriptions run over a socket: open them in
+    <a href="{{docs}}realtime/connections.html">Mandor Realtime</a>.
+</p>
 
 <h2 id="next">Next step</h2>
 <p>
-    Reach servers behind a proxy or with their own certificates in
-    <a href="{{docs}}request/network.html">Certificates, proxy and redirects</a>.
+    <a href="{{docs}}request/network.html">Certificates, proxy and cookies</a>, when the server asks
+    for more than a URL.
 </p>

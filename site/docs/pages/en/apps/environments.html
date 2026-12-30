@@ -1,76 +1,21 @@
 <!--
 title: Environments and variables · Mandor Docs
-description: Write {{name}} in a URL, header or body and switch servers by switching environment: globals, collection and folder variables, and secrets.
+description: Write {{name}} where a value changes between servers or people, choose an environment, and keep secret values on your machine.
 -->
 <h1>Environments and variables</h1>
 <p class="lead">
-    Write <code>{{name}}</code> wherever a value changes between servers or people, and Mandor puts
-    the value in when it sends. Changing the <strong>environment</strong> changes every value at
-    once, without touching a request.
+    Write <code>{{name}}</code> wherever a value changes between servers or people. Switching the
+    environment changes every value at once, without touching a request.
 </p>
 
-<h2 id="syntax">Write a variable</h2>
-<table class="options">
-    <thead>
-        <tr>
-            <th>You write</th>
-            <th>What goes out</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><code>{{baseUrl}}</code></td>
-            <td>The value of <code>baseUrl</code>. A name has no spaces or braces.</td>
-        </tr>
-        <tr>
-            <td><code>{{$uuid}}</code></td>
-            <td>A new UUID (version 4).</td>
-        </tr>
-        <tr>
-            <td><code>{{$timestamp}}</code></td>
-            <td>The current time in Unix seconds.</td>
-        </tr>
-        <tr>
-            <td><code>{{$randomInt}}</code></td>
-            <td>A whole number from 0 to 1000.</td>
-        </tr>
-        <tr>
-            <td><code>\{{baseUrl}}</code></td>
-            <td>The text <code>{{baseUrl}}</code>, with no replacement.</td>
-        </tr>
-    </tbody>
-</table>
-<ul>
+<h2 id="create">Create and choose</h2>
+<ol>
     <li>
-        A variable that nothing defines goes out as written, braces included. Nothing blocks the
-        send.
+        Click the environment button at the top of the window (<strong>Environment: none</strong>)
+        and choose <strong>Create environment</strong>.
     </li>
-    <li>
-        A value can hold another variable, down to ten levels. A variable that refers back to itself
-        stays as written.
-    </li>
-    <li>
-        The three <code>$</code> values are made anew on every send, and keep one value within it.
-        Your own names cannot start with <code>$</code>.
-    </li>
-</ul>
-
-<h2 id="create">Create an environment</h2>
-<ol class="steps">
-    <li>
-        Click the <strong>Environment</strong> button at the top of the window, the one that reads
-        <strong>Environment: none</strong> when you point at it.
-    </li>
-    <li>
-        Choose <strong>Create environment</strong>. With environments already there, choose
-        <strong>Manage environments</strong> and then <strong>Create environment</strong>.
-    </li>
-    <li>Name it in <strong>Environment name</strong>.</li>
-    <li>
-        Fill each row of <strong>Variables</strong> with a <strong>Key</strong> and a
-        <strong>Value</strong>. Changes are saved as you type.
-    </li>
-    <li>Close the window and pick the environment in that same button.</li>
+    <li>Name it and fill <strong>Key</strong> and <strong>Value</strong>. It saves as you type.</li>
+    <li>Pick it in that same button.</li>
 </ol>
 <figure class="shot">
     <picture>
@@ -83,102 +28,62 @@ description: Write {{name}} in a URL, header or body and switch servers by switc
             width="880"
             height="298"
             loading="lazy"
-            alt="The Environments window with the Local environment and its variables baseUrl and token"
+            alt="The variables of an environment, with a secret one hidden."
         />
     </picture>
-    <figcaption>A secret variable shows dots and a <strong>secret</strong> tag.</figcaption>
+    <figcaption>An environment with a secret variable.</figcaption>
 </figure>
-
-<h2 id="choose">Choose the environment</h2>
-<table class="options">
-    <thead>
-        <tr>
-            <th>Choice</th>
-            <th>What applies</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>An environment</strong></td>
-            <td>Its variables, for everything in the window.</td>
-        </tr>
-        <tr>
-            <td><strong>No environment</strong></td>
-            <td>
-                Only globals, collection and folder variables. With a default set, the line reads
-                its name followed by (default), and that one applies.
-            </td>
-        </tr>
-        <tr>
-            <td><strong>Use as default</strong></td>
-            <td>
-                The pin beside an environment in the <strong>Environments</strong> window. It
-                applies to the workspace while nobody has chosen one.
-            </td>
-        </tr>
-    </tbody>
-</table>
 <p>
-    In Mandor Realtime a connection can also have its own environment, which wins over the one of
-    the window. See <a href="{{docs}}realtime/connections.html">Connections and their settings</a>.
+    The pin <strong>Use as default</strong> applies an environment to the workspace while nobody has
+    chosen one. A Realtime connection can have its own, which wins over the window.
+    <strong>Globals</strong>, always on, serve every workspace of the origin.
 </p>
 
-<h2 id="globals">Globals</h2>
+<h2 id="write">What you can write</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>You write</th>
+                <th>What goes out</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>{{baseUrl}}</code></td>
+                <td>Its value. A name has no spaces or braces.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code>{{$uuid}}</code>, <code>{{$timestamp}}</code>, <code>{{$randomInt}}</code>
+                </td>
+                <td>A new UUID, Unix seconds, 0 to 1000; the same value within one send.</td>
+            </tr>
+            <tr>
+                <td><code>\{{baseUrl}}</code></td>
+                <td>The text as written.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
 <p>
-    <strong>Globals</strong>, the first row of the <strong>Environments</strong> window, are always
-    on: every workspace of the origin reads them, in this app. They cannot be renamed or deleted.
-</p>
-
-<h2 id="levels">Collection and folder variables</h2>
-<p>
-    A collection or folder can carry its own variables. Open <strong>Row options</strong> on its row
-    and choose <strong>Variables</strong>. Everything under it reads them.
+    A value can hold another variable, ten levels deep. A variable nothing defines goes out as
+    written; nothing blocks the send.
 </p>
 
 <h2 id="precedence">Which value wins</h2>
-<p>When the same name is defined twice, the first line of this table wins.</p>
-<table class="options">
-    <thead>
-        <tr>
-            <th>Level</th>
-            <th>Where it is set</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Script</strong></td>
-            <td>A script writes it with <code>mandor.variables.set</code>.</td>
-        </tr>
-        <tr>
-            <td><strong>Folder</strong></td>
-            <td>The <strong>Variables</strong> of a folder; the deepest folder first.</td>
-        </tr>
-        <tr>
-            <td><strong>Environment</strong></td>
-            <td>The environment in use.</td>
-        </tr>
-        <tr>
-            <td><strong>Collection</strong></td>
-            <td>The <strong>Variables</strong> of the collection.</td>
-        </tr>
-        <tr>
-            <td><strong>Globals</strong></td>
-            <td>The <strong>Globals</strong> of the origin.</td>
-        </tr>
-        <tr>
-            <td><strong>Dynamic</strong></td>
-            <td><code>{{$uuid}}</code> and the other two.</td>
-        </tr>
-    </tbody>
-</table>
-<p>A workspace has no variables of its own.</p>
-
-<h2 id="popover">Read and change a value in place</h2>
+<p>The first level that defines the name wins:</p>
+<ol>
+    <li>a value a script set,</li>
+    <li>the folder, the deepest first,</li>
+    <li>the environment,</li>
+    <li>the collection,</li>
+    <li>the globals,</li>
+    <li>the dynamic <code>$</code> values.</li>
+</ol>
 <p>
-    Point at a variable in the address or in a field. A card shows its value and the level it comes
-    from, and lets you change the value the environment gives. For a name that nothing defines it
-    offers to create it in the environment in use. <strong>See every variable</strong> opens the
-    environments.
+    A workspace has no variables of its own. Point at a variable in a field to see its value and
+    where it comes from, and change it there.
 </p>
 <figure class="shot">
     <picture>
@@ -191,47 +96,24 @@ description: Write {{name}} in a URL, header or body and switch servers by switc
             width="560"
             height="157"
             loading="lazy"
-            alt="The card of the baseUrl variable, with its value and the Local environment"
+            alt="A card over a variable of the address: its value and the level it comes from."
         />
     </picture>
-    <figcaption>The card says which level gives the value.</figcaption>
+    <figcaption>Where a value comes from.</figcaption>
 </figure>
 
 <h2 id="secrets">Secrets</h2>
 <p>
-    Mark a variable as secret with <strong>Secret variable</strong>, the icon in its row. Its value
-    goes to the keychain of your system, not to the files of the workspace:
+    The <strong>Secret variable</strong> icon on a row sends its value to the system keychain
+    instead of the files. It never syncs and is left out of history, logs and exports; a teammate
+    sees the name, empty, and fills their own. Only marked values are protected: a token typed into
+    a header is plain text and syncs like any other. On Linux without a keychain, secrets last until
+    you close the app.
 </p>
-<ul>
-    <li>It is never synced.</li>
-    <li>Logs, history and exports leave it out.</li>
-    <li>
-        Another person who opens the workspace sees the name with an empty value and fills in their
-        own.
-    </li>
-</ul>
 <p>
-    Only values marked this way are protected. A token you type straight into a header is ordinary
-    text and syncs like any other.
-</p>
-<aside class="note">
-    <strong>Note</strong>
-    <p>
-        On a Linux system with no keychain, Mandor warns that passwords and tokens last until it
-        closes. Install GNOME Keyring or KWallet to keep them.
-    </p>
-</aside>
-
-<h2 id="script-values">Values set by scripts</h2>
-<p>
-    What a script sets stays on your machine: it is not written into the environment and does not
-    sync. It wins over everything else. A field then says
-    <strong>A script set another value</strong>, and
-    <strong>Remove the value a script set</strong> takes it away.
+    Values that scripts set stay on your machine and win over everything;
+    <strong>Remove the value a script set</strong> takes one away.
 </p>
 
 <h2 id="next">Next step</h2>
-<p>
-    See how a folder signs every request under it with
-    <a href="{{docs}}apps/inherited-auth.html">inherited auth</a>.
-</p>
+<p><a href="{{docs}}apps/components.html">Models and shared responses</a>.</p>

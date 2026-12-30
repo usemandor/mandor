@@ -1,3 +1,4 @@
+import { withHelps } from './docs-cli.mjs';
 import { coloured, decoded, unbroken } from './docs-code.mjs';
 import { withTools } from './docs-tools.mjs';
 import { escapeHtml } from './page-source.mjs';
@@ -108,10 +109,8 @@ function sectionsOf(body) {
  * tables and blocks of code ready for a narrow window; beside it, its sections.
  */
 export function contentOf(source, { gaps, words, name, reference }) {
-    const body = withTools(
-        source.replace(GAP, (gap, key) => gaps[key]),
-        { ...reference, words: words.tool, name },
-    );
+    const filled = source.replace(GAP, (gap, key) => gaps[key]);
+    const body = withHelps(withTools(filled, { ...reference, words: words.tool, name }));
     const sections = sectionsOf(body);
     const marked = body
         .replace(HEADING, (...match) => headingOf(match.at(-1), { words, name }))

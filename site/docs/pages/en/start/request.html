@@ -17,33 +17,24 @@ description: Send your first HTTP request with Mandor Request, move its address 
 </p>
 <pre><code class="language-javascript">import { createServer } from 'node:http';
 
-const orders = [
-    { id: 'ord_1001', customer: 'Acme Co', total: 129.9, status: 'paid' },
-    { id: 'ord_1002', customer: 'Globex', total: 48.5, status: 'pending' },
-];
-
 createServer(async (request, response) =&gt; {
+    let text = '';
+    for await (const chunk of request) text += chunk;
+
     function send(status, body) {
         response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
     }
 
-    let text = '';
-    for await (const chunk of request) text += chunk;
+    if (request.method === 'GET') return send(200, { orders: [{ id: 'ord_1001', total: 129.9 }] });
+    if (request.headers.authorization !== 'Bearer demo-token') return send(401, { error: 'unauthorized' });
 
-    if (request.url === '/orders' &amp;&amp; request.method === 'GET') return send(200, { orders });
-    if (request.url === '/orders' &amp;&amp; request.method === 'POST') {
-        if (request.headers.authorization !== 'Bearer demo-token') return send(401, { error: 'unauthorized' });
-        return send(201, { id: 'ord_1003', ...JSON.parse(text), status: 'pending' });
-    }
-
-    const order = orders.find(({ id }) =&gt; request.url === `/orders/${id}`);
-    return order ? send(200, order) : send(404, { error: 'order not found' });
-}).listen(4010, '127.0.0.1', () =&gt; console.log('http://127.0.0.1:4010'));</code></pre>
+    send(201, { id: 'ord_1002', ...JSON.parse(text) });
+}).listen(4010, '127.0.0.1');</code></pre>
 
 <h2 id="send">Send a request</h2>
 <p>
     Mandor Request opens in the workspace <strong>Personal</strong> of the origin
-    <strong>Local</strong>, which is your work on this machine.
+    <strong>Local</strong>: your work on this machine.
 </p>
 <ol class="steps">
     <li>
@@ -67,10 +58,7 @@ createServer(async (request, response) =&gt; {
         it has changes you have not saved.
     </li>
 </ol>
-<p>
-    The response appears beside the request: its status, how long it took and its size, with tabs
-    for <strong>Body</strong>, <strong>Cookies</strong> and <strong>Headers</strong>.
-</p>
+<p>The response appears beside the request, with its status, how long it took and its size.</p>
 
 <h2 id="environment">Move the address into an environment</h2>
 <p>
@@ -79,8 +67,8 @@ createServer(async (request, response) =&gt; {
 </p>
 <ol class="steps">
     <li>
-        At the top of the window, open <strong>Environment: none</strong> and choose
-        <strong>Create environment</strong>.
+        At the top of the window, open the environment button (<strong>Environment: none</strong>)
+        and choose <strong>Create environment</strong>.
     </li>
     <li>
         Name it <code>Local</code>. Add the key <code>baseUrl</code> with the value
@@ -95,6 +83,10 @@ createServer(async (request, response) =&gt; {
         again and save.
     </li>
 </ol>
+<p>
+    The environment chosen at the top applies to the whole window. A variable with no value is sent
+    as written: if the request cannot find <code>{{baseUrl}}</code>, no environment is chosen.
+</p>
 <figure class="shot">
     <picture>
         <source
@@ -129,14 +121,6 @@ createServer(async (request, response) =&gt; {
     </picture>
     <figcaption>The request on the left, its response on the right.</figcaption>
 </figure>
-<aside class="note">
-    <strong>Note</strong>
-    <p>
-        The environment chosen at the top applies to the whole window. A variable with no value is
-        sent as written, so a request that asks for <code>{{baseUrl}}</code> with no environment
-        chosen cannot find its server.
-    </p>
-</aside>
 
 <h2 id="create">Send a body and a token</h2>
 <ol class="steps">
@@ -193,35 +177,6 @@ createServer(async (request, response) =&gt; {
     </picture>
     <figcaption>The script on the left, its result on the right.</figcaption>
 </figure>
-
-<h2 id="problems">If something goes wrong</h2>
-<div class="table-wrap">
-    <table>
-        <thead>
-            <tr>
-                <th>You see</th>
-                <th>Why</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>The request cannot find <code>{{baseUrl}}</code></td>
-                <td>No environment is chosen, or the variable has another name.</td>
-            </tr>
-            <tr>
-                <td>The connection is refused</td>
-                <td>The service is not running. Run <code>node orders.mjs</code> again.</td>
-            </tr>
-            <tr>
-                <td><code>401 Unauthorized</code></td>
-                <td>
-                    <code>token</code> is missing from the chosen environment, or its value is not
-                    <code>demo-token</code>.
-                </td>
-            </tr>
-        </tbody>
-    </table>
-</div>
 
 <h2 id="next">Next step</h2>
 <p>

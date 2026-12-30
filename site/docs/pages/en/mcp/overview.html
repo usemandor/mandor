@@ -1,123 +1,59 @@
 <!--
-title: What an AI agent can do with Mandor · Mandor Docs
-description: Mandor serves your workspaces to an AI agent over MCP: it reads and writes requests, tests them and documents your API, in the files the apps show.
+title: Mandor for AI agents · Mandor Docs
+description: Let an AI agent design, test and document your API in the same workspaces you see. Install the MCP server in Claude Code, Codex and others.
 -->
-
-<h1>What an agent can do</h1>
-
+<h1>Mandor for AI agents</h1>
 <p class="lead">
-    Through the Model Context Protocol (MCP), an AI agent builds, tests and documents your API in
-    the same workspaces you see in Mandor.
+    <code>mandor mcp</code> is a local server your agent starts. It works on the files of your
+    workspaces, so you watch what it does appear in Mandor, and you can correct it there.
 </p>
 
+<h2 id="can">What it can do</h2>
+<ul>
+    <li>Design an API: requests, examples with their schema, models, docs.</li>
+    <li>Send and test, then fix what fails.</li>
+    <li>Import a document, export the contract.</li>
+    <li>Set up WebSocket and Socket.IO connections and their messages.</li>
+</ul>
 <p>
-    <code>mandor mcp</code> is a local server your agent starts. It reads and writes the files of
-    your workspaces, so what the agent does appears in Mandor while it works. There is no account
-    and no Mandor server in between.
+    It reads before it writes and never overwrites what you edited since. It cannot read the value
+    of a secret, and it sends nothing unless you
+    <a href="{{docs}}mcp/permissions.html">allow it</a>.
 </p>
 
-<h2 id="ask">What to ask it</h2>
+<h2 id="claude-code">Claude Code</h2>
+<p>The plugin brings the server and the skill, and asks what the agent may do:</p>
+<pre><code class="language-bash">claude plugin install mandor --marketplace usemandor/mandor</code></pre>
+<p>Or only the server, for the project (<code>--scope user</code> for all):</p>
+<pre><code class="language-bash">claude mcp add mandor -- npx -y @usemandor/cli mcp --permission test</code></pre>
 
-<ul>
-    <li>“Register these endpoints in a workspace <strong>Shop</strong> and document each one.”</li>
-    <li>“Write a test for every request, send them and fix what fails.”</li>
-    <li>“Write the getting started guide of this API.”</li>
-    <li>“Import this OpenAPI document into <strong>Payments</strong>.”</li>
-    <li>“Connect to the orders feed and tell me what arrives when you subscribe.”</li>
-</ul>
+<h2 id="codex">Codex</h2>
+<pre><code class="language-bash">codex mcp add mandor -- npx -y @usemandor/cli mcp --permission test</code></pre>
 
-<h2 id="tools">Its tools</h2>
+<h2 id="other-clients">Any other client</h2>
+<p>Claude Desktop, Cursor, VS Code and the rest take the same server in their MCP settings:</p>
+<pre><code class="language-json">{
+    "mcpServers": {
+        "mandor": {
+            "command": "npx",
+            "args": ["-y", "@usemandor/cli", "mcp", "--permission", "test"]
+        }
+    }
+}</code></pre>
+<p>
+    <code>--app request</code> or <code>--app realtime</code> offers only the tools of one app. On a
+    machine where Mandor never ran, open it once or add <code>--repo</code> with a folder. Then ask
+    “List my Mandor workspaces”.
+</p>
 
-<div class="table-wrap">
-    <table>
-        <thead>
-            <tr>
-                <th>Job</th>
-                <th>Page</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>See and create origins and workspaces</td>
-                <td><a href="{{docs}}mcp/workspaces.html">Origins and workspaces</a></td>
-            </tr>
-            <tr>
-                <td>Read the tree, create folders, move and delete</td>
-                <td><a href="{{docs}}mcp/collections.html">Collections and folders</a></td>
-            </tr>
-            <tr>
-                <td>Write HTTP requests</td>
-                <td><a href="{{docs}}mcp/requests.html">Requests</a></td>
-            </tr>
-            <tr>
-                <td>GraphQL requests, operations and schemas</td>
-                <td><a href="{{docs}}mcp/graphql.html">GraphQL</a></td>
-            </tr>
-            <tr>
-                <td>Keep example responses with their schema</td>
-                <td><a href="{{docs}}mcp/examples.html">Examples</a></td>
-            </tr>
-            <tr>
-                <td>Environments, variables and globals</td>
-                <td><a href="{{docs}}mcp/environments.html">Environments and globals</a></td>
-            </tr>
-            <tr>
-                <td>Pages of documentation</td>
-                <td><a href="{{docs}}mcp/docs.html">Docs</a></td>
-            </tr>
-            <tr>
-                <td>Types with a name that schemas call</td>
-                <td><a href="{{docs}}mcp/models.html">Models</a></td>
-            </tr>
-            <tr>
-                <td>WebSocket, Socket.IO and GraphQL connections</td>
-                <td><a href="{{docs}}mcp/connections.html">Connections and messages</a></td>
-            </tr>
-            <tr>
-                <td>Send, run and test</td>
-                <td><a href="{{docs}}mcp/send-and-test.html">Send and test</a></td>
-            </tr>
-            <tr>
-                <td>Import and export documents</td>
-                <td><a href="{{docs}}mcp/import-export.html">Import and export</a></td>
-            </tr>
-        </tbody>
-    </table>
-</div>
-
-<h2 id="rules">How it works with your files</h2>
-
-<ul>
-    <li>
-        A collection, folder or request is named by the id <code>list_items</code> gives, or by the
-        same address by names <a href="{{docs}}cli/run.html"><code>mandor run</code></a> takes, such
-        as <code>Payments/Orders/List</code>. An address two share is refused, with the id of each.
-    </li>
-    <li>
-        It reads before it writes: every change carries the hash of what it read, and nothing you
-        edited since is overwritten.
-    </li>
-    <li>
-        Each change is saved in the history of its origin. The app sends it when it syncs; the
-        server never sends it.
-    </li>
-    <li>
-        Nothing is sent to your API unless you <a href="{{docs}}mcp/permissions.html">allow it</a>.
-    </li>
-    <li>
-        The value of a <a href="{{docs}}mcp/secrets.html">secret variable</a> never reaches the
-        agent.
-    </li>
-</ul>
-
-<h2 id="person">What only you can do</h2>
-
-<ul>
-    <li>Type the value of a secret, in the app.</li>
-    <li>Approve a script so it runs in the app.</li>
-    <li>Keep a connection open: <code>test_connection</code> opens, listens and closes.</li>
-</ul>
+<h2 id="skill">The skill</h2>
+<p>
+    The tools say what can be done; the <strong>mandor</strong> skill says how: register one request
+    with its example and test, send it, check it, then the next one; never ask for a secret value.
+    The plugin includes it. Elsewhere:
+</p>
+<pre><code class="language-bash">npx skills add usemandor/mandor</code></pre>
+<p>Every tool is listed in the <a href="{{docs}}reference/tools.html">tool reference</a>.</p>
 
 <h2 id="next">Next step</h2>
-
-<p><a href="{{docs}}mcp/install.html">Connect your agent</a>.</p>
+<p><a href="{{docs}}mcp/build-api.html">Build an API with your agent</a>.</p>

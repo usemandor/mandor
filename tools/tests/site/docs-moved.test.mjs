@@ -9,10 +9,10 @@ import {
     PUBLISHED_CONTRACT_REVISIONS,
 } from '../../../packages/schema/src/bundle/bundle-format.ts';
 import { buildSite, SITE_URL } from '../../site/build-site.mjs';
-import { DOCS_URL, MOVED } from '../../site/moved.mjs';
+import { DOCS_MOVED, DOCS_URL, MOVED } from '../../site/moved.mjs';
 
 import { addressesOf, CODES, exists } from './support/built-site.mjs';
-import { buildDocsInTemp, documentOf } from './support/docs-site.mjs';
+import { buildDocsInTemp, documentOf, writtenPagesOf } from './support/docs-site.mjs';
 import { pageIn } from './support/search-site.mjs';
 
 const LATEST = PUBLISHED_CONTRACT_REVISIONS.at(-1);
@@ -83,6 +83,21 @@ describe.each(CODES)('the addresses the documentation replaced, in %s', (code) =
 
         expect(body).toContain(href);
         expect(foot).toContain(href);
+    });
+});
+
+describe.each(CODES)('the pages the documentation reorganized, in %s', (code) => {
+    it.each(Object.entries(DOCS_MOVED))('sends %s on to %s', async (slug, target) => {
+        const page = await documentOf(docs, pageIn(code, `${slug}.html`));
+        const refresh = page.querySelector('meta[http-equiv="refresh"]').getAttribute('content');
+        const address = refresh.slice(refresh.indexOf('url=') + 'url='.length);
+        const [file, fragment] = target.split('#');
+        const found = await documentOf(docs, pageIn(code, file));
+
+        expect(address).toBe(`${DOCS_URL}${pageIn(code, target)}`);
+        expect(page.querySelector('a').getAttribute('href')).toBe(address);
+        expect(fragment === undefined || found.getElementById(fragment) !== null).toBe(true);
+        expect(await writtenPagesOf(docs)).not.toContain(pageIn(code, `${slug}.html`));
     });
 });
 

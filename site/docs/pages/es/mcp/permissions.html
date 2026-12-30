@@ -1,169 +1,87 @@
 <!--
-title: Permisos del agente en Mandor por MCP · Mandor Docs
-description: Elige qué puede hacer tu agente de IA en Mandor: solo escribir archivos, enviar requests, correr pruebas o usar tus secretos. Valores, flags y errores.
+title: Permisos y secretos para agentes · Docs de Mandor
+description: Por defecto un agente solo lee y escribe tus workspaces. Abre el envío, los scripts y los secretos un nivel a la vez, y mira qué se oculta.
 -->
-
-<h1>Permisos</h1>
-
+<h1>Permisos y secretos</h1>
 <p class="lead">
-    Si no dices nada, un agente lee y escribe tus workspaces y no envía nada a tu API: abres más, un
-    nivel a la vez.
+    Sin decir nada, un agente lee y escribe tus workspaces y no envía nada a ningún lado. Abres más
+    un nivel a la vez, y él no puede subirse el suyo.
 </p>
 
 <h2 id="levels">Los cuatro niveles</h2>
-
 <div class="table-wrap">
     <table>
         <thead>
             <tr>
                 <th><code>--permission</code></th>
-                <th>Abre</th>
-                <th>Sin él</th>
+                <th>Qué puede hacer el agente</th>
             </tr>
         </thead>
         <tbody>
             <tr>
                 <td><code>write</code></td>
-                <td>Leer y escribir todo. No se envía nada. Es el valor por defecto.</td>
-                <td></td>
+                <td>Leer y escribir archivos. Por defecto.</td>
             </tr>
             <tr>
                 <td><code>send</code></td>
-                <td>
-                    <code>send_request</code>, <code>run_collection</code> y
-                    <code>test_connection</code>, a la url escrita en cada item.
-                </td>
-                <td>Esas tres tools no existen.</td>
+                <td>Además enviar requests, correr colecciones y probar conexiones.</td>
             </tr>
             <tr>
                 <td><code>test</code></td>
-                <td>Además corre los scripts de lo que envía, pruebas incluidas.</td>
-                <td>Los scripts se saltan y nada queda verificado.</td>
+                <td>Además correr sus scripts, así los tests verifican.</td>
             </tr>
             <tr>
                 <td><code>test-secrets</code></td>
-                <td>
-                    Además da a cada secreto su valor de <code>MANDOR_VAR_&lt;NOMBRE&gt;</code>.
-                </td>
-                <td>Un secreto sale como el texto <code>{{nombre}}</code>.</td>
+                <td>Además usar valores secretos de <code>MANDOR_VAR_&lt;NOMBRE&gt;</code>.</td>
             </tr>
         </tbody>
     </table>
 </div>
-
-<aside class="warning">
-    <strong>Aviso</strong>
-    <p>
-        Con <code>test-secrets</code>, el agente puede enviar un secreto a cualquier url que escriba
-        en un request. Dáselo solo a un agente al que confías esos valores.
-    </p>
-</aside>
-
-<h2 id="flags">Lo mismo, una flag cada uno</h2>
-
-<div class="table-wrap">
-    <table>
-        <thead>
-            <tr>
-                <th>Flag</th>
-                <th>Hace</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td><code>--allow-execute</code></td>
-                <td>Deja que el agente envíe requests y corra colecciones.</td>
-            </tr>
-            <tr>
-                <td><code>--allow-scripts</code></td>
-                <td>
-                    Corre los scripts de lo que se envía. Necesita <code>--allow-execute</code>.
-                </td>
-            </tr>
-            <tr>
-                <td><code>--allow-secrets-env</code></td>
-                <td>
-                    Lee <code>MANDOR_VAR_*</code> al enviar. Necesita <code>--allow-execute</code>.
-                </td>
-            </tr>
-        </tbody>
-    </table>
-</div>
-
-<p>Usa <code>--permission</code> o las flags, no ambos.</p>
-
-<h2 id="change">Cambiarlo</h2>
-
 <p>
-    El permiso se lee al arrancar el servidor. Con el plugin de Claude Code, corre
-    <code>/plugin configure mandor@usemandor</code>; en otros clientes, edita los argumentos donde
-    <a href="{{docs}}mcp/install.html">lo agregaste</a> y reinicia el agente. El agente no puede
-    subirse su propio permiso.
+    Se lee al arrancar el servidor: cámbialo en la configuración del cliente (o con
+    <code>/plugin configure mandor@usemandor</code> en Claude Code) y reinicia el agente. Los mismos
+    niveles existen como <code>--allow-execute</code>, <code>--allow-scripts</code> y
+    <code>--allow-secrets-env</code>. Tu cliente puede además preguntar antes de una llamada: cada
+    tool dice si solo lee, borra o sale a la red.
 </p>
 
-<h2 id="hints">Lo que tu cliente puede preguntarte</h2>
-
+<h2 id="secrets">Secretos</h2>
 <p>
-    Cada tool dice si solo lee, si quita algo y si sale a la red, como muestra la primera línea de
-    su referencia. Tu cliente usa eso para decidir cuándo preguntar antes de una llamada.
+    Un agente crea un secreto por su nombre, sin valor; tú escribes el valor en la app, que lo
+    guarda en el llavero del sistema. El servidor no puede leerlo de ahí. Para que un envío lo use:
+</p>
+<pre><code class="language-json">{
+    "mcpServers": {
+        "mandor": {
+            "command": "npx",
+            "args": ["-y", "@usemandor/cli", "mcp", "--permission", "test-secrets"],
+            "env": { "MANDOR_VAR_TOKEN": "value-of-your-token" }
+        }
+    }
+}</code></pre>
+<ul>
+    <li>Sin valor, <code>{{token}}</code> sale como está escrito y la API lo rechaza.</li>
+    <li>
+        En la respuesta, todo valor de un secreto se lee <code>[redacted]</code>, lo devuelva como
+        lo devuelva el servidor.
+    </li>
+    <li>
+        Con <code>test-secrets</code> el agente puede enviar un secreto a cualquier URL que escriba.
+        Dáselo solo a un agente al que confiarías esos valores.
+    </li>
+    <li>Ese archivo contiene un secreto: déjalo fuera de los repositorios.</li>
+</ul>
+<p>
+    Un token escrito como texto en un header o body no es un secreto: el agente lo lee y se
+    sincroniza. Márcalo secreto en un entorno si no debe salir de tu equipo.
 </p>
 
-<h2 id="terminal">Desde una terminal</h2>
-
-<p>
-    <code>mandor tool</code> acepta las mismas flags. Una tool que necesita un nivel que no recibió
-    lo dice:
-</p>
-
-<pre><code class="language-bash">mandor tool send_request '{"id":"&lt;id&gt;"}'</code></pre>
-
-<pre class="output">
-error: send_request needs --allow-execute: add it to this command.
-Run "mandor tool --help" for its options.</pre>
-
-<h2 id="errors">Errores</h2>
-
-<div class="table-wrap">
-    <table>
-        <thead>
-            <tr>
-                <th>Mensaje</th>
-                <th>Qué hacer</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>
-                    <code
-                        >--allow-secrets-env and --allow-scripts only apply when sending: add
-                        --allow-execute.</code
-                    >
-                </td>
-                <td>Agrega <code>--allow-execute</code>, o usa <code>--permission</code>.</td>
-            </tr>
-            <tr>
-                <td>
-                    <code
-                        >--permission says all that is allowed: write it alone, without
-                        --allow-execute, --allow-secrets-env or --allow-scripts.</code
-                    >
-                </td>
-                <td>Deja una de las dos formas.</td>
-            </tr>
-            <tr>
-                <td>
-                    <code>--permission takes write, send, test or test-secrets, not "admin".</code>
-                </td>
-                <td>Escribe uno de los cuatro valores.</td>
-            </tr>
-            <tr>
-                <td><code>--permission is written once.</code></td>
-                <td>Quita el repetido.</td>
-            </tr>
-        </tbody>
-    </table>
-</div>
+<h2 id="only-you">Lo que solo tú puedes hacer</h2>
+<ul>
+    <li>Escribir el valor de un secreto.</li>
+    <li>Aprobar scripts para que corran en la app, o confiar en el workspace.</li>
+    <li>Elegir el archivo de un campo de archivo: un agente nunca elige uno.</li>
+</ul>
 
 <h2 id="next">Siguiente paso</h2>
-
-<p><a href="{{docs}}mcp/secrets.html">Cómo funcionan los secretos</a>.</p>
+<p><a href="{{docs}}reference/tools.html">Cada tool, campo por campo</a>.</p>

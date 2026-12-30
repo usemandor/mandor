@@ -1,0 +1,125 @@
+<!--
+title: Importar y exportar · Docs de Mandor
+description: Trae OpenAPI, AsyncAPI, Postman, Insomnia, Bruno, HAR o curl, conserva tus cambios al reimportar y exporta un contrato.
+-->
+<h1>Importar y exportar</h1>
+<p class="lead">Trae lo que ya tienes y saca un contrato cuando alguien más lo necesite.</p>
+
+<h2 id="import">Importar</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Desde</th>
+                <th>Obtienes</th>
+                <th>Request</th>
+                <th>Realtime</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Importar un documento</strong>, en el lateral</td>
+                <td>Colecciones en este workspace</td>
+                <td>OpenAPI, Postman, Insomnia, Bruno, HAR, curl</td>
+                <td>AsyncAPI</td>
+            </tr>
+            <tr>
+                <td><strong>Importar</strong>, en <strong>Administrar workspaces</strong></td>
+                <td>Un workspace nuevo</td>
+                <td>Mandor, Postman, Insomnia, Bruno</td>
+                <td>Mandor, Insomnia, Bruno</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    Suelta archivos o una carpeta, desmarca lo que no quieras y pulsa <strong>Importar</strong>.
+    Corre por detrás de la ventana.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-import-es-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-import-es-light.png"
+            width="640"
+            height="524"
+            loading="lazy"
+            alt="El diálogo de importación con la lista de lo que leyó en los archivos."
+        />
+    </picture>
+    <figcaption>Lo que Mandor leyó, antes de importar.</figcaption>
+</figure>
+<p>
+    Vuelve a importar cuando cambie el documento de origen:
+    <strong>Actualizar y conservar lo editado</strong> trae lo nuevo y respeta lo tuyo;
+    <strong>Reemplazar todo</strong> toma el documento tal cual;
+    <strong>Importar como copia</strong> agrega otra. Un OpenAPI reencuentra cada request por
+    <code>operationId</code> o por método y ruta, aunque lo hayas renombrado o movido. Los scripts
+    llegan <a href="{{docs}}apps/scripts.html#approval">sin aprobar</a>.
+</p>
+
+<h2 id="export">Exportar</h2>
+<p>
+    Elige <strong>Exportar</strong> en el menú de una colección o del workspace abierto, marca lo
+    que sale y elige el formato.
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Al exportar</th>
+                <th>Request</th>
+                <th>Realtime</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Una colección</td>
+                <td>OpenAPI, Postman, Insomnia, Bruno</td>
+                <td>AsyncAPI</td>
+            </tr>
+            <tr>
+                <td>Un workspace</td>
+                <td>Mandor, Postman, Insomnia, Bruno</td>
+                <td>Mandor, Insomnia, Bruno</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-export-es-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-export-es-light.png"
+            width="640"
+            height="524"
+            loading="lazy"
+            alt="El diálogo de exportación con el formato y la lista de lo que sale."
+        />
+    </picture>
+    <figcaption>Ves lo que sale antes de que salga.</figcaption>
+</figure>
+
+<h2 id="contract">Qué lleva un contrato</h2>
+<ul>
+    <li>
+        OpenAPI 3.1: las carpetas son tags, los ejemplos son responses con sus headers y schemas,
+        los <a href="{{docs}}apps/components.html">modelos</a> son componentes, los docs marcados
+        van en la descripción y los entornos son servidores.
+    </li>
+    <li>AsyncAPI lleva conexiones, mensajes, sus schemas y docs.</li>
+    <li>
+        Las variables quedan como <code>{name}</code> salvo que marques
+        <strong>Resolver variables</strong>. Los valores secretos nunca salen.
+    </li>
+    <li>Una operación por método y ruta; la repetida queda fuera y se avisa.</li>
+</ul>
+
+<h2 id="next">Siguiente paso</h2>
+<p><a href="{{docs}}apps/settings.html">Idioma, temas y límites</a>.</p>

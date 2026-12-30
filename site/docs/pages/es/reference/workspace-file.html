@@ -11,14 +11,14 @@ description: Qué contiene un archivo de workspace de Mandor, su JSON Schema pub
 <h2 id="what">Qué contiene</h2>
 
 <p>
-    Un workspace de una app: sus entornos y globales, sus colecciones con sus carpetas e items, sus
-    docs, sus schemas GraphQL guardados y, en Realtime, sus conexiones. Una variable marcada como
-    secreta está por su nombre y su marca; su valor, no.
+    Un workspace de una app: sus entornos y globales, colecciones con sus carpetas e items, docs,
+    modelos, respuestas compartidas (Request), schemas GraphQL guardados y conexiones (Realtime).
+    Una variable secreta está por su nombre y su marca, nunca su valor.
 </p>
 
 <p>
-    Las dos apps lo <a href="{{docs}}apps/export.html">exportan</a> y lo
-    <a href="{{docs}}apps/import.html">vuelven a importar</a>. En la línea de comandos:
+    Las dos apps lo <a href="{{docs}}apps/import-export.html">exportan y lo vuelven a importar</a>.
+    En la línea de comandos:
 </p>
 
 <pre><code class="language-bash">mandor export Shop --format mandor --out shop.mandor.yaml</code></pre>
@@ -137,8 +137,8 @@ collections:
 <h2 id="validate">Validar un archivo</h2>
 
 <p>
-    <a href="{{docs}}cli/validate.html">mandor validate</a> comprueba un archivo como lo leen las
-    apps al importarlo. Lee solo ese archivo.
+    <a href="{{docs}}cli/introduction.html">mandor validate</a> comprueba un archivo como lo leen
+    las apps al importarlo. También acepta la carpeta de un workspace.
 </p>
 
 <pre><code class="language-bash">mandor validate shop.mandor.yaml</code></pre>
@@ -176,37 +176,14 @@ broken.mandor.yaml has 2 errors.</code></pre>
     </p>
 </aside>
 
-<h2 id="numbers">Tres números</h2>
+<h2 id="numbers">Versiones</h2>
 
-<table class="options">
-    <thead>
-        <tr>
-            <th>Número</th>
-            <th>Qué dice</th>
-            <th>Cuándo cambia</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><code>formatVersion</code></td>
-            <td>Cómo está escrito el archivo. Va en el archivo, un número entero.</td>
-            <td>Cuando un lector del formato anterior ya no podría leerlo sin perder algo.</td>
-        </tr>
-        <tr>
-            <td>Revisión del contrato</td>
-            <td>El schema y los archivos que describen un formato, como <code>1.0.0</code>.</td>
-            <td>
-                Un parche corrige una descripción o un ejemplo, una menor agrega una clave opcional
-                o un tipo de item, una mayor es un formato nuevo.
-            </td>
-        </tr>
-        <tr>
-            <td>Versión de una app</td>
-            <td>Qué compilación de Request, Realtime o la CLI es.</td>
-            <td>Con cada versión publicada, cambie o no el formato.</td>
-        </tr>
-    </tbody>
-</table>
+<p>
+    <code>formatVersion</code>, escrito en el archivo, cambia solo cuando un lector anterior
+    perdería algo. La revisión del contrato, como <code>1.3.0</code>, versiona el schema: una menor
+    agrega claves opcionales o un tipo de item, un parche corrige un texto. La versión de cada app
+    cambia por su cuenta.
+</p>
 
 <h2 id="revisions">Revisiones publicadas</h2>
 
@@ -247,49 +224,6 @@ broken.mandor.yaml has 2 errors.</code></pre>
     </tbody>
 </table>
 
-<h2 id="readers">Qué lee cada programa</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Programa</th>
-            <th>Lee el formato</th>
-            <th>Escribe el formato</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>Mandor Request, después de 0.1.0</td>
-            <td>1</td>
-            <td>1</td>
-        </tr>
-        <tr>
-            <td>Mandor Realtime, después de 0.1.0</td>
-            <td>1</td>
-            <td>1</td>
-        </tr>
-        <tr>
-            <td><code>mandor validate</code></td>
-            <td>1</td>
-            <td>Ninguno</td>
-        </tr>
-        <tr>
-            <td><code>mandor export --format mandor</code></td>
-            <td>Ninguno</td>
-            <td>1</td>
-        </tr>
-    </tbody>
-</table>
-
-<aside class="note">
-    <strong>Nota</strong>
-    <p>
-        La versión 0.1.0 de las dos apps salió antes de publicarse el formato y escribe
-        <code>formatVersion: 2</code>. Para importar uno de sus archivos en una versión posterior,
-        cambia ese 2 por un 1.
-    </p>
-</aside>
-
 <h2 id="rules">Qué hace un lector con un archivo</h2>
 
 <ul>
@@ -311,16 +245,14 @@ broken.mandor.yaml has 2 errors.</code></pre>
 <h2 id="license">Licencia</h2>
 
 <p>
-    El schema, los ejemplos y los archivos de conformidad de cada revisión están bajo
-    <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>, así que cualquier
-    herramienta puede copiarlos, incluirlos y distribuirlos. Una revisión publicada no cambia: una
-    corrección es una revisión nueva en otra dirección. Las apps son software libre bajo
-    AGPL-3.0-only.
+    El schema, los ejemplos y los archivos de conformidad están bajo
+    <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>: cualquier
+    herramienta puede copiarlos y distribuirlos. Las apps son AGPL-3.0-only.
 </p>
 
 <h2 id="next">Siguiente paso</h2>
 
 <p>
     Mira dónde guarda Mandor tu trabajo en tu equipo en
-    <a href="{{docs}}reference/files-on-disk.html">Archivos en disco</a>.
+    <a href="{{docs}}apps/origins.html#files">Archivos en disco</a>.
 </p>

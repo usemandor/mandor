@@ -4,7 +4,7 @@
             "id": "home",
             "en": "Home",
             "es": "Inicio",
-            "groups": ["start", "migrate"]
+            "groups": ["start"]
         },
         {
             "id": "request",
@@ -22,13 +22,13 @@
             "id": "cli",
             "en": "CLI",
             "es": "CLI",
-            "groups": ["cli", "commands", "automate"]
+            "groups": ["cli"]
         },
         {
             "id": "mcp",
             "en": "MCP and agents",
             "es": "MCP y agentes",
-            "groups": ["agents", "tools"]
+            "groups": ["agents"]
         },
         {
             "id": "reference",
@@ -48,50 +48,29 @@
                     "es": "Qué es Mandor"
                 },
                 {
+                    "slug": "start/concepts",
+                    "en": "How Mandor works",
+                    "es": "Cómo funciona Mandor"
+                },
+                {
                     "slug": "start/install",
-                    "en": "Install and verify",
-                    "es": "Instalar y verificar"
+                    "en": "Install and update",
+                    "es": "Instalar y actualizar"
                 },
                 {
                     "slug": "start/request",
-                    "en": "Get started with Request",
-                    "es": "Primeros pasos con Request"
+                    "en": "First request",
+                    "es": "Primer request"
                 },
                 {
                     "slug": "start/realtime",
-                    "en": "Get started with Realtime",
-                    "es": "Primeros pasos con Realtime"
+                    "en": "First connection",
+                    "es": "Primera conexión"
                 },
                 {
-                    "slug": "start/concepts",
-                    "en": "Concepts",
-                    "es": "Conceptos"
-                },
-                {
-                    "slug": "start/update",
-                    "en": "Update",
-                    "es": "Actualizar"
-                }
-            ]
-        },
-        "migrate": {
-            "en": "Migrate to Mandor",
-            "es": "Migrar a Mandor",
-            "pages": [
-                {
-                    "slug": "start/from-postman",
-                    "en": "From Postman",
-                    "es": "Desde Postman"
-                },
-                {
-                    "slug": "start/from-insomnia",
-                    "en": "From Insomnia",
-                    "es": "Desde Insomnia"
-                },
-                {
-                    "slug": "start/from-bruno",
-                    "en": "From Bruno",
-                    "es": "Desde Bruno"
+                    "slug": "start/migrate",
+                    "en": "Coming from another app",
+                    "es": "Si vienes de otra app"
                 }
             ]
         },
@@ -103,11 +82,6 @@
                     "slug": "request/send",
                     "en": "Send a request",
                     "es": "Enviar un request"
-                },
-                {
-                    "slug": "request/params-headers-body",
-                    "en": "Params, headers and body",
-                    "es": "Params, headers y body"
                 },
                 {
                     "slug": "request/auth",
@@ -122,12 +96,7 @@
                 {
                     "slug": "request/responses-history",
                     "en": "Response and history",
-                    "es": "Respuesta e historial"
-                },
-                {
-                    "slug": "request/cookies",
-                    "en": "Cookies",
-                    "es": "Cookies"
+                    "es": "Response e historial"
                 },
                 {
                     "slug": "request/graphql",
@@ -136,13 +105,8 @@
                 },
                 {
                     "slug": "request/network",
-                    "en": "Certificates, proxy and redirects",
-                    "es": "Certificados, proxy y redirecciones"
-                },
-                {
-                    "slug": "request/copy-as-code",
-                    "en": "Copy as code",
-                    "es": "Copiar como código"
+                    "en": "Certificates, proxy and cookies",
+                    "es": "Certificados, proxy y cookies"
                 }
             ]
         },
@@ -152,38 +116,18 @@
             "pages": [
                 {
                     "slug": "realtime/connections",
-                    "en": "Connections and their settings",
-                    "es": "Conexiones y sus ajustes"
-                },
-                {
-                    "slug": "realtime/websocket",
-                    "en": "WebSocket",
-                    "es": "WebSocket"
-                },
-                {
-                    "slug": "realtime/socketio",
-                    "en": "Socket.IO",
-                    "es": "Socket.IO"
-                },
-                {
-                    "slug": "realtime/graphql-ws",
-                    "en": "GraphQL over WebSocket",
-                    "es": "GraphQL por WebSocket"
+                    "en": "Connections",
+                    "es": "Conexiones"
                 },
                 {
                     "slug": "realtime/messages",
-                    "en": "Messages and acks",
-                    "es": "Mensajes y acks"
+                    "en": "Messages",
+                    "es": "Mensajes"
                 },
                 {
                     "slug": "realtime/activity",
                     "en": "Activity",
                     "es": "Actividad"
-                },
-                {
-                    "slug": "realtime/message-schema",
-                    "en": "Message schema",
-                    "es": "Schema de un mensaje"
                 }
             ]
         },
@@ -192,14 +136,9 @@
             "es": "Las dos apps",
             "pages": [
                 {
-                    "slug": "apps/workspaces",
-                    "en": "Workspaces",
-                    "es": "Workspaces"
-                },
-                {
                     "slug": "apps/origins",
-                    "en": "Origins and sync",
-                    "es": "Orígenes y sincronización"
+                    "en": "Workspaces and sync",
+                    "es": "Workspaces y sincronización"
                 },
                 {
                     "slug": "apps/collections",
@@ -212,285 +151,92 @@
                     "es": "Entornos y variables"
                 },
                 {
-                    "slug": "apps/inherited-auth",
-                    "en": "Inherited auth",
-                    "es": "Auth heredada"
+                    "slug": "apps/components",
+                    "en": "Models and shared responses",
+                    "es": "Modelos y respuestas compartidas"
                 },
                 {
                     "slug": "apps/scripts",
                     "en": "Scripts and tests",
-                    "es": "Scripts y pruebas"
+                    "es": "Scripts y tests"
                 },
                 {
                     "slug": "apps/docs",
-                    "en": "Docs and descriptions",
-                    "es": "Docs y descripciones"
+                    "en": "Docs",
+                    "es": "Docs"
                 },
                 {
-                    "slug": "apps/import",
-                    "en": "Import",
-                    "es": "Importar"
-                },
-                {
-                    "slug": "apps/export",
-                    "en": "Export",
-                    "es": "Exportar"
-                },
-                {
-                    "slug": "apps/search-tabs-keys",
-                    "en": "Search, tabs and shortcuts",
-                    "es": "Buscar, pestañas y atajos"
+                    "slug": "apps/import-export",
+                    "en": "Import and export",
+                    "es": "Importar y exportar"
                 },
                 {
                     "slug": "apps/settings",
-                    "en": "Settings",
-                    "es": "Configuración"
+                    "en": "Settings, search and keys",
+                    "es": "Configuración, búsqueda y teclas"
                 }
             ]
         },
         "cli": {
-            "en": "CLI basics",
-            "es": "Base de la CLI",
+            "en": "Command line",
+            "es": "Línea de comandos",
             "pages": [
                 {
                     "slug": "cli/introduction",
-                    "en": "Introduction and install",
-                    "es": "Introducción e instalación"
-                },
-                {
-                    "slug": "cli/addresses",
-                    "en": "Address, id and source",
-                    "es": "Dirección, id y origen"
-                }
-            ]
-        },
-        "commands": {
-            "en": "Commands",
-            "es": "Comandos",
-            "pages": [
-                {
-                    "slug": "cli/init",
-                    "en": "mandor init",
-                    "es": "mandor init"
-                },
-                {
-                    "slug": "cli/send",
-                    "en": "mandor send",
-                    "es": "mandor send"
-                },
-                {
-                    "slug": "cli/curl",
-                    "en": "mandor curl",
-                    "es": "mandor curl"
+                    "en": "Install and commands",
+                    "es": "Instalar y comandos"
                 },
                 {
                     "slug": "cli/run",
-                    "en": "mandor run: guide",
-                    "es": "mandor run: guía"
-                },
-                {
-                    "slug": "cli/run-options",
-                    "en": "mandor run: options",
-                    "es": "mandor run: opciones"
-                },
-                {
-                    "slug": "cli/run-reports",
-                    "en": "mandor run: reports",
-                    "es": "mandor run: informes"
-                },
-                {
-                    "slug": "cli/ls",
-                    "en": "mandor ls",
-                    "es": "mandor ls"
-                },
-                {
-                    "slug": "cli/import",
-                    "en": "mandor import",
-                    "es": "mandor import"
-                },
-                {
-                    "slug": "cli/export",
-                    "en": "mandor export",
-                    "es": "mandor export"
-                },
-                {
-                    "slug": "cli/validate",
-                    "en": "mandor validate",
-                    "es": "mandor validate"
-                },
-                {
-                    "slug": "cli/schema",
-                    "en": "mandor schema",
-                    "es": "mandor schema"
-                },
-                {
-                    "slug": "cli/tool",
-                    "en": "mandor tool",
-                    "es": "mandor tool"
-                },
-                {
-                    "slug": "cli/mcp",
-                    "en": "mandor mcp",
-                    "es": "mandor mcp"
-                }
-            ]
-        },
-        "automate": {
-            "en": "Automation",
-            "es": "Automatización",
-            "pages": [
-                {
-                    "slug": "cli/variables",
-                    "en": "Variables and secrets",
-                    "es": "Variables y secretos"
-                },
-                {
-                    "slug": "cli/tests-contract",
-                    "en": "Tests and contract",
-                    "es": "Pruebas y contrato"
+                    "en": "mandor run",
+                    "es": "mandor run"
                 },
                 {
                     "slug": "cli/ci",
                     "en": "CI",
                     "es": "CI"
-                },
-                {
-                    "slug": "cli/json-output",
-                    "en": "JSON output",
-                    "es": "Salida JSON"
-                },
-                {
-                    "slug": "cli/exit-codes",
-                    "en": "Exit codes",
-                    "es": "Códigos de salida"
                 }
             ]
         },
         "agents": {
-            "en": "Agents",
-            "es": "Agentes",
+            "en": "AI agents",
+            "es": "Agentes de IA",
             "pages": [
                 {
                     "slug": "mcp/overview",
-                    "en": "What an agent can do",
-                    "es": "Qué puede hacer un agente"
-                },
-                {
-                    "slug": "mcp/install",
-                    "en": "Install",
-                    "es": "Instalar"
-                },
-                {
-                    "slug": "mcp/permissions",
-                    "en": "Permissions",
-                    "es": "Permisos"
-                },
-                {
-                    "slug": "mcp/secrets",
-                    "en": "Secrets",
-                    "es": "Secretos"
-                },
-                {
-                    "slug": "mcp/first-http-project",
-                    "en": "First HTTP project",
-                    "es": "Primer proyecto HTTP"
-                },
-                {
-                    "slug": "mcp/first-realtime-project",
-                    "en": "First realtime project",
-                    "es": "Primer proyecto en tiempo real"
+                    "en": "Connect an agent",
+                    "es": "Conectar un agente"
                 },
                 {
                     "slug": "mcp/build-api",
-                    "en": "Build an API from nothing",
-                    "es": "Crear una API desde cero"
+                    "en": "Build an API",
+                    "es": "Construir una API"
                 },
                 {
-                    "slug": "mcp/skill",
-                    "en": "The skill",
-                    "es": "La skill"
-                }
-            ]
-        },
-        "tools": {
-            "en": "Tools",
-            "es": "Tools",
-            "pages": [
-                {
-                    "slug": "mcp/workspaces",
-                    "en": "Origins and workspaces",
-                    "es": "Orígenes y workspaces"
-                },
-                {
-                    "slug": "mcp/collections",
-                    "en": "Collections and folders",
-                    "es": "Colecciones y carpetas"
-                },
-                {
-                    "slug": "mcp/requests",
-                    "en": "Requests",
-                    "es": "Requests"
-                },
-                {
-                    "slug": "mcp/graphql",
-                    "en": "GraphQL",
-                    "es": "GraphQL"
-                },
-                {
-                    "slug": "mcp/examples",
-                    "en": "Examples",
-                    "es": "Ejemplos"
-                },
-                {
-                    "slug": "mcp/environments",
-                    "en": "Environments and globals",
-                    "es": "Entornos y globales"
-                },
-                {
-                    "slug": "mcp/docs",
-                    "en": "Docs",
-                    "es": "Docs"
-                },
-                {
-                    "slug": "mcp/models",
-                    "en": "Models",
-                    "es": "Modelos"
-                },
-                {
-                    "slug": "mcp/connections",
-                    "en": "Connections and messages",
-                    "es": "Conexiones y mensajes"
-                },
-                {
-                    "slug": "mcp/send-and-test",
-                    "en": "Send and test",
-                    "es": "Enviar y probar"
-                },
-                {
-                    "slug": "mcp/verdict",
-                    "en": "Read a verdict",
-                    "es": "Leer un veredicto"
-                },
-                {
-                    "slug": "mcp/import-export",
-                    "en": "Import and export",
-                    "es": "Importar y exportar"
+                    "slug": "mcp/permissions",
+                    "en": "Permissions and secrets",
+                    "es": "Permisos y secretos"
                 }
             ]
         },
         "reference": {
-            "en": "Formats and limits",
-            "es": "Formatos y límites",
+            "en": "Look it up",
+            "es": "Para consultar",
             "pages": [
                 {
-                    "slug": "reference/workspace-file",
-                    "en": "Workspace file format",
-                    "es": "Formato del archivo de workspace"
+                    "slug": "reference/cli",
+                    "en": "Commands",
+                    "es": "Comandos"
                 },
                 {
-                    "slug": "reference/files-on-disk",
-                    "en": "Files on disk",
-                    "es": "Archivos en disco"
+                    "slug": "reference/tools",
+                    "en": "Tools",
+                    "es": "Tools"
+                },
+                {
+                    "slug": "reference/workspace-file",
+                    "en": "Workspace file",
+                    "es": "Archivo de workspace"
                 },
                 {
                     "slug": "reference/shortcuts",
@@ -498,14 +244,9 @@
                     "es": "Atajos"
                 },
                 {
-                    "slug": "reference/limits",
-                    "en": "Limits",
-                    "es": "Límites"
-                },
-                {
                     "slug": "reference/troubleshooting",
-                    "en": "Troubleshooting",
-                    "es": "Problemas frecuentes"
+                    "en": "Troubleshooting and limits",
+                    "es": "Problemas y límites"
                 }
             ]
         }
