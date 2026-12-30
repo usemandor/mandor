@@ -1,0 +1,103 @@
+<!--
+title: 設定、検索、キー操作 · Mandorドキュメント
+description: 10の表示言語、エディタのテーマとフォント、引き上げられる上限、ワークスペース全体の検索、タブ、コマンドパレットを説明します。
+-->
+<h1>設定、検索、キー操作</h1>
+<p class="lead">
+    <kbd>Ctrl</kbd
+    >+<kbd>,</kbd>で設定を開きます。設定はこのマシンのもので、すぐに反映されます。リクエストや接続では、個別に上書きできます。
+</p>
+
+<h2 id="language">言語と外観</h2>
+<ul>
+    <li>
+        Mandorは、英語、スペイン語、中国語、ヒンディー語、ポルトガル語、フランス語、ドイツ語、日本語、ロシア語、韓国語に対応しています。言語を選ぶまでは、システムの言語が対応言語にあれば、その言語で開きます。
+    </li>
+    <li>
+        <strong>テーマ</strong
+        >：ライトとダークがあり、それぞれに高コントラスト版があります。システムに合わせることも、固定することもできます。エディタには昼用と夜用の独自テーマがあり、24種類から選べます（GitHub、One、Catppuccin、Solarized、Gruvbox、Night
+        Owl、Dracula、Darcula、Tokyo Night、Nord、Monokaiなど）。
+    </li>
+    <li>
+        <strong>アプリケーションのフォント</strong
+        >と<strong>エディタのフォント</strong>には、マシンにインストールされた任意のフォントを指定できます。
+    </li>
+</ul>
+
+<h2 id="limits">上限</h2>
+<p>
+    到達する可能性のある上限はすべて、余裕のある既定値を持つ設定項目です。引き上げるかどうかは自由に決められます。
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>対象</th>
+                <th>既定値</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>レスポンスのサイズ、タイムアウト</td>
+                <td>50 MB、30 s</td>
+            </tr>
+            <tr>
+                <td>WebSocketまたはSocket.IOのメッセージ</td>
+                <td>100 MB</td>
+            </tr>
+            <tr>
+                <td>保持する送信の件数、保持期間、Bodyの容量</td>
+                <td>500件、30日、1 GB</td>
+            </tr>
+            <tr>
+                <td>接続ごとのアクティビティ</td>
+                <td>500件、2 MB</td>
+            </tr>
+            <tr>
+                <td>インポート：1ファイル、合計、時間</td>
+                <td>256 MB、1 GB、1分</td>
+            </tr>
+            <tr>
+                <td>整形と色分け、16進、Markdown</td>
+                <td>5 MB、1 MB、256 kB</td>
+            </tr>
+            <tr>
+                <td>スクリプト：時間、Body</td>
+                <td>5 s、2 MB</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="search">検索</h2>
+<p>
+    <strong>ワークスペース内を検索</strong
+    >（<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>）は、名前、フォルダ、タグのほか、リクエスト、メッセージ、ドキュメント、環境の中身を検索します。<strong>コマンドを検索</strong>（<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>）では、名前を指定してどの操作も実行できます。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-search-ja-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-search-ja-light.png"
+            width="270"
+            height="420"
+            loading="lazy"
+            alt="一致する項目を表示した、サイドバーの検索ボックス。"
+        />
+    </picture>
+    <figcaption>中身の一致です。</figcaption>
+</figure>
+
+<h2 id="tabs">タブ</h2>
+<p>
+    タブはグループに分割でき、ドラッグして横に並べられます。ワークスペースごとに保持されます。<kbd>Ctrl</kbd>+<kbd>\</kbd>で分割し、<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>で閉じたタブを再度開きます。Realtimeでは、接続を閉じると切断されます。すべてのキー操作は<a
+        href="{{docs}}reference/shortcuts.html"
+        >ショートカット</a
+    >にあります。
+</p>
+
+<h2 id="next">次のステップ</h2>
+<p><a href="{{docs}}cli/introduction.html">同じワークスペースをターミナルから使う</a>。</p>

@@ -1,0 +1,69 @@
+<!--
+title: ターミナルでMandorを使う · Mandorドキュメント
+description: mandorコマンドをインストールし、アプリに表示される名前で対象を指定して、ターミナルから実行、送信、インポート、エクスポート、検証を行います。
+-->
+<h1>ターミナルでMandorを使う</h1>
+<p class="lead">
+    <code>mandor</code
+    >は、アプリで行う操作を、ターミナルやCIのジョブから同じファイルに対して実行します。アカウント、サーバー、アプリは不要です。
+</p>
+
+<h2 id="install">インストール</h2>
+<pre><code class="language-bash">npm install -g @usemandor/cli   # Node.js 22.19 or later
+mandor --version
+npx @usemandor/cli ls           # or without installing</code></pre>
+
+<h2 id="addressing">アプリと同じ名前で指定する</h2>
+<p>
+    パスは、ワークスペース、コレクション、フォルダ、リクエストを<code>/</code>でつないだものです（<code
+        >"Payments/Orders/Create order"</code
+    >）。<code>GET /orders/{id}</code>のようにスラッシュを含む名前も、そのまま書けます。<code
+        >mandor ls</code
+    >はすべての名前とidを表示します。<code>--id</code>ではidを指定します。
+</p>
+<p>
+    Mandorがマシン上で表示している保存場所を読み込みます。CIのようにアプリがない環境では、<code>--repo</code>でフォルダを指定します。
+</p>
+
+<h2 id="commands">各コマンドの働き</h2>
+<pre><code class="language-bash">mandor init shop --app request          # a new repo, without the app
+mandor ls                               # workspaces, collections and ids
+mandor run "Payments/Orders"            # send and test a collection
+mandor send https://api.example.com/health   # one request, nothing saved
+mandor curl "Payments/Orders/Create order"   # a saved request as curl
+mandor import openapi.yaml --workspace Payments
+mandor export "Payments/Orders" --format openapi --out openapi.yaml
+mandor validate .                       # check every file of a repo
+mandor schema --out workspace.schema.json    # JSON Schema of the file
+mandor mcp                              # serve an AI agent
+mandor tool list_items '{"workspace":"Payments"}'</code></pre>
+<ul>
+    <li>
+        <strong>send</strong
+        >は、URLかcurlコマンド全体を受け取ります。<code>--save</code>はコレクションに保存し、<code>--workspace</code>は変数を使えるようにします。
+    </li>
+    <li>
+        <strong>curl</strong
+        >は、送信される内容を表示します。シークレットは<code>{{name}}</code>のままです。
+    </li>
+    <li>
+        <strong>import</strong
+        >は、以前書き込んだものを更新し、編集した内容は残します。<code>--dry-run</code>は内容を知らせるだけです。
+    </li>
+    <li>
+        <strong>validate</strong
+        >は、ファイルかフォルダを検査します。読めないファイル、存在しないモデルへの<code>$ref</code>、Schemaに反するサンプルとBodyを検出します。
+    </li>
+    <li>
+        <strong>export --check</strong
+        >は、公開済みのコントラクトがワークスペースと一致しなくなると失敗します。
+    </li>
+</ul>
+<p>
+    すべてのフラグは<a href="{{docs}}reference/cli.html">コマンドリファレンス</a>にあります。<code
+        >mandor &lt;command&gt; --help</code
+    >と同じ内容です。コマンドを打ち間違えると、理由を示して終了コード2で終了します。
+</p>
+
+<h2 id="next">次のステップ</h2>
+<p><a href="{{docs}}cli/run.html">コレクションを実行してテストする</a>。</p>

@@ -1,0 +1,92 @@
+<!--
+title: 用代理构建 API · Mandor 文档
+description: 与代理一起从空工作区到经过测试并导出的 OpenAPI：提出什么要求、代理调用什么，以及工作过程中 Mandor 里出现什么。
+-->
+<h1>用代理构建 API</h1>
+<p class="lead">
+    从空工作区到经过测试的 OpenAPI 文件。以 <code>--permission test</code> 连接服务器，保持 Mandor
+    打开并观察。
+</p>
+
+<h2 id="ask">提出的要求</h2>
+<blockquote>
+    <p>
+        在一个名为 Shop 的新 Request 工作区中设计订单 API：创建订单和读取订单。每个状态码都给出带
+        Schema 的示例，针对我的本地服务器测试每个请求，并把 OpenAPI 导出到项目中。
+    </p>
+</blockquote>
+
+<h2 id="work">代理做了什么，界面上看到什么</h2>
+<p><strong>1. 工作区和环境。</strong>机密只登记名称；它的值在应用中手动输入。</p>
+<figure class="example">
+    <figcaption><code>create_environment</code></figcaption>
+    <pre><code class="language-json">{
+    "workspace": "Shop",
+    "name": "Local",
+    "variables": [
+        { "name": "baseUrl", "value": "http://127.0.0.1:4010" },
+        { "name": "token", "secret": true }
+    ]
+}</code></pre>
+</figure>
+
+<p><strong>2. 请求。</strong>请求创建后随即出现在工作区的树中。</p>
+<figure class="example">
+    <figcaption><code>create_request</code></figcaption>
+    <pre><code class="language-json">{
+    "parent": "k3f9a2xq7m1p/a41b8cd0e2f6",
+    "name": "Create order",
+    "url": "{{baseUrl}}/orders"
+}</code></pre>
+</figure>
+
+<p>
+    <strong>3. 契约。</strong>每个状态码都有一个带 Schema 的示例。重复出现的结构提取为<a
+        href="{{docs}}apps/components.html"
+        >模型</a
+    >，重复出现的错误提取为共享响应。
+</p>
+<figure class="example">
+    <figcaption><code>save_example</code></figcaption>
+    <pre><code class="language-json">{
+    "id": "k3f9a2xq7m1p/a41b8cd0e2f6/q9w2e4r6t8y0",
+    "expectedHash": "b227cc708efe5f25",
+    "name": "Created",
+    "status": "201",
+    "body": "{\"id\":\"o-1\",\"status\":\"open\"}",
+    "schema": "{\"type\":\"object\",\"required\":[\"id\",\"status\"]}"
+}</code></pre>
+</figure>
+
+<p>
+    <strong>4. 测试。</strong>代理编写带测试的脚本，用 <code>send_request</code> 或
+    <code>run_collection</code>
+    发送，并修复失败项。要在应用中自行运行同样的脚本，需选择<strong>信任此工作区</strong>。
+</p>
+<p><strong>5. 交付。</strong>代理把文件写入项目，并指出哪些内容无法纳入。</p>
+<figure class="example">
+    <figcaption><code>export_document</code></figcaption>
+    <pre><code class="language-json">{
+    "workspace": "Shop",
+    "format": "openapi",
+    "path": "/projects/shop/openapi.yaml"
+}</code></pre>
+</figure>
+
+<h2 id="know">值得了解</h2>
+<ul>
+    <li>存放 JSON 的字段（如 body 或 Schema）也可以直接传 JSON 本身，不必只传文本。</li>
+    <li>每次修改都带上读取时内容的哈希。如果期间被手动编辑过，调用会被拒绝，代理重新读取。</li>
+    <li>
+        用已被占用的名称保存时会返回 <code>sameNameAs</code>，代理可以改为更新，而不是重复创建。
+    </li>
+    <li>使用共享响应的请求，读取时呈现为 <code>{name, shared, status}</code>。</li>
+    <li>
+        一次执行多个调用：<code>mandor tool --batch</code>
+        每个调用返回一行。如果中途中断，从第一个没有回应的行开始重新运行。
+    </li>
+    <li>它做过的所有操作都在<strong>查看更改</strong>中，可在那里还原。</li>
+</ul>
+
+<h2 id="next">下一步</h2>
+<p><a href="{{docs}}mcp/permissions.html">决定代理可以做什么</a>。</p>

@@ -1,0 +1,111 @@
+<!--
+title: Auth · Mandorドキュメント
+description: ワークスペース、コレクション、フォルダにAuthを一度設定すれば、すべてのリクエストが継承します。Basic、Bearer、APIキー、OAuth2、Digest、AWSに対応します。
+-->
+<h1>Auth</h1>
+<p class="lead">
+    上の階層で一度設定すれば、下のすべてがそれを使います。リクエストは<strong>継承</strong>と指定するだけなので、tokenの変更は1か所で済みます。
+</p>
+
+<h2 id="inherit">適用されるAuth</h2>
+<p>
+    Mandorはリクエストから始めて、<strong>継承</strong>以外を指定している階層が見つかるまで上にたどります（深い順にフォルダ、次にコレクション、最後にワークスペース）。<strong>Authなし</strong>ならそこで止まり、何も送信しません。Authの取得元は、リクエストのタブに表示されます。
+</p>
+<p>
+    設定する場所は、コレクションかフォルダの行のオプションの<strong>Auth</strong>、ワークスペースの<strong>認証</strong>オプション、リクエストの<strong>Auth</strong>タブです。Realtimeの接続は、直接ワークスペースにたどります。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-auth-ja-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-auth-ja-light.png"
+            width="1104"
+            height="330"
+            loading="lazy"
+            alt="継承を指定したリクエスト。Authタブに、コレクションOrdersのBearer認証を使うと表示されています。"
+        />
+    </picture>
+    <figcaption>リクエストは継承し、タブに取得元が表示されます。</figcaption>
+</figure>
+
+<h2 id="types">種類</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>種類</th>
+                <th>送信される内容</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Basic</strong></td>
+                <td>ユーザー名とパスワードをBase64にした<code>Authorization</code></td>
+            </tr>
+            <tr>
+                <td><strong>Bearer</strong></td>
+                <td><code>Authorization: Bearer …</code>。接頭辞は変更できます</td>
+            </tr>
+            <tr>
+                <td><strong>APIキー</strong></td>
+                <td>Header、Queryパラメータ、Cookieのいずれか（Realtimeではサブプロトコルも可）</td>
+            </tr>
+            <tr>
+                <td><strong>OAuth2 client credentials</strong></td>
+                <td>client secretで取得したtokenをBearerとして送信</td>
+            </tr>
+            <tr>
+                <td><strong>OAuth2認可コード（PKCE）</strong></td>
+                <td>ブラウザでサインインして取得するtoken</td>
+            </tr>
+            <tr>
+                <td><strong>Digest</strong>（Request）</td>
+                <td>サーバーのチャレンジに応答して再送信します</td>
+            </tr>
+            <tr>
+                <td><strong>AWS Signature</strong>（Request）</td>
+                <td>AWS向けに署名したリクエスト。リージョンとサービスはhostから読み取ります</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="oauth">OAuth2のtoken</h2>
+<p>
+    tokenが必要な送信では、自動で取得します。<strong>tokenを取得</strong>は送信せずに取得し、<strong>tokenを破棄</strong>は削除します。tokenはシステムのキーチェーンで暗号化して手元のマシンに保存し（キーチェーンがない場合はメモリ内のみ）、同期することはありません。認可コードフローはブラウザを操作する人が必要なので、コマンドラインでは実行できません。client
+    credentialsか、変数に入れたtokenを使ってください。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-auth-ja-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-auth-ja-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="OAuth2 client credentialsを入力し、有効なtokenがあるAuthタブ。横に200のレスポンスが表示されています。"
+        />
+    </picture>
+    <figcaption>client credentialsで取得したtokenです。</figcaption>
+</figure>
+
+<h2 id="secrets">シークレットをファイルに残さない</h2>
+<p>
+    これらのフィールドに入力した内容は、リクエストと一緒に保存され、同期されます。パスワードやtokenは<a
+        href="{{docs}}apps/environments.html#secrets"
+        >シークレット変数</a
+    >に入れ、フィールドには<code>{{token}}</code>と書いてください。
+</p>
+<p>
+    <code>401</code
+    >が返る場合は、<strong>Header</strong>タブの非表示の行で、Authが追加する内容を正確に確認できます。値のない変数は書いたまま送信されます。
+</p>
+
+<h2 id="next">次のステップ</h2>
+<p><a href="{{docs}}request/schema-examples.html">各ステータスが返す内容を記述します</a>。</p>

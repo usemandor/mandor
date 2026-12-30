@@ -1,0 +1,106 @@
+<!--
+title: 环境与变量 · Mandor 文档
+description: 在因服务器或使用者而异的地方写 {{name}}，选择环境，机密值保存在本机。
+-->
+<h1>环境与变量</h1>
+<p class="lead">
+    凡是因服务器或使用者而异的值，都写成
+    <code>{{name}}</code>。切换环境即可一次更换所有值，无需改动任何请求。
+</p>
+
+<h2 id="create">新建并选择</h2>
+<ol>
+    <li>点击窗口顶部的环境按钮（<strong>环境：无</strong>），选择<strong>创建环境</strong>。</li>
+    <li>命名，填写<strong>键</strong>和<strong>值</strong>。输入即保存。</li>
+    <li>在同一个按钮中选中它。</li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-environment-zh-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-environment-zh-light.png"
+            width="880"
+            height="298"
+            loading="lazy"
+            alt="一个环境的变量，其中机密变量已隐藏。"
+        />
+    </picture>
+    <figcaption>带机密变量的环境。</figcaption>
+</figure>
+<p>
+    固定按钮<strong>设为默认</strong>让某个环境在无人选择时应用于该工作区。Realtime
+    连接可以有自己的环境，它优先于窗口选择的环境。<strong>全局变量</strong>始终生效，供该存储位置的所有工作区使用。
+</p>
+
+<h2 id="write">可以写什么</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>写法</th>
+                <th>发出的内容</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>{{baseUrl}}</code></td>
+                <td>变量的值。名称中不含空格和花括号。</td>
+            </tr>
+            <tr>
+                <td>
+                    <code>{{$uuid}}</code>、<code>{{$timestamp}}</code>、<code>{{$randomInt}}</code>
+                </td>
+                <td>新的 UUID、Unix 秒数、0 到 1000 的整数；同一次发送内取值相同。</td>
+            </tr>
+            <tr>
+                <td><code>\{{baseUrl}}</code></td>
+                <td>按原文发送。</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    变量的值中可以引用其他变量，最多嵌套十层。没有任何地方定义的变量按原文发出；发送不会因此被阻止。
+</p>
+
+<h2 id="precedence">哪个值优先</h2>
+<p>最先定义该名称的层级生效：</p>
+<ol>
+    <li>脚本设置的值，</li>
+    <li>文件夹，层级最深的优先，</li>
+    <li>环境，</li>
+    <li>集合，</li>
+    <li>全局变量，</li>
+    <li>动态的 <code>$</code> 值。</li>
+</ol>
+<p>工作区没有自己的变量。指针停在字段中的变量上，可查看它的值和来源，并在那里修改。</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-variable-zh-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-variable-zh-light.png"
+            width="560"
+            height="157"
+            loading="lazy"
+            alt="地址中某个变量上方的卡片：显示它的值和来源层级。"
+        />
+    </picture>
+    <figcaption>值的来源。</figcaption>
+</figure>
+
+<h2 id="secrets">机密</h2>
+<p>
+    行上的<strong>机密变量</strong>图标让该值存入系统钥匙串，而不是文件。它永远不同步，历史记录、日志和导出中也不包含；团队成员看到的是空值的变量名，需填入自己的值。只有标记过的值受保护：直接输入到
+    header 中的 token 是普通文本，会像其他内容一样同步。在没有钥匙串的 Linux
+    上，机密只保留到关闭应用为止。
+</p>
+<p>脚本设置的值保存在本机，优先于一切；<strong>移除脚本设置的值</strong>可删除其中某个值。</p>
+
+<h2 id="next">下一步</h2>
+<p><a href="{{docs}}apps/components.html">模型与共享响应</a>。</p>

@@ -1,0 +1,60 @@
+<!--
+title: 面向 AI 代理的 Mandor · Mandor 文档
+description: 让 AI 代理在同样的工作区中设计、测试和记录 API。在 Claude Code、Codex 等客户端中安装 MCP 服务器。
+-->
+<h1>面向 AI 代理的 Mandor</h1>
+<p class="lead">
+    <code>mandor mcp</code>
+    是由代理启动的本地服务器。它直接操作工作区的文件，因此代理所做的改动会实时出现在 Mandor
+    中，也可以在那里纠正。
+</p>
+
+<h2 id="can">能做什么</h2>
+<ul>
+    <li>设计 API：请求、带 Schema 的示例、模型、文档。</li>
+    <li>发送和测试，再修复失败项。</li>
+    <li>导入文档，导出契约。</li>
+    <li>配置 WebSocket 和 Socket.IO 连接及其消息。</li>
+</ul>
+<p>
+    它先读后写，从不覆盖读取之后被手动编辑过的内容。它无法读取机密的值；除非<a
+        href="{{docs}}mcp/permissions.html"
+        >获得许可</a
+    >，否则不发送任何内容。
+</p>
+
+<h2 id="claude-code">Claude Code</h2>
+<p>插件自带服务器和 skill，并询问允许代理做什么：</p>
+<pre><code class="language-bash">/plugin install mandor --marketplace usemandor/mandor</code></pre>
+<p>或者只为项目添加服务器（<code>--scope user</code> 表示对所有项目生效）：</p>
+<pre><code class="language-bash">claude mcp add mandor -- npx -y @usemandor/cli mcp --permission test</code></pre>
+
+<h2 id="codex">Codex</h2>
+<pre><code class="language-bash">codex mcp add mandor -- npx -y @usemandor/cli mcp --permission test</code></pre>
+
+<h2 id="other-clients">其他客户端</h2>
+<p>Claude Desktop、Cursor、VS Code 等客户端在各自的 MCP 设置中添加同一个服务器：</p>
+<pre><code class="language-json">{
+    "mcpServers": {
+        "mandor": {
+            "command": "npx",
+            "args": ["-y", "@usemandor/cli", "mcp", "--permission", "test"]
+        }
+    }
+}</code></pre>
+<p>
+    <code>--app request</code> 或 <code>--app realtime</code> 只提供某一个应用的工具。在从未运行过
+    Mandor 的机器上，先打开一次应用，或加上 <code>--repo</code> 指定文件夹。然后让代理“列出我的
+    Mandor 工作区”。
+</p>
+
+<h2 id="skill">skill</h2>
+<p>
+    工具说明能做什么；<strong>mandor</strong> skill
+    说明该怎么做：登记一个请求及其示例和测试，发送、检查，然后处理下一个；绝不索要机密值。插件已包含它。其他环境中：
+</p>
+<pre><code class="language-bash">npx skills add usemandor/mandor</code></pre>
+<p>全部工具见<a href="{{docs}}reference/tools.html">工具参考</a>。</p>
+
+<h2 id="next">下一步</h2>
+<p><a href="{{docs}}mcp/build-api.html">和代理一起构建 API</a>。</p>

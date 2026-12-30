@@ -1,0 +1,62 @@
+<!--
+title: 终端中的 Mandor · Mandor 文档
+description: 安装 mandor 命令，用应用中显示的名称指定目标，在终端中运行、发送、导入、导出和校验。
+-->
+<h1>终端中的 Mandor</h1>
+<p class="lead">
+    <code>mandor</code> 在终端或 CI
+    任务中完成应用里的操作，使用的是同一批文件。无需账户、服务器或应用。
+</p>
+
+<h2 id="install">安装</h2>
+<pre><code class="language-bash">npm install -g @usemandor/cli   # Node.js 22.19 or later
+mandor --version
+npx @usemandor/cli ls           # or without installing</code></pre>
+
+<h2 id="addressing">按应用中的名称指定</h2>
+<p>
+    路径由工作区、集合、文件夹和请求组成，用 <code>/</code> 连接：<code
+        >"Payments/Orders/Create order"</code
+    >。名称本身带斜杠时（如 <code>GET /orders/{id}</code>），照原样书写即可。<code>mandor ls</code>
+    输出所有名称和 id，<code>--id</code> 接受 id。
+</p>
+<p>
+    它读取本机上 Mandor 显示的存储位置。没有安装应用时（例如在 CI 中），用
+    <code>--repo</code> 指向一个文件夹。
+</p>
+
+<h2 id="commands">各命令的作用</h2>
+<pre><code class="language-bash">mandor init shop --app request          # a new repo, without the app
+mandor ls                               # workspaces, collections and ids
+mandor run "Payments/Orders"            # send and test a collection
+mandor send https://api.example.com/health   # one request, nothing saved
+mandor curl "Payments/Orders/Create order"   # a saved request as curl
+mandor import openapi.yaml --workspace Payments
+mandor export "Payments/Orders" --format openapi --out openapi.yaml
+mandor validate .                       # check every file of a repo
+mandor schema --out workspace.schema.json    # JSON Schema of the file
+mandor mcp                              # serve an AI agent
+mandor tool list_items '{"workspace":"Payments"}'</code></pre>
+<ul>
+    <li>
+        <strong>send</strong> 接受一个 URL 或一整条 curl 命令；<code>--save</code>
+        把它保存到某个集合，<code>--workspace</code> 为它提供变量。
+    </li>
+    <li><strong>curl</strong> 打印发送时实际发出的内容，机密保留为 <code>{{name}}</code>。</li>
+    <li>
+        <strong>import</strong> 更新它之前写入的内容，保留手动编辑的部分；<code>--dry-run</code>
+        只报告不写入。
+    </li>
+    <li>
+        <strong>validate</strong> 检查单个文件或文件夹：无法读取的文件、指向缺失模型的
+        <code>$ref</code>、违反自身 Schema 的示例和 body。
+    </li>
+    <li><strong>export --check</strong> 在已发布的契约与工作区不再一致时失败。</li>
+</ul>
+<p>
+    全部选项见<a href="{{docs}}reference/cli.html">命令参考</a>，内容与
+    <code>mandor &lt;command&gt; --help</code> 相同。命令输错时会说明原因，并以 2 退出。
+</p>
+
+<h2 id="next">下一步</h2>
+<p><a href="{{docs}}cli/run.html">运行并测试集合</a>。</p>

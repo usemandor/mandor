@@ -1,0 +1,67 @@
+<!--
+title: 証明書、Proxy、Cookie · Mandorドキュメント
+description: リクエストがサーバーに届くまでの仕組みです。リダイレクト、TLS検証、独自の証明書、Proxy、環境ごとのCookieの保管を説明します。
+-->
+<h1>証明書、Proxy、Cookie</h1>
+<p class="lead">
+    リクエストとサーバーの間で起きることを扱います。これらの設定は手元のマシンにあり、同期されません。リクエスト単位では、<strong>設定</strong>タブでリダイレクト、TLS、Cookieを変更できます。
+</p>
+
+<h2 id="tls">証明書</h2>
+<p>アプリの設定の<strong>証明書</strong>で設定します。</p>
+<ul>
+    <li>
+        <strong>認証局を追加</strong
+        >は、通常の認証局に加えて、PEMファイルを信頼します。社内のルート証明書や、自己署名証明書を使うサーバー向けです。
+    </li>
+    <li>
+        <strong>証明書を追加</strong
+        >は、host（<code>api.example.com</code>、<code>*.example.com</code>、<code>host:port</code>）ごとのクライアント証明書を、PEM形式の証明書と鍵、またはPKCS#12バンドルで設定します。
+    </li>
+</ul>
+<p>
+    <strong>TLS証明書を検証</strong
+    >は既定でオンです。オフにすると、通信経路の途中にいる誰でも送信内容を読めるようになります。認証局を追加するほうが安全です。
+</p>
+
+<h2 id="proxy">Proxy</h2>
+<p>
+    <strong>Proxy</strong
+    >では、OSの設定に従う（既定）、<code>HTTP_PROXY</code>、<code>HTTPS_PROXY</code>、<code>ALL_PROXY</code>、<code>NO_PROXY</code>を読む、独自のProxy（HTTP、HTTPS、SOCKS5）を使う、使わない、のいずれかを選びます。コマンドラインはこの設定を読まず、環境変数だけを読みます。
+</p>
+
+<h2 id="redirects">リダイレクト</h2>
+<p>
+    既定では追跡し、最大5回です。301か302で応答された<code>POST</code>は、メソッドを維持する設定にしない限り<code>GET</code>になります。別のhostに移るときは認証情報のHeaderを外し、どれを外したかをレスポンスに示します。Cookieがhostをまたぐことはありません。スクリプトがBodyやURLにシークレットを入れた場合、別のhostへのリダイレクトは追跡しません。
+</p>
+
+<h2 id="cookies">Cookie</h2>
+<p>
+    Mandorはブラウザと同じように、サーバーが設定したCookieを保持して送り返します。保管場所は環境ごとに分かれているため、テストのセッションが本番に送られることはありません。リクエストのタブの横にある<strong>Cookie</strong>で開き、追加、編集、削除ができます。コマンドラインからの実行は空の状態で始まり、終了時に破棄します。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-cookies-ja-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-cookies-ja-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="1つのドメインと、行エディタで開いたセッションCookieを表示した「Cookie」ウィンドウ。"
+        />
+    </picture>
+    <figcaption>環境のCookieの一覧です。</figcaption>
+</figure>
+<p>
+    意図せずサインアウトされた場合は、環境を確認してください。セッションは、サインインしたときの環境に保存されています。
+</p>
+
+<h2 id="next">次のステップ</h2>
+<p>
+    接続のエラーメッセージは<a href="{{docs}}reference/troubleshooting.html"
+        >トラブルシューティング</a
+    >にまとめています。
+</p>

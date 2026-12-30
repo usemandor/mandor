@@ -1,0 +1,101 @@
+<!--
+title: エージェントでAPIを作る · Mandorドキュメント
+description: 空のワークスペースから、テスト済みでエクスポートしたOpenAPIまで。依頼する内容、エージェントの呼び出し、作業中にMandorに現れるものを説明します。
+-->
+<h1>エージェントでAPIを作る</h1>
+<p class="lead">
+    空のワークスペースから、テスト済みのOpenAPIファイルまで進みます。<code>--permission test</code
+    >を指定してサーバーを接続し、Mandorを開いたまま見守ります。
+</p>
+
+<h2 id="ask">依頼する内容</h2>
+<blockquote>
+    <p>
+        Shopという新しいRequestワークスペースで、注文APIを設計してください。注文の作成と取得です。すべてのステータスにSchema付きのサンプルを付け、各リクエストをローカルサーバーでテストして、OpenAPIをプロジェクトにエクスポートしてください。
+    </p>
+</blockquote>
+
+<h2 id="work">エージェントの作業と、画面に現れるもの</h2>
+<p>
+    <strong>1. ワークスペースと環境。</strong
+    >シークレットは名前だけを渡し、値は自分でアプリに入力します。
+</p>
+<figure class="example">
+    <figcaption><code>create_environment</code></figcaption>
+    <pre><code class="language-json">{
+    "workspace": "Shop",
+    "name": "Local",
+    "variables": [
+        { "name": "baseUrl", "value": "http://127.0.0.1:4010" },
+        { "name": "token", "secret": true }
+    ]
+}</code></pre>
+</figure>
+
+<p><strong>2. リクエスト。</strong>作成されると、ワークスペースのツリーに現れます。</p>
+<figure class="example">
+    <figcaption><code>create_request</code></figcaption>
+    <pre><code class="language-json">{
+    "parent": "k3f9a2xq7m1p/a41b8cd0e2f6",
+    "name": "Create order",
+    "url": "{{baseUrl}}/orders"
+}</code></pre>
+</figure>
+
+<p>
+    <strong>3. コントラクト。</strong
+    >ステータスごとに、Schema付きのサンプルを作ります。繰り返し現れる構造は<a
+        href="{{docs}}apps/components.html"
+        >モデル</a
+    >になり、繰り返し現れるエラーは共有レスポンスになります。
+</p>
+<figure class="example">
+    <figcaption><code>save_example</code></figcaption>
+    <pre><code class="language-json">{
+    "id": "k3f9a2xq7m1p/a41b8cd0e2f6/q9w2e4r6t8y0",
+    "expectedHash": "b227cc708efe5f25",
+    "name": "Created",
+    "status": "201",
+    "body": "{\"id\":\"o-1\",\"status\":\"open\"}",
+    "schema": "{\"type\":\"object\",\"required\":[\"id\",\"status\"]}"
+}</code></pre>
+</figure>
+
+<p>
+    <strong>4. テスト。</strong
+    >テストを含むスクリプトを書き、<code>send_request</code>か<code>run_collection</code>で送信して、失敗した箇所を直します。同じスクリプトをアプリで自分で実行するには、<strong>このワークスペースを信頼</strong>を選びます。
+</p>
+<p>
+    <strong>5. 書き出し。</strong>プロジェクトにファイルを書き出し、収まらなかったものを示します。
+</p>
+<figure class="example">
+    <figcaption><code>export_document</code></figcaption>
+    <pre><code class="language-json">{
+    "workspace": "Shop",
+    "format": "openapi",
+    "path": "/projects/shop/openapi.yaml"
+}</code></pre>
+</figure>
+
+<h2 id="know">知っておきたいこと</h2>
+<ul>
+    <li>BodyやSchemaなど、JSONを持つフィールドには、テキストだけでなくJSONそのものも渡せます。</li>
+    <li>
+        すべての変更には、読み込んだ内容のハッシュが付きます。その間に自分で編集した場合、呼び出しは拒否され、エージェントは読み込み直します。
+    </li>
+    <li>
+        すでに使われている名前で保存すると<code>sameNameAs</code>が返り、重複を作らずに更新できます。
+    </li>
+    <li>
+        共有レスポンスを使うリクエストは、それを<code>{name, shared, status}</code
+        >として読み取ります。
+    </li>
+    <li>
+        複数の呼び出しをまとめるには<code>mandor tool --batch</code
+        >を使います。呼び出しごとに1行で応答します。途中で切れた場合は、応答のない最初の行から再実行します。
+    </li>
+    <li>エージェントの操作はすべて<strong>変更を表示</strong>に残り、そこから取り消せます。</li>
+</ul>
+
+<h2 id="next">次のステップ</h2>
+<p><a href="{{docs}}mcp/permissions.html">エージェントに許可する操作を決める</a>。</p>

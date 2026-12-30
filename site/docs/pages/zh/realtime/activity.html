@@ -1,0 +1,61 @@
+<!--
+title: 活动与录制 · Mandor 文档
+description: 查看经过连接的所有内容，筛选和搜索，打开单个帧，并录制或导出为 JSON Lines 文件。
+-->
+<h1>活动</h1>
+<p class="lead">经过连接的所有内容，最新的在前：发出了什么、收到了什么，以及 socket 发生了什么。</p>
+
+<h2 id="read">查看活动</h2>
+<p>
+    每行的标记说明其类型：紫色为收到，蓝色为发出（及其
+    ack），绿色为已连接，红色为失败，灰色为其他。每行显示内容、大小和时间；选中后可查看事件名、回复耗时，并以
+    JSON、XML、HTML、原始或 Hex 形式查看内容。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-detail-zh-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-detail-zh-light.png"
+            width="418"
+            height="532"
+            loading="lazy"
+            alt="一条接收消息的详情，包括大小、时间和格式化后的 JSON。"
+        />
+    </picture>
+    <figcaption>单条消息的详情。</figcaption>
+</figure>
+
+<h2 id="filter">找到关键内容</h2>
+<p>
+    <strong>搜索</strong
+    >只保留文本匹配的行。<strong>筛选</strong>可以开关接收、发送和错误，只显示不符合 Schema
+    的内容，或加上 Keepalive 帧；它会说明隐藏了多少行。
+</p>
+
+<h2 id="keep">保留记录</h2>
+<ul>
+    <li>
+        <strong>录制</strong>把此刻之后的每条消息写入
+        <code>.jsonl</code> 文件，每行一个对象，时长不限。
+    </li>
+    <li><strong>导出</strong>写出 Mandor 当前仍保留的内容，包括被筛选隐藏的部分。</li>
+</ul>
+<pre
+    class="output"
+><code>{"at":1798349667912,"direction":"in","data":"{\"type\":\"ticket.changed\"}"}</code></pre>
+<p>两者都会把机密变量和凭据写成隐藏形式。</p>
+
+<h2 id="limits">哪些内容不保留</h2>
+<p>
+    活动不会保存：关闭标签页即清除。每个连接最多保留 500 条和 2
+    MiB；超出后最早的条目移除，列表会说明移除了多少。两项上限可在<a
+        href="{{docs}}apps/settings.html#limits"
+        >设置</a
+    >中修改；要保留全部内容，请使用录制。
+</p>
+
+<h2 id="next">下一步</h2>
+<p><a href="{{docs}}apps/scripts.html">连接时和收到消息时运行的脚本</a>。</p>

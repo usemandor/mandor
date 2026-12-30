@@ -1,0 +1,103 @@
+<!--
+title: ワークスペースと保存場所 · Mandorドキュメント
+description: 作業内容の保存先、アドレスを通じたチームでの共有、変更の確認と取り消し、競合の解決、ファイルの場所を説明します。
+-->
+<h1>ワークスペースと保存場所</h1>
+<p class="lead">
+    ワークスペースは1つのプロジェクトです。保存場所は、ワークスペースを置く場所です。<strong>Local</strong>は手元のコンピューターだけに置き、それ以外の保存場所は、チームで共有するアドレスと同期して最新に保ちます。
+</p>
+
+<h2 id="workspaces">ワークスペース</h2>
+<p>
+    ウィンドウ上部の名前で切り替えます。ワークスペースごとに、タブとレイアウトを保持します。<strong>ワークスペースを管理</strong>では、作成、インポート、名前の変更、削除のほか、すべてが継承する<strong>認証</strong>を設定します。RequestとRealtimeは、別々のワークスペースを持ちます。
+</p>
+
+<h2 id="share">保存場所を共有する</h2>
+<ol>
+    <li>
+        保存場所の名前から<strong>保存場所を管理</strong>を開き、<strong>保存場所を追加</strong>を選びます。
+    </li>
+    <li>
+        名前と、非公開のgitリポジトリのアドレス（HTTPS、SSH、または<code>file:///</code>のフォルダ）を入力します。空のリポジトリか、Mandorがすでに使っているものを指定します。
+    </li>
+    <li>その行で<strong>開く</strong>を選びます。</li>
+</ol>
+<p>
+    Mandorは、システムに設定済みのサインイン情報を使います。以後は自動で同期します。起動時、変更のたび、ウィンドウを表示している間は1分ごと、ウィンドウに戻ったときです。オフラインでも作業を続けられ、変更は後で送られます。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-origins-ja-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-origins-ja-light.png"
+            width="1104"
+            height="460"
+            loading="lazy"
+            alt="保存場所Localと、追加ボタンを表示した保存場所のページ。"
+        />
+    </picture>
+    <figcaption>Localも保存場所の1つです。</figcaption>
+</figure>
+<p>
+    共有されるものと残るものは「<a href="{{docs}}start/concepts.html#shared">Mandorの仕組み</a
+    >」で説明しています。要するに、シークレット値、履歴、Cookie、タブ、選んだファイルは手元のマシンに残ります。
+</p>
+
+<h2 id="changes">変更：誰が何をしたかを確認し、取り消す</h2>
+<p>
+    保存場所のメニューの<strong>変更を表示</strong>では、日ごとの履歴と、各変更を行った人が分かります。1件を選ぶと差分が表示され、1つだけ、またはすべてを<strong>復元</strong>か<strong>取り消す</strong>で戻せます。戻す操作は、常に上に積まれる新しい変更になり、シークレット値が履歴から出てくることはありません。何かを削除した直後にも<strong>元に戻す</strong>が表示されます。
+</p>
+
+<h2 id="conflicts">競合</h2>
+<p>
+    別々の箇所への変更は、自動でまとまります。2人が同じ値を変更した場合は、<strong>競合</strong>タブに未解決のものが一覧表示されます。衝突ごとに、<strong>自分の変更を使う</strong>、相手の変更、<strong>両方を使う</strong>のいずれかを選び、結果を確認して<strong>解決</strong>します。ほかの人の作業を強制的に上書きすることはありません。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-conflict-ja-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-conflict-ja-light.png"
+            width="1104"
+            height="300"
+            loading="lazy"
+            alt="自分の版と受信した版で1つの値が異なる「競合」タブ。"
+        />
+    </picture>
+    <figcaption>2人が変更した1つの値です。</figcaption>
+</figure>
+
+<h2 id="files">ファイル</h2>
+<p>
+    作業内容はプレーンなYAMLとMarkdownで、項目ごとに1ファイルなので、読みやすく差分も確認しやすくなっています。アプリの外で編集してもかまいません。Mandorは再読み込みなしで変更を反映します。
+</p>
+<pre class="output"><code>Documents/Mandor/request/local/     (realtime/local/ for Realtime)
+├─ mandor.yaml
+├─ globals.yaml
+├─ workspaces/&lt;id&gt;/
+│  ├─ workspace.yaml
+│  ├─ environments/
+│  ├─ collections/
+│  ├─ connections/     (Realtime)
+│  ├─ docs/
+│  ├─ models/          (models and shared responses)
+│  └─ graphql-schemas/
+└─ .mandor/           (never syncs)</code></pre>
+<p>
+    <code>.mandor/</code
+    >には、履歴、Cookie、token、セッション、選んだファイルが入ります。シークレット値はここにもありません。システムのキーチェーンが暗号化します。<code>Mandor</code>フォルダを別の場所に置くには、<code>MANDOR_DEFAULT_REPO_ROOT</code>を設定します。
+</p>
+<aside class="note">
+    <strong>警告</strong>
+    <p>
+        共有の保存場所で<strong>空にする</strong>を実行すると、同期後に全員の環境からワークスペースとグローバル変数が削除されます。<strong>変更を表示</strong>から元に戻せます。
+    </p>
+</aside>
+
+<h2 id="next">次のステップ</h2>
+<p><a href="{{docs}}apps/collections.html">リクエストをコレクションで整理する</a>。</p>

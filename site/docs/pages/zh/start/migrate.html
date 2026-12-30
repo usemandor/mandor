@@ -1,0 +1,98 @@
+<!--
+title: 从 Postman、Insomnia 或 Bruno 迁移 · Mandor 文档
+description: 从应用或命令行，把 Postman、Insomnia 或 Bruno 中的集合、环境和全局变量带到 Mandor。
+-->
+<h1>从 Postman、Insomnia 或 Bruno 迁移</h1>
+<p class="lead">
+    从正在使用的应用导出，把文件拖到 Mandor 上，再补填机密。不会向任何地方发送任何内容。
+</p>
+
+<h2 id="import">导入</h2>
+<ol class="steps">
+    <li>
+        在 <strong>Postman</strong> 中，把每个集合导出为
+        <em>Collection v2.1</em>，并导出用到的环境。在
+        <strong>Insomnia</strong> 中，导出项目或集合（v4 或 v5）。<strong>Bruno</strong>
+        无需导出：它的集合就是一个文件夹。
+    </li>
+    <li>在 Mandor Request 的侧边栏中选择<strong>导入文档</strong>。</li>
+    <li>
+        把文件拖到对话框上，或使用<strong>选择文件</strong>。Bruno 使用<strong>选择文件夹</strong>。
+    </li>
+    <li>
+        取消勾选不需要的内容，选择<strong>导入</strong>。无法读取的内容列在<strong>未导入</strong>下。
+    </li>
+</ol>
+<p>命令行可以完成同样的操作，导入到现有工作区或新工作区：</p>
+<pre><code class="language-bash">mandor import orders.postman_collection.json local.postman_environment.json --workspace Shop</code></pre>
+<pre class="output"><code>Imported "Orders" (Postman) into Shop (Request) · Local
+5 added · 0 updated · 0 removed
+Secret values left out: token. Fill them in Mandor.</code></pre>
+
+<h2 id="map">导入后的对应关系</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>原有内容</th>
+                <th>在 Mandor 中</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>集合、文件夹、请求及其认证</td>
+                <td>保持原样，连同变量</td>
+            </tr>
+            <tr>
+                <td>环境；Insomnia 子环境</td>
+                <td>环境</td>
+            </tr>
+            <tr>
+                <td>Postman 全局变量</td>
+                <td>存储位置的全局变量</td>
+            </tr>
+            <tr>
+                <td>Insomnia 基础环境</td>
+                <td>集合的变量</td>
+            </tr>
+            <tr>
+                <td>脚本和测试</td>
+                <td>请求的脚本，等待批准</td>
+            </tr>
+            <tr>
+                <td>Insomnia 或 Bruno 的 WebSocket 请求</td>
+                <td>
+                    从 Mandor Realtime 的<strong>工作区</strong>页面导入时，成为新工作区中的连接
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="after">导入后要检查什么</h2>
+<ul>
+    <li>
+        <strong>机密。</strong>Postman 和 Bruno
+        不导出机密值：需要补填，并对每个值使用<strong>机密变量</strong>进行标记。Insomnia
+        没有机密标记，因此它的值以明文导入，并会随共享存储位置同步：请先标记敏感值。
+    </li>
+    <li>
+        <strong>脚本</strong>使用的是原应用的对象。在编辑器中，<strong>转换为 mandor API</strong
+        >（<kbd>Ctrl</kbd>+<kbd>.</kbd>）会改写它们；之后再批准。
+    </li>
+    <li>表单或二进制 body 中的<strong>文件</strong>不会一并带过来。需要在请求中重新选择。</li>
+    <li>
+        被 Postman 忽略的<strong>文件夹变量</strong>现在会生效：在 Mandor 中它们优先于环境。参见<a
+            href="{{docs}}start/concepts.html#precedence"
+            >哪个值优先</a
+        >。
+    </li>
+</ul>
+
+<h2 id="next">下一步</h2>
+<p>
+    了解 <a href="{{docs}}start/concepts.html">Mandor 的工作方式</a>，或阅读<a
+        href="{{docs}}apps/import-export.html"
+        >导入和导出</a
+    >的完整说明。
+</p>

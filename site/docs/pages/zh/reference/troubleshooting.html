@@ -1,0 +1,145 @@
+<!--
+title: 故障排除与限制 · Mandor 文档
+description: 请求失败、变量按原文发出、脚本不运行或 CLI 找不到内容时该检查什么，以及固定限制。
+-->
+<h1>故障排除</h1>
+<p class="lead">可能看到的消息、各自的处理方法，以及 Mandor 的限制。</p>
+
+<h2 id="connect">请求无法送达</h2>
+<ul>
+    <li>
+        <q>无法连接服务器。请检查地址和网络。</q>查看代入变量后的 URL。如果位于公司代理之后，请在<a
+            href="{{docs}}request/network.html#proxy"
+            >网络设置</a
+        >中配置代理。
+    </li>
+    <li>
+        <q>无法验证安全连接。请检查证书。</q>在<a href="{{docs}}request/network.html#tls">证书</a
+        >中添加公司或自签名的颁发机构；对测试服务器，也可以关闭<strong>验证 TLS 证书</strong
+        >（Realtime 中为<strong>验证服务器证书</strong>）。
+    </li>
+    <li>
+        <q>请求超时，未收到完整响应。</q>调高<strong>超时</strong>，Realtime 中调高
+        <strong>Handshake 超时</strong>。如果消息提示服务器可能已应用更改，请先确认再重新发送。
+    </li>
+    <li><q>响应超过了此请求允许的大小上限。</q>调高<strong>响应大小上限</strong>，或设为 0。</li>
+    <li>
+        <q>服务器将请求重定向到了 Mandor 不会跟随的地址。</q>参见<a
+            href="{{docs}}request/network.html#redirects"
+            >重定向</a
+        >。
+    </li>
+    <li>
+        WebSocket 和 GraphQL 使用 <code>ws</code> 或 <code>wss</code> 地址；Socket.IO 使用
+        <code>http</code> 或 <code>https</code>。
+    </li>
+</ul>
+
+<h2 id="variable">{{name}} 按原文发出</h2>
+<ul>
+    <li>检查窗口顶部选中的环境，并确认该变量已启用。</li>
+    <li>本机上没有值的机密按原文保留：值不会同步，需要每个人各自输入。</li>
+    <li>参见<a href="{{docs}}apps/environments.html#precedence">哪个值优先</a>。</li>
+</ul>
+
+<h2 id="script">脚本或文件不起作用</h2>
+<ul>
+    <li>
+        导入或改动过的脚本需要先<strong>批准</strong>，并且<strong>运行脚本</strong>必须开启。参见<a
+            href="{{docs}}apps/scripts.html#approval"
+            >批准</a
+        >。
+    </li>
+    <li>
+        <q>脚本运行失败，因此未发出任何内容。控制台会说明是哪个脚本以及原因。</q>打开控制台查看。
+    </li>
+    <li>
+        <q>此请求的某个文件缺失或无法读取。请在对应字段中选择。</q
+        >文件不同步：需要在每台机器上分别选择。
+    </li>
+    <li><q>无法读取网络设置中的某个证书文件。请重新选择。</q></li>
+</ul>
+
+<h2 id="cli">命令行找不到内容</h2>
+<ul>
+    <li>
+        <code
+            >Mandor has no origin on this machine yet. Open Mandor once, or pass --repo
+            &lt;dir&gt;.</code
+        >在没有安装应用的机器上（例如 CI 任务），用
+        <code>--repo</code> 指向工作内容所在的文件夹；<code>mandor init</code> 可以新建一个。
+    </li>
+    <li>
+        <code>No workspace is named ...</code> 或 <code>Nothing matches "..."</code>：<code
+            >mandor ls</code
+        >
+        输出所有名称和 id。
+    </li>
+</ul>
+
+<h2 id="report">报告问题</h2>
+<p>
+    设置中“关于”部分的<strong>复制诊断信息</strong>会复制版本、系统和日志的最后几行，不含机密值。不会自动发送任何内容：查看无误后，粘贴到<strong>报告问题</strong>中。
+</p>
+
+<h2 id="limits">固定限制</h2>
+<p>
+    可调高的上限在<a href="{{docs}}apps/settings.html#limits">设置</a
+    >中。下面这些用于保护本机；正常使用不会触及。
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>限制项</th>
+                <th>数值</th>
+                <th>超出后</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>从磁盘读取的单个工作区文件</td>
+                <td>64 MB</td>
+                <td>不读取该文件。</td>
+            </tr>
+            <tr>
+                <td>响应 headers</td>
+                <td>256 KB</td>
+                <td>请求失败。</td>
+            </tr>
+            <tr>
+                <td>与服务器建立连接</td>
+                <td>10 s，或更短的超时时间</td>
+                <td>请求失败。</td>
+            </tr>
+            <tr>
+                <td>变量引用变量</td>
+                <td>10 层</td>
+                <td><code>{{name}}</code> 保留为文本。</td>
+            </tr>
+            <tr>
+                <td>单个请求中的变量展开</td>
+                <td>100,000 次查找，16 MB</td>
+                <td>其余部分保留为 <code>{{name}}</code>。</td>
+            </tr>
+            <tr>
+                <td>可格式化的 JSON 嵌套深度</td>
+                <td>100 层</td>
+                <td>文本保持原样。</td>
+            </tr>
+            <tr>
+                <td>OAuth 2.0 token 响应</td>
+                <td>1 MB</td>
+                <td>不接受该 token。</td>
+            </tr>
+            <tr>
+                <td>HAR 导入保留的响应数</td>
+                <td>每个请求 5 个</td>
+                <td>其余的报告为已丢弃。</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">下一步</h2>
+<p><a href="{{docs}}start/concepts.html">Mandor 的工作方式</a>。</p>

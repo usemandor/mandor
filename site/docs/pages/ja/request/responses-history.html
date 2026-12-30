@@ -1,0 +1,90 @@
+<!--
+title: レスポンスと履歴 · Mandorドキュメント
+description: レスポンスのステータス、時間、Header、Bodyを読み、過去の送信に戻って開き直したり、ほかの送信と比較したりします。
+-->
+<h1>レスポンスと履歴</h1>
+<p class="lead">
+    右半分には、サーバーの応答が表示されます。すべての送信は、送ったとおりの内容で手元のマシンにも保存されます。
+</p>
+
+<h2 id="read">レスポンスを読む</h2>
+<p>
+    上部には、ステータス、時間、サイズが表示されます。時間にポインターを置くと、DNS、接続、TLS、最初の1バイト、ダウンロードの内訳が分かります。サイズではHeaderとBodyの大きさ、地球のアイコンではHTTPバージョン、アドレス、証明書が分かります。
+</p>
+<ul>
+    <li>
+        <strong>Body</strong
+        >：整形表示（JSON、XML、HTML、JavaScript、Markdown）、Raw、16進、Base64。ページと画像はプレビューできます。
+    </li>
+    <li><strong>Header</strong>と<strong>Cookie</strong>：届いた内容です。</li>
+    <li>
+        <strong>テスト</strong>：<a href="{{docs}}apps/scripts.html">スクリプト</a
+        >が確認した内容です。
+    </li>
+</ul>
+<p>
+    送信前はパネルが空です。リクエストにサンプルがあれば、そこで読めます。届いた内容を残すには、<a
+        href="{{docs}}request/schema-examples.html#examples"
+        >サンプルとして</a
+    >保存するか、<strong>その他の操作</strong>からファイルに保存します。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-response-ja-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-response-ja-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="ステータス、時間、サイズと、整形されたJSONのBodyを表示したレスポンス。"
+        />
+    </picture>
+    <figcaption>ステータス、時間、サイズと、その下のBodyです。</figcaption>
+</figure>
+
+<h2 id="history">履歴</h2>
+<p>
+    <strong>履歴で表示</strong
+    >、またはコマンドパレット（<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>）の<strong>履歴を開く</strong>で、ワークスペースごとに1つのタブが開きます。送信は日ごとにまとめられ、メソッド、Path、ステータス、時間が並びます。
+</p>
+<ul>
+    <li>
+        <strong>フィルター</strong
+        >は、メソッド、URL、ステータス、リクエスト名に一致します。横のメニューで、すべて、エラーのみ、特定のリクエストの送信を切り替えます。
+    </li>
+    <li>送信を選ぶと、そのリクエストとレスポンス（Header、Body、Cookie）が表示されます。</li>
+    <li>
+        <strong>リクエストとして開く</strong
+        >は、新しいリクエストとして呼び戻します。シークレットは変数に戻ります。
+    </li>
+    <li>2件を選んで<strong>比較</strong>すると、ステータス、Header、Bodyを並べて確認できます。</li>
+</ul>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-compare-ja-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-compare-ja-light.png"
+            width="1280"
+            height="900"
+            loading="lazy"
+            alt="同じリクエストの2件の送信の「比較」タブ。概要、Header、2つのBodyが並んでいます。"
+        />
+    </picture>
+    <figcaption>同じリクエストの2件の送信を並べたものです。</figcaption>
+</figure>
+
+<h2 id="kept">保存される内容と場所</h2>
+<p>
+    履歴は手元のマシンにあり、同期されません。シークレット変数の値は<code>{{token}}</code>のように名前で保存されます。手で入力したtokenは、そのまま保存されます。既定では、500件の送信を30日間、Bodyは合計1
+    GBまで保持します。<a href="{{docs}}apps/settings.html#limits">設定</a
+    >で変更できます。上限を下げる、送信を削除する、履歴を消去する操作は、元に戻せません。
+</p>
+
+<h2 id="next">次のステップ</h2>
+<p><a href="{{docs}}request/graphql.html">GraphQL</a>。Schemaを手元に置いて使います。</p>

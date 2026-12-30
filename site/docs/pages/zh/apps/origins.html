@@ -1,0 +1,108 @@
+<!--
+title: 工作区与存储位置 · Mandor 文档
+description: 工作内容存放在哪里，团队如何通过一个地址共享，如何查看和撤销更改、解决冲突以及找到文件。
+-->
+<h1>工作区与存储位置</h1>
+<p class="lead">
+    一个工作区就是一个项目。存储位置是存放工作区的地方：<strong>Local</strong>
+    仅限本机；其他存储位置都与团队共享的地址保持同步。
+</p>
+
+<h2 id="workspaces">工作区</h2>
+<p>
+    通过窗口顶部的名称切换；每个工作区保留自己的标签页和布局。<strong>管理工作区</strong>用于创建、导入、重命名和删除工作区，并设置它们统一继承的<strong>认证</strong>。Request
+    和 Realtime 的工作区彼此独立。
+</p>
+
+<h2 id="share">共享存储位置</h2>
+<ol>
+    <li>从存储位置名称打开<strong>管理存储位置</strong>，再选择<strong>添加存储位置</strong>。</li>
+    <li>
+        填写名称和一个私有 git 仓库的地址（HTTPS、SSH 或
+        <code>file:///</code> 文件夹），仓库须为空或已被 Mandor 使用过。
+    </li>
+    <li>在其所在行选择<strong>打开</strong>。</li>
+</ol>
+<p>
+    Mandor
+    使用系统中已有的登录凭据。此后自动同步：打开时、每次更改后、窗口可见时每分钟一次，以及切回窗口时。离线时可以照常工作，更改稍后发出。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-origins-zh-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-origins-zh-light.png"
+            width="1104"
+            height="460"
+            loading="lazy"
+            alt="存储位置页面，包含 Local 和添加更多存储位置的按钮。"
+        />
+    </picture>
+    <figcaption>Local 也是一个存储位置。</figcaption>
+</figure>
+<p>
+    哪些内容会同步、哪些留在本机，见
+    <a href="{{docs}}start/concepts.html#shared">Mandor 的工作方式</a
+    >：简单说，机密值、历史记录、Cookie、标签页和所选文件都留在本机。
+</p>
+
+<h2 id="changes">更改：谁做了什么，以及如何撤销</h2>
+<p>
+    存储位置菜单中的<strong>查看更改</strong>按天显示历史记录，并标明每项更改的作者。选中一项可查看差异，对其中一项或全部执行<strong>恢复</strong>或<strong>还原</strong>。回退总是在最上面新增一项更改，机密值永远不会从历史记录中带出。删除内容时也会立即提供<strong>撤销</strong>。
+</p>
+
+<h2 id="conflicts">冲突</h2>
+<p>
+    对不同内容的更改会自动合并。当两个人改了同一个值时，<strong>冲突</strong>标签页列出待处理项：逐项选择<strong>用我的</strong>、对方的版本或<strong>两者都用</strong>，检查结果后点击<strong>解决</strong>。任何时候都不会强行覆盖他人的工作。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-conflict-zh-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-conflict-zh-light.png"
+            width="1104"
+            height="300"
+            loading="lazy"
+            alt="冲突标签页中的一个值，本地版本与传入版本不同。"
+        />
+    </picture>
+    <figcaption>同一个值被两个人修改。</figcaption>
+</figure>
+
+<h2 id="files">文件</h2>
+<p>
+    工作内容是纯 YAML 和 Markdown，每个条目一个文件，便于阅读和比较差异。可以在应用之外编辑：Mandor
+    无需重新加载即可读取更改。
+</p>
+<pre class="output"><code>Documents/Mandor/request/local/     (realtime/local/ for Realtime)
+├─ mandor.yaml
+├─ globals.yaml
+├─ workspaces/&lt;id&gt;/
+│  ├─ workspace.yaml
+│  ├─ environments/
+│  ├─ collections/
+│  ├─ connections/     (Realtime)
+│  ├─ docs/
+│  ├─ models/          (models and shared responses)
+│  └─ graphql-schemas/
+└─ .mandor/           (never syncs)</code></pre>
+<p>
+    <code>.mandor/</code>
+    保存历史记录、Cookie、token、会话和所选文件。机密值连这里也没有：它们由系统钥匙串加密保存。设置
+    <code>MANDOR_DEFAULT_REPO_ROOT</code> 可以把 <code>Mandor</code> 文件夹放到别处。
+</p>
+<aside class="note">
+    <strong>警告</strong>
+    <p>
+        对共享存储位置执行<strong>清空</strong>，同步后会为所有人移除其中的工作区和全局变量。可以从<strong>查看更改</strong>中找回。
+    </p>
+</aside>
+
+<h2 id="next">下一步</h2>
+<p><a href="{{docs}}apps/collections.html">用集合整理请求</a>。</p>

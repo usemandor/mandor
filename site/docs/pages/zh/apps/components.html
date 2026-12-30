@@ -1,0 +1,58 @@
+<!--
+title: 模型与共享响应 · Mandor 文档
+description: 给 JSON Schema 命名一次，在任意请求或消息中用 $ref 引用；编写一个供多个请求共用的响应。
+-->
+<h1>模型与共享响应</h1>
+<p class="lead">
+    在 API 中重复出现的内容，每个工作区只需写一次：模型是具名的
+    Schema，共享响应是多个请求都会返回的响应。在 Request 中它们位于<strong>组件</strong>；Realtime
+    中是<strong>模型</strong>。
+</p>
+
+<h2 id="models">模型</h2>
+<p>
+    用<strong>新建模型</strong>创建，命名（字母、数字、<code>.</code>、<code>_</code> 和
+    <code>-</code>）后编写它的 JSON Schema。工作区中的任何 Schema
+    都能引用它：body、header、参数、示例、消息或另一个模型。
+</p>
+<pre><code class="language-json">{
+    "type": "object",
+    "required": ["id", "customer"],
+    "properties": {
+        "id": { "type": "string" },
+        "customer": { "$ref": "Customer" }
+    }
+}</code></pre>
+<p>
+    在编辑器中，<code>Customer</code> 的内容显示在其
+    <code>$ref</code> 下方，色调较浅，带可折叠的箭头。无需离开当前 Schema
+    即可阅读；这些内容不属于所写的文本，因此保存和校验只处理手写的部分。
+</p>
+<ul>
+    <li>模型的标签页列出它的使用位置；点击即可跳到确切位置。</li>
+    <li>重命名模型会改写所有引用，并列出仍在使用旧名称的脚本。</li>
+    <li>引用了不存在的模型名称时，会在文本下方提示最接近的名称，不阻止任何操作。</li>
+</ul>
+
+<h2 id="responses">共享响应</h2>
+<p>几十个请求都返回的 <code>401</code> 或校验错误，是一个组件：</p>
+<ol>
+    <li>在已有示例的菜单中选择<strong>共享</strong>。原请求随即在原位置引用它。</li>
+    <li>
+        在其他请求中，从<strong>新建示例</strong>添加它；或用<strong>为全部添加示例</strong>添加到整个集合或文件夹。
+    </li>
+</ol>
+<p>
+    它等同于各请求自己的示例：比较、命令行的
+    <code>--strict</code>
+    和导出的文档都能看到它。编辑该响应会改变所有使用它的请求，重命名也是如此。<strong>解除关联</strong>让某个请求重新拥有自己的副本。
+</p>
+
+<h2 id="import">从其他工具导入</h2>
+<p>
+    导入 OpenAPI 或 AsyncAPI 时，每个组件 Schema 变成一个模型，只生成一次，并保留
+    <code>$ref</code>；导出时再写回为组件，往返一次不会丢失。
+</p>
+
+<h2 id="next">下一步</h2>
+<p><a href="{{docs}}apps/scripts.html">脚本与测试</a>。</p>

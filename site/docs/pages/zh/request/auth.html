@@ -1,0 +1,121 @@
+<!--
+title: 认证 · Mandor 文档
+description: 在工作区、集合或文件夹上设置一次认证，让每个请求继承：Basic、Bearer、API key、OAuth2、Digest 和 AWS。
+-->
+<h1>认证</h1>
+<p class="lead">
+    在高层设置一次，其下所有内容都使用它。请求只写<strong>继承</strong>，因此更换 token 只需改一处。
+</p>
+
+<h2 id="inherit">哪个认证生效</h2>
+<p>
+    Mandor
+    从请求开始向上查找（各级文件夹，层级最深的优先，然后是集合，再然后是工作区），直到某一层的取值不是<strong>继承</strong>。<strong
+        >无 Auth</strong
+    >
+    到此为止，不发送任何认证信息。请求标签页会说明认证来自哪里。
+</p>
+<p>
+    设置位置：集合或文件夹行选项中的
+    <strong>Auth</strong> 项、工作区的<strong>认证</strong>选项，或请求的
+    <strong>Auth</strong> 标签页。Realtime 连接直接向上查到工作区。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-auth-zh-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-auth-zh-light.png"
+            width="1104"
+            height="330"
+            loading="lazy"
+            alt="一个设为“继承”的请求：Auth 标签页说明它使用集合 Orders 的 Bearer 认证。"
+        />
+    </picture>
+    <figcaption>请求继承认证；标签页说明来源。</figcaption>
+</figure>
+
+<h2 id="types">类型</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>类型</th>
+                <th>发出的内容</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Basic</strong></td>
+                <td><code>Authorization</code>，含 Base64 编码的用户名和密码</td>
+            </tr>
+            <tr>
+                <td><strong>Bearer</strong></td>
+                <td><code>Authorization: Bearer …</code>；前缀可以修改</td>
+            </tr>
+            <tr>
+                <td><strong>API Key</strong></td>
+                <td>header、查询参数或 Cookie（Realtime：也可以是子协议）</td>
+            </tr>
+            <tr>
+                <td><strong>OAuth2 客户端凭据</strong></td>
+                <td>用 client secret 获取的 token，以 Bearer 方式发送</td>
+            </tr>
+            <tr>
+                <td><strong>OAuth2 授权码（PKCE）</strong></td>
+                <td>在浏览器中登录后获得的 token</td>
+            </tr>
+            <tr>
+                <td><strong>Digest</strong>（Request）</td>
+                <td>应答服务器的质询并重新发送</td>
+            </tr>
+            <tr>
+                <td><strong>AWS Signature</strong>（Request）</td>
+                <td>按 AWS 要求签名的请求；区域和服务从 host 中读取</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="oauth">OAuth2 token</h2>
+<p>
+    发送需要 token 时会自动获取；<strong>获取 token</strong> 只获取不发送，<strong
+        >清除 token</strong
+    >
+    丢弃它。token
+    保存在本机，用系统钥匙串加密（没有钥匙串时只保存在内存中），永远不同步。授权码流程需要有人在浏览器中操作，因此命令行无法执行：请改用客户端凭据，或在变量中提供
+    token。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-auth-zh-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-auth-zh-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Auth 标签页中已填写 OAuth2 客户端凭据并获得有效的 token，旁边是一个 200 响应。"
+        />
+    </picture>
+    <figcaption>用客户端凭据获取的 token。</figcaption>
+</figure>
+
+<h2 id="secrets">不要把机密写进文件</h2>
+<p>
+    在这些字段中输入的内容随请求一起保存，也随之同步。请把密码或 token 放进<a
+        href="{{docs}}apps/environments.html#secrets"
+        >机密变量</a
+    >，字段里写 <code>{{token}}</code>。
+</p>
+<p>
+    收到 <code>401</code>？<strong>Headers</strong>
+    标签页中的隐藏行准确显示认证添加了什么；另外，没有值的变量是按原文发送的。
+</p>
+
+<h2 id="next">下一步</h2>
+<p><a href="{{docs}}request/schema-examples.html">描述每个状态码返回什么</a>。</p>

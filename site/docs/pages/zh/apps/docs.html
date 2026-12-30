@@ -1,0 +1,56 @@
+<!--
+title: 文档与描述 · Mandor 文档
+description: 在请求旁编写 Markdown 文档，支持图表和章节间链接，并可随导出带走。
+-->
+<h1>文档与描述</h1>
+<p class="lead">在使用 API 的地方说明它。文档属于工作区；描述属于某个集合、文件夹、请求或连接。</p>
+
+<h2 id="write">编写</h2>
+<ol>
+    <li>在<strong>文档</strong>部分点击<strong>新建文档</strong>；用文件夹归类。</li>
+    <li>
+        用 Markdown
+        编写，切换到<strong>阅读</strong>，或在旁边保留<strong>预览</strong>（<kbd>Ctrl</kbd>+<kbd>K</kbd>，再按
+        <kbd>V</kbd>）。
+    </li>
+    <li>
+        描述则通过文件夹菜单中的<strong>文档</strong>，或请求的<strong>文档</strong>标签页编写。
+    </li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-doc-zh-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-doc-zh-light.png"
+            width="1104"
+            height="620"
+            loading="lazy"
+            alt="正在用 Markdown 编写的文档，旁边是预览。"
+        />
+    </picture>
+    <figcaption>Markdown 及其预览。</figcaption>
+</figure>
+
+<h2 id="markdown">可渲染的内容</h2>
+<p>
+    GitHub 风格 Markdown：表格、任务列表、可复制的代码块、<code>&gt; [!WARNING]</code>
+    这类提示框，以及可缩放的 <code>mermaid</code> 图表。原始 HTML
+    不渲染。标题上的<strong>复制本节链接</strong>会复制一个链接，可从其他文档跳到该节。
+</p>
+<pre><code class="language-http">## Errors
+
+&gt; [!NOTE]
+&gt; Every error has a `code` and a `message`.</code></pre>
+
+<h2 id="export">随身带走</h2>
+<p>
+    文档随工作区同步。OpenAPI 或 AsyncAPI
+    <a href="{{docs}}apps/import-export.html">导出</a
+    >可以把勾选的文档作为描述中的章节带上，与每个请求的 Schema 和示例放在一起。
+</p>
+
+<h2 id="next">下一步</h2>
+<p><a href="{{docs}}apps/import-export.html">导入现有工作，导出工作成果</a>。</p>

@@ -1,0 +1,122 @@
+<!--
+title: インポートとエクスポート · Mandorドキュメント
+description: OpenAPI、AsyncAPI、Postman、Insomnia、Bruno、HAR、curlをMandorに取り込み、再インポート時も編集内容を保ち、コントラクトをエクスポートします。
+-->
+<h1>インポートとエクスポート</h1>
+<p class="lead">すでにあるものを取り込み、ほかの人が必要になったらコントラクトを書き出します。</p>
+
+<h2 id="import">インポート</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>操作する場所</th>
+                <th>取り込み先</th>
+                <th>Request</th>
+                <th>Realtime</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>サイドバーの<strong>ドキュメントをインポート</strong></td>
+                <td>このワークスペースのコレクション</td>
+                <td>OpenAPI、Postman、Insomnia、Bruno、HAR、curl</td>
+                <td>AsyncAPI</td>
+            </tr>
+            <tr>
+                <td><strong>ワークスペースを管理</strong>の<strong>インポート</strong></td>
+                <td>新しいワークスペース</td>
+                <td>Mandor、Postman、Insomnia、Bruno</td>
+                <td>Mandor、Insomnia、Bruno</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    ファイルかフォルダをドロップし、不要なもののチェックを外して<strong>インポート</strong>をクリックします。処理はウィンドウの裏で実行されます。
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-import-ja-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-import-ja-light.png"
+            width="640"
+            height="524"
+            loading="lazy"
+            alt="ファイルから読み込んだ内容の一覧を表示した、インポートのダイアログ。"
+        />
+    </picture>
+    <figcaption>インポート前に、Mandorが読み込んだ内容を確認します。</figcaption>
+</figure>
+<p>
+    元データが変わったら、もう一度インポートします。<strong>編集内容を残して更新</strong>は、新しい内容を取り込みつつ自分の変更を保ちます。<strong>すべて置き換える</strong>は、ドキュメントをそのまま採用します。<strong>コピーとしてインポート</strong>は、別のものとして追加します。OpenAPIは、名前を変えたり移動したりしていても、<code>operationId</code>か、メソッドとPathで各リクエストを特定します。スクリプトは<a
+        href="{{docs}}apps/scripts.html#approval"
+        >未承認</a
+    >で取り込まれます。
+</p>
+
+<h2 id="export">エクスポート</h2>
+<p>
+    コレクションか、開いているワークスペースのメニューで<strong>エクスポート</strong>を選び、書き出すものにチェックを入れて形式を選びます。
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>書き出す対象</th>
+                <th>Request</th>
+                <th>Realtime</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>コレクション</td>
+                <td>OpenAPI、Postman、Insomnia、Bruno</td>
+                <td>AsyncAPI</td>
+            </tr>
+            <tr>
+                <td>ワークスペース</td>
+                <td>Mandor、Postman、Insomnia、Bruno</td>
+                <td>Mandor、Insomnia、Bruno</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-export-ja-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-export-ja-light.png"
+            width="640"
+            height="524"
+            loading="lazy"
+            alt="形式と、書き出す内容の一覧を表示した、エクスポートのダイアログ。"
+        />
+    </picture>
+    <figcaption>書き出す内容は、実行前に確認できます。</figcaption>
+</figure>
+
+<h2 id="contract">コントラクトに含まれるもの</h2>
+<ul>
+    <li>
+        OpenAPI 3.1：フォルダはタグに、サンプルはHeaderとSchemaを持つレスポンスに、<a
+            href="{{docs}}apps/components.html"
+            >モデル</a
+        >はコンポーネントになります。チェックしたドキュメントは説明に加わり、環境はサーバーになります。
+    </li>
+    <li>AsyncAPIには、接続、メッセージ、それぞれのSchemaとドキュメントが含まれます。</li>
+    <li>
+        <strong>変数を解決</strong
+        >にチェックを入れない限り、変数は<code>{name}</code>のまま残ります。シークレット値が書き出されることはありません。
+    </li>
+    <li>メソッドとPathの組み合わせごとにオペレーションは1つです。重複は除外して報告します。</li>
+</ul>
+
+<h2 id="next">次のステップ</h2>
+<p><a href="{{docs}}apps/settings.html">言語、テーマ、上限</a>。</p>
