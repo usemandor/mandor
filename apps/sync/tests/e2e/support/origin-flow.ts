@@ -68,13 +68,13 @@ export async function remoteLog(bare: string): Promise<string[]> {
 export async function addOrigin(page: Page, input: { name: string; url: string }): Promise<void> {
     await page.getByRole('button', { exact: true, name: LOCAL }).click();
     await page.getByRole('menuitem', { name: 'Administrar orígenes' }).click();
-    await page.getByRole('button', { name: 'Añadir origen' }).click();
+    await page.getByRole('button', { name: 'Agregar origen' }).click();
 
-    const dialog = page.getByRole('dialog', { name: 'Añadir origen' });
+    const dialog = page.getByRole('dialog', { name: 'Agregar origen' });
 
     await dialog.getByRole('textbox', { name: 'Nombre' }).fill(input.name);
     await dialog.getByRole('textbox', { name: 'URL' }).fill(input.url);
-    await dialog.getByRole('button', { exact: true, name: 'Añadir' }).click();
+    await dialog.getByRole('button', { exact: true, name: 'Agregar' }).click();
 
     // By its whole name: what another row says of itself may carry the same word.
     await expect(

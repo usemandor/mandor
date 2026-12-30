@@ -123,7 +123,7 @@ describe('the pins of the window', () => {
 
     it('lets go of what is pinned', async () => {
         await mount(['a.md']);
-        await choose('Dejar de fijar');
+        await choose('Desfijar');
 
         expect(screen.queryByRole('img', { name: 'Fijado' })).toBeNull();
     });

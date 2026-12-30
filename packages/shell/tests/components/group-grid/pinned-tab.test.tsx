@@ -59,13 +59,13 @@ describe('a pinned tab', () => {
         drawPinned();
 
         expect(pill()).toHaveAttribute('data-pinned');
-        expect(screen.getByRole('button', { name: 'Soltar pestaña' })).toHaveClass('visible');
+        expect(screen.getByRole('button', { name: 'Desfijar pestaña' })).toHaveClass('visible');
         expect(screen.queryByRole('button', { name: 'Cerrar pestaña' })).toBeNull();
     });
 
     it('lets go of the pin from the pin', () => {
         drawPinned();
-        fireEvent.click(screen.getByRole('button', { name: 'Soltar pestaña' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Desfijar pestaña' }));
 
         expect(isPinnedTab(shellStore.getState().grid, TAB.id)).toBe(false);
         expect(screen.getByRole('button', { name: 'Cerrar pestaña' })).toBeInTheDocument();

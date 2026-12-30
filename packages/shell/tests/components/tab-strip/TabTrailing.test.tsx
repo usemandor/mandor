@@ -79,10 +79,10 @@ describe('the end of a tab', () => {
 
     /** The pin is what says the tab is pinned, so it stays drawn while nothing points at it. */
     it('keeps drawn an action that rests, and hides one that does not', () => {
-        show({ action: { icon: 'pinned', label: 'Soltar pestaña', rests: true, run: vi.fn() } });
+        show({ action: { icon: 'pinned', label: 'Desfijar pestaña', rests: true, run: vi.fn() } });
         show({});
 
-        expect(screen.getByRole('button', { name: 'Soltar pestaña' })).toHaveClass('visible');
+        expect(screen.getByRole('button', { name: 'Desfijar pestaña' })).toHaveClass('visible');
         expect(screen.getByRole('button', { name: 'Cerrar pestaña' })).toHaveClass('invisible');
     });
 
@@ -107,11 +107,11 @@ describe('the end of a tab', () => {
     /** A pinned tab with a state shows the state, and its pin again once the state is empty. */
     it('shows the pin when the state beside it draws nothing', () => {
         show({
-            action: { icon: 'pinned', label: 'Soltar pestaña', rests: true, run: vi.fn() },
+            action: { icon: 'pinned', label: 'Desfijar pestaña', rests: true, run: vi.fn() },
             status: <span role="img" aria-label="Conectado" />,
         });
 
-        expect(screen.getByRole('button', { name: 'Soltar pestaña' })).toHaveClass(
+        expect(screen.getByRole('button', { name: 'Desfijar pestaña' })).toHaveClass(
             'invisible',
             'peer-empty:visible',
         );

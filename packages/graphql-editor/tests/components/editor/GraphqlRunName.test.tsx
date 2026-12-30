@@ -98,6 +98,6 @@ describe('the name of the operation that runs', () => {
     it('speaks the language of the window', () => {
         draw(TWO, 'Create', 'es');
 
-        expect(screen.getByRole('note', { name: 'Corre Create' })).toBeVisible();
+        expect(screen.getByRole('note', { name: 'Ejecuta Create' })).toBeVisible();
     });
 });

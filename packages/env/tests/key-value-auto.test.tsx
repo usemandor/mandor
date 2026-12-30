@@ -57,7 +57,7 @@ describe('the rows the app adds by itself', () => {
             container.querySelectorAll('[data-part="key-value-auto-row"] [data-part="editable"]'),
         ).toHaveLength(0);
         expect(
-            screen.getAllByRole('button', { name: 'Ocultar filas que añade la app' }),
+            screen.getAllByRole('button', { name: 'Ocultar filas que agrega la app' }),
         ).toHaveLength(1);
     });
 
