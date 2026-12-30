@@ -92,6 +92,35 @@ describe('a schema as a reader of types sees it', () => {
         expect(Object.keys(read['$defs'] as object)).toEqual(['model:Order', 'model:Line']);
     });
 
+    it('walks each model once however many schemas reach it', () => {
+        let reads = 0;
+        const chain = Array.from({ length: 20 }, (_, index) => {
+            const items = index === 0 ? {} : { $ref: `M${String(index - 1)}` };
+            const node = Object.defineProperty({}, 'items', {
+                enumerable: true,
+                get: () => {
+                    reads += 1;
+
+                    return items;
+                },
+            });
+
+            return [`M${String(index)}`, node] as const;
+        });
+        const read = openedBy(new Map(chain));
+
+        read({ $ref: 'M19' });
+
+        const first = reads;
+
+        for (const [name] of chain) {
+            read({ $ref: name });
+        }
+
+        expect(first).toBeGreaterThan(0);
+        expect(reads).toBe(first);
+    });
+
     it('is the very same schema when it calls no model', () => {
         const schema = { type: 'string' };
 

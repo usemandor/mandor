@@ -72,6 +72,10 @@ function namedNodes(nodes: readonly OutlineNode[]): OutlineNode[] {
 
 /** Refuses what was named and the format would leave out without a word: the dialog of the app bars it. */
 export function refuseNoPlace(format: InteropFormat, data: WorkspaceData, named: NamedParts): void {
+    if (KINDS.every((kind) => named[kind].length === 0)) {
+        return;
+    }
+
     const outline = workspaceOutline(data, format.unwritten, format.unkept);
     const barred = namedNodes(outline).filter(({ reason }) => reason !== undefined);
 

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { detailLossesOf } from '../../src/workspace/unkept-details.js';
+import { holdsUnwrittenExample } from '../../src/workspace/unkept-unresolved.js';
+import { NO_PARTS } from '../../src/workspace/unkept-rows.js';
 
 const WHOLE = '{"type":"integer"}';
 const NOTE = ['unresolvedExamples'];
@@ -99,5 +101,41 @@ describe('a variable where the document already shows an example of the schema',
         const body = { type: 'json', content: '{"a":"{{a}}","b":"{{b}}"}' };
 
         expect(noteOf({ body, bodySchema: schema })).toEqual(NOTE);
+    });
+});
+
+describe('the models of an outline', () => {
+    it('are read once for all the requests that ask them', () => {
+        let reads = 0;
+        const models = new (class extends Map<string, string> {
+            override [Symbol.iterator]() {
+                reads += 1;
+
+                return super[Symbol.iterator]();
+            }
+        })();
+        const held = {
+            ...NO_PARTS,
+            query: [
+                {
+                    key: 'a',
+                    value: '{{a}}',
+                    enabled: true,
+                    description: '',
+                    contentType: '',
+                    schema: '{"$ref":"Id"}',
+                },
+            ],
+            bodySchema: '',
+            examples: [],
+        };
+
+        models.set('Id', '{"type":"integer"}');
+
+        for (let request = 0; request < 20; request += 1) {
+            expect(holdsUnwrittenExample(held, models)).toBe(true);
+        }
+
+        expect(reads).toBe(1);
     });
 });
