@@ -53,7 +53,11 @@ Shop  environment Local · 2 requests
     <li>um status sem exemplo, quando o request documenta outros com schema,</li>
     <li>um 2xx que aceitou um body rejeitado pelo schema.</li>
 </ul>
-<p>Sem um schema no exemplo, não há o que julgar.</p>
+<p>
+    Com vários exemplos para um status, o response está de acordo se atender a qualquer um deles.
+    Sem um schema no exemplo, não há o que julgar, nem em um XML ou outro texto que não seja JSON
+    sob o schema de um objeto ou de uma lista: ele é informado como não verificado e não faz falhar.
+</p>
 
 <h2 id="reports">Relatórios</h2>
 <pre><code class="language-bash">mandor run Shop/Orders --env Local --out reports   # JSON e JUnit

@@ -57,7 +57,12 @@ Shop  environment Local · 2 requests
     <li>un statut sans exemple, quand la requête en documente d’autres avec un schema,</li>
     <li>un 2xx qui a accepté un body que son schema refuse.</li>
 </ul>
-<p>Sans schema dans l’exemple, il n’y a rien à juger.</p>
+<p>
+    Avec plusieurs exemples pour un même statut, la réponse est conforme si elle respecte l’un
+    d’eux. Sans schema dans l’exemple, il n’y a rien à juger, ni dans un XML ou un autre texte qui
+    n’est pas du JSON sous le schema d’un objet ou d’une liste : il est signalé comme non vérifié et
+    ne fait pas échouer.
+</p>
 
 <h2 id="reports">Rapports</h2>
 <pre><code class="language-bash">mandor run Shop/Orders --env Local --out reports   # JSON et JUnit

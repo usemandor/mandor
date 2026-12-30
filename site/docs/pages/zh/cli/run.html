@@ -52,7 +52,11 @@ Shop  environment Local · 2 requests
     <li>请求为其他状态码记录了带 Schema 的示例，而实际返回的状态码没有示例，</li>
     <li>2xx 接受了按其 Schema 应当拒绝的 body。</li>
 </ul>
-<p>示例中没有 Schema 时，就没有判定依据。</p>
+<p>
+    同一状态码有多个示例时，响应只要符合其中任意一个即为匹配。示例中没有 Schema
+    时，就没有判定依据；Schema 描述的是对象或列表，而收到 XML 或其他非 JSON
+    文本时也一样：会报告为未检查，不会判为失败。
+</p>
 
 <h2 id="reports">报告</h2>
 <pre><code class="language-bash">mandor run Shop/Orders --env Local --out reports   # JSON and JUnit

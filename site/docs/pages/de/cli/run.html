@@ -54,7 +54,12 @@ Shop  environment Local · 2 requests
     <li>einem Status ohne Beispiel, wenn der Request andere mit Schema dokumentiert,</li>
     <li>einem 2xx, das einen Body angenommen hat, den sein Schema ablehnt.</li>
 </ul>
-<p>Ohne Schema im Beispiel gibt es nichts zu beurteilen.</p>
+<p>
+    Gibt es zu einem Status mehrere Beispiele, passt die Response, wenn sie eines davon erfüllt.
+    Ohne Schema im Beispiel gibt es nichts zu beurteilen, ebenso wenig bei XML oder einem anderen
+    Text, der kein JSON ist, unter dem Schema eines Objekts oder einer Liste: Das wird als nicht
+    geprüft gemeldet und lässt den Lauf nicht scheitern.
+</p>
 
 <h2 id="reports">Berichte</h2>
 <pre><code class="language-bash">mandor run Shop/Orders --env Local --out reports   # JSON und JUnit

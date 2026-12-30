@@ -53,7 +53,11 @@ Shop  environment Local · 2 requests
     <li>बिना उदाहरण वाला status, जब request दूसरे status को schema के साथ बताती है,</li>
     <li>ऐसा 2xx जिसने वह body स्वीकार की जिसे उसका schema खारिज करता है।</li>
 </ul>
-<p>उदाहरण में schema न हो तो जाँचने को कुछ नहीं होता।</p>
+<p>
+    एक status के कई उदाहरण हों, तो response उनमें से किसी एक से भी मेल खाए तो सही मानी जाती है। उदाहरण में
+    schema न हो तो जाँचने को कुछ नहीं होता। object या list के schema के साथ XML या कोई और टेक्स्ट आए जो JSON
+    नहीं है, तब भी यही होता है: उसे बिना जाँचा बताया जाता है और वह फ़ेल नहीं करता।
+</p>
 
 <h2 id="reports">रिपोर्ट</h2>
 <pre><code class="language-bash">mandor run Shop/Orders --env Local --out reports   # JSON और JUnit

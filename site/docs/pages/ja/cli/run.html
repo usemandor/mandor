@@ -52,7 +52,9 @@ Shop  environment Local · 2 requests
     <li>ほかのステータスにはSchema付きのサンプルがあるのに、サンプルのないステータス。</li>
     <li>自身のSchemaが拒否するBodyを受け付けた2xx。</li>
 </ul>
-<p>サンプルにSchemaがなければ、判定する対象はありません。</p>
+<p>
+    1つのステータスに複数のサンプルがある場合、レスポンスがそのどれかを満たせば一致とみなします。サンプルにSchemaがなければ、判定する対象はありません。オブジェクトやリストのSchemaに対してXMLなどJSONではないテキストが届いた場合も同じで、未確認と報告され、失敗にはなりません。
+</p>
 
 <h2 id="reports">レポート</h2>
 <pre><code class="language-bash">mandor run Shop/Orders --env Local --out reports   # JSON and JUnit

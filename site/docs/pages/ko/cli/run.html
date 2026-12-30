@@ -54,7 +54,11 @@ Shop  environment Local · 2 requests
     <li>요청이 다른 status는 Schema와 함께 문서화했는데 예시가 없는 status,</li>
     <li>Schema가 거부하는 Body를 받아들인 2xx.</li>
 </ul>
-<p>예시에 Schema가 없으면 판정할 것이 없습니다.</p>
+<p>
+    한 status에 예시가 여러 개면 응답이 그중 하나만 충족해도 일치로 봅니다. 예시에 Schema가 없으면
+    판정할 것이 없습니다. 객체나 목록의 Schema에 XML처럼 JSON이 아닌 텍스트가 온 경우도
+    마찬가지이며, 검사하지 않음으로 보고되고 실패로 처리하지 않습니다.
+</p>
 
 <h2 id="reports">보고서</h2>
 <pre><code class="language-bash">mandor run Shop/Orders --env Local --out reports   # JSON과 JUnit
