@@ -1505,7 +1505,7 @@ el primero (inglés) en `/`, cada otro en `/<código en minúsculas>/`.
   60 caracteres o menos, descripción de 70 a 160, ninguno repetido.
 - `tools/tests/site/` prueba el build: una portada por idioma de las apps, `hreflang` y menú completos,
   un idioma `rtl` añadido, enlaces y anclas que existen, un `h1`, sin `style=` ni más script que
-  el del tema y el JSON-LD, `robots.txt` y sitemap, JSON-LD, límites de título y descripción, `alt` en cada imagen
+  los del tema y el idioma y el JSON-LD, `robots.txt` y sitemap, JSON-LD, límites de título y descripción, `alt` en cada imagen
   y la 404 fuera del sitemap y con `noindex`.
 - `pages.yml` lo publica en un push a `main` que toca el sitio, el contrato del archivo de
   workspace o la lista de sus revisiones publicadas, tras un `release` que termina bien (descargas
@@ -1515,8 +1515,8 @@ el primero (inglés) en `/`, cada otro en `/<código en minúsculas>/`.
 
 Sitio aparte, para `https://docs.usemandor.com/` (la dirección es una sola constante, `DOCS_URL`
 en `tools/site/build-docs.mjs`). Fuente en `site/docs/`; el build escribe en `site/out/docs/`,
-con su `canonical`, `hreflang`, sitemap, robots y 404. La landing ya la enlaza y `pages.yml`
-todavía no la publica: tiene que estar en línea antes de publicar la landing.
+con su `canonical`, `hreflang`, sitemap, robots y 404. La publica el repo `usemandor/docs`, que la construye desde
+`main` de este una vez al día o con su botón: tras un cambio que la landing enlaza, se pulsa.
 
 - `nav.json` es la única lista: de ella salen las secciones de arriba, los grupos de la izquierda,
   las migas y anterior/siguiente. Una página prevista y sin escribir se nombra sin enlace.
