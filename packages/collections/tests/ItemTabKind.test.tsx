@@ -140,7 +140,7 @@ describe('the page of the tab of an item', () => {
         showTab('pedidos/pedido-creado');
 
         expect(screen.queryByText('This item is gone')).toBeNull();
-        expect(screen.queryByText(/Nothing in this window/)).toBeNull();
+        expect(screen.queryByText(/This window cannot open items/)).toBeNull();
     });
 
     it('says the item is gone once the tree landed without it', async () => {
@@ -148,9 +148,9 @@ describe('the page of the tab of an item', () => {
         showTab('pedidos/nadie');
 
         expect(byPart('card')).toHaveTextContent(
-            'This item is goneIt was deleted or moved outside this window.',
+            'This item is goneSomething outside this window deleted or moved it.',
         );
-        expect(screen.queryByText(/Nothing in this window/)).toBeNull();
+        expect(screen.queryByText(/This window cannot open items/)).toBeNull();
     });
 
     it('names an item whose kind nobody declared', async () => {
@@ -158,7 +158,7 @@ describe('the page of the tab of an item', () => {
         showTab('pedidos/pedido-creado');
 
         expect(screen.getByText('Pedido creado')).toBeInTheDocument();
-        expect(screen.getByText(/Nothing in this window/)).toBeInTheDocument();
+        expect(screen.getByText(/This window cannot open items/)).toBeInTheDocument();
     });
 });
 

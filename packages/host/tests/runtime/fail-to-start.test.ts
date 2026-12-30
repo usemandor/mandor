@@ -25,7 +25,7 @@ describe('an app that cannot come up', () => {
 
         expect(electron.dialog.showErrorBox).toHaveBeenCalledWith(
             'The app could not start',
-            'What stopped it: EACCES: permission denied',
+            'Cause: EACCES: permission denied',
         );
         expect(electron.app.exit).toHaveBeenCalledWith(1);
         expect(order).toEqual(['dialog', 'exit']);
@@ -36,7 +36,7 @@ describe('an app that cannot come up', () => {
 
         expect(electron.dialog.showErrorBox).toHaveBeenCalledWith(
             'The app could not start',
-            'What stopped it: the disk is gone',
+            'Cause: the disk is gone',
         );
     });
 

@@ -99,9 +99,7 @@ describe('the generations between a body and its schema', () => {
         });
 
         expect(onChange).not.toHaveBeenCalled();
-        expect(asked.map((request) => request.title)).toEqual([
-            'The current body has changes of its own',
-        ]);
+        expect(asked.map((request) => request.title)).toEqual(['The current body has been edited']);
 
         act(() => {
             asked[0]?.action?.onSelect();
@@ -122,7 +120,7 @@ describe('the generations between a body and its schema', () => {
 
         expect(onChange).not.toHaveBeenCalled();
         expect(asked.map((request) => request.title)).toEqual([
-            'The current schema carries restrictions',
+            'The current schema has constraints',
         ]);
     });
 

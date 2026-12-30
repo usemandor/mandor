@@ -180,7 +180,7 @@ describe('the section of the defaults in the settings of the app', () => {
         draw(<SettingsRetrySection connection={connectionOf()} onConnectionChange={vi.fn()} />);
 
         expect(
-            screen.getByRole('switch', { name: 'Reconnect when the server hangs up' }),
+            screen.getByRole('switch', { name: 'Reconnect when the server closes the connection' }),
         ).toHaveAttribute('aria-checked', 'false');
     });
 });

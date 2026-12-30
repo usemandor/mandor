@@ -110,7 +110,7 @@ async function editSettings(page: Page): Promise<void> {
     await page.getByRole('button', { exact: true, name: 'Settings' }).click();
     await page.getByRole('option', { name: 'Themes' }).click();
     await page.getByRole('combobox', { exact: true, name: 'Appearance' }).click();
-    await page.getByRole('option', { exact: true, name: 'Hold one theme' }).click();
+    await page.getByRole('option', { exact: true, name: 'Single theme' }).click();
     await page.getByRole('combobox', { exact: true, name: 'Theme' }).click();
     await page.getByRole('option', { exact: true, name: 'Dark' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

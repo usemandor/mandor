@@ -54,7 +54,7 @@ describe('what a send says to a reader who cannot see the half', () => {
         render(<SendAnnouncement entry={entry} />, { wrapper: AppProviders });
 
         expect(screen.getByRole('status')).toHaveTextContent(
-            'The request ran out of time before the whole answer came.',
+            'The request timed out before the full response arrived.',
         );
     });
 
@@ -64,7 +64,7 @@ describe('what a send says to a reader who cannot see the half', () => {
         });
 
         expect(screen.getByRole('status')).toHaveTextContent(
-            'The request ran out of time before the whole answer came.',
+            'The request timed out before the full response arrived.',
         );
     });
 

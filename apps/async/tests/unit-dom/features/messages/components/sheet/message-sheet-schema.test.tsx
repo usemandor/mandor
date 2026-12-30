@@ -68,7 +68,7 @@ describe('the schema on the sheet of a message', () => {
 
         await draw();
         fireEvent.mouseDown(screen.getByRole('tab', { name: 'Schema' }));
-        fireEvent.click(button('Generate from body'));
+        fireEvent.click(button('Generate from payload'));
         await pause();
 
         expect(String(write.mock.calls.at(-1)?.[0].fields['schema'])).toContain('"type": "number"');
@@ -101,7 +101,7 @@ describe('the schema on the sheet of a message', () => {
 
         await draw({ payload: '{"id": {{pedidoId}}, "total": 4}' });
         fireEvent.mouseDown(screen.getByRole('tab', { name: 'Schema' }));
-        fireEvent.click(button('Generate from body'));
+        fireEvent.click(button('Generate from payload'));
         await pause();
 
         const schema = String(write.mock.lastCall?.[0].fields['schema']);
@@ -117,7 +117,7 @@ describe('the schema on the sheet of a message', () => {
 
         await draw({ payload: '{"id": ' });
         fireEvent.mouseDown(screen.getByRole('tab', { name: 'Schema' }));
-        fireEvent.click(button('Generate from body'));
+        fireEvent.click(button('Generate from payload'));
         await pause();
 
         expect(write).not.toHaveBeenCalled();
@@ -149,9 +149,9 @@ describe('the schema on the sheet of a message', () => {
     ])('says why no schema comes from the body %j', async (payload, reason) => {
         await draw({ payload });
         fireEvent.mouseDown(screen.getByRole('tab', { name: 'Schema' }));
-        fireEvent.focus(button('Generate from body'));
+        fireEvent.focus(button('Generate from payload'));
 
-        expect(button('Generate from body')).toHaveAttribute('aria-disabled', 'true');
+        expect(button('Generate from payload')).toHaveAttribute('aria-disabled', 'true');
         expect(await screen.findByRole('tooltip')).toHaveTextContent(reason);
     });
 
@@ -162,7 +162,7 @@ describe('the schema on the sheet of a message', () => {
 
         fireEvent.mouseDown(screen.getByRole('tab', { name: 'Schema' }));
 
-        expect(button('Generate from body')).toHaveAttribute('aria-disabled', 'true');
+        expect(button('Generate from payload')).toHaveAttribute('aria-disabled', 'true');
     });
 
     it('picks how the body is read from the rail', async () => {
@@ -190,7 +190,7 @@ describe('a schema on the sheet calling a model there is none of', () => {
 
         expect(await screen.findByText('Not checked: no model is called Pedido')).toBeVisible();
 
-        fireEvent.click(button('View it'));
+        fireEvent.click(button('View'));
 
         expect(screen.getByText('Not checked: no model is called Pedido')).toBeVisible();
     });

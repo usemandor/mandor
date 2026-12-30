@@ -86,7 +86,7 @@ describe('the bar of the history', () => {
         expect(screen.getByRole('alertdialog')).toBeVisible();
         expect(screen.getByText('Delete the selected sends?')).toBeVisible();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
         expect(listed()).toEqual([ID_A, ID_B]);
     });

@@ -14,7 +14,7 @@ import { launch, makeSandbox, type Sandbox } from './support/launch-app.js';
  * inherits it are open: the section says so, and what the person is typing there is not lost.
  */
 
-const INHERITED = 'The workspace carries the auth that applies.';
+const INHERITED = 'Uses the workspace auth.';
 const CONNECTION = 'Heredada';
 
 let sandbox: Sandbox;

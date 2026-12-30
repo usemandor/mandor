@@ -109,7 +109,7 @@ describe('the scripts a send left out, to review and approve', () => {
 
         expect(
             screen.getByText(
-                'It weighs 4.1 kB, too much to show here. Open it in its editor to review it.',
+                'It is 4.1 kB, too large to show here. Open it in its editor to review it.',
             ),
         ).toBeVisible();
         expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();

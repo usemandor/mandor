@@ -4,7 +4,7 @@
     "createAction": "Create",
     "defaultName": "Personal",
     "deleteAction": "Delete",
-    "deleteBody": "Everything {{name}} holds leaves with it. This cannot be undone.",
+    "deleteBody": "Everything in {{name}} is deleted with it. This cannot be undone.",
     "deleteConfirm": "Delete",
     "deleteTitle": "Delete {{name}}?",
     "emptyBody": "Create one to start keeping your work.",

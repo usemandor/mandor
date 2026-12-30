@@ -33,7 +33,7 @@ async function deleteCollection(page: Page): Promise<void> {
     await row.getByRole('button', { name: 'Row options' }).click();
     await page.getByRole('menuitem', { exact: true, name: 'Delete' }).click();
     await page
-        .getByRole('alertdialog', { name: 'Delete from the collections' })
+        .getByRole('alertdialog', { name: 'Delete from collections' })
         .getByRole('button', { name: 'Delete' })
         .click();
     await expect(row).toHaveCount(0);

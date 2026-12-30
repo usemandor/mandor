@@ -38,7 +38,7 @@ async function chooseSetting(page: Page, label: string, option: string): Promise
 async function setUpUpdates(page: Page): Promise<void> {
     await page.getByRole('button', { exact: true, name: 'Settings' }).click();
     await page.getByRole('option', { name: 'Themes' }).click();
-    await chooseSetting(page, 'Appearance', 'Hold one theme');
+    await chooseSetting(page, 'Appearance', 'Single theme');
     await chooseSetting(page, 'Theme', 'Dark');
     await page.getByRole('option', { name: 'Updates' }).click();
     await chooseSetting(page, 'Channel', 'Beta');

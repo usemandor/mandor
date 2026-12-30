@@ -90,7 +90,7 @@ describe('the menu of one row of the collection', () => {
 
         expect(await screen.findByRole('alertdialog')).toBeVisible();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
         await waitFor(() => {
             expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();

@@ -79,16 +79,16 @@ describe('the rail of the body of a request', () => {
         const onGenerate = vi.fn();
 
         draw('json', { onGenerate });
-        fireEvent.click(screen.getByRole('button', { name: 'Generate from the schema' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Generate from schema' }));
 
-        expect(names()).toEqual(['Body type', 'Format', 'Generate from the schema']);
+        expect(names()).toEqual(['Body type', 'Format', 'Generate from schema']);
         expect(onGenerate).toHaveBeenCalledOnce();
     });
 
     it('has nothing to lay out in plain text, and only the generation and its line remain', () => {
         draw('text', { onGenerate: () => undefined });
 
-        expect(names()).toEqual(['Body type', 'Generate from the schema']);
+        expect(names()).toEqual(['Body type', 'Generate from schema']);
         expect(
             screen.getByRole('toolbar').querySelector('[data-part="editor-rail-rule"]'),
         ).not.toBeNull();
@@ -113,7 +113,7 @@ describe('the rail of the body of a request', () => {
 
         const [, format, generate] = screen.getAllByRole('button');
 
-        fireEvent.click(screen.getByRole('button', { name: 'Generate from the schema' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Generate from schema' }));
 
         expect(format).toHaveAttribute('aria-disabled', 'true');
         expect(generate).toHaveAttribute('aria-disabled', 'true');

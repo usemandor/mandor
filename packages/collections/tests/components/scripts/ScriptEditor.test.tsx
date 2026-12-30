@@ -70,8 +70,8 @@ describe('the editor of a script', () => {
             .poll(() => editor.marks())
             .toEqual(
                 expect.arrayContaining([
-                    'This is from Postman: Convert to mandor.',
-                    'This is from Bruno and has no counterpart in mandor.',
+                    'This comes from Postman. Convert it to the mandor API.',
+                    'This comes from Bruno and the mandor API has no equivalent.',
                 ]),
             );
     });

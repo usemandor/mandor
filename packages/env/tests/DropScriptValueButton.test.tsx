@@ -54,7 +54,7 @@ describe('the button that goes back to the written value', () => {
 
         expect(onNotify).toHaveBeenCalledWith(
             expect.objectContaining({
-                title: 'That is not there anymore, so nothing was written.',
+                title: 'That item no longer exists, so nothing was saved.',
             }),
         );
         expect(envStore.getState().scriptVariables).toEqual({ pagos: { prod: SET } });

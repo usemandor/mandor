@@ -34,7 +34,7 @@ function Harness({ initial, loading = false, onChange, withLeft = false }: Harne
     return (
         <ChoiceTree
             chosen={chosen}
-            label="What would enter"
+            label="What will be imported"
             loading={loading}
             onChange={(next) => {
                 onChange();

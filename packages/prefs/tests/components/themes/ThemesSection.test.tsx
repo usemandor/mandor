@@ -49,7 +49,7 @@ describe('the themes of the window', () => {
         fireEvent.keyDown(screen.getByRole('combobox', { name: 'Appearance' }), {
             key: 'ArrowDown',
         });
-        fireEvent.click(screen.getByRole('option', { name: 'Hold one theme' }));
+        fireEvent.click(screen.getByRole('option', { name: 'Single theme' }));
 
         expect(stored()).toEqual({ 'appearance.themeMode': 'manual' });
         expect(screen.getByRole('combobox', { name: 'Theme' })).toBeVisible();

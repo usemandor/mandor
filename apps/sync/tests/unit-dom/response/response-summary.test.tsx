@@ -183,7 +183,7 @@ describe('the summary of a response', () => {
         fireEvent.focus(screen.getByText('Errors not checked'));
 
         expect(await screen.findByRole('tooltip')).toHaveTextContent(
-            'The answer is over 16 MB: Mandor did not read it to look for errors.',
+            'The response is over 16 MB: Mandor did not check it for errors.',
         );
     });
 

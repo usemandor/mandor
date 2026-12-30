@@ -14,7 +14,7 @@ describe('a group of Mandor Request with no tab in it', () => {
 
         expect(screen.getByText('Select or open an item')).toBeVisible();
         expect(
-            screen.getByText('Whatever you open from the sidebar takes a tab of this group.'),
+            screen.getByText('Anything you open from the sidebar gets a tab in this group.'),
         ).toBeVisible();
     });
 });

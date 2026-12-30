@@ -250,7 +250,7 @@ describe('the panel of an example, once an answer came', () => {
 
         draw();
         fireEvent.mouseDown(await screen.findByRole('tab', { name: /^Schema/u }));
-        fireEvent.click(await screen.findByRole('button', { name: 'Generate from the body' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Generate from body' }));
         fireEvent.keyDown(screen.getByRole('group', { name: 'Example' }), {
             ctrlKey: true,
             key: 's',

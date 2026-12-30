@@ -22,7 +22,7 @@ describe('the cards of the kinds a body can take', () => {
             within(screen.getByRole('group', { name: 'Body type' }))
                 .getAllByRole('button')
                 .map((card) => card.textContent),
-        ).toEqual(['JSON', 'XML', 'Text', 'Form', 'Urlencoded', 'Binary file']);
+        ).toEqual(['JSON', 'XML', 'Text', 'Form', 'URL-encoded', 'Binary file']);
     });
 
     it('make the body of the kind chosen', () => {

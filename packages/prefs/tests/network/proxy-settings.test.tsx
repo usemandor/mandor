@@ -123,7 +123,7 @@ describe('the proxy of the settings', () => {
 
         await openProxy(stateWith({ mode: 'custom' }));
         type('Password', 's3cret');
-        fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
         await screen.findByRole('button', { name: 'Forget' });
         expect(setSecret).toHaveBeenCalledWith({ target: { kind: 'proxy' }, value: 's3cret' });
@@ -138,16 +138,16 @@ describe('the proxy of the settings', () => {
 
         await openProxy(stateWith({ mode: 'custom' }));
         type('Password', 's3cret');
-        fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-        await screen.findByText('The keychain did not take it. What you typed is still here.');
+        await screen.findByText('The keychain did not save it. What you typed is still here.');
         expect(setSecret).toHaveBeenCalledWith({ target: { kind: 'proxy' }, value: 's3cret' });
 
         const field = screen.getByRole('textbox', { name: 'Password' });
 
         expect(field).toHaveTextContent('s3cret');
         expect(field).toHaveAttribute('aria-invalid', 'true');
-        expect(screen.getByRole('button', { name: 'Keep' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Save' })).toBeVisible();
         expect(screen.queryByRole('button', { name: 'Forget' })).toBeNull();
 
         type('Password', 's3cret2');

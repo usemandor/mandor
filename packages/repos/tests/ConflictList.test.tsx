@@ -31,13 +31,13 @@ describe('the clashes listed with the origins (ConflictList)', () => {
     it('is not there while nothing clashes', () => {
         render(<ConflictList conflicts={[]} />, { wrapper: Wrapper });
 
-        expect(screen.queryByRole('region', { name: 'Changes waiting for an answer' })).toBeNull();
+        expect(screen.queryByRole('region', { name: 'Changes waiting to be resolved' })).toBeNull();
     });
 
     it('lists each clash with a way to the page, opened on it', () => {
         render(<ConflictList conflicts={[CLASH]} />, { wrapper: Wrapper });
 
-        const list = screen.getByRole('region', { name: 'Changes waiting for an answer' });
+        const list = screen.getByRole('region', { name: 'Changes waiting to be resolved' });
 
         expect(within(list).getByRole('heading', { name: 'Conflicts' })).toBeVisible();
         expect(within(list).getByText('Get users')).toBeVisible();
