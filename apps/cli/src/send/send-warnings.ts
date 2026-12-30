@@ -3,13 +3,14 @@ import type { CollectionRunStep } from '@mandor/runner';
 import type { ChainLog, CurlNotice } from '@mandor/schema';
 
 import { consoleText } from '../report/console-text.js';
+import { secretSentences } from '../run/secrets-hint.js';
 import { noticeText, unsavedText } from './curl-notes.js';
 import type { Saved } from './save-sent.js';
 
 const LOUD: ReadonlySet<ChainLog['level']> = new Set(['warn', 'error']);
 
 /** What of a step it reads. */
-type Warned = Pick<CollectionRunStep, 'logs' | 'secretsWithheld' | 'undefinedVariables'>;
+type Warned = Pick<CollectionRunStep, 'logs' | 'withheldCauses' | 'undefinedVariables'>;
 
 function namesOf(names: readonly string[]): string {
     return names.map((name) => `{{${name}}}`).join(', ');
@@ -20,21 +21,17 @@ function namesOf(names: readonly string[]): string {
  * itself warned of, and the names that went as they were written.
  */
 export function sendWarnings(step: Warned, notices: readonly CurlNotice[]): string[] {
-    const { logs, undefinedVariables = [], secretsWithheld = [] } = step;
+    const { logs, undefinedVariables = [], withheldCauses } = step;
     const undefinedOnes =
         undefinedVariables.length === 0
             ? []
             : [`Nothing defines ${namesOf(undefinedVariables)}: left as written.`];
-    const withheld =
-        secretsWithheld.length === 0
-            ? []
-            : [`The secrets ${namesOf(secretsWithheld)} have no value here: left as written.`];
 
     return [
         ...notices.map(noticeText),
         ...logs.filter((log) => LOUD.has(log.level)).map(consoleText),
         ...undefinedOnes,
-        ...withheld,
+        ...secretSentences([withheldCauses], 'terminal'),
     ];
 }
 

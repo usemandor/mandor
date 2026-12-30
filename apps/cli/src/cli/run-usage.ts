@@ -76,7 +76,8 @@ Variables from the process:
   a digit turned into "_" (api-key is MANDOR_VAR_API_KEY). --var wins over it.
   A value marked secret stays in the app that keeps it: a run gets it only from --var or from
   MANDOR_VAR_<NAME>. No script reads it, no report prints it, and it never goes where a script
-  moved a request. Without one, {{name}} is sent as written.
+  moved a request. Without one, {{name}} is sent as written. A --var that changes the address
+  does take the secret there, in run and in send: you wrote it.
 
 Exit codes:
   0    every request answered and every test passed; a request no test checked passes,

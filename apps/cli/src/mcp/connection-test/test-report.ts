@@ -1,4 +1,7 @@
-import { TOOL_SECRETS_HINT } from '../../run/secrets-hint.js';
+import type { WithheldCauses } from '@mandor/runner';
+
+import type { HintReader } from '../../run/secrets-hint.js';
+import { secretsHint } from '../withheld-view.js';
 import type { ReceivedContract } from './received-contracts.js';
 import type { Opening } from './socket-opening.js';
 import type { SentView } from './socket-sends.js';
@@ -26,11 +29,21 @@ function scriptsOf({ target, notes, allowed }: Session) {
     return notes.length === 0 ? {} : { scriptNotes: saidBy(notes) };
 }
 
-/** The secrets the test sent as `{{name}}`, in its handshake or in any of its messages. */
-function secretsOf(handshake: readonly string[], sent: readonly SentView[]) {
-    const names = new Set([...handshake, ...sent.flatMap((view) => view.withheld ?? [])]);
+type Opened = { withheld: readonly string[]; withheldCauses?: WithheldCauses | undefined };
 
-    return names.size === 0 ? {} : { secretsWithheld: [...names], secretsHint: TOOL_SECRETS_HINT };
+/** The secrets the test sent as `{{name}}`, in its handshake or in any of its messages. */
+function secretsOf(handshake: Opened, sent: readonly SentView[], reader: HintReader) {
+    const told = [handshake, ...sent];
+    const names = new Set(told.flatMap((each) => each.withheld ?? []));
+
+    if (names.size === 0) {
+        return {};
+    }
+
+    return {
+        secretsWithheld: [...names],
+        secretsHint: secretsHint(told, reader).secretsHint,
+    };
 }
 
 const BROKEN: ReadonlySet<string> = new Set(['differs', 'unmatched']);
@@ -71,6 +84,7 @@ export function reportOf<Ended>(
         sent = [],
         secretsOff,
         withheld = [],
+        withheldCauses,
         missed = false,
         unfinished = false,
         ...rest
@@ -87,8 +101,8 @@ export function reportOf<Ended>(
         ...rest,
         environment: target.environment,
         ...(secretsOff ? { secretsOff } : {}),
-        ...secretsOf(withheld, sent),
-        sent: sent.map((view) => ({ ...view, withheld: undefined })),
+        ...secretsOf({ withheld, withheldCauses }, sent, target.reader),
+        sent: sent.map((view) => ({ ...view, withheld: undefined, withheldCauses: undefined })),
         frames: judgedFrames(state, received),
         ...(closure === undefined ? {} : { closure }),
         ...scriptsOf(state),

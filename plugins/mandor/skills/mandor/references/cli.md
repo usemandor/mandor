@@ -132,6 +132,8 @@ mandor run Payments --strict --out reports --reporter junit
 - A workspace alone (`mandor run Payments`) runs every collection of it.
 - `--var name=value`: for this run only, above every other value. It takes a secret too, and prints it
   nowhere; but it stays in the history of the shell. Better `MANDOR_VAR_<NAME>`.
+- A `--var` that changes the address, in `run` or `send`, does not hold a secret back: it goes
+  there, because the person wrote it.
 - Files: none travel in a workspace. A run takes the ones the person picked in the app on that
   machine; with no app, the person names them: `--file <field>=<path>`, `--body-file <path>`. Never
   pick one yourself: ask which. A field or a body that no request of the run has: exit 2.

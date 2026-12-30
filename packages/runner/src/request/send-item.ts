@@ -253,6 +253,7 @@ export async function sendItem(
             startedAt,
             sent: trace.sent,
             unfilled: trace.unfilled,
+            withheldCauses: trace.guarded?.withheldCauses,
             chain: trace.chain,
             secrets: trace.secrets,
             outcome,

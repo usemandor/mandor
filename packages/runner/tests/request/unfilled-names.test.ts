@@ -88,6 +88,7 @@ describe('what an answer tells of those names', () => {
             toldNames(['key'], { undefinedVariables: ['a'], secrets: ['key', 'token'] }),
         ).toEqual({
             secretsWithheld: ['key', 'token'],
+            withheldCauses: { key: 'no-value', token: 'no-value' },
             undefinedVariables: ['a'],
         });
     });

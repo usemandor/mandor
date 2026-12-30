@@ -1073,8 +1073,14 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   de cortarse o escaparse, y otra vez en la última mano, la salida estándar y el archivo de
   reporte. `--var` y `MANDOR_VAR_*` son de la persona (nivel `handed` de `vars`): sobre todo lo
   que dan los archivos y bajo lo que fija un script. Un secreto suyo no lo lee ningún script ni
-  viaja a un destino que un script movió; el destino que mueve `--var` conserva su auth. Bajo un
-  nombre marcado como secreto en el entorno o en los globales, lo que entrega `--var` es secreto.
+  viaja a un destino que un script movió; el destino que mueve `--var`, en `run` y en `send`,
+  conserva su auth: lo escribió la persona. Bajo un nombre marcado como secreto en el entorno o en
+  los globales, lo que entrega `--var` es secreto.
+- **Secreto que no salió**: el aviso dice solo las causas que ocurrieron, una frase por causa, con
+  sus nombres y su salida: sin valor, ningún entorno en uso lo declara, un script o `variables`
+  movieron la dirección, ninguna entrada la nombra, la url la escribió la llamada, lo escribió un
+  script, lo nombra un valor de `variables` o es un sondeo. La causa viene de donde se decidió no
+  enviarlo, nunca deducida del texto.
 - **Red**: proxy de `HTTP(S)_PROXY` y `NO_PROXY`; autoridades del runtime más
   `NODE_EXTRA_CA_CERTS`. `--cacert` suma las suyas a las incluidas y, como en la app, deja fuera
   `NODE_EXTRA_CA_CERTS` en esa corrida. `--cacert` e `--insecure` valen para todo envío: los
@@ -1216,8 +1222,9 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
       script: un nombre marcado secreto sigue secreto, y un destino que muevan no recibe ningún
       secreto ni token. Uno marcado secreto en cualquier entorno del workspace y dado en
       `variables` sale solo a un host que un entorno, una global o `--var` nombra. Los que no salieron
-      van en `secretsWithheld`, con el porqué en `secretsHint`; `request` dice lo que salió de verdad,
-      con los secretos tapados. Un host con una variable sin valor no se envía, y la nombra.
+      van en `secretsWithheld` (nombres), con la causa de esa corrida en `secretsHint`; `request` dice
+      lo que salió de verdad, con los secretos tapados. Un host con una variable sin valor no se
+      envía, y la nombra.
       `MANDOR_VAR_*` se lee solo con `--allow-secrets-env`: sin él un secreto no tiene valor y
       `{{nombre}}` sale tal cual. Scripts solo con `--allow-scripts`; sin él no corren y la
       respuesta los lista en `skippedScripts`. Las dos flags sin `--allow-execute` son error de

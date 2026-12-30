@@ -1,7 +1,7 @@
 import { type CollectionRun, redactedText } from '@mandor/runner';
 
 import type { Output } from '../cli/cli-io.js';
-import { RUN_SECRETS_HINT } from '../run/secrets-hint.js';
+import { secretSentences } from '../run/secrets-hint.js';
 import { byCause } from './cause-of.js';
 import { scriptsSkippedOf } from './scripts-skipped-of.js';
 import { failureText, markOf } from './terminal-step.js';
@@ -91,9 +91,13 @@ function notVerified(run: CollectionRun, output: Output): string {
 
 /** What to do about the secrets some request sent as `{{name}}`, told once; nothing when none. */
 function withheld(run: CollectionRun, output: Output): string {
-    const some = run.steps.some((step) => step.secretsWithheld !== undefined);
+    const sentences = secretSentences(
+        run.steps.map((step) => step.withheldCauses),
+        'terminal',
+    );
+    const lines = sentences.map((line) => `${output.paint('yellow', redactedText(line))}\n`);
 
-    return some ? `${output.paint('yellow', RUN_SECRETS_HINT)}\n\n` : '';
+    return lines.length === 0 ? '' : `${lines.join('')}\n`;
 }
 
 function verdict(run: CollectionRun, output: Output): string {

@@ -182,6 +182,7 @@ export {
 } from './socket/resolve-ws-open.js';
 export { PayloadUnreadableError } from './socket/payload-unreadable-error.js';
 export { resolveWsSend, type SentThrough } from './socket/resolve-ws-send.js';
+export type { WithheldCause, WithheldCauses } from './request/withheld-causes.js';
 export {
     newScriptEvents,
     type ScriptEvents,

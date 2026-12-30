@@ -23,7 +23,7 @@ import { offers } from './app-tools.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
 import { cappedRequests, sentRequest } from './run-view.js';
-import { secretsHint, withheldView } from './withheld-view.js';
+import { readerOf, secretsHint, withheldView } from './withheld-view.js';
 
 /** A skipped script as the agent reads it: what it is, without its source. */
 type SkippedView = Omit<RequestAnswer['skippedScripts'][number], 'source'>;
@@ -136,7 +136,7 @@ async function sent(
 
     return {
         ...sentRequest(stepView(place, step, answer === undefined ? [] : skippedView(answer))),
-        ...secretsHint(step),
+        ...secretsHint([step], readerOf(context)),
         ...(left === undefined ? {} : { request: sentView(left) }),
         ...answered(response),
         ...(await keep(response)),
@@ -163,6 +163,7 @@ async function collection(
 
     const { requests, ...withheld } = withheldView(
         run.steps.map((step, index) => stepView(place, step, skipped[index])),
+        readerOf(context),
     );
 
     return {
@@ -195,8 +196,7 @@ const SEND_DESCRIPTION = [
     'A send that failed after the head arrived says why in `error` and answers what came with',
     '`response.incomplete`: nothing judged it.',
     '"saveExample" keeps the answer as an example of the request, without cookies or sessions and with',
-    'every secret hidden; `savedExample` gives its new `hash` and `contract` as kept, or why it was not',
-    'kept.',
+    'every secret hidden; `savedExample` gives its new `hash` and `contract` as kept, or why it was not kept.',
     'A file goes as the person chose it in the app: with none chosen nothing is sent and the error names',
     'the field. Ask the person to choose it; you never name a file.',
 ].join(' ');

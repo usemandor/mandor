@@ -9,7 +9,7 @@ export type HandedAsk = {
 };
 
 /** The variable of the process that sets `name`: the name in capitals, and `_` for the rest. */
-function processVariableOf(name: string): string {
+export function processVariableOf(name: string): string {
     return `MANDOR_VAR_${name.toUpperCase().replace(/[^A-Z0-9]/gu, '_')}`;
 }
 

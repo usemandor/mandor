@@ -17,6 +17,8 @@ import { type ExecuteContext, executeDeps } from '../agent-run.js';
 import { servedWorkspaces } from '../mcp-context.js';
 import { connectionIdPlace } from '../node-place.js';
 import type { TestInput } from './test-input.js';
+import type { HintReader } from '../../run/secrets-hint.js';
+import { readerOf } from '../withheld-view.js';
 
 /** A saved connection with everything its open resolves against. */
 export type Target = {
@@ -28,6 +30,8 @@ export type Target = {
     scripts: ConnectionScriptDeps;
     oauth: OAuthAccess;
     host: HostHint;
+    /** Who reads what the test says of a secret that stayed. */
+    reader: HintReader;
 };
 
 async function savedConnection(context: ExecuteContext, id: string) {
@@ -95,5 +99,6 @@ export async function connectionTarget(context: ExecuteContext, input: TestInput
         scripts: { scripts, logger, networkFor, scriptVariables: variables },
         oauth,
         host,
+        reader: readerOf(context),
     };
 }

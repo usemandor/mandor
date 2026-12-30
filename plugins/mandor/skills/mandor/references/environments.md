@@ -116,5 +116,6 @@ is secret: send its name without a value
   is `MANDOR_VAR_CLIENTSECRET`, `api-key` is `MANDOR_VAR_API_KEY`) and permission `test-secrets`.
   Without it the request carries `{{clientSecret}}` as text, usually a 401. Say that; never ask for
   the value.
-- A send whose `variables` or script moves the host goes out without secrets, and `secretsWithheld`
-  names them. A secret handed in `variables` leaves only for a host an environment or a global names.
+- A send whose `variables` or script moves the host goes out without secrets; `secretsWithheld`
+  names them and `secretsHint` says why each stayed. A secret handed in `variables` leaves only for a
+  host an environment or a global names.

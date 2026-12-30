@@ -194,6 +194,7 @@ export async function resolvedRequestOf(
             values,
             missing: [...resolution.missing, ...(missing ?? [])],
             secretNames: scope.secretNames,
+            declaredNames: scope.declaredNames,
         }),
     );
 

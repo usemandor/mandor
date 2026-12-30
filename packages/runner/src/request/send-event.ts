@@ -5,6 +5,7 @@ import type { SendBody } from '@mandor/transport-sync';
 import type { BodyHold } from './body-holds.js';
 import type { NamedSecret } from './named-secrets.js';
 import type { Unfilled } from './unfilled-names.js';
+import type { WithheldCauses } from './withheld-causes.js';
 
 /**
  * What left the machine: the request after its variables were resolved, and its body. A big one
@@ -29,6 +30,8 @@ export type SendEvent = {
     sent: SentRequest | undefined;
     /** The names it left written for want of a value; absent when it was never resolved. */
     unfilled?: Unfilled | undefined;
+    /** Why each secret the guard kept back stayed. */
+    withheldCauses?: WithheldCauses | undefined;
     /** The folders above the item, the closest first, as this send read them. */
     chain?: readonly FolderChainLevel[] | undefined;
     /** The secrets it resolved with, by the name of their variable; absent when it never did. */

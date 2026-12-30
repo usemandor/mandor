@@ -27,6 +27,7 @@ import {
     type VariableScope,
 } from '@mandor/vars';
 
+import { broughtBy, declaredNamesOf, namingOf } from './brought-by-call.js';
 import { markedSecretValues, rememberSessionSecrets } from '../secret/session-secrets.js';
 import type { FileSupply } from '../request/body-file-bytes.js';
 import type { ReadSecretValue } from './read-secret-value.js';
@@ -85,6 +86,11 @@ export type EnvironmentScope = {
     handed?: Readonly<Record<string, string>>;
     /** Set when the call brought a secret or wrote the url: what may name where it goes. */
     naming?: NamingValues;
+    /** The values the call brought and whether it wrote the url, to say why a secret stayed. */
+    asked?: Readonly<Record<string, string>>;
+    urlByCall?: boolean;
+    /** The names the environment and the globals declare, switched on: what may be handed. */
+    declaredNames?: readonly string[];
 };
 
 /**
@@ -123,23 +129,10 @@ export async function environmentScope(
         chain: await readFolderChain(place.root, workspaceId, parentPath),
         dynamic: computeDynamicValues(),
         ...(place.handed === undefined ? {} : { handed: place.handed }),
+        ...broughtBy(place),
+        declaredNames: declaredNamesOf(environment, declared),
         ...namingOf(place, secretNames, [...environments.map(valuesOf), globals.values]),
     };
-}
-
-/** What may name a host for a call that brought a secret or a url; nothing when it did not. */
-function namingOf(
-    place: EnvironmentPlace,
-    secretNames: readonly string[],
-    sources: NamingValues,
-): Pick<EnvironmentScope, 'naming'> {
-    const brought = markedSecretValues(secretNames, place.asked ?? {}).length > 0;
-
-    if (!brought && place.urlByCall !== true) {
-        return {};
-    }
-
-    return { naming: [...sources, place.handed ?? {}] };
 }
 
 /**

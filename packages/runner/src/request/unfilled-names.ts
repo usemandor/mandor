@@ -7,7 +7,12 @@ import { resolvedPairs, resolvedText } from './request-templates.js';
  * What a request is left written with: the variables nothing gives a value, the `:name` of its
  * path no row fills among them, and apart the ones marked secret. Names only, never a value.
  */
-export type Unfilled = { undefinedVariables: string[]; secrets: string[] };
+export type Unfilled = {
+    undefinedVariables: string[];
+    secrets: string[];
+    /** Of those secrets, the ones neither the environment nor the globals declare. */
+    undeclared?: string[];
+};
 
 /** A request as its templates resolved, keyed as `requestTemplates` names them. */
 export type ResolvedNames = {
@@ -15,6 +20,7 @@ export type ResolvedNames = {
     values: Readonly<Record<string, string>>;
     missing: readonly { name: string; field: string }[];
     secretNames: readonly string[];
+    declaredNames?: readonly string[] | undefined;
 };
 
 const PATH_FIELD = /^(path:\d+:)/u;
@@ -39,12 +45,19 @@ function bareParams(
 }
 
 export function unfilledNamesOf(resolved: ResolvedNames): Unfilled {
-    const { values, missing, secretNames } = resolved;
+    const { values, missing, secretNames, declaredNames } = resolved;
     const params = pathPlaceholdersOf(resolvedText(values, 'url'));
     const sent = missing.filter(({ field }) => isSent(field, resolved, params));
     const names = [...new Set(sent.map(({ name }) => name))];
     const secrets = names.filter((name) => secretNames.includes(name));
     const variables = names.filter((name) => !secretNames.includes(name));
 
-    return { undefinedVariables: [...variables, ...bareParams(resolved, params)], secrets };
+    const undeclared =
+        declaredNames === undefined ? [] : secrets.filter((name) => !declaredNames.includes(name));
+
+    return {
+        undefinedVariables: [...variables, ...bareParams(resolved, params)],
+        secrets,
+        ...(undeclared.length === 0 ? {} : { undeclared }),
+    };
 }
