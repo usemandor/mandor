@@ -4,5 +4,7 @@
  */
 export type DiskChange =
     | { kind: 'changed'; path: string }
+    /** A folder that is new at its path. Some systems name none of the files it came with. */
+    | { kind: 'arrived'; path: string }
     | { kind: 'moved'; from: string; to: string }
     | { kind: 'removed'; path: string };

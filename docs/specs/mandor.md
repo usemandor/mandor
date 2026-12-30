@@ -825,7 +825,8 @@ host ni usuario que empiece con guion.
   guardar de la persona gana. Entra en el historial tras 1,5 s de calma, con un
   commit por archivo que lo nombra. Si esperan más de 20 a la vez (una carpeta copiada, una rama
   cambiada a mano) van juntos, hasta 500 por commit: git tarda lo mismo con uno que con cientos, y
-  guardar, exportar y sincronizar esperan ese turno. Si el sistema pierde avisos en una ráfaga, la
+  guardar, exportar y sincronizar esperan ese turno. Una carpeta que llega entera cuenta como todos
+  sus archivos, aunque Windows y macOS solo nombren la carpeta. Si el sistema pierde avisos en una ráfaga, la
   app repasa el repo entero contra su historial en cuanto se calma.
 - La app, la CLI y el MCP escriben en el mismo repo y no se pisan: lo que se contestó como guardado
   está en el archivo, y quien llegó tarde recibe que cambió desde que lo leyó. Lo que lee antes de

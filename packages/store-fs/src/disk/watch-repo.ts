@@ -1,10 +1,10 @@
-import { existsSync, realpathSync, watch, type FSWatcher } from 'node:fs';
+import { existsSync, realpathSync, statSync, watch, type FSWatcher } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 
 import { afterCalm, type Calm } from './after-calm.js';
 import { batchPaths } from './batch-paths.js';
 import type { DiskChange } from './disk-change.js';
-import { diskChangesOf } from './disk-changes-of.js';
+import { diskChangesOf, type Standing } from './disk-changes-of.js';
 import { repoPathOfEvent } from './repo-path-of-event.js';
 import { watcherOrNone, type Blind } from './watcher-or-none.js';
 
@@ -55,7 +55,7 @@ export function watchRepo(
     // that no try can catch. realpathSync throws on a missing root, as watch itself would.
     const real = realpathSync.native(root);
     const batch = batchPaths(windowMs, (paths) => {
-        onBatch(diskChangesOf(paths, (path) => existsSync(join(real, path))));
+        onBatch(diskChangesOf(paths, (path) => standingAt(join(real, path))));
     });
     let heardLost: () => void = () => undefined;
     const lost = afterCalm(CALM_MS, () => {
@@ -106,6 +106,15 @@ export function watchRepo(
         },
         dispose: stop,
     };
+}
+
+/** What stands at a path now; one the system will not answer for is taken as gone. */
+function standingAt(path: string): Standing {
+    try {
+        return statSync(path).isDirectory() ? 'folder' : 'file';
+    } catch {
+        return 'nothing';
+    }
 }
 
 /**

@@ -254,6 +254,19 @@ describe('following what was deleted without the app, of files nobody opened', (
         expect(await repo.dirty()).toBe('');
     });
 
+    /** Windows and macOS name only the folder when one is moved in from out of their sight. */
+    it('takes a folder that arrived whole as every file in it', async () => {
+        const to = 'workspaces/pagos/collections/cobros';
+
+        await mkdir(join(repo.root(), to));
+        await repo.write(`${to}/collection.yaml`, 'name: Cobros\n');
+
+        expect(await follow([{ kind: 'arrived', path: to }])).toEqual([[at('cobros')]]);
+        await flushCommits(repo.root());
+        expect(await repo.dirty()).toBe('');
+        expect(await follow([{ kind: 'arrived', path: to }])).toEqual([]);
+    });
+
     it('tells the end of a file it told the window about, committed or not', async () => {
         const made = `${FOLDER}/baja.yaml`;
 

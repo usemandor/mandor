@@ -74,10 +74,15 @@ async function arrivedIn(root: string, folders: readonly string[]): Promise<stri
 /**
  * The paths of a batch of the watcher that somebody else wrote or took away. A folder that went
  * stands for the files that were in it, which some systems do not name one by one, and when
- * something went, a folder nobody had stands for the files it arrived with. Only a batch in which
- * something is gone asks git: what it costs does not grow with the number of its events.
+ * something went, a folder nobody had stands for the files it arrived with. So does one of
+ * `arrivals`, the folders the watcher saw appear. Only a batch in which something is gone or a
+ * folder arrived asks git: what it costs does not grow with the number of its events.
  */
-export async function foreignPaths(root: string, paths: readonly string[]): Promise<string[]> {
+export async function foreignPaths(
+    root: string,
+    paths: readonly string[],
+    arrivals: readonly string[] = [],
+): Promise<string[]> {
     const foreign: string[] = [];
     const at: Record<Found, string[]> = { file: [], folder: [], nothing: [] };
 
@@ -92,7 +97,9 @@ export async function foreignPaths(root: string, paths: readonly string[]): Prom
     // One noted as gone was told already, or the app took it away itself.
     const gone = at.nothing.filter((path) => notedOnDisk(root, path) !== null);
     const went = gone.length === 0 ? [] : await wentFrom(root, gone);
-    const arrived = went.length === 0 ? [] : await arrivedIn(root, at.folder);
+    const came =
+        went.length === 0 ? at.folder.filter((path) => arrivals.includes(path)) : at.folder;
+    const arrived = came.length === 0 ? [] : await arrivedIn(root, came);
 
     return [...new Set([...foreign, ...went, ...arrived])];
 }
