@@ -162,7 +162,7 @@ describe('a field that keeps JSON as text', () => {
 
         expect(item).not.toHaveProperty('bodySchema');
         expect(JSON.stringify(tool?.inputSchema.properties?.['bodySchema'])).toContain(
-            '"type":["string","object","array","null"]',
+            '{"type":["string","object","array"],"items":{}},{"type":"null"}',
         );
     });
 });

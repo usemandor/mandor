@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
-/** What a field that keeps JSON as text takes: its text, or the JSON itself. */
+/** What a field that keeps JSON as text takes: its text, or the JSON itself, a list of anything. */
 export const JSON_OR_TEXT = z
     .unknown()
-    .meta({ type: ['string', 'object', 'array'] })
+    .meta({ type: ['string', 'object', 'array'], items: {} })
     .pipe(z.union([z.string(), z.looseObject({}), z.array(z.unknown())]));
 
 type JsonOrText = z.output<typeof JSON_OR_TEXT>;
