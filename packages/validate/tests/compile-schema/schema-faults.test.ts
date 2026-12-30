@@ -23,6 +23,12 @@ describe('what keeps a schema from being read (schemaFaults)', () => {
         expect(faultsOf('')).toEqual([]);
     });
 
+    it('says nothing of a key written twice, whose text cannot be told', () => {
+        const text = '{"properties": {}, "properties": {"a": {"pattern": "("}}}';
+
+        expect(faultsOf(text)).toEqual([]);
+    });
+
     it('stands over a reference to a place the schema does not have', () => {
         const text =
             '{"$defs": {"a": {}}, "allOf": [{"$ref": "#/$defs/a"}, {"$ref": "#/$defs/b"}]}';

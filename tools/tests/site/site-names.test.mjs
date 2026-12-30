@@ -32,6 +32,7 @@ const NOT_OURS = {
         ],
         'a word the text stresses, not a control': [
             'Dinámicas',
+            'Origen',
             'carpetas',
             'origen',
             'valores secretos',

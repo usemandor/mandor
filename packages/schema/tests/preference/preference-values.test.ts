@@ -35,7 +35,7 @@ describe('resolvePreferenceValues', () => {
     it('falls back to the default, not to a wider scope, when a narrower value is invalid', () => {
         const resolved = resolvePreferenceValues({
             app: { 'appearance.language': 'es' },
-            workspace: { 'appearance.language': 'fr' },
+            workspace: { 'appearance.language': 'tlh' },
         });
 
         expect(resolved['appearance.language']).toBe('en');

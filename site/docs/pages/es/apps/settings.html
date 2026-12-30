@@ -67,7 +67,7 @@ description: Cada ajuste de Mandor Request y Mandor Realtime: interfaz, editor, 
     </thead>
     <tbody>
         <tr>
-            <td><strong>Fuente</strong></td>
+            <td><strong>Fuente del editor</strong></td>
             <td>Fuente de los editores. Vacío usa la de Mandor.</td>
             <td>Vacío</td>
         </tr>
@@ -195,7 +195,7 @@ description: Cada ajuste de Mandor Request y Mandor Realtime: interfaz, editor, 
             <td>Activado</td>
         </tr>
         <tr>
-            <td><strong>Tope de redirecciones</strong></td>
+            <td><strong>Máximo de redirecciones</strong></td>
             <td>Máximo de redirecciones. 0 no sigue ninguna.</td>
             <td>5</td>
         </tr>
@@ -205,7 +205,7 @@ description: Cada ajuste de Mandor Request y Mandor Realtime: interfaz, editor, 
             <td>Apagado</td>
         </tr>
         <tr>
-            <td><strong>Conservar la autorización en otro host</strong></td>
+            <td><strong>Mantener la autorización en otro host</strong></td>
             <td>El header Authorization también va a otro host.</td>
             <td>Apagado</td>
         </tr>
@@ -288,7 +288,7 @@ description: Cada ajuste de Mandor Request y Mandor Realtime: interfaz, editor, 
             <td>Activado</td>
         </tr>
         <tr>
-            <td><strong>Reconectar cuando el servidor cuelga</strong></td>
+            <td><strong>Reconectar cuando el servidor cierra la conexión</strong></td>
             <td>No tras un primer intento fallido ni si desconectas tú.</td>
             <td>Activado</td>
         </tr>
@@ -308,7 +308,7 @@ description: Cada ajuste de Mandor Request y Mandor Realtime: interfaz, editor, 
             <td>8000 ms</td>
         </tr>
         <tr>
-            <td><strong>Dispersión</strong></td>
+            <td><strong>Jitter</strong></td>
             <td>Varía cada espera al azar, para no reintentar todos a la vez.</td>
             <td>20 %</td>
         </tr>
@@ -323,7 +323,7 @@ description: Cada ajuste de Mandor Request y Mandor Realtime: interfaz, editor, 
             <td>30000 ms</td>
         </tr>
         <tr>
-            <td><strong>Plazo del pong</strong></td>
+            <td><strong>Timeout del pong</strong></td>
             <td>Cuánto se espera el pong.</td>
             <td>10000 ms</td>
         </tr>
@@ -340,7 +340,7 @@ description: Cada ajuste de Mandor Request y Mandor Realtime: interfaz, editor, 
             <td>Activado</td>
         </tr>
         <tr>
-            <td><strong>Tiempo de ack</strong></td>
+            <td><strong>Timeout del ack</strong></td>
             <td>Socket.IO: cuánto espera una emisión su respuesta.</td>
             <td>10000 ms</td>
         </tr>
@@ -393,7 +393,7 @@ description: Cada ajuste de Mandor Request y Mandor Realtime: interfaz, editor, 
             <td>1 GB</td>
         </tr>
         <tr>
-            <td><strong>Espera por documento</strong></td>
+            <td><strong>Tiempo por documento</strong></td>
             <td>Importar: cuánto puede tardar en leerse uno.</td>
             <td>1 minuto</td>
         </tr>
@@ -442,7 +442,7 @@ description: Cada ajuste de Mandor Request y Mandor Realtime: interfaz, editor, 
     </thead>
     <tbody>
         <tr>
-            <td><strong>Correr scripts</strong></td>
+            <td><strong>Ejecutar scripts</strong></td>
             <td>
                 Apagado, ningún script corre y nada pierde su aprobación. Ver
                 <a href="{{docs}}apps/scripts.html">Scripts</a>.
@@ -450,12 +450,12 @@ description: Cada ajuste de Mandor Request y Mandor Realtime: interfaz, editor, 
             <td>Activado</td>
         </tr>
         <tr>
-            <td><strong>Tiempo máximo de un script</strong></td>
+            <td><strong>Límite de tiempo de un script</strong></td>
             <td>Cuenta mientras trabaja, no mientras espera a la red.</td>
             <td>5 segundos</td>
         </tr>
         <tr>
-            <td><strong>Body más grande de un script</strong></td>
+            <td><strong>Tamaño máximo del body en scripts</strong></td>
             <td>El que lee, escribe o manda. Uno mayor queda fuera.</td>
             <td>2 MB</td>
         </tr>

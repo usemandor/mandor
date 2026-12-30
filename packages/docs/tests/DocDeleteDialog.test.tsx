@@ -22,7 +22,7 @@ describe('the question before a doc is deleted', () => {
 
         const dialog = screen.getByRole('alertdialog');
 
-        expect(dialog).toHaveTextContent('"Getting started" leaves the workspace');
+        expect(dialog).toHaveTextContent('“Getting started” will be removed from the workspace');
         expect(dialog).not.toHaveTextContent('k3m9x2q7a4bd');
     });
 

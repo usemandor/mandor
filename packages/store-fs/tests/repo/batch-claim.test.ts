@@ -1,4 +1,4 @@
-import { access, mkdtemp, rm, utimes, writeFile } from 'node:fs/promises';
+import { access, mkdir, mkdtemp, rm, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -9,6 +9,8 @@ import { saveOwedWrites } from '../../src/repo/owed-writes.js';
 
 /** Past any pid a system hands out. */
 const GONE_PID = 2 ** 31 - 1;
+
+const LONG_AGO = new Date('2026-01-01T00:00:00Z');
 
 let root: string;
 
@@ -47,6 +49,15 @@ describe('the claim of a batch', () => {
         await expect(access(gone)).rejects.toThrow('ENOENT');
 
         await release();
+    });
+
+    it('is nobody’s even when what a dead one left cannot be taken away', async () => {
+        // A folder in place of the file: the disk refuses it as Windows does a file in use.
+        await mkdir(claimFileOf('one'), { recursive: true });
+        await utimes(claimFileOf('one'), LONG_AGO, LONG_AGO);
+
+        await expect(batchRuns(root, 'one')).resolves.toBe(false);
+        await expect(access(claimFileOf('one'))).resolves.toBeUndefined();
     });
 
     it('is nobody’s once its process is gone, and is taken away', async () => {

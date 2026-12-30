@@ -63,6 +63,8 @@ export const NOT_A_TEXT_BORDER = {
     'packages/host/src/script/scripts-switch.ts':
         'the switch that turns the scripts off, a boolean of this machine',
     'packages/host/src/runtime/start-host.ts': 'hands ipcMain to the registration that wraps it',
+    'packages/host/src/window/window-zoom.ts':
+        'the zoom of the window of this machine, a number and never a text',
     'packages/host/src/dialogs/last-directory.ts':
         'the folder the last dialog of the system was left in, a path of this machine',
     'packages/runner/src/request/disk-body-spill.ts':

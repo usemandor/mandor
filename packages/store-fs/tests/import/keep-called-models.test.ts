@@ -94,6 +94,24 @@ describe('the removal of a model', () => {
         expect(kept.entries).toEqual([removal('Order', false)]);
     });
 
+    it('is proposed, and the one of a shared response the document still calls is not', async () => {
+        const plan = planOf(removal('Note', false), removal('Order', false));
+        const answers = written('{}');
+        const called = {
+            ...answers,
+            resource: answers.resource && {
+                ...answers.resource,
+                fields: { examples: [{ $ref: 'Denied' }] },
+            },
+        };
+        const denied = { ...removal('Denied', false), place: 'response' as const };
+        const whole = planOf(...plan.entries, denied, called);
+        const asked = planOf(...plan.entries, denied);
+        const kept = await keepCalledModels(root, WORKSPACE, asked, () => Promise.resolve(whole));
+
+        expect(kept.entries).toEqual(plan.entries);
+    });
+
     it('stays undone when the one that calls it was not chosen', async () => {
         const plan = planOf(removal('Order', false), removal('Note', true));
 

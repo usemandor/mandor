@@ -242,7 +242,7 @@ describe('CollectionExampleMenu: the menu of an example', () => {
         openRowMenu('Creado');
         fireEvent.click(await screen.findByRole('menuitem', { name: /Delete/u }));
 
-        expect(await screen.findByRole('alertdialog')).toHaveTextContent('"Creado"');
+        expect(await screen.findByRole('alertdialog')).toHaveTextContent('“Creado”');
     });
 });
 

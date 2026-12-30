@@ -134,7 +134,7 @@ describe('a kind of item declared in the tree', () => {
             );
         }).not.toThrow();
 
-        expect(screen.getByText(/kind "message"/)).toBeInTheDocument();
+        expect(screen.getByText(/kind “message”/)).toBeInTheDocument();
     });
 
     /** The tab lays no card: the page of an unknown kind brings its own, and a declared body its. */
@@ -146,7 +146,7 @@ describe('a kind of item declared in the tree', () => {
             { wrapper: AppProviders },
         );
 
-        expect(byPart('card')).toContainElement(screen.getByText(/kind "message"/));
+        expect(byPart('card')).toContainElement(screen.getByText(/kind “message”/));
 
         view.unmount();
         render(

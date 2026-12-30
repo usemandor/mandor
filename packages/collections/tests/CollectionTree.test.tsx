@@ -153,7 +153,7 @@ describe('taking many rows of the collection', () => {
         fireEvent.click(row('Envio creado'), { ctrlKey: true });
         fireEvent.keyDown(row('Envio creado'), { key: 'Delete' });
 
-        expect(await screen.findByRole('alertdialog')).toHaveTextContent('2 entries');
+        expect(await screen.findByRole('alertdialog')).toHaveTextContent('2 items');
     });
 });
 
