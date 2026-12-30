@@ -73,6 +73,9 @@ export const OPENAPI_LOSSES: readonly LossRow[] = [
     ),
     row(`${REQUEST}.auth`, { note: 'authNotWritten' }),
     row(`${REQUEST}.auth`, { note: 'authInEachOperation' }),
+    // The auth of the workspace a collection leaves with is at the top of the document.
+    row(`${REQUEST}.auth`, { note: 'authOnceInDocument' }),
+    row('levels[].settings.auth', { note: 'authOnceInDocument' }),
     row(`${REQUEST}.auth.prefix`, { note: 'authDetailsDropped' }),
     ...CREDENTIALS.map((name) => row(`${REQUEST}.auth.${name}`, { note: 'authValuesDropped' })),
     ...OAUTH_DETAILS.map((name) => row(`${REQUEST}.auth.${name}`, { note: 'authOauthDropped' })),

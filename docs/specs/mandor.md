@@ -504,6 +504,11 @@ test falla si pierde algo sin declararlo.
   entornos empiezan marcados, porque sin su dirección el documento no dice dónde está la API; docs
   y conexiones, no: son del workspace y nadie los pidió. La selección no se guarda: la receta que se
   repite es el comando de la CLI.
+- **Auth heredada del workspace.** Exportar solo una colección deja atrás el workspace, así que la
+  colección sin auth propia sale con la suya, en todos los formatos, como escrita en ella; una
+  conexión que hereda, igual. Un `none` propio se queda. Una colección de mensajes no toma
+  ninguna: van por su conexión. Un OpenAPI la dice además en su `security`
+  de raíz, como el del workspace entero, que no cambia.
 - **Carpetas de documentos.** El documento de Mandor lleva en cada doc `folder`, los títulos de sus
   carpetas de fuera adentro, y los escribe en orden de lectura; al importar, las carpetas se buscan
   por nombre o se crean, lo que ya estaba no se mueve y lo nuevo va al final en el orden del

@@ -10,8 +10,11 @@ type PlacedLevel = { name: string; settings: WorkspaceFolderSettings };
 
 type PlacedItem = CollectionItem & { at: string; position: number };
 
-/** What a workspace holds that a specification has no place for: the collections say the rest. */
-const NOT_COMPARED = new Set(['collections', 'description']);
+/**
+ * What a workspace holds that a specification has no place for: the collections say the rest.
+ * `authMovedDown` is no content, only where the export found the auth of its collection.
+ */
+const NOT_COMPARED = new Set(['authMovedDown', 'collections', 'description']);
 
 /**
  * The tables of rows of a request a document keeps as parameters, each with what its rows say of

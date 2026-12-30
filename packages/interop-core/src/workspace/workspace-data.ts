@@ -114,6 +114,11 @@ export type WorkspaceData = {
     /** The workspace's own auth; absent when unset or `{ inherit: true }`. */
     auth?: ConcreteAuth | undefined;
     /**
+     * Set when the one collection took the auth of the workspace as its own on leaving without
+     * it: a document with a default still asks it of everything.
+     */
+    authMovedDown?: boolean | undefined;
+    /**
      * The globals of the origin the workspace lives in, every secret with an empty value: a
      * format with globals carries them as such, one without carries them at its lowest level.
      */

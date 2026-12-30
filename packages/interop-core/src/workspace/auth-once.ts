@@ -40,14 +40,20 @@ function isSaidOnce({ collections, auth }: WorkspaceData): boolean {
 
 /**
  * What a format says of the auth of a level when its document writes it once, for all of them,
- * and not in each operation.
+ * and not in each operation. The auth a collection took from the workspace is at the top of the
+ * document however many of its requests ask for another.
  */
 export function withAuthOnce(data: WorkspaceData, unkept: UnkeptLevels): UnkeptLevels {
     const { authOnce: auth, collection, folder } = unkept;
+    const common = isSaidOnce(data);
 
-    if (auth === undefined || !isSaidOnce(data)) {
+    if (auth === undefined || (!common && data.authMovedDown !== true)) {
         return unkept;
     }
 
-    return { ...unkept, collection: { ...collection, auth }, folder: { ...folder, auth } };
+    return {
+        ...unkept,
+        collection: { ...collection, auth },
+        folder: common ? { ...folder, auth } : folder,
+    };
 }

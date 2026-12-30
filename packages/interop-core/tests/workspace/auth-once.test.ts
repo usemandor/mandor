@@ -67,6 +67,16 @@ describe('what a level says of its auth', () => {
         expect(withAuthOnce(data, UNKEPT)).toBe(UNKEPT);
     });
 
+    it('is written once for a collection that took the auth of the workspace, whatever else asks', () => {
+        const data = workspace({ type: 'basic', username: 'a', password: 'b' });
+        const said = withAuthOnce({ ...data, authMovedDown: true }, UNKEPT);
+
+        expect([said.collection.auth, said.folder.auth]).toEqual([
+            'authOnceInDocument',
+            'authInEachOperation',
+        ]);
+    });
+
     it('stays as said for a format that cannot write it once', () => {
         const each = { collection: UNKEPT.collection, folder: UNKEPT.folder };
 
