@@ -6,7 +6,7 @@
     "quit": "बंद करें",
     "reload": "रीलोड करें",
     "reopen": "फिर खोलें",
-    "startFailedDetail": "रुकने की वजह: {{cause}}",
+    "startFailedDetail": "वजह: {{cause}}",
     "startFailedTitle": "ऐप शुरू नहीं हो सका",
     "wait": "इंतज़ार करें"
 }

@@ -8,12 +8,12 @@
     "payloadTypeLabel": "Тип payload",
     "payloadTypeText": "Текст",
     "schemaEditor": "Редактор schema",
-    "schemaPaneGenerate": "Сгенерировать из body",
+    "schemaPaneGenerate": "Сгенерировать из payload",
     "generateFromSchema": "Сгенерировать по schema",
     "binaryEncodingBase64": "Base64",
     "binaryEncodingHex": "Hex",
-    "binaryEncodingLabel": "Бинарные данные записаны как",
+    "binaryEncodingLabel": "Кодировка бинарных данных",
     "binaryEncodingText": "Текст (UTF-8)",
-    "binaryUnreadableBase64": "Это не Base64, поэтому не будет отправлено.",
-    "binaryUnreadableHex": "Это не hex, поэтому не будет отправлено."
+    "binaryUnreadableBase64": "Это не Base64, поэтому сообщение не будет отправлено.",
+    "binaryUnreadableHex": "Это не hex, поэтому сообщение не будет отправлено."
 }

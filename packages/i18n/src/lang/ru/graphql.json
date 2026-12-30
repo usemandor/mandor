@@ -52,7 +52,7 @@
     "sourceCancel": "Отмена",
     "sourceDelete": "Удалить",
     "sourceDeleteConfirm": "Удалить",
-    "sourceDeleteDescription": "Запросы, которые ее читают, покажут, что ее больше нет, и смогут вернуться к introspection своего сервера.",
+    "sourceDeleteDescription": "В запросах, которые ее используют, появится сообщение, что schema не найдена. Их можно снова переключить на introspection сервера.",
     "sourceDeleteTitle": "Удалить {{name}}?",
     "sourceHelp": "Откуда берутся типы для автодополнения, проверок и документации.",
     "sourceImport": "Импортировать файл",

@@ -1,13 +1,13 @@
 {
     "delete": "मिटाएं",
-    "deleteBody": "“{{name}}” और उसके अंदर का सब कुछ वर्कस्पेस से हट जाएगा। उसे दिखा रहे टैब खुले रहेंगे, पर उनमें कुछ नहीं होगा।",
+    "deleteBody": "“{{name}}” और उसके अंदर का सब कुछ वर्कस्पेस से हट जाएगा। उसे दिखा रहे टैब खुले रहेंगे, पर खाली हो जाएंगे।",
     "deleteCancel": "रद्द करें",
     "deleteConfirm": "मिटाएं",
-    "deleteExampleBody": "“{{name}}” अपनी request के उदाहरणों से हट जाएगा। उसे दिखा रहे टैब खुले रहेंगे, पर उनमें कुछ नहीं होगा।",
-    "deleteManyBody_one": "{{count, number}} एंट्री और उसके अंदर का सब कुछ वर्कस्पेस से हट जाएगा। उसे दिखा रहे टैब खुले रहेंगे, पर उनमें कुछ नहीं होगा।",
-    "deleteManyBody_other": "{{count, number}} एंट्रियाँ और उनके अंदर का सब कुछ वर्कस्पेस से हट जाएगा। उन्हें दिखा रहे टैब खुले रहेंगे, पर उनमें कुछ नहीं होगा।",
-    "deleteManyExamplesBody_one": "{{count, number}} उदाहरण अपनी request से हट जाएगा। उसे दिखा रहे टैब खुले रहेंगे, पर उनमें कुछ नहीं होगा।",
-    "deleteManyExamplesBody_other": "{{count, number}} उदाहरण अपनी request से हट जाएंगे। उन्हें दिखा रहे टैब खुले रहेंगे, पर उनमें कुछ नहीं होगा।",
+    "deleteExampleBody": "“{{name}}” को उसकी request के उदाहरणों से हटा दिया जाएगा। उसे दिखा रहे टैब खुले रहेंगे, पर खाली हो जाएंगे।",
+    "deleteManyBody_one": "{{count, number}} एंट्री और उसके अंदर का सब कुछ वर्कस्पेस से हट जाएगा। उसे दिखा रहे टैब खुले रहेंगे, पर खाली हो जाएंगे।",
+    "deleteManyBody_other": "{{count, number}} एंट्रियाँ और उनके अंदर का सब कुछ वर्कस्पेस से हट जाएगा। उन्हें दिखा रहे टैब खुले रहेंगे, पर खाली हो जाएंगे।",
+    "deleteManyExamplesBody_one": "{{count, number}} उदाहरण अपनी request से हट जाएगा। उसे दिखा रहे टैब खुले रहेंगे, पर खाली हो जाएंगे।",
+    "deleteManyExamplesBody_other": "{{count, number}} उदाहरण अपनी request से हट जाएंगे। उन्हें दिखा रहे टैब खुले रहेंगे, पर खाली हो जाएंगे।",
     "deleteTitle": "कलेक्शन से मिटाएं",
     "duplicate": "डुप्लिकेट करें",
     "foldCollections": "कलेक्शन समेटें",
@@ -97,7 +97,7 @@
                     "forEach": "response के हर header के साथ फ़ंक्शन बुलाता है: उसकी वैल्यू और नाम।",
                     "toObject": "response के header ऑब्जेक्ट के रूप में। दोहराए गए नाम में उसकी वैल्यू की लिस्ट होती है।"
                 },
-                "to": "response पर assertion, Postman के शब्दों में: status, header, body…"
+                "to": "response पर assertion, Postman के शब्दों में: status, header, body वगैरह।"
             },
             "message": {
                 "text": "संदेश का टेक्स्ट।",
@@ -352,18 +352,18 @@
         },
         "assertion": {
             "not": "आगे की बात को उलट देता है।",
-            "chain": "सिर्फ़ पढ़ने में आसानी के लिए: assertion नहीं बदलता।",
+            "chain": "पंक्ति को पढ़ने में आसान बनाने वाला शब्द; यह कुछ नहीं जाँचता।",
             "deep": "आगे की जाँच ऑब्जेक्ट और लिस्ट की तुलना उनकी सामग्री से करती है।",
             "nested": "आगे की जाँच प्रॉपर्टी को उसके path से पढ़ती है: a.b[0].c।",
             "own": "आगे की जाँच सिर्फ़ own प्रॉपर्टी देखती है।",
-            "ordered": "members उसी क्रम में भी होने चाहिए।",
-            "any": "keys जाँच में इनमें से कम से कम एक होनी चाहिए।",
-            "all": "keys जाँच में इनमें से हर एक होनी चाहिए।",
-            "itself": "respondTo वैल्यू को ही देखता है, उसके prototype को नहीं।",
+            "ordered": "members के साथ: क्रम भी मेल खाना चाहिए।",
+            "any": "keys के साथ: इनमें से कम से कम एक होनी चाहिए।",
+            "all": "keys के साथ: ये सभी होनी चाहिए।",
+            "itself": "respondTo के साथ: वैल्यू को ही जाँचता है, उसके prototype को नहीं।",
             "equal": "=== से बराबर।",
             "eql": "गहराई तक बराबर: ऑब्जेक्ट और लिस्ट सामग्री से।",
             "include": "टेक्स्ट, लिस्ट का आइटम या ऑब्जेक्ट के जोड़े इसमें हैं।",
-            "a": "उस प्रकार का है: string, number, object, array, null…",
+            "a": "उस प्रकार का है: string, number, object, array, null वगैरह।",
             "lengthOf": "उतनी लंबाई है, या Map या Set के लिए उतना आकार; पढ़ने पर लंबाई पर जाँच: length.above(2)।",
             "match": "टेक्स्ट regular expression से मेल खाता है।",
             "string": "टेक्स्ट में वह टेक्स्ट है।",
@@ -567,12 +567,12 @@
             "variableFromResponse": "response का एक फ़ील्ड सेव करें"
         },
         "foreign": {
-            "translatable": "यह {{app}} से है: mandor में बदलें।",
-            "untranslatable": "यह {{app}} से है और mandor में इसका कोई बराबर नहीं है।"
+            "translatable": "यह {{app}} से है: इसे mandor API में बदलें।",
+            "untranslatable": "यह {{app}} से है और mandor API में इस जैसा कुछ नहीं है।"
         },
         "convert": {
-            "line": "mandor में बदलें।",
-            "script": "पूरी script को mandor में बदलें।"
+            "line": "mandor API में बदलें",
+            "script": "पूरी script को mandor API में बदलें"
         }
     },
     "scriptApprove": "मंज़ूरी दें",
