@@ -298,7 +298,9 @@ GraphQL test: `errors` absent too ([scripts.md](scripts.md)). Change one with
 { "parent": "<id of Shop API>", "name": "Probes" }
 ```
 
-`move_node` moves a collection, folder or item; its id changes, the answer gives the new one.
+A new folder goes after the last folder of its level, or above the requests when there is none.
+`mandor run` goes top to bottom, so check where the folder of a step landed. `move_node` moves a
+collection, folder or item; its id changes, the answer gives the new one.
 
 ```json move_node
 { "id": "<id of Body probe>", "parent": "<id of Probes>", "position": 0 }

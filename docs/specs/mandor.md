@@ -1745,6 +1745,9 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
 - Crear, renombrar, mover o borrar algo de colecciones, documentos, entornos y conexiones se ve en
   el mismo gesto; el disco va detrás, en orden. Un rechazo se deshace junto con lo que dependía de
   él, y el aviso lo nombra. Cerrar la ventana o dejar el origen espera lo pendiente.
+- Una carpeta de colecciones nueva entra tras la última carpeta de su nivel y, si no hay ninguna,
+  antes de los requests o mensajes; una colección nueva, al final. Igual desde la app y desde el
+  MCP, y la fila aparece ya en su sitio. El orden que ya había no se toca, ni cambia al importar.
 - Tablas de clave y valor: en reposo cada celda es una línea, lo que no cabe acaba en «…» y el texto
   entero sale al apuntar, salvo el de un secreto. La celda con el foco se abre en todas sus líneas
   (hasta diez; después se desplaza) y se cierra al salir. La tabla Path es la misma que la Query.

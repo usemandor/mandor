@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { createCollectionFolder } from '../../src/collection/create-collection-folder.js';
 import { createCollectionItem } from '../../src/collection/create-collection-item.js';
+import { writeFolderSettings } from '../../src/collection/write-folder-settings.js';
 import { workspaceDataOf } from '../../src/export/workspace-data-of.js';
 import { writeRepoTree } from '../../src/repo/write-repo-tree.js';
 import { createWorkspace } from '../../src/workspace/create-workspace.js';
@@ -36,6 +37,7 @@ describe('workspaceDataOf: the arrangement of a level', () => {
     it('says it when a folder comes after an item', async () => {
         await addItem('primera');
         await addFolder('carpeta');
+        await writeFolderSettings(dir, 'tienda', 'api', { order: ['primera', 'carpeta'] });
 
         const data = await workspaceDataOf(dir, 'tienda', WHOLE);
 

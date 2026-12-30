@@ -117,7 +117,7 @@ A body or field that waits for a file is said on stderr: the command does not ca
 
 ## Test: `mandor run`
 
-Request only. Runs scripts and tests, in the order of the app.
+Request only. Runs scripts and tests top to bottom, in the order of the app.
 
 ```sh
 mandor run "Payments/Orders" --strict

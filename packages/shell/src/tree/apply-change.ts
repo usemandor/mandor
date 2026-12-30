@@ -7,6 +7,8 @@ export type TreeWords<N> = {
     named: (node: N, name: string) => N;
     /** What a node becomes by sitting at the path it moved to, if anything but its path. */
     filed?: ((node: N) => N) | undefined;
+    /** Where a new node goes among its siblings; without it, last. */
+    arrival?: ((siblings: readonly N[], node: N) => number) | undefined;
 };
 
 type Words<N> = TreeWords<N>;
@@ -84,6 +86,12 @@ function placed<N extends PathNode<N>>(
     });
 }
 
+function joined<N>(siblings: N[], node: N, words: Words<N>): N[] {
+    const at = words.arrival?.(siblings, node) ?? siblings.length;
+
+    return [...siblings.slice(0, at), node, ...siblings.slice(at)];
+}
+
 /** The tree with each kind of change done on it. */
 const APPLIED: {
     [K in ChangeKind]: <N extends PathNode<N>>(
@@ -92,9 +100,11 @@ const APPLIED: {
         words: Words<N>,
     ) => N[];
 } = {
-    add: (nodes, { node, parent }) =>
+    add: (nodes, { node, parent }, words) =>
         inside(nodes, parent, (siblings) =>
-            siblings.some(({ path }) => path === node.path) ? siblings : [...siblings, node],
+            siblings.some(({ path }) => path === node.path)
+                ? siblings
+                : joined(siblings, node, words),
         ),
     rename: (nodes, { name, path }, words) =>
         inside(nodes, cutPath(path).parent, (siblings) =>
