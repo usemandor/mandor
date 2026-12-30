@@ -63,3 +63,101 @@
 .monaco-editor [style*='contain: strict'] {
     contain: size layout paint !important;
 }
+
+/*
+ * The text a call lends: painted between the lines of the document and never part of it. The end
+ * of a line that was split is kept in its place and not seen, so the caret counts it as ever.
+ */
+.monaco-editor .view-line .mandor-lent-cut,
+.monaco-editor .view-line .mandor-lent-cut ~ span {
+    visibility: hidden;
+}
+
+/*
+ * It takes the focus to be selected in, and its button by the pointer alone, which marks nothing:
+ * the outline the editor draws on what it holds has no colour here.
+ */
+.mandor-lent {
+    --vscode-focusBorder: transparent;
+
+    z-index: 1;
+    cursor: text;
+    user-select: text;
+}
+
+.mandor-lent-row {
+    position: relative;
+    white-space: pre;
+}
+
+.mandor-lent[data-wrap] .mandor-lent-row {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.mandor-lent-guide {
+    position: absolute;
+    inset-block: 0;
+    width: 1px;
+    background: var(--color-border-subtle);
+}
+
+.mandor-lent-more {
+    color: var(--color-text-secondary);
+    font-family: var(--font-ui);
+    font-size: var(--mandor-text-xs-size);
+    cursor: pointer;
+    user-select: none;
+}
+
+.mandor-lent-more:hover {
+    color: var(--color-text-primary);
+}
+
+.mandor-lent .mandor-reference {
+    color: var(--color-text-info);
+    text-decoration: underline 1px;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.mandor-lent .mandor-reference-broken {
+    text-decoration: underline wavy var(--color-text-warning) 1px;
+    text-underline-offset: 3px;
+}
+
+/* The note is drawn and never copied. */
+.mandor-lent .mandor-reference-note {
+    margin-inline: 6px 4px;
+    padding-inline: 5px;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-control);
+    color: var(--color-text-secondary);
+    font-family: var(--font-ui);
+    font-size: var(--mandor-text-xs-size);
+    user-select: none;
+}
+
+.mandor-lent .mandor-reference-note::after {
+    content: attr(data-note);
+}
+
+.mandor-lent-arrows {
+    z-index: 5;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+}
+
+.mandor-lent-arrow {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+}
+
+.monaco-editor .margin-view-overlays > div:has(.mandor-lent-arrowed) .codicon-folding-expanded {
+    display: none;
+}

@@ -3,6 +3,7 @@ import type { SchemaDoc } from '@mandor/validate';
 import type { DiagnosticsOf, EditorRule } from './editor-diagnostic.js';
 import type { FixesOf } from './editor-fix.js';
 import type { EditorLanguage } from './editor-language.js';
+import type { EditorLent } from './editor-lent.js';
 import type { EditorReferences } from './editor-reference.js';
 import type { GhostTextOf, SuggestionsOf } from './editor-suggestion.js';
 import type { EditorVariables } from './editor-variable.js';
@@ -43,6 +44,8 @@ export type EditorOptions = {
     focusOnMount?: boolean | undefined;
     /** What the caller proposes after the caret, greyed until Tab takes it; with none, nothing. */
     ghostText?: GhostTextOf | undefined;
+    /** The text of what the document calls, shown under the call; read when the editor is built. */
+    lent?: EditorLent | undefined;
     lineNumbers?: 'off' | 'on' | undefined;
     /**
      * How much the editor draws beside its text, for a box that is read as a passage (`bare`) or
