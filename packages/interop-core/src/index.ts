@@ -100,7 +100,7 @@ export { ExactNumber, longNumberOf } from './format/exact-number.js';
 export { maskNumbers, type NumberMask } from './format/exact-numbers.js';
 export { exactParse } from './format/exact-parse.js';
 export { parsedSchema } from './format/parsed-schema.js';
-export { writableExample } from './workspace/writable-example.js';
+export { writableArgument, writableExample } from './workspace/writable-example.js';
 export { claimPayloadSchema } from './ir/claim-payload-schema.js';
 export { irDiff } from './ir/ir-diff.js';
 export { isRecord } from './ir/is-record.js';
