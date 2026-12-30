@@ -15,7 +15,7 @@ description: Mandor Request (HTTP, GraphQL) y Mandor Realtime (WebSocket, Socket
             <a class="button" href="#download">Descargar</a>
             <a class="button button-quiet" href="{{docs}}">Leer las guías</a>
         </p>
-        <p class="hero-note">Software libre · Windows, macOS y Linux</p>
+        <p class="hero-note">Software libre · Windows, macOS y Linux · En diez idiomas</p>
     </div>
     <div class="stage stage-hero">
         <picture class="window window-request" data-ui>
@@ -276,6 +276,65 @@ description: Mandor Request (HTTP, GraphQL) y Mandor Realtime (WebSocket, Socket
     </div>
 </section>
 
+<section class="contract" id="contract" aria-labelledby="contract-title">
+    <div class="contract-copy">
+        <h2 id="contract-title">Un request es también tu contrato</h2>
+        <p class="lead">
+            Guarda junto al request la respuesta que esperas, con su schema. Eso mismo se envía, se
+            prueba en CI, se lee como documentación y sale como OpenAPI.
+        </p>
+        <ul class="principles">
+            <li>
+                <strong>Modelos por su nombre.</strong>
+                <code>&#123;"$ref": "Customer"&#125;</code> se lee ahí mismo, dentro del editor. Lo
+                cambias una vez y cambia en todos lados.
+            </li>
+            <li>
+                <strong>Respuestas compartidas.</strong> Un 401 se escribe una sola vez y lo usan
+                los requests que quieras.
+            </li>
+            <li>
+                <strong>Comprobado.</strong> Un ejemplo se compara con lo que contesta el
+                servidor, y <code>mandor run --strict</code> falla el CI cuando difiere.
+            </li>
+            <li>
+                <strong>Sale completo.</strong> OpenAPI 3.1 con sus modelos, sus respuestas, sus
+                ejemplos y tus docs.
+            </li>
+        </ul>
+        <p class="hero-actions">
+            <a class="button button-quiet" href="{{docs}}request/schema-examples.html"
+                >Schemas y ejemplos</a
+            >
+        </p>
+    </div>
+    <figure class="contract-figure" data-ui>
+        <pre class="tree"><code>&#123;
+  "type": "object",
+  "required": ["id", "customer"],
+  "properties": &#123;
+    "id": &#123; "type": "string" &#125;,
+    "customer": &#123;
+      "$ref": "Customer"
+<span class="tree-note">      "type": "object",
+      "required": ["email"],
+      "properties": &#123;
+        "name": &#123; "type": "string" &#125;,
+        "email": &#123;
+          "type": "string",
+          "format": "email"
+        &#125;
+      &#125;</span>
+    &#125;
+  &#125;
+&#125;</code></pre>
+        <figcaption>
+            Lo tenue es el modelo Customer, leído en su lugar. El archivo guarda solo el
+            <code>$ref</code>.
+        </figcaption>
+    </figure>
+</section>
+
 <section class="app app-realtime" id="realtime" aria-labelledby="realtime-title">
     <div class="app-copy">
         <img
@@ -451,7 +510,8 @@ workspaces/
                 <strong>Sin la app.</strong> En un CI le basta la carpeta que tu trabajo sincroniza.
             </li>
             <li>
-                <strong>Para tu agente.</strong> Lee, crea e importa; envía solo si se lo permites.
+                <strong>Para tu agente.</strong> Diseña, documenta y prueba una API; envía solo si
+                se lo permites.
             </li>
             <li><strong>Secretos fuera.</strong> Su valor no llega a un reporte ni al agente.</li>
         </ul>

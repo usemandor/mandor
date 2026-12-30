@@ -15,7 +15,7 @@ description: Mandor Request (HTTP, GraphQL) and Mandor Realtime (WebSocket, Sock
             <a class="button" href="#download">Download</a>
             <a class="button button-quiet" href="{{docs}}">Read the guides</a>
         </p>
-        <p class="hero-note">Free software · Windows, macOS and Linux</p>
+        <p class="hero-note">Free software · Windows, macOS and Linux · In ten languages</p>
     </div>
     <div class="stage stage-hero">
         <picture class="window window-request" data-ui>
@@ -275,6 +275,64 @@ description: Mandor Request (HTTP, GraphQL) and Mandor Realtime (WebSocket, Sock
     </div>
 </section>
 
+<section class="contract" id="contract" aria-labelledby="contract-title">
+    <div class="contract-copy">
+        <h2 id="contract-title">A request is also your contract</h2>
+        <p class="lead">
+            Keep the response you expect beside the request, with its schema. That one thing is
+            sent, tested in CI, read as documentation and exported as OpenAPI.
+        </p>
+        <ul class="principles">
+            <li>
+                <strong>Models by name.</strong> <code>&#123;"$ref": "Customer"&#125;</code> reads
+                in place, inside the editor. Change it once and it changes everywhere.
+            </li>
+            <li>
+                <strong>Shared responses.</strong> Write a 401 once and use it in as many requests
+                as you like.
+            </li>
+            <li>
+                <strong>Checked.</strong> An example is compared with what the server
+                answers, and <code>mandor run --strict</code> fails CI when they differ.
+            </li>
+            <li>
+                <strong>Leaves whole.</strong> OpenAPI 3.1 with its models, its responses, its
+                examples and your docs.
+            </li>
+        </ul>
+        <p class="hero-actions">
+            <a class="button button-quiet" href="{{docs}}request/schema-examples.html"
+                >Schemas and examples</a
+            >
+        </p>
+    </div>
+    <figure class="contract-figure" data-ui>
+        <pre class="tree"><code>&#123;
+  "type": "object",
+  "required": ["id", "customer"],
+  "properties": &#123;
+    "id": &#123; "type": "string" &#125;,
+    "customer": &#123;
+      "$ref": "Customer"
+<span class="tree-note">      "type": "object",
+      "required": ["email"],
+      "properties": &#123;
+        "name": &#123; "type": "string" &#125;,
+        "email": &#123;
+          "type": "string",
+          "format": "email"
+        &#125;
+      &#125;</span>
+    &#125;
+  &#125;
+&#125;</code></pre>
+        <figcaption>
+            The faint part is the Customer model, read in place. The file keeps only the
+            <code>$ref</code>.
+        </figcaption>
+    </figure>
+</section>
+
 <section class="app app-realtime" id="realtime" aria-labelledby="realtime-title">
     <div class="app-copy">
         <img
@@ -446,8 +504,8 @@ workspaces/
                 needs.
             </li>
             <li>
-                <strong>For your agent.</strong> It reads, creates and imports; it sends only if you
-                allow it.
+                <strong>For your agent.</strong> It designs, documents and tests an API; it sends
+                only if you allow it.
             </li>
             <li><strong>Secrets kept out.</strong> Their value reaches no report and no agent.</li>
         </ul>

@@ -677,6 +677,7 @@ a:not(.button, .band, .tile, .code-link, .skip, .doc-toc a, .languages a):focus-
 }
 
 .app h2,
+.contract h2,
 .files h2,
 .cli h2,
 .download h2 {
@@ -964,8 +965,9 @@ a:not(.button, .band, .tile, .code-link, .skip, .doc-toc a, .languages a):focus-
 }
 
 /* Plain files: what that means on the left, the folder itself on the right. The CLI mirrors it:
-   the commands on the left, what they are for on the right. */
+   the commands on the left, what they are for on the right, and so does the contract. */
 
+.contract,
 .files,
 .cli {
     display: grid;
@@ -975,6 +977,7 @@ a:not(.button, .band, .tile, .code-link, .skip, .doc-toc a, .languages a):focus-
     padding: clamp(96px, 12vw, 176px) var(--frame) 0;
 }
 
+.contract-copy,
 .files-copy,
 .cli-copy {
     display: grid;
@@ -987,6 +990,7 @@ a:not(.button, .band, .tile, .code-link, .skip, .doc-toc a, .languages a):focus-
 }
 
 /* A column of air between the terminal and the words: the copy reads from the right side. */
+.contract-copy,
 .cli-copy {
     grid-column: 8 / -1;
     grid-row: 1;
@@ -1006,6 +1010,7 @@ a:not(.button, .band, .tile, .code-link, .skip, .doc-toc a, .languages a):focus-
     font-weight: 600;
 }
 
+.contract-figure,
 .files-figure,
 .cli-figure {
     display: grid;
@@ -1019,9 +1024,20 @@ a:not(.button, .band, .tile, .code-link, .skip, .doc-toc a, .languages a):focus-
     grid-column: 7 / -1;
 }
 
+.contract-figure,
 .cli-figure {
     grid-column: 1 / 7;
     grid-row: 1;
+}
+
+.contract-figure {
+    gap: 24px;
+    margin: 0;
+}
+
+.contract-figure figcaption {
+    color: var(--soft);
+    font-size: var(--step-small);
 }
 
 .tree {
@@ -1720,6 +1736,8 @@ a:not(.button, .band, .tile, .code-link, .skip, .doc-toc a, .languages a):focus-
     }
 
     .app-copy,
+    .contract-copy,
+    .contract-figure,
     .files-copy,
     .files-figure,
     .cli-copy,
