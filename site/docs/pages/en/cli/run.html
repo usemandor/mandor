@@ -53,7 +53,11 @@ Shop  environment Local · 2 requests
     <li>a status without example, when the request documents others with a schema,</li>
     <li>a 2xx that accepted a body its schema rejects.</li>
 </ul>
-<p>Without a schema in the example there is nothing to judge.</p>
+<p>
+    With several examples of one status, the response matches if it meets any of them. Without a
+    schema in the example there is nothing to judge, nor in an XML or another text that is not JSON
+    under the schema of an object or a list: it is reported as not checked and does not fail.
+</p>
 
 <h2 id="reports">Reports</h2>
 <pre><code class="language-bash">mandor run Shop/Orders --env Local --out reports   # JSON and JUnit

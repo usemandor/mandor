@@ -133,7 +133,13 @@ or folder calls it. Realtime keeps none.
 | `no-schema`    | example has no `schema`             | add it; fine for an empty body          |
 | `unchecked`    | says why                            | tell the person                         |
 
-The example is picked by the status that came. Its `Content-Type` is compared, the type only:
+The example is picked by the status that came. Several of one code are all tried: it `matches` if
+it meets any, and `differs` is told against the closest, with a `note`. A `request` that names
+query params still picks first, and so does the content type that came. An XML, or any text that is
+not JSON, under a schema of an object or a list is `unchecked`: no schema reads it, `strict` lets it
+pass, and a script test is what checks it.
+
+Its `Content-Type` is compared, the type only:
 another one is `differs`; an example with a JSON shape and none declared expects JSON. A documented
 header that did not come is named in `missingHeaders`; no header value is compared, and `result`
 stays.

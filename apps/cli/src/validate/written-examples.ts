@@ -11,12 +11,26 @@ import { loadSchemaChecker, type NamedSchemas } from '@mandor/validate';
 import { markedName } from '../address/marked-name.js';
 
 /** A value a workspace writes beside its schema: who writes it, by names, and where in it. */
-export type WrittenExample = { item: string; at: string; schema: string; body: string };
+export type WrittenExample = {
+    item: string;
+    at: string;
+    schema: string;
+    body: string;
+    /** What the example of a response declares it is; a body or a payload is JSON by its kind. */
+    contentType?: unknown;
+    headers?: unknown;
+};
 
 /** One that does not meet its schema, with each field and why. */
 export type BrokenExample = { item: string; at: string } & ContractDifferences;
 
-type Pair = { at: string; schema: unknown; body: unknown };
+type Pair = {
+    at: string;
+    schema: unknown;
+    body: unknown;
+    contentType?: unknown;
+    headers?: unknown;
+};
 
 /** The shape and the payload of a message of JSON; a request of GraphQL keeps an id there. */
 function payloadOf({ kind, body }: CollectionItem): Pair[] {
@@ -63,13 +77,17 @@ function answersOf(item: CollectionItem): Pair[] {
         at: `/examples/${String(example['name'])}`,
         schema: example['schema'],
         body: example['body'],
+        contentType: example['contentType'],
+        headers: example['headers'],
     }));
 }
 
 /** Each pair with a text on both sides, under whoever writes it. */
 function writtenBy(item: string, pairs: readonly Pair[]): WrittenExample[] {
-    return pairs.flatMap(({ at, schema, body }) =>
-        typeof schema === 'string' && typeof body === 'string' ? [{ item, at, schema, body }] : [],
+    return pairs.flatMap(({ schema, body, ...pair }) =>
+        typeof schema === 'string' && typeof body === 'string'
+            ? [{ ...pair, item, schema, body }]
+            : [],
     );
 }
 
@@ -103,8 +121,8 @@ export async function brokenExamples(
     await loadSchemaChecker();
 
     // One at a time: thousands of them share the compiled schemas, and nothing waits on disk.
-    for (const { item, at, schema, body } of written) {
-        const differs = await exampleMismatch({ schema, body }, models);
+    for (const { item, at, ...texts } of written) {
+        const differs = await exampleMismatch(texts, models);
 
         if (differs !== undefined) {
             found.push({ item, at, ...differs });

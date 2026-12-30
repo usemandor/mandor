@@ -100,6 +100,42 @@ describe('the schema an answer answers to (useAnswerSchema)', () => {
         });
     });
 
+    it('reads the example the answer keeps among those only their order tells apart', async () => {
+        await loadSchemaChecker();
+
+        const asA = { ...LIST, name: 'A', schema: '{"type":"object","required":["a"]}' };
+        const asB = { ...LIST, name: 'B', schema: '{"type":"object","required":["b"]}' };
+        const request = { ...REQUEST, examples: [asA, asB] };
+        const result = answer(done('{"b":1}', false), request);
+
+        expect(result.current).toMatchObject({ chosen: 'B', issues: [] });
+
+        act(() => {
+            result.current?.onChoose('A');
+        });
+
+        expect(result.current).toMatchObject({ chosen: 'A' });
+        expect(result.current?.issues).toHaveLength(1);
+    });
+
+    it('keeps the editor on the example whose schema is being typed', async () => {
+        await loadSchemaChecker();
+
+        const asA = { ...LIST, name: 'A', schema: '{"type":"object","required":["a"]}' };
+        const asB = { ...LIST, name: 'B', schema: '{"type":"object","required":["b"]}' };
+        const request = { ...REQUEST, examples: [asA, asB] };
+
+        requestsStore.getState().beginRead(ITEM);
+        requestsStore.getState().finishRead(ITEM, request);
+        const result = answer(done('{"b":1}', false), request);
+
+        act(() => {
+            result.current?.onChange('{"type":"array"}');
+        });
+
+        expect(result.current).toMatchObject({ chosen: 'B', text: '{"type":"array"}' });
+    });
+
     it('sets the answer against the schema read, and against the one chosen instead', () => {
         const result = answer(done('[]', true));
 

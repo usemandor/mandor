@@ -1,4 +1,4 @@
-import { type HttpResponse, type RequestExample, statusMatches } from '@mandor/schema';
+import { exampleType, type HttpResponse, type RequestExample, statusMatches } from '@mandor/schema';
 import type { SchemaIssue } from '@mandor/validate';
 
 import { bodyUnread, textOfResponse } from '../example-of.js';
@@ -53,7 +53,7 @@ export function compareExample(
         ? { changes: 0, differences: 0, json: false }
         : compareBodies(example.body, received);
     const statusDiffers = !statusMatches(example.status, response.status);
-    const checked = schemaViolations(judged, received);
+    const checked = schemaViolations(judged, received, exampleType(example));
     const violations = Array.isArray(checked) && !unread ? checked : [];
     const facts = compareFacts(example, response);
     const missing = facts.filter((fact) => fact.received === undefined).length;

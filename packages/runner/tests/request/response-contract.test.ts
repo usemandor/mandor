@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { responseContract, textContract } from '../../src/request/response-contract.js';
+import { responseContract } from '../../src/request/response-contract.js';
+import { textContract } from '../../src/request/schema-verdict.js';
 import { answered, example, item } from './support/contract-fixture.js';
 
 describe('an answer against what its request documents', () => {

@@ -5,7 +5,9 @@ import {
     answeringExamples,
     type AnsweringExample,
     exampleKeys,
+    exampleType,
     type HttpResponse,
+    type ResponseExample,
     type SendableBase,
 } from '@mandor/schema';
 import { originName, useKeepTab, useResourceSection } from '@mandor/shell';
@@ -22,6 +24,7 @@ import { bodyUnread, textOfResponse } from '../lib/example-of.js';
 import { generatedSchema } from '../lib/example-schema.js';
 import { requestsStore } from '../requests-store.js';
 import type { SendEntry } from '../responses.slice.js';
+import { useChosenAnswer } from './useChosenAnswer.js';
 
 const NOTHING_FOUND: { issues: AnswerSchema['issues']; unapplied?: boolean } = { issues: [] };
 
@@ -72,21 +75,28 @@ function useAnswers(
 }
 
 /** What the schema says of the answer, once the checker has loaded. */
-function useVerdict(response: HttpResponse | undefined, text: string) {
+function useVerdict(
+    response: HttpResponse | undefined,
+    text: string,
+    example: ResponseExample | undefined,
+) {
     const checked = useSchemaChecker();
+    const declared = example === undefined ? '' : exampleType(example);
 
     return useMemo(() => {
         const found =
-            response === undefined || !checked ? undefined : answerVerdict(text, response);
+            response === undefined || !checked
+                ? undefined
+                : answerVerdict(text, response, declared);
 
         return found ?? NOTHING_FOUND;
-    }, [checked, response, text]);
+    }, [checked, declared, response, text]);
 }
 
 /**
  * The Schema section of the answer of a request: the schema of the example the answer stands
- * for, found by its status and the params sent, or the one the person chose among those of the
- * status. Typing writes the draft of that example, and Ctrl+S on the request puts it on the file.
+ * for, found by its status, the params sent and what came, or the one the person chose among
+ * those of the status. Typing writes the draft of that example, and Ctrl+S on the request puts it on the file.
  * A request with no example of the status that came has no section.
  */
 export function useAnswerSchema(
@@ -98,11 +108,11 @@ export function useAnswerSchema(
     const keep = useKeepTab();
     const [picked, pick] = useResourceSection(resource, '', 'response-example');
     const answers = useAnswers(resource, request, entry);
-    const chosen = answers.find((answer) => answer.key === picked) ?? answers[0];
+    const chosen = useChosenAnswer(answers, entry, picked);
     const response = answeredOf(entry)?.response;
     const text = chosen?.example.schema ?? '';
     const called = useCalledSchema(text);
-    const { issues, unapplied } = useVerdict(response, called.text);
+    const { issues, unapplied } = useVerdict(response, called.text, chosen?.example);
     // Only an answer an example stands for is read: the body of any other is never parsed.
     const judged = chosen === undefined || response === undefined ? '' : textOfResponse(response);
     const bodyRead = useDraftState(payloadState, judged, resource);
@@ -116,7 +126,9 @@ export function useAnswerSchema(
     const missed = [!called.whole, response.incomplete, unapplied, unread];
 
     function change(next: string): void {
-        // A schema typed is no longer a look the next click replaces.
+        // A schema typed is no longer a look the next click replaces, and it stays the one
+        // shown: what is typed must not hand the editor to another example the answer keeps.
+        pick(key);
         keep();
         editExampleSchema(target, next);
     }

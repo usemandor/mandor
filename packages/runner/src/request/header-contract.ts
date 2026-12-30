@@ -1,63 +1,13 @@
 import {
+    arrivedType,
     type HttpResponse,
     isTransportHeader,
     type RequestExample,
-    type ResponseHeader,
+    typeAsked,
 } from '@mandor/schema';
 
 import { answerRedactor } from '../secret/redact-message.js';
 import type { ContractDifference } from './contract-differences.js';
-
-const JSON_TYPE = /^[^/]+\/(?:json|[^/]+\+json)$/u;
-
-/** A type as it is compared: without its parameters, in one case. */
-function mediaType(value: string): string {
-    return value.replace(/;.*$/su, '').trim().toLowerCase();
-}
-
-function headerOf(headers: readonly (readonly [string, string])[], name: string): string {
-    return headers.find(([key]) => key.toLowerCase() === name)?.[1] ?? '';
-}
-
-function declaredType(headers: readonly ResponseHeader[]): string {
-    return headers.find((row) => row.name.toLowerCase() === 'content-type')?.value ?? '';
-}
-
-function isJson(text: string): boolean {
-    try {
-        JSON.parse(text);
-
-        return true;
-    } catch {
-        return false;
-    }
-}
-
-/** Whether a type that came is one the example declares, its wildcards included. */
-function declares(declared: string, got: string): boolean {
-    const [main = '', sub = ''] = declared.split('/');
-
-    return declared === got || (sub === '*' && (main === '*' || got.startsWith(`${main}/`)));
-}
-
-/** What an example asks of the type of an answer; nothing when it promises no body. */
-function typeAsked(example: RequestExample) {
-    const shaped = (example.schema ?? '').trim() !== '';
-
-    if (!shaped && example.body.trim() === '') {
-        return undefined;
-    }
-
-    const declared = mediaType(declaredType(example.headers ?? []) || example.contentType);
-
-    if (declared !== '') {
-        return { expected: declared, admits: (got: string) => declares(declared, got) };
-    }
-
-    return shaped || isJson(example.body)
-        ? { expected: 'a JSON type', admits: (got: string) => JSON_TYPE.test(got) }
-        : undefined;
-}
 
 /** How the content type of an answer with a body breaks what its example declares. */
 export function typeDifference(
@@ -65,14 +15,9 @@ export function typeDifference(
     response: HttpResponse,
 ): ContractDifference | undefined {
     const asked = typeAsked(example);
+    const got = arrivedType(response);
 
-    if (asked === undefined || response.body === null || response.sizes.bodyBytes === 0) {
-        return undefined;
-    }
-
-    const got = mediaType(headerOf(response.headers, 'content-type'));
-
-    if (asked.admits(got)) {
+    if (asked === undefined || got === undefined || asked.admits(got)) {
         return undefined;
     }
 

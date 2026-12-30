@@ -16,8 +16,9 @@ export type RemainingViolation = { path: string; rule: SchemaIssue };
 export function firstViolation(
     schema: string | undefined,
     response: HttpResponse,
+    declared = '',
 ): RemainingViolation | 'unchecked' | undefined {
-    const verdict = answerVerdict(schema, response);
+    const verdict = answerVerdict(schema, response, declared);
 
     if (verdict?.unapplied === true) {
         return 'unchecked';

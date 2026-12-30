@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { contractFailureOf } from '../../src/collection/contract-failure.js';
+import { BEYOND_SCHEMA_NOTE } from '../../src/request/schema-verdict.js';
 import type { ResponseContract } from '../../src/request/response-contract.js';
 import { example, item } from '../request/support/contract-fixture.js';
 
@@ -21,6 +22,12 @@ describe('what a strict run holds against an answer', () => {
         ['nothing against an example with no shape', { result: 'no-schema' }, 200, null],
         ['one that differs', { result: 'differs' }, 200, 'contract'],
         ['one nobody judged', { result: 'unchecked' }, 200, 'contract-unchecked'],
+        [
+            'nothing against a text no schema reads',
+            { result: 'unchecked', note: BEYOND_SCHEMA_NOTE },
+            200,
+            null,
+        ],
         ['a status nobody documented', { result: 'undocumented' }, 201, 'contract-undocumented'],
         [
             'a broken body the server accepted',

@@ -157,10 +157,11 @@ timed out, cancelled, too large), `send_request` still answers `response` with w
 | `failure: "contract-unchecked"`    | Strict, a schema was there, nothing judged   | Read `contract.note`; not a pass               |
 | `failure: "contract-undocumented"` | Strict, no example of status, own ones exist | Add the example of that status                 |
 | `failure: "contract-sent-body"`    | Strict, 2xx to a body `bodySchema` refuses   | Fix the server, or the schema                  |
-| `contract.result` `matches`        | Body meets the schema of its status example  | Good                                           |
+| `contract.result` `matches`        | Body meets a schema among its status ones    | Good                                           |
 | `contract.result` `differs`        | Field, expected, got: in `differences`       | Fix the server, or the example if it was wrong |
 | `contract.result` `undocumented`   | No example of that status                    | Add one                                        |
 | `contract.result` `no-schema`      | Example of that status has no schema         | Add the schema                                 |
+| `contract.note` on non-JSON        | XML or text under an object schema: unread   | Say not checked; write a test                  |
 | `contract.undocumentedFields`      | Came, the schema does not name it            | Add it to the schema, or fix the server        |
 | `contract.uncheckedPatterns`       | A `pattern` too costly to run was skipped    | Drop its nested repeats; test that field       |
 | `contract.sentBody`                | The body you sent breaks `bodySchema`        | Fix it, unless wrong on purpose                |

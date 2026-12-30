@@ -17,17 +17,19 @@ export type AnswerVerdict = {
 /**
  * An answer set against the schema it answers to. Nothing when there is none, or when the body
  * did not arrive whole; a schema that cannot be read breaks nothing, and its editor says why.
+ * `declared` is the type the example of the schema says its answer is.
  */
 export function answerVerdict(
     text: string | undefined,
     response: HttpResponse,
+    declared = '',
 ): AnswerVerdict | undefined {
     if (text === undefined || text.trim() === '' || response.incomplete) {
         return undefined;
     }
 
     const judged = textOfResponse(response);
-    const found = schemaViolations(text, judged);
+    const found = schemaViolations(text, judged, declared);
 
     return {
         issues: Array.isArray(found) ? found : [],

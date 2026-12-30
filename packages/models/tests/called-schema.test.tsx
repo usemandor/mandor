@@ -6,7 +6,7 @@ import { bridge } from '@mandor/shell';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { calledSchema, useCalledSchema, useModelNote } from '../src/index.js';
+import { calledSchema, useCalledSchema, useCalledSchemas, useModelNote } from '../src/index.js';
 import { modelsStore } from '../src/models-store.js';
 import { AppProviders } from './support/app-providers.js';
 import { openWorkspace } from './support/model-tree.js';
@@ -28,6 +28,22 @@ beforeEach(() => {
 afterEach(() => {
     cleanup();
     modelsStore.getState().reset();
+});
+
+describe('several schemas read at once (useCalledSchemas)', () => {
+    it('puts the models inside each one that calls them, in their order', async () => {
+        const texts = [PLAIN, CALLING];
+
+        diskHolds(ORDER);
+        const { result } = renderHook(() => useCalledSchemas(texts));
+
+        await waitFor(() => {
+            expect(result.current[1]?.text).toContain('"required":["lines"]');
+        });
+
+        expect(result.current.map((each) => each.whole)).toEqual([true, true]);
+        expect(result.current[0]?.text).toBe(PLAIN);
+    });
 });
 
 describe('a schema as what judges by it reads it (useCalledSchema)', () => {

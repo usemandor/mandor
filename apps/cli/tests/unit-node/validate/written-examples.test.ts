@@ -79,4 +79,17 @@ describe('the values a workspace writes beside their schemas', () => {
             'C/POST undocumented',
         ]);
     });
+
+    it('tell nothing of an example whose type its schema cannot read', async () => {
+        const example = {
+            name: 'xml',
+            status: '200',
+            contentType: 'application/xml',
+            body: '<a/>',
+            schema: '{"type":"object"}',
+        };
+        const item = { kind: 'request', name: 'get', tags: [], body: { examples: [example] } };
+
+        await expect(brokenExamples(writtenExamples(shop([item])), new Map())).resolves.toEqual([]);
+    });
 });

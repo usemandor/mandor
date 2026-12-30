@@ -1,11 +1,26 @@
+import { exampleType, type ResponseExample } from '@mandor/schema';
 import { compileSchema, namedRefsIn, type NamedSchemas } from '@mandor/validate';
 
 import { judgedSchema } from '../named-model/judged-schema.js';
 import type { ContractDifferences } from './contract-differences.js';
-import { textContract } from './response-contract.js';
+import { textContract } from './schema-verdict.js';
 
 /** A value written beside the schema it is meant to meet, both as texts. */
-export type ExampleTexts = { schema?: unknown; body?: unknown };
+export type ExampleTexts = {
+    schema?: unknown;
+    body?: unknown;
+    /** What an example of a response declares it is, which says whether its text is JSON. */
+    contentType?: unknown;
+    headers?: unknown;
+};
+
+/** The type an example declares, as written by whoever; empty when it declares none. */
+function declaredBy({ contentType, headers }: ExampleTexts): string {
+    return exampleType({
+        contentType: typeof contentType === 'string' ? contentType : '',
+        ...(Array.isArray(headers) && { headers: headers as ResponseExample['headers'] }),
+    });
+}
 
 /** A schema or a value worth judging: a text with something in it and no variable to fill it later. */
 export function judgeable(text: unknown): text is string {
@@ -22,14 +37,17 @@ function checksNothing(schema: string, models: NamedSchemas): boolean {
  * worth judging or when the schema can check nothing. The checker must be loaded.
  */
 export async function exampleMismatch(
-    { schema, body }: ExampleTexts,
+    example: ExampleTexts,
     models: NamedSchemas,
 ): Promise<ContractDifferences | undefined> {
+    const { schema, body } = example;
+
     if (!judgeable(schema) || !judgeable(body) || checksNothing(schema, models)) {
         return undefined;
     }
 
-    const { result, differences, more } = await textContract(schema, body, models);
+    const declared = declaredBy(example);
+    const { result, differences, more } = await textContract(schema, body, models, declared);
 
     if (result !== 'differs' || differences === undefined) {
         return undefined;

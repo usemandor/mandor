@@ -164,6 +164,16 @@ describe('a body that was not read: it went to disk, or came as bytes', () => {
         expect(result.violations).toEqual([]);
     });
 
+    it('judges no XML by the schema of an object its XML example declares', () => {
+        const example = { ...EXAMPLE, body: '<a/>', contentType: 'application/xml' };
+        const response = httpResponseWith({ body: textBody('<a/>'), status: 200 });
+
+        expect(compareExample(example, response, '{"type":"object"}')).toMatchObject({
+            unapplied: true,
+            violations: [],
+        });
+    });
+
     it('still tells the status apart', () => {
         const response = httpResponseWith({ body: STORED_BODY, status: 404 });
 

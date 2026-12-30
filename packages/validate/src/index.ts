@@ -12,6 +12,7 @@ export {
     withSchemaChecker,
 } from './schema-checker/schema-checker.js';
 export { validateValue } from './validate-value/validate-value.js';
+export { refusesText } from './root-text/refuses-text.js';
 export { undocumentedFields } from './undocumented-fields/undocumented-fields.js';
 export type { SchemaIssue } from './validate-value/schema-issue.js';
 export { comparisonOf, type RuleComparison } from './validate-value/rule-comparison.js';

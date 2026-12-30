@@ -1,6 +1,6 @@
 import { useEditorIssueMessage, useMessages } from '@mandor/i18n';
 import { useCalledSchema, useModelNote } from '@mandor/models';
-import type { HttpResponse, RequestExample } from '@mandor/schema';
+import { arrivedType, type HttpResponse, type RequestExample } from '@mandor/schema';
 import { fireAndForget, useFailureToast, useKeepTab } from '@mandor/shell';
 import { useToast } from '@mandor/ui';
 import { withSchemaChecker } from '@mandor/validate';
@@ -84,7 +84,9 @@ export function useExampleReview(
         }
 
         withSchemaChecker(() => {
-            const left = firstViolation(judged.text, hidden.value);
+            // The example now says the type that came.
+            const type = arrivedType(hidden.value);
+            const left = firstViolation(judged.text, hidden.value, type);
 
             if (left === 'unchecked' || (left === undefined && !judged.whole)) {
                 warn(unchecked());

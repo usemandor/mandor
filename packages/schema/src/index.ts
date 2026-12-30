@@ -369,6 +369,9 @@ export {
 } from './request/example-keys.js';
 export { statusMatches } from './request/status-matches.js';
 export { answeringExamples, type AnsweringExample } from './request/answering-examples.js';
+export { competingExamples } from './request/competing-examples.js';
+export { judgementRank, type Judgement } from './request/judgement-rank.js';
+export { arrivedType, exampleType, isJsonType, typeAsked } from './request/answer-type.js';
 export { typedRequestLines, type TextMemory } from './request/typed-request-lines.js';
 export { unchangedEdges } from './request/unchanged-edges.js';
 export type { RequestLine } from './request/request-line.js';

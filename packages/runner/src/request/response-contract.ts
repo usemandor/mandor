@@ -1,22 +1,20 @@
 import {
-    answeringExamples,
+    arrivedType,
+    judgementRank,
+    competingExamples,
+    exampleType,
     type HttpResponse,
+    type Judgement,
     type RequestExample,
     type SendableItem,
 } from '@mandor/schema';
-import {
-    compileSchema,
-    loadSchemaChecker,
-    type NamedSchemas,
-    type SchemaIssue,
-    validateValue,
-} from '@mandor/validate';
+import type { NamedSchemas } from '@mandor/validate';
 import { z } from 'zod';
 
 import { judgedSchema } from '../named-model/judged-schema.js';
-import { differencesOf, uncheckedOf, undocumentedOf, WHOLE_BODY } from './contract-differences.js';
 import { missingHeaders, typeDifference } from './header-contract.js';
-import { type Judged, judgedAnswer, judgedText } from './judged-body.js';
+import { type Judged, judgedAnswer } from './judged-body.js';
+import { joinedNote, type SchemaVerdict, judgedBySchema } from './schema-verdict.js';
 import type { SentRequest } from './send-event.js';
 import { sentBodyContract } from './sent-body.js';
 
@@ -80,96 +78,6 @@ export function documentsAShape(item: SendableItem): boolean {
     return item.examples.some(shaped);
 }
 
-/** The example of the status the answer came with, the ones that wrote a shape first. */
-function exampleFor(item: SendableItem, status: number): RequestExample | undefined {
-    const answers = [...item.examples]
-        .sort((one, other) => Number(shaped(other)) - Number(shaped(one)))
-        .map((example, at) => ({ example, key: String(at) }));
-
-    return answeringExamples(answers, status, item.query)[0]?.example;
-}
-
-type Verdict = Omit<ResponseContract, 'example' | 'shared'>;
-
-const PARTLY_CHECKED = 'What was checked matches; the patterns listed were not.';
-
-type Schema = ReturnType<typeof judgedSchema>;
-
-/** The sentences there are to say, as one note. */
-function noteOf(...sentences: (string | undefined)[]): { note?: string } {
-    const note = sentences.filter(Boolean).join(' ');
-
-    return note === '' ? {} : { note };
-}
-
-/**
- * The verdict of the issues a body gave, with what was left out of the check: a body that broke
- * nothing that was looked at does not match while something was not.
- */
-function verdictOfIssues(
-    issues: SchemaIssue[],
-    { value, note }: { value: unknown; note?: string },
-    { text, skipped }: Schema,
-): Verdict {
-    const left = uncheckedOf(text);
-    const told = { ...noteOf(note, skipped), ...left };
-
-    if (issues.length > 0) {
-        return { result: 'differs', ...told, ...differencesOf(issues, value) };
-    }
-
-    if (left.uncheckedPatterns !== undefined) {
-        return { result: 'unchecked', ...told, ...noteOf(note, skipped, PARTLY_CHECKED) };
-    }
-
-    return { result: skipped === undefined ? 'matches' : 'unchecked', ...told };
-}
-
-/** The verdict of a schema that can be read on a body that can be judged. */
-async function verdictOf(
-    schema: Schema,
-    body: Exclude<Judged, { unchecked: string }>,
-): Promise<Verdict> {
-    await loadSchemaChecker();
-
-    const compiled = compileSchema(schema.text);
-
-    if (!compiled.ok) {
-        // Loaded above, a schema that does not compile never waits: it says why.
-        return { result: 'unchecked', ...('message' in compiled && { note: compiled.message }) };
-    }
-
-    if ('empty' in body) {
-        const difference = { field: WHOLE_BODY, expected: 'a body', got: 'an empty body' };
-
-        return { result: 'differs', differences: [difference] };
-    }
-
-    const issues = validateValue(compiled.schema, body.value);
-
-    if (issues === null) {
-        return { result: 'unchecked', note: 'The schema could not be applied to the answer.' };
-    }
-
-    // The fields of a model that was not judged by would all read as undocumented.
-    const extra = schema.skipped === undefined ? undocumentedOf(compiled.schema, body.value) : {};
-
-    return { ...verdictOfIssues(issues, body, schema), ...extra };
-}
-
-/** A text —a frame on its way out— against the schema written for it. */
-export async function textContract(
-    schema: string,
-    text: string,
-    models?: NamedSchemas,
-): Promise<Verdict> {
-    const body = judgedText(text);
-
-    return 'unchecked' in body
-        ? { result: 'unchecked', note: body.unchecked }
-        : verdictOf(judgedSchema(schema, models), body);
-}
-
 /** Whether the request asks with HEAD, whose answer carries no body to have a shape. */
 export function asksWithHead(item: SendableItem): boolean {
     return 'method' in item && item.method.toUpperCase() === 'HEAD';
@@ -183,32 +91,51 @@ type Beside = {
     models?: NamedSchemas | undefined;
 };
 
-/** What the body of an answer says of the schema its example wrote. */
-async function bodyVerdict(
+/** The examples of the request the answer competes for, by its status, params and type. */
+function examplesFor(item: SendableItem, response: HttpResponse): RequestExample[] {
+    const answers = item.examples.map((example, at) => ({ example, key: String(at) }));
+    const given = { status: response.status, sent: item.query, type: arrivedType(response) };
+
+    return competingExamples(answers, given).map(({ example }) => example);
+}
+
+/** The body as the examples will judge it, read once; nothing to read when none wrote a shape. */
+async function bodyFor(
     item: SendableItem,
-    example: RequestExample,
+    examples: readonly RequestExample[],
     response: HttpResponse,
-    { root, models }: Beside,
-): Promise<Verdict> {
+    root: string | undefined,
+): Promise<Judged> {
+    if (asksWithHead(item)) {
+        return { unchecked: 'A HEAD answer carries no body.' };
+    }
+
+    return examples.some(shaped) ? judgedAnswer(response, root) : { empty: true };
+}
+
+/** What the body of an answer says of the schema an example wrote. */
+async function bodyVerdict(
+    example: RequestExample,
+    body: Judged,
+    models: NamedSchemas | undefined,
+): Promise<SchemaVerdict> {
     const schema = example.schema ?? '';
 
-    if (schema.trim() === '') {
+    if (!shaped(example)) {
         return { result: 'no-schema' };
     }
 
-    if (asksWithHead(item)) {
-        return { result: 'unchecked', note: 'A HEAD answer carries no body.' };
-    }
-
-    const body = await judgedAnswer(response, root);
-
     return 'unchecked' in body
         ? { result: 'unchecked', note: body.unchecked }
-        : verdictOf(judgedSchema(schema, models), body);
+        : judgedBySchema(judgedSchema(schema, models), body, exampleType(example));
 }
 
 /** What the lines of an answer add to the verdict of its body. */
-function withHeaders(verdict: Verdict, example: RequestExample, response: HttpResponse): Verdict {
+function withHeaders(
+    verdict: SchemaVerdict,
+    example: RequestExample,
+    response: HttpResponse,
+): SchemaVerdict {
     const type = typeDifference(example, response);
     const missing = missingHeaders(example, response);
 
@@ -224,27 +151,69 @@ function judgedBy({ name, $ref }: RequestExample): Pick<ResponseContract, 'examp
     return { example: name, ...($ref !== undefined && { shared: true as const }) };
 }
 
+function judgementOf({ result, differences, more }: SchemaVerdict): Judgement {
+    const judgements: Record<ResponseContract['result'], Judgement> = {
+        differs: (differences?.length ?? 0) + (more ?? 0),
+        matches: 'kept',
+        'no-schema': 'kept',
+        unchecked: 'unchecked',
+        undocumented: 'kept',
+    };
+
+    return judgements[result];
+}
+
+type Tried = { example: RequestExample; verdict: SchemaVerdict };
+
+function closer(best: Tried, next: Tried): Tried {
+    const rank = judgementRank(judgementOf(next.verdict));
+
+    return rank < judgementRank(judgementOf(best.verdict)) ? next : best;
+}
+
+/** The verdict that speaks for the answer; one that differs says how many examples it tried. */
+function closest(tried: readonly Tried[]): ResponseContract {
+    const { example, verdict } = tried.reduce(closer);
+    const several = verdict.result === 'differs' && tried.length > 1;
+    const told = several
+        ? joinedNote(
+              verdict.note,
+              `None of the ${String(tried.length)} examples this answer may stand for matched; it is set against the closest.`,
+          )
+        : {};
+
+    return { ...verdict, ...told, ...judgedBy(example) };
+}
+
 /**
- * The answer of a send against the example that documents that status: the body by the schema of
- * the example, with the validator of the app, and its content type by the one the example
- * declares. A documented header that did not come is named; no header value is compared. The whole
- * body is judged, not the part of it an agent is shown, and one that went to disk is read back.
+ * The answer of a send against the examples that document it: the body by the schema of each,
+ * with the validator of the app, and its content type by the one each declares. It matches when
+ * it matches one. A documented header that did not come is named; no header value is compared.
+ * The whole body is judged, not the part of it an agent is shown, and one that went to disk is
+ * read back.
  */
 export async function responseContract(
     item: SendableItem,
     response: HttpResponse,
     sent?: SentRequest,
-    read: Beside = {},
+    { root, models }: Beside = {},
 ): Promise<ResponseContract> {
-    const sentBody = await sentBodyContract(item, sent, read.models);
+    const sentBody = await sentBodyContract(item, sent, models);
     const beside = sentBody === undefined ? {} : { sentBody };
-    const example = exampleFor(item, response.status);
+    const examples = examplesFor(item, response);
 
-    if (example === undefined) {
+    if (examples.length === 0) {
         return { result: 'undocumented', ...beside };
     }
 
-    const verdict = await bodyVerdict(item, example, response, read);
+    const body = await bodyFor(item, examples, response, root);
+    const tried = await Promise.all(
+        examples.map(async (example) => {
+            const verdict = await bodyVerdict(example, body, models);
 
-    return { ...withHeaders(verdict, example, response), ...judgedBy(example), ...beside };
+            return { example, verdict: withHeaders(verdict, example, response) };
+        }),
+    );
+
+    return { ...closest(tried), ...beside };
 }

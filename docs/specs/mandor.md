@@ -1014,8 +1014,16 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   responde 400 o más (`failure: status`) o con errores de GraphQL dentro de su 200
   (`failure: graphql-errors`); en esos dos, con tests mandan los tests. Cada respuesta se juzga además contra
   el ejemplo de su estado, propio o común (body por su schema y `Content-Type`); la terminal, `--json` y JUnit lo
-  cuentan, y solo `--strict` falla el request, con tests o sin ellos, cuando difiere
-  (`contract`), cuando había schema y no se juzgó (`contract-unchecked`; un HEAD no), cuando su
+  cuentan. Entre ejemplos del mismo código que solo el orden del archivo distingue (mismos params
+  fijados y mismo alcance del código) compiten los que admiten el tipo que llegó (si ninguno,
+  todos) y, de ellos, los que tienen schema: cumple si cumple uno; si ninguno y alguno quedó sin
+  juzgar, `unchecked`; si no, `differs` contra el de menos diferencias, con una nota que dice cuántos
+  se probaron. La app elige con la misma regla el ejemplo de la sección Schema de la respuesta
+  mientras la persona no elija. Un texto de un tipo declarado que no es JSON, bajo un schema que no
+  admite texto en la raíz (un XML con el schema de objeto de OpenAPI), es `unchecked` con su motivo
+  y no falla `--strict`; tampoco cuenta como ejemplo que no cumple. Solo `--strict` falla el request, con tests o sin ellos, cuando difiere
+  (`contract`), cuando había schema y no se juzgó (`contract-unchecked`; un HEAD no, ni un texto
+  que ningún schema lee), cuando su
   estado no tiene ejemplo en un request con ejemplos propios y alguna de sus respuestas, propia o
   común, tiene schema (`contract-undocumented`) o cuando un 2xx
   acepta un body que su `bodySchema` rechaza (`contract-sent-body`). No fallan `no-schema`, un

@@ -8,7 +8,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { calledModels } from '../../src/named-model/called-models.js';
 import { modelsOfRun } from '../../src/named-model/run-models.js';
-import { responseContract, textContract } from '../../src/request/response-contract.js';
+import { responseContract } from '../../src/request/response-contract.js';
+import { textContract } from '../../src/request/schema-verdict.js';
 import { sentBodyContract } from '../../src/request/sent-body.js';
 import { writtenWarnings } from '../../src/request/written-warnings.js';
 import { resolveWsSend } from '../../src/socket/resolve-ws-send.js';
