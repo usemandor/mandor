@@ -90,6 +90,22 @@ describe('the lent text of an editor', () => {
         expect(arrow(host, 'Close Client')?.getAttribute('aria-expanded')).toBe('true');
     });
 
+    it('opens a call under a name with spaces, and the two calls of one line together', () => {
+        const { host, shown } = mounted(
+            '{\n  "first name": { "$ref": "Client" },\n  "a b": [{ "$ref": "Client" }, { "$ref": "Money" }]\n}',
+        );
+
+        arrow(host, 'View Client')?.click();
+        shown.render(true);
+
+        expect(arrow(host, 'Close Client')).not.toBeNull();
+
+        arrow(host, 'View Client, Money')?.click();
+        shown.render(true);
+
+        expect(arrow(host, 'Close Client, Money')).not.toBeNull();
+    });
+
     it('closes again, leaving nothing behind', () => {
         const { host, model, shown } = mounted(ONE_LINE);
 

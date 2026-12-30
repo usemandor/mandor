@@ -6,6 +6,9 @@ import { zoneRows, type LentContext, type LentRow, type LentToggle } from '../le
 import type { LentArrow } from './lent-arrows.js';
 import type { LentZoneAsk, LentZones } from './lent-zones.js';
 
+/** Between the keys of one arrow: a key is written with names of the document, spaces and all. */
+export const BETWEEN_KEYS = '\n';
+
 /** What was opened and closed in one document, and what was asked for whole. */
 export type LentState = { open: Map<string, boolean>; all: Set<string> };
 
@@ -96,7 +99,7 @@ function writtenArrows(
     });
 
     return [...lines].map(([line, here]) => ({
-        key: here.map((place) => place.key).join(' '),
+        key: here.map((place) => place.key).join(BETWEEN_KEYS),
         name: here.map((place) => place.name).join(', '),
         open: here.every((place) => context.isOpen(place.key, place.whole)),
         top: () => inView(shown, line),

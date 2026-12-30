@@ -10,6 +10,7 @@ import { indentUnit, lentPlaces, type LentPlace } from '../lent-places.js';
 import type { LentToggle } from '../lent-rows.js';
 import { createLentArrows, type LentArrows } from './lent-arrows.js';
 import {
+    BETWEEN_KEYS,
     lentArrowsOf,
     lentContext,
     lentDecorations,
@@ -89,7 +90,7 @@ export function paintLent(
     }
 
     function toggle({ key, open }: LentToggle): void {
-        key.split(' ').forEach((each) => {
+        key.split(BETWEEN_KEYS).forEach((each) => {
             state.open.set(each, !open);
         });
         draw();
@@ -115,7 +116,7 @@ export function paintLent(
         const written = writtenOf(shown, places, find);
         const asks = zoneAsks(model.getValue(), places, written, rows);
 
-        held.written = [...written].map((place) => place.key).join(' ');
+        held.written = [...written].map((place) => place.key).join(BETWEEN_KEYS);
         held.arrows ??= createLentArrows(shown, lent.labels, toggle);
         zones.show(asks, setting());
         cuts.set(lentDecorations(model, places, written, rows));
@@ -138,7 +139,7 @@ export function paintLent(
     function follow(): void {
         const written = [...writtenOf(shown, held.places, find)].map((place) => place.key);
 
-        if (written.join(' ') !== held.written) {
+        if (written.join(BETWEEN_KEYS) !== held.written) {
             draw();
         }
     }
