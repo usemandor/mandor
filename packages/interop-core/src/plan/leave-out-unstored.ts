@@ -78,19 +78,30 @@ function leftOut(entry: ImportPlanEntry, stores: readonly StorableKind[]): Impor
 }
 
 function settingsKept(entry: ImportPlanEntry, kept: readonly FolderSetting[]): ImportPlanEntry {
-    const { resource } = entry;
-    const hashOf = resource === null ? undefined : FINGERPRINT_OF[resource.place];
+    const resource = entry.resource === null ? null : resourceKeeping(entry.resource, kept);
 
-    if (resource === null || hashOf === undefined) {
-        return entry;
-    }
+    return resource === entry.resource ? entry : { ...entry, resource };
+}
 
+/**
+ * The resources with the settings this app keeps no place for taken out. A plan compares what it
+ * would write with what stands, so they leave before it does.
+ */
+export function withSettingsKept(
+    resources: readonly ImportResource[],
+    kept: readonly FolderSetting[],
+): readonly ImportResource[] {
+    return resources.map((resource) => resourceKeeping(resource, kept));
+}
+
+function resourceKeeping(resource: ImportResource, kept: readonly FolderSetting[]): ImportResource {
+    const hashOf = FINGERPRINT_OF[resource.place];
     const out = FOLDER_SETTINGS.filter(
         (setting) => !kept.includes(setting) && resource.fields[setting] !== undefined,
     );
 
-    if (out.length === 0) {
-        return entry;
+    if (hashOf === undefined || out.length === 0) {
+        return resource;
     }
 
     const fields = Object.fromEntries(
@@ -98,13 +109,10 @@ function settingsKept(entry: ImportPlanEntry, kept: readonly FolderSetting[]): I
     );
 
     return {
-        ...entry,
-        resource: {
-            ...resource,
-            fields,
-            origin: { ...resource.origin, fingerprint: hashOf(resource.name, fields) },
-            degradations: [...resource.degradations, ...rowsOf(resource, out)],
-        },
+        ...resource,
+        fields,
+        origin: { ...resource.origin, fingerprint: hashOf(resource.name, fields) },
+        degradations: [...resource.degradations, ...rowsOf(resource, out)],
     };
 }
 

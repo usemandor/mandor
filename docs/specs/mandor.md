@@ -626,7 +626,9 @@ test falla si pierde algo sin declararlo.
   body, auth, cada respuesta guardada, la descripción. Entra cada parte que la persona no tocó; lo
   que el documento no dice (scripts, ajustes, valores escritos, ejemplos añadidos) queda y no es
   una edición del contrato. Si los dos cambiaron la misma parte gana la persona y el informe la
-  nombra. `--prune` sigue sin quitar lo editado; «Reemplazar» escribe el documento encima.
+  nombra. `--prune` sigue sin quitar lo editado; «Reemplazar» escribe el documento encima. Volver a
+  importar el mismo documento no cambia nada, en ningún formato: lo que la importación compara es lo
+  que escribe, con dos respuestas de un código como dos ejemplos (`200`, `200 (2)`).
 - **Conexiones en AsyncAPI.** Cada una sale como server, con el protocolo de su dirección ya resuelta
   y, sin entorno propio, uno por cada entorno que le dé valor. `x-mandor-connection` guarda la url
   escrita, su entorno, sus variables (de una secreta, solo el nombre) y sus ajustes; headers y query

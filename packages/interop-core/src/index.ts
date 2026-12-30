@@ -235,6 +235,10 @@ export { responsesToldApart } from './plan/responses-told-apart.js';
 export { withNamesApart } from './plan/with-names-apart.js';
 export { sourceKey } from './plan/source-key.js';
 export { spotOf } from './plan/spot-of.js';
-export { leaveOutUnstored, type FolderSetting } from './plan/leave-out-unstored.js';
+export {
+    leaveOutUnstored,
+    withSettingsKept,
+    type FolderSetting,
+} from './plan/leave-out-unstored.js';
 
 // Only core takes variables from vars: a format reads the table through here.
