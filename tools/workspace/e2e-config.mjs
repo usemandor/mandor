@@ -36,9 +36,10 @@ export const E2E_CONFIG = {
 
 /**
  * The cases a run opens and how many windows at a time, by the name `MANDOR_E2E_CASES` gives. A
- * case tagged `@medida` reads memory or time, which another window beside it would change, so it
- * runs alone; the rest run three at a time, a file at a time each. `@sistema` is what a case that
- * leans on the operating system carries: the only ones Windows and macOS open in the merge queue.
+ * case tagged `@medida` reads memory or time, or needs the window to keep the focus: another window
+ * beside it would change that, so it runs alone; the rest run three at a time, a file at a time
+ * each. `@sistema` is what a case that leans on the operating system carries: the only ones Windows
+ * and macOS open in the merge queue.
  */
 export const CASE_GROUPS = {
     todos: {},

@@ -100,7 +100,7 @@ test.afterAll(async () => {
     await rm(root, { force: true, maxRetries: 10, recursive: true });
 });
 
-test('a request of the subfolder sends the value of the subfolder', async () => {
+test('a request of the subfolder sends the value of the subfolder @medida', async () => {
     for (const folder of ['API', 'Carpeta', 'Sub']) {
         await page.getByRole('treeitem', { name: folder }).click();
         await page.keyboard.press('ArrowRight');
@@ -111,7 +111,8 @@ test('a request of the subfolder sends the value of the subfolder', async () => 
     expect(await sentHeaders()).toEqual({ level: 'subcarpeta', base: 'b' });
 });
 
-test('the popover of the variable names the subfolder and what it overrides', async () => {
+/** Alone, and with it the case that opens its request: a window opening beside takes the focus, and the popover closes with it. */
+test('the popover of the variable names the subfolder and what it overrides @medida', async () => {
     await openSection(page, 'Headers');
     await page.locator('[data-part="request-panel"] [data-variable="level"]').first().hover();
 

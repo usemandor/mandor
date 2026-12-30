@@ -128,7 +128,8 @@ function readString(context: QuickJSContext, handle: QuickJSHandle): RunResult {
     return { ok: true, value: context.getString(handle) };
 }
 
-export const PENDING_MESSAGE = 'The script did not finish: it waits for something that cannot come';
+export const PENDING_MESSAGE =
+    'The script did not finish: it is waiting for something that will never happen';
 
 const PENDING: RunResult = {
     ok: false,
