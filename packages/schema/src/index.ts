@@ -465,6 +465,7 @@ export {
     type InterfaceLanguage,
     type LanguageDirection,
 } from './preference/interface-languages.js';
+export { interfaceLanguageOf } from './preference/interface-language-of.js';
 export { PREFERENCE_DEFINITIONS } from './preference/preference-definitions.js';
 export { EDITOR_THEME_PREFERENCES } from './preference/editor-theme-preferences.js';
 export { LIMIT_PREFERENCES } from './preference/limit-preferences.js';

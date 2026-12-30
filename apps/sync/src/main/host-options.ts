@@ -1,13 +1,12 @@
 import { join } from 'node:path';
 
 import type { StartHostConfig } from '@mandor/host';
-import { createPlainI18n, DEFAULT_LANGUAGE } from '@mandor/i18n';
+import words from '@mandor/i18n/sync-words';
+import menu from '@mandor/i18n/menu-words';
 import { forgetWorkspaceHistory } from '@mandor/runner';
 import { SYNC_FORMATS, SYNC_KEEPS } from './formats.js';
 import { SYNC_HANDLERS } from './sync-handlers.js';
 
-// The names of the product, which read the same in every language.
-const messages = createPlainI18n(DEFAULT_LANGUAGE);
 // ESM in the main process: the directory comes from the module, not from a bundler shim.
 const mainDir = import.meta.dirname;
 
@@ -23,8 +22,9 @@ export const SYNC_HOST_OPTIONS = {
     icon: join(mainDir, '../../resources/icon.png'),
     kind: 'sync',
     mainDir,
-    productName: messages.t('menu:appSync'),
+    // The names of the product read the same in every language: English says them.
+    productName: menu.appSync,
     // The folder a person finds on disk carries the name of the app, not the one of the code.
     repoFolder: 'request',
-    title: messages.t('sync:windowTitle'),
+    title: words.windowTitle,
 } satisfies StartHostConfig;

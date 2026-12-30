@@ -6,25 +6,13 @@ type ChangesMessages = ReturnType<typeof useMessages<'changes'>>;
 /** What an edit is told by its name alone: the name already says what it is. */
 const NAMED_ALONE: ReadonlySet<string> = new Set(['request', 'connection']);
 
-/** What there is one set of, so a list says it with no number. */
-const UNCOUNTED: ReadonlySet<string> = new Set(['globals', 'order']);
-
-type Kind = NonNullable<ChangeTitle['what']>;
-
-/** One kind as a list counts it: «1 folder», «17 requests», «globals». */
-function counted(messages: ChangesMessages, kind: Kind, count: number): string {
-    const words = messages(`kind.${kind}`, { count });
-
-    return count > 1 || UNCOUNTED.has(kind) ? words : messages('listed.one', { what: words });
-}
-
 /** Several kinds: the two that weigh most, and how many things more. */
 function listOf(
     messages: ChangesMessages,
     { what, count, also, more }: ChangeTitle & { also: NonNullable<ChangeTitle['also']> },
 ): string {
-    const first = counted(messages, what ?? 'file', count);
-    const second = counted(messages, also.what, also.count);
+    const first = messages(`kind.${what ?? 'file'}`, { count });
+    const second = messages(`kind.${also.what}`, { count: also.count });
 
     return more > 0
         ? messages('listed.more', { first, second, more })
@@ -39,17 +27,20 @@ function subjectOf(messages: ChangesMessages, title: ChangeTitle): string {
         return listOf(messages, { ...title, also });
     }
 
-    const words = messages(`kind.${kind}`, { count: Math.max(count, 1) });
+    if (count > 1) {
+        return messages(`kind.${kind}`, { count });
+    }
 
-    if (count > 1 || name === '') {
-        return words;
+    if (name === '') {
+        return messages(`named.${kind}`);
     }
 
     if (verb === 'edit' && NAMED_ALONE.has(kind)) {
         return name;
     }
 
-    return `${words} ${name}`;
+    // A sentence of its own: the name does not follow the kind in every language.
+    return messages('listed.named', { kind: messages(`named.${kind}`), name });
 }
 
 /** The title of a change in the words of the window, made from what it changed. */

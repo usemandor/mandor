@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { RESOURCES } from '../src/generated/resources.js';
+import { LANGUAGE_CODES } from '../src/generated/resources.js';
+import { readLanguage } from '../src/held-messages.js';
 import { INTERFACE_VOCABULARY } from './support/interface-vocabulary.js';
 
 /** No string of the interface leaks a path of this machine. */
@@ -18,17 +19,44 @@ function stringsOf(value: unknown, at: string): [string, string][] {
     return [];
 }
 
+const SAID = (
+    await Promise.all(LANGUAGE_CODES.map(async (code) => stringsOf(await readLanguage(code), code)))
+).flat();
+
 function offenders(matching: RegExp): string[] {
-    return Object.entries(RESOURCES).flatMap(([language, namespaces]) =>
-        stringsOf(namespaces, language)
-            .filter(([, text]) => matching.test(text))
-            .map(([at, text]) => `${at}: ${text}`),
-    );
+    return SAID.filter(([, text]) => matching.test(text)).map(([at, text]) => `${at}: ${text}`);
 }
 
 describe('the interface vocabulary', () => {
     it('never names the version control underneath', () => {
         expect(offenders(INTERFACE_VOCABULARY)).toEqual([]);
+    });
+
+    it.each([
+        ['en', 'Push it to the remote'],
+        ['es', 'Se guarda en el repositorio'],
+        ['zh', '保存到仓库'],
+        ['hi', 'ब्रांच बदलें'],
+        ['hi', 'रिपॉज़िटरी'],
+        ['pt', 'Salvo no repositório'],
+        ['fr', 'Changer de branche'],
+        ['de', 'Im Repository gespeichert'],
+        ['ja', 'ブランチを切り替える'],
+        ['ru', 'Сохранено в репозитории'],
+        ['ru', 'Выберите ветку'],
+        ['ko', '커밋을 되돌리기'],
+    ])('knows the words of version control in %s: %s', (_language, sentence) => {
+        expect(sentence).toMatch(INTERFACE_VOCABULARY);
+    });
+
+    it.each([
+        ['en', 'Origins'],
+        ['de', 'Zweig'],
+        ['ru', 'гитара'],
+        ['zh', '提交表单'],
+        ['ja', 'プルダウン'],
+    ])('leaves an ordinary word of %s alone: %s', (_language, sentence) => {
+        expect(sentence).not.toMatch(INTERFACE_VOCABULARY);
     });
 
     it('never shows an absolute path of the machine', () => {

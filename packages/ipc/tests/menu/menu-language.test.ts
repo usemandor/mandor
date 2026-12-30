@@ -8,7 +8,7 @@ describe('menu:language payload', () => {
     });
 
     it('rejects a language nobody translated to', () => {
-        const result = menuLanguageRequestSchema.safeParse({ language: 'fr' });
+        const result = menuLanguageRequestSchema.safeParse({ language: 'ca' });
 
         expect(result.success).toBe(false);
     });

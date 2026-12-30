@@ -1,0 +1,12 @@
+{
+    "crashedAgainDetail": "A janela parou duas vezes seguidas. Suas abas e seu trabalho estão salvos.",
+    "crashedAgainTitle": "A janela continua parando",
+    "hungDetail": "Você pode esperar que ela responda ou recarregá-la. Seu trabalho está salvo.",
+    "hungTitle": "A janela não está respondendo",
+    "quit": "Sair",
+    "reload": "Recarregar",
+    "reopen": "Reabrir",
+    "startFailedDetail": "O que impediu: {{cause}}",
+    "startFailedTitle": "Não foi possível iniciar o app",
+    "wait": "Aguardar"
+}

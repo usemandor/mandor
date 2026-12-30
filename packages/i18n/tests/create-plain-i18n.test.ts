@@ -38,6 +38,6 @@ describe('createPlainI18n', () => {
     });
 
     it('falls back to the default language for one it does not speak', () => {
-        expect(menuOf(createPlainI18n('fr'))('copy')).toBe('Copy');
+        expect(menuOf(createPlainI18n('ca'))('copy')).toBe('Copy');
     });
 });

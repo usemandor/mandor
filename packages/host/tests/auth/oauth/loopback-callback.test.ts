@@ -36,7 +36,7 @@ describe('awaitCallback', () => {
     it('thanks the person in the first language the browser asks for that the app speaks', async () => {
         const callback = await waitFor();
         const answer = await fetch(`${callback.redirectUri}?code=abc&state=${STATE}`, {
-            headers: { 'accept-language': 'fr-FR, es-PE;q=0.9, en;q=0.8' },
+            headers: { 'accept-language': 'ca-ES, es-PE;q=0.9, en;q=0.8' },
         });
 
         expect(await answer.text()).toBe(
@@ -48,7 +48,7 @@ describe('awaitCallback', () => {
     it('thanks the person in English when the browser asks for no language the app speaks', async () => {
         const callback = await waitFor();
         const answer = await fetch(`${callback.redirectUri}?code=abc&state=${STATE}`, {
-            headers: { 'accept-language': 'fr' },
+            headers: { 'accept-language': 'ca' },
         });
 
         expect(await answer.text()).toBe(

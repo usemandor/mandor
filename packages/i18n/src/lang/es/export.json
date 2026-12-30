@@ -84,11 +84,11 @@
         "tagsDropped": "{{format}} no tiene tags: los de este request no salen",
         "workspaceNameDropped": "{{format}} no tiene sitio para el nombre de un workspace"
     },
-    "missingModels_one": "El modelo {{names}} no existe; el archivo sale igual y lo cita.",
-    "missingModels_other": "Estos modelos no existen; el archivo sale igual y los cita: {{names}}.",
+    "missingModel": "El modelo {{names}} no existe; el archivo sale igual y lo cita.",
+    "missingModels": "Estos modelos no existen; el archivo sale igual y los cita: {{names}}.",
     "missingMore": "{{count, number}} más",
-    "missingResponses_one": "La respuesta {{names}} no existe; donde se usa no hay ejemplo.",
-    "missingResponses_other": "Estas respuestas no existen; donde se usan no hay ejemplo: {{names}}.",
+    "missingResponse": "La respuesta {{names}} no existe; donde se usa no hay ejemplo.",
+    "missingResponses": "Estas respuestas no existen; donde se usan no hay ejemplo: {{names}}.",
     "run": {
         "count": "{{done, number}} de {{total, number}}",
         "discard": "Descartar",

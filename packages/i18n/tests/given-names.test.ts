@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { LANGUAGE_CODES, RESOURCES } from '../src/generated/resources.js';
-import { GIVEN_EXAMPLE_NAMES } from '../src/given-names.js';
+import { GIVEN_EXAMPLE_NAMES } from '../src/generated/given-names.js';
+import { LANGUAGE_CODES } from '../src/generated/resources.js';
+import { readLanguage } from '../src/held-messages.js';
 
 describe('the names the app gives an example', () => {
-    it('are those of every language it speaks', () => {
+    it('are those of every language it speaks', async () => {
+        const said = await Promise.all(LANGUAGE_CODES.map((code) => readLanguage(code)));
+
         expect(GIVEN_EXAMPLE_NAMES).toEqual(
-            LANGUAGE_CODES.map((code) => RESOURCES[code].requests.newExample),
+            said.map((messages) => (messages['requests'] as { newExample: string }).newExample),
         );
     });
 });

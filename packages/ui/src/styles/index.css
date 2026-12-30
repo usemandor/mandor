@@ -1,9 +1,13 @@
 @import '@fontsource-variable/inter/wght.css' layer(theme);
 @import '@fontsource-variable/mona-sans/wght.css' layer(theme);
 @import '@fontsource-variable/mona-sans/wght-italic.css' layer(theme);
+@import '@fontsource/ibm-plex-mono/cyrillic-400.css' layer(theme);
 @import '@fontsource/ibm-plex-mono/latin-400.css' layer(theme);
+@import '@fontsource/ibm-plex-mono/cyrillic-400-italic.css' layer(theme);
 @import '@fontsource/ibm-plex-mono/latin-400-italic.css' layer(theme);
+@import '@fontsource/ibm-plex-mono/cyrillic-500.css' layer(theme);
 @import '@fontsource/ibm-plex-mono/latin-500.css' layer(theme);
+@import '@fontsource/ibm-plex-mono/cyrillic-600.css' layer(theme);
 @import '@fontsource/ibm-plex-mono/latin-600.css' layer(theme);
 @import 'tailwindcss' source(none);
 @import './primitives.css' layer(theme);

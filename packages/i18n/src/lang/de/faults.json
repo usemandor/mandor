@@ -1,0 +1,12 @@
+{
+    "crashedAgainDetail": "Das Fenster ist zweimal in Folge abgestürzt. Ihre Tabs und Ihre Arbeit sind gespeichert.",
+    "crashedAgainTitle": "Das Fenster stürzt wiederholt ab",
+    "hungDetail": "Sie können warten, bis es reagiert, oder es neu laden. Ihre Arbeit ist gespeichert.",
+    "hungTitle": "Das Fenster reagiert nicht",
+    "quit": "Beenden",
+    "reload": "Neu laden",
+    "reopen": "Neu öffnen",
+    "startFailedDetail": "Ursache: {{cause}}",
+    "startFailedTitle": "Die App konnte nicht starten",
+    "wait": "Warten"
+}

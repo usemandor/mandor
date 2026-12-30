@@ -1,0 +1,620 @@
+{
+    "delete": "Löschen",
+    "deleteBody": "„{{name}}“ und der gesamte Inhalt werden aus dem Workspace entfernt. Tabs, die etwas davon anzeigen, bleiben offen und verweisen ins Leere.",
+    "deleteCancel": "Abbrechen",
+    "deleteConfirm": "Löschen",
+    "deleteExampleBody": "„{{name}}“ wird aus den Beispielen des Requests entfernt. Tabs, die es anzeigen, bleiben offen und verweisen ins Leere.",
+    "deleteManyBody_one": "{{count, number}} Eintrag und sein gesamter Inhalt werden aus dem Workspace entfernt. Tabs, die ihn anzeigen, bleiben offen und verweisen ins Leere.",
+    "deleteManyBody_other": "{{count, number}} Einträge und ihr gesamter Inhalt werden aus dem Workspace entfernt. Tabs, die sie anzeigen, bleiben offen und verweisen ins Leere.",
+    "deleteManyExamplesBody_one": "{{count, number}} Beispiel wird aus seinem Request entfernt. Tabs, die es anzeigen, bleiben offen und verweisen ins Leere.",
+    "deleteManyExamplesBody_other": "{{count, number}} Beispiele werden aus ihren Requests entfernt. Tabs, die sie anzeigen, bleiben offen und verweisen ins Leere.",
+    "deleteTitle": "Aus den Sammlungen löschen",
+    "duplicate": "Duplizieren",
+    "foldCollections": "Sammlungen einklappen",
+    "foldFolders": "Ordner einklappen",
+    "folderDocs": "Doku",
+    "folderGone": "Dieser Ordner ist nicht mehr vorhanden",
+    "goneReason": "Er wurde außerhalb dieses Fensters gelöscht oder verschoben.",
+    "itemGone": "Dieses Element ist nicht mehr vorhanden",
+    "folderNoSections": "Dieser Ordner hat keine Abschnitte",
+    "folderSections": "Abschnitte des Ordners",
+    "folderVariables": "Variablen",
+    "heading": "Sammlungen",
+    "itemActions": "Weitere Aktionen",
+    "newCollection": "Neue Sammlung",
+    "newFolder": "Neuer Ordner",
+    "openBeside": "Daneben öffnen",
+    "sharedExample": "Geteilt",
+    "openExample": "Öffnen",
+    "reading": "Sammlungen werden gelesen",
+    "rename": "Umbenennen",
+    "renameField": "Neuer Name",
+    "rowOptions": "Zeilenoptionen",
+    "script": {
+        "editor": "Skript",
+        "api": {
+            "console": {
+                "log": "Schreibt eine Zeile in die Konsole.",
+                "info": "Schreibt eine Info-Zeile in die Konsole.",
+                "warn": "Schreibt eine Warnung in die Konsole.",
+                "error": "Schreibt einen Fehler in die Konsole.",
+                "debug": "Schreibt wie log eine Zeile in die Konsole.",
+                "dirxml": "Schreibt wie log eine Zeile in die Konsole.",
+                "dir": "Schreibt einen Wert in die Konsole.",
+                "trace": "Schreibt eine Zeile in die Konsole, die mit Trace beginnt.",
+                "assert": "Schreibt einen Fehler, wenn die Bedingung nicht erfüllt ist. Das Skript läuft weiter.",
+                "table": "Schreibt eine Liste oder ein Objekt als Texttabelle.",
+                "group": "Rückt die folgenden Zeilen ein, bis groupEnd.",
+                "groupCollapsed": "Rückt wie group die folgenden Zeilen ein.",
+                "groupEnd": "Beendet die letzte Gruppe.",
+                "count": "Schreibt, wie oft es mit diesem Label aufgerufen wurde.",
+                "countReset": "Beginnt eine Zählung von vorn.",
+                "time": "Startet einen Timer.",
+                "timeLog": "Schreibt, wie lange ein Timer schon läuft.",
+                "timeEnd": "Schreibt, wie lange ein Timer lief, und beendet ihn.",
+                "clear": "Ohne Wirkung: Die Konsole behält, was geschrieben wurde."
+            },
+            "atob": "Decodiert einen Base64-Text.",
+            "btoa": "Codiert einen Text als Base64.",
+            "URLSearchParams": "Liest oder baut einen Query-String.",
+            "variables": {
+                "get": "Der Wert einer Variable. Ein Secret ergibt undefined.",
+                "set": "Setzt eine Skriptvariable für die folgenden Sendevorgänge.",
+                "has": "Ob die Variable existiert.",
+                "replaceIn": "Löst die Variablen eines Textes auf. Ein Secret bleibt als Text stehen."
+            },
+            "test": "Deklariert einen Test: Er ist bestanden, wenn seine Funktion nichts wirft. Eine Funktion mit done ist bestanden, wenn sie done() aufruft.",
+            "expect": "Prüft in einem Test eine Aussage über einen Wert.",
+            "request": {
+                "url": "Die URL des Requests. Vor dem Senden beschreibbar.",
+                "method": "Die Methode des Requests. Vor dem Senden beschreibbar.",
+                "body": "Der Body des Requests als Text. Vor dem Senden beschreibbar.",
+                "headers": {
+                    "get": "Der Wert eines Request-Headers.",
+                    "has": "Ob der Request den Header enthält.",
+                    "set": "Setzt oder ändert einen Request-Header.",
+                    "delete": "Entfernt einen Request-Header.",
+                    "forEach": "Ruft eine Funktion für jeden Header auf, mit Wert und Name.",
+                    "toObject": "Die Request-Header als Objekt. Ein mehrfach vorkommender Name enthält die Liste seiner Werte."
+                },
+                "query": {
+                    "get": "Der Wert eines Query-Parameters.",
+                    "has": "Ob die Query den Parameter enthält.",
+                    "set": "Setzt oder ändert einen Query-Parameter.",
+                    "delete": "Entfernt einen Query-Parameter.",
+                    "forEach": "Ruft eine Funktion für jeden Query-Parameter auf, mit Wert und Name.",
+                    "toObject": "Die Query-Parameter als Objekt. Ein mehrfach vorkommender Name enthält die Liste seiner Werte."
+                }
+            },
+            "response": {
+                "status": "Der Statuscode der Response.",
+                "time": "Wie viele Millisekunden die Response gebraucht hat.",
+                "text": "Der Body der Response als Text.",
+                "json": "Der Body der Response, als JSON gelesen.",
+                "headers": {
+                    "get": "Der Wert eines Response-Headers.",
+                    "has": "Ob die Response den Header enthält.",
+                    "forEach": "Ruft eine Funktion für jeden Header der Response auf, mit Wert und Name.",
+                    "toObject": "Die Response-Header als Objekt. Ein mehrfach vorkommender Name enthält die Liste seiner Werte."
+                },
+                "to": "Assertions über die Response in der Schreibweise von Postman: status, header, body…"
+            },
+            "message": {
+                "text": "Der Text der Nachricht.",
+                "direction": "Ob die Nachricht empfangen oder gesendet wurde.",
+                "binary": "Ob die Nachricht binär ist.",
+                "event": "Der Socket.IO-Event-Name der Nachricht.",
+                "json": "Der Text der Nachricht, als JSON gelesen."
+            },
+            "socket": {
+                "send": "Sendet eine Nachricht über die Verbindung."
+            },
+            "sendRequest": "Sendet einen weiteren Request und wartet auf seine Response. Seine Variablen werden nicht aufgelöst, Weiterleitungen folgt er nicht.",
+            "crypto": {
+                "hash": "Der Hash eines Textes oder von Bytes. Ein Secret, als Name in doppelten geschweiften Klammern geschrieben, wird außerhalb der Reichweite des Skripts eingesetzt.",
+                "hmac": "Signiert einen Text oder Bytes mit einem Schlüssel. Ein Secret, als Name in doppelten geschweiften Klammern geschrieben, wird außerhalb der Reichweite des Skripts eingesetzt.",
+                "randomUUID": "Eine neue zufällige UUID.",
+                "getRandomValues": "Füllt ein Array von Ganzzahlen mit Zufallswerten.",
+                "subtle": {
+                    "digest": "Der SHA-Hash der Bytes.",
+                    "importKey": "Ein HMAC-Schlüssel aus seinen Bytes.",
+                    "sign": "Signiert die Bytes mit einem HMAC-Schlüssel.",
+                    "verify": "Ob die Signatur zu den Bytes gehört."
+                }
+            },
+            "URL": "Liest oder baut eine URL.",
+            "TextEncoder": "Wandelt einen Text in UTF-8-Bytes um.",
+            "TextDecoder": "Wandelt UTF-8-Bytes in einen Text um.",
+            "setTimeout": "Ruft nach einer Wartezeit eine Funktion auf. Die Wartezeit zählt zur Laufzeit des Skripts.",
+            "clearTimeout": "Bricht ein setTimeout ab.",
+            "setInterval": "Ruft eine Funktion wiederholt auf, bis sie abgebrochen wird oder die Laufzeit des Skripts endet.",
+            "clearInterval": "Bricht ein setInterval ab.",
+            "queueMicrotask": "Ruft eine Funktion auf, sobald der laufende Code endet.",
+            "structuredClone": "Eine tiefe Kopie eines Werts."
+        },
+        "param": {
+            "console": {
+                "log": {
+                    "values": "Auszugebende Werte, durch ein Leerzeichen getrennt."
+                },
+                "info": {
+                    "values": "Auszugebende Werte, durch ein Leerzeichen getrennt."
+                },
+                "warn": {
+                    "values": "Auszugebende Werte, durch ein Leerzeichen getrennt."
+                },
+                "error": {
+                    "values": "Auszugebende Werte, durch ein Leerzeichen getrennt."
+                },
+                "debug": {
+                    "values": "Auszugebende Werte, durch ein Leerzeichen getrennt."
+                },
+                "dirxml": {
+                    "values": "Auszugebende Werte, durch ein Leerzeichen getrennt."
+                },
+                "dir": {
+                    "value": "Auszugebender Wert."
+                },
+                "trace": {
+                    "values": "Auszugebende Werte, durch ein Leerzeichen getrennt."
+                },
+                "assert": {
+                    "condition": "Was erfüllt sein soll.",
+                    "values": "Auszugebende Werte, wenn es nicht erfüllt ist."
+                },
+                "table": {
+                    "data": "Liste oder Objekt mit den Zeilen.",
+                    "columns": "Anzuzeigende Spalten; ohne Angabe alle."
+                },
+                "group": {
+                    "label": "Titel der Gruppe."
+                },
+                "groupCollapsed": {
+                    "label": "Titel der Gruppe."
+                },
+                "count": {
+                    "label": "Name der Zählung."
+                },
+                "countReset": {
+                    "label": "Name der Zählung."
+                },
+                "time": {
+                    "label": "Name des Timers."
+                },
+                "timeLog": {
+                    "label": "Name des Timers.",
+                    "values": "Werte, die nach der Zeit ausgegeben werden."
+                },
+                "timeEnd": {
+                    "label": "Name des Timers."
+                }
+            },
+            "atob": {
+                "data": "Base64-Text."
+            },
+            "btoa": {
+                "data": "Zu codierender Text."
+            },
+            "URLSearchParams": {
+                "init": "Query-String, Objekt oder Liste von Paaren als Ausgangswert."
+            },
+            "variables": {
+                "get": {
+                    "name": "Name der Variable."
+                },
+                "set": {
+                    "name": "Name der Variable.",
+                    "value": "Wert, den die Variable erhält."
+                },
+                "has": {
+                    "name": "Name der Variable."
+                },
+                "replaceIn": {
+                    "text": "Text mit Variablen in doppelten geschweiften Klammern."
+                }
+            },
+            "test": {
+                "name": "Name des Tests in den Ergebnissen.",
+                "body": "Funktion des Tests; sie kann async sein."
+            },
+            "expect": {
+                "actual": "Wert, auf den sich die Assertion bezieht.",
+                "message": "Text, der vor dem Fehler steht."
+            },
+            "request": {
+                "headers": {
+                    "get": {
+                        "name": "Name des Headers."
+                    },
+                    "has": {
+                        "name": "Name des Headers."
+                    },
+                    "set": {
+                        "name": "Name des Headers.",
+                        "value": "Wert des Headers."
+                    },
+                    "delete": {
+                        "name": "Name des Headers."
+                    },
+                    "forEach": {
+                        "body": "Funktion, die für jeden aufgerufen wird."
+                    }
+                },
+                "query": {
+                    "get": {
+                        "name": "Name des Parameters."
+                    },
+                    "has": {
+                        "name": "Name des Parameters."
+                    },
+                    "set": {
+                        "name": "Name des Parameters.",
+                        "value": "Wert des Parameters."
+                    },
+                    "delete": {
+                        "name": "Name des Parameters."
+                    },
+                    "forEach": {
+                        "body": "Funktion, die für jeden aufgerufen wird."
+                    }
+                }
+            },
+            "response": {
+                "headers": {
+                    "get": {
+                        "name": "Name des Headers."
+                    },
+                    "has": {
+                        "name": "Name des Headers."
+                    },
+                    "forEach": {
+                        "body": "Funktion, die für jeden aufgerufen wird."
+                    }
+                }
+            },
+            "socket": {
+                "send": {
+                    "text": "Text der Nachricht."
+                }
+            },
+            "sendRequest": {
+                "options": "URL, Methode, Header und Body des Requests.",
+                "callback": "Wird mit dem Fehler und der Response aufgerufen, wie in Postman."
+            },
+            "crypto": {
+                "hash": {
+                    "algorithm": "md5, sha1, sha256, sha384 oder sha512.",
+                    "data": "Text, Bytes oder ein Hash."
+                },
+                "hmac": {
+                    "algorithm": "md5, sha1, sha256, sha384 oder sha512.",
+                    "key": "Text, Bytes oder ein Hash.",
+                    "data": "Text, Bytes oder ein Hash."
+                },
+                "getRandomValues": {
+                    "array": "Array von Ganzzahlen, das gefüllt wird."
+                },
+                "subtle": {
+                    "digest": {
+                        "algorithm": "SHA-1, SHA-256, SHA-384 oder SHA-512.",
+                        "data": "Bytes, aus denen der Hash gebildet wird."
+                    },
+                    "importKey": {
+                        "format": "Immer raw.",
+                        "keyData": "Bytes des Schlüssels.",
+                        "algorithm": "HMAC mit seinem Hash.",
+                        "extractable": "Ob der Schlüssel entnommen werden kann.",
+                        "usages": "sign, verify oder beides."
+                    },
+                    "sign": {
+                        "algorithm": "HMAC.",
+                        "key": "Schlüssel aus importKey.",
+                        "data": "Zu signierende Bytes."
+                    },
+                    "verify": {
+                        "algorithm": "HMAC.",
+                        "key": "Schlüssel aus importKey.",
+                        "signature": "Zu prüfende Signatur.",
+                        "data": "Bytes, die signiert wurden."
+                    }
+                }
+            },
+            "URL": {
+                "url": "Text der URL.",
+                "base": "URL, auf der eine relative aufbaut."
+            },
+            "TextDecoder": {
+                "label": "Codierung: nur UTF-8.",
+                "options": "Wie Bytes gelesen werden, die kein UTF-8 sind."
+            },
+            "setTimeout": {
+                "callback": "Aufzurufende Funktion.",
+                "delay": "Wartezeit in Millisekunden.",
+                "values": "Werte, die die Funktion erhält."
+            },
+            "clearTimeout": {
+                "id": "Rückgabewert von setTimeout."
+            },
+            "setInterval": {
+                "callback": "Aufzurufende Funktion.",
+                "delay": "Millisekunden zwischen den Aufrufen.",
+                "values": "Werte, die die Funktion erhält."
+            },
+            "clearInterval": {
+                "id": "Rückgabewert von setInterval."
+            },
+            "queueMicrotask": {
+                "callback": "Aufzurufende Funktion."
+            },
+            "structuredClone": {
+                "value": "Zu kopierender Wert."
+            }
+        },
+        "assertion": {
+            "not": "Verneint, was folgt.",
+            "chain": "Dient nur der Lesbarkeit: Die Assertion ändert sich nicht.",
+            "deep": "Was folgt, vergleicht Objekte und Listen nach ihrem Inhalt.",
+            "nested": "Was folgt, liest eine Property über ihren Pfad: a.b[0].c.",
+            "own": "Was folgt, betrachtet nur eigene Properties.",
+            "ordered": "members muss zusätzlich in dieser Reihenfolge stehen.",
+            "any": "keys verlangt mindestens einen davon.",
+            "all": "keys verlangt jeden davon.",
+            "itself": "respondTo prüft den Wert selbst, nicht seinen Prototyp.",
+            "equal": "Gleich mit ===.",
+            "eql": "Tief gleich: Objekte und Listen nach ihrem Inhalt.",
+            "include": "Enthält den Text, das Listenelement oder die Paare des Objekts.",
+            "a": "Ist von diesem Typ: string, number, object, array, null…",
+            "lengthOf": "Hat diese Länge, bei Map oder Set diese Größe; ohne Aufruf gilt die Assertion für die Länge: length.above(2).",
+            "match": "Der Text passt zum regulären Ausdruck.",
+            "string": "Der Text enthält diesen Text.",
+            "property": "Hat die Property und, falls angegeben, mit diesem Wert; was folgt, bezieht sich auf ihren Wert.",
+            "ownProperty": "Hat diese eigene Property und, falls angegeben, mit diesem Wert.",
+            "keys": "Hat genau diese Schlüssel; mit include mindestens diese.",
+            "members": "Die Liste hat dieselben Elemente; mit include mindestens diese.",
+            "oneOf": "Ist einer der Werte der Liste.",
+            "instanceof": "Ist eine Instanz dieses Konstruktors.",
+            "throw": "Die Funktion wirft; mit einer Klasse, einem Fehler oder einer Meldung genau das.",
+            "respondTo": "Hat eine Methode mit diesem Namen.",
+            "satisfy": "Die Funktion ergibt für den Wert true.",
+            "above": "Ist größer.",
+            "least": "Ist größer oder gleich.",
+            "below": "Ist kleiner.",
+            "most": "Ist kleiner oder gleich.",
+            "within": "Liegt zwischen beiden, Grenzen eingeschlossen.",
+            "closeTo": "Ist diese Zahl, plus oder minus delta.",
+            "ok": "Ist truthy.",
+            "true": "Ist true.",
+            "false": "Ist false.",
+            "null": "Ist null.",
+            "undefined": "Ist undefined.",
+            "NaN": "Ist NaN.",
+            "empty": "Ist leer: ein Text, eine Liste, eine Map, ein Set oder ein Objekt.",
+            "finite": "Ist eine endliche Zahl.",
+            "exist": "Ist weder null noch undefined."
+        },
+        "assertionParam": {
+            "equal": {
+                "expected": "Erwarteter Wert.",
+                "message": "Text, der vor dem Fehler steht."
+            },
+            "eql": {
+                "expected": "Erwarteter Wert.",
+                "message": "Text, der vor dem Fehler steht."
+            },
+            "include": {
+                "item": "Text, Element oder Paare, die enthalten sein müssen.",
+                "message": "Text, der vor dem Fehler steht."
+            },
+            "a": {
+                "type": "Name des Typs.",
+                "message": "Text, der vor dem Fehler steht."
+            },
+            "lengthOf": {
+                "length": "Erwartete Länge.",
+                "message": "Text, der vor dem Fehler steht."
+            },
+            "match": {
+                "pattern": "Regulärer Ausdruck.",
+                "message": "Text, der vor dem Fehler steht."
+            },
+            "string": {
+                "text": "Text, der enthalten sein muss.",
+                "message": "Text, der vor dem Fehler steht."
+            },
+            "property": {
+                "name": "Name der Property.",
+                "value": "Wert, den sie haben muss; optional.",
+                "message": "Text, der vor dem Fehler steht."
+            },
+            "ownProperty": {
+                "name": "Name der Property.",
+                "value": "Wert, den sie haben muss; optional.",
+                "message": "Text, der vor dem Fehler steht."
+            },
+            "keys": {
+                "keys": "Namen der Schlüssel, oder eine Liste oder ein Objekt mit ihnen."
+            },
+            "members": {
+                "members": "Elemente der Liste.",
+                "message": "Text, der vor dem Fehler steht."
+            },
+            "oneOf": {
+                "values": "Liste der möglichen Werte.",
+                "message": "Text, der vor dem Fehler steht."
+            },
+            "instanceof": {
+                "type": "Konstruktor.",
+                "message": "Text, der vor dem Fehler steht."
+            },
+            "throw": {
+                "error": "Klasse oder Fehler, der geworfen werden muss; optional.",
+                "matcher": "Text oder regulärer Ausdruck, den die Meldung erfüllen muss; optional.",
+                "message": "Text, der vor dem Fehler steht."
+            },
+            "respondTo": {
+                "method": "Name der Methode.",
+                "message": "Text, der vor dem Fehler steht."
+            },
+            "satisfy": {
+                "matcher": "Funktion des Werts.",
+                "message": "Text, der vor dem Fehler steht."
+            },
+            "above": {
+                "limit": "Zahl oder Datum, das übertroffen werden muss.",
+                "message": "Text, der vor dem Fehler steht."
+            },
+            "least": {
+                "limit": "Kleinste erlaubte Zahl oder frühestes Datum.",
+                "message": "Text, der vor dem Fehler steht."
+            },
+            "below": {
+                "limit": "Zahl oder Datum, das unterschritten werden muss.",
+                "message": "Text, der vor dem Fehler steht."
+            },
+            "most": {
+                "limit": "Größte erlaubte Zahl oder spätestes Datum.",
+                "message": "Text, der vor dem Fehler steht."
+            },
+            "within": {
+                "start": "Untere Grenze.",
+                "finish": "Obere Grenze.",
+                "message": "Text, der vor dem Fehler steht."
+            },
+            "closeTo": {
+                "expected": "Erwartete Zahl.",
+                "delta": "Erlaubte Abweichung.",
+                "message": "Text, der vor dem Fehler steht."
+            }
+        },
+        "responseAssertion": {
+            "status": "Hat diesen Statuscode oder, bei einem Text, diese Reason-Phrase.",
+            "statusCode": "Hat diesen Statuscode.",
+            "statusCodeClass": "Der Statuscode beginnt mit dieser Ziffer: 2 für 2XX.",
+            "statusReason": "Hat diese Reason-Phrase, die Standardphrase seines Status.",
+            "header": "Hat den Header und, falls angegeben, genau mit diesem Wert.",
+            "body": "Hat einen Body; oder einen, der zum regulären Ausdruck passt, dem Text gleicht oder dieses JSON ist.",
+            "jsonBody": "Der Body ist JSON; mit einem Pfad enthält er ihn und, falls angegeben, mit diesem Wert; mit einem Objekt ist er ihm gleich.",
+            "info": "Der Status ist 1XX.",
+            "success": "Der Status ist 2XX.",
+            "redirection": "Der Status ist 3XX.",
+            "clientError": "Der Status ist 4XX.",
+            "serverError": "Der Status ist 5XX.",
+            "error": "Der Status ist 4XX oder 5XX.",
+            "ok": "Der Status ist 200.",
+            "accepted": "Der Status ist 202.",
+            "withoutContent": "Der Status ist 204.",
+            "badRequest": "Der Status ist 400.",
+            "unauthorized": "Der Status ist 401.",
+            "unauthorised": "Der Status ist 401.",
+            "forbidden": "Der Status ist 403.",
+            "notFound": "Der Status ist 404.",
+            "notAcceptable": "Der Status ist 406.",
+            "rateLimited": "Der Status ist 429.",
+            "json": "Der Body ist gültiges JSON.",
+            "withBody": "Der Body ist nicht leer.",
+            "jsonSchema": "Das JSON des Bodys entspricht dem JSON Schema.",
+            "responseTime": "Hat so viele Millisekunden gebraucht; ohne Aufruf gilt die Assertion für die Zeit: responseTime.below(500).",
+            "responseSize": "Ist so viele Bytes groß, Header und Body; ohne Aufruf gilt die Assertion für die Größe: responseSize.below(1024)."
+        },
+        "responseAssertionParam": {
+            "status": {
+                "expected": "Statuscode oder Reason-Phrase."
+            },
+            "statusCode": {
+                "code": "Erwarteter Statuscode."
+            },
+            "statusCodeClass": {
+                "digit": "Erste Ziffer des Status: 1 bis 5."
+            },
+            "statusReason": {
+                "reason": "Erwartete Reason-Phrase, z. B. Not Found."
+            },
+            "header": {
+                "name": "Name des Headers.",
+                "value": "Wert, den er haben muss; optional."
+            },
+            "body": {
+                "expected": "Text, regulärer Ausdruck oder JSON; optional."
+            },
+            "jsonBody": {
+                "path": "Pfad im JSON, z. B. items[0].id, oder das ganze JSON; optional.",
+                "value": "Wert am Pfad; optional."
+            },
+            "jsonSchema": {
+                "schema": "JSON Schema, dem der Body entsprechen muss."
+            },
+            "responseTime": {
+                "expected": "Millisekunden, die sie gebraucht haben muss; optional."
+            },
+            "responseSize": {
+                "expected": "Bytes, die sie groß sein muss; optional."
+            }
+        },
+        "completion": {
+            "origin": {
+                "collection": "Sammlung",
+                "environment": "Umgebung",
+                "script": "Von einem Skript deklariert"
+            },
+            "secret": "geheim"
+        },
+        "snippet": {
+            "fieldTest": "Ein Feld testen",
+            "headerFromVariable": "Header aus einer Variable",
+            "sendRequest": "Einen Request senden",
+            "statusTest": "Den Status testen",
+            "variableFromMessage": "Ein Feld der Nachricht speichern",
+            "variableFromResponse": "Ein Feld der Response speichern"
+        },
+        "foreign": {
+            "translatable": "Das stammt aus {{app}}: In mandor umwandeln.",
+            "untranslatable": "Das stammt aus {{app}} und hat in mandor keine Entsprechung."
+        },
+        "convert": {
+            "line": "In mandor umwandeln.",
+            "script": "Ganzes Skript in mandor umwandeln."
+        }
+    },
+    "scriptApprove": "Freigeben",
+    "scriptHidden_one": "{{count, number}} verborgenes Zeichen",
+    "scriptHidden_other": "{{count, number}} verborgene Zeichen",
+    "scriptTooLarge": "Über dem Limit: läuft nicht",
+    "scriptTrust": "Diesem Workspace vertrauen",
+    "scriptTrustHelp": "Diesem Workspace vertrauen: Alle seine Skripte laufen auf diesem Rechner ohne Nachfrage, auch solche, die später dazukommen. Zurücknehmen in Einstellungen → Skripte.",
+    "scriptUnapproved": "Läuft erst nach Ihrer Freigabe",
+    "searchEmpty": "Keine Treffer.",
+    "searchHeading": "Suche",
+    "searchLabel": "Workspace durchsuchen",
+    "searchMatch": {
+        "content": "Inhalt",
+        "name": "Name",
+        "tag": "Tag",
+        "trail": "Ort"
+    },
+    "searchPlaceholder": "Name, Ort, Tag oder Inhalt",
+    "searchResults": "Suchergebnisse",
+    "unknownItem": "Dieses Fenster kann kein Element der Art „{{kind}}“ öffnen.",
+    "skippedTitle_one": "{{count, number}} Skript ausgelassen",
+    "skippedTitle_other": "{{count, number}} Skripte ausgelassen",
+    "skippedList": "Beim Senden ausgelassene Skripte",
+    "skippedClose": "Schließen",
+    "skippedPlace": "{{level}} · {{event}}",
+    "skippedApproved": "Freigegeben: läuft ab dem nächsten Senden",
+    "skippedNotShown": "Mit {{size}} zu groß für die Anzeige hier. Öffnen Sie es zum Prüfen in seinem Editor.",
+    "scriptLevel-request": "Request",
+    "scriptLevel-folder": "Ordner",
+    "scriptLevel-collection": "Sammlung",
+    "scriptLevel-connection": "Verbindung",
+    "scriptEvent-onBeforeRequest": "Vor dem Request",
+    "scriptEvent-onResponse": "Nach der Response",
+    "scriptEvent-onBeforeConnect": "Vor dem Verbinden",
+    "scriptEvent-onConnect": "Beim Verbinden",
+    "scriptEvent-onMessage": "Bei Nachrichten",
+    "scriptEvents-send": "Zeitpunkt beim Senden",
+    "scriptEvents-connection": "Zeitpunkt der Verbindung",
+    "scriptEnabled": "Aktiviert",
+    "reviewSkipped": "Prüfen",
+    "searchSkipped_one": "{{count, number}} Datei ist zu groß für die Suche",
+    "searchSkipped_other": "{{count, number}} Dateien sind zu groß für die Suche",
+    "searchTruncated": "Die Suche wurde bei {{count, number}} Treffern beendet"
+}

@@ -1,0 +1,19 @@
+{
+    "descriptionEditor": "विवरण एडिटर",
+    "graphqlOperation": "GraphQL ऑपरेशन",
+    "websocketMessage": "WebSocket संदेश",
+    "socketioMessage": "Socket.IO संदेश",
+    "payloadTypeBinary": "बाइनरी",
+    "payloadTypeJson": "JSON",
+    "payloadTypeLabel": "Payload प्रकार",
+    "payloadTypeText": "टेक्स्ट",
+    "schemaEditor": "Schema एडिटर",
+    "schemaPaneGenerate": "body से बनाएं",
+    "generateFromSchema": "schema से बनाएं",
+    "binaryEncodingBase64": "Base64",
+    "binaryEncodingHex": "Hex",
+    "binaryEncodingLabel": "बाइनरी इस रूप में लिखा",
+    "binaryEncodingText": "टेक्स्ट (UTF-8)",
+    "binaryUnreadableBase64": "यह Base64 नहीं है, इसलिए नहीं भेजा जाएगा।",
+    "binaryUnreadableHex": "यह hex नहीं है, इसलिए नहीं भेजा जाएगा।"
+}

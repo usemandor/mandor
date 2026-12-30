@@ -42,7 +42,7 @@ describe('the menu language handler', () => {
     });
 
     it('refuses a payload that does not name a language, and touches nothing', async () => {
-        const answer = await call({ language: 'fr' });
+        const answer = await call({ language: 'xx' });
 
         expect(holder.speak).not.toHaveBeenCalled();
         expect(answer.ok).toBe(false);

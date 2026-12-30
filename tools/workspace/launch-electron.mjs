@@ -101,7 +101,9 @@ function keepConsole(page, written) {
  */
 export async function launchElectron({ electron, expect }, options) {
     const opened = Date.now();
-    const app = await electron.launch({ timeout: OPEN_BUDGET_MS, ...options });
+    // An app nobody chose a language in speaks the one of the system: the tests name theirs.
+    const args = [...(options.args ?? []), '--lang=en-US'];
+    const app = await electron.launch({ timeout: OPEN_BUDGET_MS, ...options, args });
     const close = app.close.bind(app);
     const written = [];
 

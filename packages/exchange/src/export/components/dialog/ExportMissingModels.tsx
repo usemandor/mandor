@@ -6,8 +6,8 @@ const NAMED = 3;
 
 /** What is said of each kind of name that is called and not there. */
 const WORDS = {
-    models: 'missingModels',
-    responses: 'missingResponses',
+    models: { one: 'missingModel', many: 'missingModels' },
+    responses: { one: 'missingResponse', many: 'missingResponses' },
 } as const;
 
 type ExportMissingModelsProps = {
@@ -28,6 +28,9 @@ export function ExportMissingModels({ missing, of = 'models' }: ExportMissingMod
         return null;
     }
 
+    // One alone is a sentence of its own: a plural form also covers 21 in some languages.
+    const said = WORDS[of][missing.length === 1 ? 'one' : 'many'];
+
     const named = missing.slice(0, NAMED).map(({ name }) => name);
     const told = rest > 0 ? [...named, messages('missingMore', { count: rest })] : named;
 
@@ -36,10 +39,7 @@ export function ExportMissingModels({ missing, of = 'models' }: ExportMissingMod
             className="shrink-0 px-pad-control pt-pad-control text-sm text-text-warning"
             data-part="export-missing"
         >
-            {messages(WORDS[of], {
-                count: missing.length,
-                names: new Intl.ListFormat(language).format(told),
-            })}
+            {messages(said, { names: new Intl.ListFormat(language).format(told) })}
         </p>
     );
 }

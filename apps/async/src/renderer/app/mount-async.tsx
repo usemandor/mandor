@@ -3,7 +3,7 @@ import '@mandor/docs/prose.css';
 import '@mandor/shell/grid.css';
 import '@mandor/env/styles/key-value.css';
 
-import { PreferencesApplication, PreferencesProvider } from '@mandor/prefs';
+import { loadFirstMessages, PreferencesApplication, PreferencesProvider } from '@mandor/prefs';
 import {
     FaultBoundary,
     registerShellCommands,
@@ -36,6 +36,9 @@ const stopDrafts = registerComposerDrafts();
 const stopCommands = registerShellCommands();
 const stopSaving = saveOnClose();
 const root = createRoot(rootElement, rootErrorOptions());
+
+// The first frame is already in the language of the person.
+await loadFirstMessages();
 
 root.render(
     <StrictMode>

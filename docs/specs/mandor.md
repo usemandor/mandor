@@ -1654,7 +1654,8 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
 
 ## Idiomas
 
-Inglés (base y respaldo) y español. Un idioma nuevo es solo datos, en las dos apps a la vez:
+Inglés (la base), español, chino simplificado, hindi, portugués de Brasil, francés, alemán y japonés. Un idioma
+nuevo es solo datos, en las dos apps a la vez:
 
 1. Carpeta `packages/i18n/src/lang/<código>/` con los mismos temas que `en/`. Cada idioma dice
    todas las claves del inglés; una variante regional (`pt-BR` junto a `pt`) solo las que cambia.
@@ -1666,10 +1667,21 @@ Inglés (base y respaldo) y español. Un idioma nuevo es solo datos, en las dos 
    la preferencia y la ventana la leen de ahí. Un test compara la tabla con las carpetas.
 3. `npm run i18n` regenera el registro tipado.
 4. Si Monaco trae ese idioma (`monaco-editor/nls/lang/<código>.js`), una entrada en `BUNDLES` de
-   `packages/ui/src/editor/editor-messages.ts`. Sin ella, los textos del editor quedan en inglés.
+   `packages/ui/src/editor/editor-messages.ts`, que carga solo la ventana leída en él. Sin ella,
+   los textos del editor quedan en inglés (hindi).
+5. Las palabras de control de versiones de ese idioma en
+   `packages/i18n/tests/support/interface-vocabulary.ts`, solo las que no significan otra cosa.
 
 Lo que ya está resuelto:
 
+- Cada proceso tiene en memoria solo el idioma que lee: `loadMessages` carga su trozo y
+  `releaseOtherMessages` suelta los demás.
+- Quien no ha elegido idioma abre en el del sistema si está en la tabla (`pt-PT` es `pt`,
+  `zh-Hans-CN` es `zh`; el chino tradicional no lo es y abre en inglés). No se guarda: la sigue
+  hasta que la persona elige.
+- Una frase sobre un solo elemento tiene su propia clave, sin número ni forma `_one`: hay idiomas
+  sin singular y en ruso esa forma cubre también el 21.
+- Inter trae cirílico; IBM Plex Mono lo carga aparte en cada peso.
 - La raíz lleva `lang` y `dir`. Radix (menús, pestañas, deslizadores) lee la dirección de
   `TextDirection`. El layout usa propiedades lógicas, y `npm run design` rechaza un lado físico
   (`ml-`, `right-`, `text-left`, `border-left`…).

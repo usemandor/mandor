@@ -1,0 +1,615 @@
+{
+    "delete": "删除",
+    "deleteBody": "将从工作区删除“{{name}}”及其全部内容。正在查看它的标签页会保持打开，但不再指向任何内容。",
+    "deleteCancel": "取消",
+    "deleteConfirm": "删除",
+    "deleteExampleBody": "将从所属请求中删除示例“{{name}}”。正在查看它的标签页会保持打开，但不再指向任何内容。",
+    "deleteManyBody_other": "将从工作区删除 {{count, number}} 项及其全部内容。正在查看它们的标签页会保持打开，但不再指向任何内容。",
+    "deleteManyExamplesBody_other": "将从所属请求中删除 {{count, number}} 个示例。正在查看它们的标签页会保持打开，但不再指向任何内容。",
+    "deleteTitle": "从集合中删除",
+    "duplicate": "创建副本",
+    "foldCollections": "折叠集合",
+    "foldFolders": "折叠文件夹",
+    "folderDocs": "文档",
+    "folderGone": "此文件夹已不存在",
+    "goneReason": "它已在此窗口之外被删除或移动。",
+    "itemGone": "此项已不存在",
+    "folderNoSections": "此文件夹没有分区",
+    "folderSections": "文件夹分区",
+    "folderVariables": "变量",
+    "heading": "集合",
+    "itemActions": "更多操作",
+    "newCollection": "新建集合",
+    "newFolder": "新建文件夹",
+    "openBeside": "在侧边打开",
+    "sharedExample": "共享",
+    "openExample": "打开",
+    "reading": "正在读取集合",
+    "rename": "重命名",
+    "renameField": "新名称",
+    "rowOptions": "行选项",
+    "script": {
+        "editor": "脚本",
+        "api": {
+            "console": {
+                "log": "向控制台写入一行。",
+                "info": "向控制台写入一行信息。",
+                "warn": "向控制台写入一条警告。",
+                "error": "向控制台写入一条错误。",
+                "debug": "向控制台写入一行，作用同 log。",
+                "dirxml": "向控制台写入一行，作用同 log。",
+                "dir": "向控制台写入一个值。",
+                "trace": "向控制台写入以 Trace 开头的一行。",
+                "assert": "条件不成立时写入一条错误，脚本继续运行。",
+                "table": "将列表或对象写成文本表格。",
+                "group": "缩进后续各行，直到 groupEnd。",
+                "groupCollapsed": "缩进后续各行，作用同 group。",
+                "groupEnd": "结束最近一个分组。",
+                "count": "写入以此标签调用的次数。",
+                "countReset": "重新开始计数。",
+                "time": "启动计时器。",
+                "timeLog": "写入计时器已运行的时长。",
+                "timeEnd": "写入计时器运行的时长并结束计时。",
+                "clear": "不执行任何操作：控制台保留已写入的内容。"
+            },
+            "atob": "解码 base64 文本。",
+            "btoa": "将文本编码为 base64。",
+            "URLSearchParams": "读取或构建查询字符串。",
+            "variables": {
+                "get": "变量的值。机密返回 undefined。",
+                "set": "为之后的发送设置脚本变量。",
+                "has": "变量是否存在。",
+                "replaceIn": "解析文本中的变量。机密保持原文。"
+            },
+            "test": "声明一个测试：其函数不抛出异常即通过。带 done 参数的函数在调用 done() 时通过。",
+            "expect": "在测试内对某个值进行断言。",
+            "request": {
+                "url": "请求的 URL。发送前可修改。",
+                "method": "请求的方法。发送前可修改。",
+                "body": "请求的 Body（文本）。发送前可修改。",
+                "headers": {
+                    "get": "某个请求 Header 的值。",
+                    "has": "请求是否带有该 Header。",
+                    "set": "设置或修改请求 Header。",
+                    "delete": "移除请求 Header。",
+                    "forEach": "对每个 Header 调用函数，传入值和名称。",
+                    "toObject": "以对象形式返回请求 Headers。重复的名称对应其值的列表。"
+                },
+                "query": {
+                    "get": "某个查询参数的值。",
+                    "has": "查询中是否带有该参数。",
+                    "set": "设置或修改查询参数。",
+                    "delete": "移除查询参数。",
+                    "forEach": "对每个查询参数调用函数，传入值和名称。",
+                    "toObject": "以对象形式返回查询参数。重复的名称对应其值的列表。"
+                }
+            },
+            "response": {
+                "status": "响应的状态码。",
+                "time": "响应耗时（毫秒）。",
+                "text": "响应 Body（文本）。",
+                "json": "按 JSON 读取的响应 Body。",
+                "headers": {
+                    "get": "某个响应 Header 的值。",
+                    "has": "响应是否带有该 Header。",
+                    "forEach": "对响应的每个 Header 调用函数，传入值和名称。",
+                    "toObject": "以对象形式返回响应 Headers。重复的名称对应其值的列表。"
+                },
+                "to": "对响应进行断言，写法同 Postman：status、header、body…"
+            },
+            "message": {
+                "text": "消息的文本。",
+                "direction": "消息是收到的还是发出的。",
+                "binary": "消息是否为二进制。",
+                "event": "消息的 Socket.IO 事件名称。",
+                "json": "按 JSON 读取的消息文本。"
+            },
+            "socket": {
+                "send": "通过连接发送消息。"
+            },
+            "sendRequest": "发送另一个请求并等待响应。其中的变量不会解析，也不跟随重定向。",
+            "crypto": {
+                "hash": "文本或字节的摘要。以双花括号中的名称书写的机密，会在脚本无法访问的地方填入。",
+                "hmac": "使用密钥对文本或字节签名。以双花括号中的名称书写的机密，会在脚本无法访问的地方填入。",
+                "randomUUID": "生成一个新的随机 UUID。",
+                "getRandomValues": "用随机值填充整数数组。",
+                "subtle": {
+                    "digest": "字节的 SHA 摘要。",
+                    "importKey": "由字节生成 HMAC 密钥。",
+                    "sign": "使用 HMAC 密钥对字节签名。",
+                    "verify": "签名是否与字节相符。"
+                }
+            },
+            "URL": "读取或构建 URL。",
+            "TextEncoder": "将文本转换为 UTF-8 字节。",
+            "TextDecoder": "将 UTF-8 字节转换为文本。",
+            "setTimeout": "等待一段时间后调用函数。等待时间计入脚本运行时长。",
+            "clearTimeout": "取消 setTimeout。",
+            "setInterval": "反复调用函数，直到被取消或脚本超时。",
+            "clearInterval": "取消 setInterval。",
+            "queueMicrotask": "当前代码执行完后调用函数。",
+            "structuredClone": "值的深拷贝。"
+        },
+        "param": {
+            "console": {
+                "log": {
+                    "values": "要写入的值，以空格分隔。"
+                },
+                "info": {
+                    "values": "要写入的值，以空格分隔。"
+                },
+                "warn": {
+                    "values": "要写入的值，以空格分隔。"
+                },
+                "error": {
+                    "values": "要写入的值，以空格分隔。"
+                },
+                "debug": {
+                    "values": "要写入的值，以空格分隔。"
+                },
+                "dirxml": {
+                    "values": "要写入的值，以空格分隔。"
+                },
+                "dir": {
+                    "value": "要写入的值。"
+                },
+                "trace": {
+                    "values": "要写入的值，以空格分隔。"
+                },
+                "assert": {
+                    "condition": "应当成立的条件。",
+                    "values": "条件不成立时写入的值。"
+                },
+                "table": {
+                    "data": "包含各行的列表或对象。",
+                    "columns": "要显示的列；不传则显示全部。"
+                },
+                "group": {
+                    "label": "分组标题。"
+                },
+                "groupCollapsed": {
+                    "label": "分组标题。"
+                },
+                "count": {
+                    "label": "计数名称。"
+                },
+                "countReset": {
+                    "label": "计数名称。"
+                },
+                "time": {
+                    "label": "计时器名称。"
+                },
+                "timeLog": {
+                    "label": "计时器名称。",
+                    "values": "写在时间之后的值。"
+                },
+                "timeEnd": {
+                    "label": "计时器名称。"
+                }
+            },
+            "atob": {
+                "data": "Base64 文本。"
+            },
+            "btoa": {
+                "data": "要编码的文本。"
+            },
+            "URLSearchParams": {
+                "init": "作为初始内容的查询字符串、对象或键值对列表。"
+            },
+            "variables": {
+                "get": {
+                    "name": "变量名称。"
+                },
+                "set": {
+                    "name": "变量名称。",
+                    "value": "变量要取的值。"
+                },
+                "has": {
+                    "name": "变量名称。"
+                },
+                "replaceIn": {
+                    "text": "包含双花括号变量的文本。"
+                }
+            },
+            "test": {
+                "name": "测试在结果中显示的名称。",
+                "body": "测试函数；可以是 async。"
+            },
+            "expect": {
+                "actual": "要断言的值。",
+                "message": "放在错误信息前的文本。"
+            },
+            "request": {
+                "headers": {
+                    "get": {
+                        "name": "Header 名称。"
+                    },
+                    "has": {
+                        "name": "Header 名称。"
+                    },
+                    "set": {
+                        "name": "Header 名称。",
+                        "value": "Header 的值。"
+                    },
+                    "delete": {
+                        "name": "Header 名称。"
+                    },
+                    "forEach": {
+                        "body": "对每一项调用的函数。"
+                    }
+                },
+                "query": {
+                    "get": {
+                        "name": "参数名称。"
+                    },
+                    "has": {
+                        "name": "参数名称。"
+                    },
+                    "set": {
+                        "name": "参数名称。",
+                        "value": "参数的值。"
+                    },
+                    "delete": {
+                        "name": "参数名称。"
+                    },
+                    "forEach": {
+                        "body": "对每一项调用的函数。"
+                    }
+                }
+            },
+            "response": {
+                "headers": {
+                    "get": {
+                        "name": "Header 名称。"
+                    },
+                    "has": {
+                        "name": "Header 名称。"
+                    },
+                    "forEach": {
+                        "body": "对每一项调用的函数。"
+                    }
+                }
+            },
+            "socket": {
+                "send": {
+                    "text": "消息文本。"
+                }
+            },
+            "sendRequest": {
+                "options": "请求的 URL、方法、Headers 和 Body。",
+                "callback": "调用时传入错误和响应，同 Postman。"
+            },
+            "crypto": {
+                "hash": {
+                    "algorithm": "md5、sha1、sha256、sha384 或 sha512。",
+                    "data": "文本、字节或摘要。"
+                },
+                "hmac": {
+                    "algorithm": "md5、sha1、sha256、sha384 或 sha512。",
+                    "key": "文本、字节或摘要。",
+                    "data": "文本、字节或摘要。"
+                },
+                "getRandomValues": {
+                    "array": "要填充的整数数组。"
+                },
+                "subtle": {
+                    "digest": {
+                        "algorithm": "SHA-1、SHA-256、SHA-384 或 SHA-512。",
+                        "data": "要计算摘要的字节。"
+                    },
+                    "importKey": {
+                        "format": "固定为 raw。",
+                        "keyData": "密钥的字节。",
+                        "algorithm": "HMAC 及其哈希算法。",
+                        "extractable": "密钥是否可导出。",
+                        "usages": "sign、verify 或两者。"
+                    },
+                    "sign": {
+                        "algorithm": "HMAC。",
+                        "key": "importKey 生成的密钥。",
+                        "data": "要签名的字节。"
+                    },
+                    "verify": {
+                        "algorithm": "HMAC。",
+                        "key": "importKey 生成的密钥。",
+                        "signature": "要校验的签名。",
+                        "data": "已签名的字节。"
+                    }
+                }
+            },
+            "URL": {
+                "url": "URL 文本。",
+                "base": "相对 URL 所基于的 URL。"
+            },
+            "TextDecoder": {
+                "label": "编码：仅支持 UTF-8。",
+                "options": "非 UTF-8 字节的读取方式。"
+            },
+            "setTimeout": {
+                "callback": "要调用的函数。",
+                "delay": "等待的毫秒数。",
+                "values": "传给函数的值。"
+            },
+            "clearTimeout": {
+                "id": "setTimeout 的返回值。"
+            },
+            "setInterval": {
+                "callback": "要调用的函数。",
+                "delay": "两次调用之间的毫秒数。",
+                "values": "传给函数的值。"
+            },
+            "clearInterval": {
+                "id": "setInterval 的返回值。"
+            },
+            "queueMicrotask": {
+                "callback": "要调用的函数。"
+            },
+            "structuredClone": {
+                "value": "要复制的值。"
+            }
+        },
+        "assertion": {
+            "not": "对后续断言取反。",
+            "chain": "仅用于增强可读性，不改变断言。",
+            "deep": "后续断言按内容比较对象和列表。",
+            "nested": "后续断言按路径读取属性：a.b[0].c。",
+            "own": "后续断言只检查自身属性。",
+            "ordered": "members 还要求顺序一致。",
+            "any": "keys 要求至少包含其中一个。",
+            "all": "keys 要求包含全部。",
+            "itself": "respondTo 检查值本身，而非其原型。",
+            "equal": "使用 === 判断相等。",
+            "eql": "深度相等：对象和列表按内容比较。",
+            "include": "包含指定文本、列表项或对象键值对。",
+            "a": "属于该类型：string、number、object、array、null…",
+            "lengthOf": "长度等于指定值（Map 和 Set 为大小）；直接读取时对长度断言：length.above(2)。",
+            "match": "文本匹配正则表达式。",
+            "string": "文本包含指定文本。",
+            "property": "具有该属性；如给出值，则值也须一致。后续断言针对该属性值。",
+            "ownProperty": "具有该自身属性；如给出值，则值也须一致。",
+            "keys": "键恰好为这些；配合 include 时至少包含这些。",
+            "members": "列表元素与之相同；配合 include 时至少包含这些。",
+            "oneOf": "是列表中的某个值。",
+            "instanceof": "是该构造函数的实例。",
+            "throw": "函数抛出异常；如给出类、错误或消息，则须为对应异常。",
+            "respondTo": "具有该名称的方法。",
+            "satisfy": "函数对该值返回 true。",
+            "above": "大于。",
+            "least": "大于或等于。",
+            "below": "小于。",
+            "most": "小于或等于。",
+            "within": "介于两者之间（含两端）。",
+            "closeTo": "等于该数值，误差不超过 delta。",
+            "ok": "为真值。",
+            "true": "为 true。",
+            "false": "为 false。",
+            "null": "为 null。",
+            "undefined": "为 undefined。",
+            "NaN": "为 NaN。",
+            "empty": "为空：文本、列表、Map、Set 或对象。",
+            "finite": "为有限数。",
+            "exist": "既不是 null 也不是 undefined。"
+        },
+        "assertionParam": {
+            "equal": {
+                "expected": "期望值。",
+                "message": "放在错误信息前的文本。"
+            },
+            "eql": {
+                "expected": "期望值。",
+                "message": "放在错误信息前的文本。"
+            },
+            "include": {
+                "item": "必须包含的文本、元素或键值对。",
+                "message": "放在错误信息前的文本。"
+            },
+            "a": {
+                "type": "类型名称。",
+                "message": "放在错误信息前的文本。"
+            },
+            "lengthOf": {
+                "length": "期望长度。",
+                "message": "放在错误信息前的文本。"
+            },
+            "match": {
+                "pattern": "正则表达式。",
+                "message": "放在错误信息前的文本。"
+            },
+            "string": {
+                "text": "必须包含的文本。",
+                "message": "放在错误信息前的文本。"
+            },
+            "property": {
+                "name": "属性名称。",
+                "value": "属性应有的值；可选。",
+                "message": "放在错误信息前的文本。"
+            },
+            "ownProperty": {
+                "name": "属性名称。",
+                "value": "属性应有的值；可选。",
+                "message": "放在错误信息前的文本。"
+            },
+            "keys": {
+                "keys": "键名，或包含键名的一个列表或对象。"
+            },
+            "members": {
+                "members": "列表元素。",
+                "message": "放在错误信息前的文本。"
+            },
+            "oneOf": {
+                "values": "可取值的列表。",
+                "message": "放在错误信息前的文本。"
+            },
+            "instanceof": {
+                "type": "构造函数。",
+                "message": "放在错误信息前的文本。"
+            },
+            "throw": {
+                "error": "应抛出的类或错误；可选。",
+                "matcher": "错误消息应匹配的文本或正则表达式；可选。",
+                "message": "放在错误信息前的文本。"
+            },
+            "respondTo": {
+                "method": "方法名称。",
+                "message": "放在错误信息前的文本。"
+            },
+            "satisfy": {
+                "matcher": "接收该值的函数。",
+                "message": "放在错误信息前的文本。"
+            },
+            "above": {
+                "limit": "必须超过的数值或日期。",
+                "message": "放在错误信息前的文本。"
+            },
+            "least": {
+                "limit": "允许的最小数值或日期。",
+                "message": "放在错误信息前的文本。"
+            },
+            "below": {
+                "limit": "必须低于的数值或日期。",
+                "message": "放在错误信息前的文本。"
+            },
+            "most": {
+                "limit": "允许的最大数值或日期。",
+                "message": "放在错误信息前的文本。"
+            },
+            "within": {
+                "start": "下限。",
+                "finish": "上限。",
+                "message": "放在错误信息前的文本。"
+            },
+            "closeTo": {
+                "expected": "期望数值。",
+                "delta": "允许的误差。",
+                "message": "放在错误信息前的文本。"
+            }
+        },
+        "responseAssertion": {
+            "status": "状态码为指定值；传入文本时匹配原因短语。",
+            "statusCode": "状态码为指定值。",
+            "statusCodeClass": "状态码以该数字开头：2 表示 2XX。",
+            "statusReason": "原因短语为指定值（该状态的标准短语）。",
+            "header": "带有该 Header；如给出值，则须完全一致。",
+            "body": "带有 Body；或匹配正则表达式、等于文本、等于该 JSON。",
+            "jsonBody": "Body 为 JSON；传路径时须存在该路径（如给出值则须一致）；传对象时须与之相等。",
+            "info": "状态为 1XX。",
+            "success": "状态为 2XX。",
+            "redirection": "状态为 3XX。",
+            "clientError": "状态为 4XX。",
+            "serverError": "状态为 5XX。",
+            "error": "状态为 4XX 或 5XX。",
+            "ok": "状态为 200。",
+            "accepted": "状态为 202。",
+            "withoutContent": "状态为 204。",
+            "badRequest": "状态为 400。",
+            "unauthorized": "状态为 401。",
+            "unauthorised": "状态为 401。",
+            "forbidden": "状态为 403。",
+            "notFound": "状态为 404。",
+            "notAcceptable": "状态为 406。",
+            "rateLimited": "状态为 429。",
+            "json": "Body 是有效的 JSON。",
+            "withBody": "Body 不为空。",
+            "jsonSchema": "Body 的 JSON 符合 JSON Schema。",
+            "responseTime": "耗时为指定毫秒数；直接读取时对耗时断言：responseTime.below(500)。",
+            "responseSize": "大小为指定字节数（含 Headers 和 Body）；直接读取时对大小断言：responseSize.below(1024)。"
+        },
+        "responseAssertionParam": {
+            "status": {
+                "expected": "状态码或原因短语。"
+            },
+            "statusCode": {
+                "code": "期望的状态码。"
+            },
+            "statusCodeClass": {
+                "digit": "状态码首位数字：1 到 5。"
+            },
+            "statusReason": {
+                "reason": "期望的原因短语，如 Not Found。"
+            },
+            "header": {
+                "name": "Header 名称。",
+                "value": "应有的值；可选。"
+            },
+            "body": {
+                "expected": "文本、正则表达式或 JSON；可选。"
+            },
+            "jsonBody": {
+                "path": "JSON 中的路径，如 items[0].id，或整个 JSON；可选。",
+                "value": "路径处的值；可选。"
+            },
+            "jsonSchema": {
+                "schema": "Body 须符合的 JSON Schema。"
+            },
+            "responseTime": {
+                "expected": "应有的耗时（毫秒）；可选。"
+            },
+            "responseSize": {
+                "expected": "应有的字节数；可选。"
+            }
+        },
+        "completion": {
+            "origin": {
+                "collection": "集合",
+                "environment": "环境",
+                "script": "由脚本声明"
+            },
+            "secret": "机密"
+        },
+        "snippet": {
+            "fieldTest": "测试字段",
+            "headerFromVariable": "用变量设置 Header",
+            "sendRequest": "发送请求",
+            "statusTest": "测试状态码",
+            "variableFromMessage": "保存消息中的字段",
+            "variableFromResponse": "保存响应中的字段"
+        },
+        "foreign": {
+            "translatable": "这是 {{app}} 的写法：可转换为 mandor。",
+            "untranslatable": "这是 {{app}} 的写法，mandor 中没有对应功能。"
+        },
+        "convert": {
+            "line": "转换为 mandor。",
+            "script": "将整个脚本转换为 mandor。"
+        }
+    },
+    "scriptApprove": "批准",
+    "scriptHidden_other": "{{count, number}} 个隐藏字符",
+    "scriptTooLarge": "超出限制：不运行",
+    "scriptTrust": "信任此工作区",
+    "scriptTrustHelp": "信任此工作区：其中的所有脚本无需询问即可在此计算机上运行，之后新增的脚本也是如此。可在设置 → 脚本中撤销。",
+    "scriptUnapproved": "批准前不会运行",
+    "searchEmpty": "无匹配结果。",
+    "searchHeading": "搜索",
+    "searchLabel": "搜索工作区",
+    "searchMatch": {
+        "content": "内容",
+        "name": "名称",
+        "tag": "标签",
+        "trail": "位置"
+    },
+    "searchPlaceholder": "名称、位置、标签或内容",
+    "searchResults": "搜索结果",
+    "unknownItem": "此窗口无法打开类型为“{{kind}}”的项。",
+    "skippedTitle_other": "已略过 {{count, number}} 个脚本",
+    "skippedList": "本次发送中略过的脚本",
+    "skippedClose": "关闭",
+    "skippedPlace": "{{level}} · {{event}}",
+    "skippedApproved": "已批准：下次发送起运行",
+    "skippedNotShown": "大小为 {{size}}，内容过多，无法在此显示。请在其编辑器中打开查看。",
+    "scriptLevel-request": "请求",
+    "scriptLevel-folder": "文件夹",
+    "scriptLevel-collection": "集合",
+    "scriptLevel-connection": "连接",
+    "scriptEvent-onBeforeRequest": "请求前",
+    "scriptEvent-onResponse": "响应后",
+    "scriptEvent-onBeforeConnect": "连接前",
+    "scriptEvent-onConnect": "连接时",
+    "scriptEvent-onMessage": "收到消息时",
+    "scriptEvents-send": "发送时机",
+    "scriptEvents-connection": "连接时机",
+    "scriptEnabled": "启用",
+    "reviewSkipped": "查看",
+    "searchSkipped_other": "{{count, number}} 个文件过大，未搜索",
+    "searchTruncated": "搜索到 {{count, number}} 个匹配项后停止"
+}

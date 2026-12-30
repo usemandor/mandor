@@ -1,4 +1,4 @@
-import { DEFAULT_LANGUAGE, type Language } from '@mandor/i18n';
+import { DEFAULT_LANGUAGE, loadMessages, releaseOtherMessages, type Language } from '@mandor/i18n';
 import type { WorkspaceKind } from '@mandor/schema';
 import type { MenuItemConstructorOptions } from 'electron';
 
@@ -19,8 +19,8 @@ export type AppMenuHolder<W> = {
     current: () => OpenedMenu<W>;
     /** The language spoken last: what main says on its own, like a dialog, is said in it. */
     language: () => Language;
-    /** Rebuilds and reinstalls the menu in the language of the interface. */
-    speak: (language: Language) => void;
+    /** Loads a language and reinstalls the menu in it, letting go of the one before. */
+    speak: (language: Language) => Promise<void>;
     /** Takes what the updates say now, and rebuilds only if an entry of the menu would change. */
     updates: (menu: UpdateMenu) => void;
 };
@@ -30,21 +30,37 @@ export type AppMenuHolder<W> = {
  * handler captured at boot would open for the rest of the run in the language of the boot,
  * whatever the window says it is speaking now.
  *
- * The first build runs before the first `await` of the start, so Electron finds a menu and
- * builds none of its own; its language is the provisional English, not a decision — the
- * renderer owns the preference and says so through `menu:language` the moment it is up.
+ * The first menu is installed before the first `await` of the start, so Electron finds a menu and
+ * builds none of its own. It is empty: no language is loaded yet, and the start speaks the one of
+ * the system as soon as it can, then the renderer says which one the person prefers.
  */
 export function createAppMenuHolder<W>(deps: AppMenuHolderDeps<W>): AppMenuHolder<W> {
-    let spoken: Language = DEFAULT_LANGUAGE;
+    let spoken: Language | undefined;
+    let asked: Language | undefined;
     let updating: UpdateMenu | undefined;
-    let menu = deps.install(deps.build(spoken));
+    let menu = deps.install([]);
+
+    function rebuild(): void {
+        if (spoken !== undefined) {
+            menu = deps.install(deps.build(spoken, updating));
+        }
+    }
 
     return {
         current: () => menu,
-        language: () => spoken,
-        speak: (language) => {
+        language: () => spoken ?? DEFAULT_LANGUAGE,
+        speak: async (language) => {
+            asked = language;
+            await loadMessages(language);
+
+            // A later choice made while this one loaded is the one that counts.
+            if (asked !== language) {
+                return;
+            }
+
             spoken = language;
-            menu = deps.install(deps.build(language, updating));
+            rebuild();
+            releaseOtherMessages(language);
         },
         updates: (next) => {
             const changed = updateMenuKey(next) !== updateMenuKey(updating);
@@ -52,7 +68,7 @@ export function createAppMenuHolder<W>(deps: AppMenuHolderDeps<W>): AppMenuHolde
             updating = next;
 
             if (changed) {
-                menu = deps.install(deps.build(spoken, updating));
+                rebuild();
             }
         },
     };

@@ -2,6 +2,7 @@ import { join } from 'node:path';
 
 import { app, ipcMain, protocol } from 'electron';
 
+import { spokenLanguageOf, type Language } from '@mandor/i18n';
 import type { WorkspaceKind } from '@mandor/schema';
 
 import { electronAboutDeps } from '../about/electron-about-deps.js';
@@ -89,7 +90,7 @@ export async function startHost(config: StartHostConfig): Promise<void> {
     registerRendererScheme(protocol);
     const zoom = createWindowZoom();
 
-    // The menu speaks the provisional language until the renderer says which one it prefers.
+    // The menu speaks the language of the system until the renderer says which one it prefers.
     const holder = createAppMenuHolder({
         build: (language, updates) =>
             buildAppMenu(config.productName, language, process.platform, {
@@ -110,7 +111,17 @@ export async function startHost(config: StartHostConfig): Promise<void> {
 
     await app.whenReady();
     timeline.mark('app-ready');
+    // What the first start writes, the names of the local origin, is said in it.
+    await holder.speak(systemLanguage());
     await run(config, { holder, timeline, zoom });
+}
+
+/**
+ * The language of the system, read off the same list the window reads: the one Electron runs in
+ * and then the others the person asked the system for.
+ */
+function systemLanguage(): Language {
+    return spokenLanguageOf(app.getLocale(), ...app.getPreferredSystemLanguages());
 }
 
 /** What runs once `ready` is in: what lasts the whole run, and then the first window. */

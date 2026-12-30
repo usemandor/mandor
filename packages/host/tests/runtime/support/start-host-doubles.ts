@@ -15,7 +15,9 @@ export function startHostDoubles() {
     };
     const app = {
         commandLine: {},
+        getLocale: vi.fn(() => 'es-PE'),
         getPath: vi.fn(() => '/data'),
+        getPreferredSystemLanguages: vi.fn(() => ['es-PE']),
         on: vi.fn((name: string, listener: () => void) => {
             listeners.set(name, listener);
         }),

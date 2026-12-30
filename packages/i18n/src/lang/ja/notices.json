@@ -1,0 +1,19 @@
+{
+    "bell": "通知",
+    "bellUnread_other": "通知、未読{{count, number}}件",
+    "clearAll": "すべて消去",
+    "dismiss": "通知を閉じる",
+    "emptyDescription": "このセッションのエラーと警告がここに表示されます。",
+    "emptyTitle": "通知はありません",
+    "files-held-back-unnamed_other": "{{count, number}}件のファイルはシークレットの値を含むため、このマシンにのみ保存します",
+    "files-held-back_other": "{{count, number}}件のファイルはシークレットの値を含むため、このマシンにのみ保存します: {{names}}",
+    "files-unreadable-unnamed_other": "{{count, number}}件のファイルを読み込めませんでした",
+    "files-unreadable_other": "{{count, number}}件のファイルを読み込めませんでした: {{names}}",
+    "keychain-missing": "このシステムにはキーチェーンがないため、パスワードとtokenはMandorを閉じるまでしか保持されません。保持するにはGNOME KeyringかKWalletをインストールしてください",
+    "main-fault": "アプリ内で問題が発生しました",
+    "origin-not-reopened": "前回の場所に戻れませんでした。Localを開いています",
+    "relaunch": "再起動",
+    "title": "通知",
+    "update-failed": "アップデートを確認できませんでした",
+    "window-restarted": "ウィンドウを再起動しました"
+}
