@@ -1,185 +1,68 @@
 <!--
-title: The mandor command line: install and use · Mandor Docs
-description: Install @usemandor/cli, check it works and learn its commands: run collections, list, import, export, validate and serve your workspaces to an AI agent.
+title: Mandor in the terminal · Mandor Docs
+description: Install the mandor command, name what you want by the names the app shows, and run, send, import, export and validate from a terminal.
 -->
-
 <h1>Mandor in the terminal</h1>
-
 <p class="lead">
-    <code>mandor</code> does from a terminal or a CI job what you do in the apps: run collections,
-    import, export and serve an AI agent.
+    <code>mandor</code> does from a terminal or a CI job what you do in the apps, on the same files.
+    No account, server or app is needed.
 </p>
 
 <h2 id="install">Install</h2>
+<pre><code class="language-bash">npm install -g @usemandor/cli   # Node.js 22.19 or later
+mandor --version
+npx @usemandor/cli ls           # or without installing</code></pre>
 
-<p>You need Node.js 22.19 or later. No account, no server and no app are needed.</p>
-
-<pre><code class="language-bash">npm install -g @usemandor/cli
-mandor --version</code></pre>
-
-<p><code>mandor --version</code> prints the version. Or run it without installing:</p>
-
-<pre><code class="language-bash">npx @usemandor/cli ls</code></pre>
-
-<h2 id="commands">Commands</h2>
-
-<div class="table-wrap">
-    <table>
-        <thead>
-            <tr>
-                <th>Command</th>
-                <th>Does</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>
-                    <a href="{{docs}}cli/init.html"><code>mandor init [folder]</code></a>
-                </td>
-                <td>Starts a Mandor repo in a folder, without the app.</td>
-            </tr>
-            <tr>
-                <td>
-                    <a href="{{docs}}cli/run.html"><code>mandor run &lt;address&gt;</code></a>
-                </td>
-                <td>Sends the requests of a collection, folder or request, with their tests.</td>
-            </tr>
-            <tr>
-                <td>
-                    <a href="{{docs}}cli/send.html"><code>mandor send &lt;url&gt;</code></a>
-                </td>
-                <td>Sends a url or a curl command, without creating anything.</td>
-            </tr>
-            <tr>
-                <td>
-                    <a href="{{docs}}cli/curl.html"><code>mandor curl &lt;address&gt;</code></a>
-                </td>
-                <td>Prints a saved request as a curl command.</td>
-            </tr>
-            <tr>
-                <td>
-                    <a href="{{docs}}cli/ls.html"><code>mandor ls [address]</code></a>
-                </td>
-                <td>Lists workspaces and what they hold, with their ids.</td>
-            </tr>
-            <tr>
-                <td>
-                    <a href="{{docs}}cli/import.html"><code>mandor import &lt;path&gt;</code></a>
-                </td>
-                <td>
-                    Brings an OpenAPI, Postman, Insomnia, Bruno, HAR or AsyncAPI document into a
-                    workspace.
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <a href="{{docs}}cli/export.html"><code>mandor export &lt;address&gt;</code></a>
-                </td>
-                <td>
-                    Writes a workspace, collection or folder as OpenAPI, AsyncAPI, Postman and more.
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <a href="{{docs}}cli/validate.html"
-                        ><code>mandor validate &lt;file&gt;</code></a
-                    >
-                </td>
-                <td>Checks a workspace file against the format.</td>
-            </tr>
-            <tr>
-                <td>
-                    <a href="{{docs}}cli/schema.html"><code>mandor schema</code></a>
-                </td>
-                <td>Prints the JSON Schema of that file, for your editor.</td>
-            </tr>
-            <tr>
-                <td>
-                    <a href="{{docs}}cli/mcp.html"><code>mandor mcp</code></a>
-                </td>
-                <td>Serves your workspaces to an AI agent.</td>
-            </tr>
-            <tr>
-                <td>
-                    <a href="{{docs}}cli/tool.html"><code>mandor tool [name]</code></a>
-                </td>
-                <td>Runs any tool of that server yourself.</td>
-            </tr>
-        </tbody>
-    </table>
-</div>
-
+<h2 id="addressing">Name things as the app does</h2>
 <p>
-    <code>mandor --help</code> lists them, and <code>mandor &lt;command&gt; --help</code> the
-    options of each one:
+    A path is the workspace, its collections, folders and request, joined with <code>/</code>:
+    <code>"Payments/Orders/Create order"</code>. A name with its own slash, such as
+    <code>GET /orders/{id}</code>, works as written. <code>mandor ls</code> prints every name and
+    id, and <code>--id</code> takes an id.
+</p>
+<p>
+    It reads the origins that Mandor shows on your machine. Without the app, as in CI, point it at a
+    folder with <code>--repo</code>.
 </p>
 
-<figure class="example">
-    <pre><code class="language-bash">mandor --help</code></pre>
-    <pre class="output">
-Usage: mandor &lt;command&gt; [options]
-
-Commands:
-  init [folder]   Start a repo in a folder, without the app
-  run &lt;address&gt;   Run a collection, a folder or a request of Mandor Request
-  send &lt;url&gt;      Send a url or a curl command, without creating anything
-  curl &lt;address&gt;  Print a saved request as a curl command
-  ls [address]    List the workspaces of this machine, with what each one holds
-  import &lt;path&gt;   Import an OpenAPI, Postman, Insomnia, Bruno, HAR or AsyncAPI document
-  export &lt;address&gt; Write a workspace, collection or folder as OpenAPI, AsyncAPI, Postman...
-  validate &lt;file&gt; Check a workspace file of Mandor against the format
-  schema [--out]  Print the JSON Schema of the workspace file, for an editor
-  mcp             Serve the workspaces of this machine to an agent, over MCP
-  tool [name]     Run a tool of "mandor mcp" from here, or list them
-
-Options:
-  -h, --help      Show this help
-  -v, --version   Show the version
-
-It runs from any folder and reads the origins Mandor shows on this machine. On a machine
-without Mandor, like a CI job, point it at a repo with --repo &lt;dir&gt;.
-
-Run "mandor &lt;command&gt; --help" for the options of a command.
-
-Working with an AI agent? The mandor skill teaches it this CLI and "mandor mcp":
-  npx skills add usemandor/mandor</pre>
-</figure>
-
-<h2 id="where">Where it reads from</h2>
-
+<h2 id="commands">What each command does</h2>
+<pre><code class="language-bash">mandor init shop --app request          # a new repo, without the app
+mandor ls                               # workspaces, collections and ids
+mandor run "Payments/Orders"            # send and test a collection
+mandor send https://api.example.com/health   # one request, nothing saved
+mandor curl "Payments/Orders/Create order"   # a saved request as curl
+mandor import openapi.yaml --workspace Payments
+mandor export "Payments/Orders" --format openapi --out openapi.yaml
+mandor validate .                       # check every file of a repo
+mandor schema --out workspace.schema.json    # JSON Schema of the file
+mandor mcp                              # serve an AI agent
+mandor tool list_items '{"workspace":"Payments"}'</code></pre>
+<ul>
+    <li>
+        <strong>send</strong> takes a URL or a whole curl command; <code>--save</code> keeps it in a
+        collection and <code>--workspace</code> gives it variables.
+    </li>
+    <li>
+        <strong>curl</strong> prints what a send would put, keeping secrets as
+        <code>{{name}}</code>.
+    </li>
+    <li>
+        <strong>import</strong> updates what it wrote before and keeps what you edited;
+        <code>--dry-run</code> only tells.
+    </li>
+    <li>
+        <strong>validate</strong> checks a file or a folder: unreadable files, <code>$ref</code> to
+        missing models, examples and bodies that break their schema.
+    </li>
+    <li>
+        <strong>export --check</strong> fails when the published contract no longer matches the
+        workspace.
+    </li>
+</ul>
 <p>
-    From any folder, it reads the same origins Mandor shows on this machine. On a machine without
-    Mandor, like a CI job, point it at a folder with <code>--repo</code>.
+    Every flag is in the <a href="{{docs}}reference/cli.html">command reference</a>, the same text
+    as <code>mandor &lt;command&gt; --help</code>. A mistyped command says why and exits with 2.
 </p>
-
-<figure class="example">
-    <pre><code class="language-bash">mandor ls</code></pre>
-    <pre class="output">
-Local
-├─ Payments (Request)  e7a7w4vx403y
-│  └─ Orders  e7a7w4vx403y/kkr115sdk5kr
-│     ├─ GET  List orders  e7a7w4vx403y/kkr115sdk5kr/7e321kd9fkm8  #smoke
-│     ├─ POST Create order  e7a7w4vx403y/kkr115sdk5kr/m82t06nbzdcg
-│     └─ GET  Get order  e7a7w4vx403y/kkr115sdk5kr/1vdnzt933q6h  #smoke
-└─ Orders live (Realtime)  fszc6y1tg7za
-   └─ Orders  fszc6y1tg7za/tbcjz6yjvjc1
-      └─ Subscribe  fszc6y1tg7za/tbcjz6yjvjc1/6xv56y2cfbvz</pre>
-</figure>
-
-<h2 id="wrong">A command written wrong</h2>
-
-<p>
-    It says why on standard error and exits with <code>2</code>; see the
-    <a href="{{docs}}cli/exit-codes.html">exit codes</a>.
-</p>
-
-<figure class="example">
-    <pre><code class="language-bash">mandor lst</code></pre>
-    <pre class="output">
-error: Unknown command "lst".
-Run "mandor --help" for the commands.</pre>
-</figure>
 
 <h2 id="next">Next step</h2>
-
-<p><a href="{{docs}}cli/addresses.html">How to name what a command reaches</a>.</p>
+<p><a href="{{docs}}cli/run.html">Run and test a collection</a>.</p>

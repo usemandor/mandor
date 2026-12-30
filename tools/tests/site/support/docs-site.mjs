@@ -7,6 +7,7 @@ import { JSDOM } from 'jsdom';
 import * as catalog from '../../../../apps/cli/src/tool/tool-catalog.ts';
 import { buildDocs } from '../../../site/build-docs.mjs';
 import { toolsOf } from '../../../site/docs-tools.mjs';
+import { DOCS_MOVED } from '../../../site/moved.mjs';
 
 import { CODES, pagesOf, SITE_DIR } from './built-site.mjs';
 
@@ -36,9 +37,22 @@ export async function documentOf(outDir, page) {
     return new JSDOM(await readFile(join(outDir, page), 'utf8')).window.document;
 }
 
+/** Whether a built page only leads to another one, in whatever language it is. */
+function isMoved(page) {
+    const folders = CODES.slice(1).map((code) => `${code.toLowerCase()}/`);
+    const folder = folders.find((each) => page.startsWith(each)) ?? '';
+
+    return Object.hasOwn(DOCS_MOVED, page.slice(folder.length, -'.html'.length));
+}
+
+/** The pages of the documentation that say something: not the 404 nor those that send on. */
+export async function writtenPagesOf(outDir) {
+    return (await pagesOf(outDir)).filter((page) => page !== '404.html' && !isMoved(page));
+}
+
 /** The pages of one language, by their address from the folder of that language. */
 export async function docsPagesOf(outDir, code) {
-    const pages = (await pagesOf(outDir)).filter((page) => page !== '404.html');
+    const pages = await writtenPagesOf(outDir);
     const folders = CODES.slice(1).map((each) => `${each.toLowerCase()}/`);
 
     if (code === CODES[0]) {

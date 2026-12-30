@@ -3,8 +3,8 @@ import { join } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { CODES, pagesOf, SITE_DIR } from './support/built-site.mjs';
-import { buildDocsInTemp, docsPagesOf, documentOf } from './support/docs-site.mjs';
+import { CODES, SITE_DIR } from './support/built-site.mjs';
+import { buildDocsInTemp, docsPagesOf, documentOf, writtenPagesOf } from './support/docs-site.mjs';
 import { pageIn } from './support/search-site.mjs';
 
 /** What a block of code may be written in. */
@@ -21,7 +21,7 @@ afterAll(async () => {
 });
 
 async function everyDocument() {
-    const pages = (await pagesOf(outDir)).filter((page) => page !== '404.html');
+    const pages = await writtenPagesOf(outDir);
 
     return Promise.all(pages.map(async (page) => [page, await documentOf(outDir, page)]));
 }
@@ -90,17 +90,17 @@ describe('the code of the documentation', () => {
     });
 
     it('breaks no inline code after one of its hyphens', async () => {
-        const document = await documentOf(outDir, 'mcp/send-and-test.html');
+        const document = await documentOf(outDir, 'mcp/permissions.html');
         const words = [...document.querySelectorAll('p code .word')];
 
-        expect(words.map((word) => word.textContent)).toContain('--permission');
+        expect(words.map((word) => word.textContent)).toContain('--allow-execute');
     });
 });
 
 describe('what the build does to a page', () => {
     it('keeps the cells of a table apart in what the search shows', async () => {
         const entries = JSON.parse(await readFile(join(outDir, 'search.json'), 'utf8'));
-        const codes = entries.find(({ u }) => u === 'cli/run-reports.html#exit-codes');
+        const codes = entries.find(({ u }) => u === 'cli/run.html#exit-codes');
 
         expect(codes.x).toContain('Code · When');
         expect(codes.x).toContain(' | 0 · ');

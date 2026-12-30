@@ -1,154 +1,110 @@
 <!--
-title: Instalar y verificar · Docs de Mandor
-description: Descarga Mandor para Windows, macOS o Linux, comprueba que el archivo salió de su repositorio y ábrelo la primera vez.
+title: Instalar, verificar y actualizar · Docs de Mandor
+description: Descarga Mandor para Windows, macOS o Linux, comprueba que el archivo salió de su repositorio, ábrelo y elige cómo llegan las versiones nuevas.
 -->
-<h1>Instalar y verificar</h1>
+<h1>Instalar, verificar y actualizar</h1>
 <p class="lead">Elige el archivo de tu sistema, compruébalo y ábrelo.</p>
 
 <h2 id="file">Elige el archivo</h2>
-
 <p>
     Mandor son dos apps, cada una con sus versiones: <strong>Request</strong> y
     <strong>Realtime</strong>. Instala una o las dos. Cada versión trae un instalador por sistema y
-    procesador, con el nombre <code>Mandor-&lt;App&gt;-&lt;versión&gt;-&lt;sistema&gt;</code>. Las
-    <a href="{{site}}#download">descargas</a> muestran las últimas; todas están en
+    procesador, con el nombre <code>Mandor-&lt;App&gt;-&lt;versión&gt;-&lt;sistema&gt;</code>. Baja
+    la última desde las <a href="{{site}}#download">descargas</a>; todas están en
     <a href="https://github.com/usemandor/mandor/releases">GitHub</a>.
 </p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Sistema</th>
+                <th>El nombre termina en</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Windows (x64, Arm64)</td>
+                <td><code>-win-x64.exe</code>, <code>-win-arm64.exe</code></td>
+            </tr>
+            <tr>
+                <td>macOS (Apple silicon, Intel)</td>
+                <td><code>-mac-arm64.dmg</code>, <code>-mac-x64.dmg</code></td>
+            </tr>
+            <tr>
+                <td>Linux x64</td>
+                <td><code>-linux-x86_64.AppImage</code>, <code>-linux-amd64.deb</code></td>
+            </tr>
+            <tr>
+                <td>Linux Arm64</td>
+                <td><code>-linux-arm64.AppImage</code>, <code>-linux-arm64.deb</code></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
 
-<table class="options">
-    <thead>
-        <tr>
-            <th>Sistema</th>
-            <th>Procesador</th>
-            <th>El nombre termina en</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>Windows</td>
-            <td>x64</td>
-            <td><code>-win-x64.exe</code></td>
-        </tr>
-        <tr>
-            <td>Windows</td>
-            <td>Arm64</td>
-            <td><code>-win-arm64.exe</code></td>
-        </tr>
-        <tr>
-            <td>macOS</td>
-            <td>Apple silicon</td>
-            <td><code>-mac-arm64.dmg</code></td>
-        </tr>
-        <tr>
-            <td>macOS</td>
-            <td>Intel</td>
-            <td><code>-mac-x64.dmg</code></td>
-        </tr>
-        <tr>
-            <td>Linux</td>
-            <td>x64</td>
-            <td><code>-linux-x86_64.AppImage</code> o <code>-linux-amd64.deb</code></td>
-        </tr>
-        <tr>
-            <td>Linux</td>
-            <td>Arm64</td>
-            <td><code>-linux-arm64.AppImage</code> o <code>-linux-arm64.deb</code></td>
-        </tr>
-    </tbody>
-</table>
-
-<p>Descarga también <code>SHA256SUMS</code> de la misma versión, en la misma carpeta.</p>
-
-<h2 id="checksum">Comprueba el checksum</h2>
-
+<h2 id="verify">Comprueba la descarga</h2>
 <p>
-    <code>SHA256SUMS</code> lista el SHA-256 de cada archivo de su versión. En PowerShell, en
-    Windows, compara lo que imprime esto con la línea de tu archivo; las mayúsculas no importan:
+    Baja <code>SHA256SUMS</code> de la misma versión, en la misma carpeta. En macOS y Linux, esto
+    imprime <code>OK</code> junto al archivo que tienes:
 </p>
-
+<pre><code class="language-bash">shasum -a 256 -c SHA256SUMS --ignore-missing    # macOS
+sha256sum -c SHA256SUMS --ignore-missing        # Linux</code></pre>
+<p>En Windows, compara esto con la línea de tu archivo (no importan las mayúsculas):</p>
 <pre><code class="language-bash">(Get-FileHash .\Mandor-Request-&lt;versión&gt;-win-x64.exe -Algorithm SHA256).Hash</code></pre>
-
-<p>En macOS:</p>
-
-<pre><code class="language-bash">shasum -a 256 -c SHA256SUMS --ignore-missing</code></pre>
-
-<p>En Linux:</p>
-
-<pre><code class="language-bash">sha256sum -c SHA256SUMS --ignore-missing</code></pre>
-
 <p>
-    Ejecútalo en la carpeta que tiene los dos archivos. Imprime <code>OK</code> junto a cada archivo
-    que encontró y comprobó.
+    Cada archivo lleva además una atestación de procedencia firmada por GitHub. Con la
+    <a href="https://cli.github.com">CLI de GitHub</a>, esto solo pasa con un archivo construido por
+    el flujo de publicación de Mandor:
 </p>
-
-<h2 id="attestation">Comprueba dónde se construyó</h2>
-
-<p>
-    Cada archivo de una versión lleva una atestación de procedencia, firmada por GitHub para el
-    workflow de releases de <code>usemandor/mandor</code>. Con la
-    <a href="https://cli.github.com">CLI de GitHub</a> instalada:
-</p>
-
 <pre><code class="language-bash">gh attestation verify Mandor-Request-&lt;versión&gt;-win-x64.exe --repo usemandor/mandor</code></pre>
 
+<h2 id="open">Ábrelo la primera vez</h2>
+<ul>
+    <li>
+        <strong>Windows</strong>: SmartScreen dice <q>Windows protegió su PC</q>. Elige
+        <strong>Más información</strong> y luego <strong>Ejecutar de todas formas</strong>. Con
+        Smart App Control encendido, Windows no ejecuta la app.
+    </li>
+    <li>
+        <strong>macOS</strong>: arrastra la app a Aplicaciones y ábrela. macOS se niega una vez;
+        elige <q>Abrir de todos modos</q> en Configuración del Sistema → Privacidad y seguridad.
+    </li>
+    <li>
+        <strong>Linux</strong>: haz <code>chmod +x</code> al AppImage y ejecútalo (necesita FUSE 2:
+        <code>libfuse2</code> o <code>libfuse2t64</code>), o instala con
+        <code>sudo apt install ./Mandor-Request-&lt;versión&gt;-linux-amd64.deb</code>.
+    </li>
+</ul>
 <p>
-    Solo pasa con un archivo construido por ese workflow. Uno cambiado después, o construido en otro
-    lugar, falla.
+    Las apps todavía no llevan un certificado de firma de pago. El checksum y la atestación son la
+    forma de saber de dónde vienen.
 </p>
 
-<h2 id="windows">Windows</h2>
-
-<ol class="steps">
-    <li>Ejecuta el instalador.</li>
-    <li>SmartScreen dice <q>Windows protegió su PC</q>. Elige <strong>Más información</strong>.</li>
-    <li>Elige <strong>Ejecutar de todas formas</strong>. Windows pregunta una vez por archivo.</li>
-</ol>
-
-<aside class="warning">
-    <strong>Aviso</strong>
+<h2 id="updates">Actualizaciones</h2>
+<p>
+    En la configuración de cada app, <strong>Actualizaciones</strong> tiene tres modos:
+    <strong>Automático</strong> (por defecto) busca al abrir y cada seis horas y descarga lo que
+    encuentra; <strong>Avisar</strong> espera a que descargues tú; <strong>Manual</strong> busca
+    solo cuando lo pides. Mandor nunca se reinicia solo.
+</p>
+<p>
+    En Windows y con AppImage la app se actualiza sola. En macOS y con el paquete Debian, avisa de
+    la versión nueva y abre la página para descargarla.
+</p>
+<aside class="note">
+    <strong>Nota</strong>
     <p>
-        Las apps todavía no llevan certificado de firma. Con Control inteligente de aplicaciones
-        activado, Windows no las ejecuta.
+        Mandor está en beta y todavía no tiene versión estable. Si una instalación no encuentra nada
+        nuevo, pon <strong>Canal</strong> en <strong>Beta</strong>.
     </p>
 </aside>
-
-<h2 id="macos">macOS</h2>
-
-<ol class="steps">
-    <li>Abre la imagen de disco y arrastra la app a Aplicaciones.</li>
-    <li>Abre la app. macOS rechaza el primer arranque.</li>
-    <li>
-        Abre <strong>Configuración del Sistema → Privacidad y seguridad</strong>, busca el mensaje
-        sobre la app en Seguridad y elige <strong>Abrir igualmente</strong>.
-    </li>
-    <li>Confirma. macOS pregunta una vez.</li>
-</ol>
-
 <p>
-    Las apps van firmadas ad hoc, sin certificado de desarrollador de Apple: el checksum y la
-    atestación son cómo sabes de dónde vienen.
+    Buscar actualizaciones es un solo request a GitHub. Lleva tu dirección IP y la versión de la
+    app, y nada de tu trabajo.
 </p>
-
-<h2 id="linux">Linux</h2>
-
-<p>Como AppImage:</p>
-
-<pre><code class="language-bash">chmod +x Mandor-Request-&lt;versión&gt;-linux-x86_64.AppImage
-./Mandor-Request-&lt;versión&gt;-linux-x86_64.AppImage</code></pre>
-
-<p>
-    Un AppImage necesita FUSE 2: <code>libfuse2</code> en Ubuntu 22.04, <code>libfuse2t64</code> en
-    24.04.
-</p>
-
-<p>Como paquete Debian:</p>
-
-<pre><code class="language-bash">sudo apt install ./Mandor-Request-&lt;versión&gt;-linux-amd64.deb</code></pre>
 
 <h2 id="next">Siguiente paso</h2>
-
 <p>
-    Envía tu primer request en <a href="{{docs}}start/request.html">Primeros pasos con Request</a>,
-    o abre una conexión en <a href="{{docs}}start/realtime.html">Primeros pasos con Realtime</a>. La
-    línea de comandos se instala aparte: mira <a href="{{docs}}cli/introduction.html">la CLI</a>.
+    <a href="{{docs}}start/request.html">Envía tu primer request</a> o
+    <a href="{{docs}}start/realtime.html">abre tu primera conexión</a>.
 </p>

@@ -1,50 +1,62 @@
 <!--
-title: Schemas y ejemplos de response · Docs de Mandor
-description: Comprueba el body de un request contra un JSON Schema, guarda una response como ejemplo y compara lo que la API responde hoy con lo que esperabas.
+title: Schemas y ejemplos · Docs de Mandor
+description: Un JSON Schema dice cómo debe ser un body; un ejemplo por estado guarda la response que esperas. Juntos son el contrato del request.
 -->
-<h1>Schema y ejemplos</h1>
+<h1>Schemas y ejemplos</h1>
 <p class="lead">
-    Un schema dice cómo debe ser un body. Un ejemplo guarda una response esperada de un request,
-    para que el siguiente envío te diga qué cambió.
+    Un schema dice cómo debe ser un body. Un ejemplo guarda la response que esperas para un estado.
+    Juntos son el contrato de un request.
 </p>
 
-<h2 id="schema">Schema del body del request</h2>
+<h2 id="body-schema">Schema del body que envías</h2>
 <p>
-    La pestaña <strong>Schema</strong>, junto a un body JSON, guarda un JSON Schema. El body se
-    juzga contra él mientras escribes: las reglas rotas se listan debajo y la pestaña muestra un
-    punto. No impide enviar.
+    La pestaña <strong>Schema</strong>, junto a un body JSON, tiene un JSON Schema. El body se
+    revisa mientras escribes y las reglas rotas se listan debajo; nada te impide enviar.
 </p>
 <ul>
-    <li><strong>Generar desde el body</strong> escribe un schema a partir del body que tienes.</li>
-    <li><strong>Generar desde el schema</strong> escribe un body a partir del schema.</li>
+    <li><strong>Generar desde el body</strong> escribe un schema a partir de lo que tienes.</li>
+    <li><strong>Generar desde el schema</strong> escribe un body a partir de él.</li>
     <li>
-        <strong>Opciones del schema</strong> activa
-        <strong>Rechazar propiedades no declaradas</strong> y
-        <strong>Todas las propiedades son obligatorias</strong> en todos los objetos a la vez.
+        <strong>Opciones del schema</strong>: rechazar propiedades no declaradas y hacer
+        obligatorias todas las propiedades.
+    </li>
+    <li>
+        <code>{"$ref": "Order"}</code> llama a un
+        <a href="{{docs}}apps/components.html">modelo del workspace</a>, y su contenido se lee
+        dentro del editor.
     </li>
 </ul>
 
-<h2 id="save">Guardar una response como ejemplo</h2>
-<ol class="steps">
+<h2 id="examples">Un ejemplo por estado</h2>
+<ol>
     <li>Envía el request.</li>
     <li>
-        Abre <strong>Más acciones</strong> y elige <strong>Guardar response como ejemplo</strong>.
-        <strong>Nuevo ejemplo</strong>, en el mismo menú, empieza uno vacío.
+        Elige <strong>Guardar response como ejemplo</strong> en <strong>Más acciones</strong>.
+        Aparece bajo el request, con el nombre de su estado, como <code>200 OK</code>, y se abre en
+        su pestaña. <strong>Nuevo ejemplo</strong> empieza uno vacío, para los errores que no puedes
+        provocar.
     </li>
     <li>
-        El ejemplo aparece bajo el request, con el nombre de su estado, como <code>200 OK</code>, y
-        se abre en su pestaña.
+        Abre su pestaña <strong>Schema</strong> y genera uno desde el body: los tipos y campos que
+        deben llegar.
     </li>
 </ol>
 <p>
-    Un ejemplo guarda sus propios params, headers y body para enviar. Su método y su URL son los del
-    request: se editan allí.
+    Un ejemplo guarda sus propios params, headers y body para enviar. El método y la URL son del
+    request.
 </p>
 
-<h2 id="compare">Comparar</h2>
+<h2 id="compare">Compara lo que llega</h2>
+<p><strong>Enviar</strong> en la pestaña del ejemplo compara la response real con la esperada:</p>
+<ul>
+    <li>otro estado,</li>
+    <li>una clave que falta o sobra, o un valor de otro tipo,</li>
+    <li>un header o cookie que declaraste y no llegó,</li>
+    <li>reglas del schema que el body no cumple.</li>
+</ul>
 <p>
-    <strong>Enviar</strong> en la pestaña del ejemplo lo envía y compara la response con lo que
-    esperabas.
+    Un valor que cambió sin cambiar de tipo (otro total, otra fecha) se muestra y no se cuenta. Si
+    la nueva response es la correcta, elige <strong>Aceptar recibida</strong> y guarda.
 </p>
 <figure class="shot">
     <picture>
@@ -57,59 +69,27 @@ description: Comprueba el body de un request contra un JSON Schema, guarda una r
             width="1120"
             height="700"
             loading="lazy"
-            alt="La pestaña de un ejemplo después de un envío, con Diferencias mostrando una diferencia entre el body esperado y el recibido."
+            alt="El ejemplo 200 OK de un request después de enviar: el body recibido junto al esperado, con las diferencias marcadas."
         />
     </picture>
-    <figcaption>La URL ahora filtra por estado: un pedido que se esperaba ya no llega.</figcaption>
+    <figcaption>La response esperada frente a la que llegó.</figcaption>
 </figure>
-<table class="options">
-    <thead>
-        <tr>
-            <th>Parte</th>
-            <th>Qué guarda</th>
-            <th>Qué cuenta como diferencia</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Status esperado</strong></td>
-            <td>El código de estado.</td>
-            <td>Otro estado.</td>
-        </tr>
-        <tr>
-            <td><strong>Body</strong></td>
-            <td>El body esperado.</td>
-            <td>Una clave que falta o sobra, o un valor de otro tipo.</td>
-        </tr>
-        <tr>
-            <td><strong>Headers</strong>, <strong>Cookies</strong></td>
-            <td>Los que declares.</td>
-            <td>Uno declarado que no llega.</td>
-        </tr>
-        <tr>
-            <td><strong>Schema</strong></td>
-            <td>Los tipos y campos que deben llegar.</td>
-            <td>Las reglas rotas se listan en la pestaña Schema, fuera de la cuenta.</td>
-        </tr>
-    </tbody>
-</table>
+
+<h2 id="shared">La misma response en muchos requests</h2>
 <p>
-    Un valor del mismo tipo que cambió, como otro total, se muestra como cambio y no cuenta como
-    diferencia. Sin nada que reportar dice <code>Sin diferencias</code>.
+    Un <code>401</code> que devuelven cuarenta requests se escribe una vez:
+    <strong>Compartir</strong> en el menú de un ejemplo lo pasa a <strong>Componentes</strong> y
+    cada request lo llama. Editarlo los edita todos. Mira
+    <a href="{{docs}}apps/components.html">componentes</a>.
 </p>
 
-<h2 id="accept">Aceptar o mantener</h2>
+<h2 id="pays">Para qué sirve</h2>
 <p>
-    Lee qué cambió. Si la response nueva es la correcta, elige
-    <strong>Aceptar recibida</strong> y guarda con <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd
-        >S</kbd
-    >
-    en macOS). Si no lo es, el ejemplo se queda como estaba.
-    <strong>Abrir como request</strong> convierte lo que envía el ejemplo en un request propio.
+    <a href="{{docs}}cli/run.html">La línea de comandos</a> juzga cada response contra el ejemplo de
+    su estado, y <code>--strict</code> hace fallar la corrida cuando difiere: el contrato se cumple
+    en CI. Los mismos schemas y ejemplos llenan la documentación exportada y el
+    <a href="{{docs}}apps/import-export.html">archivo OpenAPI</a>.
 </p>
 
 <h2 id="next">Siguiente paso</h2>
-<p>
-    Lee la response y lo que enviaste antes en
-    <a href="{{docs}}request/responses-history.html">Respuesta e historial</a>.
-</p>
+<p><a href="{{docs}}request/responses-history.html">Lee responses y vuelve a envíos pasados</a>.</p>

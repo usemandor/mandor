@@ -899,11 +899,106 @@ td:first-child code {
     }
 }
 
+/* The tree of Mandor: how a request sits in its levels, and what each one hands down ----- */
+
+.map {
+    margin: 0 0 24px;
+    max-width: var(--measure);
+}
+
+.map ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* The line down the side says that everything under a level is inside it. */
+.map ul ul {
+    margin-inline-start: 12px;
+    padding-inline-start: 12px;
+    border-inline-start: 1px solid var(--line-strong);
+}
+
+.map li {
+    margin: 0;
+}
+
+.map p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin: 0;
+    padding-block: 6px;
+}
+
+.map-name {
+    font-weight: 650;
+}
+
+.map-gives,
+.map-holds {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.map-gives {
+    padding: 1px 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.map-holds {
+    color: var(--soft);
+}
+
+.map figcaption {
+    margin-top: 8px;
+    color: var(--soft);
+    font-size: 0.875rem;
+}
+
+/* The same tree in one line, on the home of the documentation. */
+.chain {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.chain li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.chain li::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-top: 1.5px solid var(--line-strong);
+    border-right: 1.5px solid var(--line-strong);
+    transform: rotate(45deg);
+}
+
+.chain li:first-child::before {
+    content: none;
+}
+
+.chain li {
+    font-weight: 560;
+}
+
 /* Cards, only on the home of the documentation ----------------------------- */
 
 .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
     gap: 12px;
     margin: 0 0 24px;
 }
@@ -1235,4 +1330,28 @@ td:first-child code {
 
 .tool-about p {
     margin: 4px 0 0;
+}
+
+/* A tool, or the help of a command, folded: the list is read first, and one opened at a time. */
+blockquote {
+    margin: 0 0 16px;
+    padding-inline-start: 16px;
+    border-inline-start: 2px solid var(--line);
+}
+
+.fold {
+    border-bottom: 1px solid var(--line);
+}
+
+.fold summary {
+    min-height: 40px;
+    padding-block: 8px;
+}
+
+.fold[open] {
+    padding-bottom: 16px;
+}
+
+h2 + p + .fold {
+    border-top: 1px solid var(--line);
 }

@@ -1,128 +1,58 @@
 <!--
 title: What is Mandor · Mandor Docs
-description: Two desktop apps, a command line and a server for agents to design, send and test APIs, with your work kept as files on your own machine.
+description: An API client that keeps your work as files on your machine, with two desktop apps, a command line and a server for AI agents.
 -->
 <h1>What is Mandor</h1>
 <p class="lead">
-    Mandor is a client for your APIs: two desktop apps, a command line and a server for AI agents,
-    all reading the same files on your machine.
+    Mandor is an API client that keeps your work as files on your machine: you send, test, document
+    and export from the same requests. Two desktop apps, a command line and a server for AI agents
+    read those files, with no account and no Mandor server in between.
 </p>
 <p>
-    There is no account to create, no Mandor server in between and no telemetry. Your collections,
-    environments and docs are plain files. Syncing is optional, to a repository of your own, with
-    your own credentials.
+    It is made for engineers. Your team shares the work by syncing those files to a repository of
+    its own, when it wants to.
 </p>
 
-<h2 id="apps">Choose an app</h2>
+<h2 id="map">The one idea to know</h2>
+<p>Everything sits in a tree, and each level hands settings down to the next.</p>
+<ol class="chain">
+    <li>Origin</li>
+    <li>Workspace</li>
+    <li>Collection</li>
+    <li>Folder</li>
+    <li>Request</li>
+</ol>
 <p>
-    Each app is made for one kind of connection. Install one or both:
-    <a href="{{docs}}start/install.html">Install and verify</a>.
+    <a href="{{docs}}start/concepts.html">How Mandor works</a> says what comes down that tree, which
+    value wins, and what never leaves your machine.
 </p>
-<div class="table-wrap">
-    <table>
-        <thead>
-            <tr>
-                <th>App</th>
-                <th>For</th>
-                <th>Reads and writes</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Mandor Request</td>
-                <td>HTTP and GraphQL requests, each with its response</td>
-                <td>
-                    Imports OpenAPI, Postman, Insomnia, Bruno, HAR and curl; exports OpenAPI,
-                    Postman, Insomnia and Bruno
-                </td>
-            </tr>
-            <tr>
-                <td>Mandor Realtime</td>
-                <td>WebSocket, Socket.IO and GraphQL over WebSocket, as a live connection</td>
-                <td>
-                    Imports AsyncAPI, and Insomnia and Bruno as a new workspace; exports AsyncAPI,
-                    Insomnia and Bruno
-                </td>
-            </tr>
-        </tbody>
-    </table>
-</div>
 
-<h2 id="start">Start here</h2>
+<h2 id="start">Pick your way in</h2>
 <div class="cards">
     <div class="card card-request">
         <h3 id="start-request">Request</h3>
-        <p>Send your first request, keep it and test it.</p>
+        <p>HTTP and GraphQL: send, keep, test and document.</p>
         <ul>
-            <li><a href="{{docs}}start/request.html">Getting started with Request</a></li>
+            <li><a href="{{docs}}start/request.html">Start with Mandor Request</a></li>
         </ul>
     </div>
     <div class="card card-realtime">
         <h3 id="start-realtime">Realtime</h3>
-        <p>Open a connection and follow what comes through it.</p>
+        <p>WebSocket, Socket.IO and GraphQL subscriptions, on a live connection.</p>
         <ul>
-            <li><a href="{{docs}}start/realtime.html">Getting started with Realtime</a></li>
+            <li><a href="{{docs}}start/realtime.html">Start with Mandor Realtime</a></li>
         </ul>
     </div>
     <div class="card">
-        <h3 id="start-cli">Command line and CI</h3>
-        <p>Run a collection from a terminal or a pipeline.</p>
+        <h3 id="start-agents">Agents and CI</h3>
+        <p>Run collections in a pipeline, or let an agent build and check your API.</p>
         <ul>
-            <li><a href="{{docs}}cli/run.html">mandor run</a></li>
-            <li><a href="{{docs}}cli/run-options.html">Options of mandor run</a></li>
-        </ul>
-    </div>
-    <div class="card">
-        <h3 id="start-agents">AI agents</h3>
-        <p>Let an agent read your workspaces and, if you allow it, send and test.</p>
-        <ul>
-            <li><a href="{{docs}}mcp/send-and-test.html">Send and test over MCP</a></li>
+            <li><a href="{{docs}}cli/introduction.html">The command line</a></li>
+            <li><a href="{{docs}}mcp/overview.html">Work with AI agents</a></li>
         </ul>
     </div>
 </div>
-
-<h2 id="words">The words Mandor uses</h2>
-<div class="table-wrap">
-    <table>
-        <thead>
-            <tr>
-                <th>Word</th>
-                <th>What it is</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Origin</td>
-                <td>
-                    Where your work lives. <code>Local</code> is one, on this machine, and it cannot
-                    be deleted.
-                </td>
-            </tr>
-            <tr>
-                <td>Workspace</td>
-                <td>A project: its collections, environments and docs.</td>
-            </tr>
-            <tr>
-                <td>Collection</td>
-                <td>
-                    A tree of folders with requests in Request, or messages and operations in
-                    Realtime.
-                </td>
-            </tr>
-            <tr>
-                <td>Connection</td>
-                <td>A live session to a server, in Realtime only.</td>
-            </tr>
-            <tr>
-                <td>Environment</td>
-                <td>
-                    A set of variables, written as <code>{{baseUrl}}</code>, to point the same work
-                    at another server.
-                </td>
-            </tr>
-        </tbody>
-    </table>
-</div>
-
-<h2 id="next">Next step</h2>
-<p><a href="{{docs}}start/request.html">Send your first request with Mandor Request.</a></p>
+<p>
+    Coming from another client?
+    <a href="{{docs}}start/migrate.html">Bring your collections from Postman, Insomnia or Bruno</a>.
+</p>

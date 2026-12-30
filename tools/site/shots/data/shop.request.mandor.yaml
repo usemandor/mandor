@@ -69,7 +69,7 @@ collections:
             name: Get order
             body:
                 method: GET
-                url: '{{baseUrl}}/orders/{orderId}'
+                url: '{{baseUrl}}/orders/:orderId'
                 query:
                     - { key: expand, value: customer, enabled: true }
                 pathParams:

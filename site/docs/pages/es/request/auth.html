@@ -1,106 +1,92 @@
 <!--
-title: Autenticación en Mandor Request · Docs de Mandor
-description: Basic, Bearer, API key, Digest, AWS Signature y OAuth2 en un request: qué pide cada una, cómo se hereda y dónde se guardan los tokens.
+title: Auth · Docs de Mandor
+description: Pon el auth una vez en un workspace, colección o carpeta y deja que cada request lo herede: Basic, Bearer, API key, OAuth2, Digest y AWS.
 -->
 <h1>Auth</h1>
 <p class="lead">
-    La pestaña <strong>Auth</strong> firma un request: eliges un tipo, llenas sus campos y Mandor
-    añade lo que ese tipo pide al enviar. Todos los campos aceptan variables.
+    Ponlo una vez, arriba, y todo lo de abajo lo usa. Cada request solo dice
+    <strong>Heredar</strong>, así que cambiar un token es un solo cambio.
 </p>
 
-<h2 id="types">Tipos</h2>
-<table class="options">
-    <thead>
-        <tr>
-            <th>Tipo</th>
-            <th>Campos</th>
-            <th>Qué hace</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Heredar</strong></td>
-            <td>ninguno</td>
-            <td>
-                Usa la auth de la carpeta, colección o workspace de arriba. Es el valor por defecto.
-            </td>
-        </tr>
-        <tr>
-            <td><strong>Ninguna</strong></td>
-            <td>ninguno</td>
-            <td>No envía autorización, aunque un nivel de arriba tenga una.</td>
-        </tr>
-        <tr>
-            <td><strong>Basic</strong></td>
-            <td><strong>Usuario</strong>, <strong>Contraseña</strong></td>
-            <td>Añade un header <code>Authorization</code> con ambos en Base64.</td>
-        </tr>
-        <tr>
-            <td><strong>Bearer</strong></td>
-            <td><strong>Token</strong>, <strong>Prefijo</strong></td>
-            <td>
-                Añade <code>Authorization: Bearer &lt;token&gt;</code>. Un prefijo propio reemplaza
-                a <code>Bearer</code>.
-            </td>
-        </tr>
-        <tr>
-            <td><strong>API key</strong></td>
-            <td><strong>Nombre</strong>, <strong>Valor</strong>, <strong>Agregar a</strong></td>
-            <td>
-                Añade la clave como header, parámetro de query o cookie. El nombre no admite
-                espacios ni dos puntos.
-            </td>
-        </tr>
-        <tr>
-            <td><strong>Digest</strong></td>
-            <td><strong>Usuario</strong>, <strong>Contraseña</strong></td>
-            <td>
-                Envía el request, responde el desafío del servidor con un hash de ambos y lo envía
-                otra vez.
-            </td>
-        </tr>
-        <tr>
-            <td><strong>AWS Signature</strong></td>
-            <td>
-                <strong>Clave de acceso</strong>, <strong>Clave secreta</strong>; en
-                <strong>Avanzado</strong>, <strong>Región de AWS</strong>,
-                <strong>Nombre del servicio</strong> y <strong>Token de sesión</strong>
-            </td>
-            <td>
-                Firma el request como pide AWS. Una región vacía se lee del host de AWS o es
-                <code>us-east-1</code>; un servicio vacío se lee del host.
-            </td>
-        </tr>
-        <tr>
-            <td><strong>OAuth2 client credentials</strong></td>
-            <td>
-                <strong>URL del token</strong>, <strong>Client ID</strong>,
-                <strong>Client secret</strong>, <strong>Scope</strong>,
-                <strong>Enviar el secreto</strong>; en <strong>Avanzado</strong>,
-                <strong>Audiencia</strong>
-            </td>
-            <td>
-                Pide un token con las credenciales del cliente y lo añade como token Bearer. El
-                secreto va <strong>En el header Basic</strong> o
-                <strong>En el body del request</strong>.
-            </td>
-        </tr>
-        <tr>
-            <td><strong>OAuth2 authorization code con PKCE</strong></td>
-            <td>
-                <strong>URL de autorización</strong>, <strong>URL del token</strong>,
-                <strong>Client ID</strong>, <strong>Client secret</strong> (opcional),
-                <strong>Scope</strong>; en <strong>Avanzado</strong>, <strong>Audiencia</strong> y
-                <strong>Puerto de redirección</strong>
-            </td>
-            <td>
-                Inicias sesión en el proveedor en tu navegador y añade el token que entrega. Un
-                puerto vacío elige uno libre; algunos proveedores solo aceptan el que registraste.
-            </td>
-        </tr>
-    </tbody>
-</table>
+<h2 id="inherit">Qué auth se aplica</h2>
+<p>
+    Mandor empieza en el request y sube (sus carpetas, la más profunda primero, luego la colección y
+    luego el workspace) hasta que un nivel diga algo distinto de <strong>Heredar</strong>.
+    <strong>Ninguna</strong> corta ahí y no envía nada. La pestaña del request dice de dónde viene
+    su auth.
+</p>
+<p>
+    Se define en la entrada <strong>Auth</strong> de las opciones de fila de una colección o
+    carpeta, en la opción <strong>Autenticación</strong> de un workspace o en la pestaña
+    <strong>Auth</strong> de un request. Una conexión de Realtime sube directo al workspace.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-auth-es-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-auth-es-light.png"
+            width="1104"
+            height="330"
+            loading="lazy"
+            alt="Un request con Heredar: la pestaña Auth dice que usa el Bearer de la colección Orders."
+        />
+    </picture>
+    <figcaption>El request hereda; la pestaña dice de dónde.</figcaption>
+</figure>
 
+<h2 id="types">Tipos</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Tipo</th>
+                <th>Qué sale</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Basic</strong></td>
+                <td><code>Authorization</code> con usuario y contraseña en Base64</td>
+            </tr>
+            <tr>
+                <td><strong>Bearer</strong></td>
+                <td><code>Authorization: Bearer …</code>; el prefijo se puede cambiar</td>
+            </tr>
+            <tr>
+                <td><strong>API key</strong></td>
+                <td>Un header, param de query o cookie (Realtime: también subprotocolo)</td>
+            </tr>
+            <tr>
+                <td><strong>OAuth2 client credentials</strong></td>
+                <td>Un token pedido con el secreto del cliente, como Bearer</td>
+            </tr>
+            <tr>
+                <td><strong>OAuth2 authorization code con PKCE</strong></td>
+                <td>Un token que obtienes iniciando sesión en tu navegador</td>
+            </tr>
+            <tr>
+                <td><strong>Digest</strong> (Request)</td>
+                <td>Responde al desafío del servidor y vuelve a enviar</td>
+            </tr>
+            <tr>
+                <td><strong>AWS Signature</strong> (Request)</td>
+                <td>El request firmado para AWS; región y servicio salen del host</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="oauth">Tokens de OAuth2</h2>
+<p>
+    Un envío que necesita token lo pide solo; <strong>Obtener token</strong> lo pide sin enviar y
+    <strong>Olvidar token</strong> lo descarta. Los tokens quedan en tu equipo, cifrados con el
+    llavero del sistema (solo en memoria donde no lo hay), y nunca se sincronizan. El flujo
+    authorization code necesita una persona en un navegador, así que la línea de comandos no puede
+    correrlo: usa client credentials o un token en una variable.
+</p>
 <figure class="shot">
     <picture>
         <source
@@ -112,107 +98,23 @@ description: Basic, Bearer, API key, Digest, AWS Signature y OAuth2 en un reques
             width="1120"
             height="700"
             loading="lazy"
-            alt="La pestaña Auth con OAuth2 credenciales de cliente lleno y un token válido hasta una hora después, junto a una response 200."
+            alt="La pestaña Auth con OAuth2 client credentials completo y un token vigente, junto a una response 200."
         />
     </picture>
-    <figcaption>Un token obtenido con credenciales de cliente y el request que lo usó.</figcaption>
+    <figcaption>Un token pedido con client credentials.</figcaption>
 </figure>
 
-<h2 id="tokens">Tokens OAuth2</h2>
+<h2 id="secrets">Deja los secretos fuera del archivo</h2>
 <p>
-    Enviar un request que necesita token lo obtiene solo. <strong>Obtener token</strong> lo hace sin
-    enviar y <strong>Olvidar token</strong> lo descarta. <strong>Token actual</strong> dice
-    <code>Sin token todavía</code>, <code>Válido hasta</code> con una hora, o <code>Caducado</code>.
+    Lo que escribes en estos campos se guarda con el request y se sincroniza con él. Pon la
+    contraseña o el token en una
+    <a href="{{docs}}apps/environments.html#secrets">variable secreta</a> y escribe
+    <code>{{token}}</code> en el campo.
 </p>
 <p>
-    El token se queda en esta máquina: cifrado con el llavero del sistema, o solo en memoria hasta
-    cerrar la app donde no hay llavero. No se sincroniza.
-</p>
-<aside class="note">
-    <strong>Nota</strong>
-    <p>
-        <strong>OAuth2 authorization code con PKCE</strong> necesita una persona ante un navegador.
-        La línea de comandos no puede ejecutarlo y lo dice: usa credenciales de cliente o un token
-        en una variable.
-    </p>
-</aside>
-
-<h2 id="inherit">Defínela una vez</h2>
-<p>
-    La auth se puede poner en el workspace, en una colección o en una carpeta, y la usan todos los
-    requests de abajo que dejen <strong>Heredar</strong>.
-</p>
-<ol class="steps">
-    <li>
-        Para una colección o carpeta, abre sus <strong>Opciones de la fila</strong> y elige
-        <strong>Auth</strong>.
-    </li>
-    <li>
-        Para el workspace, abre <strong>Administrar workspaces</strong> desde su nombre en la barra
-        de título, luego <strong>Opciones del workspace</strong> y <strong>Autenticación</strong>.
-    </li>
-    <li>
-        En el request, deja el tipo en <strong>Heredar</strong>. La pestaña dice de qué nivel la
-        toma y la pestaña <strong>Headers</strong> muestra el header que añade.
-    </li>
-</ol>
-
-<h2 id="secrets">Que el secreto no quede en el archivo</h2>
-<p>
-    Lo que escribes en estos campos se guarda con el request y se sincroniza con él. Para que una
-    contraseña o un token se queden solo en esta máquina, marca como secreta una variable de un
-    entorno y escribe <code>{{token}}</code> en el campo. En
-    <a href="{{docs}}request/copy-as-code.html">Copiar como código</a> ves cómo queda en el código
-    copiado.
-</p>
-
-<h2 id="problems">Si algo sale mal</h2>
-<div class="table-wrap">
-    <table>
-        <thead>
-            <tr>
-                <th>Ves</th>
-                <th>Por qué</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>
-                    <code
-                        >El servidor no entregó un token. Revisa el endpoint y las credenciales del
-                        cliente.</code
-                    >
-                </td>
-                <td>La URL del token, el ID de cliente o el secreto están mal.</td>
-            </tr>
-            <tr>
-                <td>
-                    <code
-                        >La autorización se canceló o venció el plazo, así que no se obtuvo
-                        token.</code
-                    >
-                </td>
-                <td>Se cerró el inicio de sesión en el navegador o tardó demasiado.</td>
-            </tr>
-            <tr>
-                <td>Un <code>401</code> del servidor</td>
-                <td>
-                    Mira la pestaña <strong>Headers</strong>: lo que añade Auth aparece con los
-                    headers ocultos. Una variable sin valor se envía tal como está escrita.
-                </td>
-            </tr>
-        </tbody>
-    </table>
-</div>
-
-<p>
-    De dónde sale la heredada está en <a href="{{docs}}apps/inherited-auth.html">Auth heredada</a>;
-    las variables que admite un campo, en
-    <a href="{{docs}}apps/environments.html">Entornos y variables</a>.
+    ¿Un <code>401</code>? Las filas ocultas de la pestaña <strong>Headers</strong> muestran
+    exactamente lo que agrega el auth, y una variable sin valor sale tal como está escrita.
 </p>
 
 <h2 id="next">Siguiente paso</h2>
-<p>
-    Di cómo debe ser la response en
-    <a href="{{docs}}request/schema-examples.html">Schema y ejemplos</a>.
-</p>
+<p><a href="{{docs}}request/schema-examples.html">Describe qué devuelve cada estado</a>.</p>

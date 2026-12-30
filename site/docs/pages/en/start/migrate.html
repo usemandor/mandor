@@ -1,0 +1,101 @@
+<!--
+title: Move from Postman, Insomnia or Bruno · Mandor Docs
+description: Bring your collections, environments and globals from Postman, Insomnia or Bruno into Mandor, from the app or from the command line.
+-->
+<h1>Move from Postman, Insomnia or Bruno</h1>
+<p class="lead">
+    Export from the app you use, drop the files on Mandor, and fill in the secrets. Nothing is sent
+    anywhere.
+</p>
+
+<h2 id="import">Import</h2>
+<ol class="steps">
+    <li>
+        In <strong>Postman</strong>, export each collection as <em>Collection v2.1</em>, and the
+        environments you use. In <strong>Insomnia</strong>, export the project or a collection (v4
+        or v5). <strong>Bruno</strong> needs no export: its collection is a folder.
+    </li>
+    <li>In the sidebar of Mandor Request, choose <strong>Import a document</strong>.</li>
+    <li>
+        Drop the files on the dialog, or use <strong>Choose files</strong>. For Bruno, use
+        <strong>Choose folder</strong>.
+    </li>
+    <li>
+        Untick what you do not want, and choose <strong>Import</strong>. What could not be read is
+        listed under <strong>Not imported</strong>.
+    </li>
+</ol>
+<p>The command line does the same, into a workspace that exists or a new one:</p>
+<pre><code class="language-bash">mandor import orders.postman_collection.json local.postman_environment.json --workspace Shop</code></pre>
+<pre class="output"><code>Imported "Orders" (Postman) into Shop (Request) · Local
+5 added · 0 updated · 0 removed
+Secret values left out: token. Fill them in Mandor.</code></pre>
+
+<h2 id="map">What it becomes</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>You have</th>
+                <th>In Mandor</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Collections, folders, requests and their auth</td>
+                <td>The same, with their variables</td>
+            </tr>
+            <tr>
+                <td>Environments; Insomnia sub-environments</td>
+                <td>Environments</td>
+            </tr>
+            <tr>
+                <td>Postman globals</td>
+                <td>Globals of the origin</td>
+            </tr>
+            <tr>
+                <td>Insomnia base environment</td>
+                <td>Variables of the collection</td>
+            </tr>
+            <tr>
+                <td>Scripts and tests</td>
+                <td>Scripts of the request, waiting for your approval</td>
+            </tr>
+            <tr>
+                <td>WebSocket requests of Insomnia or Bruno</td>
+                <td>
+                    Connections in a new workspace, when you import from the
+                    <strong>Workspaces</strong> page of Mandor Realtime
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="after">What to check afterwards</h2>
+<ul>
+    <li>
+        <strong>Secrets.</strong> Postman and Bruno leave secret values out: fill them in and mark
+        each with <strong>Secret variable</strong>. Insomnia has no secret mark, so its values
+        arrive as plain text and would sync with a shared origin: mark the sensitive ones first.
+    </li>
+    <li>
+        <strong>Scripts</strong> use the objects of the other app. In the editor,
+        <strong>Convert to the mandor API</strong> (<kbd>Ctrl</kbd>+<kbd>.</kbd>) rewrites them;
+        then approve them.
+    </li>
+    <li>
+        <strong>Files</strong> of a form or a binary body do not come along. Pick them again in the
+        request.
+    </li>
+    <li>
+        <strong>Folder variables</strong> that Postman ignored now count: in Mandor they win over
+        the environment. See <a href="{{docs}}start/concepts.html#precedence">which value wins</a>.
+    </li>
+</ul>
+
+<h2 id="next">Next step</h2>
+<p>
+    Learn <a href="{{docs}}start/concepts.html">how Mandor works</a>, or read what
+    <a href="{{docs}}apps/import-export.html">import and export</a> cover in full.
+</p>

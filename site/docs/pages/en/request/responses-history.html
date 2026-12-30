@@ -1,50 +1,35 @@
 <!--
-title: Response and history · Mandor Docs
-description: Read the status, time, size and body of a response, save it to a file, and find, compare and delete the sends that Mandor keeps in the history.
+title: Responses and history · Mandor Docs
+description: Read status, timing, headers and body of a response, and go back to any past send to reopen it or compare it with another.
 -->
-<h1>Response and history</h1>
+<h1>Responses and history</h1>
 <p class="lead">
-    The right half of a request shows what the server answered. Every send is also kept, so you can
-    come back to it and compare it with another.
+    The right half shows what the server answered. Every send is also kept on your machine, exactly
+    as it went out.
 </p>
 
-<h2 id="response">Read a response</h2>
+<h2 id="read">Read a response</h2>
 <p>
-    Above the body are the status, the time and the size. Rest the pointer on the time or the size
-    to see it broken down, and on the globe to see the connection.
+    On top: status, time and size. Rest the pointer on the time to see DNS, connection, TLS, first
+    byte and download; on the size, what headers and body weigh; on the globe, the HTTP version,
+    addresses and certificate.
 </p>
-<div class="table-wrap">
-    <table>
-        <thead>
-            <tr>
-                <th>On</th>
-                <th>You see</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Time</td>
-                <td>
-                    DNS lookup, connection, TLS handshake, first byte and download. Through a proxy
-                    the phases cannot be measured.
-                </td>
-            </tr>
-            <tr>
-                <td>Size</td>
-                <td>
-                    Headers and body of the response and of the request, and the decoded body when
-                    it is larger than what travelled.
-                </td>
-            </tr>
-            <tr>
-                <td><strong>Network</strong> (globe)</td>
-                <td>
-                    HTTP version and addresses; over TLS, also the protocol, cipher and certificate.
-                </td>
-            </tr>
-        </tbody>
-    </table>
-</div>
+<ul>
+    <li>
+        <strong>Body</strong>: formatted (JSON, XML, HTML, JavaScript, Markdown), raw, hex or
+        Base64. Pages and images have a preview.
+    </li>
+    <li><strong>Headers</strong> and <strong>Cookies</strong>: what arrived.</li>
+    <li>
+        <strong>Tests</strong>: what your <a href="{{docs}}apps/scripts.html">scripts</a> checked.
+    </li>
+</ul>
+<p>
+    Before you send, the panel is empty; if the request has examples, you can read them there. To
+    keep what arrived, save it
+    <a href="{{docs}}request/schema-examples.html#examples">as an example</a> or to a file from
+    <strong>More actions</strong>.
+</p>
 <figure class="shot">
     <picture>
         <source
@@ -59,60 +44,27 @@ description: Read the status, time, size and body of a response, save it to a fi
             alt="A response with its status, time and size, and the JSON body laid out."
         />
     </picture>
-    <figcaption>A response: status, time and size above the body.</figcaption>
+    <figcaption>Status, time and size, with the body below.</figcaption>
 </figure>
-<h2 id="views">Tabs and views</h2>
-<table class="options">
-    <thead>
-        <tr>
-            <th>Part</th>
-            <th>What it does</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Body</strong></td>
-            <td>
-                Formatted as JSON, XML, HTML, JavaScript or Markdown, or as it came:
-                <strong>Raw</strong>, <strong>Hex</strong> or <strong>Base64</strong>. Pages and
-                images have a <strong>Preview</strong>.
-            </td>
-        </tr>
-        <tr>
-            <td><strong>Cookies</strong></td>
-            <td>Those the response set.</td>
-        </tr>
-        <tr>
-            <td><strong>Headers</strong></td>
-            <td>Those that arrived, with their count.</td>
-        </tr>
-        <tr>
-            <td><strong>Tests</strong></td>
-            <td>The checks your scripts ran. It appears when there are any.</td>
-        </tr>
-    </tbody>
-</table>
-<p>
-    Beside the body: <strong>Wrap long lines</strong>, <strong>Copy</strong> and
-    <strong>Save</strong>. <strong>More actions</strong> has <strong>Save response to file</strong>,
-    <strong>Clear response</strong> and <strong>View in history</strong>.
-</p>
 
 <h2 id="history">History</h2>
 <p>
-    Open it with <strong>View in history</strong>, or with <strong>Open history</strong> in the
-    command palette (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>,
-    <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> on macOS). Sends are grouped by day;
-    <strong>All requests</strong> narrows them to one request. Choosing a send shows what went out
-    and what came back.
+    <strong>View in history</strong>, or <strong>Open history</strong> in the command palette
+    (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>), opens one tab per workspace. Sends are grouped
+    by day: method, path, status and time.
 </p>
-<p>
-    <strong>Delete selected…</strong> removes the ones you tick and <strong>Clear history…</strong>
-    removes all those of the workspace. Neither can be undone.
-</p>
-
-<h2 id="compare">Compare two sends</h2>
-<p>Tick two sends and choose <strong>Compare</strong>.</p>
+<ul>
+    <li>
+        <strong>Filter</strong> matches method, URL, status and request name. The menu beside it
+        shows all, only errors, or the sends of one request.
+    </li>
+    <li>Choosing a send shows its request and response: headers, body and cookies.</li>
+    <li>
+        <strong>Open as request</strong> brings it back as a new request, with secrets as variables
+        again.
+    </li>
+    <li>Choose two and <strong>Compare</strong> to see status, headers and bodies side by side.</li>
+</ul>
 <figure class="shot">
     <picture>
         <source
@@ -127,51 +79,17 @@ description: Read the status, time, size and body of a response, save it to a fi
             alt="The Comparison tab of two sends of the same request, with the summary, the headers and the two bodies side by side."
         />
     </picture>
-    <figcaption>What differs between the two sends is marked.</figcaption>
+    <figcaption>Two sends of the same request, side by side.</figcaption>
 </figure>
-<p>
-    <strong>Earlier</strong> and <strong>Later</strong> are shown side by side: a summary with
-    status, version, time and size, then the headers and the bodies. A send that got no response has
-    nothing to compare.
-</p>
 
-<h2 id="keep">What is kept</h2>
+<h2 id="kept">What is kept, and where</h2>
 <p>
-    The history stays on this machine and does not sync. A value from a secret variable is kept as
-    <code>[redacted]</code>; a token you typed by hand is kept as it is. How much it keeps is set in
-    the settings of the app, under <strong>History</strong>.
-</p>
-<table class="options">
-    <thead>
-        <tr>
-            <th>Setting</th>
-            <th>Choices</th>
-            <th>Default</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Sends kept</strong></td>
-            <td>100, 500, 1000, 5000</td>
-            <td><code>500</code></td>
-        </tr>
-        <tr>
-            <td><strong>Keep sends for</strong></td>
-            <td>7, 30, 90 or 365 days</td>
-            <td><code>30</code></td>
-        </tr>
-        <tr>
-            <td><strong>Space for bodies</strong></td>
-            <td>256 MB, 1 GB, 2 GB or 5 GB</td>
-            <td><code>1 GB</code></td>
-        </tr>
-    </tbody>
-</table>
-
-<p>
-    How many sends are kept, and for how long, is changed in
-    <a href="{{docs}}apps/settings.html">Settings</a>.
+    History lives in your machine and never syncs. A value of a secret variable is stored as its
+    name, such as <code>{{token}}</code>; a token typed by hand is stored as it is. The defaults
+    keep 500 sends for 30 days, with up to 1 GB of bodies; change them in the
+    <a href="{{docs}}apps/settings.html#limits">settings</a>. Lowering a limit, deleting sends or
+    clearing the history cannot be undone.
 </p>
 
 <h2 id="next">Next step</h2>
-<p>Keep a session between requests with <a href="{{docs}}request/cookies.html">cookies</a>.</p>
+<p><a href="{{docs}}request/graphql.html">GraphQL</a>, with the schema at hand.</p>

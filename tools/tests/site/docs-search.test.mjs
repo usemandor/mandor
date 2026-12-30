@@ -144,14 +144,10 @@ describe('the search of the documentation', () => {
         const window = await browse('es/index.html');
         const { options } = await search(window, 'codigos de salida');
         const [first] = options;
-        const section = [...options].find((option) =>
-            option.getAttribute('href').startsWith('./cli/run-reports.html#'),
-        );
 
         expect(first.textContent).toContain('Códigos de salida');
-        expect(first.getAttribute('href')).toMatch(/^\.\/cli\/exit-codes\.html/u);
-        expect(section.textContent).toContain('›');
-        expect(section.textContent).toContain('Códigos de salida');
+        expect(first.textContent).toContain('›');
+        expect(first.getAttribute('href')).toBe('./cli/run.html#exit-codes');
     });
 
     it('is walked with the arrows, wraps at its ends and follows the one chosen', async () => {
@@ -247,14 +243,14 @@ describe('the helps of a page', () => {
 
         Object.defineProperty(window.navigator, 'clipboard', { value: { writeText } });
 
-        const anchor = document.querySelector('h2#install .anchor');
+        const anchor = document.querySelector('h2#values .anchor');
 
         anchor.click();
         await vi.waitFor(() => {
             expect(anchor.dataset.copied).toBe('Link copied');
         });
 
-        expect(writeText).toHaveBeenCalledWith(`${ORIGIN}cli/run.html#install`);
+        expect(writeText).toHaveBeenCalledWith(`${ORIGIN}cli/run.html#values`);
     });
 
     it('marks in the index of the page the section on screen', async () => {

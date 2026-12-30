@@ -1,574 +1,108 @@
 <!--
-title: Configuración · Docs de Mandor
-description: Cada ajuste de Mandor Request y Mandor Realtime: interfaz, editor, temas, requests, conexiones, límites, scripts, proxy, certificados y actualizaciones.
+title: Configuración, búsqueda y atajos · Docs de Mandor
+description: Diez idiomas, temas y fuentes del editor, los límites que puedes subir, búsqueda en todo el workspace, pestañas y paleta de comandos.
 -->
-<h1>Configuración</h1>
+<h1>Configuración, búsqueda y atajos</h1>
 <p class="lead">
-    Se abren con <code>Ctrl</code>+<code>,</code>. Son de esta máquina y de una sola app, y cada uno
-    vale al instante.
+    <kbd>Ctrl</kbd>+<kbd>,</kbd> abre la configuración. Es de este equipo y se aplica al momento; un
+    request o una conexión pueden tener la suya.
 </p>
 
-<aside class="note">
-    <strong>Nota</strong>
-    <p>
-        Un request o una conexión pueden fijar algunos de estos para sí. Donde no lo hagan, siguen
-        el valor de aquí.
-    </p>
-</aside>
-
-<h2 id="general">General</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Ajuste</th>
-            <th>Qué hace</th>
-            <th>De fábrica</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Idioma</strong></td>
-            <td>El idioma de Mandor: inglés o español.</td>
-            <td>Inglés</td>
-        </tr>
-        <tr>
-            <td><strong>Preguntar al cerrar pestañas sin guardar</strong></td>
-            <td>Apagado, cerrar una pestaña con cambios los descarta.</td>
-            <td>Activado</td>
-        </tr>
-        <tr>
-            <td><strong>Abrir siempre en una pestaña nueva</strong></td>
-            <td>Un clic en el lateral fija la pestaña en vez de abrir una vista previa.</td>
-            <td>Apagado</td>
-        </tr>
-        <tr>
-            <td><strong>Pestañas cerradas recordadas</strong></td>
-            <td>Cuántas pestañas cerradas se pueden reabrir.</td>
-            <td>20</td>
-        </tr>
-        <tr>
-            <td><strong>Posición de los avisos</strong></td>
-            <td>Esquina donde salen: abajo o arriba, derecha o izquierda.</td>
-            <td>Abajo a la derecha</td>
-        </tr>
-    </tbody>
-</table>
-
-<h2 id="editor">Editor</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Ajuste</th>
-            <th>Qué hace</th>
-            <th>De fábrica</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Fuente del editor</strong></td>
-            <td>Fuente de los editores. Vacío usa la de Mandor.</td>
-            <td>Vacío</td>
-        </tr>
-        <tr>
-            <td><strong>Tamaño de fuente</strong></td>
-            <td>Tamaño con que abren los editores.</td>
-            <td>12 px</td>
-        </tr>
-        <tr>
-            <td><strong>Tamaño de sangría</strong></td>
-            <td>Columnas de cada nivel de código.</td>
-            <td>4</td>
-        </tr>
-        <tr>
-            <td><strong>Sangrar con</strong></td>
-            <td>Espacios o tabulaciones.</td>
-            <td>Espacios</td>
-        </tr>
-        <tr>
-            <td><strong>Cerrar corchetes y comillas</strong></td>
-            <td>Escribe el de cierre por ti.</td>
-            <td>Activado</td>
-        </tr>
-        <tr>
-            <td><strong>Ajustar líneas largas</strong></td>
-            <td>Siguen abajo en vez de desplazarse de lado.</td>
-            <td>Activado</td>
-        </tr>
-        <tr>
-            <td><strong>Barra de botones</strong></td>
-            <td>Lado del editor con sus botones: derecha o izquierda.</td>
-            <td>Derecha</td>
-        </tr>
-    </tbody>
-</table>
-
-<h2 id="themes">Temas</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Ajuste</th>
-            <th>Qué hace</th>
-            <th>De fábrica</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Apariencia</strong></td>
-            <td>Seguir al sistema, o Fijar un tema.</td>
-            <td>Seguir al sistema</td>
-        </tr>
-        <tr>
-            <td><strong>Tema de día</strong></td>
-            <td>Se usa mientras el sistema se ve claro.</td>
-            <td>Claro</td>
-        </tr>
-        <tr>
-            <td><strong>Tema de noche</strong></td>
-            <td>Se usa mientras el sistema se ve oscuro.</td>
-            <td>Oscuro</td>
-        </tr>
-        <tr>
-            <td><strong>Tema</strong></td>
-            <td>Con Fijar un tema, el que mantiene la ventana.</td>
-            <td>Claro</td>
-        </tr>
-        <tr>
-            <td><strong>Densidad</strong></td>
-            <td>Cómoda, o Compacta sin hueco entre paneles.</td>
-            <td>Cómoda</td>
-        </tr>
-        <tr>
-            <td><strong>Animaciones</strong></td>
-            <td>Sistema, Completas o Reducidas (solo fundidos).</td>
-            <td>Sistema</td>
-        </tr>
-    </tbody>
-</table>
-
-<p>
-    Hay cuatro temas: Claro, Oscuro y uno de alto contraste de cada uno. Un tema cambia colores y
-    contraste, nunca dónde están las cosas.
-</p>
-
-<h2 id="requests">Requests (Request)</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Ajuste</th>
-            <th>Qué hace</th>
-            <th>De fábrica</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Timeout</strong></td>
-            <td>Cuánto se espera la response entera.</td>
-            <td>30000 ms</td>
-        </tr>
-        <tr>
-            <td><strong>Response máxima</strong></td>
-            <td>Pasado ese tamaño el envío se detiene. 0 descarga lo que llegue.</td>
-            <td>50 MB</td>
-        </tr>
-        <tr>
-            <td><strong>Versión de HTTP</strong></td>
-            <td>Automática, o sujeta a HTTP/1.1 o HTTP/2.</td>
-            <td>Automática</td>
-        </tr>
-        <tr>
-            <td><strong>Codificar la URL al enviar</strong></td>
-            <td>Apagado, la query y los params de path salen como están escritos.</td>
-            <td>Activado</td>
-        </tr>
-        <tr>
-            <td><strong>Usar el cookie jar</strong></td>
-            <td>Manda y guarda cookies.</td>
-            <td>Activado</td>
-        </tr>
-        <tr>
-            <td><strong>Seguir redirecciones</strong></td>
-            <td>Sigue las responses 3xx.</td>
-            <td>Activado</td>
-        </tr>
-        <tr>
-            <td><strong>Máximo de redirecciones</strong></td>
-            <td>Máximo de redirecciones. 0 no sigue ninguna.</td>
-            <td>5</td>
-        </tr>
-        <tr>
-            <td><strong>Conservar el método al redirigir</strong></td>
-            <td>Un 301 o 302 repite método y body.</td>
-            <td>Apagado</td>
-        </tr>
-        <tr>
-            <td><strong>Mantener la autorización en otro host</strong></td>
-            <td>El header Authorization también va a otro host.</td>
-            <td>Apagado</td>
-        </tr>
-        <tr>
-            <td><strong>Verificar el certificado TLS</strong></td>
-            <td>Un certificado que no se verifica detiene el envío.</td>
-            <td>Activado</td>
-        </tr>
-        <tr>
-            <td><strong>Versión TLS mínima</strong></td>
-            <td>Rechaza handshakes más viejos.</td>
-            <td>Automática</td>
-        </tr>
-        <tr>
-            <td><strong>Versión TLS máxima</strong></td>
-            <td>No ofrece nada más nuevo.</td>
-            <td>Automática</td>
-        </tr>
-        <tr>
-            <td><strong>Suites de cifrado</strong></td>
-            <td>Nombres de OpenSSL separados por dos puntos. Vacío ofrece las de siempre.</td>
-            <td>Vacío</td>
-        </tr>
-    </tbody>
-</table>
-
-<h2 id="history">Historial (Request)</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Ajuste</th>
-            <th>Qué hace</th>
-            <th>De fábrica</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Envíos guardados</strong></td>
-            <td>Pasado este número se van los más antiguos.</td>
-            <td>500</td>
-        </tr>
-        <tr>
-            <td><strong>Conservar envíos durante</strong></td>
-            <td>Los envíos más antiguos se van.</td>
-            <td>30 días</td>
-        </tr>
-        <tr>
-            <td><strong>Espacio para los bodies</strong></td>
-            <td>Al pasarse se van los más antiguos con body guardado.</td>
-            <td>1 GB</td>
-        </tr>
-    </tbody>
-</table>
-
-<h2 id="connections">Conexiones (Realtime)</h2>
-
-<p>
-    Con lo que se abre cada conexión mientras sus propios ajustes no digan otra cosa. Ver
-    <a href="{{docs}}realtime/connections.html">Conexiones</a>.
-</p>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Ajuste</th>
-            <th>Qué hace</th>
-            <th>De fábrica</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Timeout del handshake</strong></td>
-            <td>Cuánto se espera que el servidor acepte.</td>
-            <td>20000 ms</td>
-        </tr>
-        <tr>
-            <td><strong>Codificar la URL al enviar</strong></td>
-            <td>Apagado, los params salen como están escritos.</td>
-            <td>Activado</td>
-        </tr>
-        <tr>
-            <td><strong>Reconectar cuando el servidor cierra la conexión</strong></td>
-            <td>No tras un primer intento fallido ni si desconectas tú.</td>
-            <td>Activado</td>
-        </tr>
-        <tr>
-            <td><strong>Intentos</strong></td>
-            <td>Cuántas veces vuelve a intentar.</td>
-            <td>5</td>
-        </tr>
-        <tr>
-            <td><strong>Espera inicial</strong></td>
-            <td>Se duplica en cada intento hasta la máxima.</td>
-            <td>500 ms</td>
-        </tr>
-        <tr>
-            <td><strong>Espera máxima</strong></td>
-            <td>La pausa más larga entre intentos.</td>
-            <td>8000 ms</td>
-        </tr>
-        <tr>
-            <td><strong>Jitter</strong></td>
-            <td>Varía cada espera al azar, para no reintentar todos a la vez.</td>
-            <td>20 %</td>
-        </tr>
-        <tr>
-            <td><strong>Enviar un ping periódico</strong></td>
-            <td>Sin pong a tiempo, la conexión se toma por caída.</td>
-            <td>Activado</td>
-        </tr>
-        <tr>
-            <td><strong>Intervalo</strong></td>
-            <td>Tiempo entre pings.</td>
-            <td>30000 ms</td>
-        </tr>
-        <tr>
-            <td><strong>Timeout del pong</strong></td>
-            <td>Cuánto se espera el pong.</td>
-            <td>10000 ms</td>
-        </tr>
-        <tr>
-            <td><strong>Tamaño máximo de mensaje</strong></td>
-            <td>
-                WebSocket y Socket.IO tienen cada uno el suyo. Un frame mayor cierra la conexión.
-            </td>
-            <td>102400 kB</td>
-        </tr>
-        <tr>
-            <td><strong>Verificar el certificado del servidor</strong></td>
-            <td>Para direcciones wss.</td>
-            <td>Activado</td>
-        </tr>
-        <tr>
-            <td><strong>Timeout del ack</strong></td>
-            <td>Socket.IO: cuánto espera una emisión su respuesta.</td>
-            <td>10000 ms</td>
-        </tr>
-    </tbody>
-</table>
-
-<h2 id="activity">Actividad (Realtime)</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Ajuste</th>
-            <th>Qué hace</th>
-            <th>De fábrica</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Entradas por conexión</strong></td>
-            <td>Pasado el límite, las más antiguas salen de la lista.</td>
-            <td>500</td>
-        </tr>
-        <tr>
-            <td><strong>Memoria de la actividad</strong></td>
-            <td>Lo que pesan juntos los mensajes mostrados de una conexión.</td>
-            <td>2 MB</td>
-        </tr>
-    </tbody>
-</table>
+<h2 id="language">Idioma y aspecto</h2>
+<ul>
+    <li>
+        Mandor habla inglés, español, chino, hindi, portugués, francés, alemán, japonés, ruso y
+        coreano. Mientras no elijas uno, abre en el idioma de tu sistema si está en esa lista.
+    </li>
+    <li>
+        <strong>Temas</strong>: claro y oscuro, cada uno con versión de alto contraste, siguiendo al
+        sistema o fijo. El editor tiene su propio tema de día y de noche, 24 para elegir (GitHub,
+        One, Catppuccin, Solarized, Gruvbox, Night Owl, Dracula, Darcula, Tokyo Night, Nord, Monokai
+        y más).
+    </li>
+    <li>
+        <strong>Fuente de la aplicación</strong> y <strong>Fuente del editor</strong> aceptan
+        cualquier fuente instalada en tu equipo.
+    </li>
+</ul>
 
 <h2 id="limits">Límites</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Ajuste</th>
-            <th>Qué hace</th>
-            <th>De fábrica</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Archivo más grande</strong></td>
-            <td>Importar: un archivo mayor deja fuera su documento.</td>
-            <td>256 MB</td>
-        </tr>
-        <tr>
-            <td><strong>Todo lo elegido a la vez</strong></td>
-            <td>Importar: todos los archivos juntos.</td>
-            <td>1 GB</td>
-        </tr>
-        <tr>
-            <td><strong>Tiempo por documento</strong></td>
-            <td>Importar: cuánto puede tardar en leerse uno.</td>
-            <td>1 minuto</td>
-        </tr>
-        <tr>
-            <td><strong>Formatear y colorear hasta</strong></td>
-            <td>Un texto mayor se muestra como llegó.</td>
-            <td>5 MB</td>
-        </tr>
-        <tr>
-            <td><strong>Volcado hexadecimal hasta</strong></td>
-            <td>De un contenido mayor se muestra el principio.</td>
-            <td>1 MB</td>
-        </tr>
-        <tr>
-            <td><strong>Dibujar Markdown hasta</strong></td>
-            <td>Un doc mayor se muestra como texto.</td>
-            <td>256 kB</td>
-        </tr>
-        <tr>
-            <td><strong>Schema de GraphQL más grande</strong></td>
-            <td>Uno mayor no se lee.</td>
-            <td>16 MB</td>
-        </tr>
-        <tr>
-            <td><strong>Buscar en archivos de hasta</strong></td>
-            <td>La búsqueda en contenido salta los más grandes.</td>
-            <td>1 MB</td>
-        </tr>
-        <tr>
-            <td><strong>Resultados de una búsqueda</strong></td>
-            <td>La búsqueda se detiene ahí.</td>
-            <td>500</td>
-        </tr>
-    </tbody>
-</table>
-
-<h2 id="scripts">Scripts</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Ajuste</th>
-            <th>Qué hace</th>
-            <th>De fábrica</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Ejecutar scripts</strong></td>
-            <td>
-                Apagado, ningún script corre y nada pierde su aprobación. Ver
-                <a href="{{docs}}apps/scripts.html">Scripts</a>.
-            </td>
-            <td>Activado</td>
-        </tr>
-        <tr>
-            <td><strong>Límite de tiempo de un script</strong></td>
-            <td>Cuenta mientras trabaja, no mientras espera a la red.</td>
-            <td>5 segundos</td>
-        </tr>
-        <tr>
-            <td><strong>Tamaño máximo del body en scripts</strong></td>
-            <td>El que lee, escribe o manda. Uno mayor queda fuera.</td>
-            <td>2 MB</td>
-        </tr>
-        <tr>
-            <td><strong>Aprobaciones</strong></td>
-            <td><strong>Olvidar aprobaciones</strong> hace que cada script vuelva a pedirla.</td>
-            <td></td>
-        </tr>
-    </tbody>
-</table>
-
-<h2 id="proxy">Proxy</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Modo</th>
-            <th>Qué hace</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Configuración del sistema</strong></td>
-            <td>Lo que diga el sistema operativo.</td>
-            <td>De fábrica</td>
-        </tr>
-        <tr>
-            <td><strong>Variables de entorno</strong></td>
-            <td>
-                Lee <code>HTTP_PROXY</code>, <code>HTTPS_PROXY</code>, <code>ALL_PROXY</code> y
-                <code>NO_PROXY</code>.
-            </td>
-            <td></td>
-        </tr>
-        <tr>
-            <td><strong>Personalizado</strong></td>
-            <td>
-                Tu URL, excepciones, usuario y contraseña. HTTP, HTTPS y SOCKS5; SOCKS4 solo para
-                conexiones.
-            </td>
-            <td></td>
-        </tr>
-        <tr>
-            <td><strong>Sin proxy</strong></td>
-            <td>Directo al servidor.</td>
-            <td></td>
-        </tr>
-    </tbody>
-</table>
-
-<h2 id="certificates">Certificados</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Ajuste</th>
-            <th>Qué hace</th>
-            <th>De fábrica</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Autoridades de certificación</strong></td>
-            <td>
-                Archivos PEM de confianza además de los habituales: la raíz de una empresa o un
-                servidor que firma el suyo.
-            </td>
-            <td>Ninguno</td>
-        </tr>
-        <tr>
-            <td><strong>Certificados de cliente</strong></td>
-            <td>
-                Se muestran al host que los pide: certificado y clave en PEM, o un paquete PKCS#12,
-                por host.
-            </td>
-            <td>Ninguno</td>
-        </tr>
-    </tbody>
-</table>
-
-<h2 id="updates">Actualizaciones</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Ajuste</th>
-            <th>Qué hace</th>
-            <th>De fábrica</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Actualizaciones</strong></td>
-            <td>
-                Automático busca y descarga; Avisar espera tu orden para descargar; Manual solo
-                busca cuando lo pides. Nunca reinicia solo.
-            </td>
-            <td>Automático</td>
-        </tr>
-        <tr>
-            <td><strong>Canal</strong></td>
-            <td>Beta recibe versiones de prueba; Estable, solo las publicadas.</td>
-            <td>Beta en una instalación de beta; si no, Estable</td>
-        </tr>
-    </tbody>
-</table>
-
 <p>
-    <strong>Atajos</strong> lista todas las teclas. <strong>Acerca de</strong> muestra las
-    versiones, copia el diagnóstico sin valores secretos y enlaza a reportar un problema.
+    Cada límite con el que puedes toparte es un ajuste con un valor generoso, y subirlo es decisión
+    tuya:
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Qué</th>
+                <th>Por defecto</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Tamaño de la response, timeout</td>
+                <td>50 MB, 30 s</td>
+            </tr>
+            <tr>
+                <td>Mensaje WebSocket o Socket.IO</td>
+                <td>100 MB</td>
+            </tr>
+            <tr>
+                <td>Envíos guardados, antigüedad, espacio para bodies</td>
+                <td>500, 30 días, 1 GB</td>
+            </tr>
+            <tr>
+                <td>Actividad por conexión</td>
+                <td>500 entradas, 2 MB</td>
+            </tr>
+            <tr>
+                <td>Importar: un archivo, todos, tiempo</td>
+                <td>256 MB, 1 GB, 1 min</td>
+            </tr>
+            <tr>
+                <td>Formato y color, hex, Markdown</td>
+                <td>5 MB, 1 MB, 256 kB</td>
+            </tr>
+            <tr>
+                <td>Script: tiempo, body</td>
+                <td>5 s, 2 MB</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="search">Buscar</h2>
+<p>
+    <strong>Buscar en el workspace</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>) mira
+    nombres, carpetas, tags y el contenido de requests, mensajes, docs y entornos.
+    <strong>Buscar comandos</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>) ejecuta
+    cualquier cosa por su nombre.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-search-es-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-search-es-light.png"
+            width="270"
+            height="420"
+            loading="lazy"
+            alt="El buscador del lateral con sus coincidencias."
+        />
+    </picture>
+    <figcaption>Una coincidencia por contenido.</figcaption>
+</figure>
+
+<h2 id="tabs">Pestañas</h2>
+<p>
+    Las pestañas se dividen en grupos que puedes poner lado a lado; cada workspace las conserva.
+    <kbd>Ctrl</kbd>+<kbd>\</kbd> divide, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> reabre una
+    cerrada. En Realtime, cerrar una conexión la desconecta. Todas las teclas están en
+    <a href="{{docs}}reference/shortcuts.html">Atajos</a>.
 </p>
 
 <h2 id="next">Siguiente paso</h2>
-
-<p>Lee sobre <a href="{{docs}}realtime/connections.html">conexiones</a> en Realtime.</p>
+<p><a href="{{docs}}cli/introduction.html">El mismo workspace desde tu terminal</a>.</p>

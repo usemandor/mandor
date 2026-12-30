@@ -6,7 +6,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DOCS_URL } from '../../site/moved.mjs';
 
 import { brokenOf, CODES, pagesOf } from './support/built-site.mjs';
-import { buildDocsInTemp, copyOfSources, docsPagesOf, documentOf } from './support/docs-site.mjs';
+import {
+    buildDocsInTemp,
+    copyOfSources,
+    docsPagesOf,
+    documentOf,
+    writtenPagesOf,
+} from './support/docs-site.mjs';
 import { factsOf, pageIn, sitemapEntriesOf } from './support/search-site.mjs';
 
 const made = [];
@@ -30,7 +36,7 @@ function addressOf(base, page) {
 
 /** Every page of every language, by its file from the root of the build. */
 async function everyPage() {
-    return (await pagesOf(outDir)).filter((page) => page !== '404.html');
+    return writtenPagesOf(outDir);
 }
 
 describe('the documentation site', () => {

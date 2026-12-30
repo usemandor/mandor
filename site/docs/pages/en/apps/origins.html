@@ -1,68 +1,37 @@
 <!--
-title: Origins, sync and conflicts · Mandor Docs
-description: Keep workspaces on your computer or share them through an address. How syncing works, when it runs and how to resolve a conflict.
+title: Workspaces and origins · Mandor Docs
+description: Where your work lives, how a team shares it through an address, how to see and undo changes, resolve conflicts and find the files.
 -->
-<h1>Origins, sync and conflicts</h1>
+<h1>Workspaces and origins</h1>
 <p class="lead">
-    An <strong>origin</strong> is where your work lives. <strong>Local</strong> stays on your
-    computer. Any other origin keeps your workspaces up to date with an address that you give it, so
-    a team can share them.
+    A workspace is one project. An origin is where workspaces live: <strong>Local</strong> is your
+    computer only; any other origin is kept up to date with an address your team shares.
 </p>
 
-<h2 id="add">Add an origin</h2>
-
-<ol class="steps">
-    <li>
-        Click the button with the origin name, at the top of the window, and choose
-        <strong>Manage origins</strong>.
-    </li>
-    <li>Click <strong>Add origins</strong>.</li>
-    <li>
-        Type a <strong>Name</strong> and the <strong>Address</strong>, and click
-        <strong>Add</strong>.
-    </li>
-    <li>On its row, click <strong>Open</strong>. You work in it from then on.</li>
-</ol>
-
+<h2 id="workspaces">Workspaces</h2>
 <p>
-    The address is the one of a private space that stores files, such as one on GitHub, GitLab or a
-    server of your own. It can be empty, or one that Mandor already uses.
+    Switch with the name at the top of the window; each one keeps its own tabs and layout.
+    <strong>Manage workspaces</strong> creates, imports, renames and deletes them, and sets the
+    <strong>Authentication</strong> they all inherit. Request and Realtime keep separate workspaces.
 </p>
 
-<table class="options">
-    <thead>
-        <tr>
-            <th>Address</th>
-            <th>Example</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>HTTPS</td>
-            <td><code>https://example.com/team/apis</code></td>
-        </tr>
-        <tr>
-            <td>SSH</td>
-            <td>
-                <code>user@example.com:team/apis</code> or
-                <code>ssh://user@example.com/team/apis</code>
-            </td>
-        </tr>
-        <tr>
-            <td>Folder</td>
-            <td><code>file:///srv/team-apis</code></td>
-        </tr>
-    </tbody>
-</table>
-
-<ul>
+<h2 id="share">Share an origin</h2>
+<ol>
     <li>
-        Mandor uses the sign-in your system already has. When it needs one, your system asks you,
-        only when you add the origin, open it for the first time or check the connection.
+        Open <strong>Manage origins</strong> from the origin name, then
+        <strong>Add origins</strong>.
     </li>
-    <li>A token written inside the address is kept in your system keychain, not in the files.</li>
-</ul>
-
+    <li>
+        Give a name and the address of a private git repository (HTTPS, SSH or a
+        <code>file:///</code> folder), empty or already used by Mandor.
+    </li>
+    <li>Choose <strong>Open</strong> on its row.</li>
+</ol>
+<p>
+    Mandor uses the sign-in your system already has. From then on it syncs by itself: on open, after
+    each change, every minute while you see the window and when you come back to it. Offline you
+    keep working and your changes go out later.
+</p>
 <figure class="shot">
     <picture>
         <source
@@ -74,97 +43,33 @@ description: Keep workspaces on your computer or share them through an address. 
             width="1104"
             height="460"
             loading="lazy"
-            alt="The Origins page with the Local origin"
+            alt="The Origins page with the Local origin and the button to add more."
         />
     </picture>
-    <figcaption>Local is always there.</figcaption>
+    <figcaption>Local is one origin more.</figcaption>
 </figure>
-
-<h2 id="sync">What syncs and when</h2>
-
-<p>Syncing brings the changes of others and sends yours. It runs by itself:</p>
-
-<ul>
-    <li>when you open the origin,</li>
-    <li>after each change you make,</li>
-    <li>every minute while you can see the window,</li>
-    <li>when you come back to the window.</li>
-</ul>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Syncs</th>
-            <th>Stays on your computer</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>Workspaces: collections, environments, docs and connections</td>
-            <td>Values of secret variables</td>
-        </tr>
-        <tr>
-            <td>Globals</td>
-            <td>History and cookies</td>
-        </tr>
-        <tr>
-            <td></td>
-            <td>Open tabs and settings</td>
-        </tr>
-        <tr>
-            <td></td>
-            <td>Values set by scripts</td>
-        </tr>
-    </tbody>
-</table>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Status bar</th>
-            <th>Meaning</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Syncing</strong></td>
-            <td>It is happening now.</td>
-        </tr>
-        <tr>
-            <td><strong>Could not sync</strong></td>
-            <td>
-                No answer. Mandor tries again by itself, waiting longer each time, up to a minute.
-            </td>
-        </tr>
-        <tr>
-            <td><strong>There are conflicts</strong></td>
-            <td>Something waits for your answer.</td>
-        </tr>
-    </tbody>
-</table>
-
-<p>Offline you keep working. Your changes go out when the address answers again.</p>
-
-<h2 id="conflicts">Resolve a conflict</h2>
-
 <p>
-    Changes to different things combine by themselves. When you and someone else change the same
-    value, Mandor asks you which one stays.
+    What travels and what stays is in
+    <a href="{{docs}}start/concepts.html#shared">How Mandor works</a>: in short, secret values,
+    history, cookies, tabs and chosen files stay on your machine.
 </p>
 
-<ol class="steps">
-    <li>
-        Click <strong>Resolve</strong> on the notice, or <strong>Resolve conflict</strong> in the
-        menu of the marked item.
-    </li>
-    <li>
-        The <strong>Conflicts</strong> tab lists the files that wait. Choose one: each value that
-        clashes shows <strong>Yours</strong> and the one of the other person.
-    </li>
-    <li>Pick a side for each one. <strong>Result</strong> shows what will be saved.</li>
-    <li>Click <strong>Resolve</strong>.</li>
-</ol>
+<h2 id="changes">Changes: who did what, and undo it</h2>
+<p>
+    <strong>View changes</strong>, in the menu of an origin, shows the history by days with who made
+    each change. Choose one to see what differs, and <strong>Restore</strong> or
+    <strong>Revert</strong> one thing or all of it. Going back is always a new change on top, and
+    secret values never come out of the history. Deleting something also offers
+    <strong>Undo</strong> at once.
+</p>
 
+<h2 id="conflicts">Conflicts</h2>
+<p>
+    Changes to different things combine by themselves. When two people changed the same value, the
+    <strong>Conflicts</strong> tab lists what waits: for each clash choose
+    <strong>Use mine</strong>, the other person's side or <strong>Use both</strong>, check the
+    result and <strong>Resolve</strong>. Nothing is ever forced over the work of others.
+</p>
 <figure class="shot">
     <picture>
         <source
@@ -174,92 +79,43 @@ description: Keep workspaces on your computer or share them through an address. 
         <img
             src="{{assets}}shots/apps-conflict-en-light.png"
             width="1104"
-            height="460"
+            height="300"
             loading="lazy"
-            alt="The Conflicts tab with the two addresses of the List orders request"
+            alt="The Conflicts tab with one value that differs between your version and the incoming one."
         />
     </picture>
-    <figcaption>Each value that clashes is one question.</figcaption>
+    <figcaption>One value changed by two people.</figcaption>
 </figure>
 
-<table class="options">
-    <thead>
-        <tr>
-            <th>Button</th>
-            <th>What it does</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Use mine</strong> / <strong>Use Sam's</strong></td>
-            <td>Picks a side for one value. The button carries the name of the other person.</td>
-        </tr>
-        <tr>
-            <td><strong>Use both</strong></td>
-            <td>Keeps the two, yours first, where both can stay.</td>
-        </tr>
-        <tr>
-            <td><strong>All of mine</strong> / <strong>All of Sam's</strong></td>
-            <td>Picks one side for the whole file.</td>
-        </tr>
-        <tr>
-            <td><strong>Resolve</strong></td>
-            <td>Saves the file. It waits until every value has a side.</td>
-        </tr>
-    </tbody>
-</table>
-
+<h2 id="files">The files</h2>
 <p>
-    You can close the tab and come back later: the file keeps waiting, and what you picked stays
-    while the app is open.
+    Your work is plain YAML and Markdown, one file per item, so it reads and diffs well. You can
+    edit it outside the app: Mandor picks the change up without reloading.
 </p>
-
-<h2 id="manage">Manage an origin</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Line</th>
-            <th>What it does</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Rename</strong></td>
-            <td>Changes the name shown here.</td>
-        </tr>
-        <tr>
-            <td><strong>Check connection</strong></td>
-            <td>Asks the address again, and signs you in if it asks for it.</td>
-        </tr>
-        <tr>
-            <td><strong>Empty</strong></td>
-            <td>
-                Removes every workspace in it and its global variables. The origin stays in the
-                list. You can restore them from <strong>Changes</strong>; the value of a secret does
-                not come back with them.
-            </td>
-        </tr>
-        <tr>
-            <td><strong>Remove from list</strong></td>
-            <td>Takes it off the list and deletes its copy on this computer.</td>
-        </tr>
-    </tbody>
-</table>
-
-<p><strong>Local</strong> only has <strong>Empty</strong>.</p>
-
-<aside class="warning">
+<pre class="output"><code>Documents/Mandor/request/local/     (realtime/local/ for Realtime)
+├─ mandor.yaml
+├─ globals.yaml
+├─ workspaces/&lt;id&gt;/
+│  ├─ workspace.yaml
+│  ├─ environments/
+│  ├─ collections/
+│  ├─ connections/     (Realtime)
+│  ├─ docs/
+│  ├─ models/          (models and shared responses)
+│  └─ graphql-schemas/
+└─ .mandor/           (never syncs)</code></pre>
+<p>
+    <code>.mandor/</code> holds history, cookies, tokens, session and chosen files. Secret values
+    are not even there: the system keychain encrypts them. Set
+    <code>MANDOR_DEFAULT_REPO_ROOT</code> to put the <code>Mandor</code> folder elsewhere.
+</p>
+<aside class="note">
     <strong>Warning</strong>
     <p>
-        Emptying a shared origin removes its workspaces and global variables for everyone once it
-        syncs.
+        <strong>Empty</strong> on a shared origin removes its workspaces and globals for everyone
+        once it syncs. You can bring them back from <strong>View changes</strong>.
     </p>
 </aside>
 
 <h2 id="next">Next step</h2>
-
-<p>
-    Organize the work inside a workspace with
-    <a href="{{docs}}apps/collections.html">collections and folders</a>.
-</p>
+<p><a href="{{docs}}apps/collections.html">Organize requests in collections</a>.</p>

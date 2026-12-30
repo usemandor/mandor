@@ -1,49 +1,62 @@
 <!--
-title: Schemas and response examples · Mandor Docs
-description: Check the body of a request against a JSON Schema, save a response as an example, and compare what the API answers today with what you expected.
+title: Schemas and examples · Mandor Docs
+description: A JSON Schema says what a body must look like; an example per status keeps the response you expect. Together they are the contract.
 -->
-<h1>Schema and examples</h1>
+<h1>Schemas and examples</h1>
 <p class="lead">
-    A schema says what a body must look like. An example keeps one expected response of a request,
-    so the next send tells you what changed.
+    A schema says what a body must look like. An example keeps the response you expect for one
+    status. Together they are the contract of a request.
 </p>
 
-<h2 id="schema">Schema of the request body</h2>
+<h2 id="body-schema">Schema of the body you send</h2>
 <p>
-    The <strong>Schema</strong> tab, next to a JSON body, holds a JSON Schema. The body is judged
-    against it as you write: broken rules are listed below, with a dot on the tab. It does not stop
-    you from sending.
+    The <strong>Schema</strong> tab next to a JSON body holds a JSON Schema. The body is checked as
+    you type and broken rules are listed under it; nothing stops you from sending.
 </p>
 <ul>
-    <li><strong>Generate from body</strong> writes a schema from the body you have.</li>
-    <li><strong>Generate from the schema</strong> writes a body from the schema.</li>
+    <li><strong>Generate from body</strong> writes a schema from what you have.</li>
+    <li><strong>Generate from the schema</strong> writes a body from it.</li>
     <li>
-        <strong>Schema options</strong> turns on <strong>Reject undeclared properties</strong> and
-        <strong>Every property is required</strong> for every object at once.
+        <strong>Schema options</strong>: reject undeclared properties, and make every property
+        required.
+    </li>
+    <li>
+        <code>{"$ref": "Order"}</code> calls a
+        <a href="{{docs}}apps/components.html">model of the workspace</a>, and its contents show
+        inside the editor.
     </li>
 </ul>
 
-<h2 id="save">Save a response as an example</h2>
-<ol class="steps">
+<h2 id="examples">One example per status</h2>
+<ol>
     <li>Send the request.</li>
     <li>
-        Open <strong>More actions</strong> and choose <strong>Save response as example</strong>.
-        <strong>New example</strong>, in the same menu, starts an empty one.
+        Choose <strong>Save response as example</strong> in <strong>More actions</strong>. It
+        appears under the request, named after its status, such as <code>200 OK</code>, and opens in
+        its own tab. <strong>New example</strong> starts an empty one, for the errors you cannot
+        provoke.
     </li>
     <li>
-        The example appears under the request, named after its status, such as
-        <code>200 OK</code>, and opens in its own tab.
+        Open its <strong>Schema</strong> tab and generate one from the body: the types and fields
+        that must arrive.
     </li>
 </ol>
 <p>
-    An example keeps its own params, headers and body to send with. Its method and URL are those of
-    the request: they are edited there.
+    An example keeps its own params, headers and body to send with. The method and URL belong to the
+    request.
 </p>
 
-<h2 id="compare">Compare</h2>
+<h2 id="compare">Compare what arrives</h2>
+<p><strong>Send</strong> in the example tab compares the real response with the expected one:</p>
+<ul>
+    <li>a different status,</li>
+    <li>a missing or extra key, or a value of another type,</li>
+    <li>a header or cookie you declared that did not arrive,</li>
+    <li>rules of the schema that the body breaks.</li>
+</ul>
 <p>
-    <strong>Send</strong> in the example tab sends it and compares the response with what you
-    expected.
+    A value that changed but kept its type (another total, another date) is shown and not counted.
+    If the new response is the right one, choose <strong>Accept received</strong> and save.
 </p>
 <figure class="shot">
     <picture>
@@ -56,61 +69,28 @@ description: Check the body of a request against a JSON Schema, save a response 
             width="1120"
             height="700"
             loading="lazy"
-            alt="An example tab after a send, with the Differences tab showing one difference between the expected and the received body."
+            alt="The example 200 OK of a request after sending: the received body beside the expected one, with the differences marked."
         />
     </picture>
-    <figcaption>
-        The URL now filters by status: one order that was expected no longer arrives.
-    </figcaption>
+    <figcaption>The expected response against the one that arrived.</figcaption>
 </figure>
-<table class="options">
-    <thead>
-        <tr>
-            <th>Part</th>
-            <th>What it holds</th>
-            <th>What counts as a difference</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><strong>Expected status</strong></td>
-            <td>The status code.</td>
-            <td>Another status.</td>
-        </tr>
-        <tr>
-            <td><strong>Body</strong></td>
-            <td>The expected body.</td>
-            <td>A key that is missing or extra, or a value of another type.</td>
-        </tr>
-        <tr>
-            <td><strong>Headers</strong>, <strong>Cookies</strong></td>
-            <td>Those you declare.</td>
-            <td>One you declare that does not arrive.</td>
-        </tr>
-        <tr>
-            <td><strong>Schema</strong></td>
-            <td>The types and fields that must arrive.</td>
-            <td>Broken rules are listed in the Schema tab, apart from the count.</td>
-        </tr>
-    </tbody>
-</table>
+
+<h2 id="shared">The same response in many requests</h2>
 <p>
-    A value of the same type that changed, such as another total, is shown as a change and is not
-    counted as a difference. With nothing to report it says <code>No differences</code>.
+    A <code>401</code> that forty requests return is written once: <strong>Share</strong> in the
+    menu of an example moves it to <strong>Components</strong>, and each request points to it.
+    Editing it edits them all. See <a href="{{docs}}apps/components.html">components</a>.
 </p>
 
-<h2 id="accept">Accept or keep</h2>
+<h2 id="pays">What it is good for</h2>
 <p>
-    Read what changed. If the new response is the right one, choose
-    <strong>Accept received</strong> and save with <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd
-        >S</kbd
-    >
-    on macOS). If it is not, the example stays as it was.
-    <strong>Open as request</strong> turns what the example sends into a request of its own.
+    <a href="{{docs}}cli/run.html">The command line</a> judges each response against the example of
+    its status, and <code>--strict</code> fails the run when it differs, so the contract holds in
+    CI. The same schemas and examples fill the exported documentation and
+    <a href="{{docs}}apps/import-export.html">OpenAPI file</a>.
 </p>
 
 <h2 id="next">Next step</h2>
 <p>
-    Read the response and what you sent before in
-    <a href="{{docs}}request/responses-history.html">Response and history</a>.
+    <a href="{{docs}}request/responses-history.html">Read responses and go back to past sends</a>.
 </p>

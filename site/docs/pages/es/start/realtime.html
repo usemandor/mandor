@@ -94,7 +94,7 @@ console.log('ws://127.0.0.1:4014/tickets');</code></pre>
 
 <ol class="steps">
     <li>
-        Arriba de la ventana, abre <strong>Entorno: ninguno</strong> y elige
+        Arriba de la ventana, abre el botón de entorno (<strong>Entorno: ninguno</strong>) y elige
         <strong>Crear entorno</strong>.
     </li>
     <li>
@@ -111,6 +111,12 @@ console.log('ws://127.0.0.1:4014/tickets');</code></pre>
         <strong>Actividad</strong> muestra el mensaje con el valor puesto.
     </li>
 </ol>
+
+<p>
+    El entorno elegido arriba vale para toda la ventana; una conexión puede tener el suyo, elegido
+    junto a su URL. Si la conexión falla, el servidor no está corriendo o el entorno no está elegido
+    y <code>{{feedUrl}}</code> salió tal como está escrito.
+</p>
 
 <figure class="shot">
     <picture>
@@ -129,61 +135,8 @@ console.log('ws://127.0.0.1:4014/tickets');</code></pre>
     <figcaption>El mensaje a la izquierda, lo que cruzó el socket a la derecha.</figcaption>
 </figure>
 
-<aside class="note">
-    <strong>Nota</strong>
-    <p>
-        El entorno elegido arriba vale para toda la ventana; una conexión puede tener el suyo,
-        elegido junto a su URL. Una variable sin valor se envía tal como está escrita.
-    </p>
-</aside>
-
-<h2 id="record">Grabar la sesión</h2>
-
-<ol class="steps">
-    <li>
-        En <strong>Actividad</strong>, elige <strong>Grabar</strong> y decide dónde guardar el
-        archivo <code>.jsonl</code>.
-    </li>
-    <li>
-        Sigue enviando. El botón muestra <strong>Grabando</strong> y cuántas entradas lleva
-        escritas.
-    </li>
-    <li>
-        Elígelo otra vez para parar. <strong>Mostrar en la carpeta</strong> te lleva al archivo.
-    </li>
-</ol>
-
-<h2 id="problems">Si algo sale mal</h2>
-
-<table class="options">
-    <thead>
-        <tr>
-            <th>Ves</th>
-            <th>Por qué</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>La conexión termina en error</td>
-            <td>El servidor no está corriendo. Ejecuta <code>node feed.mjs</code> otra vez.</td>
-        </tr>
-        <tr>
-            <td><code>{{feedUrl}}</code> tal como está escrito</td>
-            <td>No hay entorno elegido, o la variable tiene otro nombre.</td>
-        </tr>
-        <tr>
-            <td>La respuesta <code>not JSON</code></td>
-            <td>El mensaje no es JSON válido.</td>
-        </tr>
-    </tbody>
-</table>
-
 <h2 id="next">Siguiente paso</h2>
-
 <p>
-    Conoce los ajustes de una conexión en
-    <a href="{{docs}}realtime/connections.html">Conexiones</a>, y lo que suma cada protocolo en
-    <a href="{{docs}}realtime/websocket.html">WebSocket</a>,
-    <a href="{{docs}}realtime/socketio.html">Socket.IO</a> y
-    <a href="{{docs}}realtime/graphql-ws.html">GraphQL por WebSocket</a>.
+    Ajusta la <a href="{{docs}}realtime/connections.html">conexión</a> y mira qué más te dice la
+    <a href="{{docs}}realtime/activity.html">actividad</a>.
 </p>

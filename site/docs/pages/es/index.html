@@ -1,128 +1,59 @@
 <!--
-title: Qué es Mandor · Mandor Docs
-description: Dos apps de escritorio, una línea de comandos y un servidor para agentes para diseñar, enviar y probar APIs, con tu trabajo en archivos de tu equipo.
+title: Qué es Mandor · Docs de Mandor
+description: Un cliente de API que guarda tu trabajo como archivos en tu equipo, con dos apps de escritorio, línea de comandos y servidor para agentes.
 -->
 <h1>Qué es Mandor</h1>
 <p class="lead">
-    Mandor es un cliente para tus APIs: dos apps de escritorio, una línea de comandos y un servidor
-    para agentes de IA, todos leyendo los mismos archivos de tu equipo.
+    Mandor es un cliente de API que guarda tu trabajo como archivos en tu equipo: con los mismos
+    requests envías, pruebas, documentas y exportas. Dos apps de escritorio, una línea de comandos y
+    un servidor para agentes de IA leen esos archivos, sin cuenta y sin un servidor de Mandor en
+    medio.
 </p>
 <p>
-    No hay que crear una cuenta, no hay un servidor de Mandor en medio ni telemetría. Tus
-    colecciones, entornos y docs son archivos comunes. Sincronizar es opcional, con un repositorio
-    tuyo y con tus propias credenciales.
+    Está pensado para quien programa. El equipo comparte el trabajo sincronizando esos archivos con
+    un repositorio propio, cuando quiere.
 </p>
 
-<h2 id="apps">Elige una app</h2>
+<h2 id="map">La idea que hay que saber</h2>
+<p>Todo vive en un árbol, y cada nivel le pasa ajustes al siguiente.</p>
+<ol class="chain">
+    <li>Origen</li>
+    <li>Workspace</li>
+    <li>Colección</li>
+    <li>Carpeta</li>
+    <li>Request</li>
+</ol>
 <p>
-    Cada app está hecha para un tipo de conexión. Instala una o las dos:
-    <a href="{{docs}}start/install.html">Instalar y verificar</a>.
+    <a href="{{docs}}start/concepts.html">Cómo funciona Mandor</a> explica qué baja por ese árbol,
+    qué valor gana y qué nunca sale de tu equipo.
 </p>
-<div class="table-wrap">
-    <table>
-        <thead>
-            <tr>
-                <th>App</th>
-                <th>Para</th>
-                <th>Lee y escribe</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Mandor Request</td>
-                <td>Requests HTTP y GraphQL, cada uno con su response</td>
-                <td>
-                    Importa OpenAPI, Postman, Insomnia, Bruno, HAR y curl; exporta OpenAPI, Postman,
-                    Insomnia y Bruno
-                </td>
-            </tr>
-            <tr>
-                <td>Mandor Realtime</td>
-                <td>WebSocket, Socket.IO y GraphQL sobre WebSocket, como una conexión viva</td>
-                <td>
-                    Importa AsyncAPI, y Insomnia y Bruno como workspace nuevo; exporta AsyncAPI,
-                    Insomnia y Bruno
-                </td>
-            </tr>
-        </tbody>
-    </table>
-</div>
 
-<h2 id="start">Empieza aquí</h2>
+<h2 id="start">Elige por dónde entrar</h2>
 <div class="cards">
     <div class="card card-request">
         <h3 id="start-request">Request</h3>
-        <p>Envía tu primer request, guárdalo y pruébalo.</p>
+        <p>HTTP y GraphQL: enviar, guardar, probar y documentar.</p>
         <ul>
-            <li><a href="{{docs}}start/request.html">Primeros pasos con Request</a></li>
+            <li><a href="{{docs}}start/request.html">Empieza con Mandor Request</a></li>
         </ul>
     </div>
     <div class="card card-realtime">
         <h3 id="start-realtime">Realtime</h3>
-        <p>Abre una conexión y sigue lo que pasa por ella.</p>
+        <p>WebSocket, Socket.IO y subscriptions de GraphQL, sobre una conexión viva.</p>
         <ul>
-            <li><a href="{{docs}}start/realtime.html">Primeros pasos con Realtime</a></li>
+            <li><a href="{{docs}}start/realtime.html">Empieza con Mandor Realtime</a></li>
         </ul>
     </div>
     <div class="card">
-        <h3 id="start-cli">Línea de comandos y CI</h3>
-        <p>Corre una colección desde una terminal o un pipeline.</p>
+        <h3 id="start-agents">Agentes y CI</h3>
+        <p>Corre colecciones en un pipeline, o deja que un agente arme y revise tu API.</p>
         <ul>
-            <li><a href="{{docs}}cli/run.html">mandor run</a></li>
-            <li><a href="{{docs}}cli/run-options.html">Opciones de mandor run</a></li>
-        </ul>
-    </div>
-    <div class="card">
-        <h3 id="start-agents">Agentes de IA</h3>
-        <p>Deja que un agente lea tus workspaces y, si lo permites, envíe y pruebe.</p>
-        <ul>
-            <li><a href="{{docs}}mcp/send-and-test.html">Enviar y probar por MCP</a></li>
+            <li><a href="{{docs}}cli/introduction.html">La línea de comandos</a></li>
+            <li><a href="{{docs}}mcp/overview.html">Trabajar con agentes de IA</a></li>
         </ul>
     </div>
 </div>
-
-<h2 id="words">Las palabras de Mandor</h2>
-<div class="table-wrap">
-    <table>
-        <thead>
-            <tr>
-                <th>Palabra</th>
-                <th>Qué es</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td>Origen</td>
-                <td>
-                    Dónde vive tu trabajo. <code>Local</code> es uno, en este equipo, y no se puede
-                    borrar.
-                </td>
-            </tr>
-            <tr>
-                <td>Workspace</td>
-                <td>Un proyecto: sus colecciones, entornos y docs.</td>
-            </tr>
-            <tr>
-                <td>Colección</td>
-                <td>
-                    Un árbol de carpetas con requests en Request, o mensajes y operaciones en
-                    Realtime.
-                </td>
-            </tr>
-            <tr>
-                <td>Conexión</td>
-                <td>Una sesión viva con un servidor, solo en Realtime.</td>
-            </tr>
-            <tr>
-                <td>Entorno</td>
-                <td>
-                    Un conjunto de variables, escritas como <code>{{baseUrl}}</code>, para apuntar
-                    el mismo trabajo a otro servidor.
-                </td>
-            </tr>
-        </tbody>
-    </table>
-</div>
-
-<h2 id="next">Siguiente paso</h2>
-<p><a href="{{docs}}start/request.html">Envía tu primer request con Mandor Request.</a></p>
+<p>
+    ¿Vienes de otro cliente?
+    <a href="{{docs}}start/migrate.html">Trae tus colecciones de Postman, Insomnia o Bruno</a>.
+</p>
