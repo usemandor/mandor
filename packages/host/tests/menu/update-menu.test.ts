@@ -46,9 +46,7 @@ describe('the entries of Help', () => {
         expect(labels(menuWith({ phase: 'available', next }).menu)[0]).toBe(
             'Download update 0.2.0',
         );
-        expect(labels(menuWith({ phase: 'downloading', next }).menu)[0]).toBe(
-            'Downloading update',
-        );
+        expect(labels(menuWith({ phase: 'downloading', next }).menu)[0]).toBe('Downloading update');
         expect(labels(menuWith({ phase: 'ready', next }).menu)[0]).toBe('Restart to update');
     });
 
