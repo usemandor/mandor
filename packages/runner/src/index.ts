@@ -126,7 +126,7 @@ export { callsModel, exampleMismatch } from './request/example-mismatch.js';
 export type { ContractDifferences } from './request/contract-differences.js';
 export { calledModels } from './named-model/called-models.js';
 export { REGEX_FLAGS } from './request/regex-flags.js';
-export { writtenNames } from './request/written-names.js';
+export { writtenLevelNames, writtenNames } from './request/written-names.js';
 export {
     modelsCalledBy,
     type SchemaWarnings,

@@ -1,3 +1,4 @@
+import { writtenLevelNames } from '@mandor/runner';
 import { type FolderSettings, folderSettingsSchema, ownScriptsOrNothing } from '@mandor/schema';
 import { absentWhenEmpty, nodePlaces, writeFolderSettings } from '@mandor/store-fs';
 import type { McpServer } from '@modelcontextprotocol/server';
@@ -86,7 +87,7 @@ type Update = z.infer<typeof UPDATE_FOLDER_INPUT>;
 async function folderUpdated(
     context: McpContext,
     { id, expectedHash, ...patch }: Update,
-): Promise<{ id: string; hash: string } & Committed> {
+): Promise<{ id: string; hash: string; undefinedVariables?: string[] } & Committed> {
     const place = await findNode(context, id);
     const { repo, workspace } = place.found;
     const renamedOnly = Object.keys(patch).join() === 'name';
@@ -118,7 +119,9 @@ async function folderUpdated(
         },
     });
 
-    return written;
+    const at = { root: repo.root, workspaceId: workspace.id, path: place.path };
+
+    return { ...written, ...(await writtenLevelNames(at)) };
 }
 
 /** The tools that read and write what a collection or folder says about itself. */

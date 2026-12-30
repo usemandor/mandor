@@ -53,7 +53,11 @@ function rowTemplates(prefix: string, rows: Row<RequestLine>[]): Record<string, 
     );
 }
 
-function linesTemplates(prefix: string, lines: readonly RequestLine[]): Record<string, string> {
+/** The templates of a list of rows that are sent, keyed by the row. */
+export function linesTemplates(
+    prefix: string,
+    lines: readonly RequestLine[],
+): Record<string, string> {
     return rowTemplates(prefix, sendable(lines));
 }
 

@@ -1,3 +1,4 @@
+import { writtenLevelNames } from '@mandor/runner';
 import { childPath, newId } from '@mandor/schema';
 import {
     createCollection,
@@ -7,6 +8,7 @@ import {
 } from '@mandor/store-fs';
 import type { CallToolResult } from '@modelcontextprotocol/server';
 
+import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import type { FolderSettingsSent } from './folder-inputs.js';
 import { newSettings } from './folder-settings-tools.js';
 import { heldHash } from './held-settings.js';
@@ -18,6 +20,24 @@ import { writtenInRepo } from './written-in-repo.js';
 
 /** A new collection or folder: its name, and the settings it starts with. */
 export type NewGroup = FolderSettingsSent & { name: string };
+
+/** What the write of a new group answers. */
+async function madeGroup(found: FoundWorkspace, path: string) {
+    const { id } = found.workspace;
+
+    return {
+        id: nodeIdOf(id, path),
+        hash: await heldHash({ found, path }),
+    };
+}
+
+/** The answer of a new group with what it says that nothing defines. */
+async function told(found: FoundWorkspace, path: string, made: object): Promise<CallToolResult> {
+    const { repo, workspace } = found;
+    const names = await writtenLevelNames({ root: repo.root, workspaceId: workspace.id, path });
+
+    return jsonResult({ ...made, ...names });
+}
 
 /**
  * Makes a collection with everything it says about itself, in one commit. The settings are
@@ -32,25 +52,21 @@ export async function createdCollection(
     const { repo, workspace } = found;
     const keys = newSettings(found, name, sent);
     const id = newId();
+    const made = await writtenInRepo({
+        repo,
+        ended: context.ended,
+        paths: nodePlaces(repo.root, workspace.id, id),
+        change: () => ({ kind: 'create-folder', name }),
+        work: async () => {
+            const path = await createCollection(repo.root, workspace.id, { id, name });
 
-    return jsonResult(
-        await writtenInRepo({
-            repo,
-            ended: context.ended,
-            paths: nodePlaces(repo.root, workspace.id, id),
-            change: () => ({ kind: 'create-folder', name }),
-            work: async () => {
-                const path = await createCollection(repo.root, workspace.id, { id, name });
+            await writeFolderSettings(repo.root, workspace.id, path, keys);
 
-                await writeFolderSettings(repo.root, workspace.id, path, keys);
+            return madeGroup(found, path);
+        },
+    });
 
-                return {
-                    id: nodeIdOf(workspace.id, path),
-                    hash: await heldHash({ found, path }),
-                };
-            },
-        }),
-    );
+    return told(found, id, made);
 }
 
 /** Makes a folder inside a collection or folder, as `createdCollection` makes a collection. */
@@ -64,28 +80,24 @@ export async function createdFolder(
     const { repo, workspace } = found;
     const keys = newSettings(found, name, sent);
     const id = newId();
+    const made = await writtenInRepo({
+        repo,
+        ended: context.ended,
+        paths: nodePlaces(repo.root, workspace.id, childPath(place.path, id)),
+        change: () => ({ kind: 'create-folder', name }),
+        work: async () => {
+            await assertGroup(place);
 
-    return jsonResult(
-        await writtenInRepo({
-            repo,
-            ended: context.ended,
-            paths: nodePlaces(repo.root, workspace.id, childPath(place.path, id)),
-            change: () => ({ kind: 'create-folder', name }),
-            work: async () => {
-                await assertGroup(place);
+            const path = await createCollectionFolder(repo.root, workspace.id, place.path, {
+                id,
+                name,
+            });
 
-                const path = await createCollectionFolder(repo.root, workspace.id, place.path, {
-                    id,
-                    name,
-                });
+            await writeFolderSettings(repo.root, workspace.id, path, keys);
 
-                await writeFolderSettings(repo.root, workspace.id, path, keys);
+            return madeGroup(found, path);
+        },
+    });
 
-                return {
-                    id: nodeIdOf(workspace.id, path),
-                    hash: await heldHash({ found, path }),
-                };
-            },
-        }),
-    );
+    return told(found, childPath(place.path, id), made);
 }
