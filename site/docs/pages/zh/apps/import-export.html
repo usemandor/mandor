@@ -109,7 +109,10 @@ description: 把 OpenAPI、AsyncAPI、Postman、Insomnia、Bruno、HAR 或 curl 
         >变为 components，勾选的文档并入 description，环境变为 servers。
     </li>
     <li>AsyncAPI 包含连接、消息、它们的 Schema 和文档。</li>
-    <li>变量保留为 <code>{name}</code>，除非勾选<strong>解析变量</strong>。机密值永远不会导出。</li>
+    <li>
+        变量保留为 <code>{name}</code>，除非勾选<strong>解析变量</strong>。机密值永远不会导出。若
+        Schema 自带示例，则用该示例代替变量。
+    </li>
     <li>每个方法加路径只保留一个操作；重复项会被略去并报告。</li>
 </ul>
 

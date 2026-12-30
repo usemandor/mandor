@@ -1,6 +1,6 @@
 import type { CollectionNode } from '../collection/collection-node.js';
 import { eventOfMessage } from './event-of-message.js';
-import { eventNameOf, isParsablePayload } from './inbound-frame.js';
+import { eventNameOf } from './inbound-frame.js';
 import { MESSAGE_ITEM_KIND } from './message-item-kind.js';
 import { SOCKETIO_MESSAGE_ITEM_KIND } from './socketio-message-item-kind.js';
 
@@ -17,11 +17,57 @@ export const INBOUND_ADDRESS: Readonly<
     [SOCKETIO_MESSAGE_ITEM_KIND]: eventOfMessage,
 };
 
-type Frame = { direction: string; data: string; event?: string | undefined };
+type Frame = {
+    direction: string;
+    data: string;
+    event?: string | undefined;
+    replyTo?: string | undefined;
+    binary?: boolean | undefined;
+    /** How many arguments the event carried, when it was not exactly one. */
+    args?: number | undefined;
+    /** The one argument was a string that also reads as a number, a boolean or a null. */
+    asString?: boolean | undefined;
+};
 
-/** Whether a frame is one a schema judges: it came in and reads as a JSON object. */
-export function judgeableFrame({ direction, data }: Frame): boolean {
-    return direction === 'in' && isParsablePayload(data);
+/** What a named event carried of its own: not an answer to an emission, and text, not bytes. */
+function carriesPayload({ event, replyTo, binary }: Frame): boolean {
+    return event !== undefined && replyTo === undefined && binary !== true;
+}
+
+/**
+ * Whether a frame is one a schema judges: it came in and it is the payload of a named event,
+ * whatever its form, or else reads as a JSON object. A view that cannot wait passes the size
+ * past which it leaves a frame alone.
+ */
+export function judgeableFrame(frame: Frame, limit = Number.POSITIVE_INFINITY): boolean {
+    const { direction, data, args } = frame;
+
+    if (direction !== 'in' || data.length > limit) {
+        return false;
+    }
+
+    return carriesPayload(frame) ? args !== 0 : data.startsWith('{');
+}
+
+function readsAsJson(data: string): boolean {
+    try {
+        JSON.parse(data);
+
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+/** The JSON a schema reads: the one string an event carried is written back as the string it is. */
+export function judgedPayload(frame: Frame): string {
+    const { data, args, asString } = frame;
+
+    if (!carriesPayload(frame) || args !== undefined) {
+        return data;
+    }
+
+    return asString === true || !readsAsJson(data) ? JSON.stringify(data) : data;
 }
 
 /**
@@ -36,7 +82,8 @@ export function inboundAddressOf({
         return { kind: SOCKETIO_MESSAGE_ITEM_KIND, channel: event };
     }
 
-    const channel = eventNameOf(data);
+    // Asked only to judge, never while a row is drawn: a frame of any size names its message.
+    const channel = eventNameOf(data, Number.POSITIVE_INFINITY);
 
     return channel === null ? null : { kind: MESSAGE_ITEM_KIND, channel };
 }

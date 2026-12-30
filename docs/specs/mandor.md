@@ -609,8 +609,10 @@ test falla si pierde algo sin declararlo.
   body, los formularios salen con schema y `required` sale si el body se envía, salvo
   `bodyRequired: false`. Las listas de la query dicen `explode`. Todo nombre de la ruta se declara. Las
   carpetas anidadas son tags `A / B`, que empiezan por la colección si hay varias, y el import las
-  rehace. `auth: none` sale `security: []`. Varios schemas de un código se unen con `anyOf`. Un ejemplo
-  que una variable sin resolver deja fuera de su schema no se escribe, y se avisa. La longitud
+  rehace. `auth: none` sale `security: []`. Varios schemas de un código se unen con `anyOf`. Una
+  variable sin resolver cede ante el ejemplo que traiga su schema (`examples` o `example`): un
+  parámetro o una cabecera no escriben ejemplo propio y un campo de un body sale con el primero. Sin
+  ejemplo en el schema, el que la variable deja fuera de él no se escribe, y se avisa. La longitud
   (`minLength`, `maxLength`) se juzga sobre el texto escrito; `format`, `pattern`, `enum` y `const`
   lo dejan fuera. Con `oneOf`
   o `anyOf` cuenta la rama en la que encaja lo que no es variable. Un ejemplo idéntico a la muestra
@@ -1240,7 +1242,12 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
       guardados, devuelve cada marco con su dirección y su tiempo y cierra siempre. Cada marco que
       llega se compara con el schema del mensaje entrante de su canal o evento, con la regla de la
       actividad de la app, y lleva `contract`; con `strict` falla un enviado o un recibido que
-      difiere (`failure: contract`). Un marco JSON de WebSocket, sin canal, cumple con cualquiera de
+      difiere (`failure: contract`) o que su schema no pudo comprobar (`contract-unchecked`, como en
+      HTTP), y, si ningún test corrió, una operación GraphQL que el servidor rechazó, con un marco
+      `error` o con `errors` en su resultado (`graphql-errors`). El marco se juzga entero, del tamaño
+      que sea, y el payload de un evento de Socket.IO sea objeto, lista, número o texto; la app juzga
+      en las filas y el filtro hasta 128 KiB y, pasado eso, en el detalle abierto. Un marco JSON de
+      WebSocket, sin canal, cumple con cualquiera de
       los entrantes sin canal, que se nombra, o es `unmatched` y también falla. Responde con el mismo
       veredicto que `send_request`, reuniendo los tests de `onBeforeConnect`, `onConnect` y `onMessage`.
       Sin envíos y con script `onMessage` termina tras 2 s de silencio.

@@ -227,6 +227,29 @@ describe('the detail of a chosen frame', () => {
     });
 });
 
+describe('the detail of a frame too large for its row', () => {
+    it('judges it once it is opened, and lists what it breaks', async () => {
+        shellStore.setState({ activeWorkspaceId: 'detail' });
+
+        const off = registerInboundSchemas({
+            schemaForChannel: vi.fn().mockResolvedValue('{"properties":{"id":{"type":"number"}}}'),
+        });
+        const data = `{"event":"pedidos","id":"uno","pad":"${'x'.repeat(200 * 1024)}"}`;
+
+        render(<ConnectionMessageDetail entry={frameEntry({ data }, 'large-frame')} />, {
+            wrapper: Wrapper,
+        });
+
+        await waitFor(() => {
+            expect(byPart('activity-detail-schema')).toHaveTextContent('/id');
+        });
+
+        off();
+        vi.restoreAllMocks();
+        shellStore.getState().reset();
+    });
+});
+
 describe('the detail of a frame that could not be checked', () => {
     it('names the model missing, instead of saying nothing', async () => {
         vi.spyOn(bridge.model, 'schemas').mockResolvedValue(success([]));

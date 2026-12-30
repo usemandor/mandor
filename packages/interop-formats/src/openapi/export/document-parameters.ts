@@ -4,7 +4,7 @@ import {
     type InteropParameter,
     type InteropParameterPlace,
     parsedSchema,
-    writableExample,
+    writableArgument,
 } from '@mandor/interop-core';
 import { decodedEscapes, readQueryText } from '@mandor/schema';
 
@@ -99,7 +99,7 @@ function listParameterOf(
     const read = DOCUMENT_TEXT[place];
     const typed = values.map((value) => typedExample(read?.(value) ?? value, items));
     const example = values.some((value) => value !== '')
-        ? writableExample(typed, promised)
+        ? writableArgument(typed, promised)
         : undefined;
 
     return {
@@ -117,7 +117,7 @@ function parameterOf(parameter: InteropParameter, hoisted: Hoisted): Record<stri
     const value = DOCUMENT_TEXT[parameter.in]?.(parameter.value) ?? parameter.value;
     const example =
         value !== '' || carriesDefault(promised)
-            ? writableExample(typedExample(value, promised), promised)
+            ? writableArgument(typedExample(value, promised), promised)
             : undefined;
 
     return {

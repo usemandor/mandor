@@ -1,6 +1,6 @@
 import type { ActivityRecord } from '@mandor/ipc';
 import { calledSchema, withoutModels } from '@mandor/models';
-import { inboundAddressOf, SOCKETIO_MESSAGE_ITEM_KIND } from '@mandor/schema';
+import { inboundAddressOf, judgedPayload, SOCKETIO_MESSAGE_ITEM_KIND } from '@mandor/schema';
 import { shellStore } from '@mandor/shell';
 import {
     loadSchemaChecker,
@@ -16,6 +16,12 @@ export type InboundVerdict = {
     issues: readonly TemplateIssue[];
     unchecked: readonly UncheckedModel[];
 };
+
+/**
+ * The largest frame a row or the schema mark of the filter judges: about 13 ms of one draw.
+ * Past it only the detail of the frame, opened by hand, judges it.
+ */
+export const ROW_JUDGE_LIMIT = 128 * 1024;
 
 /** The verdict of a frame nothing was promised of. */
 export const NOTHING_JUDGED: InboundVerdict = { issues: [], unchecked: [] };
@@ -37,9 +43,15 @@ export function inboundVerdictOf(entry: { id: string }): InboundVerdict | undefi
  */
 async function promisedSchema(record: ActivityRecord): Promise<string | undefined> {
     const schemas = inboundSchemas();
+
+    if (schemas === undefined) {
+        return undefined;
+    }
+
+    // Read only when somebody can answer it: naming a frame parses all of it.
     const asked = inboundAddressOf(record);
 
-    if (schemas === undefined || asked === null) {
+    if (asked === null) {
         return undefined;
     }
 
@@ -69,7 +81,7 @@ async function judged(
         return { verdict: { issues: [], unchecked }, final: false };
     }
 
-    const issues = validateTemplateText(called.text, record.data);
+    const issues = validateTemplateText(called.text, judgedPayload(record));
 
     return { verdict: { issues, unchecked: called.unchecked }, final: true };
 }

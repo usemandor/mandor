@@ -35,14 +35,19 @@ function secretsOf(handshake: readonly string[], sent: readonly SentView[]) {
 
 const BROKEN: ReadonlySet<string> = new Set(['differs', 'unmatched']);
 
-/** Whether something that left or arrived is not what the schema of its message says. */
-function differs(
+/** What a strict test holds against what left or arrived and the schema of its message. */
+function heldAgainst(
+    strict: boolean,
     sent: readonly SentView[],
     received: ReadonlyMap<number, ReceivedContract>,
-): boolean {
-    const contracts = [...sent.map((view) => view.contract), ...received.values()];
+): { broken: boolean; unjudged: boolean } {
+    const contracts = strict ? [...sent.map((view) => view.contract), ...received.values()] : [];
+    const results = contracts.map((contract) => contract?.result ?? '');
 
-    return contracts.some((contract) => BROKEN.has(contract?.result ?? ''));
+    return {
+        broken: results.some((result) => BROKEN.has(result)),
+        unjudged: results.includes('unchecked'),
+    };
 }
 
 /** The frames as answered, each with what its schema says of it. */
@@ -72,11 +77,12 @@ export function reportOf<Ended>(
     } = opening;
     const opened = entry !== undefined;
     const closure = opened ? socket.closure() : undefined;
-    const broken = input.strict === true && differs(sent, received);
+    const held = heldAgainst(input.strict === true, sent, received);
     const unacked = socket.unacked();
+    const refused = input.strict === true && socket.refused();
 
     return {
-        ...verdictOf({ opened, sent, notes, unacked, unfinished, missed, broken }),
+        ...verdictOf({ opened, sent, notes, unacked, unfinished, missed, refused, ...held }),
         opened,
         ...rest,
         environment: target.environment,

@@ -36,6 +36,8 @@ export type ActivityRecord = {
      * frame with one says nothing here.
      */
     args?: number | undefined;
+    /** The one argument was a string that also reads as a number, a boolean or a null. */
+    asString?: boolean | undefined;
     /** Whether this answer came after the wait for it had run out. */
     lateReply?: boolean | undefined;
     /** What a GraphQL socket made of the frame: its kind, and the operation it belongs to. */

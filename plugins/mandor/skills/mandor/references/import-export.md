@@ -126,10 +126,13 @@ Read the answer and report: `operations`, `notWritten` and `partly` (did not fit
 why), `leftAsVariables`, `asText` (a `{{name}}` outside quotes in JSON left as text). Then open the
 file and check it says what you expect.
 
-`unresolvedExamples`: an example keeps a `{{name}}` that nothing resolves and so breaks its schema;
-it is left out. Export with `variables: "resolve"` and an `environment` that defines it, or write a
-real value in the example. A secret stays out either way: give its field a made-up value in the
-schema, `"examples": ["Secret-123"]`, and the contract shows it.
+In an OpenAPI example a `{{name}}` gives way to the example its schema brings (`examples` or
+`example`): a parameter or a header writes none of its own, a body field takes the first.
+
+`unresolvedExamples`: an example keeps a `{{name}}` that nothing resolves and so breaks its schema,
+and the schema brings no example to show instead; it is left out. Export with `variables: "resolve"`
+and an `environment` that defines it, write a real value in the example, or give the field an
+example in the schema, `"examples": ["Secret-123"]`. A secret stays out either way.
 
 `missingModels` (`openapi`, `asyncapi`): schemas call these models and none is there, each with
 what calls it. The document points at nothing: `create_models` or fix the call, then export again.

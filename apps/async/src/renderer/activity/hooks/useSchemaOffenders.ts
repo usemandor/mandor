@@ -3,7 +3,7 @@ import { fireAndForget } from '@mandor/shell';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import type { ActivityEntry } from '../activity-entry.js';
-import { judgeInbound } from '../inbound-verdict.js';
+import { judgeInbound, ROW_JUDGE_LIMIT } from '../inbound-verdict.js';
 
 /** One stable empty answer for every timeline the mark is off in. */
 const EMPTY: ReadonlySet<string> = new Set();
@@ -62,7 +62,7 @@ export function useSchemaOffenders(
             if (
                 entry.kind !== 'connection-message' ||
                 inFlight.current.has(entry.id) ||
-                !judgeableFrame(entry.detail)
+                !judgeableFrame(entry.detail, ROW_JUDGE_LIMIT)
             ) {
                 continue;
             }

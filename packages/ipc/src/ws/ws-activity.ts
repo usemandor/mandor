@@ -58,6 +58,8 @@ export type ActivityRecord = {
      * frame with one says nothing here, and neither does a transport without events.
      */
     args?: number | undefined;
+    /** The one argument was a string that also reads as a number, a boolean or a null. */
+    asString?: boolean | undefined;
     /** Whether this answer came after the wait for it had run out. */
     lateReply?: boolean | undefined;
     /**
@@ -82,6 +84,7 @@ const activityRecordSchema = z.object({
     schemaUnchecked: z.boolean().optional(),
     elapsedMs: z.number().int().nonnegative().optional(),
     args: z.number().int().nonnegative().optional(),
+    asString: z.boolean().optional(),
     lateReply: z.boolean().optional(),
     graphql: z
         .object({
