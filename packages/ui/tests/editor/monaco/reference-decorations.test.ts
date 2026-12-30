@@ -16,7 +16,8 @@ function referencesOf(text: string): EditorReference[] {
             name,
             note: known ? 'shop' : 'gone',
             to: match.index + match[0].length,
-            warning: known ? undefined : `No ${name}`,
+            error: known ? undefined : `No ${name}`,
+            missing: !known,
         };
     });
 }
@@ -76,12 +77,12 @@ function marks(model: editor.ITextModel) {
     return model
         .getAllDecorations()
         .filter((each) => {
-            const { after, inlineClassName } = each.options;
+            const { after, className, inlineClassName } = each.options;
 
-            return inlineClassName?.startsWith('mandor-') === true || (after ?? null) !== null;
+            return Boolean(after ?? className ?? inlineClassName);
         })
         .map((each) => [
-            each.options.inlineClassName ?? each.options.after?.content,
+            each.options.className ?? each.options.inlineClassName ?? each.options.after?.content,
             model.getValueInRange(each.range),
         ]);
 }
@@ -93,7 +94,7 @@ afterEach(() => {
 });
 
 describe('the names a document writes of things kept elsewhere', () => {
-    it('underlines each name, notes it, and warns of the one nothing answers to', () => {
+    it('underlines each name, notes it, and marks as an error the one nothing answers to', () => {
         const { model, paint } = mounted('["Money", "Lost"]');
 
         expect(marks(model)).toHaveLength(4);
@@ -101,7 +102,7 @@ describe('the names a document writes of things kept elsewhere', () => {
             expect.arrayContaining([
                 ['mandor-reference', 'Money'],
                 ['shop', ''],
-                ['mandor-reference-broken', 'Lost'],
+                ['squiggly-error', 'Lost'],
                 ['gone', ''],
             ]),
         );

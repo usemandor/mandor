@@ -29,7 +29,6 @@ describe('being taken into the schema of the sheet of a message', () => {
                 onChange={() => undefined}
                 resource={RESOURCE}
                 text={SCHEMA}
-                unchecked={[]}
                 writing
             />,
             { wrapper: AppProviders },

@@ -1,7 +1,9 @@
 import { itemResource } from '@mandor/collections';
 import { success } from '@mandor/ipc';
+import { modelsStore } from '@mandor/models';
 import type { SendableItem, SendableOf } from '@mandor/schema';
 import { askArrival, bridge, shellStore } from '@mandor/shell';
+import { byPart } from '@mandor/ui/testing';
 import { editorAt } from '@mandor/ui/testing/editors-in';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { act } from 'react';
@@ -65,9 +67,10 @@ describe('the schema of the body of a request', () => {
         vi.restoreAllMocks();
     });
 
-    it('names a model there is none of, with no dot saying the body keeps it', async () => {
+    it('marks a model there is none of, with no dot saying the body keeps it', async () => {
         vi.spyOn(bridge.model, 'schemas').mockResolvedValue(success([]));
         shellStore.setState({ activeWorkspaceId: 'bodies' });
+        modelsStore.getState().setTree([]);
         draw(json('{"id": 1}', '{"$ref": "Pedido"}'));
 
         const tab = screen.getByRole('tab', { name: 'Schema' });
@@ -76,7 +79,9 @@ describe('the schema of the body of a request', () => {
 
         fireEvent.mouseDown(tab);
 
-        expect(await screen.findByText('Not checked: no model is called Pedido')).toBeVisible();
+        const schema = await editorAt(0, byPart('request-body-schema'));
+
+        expect(schema.marks()).toEqual(['No model is called “Pedido”']);
         expect(tab.querySelector('[data-part="tabs-filled"]')).toBeNull();
         vi.restoreAllMocks();
     });

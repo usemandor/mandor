@@ -172,7 +172,7 @@ describe('the schema an answer answers to (useAnswerSchema)', () => {
         expect(result.current).toMatchObject({ issues: [], unapplied: true });
     });
 
-    it('names a model there is none of, and proves nothing of the answer', async () => {
+    it('proves nothing of the answer when there is no model of a name it calls', async () => {
         vi.spyOn(bridge.model, 'schemas').mockResolvedValue(success([]));
 
         const calling = { ...REQUEST, examples: [{ ...LIST, schema: '{"$ref": "Pedido"}' }] };
@@ -181,7 +181,7 @@ describe('the schema an answer answers to (useAnswerSchema)', () => {
         expect(result.current?.unproven).toBe(true);
 
         await waitFor(() => {
-            expect(result.current?.modelNote).toBe('Not checked: no model is called Pedido');
+            expect(bridge.model.schemas).toHaveBeenCalledOnce();
         });
 
         expect(result.current).toMatchObject({ issues: [], unproven: true });

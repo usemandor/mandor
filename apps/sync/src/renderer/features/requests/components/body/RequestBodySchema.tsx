@@ -2,7 +2,7 @@ import { useMessages, useSchemaWords } from '@mandor/i18n';
 import { useModelReferences, UseModelButton } from '@mandor/models';
 import type { RequestBody } from '@mandor/schema';
 import { useEditorArrival } from '@mandor/shell';
-import { SchemaNote, SchemaPane, type EditorOptions, type SchemaPaneHandle } from '@mandor/ui';
+import { SchemaPane, type EditorOptions, type SchemaPaneHandle } from '@mandor/ui';
 import type { TemplateIssue } from '@mandor/validate';
 import { useRef } from 'react';
 
@@ -14,8 +14,6 @@ type RequestBodySchemaProps = {
     broken: readonly TemplateIssue[];
     /** The schema the body tells, or nothing for a body that has no shape to tell. */
     generation: Generation | undefined;
-    /** What is said of the models of the schema that could not be judged by. */
-    modelNote?: string | undefined;
     onSchemaChange: (schema: string) => void;
     resource: string;
     schema: string;
@@ -32,7 +30,6 @@ export function RequestBodySchema({
     body,
     broken,
     generation,
-    modelNote,
     onSchemaChange,
     resource,
     schema,
@@ -46,7 +43,6 @@ export function RequestBodySchema({
 
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="request-body-schema">
-            <SchemaNote>{modelNote}</SchemaNote>
             <SchemaPane
                 editor={{
                     key: `request-body-schema-${resource}`,

@@ -35,7 +35,7 @@ describe('what the payload of the event held breaks', () => {
         expect(result.current.broken).toEqual([]);
     });
 
-    it('names a model there is none of, and the payload is then not proven to meet it', async () => {
+    it('proves nothing of the payload when there is no model of a name the schema calls', async () => {
         vi.spyOn(bridge.model, 'schemas').mockResolvedValue(success([]));
         shellStore.setState({ activeWorkspaceId: 'composing' });
 
@@ -45,7 +45,7 @@ describe('what the payload of the event held breaks', () => {
         expect(result.current.whole).toBe(false);
 
         await waitFor(() => {
-            expect(result.current.unchecked).toEqual([{ name: 'Pedido', why: 'missing' }]);
+            expect(bridge.model.schemas).toHaveBeenCalledOnce();
         });
 
         expect(result.current.broken).toEqual([]);

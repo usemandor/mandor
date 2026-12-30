@@ -5,15 +5,17 @@ import { rangeOf } from './model-text.js';
 
 type Found = () => readonly EditorReference[];
 
-/** The name underlined, without its quotes, and what is said of it written after them. */
+/** The name underlined, without its quotes, what is wrong with it over it and its note after them. */
 function decorationsOf(
     model: editor.ITextModel,
-    { from, to, note, warning }: EditorReference,
+    { from, to, error, missing, note }: EditorReference,
 ): editor.IModelDeltaDecoration[] {
     const name: editor.IModelDeltaDecoration = {
         options: {
-            hoverMessage: warning === undefined ? null : { value: warning },
-            inlineClassName: warning === undefined ? 'mandor-reference' : 'mandor-reference-broken',
+            // The very mark the editor draws under its own errors, in the colours of its theme.
+            className: error === undefined ? null : 'squiggly-error',
+            hoverMessage: error === undefined ? null : { value: error },
+            inlineClassName: missing === true ? null : 'mandor-reference',
         },
         range: rangeOf(model, from + 1, to - 1),
     };
@@ -53,7 +55,7 @@ function openableAt(
     const offset = model.getOffsetAt(position);
 
     return found().find(
-        ({ from, to, warning }) => warning === undefined && from < offset && offset < to,
+        ({ from, to, missing }) => missing !== true && from < offset && offset < to,
     );
 }
 

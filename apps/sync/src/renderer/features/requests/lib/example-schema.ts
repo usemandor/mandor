@@ -1,5 +1,5 @@
 import type { RequestExample } from '@mandor/schema';
-import { compileSchema, schemaOfDraft } from '@mandor/validate';
+import { schemaOfDraft } from '@mandor/validate';
 
 /**
  * The schema an expected body promises, with every key it has asked for: the keys that came are
@@ -23,19 +23,4 @@ export function withSchemaText(example: RequestExample, text: string): RequestEx
     delete next.schema;
 
     return next;
-}
-
-/** Why the text of a schema cannot be read, or nothing when it can, or when there is none. */
-export function schemaErrorOf(text: string | undefined): string | undefined {
-    if (text === undefined || text.trim() === '') {
-        return undefined;
-    }
-
-    const compiled = compileSchema(text);
-
-    if (compiled.ok || 'waiting' in compiled) {
-        return undefined;
-    }
-
-    return compiled.message;
 }

@@ -5,8 +5,10 @@ export type EditorReference = {
     name: string;
     /** Written greyed after it: never part of the text, so never copied with it. */
     note?: string | undefined;
-    /** Why nothing answers to the name, said over it; with it the name opens nothing. */
-    warning?: string | undefined;
+    /** What is wrong with what it names, said over it as the editor says its own errors. */
+    error?: string | undefined;
+    /** Nothing answers to the name: it opens nothing and lends nothing. */
+    missing?: boolean | undefined;
 };
 
 /** The names a document writes of things kept elsewhere, and how one of them is opened. */

@@ -48,13 +48,8 @@ function errorOf(text: string): string | undefined {
     return 'message' in compiled ? compiled.message : undefined;
 }
 
-/**
- * What judges every schema of a write by what it wrote itself: its own errors by its own paths,
- * and which of the models it calls by name cannot be judged by. Each model is judged by itself
- * once. Checking a value still reads them all. The checker has to be loaded.
- */
-export function ownJudge(named: NamedSchemas): (schema: OwnSchema) => OwnFindings {
-    const read = modelReader(named);
+/** Why each called model cannot be judged by; nothing for one that can. Each is judged once. */
+function calledJudge(named: NamedSchemas, read: ModelReader) {
     const wrong = new Map<string, boolean>();
 
     function isWrong(name: string, text: string): boolean {
@@ -71,8 +66,7 @@ export function ownJudge(named: NamedSchemas): (schema: OwnSchema) => OwnFinding
         return found;
     }
 
-    /** Why a called model cannot be judged by; nothing when it can. */
-    function unjudged(name: string, judged: string | undefined): UncheckedModel[] {
+    return (name: string, judged: string | undefined): UncheckedModel[] => {
         const model = read(name);
 
         if (model === undefined) {
@@ -86,7 +80,37 @@ export function ownJudge(named: NamedSchemas): (schema: OwnSchema) => OwnFinding
         }
 
         return isWrong(name, model.text) ? [{ name, why: 'broken' }] : [];
-    }
+    };
+}
+
+/**
+ * What an editor marks: the models a schema calls that exist and cannot be judged by, one that
+ * calls itself without end included. The checker has to be loaded.
+ */
+export function unusableModels(named: NamedSchemas): (text: string) => ReadonlySet<string> {
+    const read = modelReader(named);
+    const unjudged = calledJudge(named, read);
+
+    return (text) => {
+        const own = ownOf(text, read);
+        const unusable = own.calls.filter(
+            (name) =>
+                named.has(name) &&
+                (loopsByName(name, read) || unjudged(name, own.draft?.name).length > 0),
+        );
+
+        return new Set(unusable);
+    };
+}
+
+/**
+ * What judges every schema of a write by what it wrote itself: its own errors by its own paths,
+ * and which of the models it calls by name cannot be judged by. Each model is judged by itself
+ * once. Checking a value still reads them all. The checker has to be loaded.
+ */
+export function ownJudge(named: NamedSchemas): (schema: OwnSchema) => OwnFindings {
+    const read = modelReader(named);
+    const unjudged = calledJudge(named, read);
 
     return ({ text, name }) => {
         const own = ownOf(text, read);

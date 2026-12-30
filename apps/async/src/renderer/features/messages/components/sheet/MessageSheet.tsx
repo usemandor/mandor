@@ -116,7 +116,6 @@ function Page({ message, resource }: { message: HeldMessage; resource: string })
                             }}
                             resource={resource}
                             text={schema}
-                            unchecked={breaks.unchecked}
                             writing={writing}
                         />
                     </TabsPanel>

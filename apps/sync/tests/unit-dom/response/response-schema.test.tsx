@@ -1,6 +1,6 @@
 import { editorAt } from '@mandor/ui/testing/editors-in';
 import { validateValue, compileSchema, type SchemaIssue } from '@mandor/validate';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -73,22 +73,21 @@ describe('the schema an answer answers to (ResponseSchema)', () => {
     it('says the received body was not checked', () => {
         draw({ judged: '', unread: true });
 
-        expect(screen.getByText('The received body was not checked')).toBeVisible();
+        expect(
+            within(screen.getByRole('region', { name: 'Received 200 · 1 problem' })).getByRole(
+                'option',
+                { name: 'The received body was not checked' },
+            ),
+        ).toBeVisible();
     });
 
-    /** The words are those of `useUncheckedNote`, which both Schema views ask. */
+    /** The words are those of `useUncheckedBody`, which both Schema views ask. */
     it('says the schema could not check the received body', () => {
         draw({ unapplied: true });
 
         expect(
             screen.getByText('The received body could not be checked against this schema'),
         ).toBeVisible();
-    });
-
-    it('names the model it could not check the received body by', () => {
-        draw({ modelNote: 'Not checked: no model is called Pedido', unproven: true });
-
-        expect(screen.getByText('Not checked: no model is called Pedido')).toBeVisible();
     });
 
     it('is written where it is read, and written again from the response', async () => {

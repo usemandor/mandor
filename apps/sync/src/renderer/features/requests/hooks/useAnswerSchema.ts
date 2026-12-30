@@ -1,6 +1,6 @@
 import { exampleResource, itemPartsOf } from '@mandor/collections';
 import { useOffReasons } from '@mandor/i18n';
-import { useCalledSchema, useModelNote } from '@mandor/models';
+import { useCalledSchema } from '@mandor/models';
 import {
     answeringExamples,
     type AnsweringExample,
@@ -102,7 +102,6 @@ export function useAnswerSchema(
     const response = answeredOf(entry)?.response;
     const text = chosen?.example.schema ?? '';
     const called = useCalledSchema(text);
-    const modelNote = useModelNote(called.unchecked);
     const { issues, unapplied } = useVerdict(response, called.text);
     // Only an answer an example stands for is read: the body of any other is never parsed.
     const judged = chosen === undefined || response === undefined ? '' : textOfResponse(response);
@@ -130,7 +129,6 @@ export function useAnswerSchema(
         issues,
         judged,
         modelKey: `${target}#schema`,
-        modelNote,
         onChange: change,
         onChoose: pick,
         onGenerate: () => {

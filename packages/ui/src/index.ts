@@ -215,7 +215,6 @@ export { DiffCodeEditor } from './components/editor/DiffCodeEditor.js';
 export { HexView } from './components/editor/HexView.js';
 export { SchemaIssues } from './components/editor/SchemaIssues.js';
 export type { SchemaIssueRow } from './editor/schema-issue-list.js';
-export { SchemaNote } from './components/editor/SchemaNote.js';
 export { SchemaPane, type SchemaPaneHandle } from './components/editor/SchemaPane.js';
 export { SchemaSettings, type SchemaSettingsLabels } from './components/editor/SchemaSettings.js';
 export { applyEditStep } from './editor/edit-step.js';
@@ -223,6 +222,7 @@ export { editorSurfaceAt, type EditorSurface } from './editor/editor-surface.js'
 export type { DiagnosticsOf, EditorDiagnostic } from './editor/editor-diagnostic.js';
 export { languageOfFormat, type EditorLanguage } from './editor/editor-language.js';
 export type { EditorOptions, SchemaDocsOf } from './editor/editor-options.js';
+export type { EditorLent, EditorLentLabels } from './editor/editor-lent.js';
 export type { EditorReference, EditorReferences } from './editor/editor-reference.js';
 export type { EditorSuggestion, GhostTextOf, SuggestionsOf } from './editor/editor-suggestion.js';
 export type { EditorFix, FixesOf } from './editor/editor-fix.js';

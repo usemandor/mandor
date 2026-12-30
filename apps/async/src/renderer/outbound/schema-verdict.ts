@@ -5,7 +5,7 @@ import { validateTemplateText, type TemplateIssue } from '@mandor/validate';
 import { wirePayload } from '../events/wire-payload.js';
 
 /** What a payload breaks of its schema, and how much of that schema it was set against. */
-export type PayloadBreaks = Pick<CalledSchema, 'unchecked' | 'whole'> & {
+export type PayloadBreaks = Pick<CalledSchema, 'whole'> & {
     broken: TemplateIssue[];
 };
 

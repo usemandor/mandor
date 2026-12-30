@@ -1,10 +1,10 @@
 import { useMessages, useOffReasons } from '@mandor/i18n';
-import { useCalledSchema, useModelNote } from '@mandor/models';
+import { useCalledSchema } from '@mandor/models';
 import { useKeepTab } from '@mandor/shell';
-import { useDraftState, useSchemaChecker, useToast } from '@mandor/ui';
+import { useDraftState, useToast } from '@mandor/ui';
 import { keepingStrictness, payloadState } from '@mandor/validate';
 
-import { generatedSchema, schemaErrorOf } from '../lib/example-schema.js';
+import { generatedSchema } from '../lib/example-schema.js';
 import type { ExampleSchemaTab } from '../components/examples/ExampleSchema.js';
 
 /** The answer whose schema the tab writes: its expected body, its schema and where it is kept. */
@@ -24,11 +24,9 @@ export function useSchemaTab(owner: string, subject: SchemaSubject): ExampleSche
     const labels = useMessages('requests');
     const { notify } = useToast();
     const keep = useKeepTab();
-    const checked = useSchemaChecker();
     const off = useOffReasons();
     const bodyRead = useDraftState(payloadState, subject.body, owner);
     const judged = useCalledSchema(subject.schema);
-    const modelNote = useModelNote(judged.unchecked);
 
     function change(text: string): void {
         // An edited schema is no longer a look the next click replaces.
@@ -37,9 +35,7 @@ export function useSchemaTab(owner: string, subject: SchemaSubject): ExampleSche
     }
 
     return {
-        error: checked ? schemaErrorOf(judged.text) : undefined,
         generateOff: off.body[bodyRead],
-        modelNote,
         onChange: change,
         onGenerate: () => {
             const text = generatedSchema(subject.body);

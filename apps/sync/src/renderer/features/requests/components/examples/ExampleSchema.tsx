@@ -9,7 +9,6 @@ import {
     EmptyActions,
     EmptyState,
     SchemaIssues,
-    SchemaNote,
     SchemaSettings,
     offWhenBlank,
     withSchemaWords,
@@ -25,15 +24,11 @@ import {
     type ExampleComparison,
 } from '../../lib/compare/compare-example.js';
 import { textOfResponse } from '../../lib/example-of.js';
-import { useUncheckedNote } from '../../../../response/hooks/useUncheckedNote.js';
+import { useUncheckedBody } from '../../../../response/hooks/useUncheckedBody.js';
 
 export type ExampleSchemaTab = {
-    /** Why the text of the schema cannot be read, when it cannot. */
-    error?: string | undefined;
     /** Why the expected body gives nothing to write a schema from. */
     generateOff?: string | undefined;
-    /** What is said of the models of the schema that could not be judged by. */
-    modelNote?: string | undefined;
     /** Nothing says an answer keeps the schema: a model it calls was not judged by. */
     unproven?: boolean | undefined;
     /** Writes the schema from the expected body of the example. */
@@ -64,10 +59,8 @@ const OPTIONS: EditorOptions = { lineNumbers: 'on', wordWrap: 'on' };
  */
 export function ExampleSchema({
     comparison,
-    error,
     generateOff,
     modelKey,
-    modelNote,
     onChange,
     onGenerate,
     status,
@@ -82,10 +75,7 @@ export function ExampleSchema({
         [docs, uncheckedPattern],
     );
     const options = useModelReferences(worded);
-    const unchecked = useUncheckedNote({
-        ...uncheckedOf(comparison, text),
-        model: modelNote,
-    });
+    const unchecked = useUncheckedBody(uncheckedOf(comparison, text));
     const resource = useTabResource();
 
     useEditorArrival(() => editor.current, { resource, part: 'response-schema' }, text);
@@ -113,12 +103,11 @@ export function ExampleSchema({
 
     const issues = schemaWords.issues(
         labels('exampleSchemaReceived', { status: String(comparison?.received.status ?? '') }),
-        violationsAgainst(comparison, text),
+        [...unchecked, ...violationsAgainst(comparison, text)],
     );
 
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="example-schema">
-            <SchemaNote>{error ?? unchecked}</SchemaNote>
             <SchemaIssues
                 issues={issues}
                 judged={comparison === undefined ? undefined : textOfResponse(comparison.received)}

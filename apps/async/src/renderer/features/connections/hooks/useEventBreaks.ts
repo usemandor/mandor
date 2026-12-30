@@ -22,5 +22,5 @@ export function useEventBreaks(
         return checked ? eventVerdict(read, payloadType) : [];
     }, [checked, judged.text, payloadType, settled]);
 
-    return { broken, unchecked: judged.unchecked, whole: judged.whole };
+    return { broken, whole: judged.whole };
 }

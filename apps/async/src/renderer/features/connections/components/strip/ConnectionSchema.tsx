@@ -1,5 +1,5 @@
 import { useMessages, useOffReasons, useSchemaWords } from '@mandor/i18n';
-import { useModelNote, useModelReferences, UseModelButton } from '@mandor/models';
+import { useModelReferences, UseModelButton } from '@mandor/models';
 import type { MessagePayloadType } from '@mandor/schema';
 import { useEditorArrival } from '@mandor/shell';
 import {
@@ -7,10 +7,8 @@ import {
     payloadState,
     schemaOfDraft,
     type TemplateIssue,
-    type UncheckedModel,
 } from '@mandor/validate';
 import {
-    SchemaNote,
     SchemaPane,
     useDraftState,
     useToast,
@@ -29,8 +27,6 @@ type ConnectionSchemaProps = PropsWithChildren<{
     event: ComposerEvent | undefined;
     onSchemaChange: (schema: string) => void;
     payloadType: MessagePayloadType;
-    /** The models of the schema the payload was not set against. */
-    unchecked?: readonly UncheckedModel[] | undefined;
 }>;
 
 const OPTIONS: EditorOptions = { wordWrap: 'on' };
@@ -49,7 +45,6 @@ export function ConnectionSchema({
     event,
     onSchemaChange,
     payloadType,
-    unchecked = [],
 }: ConnectionSchemaProps) {
     const messages = useMessages('connections');
     const editorWords = useMessages('editor');
@@ -65,7 +60,6 @@ export function ConnectionSchema({
     const off = useOffReasons();
     const read = useDraftState(payloadState, payload, documentKey);
     const options = useModelReferences(OPTIONS);
-    const note = useModelNote(unchecked);
     const pane = useRef<SchemaPaneHandle>(null);
 
     useEditorArrival(
@@ -86,7 +80,6 @@ export function ConnectionSchema({
 
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="connection-schema">
-            <SchemaNote>{note}</SchemaNote>
             <SchemaPane
                 editor={{
                     key: documentKey,

@@ -124,7 +124,7 @@ describe('what is asked before deleting', () => {
         expect(deleteModelQuestion([folderNode('e', 'Empty')], 0, messages).body).toContain(
             'no model',
         );
-        expect(deleteModelQuestion(TREE, 0, messages).body).toContain('2 entries');
+        expect(deleteModelQuestion(TREE, 0, messages).body).toContain('2 items');
     });
 
     it('counts in requests what only shared responses are used by', () => {

@@ -349,6 +349,24 @@ workspaces/<id>/
   mensaje, conexión u otro modelo); con varios sitios, cada uno se pulsa aparte. Alt, Ctrl o Cmd
   con el clic abren al lado. El sitio se busca en el texto que hay al llegar y se pide una sola
   vez, sin guardarlo en la sesión; si ya no está, se abre la cosa sin aviso.
+  Lo que dice un modelo se lee dentro del editor que lo llama, en las dos apps y en todo editor de
+  JSON Schema: bajo `{"$ref": "Nombre"}`, dentro de las llaves que lo llaman, en los colores del
+  tema al 82 %, sin números de línea y con una línea vertical. Una flecha en la línea donde se abre
+  el objeto lo abre y lo cierra, igual que los atajos de plegar en esa línea; de entrada solo está
+  abierto el schema que es un `$ref` y nada más, y lo que la persona abre o cierra dura lo que la
+  pestaña. Un modelo de más de 14 líneas enseña 12 y «Ver N líneas más»; un `$ref` de lo prestado es
+  enlace y tiene su flecha a cualquier nivel, y nada se abre solo dentro, así que un modelo que se
+  llama a sí mismo no se cuelga. El texto no cambia nunca: lo prestado no se edita, se selecciona y
+  copia con el ratón, y seleccionar todo, buscar, dar formato, validar y guardar solo ven lo escrito.
+  Un error del schema se marca donde está escrito, con el subrayado y el tooltip del editor, y no hay
+  aviso encima: un modelo que no existe o no se puede usar, sobre su nombre; un `#/…` que no lleva a
+  nada, una referencia que no avanza en el valor y un `pattern` inválido, sobre su texto. Que el body
+  recibido no se haya comprobado se dice en la lista de problemas de debajo.
+  Una llamada escrita en una línea se pinta abierta en tres; mientras el cursor o una selección
+  están en esa línea, mientras está abierta la búsqueda o si la línea no cabe, se ve como está
+  escrita y el contenido debajo, sin que nada se mueva. Un modelo que cambia (otra pestaña, un
+  agente, cambios que llegan) se actualiza solo. `#/$defs/…` no se presta, y un nombre que no existe
+  conserva su aviso y no tiene flecha.
 - **Respuestas compartidas** (Request): una respuesta que muchos requests dan, como un `401`, se
   escribe una vez y es un componente del workspace como un modelo: `models/<Nombre>.response.yaml`,
   con sus mismas reglas de nombre (un modelo y una respuesta pueden llamarse igual), carpetas,

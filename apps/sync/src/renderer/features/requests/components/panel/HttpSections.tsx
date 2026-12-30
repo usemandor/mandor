@@ -1,4 +1,4 @@
-import { useCalledSchema, useModelNote } from '@mandor/models';
+import { useCalledSchema } from '@mandor/models';
 import type { Environment, RequestItem, SendableOf, Variable } from '@mandor/schema';
 import { useRecalledSection } from '@mandor/shell';
 import { Tabs, TabsPanel, useSchemaChecker, useSettledValue } from '@mandor/ui';
@@ -54,7 +54,6 @@ export function HttpSections({
         () => (checked ? bodyVerdict(settled.body, judged.text) : []),
         [checked, judged.text, settled.body],
     );
-    const modelNote = useModelNote(judged.unchecked);
     const generation = useBodySchemaGeneration(request, onChange, resource);
     const files = useBodyFiles(resource, body);
     const scriptsBroke = useScriptsBroke(resource);
@@ -97,7 +96,6 @@ export function HttpSections({
                     body={body}
                     broken={broken}
                     generation={generation.generateSchema}
-                    modelNote={modelNote}
                     onSchemaChange={(next) => {
                         onChange({ bodySchema: next.trim() === '' ? undefined : next });
                     }}

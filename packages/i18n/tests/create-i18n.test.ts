@@ -21,7 +21,7 @@ describe('createI18n', () => {
         const instance = createI18n('es');
 
         expect(instance.t('connections:dumpHead', { limit: 1_048_576, total: '6,3 MB' })).toBe(
-            'Se muestra solo el principio: 1 MB de 6,3 MB.',
+            'Se muestran los primeros 1 MB de 6,3 MB.',
         );
     });
 

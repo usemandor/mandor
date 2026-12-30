@@ -1,14 +1,13 @@
 import { useMessages, useSchemaWords } from '@mandor/i18n';
-import { useModelNote, useModelReferences } from '@mandor/models';
+import { useModelReferences } from '@mandor/models';
 import { useEditorArrival } from '@mandor/shell';
 import {
     SchemaIssues,
-    SchemaNote,
     withSchemaWords,
     type CodeEditorHandle,
     type EditorOptions,
 } from '@mandor/ui';
-import type { SchemaField, TemplateIssue, UncheckedModel } from '@mandor/validate';
+import type { SchemaField, TemplateIssue } from '@mandor/validate';
 import { useMemo, type RefObject } from 'react';
 
 import { SheetCode } from '../../../../sheet/components/parts/SheetCode.js';
@@ -22,33 +21,17 @@ type MessageSchemaPartProps = {
     onChange: (schema: string) => void;
     resource: string;
     text: string;
-    /** The models of the schema the body was not set against. */
-    unchecked: readonly UncheckedModel[];
     writing: boolean;
 };
 
-/** The schema of the message, under what was not checked of it. */
-export function MessageSchemaPart({ unchecked, ...written }: MessageSchemaPartProps) {
-    const note = useModelNote(unchecked);
-
-    return (
-        <div className="flex h-full min-h-0 flex-col" data-part="message-schema-part">
-            <SchemaNote>{note}</SchemaNote>
-            <div className="min-h-0 flex-1">
-                <Schema {...written} />
-            </div>
-        </div>
-    );
-}
-
 /** The fields of the schema while it is read, its text while it is written. */
-function Schema({
+export function MessageSchemaPart({
     fields,
     resource,
     text,
     writing,
     ...written
-}: Omit<MessageSchemaPartProps, 'unchecked'>) {
+}: MessageSchemaPartProps) {
     const modelKey = `message-schema-${resource}`;
 
     if (!writing) {

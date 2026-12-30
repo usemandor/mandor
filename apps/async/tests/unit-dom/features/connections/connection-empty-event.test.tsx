@@ -1,7 +1,9 @@
 import { envStore } from '@mandor/env';
 import { ROOT_GROUP_ID, success } from '@mandor/ipc';
+import { modelsStore } from '@mandor/models';
 import { shellStore } from '@mandor/shell';
 import { byPart } from '@mandor/ui/testing';
+import { editorAt } from '@mandor/ui/testing/editors-in';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -149,8 +151,9 @@ describe('the Schema tab of the event being composed', () => {
 });
 
 describe('the Schema tab of an event calling a model there is none of', () => {
-    it('says it was not checked, and by which model, never that the payload meets it', async () => {
+    it('marks the name in the schema, and never says that the payload meets it', async () => {
         vi.spyOn(window.mandor.model, 'schemas').mockResolvedValue(success([]));
+        modelsStore.getState().setTree([]);
         composerEventsStore.getState().select('alpha', { ...EVENT, schema: '{"$ref": "Pedido"}' });
         show();
 
@@ -160,7 +163,9 @@ describe('the Schema tab of an event calling a model there is none of', () => {
 
         fireEvent.mouseDown(tab);
 
-        expect(await screen.findByText('Not checked: no model is called Pedido')).toBeVisible();
+        const schema = await editorAt(0, byPart('connection-schema'));
+
+        expect(schema.marks()).toEqual(['No model is called “Pedido”']);
         expect(tab.querySelector('[data-part="tabs-filled"]')).toBeNull();
     });
 });

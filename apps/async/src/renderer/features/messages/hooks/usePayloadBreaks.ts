@@ -31,5 +31,5 @@ export function usePayloadBreaks(message: HeldMessage, resource: string): Payloa
         [checked, json, judged.text, settled.payload],
     );
 
-    return { broken, unchecked: judged.unchecked, whole: judged.whole };
+    return { broken, whole: judged.whole };
 }

@@ -47,7 +47,7 @@
     "byteCount_one": "{{count, number}} byte",
     "byteCount_other": "{{count, number}} bytes",
     "disconnect": "Desconectar",
-    "dumpHead": "Se muestra solo el principio: {{limit, size}} de {{total}}.",
+    "dumpHead": "Se muestran los primeros {{limit, size}} de {{total}}.",
     "editorCopy": "Copiar",
     "effectiveUrl": "URL efectiva",
     "effectiveUrlHelp": "La URL que abre la conexión, con los params agregados y las variables resueltas.",

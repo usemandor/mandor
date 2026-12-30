@@ -3,6 +3,7 @@
 
 export { schemaFields, type SchemaField } from './schema-fields/schema-fields.js';
 export { compileSchema } from './compile-schema/compile-schema.js';
+export { schemaFaults, type SchemaFault } from './compile-schema/schema-faults.js';
 export type { CompiledSchema } from './compiled-schema/compiled-schema.js';
 export {
     loadedSchemaChecker,
@@ -70,5 +71,10 @@ export { namedRefSpans, type NameSpan } from './named-schemas/name-spans.js';
 export { withReferenceAt, type WrittenReference } from './named-schemas/with-reference.js';
 export { namedRefsIn } from './named-schemas/named-refs.js';
 export { refCallIn, refSpanIn } from './named-schemas/ref-span.js';
-export { ownJudge, type OwnSchema, type OwnFindings } from './named-schemas/own-findings.js';
+export {
+    ownJudge,
+    unusableModels,
+    type OwnFindings,
+    type OwnSchema,
+} from './named-schemas/own-findings.js';
 export { withRefRenamed, withRefsRenamed } from './named-schemas/renamed-refs.js';

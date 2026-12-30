@@ -1,7 +1,8 @@
 import { success } from '@mandor/ipc';
-import { WorkspaceModels } from '@mandor/models';
+import { modelsStore, WorkspaceModels } from '@mandor/models';
 import { askArrival, bridge, shellStore, TabProvider } from '@mandor/shell';
 import { editorAt } from '@mandor/ui/testing/editors-in';
+import { loadSchemaChecker } from '@mandor/validate';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -91,10 +92,13 @@ describe('the Schema tab of an example (ExampleSchema)', () => {
         });
     });
 
-    it('tells why the text cannot be read, and keeps the editor', () => {
-        draw({ error: 'Unexpected end of JSON', text: '{"type":' });
+    it('marks where it is written what keeps the schema from being read', async () => {
+        await loadSchemaChecker();
+        draw({ text: '{"properties": {"id": {"$ref": "#/$defs/Id"}}}' });
 
-        expect(screen.getByText('Unexpected end of JSON')).toBeVisible();
+        const editor = await editorAt(0);
+
+        expect(editor.marks()).toEqual(['“#/$defs/Id” is not in this schema']);
         expect(screen.getByRole('toolbar', { name: 'Editor actions' })).toBeVisible();
     });
 
@@ -194,14 +198,16 @@ describe('the Schema tab of an example and the models', () => {
         expect(JSON.parse(String(onChange.mock.lastCall?.[0]))).toEqual({ $ref: 'Pedido' });
     });
 
-    it('says why the schema proves nothing when a model is missing', () => {
+    it('marks the name of a model there is none of', async () => {
+        modelsStore.getState().setTree([]);
         draw({
-            modelNote: 'Not checked: no model is called Pedido',
             text: '{"$ref": "Pedido"}',
             unproven: true,
         });
 
-        expect(screen.getByText('Not checked: no model is called Pedido')).toBeVisible();
+        const editor = await editorAt(0);
+
+        expect(editor.marks()).toEqual(['No model is called “Pedido”']);
     });
 });
 

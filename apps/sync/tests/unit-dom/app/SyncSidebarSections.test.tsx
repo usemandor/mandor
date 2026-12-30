@@ -3,7 +3,7 @@ import type * as Repos from '@mandor/repos';
 import { PreferencesProvider } from '@mandor/prefs';
 import { shellStore } from '@mandor/shell';
 import { allByPart, byPart } from '@mandor/ui/testing';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SyncApp } from '../../../src/renderer/app/SyncApp.js';
@@ -73,6 +73,8 @@ describe('the lateral of the sync window', () => {
     it('carries the door to import in the heading of the collections', async () => {
         await renderApp();
 
-        expect(screen.getByRole('button', { name: 'Importar un documento' })).toBeVisible();
+        const lateral = within(byPart('sidebar'));
+
+        expect(lateral.getByRole('button', { name: 'Importar un documento' })).toBeVisible();
     });
 });

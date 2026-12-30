@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { ownJudge } from '../../src/named-schemas/own-findings.js';
+import { ownJudge, unusableModels } from '../../src/named-schemas/own-findings.js';
 import { loadSchemaChecker } from '../../src/schema-checker/schema-checker.js';
 
 const DRAFT_04 = 'http://json-schema.org/draft-04/schema#';
@@ -138,5 +138,31 @@ describe('what a schema written answers for', () => {
 
     it('says why a text half written is none', () => {
         expect(judgedAlone('{"$ref": "A",').error).toContain('not JSON');
+    });
+});
+
+describe('the models an editor marks as unusable (unusableModels)', () => {
+    const unusable = unusableModels(
+        modelsOf({
+            Good: { type: 'object' },
+            Broken: { type: 'nothing' },
+            Older: { $schema: DRAFT_04 },
+            Loop: { allOf: [call('Loop')] },
+            Tree: { properties: { child: call('Tree') } },
+        }),
+    );
+
+    it('names those with an error, of another draft or calling themselves without end', () => {
+        const text = JSON.stringify({
+            $schema: DRAFT_07,
+            anyOf: ['Good', 'Broken', 'Older', 'Loop', 'Tree', 'Gone'].map(call),
+        });
+
+        expect([...unusable(text)]).toEqual(['Broken', 'Older', 'Loop']);
+    });
+
+    it('names none in a schema that calls none, nor in one half written', () => {
+        expect(unusable('{"type": "object"}').size).toBe(0);
+        expect(unusable('{"$ref": "Bro').size).toBe(0);
     });
 });

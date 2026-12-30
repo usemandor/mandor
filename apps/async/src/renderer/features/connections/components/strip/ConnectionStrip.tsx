@@ -143,7 +143,6 @@ export function ConnectionStrip({
                         event={event}
                         onSchemaChange={onSchemaChange}
                         payloadType={payloadType}
-                        unchecked={breaks.unchecked}
                     >
                         {lead}
                     </ConnectionSchema>

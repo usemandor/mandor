@@ -62,7 +62,7 @@ describe('the band over the history', () => {
         pick(ID_A);
 
         expect(screen.queryByRole('searchbox')).toBeNull();
-        expect(screen.getByText('1 picked')).toBeVisible();
+        expect(screen.getByText('1 selected')).toBeVisible();
 
         fireEvent.click(screen.getByRole('button', { name: 'Clear the selection' }));
 

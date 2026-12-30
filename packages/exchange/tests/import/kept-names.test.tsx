@@ -41,9 +41,7 @@ describe('the parts an update leaves as the person has them', () => {
         fireEvent.click(screen.getByRole('button', { name: '1 aviso' }));
 
         expect(
-            await screen.findByText(
-                'nombre, descripción, entorno, URL, query limit, respuesta 200',
-            ),
+            await screen.findByText('nombre, descripción, entorno, URL, query limit, response 200'),
         ).toBeVisible();
     });
 });

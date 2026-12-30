@@ -1,6 +1,8 @@
 import { success } from '@mandor/ipc';
+import { modelsStore } from '@mandor/models';
 import { createMessageItem } from '@mandor/schema';
 import { shellStore } from '@mandor/shell';
+import { byPart } from '@mandor/ui/testing';
 import { editorAt } from '@mandor/ui/testing/editors-in';
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -181,17 +183,23 @@ describe('the schema on the sheet of a message', () => {
 });
 
 describe('a schema on the sheet calling a model there is none of', () => {
-    it('says the body was not checked, and by which model, written and read', async () => {
+    it('marks the name in the text, written and read', async () => {
         vi.spyOn(window.mandor.model, 'schemas').mockResolvedValue(success([]));
         shellStore.setState({ activeWorkspaceId: 'events' });
+        modelsStore.getState().setTree([]);
 
         await draw({ schema: '{"$ref": "Pedido"}' });
         fireEvent.mouseDown(screen.getByRole('tab', { name: 'Schema' }));
 
-        expect(await screen.findByText('Not checked: no model is called Pedido')).toBeVisible();
+        const written = await editorAt(0, byPart('sheet-schema-editor'));
+
+        expect(written.marks()).toEqual(['No model is called “Pedido”']);
 
         fireEvent.click(button('View'));
 
-        expect(screen.getByText('Not checked: no model is called Pedido')).toBeVisible();
+        const read = await editorAt(0);
+
+        expect(read.readOnly()).toBe(true);
+        expect(read.marks()).toEqual(['No model is called “Pedido”']);
     });
 });

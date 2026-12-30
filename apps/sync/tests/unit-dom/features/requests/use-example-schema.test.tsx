@@ -61,13 +61,7 @@ describe('what the Schema tab of an example needs (useExampleSchema)', () => {
     it('carries the text of the schema the example keeps', () => {
         const result = tab(viewWith('{"id":1}', '{"type":"object"}'));
 
-        expect(result.current).toMatchObject({ error: undefined, text: '{"type":"object"}' });
-    });
-
-    it('says why a text that is no schema cannot be read', () => {
-        const result = tab(viewWith('{}', '{"type":'));
-
-        expect(result.current.error).toEqual(expect.any(String));
+        expect(result.current).toMatchObject({ text: '{"type":"object"}' });
     });
 
     it('writes the schema from the expected body as a draft of the example', () => {
@@ -111,7 +105,7 @@ describe('what the Schema tab of an example needs (useExampleSchema)', () => {
     it('has nothing to carry without an example', () => {
         const result = tab(undefined);
 
-        expect(result.current).toMatchObject({ error: undefined, text: undefined });
+        expect(result.current).toMatchObject({ text: undefined });
     });
 
     it.each([
@@ -138,13 +132,13 @@ describe('the schema of an example calling a model there is none of', () => {
         shellStore.getState().reset();
     });
 
-    it('proves nothing while the models are read, then names the one missing', async () => {
+    it('proves nothing while the models are read, nor when one is missing', async () => {
         const result = tab(viewWith('{"id":1}', '{"$ref": "Pedido"}'));
 
-        expect(result.current).toMatchObject({ modelNote: undefined, unproven: true });
+        expect(result.current).toMatchObject({ unproven: true });
 
         await waitFor(() => {
-            expect(result.current.modelNote).toBe('Not checked: no model is called Pedido');
+            expect(bridge.model.schemas).toHaveBeenCalledOnce();
         });
 
         expect(result.current.unproven).toBe(true);
@@ -153,6 +147,6 @@ describe('the schema of an example calling a model there is none of', () => {
     it('leaves a schema that calls none as proven as it was', () => {
         const result = tab(viewWith('{"id":1}', '{"type":"object"}'));
 
-        expect(result.current).toMatchObject({ modelNote: undefined, unproven: false });
+        expect(result.current).toMatchObject({ unproven: false });
     });
 });

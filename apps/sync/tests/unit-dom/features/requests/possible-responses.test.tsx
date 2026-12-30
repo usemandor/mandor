@@ -69,7 +69,7 @@ async function press(name: string): Promise<void> {
 }
 
 async function choose(name: RegExp): Promise<void> {
-    fireEvent.keyDown(screen.getByRole('combobox', { name: 'Ejemplos' }), { key: 'Enter' });
+    fireEvent.keyDown(screen.getByRole('combobox', { name: 'Examples' }), { key: 'Enter' });
     fireEvent.keyDown(await screen.findByRole('option', { name }), { key: 'Enter' });
     await act(() => Promise.resolve());
 }
@@ -97,7 +97,7 @@ describe('the response panel before a send', () => {
         await show([]);
 
         expect(screen.getByRole('button', { name: IDLE })).toBeVisible();
-        expect(screen.queryByRole('button', { name: 'Ejemplos' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Examples' })).toBeNull();
 
         const open = vi.fn();
 
@@ -122,10 +122,10 @@ describe('the response panel before a send', () => {
         expect(screen.getByRole('button', { name: IDLE })).toBeVisible();
         expect(screen.queryByRole('combobox')).toBeNull();
 
-        await press('Ejemplos');
+        await press('Examples');
 
         expect(screen.queryByRole('button', { name: IDLE })).toBeNull();
-        expect(screen.getByRole('combobox', { name: 'Ejemplos' })).toHaveTextContent('201 Created');
+        expect(screen.getByRole('combobox', { name: 'Examples' })).toHaveTextContent('201 Created');
 
         await press('Back');
 
@@ -136,13 +136,13 @@ describe('the response panel before a send', () => {
         const open = vi.spyOn(shellStore.getState(), 'openTab');
 
         await show([CREATED, DENIED]);
-        await press('Ejemplos');
+        await press('Examples');
 
         expect(screen.queryByRole('tab', { name: 'Schema' })).toBeNull();
 
         await choose(/401 Denied/u);
 
-        expect(screen.getByRole('combobox', { name: 'Ejemplos' })).toHaveTextContent('401 Denied');
+        expect(screen.getByRole('combobox', { name: 'Examples' })).toHaveTextContent('401 Denied');
         expect(screen.getByRole('tab', { name: 'Schema' })).toBeVisible();
         expect(screen.getByRole('tab', { name: 'Headers' })).toHaveAttribute('data-filled');
         expect(screen.getByRole('tab', { name: 'Body' })).toHaveAttribute('data-filled');
@@ -151,7 +151,7 @@ describe('the response panel before a send', () => {
 
     it('opens one of the request in its own tab from the button', async () => {
         await show([CREATED, DENIED]);
-        await press('Ejemplos');
+        await press('Examples');
         await press('Open in a tab');
 
         const resource = exampleResource(originName(), 'local', 'pedidos/crear', 'Created');
@@ -165,7 +165,7 @@ describe('the response panel before a send', () => {
             state: 'done',
         });
 
-        expect(screen.queryByRole('button', { name: 'Ejemplos' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Examples' })).toBeNull();
         expect(screen.getByText('500')).toBeVisible();
     });
 });

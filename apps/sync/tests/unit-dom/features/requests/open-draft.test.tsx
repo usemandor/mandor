@@ -60,8 +60,8 @@ describe('opening what was sent as a request', () => {
                 level: 'warn',
                 text:
                     'The form sends the file photo.png: choose it in its field.\n' +
-                    'The body that was sent was a file or is not text, so it does not open: ' +
-                    'choose it in the body.',
+                    'The body that was sent was a file or is not text, so it cannot be opened: ' +
+                    'choose the file again in the body.',
             }),
         ]);
     });

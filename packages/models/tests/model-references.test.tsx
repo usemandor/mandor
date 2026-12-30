@@ -1,5 +1,6 @@
 import type { EditorOptions } from '@mandor/ui';
 import { selectTabs, shellStore } from '@mandor/shell';
+import { loadSchemaChecker } from '@mandor/validate';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -37,11 +38,11 @@ describe('the models by name', () => {
 });
 
 describe('the models a schema editor marks', () => {
-    it('notes the folder of each one called, and warns of the one nobody has', () => {
+    it('notes the folder of each one called, and says what is wrong with the one nobody has', () => {
         const { result } = renderHook(() => useModelReferences(OPTIONS), { wrapper: AppProviders });
         const marked = result.current.references?.referencesOf(SCHEMA);
 
-        expect(marked?.map(({ name, note, warning }) => [name, note, warning])).toEqual([
+        expect(marked?.map(({ name, note, error }) => [name, note, error])).toEqual([
             ['Money', 'Shop', undefined],
             ['Card', undefined, undefined],
             ['Gone', 'does not exist', 'No model is called “Gone”'],
@@ -60,7 +61,40 @@ describe('the models a schema editor marks', () => {
             modelsStore.getState().setTree([modelNode('Gone')]);
         });
 
-        expect(result.current.references?.referencesOf(SCHEMA).at(-1)?.warning).toBeUndefined();
+        expect(result.current.references?.referencesOf(SCHEMA).at(-1)?.error).toBeUndefined();
+    });
+
+    it('says a model that cannot be used is so, and still opens it', async () => {
+        await loadSchemaChecker();
+        modelsStore.setState({
+            schemas: { Card: '{"type": "nothing"}', Money: '{"type": "number"}' },
+        });
+
+        const { result } = renderHook(() => useModelReferences(OPTIONS), { wrapper: AppProviders });
+        const marked = result.current.references?.referencesOf(SCHEMA);
+
+        expect(marked?.map(({ error, missing, name }) => [name, error, missing])).toEqual([
+            ['Money', undefined, undefined],
+            [
+                'Card',
+                'The model “Card” cannot be used: its schema has an error or uses another draft',
+                undefined,
+            ],
+            ['Gone', 'No model is called “Gone”', true],
+        ]);
+    });
+
+    it('marks what keeps the schema from being read, beside what the options check', async () => {
+        await loadSchemaChecker();
+
+        const check = () => [{ from: 0, message: 'own', severity: 'warning' as const, to: 1 }];
+        const options = { ...OPTIONS, check };
+        const { result } = renderHook(() => useModelReferences(options), { wrapper: AppProviders });
+
+        expect(result.current.check?.('{"pattern": "("}')).toEqual([
+            { from: 0, message: 'own', severity: 'warning', to: 1 },
+            { from: 12, message: 'Invalid regular expression', severity: 'error', to: 15 },
+        ]);
     });
 
     it('opens the model of a name pressed, in a tab of its own', () => {
