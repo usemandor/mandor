@@ -228,7 +228,9 @@ function madeUpOf(
             : sampleOf(followed, describedBy(reading.written, contentType), ANSWERED);
     const body = isFile(schema) ? '' : bodyText(made, contentType, asRecord(media), reading);
 
-    return [{ name: key, status: statusOf(key), contentType, body, schema: text }];
+    const answer = { name: key, status: statusOf(key), contentType, body, schema: text };
+
+    return [{ ...answer, madeUp: true }];
 }
 
 /** A schema of bytes: what answers to it is a file, and no text stands for it. */

@@ -15,6 +15,11 @@ export const importResourceSchema = z
         fields: z.record(z.string(), z.unknown()),
         origin: itemOriginSchema,
         degradations: z.array(degradationSchema),
+        madeUp: z.array(z.string()).optional(),
+        stood: z
+            .object({ parts: z.array(z.string()), said: z.string() })
+            .strict()
+            .optional(),
     })
     .strict()
     .refine(

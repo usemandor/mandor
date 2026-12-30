@@ -58,14 +58,17 @@ export function bodyOfType(
     const named = written.named(contentType);
     const followed = followedSchemaText(schema, written.root);
 
+    const given = givenOf(media);
+
     return {
         contentType,
-        value: valueOf(media, { contentType, schema, document, written }),
+        value: valueOf(given, { contentType, schema, document, written }),
         // The body calls by name the models it takes from the components, when it takes any.
         schema: named ?? followed,
         ...(named !== undefined && { shape: followed }),
         required: body['required'] === true,
         ...partTypesOf(recordAt(media, 'encoding')),
+        ...(given === undefined && { madeUp: true as const }),
     };
 }
 
@@ -92,13 +95,18 @@ type Reading = {
     written: Written;
 };
 
-/** The text the body starts with, written in the type it goes as. */
-function valueOf(media: Record<string, unknown>, reading: Reading): string {
-    const { contentType, schema, document, written } = reading;
+/** The example the document shows of a body, the one of the media type first. */
+function givenOf(media: Record<string, unknown>): unknown {
     const named = Object.values(recordAt(media, 'examples')).map(
         (example) => asRecord(example)['value'],
     );
-    const given = [media['example'], named[0]].find((value) => value !== undefined);
+
+    return [media['example'], named[0]].find((value) => value !== undefined);
+}
+
+/** The text the body starts with, written in the type it goes as. */
+function valueOf(given: unknown, reading: Reading): string {
+    const { contentType, schema, document, written } = reading;
 
     if (isXmlType(contentType) && typeof given !== 'string') {
         const declared = written.schema(contentType) ?? schema;

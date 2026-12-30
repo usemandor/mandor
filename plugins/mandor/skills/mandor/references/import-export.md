@@ -29,7 +29,9 @@ contract: [design-api.md](design-api.md#mandor-owns-the-contract).
 2. Read `outcome` of each entry. `unchanged` is an update that would write what the workspace already
    holds. `kept-out` says why in `keptOut`: `edited` (the person changed it, theirs stays),
    `conflict` (its place is taken), `not-pruned`, or what the app has no place for.
-3. Import. Same document again changes only what changed.
+3. Import. Same document again changes only what changed. An OpenAPI document cannot say
+   `{{var}}`: where a request holds one and the document shows nothing, or the schema's example, the
+   variable stays.
 
 ```json import_document
 { "workspace": "Shop", "paths": ["/path/to/openapi.yaml"] }

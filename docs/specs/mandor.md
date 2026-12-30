@@ -642,6 +642,10 @@ test falla si pierde algo sin declararlo.
   nombra. `--prune` sigue sin quitar lo editado; «Reemplazar» escribe el documento encima. Volver a
   importar el mismo documento no cambia nada, en ningún formato: lo que la importación compara es lo
   que escribe, con dos respuestas de un código como dos ejemplos (`200`, `200 (2)`).
+  Un OpenAPI no sabe decir `{{x}}`: donde el valor guardado lleva una variable y el documento solo
+  trae lo que ocupa su sitio (nada, o el ejemplo del schema), queda el guardado, editado o no, en
+  parámetros, cabeceras, campos del body y respuestas guardadas. Un valor propio del documento entra
+  como cualquier otro.
 - **Conexiones en AsyncAPI.** Cada una sale como server, con el protocolo de su dirección ya resuelta
   y, sin entorno propio, uno por cada entorno que le dé valor. `x-mandor-connection` guarda la url
   escrita, su entorno, sus variables (de una secreta, solo el nombre) y sus ajustes; headers y query

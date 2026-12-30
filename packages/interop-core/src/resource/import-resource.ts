@@ -3,6 +3,14 @@ import type { ItemOrigin } from '@mandor/schema';
 import type { Degradation } from './degradation.js';
 import type { ResourcePlace } from './resource-place.js';
 
+/** What the plan kept of the workspace over what a document could not say. */
+export type StoodIn = {
+    /** The parts of the request the document only stood in for. */
+    parts: readonly string[];
+    /** The hash of all the document said. */
+    said: string;
+};
+
 /** One thing an import knows how to write, carried exactly as applying will write it. */
 export type ImportResource = {
     place: ResourcePlace;
@@ -23,4 +31,7 @@ export type ImportResource = {
      * envelope keeps loose. Empty means the resource entered whole.
      */
     degradations: Degradation[];
+    /** The places whose value the document does not show and the import made up: `body`, or an answer. */
+    madeUp?: readonly string[] | undefined;
+    stood?: StoodIn | undefined;
 };

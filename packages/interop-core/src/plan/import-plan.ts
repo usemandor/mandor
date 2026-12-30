@@ -9,6 +9,7 @@ import { placeCollection } from './place-collection.js';
 import { currentItemResource } from './current-item-resource.js';
 import { alignedByKey } from './aligned-by-key.js';
 import { claimedByParts, followedByParts, type FollowedResource } from './follow-by-parts.js';
+import { withVariablesKept } from './keep-variables.js';
 import { isUnchanged } from './is-unchanged.js';
 import { placeGraphqlSchemas } from './place-graphql-schemas.js';
 import { sourceKey } from './source-key.js';
@@ -95,7 +96,8 @@ export function importPlan(
     const placed = placeGraphqlSchemas(placeCollection(current, existing, mint), existing);
     const aligned = alignedByKey(placed, existing);
     const standing = bySpot(existing);
-    const planned = aligned.map((resource) => entryOf(resource, standing.get(spotOf(resource))));
+    const spoken = withVariablesKept(aligned, standing);
+    const planned = spoken.map((resource) => entryOf(resource, standing.get(spotOf(resource))));
     const speaksFor = new Set([...sources, ...aligned.map((each) => sourceKey(each.origin))]);
 
     return { identity, entries: [...planned, ...removalsOf(aligned, existing, speaksFor)] };

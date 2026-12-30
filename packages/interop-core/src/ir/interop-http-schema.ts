@@ -43,6 +43,7 @@ const interopRequestBodySchema = z
         fields: z.array(interopBodyFieldSchema).optional(),
         variables: z.string().optional(),
         partTypes: z.record(z.string(), z.string()).optional(),
+        madeUp: z.literal(true).optional(),
     })
     .strict() satisfies z.ZodType<InteropRequestBody>;
 
@@ -68,6 +69,7 @@ export const interopResponseExampleSchema = z
         cookies: z.array(responseCookieSchema).optional(),
         sentWith: interopExampleRequestSchema.optional(),
         shared: line.optional(),
+        madeUp: z.literal(true).optional(),
     })
     .strict() satisfies z.ZodType<InteropResponseExample>;
 
