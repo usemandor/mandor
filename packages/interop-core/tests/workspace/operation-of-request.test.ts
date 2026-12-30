@@ -173,17 +173,9 @@ describe('one request as the operation it sends', () => {
 
     /** Saying nothing would ask for the credential of the document, which this request never sends. */
     it('asks for none where the document has no scheme for the auth of the item', () => {
-        const signed = {
-            type: 'awsv4',
-            accessKeyId: 'a',
-            secretAccessKey: 's',
-        } satisfies ConcreteAuth;
+        const item = requestItem({ auth: { type: 'awsv4', accessKeyId: '', secretAccessKey: '' } });
         const securityWith = (defaultSecurity: string[]): unknown =>
-            operationOfRequest(
-                requestItem({ auth: signed }),
-                null,
-                context(defaultSecurity, () => null),
-            ).http?.security;
+            operationOfRequest(item, null, context(defaultSecurity)).http?.security;
 
         expect(securityWith(['bearerAuth'])).toEqual([]);
         expect(securityWith([])).toBeNull();
