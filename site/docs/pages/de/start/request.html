@@ -1,0 +1,207 @@
+<!--
+title: Erste Schritte mit Request · Mandor Doku
+description: Den ersten HTTP-Request mit Mandor Request senden, die Adresse in eine Umgebung verschieben, ein Token ergänzen und die Response mit einem Test prüfen.
+-->
+<h1>Erste Schritte mit Request</h1>
+<p class="lead">
+    Senden Sie Ihren ersten Request, speichern Sie ihn in einer Sammlung, richten Sie ihn auf eine
+    Umgebung und prüfen Sie die Response mit einem Test.
+</p>
+
+<h2 id="before">Bevor Sie beginnen</h2>
+<p>
+    Installieren Sie Mandor Request von <a href="{{site}}">usemandor.com</a> und öffnen Sie es. Sie
+    brauchen eine API, die Sie aufrufen können. Die Beispiele nutzen einen kleinen Bestelldienst auf
+    Ihrem Rechner, damit Sie jedem Schritt folgen und dieselben Responses sehen. Speichern Sie dies
+    mit installiertem Node.js als <code>orders.mjs</code> und führen Sie
+    <code>node orders.mjs</code> aus.
+</p>
+<pre><code class="language-javascript">import { createServer } from 'node:http';
+
+createServer(async (request, response) =&gt; {
+    let text = '';
+    for await (const chunk of request) text += chunk;
+
+    function send(status, body) {
+        response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
+    }
+
+    if (request.method === 'GET') return send(200, { orders: [{ id: 'ord_1001', total: 129.9 }] });
+    if (request.headers.authorization !== 'Bearer demo-token') return send(401, { error: 'unauthorized' });
+
+    send(201, { id: 'ord_1002', ...JSON.parse(text) });
+}).listen(4010, '127.0.0.1');</code></pre>
+
+<h2 id="send">Einen Request senden</h2>
+<p>
+    Mandor Request öffnet sich im Workspace <strong>Persönlich</strong> des Speicherorts
+    <strong>Local</strong>: Ihre Arbeit auf diesem Rechner.
+</p>
+<ol class="steps">
+    <li>
+        Wählen Sie in der Seitenleiste <strong>Neue Sammlung</strong>, tippen Sie
+        <code>Orders</code> und drücken Sie die Eingabetaste.
+    </li>
+    <li>
+        Zeigen Sie auf <code>Orders</code>, klicken Sie auf
+        <strong>Hinzufügen</strong> (<strong>+</strong>) und wählen Sie
+        <strong>HTTP-Request</strong>. Öffnen Sie die Zeilenoptionen des neuen Requests, wählen Sie
+        <strong>Umbenennen</strong> und nennen Sie ihn <code>List orders</code>.
+    </li>
+    <li>
+        Tippen Sie <code>http://127.0.0.1:4010/orders</code> in <strong>URL</strong> und wählen Sie
+        <strong>Senden</strong>, oder drücken Sie <kbd>Ctrl</kbd>+<kbd>Enter</kbd>
+        (<kbd>Cmd</kbd>+<kbd>Enter</kbd> unter macOS).
+    </li>
+    <li>
+        Speichern Sie mit <kbd>Ctrl</kbd>+<kbd>S</kbd> (<kbd>Cmd</kbd>+<kbd>S</kbd>). Ein Punkt am
+        Tab bedeutet, dass es ungespeicherte Änderungen gibt.
+    </li>
+</ol>
+<p>Die Response erscheint neben dem Request, mit Status, Dauer und Größe.</p>
+
+<h2 id="environment">Die Adresse in eine Umgebung verschieben</h2>
+<p>
+    Eine Umgebung enthält Variablen, damit dieselben Requests gegen Ihren Rechner, Staging oder
+    Produktion laufen können.
+</p>
+<ol class="steps">
+    <li>
+        Öffnen Sie oben im Fenster die Schaltfläche für die Umgebung (<strong
+            >Umgebung: keine</strong
+        >) und wählen Sie <strong>Umgebung erstellen</strong>.
+    </li>
+    <li>
+        Nennen Sie sie <code>Local</code>. Fügen Sie den Schlüssel <code>baseUrl</code> mit dem Wert
+        <code>http://127.0.0.1:4010</code> hinzu.
+    </li>
+    <li>
+        Fügen Sie den Schlüssel <code>token</code> mit dem Wert <code>demo-token</code> hinzu und
+        wählen Sie in seiner Zeile <strong>Geheime Variable</strong>. Schließen Sie den Dialog.
+    </li>
+    <li>
+        Ändern Sie in <code>List orders</code> die URL in <code>{{baseUrl}}/orders</code>, senden
+        Sie den Request erneut und speichern Sie.
+    </li>
+</ol>
+<p>
+    Die oben gewählte Umgebung gilt für das ganze Fenster. Eine Variable ohne Wert wird so gesendet,
+    wie sie dasteht: Findet der Request <code>{{baseUrl}}</code> nicht, ist keine Umgebung gewählt.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-environment-de-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-environment-de-light.png"
+            width="880"
+            height="298"
+            loading="lazy"
+            alt="Der Dialog Umgebungen mit der Umgebung Local: baseUrl im Klartext und token verborgen, als geheim markiert."
+        />
+    </picture>
+    <figcaption>
+        Ein geheimer Wert ist verborgen, liegt vom System verschlüsselt auf diesem Rechner und wird
+        nie synchronisiert.
+    </figcaption>
+</figure>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-response-de-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-response-de-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Mandor Request mit dem gesendeten Request List orders: rechts der Status 200 OK und die Liste mit zwei Bestellungen als JSON."
+        />
+    </picture>
+    <figcaption>Links der Request, rechts seine Response.</figcaption>
+</figure>
+
+<h2 id="create">Einen Body und ein Token senden</h2>
+<ol class="steps">
+    <li>
+        Fügen Sie <code>Orders</code> einen weiteren Request hinzu und nennen Sie ihn
+        <code>Create order</code>.
+    </li>
+    <li>
+        Öffnen Sie die Methode <strong>GET</strong> und wählen Sie <strong>POST</strong>. Tippen Sie
+        <code>{{baseUrl}}/orders</code> als URL.
+    </li>
+    <li>
+        Wählen Sie unter <strong>Body</strong> <strong>JSON</strong> und schreiben Sie
+        <code>{"customer": "Initech", "total": 75}</code>.
+    </li>
+    <li>
+        Wählen Sie unter <strong>Auth</strong> als <strong>Typ</strong> <strong>Bearer</strong> und
+        schreiben Sie <code>{{token}}</code> in <strong>Token</strong>.
+    </li>
+    <li>
+        Senden Sie ihn. Der Dienst antwortet <code>201 Created</code> mit der neuen Bestellung.
+        Speichern Sie.
+    </li>
+</ol>
+
+<h2 id="test">Die Response mit einem Test prüfen</h2>
+<p>
+    Ein Skript läuft vor dem Request oder nach der Response. Ein Test darin sagt, ob die Response
+    die erwartete ist.
+</p>
+<ol class="steps">
+    <li>
+        Öffnen Sie in <code>Create order</code> <strong>Skripte</strong> und wählen Sie
+        <strong>Nach der Response</strong>.
+    </li>
+    <li>
+        <p>Schreiben Sie diesen Test:</p>
+        <pre><code class="language-javascript">mandor.test('creates the order', () =&gt;
+    mandor.expect(mandor.response.status).to.equal(201),
+);</code></pre>
+    </li>
+    <li>
+        Senden Sie den Request. Die Response bekommt einen Tab <strong>Tests</strong> mit dem Test
+        und seinem Ergebnis. Speichern Sie.
+    </li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-tests-de-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-tests-de-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Der Request Create order mit seinem Skript nach der Response und rechts der Test creates the order, bestanden, mit Status 201 Created."
+        />
+    </picture>
+    <figcaption>Links das Skript, rechts sein Ergebnis.</figcaption>
+</figure>
+
+<h2 id="next">Nächster Schritt</h2>
+<p>
+    Führen Sie die Sammlung mit <a href="{{docs}}cli/run.html">mandor run</a> im Terminal aus. Ein
+    Secret steht nicht in den Dateien, übergeben Sie es also an den Lauf:
+</p>
+<pre><code class="language-bash">mandor run "Personal/Orders" --env Local --var token=demo-token</code></pre>
+<pre class="output"><code>Personal  environment Local · 2 requests
+
+○ GET     Orders › List orders  200 OK  27 ms
+✓ POST    Orders › Create order  201 Created  93 ms
+    ✓ creates the order
+
+  Requests  2 passed  0 failed  2 total
+     Tests  1 passed  0 failed  1 total
+  Duration  132 ms
+
+○ 1 not verified: no test checked it.
+
+✓ Passed</code></pre>

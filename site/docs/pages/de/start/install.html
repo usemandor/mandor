@@ -1,0 +1,116 @@
+<!--
+title: Installieren, prüfen und aktualisieren · Mandor Doku
+description: Mandor für Windows, macOS oder Linux herunterladen, die Herkunft der Datei prüfen, die App öffnen und wählen, wie Updates ankommen.
+-->
+<h1>Installieren, prüfen und aktualisieren</h1>
+<p class="lead">Wählen Sie die Datei für Ihr System, prüfen Sie sie und öffnen Sie sie.</p>
+
+<h2 id="file">Die Datei wählen</h2>
+<p>
+    Mandor besteht aus zwei Apps mit eigenen Releases: <strong>Request</strong> und
+    <strong>Realtime</strong>. Installieren Sie eine oder beide. Jedes Release enthält ein
+    Installationsprogramm pro System und Prozessor mit dem Namen
+    <code>Mandor-&lt;App&gt;-&lt;version&gt;-&lt;system&gt;</code>. Die neueste Version gibt es
+    unter <a href="{{site}}#download">Downloads</a>; alle Releases stehen auf
+    <a href="https://github.com/usemandor/mandor/releases">GitHub</a>.
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>System</th>
+                <th>Der Name endet auf</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Windows (x64, Arm64)</td>
+                <td><code>-win-x64.exe</code>, <code>-win-arm64.exe</code></td>
+            </tr>
+            <tr>
+                <td>macOS (Apple Silicon, Intel)</td>
+                <td><code>-mac-arm64.dmg</code>, <code>-mac-x64.dmg</code></td>
+            </tr>
+            <tr>
+                <td>Linux x64</td>
+                <td><code>-linux-x86_64.AppImage</code>, <code>-linux-amd64.deb</code></td>
+            </tr>
+            <tr>
+                <td>Linux Arm64</td>
+                <td><code>-linux-arm64.AppImage</code>, <code>-linux-arm64.deb</code></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="verify">Den Download prüfen</h2>
+<p>
+    Laden Sie <code>SHA256SUMS</code> aus demselben Release in denselben Ordner. Unter macOS und
+    Linux gibt dieser Befehl <code>OK</code> neben Ihrer Datei aus:
+</p>
+<pre><code class="language-bash">shasum -a 256 -c SHA256SUMS --ignore-missing    # macOS
+sha256sum -c SHA256SUMS --ignore-missing        # Linux</code></pre>
+<p>
+    Unter Windows vergleichen Sie dies mit der Zeile Ihrer Datei (Groß- und Kleinschreibung spielt
+    keine Rolle):
+</p>
+<pre><code class="language-bash">(Get-FileHash .\Mandor-Request-&lt;version&gt;-win-x64.exe -Algorithm SHA256).Hash</code></pre>
+<p>
+    Jede Datei trägt außerdem eine von GitHub signierte Herkunftsbescheinigung. Mit der
+    <a href="https://cli.github.com">GitHub CLI</a> gelingt dieser Befehl nur bei einer Datei, die
+    der Release-Workflow von Mandor gebaut hat:
+</p>
+<pre><code class="language-bash">gh attestation verify Mandor-Request-&lt;version&gt;-win-x64.exe --repo usemandor/mandor</code></pre>
+
+<h2 id="open">Zum ersten Mal öffnen</h2>
+<ul>
+    <li>
+        <strong>Windows</strong>: SmartScreen meldet
+        <q>Der Computer wurde durch Windows geschützt</q>. Wählen Sie
+        <strong>Weitere Informationen</strong>, dann <strong>Trotzdem ausführen</strong>. Bei
+        aktivierter Smart App Control führt Windows die App gar nicht aus.
+    </li>
+    <li>
+        <strong>macOS</strong>: Ziehen Sie die App in den Ordner „Programme“ und öffnen Sie sie.
+        macOS lehnt einmal ab; wählen Sie in Systemeinstellungen → Datenschutz &amp; Sicherheit
+        <q>Dennoch öffnen</q>.
+    </li>
+    <li>
+        <strong>Linux</strong>: Setzen Sie <code>chmod +x</code> auf das AppImage und starten Sie es
+        (es braucht FUSE 2: <code>libfuse2</code> oder <code>libfuse2t64</code>), oder
+        <code>sudo apt install ./Mandor-Request-&lt;version&gt;-linux-amd64.deb</code>.
+    </li>
+</ul>
+<p>
+    Die Apps haben noch kein kostenpflichtiges Zertifikat für die Codesignatur. Prüfsumme und
+    Bescheinigung zeigen Ihnen, woher sie stammen.
+</p>
+
+<h2 id="updates">Updates</h2>
+<p>
+    In den Einstellungen jeder App bietet <strong>Updates</strong> drei Modi:
+    <strong>Automatisch</strong> (Standard) sucht beim Start der App und alle sechs Stunden und lädt
+    herunter, was er findet; <strong>Benachrichtigen</strong> wartet, bis Sie herunterladen;
+    <strong>Manuell</strong> sucht nur, wenn Sie es verlangen. Mandor startet nie von selbst neu.
+</p>
+<p>
+    Windows und AppImage aktualisieren sich selbst. Unter macOS und beim Debian-Paket meldet die App
+    eine neue Version und öffnet die Seite zum Herunterladen.
+</p>
+<aside class="note">
+    <strong>Hinweis</strong>
+    <p>
+        Mandor ist in der Beta und hat noch keine stabile Version. Findet eine Installation nichts
+        Neues, stellen Sie <strong>Kanal</strong> auf <strong>Beta</strong>.
+    </p>
+</aside>
+<p>
+    Die Suche nach Updates ist eine Anfrage an GitHub. Sie überträgt Ihre IP-Adresse und die Version
+    der App, und nichts von Ihrer Arbeit.
+</p>
+
+<h2 id="next">Nächster Schritt</h2>
+<p>
+    <a href="{{docs}}start/request.html">Senden Sie Ihren ersten Request</a> oder
+    <a href="{{docs}}start/realtime.html">öffnen Sie Ihre erste Verbindung</a>.
+</p>

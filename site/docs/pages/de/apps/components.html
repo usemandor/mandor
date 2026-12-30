@@ -1,0 +1,77 @@
+<!--
+title: Modelle und gemeinsame Responses · Mandor Doku
+description: Ein JSON-Schema einmal benennen und mit $ref aus jedem Request oder jeder Nachricht aufrufen, und eine Response schreiben, die viele Requests teilen.
+-->
+<h1>Modelle und gemeinsame Responses</h1>
+<p class="lead">
+    Was sich in einer API wiederholt, wird einmal pro Workspace geschrieben: Ein Modell ist ein
+    benanntes Schema, eine gemeinsame Response eine, die viele Requests zurückgeben. In Request
+    liegen sie unter <strong>Komponenten</strong>; Realtime hat <strong>Modelle</strong>.
+</p>
+
+<h2 id="models">Modelle</h2>
+<p>
+    Legen Sie eines mit <strong>Neues Modell</strong> an, benennen Sie es (Buchstaben, Ziffern,
+    <code>.</code>, <code>_</code> und <code>-</code>) und schreiben Sie sein JSON-Schema. Jedes
+    Schema des Workspace kann es aufrufen: ein Body, ein Header, ein Parameter, ein Beispiel, eine
+    Nachricht oder ein anderes Modell.
+</p>
+<pre><code class="language-json">{
+    "type": "object",
+    "required": ["id", "customer"],
+    "properties": {
+        "id": { "type": "string" },
+        "customer": { "$ref": "Customer" }
+    }
+}</code></pre>
+<p>
+    Im Editor steht der Inhalt von <code>Customer</code> unter seinem <code>$ref</code>, in einem
+    helleren Ton und mit einem Pfeil zum Einklappen. Sie lesen ihn, ohne das Schema zu verlassen; er
+    ist nicht Teil Ihres Textes, Speichern und Validieren sehen also nur, was Sie geschrieben haben.
+</p>
+<ul>
+    <li>
+        Der Tab eines Modells listet, wo es verwendet wird; ein Klick führt Sie an die genaue
+        Stelle.
+    </li>
+    <li>
+        Umbenennen schreibt jeden Aufruf neu und nennt die Skripte, die noch den alten Namen
+        verwenden.
+    </li>
+    <li>
+        Ein Name, den kein Modell trägt, wird unter dem Text gemeldet, mit dem ähnlichsten, und
+        blockiert nichts.
+    </li>
+</ul>
+
+<h2 id="responses">Gemeinsame Responses</h2>
+<p>
+    Ein <code>401</code> oder ein Validierungsfehler, den Dutzende Requests zurückgeben, ist eine
+    einzige Komponente:
+</p>
+<ol>
+    <li>
+        Wählen Sie <strong>Teilen</strong> im Menü eines vorhandenen Beispiels. Der Request ruft sie
+        nun an derselben Stelle auf.
+    </li>
+    <li>
+        In anderen Requests fügen Sie sie über <strong>Neues Beispiel</strong> hinzu, oder einer
+        ganzen Sammlung oder einem Ordner mit <strong>Beispiel zu allen hinzufügen</strong>.
+    </li>
+</ol>
+<p>
+    Sie zählt wie ein eigenes Beispiel: Der Vergleich, <code>--strict</code> auf der Befehlszeile
+    und die exportierte Dokumentation sehen sie alle. Wer die Response bearbeitet, ändert jeden
+    Request, der sie nutzt, und das gilt auch fürs Umbenennen. <strong>Entkoppeln</strong> gibt
+    einem Request wieder seine eigene Kopie.
+</p>
+
+<h2 id="import">Aus anderen Werkzeugen</h2>
+<p>
+    Beim Import von OpenAPI oder AsyncAPI wird jedes Komponenten-Schema einmal zu einem Modell, mit
+    seinem <code>$ref</code>; beim Export werden sie wieder als Komponenten geschrieben, der Hin-
+    und Rückweg behält sie also.
+</p>
+
+<h2 id="next">Nächster Schritt</h2>
+<p><a href="{{docs}}apps/scripts.html">Skripte und Tests</a>.</p>

@@ -1,0 +1,109 @@
+<!--
+title: Einstellungen, Suche und Tasten · Mandor Doku
+description: Zehn Sprachen, Editor-Designs und Schriften, die erhöhbaren Limits, Suche im ganzen Workspace, Tabs und die Befehlspalette.
+-->
+<h1>Einstellungen, Suche und Tasten</h1>
+<p class="lead">
+    <kbd>Ctrl</kbd>+<kbd>,</kbd> öffnet die Einstellungen. Sie gehören zu diesem Rechner und gelten
+    sofort; ein Request oder eine Verbindung kann eigene festlegen.
+</p>
+
+<h2 id="language">Sprache und Aussehen</h2>
+<ul>
+    <li>
+        Mandor spricht Englisch, Spanisch, Chinesisch, Hindi, Portugiesisch, Französisch, Deutsch,
+        Japanisch, Russisch und Koreanisch. Solange Sie keine wählen, öffnet es in der Sprache Ihres
+        Systems, sofern sie in dieser Liste steht.
+    </li>
+    <li>
+        <strong>Designs</strong>: hell und dunkel, jeweils auch mit hohem Kontrast, dem System
+        folgend oder fest. Der Editor hat ein eigenes Design für Tag und Nacht, 24 stehen zur Wahl
+        (GitHub, One, Catppuccin, Solarized, Gruvbox, Night Owl, Dracula, Darcula, Tokyo Night,
+        Nord, Monokai und weitere).
+    </li>
+    <li>
+        <strong>Schriftart der Anwendung</strong> und <strong>Schriftart des Editors</strong> nehmen
+        jede auf Ihrem Rechner installierte Schrift.
+    </li>
+</ul>
+
+<h2 id="limits">Limits</h2>
+<p>
+    Jedes Limit, an das Sie stoßen können, ist eine Einstellung mit großzügigem Standardwert, und ob
+    Sie es erhöhen, entscheiden Sie:
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Was</th>
+                <th>Standard</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Response-Größe, Timeout</td>
+                <td>50 MB, 30 s</td>
+            </tr>
+            <tr>
+                <td>WebSocket- oder Socket.IO-Nachricht</td>
+                <td>100 MB</td>
+            </tr>
+            <tr>
+                <td>Gespeicherte Sendungen, ihr Alter, Platz für Bodys</td>
+                <td>500, 30 Tage, 1 GB</td>
+            </tr>
+            <tr>
+                <td>Aktivität pro Verbindung</td>
+                <td>500 Einträge, 2 MB</td>
+            </tr>
+            <tr>
+                <td>Import: eine Datei, alle, Zeit</td>
+                <td>256 MB, 1 GB, 1 min</td>
+            </tr>
+            <tr>
+                <td>Formatierung und Farben, Hex, Markdown</td>
+                <td>5 MB, 1 MB, 256 kB</td>
+            </tr>
+            <tr>
+                <td>Skript: Zeit, Body</td>
+                <td>5 s, 2 MB</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="search">Suche</h2>
+<p>
+    <strong>Workspace durchsuchen</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>) sucht in
+    Namen, Ordnern, Tags und den Inhalten von Requests, Nachrichten, Dokumenten und Umgebungen.
+    <strong>Befehle suchen</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>) führt alles über
+    den Namen aus.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-search-de-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-search-de-light.png"
+            width="270"
+            height="420"
+            loading="lazy"
+            alt="Das Suchfeld der Seitenleiste mit seinen Treffern."
+        />
+    </picture>
+    <figcaption>Ein Treffer im Inhalt.</figcaption>
+</figure>
+
+<h2 id="tabs">Tabs</h2>
+<p>
+    Tabs lassen sich in Gruppen teilen, die Sie nebeneinander ziehen; jeder Workspace behält sie.
+    <kbd>Ctrl</kbd>+<kbd>\</kbd> teilt, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> öffnet einen
+    geschlossenen wieder. In Realtime trennt das Schließen einer Verbindung sie. Alle Tasten stehen
+    unter <a href="{{docs}}reference/shortcuts.html">Tastenkombinationen</a>.
+</p>
+
+<h2 id="next">Nächster Schritt</h2>
+<p><a href="{{docs}}cli/introduction.html">Derselbe Workspace aus Ihrem Terminal</a>.</p>

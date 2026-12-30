@@ -1,0 +1,78 @@
+<!--
+title: GraphQL-Requests · Mandor Doku
+description: Eine Query und ihre Variablen mit Vervollständigung aus dem Schema schreiben, daneben die Schema-Dokumentation lesen und senden.
+-->
+<h1>GraphQL</h1>
+<p class="lead">
+    Ein GraphQL-Request hat einen Editor für die Query und einen für ihre Variablen, daneben die
+    Dokumentation des Schemas. Er geht als <code>POST</code> hinaus, mit denselben Headern, Auth,
+    Skripten und demselben Verlauf wie jeder Request.
+</p>
+
+<h2 id="write">Schreiben und senden</h2>
+<ol>
+    <li>
+        Legen Sie einen <strong>GraphQL-Request</strong> über <strong>Hinzufügen</strong>
+        (<strong>+</strong>) an einer Sammlung oder einem Ordner an.
+    </li>
+    <li>Schreiben Sie die Server-URL, dann die Query.</li>
+    <li>
+        Öffnen Sie unter dem Editor <strong>Variablen</strong> und schreiben Sie ein JSON-Objekt.
+    </li>
+    <li>Senden Sie ihn.</li>
+</ol>
+<pre><code class="language-graphql">query Order($id: ID!) {
+    order(id: $id) {
+        total
+        status
+    }
+}</code></pre>
+<pre><code class="language-json">{ "id": "{{orderId}}" }</code></pre>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-graphql-de-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-graphql-de-light.png"
+            width="1440"
+            height="800"
+            loading="lazy"
+            alt="Ein GraphQL-Request mit Query und Variablen, der Response und der Schema-Dokumentation neben dem Editor."
+        />
+    </picture>
+    <figcaption>Query, Variablen, Response und Schema-Dokumentation.</figcaption>
+</figure>
+<p>
+    Bei mehreren Operationen läuft die unter dem Cursor, sonst die erste benannte;
+    <strong>Führt … aus</strong> nennt sie. <strong>Formatieren</strong> formatiert die Query. Eine
+    Query mit Fehlern wird trotzdem gesendet, damit der Server antworten kann.
+</p>
+
+<h2 id="schema">Woher das Schema kommt</h2>
+<p>
+    Vervollständigung, Prüfungen und Dokumentation brauchen die Typen. Wählen Sie im Tab
+    <strong>Schema</strong> <strong>Server-Introspection</strong>, dann
+    <strong>Schema abrufen</strong> (und später <strong>Schema aktualisieren</strong>), oder
+    <strong>Datei importieren</strong> mit SDL oder einem Introspection-Ergebnis. Ein importiertes
+    Schema bleibt im Workspace und reist mit ihm; viele Server schalten die Introspection ab.
+</p>
+<p>
+    <strong>Dokumentation</strong>, bei den Schaltflächen neben dem Editor, durchsucht Typen und
+    Felder und führt von den Root-Typen aus durch sie hindurch.
+</p>
+
+<h2 id="errors">Ein 200, der gescheitert ist</h2>
+<p>
+    GraphQL antwortet <code>200 OK</code> mit <code>errors</code> im Inneren. Die Response zeigt sie
+    mit ihrer Anzahl, und auf der Befehlszeile lässt <code>--strict</code> einen solchen Request
+    fehlschlagen. Subscriptions laufen über einen Socket: Öffnen Sie sie in
+    <a href="{{docs}}realtime/connections.html">Mandor Realtime</a>.
+</p>
+
+<h2 id="next">Nächster Schritt</h2>
+<p>
+    <a href="{{docs}}request/network.html">Zertifikate, Proxy und Cookies</a>, wenn der Server mehr
+    verlangt als eine URL.
+</p>

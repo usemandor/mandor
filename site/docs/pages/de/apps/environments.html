@@ -1,0 +1,127 @@
+<!--
+title: Umgebungen und Variablen · Mandor Doku
+description: {{name}} schreiben, wo sich ein Wert je nach Server oder Person ändert, eine Umgebung wählen und geheime Werte auf dem eigenen Rechner behalten.
+-->
+<h1>Umgebungen und Variablen</h1>
+<p class="lead">
+    Schreiben Sie <code>{{name}}</code> überall dort, wo sich ein Wert je nach Server oder Person
+    ändert. Ein Wechsel der Umgebung ändert alle Werte auf einmal, ohne einen Request anzufassen.
+</p>
+
+<h2 id="create">Anlegen und wählen</h2>
+<ol>
+    <li>
+        Klicken Sie oben im Fenster auf die Schaltfläche für die Umgebung (<strong
+            >Umgebung: keine</strong
+        >) und wählen Sie <strong>Umgebung erstellen</strong>.
+    </li>
+    <li>
+        Benennen Sie sie und füllen Sie <strong>Schlüssel</strong> und <strong>Wert</strong> aus.
+        Sie wird beim Tippen gespeichert.
+    </li>
+    <li>Wählen Sie sie in derselben Schaltfläche aus.</li>
+</ol>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-environment-de-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-environment-de-light.png"
+            width="880"
+            height="298"
+            loading="lazy"
+            alt="Die Variablen einer Umgebung, eine geheime davon verborgen."
+        />
+    </picture>
+    <figcaption>Eine Umgebung mit einer geheimen Variable.</figcaption>
+</figure>
+<p>
+    Die Stecknadel <strong>Als Standard verwenden</strong> wendet eine Umgebung auf den Workspace
+    an, solange niemand eine gewählt hat. Eine Realtime-Verbindung kann ihre eigene haben, die über
+    die des Fensters gewinnt. <strong>Globale Variablen</strong>, immer aktiv, gelten für jeden
+    Workspace des Speicherorts.
+</p>
+
+<h2 id="write">Was Sie schreiben können</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Sie schreiben</th>
+                <th>Was gesendet wird</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>{{baseUrl}}</code></td>
+                <td>Sein Wert. Ein Name hat weder Leerzeichen noch geschweifte Klammern.</td>
+            </tr>
+            <tr>
+                <td>
+                    <code>{{$uuid}}</code>, <code>{{$timestamp}}</code>, <code>{{$randomInt}}</code>
+                </td>
+                <td>
+                    Eine neue UUID, Unix-Sekunden, 0 bis 1000; innerhalb eines Sendens derselbe
+                    Wert.
+                </td>
+            </tr>
+            <tr>
+                <td><code>\{{baseUrl}}</code></td>
+                <td>Der Text wie geschrieben.</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    Ein Wert kann eine weitere Variable enthalten, zehn Ebenen tief. Eine Variable, die nichts
+    definiert, wird so gesendet, wie sie dasteht; nichts blockiert das Senden.
+</p>
+
+<h2 id="precedence">Welcher Wert gewinnt</h2>
+<p>Die erste Ebene, die den Namen definiert, gewinnt:</p>
+<ol>
+    <li>ein von einem Skript gesetzter Wert,</li>
+    <li>der Ordner, der tiefste zuerst,</li>
+    <li>die Umgebung,</li>
+    <li>die Sammlung,</li>
+    <li>die globalen Variablen,</li>
+    <li>die dynamischen <code>$</code>-Werte.</li>
+</ol>
+<p>
+    Ein Workspace hat keine eigenen Variablen. Zeigen Sie in einem Feld auf eine Variable, um ihren
+    Wert und seine Herkunft zu sehen, und ändern Sie ihn dort.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-variable-de-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-variable-de-light.png"
+            width="560"
+            height="157"
+            loading="lazy"
+            alt="Eine Karte über einer Variable der Adresse: ihr Wert und die Ebene, aus der er stammt."
+        />
+    </picture>
+    <figcaption>Woher ein Wert kommt.</figcaption>
+</figure>
+
+<h2 id="secrets">Secrets</h2>
+<p>
+    Das Symbol <strong>Geheime Variable</strong> in einer Zeile legt den Wert in den Schlüsselbund
+    des Systems statt in die Dateien. Er wird nie synchronisiert und fehlt in Verlauf, Logs und
+    Exporten; im Team sieht man den Namen, leer, und trägt den eigenen Wert ein. Geschützt sind nur
+    markierte Werte: Ein in einen Header getipptes Token ist normaler Text und wird wie jeder andere
+    synchronisiert. Unter Linux ohne Schlüsselbund halten Secrets nur, bis Sie die App schließen.
+</p>
+<p>
+    Von Skripten gesetzte Werte bleiben auf Ihrem Rechner und gewinnen über alles;
+    <strong>Von Skript gesetzten Wert entfernen</strong> nimmt einen wieder weg.
+</p>
+
+<h2 id="next">Nächster Schritt</h2>
+<p><a href="{{docs}}apps/components.html">Modelle und gemeinsame Responses</a>.</p>
