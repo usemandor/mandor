@@ -1,0 +1,108 @@
+<!--
+title: Configurações, pesquisa e teclas · Mandor Docs
+description: Dez idiomas de interface, temas e fontes do editor, os limites que você pode aumentar, pesquisa no workspace, abas e a paleta de comandos.
+-->
+<h1>Configurações, pesquisa e teclas</h1>
+<p class="lead">
+    <kbd>Ctrl</kbd>+<kbd>,</kbd> abre as configurações. Elas pertencem a esta máquina e valem na
+    hora; um request ou uma conexão pode substituir as próprias.
+</p>
+
+<h2 id="language">Idioma e aparência</h2>
+<ul>
+    <li>
+        O Mandor fala inglês, espanhol, chinês, híndi, português, francês, alemão, japonês, russo e
+        coreano. Até você escolher um, ele abre no idioma do seu sistema, quando este está na lista.
+    </li>
+    <li>
+        <strong>Temas</strong>: claro e escuro, cada um com uma versão de alto contraste, seguindo o
+        sistema ou fixo. O editor tem tema próprio para o dia e para a noite, com 24 opções (GitHub,
+        One, Catppuccin, Solarized, Gruvbox, Night Owl, Dracula, Darcula, Tokyo Night, Nord, Monokai
+        e outros).
+    </li>
+    <li>
+        <strong>Fonte do aplicativo</strong> e <strong>Fonte do editor</strong> aceitam qualquer
+        fonte instalada na sua máquina.
+    </li>
+</ul>
+
+<h2 id="limits">Limites</h2>
+<p>
+    Todo limite que você pode atingir é uma configuração com um padrão generoso, e aumentá-lo é
+    decisão sua:
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>O quê</th>
+                <th>Padrão</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Tamanho do response, tempo limite</td>
+                <td>50 MB, 30 s</td>
+            </tr>
+            <tr>
+                <td>Mensagem WebSocket ou Socket.IO</td>
+                <td>100 MB</td>
+            </tr>
+            <tr>
+                <td>Envios guardados, idade deles, espaço para bodies</td>
+                <td>500, 30 dias, 1 GB</td>
+            </tr>
+            <tr>
+                <td>Atividade por conexão</td>
+                <td>500 entradas, 2 MB</td>
+            </tr>
+            <tr>
+                <td>Importação: um arquivo, todos, tempo</td>
+                <td>256 MB, 1 GB, 1 min</td>
+            </tr>
+            <tr>
+                <td>Formatação e cor, hex, Markdown</td>
+                <td>5 MB, 1 MB, 256 kB</td>
+            </tr>
+            <tr>
+                <td>Script: tempo, body</td>
+                <td>5 s, 2 MB</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="search">Pesquisa</h2>
+<p>
+    <strong>Pesquisar no workspace</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>) procura
+    em nomes, pastas, tags e no conteúdo de requests, mensagens, documentos e ambientes.
+    <strong>Pesquisar comandos</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>) executa
+    qualquer comando pelo nome.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-search-pt-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-search-pt-light.png"
+            width="270"
+            height="420"
+            loading="lazy"
+            alt="A caixa de pesquisa da barra lateral com os resultados."
+        />
+    </picture>
+    <figcaption>Um resultado encontrado pelo conteúdo.</figcaption>
+</figure>
+
+<h2 id="tabs">Abas</h2>
+<p>
+    As abas se dividem em grupos que você pode arrastar para ficarem lado a lado; cada workspace os
+    mantém. <kbd>Ctrl</kbd>+<kbd>\</kbd> divide, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>
+    reabre uma fechada. No Realtime, fechar uma conexão a desconecta. Todas as teclas estão em
+    <a href="{{docs}}reference/shortcuts.html">Atalhos</a>.
+</p>
+
+<h2 id="next">Próximo passo</h2>
+<p><a href="{{docs}}cli/introduction.html">O mesmo workspace pelo seu terminal</a>.</p>

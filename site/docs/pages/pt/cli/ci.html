@@ -1,0 +1,51 @@
+<!--
+title: Executar na CI · Mandor Docs
+description: Execute suas coleções do Mandor a cada alteração, com segredos da CI, relatórios JUnit e uma verificação de que o OpenAPI publicado está em dia.
+-->
+<h1>CI</h1>
+<p class="lead">
+    O job precisa do Node.js 22.19, de um checkout do repositório com o qual o seu trabalho no
+    Mandor é sincronizado e dos segredos como <code>MANDOR_VAR_&lt;NAME&gt;</code>. Sem aplicativo,
+    conta ou servidor.
+</p>
+
+<h2 id="github">GitHub Actions</h2>
+<pre><code class="language-yaml">- uses: actions/checkout@v7
+  with:
+      repository: acme/api-collections   # onde o seu trabalho no Mandor é sincronizado
+      path: collections
+      token: ${{ secrets.COLLECTIONS_TOKEN }}
+- uses: actions/setup-node@v7
+  with:
+      node-version: 22
+- run: npx @usemandor/cli run "Payments/Orders" --repo collections --env Staging --strict --out reports
+  env:
+      MANDOR_VAR_TOKEN: ${{ secrets.API_TOKEN }}
+- uses: actions/upload-artifact@v7
+  if: always()
+  with:
+      name: mandor-reports
+      path: reports</code></pre>
+<p>
+    O job falha quando a execução falha; <code>if: always()</code> guarda os relatórios mesmo assim.
+    A maioria dos serviços de CI exibe o arquivo JUnit.
+</p>
+
+<h2 id="others">Qualquer outra CI</h2>
+<pre><code class="language-bash">export MANDOR_VAR_TOKEN="$API_TOKEN"
+npx @usemandor/cli run "Payments/Orders" --repo collections --env Staging --out reports</code></pre>
+
+<h2 id="contract">Mantenha o contrato publicado fiel</h2>
+<p>
+    Se o repositório do seu serviço guarda o OpenAPI dele, verifique no pipeline desse repositório
+    se ele ainda corresponde ao que o workspace diz:
+</p>
+<pre><code class="language-bash">mandor export Payments --format openapi --out contracts/payments.yaml --check --repo collections</code></pre>
+<p>
+    O comando não grava nada e sai com 1, indicando cada arquivo que falta ou difere.
+    <code>mandor validate collections</code> verifica os próprios arquivos. Com <code>--repo</code>,
+    nada é registrado em commit nem enviado.
+</p>
+
+<h2 id="next">Próximo passo</h2>
+<p><a href="{{docs}}mcp/overview.html">Deixe um agente de IA trabalhar nele</a>.</p>

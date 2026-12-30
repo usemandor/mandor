@@ -1,0 +1,148 @@
+<!--
+title: Enviar requests · Mandor Docs
+description: Escreva um request com params de query e de path, headers e body, envie, cole um comando curl e copie o request como código.
+-->
+<h1>Enviar requests</h1>
+<p class="lead">
+    Um request é um método, uma URL, params, headers e um body. O que você vê é o que sai; salvar é
+    um passo à parte.
+</p>
+
+<h2 id="create">Criar um</h2>
+<ul>
+    <li>
+        <strong>Adicionar</strong> (<strong>+</strong>) em uma coleção ou pasta, depois
+        <strong>Request HTTP</strong> ou <strong>Request GraphQL</strong>.
+    </li>
+    <li>
+        O <strong>+</strong> da barra de abas cria um request solto, fora de qualquer coleção. No
+        primeiro salvamento, <strong>Salvar em</strong> pede o nome e o lugar.
+    </li>
+    <li>
+        Cole um comando <code>curl</code> na URL: método, URL, headers, body e auth são preenchidos.
+        <kbd>Ctrl</kbd>+<kbd>Z</kbd> desfaz.
+    </li>
+</ul>
+<p>
+    <kbd>Ctrl</kbd>+<kbd>Enter</kbd> envia (o botão mostra <strong>Abortar</strong> durante a
+    execução) e <kbd>Ctrl</kbd>+<kbd>S</kbd> salva. No macOS, <kbd>Cmd</kbd>. Uma variável sem valor
+    é enviada como está escrita, e nada no request bloqueia o envio.
+</p>
+
+<h2 id="params">Params e path</h2>
+<p>
+    A aba <strong>Params</strong> e a URL mostram a mesma query: digite depois de <code>?</code> ou
+    preencha a tabela. Uma linha que você desliga continua na tabela e fica fora da URL.
+</p>
+<p>
+    Escreva <code>:name</code> no path para um parâmetro de path, como em
+    <code>{{baseUrl}}/orders/:orderId</code>. Uma tabela <strong>Path</strong> aparece abaixo da
+    query com o valor dele. Um segmento só contém parâmetros quando começa com um, então
+    <code>/things:batch</code> fica como está escrito; <code>{id}</code> é texto simples e
+    <code>{{id}}</code> é uma variável.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-params-pt-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-params-pt-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="O request Get order com o parâmetro de path orderId preenchido na tabela Path, e o response à direita."
+        />
+    </picture>
+    <figcaption>O parâmetro de path da URL recebe o valor em Path.</figcaption>
+</figure>
+
+<h2 id="headers">Headers</h2>
+<p>
+    O Mandor adiciona os habituais (<code>accept</code>, <code>user-agent</code>, o
+    <code>content-type</code> do body, a auth). Um header que você escreve com o mesmo nome, em
+    maiúsculas ou minúsculas, o substitui. A coleção e as pastas podem adicionar headers a todos os
+    requests abaixo delas: o request os lista em <strong>Herdados</strong> e diz quais ele
+    substitui. Veja <a href="{{docs}}start/concepts.html#inheritance">o que cada request herda</a>.
+</p>
+
+<h2 id="body">Body</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Tipo</th>
+                <th>Content type enviado</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>JSON</strong>, <strong>XML</strong>, <strong>Texto</strong></td>
+                <td>
+                    <code>application/json</code>, <code>application/xml</code>,
+                    <code>text/plain</code>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Formulário</strong></td>
+                <td><code>multipart/form-data</code>, com campos de texto ou de arquivo</td>
+            </tr>
+            <tr>
+                <td><strong>Urlencoded</strong></td>
+                <td><code>application/x-www-form-urlencoded</code></td>
+            </tr>
+            <tr>
+                <td><strong>Arquivo binário</strong></td>
+                <td>Um arquivo, como ele é</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<aside class="note">
+    <strong>Nota</strong>
+    <p>
+        Arquivos nunca são sincronizados. Um request lembra que um campo envia um arquivo, mas não
+        qual: cada pessoa o escolhe na própria máquina. Um envio sem ele para e indica o campo.
+    </p>
+</aside>
+
+<h2 id="code">Copiar como código</h2>
+<p>
+    O botão <strong>Código</strong> (<code>&lt;/&gt;</code>) escreve o request como cURL,
+    JavaScript, Node.js, Python, Go, Java, C#, PHP ou PowerShell, com as variáveis preenchidas. As
+    variáveis secretas saem como <code>[redacted]</code>, um arquivo é indicado para você adicionar
+    e os scripts ficam de fora. Uma credencial digitada à mão é copiada como está.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-code-pt-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-code-pt-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="A janela Request como código com um comando cURL; o token secreto aparece como [redacted]."
+        />
+    </picture>
+    <figcaption>O mesmo request como um comando cURL.</figcaption>
+</figure>
+
+<h2 id="settings">Um request, as próprias configurações</h2>
+<p>
+    A aba <strong>Configurações</strong> de um request substitui o tempo limite, o tamanho do
+    response, a versão HTTP, a codificação da URL, os cookies, os redirecionamentos e o TLS só para
+    aquele request. O que você não mexe segue as configurações do aplicativo. Um response que falhou
+    no meio ainda é exibido, marcado como incompleto; depois de um tempo limite em um
+    <code>POST</code>, verifique o que o servidor fez antes de enviar de novo.
+</p>
+
+<h2 id="next">Próximo passo</h2>
+<p>
+    Adicione <a href="{{docs}}request/auth.html">auth</a> e depois
+    <a href="{{docs}}request/schema-examples.html">descreva o que cada status devolve</a>. Erros e
+    limites estão em <a href="{{docs}}reference/troubleshooting.html">solução de problemas</a>.
+</p>

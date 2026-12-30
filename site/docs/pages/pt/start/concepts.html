@@ -1,0 +1,191 @@
+<!--
+title: Como o Mandor funciona · Mandor Docs
+description: Onde fica o seu trabalho, como ele é organizado, o que cada nível herda, qual valor vence, o que é compartilhado e o que nunca sai da sua máquina.
+-->
+<h1>Como o Mandor funciona</h1>
+<p class="lead">
+    O seu trabalho com APIs é um conjunto de arquivos simples, organizados como uma árvore.
+    Conhecendo a árvore, você sabe onde cada coisa está, o que ela herda e o que a sua equipe vê.
+</p>
+
+<h2 id="where">Onde fica o seu trabalho</h2>
+<p>
+    Uma <strong>origem</strong> é um lugar que guarda workspaces. <strong>Local</strong> é uma
+    delas: fica na sua máquina e não pode ser excluída. Uma origem compartilhada guarda os mesmos
+    tipos de arquivo e os mantém em sincronia com um endereço que você informa, como um repositório
+    privado no GitHub, no GitLab ou no seu próprio servidor. O Mandor Request e o Mandor Realtime
+    guardam arquivos separados.
+</p>
+
+<h2 id="tree">Como é organizado</h2>
+<figure class="map">
+    <ul>
+        <li>
+            <p>
+                <span class="map-name">Origem</span>
+                <span class="map-gives">globais</span>
+            </p>
+            <ul>
+                <li>
+                    <p>
+                        <span class="map-name">Workspace</span>
+                        <span class="map-gives">auth</span>
+                        <span class="map-holds">ambientes, documentos, modelos</span>
+                    </p>
+                    <ul>
+                        <li>
+                            <p>
+                                <span class="map-name">Coleção</span>
+                                <span class="map-gives">auth</span>
+                                <span class="map-gives">headers</span>
+                                <span class="map-gives">variáveis</span>
+                                <span class="map-gives">scripts</span>
+                            </p>
+                            <ul>
+                                <li>
+                                    <p>
+                                        <span class="map-name">Pasta</span>
+                                        <span class="map-gives">auth</span>
+                                        <span class="map-gives">headers</span>
+                                        <span class="map-gives">variáveis</span>
+                                        <span class="map-gives">scripts</span>
+                                    </p>
+                                    <ul>
+                                        <li>
+                                            <p>
+                                                <span class="map-name">Request</span>
+                                                <span class="map-holds">
+                                                    URL, params, headers, body, exemplos
+                                                </span>
+                                            </p>
+                                        </li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+    </ul>
+    <figcaption>
+        A árvore do Mandor Request. Cada palavra em uma caixa é o que um nível passa para tudo o que
+        está dentro dele.
+    </figcaption>
+</figure>
+<p>
+    O Mandor Realtime tem a mesma árvore, com uma diferença: um workspace também guarda
+    <a href="{{docs}}realtime/connections.html">conexões</a>, e as coleções dele guardam mensagens.
+    Auth, headers e scripts são definidos na conexão; as pastas só dão variáveis e documentos.
+</p>
+
+<h2 id="inheritance">O que cada request herda</h2>
+<table class="options">
+    <thead>
+        <tr>
+            <th>O quê</th>
+            <th>Como os níveis se combinam</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Auth</td>
+            <td>
+                Vence o nível mais próximo que diga algo diferente de <strong>Herdar</strong>.
+                <strong>Sem auth</strong> encerra a busca.
+            </td>
+        </tr>
+        <tr>
+            <td>Headers</td>
+            <td>
+                Somados por nome, sem diferenciar maiúsculas. A pasta mais próxima vence a coleção,
+                e o header escrito no request vence todos.
+            </td>
+        </tr>
+        <tr>
+            <td>Scripts</td>
+            <td>
+                Todos são executados: primeiro o da coleção, depois o de cada pasta e por último o
+                do request.
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="precedence">Qual valor vence</h2>
+<p>
+    <code>{{baseUrl}}</code> pode ser definida em vários lugares. Do mais forte para o mais fraco:
+</p>
+<ol>
+    <li>Um script, com <code>mandor.variables.set</code>.</li>
+    <li>Uma pasta, começando pela mais profunda.</li>
+    <li>
+        O <a href="{{docs}}apps/environments.html">ambiente</a>. No Realtime, uma conexão pode
+        escolher o próprio.
+    </li>
+    <li>A coleção.</li>
+    <li>As globais da origem.</li>
+    <li>Valores internos, como <code>{{$uuid}}</code> ou <code>{{$timestamp}}</code>.</li>
+</ol>
+<p>
+    Assim, a coleção guarda os padrões que um ambiente substitui, e a pasta é a exceção que
+    substitui o ambiente. Um nome que ninguém define é enviado como está escrito: nada bloqueia o
+    envio.
+</p>
+
+<h2 id="shared">O que é compartilhado e o que fica</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Sincronizado com uma origem compartilhada</th>
+                <th>Nunca sai da sua máquina</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Workspaces, coleções, pastas, requests, mensagens e conexões</td>
+                <td>O valor de cada variável marcada como secreta</td>
+            </tr>
+            <tr>
+                <td>Ambientes e globais, sem os valores secretos</td>
+                <td>Histórico e cookies</td>
+            </tr>
+            <tr>
+                <td>Documentos, modelos, exemplos e responses compartilhados</td>
+                <td>Abas abertas e configurações</td>
+            </tr>
+            <tr>
+                <td>Que um campo envia um arquivo, e o content type dele</td>
+                <td>O arquivo, o nome e o caminho dele; o que os scripts definem</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<div class="warning">
+    <p>
+        Só é retido o que você marca como secreto. Um token digitado direto em um header, em uma URL
+        ou em um body é texto comum e é sincronizado como qualquer outro.
+    </p>
+</div>
+
+<h2 id="reuse">O que você escreve uma vez, usa de novo</h2>
+<p>Um request com um <a href="{{docs}}request/schema-examples.html">exemplo e um schema</a> é:</p>
+<ul>
+    <li>algo que você envia, pelo aplicativo, pela linha de comando ou por um agente;</li>
+    <li>
+        um teste: <a href="{{docs}}cli/run.html">mandor run</a> compara cada response com o exemplo
+        do status dele;
+    </li>
+    <li>
+        um <a href="{{docs}}apps/docs.html">documento</a> que dá para ler, ao lado do Markdown que
+        você escreve;
+    </li>
+    <li>
+        um contrato que você <a href="{{docs}}apps/import-export.html">exporta</a> como OpenAPI, ou
+        como AsyncAPI no Realtime.
+    </li>
+</ul>
+
+<h2 id="next">Próximo passo</h2>
+<p><a href="{{docs}}start/install.html">Instale o Mandor e verifique o download.</a></p>

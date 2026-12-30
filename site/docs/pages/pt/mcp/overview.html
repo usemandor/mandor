@@ -1,0 +1,64 @@
+<!--
+title: Mandor para agentes de IA · Mandor Docs
+description: Deixe um agente de IA projetar, testar e documentar a sua API nos mesmos workspaces que você vê. Instale o servidor MCP no Claude Code, Codex e outros.
+-->
+<h1>Mandor para agentes de IA</h1>
+<p class="lead">
+    <code>mandor mcp</code> é um servidor local que o seu agente inicia. Ele trabalha nos arquivos
+    dos seus workspaces, então você vê o que ele faz aparecer no Mandor e pode corrigir ali.
+</p>
+
+<h2 id="can">O que ele pode fazer</h2>
+<ul>
+    <li>Projetar uma API: requests, exemplos com schema, modelos, documentos.</li>
+    <li>Enviar e testar, e depois corrigir o que falha.</li>
+    <li>Importar um documento, exportar o contrato.</li>
+    <li>Configurar conexões WebSocket e Socket.IO e as mensagens delas.</li>
+</ul>
+<p>
+    Ele lê antes de escrever e nunca sobrescreve o que você editou desde então. Não consegue ler o
+    valor de um segredo e não envia nada a menos que você
+    <a href="{{docs}}mcp/permissions.html">permita</a>.
+</p>
+
+<h2 id="claude-code">Claude Code</h2>
+<p>O plugin traz o servidor e a skill, e pergunta o que o agente pode fazer:</p>
+<pre><code class="language-bash">/plugin install mandor --marketplace usemandor/mandor</code></pre>
+<p>Ou só o servidor, para o projeto (<code>--scope user</code> para todos):</p>
+<pre><code class="language-bash">claude mcp add mandor -- npx -y @usemandor/cli mcp --permission test</code></pre>
+
+<h2 id="codex">Codex</h2>
+<pre><code class="language-bash">codex mcp add mandor -- npx -y @usemandor/cli mcp --permission test</code></pre>
+
+<h2 id="other-clients">Qualquer outro cliente</h2>
+<p>
+    Claude Desktop, Cursor, VS Code e os demais aceitam o mesmo servidor nas configurações de MCP:
+</p>
+<pre><code class="language-json">{
+    "mcpServers": {
+        "mandor": {
+            "command": "npx",
+            "args": ["-y", "@usemandor/cli", "mcp", "--permission", "test"]
+        }
+    }
+}</code></pre>
+<p>
+    <code>--app request</code> ou <code>--app realtime</code> oferece só as ferramentas de um
+    aplicativo. Em uma máquina onde o Mandor nunca rodou, abra-o uma vez ou adicione
+    <code>--repo</code> com uma pasta. Depois peça “Liste os meus workspaces do Mandor”.
+</p>
+
+<h2 id="skill">A skill</h2>
+<p>
+    As ferramentas dizem o que pode ser feito; a skill <strong>mandor</strong> diz como: registrar
+    um request com o exemplo e o teste, enviar, verificar, e só então o próximo; nunca pedir o valor
+    de um segredo. O plugin já a inclui. Nos outros casos:
+</p>
+<pre><code class="language-bash">npx skills add usemandor/mandor</code></pre>
+<p>
+    Todas as ferramentas estão listadas na
+    <a href="{{docs}}reference/tools.html">referência de ferramentas</a>.
+</p>
+
+<h2 id="next">Próximo passo</h2>
+<p><a href="{{docs}}mcp/build-api.html">Crie uma API com o seu agente</a>.</p>

@@ -1,0 +1,96 @@
+<!--
+title: Mensagens, acks e schemas · Mandor Docs
+description: Salve as mensagens que você envia, espere confirmações do Socket.IO e verifique os payloads enviados e recebidos contra um JSON Schema.
+-->
+<h1>Mensagens e acks</h1>
+<p class="lead">
+    Uma mensagem é um item salvo de uma coleção, sem destino: a conexão que você tem aberta decide
+    para onde ela vai. Escreva uma vez e envie por qualquer conexão.
+</p>
+
+<h2 id="create">Criar e enviar</h2>
+<ol>
+    <li>
+        <strong>Adicionar</strong> (<strong>+</strong>) em uma coleção ou pasta, depois
+        <strong>Mensagem WebSocket</strong>, <strong>Mensagem Socket.IO</strong> ou
+        <strong>Operação GraphQL</strong>.
+    </li>
+    <li>
+        No Socket.IO, escreva o <strong>Evento</strong>; se deixar vazio, o nome da mensagem é o
+        evento.
+    </li>
+    <li>
+        Abra-a a partir de uma aba conectada e pressione <kbd>Ctrl</kbd>+<kbd>Enter</kbd>
+        (<kbd>Cmd</kbd>+<kbd>Enter</kbd> no macOS).
+    </li>
+</ol>
+<p>
+    Sem uma conexão que possa enviá-la, a mensagem abre em uma ficha onde você pode editá-la, e
+    <strong>Abrir aqui</strong> ou <strong>Nova conexão WebSocket</strong> a enviam. As variáveis
+    são preenchidas com o ambiente da conexão. Um payload JSON sai pelo Socket.IO como o valor que
+    ele escreve (objeto, lista, número ou <code>null</code>).
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-message-pt-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-message-pt-light.png"
+            width="836"
+            height="590"
+            loading="lazy"
+            alt="Uma mensagem Socket.IO com o evento, o JSON a enviar e a resposta que recebeu."
+        />
+    </picture>
+    <figcaption>Uma mensagem e a resposta que ela recebeu.</figcaption>
+</figure>
+
+<h2 id="acks">Confirmações</h2>
+<p>
+    Ative <strong>Aguardar ack</strong> e o Socket.IO espera a resposta do servidor: ela aparece
+    ligada ao seu evento, com o tempo que levou. Passado o tempo limite do ack (10 s por padrão),
+    aparece <strong>Sem resposta</strong>; uma resposta atrasada é exibida e marcada.
+</p>
+
+<h2 id="schema">Verifique mensagens com um schema</h2>
+<p>
+    A aba <strong>Schema</strong> de uma mensagem guarda um JSON Schema.
+    <strong>Gerar a partir do body</strong> começa um a partir do que você tem, e
+    <strong>Gerar a partir do schema</strong> escreve um payload que o atende. Ele pode chamar
+    <a href="{{docs}}apps/components.html">modelos</a> com <code>$ref</code>.
+</p>
+<pre><code class="language-json">{
+    "type": "object",
+    "required": ["event", "ticket"],
+    "properties": {
+        "event": { "const": "ticket.changed" },
+        "ticket": { "$ref": "Ticket" }
+    }
+}</code></pre>
+<p>
+    O que você envia é verificado e gera avisos, nunca é bloqueado. O que chega é associado pelo
+    <strong>nome do evento</strong> no Socket.IO e, no WebSocket, pelo campo <code>event</code> do
+    payload contra o <strong>Canal</strong> das suas mensagens. Só JSON é verificado. Filtre a
+    atividade por <strong>Só o que quebra o schema</strong> para ver apenas as falhas.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/realtime-schema-pt-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/realtime-schema-pt-light.png"
+            width="418"
+            height="296"
+            loading="lazy"
+            alt="A aba Schema de uma mensagem, com os campos que ela exige."
+        />
+    </picture>
+    <figcaption>O schema de uma mensagem recebida.</figcaption>
+</figure>
+
+<h2 id="next">Próximo passo</h2>
+<p><a href="{{docs}}realtime/activity.html">Pesquise, filtre e grave a atividade</a>.</p>
