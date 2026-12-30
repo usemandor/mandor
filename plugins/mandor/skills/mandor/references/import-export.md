@@ -61,7 +61,8 @@ Formats: `openapi` (Request), `asyncapi` (Realtime); also `mandor`, `postman`, `
 | `excludeTags` | all but those that wear one of these                                                |
 | `connections` | only these connections as servers of an AsyncAPI, by name or id                     |
 
-With `id`, no doc and no connection comes unless `docs` or `connections` name it. Messages and
+With `id`, no doc and no connection comes unless `docs` or `connections` name it, and
+`connectionsLeftOut` names the connections an AsyncAPI went without: its servers. Messages and
 requests made only to test stay out of the contract with `excludeTags: ["check"]`.
 
 ```json export_document

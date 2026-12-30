@@ -5,7 +5,13 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
 import { type CliFixture, startCliFixture } from '../support/cli-fixture.js';
-import { SECRET, seedExportable, seedProduction, seedSecret } from '../support/export-seed.js';
+import {
+    SECRET,
+    seedChat,
+    seedExportable,
+    seedProduction,
+    seedSecret,
+} from '../support/export-seed.js';
 import { type McpSession, startMcpSession } from '../support/mcp-session.js';
 
 let fixture: CliFixture;
@@ -32,6 +38,7 @@ const ANSWER = z.object({
     variablesInExamples: z
         .object({ names: z.array(z.string()), where: z.array(z.string()), hint: z.string() })
         .optional(),
+    connectionsLeftOut: z.object({ names: z.array(z.string()), hint: z.string() }).optional(),
 });
 
 beforeEach(async () => {
@@ -92,6 +99,22 @@ describe('exporting a document from an agent', () => {
         });
         expect(kept.variablesInExamples?.hint).toContain('variables: "resolve"');
         expect(resolved.variablesInExamples).toBeUndefined();
+    });
+
+    it('names the connections a collection went without, and none of a whole workspace', async () => {
+        await seedChat(fixture);
+        const asked = { format: 'asyncapi', overwrite: true };
+
+        const collection = await session.json(
+            'export_document',
+            { id: 'chat/events', path, ...asked },
+            ANSWER,
+        );
+        const whole = await exported({ workspace: 'Chat', ...asked });
+
+        expect(collection.connectionsLeftOut).toMatchObject({ names: ['Live'] });
+        expect(collection.connectionsLeftOut?.hint).toContain('connections');
+        expect(whole.connectionsLeftOut).toBeUndefined();
     });
 
     it('names each model the document calls and does not have, with what calls it', async () => {

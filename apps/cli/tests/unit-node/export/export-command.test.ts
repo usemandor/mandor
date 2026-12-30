@@ -52,6 +52,15 @@ describe('mandor export', () => {
         expect(besidesTheSeed(err)).toBe('');
     });
 
+    it('tells on stderr the connections a collection of Realtime went without, and exits 0', async () => {
+        const { code, out, err } = await run('Chat/Events', '--format', 'asyncapi');
+
+        expect(code).toBe(EXIT_CODE.passed);
+        expect(out.text()).not.toContain('chat.test');
+        expect(err.text()).toContain('Connections of the workspace left out: Live.');
+        expect(err.text()).toContain('--connection');
+    });
+
     it('tells on stderr what left as text or stayed written, and what would do', async () => {
         await fixture.request('orders/size', {
             name: 'Size',

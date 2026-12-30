@@ -1116,8 +1116,9 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
   Se ajusta con `--title`, `--doc-version` (solo openapi y asyncapi), `--env`, `--doc` y
   `--connection` (repetibles, por nombre o id; un doc, por título o archivo; salen en el orden
   pedido) y `--without` (`scripts`, `examples`, `docs`, `environments`, `variables`). Una colección
-  lleva solo los docs y conexiones que se nombran; un workspace los lleva todos, o solo los
-  nombrados. Lo que no cabe en el documento se nombra por stderr, y en la respuesta de la tool: cada
+  lleva solo los docs y conexiones que se nombran, como la app, que no marca ninguno; un workspace
+  los lleva todos, o solo los nombrados. Si una colección sale en AsyncAPI sin las conexiones del
+  workspace, se dicen por nombre en stderr y en `connectionsLeftOut` de `export_document`. Lo que no cabe en el documento se nombra por stderr, y en la respuesta de la tool: cada
   pérdida de lo que la persona escribió, ejemplos incluidos; lo que se escribe de otro modo sin perder
   nada se calla, y una pérdida nueva sin decidir no compila. Un nombre que nadie tiene, o algo sin
   sitio en el formato, sale 2. La página para leer
@@ -1272,7 +1273,7 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
       `test_connection`.
     - `export_document` exporta un workspace o, con `id`, una colección, carpeta o request, y filtra con
       `tags` y `excludeTags` como `mandor export`. Con `id` solo salen los docs y las conexiones que se
-      nombran.
+      nombran, y las conexiones que un AsyncAPI no llevó van en `connectionsLeftOut`.
     - `test_connection` abre una conexión guardada de Realtime como la app, envía mensajes u operaciones
       guardados, devuelve cada marco con su dirección y su tiempo y cierra siempre. Cada marco que
       llega se compara con el schema del mensaje entrante de su canal o evento, con la regla de la

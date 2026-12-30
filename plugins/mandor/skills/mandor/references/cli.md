@@ -178,6 +178,8 @@ mandor export "Payments/Orders" --format openapi --out openapi.json --check
 - With `keep`, examples of an `openapi` or `asyncapi` that show a `{{name}}` are told on stderr with
   where (exit 0): give the field an example in its schema, or use `--variables resolve`.
 - `--env`, `--doc`, `--connection`: keep only those named; repeat for more.
+- A collection takes no doc and no connection unnamed, as in the app. An `asyncapi` of one then has
+  none of the workspace's servers, and stderr names the connections left out (exit 0).
 - `--check` writes nothing: exit 1 when the file is not what the workspace exports now. Same options as
   the export that wrote it.
 - stderr tells what the format could not carry. Pass it on.

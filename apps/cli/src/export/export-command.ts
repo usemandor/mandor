@@ -27,6 +27,19 @@ function tellExamples(io: CliIo, { inExamples }: Exported): void {
     );
 }
 
+/** A collection takes no connection unasked, as in the app: the ones it left are named. */
+function tellConnections(io: CliIo, { connectionsLeft }: Exported): void {
+    if (connectionsLeft === undefined) {
+        return;
+    }
+
+    const names = `${connectionsLeft.names.join(', ')}${rest(connectionsLeft.more)}`;
+
+    io.err.write(
+        `Connections of the workspace left out: ${names}. A collection goes without them, as in the app: name each one the document needs with --connection, or export the whole workspace.\n`,
+    );
+}
+
 /**
  * What the document holds otherwise than asked is said by name: what `resolve` left as
  * `{{name}}`, and what `keep` could only write as text.
@@ -96,6 +109,7 @@ export async function exportCommand(io: CliIo, args: readonly string[]): Promise
     tellNotWritten(io, exported.format, report);
     tellLeft(io, exported);
     tellExamples(io, exported);
+    tellConnections(io, exported);
 
     const code = await delivered(io, files, options);
 

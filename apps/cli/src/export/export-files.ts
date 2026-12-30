@@ -19,6 +19,7 @@ import type { OneTarget } from '../address/one-target.js';
 import { UsageError } from '../cli/usage-error.js';
 import { writtenFormats } from '../import/app-imports.js';
 import { APP_LABELS, APP_OF_KIND, type AppName } from '../repos/app-names.js';
+import { connectionsLeftOut, type LeftConnections } from './connections-left.js';
 import type { ExportOptions } from './export-options.js';
 import { exportValues } from './export-values.js';
 import { besideNamed, refuseNoPlace, refuseNoPlaceBeside, type NamedParts } from './named-parts.js';
@@ -55,6 +56,8 @@ export type Exported = {
     asText: string[];
     /** The variables kept that the examples of the document show as `{{name}}`, and what shows them. */
     inExamples?: ShownVariables;
+    /** The connections a collection did not take, for a document that has a place for them. */
+    connectionsLeft?: LeftConnections | undefined;
     format: InteropFormat;
     /** What was written: the workspace as it was cut and tailored. */
     data: WorkspaceData;
@@ -226,6 +229,7 @@ export async function exportFiles(target: OneTarget, ask: ExportAsk): Promise<Ex
             data: tailored,
             documents: redacted.map(({ document }) => document),
         }),
+        connectionsLeft: connectionsLeftOut({ format, scope, named: named.connection, data }),
         format,
         data: tailored,
     };
