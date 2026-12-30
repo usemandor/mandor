@@ -160,6 +160,8 @@ export { workspaceWithValues, type WriterAt } from './workspace/workspace-with-v
 export { selectWorkspaceData } from './workspace/select-workspace-data.js';
 export { type BesideKind, workspaceDataInScope } from './workspace/workspace-data-in-scope.js';
 export { besideKindOf, type OutlineKind, type OutlineLoss } from './workspace/outline-kind.js';
+export { contractEditOf } from './workspace/contract-edit.js';
+export { type ContractRow, saidMetaOf } from './workspace/said-meta.js';
 export { type UnkeptParts } from './workspace/unkept-parts.js';
 export { type OutlineNode } from './workspace/outline-node.js';
 export { outlineNodeSchema, workspaceOutline } from './workspace/workspace-outline.js';
