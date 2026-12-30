@@ -7,7 +7,7 @@ export type KeyValueLine = EntryLine & {
     description?: string | undefined;
     meta?: KeyValueMeta | undefined;
     /**
-     * Whether the document a line came from asks for it. The table draws neither this nor
+     * Whether the document a line came from asks for it. The type panel reads and writes this and
      * `schema`; the line carries them so they go wherever it goes, even out of the table and back.
      */
     required?: boolean | undefined;

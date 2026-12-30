@@ -1,5 +1,6 @@
 import { SlidersIcon } from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
+import { saidMetaOf } from '@mandor/interop-core';
 import { Badge, Checkbox, IconButton, TableLeadCell, TableRowActions, Tooltip } from '@mandor/ui';
 import type { ReactNode } from 'react';
 
@@ -124,13 +125,15 @@ function LineRemove({ line }: KeyValueLineProps) {
 }
 
 function KeyValueTypeBadge({ line }: KeyValueLineProps) {
-    if (line.meta?.type === undefined) {
+    const type = saidMetaOf(line)?.type;
+
+    if (type === undefined) {
         return null;
     }
 
     return (
         <span className="ms-gap-icon-text shrink-0">
-            <Badge tone="neutral">{line.meta.type}</Badge>
+            <Badge tone="neutral">{type}</Badge>
         </span>
     );
 }
@@ -183,9 +186,9 @@ function KeyValueTypeAction({ line }: KeyValueLineProps) {
 
     return (
         <TypePopover
-            meta={line.meta}
-            onMetaChange={(meta) => {
-                table.editLine(line.id, { meta });
+            line={line}
+            onChange={(patch) => {
+                table.editLine(line.id, patch);
             }}
         >
             <KeyValueCommand

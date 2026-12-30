@@ -10,23 +10,23 @@ afterEach(cleanup);
 
 /** The popover of a row, opened from the control it wraps the way a person does. */
 function open(meta: KeyValueMeta | undefined) {
-    const onMetaChange = vi.fn();
+    const onChange = vi.fn();
 
     mountAlone(
-        <TypePopover meta={meta} onMetaChange={onMetaChange}>
+        <TypePopover line={{ meta }} onChange={onChange}>
             <Button>Fila</Button>
         </TypePopover>,
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Fila' }));
 
-    return onMetaChange;
+    return onChange;
 }
 
 describe('the popover that says what a pair promises about its type', () => {
     it('stays shut until the control it wraps is pressed', () => {
         mountAlone(
-            <TypePopover meta={undefined} onMetaChange={vi.fn()}>
+            <TypePopover line={{}} onChange={vi.fn()}>
                 <Button>Fila</Button>
             </TypePopover>,
         );
@@ -46,32 +46,32 @@ describe('the popover that says what a pair promises about its type', () => {
     });
 
     it('keeps the meta it had when required is turned on', () => {
-        const onMetaChange = open({ deprecated: true, type: 'string' });
+        const onChange = open({ deprecated: true, type: 'string' });
 
         fireEvent.click(screen.getByRole('switch', { name: 'Obligatorio' }));
 
-        expect(onMetaChange).toHaveBeenCalledWith({
-            deprecated: true,
-            required: true,
-            type: 'string',
+        expect(onChange).toHaveBeenCalledWith({
+            meta: { deprecated: true, required: true, type: 'string' },
         });
     });
 
     it('keeps the meta it had when deprecated is turned off', () => {
-        const onMetaChange = open({ deprecated: true, required: true });
+        const onChange = open({ deprecated: true, required: true });
 
         fireEvent.click(screen.getByRole('switch', { name: 'Obsoleto' }));
 
-        expect(onMetaChange).toHaveBeenCalledWith({ deprecated: false, required: true });
+        expect(onChange).toHaveBeenCalledWith({
+            meta: { deprecated: false, required: true },
+        });
     });
 
     it('picks a type from the list and keeps what the pair already promised', async () => {
-        const onMetaChange = open({ required: true });
+        const onChange = open({ required: true });
 
         fireEvent.keyDown(screen.getByRole('combobox', { name: 'Tipo' }), { key: 'Enter' });
         fireEvent.click(await screen.findByRole('option', { name: 'integer' }));
 
-        expect(onMetaChange).toHaveBeenCalledWith({ required: true, type: 'integer' });
+        expect(onChange).toHaveBeenCalledWith({ meta: { required: true, type: 'integer' } });
     });
 
     it('grows the fields of the type once one is chosen', () => {
@@ -82,10 +82,10 @@ describe('the popover that says what a pair promises about its type', () => {
     });
 
     it('clears the whole meta from its own button', () => {
-        const onMetaChange = open({ required: true, type: 'string' });
+        const onChange = open({ required: true, type: 'string' });
 
         fireEvent.click(screen.getByRole('button', { name: 'Quitar tipo' }));
 
-        expect(onMetaChange).toHaveBeenCalledWith(undefined);
+        expect(onChange).toHaveBeenCalledWith({ meta: undefined });
     });
 });

@@ -98,6 +98,18 @@ describe('one pair of the table', () => {
         expect(screen.getByText('integer')).toBeVisible();
     });
 
+    it('wears the type an imported row keeps in its schema', () => {
+        mountRowsInTable(
+            <KeyValueRow
+                index={0}
+                measure={unmeasured}
+                line={{ ...LINE, required: true, schema: '{"type":"boolean"}' }}
+            />,
+        );
+
+        expect(screen.getByText('boolean')).toBeVisible();
+    });
+
     it('offers the mark of secret only in a table that carries secrets', () => {
         mountRowsInTable(<KeyValueRow index={0} measure={unmeasured} line={LINE} />);
         expect(screen.queryByRole('button', { name: 'Variable secreta' })).toBeNull();

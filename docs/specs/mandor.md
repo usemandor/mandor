@@ -130,6 +130,14 @@ enseña bajo la banda del error, con sus pestañas, y el historial los guarda ig
 contra el schema ni corren pruebas; se copian y se guardan como ejemplo. `send_request` responde
 `response` con `incomplete: true` y `error`. Nada se enseña a medida que llega.
 
+Las filas de Query, Path, headers y urlencoded en Request, y las de params y headers de una
+conexión en Realtime, tienen un panel de tipo: tipo, obligatorio, obsoleto, valor por defecto,
+valores permitidos y límites. El panel y la insignia de la fila dicen lo que el contrato va a decir.
+Si la fila trae su schema (de un documento importado o de un agente), lo leen de ahí, y cambiar algo
+escribe dentro solo esa palabra: `format`, `pattern`, `$ref` y los números exactos quedan como
+estaban. Lo que el panel no sabe decir (`$ref`, `anyOf`, una lista) sale sin tipo, y elegir uno
+escribe el schema de ese tipo. Sin schema, lo elegido se guarda junto a la fila.
+
 Los campos de un body form-data o urlencoded se escriben en la misma tabla que params y headers,
 con su descripción. En form-data cada campo dice al final de su clave si es texto o archivo, y
 cambiarlo no pierde lo escrito mientras la pestaña siga abierta. Puede llevar el Content-Type de su
