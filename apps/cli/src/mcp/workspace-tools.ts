@@ -1,4 +1,4 @@
-import { forgetWorkspaceHistory } from '@mandor/runner';
+import { forgetWorkspaceHistory, writtenLevelNames } from '@mandor/runner';
 import { type AuthConfig, newId, parseWorkspace, workspaceSchema } from '@mandor/schema';
 import {
     createWorkspace,
@@ -113,7 +113,7 @@ async function updated(context: McpContext, update: Update): Promise<object & Co
             : validated(workspaceSchema.shape.name, update.name, 'name');
     const environment = await defaultId(found, update.defaultEnvironment);
 
-    return writtenInRepo({
+    const written = await writtenInRepo({
         repo,
         ended: context.ended,
         paths: [repoRelative(repo.root, workspaceFile(repo.root, id))],
@@ -133,6 +133,9 @@ async function updated(context: McpContext, update: Update): Promise<object & Co
             return { id, hash, name: value.name };
         },
     });
+    const names = await writtenLevelNames({ root: repo.root, workspaceId: id, path: null });
+
+    return { ...written, ...names };
 }
 
 async function deleted(

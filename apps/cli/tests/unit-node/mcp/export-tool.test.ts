@@ -81,7 +81,7 @@ describe('exporting a document from an agent', () => {
         const answer = await exported();
 
         expect(answer.written).toEqual([path]);
-        expect(answer.missingModels).toEqual([{ name: 'Zeta', calledBy: ['Orders/Size'] }]);
+        expect(answer.missingModels).toEqual([{ name: 'Zeta', calledBy: ['Orders/GET Size'] }]);
     });
 
     it('names each shared response the requests call and nobody has', async () => {
@@ -94,7 +94,7 @@ describe('exporting a document from an agent', () => {
         const answer = await exported();
 
         expect(answer.written).toEqual([path]);
-        expect(answer.missingResponses).toEqual([{ name: 'Gone', calledBy: ['Orders/Size'] }]);
+        expect(answer.missingResponses).toEqual([{ name: 'Gone', calledBy: ['Orders/GET Size'] }]);
     });
 
     it('writes the values of an environment when asked, naming what stays a variable', async () => {

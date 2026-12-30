@@ -1,7 +1,14 @@
 import { asRecord, type WorkspaceData, type WorkspaceFolderNode } from '@mandor/interop-core';
 import { type ContractDifferences, exampleMismatch } from '@mandor/runner';
-import { type CollectionItem, effectiveItemKind, GRAPHQL_REQUEST_ITEM_KIND } from '@mandor/schema';
+import {
+    type CollectionItem,
+    effectiveItemKind,
+    effectiveItemMark,
+    GRAPHQL_REQUEST_ITEM_KIND,
+} from '@mandor/schema';
 import { loadSchemaChecker, type NamedSchemas } from '@mandor/validate';
+
+import { markedName } from '../address/marked-name.js';
 
 /** A value a workspace writes beside its schema: who writes it, by names, and where in it. */
 export type WrittenExample = { item: string; at: string; schema: string; body: string };
@@ -22,11 +29,28 @@ function payloadOf({ kind, body }: CollectionItem): Pair[] {
     return [{ at: '/payload', schema: body['schema'], body: body['payload'] }];
 }
 
-/** What a request sends, when it is JSON. */
-function sentOf({ body }: CollectionItem): Pair[] {
+function examplesOf({ body }: CollectionItem): Record<string, unknown>[] {
+    const examples = body['examples'];
+
+    return (Array.isArray(examples) ? examples : []).map(asRecord);
+}
+
+/** A request whose every documented answer is a 4xx is there to send what gets refused. */
+function sentToBeRefused(item: CollectionItem): boolean {
+    const examples = examplesOf(item);
+
+    return (
+        examples.length > 0 &&
+        examples.every(({ status }) => /^4(?:\d\d|XX)$/iu.test(String(status)))
+    );
+}
+
+/** What a request sends, when it is JSON and meant to be taken. */
+function sentOf(item: CollectionItem): Pair[] {
+    const { body } = item;
     const sent = asRecord(body['body']);
 
-    if (sent['type'] !== 'json') {
+    if (sent['type'] !== 'json' || sentToBeRefused(item)) {
         return [];
     }
 
@@ -34,10 +58,8 @@ function sentOf({ body }: CollectionItem): Pair[] {
 }
 
 /** The examples a request keeps. */
-function answersOf({ body }: CollectionItem): Pair[] {
-    const examples = body['examples'];
-
-    return (Array.isArray(examples) ? examples : []).map(asRecord).map((example) => ({
+function answersOf(item: CollectionItem): Pair[] {
+    return examplesOf(item).map((example) => ({
         at: `/examples/${String(example['name'])}`,
         schema: example['schema'],
         body: example['body'],
@@ -56,7 +78,7 @@ function inLevel(level: WorkspaceFolderNode, above: string): WrittenExample[] {
 
     return [
         ...level.items.flatMap((item) =>
-            writtenBy(`${path}/${item.name}`, [
+            writtenBy(`${path}/${markedName(item.name, effectiveItemMark(item))}`, [
                 ...sentOf(item),
                 ...payloadOf(item),
                 ...answersOf(item),

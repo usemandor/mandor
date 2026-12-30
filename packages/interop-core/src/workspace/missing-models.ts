@@ -1,4 +1,9 @@
-import { type CollectionItem, isModelName, namedResponses } from '@mandor/schema';
+import {
+    type CollectionItem,
+    effectiveItemMark,
+    isModelName,
+    namedResponses,
+} from '@mandor/schema';
 
 import { childrenInOrder } from './children-in-order.js';
 import { collectionId, connectionId, folderId, itemId } from './outline-ids.js';
@@ -13,6 +18,8 @@ import { modelsCalledBy } from './workspace-models.js';
  */
 export type ModelCaller = {
     path: string[];
+    /** The method of the request that calls, which tells apart two of one name. */
+    mark?: string | undefined;
     model?: true | undefined;
     response?: true | undefined;
 };
@@ -47,7 +54,7 @@ function levelHolders(
         item: (item, index) => [
             walk.barred.has(itemId(id, index))
                 ? []
-                : [{ path: [...path, item.name], held: item, item }],
+                : [{ path: [...path, item.name], mark: effectiveItemMark(item), held: item, item }],
         ],
     });
 
@@ -76,8 +83,13 @@ function holdersOf(data: WorkspaceData, walk: Walk): Holder[] {
     return [...connections, ...collections, ...models, ...responses];
 }
 
-function callerOf({ path, model, response }: Holder): ModelCaller {
-    return { path, ...(model && { model }), ...(response && { response }) };
+function callerOf({ path, mark, model, response }: Holder): ModelCaller {
+    return {
+        path,
+        ...(mark !== undefined && { mark }),
+        ...(model && { model }),
+        ...(response && { response }),
+    };
 }
 
 /** Each name a holder calls that is not present, with everyone that calls it. */

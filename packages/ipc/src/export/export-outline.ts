@@ -21,6 +21,7 @@ export type ExportOutlineRequest = z.infer<typeof exportOutlineRequestSchema>;
 const callerSchema = z
     .object({
         path: z.array(z.string()),
+        mark: z.string().optional(),
         model: z.literal(true).optional(),
         response: z.literal(true).optional(),
     })

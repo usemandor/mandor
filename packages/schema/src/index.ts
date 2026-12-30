@@ -42,7 +42,11 @@ export {
 } from './collection/collection-path-schema.js';
 export { collectionsFileSchema } from './collection/collections-file-schema.js';
 export { collectionItemFields } from './collection/collection-item-fields.js';
-export { collectionItemMark, itemFileMark } from './collection/collection-item-mark.js';
+export {
+    collectionItemMark,
+    effectiveItemMark,
+    itemFileMark,
+} from './collection/collection-item-mark.js';
 export { collectionItemExamples } from './collection/collection-item-examples.js';
 export {
     collectionItemEnvelopeSchema,

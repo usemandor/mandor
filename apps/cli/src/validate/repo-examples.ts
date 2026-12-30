@@ -2,6 +2,7 @@ import { MAX_SCHEMA_BYTES } from '@mandor/graphql';
 import { missingResponsesOf, type WorkspaceData } from '@mandor/interop-core';
 import { loadRepo, readModelSchemas, workspaceDataOf } from '@mandor/store-fs';
 
+import { markedPath } from '../address/marked-name.js';
 import { similarName } from '../named-model/similar-name.js';
 import { brokenExamples, type BrokenExample, writtenExamples } from './written-examples.js';
 
@@ -18,8 +19,8 @@ function missingIn(data: WorkspaceData): MissingResponse[] {
     const there = (data.responses ?? []).map(({ name }) => name);
 
     return missingResponsesOf(data, []).flatMap(({ name, callers }) =>
-        callers.map(({ path }) => ({
-            item: [data.name, ...path].join('/'),
+        callers.map(({ path, mark }) => ({
+            item: markedPath([data.name, ...path], mark),
             at: `/examples/${name}`,
             name,
             ...similarName(name, there),

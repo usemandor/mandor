@@ -1,5 +1,6 @@
 import { GRAPHQL_REQUEST_ITEM_KIND } from '../request/graphql-request-item-kind.js';
 import { REQUEST_ITEM_KIND } from '../request/request-item-kind.js';
+import { effectiveItemKind } from '../request/legacy-graphql-body.js';
 import { METHOD_PATTERN } from '../request/request-methods.js';
 import { GRAPHQL_MARK } from '../request/sendable-item-mark.js';
 import type { CollectionItem } from './collection-item.js';
@@ -22,6 +23,11 @@ export function collectionItemMark(item: CollectionItem): string | undefined {
     const mark = MARK_OF_KIND.get(item.kind)?.(item.body);
 
     return typeof mark === 'string' && METHOD_PATTERN.test(mark) ? mark : undefined;
+}
+
+/** The mark by the kind the item reads as, which an old file may not be filed under. */
+export function effectiveItemMark(item: CollectionItem): string | undefined {
+    return collectionItemMark({ ...item, kind: effectiveItemKind(item.kind, item.body) });
 }
 
 /** The mark of a file read as it is, without refusing one that holds no item. */

@@ -63,7 +63,7 @@ describe('mandor export of a schema that calls a model', () => {
 
         expect([code, orders.code, checked.code]).toEqual([1, 1, 1]);
         expect(await readFile(out, 'utf8')).toMatch(/^openapi: /u);
-        expect(orders.err.text()).toContain('Missing model: Zeta, called by Orders/Size. ');
+        expect(orders.err.text()).toContain('Missing model: Zeta, called by Orders/POST Size. ');
         expect(err.text()).toContain('Missing model: Zeta, called by');
         expect(EXPORT_USAGE).toContain('calls a model the workspace does not have');
     });
@@ -99,7 +99,7 @@ describe('mandor export of a request that calls a shared response', () => {
 
             expect(code).toBe(EXIT_CODE.failed);
             expect(JSON.parse(await readFile(out, 'utf8'))).toBeTypeOf('object');
-            expect(err.text()).toContain('Missing response: Gone, called by Orders/Size. ');
+            expect(err.text()).toContain('Missing response: Gone, called by Orders/GET Size. ');
             expect(EXPORT_USAGE).toContain('lacks a shared response');
         },
     );

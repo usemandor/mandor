@@ -110,7 +110,8 @@ describe('reading the history of an origin for an agent', () => {
 
         await held.close();
 
-        expect(told).toContain('only the folders');
+        expect(told).toContain('Only the folders');
+        expect(told).not.toContain('server');
     });
 });
 
