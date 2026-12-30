@@ -9,8 +9,14 @@ import { heldEntries, things } from './held-entries.js';
 import { folderPathOf } from './line-folder-of.js';
 import { findLine, lineIdOf } from './line-id.js';
 import type { McpContext } from './mcp-context.js';
+import { sameNameAs } from './same-name.js';
 import { jsonResult } from './tool-result.js';
+import type { TreeLine } from './tree-lines.js';
 import { writtenInRepo } from './written-in-repo.js';
+
+function childrenOf(line: TreeLine): readonly TreeLine[] {
+    return 'children' in line ? line.children : [];
+}
 
 /** Makes a folder of docs or models in the top or in another one, as `create_folder` does. */
 export async function createdLineFolder(
@@ -31,6 +37,9 @@ export async function createdLineFolder(
     const { repo, workspace } = place.found;
     const holder = folderPathOf(place);
     const id = newId();
+    const beside = place.node === null ? place.tree : childrenOf(place.node);
+    const twins = beside.filter((line) => 'children' in line && line.title === name);
+    const same = twins.map((line) => lineIdOf(lines, workspace.id, line.path));
     const paths = [
         ...lines.places(repo.root, workspace.id, childPath(holder, id)),
         repoRelative(repo.root, lines.levelFile(repo.root, workspace.id, holder)),
@@ -48,7 +57,7 @@ export async function createdLineFolder(
                     name,
                 });
 
-                return { id: lineIdOf(lines, workspace.id, path) };
+                return { id: lineIdOf(lines, workspace.id, path), ...sameNameAs(same) };
             },
         }),
     );

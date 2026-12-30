@@ -24,6 +24,7 @@ import { assertKind } from './assert-item-kind.js';
 import { withBlocksLaidOut, withPayloadLaidOut } from './body-layout.js';
 import { newExamples } from './example-change.js';
 import { withSchemasLaidOut } from './schema-layout.js';
+import { twinsOf } from './same-name.js';
 import { withSimilarNames } from './similar-names.js';
 import type { ExampleSent } from './example-inputs.js';
 import type { McpContext } from './mcp-context.js';
@@ -39,7 +40,7 @@ import { type Committed, writtenInRepo } from './written-in-repo.js';
  * request names that nothing defines.
  */
 export type WrittenItem = { id: string; hash: string } & Committed &
-    WrittenWarnings & { undefinedVariables?: string[] };
+    WrittenWarnings & { undefinedVariables?: string[]; sameNameAs?: readonly string[] };
 
 /** What a write has to say of what it left: the names nothing defines and what is wrong. */
 async function toldOf(written: Parameters<typeof writtenNames>[0]) {
@@ -73,6 +74,9 @@ export async function createItem(context: McpContext, created: NewItem): Promise
         change: () => ({ kind: 'create-item', name: item.name }),
         work: async () => {
             await assertGroup(place);
+
+            const twins = await twinsOf(place, item);
+
             await createCollectionItem(repo.root, workspace.id, place.path, {
                 id,
                 kind: item.kind,
@@ -80,12 +84,14 @@ export async function createItem(context: McpContext, created: NewItem): Promise
             });
             await writeItem(repo.root, workspace.id, path, item);
 
+            const same = await twins.made(path);
+
             const { hash } = await readHashed(
                 itemFile(repo.root, workspace.id, path),
                 parseCollectionItem,
             );
 
-            return { id: nodeIdOf(workspace.id, path), hash };
+            return { id: nodeIdOf(workspace.id, path), hash, ...same };
         },
     });
 

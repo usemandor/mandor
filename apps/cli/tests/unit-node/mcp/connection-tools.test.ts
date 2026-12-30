@@ -66,6 +66,17 @@ describe('registering connections from an agent', () => {
         expect(lastCommit(fixture.realtimeRoot)).toBe('create connection Live');
     });
 
+    it('says which connections already had the name of a new one', async () => {
+        const first = await live();
+        const second = await session.json(
+            'create_connection',
+            { workspace: 'Chat', name: 'Live', url: 'wss://chat.test/socket' },
+            WRITTEN.extend({ sameNameAs: z.array(z.string()) }),
+        );
+
+        expect(second.sameNameAs).toEqual([first.id]);
+    });
+
     it('makes a GraphQL connection with the settings of its protocol, which the app reads', async () => {
         const graphql = {
             protocol: 'graphql-transport-ws',

@@ -12,6 +12,7 @@ import type { z } from 'zod';
 
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { asRead } from './as-read.js';
+import { connectionsNamed, sameNameAs } from './same-name.js';
 import { CREATE_CONNECTION_INPUT, UPDATE_CONNECTION_INPUT } from './connection-inputs.js';
 import { namedEnvironment } from './environment-tools.js';
 import { type McpContext, servedWorkspaces } from './mcp-context.js';
@@ -81,11 +82,14 @@ async function create(
             paths: [repoRelative(repo.root, file)],
             change: () => ({ kind: 'create-connection', name: connection.name }),
             work: async () => {
+                const twins = await connectionsNamed(repo.root, workspace.id, connection.name);
+
                 await createConnection(repo.root, workspace.id, connection);
 
                 return {
                     id: nodeIdOf(workspace.id, id),
                     hash: (await readHashed(file, parseConnection)).hash,
+                    ...sameNameAs(twins.map((twin) => nodeIdOf(workspace.id, twin))),
                 };
             },
         }),

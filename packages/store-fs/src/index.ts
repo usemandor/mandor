@@ -18,6 +18,7 @@ export {
 } from './collection/create-collection-folder.js';
 export { collectionDefinitionFile } from './collection/collection-path.js';
 export { orderFile } from './collection/collection-level.js';
+export { collectionEntries } from './collection/collection-entries.js';
 export {
     collectionFilePlace,
     type CollectionFilePlace,
