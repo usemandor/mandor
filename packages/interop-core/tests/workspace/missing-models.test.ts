@@ -63,7 +63,10 @@ describe('the models a document would point at and not have', () => {
         expect(missingIn(workspace([alfa, failure]))).toEqual([
             {
                 name: 'Zeta',
-                callers: [{ path: ['Orders', 'old', 'create'] }, { path: ['Alfa'], model: true }],
+                callers: [
+                    { path: ['Orders', 'old', 'create'], mark: 'POST' },
+                    { path: ['Alfa'], model: true },
+                ],
             },
         ]);
     });
@@ -105,7 +108,10 @@ describe('the shared responses a document would call and not have', () => {
         expect(missingResponsesOf(data, outline)).toEqual([
             {
                 name: 'Gone',
-                callers: [{ path: ['Orders', 'create'] }, { path: ['Orders', 'list'] }],
+                callers: [
+                    { path: ['Orders', 'create'], mark: 'POST' },
+                    { path: ['Orders', 'list'], mark: 'POST' },
+                ],
             },
         ]);
     });

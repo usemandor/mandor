@@ -1,7 +1,14 @@
 import { asRecord, type WorkspaceData, type WorkspaceFolderNode } from '@mandor/interop-core';
 import { type ContractDifferences, exampleMismatch } from '@mandor/runner';
-import { type CollectionItem, effectiveItemKind, GRAPHQL_REQUEST_ITEM_KIND } from '@mandor/schema';
+import {
+    type CollectionItem,
+    effectiveItemKind,
+    effectiveItemMark,
+    GRAPHQL_REQUEST_ITEM_KIND,
+} from '@mandor/schema';
 import { loadSchemaChecker, type NamedSchemas } from '@mandor/validate';
+
+import { markedName } from '../address/marked-name.js';
 
 /** A value a workspace writes beside its schema: who writes it, by names, and where in it. */
 export type WrittenExample = { item: string; at: string; schema: string; body: string };
@@ -56,7 +63,7 @@ function inLevel(level: WorkspaceFolderNode, above: string): WrittenExample[] {
 
     return [
         ...level.items.flatMap((item) =>
-            writtenBy(`${path}/${item.name}`, [
+            writtenBy(`${path}/${markedName(item.name, effectiveItemMark(item))}`, [
                 ...sentOf(item),
                 ...payloadOf(item),
                 ...answersOf(item),

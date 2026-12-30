@@ -5,3 +5,10 @@
 export function markedName(name: string, mark: string | undefined): string {
     return mark === undefined || name.startsWith(`${mark} `) ? name : `${mark} ${name}`;
 }
+
+/** A node written by its names from the top down, its method before its own. */
+export function markedPath(path: readonly string[], mark: string | undefined): string {
+    return path
+        .map((name, at) => markedName(name, at === path.length - 1 ? mark : undefined))
+        .join('/');
+}

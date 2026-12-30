@@ -36,11 +36,30 @@ const DATA: WorkspaceData = {
     ],
 };
 
+function sending(name: string, statuses: readonly string[]) {
+    const examples = statuses.map((status) => ({ name: status, status, body: '{}' }));
+    const body = { method: 'POST', bodySchema: SCHEMA, body: { type: 'json', content: '"one"' } };
+
+    return { kind: 'request', name, tags: [], body: { ...body, examples } };
+}
+
+function shop(items: WorkspaceData['collections'][number]['items']): WorkspaceData {
+    const collection = { name: 'C', settings: SETTINGS, folders: [], items };
+
+    return { ...DATA, collections: [collection] };
+}
+
 describe('the values a workspace writes beside their schemas', () => {
     it('are what each request or message sends as JSON', async () => {
         const broken = await brokenExamples(writtenExamples(DATA), new Map());
 
         expect(broken.map(({ item, at }) => [item, at])).toEqual([['C/notify', '/payload']]);
         expect(broken[0]?.differences).toHaveLength(1);
+    });
+
+    it('name a request with its method before its name', () => {
+        const written = writtenExamples(shop([sending('add', [])]));
+
+        expect(written.map(({ item }) => item)).toEqual(['C/POST add']);
     });
 });

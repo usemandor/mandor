@@ -44,8 +44,8 @@ describe('the examples of a whole repo', () => {
 
         expect(missingResponses).toEqual([]);
         expect(brokenExamples.map(({ item, at }) => [item, at])).toEqual([
-            ['Shop/C/add', '/body'],
-            ['Bank/C/add', '/body'],
+            ['Shop/C/POST add', '/body'],
+            ['Bank/C/POST add', '/body'],
         ]);
     });
 });

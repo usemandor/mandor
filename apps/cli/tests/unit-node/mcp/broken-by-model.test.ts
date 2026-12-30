@@ -70,7 +70,7 @@ describe('changing the schema of a model', () => {
 
         expect(answer['brokenExamplesCount']).toBe(1);
         expect(answer['brokenExamples']).toEqual([
-            expect.objectContaining({ item: 'Shop/add', at: '/examples/0' }),
+            expect.objectContaining({ item: 'Shop/GET add', at: '/examples/0' }),
         ]);
     });
 

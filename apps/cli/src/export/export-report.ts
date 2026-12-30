@@ -8,7 +8,7 @@ import {
     type WorkspaceData,
 } from '@mandor/interop-core';
 
-import { markedName } from '../address/marked-name.js';
+import { markedName, markedPath } from '../address/marked-name.js';
 
 /** How many names one reason lists before it only counts the rest: whoever reads pays for each. */
 const NAMES_PER_REASON = 20;
@@ -58,10 +58,10 @@ function byReason(entries: readonly { why: string; name: string }[]): LeftOut[] 
 }
 
 function missing({ name, callers }: AbsentModel): Missing {
-    const all = callers.map(({ path, model, response }) => {
+    const all = callers.map(({ path, mark, model, response }) => {
         const kind = [model && 'model ', response && 'response '].find(Boolean) ?? '';
 
-        return `${kind}${path.join('/')}`;
+        return `${kind}${markedPath(path, mark)}`;
     });
     const calledBy = all.slice(0, NAMES_PER_REASON);
     const more = all.length - calledBy.length;
