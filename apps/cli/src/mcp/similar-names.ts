@@ -1,4 +1,9 @@
-import type { SchemaWarnings, WrittenWarnings } from '@mandor/runner';
+import {
+    type SchemaWarnings,
+    type WrittenWarnings,
+    writtenNames,
+    writtenWarnings,
+} from '@mandor/runner';
 import { readModelSchemas, readResponseContents } from '@mandor/store-fs';
 
 import { similarName } from '../named-model/similar-name.js';
@@ -39,4 +44,12 @@ export async function withSimilarNames<T extends SchemaWarnings | WrittenWarning
         ...(models && { missingModels: models }),
         ...(responses && { missingResponses: responses }),
     };
+}
+
+/** What a write has to say of what it left: the names nothing defines and what is wrong. */
+export async function toldOf(written: Parameters<typeof writtenNames>[0]) {
+    const names = await writtenNames(written);
+    const warnings = await writtenWarnings(written.item, written);
+
+    return { ...names, ...(await withSimilarNames(warnings, written)) };
 }

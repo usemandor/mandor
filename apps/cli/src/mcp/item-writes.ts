@@ -5,7 +5,7 @@ import {
     newId,
     parseCollectionItem,
 } from '@mandor/schema';
-import { type WrittenWarnings, writtenNames, writtenWarnings } from '@mandor/runner';
+import type { WrittenWarnings } from '@mandor/runner';
 import {
     createCollectionItem,
     editItem,
@@ -25,7 +25,7 @@ import { withBlocksLaidOut, withPayloadAsText, withPayloadLaidOut } from './body
 import { twinsOf } from './same-name.js';
 import { withSchemasLaidOut } from './schema-layout.js';
 import { examplesSent } from './sent-examples.js';
-import { withSimilarNames } from './similar-names.js';
+import { toldOf } from './similar-names.js';
 import type { ExampleSent } from './example-inputs.js';
 import type { McpContext } from './mcp-context.js';
 import { assertGroup, findNode, nodeIdOf } from './node-place.js';
@@ -41,15 +41,6 @@ import { type Committed, writtenInRepo } from './written-in-repo.js';
  */
 export type WrittenItem = { id: string; hash: string } & Committed &
     WrittenWarnings & { undefinedVariables?: string[]; sameNameAs?: readonly string[] };
-
-/** What a write has to say of what it left: the names nothing defines and what is wrong. */
-async function toldOf(written: Parameters<typeof writtenNames>[0]) {
-    const names = await writtenNames(written);
-
-    const warnings = await writtenWarnings(written.item, written);
-
-    return { ...names, ...(await withSimilarNames(warnings, written)) };
-}
 
 /** Where a new item goes and what it is, already checked: nothing is written for a bad one. */
 export type NewItem = { app: AppName; parent: string; item: CollectionItem };
