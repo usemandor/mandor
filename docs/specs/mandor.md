@@ -84,7 +84,7 @@ sola app cita su fila en el PR. Fila nueva = decisión nueva, con motivo.
 | Ajustes de carpeta        | docs y variables; auth y cabeceras viven en la conexión                                                                                                                                         | docs, variables, auth y cabeceras, heredadas por los requests                                                                       |
 | Scripts                   | a nivel conexión, tres eventos; salen como línea de la actividad                                                                                                                                | colección, carpeta y request, dos eventos; salen en Tests y Consola                                                                 |
 | Snippets de código        | no hay                                                                                                                                                                                          | `@mandor/codegen`                                                                                                                   |
-| Retención en ajustes      | entradas de actividad por conexión, aplicadas al momento                                                                                                                                        | envíos y días del historial; main poda en el próximo envío                                                                          |
+| Retención en ajustes      | entradas de actividad por conexión, aplicadas al momento                                                                                                                                        | envíos, días y espacio de bodies del historial, aplicados al momento                                                                |
 | CLI (`mandor`)            | `ls` lista sus workspaces; `run`, `send` y `curl` no                                                                                                                                            | `ls`, `run`, `send` y `curl`                                                                                                        |
 
 La URL se escribe y se guarda como se teclea; se codifica al enviar y una sola vez (un `%XX` pasa
@@ -262,6 +262,35 @@ respuesta que no es Socket.IO se dice como tal, y un paquete ilegible con la con
 cierra diciendo por qué, igual en v2 y en v4. Un header o un subprotocolo con caracteres que no
 caben se nombra antes de marcar, y el `#fragmento` de la URL se escribe y no viaja.
 `test_connection` responde lo mismo en el `message` de su error.
+
+## Historial de Request
+
+Cada envío que sale queda en `.mandor/history/<workspace>/`, un archivo por envío, resuelto como
+salió. Donde llevaba el valor de una variable secreta, dice `{{nombre}}`; lo que no se puede
+nombrar queda tapado.
+
+Es una pestaña por workspace, sin título. Arriba, «Filtrar» (método, URL con su host, estado y
+nombre del request), un desplegable (todos, con error o los de un request, con búsqueda si pasan de
+diez) y el menú «⋯»: cuánto se guarda y vaciar. Una línea por envío bajo el rótulo de su día:
+método, ruta con su query, estado y hora; host, duración y tamaño van en el tooltip, y sin
+respuesta dice «Error». La lista es virtual y llega por tramos de 200, los nuevos primero, hasta
+estar entera: el filtro busca en todos. Con envíos elegidos, la banda dice cuántos y ofrece
+comparar (con dos), eliminar y quitar la selección, que también hace Escape.
+
+El envío enseña una cabecera (método, URL, estado, tiempo, tamaño, cuándo y entorno) y debajo dos
+tarjetas: Request (params, headers y body; en GraphQL, query y variables) y Response (body, cookies
+y headers; sin respuesta, el motivo y lo que llegó). Los divisores se arrastran y recuerdan su
+sitio, y la sección elegida se conserva de un envío a otro.
+
+«Abrir como request» abre lo enviado como request sin guardar, sin las cabeceras que pone Mandor.
+Lo arma main: un secreto vuelve como su variable y nunca como valor. Un body que era archivo o no
+es texto no viaja, y la consola lo dice.
+
+**Retención.** Los límites de Configuración (envíos, días y espacio de bodies) se aplican tras cada
+envío y también al arrancar, al cambiarlos y al abrir un origen, a todos sus workspaces y en
+segundo plano: bajar un límite borra enseguida. La limpieza de fondo no corre hasta que la ventana
+dice los límites de la persona, y no borra un body que un envío en curso usa. La lista abierta
+suelta lo que se fue.
 
 ## Disco
 
