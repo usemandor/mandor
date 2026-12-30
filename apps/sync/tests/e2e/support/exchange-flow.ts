@@ -124,7 +124,9 @@ export async function exportCollection(
 export async function expectEnvironmentOnDisk(folder: string, value: string): Promise<void> {
     await expect
         .poll(async () => {
-            const files = await readdir(folder).catch((): string[] => []);
+            const names = await readdir(folder).catch((): string[] => []);
+            // A write in progress is a hidden file that is gone the next moment.
+            const files = names.filter((name) => !name.startsWith('.'));
             const texts = await Promise.all(
                 files.map((file) => readFile(join(folder, file), 'utf8')),
             );

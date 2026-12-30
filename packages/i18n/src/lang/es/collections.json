@@ -97,7 +97,7 @@
                     "forEach": "Llama a una función con cada header de la response: su valor y su nombre.",
                     "toObject": "Los headers de la response como objeto. Un nombre repetido lleva la lista de sus valores."
                 },
-                "to": "Aserciones sobre la respuesta, con las palabras de Postman: status, header, body…"
+                "to": "Aserciones sobre la response, con las palabras de Postman: status, header, body y más"
             },
             "message": {
                 "text": "Texto del mensaje.",
@@ -363,7 +363,7 @@
             "equal": "Igual con ===.",
             "eql": "Igual en profundidad: objetos y listas por su contenido.",
             "include": "Contiene el texto, el elemento de la lista o los pares clave-valor del objeto.",
-            "a": "Es de ese tipo: string, number, object, array, null…",
+            "a": "Es de ese tipo: string, number, object, array, null, etc.",
             "lengthOf": "Tiene ese largo, o ese tamaño en un Map o un Set; usado como propiedad, comprueba el largo: length.above(2).",
             "match": "El texto cumple la expresión regular.",
             "string": "La cadena contiene ese texto.",

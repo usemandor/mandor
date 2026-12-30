@@ -97,7 +97,7 @@
                     "forEach": "Calls a function with each header of the response: its value and its name.",
                     "toObject": "The response headers as an object. A name that repeats holds the list of its values."
                 },
-                "to": "Assertions about the response, in the words of Postman: status, header, body…"
+                "to": "Assertions about the response, in the words of Postman: status, header, body and more"
             },
             "message": {
                 "text": "The text of the message.",
@@ -363,7 +363,7 @@
             "equal": "Equal with ===.",
             "eql": "Deeply equal: objects and lists by their content.",
             "include": "Contains the text, the list item or the key-value pairs of the object.",
-            "a": "Is of that type: string, number, object, array, null…",
+            "a": "Is of that type: string, number, object, array, null and so on",
             "lengthOf": "Has that length, or that size for a Map or a Set; used as a property, asserts on the length: length.above(2).",
             "match": "The text matches the regular expression.",
             "string": "The string contains that text.",

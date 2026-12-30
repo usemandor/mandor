@@ -33,12 +33,13 @@ test.beforeAll(async () => {
 
     app = launched.app;
     page = launched.page;
-    // Every row has to be drawn to be counted: the tree draws only what fits.
+    await expectFirstRun(page);
+    // Every row has to be drawn to be counted: the tree draws only what fits. Once the window
+    // is up: as its page gets ready the app gives it the zoom it keeps.
     await app.evaluate(({ BrowserWindow }) => {
         BrowserWindow.getAllWindows()[0]?.setSize(1600, 900);
         BrowserWindow.getAllWindows()[0]?.webContents.setZoomFactor(0.4);
     });
-    await expectFirstRun(page);
     place = {
         root: sandbox.repoRoot,
         workspaceId: basename(await defaultWorkspaceDir(sandbox.repoRoot)),
