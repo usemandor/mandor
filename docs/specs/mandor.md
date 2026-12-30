@@ -537,6 +537,10 @@ test falla si pierde algo sin declararlo.
   AsyncAPI y `application/schema+json|yaml`) se guardan como su schema, con los límites de draft-04
   como números, y salen sin `schemaFormat`; en otro lenguaje (Avro, Protobuf) van enteros, con su
   `schemaFormat` alrededor también si vienen de 2.x.
+- **Ejemplos nombrados en un schema de OpenAPI.** Un `$ref` a `components/examples` en `example` o
+  `examples` de un schema, a cualquier profundidad, entra como el `value` de ese ejemplo, así
+  que ningún archivo sale con una referencia sin destino. El que no llega a nada se quita y no
+  impide importar; un `$ref` que no apunta a `components/examples` es un dato y queda como está.
 - **Reimportar modelos.** El archivo de un modelo guarda de qué documento vino y con qué nombre
   (`origin`, como un item; ni `get_model` ni el archivo de Mandor lo sacan) y sigue la regla de un
   item: se encuentra aunque se haya renombrado o movido, conserva nombre, carpeta y orden, y las
