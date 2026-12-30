@@ -10,7 +10,7 @@
     "foldDocs": "折叠文档",
     "delete": "删除",
     "deleteTitle": "删除文档",
-    "deleteBody": "将从工作区删除“{{name}}”。正在查看它的标签页会保持打开，但不再指向任何内容。",
+    "deleteBody": "将从工作区删除“{{name}}”。正在查看它的标签页会保持打开，但内容为空。",
     "deleteCancel": "取消",
     "deleteConfirm": "删除",
     "rename": "重命名",
@@ -50,8 +50,8 @@
     "newFolder": "新建文件夹",
     "deleteFolderTitle": "删除文件夹",
     "deleteEmptyFolderBody": "将从工作区删除“{{name}}”。其中没有文档。",
-    "deleteFolderBody_other": "将从工作区删除“{{name}}”及其中的 {{count, number}} 篇文档。正在查看它的标签页会保持打开，但不再指向任何内容。",
+    "deleteFolderBody_other": "将从工作区删除“{{name}}”及其中的 {{count, number}} 篇文档。正在查看它的标签页会保持打开，但内容为空。",
     "deleteManyTitle": "从文档中删除",
-    "deleteManyBody_other": "将从工作区删除 {{count, number}} 项及其全部内容。正在查看它们的标签页会保持打开，但不再指向任何内容。",
+    "deleteManyBody_other": "将从工作区删除 {{count, number}} 项及其全部内容。正在查看它们的标签页会保持打开，但内容为空。",
     "document": "文档"
 }
