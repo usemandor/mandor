@@ -81,8 +81,8 @@ function responseOf(
 
 /**
  * What a response says of itself, which the format asks for: the text written for its status,
- * else what its only answer says, else the names somebody gave its answers, else the phrase of
- * the status.
+ * else what its answers say when each says something, else the names somebody gave them, else the
+ * phrase of the status.
  */
 function descriptionOf(
     key: string,
@@ -90,10 +90,22 @@ function descriptionOf(
     givenNames: readonly string[],
 ): string {
     const written = firstText(...group.map((response) => response.responseDescription));
-    const [first, ...others] = group;
-    const alone = others.length === 0 ? firstText(first?.description) : undefined;
+    const said = written ?? answersSaid(group) ?? answersNamed(key, group, givenNames);
 
-    return written ?? alone ?? answersNamed(key, group, givenNames) ?? phraseOfStatus(key);
+    return said ?? phraseOfStatus(key);
+}
+
+/**
+ * What the answers of a status say of themselves, each text once, a paragraph each; nothing
+ * unless every one says something. They are taken by media type, the order a document keeps them.
+ */
+export function answersSaid(group: readonly InteropResponseExample[]): string | undefined {
+    const byType = [...Map.groupBy(group, ({ contentType }) => contentType).values()].flat();
+    const said = byType.flatMap(({ description }) => firstText(description) ?? []);
+
+    return said.length > 0 && said.length === group.length
+        ? [...new Set(said)].join('\n\n')
+        : undefined;
 }
 
 /**
