@@ -12,6 +12,7 @@ const EVERYTHING: LostDetails = {
     graphqlSchema: 'graphqlSchemaDropped',
     lineDescription: 'lineDetailsDropped',
     lineMeta: 'lineDetailsDropped',
+    lineMetaUnsaid: 'lineDetailsDropped',
     lineRequired: 'lineDetailsDropped',
     lineSchema: 'schemasDropped',
     operationName: 'operationNameDropped',
@@ -47,7 +48,7 @@ describe('the details of a request a format may lose', () => {
 
     it.each([
         ['description', { description: 'Qué es' }, 'lineDetailsDropped'],
-        ['required', { required: false }, 'lineDetailsDropped'],
+        ['required', { required: true }, 'lineDetailsDropped'],
         ['meta', { meta: { type: 'string' } }, 'lineDetailsDropped'],
         ['schema', { schema: '{"type":"string"}' }, 'schemasDropped'],
     ])('tells a row of any table that holds its %s', (_name, extra, loss) => {
@@ -60,9 +61,12 @@ describe('the details of a request a format may lose', () => {
             { body: { type: 'form', fields: [{ ...row, kind: 'text' }] } },
         ];
 
-        expect(places.map((place) => detailLossesOf(place, EVERYTHING))).toEqual(
-            places.map(() => [loss]),
+        // A path row is required by nature: saying so loses nothing.
+        const expected = places.map((place) =>
+            'pathParams' in place && 'required' in extra ? [] : [loss],
         );
+
+        expect(places.map((place) => detailLossesOf(place, EVERYTHING))).toEqual(expected);
     });
 
     it('does not take a blank description or a blank schema for held', () => {

@@ -48,7 +48,10 @@ function examplesOf(item: Pick<CollectionItem, 'body'>): unknown[] {
     return Array.isArray(examples) ? examples : [];
 }
 
-function withExamples(item: CollectionItem, map: (entry: unknown) => unknown): CollectionItem {
+function withExamples<Item extends Pick<CollectionItem, 'body'>>(
+    item: Item,
+    map: (entry: unknown) => unknown,
+): Item {
     const examples = examplesOf(item);
 
     return examples.length === 0
@@ -103,7 +106,7 @@ export function answeredExamples<Example extends { $ref?: string | undefined; st
 }
 
 /** The item as its file keeps it: a shared response is its name and no more. */
-export function withResponseRefs(item: CollectionItem): CollectionItem {
+export function withResponseRefs<Item extends Pick<CollectionItem, 'body'>>(item: Item): Item {
     return withExamples(item, (entry) => {
         const ref = responseRefOf(entry);
 

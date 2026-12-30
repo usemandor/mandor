@@ -81,6 +81,20 @@ describe('the items an import writes, in the form they are read in', () => {
         expect(currentItemResource(current)).toBe(current);
     });
 
+    it('names apart the examples that share a name, as the write will, before it claims them', () => {
+        const brought: ImportResource = {
+            ...oldRequest('GET'),
+            fields: { method: 'GET', examples: [{ name: '200' }, { name: '200' }] },
+        };
+
+        const current = currentItemResource(brought);
+
+        expect(current.fields['examples']).toEqual([{ name: '200' }, { name: '200 (2)' }]);
+        expect(current.origin.fingerprint).toBe(
+            fingerprintOf({ name: 'Heroe', ...current.fields }),
+        );
+    });
+
     it('leaves alone what reads as it is written, its fingerprint as its mapper drew it', () => {
         const message: ImportResource = {
             ...oldRequest('POST'),

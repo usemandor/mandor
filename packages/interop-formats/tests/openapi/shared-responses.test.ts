@@ -85,3 +85,35 @@ describe('a document that shares responses', () => {
         expect(await returned(first)).toEqual(first);
     });
 });
+
+describe('a shared response nobody described', () => {
+    it.each([
+        ['default', 'Problem'],
+        ['299', 'Odd'],
+        ['404', 'Not Found'],
+    ])('under %s goes out as %s, and comes back the same', async (status, description) => {
+        const name = description === 'Not Found' ? 'Missing' : description;
+        const document = {
+            openapi: '3.1.0',
+            info: { title: 'Shop', version: '1' },
+            paths: {
+                '/a': {
+                    get: {
+                        operationId: 'a',
+                        responses: { [status]: { $ref: `#/components/responses/${name}` } },
+                    },
+                },
+            },
+            components: {
+                responses: { [name]: { description, 'x-mandor-status': status } },
+            },
+        };
+
+        const { responses = [] } = await imported(document);
+        const first = await returned(document);
+
+        expect(responses[0]).not.toHaveProperty('description');
+        expect(first).toMatchObject({ components: { responses: { [name]: { description } } } });
+        expect(await returned(first)).toEqual(first);
+    });
+});

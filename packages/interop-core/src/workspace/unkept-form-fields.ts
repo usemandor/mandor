@@ -27,7 +27,7 @@ function bodyShapeOf(
 }
 
 /** Whether the property, or the items of a list of them, says this of the field. */
-function isSaidBy(property: Record<string, unknown>, name: string, value: unknown): boolean {
+export function isSaidBy(property: Record<string, unknown>, name: string, value: unknown): boolean {
     return [property, asRecord(property['items'])].some(
         (place) => place[name] !== undefined && exactJsonText(place[name]) === exactJsonText(value),
     );

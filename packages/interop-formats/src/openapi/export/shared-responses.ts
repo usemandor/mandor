@@ -16,7 +16,9 @@ export function responseComponentsOf(
             // Named after its status, as an answer nobody named: the component has the name.
             const answer = { ...response, name: response.status };
 
-            return [response.name, responseAlone(answer, hoisted, givenNames)];
+            const alone = { called: response.name, hoisted, givenNames };
+
+            return [response.name, responseAlone(answer, alone)];
         }),
     );
 }

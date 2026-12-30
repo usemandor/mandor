@@ -8,6 +8,7 @@ import {
     modelsToldApart,
     responsesToldApart,
     withNamesApart,
+    withSettingsKept,
     type FolderSetting,
     type ImportHalf,
     type ImportPlan,
@@ -134,7 +135,7 @@ export async function buildImportPlan(
     const arriving = resourcesInScope(told, scope, ask.half);
     const placed = withFreeRoutes(withNamesApart(arriving, standing, taken.name), standing);
     // Held once each resource is where it will be written, which is how its values are found again.
-    const brought = holdSecrets(placed, held);
+    const brought = holdSecrets(withSettingsKept(placed, folderSettings), held);
     const plan = importPlan(brought, standing, newId, sourcesOf(taken.resources));
     const globals = brought.some(({ place }) => place === 'globals')
         ? (await readGlobals(root)).variables

@@ -7,8 +7,8 @@ import { isRecord } from '../ir/is-record.js';
 /** How deep a schema that points at itself is followed. */
 const MAX_DEPTH = 32;
 
-/** The keywords a text with a `{{name}}` in it may break. */
-const ON_TEXT = ['const', 'enum', 'format', 'maxLength', 'minLength', 'pattern'] as const;
+/** The keywords about what a text holds, which one with a `{{name}}` in it may break. */
+const ON_TEXT = ['const', 'enum', 'format', 'pattern'] as const;
 
 type Walk = { root: Record<string, unknown>; depth: number };
 
@@ -150,7 +150,11 @@ function fitsWithin(value: unknown, schema: Record<string, unknown>, walk: Walk)
 /** What the schema asks itself, by the shape of the value. */
 function takesOwn(value: unknown, schema: Record<string, unknown>, walk: Walk): boolean {
     if (typeof value === 'string') {
-        return allows(schema, 'string') && ON_TEXT.every((word) => schema[word] === undefined);
+        return (
+            allows(schema, 'string') &&
+            ON_TEXT.every((word) => schema[word] === undefined) &&
+            fitsLength(value, schema)
+        );
     }
 
     if (Array.isArray(value)) {
@@ -165,6 +169,15 @@ function takesOwn(value: unknown, schema: Record<string, unknown>, walk: Walk): 
             takes(item, properties[key] ?? schema['additionalProperties'], walk),
         )
     );
+}
+
+/** A `{{name}}` is shown as written, so a length is of that text, counted in code points. */
+function fitsLength(text: string, { minLength, maxLength }: Record<string, unknown>): boolean {
+    const length = text.match(/./gsu)?.length ?? 0;
+    const short = typeof minLength === 'number' && length < minLength;
+    const long = typeof maxLength === 'number' && length > maxLength;
+
+    return !short && !long;
 }
 
 function allows(schema: Record<string, unknown>, type: string): boolean {

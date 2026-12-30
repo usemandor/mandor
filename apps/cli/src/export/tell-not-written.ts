@@ -98,8 +98,28 @@ const SPOKEN: Readonly<Record<OutlineLoss, string | null>> = {
     workspaceNameDropped: KEPT,
 };
 
+/** What the command line can do about a loss, said after why. */
+const WAY_OUT: Partial<Record<OutlineLoss, string>> = {
+    unresolvedExamples: ' `--variables resolve` writes the value, except that of a secret.',
+};
+
+const ADVICE = new Map<string, string>(Object.entries(WAY_OUT));
+
 /** The heads by the code a report carries. */
 const HEADS = new Map<string, string | null>(Object.entries(SPOKEN));
+
+/** How many more places a line is about than the ones it names. */
+function rest(more: number | undefined): string {
+    return more === undefined ? '' : ` and ${String(more)} more`;
+}
+
+type Told = { head: string; why: string; names: readonly string[]; more?: number | undefined };
+
+function lineOf({ head, why, names, more }: Told, { label }: InteropFormat): string {
+    const sentence = (SENTENCES[why] ?? why).replaceAll('{{format}}', label);
+
+    return `${head}: ${names.join(', ')}${rest(more)}. ${sentence}.${ADVICE.get(why) ?? ''}\n`;
+}
 
 /** What did not fit in the document, on stderr: by name from the top down, and why. */
 export function tellNotWritten(
@@ -116,26 +136,19 @@ export function tellNotWritten(
         }),
     ];
 
-    for (const { head, why, names, more } of told) {
-        const rest = more === undefined ? '' : ` and ${String(more)} more`;
-        const sentence = (SENTENCES[why] ?? why).replaceAll('{{format}}', format.label);
-
-        io.err.write(`${head}: ${names.join(', ')}${rest}. ${sentence}.\n`);
+    for (const loss of told) {
+        io.err.write(lineOf(loss, format));
     }
 
     for (const { name, calledBy, more } of missingModels) {
-        const rest = more === undefined ? '' : ` and ${String(more)} more`;
-
         io.err.write(
-            `Missing model: ${name}, called by ${calledBy.join(', ')}${rest}. The document points at it and no reader can follow that.\n`,
+            `Missing model: ${name}, called by ${calledBy.join(', ')}${rest(more)}. The document points at it and no reader can follow that.\n`,
         );
     }
 
     for (const { name, calledBy, more } of missingResponses) {
-        const rest = more === undefined ? '' : ` and ${String(more)} more`;
-
         io.err.write(
-            `Missing response: ${name}, called by ${calledBy.join(', ')}${rest}. There is no example of it to write.\n`,
+            `Missing response: ${name}, called by ${calledBy.join(', ')}${rest(more)}. There is no example of it to write.\n`,
         );
     }
 }

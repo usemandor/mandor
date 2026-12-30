@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { fingerprintOf } from '../../src/plan/fingerprint-of.js';
 import { importPlan } from '../../src/plan/import-plan.js';
-import { leaveOutUnstored } from '../../src/plan/leave-out-unstored.js';
+import { leaveOutUnstored, withSettingsKept } from '../../src/plan/leave-out-unstored.js';
 import { collectionFingerprint } from '../../src/resource/collection-fingerprint.js';
 import type { ImportResource } from '../../src/resource/import-resource.js';
 
@@ -170,5 +170,18 @@ describe('leaveOutUnstored', () => {
                 auth: AUTH,
             });
         });
+    });
+});
+
+describe('withSettingsKept', () => {
+    it('takes a setting out before the plan compares, hashing only what will be written', () => {
+        const fields = { description: 'd', auth: AUTH };
+        const folder = resource({ place: 'folder', itemKind: null, fields });
+
+        const [kept] = withSettingsKept([folder], ['description']);
+
+        expect(kept?.fields).toEqual({ description: 'd' });
+        expect(kept?.origin.fingerprint).toBe(fingerprintOf({ name: 'Lista', description: 'd' }));
+        expect(kept?.degradations).toEqual([degradation('folderKeepsNoAuth')]);
     });
 });

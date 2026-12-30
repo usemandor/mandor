@@ -337,6 +337,7 @@ export {
 export type { RequestItem, SendableBase } from './request/request-item.js';
 export { type LocalFile, localFileSchema } from './request/local-file.js';
 export { withFileIds } from './request/with-file-ids.js';
+export { writtenItemFields } from './request/written-item-fields.js';
 export type { RequestBody, RequestBodyOf, RequestFormField } from './request/request-body.js';
 export { bodyContentType } from './request/body-content-type.js';
 export { bodyAccept, GRAPHQL_RESPONSE_ACCEPT } from './request/body-accept.js';

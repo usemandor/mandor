@@ -25,7 +25,7 @@ const GRAPHQL_AS_POST = [
 const FIELD_DETAILS = [
     'description',
     'enabled',
-    'local',
+    'local.id',
     'meta',
     'required',
     'schema',

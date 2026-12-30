@@ -9,6 +9,7 @@ import {
     namesOfTextUntilResolved,
     type WorkspaceData,
     withReachedModels,
+    withReachedResponses,
     workspaceDataInScope,
 } from '@mandor/interop-core';
 import { keptBy, redactedDocument, type TagFilter, underTarget } from '@mandor/runner';
@@ -83,15 +84,18 @@ function namedOf({ connections, docs, envs }: ExportAsk): NamedParts {
     return { connection: connections, doc: docs, environment: envs };
 }
 
-/** Part of a workspace takes the models that part calls; the whole of it takes every one. */
-function withItsModels(
+/**
+ * Part of a workspace takes the models and shared responses that part calls; the whole of it takes
+ * every one.
+ */
+function withItsComponents(
     data: WorkspaceData,
     keep: ReturnType<typeof keepOf>,
     named: NamedParts,
 ): WorkspaceData {
     const whole = keep === undefined && Object.values(named).every((names) => names.length === 0);
 
-    return whole ? data : withReachedModels(data);
+    return whole ? data : withReachedModels(withReachedResponses(data));
 }
 
 /** The format the app writes under that id; one it does not, or one that cannot take the version asked, is an error of use. */
@@ -158,7 +162,7 @@ export async function exportFiles(target: OneTarget, ask: ExportAsk): Promise<Ex
         without: ask.without,
         written: values.written,
     });
-    const tailored = withItsModels(cut, keep, named);
+    const tailored = withItsComponents(cut, keep, named);
 
     refuseNoPlace(format, tailored, named);
 

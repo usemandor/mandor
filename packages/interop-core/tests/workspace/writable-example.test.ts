@@ -27,6 +27,26 @@ describe('an example a variable is left in', () => {
         expect(writableExample(VARIABLE, schema)).toBeUndefined();
     });
 
+    it.each([
+        ['minLength', { minLength: 6 }],
+        ['maxLength', { maxLength: 6 }],
+    ])('stays when the text as written fits its %s', (_word, limit) => {
+        expect(writableExample(VARIABLE, { type: 'string', ...limit })).toBe(VARIABLE);
+    });
+
+    it.each([
+        ['minLength', { minLength: 7 }],
+        ['maxLength', { maxLength: 5 }],
+    ])('leaves when the text as written breaks its %s', (_word, limit) => {
+        expect(writableExample(VARIABLE, { type: 'string', ...limit })).toBeUndefined();
+    });
+
+    it('counts a length in code points, as a validator does', () => {
+        const value = `${VARIABLE}\u{1F680}`;
+
+        expect(writableExample(value, { maxLength: 7 })).toBe(value);
+    });
+
     it('is checked by its shape, down to each property and item', () => {
         const value = { one: [VARIABLE], other: VARIABLE };
         const open = { type: 'object', properties: { one: { type: 'array' } } };

@@ -584,8 +584,9 @@ test falla si pierde algo sin declararlo.
   valor de ejemplo. Una dirección de servidor no acaba en `/`. Se elige en el diálogo, con
   `mandor export --variables` y en `export_document`.
 - **Operaciones de OpenAPI.** La descripción de una colección o carpeta va en su `tag`; cada response
-  lleva, por orden, el texto escrito, la descripción de su único ejemplo, los nombres que alguien puso
-  a sus ejemplos o la frase de su estado; `example` sale con su tipo. Un request admite `summary` y
+  lleva, por orden, el texto escrito, lo que dicen sus ejemplos cuando todos dicen algo (cada texto
+  una vez, en párrafos aparte), los nombres que alguien les puso o la frase de su estado; una
+  compartida cuyo código no tiene frase de HTTP usa su nombre. `example` sale con su tipo. Un request admite `summary` y
   `operationId`; sin el primero vale su nombre, salvo que sea la ruta, y sin el segundo sale uno del
   método y la ruta, único en el documento, que al importar no se guarda. Un body que solo es JSON al
   resolver sus variables sale como texto y se dice. El archivo es JSON si se llama `.json`.
@@ -601,7 +602,9 @@ test falla si pierde algo sin declararlo.
   `bodyRequired: false`. Las listas de la query dicen `explode`. Todo nombre de la ruta se declara. Las
   carpetas anidadas son tags `A / B`, que empiezan por la colección si hay varias, y el import las
   rehace. `auth: none` sale `security: []`. Varios schemas de un código se unen con `anyOf`. Un ejemplo
-  que una variable sin resolver deja fuera de su schema no se escribe, y se avisa. Con `oneOf`
+  que una variable sin resolver deja fuera de su schema no se escribe, y se avisa. La longitud
+  (`minLength`, `maxLength`) se juzga sobre el texto escrito; `format`, `pattern`, `enum` y `const`
+  lo dejan fuera. Con `oneOf`
   o `anyOf` cuenta la rama en la que encaja lo que no es variable. Un ejemplo idéntico a la muestra
   que se genera de su schema no se escribe, tampoco en AsyncAPI. La seguridad que comparten las
   operaciones con auth, si son al menos la mitad, va una vez en la raíz. Cada modelo que falta se nombra con quién lo llama, en OpenAPI y
@@ -626,7 +629,9 @@ test falla si pierde algo sin declararlo.
   body, auth, cada respuesta guardada, la descripción. Entra cada parte que la persona no tocó; lo
   que el documento no dice (scripts, ajustes, valores escritos, ejemplos añadidos) queda y no es
   una edición del contrato. Si los dos cambiaron la misma parte gana la persona y el informe la
-  nombra. `--prune` sigue sin quitar lo editado; «Reemplazar» escribe el documento encima.
+  nombra. `--prune` sigue sin quitar lo editado; «Reemplazar» escribe el documento encima. Volver a
+  importar el mismo documento no cambia nada, en ningún formato: lo que la importación compara es lo
+  que escribe, con dos respuestas de un código como dos ejemplos (`200`, `200 (2)`).
 - **Conexiones en AsyncAPI.** Cada una sale como server, con el protocolo de su dirección ya resuelta
   y, sin entorno propio, uno por cada entorno que le dé valor. `x-mandor-connection` guarda la url
   escrita, su entorno, sus variables (de una secreta, solo el nombre) y sus ajustes; headers y query

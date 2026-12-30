@@ -4,6 +4,7 @@ import {
     type Hoisted,
     type InteropResponseExample,
 } from '@mandor/interop-core';
+import { HTTP_STATUS_PHRASES } from '@mandor/schema';
 
 import { contentOf, labelledOf, UNSAID_KEY } from './response-content.js';
 import { headersOfResponse } from './response-headers.js';
@@ -45,14 +46,27 @@ export function responsesOf(
     );
 }
 
-/** One answer written by itself, as a response of the components is: under no status. */
+/**
+ * One answer written by itself, as a response of the components is: under no status. `called` is
+ * the name of the component.
+ */
 export function responseAlone(
     answer: InteropResponseExample,
-    hoisted: Hoisted,
-    givenNames: readonly string[] = [],
+    { called, hoisted, givenNames = [] }: Alone,
 ): Record<string, unknown> {
-    return responseOf(responseKeyOf(answer.status), [answer], { hoisted, givenNames });
+    const key = responseKeyOf(answer.status);
+
+    return responseOf(key, [answer], { called, hoisted, givenNames });
 }
+
+type Alone = {
+    called: string;
+    hoisted: Hoisted;
+    givenNames?: readonly string[] | undefined;
+};
+
+/** What writing a response takes beside its answers. */
+type Writing = { called?: string; hoisted: Hoisted; givenNames: readonly string[] };
 
 /** A status a shared response answers alone calls it: among others, each answer is written. */
 function sharedRefOf(group: readonly InteropResponseExample[]): { $ref: string } | undefined {
@@ -66,14 +80,15 @@ function sharedRefOf(group: readonly InteropResponseExample[]): { $ref: string }
 function responseOf(
     key: string,
     group: readonly InteropResponseExample[],
-    { hoisted, givenNames }: { hoisted: Hoisted; givenNames: readonly string[] },
+    writing: Writing,
 ): Record<string, unknown> {
+    const { hoisted } = writing;
     const labelled = labelledOf(key, group);
     const headers = headersOfResponse(labelled, hoisted);
     const content = contentOf({ key, hoisted, told: toldBy(group) }, labelled);
 
     return {
-        description: descriptionOf(key, group, givenNames),
+        description: descriptionOf(key, group, writing),
         ...(headers !== undefined && { headers }),
         ...(content !== undefined && { content }),
     };
@@ -81,19 +96,32 @@ function responseOf(
 
 /**
  * What a response says of itself, which the format asks for: the text written for its status,
- * else what its only answer says, else the names somebody gave its answers, else the phrase of
- * the status.
+ * else what its answers say when each says something, else the names somebody gave them, else the
+ * phrase of the status. A component whose code has no phrase of HTTP goes by its name.
  */
 function descriptionOf(
     key: string,
     group: readonly InteropResponseExample[],
-    givenNames: readonly string[],
+    { called, givenNames }: Writing,
 ): string {
     const written = firstText(...group.map((response) => response.responseDescription));
-    const [first, ...others] = group;
-    const alone = others.length === 0 ? firstText(first?.description) : undefined;
+    const said = written ?? answersSaid(group) ?? answersNamed(key, group, givenNames);
+    const unphrased = HTTP_STATUS_PHRASES[key] === undefined ? called : undefined;
 
-    return written ?? alone ?? answersNamed(key, group, givenNames) ?? phraseOfStatus(key);
+    return said ?? unphrased ?? phraseOfStatus(key);
+}
+
+/**
+ * What the answers of a status say of themselves, each text once, a paragraph each; nothing
+ * unless every one says something. They are taken by media type, the order a document keeps them.
+ */
+export function answersSaid(group: readonly InteropResponseExample[]): string | undefined {
+    const byType = [...Map.groupBy(group, ({ contentType }) => contentType).values()].flat();
+    const said = byType.flatMap(({ description }) => firstText(description) ?? []);
+
+    return said.length > 0 && said.length === group.length
+        ? [...new Set(said)].join('\n\n')
+        : undefined;
 }
 
 /**

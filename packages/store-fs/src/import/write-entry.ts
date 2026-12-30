@@ -1,11 +1,5 @@
 import type { ImportPlanEntry, ResourcePlace } from '@mandor/interop-core';
-import {
-    collectionPlace,
-    itemBodyProblem,
-    slugSchema,
-    withExamplesApart,
-    withFileIds,
-} from '@mandor/schema';
+import { collectionPlace, itemBodyProblem, slugSchema, writtenItemFields } from '@mandor/schema';
 
 import { holderOf } from '../collection/collection-level.js';
 import { removeCollectionNode } from '../collection/remove-collection-node.js';
@@ -60,7 +54,7 @@ async function writeItemOf(root: string, workspaceId: string, entry: WritableEnt
     const name = resource.name;
     const kind = itemKindOf(entry);
     const { tags, body: fields } = tagsApart(resource.fields);
-    const body = withFileIds(withExamplesApart(fields));
+    const body = writtenItemFields(fields);
     const problem = itemBodyProblem(kind, body);
 
     // A plan built by hand skips the reader, so what is written is checked here, before anything is.

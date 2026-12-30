@@ -8,7 +8,7 @@ import {
     type InteropResponseExample,
 } from '@mandor/interop-core';
 
-import { answersNamed } from '../export/document-responses.js';
+import { answersNamed, answersSaid } from '../export/document-responses.js';
 import { phraseOfStatus } from '../export/status-phrases.js';
 import { AS_FOLLOWED, describedBy, type Written } from './as-written.js';
 import { exampleText } from './example-text.js';
@@ -145,7 +145,8 @@ function described(
     const text = firstText(response['description']);
     const [first, ...others] = examples;
 
-    const derived = [phraseOfStatus(key), answersNamed(key, examples)];
+    // What an export writes for a response nobody described, which is said again on its own.
+    const derived = [phraseOfStatus(key), answersNamed(key, examples), answersSaid(examples)];
 
     if (text === undefined || first === undefined || derived.includes(text)) {
         return examples;
