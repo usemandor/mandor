@@ -602,7 +602,9 @@ test falla si pierde algo sin declararlo.
   `bodyRequired: false`. Las listas de la query dicen `explode`. Todo nombre de la ruta se declara. Las
   carpetas anidadas son tags `A / B`, que empiezan por la colección si hay varias, y el import las
   rehace. `auth: none` sale `security: []`. Varios schemas de un código se unen con `anyOf`. Un ejemplo
-  que una variable sin resolver deja fuera de su schema no se escribe, y se avisa. Con `oneOf`
+  que una variable sin resolver deja fuera de su schema no se escribe, y se avisa. La longitud
+  (`minLength`, `maxLength`) se juzga sobre el texto escrito; `format`, `pattern`, `enum` y `const`
+  lo dejan fuera. Con `oneOf`
   o `anyOf` cuenta la rama en la que encaja lo que no es variable. Un ejemplo idéntico a la muestra
   que se genera de su schema no se escribe, tampoco en AsyncAPI. La seguridad que comparten las
   operaciones con auth, si son al menos la mitad, va una vez en la raíz. Cada modelo que falta se nombra con quién lo llama, en OpenAPI y

@@ -58,6 +58,20 @@ describe('what an export says did not fit', () => {
         expect(err.text()).not.toContain('Shop / other');
     });
 
+    it('says how to have the examples a variable leaves out', () => {
+        const { io, err } = testIo(['export'], {});
+
+        tellNotWritten(io, openapiFormat, {
+            operations: 1,
+            notWritten: [],
+            partly: [{ why: 'unresolvedExamples', names: ['Shop / list'] }],
+        });
+
+        expect(err.text()).toContain(
+            '`--variables resolve` writes the value, except that of a secret.',
+        );
+    });
+
     it.each([
         ['unresolvedExamples', 'Written without some of its examples'],
         ['tagsDropped', 'Written without its tags'],
