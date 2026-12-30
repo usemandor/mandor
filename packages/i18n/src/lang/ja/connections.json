@@ -30,7 +30,7 @@
     "defaultsHelp": "各接続で個別の設定がない場合に使う値です。ある項目を変更した接続は、その項目だけ自分の値を使います。",
     "defaultsTitle": "接続",
     "delete": "接続を削除",
-    "deleteBody": "「{{name}}」がワークスペースから削除されます。元に戻せません。",
+    "deleteBody": "「{{name}}」がワークスペースから削除されます。",
     "deleteCancel": "残す",
     "deleteConfirm": "削除",
     "deleteTitle": "接続を削除",

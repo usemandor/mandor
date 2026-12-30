@@ -5,7 +5,7 @@
     "defaultNamed": "{{name}}（既定）",
     "definedIn": "{{level}}で定義",
     "delete": "環境を削除",
-    "deleteBody": "「{{name}}」がワークスペースから削除されます。元に戻せません。",
+    "deleteBody": "「{{name}}」がワークスペースから削除されます。",
     "deleteCancel": "残す",
     "deleteConfirm": "削除",
     "deleteTitle": "環境を削除",

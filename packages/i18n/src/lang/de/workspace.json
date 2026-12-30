@@ -4,7 +4,7 @@
     "createAction": "Erstellen",
     "defaultName": "Persönlich",
     "deleteAction": "Löschen",
-    "deleteBody": "Alles in {{name}} wird mit gelöscht. Das lässt sich nicht rückgängig machen.",
+    "deleteBody": "Alles in {{name}} wird mit gelöscht.",
     "deleteConfirm": "Löschen",
     "deleteTitle": "{{name}} löschen?",
     "emptyBody": "Erstellen Sie einen, um Ihre Arbeit zu speichern.",

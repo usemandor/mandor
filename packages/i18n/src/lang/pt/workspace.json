@@ -4,7 +4,7 @@
     "createAction": "Criar",
     "defaultName": "Pessoal",
     "deleteAction": "Excluir",
-    "deleteBody": "Tudo o que {{name}} contém sai junto. Não é possível desfazer.",
+    "deleteBody": "Tudo o que {{name}} contém sai junto.",
     "deleteConfirm": "Excluir",
     "deleteTitle": "Excluir {{name}}?",
     "emptyBody": "Crie um para começar a guardar seu trabalho.",

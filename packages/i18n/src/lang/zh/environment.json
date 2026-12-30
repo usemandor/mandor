@@ -5,7 +5,7 @@
     "defaultNamed": "{{name}}（默认）",
     "definedIn": "定义于{{level}}",
     "delete": "删除环境",
-    "deleteBody": "将从工作区删除“{{name}}”。此操作无法撤销。",
+    "deleteBody": "将从工作区删除“{{name}}”。",
     "deleteCancel": "保留",
     "deleteConfirm": "删除",
     "deleteTitle": "删除环境",

@@ -5,7 +5,7 @@
     "defaultNamed": "{{name}} (기본값)",
     "definedIn": "{{level}}에 정의됨",
     "delete": "환경 삭제",
-    "deleteBody": "“{{name}}” 환경이 워크스페이스에서 제거됩니다. 이 작업은 되돌릴 수 없습니다.",
+    "deleteBody": "“{{name}}” 환경이 워크스페이스에서 제거됩니다.",
     "deleteCancel": "유지",
     "deleteConfirm": "삭제",
     "deleteTitle": "환경 삭제",

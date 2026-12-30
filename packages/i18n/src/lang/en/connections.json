@@ -31,7 +31,7 @@
     "defaultsHelp": "Used by every connection unless its own settings say otherwise. Changing a setting in a connection overrides only that one.",
     "defaultsTitle": "Connections",
     "delete": "Delete connection",
-    "deleteBody": "“{{name}}” will be removed from the workspace. This cannot be undone.",
+    "deleteBody": "“{{name}}” will be removed from the workspace.",
     "deleteCancel": "Cancel",
     "deleteConfirm": "Delete",
     "deleteTitle": "Delete connection",

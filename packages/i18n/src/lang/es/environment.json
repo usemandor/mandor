@@ -5,7 +5,7 @@
     "defaultNamed": "{{name}} (por defecto)",
     "definedIn": "Definida en {{level}}",
     "delete": "Borrar entorno",
-    "deleteBody": "«{{name}}» se borrará del workspace. No se puede deshacer.",
+    "deleteBody": "«{{name}}» se borrará del workspace.",
     "deleteCancel": "Cancelar",
     "deleteConfirm": "Borrar",
     "deleteTitle": "Borrar entorno",

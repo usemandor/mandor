@@ -3,7 +3,7 @@ import type * as Repos from '@mandor/repos';
 import { PreferencesProvider } from '@mandor/prefs';
 import { shellStore } from '@mandor/shell';
 import { allByPart, byPart } from '@mandor/ui/testing';
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SyncApp } from '../../../src/renderer/app/SyncApp.js';

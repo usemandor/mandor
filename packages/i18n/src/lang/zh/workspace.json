@@ -4,7 +4,7 @@
     "createAction": "创建",
     "defaultName": "个人",
     "deleteAction": "删除",
-    "deleteBody": "{{name}} 中的所有内容将一并删除。此操作无法撤销。",
+    "deleteBody": "{{name}} 中的所有内容将一并删除。",
     "deleteConfirm": "删除",
     "deleteTitle": "删除 {{name}}？",
     "emptyBody": "创建一个工作区，开始保存工作内容。",

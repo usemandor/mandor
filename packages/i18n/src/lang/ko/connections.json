@@ -30,7 +30,7 @@
     "defaultsHelp": "연결에 따로 설정한 값이 없으면 모든 연결이 이 값으로 연결합니다. 연결에서 값을 바꾸면 그 연결의 그 값만 달라집니다.",
     "defaultsTitle": "연결",
     "delete": "연결 삭제",
-    "deleteBody": "“{{name}}” 연결이 워크스페이스에서 제거됩니다. 이 작업은 되돌릴 수 없습니다.",
+    "deleteBody": "“{{name}}” 연결이 워크스페이스에서 제거됩니다.",
     "deleteCancel": "유지",
     "deleteConfirm": "삭제",
     "deleteTitle": "연결 삭제",

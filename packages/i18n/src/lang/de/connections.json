@@ -31,7 +31,7 @@
     "defaultsHelp": "Gilt für jede Verbindung, deren eigene Einstellungen nichts anderes festlegen. Ändert eine Verbindung eine davon, behält sie nur diese.",
     "defaultsTitle": "Verbindungen",
     "delete": "Verbindung löschen",
-    "deleteBody": "„{{name}}“ wird aus dem Workspace entfernt. Das lässt sich nicht rückgängig machen.",
+    "deleteBody": "„{{name}}“ wird aus dem Workspace entfernt.",
     "deleteCancel": "Behalten",
     "deleteConfirm": "Löschen",
     "deleteTitle": "Verbindung löschen",

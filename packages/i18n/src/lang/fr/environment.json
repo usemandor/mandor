@@ -5,7 +5,7 @@
     "defaultNamed": "{{name}} (par défaut)",
     "definedIn": "Défini dans {{level}}",
     "delete": "Supprimer l’environnement",
-    "deleteBody": "« {{name}} » sera retiré du workspace. Cette action est irréversible.",
+    "deleteBody": "« {{name}} » sera retiré du workspace.",
     "deleteCancel": "Conserver",
     "deleteConfirm": "Supprimer",
     "deleteTitle": "Supprimer l’environnement",

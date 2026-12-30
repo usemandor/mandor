@@ -4,7 +4,7 @@
     "createAction": "Crear",
     "defaultName": "Personal",
     "deleteAction": "Borrar",
-    "deleteBody": "Se borrará todo lo que hay en {{name}}. No se puede deshacer.",
+    "deleteBody": "Se borrará todo lo que hay en {{name}}.",
     "deleteConfirm": "Borrar",
     "deleteTitle": "¿Borrar {{name}}?",
     "emptyBody": "Crea uno para empezar a guardar tu trabajo.",

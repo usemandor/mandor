@@ -5,7 +5,7 @@
     "defaultNamed": "{{name}} (डिफ़ॉल्ट)",
     "definedIn": "{{level}} में परिभाषित",
     "delete": "एनवायरनमेंट मिटाएं",
-    "deleteBody": "“{{name}}” वर्कस्पेस से हटा दिया जाएगा। इसे पहले जैसा नहीं किया जा सकता।",
+    "deleteBody": "“{{name}}” वर्कस्पेस से हटा दिया जाएगा।",
     "deleteCancel": "रहने दें",
     "deleteConfirm": "मिटाएं",
     "deleteTitle": "एनवायरनमेंट मिटाएं",

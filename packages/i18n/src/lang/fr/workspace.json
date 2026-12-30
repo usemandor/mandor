@@ -4,7 +4,7 @@
     "createAction": "Créer",
     "defaultName": "Personnel",
     "deleteAction": "Supprimer",
-    "deleteBody": "Tout ce que contient {{name}} disparaît avec lui. Cette action est irréversible.",
+    "deleteBody": "Tout ce que contient {{name}} disparaît avec lui.",
     "deleteConfirm": "Supprimer",
     "deleteTitle": "Supprimer {{name}} ?",
     "emptyBody": "Créez-en un pour commencer à conserver votre travail.",

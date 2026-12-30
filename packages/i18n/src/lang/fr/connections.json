@@ -31,7 +31,7 @@
     "defaultsHelp": "Les valeurs utilisées par chaque connexion tant que ses propres réglages ne disent rien d’autre. Une connexion qui en change une garde celle-là, et seulement celle-là.",
     "defaultsTitle": "Connexions",
     "delete": "Supprimer la connexion",
-    "deleteBody": "« {{name}} » sera retiré du workspace. Cette action est irréversible.",
+    "deleteBody": "« {{name}} » sera retiré du workspace.",
     "deleteCancel": "Conserver",
     "deleteConfirm": "Supprimer",
     "deleteTitle": "Supprimer la connexion",

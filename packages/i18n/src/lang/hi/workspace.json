@@ -4,7 +4,7 @@
     "createAction": "बनाएं",
     "defaultName": "Personal",
     "deleteAction": "मिटाएं",
-    "deleteBody": "{{name}} में जो कुछ है, वह भी इसके साथ मिट जाएगा। इसे पहले जैसा नहीं किया जा सकता।",
+    "deleteBody": "{{name}} में जो कुछ है, वह भी इसके साथ मिट जाएगा।",
     "deleteConfirm": "मिटाएं",
     "deleteTitle": "{{name}} मिटाएं?",
     "emptyBody": "अपना काम रखना शुरू करने के लिए एक वर्कस्पेस बनाएं।",

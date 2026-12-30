@@ -30,7 +30,7 @@
     "defaultsHelp": "连接自身未另行设置时，建立连接所用的默认值。修改了某项的连接只保留自己的那一项。",
     "defaultsTitle": "连接",
     "delete": "删除连接",
-    "deleteBody": "将从工作区删除“{{name}}”。此操作无法撤销。",
+    "deleteBody": "将从工作区删除“{{name}}”。",
     "deleteCancel": "保留",
     "deleteConfirm": "删除",
     "deleteTitle": "删除连接",

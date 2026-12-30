@@ -5,7 +5,7 @@
     "defaultNamed": "{{name}} (Standard)",
     "definedIn": "Definiert in: {{level}}",
     "delete": "Umgebung löschen",
-    "deleteBody": "„{{name}}“ wird aus dem Workspace entfernt. Das lässt sich nicht rückgängig machen.",
+    "deleteBody": "„{{name}}“ wird aus dem Workspace entfernt.",
     "deleteCancel": "Behalten",
     "deleteConfirm": "Löschen",
     "deleteTitle": "Umgebung löschen",

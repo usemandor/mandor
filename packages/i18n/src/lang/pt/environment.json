@@ -5,7 +5,7 @@
     "defaultNamed": "{{name}} (padrão)",
     "definedIn": "Definida em: {{level}}",
     "delete": "Excluir ambiente",
-    "deleteBody": "“{{name}}” é removido do workspace. Não é possível desfazer.",
+    "deleteBody": "“{{name}}” é removido do workspace.",
     "deleteCancel": "Manter",
     "deleteConfirm": "Excluir",
     "deleteTitle": "Excluir ambiente",

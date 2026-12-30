@@ -4,7 +4,7 @@
     "createAction": "作成",
     "defaultName": "個人用",
     "deleteAction": "削除",
-    "deleteBody": "{{name}}の内容もすべて削除されます。元に戻せません。",
+    "deleteBody": "{{name}}の内容もすべて削除されます。",
     "deleteConfirm": "削除",
     "deleteTitle": "{{name}}を削除しますか？",
     "emptyBody": "作業を保存するには、まず作成してください。",

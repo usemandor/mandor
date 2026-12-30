@@ -31,7 +31,7 @@
     "defaultsHelp": "Lo usan todas las conexiones salvo que su propia configuración diga otra cosa. Cambiar una opción en una conexión solo cambia esa.",
     "defaultsTitle": "Conexiones",
     "delete": "Borrar conexión",
-    "deleteBody": "«{{name}}» se borrará del workspace. No se puede deshacer.",
+    "deleteBody": "«{{name}}» se borrará del workspace.",
     "deleteCancel": "Cancelar",
     "deleteConfirm": "Borrar",
     "deleteTitle": "Borrar conexión",

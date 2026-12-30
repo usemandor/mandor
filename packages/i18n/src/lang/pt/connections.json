@@ -31,7 +31,7 @@
     "defaultsHelp": "Com o que cada conexão se conecta enquanto as próprias configurações não dizem outra coisa. Uma conexão que muda um valor mantém esse, e só esse.",
     "defaultsTitle": "Conexões",
     "delete": "Excluir conexão",
-    "deleteBody": "“{{name}}” é removida do workspace. Não é possível desfazer.",
+    "deleteBody": "“{{name}}” é removida do workspace.",
     "deleteCancel": "Manter",
     "deleteConfirm": "Excluir",
     "deleteTitle": "Excluir conexão",

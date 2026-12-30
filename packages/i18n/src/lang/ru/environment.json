@@ -5,7 +5,7 @@
     "defaultNamed": "{{name}} (по умолчанию)",
     "definedIn": "Где задано: {{level}}",
     "delete": "Удалить окружение",
-    "deleteBody": "«{{name}}» будет удалено из воркспейса. Это действие нельзя отменить.",
+    "deleteBody": "«{{name}}» будет удалено из воркспейса.",
     "deleteCancel": "Оставить",
     "deleteConfirm": "Удалить",
     "deleteTitle": "Удаление окружения",
