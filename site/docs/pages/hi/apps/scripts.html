@@ -1,0 +1,134 @@
+<!--
+title: Scripts और टेस्ट · Mandor Docs
+description: request से पहले या बाद में और socket इवेंट पर JavaScript चलाएं: responses जाँचें, वैल्यू आगे बढ़ाएं, requests को sign करें और आने वाली scripts को मंज़ूरी दें।
+-->
+<h1>Scripts और टेस्ट</h1>
+<p class="lead">
+    किसी request या कनेक्शन के एक पल से जुड़ा छोटा JavaScript। वह भेजी और मिली चीज़ें पढ़ता है, उन्हें जाँचता है, वैल्यू
+    आगे बढ़ाता है और भेजने से पहले यह बदलता है कि क्या जाएगा।
+</p>
+
+<h2 id="when">वे कब चलती हैं</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>पल</th>
+                <th>कहाँ</th>
+                <th><code>mandor</code> में और क्या</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>request से पहले</strong></td>
+                <td>Request</td>
+                <td><code>request</code> (बदला जा सकता है), <code>sendRequest</code></td>
+            </tr>
+            <tr>
+                <td><strong>response के बाद</strong></td>
+                <td>Request</td>
+                <td><code>request</code>, <code>response</code>, <code>sendRequest</code></td>
+            </tr>
+            <tr>
+                <td><strong>कनेक्ट होने से पहले</strong></td>
+                <td>Realtime</td>
+                <td><code>request</code> (पता, query, headers)</td>
+            </tr>
+            <tr>
+                <td><strong>कनेक्ट होने पर</strong>, <strong>संदेश आने पर</strong></td>
+                <td>Realtime</td>
+                <td><code>socket</code>; संदेश आने पर <code>message</code></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p>
+    Request में वे एक कड़ी में चलती हैं: कलेक्शन, फिर नीचे की ओर हर फ़ोल्डर, फिर request। Realtime में वे कनेक्शन की
+    सेटिंग में होती हैं।
+</p>
+
+<h2 id="test">जाँचें और वैल्यू आगे बढ़ाएं</h2>
+<p>ऑर्डर बनाने वाली request के <strong>response के बाद</strong> में यह लिखें:</p>
+<pre><code class="language-javascript">mandor.test('creates the order', () => {
+    mandor.expect(mandor.response.status).to.equal(201);
+    mandor.expect(mandor.response.json()).to.have.property('id');
+});
+
+mandor.variables.set('orderId', mandor.response.json().id);</code></pre>
+<p>
+    नतीजे <strong>टेस्ट</strong> टैब में दिखते हैं, और <code>{{orderId}}</code> अब अगली request के लिए उपलब्ध
+    है। CI में फ़ेल हुआ टेस्ट पूरे रन को फ़ेल करता है।
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-tests-hi-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-tests-hi-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="एक response के टेस्ट, पास और फ़ेल, और उन्हें लिखने वाली script।"
+        />
+    </picture>
+    <figcaption>एक भेजी गई request के टेस्ट।</figcaption>
+</figure>
+
+<h2 id="api">script क्या-क्या इस्तेमाल कर सकती है</h2>
+<ul>
+    <li>
+        <code>mandor.variables</code>: <code>get</code>, <code>has</code>, <code>set</code>,
+        <code>replaceIn</code>। सीक्रेट पढ़ा नहीं जा सकता।
+    </li>
+    <li>
+        <code>mandor.test</code> और <code>mandor.expect</code>, जो Chai की तरह पढ़ा जाता है
+        (<code>equal</code>, <code>eql</code>, <code>include</code>, <code>property</code>,
+        <code>not</code>…); <code>mandor.response.to.have.status(200)</code>,
+        <code>jsonSchema</code> और उनके जैसे बाकी भी काम करते हैं।
+    </li>
+    <li><code>mandor.crypto.hash</code> और <code>hmac</code>, request को sign करने के लिए।</li>
+    <li>
+        <code>await mandor.sendRequest({ url, method, headers, body })</code>, हर रन में 10 तक, बिना
+        cookie, सीक्रेट या रीडायरेक्ट के।
+    </li>
+    <li>Realtime में <code>socket.send(text)</code> और <code>message.text</code>।</li>
+</ul>
+<p>
+    साथ ही <code>console</code>, <code>crypto</code>, <code>URL</code>, टाइमर और टेक्स्ट एन्कोडर भी।
+    <code>require</code>, <code>import</code>, <code>fetch</code> या फ़ाइल तक पहुँच नहीं है।
+</p>
+
+<h2 id="persist">क्या बना रहता है</h2>
+<p>
+    script की सेट की हुई वैल्यू सिर्फ़ आपकी मशीन पर रहती है, एनवायरनमेंट या सिंक में कभी नहीं, और बाकी हर स्तर पर
+    भारी पड़ती है। कमांड पैलेट में <strong>script वेरिएबल साफ़ करें</strong> उन्हें हटाता है। scripts खुद आइटम के साथ
+    सेव होती हैं और सिंक होती हैं।
+</p>
+
+<h2 id="approval">मंज़ूरी</h2>
+<p>
+    आपकी टाइप की हुई script चलती है। जो इंपोर्ट, सिंक या फ़ाइल में बदलाव से आती है, वह तब तक नहीं चलती जब तक आप
+    इस कंप्यूटर पर उसे <strong>मंज़ूरी दें</strong> से मंज़ूरी न दें; भेजने पर बताया जाता है कि कौन सी छूट गईं।
+    <strong>इस वर्कस्पेस पर भरोसा करें</strong> उसमें मौजूद और बाद में आने वाली scripts को मंज़ूरी देता है; जिस
+    वर्कस्पेस में आपका अपना एजेंट लिखता है, उसके लिए आप यही चाहेंगे। सेटिंग में <strong>script चलाएं</strong> सबको बंद
+    कर देता है। मंज़ूरी यह बताती है कि टेक्स्ट किसने लिखा, यह नहीं कि वह नुकसान नहीं करेगा।
+</p>
+<p>
+    Postman, Insomnia या Bruno की scripts जैसी आई थीं वैसी ही इंपोर्ट होती हैं, बिना मंज़ूरी के। उनके ऑब्जेक्ट
+    (<code>pm</code>, <code>insomnia</code>, <code>bru</code>) यहाँ नहीं होते: एडिटर उन्हें रेखांकित करता है
+    और <kbd>Ctrl</kbd>+<kbd>.</kbd> से <strong>mandor API में बदलें</strong> का विकल्प देता है।
+</p>
+
+<h2 id="limits">सीमाएँ</h2>
+<p>
+    एक script को 5 s मिलते हैं और वह 2 MB तक की body पढ़ती है (दोनों सेटिंग में बदले जा सकते हैं), 64 MB मेमोरी में;
+    पूरी कड़ी को 30 s मिलते हैं। request से पहले वाली script फ़ेल हो तो कुछ नहीं भेजा जाता (<strong
+        >script के बिना भेजें</strong
+    >
+    फिर भी भेज देता है)। अगर वह पता बदलती है, तो request बिना सीक्रेट के जाती है।
+</p>
+
+<h2 id="next">अगला कदम</h2>
+<p><a href="{{docs}}apps/docs.html">अपनी requests के पास डॉक लिखें</a>।</p>

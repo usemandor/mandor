@@ -1,0 +1,118 @@
+<!--
+title: Auth · Mandor Docs
+description: वर्कस्पेस, कलेक्शन या फ़ोल्डर पर auth एक बार सेट करें और हर request को वह ऊपर से लेने दें: Basic, Bearer, API key, OAuth2, Digest और AWS।
+-->
+<h1>Auth</h1>
+<p class="lead">
+    उसे एक बार ऊपर के स्तर पर सेट करें, और नीचे की हर चीज़ उसे इस्तेमाल करती है। request बस
+    <strong>ऊपर से लें</strong> कहती है, इसलिए token बदलना एक ही एडिट है।
+</p>
+
+<h2 id="inherit">कौन सी auth लागू होती है</h2>
+<p>
+    Mandor request से शुरू करके ऊपर जाता है (उसके फ़ोल्डर, सबसे गहरा पहले, फिर कलेक्शन, फिर वर्कस्पेस), जब तक कोई
+    स्तर <strong>ऊपर से लें</strong> के अलावा कुछ और न कहे। <strong>auth नहीं</strong> वहीं रुक जाता है और कुछ
+    नहीं भेजता। request का टैब बताता है कि उसकी auth कहाँ से आती है।
+</p>
+<p>
+    उसे कलेक्शन या फ़ोल्डर की पंक्ति के विकल्पों में <strong>Auth</strong> एंट्री से, वर्कस्पेस के
+    <strong>Authentication</strong> विकल्प से, या request के <strong>Auth</strong> टैब से सेट करें। Realtime
+    कनेक्शन सीधे वर्कस्पेस तक जाता है।
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-auth-hi-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-auth-hi-light.png"
+            width="1104"
+            height="330"
+            loading="lazy"
+            alt="ऊपर से लें वाली request: Auth टैब बताता है कि वह कलेक्शन Orders की Bearer auth इस्तेमाल करती है।"
+        />
+    </picture>
+    <figcaption>request ऊपर से लेती है; टैब बताता है कि कहाँ से।</figcaption>
+</figure>
+
+<h2 id="types">प्रकार</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>प्रकार</th>
+                <th>क्या भेजा जाता है</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Basic</strong></td>
+                <td>user और password के साथ Base64 में <code>Authorization</code></td>
+            </tr>
+            <tr>
+                <td><strong>Bearer</strong></td>
+                <td><code>Authorization: Bearer …</code>; prefix बदला जा सकता है</td>
+            </tr>
+            <tr>
+                <td><strong>API key</strong></td>
+                <td>header, query पैरामीटर या cookie (Realtime: या कोई subprotocol)</td>
+            </tr>
+            <tr>
+                <td><strong>OAuth2 client credentials</strong></td>
+                <td>client secret से लाया गया token, Bearer के रूप में</td>
+            </tr>
+            <tr>
+                <td><strong>PKCE के साथ OAuth2 code</strong></td>
+                <td>वह token जो आपको ब्राउज़र से साइन इन करने पर मिलता है</td>
+            </tr>
+            <tr>
+                <td><strong>Digest</strong> (Request)</td>
+                <td>सर्वर के challenge का जवाब देकर दोबारा भेजता है</td>
+            </tr>
+            <tr>
+                <td><strong>AWS Signature</strong> (Request)</td>
+                <td>AWS के लिए sign की गई request; region और service host से पढ़े जाते हैं</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="oauth">OAuth2 token</h2>
+<p>
+    जिस भेजी जाने वाली request को token चाहिए, वह उसे खुद ले आती है; <strong>token पाएं</strong> बिना भेजे उसे
+    लाता है और <strong>token भूल जाएं</strong> उसे हटा देता है। token आपकी मशीन पर रहते हैं, सिस्टम कीचेन से
+    एन्क्रिप्ट होकर (जहाँ कीचेन नहीं है वहाँ सिर्फ़ मेमोरी में), और कभी सिंक नहीं होते। authorization code flow को
+    ब्राउज़र पर बैठा व्यक्ति चाहिए, इसलिए कमांड लाइन उसे नहीं चला सकती: client credentials इस्तेमाल करें, या
+    वेरिएबल में रखा token।
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-auth-hi-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-auth-hi-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Auth टैब, भरी हुई OAuth2 client credentials और एक वैध token के साथ, बगल में 200 response।"
+        />
+    </picture>
+    <figcaption>client credentials से लाया गया token।</figcaption>
+</figure>
+
+<h2 id="secrets">सीक्रेट को फ़ाइल से बाहर रखें</h2>
+<p>
+    इन फ़ील्ड में आप जो टाइप करते हैं वह request के साथ सेव होता है और उसके साथ सिंक होता है। password या token
+    को किसी <a href="{{docs}}apps/environments.html#secrets">सीक्रेट वेरिएबल</a> में रखें और फ़ील्ड में उसकी
+    जगह <code>{{token}}</code> लिखें।
+</p>
+<p>
+    <code>401</code> आया? <strong>Header</strong> टैब की छिपी पंक्तियाँ ठीक-ठीक दिखाती हैं कि auth क्या
+    जोड़ती है, और बिना वैल्यू वाला वेरिएबल जैसा लिखा है वैसा ही भेजा जाता है।
+</p>
+
+<h2 id="next">अगला कदम</h2>
+<p><a href="{{docs}}request/schema-examples.html">बताएं कि हर status क्या लौटाता है</a>।</p>

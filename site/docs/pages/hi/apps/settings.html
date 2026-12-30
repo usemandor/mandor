@@ -1,0 +1,106 @@
+<!--
+title: सेटिंग, खोज और कीबोर्ड · Mandor Docs
+description: इंटरफ़ेस की दस भाषाएँ, एडिटर की थीम और फ़ॉन्ट, बढ़ाई जा सकने वाली सीमाएँ, पूरे वर्कस्पेस में खोज, टैब और कमांड पैलेट।
+-->
+<h1>सेटिंग, खोज और कीबोर्ड</h1>
+<p class="lead">
+    <kbd>Ctrl</kbd>+<kbd>,</kbd> से सेटिंग खुलती है। वे इस मशीन की होती हैं और तुरंत लागू होती हैं; कोई request
+    या कनेक्शन अपनी सेटिंग अलग रख सकता है।
+</p>
+
+<h2 id="language">भाषा और रूप</h2>
+<ul>
+    <li>
+        Mandor अंग्रेज़ी, स्पैनिश, चीनी, हिंदी, पुर्तगाली, फ़्रेंच, जर्मन, जापानी, रूसी और कोरियाई बोलता है। जब तक
+        आप कोई भाषा न चुनें, वह आपके सिस्टम की भाषा में खुलता है, अगर वह इस सूची में है।
+    </li>
+    <li>
+        <strong>थीम</strong>: हल्की और गहरी, दोनों का हाई कॉन्ट्रास्ट वर्शन भी, सिस्टम के हिसाब से या तय।
+        एडिटर की दिन और रात के लिए अपनी अलग थीम होती है, 24 विकल्पों में से (GitHub, One, Catppuccin,
+        Solarized, Gruvbox, Night Owl, Dracula, Darcula, Tokyo Night, Nord, Monokai और अन्य)।
+    </li>
+    <li>
+        <strong>ऐप्लिकेशन का फ़ॉन्ट</strong> और <strong>एडिटर का फ़ॉन्ट</strong> में आपकी मशीन पर इंस्टॉल कोई
+        भी फ़ॉन्ट चुन सकते हैं।
+    </li>
+</ul>
+
+<h2 id="limits">सीमाएँ</h2>
+<p>
+    आप जिस भी सीमा तक पहुँच सकते हैं, वह एक सेटिंग है जिसकी डिफ़ॉल्ट वैल्यू काफ़ी बड़ी रखी गई है, और उसे बढ़ाना आपका
+    फ़ैसला है:
+</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>क्या</th>
+                <th>डिफ़ॉल्ट</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>response का आकार, टाइमआउट</td>
+                <td>50 MB, 30 s</td>
+            </tr>
+            <tr>
+                <td>WebSocket या Socket.IO संदेश</td>
+                <td>100 MB</td>
+            </tr>
+            <tr>
+                <td>रखी गई भेजी requests, उनकी उम्र, body की जगह</td>
+                <td>500, 30 दिन, 1 GB</td>
+            </tr>
+            <tr>
+                <td>हर कनेक्शन की गतिविधि</td>
+                <td>500 एंट्री, 2 MB</td>
+            </tr>
+            <tr>
+                <td>इंपोर्ट: एक फ़ाइल, सब, समय</td>
+                <td>256 MB, 1 GB, 1 min</td>
+            </tr>
+            <tr>
+                <td>फ़ॉर्मैटिंग और रंग, hex, Markdown</td>
+                <td>5 MB, 1 MB, 256 kB</td>
+            </tr>
+            <tr>
+                <td>Script: समय, body</td>
+                <td>5 s, 2 MB</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="search">खोज</h2>
+<p>
+    <strong>वर्कस्पेस में खोजें</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>) नामों, फ़ोल्डरों, tags
+    और requests, संदेशों, डॉक और एनवायरनमेंट की सामग्री में खोजता है।
+    <strong>कमांड खोजें</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>) से नाम लेकर कुछ भी चलाएं।
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-search-hi-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-search-hi-light.png"
+            width="270"
+            height="420"
+            loading="lazy"
+            alt="साइडबार का खोज बॉक्स और उसके नतीजे।"
+        />
+    </picture>
+    <figcaption>सामग्री से मिला नतीजा।</figcaption>
+</figure>
+
+<h2 id="tabs">टैब</h2>
+<p>
+    टैब ऐसे ग्रुप में बँटते हैं जिन्हें आप खींचकर अगल-बगल रख सकते हैं; हर वर्कस्पेस उन्हें याद रखता है।
+    <kbd>Ctrl</kbd>+<kbd>\</kbd> से बाँटें, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd> से बंद किया टैब
+    फिर खोलें। Realtime में कनेक्शन बंद करने से वह डिस्कनेक्ट हो जाता है। सारे शॉर्टकट
+    <a href="{{docs}}reference/shortcuts.html">शॉर्टकट</a> में हैं।
+</p>
+
+<h2 id="next">अगला कदम</h2>
+<p><a href="{{docs}}cli/introduction.html">वही वर्कस्पेस, आपके टर्मिनल से</a>।</p>

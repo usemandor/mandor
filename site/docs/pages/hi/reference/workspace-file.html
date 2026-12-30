@@ -1,0 +1,254 @@
+<!--
+title: वर्कस्पेस फ़ाइल का फ़ॉर्मैट · Mandor Docs
+description: Mandor की वर्कस्पेस फ़ाइल में क्या होता है, उसका प्रकाशित JSON Schema, उसे वैलिडेट कैसे करें, फ़ॉर्मैट के वर्शन और reader फ़ाइल के साथ क्या करता है।
+-->
+<h1>वर्कस्पेस फ़ाइल का फ़ॉर्मैट</h1>
+<p class="lead">
+    वर्कस्पेस एक <code>.mandor.yaml</code> फ़ाइल के रूप में आता-जाता है, एक खुले फ़ॉर्मैट में जिसका JSON Schema
+    प्रकाशित है।
+</p>
+
+<h2 id="what">फ़ाइल में क्या होता है</h2>
+
+<p>
+    एक ऐप का एक वर्कस्पेस: उसके एनवायरनमेंट और ग्लोबल, फ़ोल्डर और आइटम सहित कलेक्शन, डॉक, मॉडल, साझा responses
+    (Request), सेव किए GraphQL schema और कनेक्शन (Realtime)। सीक्रेट वेरिएबल अपने नाम और निशान के साथ होता
+    है, उसकी वैल्यू कभी नहीं।
+</p>
+
+<p>
+    दोनों ऐप <a href="{{docs}}apps/import-export.html">उसे एक्सपोर्ट करते और वापस इंपोर्ट करते हैं</a>। कमांड
+    लाइन पर:
+</p>
+
+<pre><code class="language-bash">mandor export Shop --format mandor --out shop.mandor.yaml</code></pre>
+
+<h2 id="shape">वह कैसी दिखती है</h2>
+
+<p>
+    पहली keys बताती हैं कि फ़ाइल क्या है, उसका फ़ॉर्मैट और ऐप: Request के लिए <code>sync</code>, Realtime के
+    लिए <code>async</code>।
+</p>
+
+<pre><code class="language-yaml">mandor: workspace
+formatVersion: 1
+app: sync
+workspace:
+  name: Shop
+environments:
+  - id: local
+    name: Local
+    variables:
+      - name: baseUrl
+        value: http://127.0.0.1:4010
+        enabled: true
+        secret: false
+      - name: token
+        value: ""
+        enabled: true
+        secret: true
+collections:
+  - name: Orders
+    folders:
+      - name: Customers
+        items:
+          - kind: request
+            name: List customers
+            body:
+              method: GET
+              url: "{{baseUrl}}/customers"</code></pre>
+
+<p>हर ऐप की एक पूरी फ़ाइल, जिसमें हर तरह का आइटम है:</p>
+
+<ul>
+    <li>
+        <a href="{{contract}}workspace/{{revision}}/examples/request.mandor.yaml"
+            >एक Request वर्कस्पेस</a
+        >
+    </li>
+    <li>
+        <a href="{{contract}}workspace/{{revision}}/examples/realtime.mandor.yaml"
+            >एक Realtime वर्कस्पेस</a
+        >
+    </li>
+</ul>
+
+<h2 id="schema">schema और उसकी फ़ाइलें</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>फ़ाइल</th>
+            <th>वह क्या है</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/workspace.schema.json"
+                    ><code>workspace.schema.json</code></a
+                >
+            </td>
+            <td>JSON Schema, draft 7, हर ऐप के लिए एक शाखा के साथ।</td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/conformance/cases.json"
+                    ><code>conformance/cases.json</code></a
+                >
+            </td>
+            <td>
+                reader को कौन सी टेस्ट फ़ाइलें स्वीकार करनी हैं और कौन सी ठुकरानी हैं, और पहली समस्या कहाँ है।
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/CHANGELOG.md"
+                    ><code>CHANGELOG.md</code></a
+                >
+            </td>
+            <td>इस revision में क्या बदला।</td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/SHA256SUMS"><code>SHA256SUMS</code></a>
+            </td>
+            <td>
+                बाकी हर फ़ाइल का checksum: फ़ोल्डर के अंदर <code>sha256sum -c SHA256SUMS</code> से कॉपी
+                जाँची जाती है।
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}workspace/{{revision}}/LICENSE"><code>LICENSE</code></a>
+            </td>
+            <td>Apache-2.0।</td>
+        </tr>
+        <tr>
+            <td>
+                <a href="{{contract}}index.json"><code>schemas/index.json</code></a>
+            </td>
+            <td>सारे प्रकाशित revision, और सबसे नया।</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="validate">फ़ाइल वैलिडेट करें</h2>
+
+<p>
+    <a href="{{docs}}cli/introduction.html">mandor validate</a> फ़ाइल को वैसे ही जाँचता है जैसे ऐप इंपोर्ट
+    करते समय उसे पढ़ते हैं। वह वर्कस्पेस का फ़ोल्डर भी लेता है।
+</p>
+
+<pre><code class="language-bash">mandor validate shop.mandor.yaml</code></pre>
+
+<pre class="output"><code>shop.mandor.yaml is valid.</code></pre>
+
+<p>हर समस्या अपनी पंक्ति, कॉलम और keys के path के साथ आती है:</p>
+
+<pre
+    class="output"
+><code>broken.mandor.yaml:33:15  error  collections.0.items.0.kind  Invalid discriminator value. Expected 'request' | 'graphql'
+broken.mandor.yaml:23:19  error  collections.0.folders.0.items.0.kind  Invalid discriminator value. Expected 'request' | 'graphql'
+broken.mandor.yaml has 2 errors.</code></pre>
+
+<p>
+    टाइप करते हुए फ़ाइल जाँचने के लिए एडिटर को schema पर लगाएं। VS Code के YAML extension के साथ पहली पंक्ति का
+    एक comment यह कर देता है; <code>mandor schema --out workspace.schema.json</code> लोकल कॉपी देता है।
+</p>
+
+<pre><code class="language-yaml"># yaml-language-server: $schema={{contract}}workspace/{{revision}}/workspace.schema.json</code></pre>
+
+<aside class="note">
+    <strong>ध्यान दें</strong>
+    <p>
+        schema सब कुछ नहीं कह सकता। डॉक का नाम एक फ़ाइल नाम है, कनेक्शन का URL ऐसे scheme वाले URL के रूप में
+        पढ़ा जाता है जिसे उसका transport डायल करता है, और retry का सबसे लंबा इंतज़ार पहले वाले से छोटा नहीं है: ये
+        बातें कोई एडिटर नहीं, बल्कि mandor validate और ऐप जाँचते हैं। pattern <code>u</code> flag के साथ पढ़े
+        जाने वाले ECMA-262 के regular expression हैं: id किसी भी लिपि के अक्षर उनकी Unicode class (<code
+            >\p{Ll}</code
+        >
+        और उनके जैसे) से लेता है, इसलिए किसी दूसरी बोली वाले validator को, जैसे Python के <code>re</code> को,
+        उनका अनुवाद करना पड़ता है।
+    </p>
+</aside>
+
+<h2 id="numbers">वर्शन</h2>
+
+<p>
+    फ़ाइल में लिखा <code>formatVersion</code> तभी बदलता है जब कोई पुराना reader कुछ खो देता। कॉन्ट्रैक्ट का
+    revision, जैसे <code>1.3.0</code>, schema का वर्शन है: minor वैकल्पिक keys या एक तरह का आइटम जोड़ता है,
+    patch कोई टेक्स्ट सुधारता है। ऐप के वर्शन अपने हिसाब से चलते हैं।
+</p>
+
+<h2 id="revisions">प्रकाशित revision</h2>
+
+<table class="options">
+    <thead>
+        <tr>
+            <th>Revision</th>
+            <th>क्या जोड़ता है</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><code>1.0.0</code></td>
+            <td>पहला।</td>
+        </tr>
+        <tr>
+            <td><code>1.1.0</code></td>
+            <td>वैकल्पिक key <code>encodeUrl</code>।</td>
+        </tr>
+        <tr>
+            <td><code>1.1.1</code></td>
+            <td>अपनी सूची में दोहराए गए id को ठुकराता है, छोटे-बड़े अक्षर का फ़र्क किए बिना।</td>
+        </tr>
+        <tr>
+            <td><code>1.2.0</code></td>
+            <td>
+                <code>socketio</code> तरह का आइटम, यानी Socket.IO संदेश; 1.1.x वाला reader उसे ठुकरा देता
+                है।
+            </td>
+        </tr>
+        <tr>
+            <td><code>1.3.0</code></td>
+            <td>
+                वैकल्पिक keys जो request और उसके उदाहरणों के कॉन्ट्रैक्ट के बारे में और बताती हैं; 1.2.0 वाला
+                reader उन पर ध्यान नहीं देता। सबसे नया।
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="rules">reader फ़ाइल के साथ क्या करता है</h2>
+
+<ul>
+    <li>
+        <strong>जो key फ़ॉर्मैट में सूचीबद्ध नहीं</strong>, उसे छोड़ दिया जाता है और बाकी पढ़ा जाता है।
+        <code>mandor validate</code> उसे चेतावनी के रूप में बताता है, और <code>--strict</code> के साथ एरर के
+        रूप में।
+    </li>
+    <li>
+        <strong>किसी दूसरे प्रकार की वैल्यू</strong>, या ऐसा आइटम kind जो है ही नहीं, कुछ भी लिखे जाने से पहले
+        पूरी फ़ाइल को ठुकरा देता है, पंक्ति और कॉलम के साथ।
+    </li>
+    <li>
+        ऐप जितना पढ़ता है उससे <strong>नया फ़ॉर्मैट</strong> ठुकरा दिया जाता है, और संदेश बताता है कि वह कौन सा
+        है। उसे पढ़ने के लिए ऐप अपडेट करें।
+    </li>
+</ul>
+
+<h2 id="license">लाइसेंस</h2>
+
+<p>
+    schema, उदाहरण और conformance फ़ाइलें
+    <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a> के तहत हैं: कोई भी टूल
+    उन्हें कॉपी करके साथ भेज सकता है। ऐप AGPL-3.0-only हैं।
+</p>
+
+<h2 id="next">अगला कदम</h2>
+
+<p>
+    Mandor आपका काम आपके कंप्यूटर पर कहाँ रखता है, यह
+    <a href="{{docs}}apps/origins.html#files">डिस्क पर फ़ाइलें</a> में देखें।
+</p>

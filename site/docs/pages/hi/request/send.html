@@ -1,0 +1,146 @@
+<!--
+title: Requests भेजें · Mandor Docs
+description: query और path params, headers और body वाली request लिखें, उसे भेजें, curl कमांड पेस्ट करें और request को कोड के रूप में कॉपी करें।
+-->
+<h1>requests भेजें</h1>
+<p class="lead">
+    request में method, URL, params, headers और body होती है। जो आप देखते हैं वही जाता है; उसे सेव करना अलग
+    कदम है।
+</p>
+
+<h2 id="create">एक बनाएं</h2>
+<ul>
+    <li>
+        कलेक्शन या फ़ोल्डर पर <strong>जोड़ें</strong> (<strong>+</strong>), फिर
+        <strong>HTTP request</strong> या <strong>GraphQL request</strong>।
+    </li>
+    <li>
+        टैब पट्टी का <strong>+</strong> एक खुली request बनाता है, जो किसी कलेक्शन में नहीं होती। पहली बार सेव
+        करने पर <strong>इसमें सेव करें</strong> उसका नाम और जगह पूछता है।
+    </li>
+    <li>
+        URL में <code>curl</code> कमांड पेस्ट करें: method, URL, headers, body और auth आ जाते हैं।
+        <kbd>Ctrl</kbd>+<kbd>Z</kbd> से वापस करें।
+    </li>
+</ul>
+<p>
+    <kbd>Ctrl</kbd>+<kbd>Enter</kbd> भेजता है (चलते समय बटन पर <strong>रोकें</strong> लिखा होता है) और
+    <kbd>Ctrl</kbd>+<kbd>S</kbd> सेव करता है। macOS पर <kbd>Cmd</kbd>। बिना वैल्यू वाला वेरिएबल जैसा लिखा है
+    वैसा ही भेजा जाता है, और request की कोई चीज़ भेजने से नहीं रोकती।
+</p>
+
+<h2 id="params">Params और path</h2>
+<p>
+    <strong>Params</strong> टैब और URL एक ही query दिखाते हैं: <code>?</code> के बाद टाइप करें या टेबल भरें।
+    बंद की हुई पंक्ति टेबल में रहती है और URL से बाहर।
+</p>
+<p>
+    path पैरामीटर के लिए path में <code>:name</code> लिखें, जैसे <code>{{baseUrl}}/orders/:orderId</code>।
+    query के नीचे <strong>Path</strong> टेबल उसकी वैल्यू के साथ दिखती है। किसी हिस्से में पैरामीटर तभी होते हैं जब
+    वह उसी से शुरू हो, इसलिए <code>/things:batch</code> जैसा लिखा है वैसा रहता है; <code>{id}</code> सादा
+    टेक्स्ट है और <code>{{id}}</code> वेरिएबल।
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-params-hi-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-params-hi-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="Get order request, Path टेबल में भरे path पैरामीटर orderId के साथ, और दाईं ओर response।"
+        />
+    </picture>
+    <figcaption>URL के path पैरामीटर को वैल्यू Path में मिलती है।</figcaption>
+</figure>
+
+<h2 id="headers">Header</h2>
+<p>
+    Mandor आम headers खुद जोड़ता है (<code>accept</code>, <code>user-agent</code>, body का
+    <code>content-type</code>, auth)। उसी नाम का आपका लिखा header, अक्षर छोटे हों या बड़े, उसकी जगह लेता
+    है। कलेक्शन और फ़ोल्डर अपने नीचे की हर request में headers जोड़ सकते हैं: request उन्हें
+    <strong>ऊपर से मिले</strong> के नीचे दिखाती है और बताती है कि वह किन्हें बदलती है। देखें
+    <a href="{{docs}}start/concepts.html#inheritance">हर request को ऊपर से क्या मिलता है</a>।
+</p>
+
+<h2 id="body">Body</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>प्रकार</th>
+                <th>भेजा जाने वाला content type</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>JSON</strong>, <strong>XML</strong>, <strong>टेक्स्ट</strong></td>
+                <td>
+                    <code>application/json</code>, <code>application/xml</code>,
+                    <code>text/plain</code>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>फ़ॉर्म</strong></td>
+                <td>टेक्स्ट या फ़ाइल वाले फ़ील्ड के साथ <code>multipart/form-data</code></td>
+            </tr>
+            <tr>
+                <td><strong>URL-encoded</strong></td>
+                <td><code>application/x-www-form-urlencoded</code></td>
+            </tr>
+            <tr>
+                <td><strong>बाइनरी फ़ाइल</strong></td>
+                <td>एक फ़ाइल, जैसी है वैसी</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<aside class="note">
+    <strong>ध्यान दें</strong>
+    <p>
+        फ़ाइलें कभी सिंक नहीं होतीं। request यह याद रखती है कि कोई फ़ील्ड फ़ाइल भेजता है, पर कौन सी, यह नहीं: हर
+        व्यक्ति अपनी मशीन पर उसे चुनता है। उसके बिना भेजने पर request रुक जाती है और फ़ील्ड का नाम बताती है।
+    </p>
+</aside>
+
+<h2 id="code">कोड के रूप में कॉपी करें</h2>
+<p>
+    <strong>कोड</strong> बटन (<code>&lt;/&gt;</code>) request को cURL, JavaScript, Node.js, Python,
+    Go, Java, C#, PHP या PowerShell में लिखता है, वेरिएबल की वैल्यू भरी हुई। सीक्रेट वेरिएबल
+    <code>[redacted]</code> के रूप में आते हैं, फ़ाइल का नाम दिया जाता है ताकि आप उसे जोड़ें, और scripts छोड़ दी
+    जाती हैं। हाथ से टाइप किया credential जैसा है वैसा कॉपी होता है।
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/request-code-hi-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/request-code-hi-light.png"
+            width="1120"
+            height="700"
+            loading="lazy"
+            alt="cURL कमांड वाली request कोड के रूप में विंडो; सीक्रेट token [redacted] दिखता है।"
+        />
+    </picture>
+    <figcaption>वही request, cURL कमांड के रूप में।</figcaption>
+</figure>
+
+<h2 id="settings">एक request, उसकी अपनी सेटिंग</h2>
+<p>
+    request का <strong>सेटिंग</strong> टैब टाइमआउट, response का आकार, HTTP वर्शन, URL encoding, cookie,
+    रीडायरेक्ट और TLS सिर्फ़ उसी request के लिए बदलता है। जिसे आप न छेड़ें वह ऐप की सेटिंग के हिसाब से चलता है। बीच
+    में फ़ेल हुआ response भी दिखाया जाता है, अधूरा चिह्नित; <code>POST</code> पर टाइमआउट हो जाए तो दोबारा
+    भेजने से पहले जाँच लें कि सर्वर ने क्या किया।
+</p>
+
+<h2 id="next">अगला कदम</h2>
+<p>
+    <a href="{{docs}}request/auth.html">auth</a> जोड़ें, फिर
+    <a href="{{docs}}request/schema-examples.html">बताएं कि हर status क्या लौटाता है</a>। एरर और सीमाएँ
+    <a href="{{docs}}reference/troubleshooting.html">समस्या निवारण</a> में हैं।
+</p>

@@ -1,0 +1,98 @@
+<!--
+title: टर्मिनल से चलाएं और जाँचें · Mandor Docs
+description: किसी कलेक्शन को उसकी scripts और टेस्ट के साथ चलाएं, सीक्रेट दें, responses को कॉन्ट्रैक्ट से मिलाएं और JSON और JUnit रिपोर्ट लिखें।
+-->
+<h1>चलाएं और जाँचें</h1>
+<p class="lead">
+    <code>mandor run</code> किसी path के नीचे की requests उसी क्रम में भेजता है जिसमें आप उन्हें देखते हैं, उनकी
+    scripts और टेस्ट चलाता है, और exit code से बताता है कि सब पास हुआ या नहीं।
+</p>
+
+<h2 id="run">चलाएं</h2>
+<pre><code class="language-bash">mandor run "Shop/Orders" --env Local
+mandor run Shop/Orders --env Staging --var orderId=o-1042 --tags smoke --bail</code></pre>
+<p>
+    script वैल्यू आगे बढ़ा सकती है: <code>Create order</code> नया id सेव करता है और
+    <code>Get order</code> उसे इस्तेमाल करता है, ऐप की तरह ही।
+</p>
+
+<h2 id="values">वेरिएबल और सीक्रेट</h2>
+<p>
+    वैल्यू फ़ाइलों से आती हैं, <a href="{{docs}}apps/environments.html#precedence">ऐप</a> वाली प्राथमिकता के
+    साथ। बाहर से उन्हें <code>--var name=value</code> से जोड़ें, जो फ़ाइलों पर भारी पड़ता है, या
+    <code>MANDOR_VAR_&lt;NAME&gt;</code> से: <code>api-key</code> के लिए
+    <code>MANDOR_VAR_API_KEY</code>।
+</p>
+<p>
+    सीक्रेट फ़ाइलों में नहीं होता, इसलिए रन को वह इसी तरह मिलता है। कोई रिपोर्ट उसे नहीं दिखाती, कोई script उसे
+    नहीं पढ़ती, और वह कभी वहाँ नहीं जाता जहाँ किसी script ने request को मोड़ दिया हो। CI में प्रोसेस के वेरिएबल
+    को <code>--var</code> से बेहतर मानें, जो शेल के इतिहास में रह जाता है।
+</p>
+
+<h2 id="contract">--strict से कॉन्ट्रैक्ट जाँचें</h2>
+<p>
+    डिफ़ॉल्ट रूप से सिर्फ़ फ़ेल हुआ टेस्ट रन को फ़ेल करता है। जो जवाब
+    <a href="{{docs}}request/schema-examples.html">अपने status के उदाहरण</a> से अलग होते हैं, वे रिपोर्ट किए
+    जाते हैं; <code>--strict</code> के साथ वे रन को फ़ेल करते हैं:
+</p>
+<pre class="output"><code>$ mandor run Shop/Orders --env Local --strict
+Shop  environment Local · 2 requests
+
+✓ POST    Orders › Create order  201 Created  147 ms, server 13 ms
+    ✓ creates the order
+✗ GET     Orders › Get order  200 OK  35 ms, server 2 ms
+    The answer differs from what the request documents
+    contract /total: must be string (got 12.5)
+
+  Requests  1 passed  1 failed  2 total
+     Tests  1 passed  0 failed  1 total</code></pre>
+<p><code>--strict</code> इन पर भी फ़ेल करता है:</p>
+<ul>
+    <li>ऐसा 4xx या 5xx जिसे किसी टेस्ट ने नहीं जाँचा,</li>
+    <li><code>errors</code> वाला GraphQL response,</li>
+    <li>बिना उदाहरण वाला status, जब request दूसरे status को schema के साथ बताती है,</li>
+    <li>ऐसा 2xx जिसने वह body स्वीकार की जिसे उसका schema खारिज करता है।</li>
+</ul>
+<p>उदाहरण में schema न हो तो जाँचने को कुछ नहीं होता।</p>
+
+<h2 id="reports">रिपोर्ट</h2>
+<pre><code class="language-bash">mandor run Shop/Orders --env Local --out reports   # JSON और JUnit
+mandor run Shop/Orders --env Local --json          # stdout पर JSON</code></pre>
+<p>
+    <code>--out</code> <code>mandor-results.json</code> और <code>mandor-junit.xml</code> लिखता है। हर
+    चरण में status, समय, टेस्ट, उदाहरण से मिलान का नतीजा और फ़ेल होने की वजह होती है। जिस request को किसी टेस्ट
+    ने नहीं जाँचा, वह पास होती है और <em>बिना जाँची</em> गिनी जाती है।
+</p>
+
+<h2 id="exit-codes">Exit code</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>कब</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>0</td>
+                <td>हर request को जवाब मिला और सब पास हुआ।</td>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>कोई request या टेस्ट फ़ेल हुआ, या कोई फ़ाइल पढ़ी नहीं जा सकी।</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>गलत कमांड, या उस path पर चलाने को कुछ नहीं।</td>
+            </tr>
+            <tr>
+                <td>130</td>
+                <td>रद्द किया गया।</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2 id="next">अगला कदम</h2>
+<p><a href="{{docs}}cli/ci.html">इसे हर बदलाव पर चलाएं</a>।</p>
