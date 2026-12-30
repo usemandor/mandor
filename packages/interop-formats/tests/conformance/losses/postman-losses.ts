@@ -34,8 +34,12 @@ export const POSTMAN_LOSSES: readonly LossRow[] = [
     ...ofRequest('body.fields[].value', { degradation: 'fileFieldToCopy' }),
     ...ofRequest('body.file', { degradation: 'fileToCopy' }),
     // Which file a person chose is said by no format: the same advice asks them to choose again.
-    ...ofRequest('body.fields[].local', { degradation: 'fileFieldToCopy' }),
-    ...ofRequest('body.local', { degradation: 'fileToCopy' }),
+    // The request reads back with the id each of its files is chosen under, and an example
+    // with none.
+    row(`${REQUEST}.body.fields[].local.id`, { degradation: 'fileFieldToCopy' }),
+    row(`${REQUEST}.body.local.id`, { degradation: 'fileToCopy' }),
+    row(`${REQUEST}.examples[].request.body.fields[].local`, { degradation: 'fileFieldToCopy' }),
+    row(`${REQUEST}.examples[].request.body.local`, { degradation: 'fileToCopy' }),
     ...ofRequest('graphql.operationName', { note: 'operationNameDropped' }),
     row(`${REQUEST}.auth.prefix`, { note: 'authDetailsDropped' }),
     row(`${REQUEST}.auth.in`, { note: 'authDetailsDropped' }),

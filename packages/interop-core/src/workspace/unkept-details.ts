@@ -5,6 +5,7 @@ import type { OutlineLoss } from './outline-kind.js';
 import { holdsUnsaidField, type ModelSchemas } from './unkept-form-fields.js';
 import { holdsUnsaidHeader, isParameterHeader } from './unkept-headers.js';
 import { EXAMPLE_HOLDS, exampleSchema } from './unkept-examples.js';
+import { holdsMeta, holdsRequired, holdsUnsaidMeta } from './unkept-row-meta.js';
 import { type Line, type Parts, partsSchema, text } from './unkept-rows.js';
 import { holdsUnwrittenExample } from './unkept-unresolved.js';
 import { holdsNameApart, holdsRewrittenBody } from './unkept-written.js';
@@ -42,6 +43,7 @@ const REQUEST_DETAILS = [
     'lineDescription',
     'lineExplode',
     'lineMeta',
+    'lineMetaUnsaid',
     'lineRequired',
     'lineSchema',
     'operationId',
@@ -116,8 +118,9 @@ const HOLDS: Readonly<Record<RequestDetail, (held: Held, models: ModelSchemas) =
     headerNotParameter: holdsUnsaidHeader,
     lineDescription: (held) => someLine(held, ({ description }) => description !== ''),
     lineExplode: (held) => someLine(held, ({ explode }) => explode === true),
-    lineMeta: (held) => someLine(held, ({ meta }) => meta !== undefined),
-    lineRequired: (held) => someLine(held, ({ required }) => required !== undefined),
+    lineMeta: (held) => partsOf(held).some(holdsMeta),
+    lineMetaUnsaid: holdsUnsaidMeta,
+    lineRequired: (held) => partsOf(held).some(holdsRequired),
     lineSchema: (held) => someLine(held, ({ schema }) => schema !== ''),
     operationId: (held) => held.operationId !== '',
     operationName: (held) => partsOf(held).some(({ graphql }) => graphql.operationName !== ''),

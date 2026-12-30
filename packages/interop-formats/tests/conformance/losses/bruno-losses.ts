@@ -46,10 +46,12 @@ export const BRUNO_SYNC_LOSSES: readonly LossRow[] = [
     row(`${EXAMPLE}.body.fields[].value`, { degradation: 'fileFieldToCopy' }),
     row(`${EXAMPLE}.body.file`, { degradation: 'fileToCopy' }),
     // Which file a person chose is said by no format: the same advice asks them to choose again.
-    ...HOLDERS.flatMap((holder) => [
-        row(`${holder}.body.fields[].local`, { degradation: 'fileFieldToCopy' }),
-        row(`${holder}.body.local`, { degradation: 'fileToCopy' }),
-    ]),
+    // The request reads back with the id each of its files is chosen under, and an example
+    // with none.
+    row(`${REQUEST}.body.fields[].local.id`, { degradation: 'fileFieldToCopy' }),
+    row(`${REQUEST}.body.local.id`, { degradation: 'fileToCopy' }),
+    row(`${EXAMPLE}.body.fields[].local`, { degradation: 'fileFieldToCopy' }),
+    row(`${EXAMPLE}.body.local`, { degradation: 'fileToCopy' }),
     row(`${REQUEST}.auth.in`, { note: 'authDetailsDropped' }),
     row(`${REQUEST}.auth.name`, { note: 'authDetailsDropped' }),
     row(`${REQUEST}.auth.prefix`, { note: 'authDetailsDropped' }),
