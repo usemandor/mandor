@@ -1,9 +1,16 @@
 import { useMessages } from '@mandor/i18n';
 import type { HistoryEntry } from '@mandor/schema';
-import { Tabs, TabsList, TabsPanel, TabsStrip, TabsTab, useRemembered } from '@mandor/ui';
+import {
+    EmptyState,
+    Tabs,
+    TabsList,
+    TabsPanel,
+    TabsStrip,
+    TabsTab,
+    useRemembered,
+} from '@mandor/ui';
 
 import { sentGraphqlOf } from '../../lib/sent-graphql.js';
-import { HistoryNothing } from './HistoryNothing.js';
 import { HistorySentBody } from './HistorySentBody.js';
 import { HistorySentHeaders } from './HistorySentHeaders.js';
 import { HistorySentText } from './HistorySentText.js';
@@ -92,7 +99,13 @@ function HistoryGraphqlVariables({ resource, variables }: HistoryGraphqlVariable
     const graphql = useMessages('graphql');
 
     if (variables === null) {
-        return <HistoryNothing>{labels('noVariables')}</HistoryNothing>;
+        return (
+            <EmptyState
+                description={labels('noVariables')}
+                icon="braces"
+                title={labels('noVariablesTitle')}
+            />
+        );
     }
 
     return (

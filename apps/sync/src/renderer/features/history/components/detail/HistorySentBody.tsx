@@ -1,9 +1,9 @@
 import { useMessages } from '@mandor/i18n';
 import type { HistoryEntry } from '@mandor/schema';
+import { EmptyState } from '@mandor/ui';
 
 import { ResponseBody } from '../../../../response/ResponseBody.js';
 import { sentNothing, sentResponseOf } from '../../lib/sent-response.js';
-import { HistoryNothing } from './HistoryNothing.js';
 
 type HistorySentBodyProps = {
     request: HistoryEntry['request'];
@@ -16,7 +16,9 @@ export function HistorySentBody({ request, resource }: HistorySentBodyProps) {
     const { body, headers } = request;
 
     if (sentNothing(body)) {
-        return <HistoryNothing>{labels('noBody')}</HistoryNothing>;
+        return (
+            <EmptyState description={labels('noBody')} icon="doc" title={labels('noBodyTitle')} />
+        );
     }
 
     return <ResponseBody resource={resource} response={sentResponseOf(headers, body)} />;

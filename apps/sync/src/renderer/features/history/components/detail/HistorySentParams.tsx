@@ -1,9 +1,9 @@
 import { useMessages } from '@mandor/i18n';
 import { useCopyText } from '@mandor/shell';
+import { EmptyState } from '@mandor/ui';
 
 import { ResponseTable } from '../../../../response/ResponseTable.js';
 import { queryParamsOf } from '../../lib/query-params.js';
-import { HistoryNothing } from './HistoryNothing.js';
 
 type HistorySentParamsProps = {
     url: string;
@@ -21,7 +21,13 @@ export function HistorySentParams({ url }: HistorySentParamsProps) {
     }));
 
     if (rows.length === 0) {
-        return <HistoryNothing>{labels('noParams')}</HistoryNothing>;
+        return (
+            <EmptyState
+                description={labels('noParams')}
+                icon="params"
+                title={labels('noParamsTitle')}
+            />
+        );
     }
 
     return (

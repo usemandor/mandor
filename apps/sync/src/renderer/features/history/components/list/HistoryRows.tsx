@@ -1,5 +1,5 @@
 import { useLanguage, useMessages } from '@mandor/i18n';
-import { RowList, useRowWindow } from '@mandor/ui';
+import { EmptyState, RowList, useRowWindow } from '@mandor/ui';
 import { useMemo, useRef } from 'react';
 import { useStore } from 'zustand';
 
@@ -69,7 +69,9 @@ function NoMatch({ shown }: { shown: boolean }) {
         return null;
     }
 
-    return <p className="p-pad-panel text-sm text-text-secondary">{labels('noMatch')}</p>;
+    return (
+        <EmptyState description={labels('noMatch')} icon="search" title={labels('noMatchTitle')} />
+    );
 }
 
 type HistoryTimelineLineProps = { line: HistoryLine | undefined; workspaceId: string };

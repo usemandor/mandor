@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { HistoryGraphqlSent } from '../../../../src/renderer/features/history/components/detail/HistoryGraphqlSent.js';
 import { HistoryHttpSent } from '../../../../src/renderer/features/history/components/detail/HistoryHttpSent.js';
-import { HistoryNothing } from '../../../../src/renderer/features/history/components/detail/HistoryNothing.js';
 import { HistorySentBody } from '../../../../src/renderer/features/history/components/detail/HistorySentBody.js';
 import { HistorySentHeaders } from '../../../../src/renderer/features/history/components/detail/HistorySentHeaders.js';
 import { HistorySentParams } from '../../../../src/renderer/features/history/components/detail/HistorySentParams.js';
@@ -110,17 +109,15 @@ describe('what a GraphQL send carried', () => {
 });
 
 describe('the small parts of a side', () => {
-    it('names the side for the eye, says a phrase and reads a text', () => {
+    it('names the side for the eye and reads a text', () => {
         draw(
             <>
                 <HistorySideName>Request</HistorySideName>
-                <HistoryNothing>Nothing here.</HistoryNothing>
                 <HistorySentText label="Query" language="graphql" modelKey="t" text="{ me }" />
             </>,
         );
 
         expect(screen.getByText('Request')).toHaveAttribute('aria-hidden', 'true');
-        expect(screen.getByText('Nothing here.')).toBeVisible();
         expect(document.querySelector('[data-part="history-sent-text"]')).not.toBeNull();
     });
 });
