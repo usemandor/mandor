@@ -52,6 +52,7 @@ function pick(...ids: string[]): void {
     });
 }
 
+/** `HistoryFilterBar` with its `HistoryShowMenu` and `HistoryMoreMenu`, or `HistoryPickedBar`. */
 describe('the band over the history', () => {
     it('searches the list and gives way to the picks while there are any', () => {
         drawToolbar();

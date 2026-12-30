@@ -32,6 +32,7 @@ function history() {
     return selectHistoryFor(WS)(historyStore.getState());
 }
 
+/** `HistoryRows`, narrowed by `useHistoryNarrowing`. */
 describe('the list of the history', () => {
     it('says nothing about being empty until the disk has answered', () => {
         draw();
