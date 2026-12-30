@@ -8,11 +8,11 @@
     "payloadTypeLabel": "Payloadの種類",
     "payloadTypeText": "テキスト",
     "schemaEditor": "Schemaエディタ",
-    "schemaPaneGenerate": "bodyから生成",
+    "schemaPaneGenerate": "Payloadから生成",
     "generateFromSchema": "Schemaから生成",
     "binaryEncodingBase64": "Base64",
     "binaryEncodingHex": "Hex",
-    "binaryEncodingLabel": "バイナリの表記",
+    "binaryEncodingLabel": "バイナリのエンコーディング",
     "binaryEncodingText": "テキスト（UTF-8）",
     "binaryUnreadableBase64": "Base64ではないため、送信されません。",
     "binaryUnreadableHex": "Hexではないため、送信されません。"

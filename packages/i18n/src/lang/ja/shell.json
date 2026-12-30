@@ -54,7 +54,7 @@
     "restoreConflict": "{{name}}は後の変更と競合します。",
     "restoreInConflict": "{{name}}に未解決の競合があります。",
     "restoreLayout": "レイアウトをリセット",
-    "restoreLeftDetail": "シークレット値が含まれていて他の内容と区別できないため、復元しません。",
+    "restoreLeftDetail": "シークレットの値が含まれていて他の内容と区別できないため、復元しません。",
     "restoreLeft_other": "{{names}}は復元されませんでした",
     "restoreNameTaken": "現在は別の項目が{{name}}という名前を使っています。",
     "restoreNothing": "復元するものはありませんでした",
