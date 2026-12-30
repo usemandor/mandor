@@ -95,7 +95,7 @@
                     "forEach": "응답의 각 Header 값과 이름으로 함수를 호출합니다.",
                     "toObject": "응답 Header를 객체로 반환합니다. 이름이 겹치면 값 목록이 담깁니다."
                 },
-                "to": "Postman 방식의 응답 어설션입니다: status, Header, Body 등"
+                "to": "Postman 방식의 응답 어설션입니다: status, header, body 등"
             },
             "message": {
                 "text": "메시지 텍스트입니다.",

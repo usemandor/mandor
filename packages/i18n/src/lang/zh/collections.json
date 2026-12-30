@@ -95,7 +95,7 @@
                     "forEach": "对响应的每个 Header 调用函数，传入值和名称。",
                     "toObject": "以对象形式返回响应 Headers。重复的名称对应其值的列表。"
                 },
-                "to": "对响应进行断言，写法同 Postman：status、Header、Body 等"
+                "to": "对响应进行断言，写法同 Postman：status、header、body 等"
             },
             "message": {
                 "text": "消息的文本。",

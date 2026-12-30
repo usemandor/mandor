@@ -95,7 +95,7 @@
                     "forEach": "レスポンスのHeaderごとに、値と名前を引数にして関数を呼び出します。",
                     "toObject": "レスポンスHeaderをオブジェクトで返します。同じ名前が複数ある場合、値はリストになります。"
                 },
-                "to": "レスポンスに対するアサーションです。status、Header、Bodyといった、Postmanと同じ書き方です。"
+                "to": "レスポンスに対するアサーションです。status、header、bodyといった、Postmanと同じ書き方です。"
             },
             "message": {
                 "text": "メッセージのテキストです。",
