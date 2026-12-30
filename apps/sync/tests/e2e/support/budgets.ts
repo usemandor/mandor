@@ -35,7 +35,9 @@ export type StartBudget = {
 // offers what can be started in it. They are there once, whatever is open. Ceiling +20 %.
 // win32: measured 2026-11-06 on windows-latest: window-ready 1663 ms, working set 417 MB, heap
 // 18.2 MB, main heap 12.6 MB, 219 nodes. Same rule.
-// Its page is the one of linux, so its nodes take the ceiling measured there.
+// Its page is the one of linux, so its nodes take the ceiling measured there, and so does its heap:
+// 22.4 MB measured 2026-12-30 on ubuntu-latest. The ceiling before was older than the editor being
+// warmed up at the start.
 export const BUDGETS: Partial<Record<NodeJS.Platform, StartBudget>> = {
     linux: {
         windowReadyMs: 1000,
@@ -47,7 +49,7 @@ export const BUDGETS: Partial<Record<NodeJS.Platform, StartBudget>> = {
     win32: {
         windowReadyMs: 2170,
         workingSetMb: 505,
-        heapUsedMb: 22,
+        heapUsedMb: 24,
         mainHeapUsedMb: 16,
         domNodes: 470,
     },

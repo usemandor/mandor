@@ -75,6 +75,13 @@ describe('what a request is left written with', () => {
 
         expect(unfilled).toEqual({ undefinedVariables: [], secrets: ['token'] });
     });
+
+    it('says which secret with no value the workspace does not declare', () => {
+        const names = resolved('http://x', [['token', 'header:0:value']]);
+
+        expect(unfilledNamesOf({ ...names, declaredNames: [] }).undeclared).toEqual(['token']);
+        expect(unfilledNamesOf({ ...names, declaredNames: ['token'] }).undeclared).toBeUndefined();
+    });
 });
 
 describe('what an answer tells of those names', () => {

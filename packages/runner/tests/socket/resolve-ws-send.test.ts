@@ -238,4 +238,14 @@ describe('a send through a socket that lives with its secrets off', () => {
 
         expect(sent.data).toBe('{"t": "{{token}}", "s": "web"}');
     });
+
+    it('says of each name why the socket itself lives with them off', async () => {
+        const sent = await resolveWsSend(keeping(), sendOf({ template: '{{token}}' }), {
+            environmentId: 'local',
+            secretsOff: 'polling',
+            offCause: 'polling',
+        });
+
+        expect(sent.withheldCauses).toEqual({ token: 'polling' });
+    });
 });
