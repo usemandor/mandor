@@ -116,6 +116,7 @@
     "viewLabel": "表示",
     "viewResult": "結果",
     "whoDeleted": "{{name}}が削除しました",
+    "whoDeletedUnnamed": "受信した変更で削除されました",
     "willBeDeleted": "このファイルは削除されます",
     "yesterdayAt": "昨日 {{time}}",
     "you": "自分",

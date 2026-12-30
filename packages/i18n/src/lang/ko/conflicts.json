@@ -116,6 +116,7 @@
     "viewLabel": "보기",
     "viewResult": "결과",
     "whoDeleted": "{{name}}님이 삭제함",
+    "whoDeletedUnnamed": "들어온 변경 사항에서 삭제됨",
     "willBeDeleted": "파일이 삭제됩니다",
     "yesterdayAt": "어제 {{time}}",
     "you": "나",

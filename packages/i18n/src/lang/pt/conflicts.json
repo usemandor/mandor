@@ -120,6 +120,7 @@
     "viewLabel": "Exibição",
     "viewResult": "Resultado",
     "whoDeleted": "{{name}} excluiu",
+    "whoDeletedUnnamed": "excluído nas alterações recebidas",
     "willBeDeleted": "O arquivo será excluído",
     "yesterdayAt": "ontem às {{time}}",
     "you": "Você",

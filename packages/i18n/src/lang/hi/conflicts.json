@@ -120,6 +120,7 @@
     "viewLabel": "व्यू",
     "viewResult": "नतीजा",
     "whoDeleted": "{{name}} ने इसे मिटाया",
+    "whoDeletedUnnamed": "आए हुए बदलावों में मिटाया गया",
     "willBeDeleted": "फ़ाइल मिटा दी जाएगी",
     "yesterdayAt": "कल {{time}} बजे",
     "you": "आप",

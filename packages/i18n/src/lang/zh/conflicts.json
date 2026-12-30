@@ -116,6 +116,7 @@
     "viewLabel": "视图",
     "viewResult": "结果",
     "whoDeleted": "{{name}} 已删除",
+    "whoDeletedUnnamed": "在传入的更改中已删除",
     "willBeDeleted": "该文件将被删除",
     "yesterdayAt": "昨天 {{time}}",
     "you": "我",
