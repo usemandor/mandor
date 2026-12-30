@@ -147,3 +147,19 @@ importación: el texto sale tal como está escrito, y lo que conteste el otro la
 - Acción destructiva: confirmación con el verbo en peligro y el foco en la otra
   respuesta, y aviso con deshacer cuando se pueda.
 - Lo reversible no se confirma: se hace y se ofrece deshacer.
+
+## Lo que está por llegar
+
+Una zona que se lee enseña la figura de lo que va a ocuparla, no rayas sueltas ni «Cargando».
+
+- **Primero, no perder lo leído.** Lo que ya se mostró vuelve entero y se relee por detrás. El
+  skeleton es para la primera vez y para lo que tarda.
+- **Misma forma.** Las mismas tarjetas, filas y alturas, con una figura por pieza: palabra, glifo,
+  inicial, botón. Al llegar el contenido nada se mueve.
+- **Solo el dato.** Lo que no depende de la respuesta (títulos fijos, filtros, selectores) se dibuja
+  de verdad y ya funciona.
+- **Texto creíble.** La barra mide menos que la línea que ocupa y no hay dos seguidas igual de largas.
+- **Sin destello.** Nada antes de 150 ms: lo que llega pronto llega sin figura.
+- **Pulso suave y a la vez**, sin barrido: en una lista densa distrae. Quieto con movimiento reducido.
+- **Un aviso por página** (`role="status"`), no uno por bloque; las figuras van ocultas a la voz.
+- **No sirve** para menús, avisos ni diálogos, ni para un proceso largo: eso lleva progreso.

@@ -1,23 +1,21 @@
 import { cn } from '../../lib/cn.js';
 
-const WIDTHS = {
-    third: 'w-1/3',
-    'two-fifths': 'w-2/5',
-    half: 'w-1/2',
-    'two-thirds': 'w-2/3',
-    'three-quarters': 'w-3/4',
-} as const;
+type SkeletonProps = {
+    /** The size and the corners of what it stands for: a word, a glyph, an initial, a button. */
+    className: string;
+};
 
-type SkeletonProps = { width: keyof typeof WIDTHS };
-
-/** The shape of a line of text that is on its way, as far along its place as the line would run. */
-export function Skeleton({ width }: SkeletonProps) {
+/**
+ * The figure of one thing that is on its way. A place that is being read is drawn with the same
+ * rows and cards it will have, and one of these where each word, glyph or button will be.
+ */
+export function Skeleton({ className }: SkeletonProps) {
     return (
         <span
             aria-hidden="true"
             className={cn(
-                'h-2 shrink-0 rounded-sm bg-surface-control motion-safe:animate-pulse',
-                WIDTHS[width],
+                'block shrink-0 rounded-lg bg-surface-control-active motion-safe:animate-pulse',
+                className,
             )}
             data-part="skeleton"
         />

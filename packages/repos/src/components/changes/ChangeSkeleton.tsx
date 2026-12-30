@@ -1,45 +1,50 @@
-import { useMessages } from '@mandor/i18n';
-import { Card, Skeleton, SkeletonArea, TextSkeleton } from '@mandor/ui';
+import { Card, Skeleton, SkeletonArea } from '@mandor/ui';
 
 import { ChangeBody } from './ChangeBody.js';
 import { ChangeBodyDiff } from './ChangeBodyDiff.js';
 import { ChangeBodyFiles } from './ChangeBodyFiles.js';
+import { ChangeDiffSkeleton } from './ChangeDiffSkeleton.js';
+import { ChangeFilesSkeleton } from './ChangeFilesSkeleton.js';
+import { ChangeHeaderSkeleton } from './ChangeHeaderSkeleton.js';
+import { ChangeViewSwitch } from './ChangeViewSwitch.js';
 
-/** A change before its first answer, card by card, so nothing moves when it comes in. */
+/** A change before its first answer, piece by piece as it will be, so nothing moves after. */
 export function ChangeSkeleton() {
-    const messages = useMessages('changes');
-
     return (
         <>
-            <Card size="content">
-                <div className="flex h-16 flex-col" data-part="change-header-skeleton">
-                    <SkeletonArea label={messages('reading')}>
-                        <div
-                            className="flex flex-1 flex-col justify-center gap-gap-group px-pad-panel"
-                            data-part="change-header-skeleton-lines"
-                        >
-                            <Skeleton width="third" />
-                            <Skeleton width="two-fifths" />
-                        </div>
-                    </SkeletonArea>
-                </div>
-            </Card>
+            <ChangeHeaderSkeleton />
             <ChangeBody>
                 <ChangeBodyFiles>
-                    <Card>
-                        <SkeletonArea label={messages('filesLabel')}>
-                            <TextSkeleton />
-                        </SkeletonArea>
-                    </Card>
+                    <ChangeFilesSkeleton />
                 </ChangeBodyFiles>
                 <ChangeBodyDiff>
                     <Card>
-                        <SkeletonArea label={messages('diffLabel')}>
-                            <TextSkeleton />
+                        <ChangeBarSkeleton />
+                        <SkeletonArea>
+                            <ChangeDiffSkeleton />
                         </SkeletonArea>
                     </Card>
                 </ChangeBodyDiff>
             </ChangeBody>
         </>
+    );
+}
+
+/** Which file is compared, and the two ways of looking at it, which wait for nothing. */
+function ChangeBarSkeleton() {
+    return (
+        <div
+            className="flex shrink-0 items-center gap-gap-control border-b border-border-subtle px-pad-panel py-1"
+            data-part="change-bar-skeleton"
+        >
+            <SkeletonArea>
+                <span className="flex items-center gap-gap-control">
+                    <Skeleton className="size-icon-sm" />
+                    <Skeleton className="h-3 w-24" />
+                    <Skeleton className="h-2.5 w-14" />
+                </span>
+            </SkeletonArea>
+            <ChangeViewSwitch />
+        </div>
     );
 }

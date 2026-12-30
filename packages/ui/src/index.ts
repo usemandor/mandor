@@ -65,7 +65,6 @@ export { EmptyHint } from './components/panel/EmptyHint.js';
 export { EmptyState } from './components/panel/EmptyState.js';
 export { Skeleton } from './components/skeleton/Skeleton.js';
 export { SkeletonArea } from './components/skeleton/SkeletonArea.js';
-export { TextSkeleton } from './components/skeleton/TextSkeleton.js';
 export { CodeInput } from './components/input/CodeInput.js';
 export { Field } from './components/input/Field.js';
 export type { FieldVariant } from './components/input/FieldBox.js';

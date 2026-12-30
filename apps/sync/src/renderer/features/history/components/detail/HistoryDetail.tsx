@@ -1,6 +1,6 @@
 import { useMessages } from '@mandor/i18n';
 import { useFailureToast } from '@mandor/shell';
-import { Card, EmptyState, SkeletonArea, TextSkeleton } from '@mandor/ui';
+import { Card, EmptyState } from '@mandor/ui';
 import { useEffect, useEffectEvent } from 'react';
 import { useStore } from 'zustand';
 
@@ -8,6 +8,7 @@ import { historyStore } from '../../history-store.js';
 import { useHistoryEntry } from '../../hooks/useHistoryEntry.js';
 import { readFailure } from '../../lib/diff-failure.js';
 import { selectHistoryFor } from '../../select-history-for.js';
+import { HistoryEntrySkeleton } from './HistoryEntrySkeleton.js';
 import { HistoryEntryView } from './HistoryEntryView.js';
 
 type HistoryDetailProps = {
@@ -58,13 +59,7 @@ export function HistoryDetail({ resource, workspaceId }: HistoryDetailProps) {
     }
 
     if (read.state !== 'ready') {
-        return (
-            <Card>
-                <SkeletonArea label={labels('title')}>
-                    <TextSkeleton />
-                </SkeletonArea>
-            </Card>
-        );
+        return <HistoryEntrySkeleton />;
     }
 
     return <HistoryEntryView entry={read.entry} resource={resource} />;

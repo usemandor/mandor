@@ -6,9 +6,8 @@ import { useTakeBack } from '../../hooks/useTakeBack.js';
 import { useViewedOrigin } from '../../hooks/useViewedOrigin.js';
 import { wayOfFile } from '../../lib/change-way.js';
 import { changesPageStore, takenKey } from '../../lib/changes-page-store.js';
-import { ViewOption } from '../view/ViewOption.js';
-import { ViewSwitch } from '../view/ViewSwitch.js';
 import { ChangeMark } from './ChangeMark.js';
+import { ChangeViewSwitch } from './ChangeViewSwitch.js';
 import { ChangeWayBack } from './ChangeWayBack.js';
 
 type ChangeDiffBarProps = { change: ChangeDetail; file: ChangeFile; at: number };
@@ -16,7 +15,6 @@ type ChangeDiffBarProps = { change: ChangeDetail; file: ChangeFile; at: number }
 /** Which file is compared, the two ways of looking at it and the way back from it. */
 export function ChangeDiffBar({ change, file, at }: ChangeDiffBarProps) {
     const messages = useMessages('changes');
-    const view = useStore(changesPageStore, (state) => state.view);
 
     return (
         <div
@@ -32,24 +30,7 @@ export function ChangeDiffBar({ change, file, at }: ChangeDiffBarProps) {
                     {messages(`mark.${file.mark}`)}
                 </span>
             </span>
-            <ViewSwitch label={messages('viewLabel')}>
-                <ViewOption
-                    onPress={() => {
-                        changesPageStore.getState().setView('parts');
-                    }}
-                    pressed={view === 'parts'}
-                >
-                    {messages('viewParts')}
-                </ViewOption>
-                <ViewOption
-                    onPress={() => {
-                        changesPageStore.getState().setView('text');
-                    }}
-                    pressed={view === 'text'}
-                >
-                    {messages('viewText')}
-                </ViewOption>
-            </ViewSwitch>
+            <ChangeViewSwitch />
             <FileWayBack at={at} change={change} file={file} />
         </div>
     );

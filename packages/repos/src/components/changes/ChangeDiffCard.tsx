@@ -2,7 +2,7 @@ import { useMessages } from '@mandor/i18n';
 import { success, type ChangeDetail, type ChangeDiff, type ChangeDiffView } from '@mandor/ipc';
 import { MIB_BYTES, sizeNameOf } from '@mandor/schema';
 import { bridge } from '@mandor/shell';
-import { Card, EmptyState, SkeletonArea, TextSkeleton } from '@mandor/ui';
+import { Card, EmptyState, SkeletonArea } from '@mandor/ui';
 import { useMemo } from 'react';
 import { useStore } from 'zustand';
 
@@ -14,6 +14,7 @@ import { changesPageStore, diffKey, type ShownDiff } from '../../lib/changes-pag
 import { sayDiff } from '../../lib/kind-words.js';
 import { ChangeDiffBar } from './ChangeDiffBar.js';
 import { ChangeDiffLines } from './ChangeDiffLines.js';
+import { ChangeDiffSkeleton } from './ChangeDiffSkeleton.js';
 
 type ChangeDiffCardProps = { change: ChangeDetail; at: number };
 
@@ -78,7 +79,7 @@ function ChangeDiffBody({ shown }: ChangeDiffBodyProps) {
     if (shown === undefined) {
         return (
             <SkeletonArea label={messages('reading')}>
-                <TextSkeleton />
+                <ChangeDiffSkeleton />
             </SkeletonArea>
         );
     }

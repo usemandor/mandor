@@ -80,7 +80,7 @@ describe('one change of an origin (ChangeView, ChangeHeader)', () => {
         expect(asked).toHaveBeenLastCalledWith(expect.objectContaining({ file: 1, view: 'parts' }));
     });
 
-    it('asks for the text of the file when that view is chosen (ChangeDiffBar, ViewSwitch, ViewOption)', async () => {
+    it('asks for the text of the file when that view is chosen (ChangeDiffBar, ChangeViewSwitch, ViewSwitch, ViewOption)', async () => {
         const asked = await open();
 
         act(() => {
@@ -130,11 +130,13 @@ describe('one change of an origin (ChangeView, ChangeHeader)', () => {
         expect(screen.getByText('This cannot be shown')).toBeVisible();
     });
 
-    it('holds the shape of the change until it is read (ChangeSkeleton, ChangeBody, ChangeBodyFiles, ChangeBodyDiff)', async () => {
+    it('holds the shape of the change until it is read (ChangeSkeleton, ChangeHeaderSkeleton, ChangeFilesSkeleton, ChangeDiffSkeleton, ChangeBody, ChangeBodyFiles, ChangeBodyDiff)', async () => {
         vi.spyOn(bridge.changes, 'read').mockReturnValue(new Promise(() => undefined));
         render(<ChangeView change={TWO.id} />, { wrapper: Wrapper });
 
-        expect(screen.getByRole('status', { name: 'Reading' })).toBeVisible();
+        // One wait is said once, however many places are drawn for it.
+        expect(screen.getAllByRole('status')).toHaveLength(1);
+        expect(screen.getByRole('button', { name: 'Text' })).toBeVisible();
         expect(allByPart('change-body')).toHaveLength(1);
         await waitFor(() => {
             expect(allByPart('skeleton').length).toBeGreaterThan(10);

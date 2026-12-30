@@ -1,5 +1,6 @@
 import type { ChangeSummary } from '@mandor/ipc';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { allByPart } from '@mandor/ui/testing';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ChangeHistory } from '../src/components/changes/ChangeHistory.js';
@@ -54,15 +55,18 @@ describe('the timeline of an origin (ChangeHistory, ChangeRows)', () => {
         expect(screen.getByText('1 change not synced')).toBeVisible();
     });
 
-    it('says it is being read before the first answer (ChangeRowsSkeleton)', () => {
+    it('draws the shape of the timeline before the first answer (ChangeRowsSkeleton)', async () => {
         const nothing = { rows: [], pending: null, more: vi.fn(), retry: vi.fn() };
 
         render(<ChangeHistory list={{ ...nothing, status: 'reading' }} selected={null} />, {
             wrapper: Wrapper,
         });
 
-        expect(screen.getByRole('status')).toBeVisible();
         expect(screen.queryByRole('listbox')).toBeNull();
+        expect(screen.getByRole('searchbox', { name: 'Filter' })).toBeVisible();
+        await waitFor(() => {
+            expect(allByPart('change-row-skeleton')).toHaveLength(8);
+        });
     });
 
     it('chooses the change pressed', () => {

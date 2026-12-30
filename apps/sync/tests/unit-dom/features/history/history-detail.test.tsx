@@ -47,6 +47,14 @@ describe('the detail of the history', () => {
         expect(screen.getByText('200')).toBeVisible();
     });
 
+    it('holds the shape of the send until it is read (HistoryEntrySkeleton)', () => {
+        vi.spyOn(syncBridge.history, 'read').mockReturnValue(new Promise(() => undefined));
+        historyStore.getState().setOpen(WS, ID_A);
+        render(<HistoryDetail resource={RESOURCE} workspaceId={WS} />, { wrapper: AppProviders });
+
+        expect(screen.getAllByRole('status')).toHaveLength(1);
+    });
+
     it('says the send is gone, in the detail and as a notice, when it cannot be read', async () => {
         vi.spyOn(syncBridge.history, 'read').mockResolvedValue(failure('fs-read', 'gone'));
         historyStore.getState().setOpen(WS, ID_A);

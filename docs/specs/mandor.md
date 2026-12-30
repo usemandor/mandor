@@ -829,7 +829,7 @@ host ni usuario que empiece con guion.
   100 en 100 y al releerse da al menos tantas como ya había, en memoria hay una sola lista,
   un detalle y una diferencia, que se conservan al cambiar de pestaña (al volver la página sale entera y
   relee por detrás) y se sueltan al cerrarla o al mirar otro origen. Encima de la lista va el nombre del
-  origen. Lo que tarda en leerse enseña su silueta. Una lectura en curso siempre se muestra: lo que se
+  origen. Lo que tarda en leerse enseña la figura de lo que viene, pieza por pieza. Una lectura en curso siempre se muestra: lo que se
   guarde mientras tanto pide otra después, una por segundo como mucho. Lo que se restaura
   se marca al momento; si falla, se desmarca y dice por qué. La lista se vuelve a leer cuando la app
   guarda un cambio y cuando la sincronización trae o envía algo.
