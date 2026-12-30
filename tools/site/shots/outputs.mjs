@@ -7,7 +7,7 @@ const SITE_WIDTH = 1280;
 const SITE_WIDTHS = [1280, 2560];
 
 /** The languages of the apps, each one a folder of texts: a picture is taken in all of them. */
-const LANGUAGES = readdirSync(join(import.meta.dirname, '../../../packages/i18n/src/lang'));
+export const LANGUAGES = readdirSync(join(import.meta.dirname, '../../../packages/i18n/src/lang'));
 
 const THEMES = ['light', 'dark'];
 

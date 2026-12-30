@@ -68,7 +68,15 @@ export async function docsPagesOf(outDir, code) {
 export async function copyOfSources() {
     const siteDir = await mkdtemp(join(tmpdir(), 'mandor-docs-source-'));
 
-    for (const part of ['i18n.json', 'fonts', 'brand', 'glyphs', 'docs']) {
+    for (const part of [
+        'i18n.json',
+        'language.js',
+        'theme.js',
+        'fonts',
+        'brand',
+        'glyphs',
+        'docs',
+    ]) {
         await cp(join(SITE_DIR, part), join(siteDir, part), { recursive: true });
     }
 

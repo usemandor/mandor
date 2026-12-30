@@ -23,7 +23,7 @@ const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 export const SITE_URL = 'https://usemandor.com/';
 
 /** What the site serves from its source folder as it is. */
-const ASSETS = ['styles.css', 'theme.js', 'fonts', 'shots', 'brand'];
+const ASSETS = ['styles.css', 'language.js', 'theme.js', 'fonts', 'shots', 'brand'];
 
 /** The icons of the apps, taken from the apps so the page never shows an outdated one. */
 const ICONS = [

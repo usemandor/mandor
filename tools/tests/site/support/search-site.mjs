@@ -31,6 +31,14 @@ export function pageIn(code, slug) {
     return code === CODES[0] ? slug : `${code.toLowerCase()}/${slug}`;
 }
 
+/** How wide a text reads: a Chinese, Japanese or Korean character takes the room of two letters. */
+export function widthOf(text) {
+    return (
+        text.length +
+        (text.match(/[\u1100-\u11FF\u3000-\u9FFF\uAC00-\uD7AF\uFF00-\uFFEF]/gu) ?? []).length
+    );
+}
+
 /** The languages a page of the landing was written in, in the order of the site. */
 export function codesOf(pages, page) {
     const slug = languageOf(page) === CODES[0] ? page : page.slice(page.indexOf('/') + 1);

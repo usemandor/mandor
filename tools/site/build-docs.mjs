@@ -23,6 +23,7 @@ const CONTRACT = contractGapsOf(SITE_URL, PUBLISHED_CONTRACT_REVISIONS);
 /** What the documentation serves as it is, from the folders of the site. */
 const ASSETS = [
     ['docs/docs.css', 'docs.css'],
+    ['language.js', 'language.js'],
     ['theme.js', 'theme.js'],
     ['docs/scripts', 'scripts'],
     ['docs/shots', 'shots'],

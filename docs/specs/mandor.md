@@ -1476,6 +1476,10 @@ el primero (inglés) en `/`, cada otro en `/<código en minúsculas>/`.
 - Tema: sigue al sistema, o al que se elige en el menú, que `site/theme.js` guarda en el navegador
   y pone antes de pintar. Cada foto de la app está en los dos temas y en el idioma de la página;
   solo se descarga la que se ve. Sin JavaScript no hay menú y se sigue al sistema.
+- Idioma: quien llega de fuera a una dirección sin idioma pasa al de su navegador, en la misma
+  página, si el sitio lo tiene; si no, inglés. Un enlace a un idioma es ese idioma, quien recorre la
+  web y la documentación sigue en el que lee, y el elegido en el menú queda guardado y manda
+  (`site/language.js`, también en la documentación). Sin JavaScript se queda en inglés.
 - Iconos en `site/glyphs/`: Codicons, los de las apps para lo que ellas dibujan (entornos, modelos,
   protocolos) y el de GitHub; el build los escribe dentro de la página.
 

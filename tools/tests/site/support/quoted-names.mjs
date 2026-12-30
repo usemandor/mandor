@@ -27,7 +27,7 @@ export async function textsOf(language) {
 
 /** The names a page quotes: what it sets in bold, as a reader sees it. */
 export function quotedIn(html) {
-    return [...html.matchAll(/<strong>([\s\S]*?)<\/strong>/gu)].map(([, inner]) =>
+    return [...html.matchAll(/<strong>([\s\S]*?)<\/strong\s*>/gu)].map(([, inner]) =>
         inner
             .replace(/<[^>]+>/gu, '')
             .replace(/&amp;/gu, '&')
