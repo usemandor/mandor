@@ -79,13 +79,13 @@ describe('the actions of the composer with nothing to act on', () => {
     ])('keeps the generation of the schema off over the payload %j', async (payload, reason) => {
         render(schemaTab(payload));
 
-        await expect(reasonOf('Generate from body')).resolves.toContain(reason);
+        await expect(reasonOf('Generate from payload')).resolves.toContain(reason);
     });
 
     it('turns it on over a payload that reads', () => {
         render(schemaTab('{ "id": 1 }'));
 
-        expect(screen.getByRole('button', { name: 'Generate from body' })).not.toHaveAttribute(
+        expect(screen.getByRole('button', { name: 'Generate from payload' })).not.toHaveAttribute(
             'aria-disabled',
         );
     });

@@ -10,7 +10,7 @@ const LABELS = {
     close: 'Close',
     closed: 'Refuse undeclared keys',
     closedHelp: 'Every object refuses a key its schema does not declare.',
-    partly: 'Only some objects keep it today.',
+    partly: 'Only some objects have it now.',
     required: 'Every key is required',
     requiredHelp: 'Every declared key must be present.',
     title: 'Schema options',
@@ -67,7 +67,7 @@ describe('the options of a schema', () => {
 
         expect(required).not.toBeChecked();
         expect(required).toHaveAccessibleDescription(
-            'Every declared key must be present. Only some objects keep it today.',
+            'Every declared key must be present. Only some objects have it now.',
         );
     });
 

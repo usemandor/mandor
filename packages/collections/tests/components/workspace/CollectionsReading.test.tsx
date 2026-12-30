@@ -25,12 +25,12 @@ describe('the word of a tree that takes long to read', () => {
             collectionStore.getState().setReading(true);
         });
         // A read that ends sooner than this says nothing, so opening a workspace never flickers.
-        expect(screen.queryByText('Reading collections')).toBeNull();
-        expect(await screen.findByText('Reading collections')).toBeVisible();
+        expect(screen.queryByText('Loading collections')).toBeNull();
+        expect(await screen.findByText('Loading collections')).toBeVisible();
 
         act(() => {
             collectionStore.getState().setReading(false);
         });
-        expect(screen.queryByText('Reading collections')).toBeNull();
+        expect(screen.queryByText('Loading collections')).toBeNull();
     });
 });

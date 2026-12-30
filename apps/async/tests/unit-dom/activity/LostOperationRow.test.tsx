@@ -19,7 +19,7 @@ const OPERATION_LOST =
 
 /** The `operationInterrupted` text, in the same English. */
 const OPERATION_INTERRUPTED =
-    'The connection dropped after the server answered, before it said it was done. It was not sent again.';
+    'The connection dropped after the server answered but before the operation finished. It was not sent again.';
 
 function lostEntry(origin?: string) {
     return messageEntryOf({ ...LOST, ...(origin === undefined ? {} : { origin }) });

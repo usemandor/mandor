@@ -24,6 +24,6 @@ describe('useInheritedAuthLabel', () => {
             wrapper: AppProviders,
         });
 
-        expect(result.current).toMatch(/the request goes out without it/u);
+        expect(result.current).toMatch(/the request is sent without it/u);
     });
 });

@@ -133,7 +133,7 @@ test('approved, every escape fails inside and the secret stays home @sistema', a
             ATTACK.marks.steal,
             `The variable “${ATTACK.secretName}” is a secret: a script cannot read it`,
             // The moved destination is said where the rest of the send is told.
-            'A script changed the destination: it left without secrets',
+            'A script changed the destination: it was sent without secrets',
         ]) {
             await expect(consolePanel(page).getByText(line).first()).toBeVisible();
         }

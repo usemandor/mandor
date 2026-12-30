@@ -35,7 +35,7 @@ async function openJar(): Promise<void> {
 }
 
 function lineField(): HTMLElement {
-    return screen.getByRole('textbox', { name: 'Cookie of api.example.com' });
+    return screen.getByRole('textbox', { name: 'Cookie for api.example.com' });
 }
 
 describe('the line of a cookie', () => {
@@ -48,7 +48,7 @@ describe('the line of a cookie', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
-        expect(screen.queryByRole('textbox', { name: 'Cookie of api.example.com' })).toBeNull();
+        expect(screen.queryByRole('textbox', { name: 'Cookie for api.example.com' })).toBeNull();
     });
 
     it('saves an edited line over the cookie it was opened from, then closes', async () => {
@@ -60,7 +60,9 @@ describe('the line of a cookie', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
         await waitFor(() => {
-            expect(screen.queryByRole('textbox', { name: 'Cookie of api.example.com' })).toBeNull();
+            expect(
+                screen.queryByRole('textbox', { name: 'Cookie for api.example.com' }),
+            ).toBeNull();
         });
         expect(set).toHaveBeenCalledWith({
             ...PLACE,
@@ -80,7 +82,7 @@ describe('the line of a cookie', () => {
 
         expect(
             await screen.findByText(
-                'Mandor could not read this line as a cookie of api.example.com.',
+                'Mandor could not read this line as a cookie for api.example.com.',
             ),
         ).toBeVisible();
         expect(lineField()).toHaveValue('not a cookie');
@@ -105,7 +107,7 @@ describe('the line of a cookie', () => {
         vi.spyOn(syncBridge.cookies, 'list').mockResolvedValue(success({ cookies: [] }));
         fireEvent.click(screen.getByRole('button', { name: 'Delete sid' }));
 
-        expect(screen.queryByRole('textbox', { name: 'Cookie of api.example.com' })).toBeNull();
+        expect(screen.queryByRole('textbox', { name: 'Cookie for api.example.com' })).toBeNull();
         expect(await screen.findByText('No cookies')).toBeVisible();
     });
 });
@@ -122,7 +124,9 @@ describe('a new cookie', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
         await waitFor(() => {
-            expect(screen.queryByRole('textbox', { name: 'Cookie of api.example.com' })).toBeNull();
+            expect(
+                screen.queryByRole('textbox', { name: 'Cookie for api.example.com' }),
+            ).toBeNull();
         });
         expect(set).toHaveBeenCalledOnce();
         expect(set.mock.calls[0]?.[0].replaces).toBeUndefined();
@@ -144,13 +148,13 @@ describe('a new cookie', () => {
         }
 
         fireEvent.click(within(added).getByRole('button', { name: 'Add cookie' }));
-        fireEvent.change(screen.getByRole('textbox', { name: 'Cookie of new.test' }), {
+        fireEvent.change(screen.getByRole('textbox', { name: 'Cookie for new.test' }), {
             target: { value: 'first=1' },
         });
         fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
         await waitFor(() => {
-            expect(screen.queryByRole('textbox', { name: 'Cookie of new.test' })).toBeNull();
+            expect(screen.queryByRole('textbox', { name: 'Cookie for new.test' })).toBeNull();
         });
         expect(set).toHaveBeenCalledWith(
             expect.objectContaining({ domain: 'new.test', line: 'first=1' }),

@@ -248,9 +248,7 @@ describe('the card of the import queue (ExchangeCards)', () => {
         });
 
         expect(reveal).not.toHaveBeenCalled();
-        expect(screen.getAllByText('That workspace is not here any more').length).toBeGreaterThan(
-            0,
-        );
+        expect(screen.getAllByText('That workspace no longer exists').length).toBeGreaterThan(0);
     });
 
     it('opens once the workspace many documents make, with the first that lands', async () => {

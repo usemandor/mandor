@@ -100,7 +100,7 @@ test('Delete takes the example out of its request @sistema', async () => {
     await exampleRows().nth(1).click();
     await page.keyboard.press('Delete');
 
-    const confirm = page.getByRole('alertdialog', { name: 'Delete from the collections' });
+    const confirm = page.getByRole('alertdialog', { name: 'Delete from collections' });
 
     await expect(confirm).toContainText('Alta copy');
     await confirm.getByRole('button', { name: 'Delete' }).click();
@@ -153,8 +153,8 @@ test('a schema written from the body is kept in the file and lists what the next
     await page.keyboard.press('Backspace');
 
     await openSection(response, /^Schema/u);
-    await response.getByRole('button', { name: 'Generate from the body' }).click();
-    await expect(response.getByRole('button', { name: 'Regenerate from the body' })).toBeVisible();
+    await response.getByRole('button', { name: 'Generate from body' }).click();
+    await expect(response.getByRole('button', { name: 'Regenerate from body' })).toBeVisible();
 
     await openSection(response, /^Differences/u);
     await page.keyboard.press('ControlOrMeta+Enter');

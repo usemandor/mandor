@@ -82,10 +82,10 @@ describe('the marks of what a script names of another app', () => {
                 'Convertir todo el script a mandor.',
             ],
             [
-                'This is from Bruno: Convert to mandor.',
-                'This is from Bruno and has no counterpart in mandor.',
-                'Convert to mandor.',
-                'Convert the whole script to mandor.',
+                'This comes from Bruno. Convert it to the mandor API.',
+                'This comes from Bruno and the mandor API has no equivalent.',
+                'Convert to the mandor API',
+                'Convert the whole script to the mandor API',
             ],
         ]);
     });

@@ -195,7 +195,7 @@ test('a script that fails before connecting keeps the socket shut, and the fault
 
     const detail = page.locator('[data-part="activity-detail"]');
 
-    await expect(detail).toContainText('A script failed, so nothing went out');
+    await expect(detail).toContainText('A script failed, so nothing was sent');
     await expect(page.getByRole('button', { exact: true, name: 'Disconnect' })).toHaveCount(0);
 
     await detail.getByRole('button', { exact: true, name: 'Connect without scripts' }).click();

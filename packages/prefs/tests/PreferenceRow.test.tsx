@@ -45,11 +45,11 @@ describe('a preference as a row of the settings', () => {
         const choice = screen.getByRole('combobox', { name: 'Appearance' });
 
         expect(choice).toHaveAccessibleDescription(
-            'Follow the system, with a theme for day and another for night, or hold one theme.',
+            'Follow the system, with a theme for day and another for night, or keep a single theme.',
         );
 
         fireEvent.keyDown(choice, { key: 'ArrowDown' });
-        fireEvent.click(await screen.findByRole('option', { name: 'Hold one theme' }));
+        fireEvent.click(await screen.findByRole('option', { name: 'Single theme' }));
 
         expect(onValueChange).toHaveBeenCalledWith('appearance.themeMode', 'manual');
     });

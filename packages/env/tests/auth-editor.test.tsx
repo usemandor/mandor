@@ -37,7 +37,7 @@ function show({
             environment={undefined}
             environmentId={null}
             inheritable={inheritable}
-            inheritedLabel="The workspace carries the auth that applies."
+            inheritedLabel="Uses the workspace auth."
             level="requests"
             onChange={onChange}
             onVariablesChange={() => undefined}
@@ -79,8 +79,8 @@ describe('AuthEditor', () => {
     it('says who the auth comes from while the level inherits', () => {
         show({ inheritable: true, onChange: vi.fn(), value: undefined });
 
-        expect(screen.getByText('Uses the auth of the level above.')).toBeVisible();
-        expect(screen.getByText('The workspace carries the auth that applies.')).toBeVisible();
+        expect(screen.getByText('Uses the auth of the parent level.')).toBeVisible();
+        expect(screen.getByText('Uses the workspace auth.')).toBeVisible();
     });
 
     /** The workspace starts with no auth written, and there is no level above it to inherit. */
@@ -88,7 +88,7 @@ describe('AuthEditor', () => {
         show({ inheritable: false, onChange: vi.fn(), value: undefined });
 
         expect(screen.getByRole('combobox', { name: 'Type' })).toHaveTextContent('No auth');
-        expect(screen.queryByText('Uses the auth of the level above.')).toBeNull();
+        expect(screen.queryByText('Uses the auth of the parent level.')).toBeNull();
     });
 
     it('offers inherit only where inheriting is an answer', async () => {

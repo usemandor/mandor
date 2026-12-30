@@ -45,21 +45,21 @@ describe('the question before anything leaves the collection (CollectionDeleteDi
         ask(['pedidos']);
 
         expect(
-            await screen.findByRole('alertdialog', { name: 'Delete from the collections' }),
-        ).toHaveTextContent('"Pedidos" and everything inside it');
+            await screen.findByRole('alertdialog', { name: 'Delete from collections' }),
+        ).toHaveTextContent('“Pedidos” and everything inside it');
     });
 
     it('counts the entries when it asks about many', async () => {
         ask(['pedidos/pedido-creado', 'envios']);
 
-        expect(await screen.findByRole('alertdialog')).toHaveTextContent('2 entries');
+        expect(await screen.findByRole('alertdialog')).toHaveTextContent('2 items');
     });
 
     /** A folder taken along with something inside it is one deletion, and the question says so. */
     it('asks about a folder alone when what it holds is taken too', async () => {
         ask(['pedidos', 'pedidos/pedido-creado']);
 
-        expect(await screen.findByRole('alertdialog')).toHaveTextContent('"Pedidos"');
+        expect(await screen.findByRole('alertdialog')).toHaveTextContent('“Pedidos”');
     });
 
     it('deletes every one of them once the answer is yes, and closes', async () => {
@@ -96,7 +96,9 @@ describe('the question before anything leaves the collection (CollectionDeleteDi
         it('names the example when it is the one thing asked about', async () => {
             ask(['acceso/login:Roto'], WITH_EXAMPLES);
 
-            expect(await screen.findByRole('alertdialog')).toHaveTextContent('"Roto" leaves');
+            expect(await screen.findByRole('alertdialog')).toHaveTextContent(
+                '“Roto” will be removed',
+            );
         });
 
         it('counts examples when only examples are asked about', async () => {
@@ -108,7 +110,7 @@ describe('the question before anything leaves the collection (CollectionDeleteDi
         it('counts entries when examples are asked about with something else', async () => {
             ask(['acceso/login:Roto', 'acceso'], TWO_FOLDERS_AND_ACCESO);
 
-            expect(await screen.findByRole('alertdialog')).toHaveTextContent('"Acceso"');
+            expect(await screen.findByRole('alertdialog')).toHaveTextContent('“Acceso”');
         });
 
         it('hands the examples to the app once the answer is yes', async () => {

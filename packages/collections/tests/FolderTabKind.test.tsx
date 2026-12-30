@@ -181,7 +181,7 @@ describe('the tab of a folder', () => {
         showTab(folderResource('Local APIs', 'events', 'pedidos/nadie'));
 
         expect(screen.getByRole('status', { name: 'This folder is gone' })).toHaveTextContent(
-            'It was deleted or moved outside this window.',
+            'Something outside this window deleted or moved it.',
         );
     });
 

@@ -63,7 +63,7 @@ describe('the menu of a tab', () => {
         open(doc('one'), doc('two'), doc('three'));
         await openMenuOf('one');
 
-        fireEvent.click(screen.getByRole('menuitem', { name: /^Close the tabs to the right/ }));
+        fireEvent.click(screen.getByRole('menuitem', { name: /^Close tabs to the right/ }));
 
         expect(tabIds()).toEqual(['one']);
     });
@@ -72,16 +72,17 @@ describe('the menu of a tab', () => {
         open(doc('one'), doc('two'));
         await openMenuOf('two');
 
-        expect(
-            screen.getByRole('menuitem', { name: /^Close the tabs to the right/ }),
-        ).toHaveAttribute('aria-disabled', 'true');
+        expect(screen.getByRole('menuitem', { name: /^Close tabs to the right/ })).toHaveAttribute(
+            'aria-disabled',
+            'true',
+        );
     });
 
     it('writes the keys of each line beside it', async () => {
         open(doc('one'));
         await openMenuOf('one');
 
-        expect(screen.getByRole('menuitem', { name: /^Close tab/ })).toHaveTextContent(/W$/u);
+        expect(screen.getByRole('menuitem', { name: /^Close tab(?!s)/u })).toHaveTextContent(/W$/u);
     });
 
     it('offers to keep only a tab that is being looked at', async () => {
@@ -111,7 +112,7 @@ describe('the menu of a tab', () => {
         await openMenuOf('readme');
 
         expect(screen.queryByRole('menuitem', { name: 'Rename' })).toBeNull();
-        expect(screen.queryByRole('menuitem', { name: /^Close the saved tabs/ })).toBeNull();
+        expect(screen.queryByRole('menuitem', { name: /^Close saved tabs/ })).toBeNull();
         expect(screen.getByRole('menuitem', { name: /^Show in the sidebar/ })).toBeVisible();
     });
 });

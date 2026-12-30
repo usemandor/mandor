@@ -91,7 +91,7 @@ describe('ResponseBodyView, one body in the view the reader chose (BodyPreview o
     it('says it is reading while an image is not all here, and draws it once it is', () => {
         draw(content({ kind: 'image' }), { preview: true });
 
-        expect(screen.getByText('Reading the body…')).toBeVisible();
+        expect(screen.getByText('Loading the body…')).toBeVisible();
 
         cleanup();
         draw(content({ dataUrl: 'data:image/png;base64,AQID', kind: 'image' }), { preview: true });
@@ -134,7 +134,7 @@ describe('ResponseBodyView, one body in the view the reader chose (BodyPreview o
     it('says the body is being read while a page to draw has not all arrived', () => {
         draw(content({ kind: 'html', text: '' }), { preview: true });
 
-        expect(screen.getByText('Reading the body…')).toBeInTheDocument();
+        expect(screen.getByText('Loading the body…')).toBeInTheDocument();
         expect(document.querySelector('[data-part="response-page"]')).toBeNull();
     });
 

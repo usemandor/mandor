@@ -11,6 +11,8 @@ describe('a group of Mandor Realtime with no tab in it', () => {
         render(<NoConnectionOpen />, { wrapper: AppProviders });
 
         expect(screen.getByText('Select or create a connection')).toBeVisible();
-        expect(screen.getByText('Every open connection takes a tab of this group.')).toBeVisible();
+        expect(
+            screen.getByText('Each connection you open gets a tab in this group.'),
+        ).toBeVisible();
     });
 });

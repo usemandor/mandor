@@ -83,7 +83,7 @@ describe('AwsV4Fields', () => {
         );
 
         expect(screen.getByRole('textbox', { name: 'AWS region' })).toHaveAccessibleDescription(
-            'Empty reads it from the AWS host, or uses us-east-1.',
+            'Leave empty to read it from the AWS host, or to use us-east-1.',
         );
         expect(screen.getByRole('textbox', { name: 'Service name' })).toBeVisible();
         expect(screen.getByRole('textbox', { name: 'Session token' })).toBeVisible();

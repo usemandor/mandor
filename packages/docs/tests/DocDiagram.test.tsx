@@ -80,7 +80,7 @@ describe('a mermaid block of a doc', () => {
         expect(screen.queryByRole('img', { name: 'Diagram' })).toBeNull();
         expect(byPart('doc-diagram-source', document.body)).toHaveTextContent('A --> B');
 
-        press('Copy the code of the diagram');
+        press('Copy diagram code');
 
         expect(await screen.findByRole('button', { name: 'Copied' })).toBeVisible();
         expect(writeText).toHaveBeenCalledWith(SOURCE);
