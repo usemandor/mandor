@@ -4,6 +4,7 @@ import { heldHash, heldSettings } from '../../../src/mcp/held-settings.js';
 import { knownRepos } from '../../../src/repos/known-repos.js';
 import { type FoundWorkspace, repoWorkspaces } from '../../../src/repos/repo-workspaces.js';
 import { type CliFixture, seedOrders, startCliFixture, WORKSPACE } from '../support/cli-fixture.js';
+import { captured } from '../support/test-io.js';
 
 let fixture: CliFixture;
 let found: FoundWorkspace;
@@ -18,7 +19,7 @@ beforeEach(async () => {
         origin: null,
         repos: [],
     });
-    const all = await repoWorkspaces(repos, { write: () => undefined });
+    const all = await repoWorkspaces(repos, captured());
     const own = all.find(({ workspace }) => workspace.id === WORKSPACE);
 
     if (own === undefined) {
