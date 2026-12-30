@@ -41,6 +41,7 @@ export function importResourcesOf(
         sourceId: document.sourceId,
         security: document.security,
         workspaceScheme: rules.inheritedScheme(document),
+        publicAuth: rules.publicAuth(document),
         defaultSecurity: document.defaultSecurity,
         base: rules.base(document),
         ownBase: rules.ownBase,

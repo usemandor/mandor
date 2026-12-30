@@ -80,6 +80,8 @@
         "pkceAlways": "Mandor verwendet beim Authorization-Code-Flow immer PKCE",
         "securitiesDropped_one": "{{count, number}} Operation nennt mehr als ein Security-Schema; nur das erste wird importiert",
         "securitiesDropped_other": "{{count, number}} Operationen nennen mehr als ein Security-Schema; je Operation wird nur das erste importiert",
+        "securitySchemesNotAsked_one": "{{count, number}} deklariertes Security-Schema wird nirgends verlangt: Kein Request verwendet es",
+        "securitySchemesNotAsked_other": "{{count, number}} deklarierte Security-Schemas werden nirgends verlangt: Kein Request verwendet sie",
         "tokenPrefixNotKept": "Das Token-Präfix „{{prefix}}“ wird nicht übernommen; Mandor sendet das Token nach Bearer",
         "tokenPlaceNotKept": "Das Token bleibt nicht in der URL; Mandor sendet es im Authorization-Header",
         "postmanKeyNotImported": "Der Postman-Schlüssel „{{key}}“ wird nicht importiert",

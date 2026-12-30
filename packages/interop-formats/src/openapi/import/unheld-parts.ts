@@ -28,6 +28,8 @@ type Read = {
     operations: Operation[];
     parameterOwners: Operation[];
     security: string[];
+    /** The security schemes the document declares, by name. */
+    schemes: string[];
 };
 
 /**
@@ -68,6 +70,7 @@ const LOST: readonly (readonly [DegradationCode, (read: Read) => string[]])[] = 
     ['bodyTypesDropped', ({ operations }) => operations.flatMap(typesLeft)],
     ['bodyDescriptionDropped', describedBodies],
     ['securitiesDropped', securitiesLeft],
+    ['securitySchemesNotAsked', schemesNotAsked],
     ['parameterDeprecationDropped', deprecatedParameters],
     ['linksDropped', responseLinks],
 ];
@@ -94,6 +97,7 @@ function readOf(document: Record<string, unknown>, named: Named): Read {
         operations,
         parameterOwners: [...shared, ...operations],
         security: securityNamesOf(document['security']),
+        schemes: Object.keys(recordAt(recordAt(document, 'components'), 'securitySchemes')),
     };
 }
 
@@ -119,6 +123,16 @@ function securitiesLeft({ operations, security }: Read): string[] {
 
         return left.length === 0 ? [] : [`${name}: ${left.join(', ')}`];
     });
+}
+
+/** The schemes declared that neither the document nor any operation asks for. */
+function schemesNotAsked({ operations, security, schemes }: Read): string[] {
+    const asked = new Set([
+        ...security,
+        ...operations.flatMap(({ node }) => securityNamesOf(node['security'])),
+    ]);
+
+    return schemes.filter((name) => !asked.has(name));
 }
 
 function deprecatedParameters({ parameterOwners }: Read): string[] {

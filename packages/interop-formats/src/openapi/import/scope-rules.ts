@@ -7,6 +7,7 @@ import {
     type InteropScope,
     type InteropServer,
 } from '@mandor/interop-core';
+import type { AuthConfig } from '@mandor/schema';
 
 import { environmentResourcesOf } from './environment-resources.js';
 import { workspaceAuthNotesOf, workspaceAuthOf, workspaceResourceOf } from './workspace-auth.js';
@@ -19,6 +20,11 @@ type ScopeRules = {
     ownBase: (server: InteropServer) => string;
     /** The scheme the requests inherit, by name; without a workspace file each keeps its own. */
     inheritedScheme: (document: InteropDocument) => string | undefined;
+    /**
+     * The auth of an operation that asks for no credential: it says none where something above
+     * it would lend one.
+     */
+    publicAuth: (document: InteropDocument) => AuthConfig | undefined;
     /** What the import makes above the collection for its requests to lean on. */
     above: (document: InteropDocument) => ImportResource[];
     /** What the person has to know of it, said once for the whole document. */
@@ -51,6 +57,8 @@ function firstServerOf(document: InteropDocument): string {
     return first === undefined ? '' : literalUrlOf(first);
 }
 
+const NO_AUTH: AuthConfig = { type: 'none' };
+
 function noServerNotesOf({ servers }: InteropDocument): Degradation[] {
     return servers.length === 0 ? [degradation('noServer')] : [];
 }
@@ -79,6 +87,7 @@ const SCOPE_RULES: Readonly<Record<InteropScope, ScopeRules>> = {
         base: () => '{{baseUrl}}',
         ownBase: writtenUrlOf,
         inheritedScheme: (document) => workspaceAuthOf(document)?.name,
+        publicAuth: (document) => (workspaceResourceOf(document).length > 0 ? NO_AUTH : undefined),
         above: (document) => [
             ...workspaceResourceOf(document),
             ...environmentResourcesOf(document),
@@ -90,6 +99,8 @@ const SCOPE_RULES: Readonly<Record<InteropScope, ScopeRules>> = {
         base: firstServerOf,
         ownBase: literalUrlOf,
         inheritedScheme: () => undefined,
+        // The workspace it goes into is another, so any credential the document talks about says so.
+        publicAuth: ({ security }) => (Object.keys(security).length > 0 ? NO_AUTH : undefined),
         above: () => [],
         notes: (document) => [...noServerNotesOf(document), ...firstServerNotesOf(document)],
         leansAs: 'workspace',

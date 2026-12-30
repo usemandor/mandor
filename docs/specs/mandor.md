@@ -568,6 +568,12 @@ test falla si pierde algo sin declararlo.
   comparten otros nivel tras nivel, escribe cada uno entero una vez y en las demás lo que no puede
   faltarle: el body crece con los modelos, no con los caminos. El que trae el documento no se toca.
   Una cadena larga de modelos entra; la que no puede dice en qué ruta, sin desenrollarla.
+- **Auth de un OpenAPI al importar.** El workspace lleva el scheme del `security` de raíz; sin él, el
+  que piden más operaciones, si son al menos la mitad (empate, el pedido antes); si no, ninguno y
+  cada request lleva el suyo. Uno solo declarado no es credencial de nadie: se avisa
+  (`securitySchemesNotAsked`). Sin `security` de raíz, una operación que no pide nada es pública:
+  `none` si el workspace que crea lleva auth; como colección en otro, si el documento declara algún
+  scheme. La que pide uno que Mandor no tiene no hereda otro: `none`, con su aviso.
 - **Lo que un OpenAPI dice y Mandor no guarda** (versión de `info`, segundo tipo de body o de
   respuesta, segunda seguridad, `deprecated` de un
   parámetro, descripción del body, `links`) se avisa una vez por clase, con cuántos y, hasta diez,

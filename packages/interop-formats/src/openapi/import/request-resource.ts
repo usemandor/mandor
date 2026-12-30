@@ -33,6 +33,8 @@ export type RequestContext = {
     security: Record<string, InteropSecurityScheme>;
     /** The scheme the workspace file carries: a request that asks for it inherits it. */
     workspaceScheme: string | undefined;
+    /** The auth of an operation that asks for no credential. */
+    publicAuth: AuthConfig | undefined;
     /** What the document asks of every operation that says nothing: a request owns it when no workspace holds it. */
     defaultSecurity: string[];
     /** What the url of the request starts with, before its path. */
@@ -215,30 +217,29 @@ function tagsAfterFolder(tags: readonly string[]): string[] | undefined {
 type OperationAuth = { auth: AuthConfig | undefined; degradations: Degradation[] };
 
 /**
- * Null inherits what the workspace carries, or takes the default of the document when there is
- * no workspace file to carry it; so does the scheme the workspace carries. An empty list is no
- * auth at all; any other scheme is the request's own.
+ * The auth an operation asks for, the document's when it says none of its own. A request inherits
+ * only where the workspace file carries that very scheme; one Mandor cannot hold must not borrow
+ * another.
  */
 function authOfOperation(asked: string[] | null, context: RequestContext): OperationAuth {
-    const named = asked ?? (context.workspaceScheme === undefined ? context.defaultSecurity : []);
-    const name = named[0];
-
-    if (
-        (asked === null && name === undefined) ||
-        (named.length > 0 && name === context.workspaceScheme)
-    ) {
-        return { auth: undefined, degradations: [] };
-    }
+    const [name] = asked ?? context.defaultSecurity;
+    const workspace = context.workspaceScheme;
 
     if (name === undefined) {
-        return { auth: { type: 'none' }, degradations: [] };
+        const auth: AuthConfig | undefined = asked === null ? context.publicAuth : { type: 'none' };
+
+        return { auth, degradations: [] };
+    }
+
+    if (workspace !== undefined && (asked === null || name === workspace)) {
+        return { auth: undefined, degradations: [] };
     }
 
     const mapping = authNamed(name, context.security);
 
     return 'auth' in mapping
         ? { auth: mapping.auth, degradations: [] }
-        : { auth: undefined, degradations: [mapping.reason] };
+        : { auth: { type: 'none' }, degradations: [mapping.reason] };
 }
 
 function looseExtras(extras: Record<string, unknown>): Record<string, unknown> {

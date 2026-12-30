@@ -11,13 +11,38 @@ import {
 export type WorkspaceAuthChoice = { name: string; mapping: AuthMapping };
 
 /**
- * The first scheme of the security the document asks of everything, else the first it declares:
- * one auth for the workspace, the level every request inherits from.
+ * The scheme most operations ask for, when at least half of them do; a tie goes to the one asked
+ * first.
+ */
+function mostAskedOf(
+    { operations }: InteropDocument,
+    declared: readonly string[],
+): string | undefined {
+    const asked = operations.flatMap(({ http }) =>
+        http === undefined ? [] : [http.security?.[0]],
+    );
+    const counts = new Map<string, number>();
+
+    for (const name of asked) {
+        if (name !== undefined && declared.includes(name)) {
+            counts.set(name, (counts.get(name) ?? 0) + 1);
+        }
+    }
+
+    const [most] = [...counts].sort(([, one], [, other]) => other - one);
+
+    return most !== undefined && most[1] * 2 >= asked.length ? most[0] : undefined;
+}
+
+/**
+ * One auth for the workspace, the level every request inherits from: the first scheme of the
+ * security the document asks of everything, else the one most operations ask for. A scheme that
+ * is only declared is nobody's credential.
  */
 export function workspaceAuthOf(document: InteropDocument): WorkspaceAuthChoice | undefined {
     const declared = Object.keys(document.security);
-    const asked = document.defaultSecurity.find((name) => declared.includes(name));
-    const name = asked ?? declared[0];
+    const root = document.defaultSecurity.find((each) => declared.includes(each));
+    const name = root ?? mostAskedOf(document, declared);
 
     return name === undefined ? undefined : { name, mapping: authNamed(name, document.security) };
 }

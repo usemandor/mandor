@@ -18,6 +18,7 @@ const CONTEXT: RequestContext = {
     route: 'pets/get-a-pet',
     security: { bearerAuth: BEARER },
     workspaceScheme: undefined,
+    publicAuth: undefined,
     defaultSecurity: [],
     base: '{{baseUrl}}',
     ownBase: (server) => server.url,
@@ -111,6 +112,15 @@ describe('one OpenAPI operation as a request of the collection', () => {
         expect(resource.fields).toMatchObject({ auth: { type: 'bearer' } });
     });
 
+    it('says none of a public operation where the import says something above would lend one', () => {
+        const resource = requestResourceOf(operation(), http({ security: null }), {
+            ...CONTEXT,
+            publicAuth: { type: 'none' },
+        });
+
+        expect(resource.fields).toMatchObject({ auth: { type: 'none' } });
+    });
+
     it('writes no auth at all for an empty list of schemes', () => {
         const resource = requestResourceOf(operation(), http({ security: [] }), CONTEXT);
 
@@ -120,7 +130,7 @@ describe('one OpenAPI operation as a request of the collection', () => {
     it('says why a scheme is not imported instead of writing a guess', () => {
         const resource = requestResourceOf(operation(), http({ security: ['missing'] }), CONTEXT);
 
-        expect(resource.fields).not.toHaveProperty('auth');
+        expect(resource.fields).toMatchObject({ auth: { type: 'none' } });
         expect(resource.degradations).toEqual([
             degradation('securityNotDeclared', { name: 'missing' }),
         ]);

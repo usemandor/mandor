@@ -39,6 +39,7 @@ export const DEGRADATION_CODES = [
     'linksDropped',
     'parameterDeprecationDropped',
     'securitiesDropped',
+    'securitySchemesNotAsked',
     'tokenPrefixNotKept',
     'tokenPlaceNotKept',
     'fileFieldToCopy',

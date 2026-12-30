@@ -80,6 +80,8 @@
         "pkceAlways": "Mandor authorization code flow में हमेशा PKCE इस्तेमाल करता है",
         "securitiesDropped_one": "{{count, number}} ऑपरेशन में एक से ज़्यादा security scheme हैं; सिर्फ़ पहली इंपोर्ट होती है",
         "securitiesDropped_other": "{{count, number}} ऑपरेशन में एक से ज़्यादा security scheme हैं; हर एक की सिर्फ़ पहली इंपोर्ट होती है",
+        "securitySchemesNotAsked_one": "{{count, number}} घोषित security scheme कहीं नहीं माँगी गई: कोई request इसे इस्तेमाल नहीं करती",
+        "securitySchemesNotAsked_other": "{{count, number}} घोषित security scheme कहीं नहीं माँगी गईं: कोई request इन्हें इस्तेमाल नहीं करती",
         "tokenPrefixNotKept": "token प्रीफ़िक्स “{{prefix}}” नहीं रखा जाता; Mandor उसे Bearer के बाद भेजता है",
         "tokenPlaceNotKept": "token URL में नहीं रखा जाता; Mandor उसे Authorization header में भेजता है",
         "postmanKeyNotImported": "Postman की key “{{key}}” इंपोर्ट नहीं होती",
