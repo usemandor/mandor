@@ -52,7 +52,7 @@ describe('the export of Sync (SyncExportAction, from the line SyncExportLine)', 
             button: 0,
             ctrlKey: false,
         });
-        fireEvent.click(await screen.findByRole('menuitem', { name: 'Export…' }));
+        fireEvent.click(await screen.findByRole('menuitem', { name: 'Export' }));
 
         await waitFor(() => {
             expect(bridge.export.outline).toHaveBeenCalledWith({
@@ -76,7 +76,7 @@ describe('the export of Sync (SyncExportAction, from the line SyncExportLine)', 
             button: 0,
             ctrlKey: false,
         });
-        fireEvent.click(await screen.findByRole('menuitem', { name: 'Export…' }));
+        fireEvent.click(await screen.findByRole('menuitem', { name: 'Export' }));
         fireEvent.pointerDown(await screen.findByRole('button', { name: 'Format: OpenAPI' }), {
             button: 0,
             ctrlKey: false,

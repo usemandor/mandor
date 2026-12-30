@@ -6,7 +6,7 @@
         "servers": "サーバー"
     },
     "close": "閉じる",
-    "collection": "エクスポート…",
+    "collection": "エクスポート",
     "export": "エクスポート",
     "formatChosen": "形式: {{format}}",
     "loss": {

@@ -61,7 +61,7 @@ async function sendPetSeven(): Promise<void> {
     await page.getByRole('treeitem', { name: 'Get a pet' }).click();
     await openSection(page, 'Params');
     await typeInto(pathValueOf(page, 'petId'), '7');
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
 }
 
 /** The store document aimed at the server of the run, read into the preview of the open dialog. */

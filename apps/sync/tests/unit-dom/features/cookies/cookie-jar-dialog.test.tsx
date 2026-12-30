@@ -70,7 +70,7 @@ describe('the domains of the jar', () => {
         openJar();
 
         expect(await screen.findByText('No cookies')).toBeVisible();
-        expect(screen.getByRole('button', { name: 'Clear all…' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Clear all' })).toBeDisabled();
     });
 
     it('says why in a notice when main refuses to list it', async () => {
@@ -214,7 +214,7 @@ describe('deleting from the jar', () => {
 
         openJar();
         await groupOf('auth.test');
-        fireEvent.click(screen.getByRole('button', { name: 'Clear all…' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Clear all' }));
 
         expect(screen.getByText('Clear every cookie?')).toBeVisible();
 
@@ -229,7 +229,7 @@ describe('deleting from the jar', () => {
         openJar();
         await groupOf('auth.test');
         listNext([]);
-        fireEvent.click(screen.getByRole('button', { name: 'Clear all…' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Clear all' }));
         fireEvent.click(screen.getByRole('button', { name: 'Clear all' }));
 
         expect(await screen.findByText('No cookies')).toBeVisible();

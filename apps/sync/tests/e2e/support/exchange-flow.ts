@@ -62,7 +62,10 @@ async function dropAndImport(page: Page, name: string, content: string): Promise
 
 /** The import door of the collections, fed by a drop: the way a document comes in without a path. */
 export async function importDocument(page: Page, text: string): Promise<void> {
-    await page.getByRole('button', { name: 'Import a document' }).click();
+    await page
+        .locator('[data-part="sidebar-sections"]')
+        .getByRole('button', { name: 'Import a document' })
+        .click();
     await dropAndImport(page, 'documento.yaml', text);
 }
 
@@ -106,7 +109,7 @@ export async function exportCollection(
     const collection = collections.getByRole('treeitem', { level: 1 }).first();
 
     await collection.getByRole('button', { name: 'Row options' }).click();
-    await page.getByRole('menuitem', { name: 'Export…' }).click();
+    await page.getByRole('menuitem', { name: 'Export' }).click();
 
     const tree = page.locator('[data-part="choice-tree"]');
 

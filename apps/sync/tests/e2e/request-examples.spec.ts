@@ -58,7 +58,7 @@ function requestFile(): Promise<string> {
 
 test('a response kept as an example shows up under its request, with its code @sistema', async () => {
     await aim(page, 'GET', '/echo');
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
     await page.getByRole('button', { name: 'Save response as example' }).click();
 
     await expect(exampleRows()).toHaveCount(1);

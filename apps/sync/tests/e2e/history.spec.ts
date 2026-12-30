@@ -39,7 +39,7 @@ test.afterAll(async () => {
 });
 
 async function sendOnce(): Promise<void> {
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
     await expect(responseOf(page).locator('[data-part="response-status"]')).toHaveText('200');
 }
 

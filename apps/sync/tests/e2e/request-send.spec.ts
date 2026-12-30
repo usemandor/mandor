@@ -43,7 +43,7 @@ test.afterAll(async () => {
 
 async function send(method: string, path: string): Promise<void> {
     await aim(page, method, path);
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
 }
 
 /** The files under the bodies directory of the repo of the run, wherever the repo is. */
@@ -139,7 +139,7 @@ test('a slow send is aborted from the same button and the panel says so', async 
     await expect(
         page.getByText('The request was cancelled before it finished.').first(),
     ).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Send' })).toBeVisible();
+    await expect(page.getByRole('button', { exact: true, name: 'Send' })).toBeVisible();
 });
 
 test('a stream that is aborted keeps what had arrived, under the word that it was cut', async () => {
@@ -184,7 +184,7 @@ test('a QUERY says it is new, travels with its JSON body and comes back named by
 
     // The notice stands apart from the request: it does not hold the send back.
     await expect(page.getByText('QUERY is a new method', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
 
     const response = responseOf(page);
 

@@ -92,7 +92,7 @@ async function sentLevel(name: string): Promise<unknown> {
 
     const before = server.echoes.length;
 
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
     await expect.poll(() => server.echoes.length).toBe(before + 1);
 
     return server.echoes.at(-1)?.headers['x-level'];

@@ -1,7 +1,6 @@
 {
     "name": "Mandor Request",
     "noTabOpen": "Sélectionnez ou ouvrez un élément",
-    "noTabOpenBody": "Tout ce que vous ouvrez depuis la barre latérale occupe un onglet de ce groupe.",
     "settings": "Réglages",
     "windowTitle": "Mandor Request",
     "workspacesSentence": "Chaque workspace est un projet avec ses collections, ses environnements et ses documents."

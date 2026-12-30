@@ -1,7 +1,6 @@
 {
     "name": "Mandor Request",
     "noTabOpen": "Select or open an item",
-    "noTabOpenBody": "Whatever you open from the sidebar takes a tab of this group.",
     "settings": "Settings",
     "windowTitle": "Mandor Request",
     "workspacesSentence": "Each workspace is a project with its collections, environments and docs."

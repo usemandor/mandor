@@ -72,7 +72,7 @@ describe('the request as code', () => {
     it('says it is writing, and cannot copy yet', () => {
         draw({ state: 'loading' });
 
-        expect(screen.getByText('Writing the code…')).toBeVisible();
+        expect(screen.getByText('Writing the code')).toBeVisible();
         expect(screen.getByRole('button', { name: 'Copy' })).toBeDisabled();
     });
 

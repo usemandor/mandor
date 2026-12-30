@@ -78,17 +78,6 @@ textarea,
     transform: rotate(calc(var(--mandor-inline-sign) * 90deg));
 }
 
-/* A documentation too short for its way to a schema loses the glyph, never a button. */
-[data-part='schema-docs'] {
-    container: schema-docs / size;
-}
-
-@container schema-docs (max-height: 12rem) {
-    [data-part='empty-state-glyph'] {
-        display: none;
-    }
-}
-
 [data-part='activity-viewport'],
 [data-part='change-files-viewport'],
 [data-part='change-lines-viewport'],

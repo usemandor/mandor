@@ -15,7 +15,7 @@
     "readFailed": "Der Verlauf konnte nicht gelesen werden",
     "readFailedHint": "Ihre Arbeit ist unverändert. Versuchen Sie es erneut.",
     "retry": "Erneut versuchen",
-    "reading": "Wird gelesen…",
+    "reading": "Wird gelesen",
     "pending_one": "{{count, number}} Änderung nicht synchronisiert",
     "pending_other": "{{count, number}} Änderungen nicht synchronisiert",
     "allSynced": "Alles ist synchronisiert",

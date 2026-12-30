@@ -46,7 +46,7 @@ describe('the documentation while there is no schema to read', () => {
     it('says it is fetching, and cannot be asked again meanwhile', () => {
         openDocs({ ...NO_FACTS, loading: true });
 
-        expect(docs().getByText('Fetching schema…')).toBeVisible();
+        expect(docs().getByText('Fetching schema')).toBeVisible();
         expect(docs().getByRole('button', { name: 'Fetch schema' })).toBeDisabled();
     });
 

@@ -43,7 +43,7 @@
     "diagramShowCode": "Show code",
     "diagramShowDrawing": "Show diagram",
     "diagramAlt": "Diagram",
-    "diagramDrawing": "Drawing the diagram…",
+    "diagramDrawing": "Drawing the diagram",
     "diagramFailed": "The diagram could not be drawn:",
     "diagramStale": "The diagram has an error; the last good version is shown:",
     "folderDescription": "Folder description",

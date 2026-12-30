@@ -98,7 +98,7 @@ async function answerBody(): Promise<string> {
  */
 async function sendTo(path: string): Promise<void> {
     await aimAt(path);
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
     await expect(responseOf(page).locator('[data-part="response-status"]')).toHaveText('200');
 }
 
@@ -164,7 +164,7 @@ test('the jar of the environment lists that cookie', async () => {
 test('emptying the jar sends the next request with no cookie', async () => {
     const dialog = await openJar();
 
-    await dialog.getByRole('button', { name: 'Clear all…' }).click();
+    await dialog.getByRole('button', { name: 'Clear all' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Clear all' }).click();
     await expect(dialog.getByText('No cookies')).toBeVisible();
     await dialog.getByRole('button', { exact: true, name: 'Close' }).click();

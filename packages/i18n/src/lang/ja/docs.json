@@ -43,7 +43,7 @@
     "diagramShowCode": "コードを表示",
     "diagramShowDrawing": "図を表示",
     "diagramAlt": "図",
-    "diagramDrawing": "図を描画中…",
+    "diagramDrawing": "図を描画中",
     "diagramFailed": "図を描画できませんでした:",
     "diagramStale": "図にエラーがあるため、最後に描画できた版を表示しています:",
     "folderDescription": "フォルダの説明",

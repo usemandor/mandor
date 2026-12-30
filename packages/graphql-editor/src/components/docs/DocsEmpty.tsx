@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import { Button, EmptyState } from '@mandor/ui';
+import { EmptyAction, EmptyActions, EmptyState } from '@mandor/ui';
 import type { PropsWithChildren } from 'react';
 
 import { useGraphqlEditor } from '../../hooks/useGraphqlEditor.js';
@@ -27,13 +27,10 @@ export function DocsEmpty({ children }: PropsWithChildren) {
 
     return (
         <EmptyState description={said[view.state]} icon="graphql" title={labels('docsEmpty')}>
-            <div
-                className="flex flex-wrap items-center justify-center gap-gap-control"
-                data-part="schema-docs-ways"
-            >
+            <EmptyActions>
                 <DocsFetch />
                 {children}
-            </div>
+            </EmptyActions>
         </EmptyState>
     );
 }
@@ -52,8 +49,8 @@ function DocsFetch() {
     }
 
     return (
-        <Button loading={view.state === 'loading'} onClick={refresh} size="sm" variant="primary">
+        <EmptyAction icon="refresh" loading={view.state === 'loading'} onClick={refresh}>
             {labels('schemaFetch')}
-        </Button>
+        </EmptyAction>
     );
 }

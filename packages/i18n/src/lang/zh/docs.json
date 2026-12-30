@@ -43,7 +43,7 @@
     "diagramShowCode": "显示代码",
     "diagramShowDrawing": "显示图表",
     "diagramAlt": "图表",
-    "diagramDrawing": "正在绘制图表…",
+    "diagramDrawing": "正在绘制图表",
     "diagramFailed": "无法绘制图表：",
     "diagramStale": "图表有错误，当前显示最后一个正确版本：",
     "folderDescription": "文件夹描述",

@@ -2,7 +2,8 @@ import { useLanguage, useMessages } from '@mandor/i18n';
 import type { ListedWorkspace } from '@mandor/ipc';
 import { matchesFilter, pageViewStore, useFailureToast, useShellStore } from '@mandor/shell';
 import {
-    Button,
+    EmptyAction,
+    EmptyActions,
     EmptyState,
     PageGrid,
     PageList,
@@ -48,9 +49,11 @@ export function WorkspaceListing({
                 icon="workspace"
                 title={messages('emptyTitle')}
             >
-                <Button disabled={!canCreate} onClick={onCreate} variant="primary">
-                    {messages('newWorkspace')}
-                </Button>
+                <EmptyActions>
+                    <EmptyAction disabled={!canCreate} icon="add" onClick={onCreate}>
+                        {messages('newWorkspace')}
+                    </EmptyAction>
+                </EmptyActions>
             </EmptyState>
         );
     }

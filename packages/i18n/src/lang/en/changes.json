@@ -15,7 +15,7 @@
     "readFailed": "The history could not be read",
     "readFailedHint": "Your work is as it was. Try again.",
     "retry": "Retry",
-    "reading": "Reading…",
+    "reading": "Reading",
     "pending_one": "{{count, number}} change not synced",
     "pending_other": "{{count, number}} changes not synced",
     "allSynced": "Everything is synced",

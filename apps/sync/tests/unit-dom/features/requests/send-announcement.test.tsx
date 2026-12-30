@@ -25,7 +25,7 @@ describe('what a send says to a reader who cannot see the half', () => {
     it('says the send is on its way', () => {
         render(<SendAnnouncement entry={SENDING} />, { wrapper: AppProviders });
 
-        expect(screen.getByRole('status')).toHaveTextContent('Sending…');
+        expect(screen.getByRole('status')).toHaveTextContent('Sending');
     });
 
     it('says how the answer came back, with its code and its time', () => {

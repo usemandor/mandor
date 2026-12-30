@@ -1,11 +1,12 @@
 import { exampleResource, itemResource } from '@mandor/collections';
 import { leavesOf } from '@mandor/ipc';
 import { parseCollectionItem, REQUEST_ITEM_KIND, type ResponseExample } from '@mandor/schema';
-import { originName, shellStore } from '@mandor/shell';
+import { originName, registerSurface, shellStore } from '@mandor/shell';
 import { tabOfTest } from '@mandor/ui/testing/view-memory';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import { syncBridge } from '../../../../src/renderer/app/sync-bridge.js';
 import { SendResponse } from '../../../../src/renderer/features/requests/components/response/SendResponse.js';
 import { requestsStore } from '../../../../src/renderer/features/requests/requests-store.js';
 import type { SendEntry } from '../../../../src/renderer/features/requests/responses.slice.js';
@@ -14,7 +15,7 @@ import { httpItemFrom } from '../../support/http-item.js';
 import { httpResponseWith } from '../../support/http-response.js';
 
 const ITEM = itemResource('Local', 'local', 'pedidos/crear');
-const IDLE = 'Send the request to see its response here.';
+const IDLE = 'Send the request';
 const CREATED: ResponseExample = {
     body: '{"id":1}',
     contentType: 'application/json',
@@ -88,31 +89,47 @@ afterEach(() => {
 });
 
 /**
- * `SendIdle` before a send, and `PossibleResponses` with its `PossibleResponsePicker` and
+ * `SendIdle` before a send, in its `UnansweredHalf` with the `HistoryIconButton`, and `PossibleResponses` with its `PossibleResponsePicker` and
  * `PossibleResponsePreview`, fed by `usePossibleResponses` and `open-possible-response`.
  */
 describe('the response panel before a send', () => {
-    it('only asks to send while nothing is documented', async () => {
+    it('offers to send, and the history in its corner, while nothing is documented', async () => {
         await show([]);
 
-        expect(screen.getByText(IDLE)).toBeVisible();
-        expect(screen.queryByRole('button')).toBeNull();
+        expect(screen.getByRole('button', { name: IDLE })).toBeVisible();
+        expect(screen.queryByRole('button', { name: 'Examples' })).toBeNull();
+
+        const open = vi.fn();
+
+        onTestFinished(registerSurface({ id: 'history', open }));
+        await press('Open history');
+
+        expect(open).toHaveBeenCalledOnce();
+    });
+
+    it('sends the request from its line', async () => {
+        const send = vi.spyOn(syncBridge.request, 'send');
+
+        await show([]);
+        await press(IDLE);
+
+        expect(send).toHaveBeenCalledOnce();
     });
 
     it('shows no example until its button is pressed, and goes back', async () => {
         await show([CREATED, DENIED]);
 
-        expect(screen.getByText(IDLE)).toBeVisible();
+        expect(screen.getByRole('button', { name: IDLE })).toBeVisible();
         expect(screen.queryByRole('combobox')).toBeNull();
 
         await press('Examples');
 
-        expect(screen.queryByText(IDLE)).toBeNull();
+        expect(screen.queryByRole('button', { name: IDLE })).toBeNull();
         expect(screen.getByRole('combobox', { name: 'Examples' })).toHaveTextContent('201 Created');
 
         await press('Back');
 
-        expect(screen.getByText(IDLE)).toBeVisible();
+        expect(screen.getByRole('button', { name: IDLE })).toBeVisible();
     });
 
     it('changes the example in the same panel, with no tab opened', async () => {

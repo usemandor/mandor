@@ -82,7 +82,7 @@ export function ConnectionPanel({ connectionId, resource }: ConnectionPanelProps
     }
 
     // A plain function, so it can wait for the guard: the actions act on a connection that is.
-    const { onConnectWithoutScripts, onReconnect, onSend, onToggle } = connectionActions({
+    const { faultActions, onReconnect, onSend, onToggle } = connectionActions({
         composerEvent,
         connection,
         connectionId,
@@ -121,7 +121,7 @@ export function ConnectionPanel({ connectionId, resource }: ConnectionPanelProps
                     namespace={namespaceOf(connection)}
                 />
             </Card>
-            <FaultActionsContext value={{ connectWithoutScripts: onConnectWithoutScripts }}>
+            <FaultActionsContext value={faultActions}>
                 <ComposerArea
                     {...composed}
                     connection={connection}

@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import { Button, Card, EmptyState } from '@mandor/ui';
+import { Card, EmptyAction, EmptyActions, EmptyState } from '@mandor/ui';
 import { useLayoutEffect } from 'react';
 import { useStore } from 'zustand';
 
@@ -33,7 +33,11 @@ export function ChangesPage() {
                     icon="warning"
                     title={messages('readFailed')}
                 >
-                    <Button onClick={list.retry}>{messages('retry')}</Button>
+                    <EmptyActions>
+                        <EmptyAction icon="refresh" onClick={list.retry}>
+                            {messages('retry')}
+                        </EmptyAction>
+                    </EmptyActions>
                 </EmptyState>
             </Card>
         );

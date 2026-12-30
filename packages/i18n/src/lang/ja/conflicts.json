@@ -56,7 +56,7 @@
     "progress": "{{count, number}}件中{{done, number}}件解決済み",
     "readFailed": "競合を読み込めませんでした",
     "readFailedHint": "作業内容はそのままです。もう一度お試しください。",
-    "reading": "読み込み中…",
+    "reading": "読み込み中",
     "resolve": "解決",
     "retry": "再試行",
     "secret": "シークレット（各コンピューターにのみ保存）",

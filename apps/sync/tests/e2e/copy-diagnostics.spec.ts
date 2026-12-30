@@ -70,7 +70,7 @@ async function makeSecret(page: Page): Promise<void> {
 async function sentKey(page: Page): Promise<string | null> {
     const before = server.echoes.length;
 
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
     await expect.poll(() => server.echoes.length).toBe(before + 1);
 
     return new URL(server.echoes.at(-1)?.url ?? '/', 'http://echo').searchParams.get('k');

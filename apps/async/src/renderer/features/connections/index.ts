@@ -13,6 +13,7 @@ export { settingsSectionOf } from './lib/asked-settings.js';
 export { ConnectionDefaultsSettings } from './ConnectionDefaultsSettings.js';
 export { ConnectionsSection } from './components/sidebar/ConnectionsSection.js';
 export { ConnectionTabKind } from './ConnectionTabKind.js';
+export { NoConnectionOpen } from './components/panel/NoConnectionOpen.js';
 export { ConnectionFolderVariables } from './components/folder/ConnectionFolderVariables.js';
 export {
     selectConnectionStateFor,

@@ -15,7 +15,7 @@
     "readFailed": "इतिहास पढ़ा नहीं जा सका",
     "readFailedHint": "आपका काम जैसा था वैसा ही है। फिर कोशिश करें।",
     "retry": "फिर कोशिश करें",
-    "reading": "पढ़ा जा रहा है…",
+    "reading": "पढ़ा जा रहा है",
     "pending_one": "{{count, number}} बदलाव सिंक नहीं हुआ",
     "pending_other": "{{count, number}} बदलाव सिंक नहीं हुए",
     "allSynced": "सब कुछ सिंक है",

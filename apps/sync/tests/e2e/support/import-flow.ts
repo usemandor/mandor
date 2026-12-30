@@ -55,7 +55,10 @@ export async function petstoreAt(port: number): Promise<string> {
 export async function openImportDialog(page: Page, workspace: string): Promise<void> {
     // The collection comes in where the user works: the workspace the title bar shows.
     await expect(page.getByRole('button', { exact: true, name: workspace })).toBeVisible();
-    await page.getByRole('button', { name: 'Import a document' }).click();
+    await page
+        .locator('[data-part="sidebar-sections"]')
+        .getByRole('button', { name: 'Import a document' })
+        .click();
 }
 
 /** The fixtures of a set, dropped together on the open dialog, once they are all read. */

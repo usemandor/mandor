@@ -1,0 +1,12 @@
+{
+    "crashedAgainDetail": "창이 연속으로 두 번 멈췄습니다. 탭과 작업 내용은 저장되어 있습니다.",
+    "crashedAgainTitle": "창이 계속 멈춥니다",
+    "hungDetail": "응답할 때까지 기다리거나 다시 로드할 수 있습니다. 작업 내용은 저장되어 있습니다.",
+    "hungTitle": "창이 응답하지 않습니다",
+    "quit": "종료",
+    "reload": "다시 로드",
+    "reopen": "다시 열기",
+    "startFailedDetail": "원인: {{cause}}",
+    "startFailedTitle": "앱을 시작하지 못했습니다",
+    "wait": "기다리기"
+}

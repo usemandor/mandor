@@ -5,7 +5,7 @@
     "addSubmit": "Add",
     "addTitle": "Add origins",
     "addUrl": "Address",
-    "adding": "Checking…",
+    "adding": "Checking",
     "cancel": "Cancel",
     "check": "Check connection",
     "conflictRecorded": "Conflict in {{name}}",
@@ -52,11 +52,11 @@
     "resolveConflict": "Resolve",
     "rowOptions": "Origins actions",
     "statusAvailable": "Available",
-    "statusChecking": "Checking…",
+    "statusChecking": "Checking",
     "statusReachable": "Reachable",
     "statusUnreachable": "No response",
     "subtitle": "Where your work lives. Local is only on this computer; the others stay up to date through the URL you gave them.",
     "syncConflict": "There are conflicts",
     "syncFailed": "Could not sync",
-    "syncing": "Syncing…"
+    "syncing": "Syncing"
 }

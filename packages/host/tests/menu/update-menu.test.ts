@@ -31,7 +31,7 @@ describe('the entries of Help', () => {
         const { menu, run } = menuWith({});
         const [look, notes] = helpEntries(t, menu);
 
-        expect(labels(menu)).toEqual(['Check for updates…', 'Release notes']);
+        expect(labels(menu)).toEqual(['Check for updates', 'Release notes']);
 
         press(look);
         press(notes);
@@ -42,12 +42,12 @@ describe('the entries of Help', () => {
     it('follows the update from the version found to the restart', () => {
         const next = { version: '0.2.0' };
 
-        expect(labels(menuWith({ phase: 'checking' }).menu)[0]).toBe('Checking for updates…');
+        expect(labels(menuWith({ phase: 'checking' }).menu)[0]).toBe('Checking for updates');
         expect(labels(menuWith({ phase: 'available', next }).menu)[0]).toBe(
             'Download update 0.2.0',
         );
         expect(labels(menuWith({ phase: 'downloading', next }).menu)[0]).toBe(
-            'Downloading update…',
+            'Downloading update',
         );
         expect(labels(menuWith({ phase: 'ready', next }).menu)[0]).toBe('Restart to update');
     });

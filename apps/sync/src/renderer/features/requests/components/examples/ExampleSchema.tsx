@@ -1,11 +1,12 @@
 import { useMessages, useSchemaWords } from '@mandor/i18n';
 import { useModelReferences, UseModelAction, UseModelButton } from '@mandor/models';
 import {
-    Button,
     CodeEditor,
     EditorRail,
     EditorRailButton,
     EditorRailFrame,
+    EmptyAction,
+    EmptyActions,
     EmptyState,
     SchemaIssues,
     SchemaNote,
@@ -96,14 +97,16 @@ export function ExampleSchema({
                 icon="schema"
                 title={labels('exampleNoSchema', { status })}
             >
-                <Button
-                    data-part="example-schema-generate"
-                    onClick={onGenerate}
-                    variant="secondary"
-                >
-                    {labels('exampleGenerateSchema')}
-                </Button>
-                <UseModelAction editorOf={() => editor.current} onChange={onChange} />
+                <EmptyActions>
+                    <EmptyAction
+                        data-part="example-schema-generate"
+                        icon="generate"
+                        onClick={onGenerate}
+                    >
+                        {labels('exampleGenerateSchema')}
+                    </EmptyAction>
+                    <UseModelAction editorOf={() => editor.current} onChange={onChange} />
+                </EmptyActions>
             </EmptyState>
         );
     }

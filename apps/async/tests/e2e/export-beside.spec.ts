@@ -31,7 +31,7 @@ async function exportPicked(page: Page, file: string): Promise<string> {
     const collection = collections.getByRole('treeitem', { level: 1 }).first();
 
     await collection.getByRole('button', { name: 'Row options' }).click();
-    await page.getByRole('menuitem', { name: 'Export…' }).click();
+    await page.getByRole('menuitem', { name: 'Export' }).click();
 
     const tree = page.locator('[data-part="choice-tree"]');
 

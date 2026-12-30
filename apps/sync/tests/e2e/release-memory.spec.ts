@@ -56,7 +56,7 @@ async function visit(name: string): Promise<void> {
     await url.click();
     await page.keyboard.press('ControlOrMeta+a');
     await page.keyboard.insertText(`${server.origin}/echo`);
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
     await expect(responseOf(page).locator('[data-part="response-status"]')).toHaveText('200');
     // The draft nobody saved holds the end of the tab: the close is uncovered by pointing at it.
     await tab.hover();

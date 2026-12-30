@@ -16,7 +16,9 @@ export const heroDocs = {
         await page.getByRole('treeitem', { exact: true, name: 'Getting started' }).dblclick();
         await page.getByRole('treeitem', { exact: true, name: 'Orders API' }).dblclick();
         await page.getByRole('button', { exact: true, name: say('commands:splitRight') }).click();
-        await page.getByText(say('sync:noTabOpen'), { exact: true }).click();
+        await page
+            .getByRole('group', { exact: true, name: say('sync:noTabOpen') })
+            .click({ position: { x: 8, y: 8 } });
         await openItem(page, 'Search orders');
         await openItem(page, 'Create order');
         await openTab(page, say('requests:body'));

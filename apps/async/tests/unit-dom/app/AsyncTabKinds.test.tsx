@@ -2,6 +2,7 @@ import { leavesOf, ROOT_GROUP_ID } from '@mandor/ipc';
 import { openOriginsTab } from '@mandor/repos';
 import { openWorkspacesTab } from '@mandor/workspace';
 import {
+    GroupGrid,
     selectActiveTabId,
     selectTabs,
     shellStore,
@@ -9,7 +10,8 @@ import {
     useStatusItems,
     windowSurface,
 } from '@mandor/shell';
-import { act, render, renderHook } from '@testing-library/react';
+import { act, render, renderHook, screen, within } from '@testing-library/react';
+import type { PropsWithChildren } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AsyncTabKinds } from '../../../src/renderer/app/AsyncTabKinds.js';
@@ -19,6 +21,7 @@ vi.mock('../../../src/renderer/features/connections/index.js', () => ({
     ConnectionDefaultsSettings: () => null,
     ConnectionFolderVariables: () => null,
     ConnectionTabKind: () => null,
+    NoConnectionOpen: ({ children }: PropsWithChildren) => <div role="group">{children}</div>,
 }));
 
 beforeEach(() => {
@@ -113,6 +116,22 @@ describe('the async tab kinds', () => {
 
         expect(selectTabs(state).filter((tab) => tab.id === 'origins')).toHaveLength(1);
         expect(selectActiveTabId(state)).toBe('origins');
+
+        unregister();
+    });
+
+    it('offers the import among what a group with no tab in it shows', () => {
+        const unregister = render(
+            <>
+                <AsyncTabKinds />
+                <GroupGrid />
+            </>,
+            { wrapper: AppProviders },
+        ).unmount;
+
+        expect(
+            within(screen.getByRole('group')).getByRole('button', { name: 'Import a document' }),
+        ).toHaveTextContent('Import a document');
 
         unregister();
     });

@@ -5,7 +5,7 @@
     "addSubmit": "Ajouter",
     "addTitle": "Ajouter une origine",
     "addUrl": "Adresse",
-    "adding": "Vérification…",
+    "adding": "Vérification",
     "cancel": "Annuler",
     "check": "Vérifier la connexion",
     "conflictRecorded": "Conflit dans {{name}}",
@@ -52,11 +52,11 @@
     "resolveConflict": "Résoudre",
     "rowOptions": "Actions de l’origine",
     "statusAvailable": "Disponible",
-    "statusChecking": "Vérification…",
+    "statusChecking": "Vérification",
     "statusReachable": "Accessible",
     "statusUnreachable": "Sans réponse",
     "subtitle": "Là où vit votre travail. Local reste sur cet ordinateur ; les autres restent à jour grâce à l’URL que vous leur avez donnée.",
     "syncConflict": "Il y a des conflits",
     "syncFailed": "Échec de la synchronisation",
-    "syncing": "Synchronisation…"
+    "syncing": "Synchronisation"
 }

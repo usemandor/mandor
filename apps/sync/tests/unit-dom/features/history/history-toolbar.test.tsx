@@ -39,8 +39,8 @@ describe('the bar of the history', () => {
     it('cannot delete the selected while none is picked', () => {
         drawToolbar();
 
-        expect(screen.getByRole('button', { name: 'Delete selected…' })).toBeDisabled();
-        expect(screen.getByRole('button', { name: 'Clear history…' })).toBeEnabled();
+        expect(screen.getByRole('button', { name: 'Delete selected' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Clear history' })).toBeEnabled();
     });
 
     it('compares only when exactly two sends are picked, and opens one tab for them', () => {
@@ -74,14 +74,14 @@ describe('the bar of the history', () => {
 
         drawToolbar();
 
-        expect(screen.getByRole('button', { name: 'Clear history…' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Clear history' })).toBeDisabled();
     });
 
     it('asks before it deletes the picks, and keeps them when the answer is no', () => {
         historyStore.getState().toggleSelected(WS, ID_A);
         drawToolbar();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Delete selected…' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Delete selected' }));
 
         expect(screen.getByRole('alertdialog')).toBeVisible();
         expect(screen.getByText('Delete the selected sends?')).toBeVisible();
@@ -97,7 +97,7 @@ describe('the bar of the history', () => {
         historyStore.getState().toggleSelected(WS, ID_A);
         drawToolbar();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Delete selected…' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Delete selected' }));
         fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
 
         await waitFor(() => {
@@ -111,7 +111,7 @@ describe('the bar of the history', () => {
 
         drawToolbar();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Clear history…' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Clear history' }));
         expect(screen.getByText('Clear the history?')).toBeVisible();
         fireEvent.click(screen.getByRole('button', { name: 'Clear history' }));
 

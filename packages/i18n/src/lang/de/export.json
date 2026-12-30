@@ -6,7 +6,7 @@
         "servers": "Server"
     },
     "close": "Schließen",
-    "collection": "Exportieren…",
+    "collection": "Exportieren",
     "export": "Exportieren",
     "formatChosen": "Format: {{format}}",
     "loss": {

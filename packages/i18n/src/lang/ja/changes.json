@@ -15,7 +15,7 @@
     "readFailed": "履歴を読み込めませんでした",
     "readFailedHint": "作業内容はそのままです。もう一度お試しください。",
     "retry": "再試行",
-    "reading": "読み込み中…",
+    "reading": "読み込み中",
     "pending_other": "未同期の変更{{count, number}}件",
     "allSynced": "すべて同期済みです",
     "unsynced": "未同期",

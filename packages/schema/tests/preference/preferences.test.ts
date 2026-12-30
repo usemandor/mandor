@@ -14,15 +14,18 @@ import { THEME_IDS } from '../../src/preference/theme-id.js';
 import { EDITOR_THEME_PREFERENCES } from '../../src/preference/editor-theme-preferences.js';
 
 /** The defaults of the groups that each have a test of their own, as resolving leaves them. */
-const GROUP_DEFAULTS = Object.fromEntries(
-    [
-        ...INTERFACE_PREFERENCES,
-        ...EDITOR_PREFERENCES,
-        ...RETENTION_PREFERENCES,
-        ...LIMIT_PREFERENCES,
-        ...SCRIPT_PREFERENCES,
-    ].map((definition) => [definition.key, definition.defaultValue]),
-);
+const GROUP_DEFAULTS = {
+    'appearance.fontFamily': '',
+    ...Object.fromEntries(
+        [
+            ...INTERFACE_PREFERENCES,
+            ...EDITOR_PREFERENCES,
+            ...RETENTION_PREFERENCES,
+            ...LIMIT_PREFERENCES,
+            ...SCRIPT_PREFERENCES,
+        ].map((definition) => [definition.key, definition.defaultValue]),
+    ),
+};
 
 describe('the preference schema', () => {
     it('declares only sections backed by existing preferences', () => {
@@ -41,11 +44,24 @@ describe('the preference schema', () => {
                     fr: 'Français',
                     de: 'Deutsch',
                     ja: '日本語',
+                    ru: 'Русский',
+                    ko: '한국어',
                 },
                 scope: 'app',
                 section: 'interface',
                 type: 'select',
-                values: ['en', 'es', 'zh', 'hi', 'pt', 'fr', 'de', 'ja'],
+                values: ['en', 'es', 'zh', 'hi', 'pt', 'fr', 'de', 'ja', 'ru', 'ko'],
+            },
+            {
+                defaultValue: '',
+                fixedFirst: false,
+                helpKey: 'preferences:appFontFamilyHelp',
+                key: 'appearance.fontFamily',
+                labelKey: 'preferences:appFontFamily',
+                maxLength: 200,
+                scope: 'app',
+                section: 'interface',
+                type: 'font',
             },
             ...INTERFACE_PREFERENCES,
             ...EDITOR_PREFERENCES,

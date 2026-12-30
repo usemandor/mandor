@@ -7,6 +7,12 @@ import { INTERFACE_VOCABULARY } from './support/interface-vocabulary.js';
 /** No string of the interface leaks a path of this machine. */
 const ABSOLUTE_PATH = /[A-Za-z]:[\\/]|\/(Users|home|var|tmp|etc)\//;
 
+/**
+ * A text that ends in dots reads as one the screen cut. Only a list that goes on may, and the
+ * comma or the colon before its last word tells it from an order or a wait.
+ */
+const TRAILING_DOTS = /^[^,:、，：]*(?:…|\.\.\.)$/u;
+
 function stringsOf(value: unknown, at: string): [string, string][] {
     if (typeof value === 'string') {
         return [[at, value]];
@@ -61,5 +67,11 @@ describe('the interface vocabulary', () => {
 
     it('never shows an absolute path of the machine', () => {
         expect(offenders(ABSOLUTE_PATH)).toEqual([]);
+    });
+
+    it('leaves the dots at the end of a text to the screen that cuts it', () => {
+        expect(offenders(TRAILING_DOTS)).toEqual([]);
+        expect('Export…').toMatch(TRAILING_DOTS);
+        expect('status, header, body…').not.toMatch(TRAILING_DOTS);
     });
 });

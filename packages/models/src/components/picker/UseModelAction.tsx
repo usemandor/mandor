@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import { Button } from '@mandor/ui';
+import { EmptyAction } from '@mandor/ui';
 
 import { ModelPickerPopover, type ModelPickerPopoverProps } from './ModelPickerPopover.js';
 
@@ -14,7 +14,7 @@ export function UseModelAction(props: UseModelActionProps) {
 
     return (
         <ModelPickerPopover {...props} text="">
-            <Button variant="secondary">{messages('useModel')}</Button>
+            <EmptyAction icon="model">{messages('useModel')}</EmptyAction>
         </ModelPickerPopover>
     );
 }

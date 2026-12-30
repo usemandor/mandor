@@ -145,7 +145,7 @@ test('the export says what AsyncAPI does not keep of a folder, on the row of tha
 
     await collection.hover();
     await collection.getByRole('button', { name: 'Row options' }).click();
-    await page.getByRole('menuitem', { name: 'Export…' }).click();
+    await page.getByRole('menuitem', { name: 'Export' }).click();
 
     const tree = page.locator('[data-part="choice-tree"]');
 

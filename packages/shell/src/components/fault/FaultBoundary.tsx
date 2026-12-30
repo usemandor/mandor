@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import { Button, EmptyState } from '@mandor/ui';
+import { EmptyAction, EmptyActions, EmptyState } from '@mandor/ui';
 import type { PropsWithChildren } from 'react';
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary';
 
@@ -64,17 +64,17 @@ function FaultState({ onClose, retry, scope }: FaultStateProps) {
                 icon="error"
                 title={messages(TITLES[scope])}
             >
-                <div className="flex items-center gap-gap-control" data-part="fault-actions">
-                    <Button
+                <EmptyActions>
+                    <EmptyAction
+                        icon="refresh"
                         onClick={() => {
                             again.run(retry);
                         }}
-                        variant="primary"
                     >
                         {messages(again.label)}
-                    </Button>
+                    </EmptyAction>
                     <FaultCloseTab onClose={onClose} scope={scope} />
-                </div>
+                </EmptyActions>
             </EmptyState>
         </div>
     );
@@ -87,7 +87,11 @@ function FaultCloseTab({ onClose, scope }: Pick<FaultStateProps, 'onClose' | 'sc
         return null;
     }
 
-    return <Button onClick={onClose}>{messages('closeTab')}</Button>;
+    return (
+        <EmptyAction icon="close" onClick={onClose}>
+            {messages('closeTab')}
+        </EmptyAction>
+    );
 }
 
 /**

@@ -3,6 +3,7 @@ import { fireAndForget } from '@mandor/shell';
 import type { ToastRequest } from '@mandor/ui';
 import type { TFunction } from 'i18next';
 
+import type { FaultActions } from '../../../activity/fault-actions.js';
 import type { ComposerEvent } from '../../../events/composer-events-store.js';
 import { itemPathOfResource } from '../../../events/item-path-of-resource.js';
 import { openSocket } from './open-socket.js';
@@ -33,7 +34,8 @@ type ConnectionActionsInput = {
  * carries — the event it goes to, the ack it waits for — is decided once.
  */
 export function connectionActions(input: ConnectionActionsInput): {
-    onConnectWithoutScripts: () => void;
+    /** What the timeline offers over the connection it belongs to. */
+    faultActions: FaultActions;
     onReconnect: () => void;
     onSend: (data: string) => void;
     onToggle: () => void;
@@ -84,7 +86,15 @@ export function connectionActions(input: ConnectionActionsInput): {
         });
     }
 
-    return { onConnectWithoutScripts, onReconnect, onSend, onToggle };
+    return {
+        faultActions: {
+            connect: input.live ? undefined : onToggle,
+            connectWithoutScripts: onConnectWithoutScripts,
+        },
+        onReconnect,
+        onSend,
+        onToggle,
+    };
 }
 
 /** A schema judges a JSON payload alone, and a blank one judges nothing. */

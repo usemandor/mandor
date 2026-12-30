@@ -59,7 +59,7 @@
     "progress": "{{done, number}} von {{count, number}} gelöst",
     "readFailed": "Der Konflikt konnte nicht gelesen werden",
     "readFailedHint": "Ihre Arbeit bleibt unverändert. Versuchen Sie es erneut.",
-    "reading": "Wird gelesen…",
+    "reading": "Wird gelesen",
     "resolve": "Lösen",
     "retry": "Erneut versuchen",
     "secret": "geheim, nur auf dem jeweiligen Computer",

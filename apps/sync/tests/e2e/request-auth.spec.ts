@@ -148,7 +148,7 @@ async function sendWhoami(expected: string | null): Promise<void> {
         },
     );
 
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
 
     const response = responseOf(page);
 

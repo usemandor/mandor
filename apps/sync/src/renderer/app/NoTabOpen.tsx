@@ -1,22 +1,41 @@
 import { useMessages } from '@mandor/i18n';
-import { EmptyState } from '@mandor/ui';
+import { CommandAction, StartPage } from '@mandor/shell';
+import { EmptyActions } from '@mandor/ui';
+
+import { SyncImportAction } from './SyncImportAction.js';
 
 /**
- * What a group of the Sync window says while it holds no tab.
- *
- * Sync opens whatever the tree of the workspace offers, so the page names the lateral rather
- * than one kind of item: a page that said «request» would be wrong the day a spec opens here.
+ * What a group of the Sync window shows while it holds no tab: first what brings a request in,
+ * then what finds one that is already here.
  */
 export function NoTabOpen() {
+    const commands = useMessages('commands');
     const messages = useMessages('sync');
+    const requests = useMessages('requests');
+    const shell = useMessages('shell');
 
     return (
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col" data-part="no-tab-open">
-            <EmptyState
-                description={messages('noTabOpenBody')}
-                icon="doc"
-                title={messages('noTabOpen')}
-            />
-        </div>
+        <StartPage label={messages('noTabOpen')}>
+            <EmptyActions>
+                <CommandAction command="request.new" icon="http">
+                    {requests('httpRequest')}
+                </CommandAction>
+                <CommandAction command="request.newGraphql" icon="graphql">
+                    {requests('graphqlRequest')}
+                </CommandAction>
+                <SyncImportAction place="empty" />
+            </EmptyActions>
+            <EmptyActions>
+                <CommandAction command="workspace.search" icon="search">
+                    {commands('searchWorkspace')}
+                </CommandAction>
+                <CommandAction command="shell.commandPalette" icon="console">
+                    {shell('searchCommands')}
+                </CommandAction>
+                <CommandAction command="history.open" icon="history">
+                    {commands('openHistory')}
+                </CommandAction>
+            </EmptyActions>
+        </StartPage>
     );
 }

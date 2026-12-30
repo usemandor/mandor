@@ -95,7 +95,7 @@ async function sendFromPersonal(page: Page, server: LocalHttpServer): Promise<vo
     await editorLines(page, 'code-editor').click();
     await page.keyboard.insertText('{"road":"request"}');
     await aim(page, 'POST', '/echo');
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
 
     const response = responseOf(page);
 
@@ -141,7 +141,7 @@ async function importOpenApi(page: Page, server: LocalHttpServer, repoRoot: stri
     await openRequest(page, 'pets', /Get a pet/u);
     await openSection(page, 'Params');
     await typeInto(pathValueOf(page, 'petId'), '7');
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
 
     await expect(responseOf(page).locator('[data-part="response-status"]')).toHaveText('200');
     await expect.poll(() => server.pets[0]?.startsWith('/pets/7')).toBe(true);

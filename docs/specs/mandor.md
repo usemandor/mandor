@@ -1542,6 +1542,14 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
   Arrastrar solo acopla en el contenido de un grupo, entero o una mitad, con un velo que lo deja
   ver; la barra solo ordena, con una línea donde quedaría la pestaña, y no se marca ningún sitio
   donde soltar no cambie nada o no pueda cumplirlo. El borde de la rejilla no es destino.
+- Paneles vacíos, iguales en las dos apps: líneas discretas en el centro, cada una con su icono y,
+  si la tiene, su combinación de teclas a la derecha. Una línea hace algo (`EmptyAction`) o solo
+  indica (`EmptyHint`); lo que necesita explicación lleva icono, título y una frase (`EmptyState`).
+  Un grupo sin pestañas (`StartPage`) lleva la marca de Mandor en gris tenue, lo que crea y lo que
+  busca. La respuesta sin enviar ofrece enviar y los ejemplos, si hay; la actividad vacía, abrir la
+  conexión. El historial se abre desde la esquina de la respuesta, con ella y sin ella.
+- Ningún texto termina en «…»: los puntos salen solo cuando la pantalla recorta. Una prueba lo
+  comprueba en todos los idiomas.
 - Foco sin anillo exterior: `data-focus-frame` recolorea un borde propio de 1 px. Un control se
   rellena (`surface-control`) con borde transparente que el foco recolorea y el error pinta.
 - Densidad y animaciones son preferencias de apariencia (`data-density`, `data-motion`). Compacta
@@ -1654,8 +1662,8 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
 
 ## Idiomas
 
-Inglés (la base), español, chino simplificado, hindi, portugués de Brasil, francés, alemán y japonés. Un idioma
-nuevo es solo datos, en las dos apps a la vez:
+Inglés (la base), español, chino simplificado, hindi, portugués de Brasil, francés, alemán, japonés,
+ruso y coreano. Un idioma nuevo es solo datos, en las dos apps a la vez:
 
 1. Carpeta `packages/i18n/src/lang/<código>/` con los mismos temas que `en/`. Cada idioma dice
    todas las claves del inglés; una variante regional (`pt-BR` junto a `pt`) solo las que cambia.

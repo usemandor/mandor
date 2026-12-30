@@ -81,7 +81,7 @@ async function writeVariables(text: string): Promise<void> {
 async function sendAndNote(): Promise<{ said: string | null; response: Locator }> {
     const said = await runName().textContent();
 
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
 
     return { response: responseOf(page), said };
 }

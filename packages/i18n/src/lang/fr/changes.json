@@ -15,7 +15,7 @@
     "readFailed": "Impossible de lire l’historique",
     "readFailedHint": "Votre travail est intact. Réessayez.",
     "retry": "Réessayer",
-    "reading": "Lecture…",
+    "reading": "Lecture",
     "pending_one": "{{count, number}} modification non synchronisée",
     "pending_other": "{{count, number}} modifications non synchronisées",
     "allSynced": "Tout est synchronisé",

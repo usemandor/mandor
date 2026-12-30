@@ -2,6 +2,7 @@
 // package every module imports the file that defines the symbol.
 
 export { ImportDialogAction } from './import/components/dialog/ImportDialogAction.js';
+export type { ImportPlace } from './import/components/dialog/ImportDoor.js';
 export { useImportDialog } from './import/hooks/useImportDialog.js';
 export { ExchangeCards } from './corner/components/card/ExchangeCards.js';
 export { ExportDialogAction } from './export/components/dialog/ExportDialogAction.js';

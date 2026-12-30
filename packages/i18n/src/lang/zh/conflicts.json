@@ -56,7 +56,7 @@
     "progress": "已解决 {{done, number}} / {{count, number}}",
     "readFailed": "无法读取冲突",
     "readFailedHint": "工作内容保持原样。请重试。",
-    "reading": "正在读取…",
+    "reading": "正在读取",
     "resolve": "解决",
     "retry": "重试",
     "secret": "机密，仅保存在各自的计算机上",

@@ -71,7 +71,10 @@ async function sendFrom(
     group: number,
     count: number,
 ): Promise<void> {
-    const send = page.locator('.dv-groupview').nth(group).getByRole('button', { name: 'Send' });
+    const send = page
+        .locator('.dv-groupview')
+        .nth(group)
+        .getByRole('button', { exact: true, name: 'Send' });
 
     for (let sent = 0; sent < count; sent += 1) {
         const expected = server.answers() + 1;

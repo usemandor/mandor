@@ -47,6 +47,6 @@ describe('the sync tab kinds', () => {
             { wrapper: AppProviders },
         ).unmount;
 
-        expect(screen.getByText('Select or open an item')).toBeVisible();
+        expect(screen.getByRole('group', { name: 'Select or open an item' })).toBeVisible();
     });
 });

@@ -27,7 +27,10 @@ const FIXTURE = readFileSync(
 // The door sits in the heading of the collections, beside the one that makes a collection.
 async function openImportDialog(page: Page): Promise<void> {
     await expect(page.getByRole('button', { name: DEFAULT_WORKSPACE })).toBeVisible();
-    await page.getByRole('button', { name: 'Import a document' }).click();
+    await page
+        .locator('[data-part="sidebar-sections"]')
+        .getByRole('button', { name: 'Import a document' })
+        .click();
 }
 
 // The refreshed collection holds the group the document tagged and the event the wire names.

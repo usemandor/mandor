@@ -5,7 +5,7 @@
     "addSubmit": "Añadir",
     "addTitle": "Añadir origen",
     "addUrl": "URL",
-    "adding": "Comprobando…",
+    "adding": "Comprobando",
     "cancel": "Cancelar",
     "check": "Comprobar conexión",
     "conflictRecorded": "Hay un conflicto en {{name}}",
@@ -52,11 +52,11 @@
     "resolveConflict": "Resolver",
     "rowOptions": "Opciones del origen",
     "statusAvailable": "Disponible",
-    "statusChecking": "Comprobando…",
+    "statusChecking": "Comprobando",
     "statusReachable": "Alcanzable",
     "statusUnreachable": "Sin respuesta",
     "subtitle": "Dónde vive tu trabajo. Local está solo en este equipo; los demás se mantienen al día con la URL que les diste.",
     "syncConflict": "Hay conflictos",
     "syncFailed": "No se pudo sincronizar",
-    "syncing": "Sincronizando…"
+    "syncing": "Sincronizando"
 }

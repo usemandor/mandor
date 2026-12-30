@@ -90,7 +90,7 @@ describe('the export dialog', () => {
         renderDialog(flow);
         fireEvent.click(screen.getByRole('button', { name: 'Export' }));
 
-        expect(screen.getByText('Reading…')).toBeInTheDocument();
+        expect(screen.getByText('Reading')).toBeInTheDocument();
         expect(flow.save).toHaveBeenCalledTimes(1);
     });
 

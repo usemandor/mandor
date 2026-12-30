@@ -111,7 +111,7 @@ test('pasting a curl fills the request, with the credential as it was written @s
 });
 
 test('the filled request goes out as the command said @sistema', async () => {
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
     await expect(responseOf(page).locator('[data-part="response-status"]')).toHaveText('200');
 
     expect(server.echoes).toHaveLength(1);
@@ -123,7 +123,7 @@ test('a shell variable in the command enters as a variable of the environment @s
     await paste('curl "{{baseUrl}}/echo" -H "X-Trace: $token"');
     await expect(page.getByRole('textbox', { name: 'URL' })).toHaveText('{{baseUrl}}/echo');
 
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
     await expect(responseOf(page).locator('[data-part="response-status"]')).toHaveText('200');
 
     expect(server.echoes).toHaveLength(2);
@@ -180,14 +180,17 @@ test('a curl with no address enters the url as text, and a step back gives the r
 });
 
 test('a curl pasted in the import opens as a request of its own, standing in its url', async () => {
-    await page.getByRole('button', { name: 'Import a document' }).click();
+    await page
+        .locator('[data-part="sidebar-sections"]')
+        .getByRole('button', { name: 'Import a document' })
+        .click();
 
     const field = page.getByRole('textbox', { name: 'Paste a curl command' });
 
     await expect(field).toBeFocused();
     await pasteInto(field, `curl '${server.origin}/imported' \\\n  -H 'Accept: text/plain'`);
 
-    await expect(page.getByRole('dialog', { name: 'Import a document' })).toHaveCount(0);
+    await expect(page.getByRole('dialog', { exact: true, name: 'Import' })).toHaveCount(0);
     await expect(page.getByRole('textbox', { name: 'URL' })).toHaveText(
         `${server.origin}/imported`,
     );

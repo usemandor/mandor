@@ -104,7 +104,7 @@ test('a GraphQL request saved nowhere keeps its auth when it is put in a collect
     await setBearer('token-of-graphql');
     await saveRequest(page);
 
-    const dialog = page.getByRole('dialog', { name: 'Save to…' });
+    const dialog = page.getByRole('dialog', { name: 'Save to' });
 
     await dialog.getByRole('textbox', { name: 'Name' }).fill('consulta');
     await dialog.getByRole('button', { exact: true, name: 'Save' }).click();

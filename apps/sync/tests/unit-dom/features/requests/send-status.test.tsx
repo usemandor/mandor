@@ -52,7 +52,7 @@ describe('the line over a response that has not come', () => {
             { wrapper: AppProviders },
         );
 
-        expect(screen.getByText('Sending…')).toBeVisible();
+        expect(screen.getByText('Sending')).toBeVisible();
         expect(screen.queryByRole('button', { name: 'View in history' })).toBeNull();
     });
 

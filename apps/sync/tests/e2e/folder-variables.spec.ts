@@ -67,7 +67,7 @@ async function writeTree(): Promise<void> {
 async function sentHeaders(): Promise<{ level: unknown; base: unknown }> {
     const before = server.echoes.length;
 
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
     await expect.poll(() => server.echoes.length).toBe(before + 1);
 
     const seen = server.echoes.at(-1)?.headers ?? {};

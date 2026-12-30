@@ -37,7 +37,7 @@ Elegir por la pregunta, en este orden; la primera que encaja gana:
 - La fila resaltada (puntero o flechas) toma el gris de selección; la opción elegida de un
   desplegable lleva un check, no un color.
 - Grupos con su nombre en el paso suelo y una línea tenue entre grupos.
-- Una orden que abre otro paso termina en `…`. Ningún elemento de menú en rojo: el peligro se
+- Ningún texto termina en `…`, tampoco una orden que abre otro paso. Ningún elemento de menú en rojo: el peligro se
   dice en la confirmación.
 - Más de 10 opciones: con búsqueda arriba, que filtra mientras se escribe.
 
@@ -144,6 +144,6 @@ importación: el texto sale tal como está escrito, y lo que conteste el otro la
 
 - El rojo pinta **lo que ya pasó**. Lo que va a pasar se pinta en rojo una sola vez: el verbo del
   diálogo de confirmación. Ningún otro botón, elemento de menú, fila ni icono rojo.
-- Acción destructiva: etiqueta con `…`, confirmación con el verbo en peligro y el foco en la otra
+- Acción destructiva: confirmación con el verbo en peligro y el foco en la otra
   respuesta, y aviso con deshacer cuando se pueda.
 - Lo reversible no se confirma: se hace y se ofrece deshacer.

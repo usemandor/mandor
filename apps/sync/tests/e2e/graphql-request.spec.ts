@@ -81,7 +81,7 @@ async function reopenWithOldRequest(): Promise<{ old: string; written: string }>
 }
 
 async function sendAndRead(): Promise<Locator> {
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
 
     return responseOf(page);
 }
@@ -227,7 +227,7 @@ test('saved into a collection, the request is a GraphQL item on disk and goes on
     await createCollection(page, 'pedidos');
     await saveRequest(page);
 
-    const dialog = page.getByRole('dialog', { name: 'Save to…' });
+    const dialog = page.getByRole('dialog', { name: 'Save to' });
 
     await dialog.getByRole('textbox', { name: 'Name' }).fill('crear pedido');
     await dialog.getByRole('treeitem', { name: 'pedidos' }).click();
@@ -251,7 +251,7 @@ test('a schema file imported from the section of the schema is the one the edito
     await pickFile(app, file);
     await openSection(page, 'Schema');
     await page.getByRole('button', { name: 'Server introspection' }).click();
-    await page.getByRole('menuitem', { name: 'Import file…' }).click();
+    await page.getByRole('menuitem', { name: 'Import file' }).click();
 
     await expect(page.getByRole('button', { name: /pedidos/ })).toBeVisible();
 

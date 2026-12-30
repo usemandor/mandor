@@ -1,6 +1,6 @@
 import { useMessages } from '@mandor/i18n';
 import { isApplePlatform, shortcutLabel } from '@mandor/shell';
-import { EmptyState } from '@mandor/ui';
+import { EmptyActions, EmptyHint, EmptyState } from '@mandor/ui';
 
 /**
  * The tab once the answer and the example agree, or the answer was taken as the example: nothing
@@ -17,13 +17,11 @@ export function ExampleDiffSettled() {
             icon="check"
             title={labels('exampleNoDifferences')}
         >
-            <p
-                className="flex items-center gap-gap-tight text-xs text-text-secondary"
-                data-part="example-diff-settled-key"
-            >
-                {labels('exampleStepSend')}
-                <kbd className="font-mono text-text-secondary">{sendKey}</kbd>
-            </p>
+            <EmptyActions>
+                <EmptyHint icon="send" shortcut={sendKey}>
+                    {labels('exampleStepSend')}
+                </EmptyHint>
+            </EmptyActions>
         </EmptyState>
     );
 }

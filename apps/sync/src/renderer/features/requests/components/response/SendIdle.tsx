@@ -1,18 +1,20 @@
 import { useMessages } from '@mandor/i18n';
-import { SendIcon, ViewListIcon } from '@mandor/icons';
-import { Button, useRemembered } from '@mandor/ui';
-import type { PropsWithChildren } from 'react';
+import { fireAndForget, isApplePlatform, shortcutLabel } from '@mandor/shell';
+import { EmptyAction, EmptyActions, EmptyArea, useRemembered } from '@mandor/ui';
 
 import { usePossibleResponses } from '../../hooks/usePossibleResponses.js';
+import { sendItem } from '../../lib/send-item.js';
 import { PossibleResponses } from './PossibleResponses.js';
+import { UnansweredHalf } from './UnansweredHalf.js';
 
 type SendIdleProps = { resource: string };
 
 /**
- * The half before a send: it says what will appear in it and, when the request documents what it
- * may get, a button to read it here meanwhile. Nothing opens until somebody presses it.
+ * The half before a send: what can be done from it, one quiet line each. Sending, and reading
+ * what the request documents that it may get, when it documents something.
  */
 export function SendIdle({ resource }: SendIdleProps) {
+    const labels = useMessages('requests');
     const responses = usePossibleResponses(resource);
     const [reading, setReading] = useRemembered('possible-responses', false);
 
@@ -29,36 +31,35 @@ export function SendIdle({ resource }: SendIdleProps) {
     }
 
     return (
-        <IdleMessage>
-            <PossibleResponsesButton
-                count={responses.length}
-                onOpen={() => {
-                    setReading(true);
-                }}
-            />
-        </IdleMessage>
+        <UnansweredHalf>
+            <div className="h-full min-h-0 min-w-0" data-part="response-summary" data-state="idle">
+                <EmptyArea>
+                    <EmptyActions>
+                        <EmptyAction
+                            icon="send"
+                            onClick={() => {
+                                fireAndForget(sendItem(resource));
+                            }}
+                            shortcut={shortcutLabel('$mod+Enter', isApplePlatform())}
+                        >
+                            {labels('responseIdle')}
+                        </EmptyAction>
+                        <PossibleResponsesAction
+                            count={responses.length}
+                            onOpen={() => {
+                                setReading(true);
+                            }}
+                        />
+                    </EmptyActions>
+                </EmptyArea>
+            </div>
+        </UnansweredHalf>
     );
 }
 
-function IdleMessage({ children }: PropsWithChildren) {
-    const labels = useMessages('requests');
+type PossibleResponsesActionProps = { count: number; onOpen: () => void };
 
-    return (
-        <div
-            className="flex h-full min-h-0 min-w-0 flex-col items-center justify-center-safe gap-gap-group overflow-y-auto p-pad-panel text-center text-sm text-text-secondary"
-            data-part="response-summary"
-            data-state="idle"
-        >
-            <SendIcon size="xl" />
-            <span className="text-balance">{labels('responseIdle')}</span>
-            {children}
-        </div>
-    );
-}
-
-type PossibleResponsesButtonProps = { count: number; onOpen: () => void };
-
-function PossibleResponsesButton({ count, onOpen }: PossibleResponsesButtonProps) {
+function PossibleResponsesAction({ count, onOpen }: PossibleResponsesActionProps) {
     const labels = useMessages('requests');
 
     if (count === 0) {
@@ -66,9 +67,8 @@ function PossibleResponsesButton({ count, onOpen }: PossibleResponsesButtonProps
     }
 
     return (
-        <Button onClick={onOpen}>
-            <ViewListIcon size="sm" />
+        <EmptyAction icon="view-list" onClick={onOpen}>
             {labels('possibleResponses')}
-        </Button>
+        </EmptyAction>
     );
 }

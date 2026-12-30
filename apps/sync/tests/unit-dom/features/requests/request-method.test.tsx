@@ -53,7 +53,7 @@ async function pick(from: string, line: string): Promise<void> {
 }
 
 async function typeMethod(from: string, typed: string): Promise<void> {
-    await pick(from, 'Other method…');
+    await pick(from, 'Other method');
 
     const field = await screen.findByRole('textbox', { name: 'Custom method' });
 

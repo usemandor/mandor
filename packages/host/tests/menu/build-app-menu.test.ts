@@ -132,8 +132,8 @@ describe('the application menu template', () => {
         const mac = submenuOf(buildAppMenu('Mandor Realtime', 'en', 'darwin'), 'Mandor Realtime');
         const windows = submenuOf(buildAppMenu('Mandor Realtime', 'es', 'win32'), 'Archivo');
         const entries = [
-            mac.find((each) => each.label === 'Settings…'),
-            windows.find((each) => each.label === 'Configuración…'),
+            mac.find((each) => each.label === 'Settings'),
+            windows.find((each) => each.label === 'Configuración'),
         ];
 
         for (const entry of entries) {
@@ -143,7 +143,7 @@ describe('the application menu template', () => {
 
     it('hands the window the click on Settings, and says nothing when the click found none', () => {
         const file = submenuOf(buildAppMenu('Mandor Realtime', 'en', 'win32'), 'File');
-        const entry = file.find((each) => each.label === 'Settings…');
+        const entry = file.find((each) => each.label === 'Settings');
         const sent: { channel: string; message: unknown }[] = [];
         const window = {
             isDestroyed: () => false,

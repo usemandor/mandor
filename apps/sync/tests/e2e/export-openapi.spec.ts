@@ -110,7 +110,7 @@ async function sendAgainstSchema(page: Page, root: string): Promise<void> {
     await page.keyboard.insertText('{"name": 1}');
     await expect(editor).toHaveText('{"name": 1}');
 
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
     await saveRequest(page);
 
     // The body is on disk once the request is saved: the schema rode with it. The reimported

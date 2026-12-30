@@ -1,6 +1,6 @@
 import { useMessages } from '@mandor/i18n';
 import type { Connection, Environment, Variable } from '@mandor/schema';
-import { Button } from '@mandor/ui';
+import { EmptyAction, EmptyActions } from '@mandor/ui';
 import { lazy, Suspense } from 'react';
 import { useStore } from 'zustand';
 
@@ -36,15 +36,16 @@ export function OperationHalf({ connection, environment, onVariablesChange }: Op
     if (composed === undefined) {
         return (
             <NothingMounted transport={connection.transport}>
-                <Button
-                    onClick={() => {
-                        operationComposerStore.getState().select(connection.id, BLANK);
-                    }}
-                    size="sm"
-                    variant="secondary"
-                >
-                    {messages('writeOperation')}
-                </Button>
+                <EmptyActions>
+                    <EmptyAction
+                        icon="edit"
+                        onClick={() => {
+                            operationComposerStore.getState().select(connection.id, BLANK);
+                        }}
+                    >
+                        {messages('writeOperation')}
+                    </EmptyAction>
+                </EmptyActions>
             </NothingMounted>
         );
     }

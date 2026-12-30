@@ -1,20 +1,24 @@
-import { MessagesProvider } from '@mandor/i18n';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { NoTabOpen } from '../../../src/renderer/app/NoTabOpen.js';
+import { AppProviders } from '../support/app-providers.js';
 
+/** The `StartPage` of the window, with its `MandorLogo`. */
 describe('a group of Mandor Request with no tab in it', () => {
-    it('sends the reader to the lateral instead of leaving the group blank', () => {
-        render(
-            <MessagesProvider preferences={{ language: 'en' }}>
-                <NoTabOpen />
-            </MessagesProvider>,
-        );
+    it('offers what brings a request in, and then what finds one', () => {
+        render(<NoTabOpen />, { wrapper: AppProviders });
 
-        expect(screen.getByText('Select or open an item')).toBeVisible();
-        expect(
-            screen.getByText('Whatever you open from the sidebar takes a tab of this group.'),
-        ).toBeVisible();
+        const page = screen.getByRole('group', { name: 'Select or open an item' });
+
+        expect(page.querySelector('[data-part="mandor-logo"]')).toBeVisible();
+        expect(screen.getAllByRole('button').map((action) => action.textContent)).toEqual([
+            'HTTP request',
+            'GraphQL request',
+            'Import a document',
+            'Search workspaceCtrlShiftF',
+            'Search commandsCtrlShiftP',
+            'Open history',
+        ]);
     });
 });

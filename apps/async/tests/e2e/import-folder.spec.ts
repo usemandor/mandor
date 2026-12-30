@@ -33,7 +33,10 @@ async function writeFolder(folder: string): Promise<void> {
 async function chooseFolder(page: Page): Promise<void> {
     await expectFirstRun(page);
     await expect(page.getByRole('button', { name: DEFAULT_WORKSPACE })).toBeVisible();
-    await page.getByRole('button', { name: 'Import a document' }).click();
+    await page
+        .locator('[data-part="sidebar-sections"]')
+        .getByRole('button', { name: 'Import a document' })
+        .click();
     await page.getByRole('button', { exact: true, name: 'Choose folder' }).click();
     await expectRead(page);
 }

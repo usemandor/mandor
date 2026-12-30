@@ -5,7 +5,7 @@
     "addSubmit": "追加",
     "addTitle": "保存場所を追加",
     "addUrl": "アドレス",
-    "adding": "確認中…",
+    "adding": "確認中",
     "cancel": "キャンセル",
     "check": "接続を確認",
     "conflictRecorded": "{{name}}に競合があります",
@@ -46,11 +46,11 @@
     "resolveConflict": "解決",
     "rowOptions": "保存場所の操作",
     "statusAvailable": "利用可能",
-    "statusChecking": "確認中…",
+    "statusChecking": "確認中",
     "statusReachable": "接続可能",
     "statusUnreachable": "応答なし",
     "subtitle": "作業内容を保存する場所です。Localはこのコンピューターだけに保存します。その他は指定したURLを通じて最新の状態に保たれます。",
     "syncConflict": "競合があります",
     "syncFailed": "同期できませんでした",
-    "syncing": "同期中…"
+    "syncing": "同期中"
 }

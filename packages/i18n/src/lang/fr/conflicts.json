@@ -59,7 +59,7 @@
     "progress": "{{done, number}} sur {{count, number}} résolus",
     "readFailed": "Impossible de lire le conflit",
     "readFailedHint": "Votre travail reste intact. Réessayez.",
-    "reading": "Lecture…",
+    "reading": "Lecture",
     "resolve": "Résoudre",
     "retry": "Réessayer",
     "secret": "secret, propre à chaque ordinateur",

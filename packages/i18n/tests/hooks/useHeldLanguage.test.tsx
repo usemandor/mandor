@@ -28,15 +28,21 @@ describe('the language a window is drawn in', () => {
         expect(heldMessages('en')).toBeUndefined();
     });
 
-    /** Letting go of the last one asked for would leave the window with nothing to draw. */
-    it('lets nothing go while another language is on its way', () => {
+    /** Two picks in a row: the first one arriving must not take the second one with it. */
+    it('ends on the last language asked for while another was still on its way', async () => {
+        releaseOtherMessages('en');
+
         const { rerender, result } = drawnIn('en');
 
         rerender({ asked: 'fr' });
         rerender({ asked: 'de' });
 
+        await act(async () => {
+            await expect.poll(() => heldMessages('de')).toBeDefined();
+        });
+
         expect(result.current).toBe('de');
-        expect(heldMessages('de')).toBeDefined();
         expect(heldMessages('fr')).toBeUndefined();
+        expect(heldMessages('en')).toBeUndefined();
     });
 });

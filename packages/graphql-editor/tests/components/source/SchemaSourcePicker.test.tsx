@@ -122,7 +122,7 @@ describe('choosing where a GraphQL request reads its schema (SchemaSourceMenu)',
 
         drawPicker(undefined, onChoose);
         openMenu('Server introspection');
-        fireEvent.click(await screen.findByRole('menuitem', { name: 'Import file…' }));
+        fireEvent.click(await screen.findByRole('menuitem', { name: 'Import file' }));
 
         expect(await screen.findByRole('button', { name: 'Billing' })).toBeVisible();
         expect(imported).toHaveBeenCalledWith({ workspaceId: 'w1' });
@@ -137,7 +137,7 @@ describe('the schema of the workspace a request reads (SavedSchemaActions)', () 
         const imported = vi.spyOn(windowBridge().savedGraphqlSchemas, 'import');
 
         drawPicker('orders');
-        fireEvent.click(await screen.findByRole('button', { name: 'Replace from file…' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Replace from file' }));
 
         await waitFor(() => {
             expect(imported).toHaveBeenCalledWith({ replaceId: 'orders', workspaceId: 'w1' });

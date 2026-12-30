@@ -48,7 +48,7 @@ describe('the line of status', () => {
     });
 
     it.each([
-        [{ state: 'clean', busy: true }, 'Sincronizando…'],
+        [{ state: 'clean', busy: true }, 'Sincronizando'],
         [{ state: 'error', busy: false }, 'No se pudo sincronizar'],
         [{ state: 'conflict', busy: false }, 'Hay conflictos'],
         [{ state: 'clean', busy: false }, 'Listo'],

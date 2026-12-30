@@ -16,6 +16,8 @@ export { WindowControls } from './components/title-bar/WindowControls.js';
 /** The one reading of the bridge in the renderer: the core every app exposes. */
 export { bridge } from './bridge.js';
 export { fireAndForget } from './fire-and-forget.js';
+export { CommandAction } from './components/command/CommandAction.js';
+export { StartPage } from './components/start/StartPage.js';
 export { FaultBoundary } from './components/fault/FaultBoundary.js';
 export { IncomingMessageMark } from './components/message/IncomingMessageMark.js';
 export { rootErrorOptions, watchRendererFaults } from './fault/root-error-options.js';

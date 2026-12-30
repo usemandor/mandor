@@ -15,7 +15,7 @@
     "readFailed": "No se pudo leer la historia",
     "readFailedHint": "Tu trabajo sigue como estaba. Vuelve a intentarlo.",
     "retry": "Reintentar",
-    "reading": "Leyendo…",
+    "reading": "Leyendo",
     "pending_one": "{{count, number}} cambio sin sincronizar",
     "pending_other": "{{count, number}} cambios sin sincronizar",
     "allSynced": "Todo sincronizado",

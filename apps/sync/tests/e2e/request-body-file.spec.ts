@@ -63,7 +63,7 @@ async function writeFileField(): Promise<void> {
 }
 
 async function sendAndRead(): Promise<Locator> {
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
 
     return page.getByRole('region', { exact: true, name: 'Response' });
 }
@@ -98,7 +98,7 @@ test('the chosen file goes out, and neither its path nor its name reaches the wo
     expect(written).not.toContain('te-verde');
     expect(written).not.toContain(FOLDER);
 
-    await page.getByRole('button', { name: 'Send' }).click();
+    await page.getByRole('button', { exact: true, name: 'Send' }).click();
     await expect.poll(() => server.echoes.length).toBe(1);
     expect(server.echoes[0]?.body).toContain('contenido del te verde');
 });

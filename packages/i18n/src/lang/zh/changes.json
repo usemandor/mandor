@@ -15,7 +15,7 @@
     "readFailed": "无法读取历史记录",
     "readFailedHint": "工作内容保持原样。请重试。",
     "retry": "重试",
-    "reading": "正在读取…",
+    "reading": "正在读取",
     "pending_other": "{{count, number}} 项更改未同步",
     "allSynced": "已全部同步",
     "unsynced": "尚未同步",

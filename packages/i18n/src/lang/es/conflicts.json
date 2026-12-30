@@ -59,7 +59,7 @@
     "progress": "{{done, number}} de {{count, number}} resueltos",
     "readFailed": "No se pudo leer el conflicto",
     "readFailedHint": "Tu trabajo sigue como estaba. Vuelve a intentarlo.",
-    "reading": "Leyendo…",
+    "reading": "Leyendo",
     "resolve": "Resolver",
     "retry": "Reintentar",
     "secret": "secreto, solo en cada equipo",

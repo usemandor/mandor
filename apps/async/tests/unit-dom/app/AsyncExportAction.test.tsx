@@ -52,7 +52,7 @@ describe('the export of Async (AsyncExportAction, from the line AsyncExportLine)
             button: 0,
             ctrlKey: false,
         });
-        fireEvent.click(await screen.findByRole('menuitem', { name: 'Export…' }));
+        fireEvent.click(await screen.findByRole('menuitem', { name: 'Export' }));
 
         await waitFor(() => {
             expect(bridge.export.outline).toHaveBeenCalledWith({

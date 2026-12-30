@@ -1,0 +1,19 @@
+{
+    "descriptionEditor": "Редактор описания",
+    "graphqlOperation": "GraphQL-операция",
+    "websocketMessage": "WebSocket-сообщение",
+    "socketioMessage": "Socket.IO-сообщение",
+    "payloadTypeBinary": "Бинарный",
+    "payloadTypeJson": "JSON",
+    "payloadTypeLabel": "Тип payload",
+    "payloadTypeText": "Текст",
+    "schemaEditor": "Редактор schema",
+    "schemaPaneGenerate": "Сгенерировать из body",
+    "generateFromSchema": "Сгенерировать по schema",
+    "binaryEncodingBase64": "Base64",
+    "binaryEncodingHex": "Hex",
+    "binaryEncodingLabel": "Бинарные данные записаны как",
+    "binaryEncodingText": "Текст (UTF-8)",
+    "binaryUnreadableBase64": "Это не Base64, поэтому не будет отправлено.",
+    "binaryUnreadableHex": "Это не hex, поэтому не будет отправлено."
+}

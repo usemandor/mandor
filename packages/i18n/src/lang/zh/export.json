@@ -6,7 +6,7 @@
         "servers": "服务器"
     },
     "close": "关闭",
-    "collection": "导出…",
+    "collection": "导出",
     "export": "导出",
     "formatChosen": "格式：{{format}}",
     "loss": {
