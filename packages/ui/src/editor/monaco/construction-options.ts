@@ -48,6 +48,9 @@ const SHARED: CodeOptions = {
     // The bar is four pixels wide: the mark of the cursor in it reads as a stray dot by the rail.
     hideCursorInOverviewRuler: true,
     minimap: { enabled: false },
+    // Rounding paints past the ends of a selection and covers it with the background of the editor,
+    // which is see-through here: the letter beside the selection would look selected too.
+    roundedSelection: false,
     scrollBeyondLastLine: false,
     // Four pixels, as every box of the window that scrolls draws its bar (`base.css`).
     scrollbar: {
