@@ -124,12 +124,8 @@ async function created(
         paths: pathsOf(root, workspaceId, folder, name),
         change: () => ({ kind: 'create-doc', name: title }),
         work: async () => {
-            await createDoc(root, workspaceId, { name, title, folder });
-
-            const born = await readDoc(root, workspaceId, name);
-
             // The title asked for wins over one the text may open with.
-            await replaceDoc(root, workspaceId, name, docTextWith(born, { body: text, title }));
+            await createDoc(root, workspaceId, { name, title, folder, body: text });
 
             if (position !== undefined) {
                 await placed(root, workspaceId, { folder, name, position });

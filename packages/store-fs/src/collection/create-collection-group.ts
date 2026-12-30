@@ -1,7 +1,7 @@
 import { childPath, slugSchema } from '@mandor/schema';
 
 import { arrangeOrder } from './collection-order.js';
-import { writeFolderSettings } from './write-folder-settings.js';
+import { type FolderSettingsPatch, writeFolderSettings } from './write-folder-settings.js';
 import { assertFreeName } from './free-name.js';
 import { orderWith } from './ordered-names.js';
 
@@ -13,6 +13,8 @@ import { orderWith } from './ordered-names.js';
 export type NewCollectionGroup = {
     id: string;
     name: string;
+    /** What it says of itself from the start, written in the same write as its name. */
+    settings?: FolderSettingsPatch | undefined;
 };
 
 /**
@@ -31,7 +33,11 @@ export async function createCollectionGroup(
     const path = childPath(parent, id);
 
     await assertFreeName(root, workspaceId, path);
-    await writeFolderSettings(root, workspaceId, path, { name: group.name, order: [] });
+    await writeFolderSettings(root, workspaceId, path, {
+        name: group.name,
+        order: [],
+        ...group.settings,
+    });
 
     await arrangeOrder(root, workspaceId, parent, (order) => orderWith(order, id));
 

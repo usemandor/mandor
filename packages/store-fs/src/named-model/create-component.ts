@@ -1,9 +1,9 @@
-import { mkdir, open } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 
 import { childPath } from '@mandor/schema';
 
 import { NameTakenError } from '../collection/name-taken-error.js';
-import { atomicWrite } from '../disk/atomic-write.js';
+import { writeNewFile } from '../disk/atomic-write.js';
 import { writeRefusal } from '../disk/write-refusal.js';
 import { treeFileNames } from '../tree/tree-entries.js';
 import { appendToTreeLevel } from '../tree/tree-order.js';
@@ -22,13 +22,12 @@ async function writeNew(space: TreeSpace, made: NewComponent): Promise<void> {
     const file = treeFileAt(space, childPath(folder, componentFileName(made)));
 
     try {
-        // The flag claims the name, which another window can take between a look and a write.
-        await (await open(file, 'wx')).close();
+        // One write claims the name, which another window can take between a look and a write,
+        // and lands the text with it: a cut never leaves an empty file under the name.
+        await writeNewFile(file, made.text, true);
     } catch (error) {
         throw writeRefusal(error, name);
     }
-
-    await atomicWrite(file, made.text);
 }
 
 /** Refuses a name one of its kind, or an earlier one of the batch, has. */

@@ -1,7 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 
-import { writeStagedFile } from '../disk/atomic-write.js';
+import { writeNewFile } from '../disk/atomic-write.js';
 import { inGroups } from '../disk/in-groups.js';
 import { withOpenFileSlot } from '../disk/open-file-slot.js';
 import { dropStage, openStage, type ImportStage } from './import-stage.js';
@@ -15,7 +15,7 @@ async function staged(stage: ImportStage, path: string, text: string): Promise<v
     const at = join(stage.new, path);
 
     await mkdir(dirname(at), { recursive: true });
-    await withOpenFileSlot(() => writeStagedFile(at, text, true));
+    await withOpenFileSlot(() => writeNewFile(at, text, true));
 }
 
 /**

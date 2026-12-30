@@ -6,14 +6,7 @@ import {
     parseCollectionItem,
 } from '@mandor/schema';
 import type { WrittenWarnings } from '@mandor/runner';
-import {
-    createCollectionItem,
-    editItem,
-    itemFile,
-    nodePlaces,
-    readHashed,
-    writeItem,
-} from '@mandor/store-fs';
+import { createCollectionItem, editItem, itemFile, nodePlaces, readHashed } from '@mandor/store-fs';
 import { colonPathOfBraces, withRowsOfPath } from '@mandor/vars';
 import type { z } from 'zod';
 
@@ -68,12 +61,7 @@ export async function createItem(context: McpContext, created: NewItem): Promise
 
             const twins = await twinsOf(place, item);
 
-            await createCollectionItem(repo.root, workspace.id, place.path, {
-                id,
-                kind: item.kind,
-                name: item.name,
-            });
-            await writeItem(repo.root, workspace.id, path, item);
+            await createCollectionItem(repo.root, workspace.id, place.path, { ...item, id });
 
             const same = await twins.made(path);
 
