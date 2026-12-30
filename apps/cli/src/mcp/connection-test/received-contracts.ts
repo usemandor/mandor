@@ -6,6 +6,7 @@ import {
     inboundCandidates,
     type InboundKind,
     judgeableFrame,
+    judgedPayload,
     MESSAGE_ITEM_KIND,
     type MessageItem,
     parseCollectionItem,
@@ -23,6 +24,10 @@ export type ArrivedFrame = {
     direction: string;
     data: string;
     event?: string | undefined;
+    replyTo?: string | undefined;
+    binary?: boolean | undefined;
+    args?: number | undefined;
+    asString?: boolean | undefined;
 };
 
 type Verdict = Awaited<ReturnType<typeof textContract>>;
@@ -133,7 +138,7 @@ async function contractOf(
         return undefined;
     }
 
-    return namedVerdict(target, owner, frame.data);
+    return namedVerdict(target, owner, judgedPayload(frame));
 }
 
 /**

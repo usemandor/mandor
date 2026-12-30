@@ -21,7 +21,10 @@ export function recordIncoming(connection: LiveConnection, message: WsMessage): 
             ? recordOf('in', message.data, undefined, message.event)
             : recordReply(connection, message);
 
-    connection.batcher.record(withGraphql(withArgs(record, message.args), event));
+    const carried = withArgs(record, message.args);
+    const told = message.asString === true ? { ...carried, asString: true } : carried;
+
+    connection.batcher.record(withGraphql(told, event));
 }
 
 /** What the client wrote on its own account — a greeting, a pong — shows on the timeline too. */

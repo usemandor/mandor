@@ -6,7 +6,8 @@ import { IconButton, useRemembered } from '@mandor/ui';
 import { useMemo, type ReactNode } from 'react';
 
 import type { ConnectionMessageEntry } from '../../activity-entry.js';
-import { inboundVerdictOf, NOTHING_JUDGED, type InboundVerdict } from '../../inbound-verdict.js';
+import { useInboundVerdict } from '../../hooks/useInboundVerdict.js';
+import type { InboundVerdict } from '../../inbound-verdict.js';
 import { frameFormat, type Frame } from '../../lib/frame-payload.js';
 import { frameText } from '../../lib/frame-text.js';
 import { defaultViewOf, type FrameView } from '../../lib/frame-views.js';
@@ -38,8 +39,8 @@ export function ConnectionMessageDetail({ entry }: ConnectionMessageDetailProps)
         [limit, record.binary, record.data],
     );
     const view = chosen?.entryId === entry.id ? chosen.view : defaultViewOf(format);
-    // The row judged the frame when it was painted; the dock reads the same verdict.
-    const verdict = inboundVerdictOf(entry) ?? NOTHING_JUDGED;
+    // The verdict of the row; a frame too large for a row is judged here, opened by hand.
+    const verdict = useInboundVerdict(entry, Number.POSITIVE_INFINITY);
 
     return (
         <>

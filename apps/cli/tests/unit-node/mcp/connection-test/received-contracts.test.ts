@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { startEchoServer } from '../../../../../../packages/transport-async/tests/support/echo-server.js';
 import { startGraphqlServer } from '../../../../../../packages/transport-async/tests/support/graphql-server.js';
+import { startSocketIoServer } from '../../../../../../packages/transport-async/tests/support/socketio-server.js';
+import { waitFor } from '../../../../../../packages/transport-async/tests/support/wait-for.js';
 import {
     type ConnectionFixture,
     startConnectionFixture,
@@ -144,6 +146,64 @@ describe('what arrives in a test of a connection', () => {
         expect(report.passed).toBe(true);
         expect(report.frames.some(({ direction }) => direction === 'in')).toBe(true);
         expect(report.frames.filter((frame) => frame.contract !== undefined)).toEqual([]);
+    });
+
+    it('judges a frame whole, however large it is', async () => {
+        const pad = 'a'.repeat(100 * 1024);
+        const id = await paid('paid', {
+            payload: `{"event":"orders.paid","total":"ten","pad":"${pad}"}`,
+            channel: 'orders.paid',
+            schema: NUMBER,
+            direction: 'incoming',
+        });
+        const report = await sending(id, true);
+
+        expect(report).toMatchObject({ passed: false, failure: 'contract' });
+        expect(received(report)).toEqual({ message: 'paid', result: 'differs' });
+    });
+
+    it.each([
+        ['what arrived', { channel: 'orders.paid', direction: 'incoming' }],
+        ['what left', { channel: 'orders.sent' }],
+    ])('fails a strict test when the schema cannot check %s', async (_case, message) => {
+        const id = await paid('paid', { ...message, schema: '{"$ref":"Ghost"}' });
+
+        await expect(sending(id, true)).resolves.toMatchObject({
+            passed: false,
+            failure: 'contract-unchecked',
+        });
+        await expect(sending(id)).resolves.toMatchObject({ passed: true, failure: null });
+    });
+
+    it.each([
+        ['a list', [1, 2], '{"type":"object"}', 'differs'],
+        ['a number', 5, '{"type":"string"}', 'differs'],
+        ['a text', 'hola', '{"type":"number"}', 'differs'],
+        ['a text of digits', '5', '{"type":"string"}', 'matches'],
+    ])('judges %s a documented Socket.IO event carries', async (_case, payload, schema, result) => {
+        const server = await startSocketIoServer();
+
+        await fixture.connection('io', { transport: 'socketio', url: server.url });
+        await fixture.saved('news', 'socketio', {
+            event: 'news',
+            payload: '1',
+            payloadType: 'json',
+            schema,
+            direction: 'incoming',
+        });
+
+        const run = fixture.test({ id: 'chat/io', waitFor: { event: 'news' }, strict: true });
+
+        await waitFor(() => {
+            expect(server.clientCount()).toBe(1);
+        });
+        server.broadcast('news', payload);
+
+        const report = await run;
+
+        await server.close();
+        expect(received(report)).toEqual({ message: 'news', result });
+        expect(report.failure).toBe(result === 'differs' ? 'contract' : null);
     });
 
     it('says nothing of a frame whose message has no schema', async () => {

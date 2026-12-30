@@ -5,6 +5,7 @@ import {
     inboundAddressOf,
     inboundCandidates,
     judgeableFrame,
+    judgedPayload,
 } from '../../src/message/inbound-message.js';
 
 describe('which message judges a frame that came in', () => {
@@ -12,6 +13,48 @@ describe('which message judges a frame that came in', () => {
         expect(judgeableFrame({ direction: 'in', data: '{}' })).toBe(true);
         expect(judgeableFrame({ direction: 'out', data: '{}' })).toBe(false);
         expect(judgeableFrame({ direction: 'in', data: 'pong' })).toBe(false);
+    });
+
+    it('judges a frame of any size, unless the view says how much it can wait for', () => {
+        const data = `{"event":"a","pad":"${'x'.repeat(200 * 1024)}"}`;
+
+        expect(judgeableFrame({ direction: 'in', data })).toBe(true);
+        expect(judgeableFrame({ direction: 'in', data }, data.length)).toBe(true);
+        expect(judgeableFrame({ direction: 'in', data }, data.length - 1)).toBe(false);
+        expect(inboundAddressOf({ direction: 'in', data })).toEqual({
+            kind: 'message',
+            channel: 'a',
+        });
+    });
+
+    it.each(['[1,2]', '7', 'hola', 'null'])(
+        'judges %s when it is what a named event carried',
+        (data) => {
+            expect(judgeableFrame({ direction: 'in', data, event: 'news' })).toBe(true);
+            expect(judgeableFrame({ direction: 'in', data })).toBe(false);
+        },
+    );
+
+    it.each([
+        ['an answer to an emission', { data: '[1]', replyTo: 'ack-1' }],
+        ['bytes', { data: 'AQI=', binary: true }],
+        ['an event with no argument', { data: '', args: 0 }],
+    ])('leaves %s alone', (_case, frame) => {
+        expect(judgeableFrame({ direction: 'in', event: 'news', ...frame })).toBe(false);
+    });
+
+    it.each([
+        ['a string', { data: 'hola' }, '"hola"'],
+        ['a string that reads as a number', { data: '5', asString: true }, '"5"'],
+        ['a number', { data: '5' }, '5'],
+        ['an object', { data: '{"a":1}' }, '{"a":1}'],
+        ['several arguments', { data: '["a",1]', args: 2 }, '["a",1]'],
+    ])('writes what an event carried as the JSON it was: %s', (_case, frame, judged) => {
+        expect(judgedPayload({ direction: 'in', event: 'news', ...frame })).toBe(judged);
+    });
+
+    it('reads a frame that names no event as it came', () => {
+        expect(judgedPayload({ direction: 'in', data: '{ nope' })).toBe('{ nope');
     });
 
     it('asks by the event the transport named, else by the channel the payload names', () => {

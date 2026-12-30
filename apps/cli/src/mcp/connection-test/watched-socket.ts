@@ -78,9 +78,10 @@ export function watchedSocket(
         const frame = frameView(record, startedAt, answerRedactor());
 
         if (judgeableFrame(record)) {
-            const { direction, data, event } = record;
+            const { direction, data, event, replyTo, binary, args, asString } = record;
+            const shape = { event, replyTo, binary, args, asString };
 
-            arrived.push({ at: frames.length, direction, data, event });
+            arrived.push({ at: frames.length, direction, data, ...shape });
         }
 
         frames.push(frame);

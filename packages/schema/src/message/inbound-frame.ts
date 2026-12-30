@@ -1,18 +1,18 @@
-/** Past this size a frame is not parsed, to be named or judged. */
-const PARSE_LIMIT = 64 * 1024;
+/** Past this size a row does not parse a frame to name it: frames keep coming meanwhile. */
+const NAME_LIMIT = 64 * 1024;
 
-/** A payload that may be read: a JSON object small enough to parse while frames keep coming. */
-export function isParsablePayload(data: string): boolean {
-    return data.length <= PARSE_LIMIT && data.startsWith('{');
+/** A payload that may name its event: a JSON object no larger than `limit`. */
+export function isParsablePayload(data: string, limit = NAME_LIMIT): boolean {
+    return data.length <= limit && data.startsWith('{');
 }
 
 /**
  * The event a frame names, read off the payload itself: a peer that answers a `DeviceLogin`
  * writes the name back inside the JSON it returns. Answers nothing for a frame that carries no
- * event, that is not a json object, or that is too large to be worth parsing.
+ * event, that is not a json object, or that is larger than `limit`.
  */
-export function eventNameOf(data: string): string | null {
-    if (!isParsablePayload(data)) {
+export function eventNameOf(data: string, limit = NAME_LIMIT): string | null {
+    if (!isParsablePayload(data, limit)) {
         return null;
     }
 

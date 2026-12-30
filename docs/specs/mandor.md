@@ -1234,7 +1234,10 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
       guardados, devuelve cada marco con su dirección y su tiempo y cierra siempre. Cada marco que
       llega se compara con el schema del mensaje entrante de su canal o evento, con la regla de la
       actividad de la app, y lleva `contract`; con `strict` falla un enviado o un recibido que
-      difiere (`failure: contract`). Un marco JSON de WebSocket, sin canal, cumple con cualquiera de
+      difiere (`failure: contract`) o que su schema no pudo comprobar (`contract-unchecked`, como en
+      HTTP). El marco se juzga entero, del tamaño que sea, y el payload de un evento de Socket.IO sea
+      objeto, lista, número o texto; la app juzga en las filas y el filtro hasta 128 KiB y, pasado eso,
+      en el detalle abierto. Un marco JSON de WebSocket, sin canal, cumple con cualquiera de
       los entrantes sin canal, que se nombra, o es `unmatched` y también falla. Responde con el mismo
       veredicto que `send_request`, reuniendo los tests de `onBeforeConnect`, `onConnect` y `onMessage`.
       Sin envíos y con script `onMessage` termina tras 2 s de silencio.

@@ -39,7 +39,9 @@ function listOf(args: unknown[]): WsMessage {
 
 function singleOf(payload: unknown): WsMessage {
     if (typeof payload === 'string') {
-        return { kind: 'text', data: writtenNumberOf(payload) ?? payload };
+        const written = writtenNumberOf(payload);
+
+        return written === undefined ? textOf(payload) : { kind: 'text', data: written };
     }
 
     if (payload instanceof Uint8Array) {
@@ -47,6 +49,26 @@ function singleOf(payload: unknown): WsMessage {
     }
 
     return { kind: 'text', data: JSON.stringify(shown(payload)) };
+}
+
+/** Whether a string reads as a number, a boolean, a null or a quoted string of JSON. */
+function readsAsPrimitive(text: string): boolean {
+    if (/^\s*[[{]/u.test(text)) {
+        return false;
+    }
+
+    try {
+        JSON.parse(text);
+
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+/** A string the server emitted, marked when its text alone would read as something else. */
+function textOf(data: string): WsMessage {
+    return { kind: 'text', data, ...(readsAsPrimitive(data) ? { asString: true } : {}) };
 }
 
 /**

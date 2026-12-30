@@ -263,6 +263,7 @@ export {
     type InboundKind,
     inboundAddressOf,
     judgeableFrame,
+    judgedPayload,
 } from './message/inbound-message.js';
 export { messageItemBody } from './message/message-item-body.js';
 export { messageItemSchema } from './message/message-item-schema.js';
