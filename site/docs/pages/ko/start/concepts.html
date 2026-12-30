@@ -1,0 +1,186 @@
+<!--
+title: Mandor의 작동 방식 · Mandor 문서
+description: 작업이 어디에 있고 어떻게 정리되는지, 각 단계가 무엇을 상속받는지, 어떤 값이 우선하는지, 무엇이 공유되고 무엇이 내 컴퓨터를 벗어나지 않는지 설명합니다.
+-->
+<h1>Mandor의 작동 방식</h1>
+<p class="lead">
+    API 작업은 트리로 정리한 일반 파일 모음입니다. 트리를 알면 무엇이 어디에 있고, 무엇을 상속받고,
+    팀에 무엇이 보이는지 알 수 있습니다.
+</p>
+
+<h2 id="where">작업이 저장되는 곳</h2>
+<p>
+    <strong>저장 위치</strong>는 워크스페이스를 담는 곳입니다. <strong>Local</strong>도 저장
+    위치이며, 내 컴퓨터에 있고 삭제할 수 없습니다. 공유 저장 위치는 같은 종류의 파일을 담고, 직접
+    지정한 주소(GitHub, GitLab, 자체 서버의 비공개 저장소 등)와 내용을 맞춥니다. Mandor Request와
+    Mandor Realtime은 파일을 따로 관리합니다.
+</p>
+
+<h2 id="tree">정리 구조</h2>
+<figure class="map">
+    <ul>
+        <li>
+            <p>
+                <span class="map-name">저장 위치</span>
+                <span class="map-gives">전역 변수</span>
+            </p>
+            <ul>
+                <li>
+                    <p>
+                        <span class="map-name">워크스페이스</span>
+                        <span class="map-gives">Auth</span>
+                        <span class="map-holds">환경, 문서, 모델</span>
+                    </p>
+                    <ul>
+                        <li>
+                            <p>
+                                <span class="map-name">컬렉션</span>
+                                <span class="map-gives">Auth</span>
+                                <span class="map-gives">Header</span>
+                                <span class="map-gives">변수</span>
+                                <span class="map-gives">스크립트</span>
+                            </p>
+                            <ul>
+                                <li>
+                                    <p>
+                                        <span class="map-name">폴더</span>
+                                        <span class="map-gives">Auth</span>
+                                        <span class="map-gives">Header</span>
+                                        <span class="map-gives">변수</span>
+                                        <span class="map-gives">스크립트</span>
+                                    </p>
+                                    <ul>
+                                        <li>
+                                            <p>
+                                                <span class="map-name">요청</span>
+                                                <span class="map-holds">
+                                                    URL, 파라미터, Header, Body, 예시
+                                                </span>
+                                            </p>
+                                        </li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+    </ul>
+    <figcaption>
+        Mandor Request의 트리입니다. 상자 안의 단어는 그 단계가 아래 모든 항목에 넘겨주는 것입니다.
+    </figcaption>
+</figure>
+<p>
+    Mandor Realtime의 트리도 같고 차이는 하나입니다. 워크스페이스에
+    <a href="{{docs}}realtime/connections.html">연결</a>도 있고, 컬렉션에는 메시지가 담깁니다. Auth,
+    Header, 스크립트는 연결에 설정합니다. 폴더는 변수와 문서만 제공합니다.
+</p>
+
+<h2 id="inheritance">각 요청이 상속받는 것</h2>
+<table class="options">
+    <thead>
+        <tr>
+            <th>항목</th>
+            <th>단계가 합쳐지는 방식</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Auth</td>
+            <td>
+                <strong>상속</strong>이 아닌 값을 지정한 가장 가까운 단계가 우선합니다.
+                <strong>Auth 없음</strong>을 만나면 탐색을 멈춥니다.
+            </td>
+        </tr>
+        <tr>
+            <td>Header</td>
+            <td>
+                대소문자를 구분하지 않고 이름별로 더해집니다. 가장 가까운 폴더가 컬렉션보다
+                우선하고, 요청에 적은 Header가 모든 것보다 우선합니다.
+            </td>
+        </tr>
+        <tr>
+            <td>스크립트</td>
+            <td>모두 실행됩니다. 컬렉션이 먼저, 그다음 각 폴더, 마지막이 요청입니다.</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2 id="precedence">우선하는 값</h2>
+<p>
+    <code>{{baseUrl}}</code> 변수는 여러 곳에서 정의할 수 있습니다. 우선순위가 높은 순서는 다음과
+    같습니다.
+</p>
+<ol>
+    <li><code>mandor.variables.set</code>을 쓴 스크립트.</li>
+    <li>폴더. 가장 깊은 폴더가 먼저입니다.</li>
+    <li>
+        <a href="{{docs}}apps/environments.html">환경</a>. Realtime에서는 연결이 자체 환경을 고를 수
+        있습니다.
+    </li>
+    <li>컬렉션.</li>
+    <li>저장 위치의 전역 변수.</li>
+    <li><code>{{$uuid}}</code>, <code>{{$timestamp}}</code> 같은 내장 값.</li>
+</ol>
+<p>
+    따라서 컬렉션은 환경이 덮어쓰는 기본값을 담고, 폴더는 환경을 덮어쓰는 예외입니다. 아무도
+    정의하지 않은 이름은 적힌 그대로 전송됩니다. 전송을 막는 것은 없습니다.
+</p>
+
+<h2 id="shared">공유되는 것과 남는 것</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>공유 저장 위치와 동기화</th>
+                <th>내 컴퓨터를 벗어나지 않음</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>워크스페이스, 컬렉션, 폴더, 요청, 메시지, 연결</td>
+                <td>시크릿으로 표시한 각 변수의 값</td>
+            </tr>
+            <tr>
+                <td>환경과 전역 변수(시크릿 값 제외)</td>
+                <td>기록과 Cookie</td>
+            </tr>
+            <tr>
+                <td>문서, 모델, 예시, 공유 응답</td>
+                <td>열린 탭과 설정</td>
+            </tr>
+            <tr>
+                <td>필드가 파일을 보낸다는 사실과 content type</td>
+                <td>파일과 그 이름·경로, 스크립트가 설정한 값</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<div class="warning">
+    <p>
+        시크릿으로 표시한 값만 제외됩니다. Header, URL, Body에 직접 입력한 token은 일반 텍스트이며
+        다른 내용과 똑같이 동기화됩니다.
+    </p>
+</div>
+
+<h2 id="reuse">한 번 쓰고 다시 쓰기</h2>
+<p>
+    <a href="{{docs}}request/schema-examples.html">예시와 Schema</a>가 있는 요청은 다음과 같이
+    쓰입니다.
+</p>
+<ul>
+    <li>앱, 명령줄, 에이전트에서 보내는 요청.</li>
+    <li>
+        테스트: <a href="{{docs}}cli/run.html">mandor run</a>은 각 응답을 해당 status의 예시와
+        비교합니다.
+    </li>
+    <li>직접 쓴 Markdown 옆에서 읽을 수 있는 <a href="{{docs}}apps/docs.html">문서</a>.</li>
+    <li>
+        OpenAPI로, Realtime에서는 AsyncAPI로
+        <a href="{{docs}}apps/import-export.html">내보내는</a> 계약.
+    </li>
+</ul>
+
+<h2 id="next">다음 단계</h2>
+<p><a href="{{docs}}start/install.html">Mandor를 설치하고 내려받은 파일을 확인하세요.</a></p>

@@ -1,0 +1,122 @@
+<!--
+title: 워크스페이스와 저장 위치 · Mandor 문서
+description: 작업이 저장되는 곳, 팀이 주소를 통해 작업을 공유하는 방법, 변경 사항 보기와 취소, 충돌 해결, 파일 위치를 설명합니다.
+-->
+<h1>워크스페이스와 저장 위치</h1>
+<p class="lead">
+    워크스페이스는 프로젝트 하나입니다. 저장 위치는 워크스페이스가 있는 곳입니다.
+    <strong>Local</strong>은 내 컴퓨터에만 있고, 다른 저장 위치는 팀이 함께 쓰는 주소와 최신 상태를
+    맞춥니다.
+</p>
+
+<h2 id="workspaces">워크스페이스</h2>
+<p>
+    창 위쪽의 이름으로 전환합니다. 워크스페이스마다 자체 탭과 레이아웃을 유지합니다.
+    <strong>워크스페이스 관리</strong>에서 만들고, 가져오고, 이름을 바꾸고, 삭제하며, 모두가
+    상속받는 <strong>인증</strong>을 설정합니다. Request와 Realtime은 워크스페이스를 따로
+    관리합니다.
+</p>
+
+<h2 id="share">저장 위치 공유하기</h2>
+<ol>
+    <li>
+        저장 위치 이름에서 <strong>저장 위치 관리</strong>를 연 다음
+        <strong>저장 위치 추가</strong>를 선택합니다.
+    </li>
+    <li>
+        이름과 비공개 git 저장소의 주소(HTTPS, SSH 또는 <code>file:///</code> 폴더)를 입력합니다.
+        저장소는 비어 있거나 Mandor가 이미 쓰던 것이어야 합니다.
+    </li>
+    <li>해당 행에서 <strong>열기</strong>를 선택합니다.</li>
+</ol>
+<p>
+    Mandor는 시스템에 이미 있는 로그인 정보를 사용합니다. 이후에는 스스로 동기화합니다. 열 때,
+    변경할 때마다, 창을 보는 동안 1분마다, 창으로 돌아올 때 동기화합니다. 오프라인에서도 계속 작업할
+    수 있고 변경 사항은 나중에 전송됩니다.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-origins-ko-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-origins-ko-light.png"
+            width="1104"
+            height="460"
+            loading="lazy"
+            alt="Local 저장 위치와 저장 위치를 더 추가하는 버튼이 있는 저장 위치 페이지."
+        />
+    </picture>
+    <figcaption>Local도 저장 위치 중 하나입니다.</figcaption>
+</figure>
+<p>
+    무엇이 오가고 무엇이 남는지는
+    <a href="{{docs}}start/concepts.html#shared">Mandor의 작동 방식</a>에 있습니다. 요약하면 시크릿
+    값, 기록, Cookie, 탭, 선택한 파일은 내 컴퓨터에 남습니다.
+</p>
+
+<h2 id="changes">변경 사항: 누가 무엇을 했는지 보고 되돌리기</h2>
+<p>
+    저장 위치 메뉴의 <strong>변경 사항 보기</strong>는 날짜별 기록과 각 변경을 누가 했는지 보여
+    줍니다. 하나를 선택하면 달라진 내용을 볼 수 있고, 항목 하나나 전체를 <strong>복원</strong>하거나
+    <strong>되돌리기</strong>할 수 있습니다. 과거로 돌아가는 것도 항상 그 위에 쌓이는 새 변경이며,
+    시크릿 값은 기록에서 나오지 않습니다. 삭제할 때도 바로 <strong>실행 취소</strong>를 제공합니다.
+</p>
+
+<h2 id="conflicts">충돌</h2>
+<p>
+    서로 다른 부분을 바꾼 변경 사항은 저절로 합쳐집니다. 두 사람이 같은 값을 바꾸면
+    <strong>충돌</strong> 탭에 해결할 항목이 나열됩니다. 충돌마다
+    <strong>내 변경 사항 사용</strong>, 상대방의 값, 또는 <strong>둘 다 사용</strong>을 고르고
+    결과를 확인한 뒤 <strong>해결</strong>하세요. 다른 사람의 작업을 강제로 덮어쓰는 일은 없습니다.
+</p>
+<figure class="shot">
+    <picture>
+        <source
+            srcset="{{assets}}shots/apps-conflict-ko-dark.png"
+            media="(prefers-color-scheme: dark)"
+        />
+        <img
+            src="{{assets}}shots/apps-conflict-ko-light.png"
+            width="1104"
+            height="300"
+            loading="lazy"
+            alt="내 버전과 들어온 버전이 다른 값 하나가 있는 충돌 탭."
+        />
+    </picture>
+    <figcaption>두 사람이 바꾼 값 하나.</figcaption>
+</figure>
+
+<h2 id="files">파일</h2>
+<p>
+    작업은 항목마다 파일 하나씩인 일반 YAML과 Markdown이라서 읽기 좋고 diff도 깔끔합니다. 앱 밖에서
+    편집해도 Mandor가 다시 로드 없이 변경을 반영합니다.
+</p>
+<pre class="output"><code>Documents/Mandor/request/local/     (realtime/local/ for Realtime)
+├─ mandor.yaml
+├─ globals.yaml
+├─ workspaces/&lt;id&gt;/
+│  ├─ workspace.yaml
+│  ├─ environments/
+│  ├─ collections/
+│  ├─ connections/     (Realtime)
+│  ├─ docs/
+│  ├─ models/          (models and shared responses)
+│  └─ graphql-schemas/
+└─ .mandor/           (never syncs)</code></pre>
+<p>
+    <code>.mandor/</code> 폴더에는 기록, Cookie, token, 세션, 선택한 파일이 있습니다. 시크릿 값은
+    여기에도 없으며 시스템 키체인이 암호화합니다. <code>Mandor</code> 폴더를 다른 곳에 두려면
+    <code>MANDOR_DEFAULT_REPO_ROOT</code> 환경 변수를 설정하세요.
+</p>
+<aside class="note">
+    <strong>경고</strong>
+    <p>
+        공유 저장 위치에서 <strong>비우기</strong>를 하면 동기화되는 순간 모든 사람의 워크스페이스와
+        전역 변수가 삭제됩니다. <strong>변경 사항 보기</strong>에서 다시 가져올 수 있습니다.
+    </p>
+</aside>
+
+<h2 id="next">다음 단계</h2>
+<p><a href="{{docs}}apps/collections.html">컬렉션으로 요청 정리하기</a>.</p>
