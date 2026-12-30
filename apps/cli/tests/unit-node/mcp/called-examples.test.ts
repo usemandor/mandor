@@ -1,6 +1,6 @@
 /**
  * An example that calls a shared response, as an agent reads it and sends it back: called-examples,
- * example-change, shared-example and item-writes.
+ * example-change, sent-examples, shared-example and item-writes.
  */
 import { readFile } from 'node:fs/promises';
 
@@ -130,6 +130,15 @@ describe('an example that calls a shared response', () => {
         );
 
         expect((await read(id)).item.examples).toEqual([CALL]);
+    });
+
+    it('stays when an edit of the request sends no examples, and goes when it sends none', async () => {
+        await update({ examples: [OWN, CALL] });
+        await update({ name: 'Create one' });
+        expect((await read()).item.examples).toHaveLength(2);
+
+        await update({ examples: [] });
+        expect(await file()).not.toContain('examples:');
     });
 
     it('refuses another status, which only save_response changes', async () => {
