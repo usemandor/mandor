@@ -6,7 +6,7 @@
     "quit": "Выйти",
     "reload": "Перезагрузить",
     "reopen": "Открыть заново",
-    "startFailedDetail": "Что помешало запуску: {{cause}}",
+    "startFailedDetail": "Причина: {{cause}}",
     "startFailedTitle": "Не удалось запустить приложение",
     "wait": "Подождать"
 }
