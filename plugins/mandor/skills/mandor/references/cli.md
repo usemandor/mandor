@@ -206,6 +206,7 @@ or a shared response by its name.
 
 - Default: every origin of both apps. `--origin <name>`: one.
 - `--repo <dir>`: a checkout, on a machine with no app. Writes there are not committed: the job does it.
+  They answer `committed: false` with no `commitError`, which is normal.
 - In an origin of Mandor each write is one commit. Mandor sends it when it syncs; never push it.
 
 ## Exit codes
