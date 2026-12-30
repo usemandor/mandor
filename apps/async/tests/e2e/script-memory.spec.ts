@@ -207,11 +207,17 @@ test('a frame that kills its worker dies alone and the memory comes back @medida
             timeout: 30_000,
         });
     });
+    // Each round leaves the activity as empty as it found it: a row that is on screen because its
+    // frame arrived is no memory kept, and three of them weigh more than the margin of the nodes.
+    const activity = page.getByRole('region', { exact: true, name: 'Activity' });
+
     await expectBackAfterRounds(
         { app, page, until, noDrift },
         async () => {
             echo.broadcastText('latido');
-            await expect(rowsOf(page, 'in', 'latido').first()).toBeVisible({ timeout: 30_000 });
+            await expect(rowsOf(page, 'in', 'latido')).toHaveCount(1, { timeout: 30_000 });
+            await activity.getByRole('button', { exact: true, name: 'Clear' }).click();
+            await expect(rowsOf(page, 'in', 'latido')).toHaveCount(0);
         },
         3,
     );
