@@ -154,7 +154,7 @@ test('the jar of the environment lists that cookie', async () => {
     const dialog = await openJar();
 
     await dialog.getByRole('button', { exact: true, name: 'sid' }).click();
-    await expect(dialog.getByRole('textbox', { name: /^Cookie of /u })).toHaveValue(
+    await expect(dialog.getByRole('textbox', { name: /^Cookie for /u })).toHaveValue(
         /^sid=e2e-session; /u,
     );
     await dialog.getByRole('button', { exact: true, name: 'Close' }).click();

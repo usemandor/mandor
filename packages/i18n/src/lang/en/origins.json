@@ -11,7 +11,7 @@
     "conflictRecorded": "Conflict in {{name}}",
     "conflictRecordedUnnamed": "Conflict in an unnamed file",
     "conflictsHeading": "Conflicts",
-    "conflictsList": "Changes waiting for an answer",
+    "conflictsList": "Changes waiting to be resolved",
     "conflictsRecorded_one": "{{count, number}} file with conflicts",
     "conflictsRecorded_other": "{{count, number}} files with conflicts",
     "countShown_one": "{{shown, number}} of {{count, number}} origins",

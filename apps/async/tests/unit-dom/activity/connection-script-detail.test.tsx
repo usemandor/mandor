@@ -62,12 +62,10 @@ describe('the detail of what the scripts said', () => {
             'A script changed the destination: it opened without secrets',
         );
         expect(markOf('destination')).toHaveTextContent(
-            'Put the host in the environment and the secrets go along.',
+            'Put the host in the environment and the secrets are sent too.',
         );
         expect(markOf('polling')).toBeUndefined();
-        expect(byPart('activity-detail')).toHaveTextContent(
-            'Secrets left as their name: token, key',
-        );
+        expect(byPart('activity-detail')).toHaveTextContent('Secrets not filled in: token, key');
     });
 
     it('says a Socket.IO that may poll opened without secrets', () => {
@@ -133,7 +131,7 @@ describe('the detail of what the scripts said', () => {
         envStore.getState().showScriptVariables('events', 'prod', SET);
         renderDetail({ secretsOff: 'destination' });
         await act(async () => {
-            fireEvent.click(screen.getByRole('button', { name: 'Forget what scripts set' }));
+            fireEvent.click(screen.getByRole('button', { name: 'Clear script variables' }));
             await Promise.resolve();
         });
 
@@ -146,13 +144,13 @@ describe('the detail of what the scripts said', () => {
         const onNotify = renderDetail({ secretsOff: 'destination' });
 
         await act(async () => {
-            fireEvent.click(screen.getByRole('button', { name: 'Forget what scripts set' }));
+            fireEvent.click(screen.getByRole('button', { name: 'Clear script variables' }));
             await Promise.resolve();
         });
 
         expect(onNotify).toHaveBeenCalledWith(
             expect.objectContaining({
-                title: 'That is not there anymore, so nothing was written.',
+                title: 'That item no longer exists, so nothing was saved.',
             }),
         );
     });

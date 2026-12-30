@@ -140,9 +140,7 @@ describe('the request as code', () => {
         draw({ state: 'failed', error: 'request-invalid' });
 
         expect(
-            screen.getByText(
-                'The request carries something HTTP does not allow. The detail says what.',
-            ),
+            screen.getByText('The request has something HTTP does not allow. See the details.'),
         ).toBeVisible();
         expect(screen.getByRole('button', { name: 'Copy' })).toBeDisabled();
     });

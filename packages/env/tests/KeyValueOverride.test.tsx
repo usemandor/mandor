@@ -26,7 +26,7 @@ function set(name: string, preview: string): void {
 }
 
 function way(): HTMLElement | null {
-    return screen.queryByRole('button', { name: 'Quitar el valor que puso un script' });
+    return screen.queryByRole('button', { name: 'Quitar el valor que definió un script' });
 }
 
 beforeEach(() => {
@@ -41,7 +41,9 @@ describe('the mark of a row whose value a script replaced', () => {
         mount(LINE);
 
         expect(
-            screen.getByLabelText('Un script puso otro valor, y es el que sale: «script.test»'),
+            screen.getByLabelText(
+                'Un script definió otro valor y es el que se envía: «script.test»',
+            ),
         ).toHaveTextContent('script');
         expect(way()).toBeInTheDocument();
     });
@@ -64,7 +66,9 @@ describe('the mark of a row whose value a script replaced', () => {
         set('host', 'anything');
         mount({ ...LINE, secret: true });
 
-        expect(screen.getByLabelText('Un script puso otro valor, y es el que sale')).toBeVisible();
+        expect(
+            screen.getByLabelText('Un script definió otro valor y es el que se envía'),
+        ).toBeVisible();
         expect(screen.queryByLabelText(/anything/)).toBeNull();
     });
 

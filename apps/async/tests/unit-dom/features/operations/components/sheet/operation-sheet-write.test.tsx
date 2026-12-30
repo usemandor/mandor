@@ -90,7 +90,7 @@ describe('writing on the sheet of an operation', () => {
         await draw();
         press('Edit');
 
-        expect(rail()).toEqual(['View it', 'Beautify']);
+        expect(rail()).toEqual(['View', 'Beautify']);
 
         press('Beautify');
         const query = await editorAt(0);
@@ -101,11 +101,11 @@ describe('writing on the sheet of an operation', () => {
 
         pick('Variables');
 
-        expect(rail()).toEqual(['View it', 'Format']);
+        expect(rail()).toEqual(['View', 'Format']);
 
         press('Format');
         pick('Description');
 
-        expect(rail()).toEqual(['View it']);
+        expect(rail()).toEqual(['View']);
     });
 });

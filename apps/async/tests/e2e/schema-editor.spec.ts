@@ -95,9 +95,7 @@ async function generatePayload(page: Page, asks: boolean): Promise<void> {
     const payload = editorLines(composerOf(page), 'schema-pane-editor');
 
     if (asks) {
-        await expect(
-            page.getByText('The current body has changes of its own').first(),
-        ).toBeVisible();
+        await expect(page.getByText('The current body has been edited').first()).toBeVisible();
         await page.getByRole('button', { name: 'Replace' }).click();
     }
 
@@ -107,10 +105,10 @@ async function generatePayload(page: Page, asks: boolean): Promise<void> {
 /** The schema the body tells: applies or asks, and the answer does the replacement. */
 async function generateSchema(page: Page): Promise<void> {
     await showSchema(page);
-    await page.getByRole('button', { name: 'Generate from body' }).click();
+    await page.getByRole('button', { name: 'Generate from payload' }).click();
 
     // The notice and the line that reads it aloud carry the same title.
-    await expect(page.getByText('The current schema carries restrictions').first()).toBeVisible();
+    await expect(page.getByText('The current schema has constraints').first()).toBeVisible();
     await page.getByRole('button', { name: 'Replace' }).click();
 
     await expect(schemaLines(page)).toContainText('"properties"', { timeout: 15_000 });

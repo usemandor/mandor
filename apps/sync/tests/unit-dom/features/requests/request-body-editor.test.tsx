@@ -75,7 +75,7 @@ describe('the editor of the body: the RequestBodyChoices, then the RequestBodyVi
 
         draw({ content: '', type: 'json' }, onChange);
         openKinds();
-        fireEvent.click(await screen.findByRole('menuitemradio', { name: 'Urlencoded' }));
+        fireEvent.click(await screen.findByRole('menuitemradio', { name: 'URL-encoded' }));
 
         expect(onChange).toHaveBeenCalledWith({ fields: [], type: 'urlencoded' });
     });
@@ -166,7 +166,7 @@ describe('what was written in the kind of body a request leaves', () => {
     it('comes back when the request returns to it', async () => {
         const { current } = panel(WRITTEN);
 
-        await choose('Urlencoded');
+        await choose('URL-encoded');
         await choose('JSON');
 
         expect(current()).toEqual(WRITTEN);
@@ -185,7 +185,7 @@ describe('what was written in the kind of body a request leaves', () => {
         const { current } = panel(FIELDS);
 
         await choose('Text');
-        await choose('Urlencoded');
+        await choose('URL-encoded');
 
         expect(current()).toEqual(FIELDS);
     });
@@ -193,7 +193,7 @@ describe('what was written in the kind of body a request leaves', () => {
     it('is let go with the request', async () => {
         const { current } = panel(WRITTEN);
 
-        await choose('Urlencoded');
+        await choose('URL-encoded');
         requestsStore.getState().forget('r1');
         await choose('JSON');
 

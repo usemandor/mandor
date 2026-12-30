@@ -68,7 +68,7 @@ describe('SchemeFields', () => {
         );
 
         expect(screen.getByRole('textbox', { name: 'Prefix' })).toHaveAccessibleDescription(
-            'Written before the token. Empty uses Bearer.',
+            'Goes before the token. Leave empty to use Bearer.',
         );
     });
 

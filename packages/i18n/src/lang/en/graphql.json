@@ -52,7 +52,7 @@
     "sourceCancel": "Cancel",
     "sourceDelete": "Delete",
     "sourceDeleteConfirm": "Delete",
-    "sourceDeleteDescription": "Requests that read it will say it is gone, and can go back to the introspection of their server.",
+    "sourceDeleteDescription": "Requests that use it will report it as missing. They can switch back to server introspection.",
     "sourceDeleteTitle": "Delete {{name}}?",
     "sourceHelp": "Where completion, checks and the documentation read the types from.",
     "sourceImport": "Import file",

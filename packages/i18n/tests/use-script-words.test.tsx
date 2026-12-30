@@ -25,7 +25,7 @@ describe('useScriptWords', () => {
             words.line({ level: 'warn', notice: 'secret-unreadable', params: { name: 'token' } }),
         ).toBe('La variable «token» es un secreto: un script no puede leerla.');
         expect(words.line({ level: 'warn', notice: 'note-cut' })).toBe(
-            'Lo que dijeron los scripts era demasiado largo: se cortó el resto.',
+            'La salida de los scripts era demasiado larga: se cortó el resto.',
         );
         expect(wordsIn('en').line({ level: 'warn', notice: 'no-reconnect' })).toBe(
             'A script ran before this connection opened: it does not reconnect on its own.',
@@ -36,10 +36,10 @@ describe('useScriptWords', () => {
         const words = wordsIn('es');
 
         expect(words.line({ level: 'warn', notice: 'queue-full', params: { count: 1 } })).toBe(
-            'Llegó 1 mensaje con la cola llena: ningún script corrió sobre él.',
+            'Llegó 1 mensaje con la cola llena: no se ejecutó ningún script sobre él.',
         );
         expect(words.line({ level: 'warn', notice: 'queue-full', params: { count: 3 } })).toBe(
-            'Llegaron 3 mensajes con la cola llena: ningún script corrió sobre ellos.',
+            'Llegaron 3 mensajes con la cola llena: no se ejecutó ningún script sobre ellos.',
         );
     });
 
@@ -47,10 +47,10 @@ describe('useScriptWords', () => {
         const words = wordsIn('es');
 
         expect(words.error({ message: 'ran long', errorName: 'Timeout', limit: 10_000 })).toBe(
-            'El script corrió más de 10 s. El tiempo se cambia en Configuración → Scripts.',
+            'El script tardó más de 10 s. Cambia el límite en Configuración → Scripts.',
         );
         expect(words.error({ message: 'ran long', errorName: 'Timeout' })).toBe(
-            'Al script se le acabó el tiempo',
+            'El script superó el tiempo límite',
         );
         expect(words.error({ message: 'gone', errorName: 'WorkerDied' })).toBe(
             'El worker del script se detuvo',
@@ -63,7 +63,7 @@ describe('useScriptWords', () => {
         expect(
             wordsIn('es').line({ level: 'warn', notice: 'body-too-large', params: fiveMb }),
         ).toBe(
-            'Un body pasa de 5 MB y el script corrió sin él. El tamaño se cambia en Configuración → Scripts.',
+            'Un body supera 5 MB y el script se ejecutó sin él. Cambia el tamaño en Configuración → Scripts.',
         );
         expect(
             wordsIn('en').line({
@@ -83,7 +83,7 @@ describe('useScriptWords', () => {
         expect(
             words.error({ message: 'big', errorName: 'OutputTooLarge', limit: 5 * MIB_BYTES }),
         ).toBe(
-            'El script entregó más de 5 MB en total. El tope crece con el tamaño del body, en Configuración → Scripts.',
+            'El script devolvió más de 5 MB en total. El límite crece con el tamaño de body definido en Configuración → Scripts.',
         );
         expect(
             words.line({
@@ -91,7 +91,7 @@ describe('useScriptWords', () => {
                 notice: 'effects-variable-too-large',
                 params: { name: 'token', limit },
             }),
-        ).toBe('Efectos rechazados: la variable «token» pasa de 64 kB.');
+        ).toBe('Cambios rechazados: la variable «token» supera 64 kB.');
     });
 
     it('says an error the script threw as it threw it', () => {

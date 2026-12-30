@@ -99,12 +99,12 @@ describe('the band over the history', () => {
         drawToolbar();
         pick(ID_A);
 
-        fireEvent.click(screen.getByRole('button', { name: 'Delete the picked sends' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Delete the selected sends' }));
 
         expect(screen.getByRole('alertdialog')).toBeVisible();
         expect(screen.getByText('Delete the selected sends?')).toBeVisible();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
         expect(listed()).toEqual([ID_A, ID_B]);
     });
@@ -115,7 +115,7 @@ describe('the band over the history', () => {
         drawToolbar();
         pick(ID_A);
 
-        fireEvent.click(screen.getByRole('button', { name: 'Delete the picked sends' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Delete the selected sends' }));
         fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
 
         await waitFor(() => {
@@ -239,7 +239,7 @@ describe('the requests the history can be narrowed to', () => {
 
         expect(await offered()).toEqual([
             'All',
-            'With error',
+            'With errors',
             'Orders / List',
             'Users / List',
             'Ping',
@@ -256,7 +256,7 @@ describe('the requests the history can be narrowed to', () => {
             summaryOf(ID_B, { itemPath: 'c1/gone', url: 'http://localhost/old' }),
         ]);
 
-        expect(await offered()).toEqual(['All', 'With error', 'POST http://localhost/new']);
+        expect(await offered()).toEqual(['All', 'With errors', 'POST http://localhost/new']);
     });
 
     it('narrow the list by the request they name', async () => {
@@ -289,7 +289,7 @@ describe('the requests the history can be narrowed to', () => {
 
         expect(screen.getAllByRole('menuitem').map((line) => line.textContent)).toEqual([
             'All',
-            'With error',
+            'With errors',
             'GET http://localhost/10',
         ]);
     });

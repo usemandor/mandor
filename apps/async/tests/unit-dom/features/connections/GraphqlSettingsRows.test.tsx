@@ -51,7 +51,7 @@ describe('the rows a GraphQL connection dials with', () => {
 
         expect(screen.getByRole('combobox', { name: 'Protocol' })).toBeVisible();
         expect(screen.getByText('Connection params')).toBeVisible();
-        expect(screen.getByRole('textbox', { name: 'Acknowledgement wait' })).toHaveTextContent(
+        expect(screen.getByRole('textbox', { name: 'Acknowledgement timeout' })).toHaveTextContent(
             '10000',
         );
         // The ping that keeps the line alive is the Keepalive section's, not a row of its own.
@@ -69,7 +69,7 @@ describe('the rows a GraphQL connection dials with', () => {
 
         await lazyLoaded(GRAPHQL_SCHEMA_ROW);
 
-        const field = screen.getByRole('textbox', { name: 'Acknowledgement wait' });
+        const field = screen.getByRole('textbox', { name: 'Acknowledgement timeout' });
 
         field.textContent = '30000';
         fireEvent.input(field);

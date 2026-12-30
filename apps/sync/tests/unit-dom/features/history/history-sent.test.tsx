@@ -38,7 +38,7 @@ describe('what an HTTP send carried', () => {
     it('opens on the body and says so when it had none', () => {
         draw(<HistoryHttpSent request={requestWith(null)} resource="r" />);
 
-        expect(screen.getByText('This send carried no body.')).toBeVisible();
+        expect(screen.getByText('This send had no body.')).toBeVisible();
     });
 
     it('lists the params of its address, each name with its value', () => {
@@ -77,8 +77,8 @@ describe('what an HTTP send carried', () => {
             </>,
         );
 
-        expect(screen.getByText('This send carried no params.')).toBeVisible();
-        expect(screen.getByText('This send carried no headers.')).toBeVisible();
+        expect(screen.getByText('This send had no params.')).toBeVisible();
+        expect(screen.getByText('This send had no headers.')).toBeVisible();
     });
 });
 
@@ -97,7 +97,7 @@ describe('what a GraphQL send carried', () => {
 
         open('Variables');
 
-        expect(screen.getByText('This send carried no variables.')).toBeVisible();
+        expect(screen.getByText('This send had no variables.')).toBeVisible();
     });
 
     it('shows a body it cannot read apart as it went', () => {

@@ -32,7 +32,7 @@ describe('the warning of the models that do not exist', () => {
         });
 
         expect(byPart('export-missing')).toHaveTextContent(
-            'The response NotFound does not exist; where it is used there is no example.',
+            'The response NotFound does not exist, so the places that use it have no example.',
         );
     });
 

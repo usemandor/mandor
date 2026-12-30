@@ -23,7 +23,7 @@ describe('the question before deleting', () => {
         }
 
         expect(ask({ examples: [], nodes: [acceso] })).toContain(
-            `"${acceso.name}" and everything inside it`,
+            `“${acceso.name}” and everything inside it`,
         );
     });
 
@@ -33,7 +33,7 @@ describe('the question before deleting', () => {
         }
 
         expect(ask({ examples: [{ example: EXAMPLE, item: ITEM }], nodes: [] })).toBe(
-            `"${EXAMPLE.name}" leaves the examples of its request. Tabs looking at it stay open, pointing at nothing.`,
+            `“${EXAMPLE.name}” will be removed from the examples of its request. Tabs showing it stay open, but empty.`,
         );
     });
 
@@ -45,10 +45,10 @@ describe('the question before deleting', () => {
         const example = { example: EXAMPLE, item: ITEM };
 
         expect(ask({ examples: [example, example], nodes: [] })).toBe(
-            '2 examples leave their requests. Tabs looking at them stay open, pointing at nothing.',
+            '2 examples will be removed from their requests. Tabs showing them stay open, but empty.',
         );
         expect(ask({ examples: [example], nodes: [acceso] })).toContain(
-            '2 entries and everything inside them',
+            '2 items and everything inside them',
         );
     });
 });

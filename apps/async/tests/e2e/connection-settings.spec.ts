@@ -47,7 +47,9 @@ async function turnRetryOffAndClose(page: Page, sandbox: Sandbox): Promise<void>
     await runRowCommand(page, CONNECTION, 'Settings');
     await expect(page.getByRole('dialog', { name: 'Connection' })).toBeVisible();
     await page.getByRole('option', { name: 'Retry' }).click();
-    await page.getByRole('switch', { name: 'Reconnect when the server hangs up' }).click();
+    await page
+        .getByRole('switch', { name: 'Reconnect when the server closes the connection' })
+        .click();
     await expectSettingsOnDisk(sandbox, 'enabled: false');
     // Within the dialog, which takes the name of its section, and by its exact name: a notice
     // raised meanwhile has a close of its own.

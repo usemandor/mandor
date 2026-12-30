@@ -14,7 +14,7 @@ import { docTree } from '../src/lib/doc-tree.js';
 import { AppProviders } from './support/app-providers.js';
 import { docNode, folderNode } from './support/doc-tree.js';
 
-const REASON = 'Another document uses the same file name';
+const REASON = 'Another doc uses the same file name';
 const RESOURCE = 'mandor://local-apis/events/doc/x.md';
 const COPY: DocNode = {
     kind: 'doc',

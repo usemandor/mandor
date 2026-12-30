@@ -125,7 +125,7 @@ describe('the domains of the jar', () => {
             target: { textContent: 'nowhere' },
         });
 
-        expect(screen.getByText('No domain holds that text.')).toBeVisible();
+        expect(screen.getByText('No domain matches that text.')).toBeVisible();
     });
 
     it('adds a domain from a pasted URL, empty, ready for a first cookie', async () => {
@@ -183,9 +183,7 @@ describe('deleting from the jar', () => {
         openJar();
         await groupOf('auth.test');
         listNext([TOKEN]);
-        fireEvent.click(
-            screen.getByRole('button', { name: 'Delete the cookies of api.example.com' }),
-        );
+        fireEvent.click(screen.getByRole('button', { name: 'Delete cookies for api.example.com' }));
 
         await waitFor(() => {
             expect(screen.queryByRole('heading', { name: 'api.example.com' })).toBeNull();
@@ -203,7 +201,7 @@ describe('deleting from the jar', () => {
             target: { textContent: 'new.test' },
         });
         fireEvent.click(screen.getByRole('button', { name: 'Add domain' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Delete the cookies of new.test' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Delete cookies for new.test' }));
 
         expect(screen.queryByRole('heading', { name: 'new.test' })).toBeNull();
         expect(clear).not.toHaveBeenCalled();
@@ -216,9 +214,9 @@ describe('deleting from the jar', () => {
         await groupOf('auth.test');
         fireEvent.click(screen.getByRole('button', { name: 'Clear all' }));
 
-        expect(screen.getByText('Clear every cookie?')).toBeVisible();
+        expect(screen.getByText('Clear all cookies?')).toBeVisible();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
         expect(clear).not.toHaveBeenCalled();
     });

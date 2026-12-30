@@ -51,7 +51,7 @@ describe('useSchemaWords', () => {
 
     it('says that a pattern is left out of every check, and why', () => {
         expect(inSpanish().pane.uncheckedPattern).toBe(
-            'Este pattern no se comprueba: un texto armado contra él podría colgar la app.',
+            'Este pattern no se comprueba: un texto preparado podría colgar la app.',
         );
     });
 

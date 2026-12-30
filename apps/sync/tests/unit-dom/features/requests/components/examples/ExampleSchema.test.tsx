@@ -64,7 +64,7 @@ describe('the Schema tab of an example (ExampleSchema)', () => {
         expect(screen.getByRole('heading', { name: 'No schema for 401' })).toBeVisible();
         expect(screen.getByText(/^It is generated from the expected body/u)).toBeVisible();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Generate from the body' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Generate from body' }));
 
         expect(onGenerate).toHaveBeenCalledOnce();
     });
@@ -75,7 +75,7 @@ describe('the Schema tab of an example (ExampleSchema)', () => {
         expect(screen.getByRole('toolbar', { name: 'Editor actions' })).toBeVisible();
         expect(document.querySelector('[data-part="example-schema-bar"]')).toBeNull();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Regenerate from the body' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Regenerate from body' }));
 
         expect(onGenerate).toHaveBeenCalledOnce();
     });
@@ -139,7 +139,7 @@ describe('the Schema tab of an example (ExampleSchema)', () => {
         const { onChange } = draw({ text: '{"properties": {"id": {}}}' });
 
         fireEvent.click(screen.getByRole('button', { name: 'Schema options' }));
-        fireEvent.click(screen.getByRole('switch', { name: 'Refuse undeclared properties' }));
+        fireEvent.click(screen.getByRole('switch', { name: 'Reject undeclared properties' }));
 
         expect(onChange).toHaveBeenCalledWith(
             expect.stringContaining('"unevaluatedProperties": false'),
@@ -151,7 +151,7 @@ describe('the Schema tab of an example (ExampleSchema)', () => {
             generateOff: 'The body has errors',
             text: '{"type":"object"}',
         });
-        const regenerate = screen.getByRole('button', { name: 'Regenerate from the body' });
+        const regenerate = screen.getByRole('button', { name: 'Regenerate from body' });
 
         fireEvent.click(regenerate);
 

@@ -149,7 +149,7 @@ describe('the auth of a collection or a folder, in its tab', () => {
     it('says so when no level above carries an auth', async () => {
         await show(chainOf(undefined));
 
-        expect(await screen.findByText(/the request goes out without it/u)).toBeVisible();
+        expect(await screen.findByText(/the request is sent without it/u)).toBeVisible();
     });
 
     it('does not say who rules while the level carries its own auth', async () => {

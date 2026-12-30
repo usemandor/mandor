@@ -150,11 +150,15 @@ test('what a script names of another app is underlined, and the bulb converts it
 
     await typeScript('pm.environment.get("x");\nbru.runRequest("y");\npm.variables.get("z");');
     await expect(underlined.first()).toBeVisible();
-    await hoverWord(script(), 'environment', 'This is from Postman: Convert to mandor.');
+    await hoverWord(
+        script(),
+        'environment',
+        'This comes from Postman. Convert it to the mandor API.',
+    );
 
     await page.keyboard.press('ControlOrMeta+Period');
-    await expect(bulb.getByText('Convert the whole script to mandor.')).toBeVisible();
-    await bulb.getByText('Convert to mandor.', { exact: true }).click();
+    await expect(bulb.getByText('Convert the whole script to the mandor API')).toBeVisible();
+    await bulb.getByText('Convert to the mandor API', { exact: true }).click();
 
     await expect(editorOfScript()).toContainText('mandor.variables.get("z")');
     await expect(editorOfScript()).toContainText('pm.environment.get("x")');
@@ -163,7 +167,7 @@ test('what a script names of another app is underlined, and the bulb converts it
     // every system.
     await script().locator('.view-line').first().click();
     await page.keyboard.press('ControlOrMeta+Period');
-    await bulb.getByText('Convert the whole script to mandor.').click();
+    await bulb.getByText('Convert the whole script to the mandor API').click();
 
     await expect(editorOfScript()).toContainText('mandor.variables.get("x")');
     await expect(editorOfScript()).toContainText('bru.runRequest("y")');
@@ -179,7 +183,7 @@ test('in the smallest window the moments go over the script, which keeps the wid
         BrowserWindow.getAllWindows()[0]?.setSize(1024, 640);
     });
 
-    await expect(page.getByRole('tablist', { name: 'Moments of a send' })).toHaveAttribute(
+    await expect(page.getByRole('tablist', { name: 'Send events' })).toHaveAttribute(
         'aria-orientation',
         'horizontal',
     );

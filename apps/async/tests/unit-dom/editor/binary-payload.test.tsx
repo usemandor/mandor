@@ -31,7 +31,7 @@ function draw(payload: string, type: MessagePayloadType = 'binary'): void {
 }
 
 async function pick(name: string): Promise<void> {
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Binary written as' }), { key: 'Enter' });
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Binary encoding' }), { key: 'Enter' });
     fireEvent.click(await screen.findByRole('menuitemradio', { name }));
 }
 
@@ -68,6 +68,6 @@ describe('how a binary payload is written', () => {
     it('is not asked of any other type', () => {
         draw('hola', 'text');
 
-        expect(screen.queryByRole('button', { name: 'Binary written as' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Binary encoding' })).toBeNull();
     });
 });

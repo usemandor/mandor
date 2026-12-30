@@ -66,7 +66,7 @@ describe('the button that folds every section', () => {
         mountSidebar();
 
         const header = byPart('sidebar-header');
-        const button = screen.getByRole('button', { name: 'Colapsar secciones' });
+        const button = screen.getByRole('button', { name: 'Contraer secciones' });
 
         expect(header).toContainElement(button);
         expect(header.lastElementChild).toBe(
@@ -77,7 +77,7 @@ describe('the button that folds every section', () => {
     it('folds all of them at once and writes it where the session keeps it', () => {
         mountSidebar();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Colapsar secciones' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Contraer secciones' }));
 
         expect([...(shellStore.getState().panels.collapsedSections ?? [])].sort()).toEqual([
             'connections',
@@ -97,7 +97,7 @@ describe('the button that folds every section', () => {
         const onFold = vi.fn();
 
         mountSidebar(onFold);
-        fireEvent.click(screen.getByRole('button', { name: 'Colapsar secciones' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Contraer secciones' }));
 
         expect(onFold).toHaveBeenCalledTimes(1);
     });

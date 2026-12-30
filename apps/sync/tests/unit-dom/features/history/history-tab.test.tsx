@@ -34,7 +34,7 @@ describe('the tab of the history', () => {
         draw();
 
         expect(await screen.findByText('/a')).toBeVisible();
-        expect(screen.getByText('No send picked')).toBeVisible();
+        expect(screen.getByText('No send selected')).toBeVisible();
     });
 
     it('rests the list and the detail on two cards, the gutter of the frame between them', async () => {
@@ -44,7 +44,7 @@ describe('the tab of the history', () => {
 
         expect(cards).toHaveLength(2);
         expect(cards[0]).toContainElement(await screen.findByText('Nothing sent yet'));
-        expect(cards[1]).toContainElement(screen.getByText('No send picked'));
+        expect(cards[1]).toContainElement(screen.getByText('No send selected'));
         expect(byPart('split-pane')).toHaveAttribute('data-gap', 'gutter');
     });
 

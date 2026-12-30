@@ -142,7 +142,7 @@ test('an expect that does not hold shows as failed among the tests', async () =>
     await send();
     await openSection(responseOf(page), /^Tests/u);
 
-    const tests = page.getByRole('list', { name: 'Tests of the scripts' });
+    const tests = page.getByRole('list', { name: 'Script tests' });
 
     await expect(tests.getByText('es 201')).toBeVisible();
     await expect(tests.getByText(/^Failed/u)).toBeVisible();
@@ -158,7 +158,7 @@ test('a script that never ends does not freeze the window, and the request goes 
         await expect(consolePanel()).toBeVisible();
     });
     await expect(page.locator('[data-part="send-status"]')).toContainText(
-        'A script failed, so nothing went out',
+        'A script failed, so nothing was sent',
         { timeout: 20_000 },
     );
 

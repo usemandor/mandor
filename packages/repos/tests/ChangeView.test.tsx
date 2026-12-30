@@ -125,8 +125,8 @@ describe('one change of an origin (ChangeView, ChangeHeader)', () => {
     it('shows nothing of a file whose secrets cannot be told apart (ChangeDiffCard)', async () => {
         await open(TWO, { parts: null });
 
-        expect(screen.queryByRole('list', { name: 'The difference' })).toBeNull();
-        expect(screen.getByText("This can't be shown")).toBeVisible();
+        expect(screen.queryByRole('list', { name: 'Differences' })).toBeNull();
+        expect(screen.getByText('This cannot be shown')).toBeVisible();
     });
 
     it('says a change it cannot read', async () => {

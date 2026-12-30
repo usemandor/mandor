@@ -47,7 +47,7 @@ describe('the scripts of one place, by moment (ScriptsByEvent)', () => {
     it('lists the moments of a send in a column and opens the first one', async () => {
         shown(undefined);
 
-        expect(screen.getByRole('tablist', { name: 'Moments of a send' })).toHaveAttribute(
+        expect(screen.getByRole('tablist', { name: 'Send events' })).toHaveAttribute(
             'aria-orientation',
             'vertical',
         );
@@ -150,7 +150,7 @@ describe('the scripts of one place, by moment (ScriptsByEvent)', () => {
             { wrapper: AppProviders },
         );
 
-        expect(screen.getByRole('tablist', { name: 'Moments of a connection' })).toBeVisible();
+        expect(screen.getByRole('tablist', { name: 'Connection events' })).toBeVisible();
         expect(screen.getAllByRole('tab').map((each) => each.textContent)).toEqual([
             'Before connecting',
             'On connect',

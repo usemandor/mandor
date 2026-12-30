@@ -10,7 +10,7 @@ export const BEFORE = 'Before connecting';
 export const ON_MESSAGE = 'On messages';
 const BAND = 'It does not run until you approve it';
 
-export const SCRIPT_FAILED = 'A script failed, so nothing went out';
+export const SCRIPT_FAILED = 'A script failed, so nothing was sent';
 
 export function rowsOf(page: Page, direction: 'in' | 'out', text: string) {
     return page

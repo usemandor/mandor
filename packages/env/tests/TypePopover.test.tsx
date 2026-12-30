@@ -78,7 +78,7 @@ describe('the popover that says what a pair promises about its type', () => {
         open({ type: 'number' });
 
         expect(screen.getByRole('textbox', { name: 'Valor por defecto' })).toBeVisible();
-        expect(screen.getByRole('textbox', { name: 'Valor mín' })).toBeVisible();
+        expect(screen.getByRole('textbox', { name: 'Valor mín.' })).toBeVisible();
     });
 
     it('clears the whole meta from its own button', () => {

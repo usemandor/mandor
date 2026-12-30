@@ -33,7 +33,7 @@ describe('the detail of the history', () => {
     it('asks for a pick while no send is open', () => {
         render(<HistoryDetail resource={RESOURCE} workspaceId={WS} />, { wrapper: AppProviders });
 
-        expect(screen.getByText('No send picked')).toBeVisible();
+        expect(screen.getByText('No send selected')).toBeVisible();
     });
 
     it('draws the open send once it is read, with the views of a response', async () => {
@@ -133,7 +133,7 @@ describe('one send in full', () => {
         const answer = region('Received response');
 
         expect(
-            answer.getByText('The request ran out of time before the whole answer came.'),
+            answer.getByText('The request timed out before the full response arrived.'),
         ).toBeVisible();
         expect(answer.getByText('timed out')).toBeVisible();
         expect(answer.queryByRole('tab')).toBeNull();
@@ -157,7 +157,7 @@ describe('one send in full', () => {
     it('says a send had no url once, with nothing repeated under it', () => {
         draw(failedEntryOf(ID_A, 'request-no-url'));
 
-        expect(screen.getByText('Write the URL of the request.')).toBeVisible();
+        expect(screen.getByText('Enter the request URL.')).toBeVisible();
         expect(screen.queryByText('timed out')).toBeNull();
     });
 

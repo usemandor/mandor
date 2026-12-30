@@ -164,7 +164,9 @@ describe('the settings dialog of a connection', () => {
         draw({});
         fireEvent.click(screen.getByRole('option', { name: 'Reintento' }));
         fireEvent.click(
-            screen.getByRole('switch', { name: 'Reconectar cuando el servidor cuelga' }),
+            screen.getByRole('switch', {
+                name: 'Reconectar cuando el servidor cierra la conexión',
+            }),
         );
 
         expect(stored().retry).toEqual({ enabled: false });

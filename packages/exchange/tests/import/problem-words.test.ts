@@ -33,17 +33,17 @@ describe('why a document did not get in', () => {
         expect(said('es')).toEqual([
             'JSON cortado en la línea 812',
             'YAML con un error en la línea 40',
-            'No es de ningún formato que Mandor lea',
+            'Mandor no lee este formato',
             'Lo escribió una versión más nueva de Mandor',
             'Es de Mandor Realtime',
             'OpenAPI no acepta este documento',
-            'Pasa de 500 MB, el límite de Configuración',
+            'Supera 500 MB, el límite de Configuración',
             'Tardó en leerse más que el límite de Configuración',
             'Necesita más memoria de la que hay',
             'Otro programa tiene abierto el archivo',
             'El archivo ya no está',
             'No queda espacio en el disco',
-            'El workspace ya no está',
+            'El workspace ya no existe',
             'No se pudo guardar',
         ]);
     });

@@ -32,7 +32,7 @@ describe('the words of an entry', () => {
 
         expect(words.title).toBe('Recibido');
         expect(words.name).toBe('Alta · order');
-        expect(words.hint).toBe('Recibido · Alta · order · 2 argumentos');
+        expect(words.hint).toBe('Recibido · Alta · order · Argumentos: 2');
     });
 
     it('calls a frame that travelled as no event by the one read inside its payload', () => {

@@ -154,7 +154,7 @@ describe('the socket.io settings of the dialog', () => {
 
         expect(screen.getByRole('table', { name: 'Payload auth' })).toBeVisible();
         expect(screen.queryByRole('table', { name: 'Auth del handshake' })).toBeNull();
-        expect(screen.getByText(/El objeto auth que Socket.IO manda al conectar/)).toBeVisible();
+        expect(screen.getByText(/El objeto auth que Socket.IO envía al conectar/)).toBeVisible();
 
         // The section reads the auth of the workspace as it opens.
         await act(() => {

@@ -36,7 +36,7 @@ describe('the words of a note of the scripts', () => {
             'Antes de conectar · línea 3',
         );
         expect(scriptErrorPlace(scriptNoteOf({ event: 'onMessage', error }), labels)).toBe(
-            'Con los mensajes',
+            'Al recibir mensajes',
         );
     });
 
@@ -60,7 +60,7 @@ describe('the words of a note of the scripts', () => {
         });
 
         expect(scriptNoteFigures(note, labelsIn('es'))).toBe(
-            'Con los mensajes · 1 línea · tests 1/2 · 1 sin aprobar · 4 descartados · 2 apagados · sin secretos · falló',
+            'Al recibir mensajes · 1 línea · tests 1/2 · 1 sin aprobar · 4 descartados · 2 desactivados · sin secretos · falló',
         );
     });
 });

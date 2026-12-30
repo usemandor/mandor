@@ -203,7 +203,7 @@ describe('the import dialog with documents (DocumentList, DocumentRow, LineMark,
 
         await waitFor(() => {
             expect(
-                screen.getByText('2 scripts from another app come in, not approved'),
+                screen.getByText('2 scripts from another app are imported and not yet approved'),
             ).toBeVisible();
         });
         expect(pedidos.getAttribute('aria-checked')).toBe('true');

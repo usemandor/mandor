@@ -5,6 +5,6 @@
     "restart": "Restart to update",
     "takeIt": "Get it",
     "toastReadyTitle": "A new version is ready",
-    "toastReadyDetail": "Version {{version}} is installed when you restart.",
+    "toastReadyDetail": "Version {{version}} will be installed when you restart.",
     "toastRestart": "Restart"
 }

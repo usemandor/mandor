@@ -145,7 +145,7 @@ describe('RedirectPortField', () => {
         render(<RedirectPortField onChange={vi.fn()} value={undefined} />, { wrapper: Wrapper });
 
         expect(screen.getByRole('textbox', { name: 'Redirect port' })).toHaveAccessibleDescription(
-            /picks a free port/u,
+            /pick a free port/u,
         );
     });
 

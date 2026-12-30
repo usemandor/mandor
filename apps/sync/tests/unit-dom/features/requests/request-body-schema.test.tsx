@@ -89,7 +89,7 @@ describe('the schema of the body of a request', () => {
 
         expect(await screen.findByRole('group', { name: 'Schema of the body' })).toBeVisible();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Generate from the body' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Generate from body' }));
 
         expect(onChange).toHaveBeenCalledWith({
             bodySchema: expect.stringContaining('"id"') as unknown,
@@ -101,7 +101,7 @@ describe('the schema of the body of a request', () => {
 
         draw(json('', SCHEMA), onChange);
         fireEvent.mouseDown(screen.getByRole('tab', { name: 'Body' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Generate from the schema' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Generate from schema' }));
 
         expect(onChange).toHaveBeenCalledWith({
             body: { content: expect.stringContaining('"id"') as unknown, type: 'json' },
@@ -115,7 +115,7 @@ describe('the schema of the body of a request', () => {
         draw(json('{"id": 1}', schema));
         fireEvent.mouseDown(screen.getByRole('tab', { name: 'Body' }));
 
-        const generate = screen.getByRole('button', { name: 'Generate from the schema' });
+        const generate = screen.getByRole('button', { name: 'Generate from schema' });
 
         fireEvent.focus(generate);
 
@@ -130,7 +130,7 @@ describe('the schema of the body of a request', () => {
         draw(json(content));
         fireEvent.mouseDown(screen.getByRole('tab', { name: 'Schema' }));
 
-        const generate = await screen.findByRole('button', { name: 'Generate from the body' });
+        const generate = await screen.findByRole('button', { name: 'Generate from body' });
 
         fireEvent.focus(generate);
 
@@ -152,6 +152,6 @@ describe('the schema of the body of a request', () => {
         );
 
         expect(await screen.findByRole('group', { name: 'Schema of the body' })).toBeVisible();
-        expect(screen.queryByRole('button', { name: 'Generate from the body' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Generate from body' })).toBeNull();
     });
 });

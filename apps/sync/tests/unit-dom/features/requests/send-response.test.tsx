@@ -52,7 +52,7 @@ describe('the response beside a request, with its ResponseActions', () => {
         draw({ error: 'request-timeout', state: 'failed' });
 
         expect(screen.getByRole('status')).toHaveTextContent(
-            'The request ran out of time before the whole answer came.',
+            'The request timed out before the full response arrived.',
         );
         expect(screen.queryByText('HTTP/2')).toBeNull();
         expect(summary()).toHaveAttribute('data-fault', 'true');

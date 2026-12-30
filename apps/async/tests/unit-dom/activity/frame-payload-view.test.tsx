@@ -144,7 +144,7 @@ describe('the payload of the chosen frame', () => {
         const dump = (await editorAt(0, byPart('frame-payload-view'))).text().split('\n');
 
         expect(dump).toHaveLength(1_048_576 / 16);
-        expect(screen.getByText('Se muestra solo el principio: 1 MB de 6,3 MB.')).toBeVisible();
+        expect(screen.getByText('Se muestran los primeros 1 MB de 6,3 MB.')).toBeVisible();
         expect(screen.queryByText(/Demasiado grande/)).toBeNull();
     });
 
@@ -202,7 +202,7 @@ describe('the payload of the chosen frame', () => {
         draw({ binary: true, data: 'QUFB'.repeat(FORMAT_LIMIT) }, 'raw');
 
         expect((await editorAt(0)).text()).toHaveLength(FORMAT_LIMIT);
-        expect(screen.getByText('Se muestra solo el principio: 5 MB de 15,7 MB.')).toBeVisible();
+        expect(screen.getByText('Se muestran los primeros 5 MB de 15,7 MB.')).toBeVisible();
     });
 
     it('lays out a frame past the shipped size once the limit is raised', async () => {
@@ -223,6 +223,6 @@ describe('the payload of the chosen frame', () => {
         const dump = (await editorAt(0, byPart('frame-payload-view'))).text().split('\n');
 
         expect(dump).toHaveLength((2 * 1_048_576) / 16);
-        expect(screen.getByText('Se muestra solo el principio: 2 MB de 6,3 MB.')).toBeVisible();
+        expect(screen.getByText('Se muestran los primeros 2 MB de 6,3 MB.')).toBeVisible();
     });
 });

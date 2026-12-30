@@ -138,6 +138,6 @@ describe('the lines of a file (ConflictLines, ConflictFlatRow, ConflictPartRow)'
             }),
         );
 
-        expect(screen.getByText('token: secret, only on each computer')).toBeVisible();
+        expect(screen.getByText('token: secret, stays on each computer')).toBeVisible();
     });
 });
