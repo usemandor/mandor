@@ -52,7 +52,7 @@
     "sourceCancel": "रद्द करें",
     "sourceDelete": "मिटाएं",
     "sourceDeleteConfirm": "मिटाएं",
-    "sourceDeleteDescription": "इसे पढ़ने वाली request बताएंगी कि यह नहीं रहा, और वे अपने सर्वर के introspection पर लौट सकती हैं।",
+    "sourceDeleteDescription": "इसे इस्तेमाल करने वाली request बताएंगी कि यह नहीं मिला। वे सर्वर introspection पर लौट सकती हैं।",
     "sourceDeleteTitle": "{{name}} मिटाएं?",
     "sourceHelp": "ऑटो-कम्प्लीट, जाँच और दस्तावेज़ीकरण टाइप कहाँ से पढ़ते हैं।",
     "sourceImport": "फ़ाइल इंपोर्ट करें",

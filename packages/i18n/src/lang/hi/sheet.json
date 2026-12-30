@@ -15,7 +15,7 @@
     "json": "JSON",
     "message": "संदेश",
     "messageEditor": "संदेश",
-    "messageKind": "संदेश प्रकार",
+    "messageKind": "संदेश का प्रकार",
     "messageType": "{{transport}} संदेश",
     "mutation": "mutation",
     "name": "नाम",
@@ -37,5 +37,5 @@
     "subscription": "subscription",
     "text": "टेक्स्ट",
     "variables": "वेरिएबल",
-    "view": "इसे देखें"
+    "view": "देखें"
 }
