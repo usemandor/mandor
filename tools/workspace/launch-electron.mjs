@@ -1,5 +1,7 @@
 import { execFile } from 'node:child_process';
 
+import { ownDisplay } from './own-display.mjs';
+
 /** What the app is given to start, and then to open its first window. */
 const OPEN_BUDGET_MS = 30_000;
 
@@ -94,7 +96,8 @@ function keepConsole(page, written) {
  * for. The first window is waited for here, and an app whose window never opens is closed before
  * the failure is thrown, so no test is left holding a live app it never got. And a close that
  * does not come back is ended by force instead of spending the budget of the test. Both apps
- * open through here, each with the Playwright its own manifest declares.
+ * open through here, each with the Playwright its own manifest declares. On Linux each app gets a
+ * screen of its own: see `own-display.mjs`.
  *
  * The close also fails the test on what its windows wrote to their consoles. The failure is soft:
  * a test that already failed keeps its own error beside it, since the close runs in its `finally`.
@@ -103,12 +106,20 @@ export async function launchElectron({ electron, expect }, options) {
     const opened = Date.now();
     // An app nobody chose a language in speaks the one of the system: the tests name theirs.
     const args = [...(options.args ?? []), '--lang=en-US'];
-    const app = await electron.launch({ timeout: OPEN_BUDGET_MS, ...options, args });
+    const display = await ownDisplay();
+    const env = { ...(options.env ?? process.env), ...display.env };
+    const app = await electron
+        .launch({ timeout: OPEN_BUDGET_MS, ...options, args, env })
+        .catch((error) => {
+            display.close();
+            throw error;
+        });
     const close = app.close.bind(app);
     const written = [];
 
     app.close = async () => {
         await closeWithin(app, close);
+        display.close();
         expect.soft(written, 'what the windows wrote to their consoles').toEqual([]);
     };
 

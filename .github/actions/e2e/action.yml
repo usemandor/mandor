@@ -73,10 +73,8 @@ runs:
               MANDOR_E2E_SHARD: ${{ inputs.shard }}
               MANDOR_E2E_GROUPS: ${{ inputs.cases == 'sistema' && 'sistema' || (runner.os == 'Linux' && 'libre medida' || 'todos') }}
           run: |
-              display=()
-              if [ "$RUNNER_OS" = Linux ]; then display=(xvfb-run -a); fi
               for group in $MANDOR_E2E_GROUPS; do
-                  MANDOR_E2E_CASES="$group" "${display[@]}" npm run e2e -w apps/async -- --pass-with-no-tests
+                  MANDOR_E2E_CASES="$group" npm run e2e -w apps/async -- --pass-with-no-tests
               done
         - if: inputs.app != 'async'
           shell: bash
@@ -84,10 +82,8 @@ runs:
               MANDOR_E2E_SHARD: ${{ inputs.shard }}
               MANDOR_E2E_GROUPS: ${{ inputs.cases == 'sistema' && 'sistema' || (runner.os == 'Linux' && 'libre medida' || 'todos') }}
           run: |
-              display=()
-              if [ "$RUNNER_OS" = Linux ]; then display=(xvfb-run -a); fi
               for group in $MANDOR_E2E_GROUPS; do
-                  MANDOR_E2E_CASES="$group" "${display[@]}" npm run e2e -w apps/sync -- --pass-with-no-tests
+                  MANDOR_E2E_CASES="$group" npm run e2e -w apps/sync -- --pass-with-no-tests
               done
         # A run that fails on one operating system and passes on the others is only diagnosable
         # from the page Playwright saved beside the failure. It goes to the log, where the failing
