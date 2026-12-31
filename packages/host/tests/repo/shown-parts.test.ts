@@ -39,6 +39,30 @@ describe('a comparison as a person reads it (shown-parts)', () => {
         expect(shownDiff([ID, NAME], NAMES)).toEqual([NAME]);
         expect(shownDiff([ID, KEPT_NAME], NAMES)).toEqual([ID, KEPT_NAME]);
     });
+
+    it.each(['origin', 'importOrigin'])('keeps of %s only the format it came in', (name) => {
+        const kind = { kind: 'added', line: { text: 'kind: postman' }, after: 3 } as const;
+        const trace = ['sourceId: a1', 'fingerprint: all=9f'].map(
+            (text) => ({ kind: 'added', line: { text }, after: 4 }) as const,
+        );
+        const came: DiffPart = { name, rows: [kind, ...trace] };
+
+        expect(shownDiff([NAME, came], NAMES)).toEqual([NAME, { name, rows: [kind] }]);
+        expect(shownDiff([NAME, { name, rows: [...trace] }], NAMES)).toEqual([NAME]);
+        expect(shownDiff([KEPT_NAME, { name, rows: [...trace] }], NAMES)).toEqual([
+            KEPT_NAME,
+            { name, rows: [...trace] },
+        ]);
+    });
+
+    it('leaves a line that only looks like a trace in the part a person wrote', () => {
+        const body: DiffPart = {
+            name: 'body',
+            rows: [{ kind: 'added', line: { text: 'fingerprint: mine' }, after: 1 }],
+        };
+
+        expect(shownDiff([body], NAMES)).toEqual([body]);
+    });
 });
 
 describe('a clash as a person reads it (shown-parts)', () => {
@@ -83,6 +107,21 @@ describe('a clash as a person reads it (shown-parts)', () => {
             ],
             result: [{ name: 'order', lines: [{ text: 'Listar' }] }],
         });
+    });
+
+    it('drops the trace of an import, and keeps it where it has to be picked', () => {
+        const kind = { line: { text: 'kind: postman' } };
+        const trace = { line: { text: 'fingerprint: all=9f' } };
+        const came = { name: 'origin', rows: [kind, trace] };
+        const result = [{ name: 'origin', lines: [kind.line, trace.line] }];
+        const block = { units: ['origin'], ours: [trace.line], theirs: [], canBoth: false };
+        const asked = { name: 'origin', rows: [trace, block] };
+
+        expect(shownClash({ parts: [came], result }, names)).toEqual({
+            parts: [{ name: 'origin', rows: [kind] }],
+            result: [{ name: 'origin', lines: [kind.line] }],
+        });
+        expect(shownClash({ parts: [asked], result }, names)).toEqual({ parts: [asked], result });
     });
 
     it('keeps an identifier that has to be picked, or that is all there is', () => {

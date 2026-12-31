@@ -60,6 +60,20 @@
 }
 
 /*
+ * The balloon of an error is measured once, as it opens. The icon has its width before the font of
+ * the icons arrives, or the message no longer fits and breaks over the row of actions; and the
+ * place where the editor writes later that it looks for a fix, or that there is none, is not drawn:
+ * it would push that row out of the balloon. A fix that exists is an action of the row.
+ */
+.monaco-editor .monaco-hover .marker-severity {
+    width: 16px;
+}
+
+.monaco-editor .monaco-hover .status-bar .actions > :not(.action-container) {
+    display: none;
+}
+
+/*
  * The text a call lends: painted between the lines of the document and never part of it. The end
  * of a line that was split is kept in its place and not seen, so the caret counts it as ever.
  */
