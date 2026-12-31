@@ -2,15 +2,11 @@
 title: Licencias — Mandor
 description: La licencia de Mandor, dónde vive el código de cada versión, el acuerdo de contribución y los avisos de terceros de cada instalador.
 -->
-<article class="doc">
-    <div class="doc-side">
-        <h1>Licencias</h1>
-        <p class="doc-meta">Vigente desde el 26 de noviembre de 2026</p>
-        <p class="doc-note">
-            Un resumen claro de las licencias en juego. Informa; no es asesoría legal ni reemplaza
-            la revisión de un abogado. Lo que obliga son los textos de las licencias.
-        </p>
-        <ul class="doc-toc">
+<div class="doc">
+    {{legalPages}}
+    <nav class="doc-toc" aria-labelledby="doc-toc">
+        <p id="doc-toc">{{t.footer.onThisPage}}</p>
+        <ul>
             <li><a href="#agpl">La licencia de Mandor</a></li>
             <li><a href="#source">El código de cada versión</a></li>
             <li><a href="#contributing">Contribuir</a></li>
@@ -19,8 +15,14 @@ description: La licencia de Mandor, dónde vive el código de cada versión, el 
             <li><a href="#format">El formato de archivo</a></li>
             <li><a href="#site">Este sitio</a></li>
         </ul>
-    </div>
-    <div class="doc-body">
+    </nav>
+    <article class="doc-text">
+        <h1>Licencias</h1>
+        <p class="doc-meta">Vigente desde el 26 de noviembre de 2026</p>
+        <p class="doc-note">
+            Un resumen claro de las licencias en juego. Informa; no es asesoría legal ni reemplaza
+            la revisión de un abogado. Lo que obliga son los textos de las licencias.
+        </p>
         <section id="agpl">
             <h2>La licencia de Mandor</h2>
             <p>
@@ -150,5 +152,5 @@ description: La licencia de Mandor, dónde vive el código de cada versión, el 
                 bajo <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
             </p>
         </section>
-    </div>
-</article>
+    </article>
+</div>

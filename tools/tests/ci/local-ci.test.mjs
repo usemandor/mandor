@@ -48,7 +48,7 @@ describe('local Linux CI', () => {
         expect(rehearsal).toContain(`for group in ${groups.join(' ')}; do`);
         expect(rehearsal).toContain(`for app in ${apps.join(' ')}; do`);
         expect(rehearsal).toContain(
-            'MANDOR_E2E_CASES="$group" xvfb-run -a npm run e2e -w "apps/$app" -- --pass-with-no-tests "$@"',
+            'MANDOR_E2E_CASES="$group" npm run e2e -w "apps/$app" -- --pass-with-no-tests "$@"',
         );
         expect(compose.services.ci.cpus).toBe('${MANDOR_CI_CPUS:-2}');
         expect(compose.services.ci).not.toHaveProperty('privileged');

@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -10,10 +9,13 @@ import { writeContract } from './contract-files.mjs';
 import { downloadsMarkup } from './downloads-markup.mjs';
 import { downloadsOf } from './downloads.mjs';
 import { languagesOf, localesOf, switcherOf } from './languages.mjs';
+import { legalNavOf } from './legal-nav.mjs';
 import { DOCS_URL, writeMoved } from './moved.mjs';
 import { hasTexts, pagesOfSite, sourceOf } from './page-list.mjs';
 import { escapeHtml, escapeWords, fill, parsePage } from './page-source.mjs';
+import { pageDatesOf, siteChangesOf } from './page-dates.mjs';
 import { glyphsMarkup, shotsMarkup } from './pictures.mjs';
+import { releasesFromGitHub } from './releases.mjs';
 import { indexingOf, NOINDEX, robotsOf, SITEMAP_FILE, sitemapOf } from './search.mjs';
 import { structuredDataOf } from './structured-data.mjs';
 
@@ -127,7 +129,13 @@ async function writeLanguage(build, language) {
 
         await writeFile(
             join(build.outDir, language.folder, fileOf(slug)),
-            render({ layout: build.layout, page, values, place, name }),
+            render({
+                layout: build.layout,
+                page,
+                values: { ...values, legalPages: legalNavOf(slug, build.words[code].footer) },
+                place,
+                name,
+            }),
         );
     }
 }
@@ -166,9 +174,12 @@ async function writeMissing({ siteDir, outDir, layout, words, languages, glyphs 
 }
 
 /** What a crawler reads at the root: where it may go, and every page of the site by language. */
-async function writeSearchFiles({ outDir, pages }) {
+async function writeSearchFiles({ outDir, pages, dates }) {
     await writeFile(join(outDir, 'robots.txt'), robotsOf(SITE_URL));
-    await writeFile(join(outDir, SITEMAP_FILE), sitemapOf({ pages, addressOf }));
+    await writeFile(
+        join(outDir, SITEMAP_FILE),
+        sitemapOf({ pages, addressOf, changedOn: siteChangesOf(dates) }),
+    );
 }
 
 /**
@@ -182,6 +193,7 @@ async function writeSearchFiles({ outDir, pages }) {
  *     releases: readonly object[];
  *     repoRoot?: string;
  *     published?: readonly string[];
+ *     dates?: ReadonlyMap<string, string>;
  * }} options
  */
 export async function buildSite({
@@ -190,6 +202,7 @@ export async function buildSite({
     releases,
     repoRoot = REPO_ROOT,
     published = PUBLISHED_CONTRACT_REVISIONS,
+    dates = new Map(),
 }) {
     const layout = await readFile(join(siteDir, 'layout.html'), 'utf8');
     const words = JSON.parse(await readFile(join(siteDir, 'i18n.json'), 'utf8'));
@@ -197,7 +210,7 @@ export async function buildSite({
     const languages = languagesOf(words);
     const pages = await pagesOfSite(siteDir, languages);
     const glyphs = glyphsMarkup(join(siteDir, 'glyphs'));
-    const build = { siteDir, outDir, layout, words, downloads, languages, pages, glyphs };
+    const build = { siteDir, outDir, layout, words, downloads, languages, pages, glyphs, dates };
 
     await rm(outDir, { force: true, recursive: true });
     await mkdir(outDir, { recursive: true });
@@ -222,22 +235,6 @@ export async function buildSite({
     }
 }
 
-/** The releases of the repository as the API lists them, one JSON object per line. */
-function releasesFromGitHub() {
-    const fields =
-        '.[] | {tag_name, draft, prerelease, html_url, assets: [.assets[] | {name, size, browser_download_url}]}';
-    const output = execFileSync(
-        'gh',
-        ['api', '--paginate', 'repos/usemandor/mandor/releases', '--jq', fields],
-        { encoding: 'utf8' },
-    );
-
-    return output
-        .split('\n')
-        .filter((line) => line.trim() !== '')
-        .map((line) => JSON.parse(line));
-}
-
 async function main() {
     const { values } = parseArgs({
         options: { releases: { type: 'string' }, out: { type: 'string' } },
@@ -248,7 +245,7 @@ async function main() {
             : JSON.parse(await readFile(values.releases, 'utf8'));
     const outDir = values.out ?? join(REPO_ROOT, 'site/out');
 
-    await buildSite({ outDir, releases });
+    await buildSite({ outDir, releases, dates: pageDatesOf(REPO_ROOT) });
     process.stdout.write(`Site written to ${outDir}\n`);
 }
 

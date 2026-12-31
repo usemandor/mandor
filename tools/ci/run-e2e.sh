@@ -5,6 +5,6 @@ set -euo pipefail
 
 for group in libre medida; do
     for app in async sync; do
-        MANDOR_E2E_CASES="$group" xvfb-run -a npm run e2e -w "apps/$app" -- --pass-with-no-tests "$@"
+        MANDOR_E2E_CASES="$group" npm run e2e -w "apps/$app" -- --pass-with-no-tests "$@"
     done
 done

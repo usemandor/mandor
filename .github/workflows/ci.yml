@@ -229,7 +229,13 @@ jobs:
             - run: npm ci --ignore-scripts
             # The packages that open a file, a path or a process, the apps and the tools: what is
             # left behaves the same on every system, and Linux already answered for it.
+            # Each repository a test makes goes to the scratch space of the job, which the scanner
+            # leaves alone: in the temporary folder of the user, a scan stopped every test for half
+            # a minute, and the one that was waiting for git ran out of time.
             - shell: bash
+              env:
+                  TEMP: ${{ runner.temp }}
+                  TMP: ${{ runner.temp }}
               run: npx vitest run '--project=node*' --shard=${{ matrix.shard }}/2 $(node tools/ci/windows-tests.mjs)
 
     # The windows, on the build of the Linux job. Linux opens every case, in three machines, each

@@ -2,15 +2,11 @@
 title: Términos — Mandor
 description: Los términos de Mandor Realtime, Mandor Request y este sitio: la AGPL-3.0-only rige el software, se entrega sin garantía y se aplica la ley peruana.
 -->
-<article class="doc">
-    <div class="doc-side">
-        <h1>Términos</h1>
-        <p class="doc-meta">Vigente desde el 26 de noviembre de 2026</p>
-        <p class="doc-note">
-            Un resumen claro de las reglas del software y de este sitio. Informa; no es asesoría
-            legal ni reemplaza la revisión de un abogado.
-        </p>
-        <ul class="doc-toc">
+<div class="doc">
+    {{legalPages}}
+    <nav class="doc-toc" aria-labelledby="doc-toc">
+        <p id="doc-toc">{{t.footer.onThisPage}}</p>
+        <ul>
             <li><a href="#license">Primero la licencia</a></li>
             <li><a href="#free">Gratis, no un negocio</a></li>
             <li><a href="#warranty">Sin garantía</a></li>
@@ -23,8 +19,14 @@ description: Los términos de Mandor Realtime, Mandor Request y este sitio: la A
             <li><a href="#law">Ley y tribunales</a></li>
             <li><a href="#rest">El resto de estos términos</a></li>
         </ul>
-    </div>
-    <div class="doc-body">
+    </nav>
+    <article class="doc-text">
+        <h1>Términos</h1>
+        <p class="doc-meta">Vigente desde el 26 de noviembre de 2026</p>
+        <p class="doc-note">
+            Un resumen claro de las reglas del software y de este sitio. Informa; no es asesoría
+            legal ni reemplaza la revisión de un abogado.
+        </p>
         <section id="license">
             <h2>Primero la licencia</h2>
             <p>
@@ -150,5 +152,5 @@ description: Los términos de Mandor Realtime, Mandor Request y este sitio: la A
                 </li>
             </ul>
         </section>
-    </div>
-</article>
+    </article>
+</div>

@@ -54,7 +54,12 @@ describe('the pages workflow', () => {
             step.uses?.startsWith('actions/upload-pages-artifact'),
         );
 
-        expect(checkout.with).toEqual({ ref: 'main', 'persist-credentials': false });
+        // The whole history: without it the sitemap knows no date of any page.
+        expect(checkout.with).toEqual({
+            ref: 'main',
+            'fetch-depth': 0,
+            'persist-credentials': false,
+        });
         expect(run.run).toBe('node tools/site/build-site.mjs --out site/out');
         expect(upload.with.path).toBe('site/out');
     });

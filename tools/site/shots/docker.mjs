@@ -53,7 +53,7 @@ function assertAlone() {
 /** Builds the apps and draws the scenes in a container of its own. */
 function draw() {
     const scenes = positionals.map((name) => `'${name}'`).join(' ');
-    const command = `npm run build && xvfb-run -a node tools/site/shots/run.mjs --jobs ${JOBS} ${scenes}`;
+    const command = `npm run build && node tools/site/shots/run.mjs --jobs ${JOBS} ${scenes}`;
 
     docker(['build', '-f', 'tools/ci/Dockerfile', '-t', CI_IMAGE, '.']);
     docker([

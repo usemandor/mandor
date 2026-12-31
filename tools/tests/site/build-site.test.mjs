@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { buildSite, SITE_URL } from '../../site/build-site.mjs';
+import { escapeHtml } from '../../site/page-source.mjs';
 
 import {
     addressesOf,
@@ -127,6 +128,29 @@ describe('the built site', () => {
             const own = pages.includes(pageIn(code, 'privacy.html'));
 
             expect(html, code).toContain(`<a href="${own ? '' : '../'}privacy.html">`);
+        }
+    });
+
+    /** What a menu keeps in the browser is said in the menu, before anybody picks. */
+    it('says in the menus of theme and language that the browser remembers the choice', async () => {
+        for (const code of CODES) {
+            const html = await readFile(join(outDir, pageIn(code, 'index.html')), 'utf8');
+            const { remembered } = WORDS[code].theme;
+
+            expect(html.split(`<p>${escapeHtml(remembered)}</p>`), code).toHaveLength(3);
+        }
+    });
+
+    /** The program that signs open source for free asks for it next to the downloads. */
+    it('names the code signing policy next to the downloads, in every language', async () => {
+        for (const code of CODES) {
+            const html = await readFile(join(outDir, pageIn(code, 'index.html')), 'utf8');
+            const own = pages.includes(pageIn(code, 'signing.html'));
+            const [, downloads] = html.split('id="download"');
+
+            expect(downloads.split('</section>')[0], code).toContain(
+                `href="${own ? '' : '../'}signing.html"`,
+            );
         }
     });
 

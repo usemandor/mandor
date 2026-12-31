@@ -30,7 +30,8 @@ export function indexingOf({ slug, language, languages, addressOf }) {
 }
 
 /** One page in one language, with the page in every language, itself included. */
-function entryOf({ slug, language, languages, addressOf }) {
+function entryOf({ slug, language, languages, addressOf, changedOn }) {
+    const changed = changedOn(language, slug);
     const alternates = hreflangsOf(languages, (to) => addressOf(to, slug)).map(
         ({ hreflang, href }) =>
             `        <xhtml:link rel="alternate" hreflang="${hreflang}" href="${escapeHtml(href)}" />`,
@@ -39,18 +40,20 @@ function entryOf({ slug, language, languages, addressOf }) {
     return [
         '    <url>',
         `        <loc>${escapeHtml(addressOf(language, slug))}</loc>`,
+        ...(changed === undefined ? [] : [`        <lastmod>${changed}</lastmod>`]),
         ...alternates,
         '    </url>',
     ].join('\n');
 }
 
 /**
- * Every page of the site in every language it is in, each with its alternates. It lists no date: nothing
- * in a checkout says when a page changed, and the time of a build says nothing about its page.
+ * Every page of the site in every language it is in, each with its alternates and the date its
+ * source last changed. A date `changedOn(language, slug)` does not know is left out: the time of a
+ * build says nothing about its page.
  */
-export function sitemapOf({ pages, addressOf }) {
+export function sitemapOf({ pages, addressOf, changedOn }) {
     const entries = pages.flatMap(({ slug, languages }) =>
-        languages.map((language) => entryOf({ slug, language, languages, addressOf })),
+        languages.map((language) => entryOf({ slug, language, languages, addressOf, changedOn })),
     );
 
     return [

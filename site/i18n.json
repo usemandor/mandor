@@ -19,7 +19,8 @@
             "label": "Theme",
             "system": "System",
             "light": "Light",
-            "dark": "Dark"
+            "dark": "Dark",
+            "remembered": "Your browser remembers what you pick."
         },
         "moved": {
             "title": "Moved to the documentation",
@@ -44,7 +45,9 @@
             "terms": "Terms",
             "licenses": "Licenses",
             "trademarks": "Trademarks",
-            "security": "Security"
+            "security": "Security",
+            "signing": "Code signing policy",
+            "onThisPage": "On this page"
         },
         "downloads": {
             "systems": {
@@ -74,7 +77,7 @@
             "releases": "Releases"
         },
         "home": {
-            "title": "Mandor: design, test and document your APIs",
+            "title": "Mandor: open source API client for HTTP and WebSocket",
             "description": "Open source API client for your desktop: HTTP, GraphQL, WebSocket and Socket.IO. Your work is files on your computer, with no account and no cloud.",
             "hero": {
                 "title": "Design, test and document your APIs",
@@ -184,7 +187,8 @@
             "label": "Tema",
             "system": "Sistema",
             "light": "Claro",
-            "dark": "Oscuro"
+            "dark": "Oscuro",
+            "remembered": "Tu navegador recuerda lo que elijas."
         },
         "moved": {
             "title": "Ahora está en la documentación",
@@ -209,7 +213,9 @@
             "terms": "Términos",
             "licenses": "Licencias",
             "trademarks": "Marcas",
-            "security": "Seguridad"
+            "security": "Seguridad",
+            "signing": "Política de firma de código",
+            "onThisPage": "En esta página"
         },
         "downloads": {
             "systems": {
@@ -239,7 +245,7 @@
             "releases": "Versiones"
         },
         "home": {
-            "title": "Mandor: diseña, prueba y documenta tus APIs",
+            "title": "Mandor: cliente de API de código abierto para escritorio",
             "description": "Cliente de API de código abierto para tu escritorio: HTTP, GraphQL, WebSocket y Socket.IO. Tu trabajo son archivos de tu equipo, sin cuenta y sin nube.",
             "hero": {
                 "title": "Diseña, prueba y documenta tus APIs",
@@ -349,7 +355,8 @@
             "label": "Tema",
             "system": "Sistema",
             "light": "Claro",
-            "dark": "Escuro"
+            "dark": "Escuro",
+            "remembered": "Seu navegador lembra o que você escolher."
         },
         "moved": {
             "title": "Movido para a documentação",
@@ -374,7 +381,9 @@
             "terms": "Termos",
             "licenses": "Licenças",
             "trademarks": "Marcas",
-            "security": "Segurança"
+            "security": "Segurança",
+            "signing": "Política de assinatura de código",
+            "onThisPage": "Nesta página"
         },
         "downloads": {
             "systems": {
@@ -404,7 +413,7 @@
             "releases": "Versões"
         },
         "home": {
-            "title": "Mandor: projete, teste e documente suas APIs",
+            "title": "Mandor: cliente de API de código aberto para desktop",
             "description": "Cliente de API de código aberto para desktop: HTTP, GraphQL, WebSocket e Socket.IO. Seu trabalho são arquivos no seu computador, sem conta nem nuvem.",
             "hero": {
                 "title": "Projete, teste e documente suas APIs",
@@ -514,7 +523,8 @@
             "label": "Thème",
             "system": "Système",
             "light": "Clair",
-            "dark": "Sombre"
+            "dark": "Sombre",
+            "remembered": "Votre navigateur se souvient de votre choix."
         },
         "moved": {
             "title": "Déplacé dans la documentation",
@@ -539,7 +549,9 @@
             "terms": "Conditions d’utilisation",
             "licenses": "Licences",
             "trademarks": "Marques",
-            "security": "Sécurité"
+            "security": "Sécurité",
+            "signing": "Politique de signature du code",
+            "onThisPage": "Sur cette page"
         },
         "downloads": {
             "systems": {
@@ -569,7 +581,7 @@
             "releases": "Versions"
         },
         "home": {
-            "title": "Mandor : concevez, testez et documentez vos API",
+            "title": "Mandor : client d’API open source pour le bureau",
             "description": "Client d’API open source pour le bureau : HTTP, GraphQL, WebSocket et Socket.IO. Votre travail reste en fichiers sur votre machine, sans compte ni cloud.",
             "hero": {
                 "title": "Concevez, testez et documentez vos API",
@@ -679,7 +691,8 @@
             "label": "Design",
             "system": "System",
             "light": "Hell",
-            "dark": "Dunkel"
+            "dark": "Dunkel",
+            "remembered": "Ihr Browser merkt sich Ihre Auswahl."
         },
         "moved": {
             "title": "Jetzt in der Dokumentation",
@@ -704,7 +717,9 @@
             "terms": "Nutzungsbedingungen",
             "licenses": "Lizenzen",
             "trademarks": "Marken",
-            "security": "Sicherheit"
+            "security": "Sicherheit",
+            "signing": "Richtlinie zur Codesignatur",
+            "onThisPage": "Auf dieser Seite"
         },
         "downloads": {
             "systems": {
@@ -734,7 +749,7 @@
             "releases": "Versionen"
         },
         "home": {
-            "title": "Mandor: APIs entwerfen, testen und dokumentieren",
+            "title": "Mandor: Open-Source-API-Client für den Desktop",
             "description": "Open-Source-API-Client für den Desktop: HTTP, GraphQL, WebSocket und Socket.IO. Ihre Arbeit liegt in Dateien auf Ihrem Rechner, ohne Konto und Cloud.",
             "hero": {
                 "title": "API-Design, Tests und Dokumentation",
@@ -844,7 +859,8 @@
             "label": "Тема",
             "system": "Как в системе",
             "light": "Светлая",
-            "dark": "Темная"
+            "dark": "Темная",
+            "remembered": "Браузер запомнит ваш выбор."
         },
         "moved": {
             "title": "Переехало в документацию",
@@ -869,7 +885,9 @@
             "terms": "Условия",
             "licenses": "Лицензии",
             "trademarks": "Товарные знаки",
-            "security": "Безопасность"
+            "security": "Безопасность",
+            "signing": "Политика подписи кода",
+            "onThisPage": "На этой странице"
         },
         "downloads": {
             "systems": {
@@ -899,7 +917,7 @@
             "releases": "Выпуски"
         },
         "home": {
-            "title": "Mandor: проектируйте, тестируйте и документируйте API",
+            "title": "Mandor: открытый API-клиент для десктопа",
             "description": "Открытый API-клиент для десктопа: HTTP, GraphQL, WebSocket и Socket.IO. Ваша работа — файлы на вашем компьютере, без учетной записи и облака.",
             "hero": {
                 "title": "Дизайн, тесты и документация API",
@@ -1009,7 +1027,8 @@
             "label": "थीम",
             "system": "सिस्टम",
             "light": "लाइट",
-            "dark": "डार्क"
+            "dark": "डार्क",
+            "remembered": "आपका ब्राउज़र आपकी पसंद याद रखता है।"
         },
         "moved": {
             "title": "दस्तावेज़ में ले जाया गया",
@@ -1034,7 +1053,9 @@
             "terms": "शर्तें",
             "licenses": "लाइसेंस",
             "trademarks": "ट्रेडमार्क",
-            "security": "सुरक्षा"
+            "security": "सुरक्षा",
+            "signing": "कोड साइनिंग नीति",
+            "onThisPage": "इस पेज पर"
         },
         "downloads": {
             "systems": {
@@ -1064,7 +1085,7 @@
             "releases": "रिलीज़"
         },
         "home": {
-            "title": "Mandor: API डिज़ाइन, टेस्ट और दस्तावेज़ीकरण",
+            "title": "Mandor: डेस्कटॉप के लिए ओपन सोर्स API क्लाइंट",
             "description": "डेस्कटॉप के लिए ओपन सोर्स API क्लाइंट: HTTP, GraphQL, WebSocket और Socket.IO। आपका काम आपके कंप्यूटर की फ़ाइलें हैं, बिना खाते और क्लाउड के।",
             "hero": {
                 "title": "API डिज़ाइन करें, जाँचें और दस्तावेज़ बनाएं",
@@ -1174,7 +1195,8 @@
             "label": "主题",
             "system": "跟随系统",
             "light": "浅色",
-            "dark": "深色"
+            "dark": "深色",
+            "remembered": "浏览器会记住您的选择。"
         },
         "moved": {
             "title": "已移至文档",
@@ -1199,7 +1221,9 @@
             "terms": "条款",
             "licenses": "许可证",
             "trademarks": "商标",
-            "security": "安全"
+            "security": "安全",
+            "signing": "代码签名政策",
+            "onThisPage": "本页内容"
         },
         "downloads": {
             "systems": {
@@ -1229,7 +1253,7 @@
             "releases": "发行版本"
         },
         "home": {
-            "title": "Mandor：API 的设计、测试与文档",
+            "title": "Mandor：面向桌面的开源 API 客户端",
             "description": "面向桌面的开源 API 客户端，支持 HTTP、GraphQL、WebSocket 和 Socket.IO。工作内容就是本机上的文件，无需账户，也不依赖云端。",
             "hero": {
                 "title": "API 的设计、测试与文档",
@@ -1339,7 +1363,8 @@
             "label": "テーマ",
             "system": "システム",
             "light": "ライト",
-            "dark": "ダーク"
+            "dark": "ダーク",
+            "remembered": "選んだ内容はブラウザーが記憶します。"
         },
         "moved": {
             "title": "ドキュメントに移動しました",
@@ -1364,7 +1389,9 @@
             "terms": "利用規約",
             "licenses": "ライセンス",
             "trademarks": "商標",
-            "security": "セキュリティ"
+            "security": "セキュリティ",
+            "signing": "コード署名ポリシー",
+            "onThisPage": "このページの内容"
         },
         "downloads": {
             "systems": {
@@ -1394,7 +1421,7 @@
             "releases": "リリース"
         },
         "home": {
-            "title": "Mandor：APIの設計、テスト、ドキュメント作成",
+            "title": "Mandor：デスクトップ向けオープンソースAPIクライアント",
             "description": "デスクトップ向けのオープンソースAPIクライアントです。HTTP、GraphQL、WebSocket、Socket.IOに対応します。作業内容は手元のファイルで、アカウントは不要です。",
             "hero": {
                 "title": "APIの設計、テスト、文書化",
@@ -1504,7 +1531,8 @@
             "label": "테마",
             "system": "시스템",
             "light": "밝게",
-            "dark": "어둡게"
+            "dark": "어둡게",
+            "remembered": "선택한 내용은 브라우저가 기억합니다."
         },
         "moved": {
             "title": "문서로 옮겼습니다",
@@ -1529,7 +1557,9 @@
             "terms": "이용 약관",
             "licenses": "라이선스",
             "trademarks": "상표",
-            "security": "보안"
+            "security": "보안",
+            "signing": "코드 서명 정책",
+            "onThisPage": "이 페이지의 내용"
         },
         "downloads": {
             "systems": {
@@ -1559,7 +1589,7 @@
             "releases": "릴리스"
         },
         "home": {
-            "title": "Mandor: API 설계, 테스트, 문서화",
+            "title": "Mandor: 데스크톱용 오픈 소스 API 클라이언트",
             "description": "데스크톱용 오픈 소스 API 클라이언트입니다. HTTP, GraphQL, WebSocket, Socket.IO를 지원합니다. 작업은 내 컴퓨터의 파일로 남고, 계정도 클라우드도 없습니다.",
             "hero": {
                 "title": "API 설계부터 테스트와 문서까지",

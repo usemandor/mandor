@@ -1,0 +1,140 @@
+<!--
+title: Política de firma de código — Mandor
+description: Quién puede cambiar, revisar y aprobar una versión firmada de Mandor, cómo se arma cada instalador y cómo comprobar un archivo que descargaste.
+-->
+<div class="doc">
+    {{legalPages}}
+    <nav class="doc-toc" aria-labelledby="doc-toc">
+        <p id="doc-toc">{{t.footer.onThisPage}}</p>
+        <ul>
+            <li><a href="#today">En qué está la firma</a></li>
+            <li><a href="#roles">Quién hace qué</a></li>
+            <li><a href="#build">Cómo se arma una versión</a></li>
+            <li><a href="#check">Comprueba un archivo</a></li>
+            <li><a href="#system">Qué cambia en tu sistema</a></li>
+            <li><a href="#privacy">Privacidad</a></li>
+            <li><a href="#report">Reporta un problema</a></li>
+        </ul>
+    </nav>
+    <article class="doc-text">
+        <h1>Política de firma de código</h1>
+        <p class="doc-meta">Vigente desde el 31 de diciembre de 2026</p>
+        <p class="doc-note">
+            Los instaladores todavía no están firmados. Esta es la política que sigue toda versión
+            firmada, desde la primera.
+        </p>
+        <section id="today">
+            <h2>En qué está la firma</h2>
+            <p>
+                Hoy ninguna versión de Mandor Request ni de Mandor Realtime lleva un certificado de
+                firma de código, y por eso tu sistema te avisa antes de abrirlas por primera vez.
+                Mientras tanto, cada archivo trae su checksum y una prueba de dónde se armó:
+                <a href="#check">comprueba el tuyo</a> antes de abrirlo.
+            </p>
+            <p>
+                Cuando una versión salga firmada, esta página dirá quién emitió el certificado y qué
+                editor muestra tu sistema.
+            </p>
+        </section>
+
+        <section id="roles">
+            <h2>Quién hace qué</h2>
+            <p>Una sola persona mantiene Mandor y cumple los tres roles:</p>
+            <ul>
+                <li>
+                    <strong>Autor.</strong> Alejandro Vilchez (<a href="https://github.com/joalvm"
+                        >joalvm</a
+                    >), la única persona que puede cambiar el código sin la revisión de otra.
+                </li>
+                <li>
+                    <strong>Revisor.</strong> Alejandro Vilchez. Un cambio de cualquier otra
+                    persona, o de un bot, solo entra por un pull request que el revisor acepta.
+                </li>
+                <li>
+                    <strong>Aprobador.</strong> Alejandro Vilchez. Ninguna versión se firma ni se
+                    publica hasta que el aprobador la permite a mano.
+                </li>
+            </ul>
+            <p>
+                La organización de GitHub exige autenticación de dos factores a cada miembro, y la
+                cuenta de firma también la usará. Si alguien más asume un rol, primero se agrega a
+                esta página.
+            </p>
+        </section>
+
+        <section id="build">
+            <h2>Cómo se arma una versión</h2>
+            <ul>
+                <li>
+                    Todo el código, incluidos los scripts de build, está en el
+                    <a href="https://github.com/usemandor/mandor">repositorio público</a>, bajo la
+                    AGPL-3.0-only.
+                </li>
+                <li>
+                    Cada cambio llega a la rama principal por un pull request que pasó las
+                    comprobaciones automáticas.
+                </li>
+                <li>
+                    GitHub Actions arma los instaladores desde esa rama con el
+                    <a
+                        href="https://github.com/usemandor/mandor/blob/main/.github/workflows/release.yml"
+                        >workflow de publicación</a
+                    >. No se publica ningún archivo armado en una computadora personal.
+                </li>
+                <li>
+                    Solo se firma a nombre del proyecto lo que el proyecto arma. Los componentes de
+                    terceros viajan dentro del instalador con sus propias
+                    <a href="licenses.html">licencias</a>.
+                </li>
+            </ul>
+        </section>
+
+        <section id="check">
+            <h2>Comprueba un archivo</h2>
+            <p>
+                Con firma o sin ella, cada versión en
+                <a href="https://github.com/usemandor/mandor/releases">GitHub</a> trae
+                <code>SHA256SUMS</code> y una prueba de dónde se armó cada archivo. Con la
+                <a href="https://cli.github.com">CLI de GitHub</a>:
+            </p>
+            <pre><code>gh attestation verify &lt;archivo&gt; --repo usemandor/mandor</code></pre>
+        </section>
+
+        <section id="system">
+            <h2>Qué cambia en tu sistema</h2>
+            <p>
+                El instalador de Windows te deja elegir la carpeta, y agrega la app con su
+                desinstalador. Para quitarla, abre
+                <strong>Configuración → Aplicaciones → Aplicaciones instaladas</strong> y elige
+                <strong>Desinstalar</strong>. Tus workspaces y ajustes se quedan en tu disco hasta
+                que los borres.
+            </p>
+        </section>
+
+        <section id="privacy">
+            <h2>Privacidad</h2>
+            <p>
+                Las apps no tienen telemetría. La única llamada que hacen por su cuenta le pregunta
+                a GitHub si hay una versión nueva, y puedes apagarla en
+                <strong>Ajustes → Actualizaciones</strong>. Todo lo demás va solo adonde tú lo
+                envías. El detalle está en la <a href="privacy.html">política de privacidad</a>, y
+                lo que GitHub hace con esa llamada, en su
+                <a
+                    href="https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement"
+                    >declaración de privacidad</a
+                >.
+            </p>
+        </section>
+
+        <section id="report">
+            <h2>Reporta un problema</h2>
+            <p>
+                Si un archivo que dice ser Mandor parece alterado, o uno firmado hace algo que esta
+                página no dice,
+                <a href="https://github.com/usemandor/mandor/security/advisories/new"
+                    >repórtalo en privado</a
+                >. Recibes respuesta en un plazo de siete días.
+            </p>
+        </section>
+    </article>
+</div>

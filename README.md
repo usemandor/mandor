@@ -244,6 +244,9 @@ out of this repository's release workflow, at that tag. With the
 gh attestation verify <file> --repo usemandor/mandor
 ```
 
+Who builds, reviews and approves each release is in the
+[code signing policy](https://usemandor.com/signing.html).
+
 To hear of each release: **Watch → Custom → Releases**.
 
 ## Sponsor Mandor

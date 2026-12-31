@@ -341,6 +341,17 @@ kbd {
     opacity: 0;
 }
 
+/* What the menu keeps is said in it. It never widens the menu: it wraps to what the names take. */
+.menu p {
+    width: 0;
+    min-width: 100%;
+    margin: 0;
+    padding: 8px 10px 4px;
+    color: var(--soft);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+}
+
 /* A check drawn with two sides of a box; it is not mirrored right to left, so they are physical. */
 .menu a[aria-current]::after,
 .menu label:has(:checked)::after {
@@ -844,8 +855,9 @@ pre.ask {
     cursor: pointer;
 }
 
+/* Its room is there before the script shows it, so the text never moves while the page opens. */
 .unsigned button[hidden] {
-    display: none;
+    visibility: hidden;
 }
 
 .unsigned button:hover {

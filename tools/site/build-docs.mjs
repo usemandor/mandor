@@ -1,5 +1,5 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { dirname, join, posix } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
@@ -7,6 +7,7 @@ import { PUBLISHED_CONTRACT_REVISIONS } from '../../packages/schema/src/bundle/b
 import { SITE_URL } from './build-site.mjs';
 import { contractGapsOf } from './contract-files.mjs';
 import { contentOf, textOf, tocOf } from './docs-content.mjs';
+import { addressOf, CARD, fileOf, placesOf, structuredOf } from './docs-places.mjs';
 import { crumbsMarkup, navOf, pagerMarkup, sectionsMarkup, sidebarMarkup } from './docs-nav.mjs';
 import { writtenOf } from './docs-pages.mjs';
 import { toolsByName } from './docs-tools.mjs';
@@ -14,8 +15,9 @@ import { hasTexts, pagesOfSite } from './page-list.mjs';
 import { glyphsMarkup } from './pictures.mjs';
 import { languagesOf, localesOf, switcherOf } from './languages.mjs';
 import { DOCS_URL, writeDocsMoved } from './moved.mjs';
+import { docsChangesOf, pageDatesOf } from './page-dates.mjs';
 import { escapeHtml, escapeWords, fill, parsePage } from './page-source.mjs';
-import { indexingOf, NOINDEX, robotsOf, SITEMAP_FILE, sitemapOf } from './search.mjs';
+import { NOINDEX, robotsOf, SITEMAP_FILE, sitemapOf } from './search.mjs';
 
 const SITE_DIR = join(dirname(fileURLToPath(import.meta.url)), '../../site');
 const CONTRACT = contractGapsOf(SITE_URL, PUBLISHED_CONTRACT_REVISIONS);
@@ -30,31 +32,6 @@ const ASSETS = [
     ['fonts', 'fonts'],
     ['brand', 'brand'],
 ];
-
-function fileOf(slug) {
-    return `${slug}.html`;
-}
-
-/** The address of a page in a language, in full; an index is the folder it sits in. */
-function addressOf(url) {
-    return (language, slug) =>
-        `${url}${language.folder}${fileOf(slug).replace(/(?:^|(?<=\/))index\.html$/u, '')}`;
-}
-
-/** Every address a page needs, told from the folder it sits in. */
-function placesOf({ url, languages }, language, slug) {
-    const deep = slug.split('/').length - 1;
-    const docs = '../'.repeat(deep) || './';
-    const out = `${'../'.repeat(deep)}${language.root}` || './';
-
-    return {
-        docs,
-        assets: out,
-        href: (to) => posix.relative(posix.dirname(fileOf(slug)), fileOf(to)),
-        indexing: indexingOf({ slug, language, languages, addressOf: addressOf(url) }),
-        switchTo: (to) => `${out}${to.folder}${fileOf(slug)}`,
-    };
-}
 
 /** The layout with a page inside: what the layout asks for that does not change by page. */
 function render(build, { language, page, content, places, at }) {
@@ -83,6 +60,9 @@ function render(build, { language, page, content, places, at }) {
             landing: `${SITE_URL}${language.folder}`,
             legal: `${SITE_URL}${legal}`,
             indexing: places.indexing,
+            structured: places.structured,
+            card: CARD,
+            cardAlt: escapeHtml(build.siteWords[language.code].card),
             locales: localesOf(build.languages, language),
             languageName: escapeHtml(language.name),
             languages: switcherOf(build.languages, language, places.switchTo),
@@ -116,7 +96,10 @@ async function writePage(build, language, slug) {
         'utf8',
     );
     const page = parsePage(source, name);
-    const places = placesOf(build, language, slug);
+    const places = {
+        ...placesOf(build, language, slug),
+        structured: structuredOf(build, { language, slug, page }),
+    };
     const gaps = {
         docs: places.docs,
         assets: places.assets,
@@ -157,6 +140,7 @@ async function writeMissing(build) {
         docs: root,
         assets: root,
         indexing: NOINDEX,
+        structured: '',
         switchTo: (to) => `${root}${to.folder}`,
     };
     const gaps = { docs: root, assets: root, site: SITE_URL, ...CONTRACT };
@@ -179,10 +163,11 @@ async function readJson(file) {
  * Writes the documentation into `outDir`: the pages of each language around the layout, the
  * index of the search of each, the 404 page, `robots.txt`, the sitemap and the shared files.
  *
- * @param {{ siteDir?: string; outDir: string; url?: string; readTools?: typeof toolsByName }} options
+ * @param {{ siteDir?: string; outDir: string; url?: string; readTools?: typeof toolsByName; dates?: ReadonlyMap<string, string> }} options
  */
 export async function buildDocs(options) {
     const { siteDir = SITE_DIR, outDir, url = DOCS_URL, readTools = toolsByName } = options;
+    const { dates = new Map() } = options;
     const docsDir = join(siteDir, 'docs');
     const siteWords = await readJson(join(siteDir, 'i18n.json'));
     const languages = languagesOf(siteWords);
@@ -191,6 +176,7 @@ export async function buildDocs(options) {
         docsDir,
         outDir,
         url,
+        dates,
         languages,
         nav,
         siteWords,
@@ -219,6 +205,7 @@ export async function buildDocs(options) {
         sitemapOf({
             pages: slugs.map((slug) => ({ slug, languages })),
             addressOf: addressOf(url),
+            changedOn: docsChangesOf(dates),
         }),
     );
 
@@ -231,7 +218,7 @@ async function main() {
     const { values } = parseArgs({ options: { out: { type: 'string' } } });
     const outDir = values.out ?? join(SITE_DIR, '../out/docs');
 
-    await buildDocs({ outDir });
+    await buildDocs({ outDir, dates: pageDatesOf(join(SITE_DIR, '..')) });
     process.stdout.write(`Documentation written to ${outDir}\n`);
 }
 
