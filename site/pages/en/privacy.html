@@ -2,15 +2,11 @@
 title: Privacy — Mandor
 description: What Mandor, its CLI and this site do with your data: the author receives none, and GitHub sees the update checks and the visits to this site.
 -->
-<article class="doc">
-    <div class="doc-side">
-        <h1>Privacy</h1>
-        <p class="doc-meta">Effective 30 December 2026</p>
-        <p class="doc-note">
-            A plain summary of what happens to your data. It informs; it is not legal advice and
-            does not replace the review of a lawyer.
-        </p>
-        <ul class="doc-toc">
+<div class="doc">
+    {{legalPages}}
+    <nav class="doc-toc" aria-labelledby="doc-toc">
+        <p id="doc-toc">{{t.footer.onThisPage}}</p>
+        <ul>
             <li><a href="#who">Who answers for it</a></li>
             <li><a href="#apps">What the apps keep</a></li>
             <li><a href="#traffic">What the apps send</a></li>
@@ -23,8 +19,14 @@ description: What Mandor, its CLI and this site do with your data: the author re
             <li><a href="#children">Children</a></li>
             <li><a href="#changes">Changes</a></li>
         </ul>
-    </div>
-    <div class="doc-body">
+    </nav>
+    <article class="doc-text">
+        <h1>Privacy</h1>
+        <p class="doc-meta">Effective 30 December 2026</p>
+        <p class="doc-note">
+            A plain summary of what happens to your data. It informs; it is not legal advice and
+            does not replace the review of a lawyer.
+        </p>
         <section id="who">
             <h2>Who answers for it</h2>
             <p>
@@ -111,9 +113,12 @@ description: What Mandor, its CLI and this site do with your data: the author re
         <section id="site">
             <h2>This site</h2>
             <p>
-                This site sets no cookies and has no analytics, forms or third-party resources: its
-                fonts, pictures and scripts come from the site itself. If you pick a theme or a
-                language, your browser remembers it, and nobody else sees it.
+                This site and its documentation set no cookies and have no analytics, forms or
+                third-party resources: its fonts, pictures and scripts come from the sites
+                themselves. If you pick a theme or a language, your browser remembers it until you
+                clear the data of this site in its settings. If you close a notice in the
+                documentation, it remembers that until you close the tab. Nobody else sees any of
+                it.
             </p>
             <p>
                 It is hosted on GitHub Pages, and
@@ -183,5 +188,5 @@ description: What Mandor, its CLI and this site do with your data: the author re
                 page changes before they do.
             </p>
         </section>
-    </div>
-</article>
+    </article>
+</div>

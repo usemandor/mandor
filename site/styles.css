@@ -485,6 +485,17 @@ pre {
     opacity: 0;
 }
 
+/* What the menu keeps is said in it. It never widens the menu: it wraps to what the names take. */
+.menu p {
+    width: 0;
+    min-width: 100%;
+    margin: 0;
+    padding: 8px 10px 4px;
+    color: var(--soft);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+}
+
 /* A check drawn with two sides of a box; it is not mirrored right to left, so they are physical. */
 .menu a[aria-current]::after,
 .menu label:has(:checked)::after {
@@ -893,6 +904,10 @@ pre {
     gap: 24px;
 }
 
+.downloads-note {
+    margin-block-start: 24px;
+}
+
 .offer {
     display: flex;
     flex-direction: column;
@@ -1041,187 +1056,184 @@ pre {
     font-size: 0.8125rem;
 }
 
-/* Pages of text: the title and its contents on the left, the text on the right. */
+/*
+ * Pages of text, laid out as the documentation: the other pages on one side, the text in the
+ * middle and the contents of this one on the other side.
+ */
 
 .doc {
     display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 24px;
-    row-gap: 48px;
-    padding: clamp(56px, 7vw, 88px) var(--frame) clamp(80px, 9vw, 120px);
+    grid-template-columns: 224px minmax(0, 1fr) 216px;
+    gap: 48px;
+    align-items: start;
+    padding-inline: var(--frame);
 }
 
-.doc-side {
-    grid-column: 1 / 5;
-    align-self: start;
-    display: grid;
-    gap: 24px;
-    align-content: start;
+.doc-pages,
+.doc-toc {
+    position: sticky;
+    top: var(--top-h);
+    grid-row: 1;
+    max-height: calc(100vh - var(--top-h));
+    overflow-y: auto;
+    padding-block: 32px 48px;
+    font-size: 0.875rem;
+    line-height: 1.45;
 }
 
-.doc-side > * {
-    max-width: 24rem;
+.doc-toc {
+    grid-column: 3;
 }
 
-/* Beside the text on a window tall enough to hold them, the title and the contents stay in view while
-   the text scrolls. */
-@media (min-width: 1025px) and (min-height: 760px) {
-    .doc-side {
-        position: sticky;
-        top: calc(var(--top-h) + 24px);
-    }
+.doc-pages p,
+.doc-toc p {
+    margin-block-end: 4px;
+    font-weight: 620;
 }
 
-.doc h1 {
-    font-size: clamp(2rem, 1.5rem + 1.6vw, 3rem);
+.doc-pages p {
+    padding: 4px 8px;
+}
+
+.doc-toc p {
+    padding-block: 4px;
+}
+
+.doc-pages ul,
+.doc-toc ul {
+    padding: 0;
+    list-style: none;
+}
+
+.doc-pages a,
+.doc-toc a {
+    display: block;
+    color: var(--soft);
+    text-decoration: none;
+}
+
+.doc-pages a {
+    padding: 5px 8px;
+    border-radius: 6px;
+}
+
+.doc-toc a {
+    padding-block: 4px;
+}
+
+.doc-pages a:hover {
+    background: var(--ground-2);
+    color: var(--ink);
+}
+
+.doc-toc a:hover {
+    color: var(--ink);
+}
+
+.doc-pages a[aria-current] {
+    background: var(--ground-3);
+    color: var(--ink);
+    font-weight: 560;
+}
+
+.doc-text {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    max-width: 72ch;
+    padding-block: 32px 80px;
+    font-size: 0.96875rem;
+    line-height: 1.65;
+}
+
+/* The page of an address the site does not have stands with no menu beside it. */
+.doc-alone {
+    padding-inline: var(--frame);
+    max-width: none;
+}
+
+.doc-text h1 {
+    font-size: clamp(1.75rem, 1.55rem + 0.8vw, 2.125rem);
+    line-height: 1.25;
 }
 
 .doc-meta {
+    margin-block-start: 8px;
     color: var(--soft);
     font-size: var(--step-small);
 }
 
 .doc-note {
-    padding: 16px 18px;
-    border-radius: var(--radius);
+    margin-block-start: 24px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
     background: var(--ground-2);
-    font-size: var(--step-small);
 }
 
-.doc-toc {
-    display: grid;
-    gap: 4px;
-    padding: 0;
-    list-style: none;
-    font-size: 0.9375rem;
-}
-
-.doc-toc a {
-    display: flex;
-    align-items: center;
-    min-height: 40px;
-    padding: 6px 12px;
-    border-radius: var(--radius);
-    background: var(--ground-2);
-    text-decoration: none;
-    transition:
-        transform 160ms var(--ease),
-        background-color 160ms var(--ease);
-}
-
-.doc-toc a:hover {
-    transform: translateX(calc(4px * var(--forward)));
-    background: color-mix(in oklab, var(--ground-2), var(--ink) 7%);
-}
-
-.doc-body {
-    grid-column: 6 / -1;
-    display: grid;
-    gap: 56px;
-    max-width: 72ch;
-}
-
-.doc-body section {
+.doc-text section {
     display: grid;
     gap: 16px;
+    margin-block-start: 48px;
 }
 
-.doc-body h2 {
-    font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
-    letter-spacing: calc(-0.025em * var(--tracking));
+.doc-text h2 {
+    font-size: 1.375rem;
+    letter-spacing: calc(-0.014em * var(--tracking));
 }
 
-.doc-body h3 {
-    font-size: 1.25rem;
-    letter-spacing: calc(-0.015em * var(--tracking));
-    margin-top: 8px;
+.doc-text h3 {
+    margin-block-start: 8px;
+    font-size: 1.0625rem;
 }
 
-.doc-body ul,
-.doc-body ol {
+.doc-text ul,
+.doc-text ol {
     display: grid;
-    gap: 8px;
+    gap: 6px;
     padding-inline-start: 1.25em;
 }
 
-.doc-body pre {
-    padding: 16px 20px;
-    border-radius: var(--radius);
+.doc-text pre {
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
     background: var(--ground-2);
-    overflow-x: auto;
+    font-size: 0.8125rem;
     line-height: 1.6;
+    overflow-x: auto;
 }
 
-.doc-body :not(pre) > code {
-    padding: 0.1em 0.35em;
+.doc-text :not(pre) > code {
+    padding: 0.08em 0.32em;
     border-radius: 4px;
     background: var(--ground-2);
+    font-size: 0.875em;
     overflow-wrap: anywhere;
 }
 
-/* A key to press: a small cap of its own tone, so a chord reads as keys and not as a word. */
-.doc-body kbd {
-    display: inline-block;
-    min-width: 1.75em;
-    padding: 0.1em 0.45em;
-    border-radius: 4px;
-    background: var(--ground-3);
-    font-size: 0.8125em;
-    font-weight: 600;
-    line-height: 1.5;
-    text-align: center;
-    white-space: nowrap;
-}
-
-.doc-body table {
+.doc-text table {
     width: 100%;
-    border-collapse: separate;
-    border-spacing: 0 4px;
-    font-size: 0.9375rem;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    line-height: 1.55;
 }
 
-.doc-body th,
-.doc-body td {
-    padding: 10px 14px;
-    background: var(--ground-2);
+.doc-text th,
+.doc-text td {
+    padding: 10px 12px 10px 0;
+    border-block-end: 1px solid var(--line);
     text-align: start;
     vertical-align: top;
 }
 
-.doc-body th {
-    font-weight: 600;
+.doc-text th {
+    font-weight: 560;
 }
 
-/* A name that heads a row breaks only where its words do: cut anywhere, formatVersion reads as two. */
-.doc-body th > code {
-    overflow-wrap: normal;
-}
-
-/* A chord is a key of keys, the way HTML writes one: the outer one only holds its keys on one line. */
-.doc-body kbd:has(> kbd) {
-    min-width: 0;
-    padding: 0;
-    background: none;
-    font-size: inherit;
-    font-weight: inherit;
-}
-
-.doc-body kbd > kbd {
-    margin-inline: 0.15em;
-}
-
-/* A cell of keys takes only the width of its chord; the name of the action takes the rest. */
-.doc-body td:has(> kbd) {
-    width: 1%;
-    white-space: nowrap;
-}
-
-.doc-body tr > :first-child {
-    border-radius: var(--radius) 0 0 var(--radius);
-}
-
-.doc-body tr > :last-child {
-    border-radius: 0 var(--radius) var(--radius) 0;
+.doc-text thead th {
+    color: var(--soft);
+    font-size: 0.8125rem;
 }
 
 /* Going from page to page the bar on top stays put and the page under it cross-fades. */
@@ -1255,13 +1267,26 @@ pre {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .doc-side,
-    .doc-body {
-        grid-column: 1 / -1;
+    .doc {
+        grid-template-columns: 200px minmax(0, 1fr);
+        gap: 32px;
+    }
+
+    .doc-toc {
+        display: none;
     }
 }
 
 @media (max-width: 860px) {
+    .doc {
+        display: block;
+    }
+
+    /* The foot lists the same pages. */
+    .doc-pages {
+        display: none;
+    }
+
     .two,
     .row {
         grid-template-columns: minmax(0, 1fr);

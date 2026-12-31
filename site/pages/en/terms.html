@@ -2,15 +2,11 @@
 title: Terms — Mandor
 description: The terms of Mandor Realtime, Mandor Request and this site: the AGPL-3.0-only governs the software, it comes with no warranty, and Peruvian law applies.
 -->
-<article class="doc">
-    <div class="doc-side">
-        <h1>Terms</h1>
-        <p class="doc-meta">Effective 26 November 2026</p>
-        <p class="doc-note">
-            A plain summary of the rules around the software and this site. It informs; it is not
-            legal advice and does not replace the review of a lawyer.
-        </p>
-        <ul class="doc-toc">
+<div class="doc">
+    {{legalPages}}
+    <nav class="doc-toc" aria-labelledby="doc-toc">
+        <p id="doc-toc">{{t.footer.onThisPage}}</p>
+        <ul>
             <li><a href="#license">The license comes first</a></li>
             <li><a href="#free">Free, not a business</a></li>
             <li><a href="#warranty">No warranty</a></li>
@@ -23,8 +19,14 @@ description: The terms of Mandor Realtime, Mandor Request and this site: the AGP
             <li><a href="#law">Law and courts</a></li>
             <li><a href="#rest">The rest of these terms</a></li>
         </ul>
-    </div>
-    <div class="doc-body">
+    </nav>
+    <article class="doc-text">
+        <h1>Terms</h1>
+        <p class="doc-meta">Effective 26 November 2026</p>
+        <p class="doc-note">
+            A plain summary of the rules around the software and this site. It informs; it is not
+            legal advice and does not replace the review of a lawyer.
+        </p>
         <section id="license">
             <h2>The license comes first</h2>
             <p>
@@ -149,5 +151,5 @@ description: The terms of Mandor Realtime, Mandor Request and this site: the AGP
                 </li>
             </ul>
         </section>
-    </div>
-</article>
+    </article>
+</div>

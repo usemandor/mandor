@@ -92,12 +92,14 @@
                 <ul>
                     {{languages}}
                 </ul>
+                <p>{{theme.remembered}}</p>
             </nav>
             <fieldset class="menu" id="theme" popover>
                 <legend class="sr-only">{{theme.label}}</legend>
                 <label><input type="radio" name="theme" value="system" />{{theme.system}}</label>
                 <label><input type="radio" name="theme" value="light" />{{theme.light}}</label>
                 <label><input type="radio" name="theme" value="dark" />{{theme.dark}}</label>
+                <p>{{theme.remembered}}</p>
             </fieldset>
             <nav class="sections" aria-label="{{t.sections}}">{{sections}}</nav>
         </header>

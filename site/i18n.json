@@ -19,7 +19,8 @@
             "label": "Theme",
             "system": "System",
             "light": "Light",
-            "dark": "Dark"
+            "dark": "Dark",
+            "remembered": "Your browser remembers what you pick."
         },
         "moved": {
             "title": "Moved to the documentation",
@@ -44,7 +45,9 @@
             "terms": "Terms",
             "licenses": "Licenses",
             "trademarks": "Trademarks",
-            "security": "Security"
+            "security": "Security",
+            "signing": "Code signing policy",
+            "onThisPage": "On this page"
         },
         "downloads": {
             "systems": {
@@ -184,7 +187,8 @@
             "label": "Tema",
             "system": "Sistema",
             "light": "Claro",
-            "dark": "Oscuro"
+            "dark": "Oscuro",
+            "remembered": "Tu navegador recuerda lo que elijas."
         },
         "moved": {
             "title": "Ahora está en la documentación",
@@ -209,7 +213,9 @@
             "terms": "Términos",
             "licenses": "Licencias",
             "trademarks": "Marcas",
-            "security": "Seguridad"
+            "security": "Seguridad",
+            "signing": "Política de firma de código",
+            "onThisPage": "En esta página"
         },
         "downloads": {
             "systems": {
@@ -349,7 +355,8 @@
             "label": "Tema",
             "system": "Sistema",
             "light": "Claro",
-            "dark": "Escuro"
+            "dark": "Escuro",
+            "remembered": "Seu navegador lembra o que você escolher."
         },
         "moved": {
             "title": "Movido para a documentação",
@@ -374,7 +381,9 @@
             "terms": "Termos",
             "licenses": "Licenças",
             "trademarks": "Marcas",
-            "security": "Segurança"
+            "security": "Segurança",
+            "signing": "Política de assinatura de código",
+            "onThisPage": "Nesta página"
         },
         "downloads": {
             "systems": {
@@ -514,7 +523,8 @@
             "label": "Thème",
             "system": "Système",
             "light": "Clair",
-            "dark": "Sombre"
+            "dark": "Sombre",
+            "remembered": "Votre navigateur se souvient de votre choix."
         },
         "moved": {
             "title": "Déplacé dans la documentation",
@@ -539,7 +549,9 @@
             "terms": "Conditions d’utilisation",
             "licenses": "Licences",
             "trademarks": "Marques",
-            "security": "Sécurité"
+            "security": "Sécurité",
+            "signing": "Politique de signature du code",
+            "onThisPage": "Sur cette page"
         },
         "downloads": {
             "systems": {
@@ -679,7 +691,8 @@
             "label": "Design",
             "system": "System",
             "light": "Hell",
-            "dark": "Dunkel"
+            "dark": "Dunkel",
+            "remembered": "Ihr Browser merkt sich Ihre Auswahl."
         },
         "moved": {
             "title": "Jetzt in der Dokumentation",
@@ -704,7 +717,9 @@
             "terms": "Nutzungsbedingungen",
             "licenses": "Lizenzen",
             "trademarks": "Marken",
-            "security": "Sicherheit"
+            "security": "Sicherheit",
+            "signing": "Richtlinie zur Codesignatur",
+            "onThisPage": "Auf dieser Seite"
         },
         "downloads": {
             "systems": {
@@ -844,7 +859,8 @@
             "label": "Тема",
             "system": "Как в системе",
             "light": "Светлая",
-            "dark": "Темная"
+            "dark": "Темная",
+            "remembered": "Браузер запомнит ваш выбор."
         },
         "moved": {
             "title": "Переехало в документацию",
@@ -869,7 +885,9 @@
             "terms": "Условия",
             "licenses": "Лицензии",
             "trademarks": "Товарные знаки",
-            "security": "Безопасность"
+            "security": "Безопасность",
+            "signing": "Политика подписи кода",
+            "onThisPage": "На этой странице"
         },
         "downloads": {
             "systems": {
@@ -1009,7 +1027,8 @@
             "label": "थीम",
             "system": "सिस्टम",
             "light": "लाइट",
-            "dark": "डार्क"
+            "dark": "डार्क",
+            "remembered": "आपका ब्राउज़र आपकी पसंद याद रखता है।"
         },
         "moved": {
             "title": "दस्तावेज़ में ले जाया गया",
@@ -1034,7 +1053,9 @@
             "terms": "शर्तें",
             "licenses": "लाइसेंस",
             "trademarks": "ट्रेडमार्क",
-            "security": "सुरक्षा"
+            "security": "सुरक्षा",
+            "signing": "कोड साइनिंग नीति",
+            "onThisPage": "इस पेज पर"
         },
         "downloads": {
             "systems": {
@@ -1174,7 +1195,8 @@
             "label": "主题",
             "system": "跟随系统",
             "light": "浅色",
-            "dark": "深色"
+            "dark": "深色",
+            "remembered": "浏览器会记住您的选择。"
         },
         "moved": {
             "title": "已移至文档",
@@ -1199,7 +1221,9 @@
             "terms": "条款",
             "licenses": "许可证",
             "trademarks": "商标",
-            "security": "安全"
+            "security": "安全",
+            "signing": "代码签名政策",
+            "onThisPage": "本页内容"
         },
         "downloads": {
             "systems": {
@@ -1339,7 +1363,8 @@
             "label": "テーマ",
             "system": "システム",
             "light": "ライト",
-            "dark": "ダーク"
+            "dark": "ダーク",
+            "remembered": "選んだ内容はブラウザーが記憶します。"
         },
         "moved": {
             "title": "ドキュメントに移動しました",
@@ -1364,7 +1389,9 @@
             "terms": "利用規約",
             "licenses": "ライセンス",
             "trademarks": "商標",
-            "security": "セキュリティ"
+            "security": "セキュリティ",
+            "signing": "コード署名ポリシー",
+            "onThisPage": "このページの内容"
         },
         "downloads": {
             "systems": {
@@ -1504,7 +1531,8 @@
             "label": "테마",
             "system": "시스템",
             "light": "밝게",
-            "dark": "어둡게"
+            "dark": "어둡게",
+            "remembered": "선택한 내용은 브라우저가 기억합니다."
         },
         "moved": {
             "title": "문서로 옮겼습니다",
@@ -1529,7 +1557,9 @@
             "terms": "이용 약관",
             "licenses": "라이선스",
             "trademarks": "상표",
-            "security": "보안"
+            "security": "보안",
+            "signing": "코드 서명 정책",
+            "onThisPage": "이 페이지의 내용"
         },
         "downloads": {
             "systems": {
