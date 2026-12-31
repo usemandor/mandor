@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 
 import { editorLines } from '../../../../packages/ui/tests/support/editor-lines.js';
+import { hoverWord } from '../../../../packages/ui/tests/support/hover-word.js';
 import { openSection } from '../../../../packages/ui/tests/support/open-section.js';
 import { launch, makeSandbox } from './support/launch-app.js';
 import { createRequest } from './support/send-flow.js';
@@ -78,6 +79,20 @@ async function expectTemplateChecks(page: Page): Promise<void> {
     await expect(broken).toHaveCount(0, { timeout: 15_000 });
 }
 
+/** The first balloon of a window opens before its icons have their font: it still holds it all. */
+async function expectWholeBalloon(page: Page): Promise<void> {
+    await replaceText(page, '{ "status" }');
+    await hoverWord(shownEditor(page), '}', 'Colon expected');
+
+    const inside = page.locator('.monaco-hover-content').filter({ visible: true });
+
+    await expect(inside.getByText('View Problem')).toBeVisible();
+    // The size is the requirement: what does not fit is cut, not scrolled.
+    await expect
+        .poll(() => inside.evaluate((box) => box.scrollHeight - box.clientHeight))
+        .toBeLessThanOrEqual(0);
+}
+
 test('the schema of a body comes first, suggests in the body and checks it around its templates', async () => {
     const { defaultRepoRoot, root, userDataDir } = await makeSandbox();
     let running: ElectronApplication | undefined;
@@ -94,6 +109,7 @@ test('the schema of a body comes first, suggests in the body and checks it aroun
         await writeSchema(page);
         await expectSuggestions(page);
         await expectTemplateChecks(page);
+        await expectWholeBalloon(page);
     } finally {
         await running?.close();
         await rm(root, { force: true, maxRetries: 10, recursive: true });
