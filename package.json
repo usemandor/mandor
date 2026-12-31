@@ -56,7 +56,7 @@
     "devDependencies": {
         "@eslint/js": "10.0.1",
         "@playwright/test": "1.66.1",
-        "@stylistic/eslint-plugin": "6.1.0",
+        "@stylistic/eslint-plugin": "6.1.1",
         "@tailwindcss/vite": "4.3.5",
         "@testing-library/jest-dom": "8.0.0",
         "@testing-library/react": "16.3.3",
@@ -73,7 +73,7 @@
         "jscpd": "5.4.4",
         "jsdom": "31.3.0",
         "jsonc-parser": "3.3.1",
-        "knip": "6.57.0",
+        "knip": "6.58.0",
         "npm-check-updates": "23.1.1",
         "prettier": "3.10.3",
         "punycode": "2.3.1",
@@ -88,19 +88,16 @@
         "vite": "8.4.5",
         "vitest": "5.1.2",
         "yaml": "2.9.1",
-        "zustand": "5.1.0"
+        "zustand": "5.1.1"
     },
     "packageManager": "npm@11.20.0",
     "overrides": {
         "dompurify": "3.5.2",
-        "js-beautify": {
-            "glob": "15.0.9"
-        },
-        "minimatch@^9.0.3": "11.0.21",
-        "minimatch@^10": "11.0.21",
+        "minimatch@^9.0.3": "11.0.31",
+        "minimatch@^10": "11.0.31",
         "parseuri": "file:packages/transport-async/vendor/parseuri",
         "semver@~7.7.3": "7.8.6",
-        "tar": "8.1.12"
+        "tar": "8.2.3"
     },
     "allowScripts": {
         "@scarf/scarf": false,

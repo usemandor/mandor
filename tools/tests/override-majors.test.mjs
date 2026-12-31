@@ -73,15 +73,6 @@ function missingFor(key) {
     });
 }
 
-/** The files of an installed package that load `name` at all. */
-function readersOf(dependent, name) {
-    const dir = join(ROOT, 'node_modules', dependent);
-
-    return scripts(dir)
-        .filter((file) => namesRead(readFileSync(file, 'utf8'), name).size > 0)
-        .map((file) => relative(dir, file).split(sep).join('/'));
-}
-
 /**
  * The proof each override owes when it hands a dependent a major it never asked for: the names
  * the dependent reads are still there, and what a major changed beyond names is out of its way.
@@ -110,17 +101,7 @@ describe('minimatch@^9.0.3', () => {
 });
 
 describe('minimatch@^10', () => {
-    it('keeps every name electron-builder and editorconfig read from it', () => {
+    it('keeps every name electron-builder reads from it', () => {
         expect(missingFor('minimatch@^10')).toEqual([]);
-    });
-});
-
-describe('js-beautify > glob', () => {
-    it('keeps every name js-beautify reads from it', () => {
-        expect(missingFor('js-beautify > glob')).toEqual([]);
-    });
-
-    it('is read only by the command line of js-beautify, which the app never loads', () => {
-        expect(readersOf('js-beautify', 'glob')).toEqual(['js/lib/cli.js', 'js/src/cli.js']);
     });
 });

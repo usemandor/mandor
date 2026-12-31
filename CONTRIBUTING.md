@@ -148,7 +148,7 @@ housekeeping: an old version is a bug nobody has filed yet, and a gap left open 
 only through a jump nobody can review. Every dependency has one exact version across all the
 manifests; a test fails otherwise.
 
-`npm run deps:upgrade` moves everything to the latest stable release that has been out for three
+`npm run deps:upgrade` moves everything to the latest stable release that has been out for seven
 days: the manifests through `ncu` (`.ncurc.cjs` says what it holds back and why), then the
 overrides below along their own line, since `ncu` never reads them. It installs, then runs
 `npm audit`. It names a new major of an override instead of taking it.
@@ -171,15 +171,14 @@ stop moving it, and nobody sees the day upstream ships the fix. So every overrid
 `tools/tests/overrides.test.mjs` fails on any of these. When it says an override is no longer
 needed, it goes with its row in that same pull request.
 
-| Override             | Why                                                                                                                                                                                                              | Goes when                                                                 |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `dompurify`          | `monaco-editor` pins 3.4.17, under the fix of GHSA-qm7q-q8h9-jg8q.                                                                                                                                               | `monaco-editor` pins a fixed release.                                     |
-| `js-beautify > glob` | `js-beautify` asks for glob 13, which has no fix of GHSA-qxr8-q827-836c. Only its command line reads glob, and the app loads its markup layout alone.                                                            | `js-beautify` asks for a fixed glob.                                      |
-| `minimatch@^9.0.3`   | `@electron/universal` 2, under electron-builder 26, asks for minimatch 9; the fix of GHSA-c859-jr93-m5j4 is only in 11.                                                                                          | electron-builder ships `@electron/universal` 3, which needs no minimatch. |
-| `minimatch@^10`      | electron-builder 26 and the `editorconfig` of `js-beautify` ask for minimatch 10, with the same advisory.                                                                                                        | electron-builder 27 and `js-beautify` ask for minimatch 11.               |
-| `parseuri`           | The Socket.IO v2 client, which reaches v2 servers, asks for parseuri 0.0.6, open to GHSA-6fx8-h7jm-663j with no fix in that shape. `packages/transport-async/vendor/parseuri` is our own copy, without the flaw. | Mandor stops speaking Socket.IO v2.                                       |
-| `semver@~7.7.3`      | electron-updater 6 and electron-builder 26 ask for semver ~7.7.3, under the fix of GHSA-rfgr-cjwv-66j6, which came in 7.8.6. The updater ships in both apps.                                                     | electron-updater and electron-builder ask for semver 7.8.6 or later.      |
-| `tar`                | electron-builder and node-gyp ask for tar 7; the advisories against it are fixed only in 8.                                                                                                                      | electron-builder and node-gyp ask for tar 8.                              |
+| Override           | Why                                                                                                                                                                                                              | Goes when                                                                 |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `dompurify`        | `monaco-editor` pins 3.4.17, under the fix of GHSA-qm7q-q8h9-jg8q.                                                                                                                                               | `monaco-editor` pins a fixed release.                                     |
+| `minimatch@^9.0.3` | `@electron/universal` 2, under electron-builder 26, asks for minimatch 9; the fix of GHSA-c859-jr93-m5j4 is only in 11.                                                                                          | electron-builder ships `@electron/universal` 3, which needs no minimatch. |
+| `minimatch@^10`    | electron-builder 26 asks for minimatch 10, with the same advisory.                                                                                                                                               | electron-builder asks for minimatch 11.                                   |
+| `parseuri`         | The Socket.IO v2 client, which reaches v2 servers, asks for parseuri 0.0.6, open to GHSA-6fx8-h7jm-663j with no fix in that shape. `packages/transport-async/vendor/parseuri` is our own copy, without the flaw. | Mandor stops speaking Socket.IO v2.                                       |
+| `semver@~7.7.3`    | electron-updater 6 and electron-builder 26 ask for semver ~7.7.3, under the fix of GHSA-rfgr-cjwv-66j6, which came in 7.8.6. The updater ships in both apps.                                                     | electron-updater and electron-builder ask for semver 7.8.6 or later.      |
+| `tar`              | electron-builder and node-gyp ask for tar 7; the advisories against it are fixed only in 8.                                                                                                                      | electron-builder and node-gyp ask for tar 8.                              |
 
 The weekly `security` workflow runs the same `npm audit` on `main`, for advisories published since
 the last merge.
