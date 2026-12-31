@@ -27,8 +27,11 @@ const COLLECTIONS = 'workspaces/shop/collections';
 const LISTING = 'workspaces/shop/collections/collections.yaml';
 const logger = { log: vi.fn(), flush: () => Promise.resolve() };
 
-/** What a commit asks of git, which starts a process for every command. */
-const GIT_DONE = { timeout: 10_000 };
+/**
+ * What two commits ask of git, which starts a process for every command: a loaded Windows runner
+ * takes eight seconds over one of them.
+ */
+const GIT_DONE = { timeout: 25_000 };
 
 function runtimeHome(): { userDataDir: string; repo: string } {
     const { userDataDir, id } = runtimeOrigin(repo);

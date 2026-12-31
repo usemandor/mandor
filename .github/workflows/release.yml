@@ -479,7 +479,8 @@ jobs:
     pages:
         name: pages
         needs: [publish, publish-package]
-        if: always() && contains(needs.*.result, 'success')
+        # Each by its name: `needs.*` held a success on a run where both had been skipped.
+        if: always() && (needs.publish.result == 'success' || needs['publish-package'].result == 'success')
         permissions:
             contents: read
             pages: write
