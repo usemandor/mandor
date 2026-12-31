@@ -32,7 +32,7 @@ describe('the pages workflow', () => {
         expect(release.jobs.pages).toEqual({
             name: 'pages',
             needs: ['publish', 'publish-package'],
-            if: "always() && contains(needs.*.result, 'success')",
+            if: "always() && (needs.publish.result == 'success' || needs['publish-package'].result == 'success')",
             permissions: { contents: 'read', pages: 'write', 'id-token': 'write' },
             uses: '$/.github/workflows/pages.yml',
         });
@@ -57,6 +57,18 @@ describe('the pages workflow', () => {
         expect(checkout.with).toEqual({ ref: 'main', 'persist-credentials': false });
         expect(run.run).toBe('node tools/site/build-site.mjs --out site/out');
         expect(upload.with.path).toBe('site/out');
+    });
+
+    /** A run tried again still holds the site of its first try, and two of one name are refused. */
+    it('deploys the site its own try built', () => {
+        const upload = build.steps.find((step) =>
+            step.uses?.startsWith('actions/upload-pages-artifact'),
+        );
+        const name = 'github-pages-${{ github.run_attempt }}';
+
+        expect(upload.with.name).toBe(name);
+        expect(build.outputs.site).toBe(name);
+        expect(deploy.steps[0].with).toEqual({ artifact_name: '${{ needs.build.outputs.site }}' });
     });
 
     /** A second publication waits for the first: cancelling it could leave the site half moved. */
