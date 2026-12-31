@@ -9,11 +9,11 @@ pasa a `mandor.md`.
 Objetivo: que instalarlo no dé miedo. La beta sale por tag, sin certificado: Windows sin firmar y
 macOS firmado ad hoc. Lo que se puede comprobar es la procedencia (`gh attestation verify`).
 
-| Falta                         | Nota                                                                                                                                                                           |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Firma de Windows              | SignPath Foundation, gratis para código abierto: la solicitud la hace el dueño del repo. Alternativas: Microsoft Store (firma la tienda, pide el target `appx`), Azure de pago |
-| Firma y notarización de macOS | Puerta externa: cuenta de desarrollador de pago. Hasta entonces macOS avisa de la versión nueva y no la instala (`manual-only`)                                                |
-| Comprobar a mano una vez      | El primer tag de cada app de punta a punta: release, feed y actualización desde él; worker de import dentro del asar de un instalador real; vigía del repo en Windows y macOS  |
+| Falta                         | Nota                                                                                                                                                                                                                                                           |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Firma de Windows              | SignPath Foundation rechazó la solicitud (2026-12-31): pide visibilidad pública que el proyecto aún no tiene; se puede repetir. Alternativas: Microsoft Store (firma la tienda, pide el target `appx`) o un certificado de Certum para código abierto, de pago |
+| Firma y notarización de macOS | Puerta externa: cuenta de desarrollador de pago. Hasta entonces macOS avisa de la versión nueva y no la instala (`manual-only`)                                                                                                                                |
+| Comprobar a mano una vez      | El primer tag de cada app de punta a punta: release, feed y actualización desde él; worker de import dentro del asar de un instalador real; vigía del repo en Windows y macOS                                                                                  |
 
 Terminado: instaladores de Windows firmados y de macOS notarizados, `verify` y e2e verdes en CI,
 una actualización beta → estable sobre instalación real.

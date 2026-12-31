@@ -49,7 +49,7 @@ describe('the apps, the part and the cases selected by the shared e2e action', (
     });
 
     /** Linux opens every case in two runs; the others, in one with every case or the tagged ones. */
-    it('runs a group of cases at a time, under a display on Linux alone', () => {
+    it('runs a group of cases at a time', () => {
         const groups =
             "${{ inputs.cases == 'sistema' && 'sistema' || (runner.os == 'Linux' && 'libre medida' || 'todos') }}";
 
@@ -58,11 +58,8 @@ describe('the apps, the part and the cases selected by the shared e2e action', (
                 MANDOR_E2E_SHARD: '${{ inputs.shard }}',
                 MANDOR_E2E_GROUPS: groups,
             });
-            expect(step.run).toContain(
-                'if [ "$RUNNER_OS" = Linux ]; then display=(xvfb-run -a); fi',
-            );
             expect(step.run).toContain('for group in $MANDOR_E2E_GROUPS; do');
-            expect(step.run).toContain('MANDOR_E2E_CASES="$group" "${display[@]}" npm run');
+            expect(step.run).toContain('MANDOR_E2E_CASES="$group" npm run');
         }
     });
 
