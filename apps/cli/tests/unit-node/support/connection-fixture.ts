@@ -18,6 +18,7 @@ import { z } from 'zod';
 
 import { type CliFixture, startCliFixture } from './cli-fixture.js';
 import { type McpSession, startMcpSession } from './mcp-session.js';
+import { openedSince } from './opened-since.js';
 import { SECRET } from './runs.js';
 
 const REALTIME = 'chat';
@@ -148,11 +149,17 @@ export async function startConnectionFixture(allow: Allow = {}): Promise<Connect
         },
         test: async (input, kept = 0) => {
             const before = running();
-            const report = await session.json('test_connection', input, REPORT);
+            const opened = openedSince();
 
-            await settled({ ...before, sockets: before.sockets + kept });
+            try {
+                const report = await session.json('test_connection', input, REPORT);
 
-            return report;
+                await settled({ ...before, sockets: before.sockets + kept }, opened.left);
+
+                return report;
+            } finally {
+                opened.stop();
+            }
         },
         stop: async () => {
             await session.close();
@@ -175,8 +182,12 @@ export function running(): { timers: number; sockets: number } {
  * Turns the loop until no more timers or sockets are alive than `before`: the end of a socket
  * reaches the server a few turns after the client is done with it. A condition, never a sleep; the
  * limit only ends a test that leaks, well under what any socket or timer of a test would last.
+ * `left` names what is still open, for the failure to tell.
  */
-export async function settled(before: ReturnType<typeof running>): Promise<void> {
+export async function settled(
+    before: ReturnType<typeof running>,
+    left: () => string = () => '',
+): Promise<void> {
     // A socket whose server never answers its close is cut two seconds after it.
     const limit = performance.now() + 4_000;
     const busy = () => {
@@ -191,6 +202,8 @@ export async function settled(before: ReturnType<typeof running>): Promise<void>
         });
     }
 
-    expect(running().timers, 'timers left running').toBeLessThanOrEqual(before.timers);
-    expect(running().sockets, 'sockets left open').toBeLessThanOrEqual(before.sockets);
+    const open = busy() ? left() : '';
+
+    expect(running().timers, `timers left running\n${open}`).toBeLessThanOrEqual(before.timers);
+    expect(running().sockets, `sockets left open\n${open}`).toBeLessThanOrEqual(before.sockets);
 }
