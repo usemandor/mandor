@@ -29,6 +29,7 @@
         <link rel="stylesheet" href="{{assets}}docs.css" />
         <script src="{{assets}}language.js"></script>
         <script src="{{assets}}theme.js"></script>
+        <script src="{{assets}}scripts/unsigned.js"></script>
         <script type="module" src="{{assets}}scripts/search.js"></script>
         <script type="module" src="{{assets}}scripts/copy.js"></script>
         <script type="module" src="{{assets}}scripts/toc.js"></script>
@@ -107,8 +108,28 @@
         </details>
         <div class="shell">
             <nav class="sidebar" aria-label="{{t.pages}}">{{sidebar}}</nav>
-            <main id="main">
+            <main id="main" tabindex="-1">
                 {{crumbs}}
+                <aside class="unsigned" aria-label="{{t.unsigned}}">
+                    <p>
+                        <strong>{{t.unsigned}}</strong> {{t.unsignedWhy}}
+                        <span>
+                            <a href="{{docs}}start/install.html#open">{{t.unsignedOpen}}</a>
+                            <a href="https://github.com/sponsors/joalvm">{{t.unsignedHelp}}</a>
+                        </span>
+                    </p>
+                    <button type="button" aria-label="{{t.close}}" title="{{t.close}}" hidden>
+                        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                            <path
+                                d="m4 4 8 8M12 4l-8 8"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.4"
+                                stroke-linecap="round"
+                            />
+                        </svg>
+                    </button>
+                </aside>
                 <article>{{content}}</article>
                 {{pager}}
                 <footer class="foot">
