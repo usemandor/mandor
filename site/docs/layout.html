@@ -17,7 +17,13 @@
         <meta property="og:site_name" content="Mandor Docs" />
         <meta property="og:title" content="{{title}}" />
         <meta property="og:description" content="{{description}}" />
-        {{locales}} {{indexing}}
+        {{locales}}
+        <meta property="og:image" content="{{card}}" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="{{cardAlt}}" />
+        <meta name="twitter:card" content="summary_large_image" />
+        {{indexing}}
         <link rel="icon" type="image/png" href="{{assets}}brand/mandor.png" />
         <link
             rel="preload"
@@ -33,6 +39,7 @@
         <script type="module" src="{{assets}}scripts/search.js"></script>
         <script type="module" src="{{assets}}scripts/copy.js"></script>
         <script type="module" src="{{assets}}scripts/toc.js"></script>
+        {{structured}}
     </head>
     <body
         data-copy="{{t.copy}}"

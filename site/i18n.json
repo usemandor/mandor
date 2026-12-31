@@ -77,7 +77,7 @@
             "releases": "Releases"
         },
         "home": {
-            "title": "Mandor: design, test and document your APIs",
+            "title": "Mandor: open source API client for HTTP and WebSocket",
             "description": "Open source API client for your desktop: HTTP, GraphQL, WebSocket and Socket.IO. Your work is files on your computer, with no account and no cloud.",
             "hero": {
                 "title": "Design, test and document your APIs",
@@ -245,7 +245,7 @@
             "releases": "Versiones"
         },
         "home": {
-            "title": "Mandor: diseña, prueba y documenta tus APIs",
+            "title": "Mandor: cliente de API de código abierto para escritorio",
             "description": "Cliente de API de código abierto para tu escritorio: HTTP, GraphQL, WebSocket y Socket.IO. Tu trabajo son archivos de tu equipo, sin cuenta y sin nube.",
             "hero": {
                 "title": "Diseña, prueba y documenta tus APIs",
@@ -413,7 +413,7 @@
             "releases": "Versões"
         },
         "home": {
-            "title": "Mandor: projete, teste e documente suas APIs",
+            "title": "Mandor: cliente de API de código aberto para desktop",
             "description": "Cliente de API de código aberto para desktop: HTTP, GraphQL, WebSocket e Socket.IO. Seu trabalho são arquivos no seu computador, sem conta nem nuvem.",
             "hero": {
                 "title": "Projete, teste e documente suas APIs",
@@ -581,7 +581,7 @@
             "releases": "Versions"
         },
         "home": {
-            "title": "Mandor : concevez, testez et documentez vos API",
+            "title": "Mandor : client d’API open source pour le bureau",
             "description": "Client d’API open source pour le bureau : HTTP, GraphQL, WebSocket et Socket.IO. Votre travail reste en fichiers sur votre machine, sans compte ni cloud.",
             "hero": {
                 "title": "Concevez, testez et documentez vos API",
@@ -749,7 +749,7 @@
             "releases": "Versionen"
         },
         "home": {
-            "title": "Mandor: APIs entwerfen, testen und dokumentieren",
+            "title": "Mandor: Open-Source-API-Client für den Desktop",
             "description": "Open-Source-API-Client für den Desktop: HTTP, GraphQL, WebSocket und Socket.IO. Ihre Arbeit liegt in Dateien auf Ihrem Rechner, ohne Konto und Cloud.",
             "hero": {
                 "title": "API-Design, Tests und Dokumentation",
@@ -917,7 +917,7 @@
             "releases": "Выпуски"
         },
         "home": {
-            "title": "Mandor: проектируйте, тестируйте и документируйте API",
+            "title": "Mandor: открытый API-клиент для десктопа",
             "description": "Открытый API-клиент для десктопа: HTTP, GraphQL, WebSocket и Socket.IO. Ваша работа — файлы на вашем компьютере, без учетной записи и облака.",
             "hero": {
                 "title": "Дизайн, тесты и документация API",
@@ -1085,7 +1085,7 @@
             "releases": "रिलीज़"
         },
         "home": {
-            "title": "Mandor: API डिज़ाइन, टेस्ट और दस्तावेज़ीकरण",
+            "title": "Mandor: डेस्कटॉप के लिए ओपन सोर्स API क्लाइंट",
             "description": "डेस्कटॉप के लिए ओपन सोर्स API क्लाइंट: HTTP, GraphQL, WebSocket और Socket.IO। आपका काम आपके कंप्यूटर की फ़ाइलें हैं, बिना खाते और क्लाउड के।",
             "hero": {
                 "title": "API डिज़ाइन करें, जाँचें और दस्तावेज़ बनाएं",
@@ -1253,7 +1253,7 @@
             "releases": "发行版本"
         },
         "home": {
-            "title": "Mandor：API 的设计、测试与文档",
+            "title": "Mandor：面向桌面的开源 API 客户端",
             "description": "面向桌面的开源 API 客户端，支持 HTTP、GraphQL、WebSocket 和 Socket.IO。工作内容就是本机上的文件，无需账户，也不依赖云端。",
             "hero": {
                 "title": "API 的设计、测试与文档",
@@ -1421,7 +1421,7 @@
             "releases": "リリース"
         },
         "home": {
-            "title": "Mandor：APIの設計、テスト、ドキュメント作成",
+            "title": "Mandor：デスクトップ向けオープンソースAPIクライアント",
             "description": "デスクトップ向けのオープンソースAPIクライアントです。HTTP、GraphQL、WebSocket、Socket.IOに対応します。作業内容は手元のファイルで、アカウントは不要です。",
             "hero": {
                 "title": "APIの設計、テスト、文書化",
@@ -1589,7 +1589,7 @@
             "releases": "릴리스"
         },
         "home": {
-            "title": "Mandor: API 설계, 테스트, 문서화",
+            "title": "Mandor: 데스크톱용 오픈 소스 API 클라이언트",
             "description": "데스크톱용 오픈 소스 API 클라이언트입니다. HTTP, GraphQL, WebSocket, Socket.IO를 지원합니다. 작업은 내 컴퓨터의 파일로 남고, 계정도 클라우드도 없습니다.",
             "hero": {
                 "title": "API 설계부터 테스트와 문서까지",
