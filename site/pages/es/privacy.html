@@ -2,15 +2,11 @@
 title: Privacidad — Mandor
 description: Qué hacen Mandor, su CLI y este sitio con tus datos: el autor no recibe ninguno, y GitHub ve las consultas de actualizaciones y las visitas.
 -->
-<article class="doc">
-    <div class="doc-side">
-        <h1>Privacidad</h1>
-        <p class="doc-meta">Vigente desde el 30 de diciembre de 2026</p>
-        <p class="doc-note">
-            Un resumen claro de lo que pasa con tus datos. Informa; no es asesoría legal ni
-            reemplaza la revisión de un abogado.
-        </p>
-        <ul class="doc-toc">
+<div class="doc">
+    {{legalPages}}
+    <nav class="doc-toc" aria-labelledby="doc-toc">
+        <p id="doc-toc">{{t.footer.onThisPage}}</p>
+        <ul>
             <li><a href="#who">Quién responde</a></li>
             <li><a href="#apps">Lo que guardan las apps</a></li>
             <li><a href="#traffic">Lo que envían las apps</a></li>
@@ -23,8 +19,14 @@ description: Qué hacen Mandor, su CLI y este sitio con tus datos: el autor no r
             <li><a href="#children">Menores</a></li>
             <li><a href="#changes">Cambios</a></li>
         </ul>
-    </div>
-    <div class="doc-body">
+    </nav>
+    <article class="doc-text">
+        <h1>Privacidad</h1>
+        <p class="doc-meta">Vigente desde el 30 de diciembre de 2026</p>
+        <p class="doc-note">
+            Un resumen claro de lo que pasa con tus datos. Informa; no es asesoría legal ni
+            reemplaza la revisión de un abogado.
+        </p>
         <section id="who">
             <h2>Quién responde</h2>
             <p>
@@ -112,9 +114,11 @@ description: Qué hacen Mandor, su CLI y este sitio con tus datos: el autor no r
         <section id="site">
             <h2>Este sitio</h2>
             <p>
-                Este sitio no pone cookies y no tiene analítica, formularios ni recursos de
-                terceros: sus fuentes, imágenes y scripts salen del propio sitio. Si eliges un tema
-                o un idioma, lo recuerda tu navegador y nadie más lo ve.
+                Este sitio y su documentación no ponen cookies y no tienen analítica, formularios ni
+                recursos de terceros: sus fuentes, imágenes y scripts salen de los propios sitios.
+                Si eliges un tema o un idioma, lo recuerda tu navegador hasta que borres los datos
+                de este sitio en su configuración. Si cierras un aviso de la documentación, lo
+                recuerda hasta que cierres la pestaña. Nadie más ve nada de eso.
             </p>
             <p>
                 Se aloja en GitHub Pages, y
@@ -186,5 +190,5 @@ description: Qué hacen Mandor, su CLI y este sitio con tus datos: el autor no r
                 precio, esta página cambia antes que ellos.
             </p>
         </section>
-    </div>
-</article>
+    </article>
+</div>

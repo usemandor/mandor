@@ -2,15 +2,11 @@
 title: Licenses — Mandor
 description: The license of Mandor, where the source of every version lives, the contributor agreement, and the third-party notices of each installer.
 -->
-<article class="doc">
-    <div class="doc-side">
-        <h1>Licenses</h1>
-        <p class="doc-meta">Effective 26 November 2026</p>
-        <p class="doc-note">
-            A plain summary of the licenses involved. It informs; it is not legal advice and does
-            not replace the review of a lawyer. The license texts themselves are what binds.
-        </p>
-        <ul class="doc-toc">
+<div class="doc">
+    {{legalPages}}
+    <nav class="doc-toc" aria-labelledby="doc-toc">
+        <p id="doc-toc">{{t.footer.onThisPage}}</p>
+        <ul>
             <li><a href="#agpl">The license of Mandor</a></li>
             <li><a href="#source">The source of every version</a></li>
             <li><a href="#contributing">Contributing</a></li>
@@ -19,8 +15,14 @@ description: The license of Mandor, where the source of every version lives, the
             <li><a href="#format">The file format</a></li>
             <li><a href="#site">This site</a></li>
         </ul>
-    </div>
-    <div class="doc-body">
+    </nav>
+    <article class="doc-text">
+        <h1>Licenses</h1>
+        <p class="doc-meta">Effective 26 November 2026</p>
+        <p class="doc-note">
+            A plain summary of the licenses involved. It informs; it is not legal advice and does
+            not replace the review of a lawyer. The license texts themselves are what binds.
+        </p>
         <section id="agpl">
             <h2>The license of Mandor</h2>
             <p>
@@ -148,5 +150,5 @@ description: The license of Mandor, where the source of every version lives, the
                 under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
             </p>
         </section>
-    </div>
-</article>
+    </article>
+</div>

@@ -1536,7 +1536,9 @@ el primero (inglés) en `/`, cada otro en `/<código en minúsculas>/`.
   protocolos) y el de GitHub; el build los escribe dentro de la página.
 
 - Landing (las dos apps, los archivos, la CLI y las descargas) y legales: privacidad, términos,
-  licencias y avisos de terceros, marcas y seguridad. Contacto solo por GitHub. La documentación
+  licencias y avisos de terceros, marcas, seguridad y política de firma de código. Las legales
+  tienen la forma de la documentación: las demás páginas a la izquierda (`legal-nav.mjs`), el texto al
+  centro y su índice a la derecha. Contacto solo por GitHub. La documentación
   es un sitio aparte (abajo), enlazado desde la cabecera, el pie y la landing.
 - Las direcciones que la documentación reemplazó (`docs`, `request-guide`, `realtime-guide`,
   `cli-guide`, `install` y `open-format`) siguen respondiendo en cada idioma: `moved.mjs` escribe

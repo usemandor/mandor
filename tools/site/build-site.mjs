@@ -10,6 +10,7 @@ import { writeContract } from './contract-files.mjs';
 import { downloadsMarkup } from './downloads-markup.mjs';
 import { downloadsOf } from './downloads.mjs';
 import { languagesOf, localesOf, switcherOf } from './languages.mjs';
+import { legalNavOf } from './legal-nav.mjs';
 import { DOCS_URL, writeMoved } from './moved.mjs';
 import { hasTexts, pagesOfSite, sourceOf } from './page-list.mjs';
 import { escapeHtml, escapeWords, fill, parsePage } from './page-source.mjs';
@@ -127,7 +128,13 @@ async function writeLanguage(build, language) {
 
         await writeFile(
             join(build.outDir, language.folder, fileOf(slug)),
-            render({ layout: build.layout, page, values, place, name }),
+            render({
+                layout: build.layout,
+                page,
+                values: { ...values, legalPages: legalNavOf(slug, build.words[code].footer) },
+                place,
+                name,
+            }),
         );
     }
 }
