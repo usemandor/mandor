@@ -15,6 +15,9 @@ import {
 } from './support/docs-site.mjs';
 import { factsOf, languageOf, pageIn, sitemapEntriesOf, widthOf } from './support/search-site.mjs';
 
+/** What the policy of a page forbids; its structured data is text that no browser runs. */
+const INLINE = 'script:not([src], [type="application/ld+json"]), style, [style]';
+
 const made = [];
 let outDir;
 
@@ -140,7 +143,7 @@ describe('the documentation site', () => {
             expect(policy).toContain("default-src 'none'");
             expect(policy).toContain("script-src 'self'");
             expect(policy).toContain("connect-src 'self'");
-            expect(document.querySelectorAll('script:not([src]), style, [style]')).toHaveLength(0);
+            expect(document.querySelectorAll(INLINE)).toHaveLength(0);
             expect(document.querySelectorAll('script[src*="//"]')).toHaveLength(0);
         }
     });

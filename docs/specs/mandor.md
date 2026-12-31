@@ -1551,8 +1551,9 @@ el primero (inglés) en `/`, cada otro en `/<código en minúsculas>/`.
   flechas y menús se reflejan en `rtl`, y chino, japonés, coreano, hindi, árabe y afines
   toman su fuente, sin tracking negativo.
 - Para buscadores, el build escribe `robots.txt` (todo permitido, con el sitemap) y `sitemap.xml`
-  (cada página en cada idioma, con sus alternates y `x-default` al inglés; sin fecha, que nada
-  del checkout dice cuándo cambió una página). Cada página lleva `canonical`, `og:url`,
+  (cada página en cada idioma, con sus alternates y `x-default` al inglés, y la fecha del
+  último commit que tocó su fuente; sin el historial completo no pone ninguna, por eso quien
+  publica trae `fetch-depth: 0`). Cada página lleva `canonical`, `og:url`,
   `hreflang` y `og:locale`; la landing, además, JSON-LD (`Organization`, `WebSite` y las dos
   apps como `SoftwareApplication` gratuita, AGPL), escrito desde objetos con el texto de su
   idioma (`seo` en `i18n.json`). La 404 lleva `noindex` y ninguna dirección propia. Título de
@@ -1569,7 +1570,9 @@ el primero (inglés) en `/`, cada otro en `/<código en minúsculas>/`.
 
 Sitio aparte, para `https://docs.usemandor.com/` (la dirección es una sola constante, `DOCS_URL`
 en `tools/site/build-docs.mjs`). Fuente en `site/docs/`; el build escribe en `site/out/docs/`,
-con su `canonical`, `hreflang`, sitemap, robots y 404. La publica el repo `usemandor/docs`, que la construye desde
+con su `canonical`, `hreflang`, sitemap, robots y 404, la tarjeta de la landing al compartir un
+enlace y JSON-LD (`TechArticle` y migas). El título de una página dice lo que se busca y no
+repite el de otro idioma; su `h1` y la navegación usan el nombre corto. La publica el repo `usemandor/docs`, que la construye desde
 `main` de este una vez al día o con su botón: tras un cambio que la landing enlaza, se pulsa.
 
 - `nav.json` es la única lista: de ella salen las secciones de arriba, los grupos de la izquierda,

@@ -66,7 +66,7 @@ describe('what a search engine reads at the root of the site', () => {
         }
     });
 
-    it('lists no date, since nothing says when a page changed', () => {
+    it('names no date in a build that knows none, rather than the one of the build', () => {
         for (const { loc, tags } of entries) {
             expect(new Set(tags), loc).toEqual(new Set(['loc', 'xhtml:link']));
         }

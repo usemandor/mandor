@@ -18,13 +18,13 @@ const APPS = [
  * A script that carries structured data. The JSON is written from the data and every `<` is
  * escaped, so no text inside it can close the tag or open a comment.
  */
-function jsonLdOf(data) {
+export function jsonLdOf(data) {
     const json = JSON.stringify(data, null, 4).replaceAll('<', '\\u003c');
 
     return `<script type="application/ld+json">\n${json}\n</script>`;
 }
 
-function organizationOf({ siteUrl, words }) {
+export function organizationOf({ siteUrl, words }) {
     return {
         '@type': 'Organization',
         '@id': `${siteUrl}#organization`,

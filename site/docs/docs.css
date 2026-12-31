@@ -855,8 +855,9 @@ pre.ask {
     cursor: pointer;
 }
 
+/* Its room is there before the script shows it, so the text never moves while the page opens. */
 .unsigned button[hidden] {
-    display: none;
+    visibility: hidden;
 }
 
 .unsigned button:hover {
