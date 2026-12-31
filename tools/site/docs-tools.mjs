@@ -34,7 +34,7 @@ let listed;
 /** A server started with nothing allowed: it is only asked which tools it has. */
 function context() {
     return {
-        io: { version: '0.0.0' },
+        io: { version: '0.0.0', updated: () => false },
         repos: [],
         origin: null,
         app: null,
