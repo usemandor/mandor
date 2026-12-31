@@ -16,7 +16,7 @@
         "@mandor/interop-core": "0.0.0",
         "@mandor/schema": "0.0.0",
         "@mandor/validate": "0.0.0",
-        "@readme/openapi-parser": "12.0.2",
+        "@readme/openapi-parser": "12.0.3",
         "@scalar/openapi-upgrader": "0.5.10",
         "@usebruno/lang": "0.42.0",
         "openapi-sampler": "1.8.0",
