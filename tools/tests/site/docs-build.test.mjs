@@ -60,6 +60,18 @@ describe('the documentation site', () => {
         expect(broken.flat()).toEqual([]);
     });
 
+    it('says on every page that the apps are not signed and where to help', async () => {
+        for (const page of await everyPage()) {
+            const notice = (await documentOf(outDir, page)).querySelector('.unsigned');
+            const links = [...notice.querySelectorAll('a')].map((link) =>
+                link.getAttribute('href'),
+            );
+
+            expect(links[0], page).toMatch(/start\/install\.html#open$/u);
+            expect(links[1], page).toBe('https://github.com/sponsors/joalvm');
+        }
+    });
+
     it('gives each page one heading, a short title and a description', async () => {
         const facts = await Promise.all((await everyPage()).map((page) => factsOf(outDir, page)));
 

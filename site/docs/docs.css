@@ -23,6 +23,8 @@
     --request-text: light-dark(#913f03, #fca86b);
     --realtime-text: light-dark(#056072, #77d9e7);
     --warn: light-dark(#7a5300, #e9b949);
+    --warn-ground: light-dark(#ffeaa3, #3a2d08);
+    --warn-ink: light-dark(#3d2a00, #fbe3a1);
     --code-comment: light-dark(#5c5c5c, #9e9e9e);
     --code-string: light-dark(#1a6b2c, #8fd19e);
     --code-keyword: light-dark(#7c2fa8, #d3a6f5);
@@ -793,6 +795,63 @@ pre.ask {
     color: var(--warn);
 }
 
+.unsigned {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    max-width: 860px;
+    margin: 0 0 24px;
+    padding: 10px 10px 10px 16px;
+    border-radius: var(--radius);
+    background: var(--warn-ground);
+    color: var(--warn-ink);
+}
+
+[data-unsigned='closed'] .unsigned {
+    display: none;
+}
+
+.unsigned p {
+    flex: 1;
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.unsigned span {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 20px;
+    margin-top: 4px;
+}
+
+.unsigned a {
+    color: inherit;
+    font-weight: 600;
+}
+
+.unsigned button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.unsigned button[hidden] {
+    display: none;
+}
+
+.unsigned button:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
 .note p:last-child,
 .warning p:last-child {
     margin-bottom: 0;
@@ -1344,6 +1403,7 @@ td:first-child code {
     .sidebar,
     .toc,
     .pager,
+    .unsigned,
     .copy {
         display: none;
     }
