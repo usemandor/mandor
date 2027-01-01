@@ -37,8 +37,9 @@ export function connectFailureOf(
     const words = opensslWords(details);
     const cause = CAUSES.find(([pattern]) => pattern.test(words));
 
-    // A refused client certificate may only show once the stream is already open.
-    if (record.isWritable() && cause === undefined) {
+    // It had a connection, so it was not for want of one. A refused client certificate is the
+    // exception: it may only show once the stream is already open.
+    if (record.streamed && cause === undefined) {
         return undefined;
     }
 

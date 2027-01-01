@@ -24,9 +24,14 @@ const CODE_OF_STATUS: Readonly<Record<number, ErrorCode>> = {
 /** A refusal and what says it. */
 export type EndFailure = { code: ErrorCode; message: string };
 
-function codeOf({ code, failure }: CallEnd, arrived: boolean): ErrorCode {
+/** A call cut before any answer may have done its work: a method does not say whether it writes. */
+function codeOf({ code, failure, cut }: CallEnd, arrived: boolean): ErrorCode {
     if (failure !== undefined) {
         return CODE_OF_CONNECT[failure];
+    }
+
+    if (cut === true) {
+        return arrived ? 'request-closed' : 'request-closed-unsure';
     }
 
     return CODE_OF_STATUS[code] ?? (arrived ? 'request-closed' : 'request-failed');

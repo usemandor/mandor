@@ -70,7 +70,49 @@ describe('a call the server cuts off without a status', () => {
             name: 'CANCELLED',
             message: 'The server cut the call off without giving a status',
             source: 'client',
+            cut: true,
         });
+    });
+
+    /** Whether it had answered or not: it was reached, and what the call did is unknown. */
+    it.each([
+        ['before it answers', false],
+        ['halfway through its answer', true],
+    ])('is not one that never reached it when the connection goes %s', async (_name, answering) => {
+        const { url } = await started(
+            startRawServer((stream: ServerHttp2Stream) => {
+                if (answering) {
+                    stream.respond({ ':status': 200, 'content-type': 'application/grpc' });
+                    stream.write(frameOf(ECHO.encode('t.Msg', '{"text":"a"}')));
+                }
+
+                setImmediate(() => {
+                    stream.session?.destroy();
+                });
+            }),
+        );
+        const run = runCall('Unary', { url });
+
+        run.call.send('{}');
+
+        const end = await run.end;
+
+        expect(end).toMatchObject({ source: 'client', cut: true });
+        expect(end.failure).toBeUndefined();
+    });
+
+    it('is a cancel of the person when it is one', async () => {
+        const { url } = await started(startRawServer(() => undefined));
+        const run = runCall('Unary', { url });
+
+        run.call.send('{}');
+        await run.first('sent');
+        run.call.cancel();
+
+        const end = await run.end;
+
+        expect(end).toMatchObject({ code: 1, source: 'client' });
+        expect(end.cut).toBeUndefined();
     });
 
     /** `grpc-timeout` is rounded: a server can cut a few milliseconds before the clock here. */

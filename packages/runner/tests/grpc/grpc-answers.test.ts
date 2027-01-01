@@ -51,6 +51,13 @@ describe('how a call that ended reads', () => {
         expect(endFailureOf(endOf({}), true)?.code).toBe('request-closed');
     });
 
+    it.each([1, 13, 14])('blames the cut, not the person nor the network, with code %i', (code) => {
+        const end = endOf({ code, cut: true });
+
+        expect(endFailureOf(end, true)?.code).toBe('request-closed');
+        expect(endFailureOf(end, false)?.code).toBe('request-closed-unsure');
+    });
+
     it('says a proxy asks for credentials as an HTTP send does', () => {
         expect(endFailureOf(endOf({ failure: 'proxy-auth' }), false)?.code).toBe(
             'network-proxy-auth',
