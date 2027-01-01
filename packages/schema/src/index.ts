@@ -363,6 +363,12 @@ export { httpSendOf, isSentOverHttp, parseHttpSend, type HttpSend } from './requ
 export { GRAPHQL_MARK, GRPC_MARK, sendableItemMark } from './request/sendable-item-mark.js';
 
 export { curlCommandFrom } from './request/curl-command.js';
+export { grpcurlCommandFrom } from './request/grpcurl-command.js';
+export {
+    type CommandParse,
+    commandParseSchema,
+    type GrpcurlRequest,
+} from './request/command-parse.js';
 export { type CurlInvalidReason, type CurlNotice } from './request/curl-notice.js';
 export {
     curlParseSchema,
@@ -373,6 +379,7 @@ export {
 export {
     SNIPPET_TARGETS,
     snippetTargetSchema,
+    snippetTargetsOf,
     type SnippetTarget,
 } from './request/snippet-target.js';
 export {

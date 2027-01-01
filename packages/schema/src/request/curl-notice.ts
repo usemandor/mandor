@@ -22,7 +22,13 @@ export const CURL_NOTICE_CODES = [
 ] as const;
 
 /** Why a paste is not read at all. */
-export const CURL_INVALID_REASONS = ['notCurl', 'noUrl', 'syntax', 'missingArgument'] as const;
+export const CURL_INVALID_REASONS = [
+    'notCurl',
+    'noUrl',
+    'syntax',
+    'missingArgument',
+    'notACall',
+] as const;
 export type CurlInvalidReason = (typeof CURL_INVALID_REASONS)[number];
 
 /** `subject` is what the text names: a header, a path, an option. Never the value of a credential. */

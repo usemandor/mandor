@@ -1,4 +1,4 @@
-import type { RequestSettingsOverrides } from '@mandor/schema';
+import type { GrpcBlock, RequestSettingsOverrides } from '@mandor/schema';
 
 /** A request with every template resolved and every secret already replaced. */
 export type SnippetRequest = {
@@ -6,6 +6,8 @@ export type SnippetRequest = {
     url: string;
     headers: [string, string][];
     body: SnippetBody;
+    /** What a gRPC call says beside its message, which is the body. */
+    call?: Omit<GrpcBlock, 'definition' | 'message'> | undefined;
 };
 
 export type SnippetBody =

@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { SNIPPET_TARGETS, snippetTargetSchema } from '../../src/request/snippet-target.js';
+import {
+    SNIPPET_TARGETS,
+    snippetTargetSchema,
+    snippetTargetsOf,
+} from '../../src/request/snippet-target.js';
 
 describe('the languages a request can be copied as', () => {
-    it('lists the ten, curl for bash and for cmd first', () => {
+    it('lists them all, curl for bash and for cmd first', () => {
         expect(SNIPPET_TARGETS).toEqual([
             'curl',
             'curl-cmd',
@@ -15,7 +19,14 @@ describe('the languages a request can be copied as', () => {
             'csharp-httpclient',
             'php-curl',
             'powershell-webrequest',
+            'grpcurl',
         ]);
+    });
+
+    it('offers a gRPC request grpcurl alone, and no request of HTTP offers it', () => {
+        expect(snippetTargetsOf('grpc')).toEqual(['grpcurl']);
+        expect(snippetTargetsOf('request')).toHaveLength(10);
+        expect(snippetTargetsOf('graphql')).not.toContain('grpcurl');
     });
 
     it.each(SNIPPET_TARGETS)('reads %s', (target) => {

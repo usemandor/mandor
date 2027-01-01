@@ -66,12 +66,13 @@
     "cookiesEmptyTitle": "Nenhum cookie",
     "copy": "Copiar",
     "copyAll": "Copiar tudo",
-    "curlImportLabel": "Cole um comando curl",
+    "curlImportLabel": "Cole um comando curl ou grpcurl",
     "curlInvalid": {
-        "notCurl": "O texto colado não é um comando curl.",
-        "noUrl": "O comando curl não tem URL.",
-        "syntax": "Não é possível ler o comando curl como texto de shell.",
-        "missingArgument": "A opção {{subject}} precisa de um valor."
+        "notCurl": "O texto colado não é um comando curl nem grpcurl.",
+        "noUrl": "O comando não tem URL.",
+        "syntax": "Não é possível ler o comando como texto de shell.",
+        "missingArgument": "A opção {{subject}} precisa de um valor.",
+        "notACall": "O comando grpcurl só consulta o servidor: não chama nenhum método."
     },
     "curlNotice": {
         "dataFile": "Não é possível ler daqui o arquivo de body {{subject}}; ele fica de fora.",

@@ -89,7 +89,7 @@ function parsedOf({
 }
 
 /** What was copied, as bash would read it: what a page or another shell left there is gone. */
-function asBashWouldRead(text: string): string {
+export function asBashWouldRead(text: string): string {
     const command = withPlainPunctuation(fromCmdText(pastedCommand(text)));
 
     return joinContinuations(expandAnsiCQuotes(command));
@@ -139,7 +139,10 @@ function readCurl(
     return { ...parsed, unheeded: args.unheeded };
 }
 
-function invalidOf({ reason, subject }: CurlParseError): CurlParse {
+export function invalidOf({
+    reason,
+    subject,
+}: CurlParseError): Extract<CurlParse, { kind: 'invalid' }> {
     return subject === undefined
         ? { kind: 'invalid', reason }
         : { kind: 'invalid', reason, subject };

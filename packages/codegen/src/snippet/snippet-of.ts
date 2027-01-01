@@ -4,6 +4,7 @@ import { csharpCommandOf } from './csharp-command.js';
 import { curlCommandOf } from './curl-command.js';
 import type { CurlShell } from './curl-quote.js';
 import { goCommandOf } from './go-command.js';
+import { grpcurlSnippetOf } from './grpcurl-snippet.js';
 import { javaCommandOf } from './java-command.js';
 import { javascriptCommandOf } from './javascript-command.js';
 import { phpCurlCommandOf } from './php-curl-command.js';
@@ -51,6 +52,7 @@ const WRITER_OF_TARGET: Readonly<Record<SnippetTarget, Writer>> = {
     'csharp-httpclient': (request) => csharpCommandOf(request),
     'php-curl': phpCurlWriter,
     'powershell-webrequest': (request) => powershellCommandOf(request),
+    grpcurl: grpcurlSnippetOf,
 };
 
 /**

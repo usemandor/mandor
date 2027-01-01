@@ -13,4 +13,5 @@ export const SNIPPET_TARGET_LANGUAGES: Record<SnippetTarget, EditorLanguage> = {
     'csharp-httpclient': 'csharp',
     'php-curl': 'php',
     'powershell-webrequest': 'powershell',
+    grpcurl: 'shell',
 };

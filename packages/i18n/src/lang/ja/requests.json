@@ -64,12 +64,13 @@
     "cookiesEmptyTitle": "Cookieはありません",
     "copy": "コピー",
     "copyAll": "すべてコピー",
-    "curlImportLabel": "curlコマンドを貼り付け",
+    "curlImportLabel": "curlまたはgrpcurlコマンドを貼り付け",
     "curlInvalid": {
-        "notCurl": "貼り付けたテキストはcurlコマンドではありません。",
-        "noUrl": "curlコマンドにURLがありません。",
-        "syntax": "curlコマンドをシェルの構文として読み取れません。",
-        "missingArgument": "オプション{{subject}}には値が必要です。"
+        "notCurl": "貼り付けたテキストはcurlコマンドでもgrpcurlコマンドでもありません。",
+        "noUrl": "コマンドにURLがありません。",
+        "syntax": "コマンドをシェルの構文として読み取れません。",
+        "missingArgument": "オプション{{subject}}には値が必要です。",
+        "notACall": "このgrpcurlコマンドはサーバーに問い合わせるだけで、メソッドを呼び出しません。"
     },
     "curlNotice": {
         "dataFile": "Bodyのファイル{{subject}}はここから読み込めないため、除外します。",

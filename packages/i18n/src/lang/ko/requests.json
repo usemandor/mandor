@@ -64,12 +64,13 @@
     "cookiesEmptyTitle": "Cookie 없음",
     "copy": "복사",
     "copyAll": "모두 복사",
-    "curlImportLabel": "curl 명령 붙여넣기",
+    "curlImportLabel": "curl 또는 grpcurl 명령 붙여넣기",
     "curlInvalid": {
-        "notCurl": "붙여넣은 텍스트가 curl 명령이 아닙니다.",
-        "noUrl": "curl 명령에 URL이 없습니다.",
-        "syntax": "curl 명령을 셸 텍스트로 읽을 수 없습니다.",
-        "missingArgument": "{{subject}} 옵션에는 값이 필요합니다."
+        "notCurl": "붙여넣은 텍스트가 curl 또는 grpcurl 명령이 아닙니다.",
+        "noUrl": "명령에 URL이 없습니다.",
+        "syntax": "명령을 셸 텍스트로 읽을 수 없습니다.",
+        "missingArgument": "{{subject}} 옵션에는 값이 필요합니다.",
+        "notACall": "이 grpcurl 명령은 서버에 묻기만 하고 메서드를 호출하지 않습니다."
     },
     "curlNotice": {
         "dataFile": "여기에서는 Body 파일 {{subject}}의 내용을 읽을 수 없어 제외합니다.",

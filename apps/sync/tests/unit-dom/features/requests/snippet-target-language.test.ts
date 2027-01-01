@@ -16,6 +16,7 @@ describe('the grammar a request copied as code is read in', () => {
             'csharp',
             'php',
             'powershell',
+            'shell',
         ]);
     });
 });

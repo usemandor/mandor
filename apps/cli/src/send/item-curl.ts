@@ -1,5 +1,5 @@
 import { codeOfRequest, waitingFilesOf } from '@mandor/runner';
-import { parseSendableItem } from '@mandor/schema';
+import { parseSendableItem, snippetTargetsOf } from '@mandor/schema';
 import { readItem } from '@mandor/store-fs';
 
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
@@ -26,7 +26,7 @@ export type ItemCurl = {
 };
 
 /**
- * A saved request of HTTP or GraphQL as curl, resolved as the dialog of code of the app resolves
+ * A saved request as curl, or as grpcurl when it is a gRPC one, resolved as the dialog of code of the app resolves
  * it. No secret is read, so one stays as `{{name}}`: nothing this prints is worth hiding.
  */
 export async function itemCurl(ask: ItemCurlAsk): Promise<ItemCurl> {
@@ -43,7 +43,8 @@ export async function itemCurl(ask: ItemCurlAsk): Promise<ItemCurl> {
             environmentId: resolved.chosen,
             itemPath: path,
             request: item,
-            target: 'curl',
+            // The first of its kind: curl, or grpcurl for a gRPC call.
+            target: snippetTargetsOf(item.kind)[0],
         },
         { values: () => ({}) },
     );

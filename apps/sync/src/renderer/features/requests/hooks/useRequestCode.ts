@@ -1,13 +1,15 @@
 import { useMessages } from '@mandor/i18n';
-import type { SnippetTarget } from '@mandor/schema';
+import { REQUEST_ITEM_KIND, snippetTargetsOf, type SnippetTarget } from '@mandor/schema';
 import { fireAndForget } from '@mandor/shell';
 import { useToast } from '@mandor/ui';
 import { useState } from 'react';
+import { useStore } from 'zustand';
 
+import { requestsStore } from '../requests-store.js';
 import { useRequestSnippet, type SnippetState } from './useRequestSnippet.js';
 
-/** The dialog of the code is view state: the language it opens on is always cURL. */
-type CodeDialog = { open: boolean; target: SnippetTarget };
+/** The dialog of the code is view state: the language picked, null until one is. */
+type CodeDialog = { open: boolean; picked: SnippetTarget | null };
 
 export type RequestCode = {
     onCopy: () => void;
@@ -16,7 +18,17 @@ export type RequestCode = {
     open: boolean;
     snippet: SnippetState | null;
     target: SnippetTarget;
+    /** The languages this kind of request can be written in. */
+    targets: readonly SnippetTarget[];
 };
+
+/** The language picked while this request offers it, and its first one otherwise. */
+function targetIn(
+    targets: ReturnType<typeof snippetTargetsOf>,
+    picked: SnippetTarget | null,
+): SnippetTarget {
+    return targets.find((target) => target === picked) ?? targets[0];
+}
 
 /**
  * Everything the code of a request needs to be shown: whether the dialog is open, the language
@@ -26,8 +38,11 @@ export type RequestCode = {
 export function useRequestCode(resource: string): { dialog: RequestCode; show: () => void } {
     const labels = useMessages('requests');
     const toast = useToast();
-    const [state, setState] = useState<CodeDialog>({ open: false, target: 'curl' });
-    const snippet = useRequestSnippet({ open: state.open, resource, target: state.target });
+    const [state, setState] = useState<CodeDialog>({ open: false, picked: null });
+    const kind = useStore(requestsStore, ({ requests }) => requests[resource]?.kind);
+    const targets = snippetTargetsOf(kind ?? REQUEST_ITEM_KIND);
+    const target = targetIn(targets, state.picked);
+    const snippet = useRequestSnippet({ open: state.open, resource, target });
 
     return {
         dialog: {
@@ -50,12 +65,13 @@ export function useRequestCode(resource: string): { dialog: RequestCode; show: (
             onOpenChange: (open) => {
                 setState((current) => ({ ...current, open }));
             },
-            onTargetChange: (target) => {
-                setState((current) => ({ ...current, target }));
+            onTargetChange: (picked) => {
+                setState((current) => ({ ...current, picked }));
             },
             open: state.open,
             snippet,
-            target: state.target,
+            target,
+            targets,
         },
         show: () => {
             setState((current) => ({ ...current, open: true }));
