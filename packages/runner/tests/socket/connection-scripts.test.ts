@@ -124,20 +124,19 @@ describe('an onMessage on the frame that arrived', () => {
         expect(note).toMatchObject({ event: 'onMessage', dropped: 0, switchedOff: 0 });
     });
 
-    it.each(['mqtt', 'stomp'] as const)(
-        'sends nothing over %s, and says why',
-        async (transport) => {
-            const note = await run(onMessage('mandor.socket.send("pong");', transport));
+    it.each([
+        ['mqtt', 'sends-unaddressed'],
+        ['stomp', 'sends-unaddressed'],
+        ['grpc', 'sends-no-call'],
+    ] as const)('sends nothing over %s, and says why', async (transport, notice) => {
+        const note = await run(onMessage('mandor.socket.send("pong");', transport));
 
-            expect(sent).toEqual([]);
-            expect(note).toMatchObject({
-                dropped: 1,
-                logs: [
-                    expect.objectContaining({ notice: 'sends-unaddressed', params: { count: 1 } }),
-                ],
-            });
-        },
-    );
+        expect(sent).toEqual([]);
+        expect(note).toMatchObject({
+            dropped: 1,
+            logs: [expect.objectContaining({ notice, params: { count: 1 } })],
+        });
+    });
 
     it('reads bytes as bytes, with no text', async () => {
         await run(

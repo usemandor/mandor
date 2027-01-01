@@ -40,6 +40,14 @@ type SocketStomp = {
     heartbeat?: { sendMs: number; receiveMs: number } | undefined;
 };
 
+/** What only the calls of a gRPC connection take. */
+type SocketGrpc = {
+    authority?: string | undefined;
+    deadlineMs?: number | undefined;
+    includeDefaults?: boolean | undefined;
+    keepaliveMs?: number | undefined;
+};
+
 /** A subscription on its way to the broker: `written` is the filter as the connection says it. */
 export type SocketSubscription = {
     written: string;
@@ -102,6 +110,8 @@ export type SocketOpenRequest = {
     mqtt?: SocketMqtt | undefined;
     /** What only a STOMP connection is opened with. */
     stomp?: SocketStomp | undefined;
+    /** What only a gRPC connection is opened with. */
+    grpc?: SocketGrpc | undefined;
     /** What a broker is asked for as soon as it takes the connection. */
     subscriptions?: SocketSubscription[] | undefined;
     /** How the connection comes back when the server hangs up. Absent: the transport default. */

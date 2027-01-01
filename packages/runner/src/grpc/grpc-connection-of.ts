@@ -11,11 +11,6 @@ export type GrpcDial = {
     maxReceiveBytes: number;
 };
 
-/** Proxies and certificates are kept by host for http urls, which a `grpc:` one spells apart. */
-function askedAsHttp(url: string): string {
-    return url.replace(/^grpc(s?):/iu, 'http$1:');
-}
-
 function tlsOf({ wire }: GrpcDial, network: DialNetwork): GrpcConnection['tls'] {
     return { ...network.tls, verify: wire.tls.verify && network.insecure !== true };
 }
@@ -25,7 +20,7 @@ export async function grpcConnectionOf(
     networkFor: NetworkFor,
     { wire, call, maxReceiveBytes }: GrpcDial,
 ): Promise<GrpcConnection> {
-    const network = await networkFor(askedAsHttp(wire.url));
+    const network = await networkFor(wire.url);
 
     return {
         url: wire.url,

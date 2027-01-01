@@ -114,7 +114,11 @@ export { diskBodySpill } from './request/disk-body-spill.js';
 export { type DispatchContext, dispatchItem } from './request/dispatch-item.js';
 export { failureOfSend, graphqlPayloadCode } from './request/failure-of-send.js';
 export type { HttpSendRequest } from './request/http-send.js';
+export { type ChannelContracts, createChannelContracts } from './grpc/channel-contracts.js';
 export { grpcContractSummary } from './grpc/grpc-contract-summary.js';
+export type { FoundContract } from './grpc/grpc-contract-of.js';
+export { methodNamed } from './grpc/grpc-method-of.js';
+export { GrpcSendError } from './grpc/grpc-send-error.js';
 export { readGrpcContract } from './grpc/read-grpc-contract.js';
 
 export type { FileSupply, GivenFiles } from './request/body-file-bytes.js';
@@ -185,6 +189,7 @@ export {
 } from './socket/resolve-ws-open.js';
 export type { SecretsOff } from './socket/handshake-causes.js';
 export { PayloadUnreadableError } from './socket/payload-unreadable-error.js';
+export { resolveWsCall } from './socket/resolve-ws-call.js';
 export { resolveWsSend, type SentThrough } from './socket/resolve-ws-send.js';
 export { resolveWsSubscription } from './socket/resolve-ws-subscription.js';
 export type { WithheldCause, WithheldCauses } from './request/withheld-causes.js';

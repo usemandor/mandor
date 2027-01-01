@@ -63,6 +63,19 @@ describe('the proxy a url dials through', () => {
         expect(asked).toEqual(['https://api.test/live']);
     });
 
+    it('asks for a gRPC url as the http one it travels over', async () => {
+        const asked: string[] = [];
+        const resolveProxy = (url: string): Promise<string> => {
+            asked.push(url);
+
+            return Promise.resolve('DIRECT');
+        };
+
+        await dial({ resolveProxy })('grpcs://api.test:443');
+
+        expect(asked).toEqual(['https://api.test/']);
+    });
+
     it('goes direct when the system says DIRECT', async () => {
         await expect(dial()('https://api.test')).resolves.toEqual({ tls: {} });
     });
