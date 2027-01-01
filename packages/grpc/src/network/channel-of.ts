@@ -2,12 +2,13 @@ import type { ChannelOptions } from '@grpc/grpc-js';
 
 import { DEFAULT_MAX_RECEIVE_BYTES, type GrpcConnection } from './grpc-connection.js';
 import { GrpcUrlError } from './grpc-url-error.js';
+import { LONGEST_TIMER_MS } from './longest-timer.js';
 import type { GrpcAddress } from './parse-grpc-url.js';
 import { proxyOf } from './proxy-of.js';
 
 const PING_TIMEOUT_MS = 20_000;
 
-/** One call, one connection: nothing retried, nothing taken from the environment. */
+/** Nothing retried, nothing taken from the environment, no connection shared behind our back. */
 const FIXED: ChannelOptions = {
     'grpc.use_local_subchannel_pool': 1,
     'grpc.enable_retries': 0,
@@ -15,6 +16,8 @@ const FIXED: ChannelOptions = {
     'grpc.enable_http_proxy': 0,
     'grpc.service_config_disable_resolution': 1,
     'grpc.enable_channelz': 0,
+    // After half an hour idle the library would hang up on its own.
+    'grpc.client_idle_timeout_ms': LONGEST_TIMER_MS,
     'grpc.max_send_message_length': -1,
 };
 

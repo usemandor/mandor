@@ -2,6 +2,7 @@ import type { Contract } from '../contract/contract.js';
 import { wordsOfThrown } from '../words-of-thrown.js';
 import type { GrpcFrame } from '../wire/frame-queue.js';
 import { inflateFrame } from '../wire/inflate-frame.js';
+import type { WireRecord } from '../wire/wire-record.js';
 
 import type { CallReport } from './call-report.js';
 
@@ -39,8 +40,32 @@ export function readDroppedFrame(
 }
 
 /** What arrived of the message the response ended in the middle of. */
-export function readCutMessage(bytes: Uint8Array): CallReport {
+function readCutMessage(bytes: Uint8Array): CallReport {
     return unreadable(bytes, 'the response ended in the middle of a message');
+}
+
+/**
+ * On an error the library throws away the messages it had not handed over yet. They did arrive,
+ * so they are read from the wire.
+ */
+export function readLeftMessages(
+    reading: MessageReading,
+    record: WireRecord,
+    limit: number,
+): CallReport[] {
+    const left: CallReport[] = [];
+
+    for (let frame = record.frames.shift(); frame; frame = record.frames.shift()) {
+        left.push(readDroppedFrame(reading, frame, record.encoding, limit));
+    }
+
+    const cut = record.frames.unfinished();
+
+    if (cut !== undefined && !record.foreign) {
+        left.push(readCutMessage(cut));
+    }
+
+    return left;
 }
 
 function unreadable(bytes: Uint8Array, reason: string): CallReport {
