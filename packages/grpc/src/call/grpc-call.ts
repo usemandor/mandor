@@ -218,6 +218,7 @@ export class GrpcCall {
         if (!this.released) {
             this.released = true;
             clearTimeout(this.connectTimer);
+            this.open.dialling.stop();
             closeForGood(this.open.client);
 
             // Closing does not stop an attempt still connecting, which could hang for good.

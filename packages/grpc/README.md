@@ -35,4 +35,4 @@ Un mensaje consta como `sent` cuando salió por la conexión; si la llamada acab
 
 ## Lo que depende de dentro de `@grpc/grpc-js`
 
-La versión va fijada y los tests lo vigilan. La biblioteca no dice quién puso un estado, llama cancelación al corte del servidor, descarta los mensajes pendientes al acabar en error y da por escrito un mensaje que no salió: todo eso se lee aparte, observando la conexión (`wire/`). Además se tocan dos piezas internas: el nombre de servidor TLS cuando la dirección es una IP y la parada de las reconexiones al cerrar un canal.
+La versión va fijada y los tests lo vigilan. La biblioteca no dice quién puso un estado, llama cancelación al corte del servidor, descarta los mensajes pendientes al acabar en error y da por escrito un mensaje que no salió: todo eso se lee aparte, observando la conexión (`wire/`). Además se tocan dos piezas internas: el nombre de servidor TLS cuando la dirección es una IP y la parada de las reconexiones al cerrar un canal. Cerrar un canal antes de que haya conectado no basta: la biblioteca conecta igual, así que las credenciales dejan de marcar en cuanto la llamada se suelta (`network/dial-while-wanted.ts`).

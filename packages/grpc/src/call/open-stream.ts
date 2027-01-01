@@ -3,6 +3,7 @@ import { Client, type ClientDuplexStream } from '@grpc/grpc-js';
 import { toMetadata } from '../metadata/to-metadata.js';
 import { channelOf } from '../network/channel-of.js';
 import { credentialsOf } from '../network/credentials-of.js';
+import { DialWhileWanted } from '../network/dial-while-wanted.js';
 import { parseGrpcUrl } from '../network/parse-grpc-url.js';
 import { watchWire } from '../wire/watch-wire.js';
 import type { WireRecord } from '../wire/wire-record.js';
@@ -12,6 +13,8 @@ import type { GrpcCallOptions } from './call-options.js';
 export type OpenStream = {
     client: Client;
     stream: ClientDuplexStream<Buffer, Buffer>;
+    /** Told to stop once the call is let go, or the library may still connect. */
+    dialling: DialWhileWanted;
     /** As the library was told it. */
     deadline: number | undefined;
 };
@@ -36,12 +39,12 @@ export function openStream(options: GrpcCallOptions, record: WireRecord): OpenSt
     const address = parseGrpcUrl(options.url);
     const { metadata, userAgent } = toMetadata(options.metadata);
     const channel = channelOf(address, options, userAgent);
-    const credentials = credentialsOf(address.secure, options.tls);
+    const dialling = new DialWhileWanted(credentialsOf(address.secure, options.tls));
     const { method } = options;
     const deadline = deadlineOf(options.deadlineMs);
 
     return watchWire(record, () => {
-        const client = new Client(channel.target, credentials, channel.options);
+        const client = new Client(channel.target, dialling, channel.options);
         const stream = client.makeBidiStreamRequest(
             `${address.prefix}${method.path}`,
             asIs,
@@ -50,6 +53,6 @@ export function openStream(options: GrpcCallOptions, record: WireRecord): OpenSt
             deadline === undefined ? {} : { deadline },
         );
 
-        return { client, stream, deadline };
+        return { client, stream, dialling, deadline };
     });
 }
