@@ -1,3 +1,4 @@
+import { keptAnswerOf } from '../client/server-answer.js';
 import { cancelAcks, loseAcks } from './ack-waiting.js';
 import type { LiveConnection } from './live-connection.js';
 import { forgetOperations, rejectAnswers } from './operation-book.js';
@@ -8,10 +9,12 @@ import { loseSubscriptions } from './subscription-notes.js';
 
 /** What a dropped line leaves unanswered is said at once: nobody knows what the server did. */
 export function loseUnanswered(connection: LiveConnection): void {
+    const said = keptAnswerOf(connection.lastError);
+
     rejectAnswers(connection.operations);
     loseOperations(connection);
-    loseAcks(connection);
-    loseSubscriptions(connection);
+    loseAcks(connection, said);
+    loseSubscriptions(connection, said);
 }
 
 /**

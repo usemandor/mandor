@@ -1,3 +1,4 @@
+import { lineLostMessage } from '../client/line-lost-message.js';
 import type { StompChannel } from './stomp-channel.js';
 import { StompCommandError } from './stomp-command-error.js';
 import type { StompHeader } from './stomp-frame.js';
@@ -27,10 +28,12 @@ export class StompOutbound {
      * Writes a frame with no body, asking for its receipt. A server that sends none leaves it
      * unconfirmed; an ERROR that names it refuses it.
      */
-    command(command: string, headers: readonly StompHeader[]): Promise<Confirmation> {
+    command(
+        command: string,
+        headers: readonly StompHeader[],
+        receipt = this.receipts.next(),
+    ): Promise<Confirmation> {
         return new Promise((resolve, reject) => {
-            const receipt = this.receipts.next();
-
             this.channel().write({
                 command,
                 headers: [['receipt', receipt], ...headers],
@@ -51,11 +54,9 @@ export class StompOutbound {
                     clearTimeout(timer);
                     reject(new StompCommandError('refused', summary || answer));
                 },
-                lost: () => {
+                lost: (said) => {
                     clearTimeout(timer);
-                    reject(
-                        new StompCommandError('connection-lost', 'the line went before the answer'),
-                    );
+                    reject(new StompCommandError('connection-lost', lineLostMessage(said)));
                 },
             });
         });

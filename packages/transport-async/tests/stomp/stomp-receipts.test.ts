@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { StompFrame } from '../../src/stomp/stomp-frame.js';
-import { StompReceipts } from '../../src/stomp/stomp-receipts.js';
+import { LATE_RECEIPTS_KEPT, StompReceipts } from '../../src/stomp/stomp-receipts.js';
 import { StompRefusedError } from '../../src/stomp/stomp-refused-error.js';
 
 function receipt(id: string | undefined): StompFrame {
@@ -61,6 +61,48 @@ describe('receipts', () => {
         expect(named.lost).not.toHaveBeenCalled();
         expect(other.refused).not.toHaveBeenCalled();
         expect(other.lost).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps those still waited for, and only the last of those that ran out', () => {
+        vi.useFakeTimers();
+
+        const receipts = new StompReceipts();
+        const answered: string[] = [];
+        const ask = (patienceMs: number): string => {
+            const id = receipts.next();
+
+            receipts.waitWithin(id, { answered: () => answered.push(id) }, patienceMs);
+
+            return id;
+        };
+
+        const waited = ask(1_000);
+        const [oldest, ...kept] = Array.from({ length: LATE_RECEIPTS_KEPT + 1 }, () => ask(10));
+
+        vi.advanceTimersByTime(10);
+
+        for (const id of [waited, oldest ?? '', ...kept]) {
+            receipts.answer(receipt(id));
+        }
+
+        expect(answered).toEqual([waited, ...kept]);
+        vi.useRealTimers();
+    });
+
+    it('leaves no clock running once answered or lost', () => {
+        vi.useFakeTimers();
+
+        const receipts = new StompReceipts();
+        const answered = vi.fn();
+        const first = receipts.next();
+
+        receipts.waitWithin(first, { answered }, 10);
+        receipts.waitWithin(receipts.next(), { answered }, 10);
+        receipts.answer(receipt(first));
+        receipts.lose();
+
+        expect(vi.getTimerCount()).toBe(0);
+        vi.useRealTimers();
     });
 
     it('ends in silence a wait with no handler for how it ended', () => {

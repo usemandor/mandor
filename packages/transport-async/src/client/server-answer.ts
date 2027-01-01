@@ -3,10 +3,14 @@ import { boundedAnswer } from './http-answer-text.js';
 import { socketFailureReasonOf } from './socket-failure-reason.js';
 import { shown } from './socketio-message.js';
 
+/** Set by whoever heard the server: a refused handshake, an ERROR, a value that cannot be sent. */
+export function keptAnswerOf(value: unknown): string | undefined {
+    return textOf(fieldOf(value, 'answer'));
+}
+
 /** What one link of the chain says the server answered, in the order they are asked. */
 const ANSWER_OF: readonly ((value: unknown) => string | undefined)[] = [
-    // Set by whoever heard it: a refused handshake, a value that cannot be sent.
-    (value) => textOf(fieldOf(value, 'answer')),
+    keptAnswerOf,
     namespaceRefusal,
     breachWords,
 ];

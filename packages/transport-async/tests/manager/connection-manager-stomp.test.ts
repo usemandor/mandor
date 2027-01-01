@@ -108,6 +108,37 @@ describe('a managed STOMP subscription', () => {
     });
 });
 
+describe('what an ERROR that names no receipt leaves waiting', () => {
+    it('is unknown, with the words of the server', async () => {
+        const { manager, records } = await managed((frame, peer) => {
+            accepting()(frame, peer);
+
+            if (frame.startsWith('SUBSCRIBE\n')) {
+                peer.write("ERROR\nmessage:not_found\n\nno exchange 'nowhere'\0");
+                peer.hangUp();
+            }
+        });
+        const words = expect.stringContaining("no exchange 'nowhere'") as string;
+
+        await manager.send({
+            connectionId: ID,
+            data: 'x',
+            event: '/queue/a',
+            delivery: { stomp: { receipt: true } },
+        });
+        await expect(
+            manager.subscribe({ connectionId: ID, destination: '/exchange/nowhere' }),
+        ).rejects.toMatchObject({ reason: 'connection-lost' });
+
+        await waitFor(() => {
+            expect(records).toContainEqual(
+                expect.objectContaining({ subscription: 'unknown', reason: words }),
+            );
+        });
+        expect(records).toContainEqual(expect.objectContaining({ lost: true, reason: words }));
+    });
+});
+
 describe('a managed STOMP send', () => {
     it('is linked to the receipt that answers it', async () => {
         const { manager, records } = await managed();

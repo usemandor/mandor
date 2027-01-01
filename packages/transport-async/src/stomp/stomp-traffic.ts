@@ -16,6 +16,8 @@ export class StompTraffic {
     readonly subscriber: StompSubscriber;
     readonly settling: StompSettling;
     private readonly unacked = new StompUnacked();
+    /** The words of the ERROR that ended the connection. */
+    private said: string | undefined;
 
     constructor(
         private readonly events: Pick<AsyncClientEvents, 'onMessage'>,
@@ -41,16 +43,18 @@ export class StompTraffic {
 
     arrived(frame: StompFrame): void {
         this.unacked.keep(frame);
+        this.subscriber.heard(headerOf(frame, 'subscription') ?? '');
         this.events.onMessage(messageOf(frame));
     }
 
-    /** An ERROR refuses what it names by its receipt. */
+    /** An ERROR refuses what it names by its receipt; what it does not name hears its words. */
     refused(frame: StompFrame, error: StompRefusedError): void {
+        this.said = error.answer;
         this.outbound.receipts.refuse(headerOf(frame, 'receipt-id') ?? '', error);
     }
 
     /** The line went, or the connection is being thrown away. */
     lost(): void {
-        this.outbound.receipts.lose();
+        this.outbound.receipts.lose(this.said);
     }
 }

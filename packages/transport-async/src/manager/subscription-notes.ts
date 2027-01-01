@@ -1,4 +1,5 @@
 import { recordOf, type ActivityRecord } from '../activity/activity-record.js';
+import { lineLostMessage } from '../client/line-lost-message.js';
 import type { SubscriptionError } from '../client/subscription-error.js';
 import type { Subscribed } from '../client/subscriptions-channel.js';
 import type { LiveConnection } from './live-connection.js';
@@ -49,11 +50,12 @@ export function noteFailure(
 /** The line went with requests unanswered: each is said at once, as nobody knows of it. */
 export function loseSubscriptions(
     connection: Timeline & Pick<LiveConnection, 'subscriptions'>,
+    said?: string,
 ): void {
     const { pending } = connection.subscriptions;
 
     for (const asked of pending) {
-        noteFailure(connection, asked, 'unknown', { message: 'the line went before the answer' });
+        noteFailure(connection, asked, 'unknown', { message: lineLostMessage(said) });
     }
 
     pending.clear();

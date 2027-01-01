@@ -5,6 +5,7 @@ import type {
     SubscriptionsChannel,
 } from '../client/subscriptions-channel.js';
 import { StompCommandError } from './stomp-command-error.js';
+import type { StompHeader } from './stomp-frame.js';
 import type { Confirmation } from './stomp-operations.js';
 import type { StompOutbound } from './stomp-outbound.js';
 import type { StompUnacked } from './stomp-unacked.js';
@@ -29,6 +30,8 @@ export class StompSubscriber implements SubscriptionsChannel {
     /** STOMP keeps nothing of a session: each one is asked for again on a new line. */
     readonly sessionResumed = false;
     private readonly ids = new Map<string, string>();
+    /** The receipt each SUBSCRIBE in flight asked for, by subscription id. */
+    private readonly asking = new Map<string, string>();
 
     constructor(
         private readonly outbound: StompOutbound,
@@ -50,7 +53,7 @@ export class StompSubscriber implements SubscriptionsChannel {
         this.unacked.subscribed(id, ack);
 
         try {
-            const { confirmed } = await this.outbound.command('SUBSCRIBE', [
+            const { confirmed } = await this.ask(id, [
                 ['destination', destination],
                 ['id', id],
                 ['ack', ack],
@@ -63,6 +66,11 @@ export class StompSubscriber implements SubscriptionsChannel {
 
             return failed(error);
         }
+    }
+
+    /** A message of a subscription proves it stands, from a server that sends receipts or not. */
+    heard(id: string): void {
+        this.outbound.receipts.confirm(this.asking.get(id) ?? '');
     }
 
     async unsubscribe(destination: string): Promise<void> {
@@ -80,6 +88,18 @@ export class StompSubscriber implements SubscriptionsChannel {
 
         if (!confirmed) {
             throw new SubscriptionError('timeout', 'the server did not confirm it');
+        }
+    }
+
+    private async ask(id: string, headers: readonly StompHeader[]): Promise<Confirmation> {
+        const receipt = this.outbound.receipts.next();
+
+        this.asking.set(id, receipt);
+
+        try {
+            return await this.outbound.command('SUBSCRIBE', headers, receipt);
+        } finally {
+            this.asking.delete(id);
         }
     }
 

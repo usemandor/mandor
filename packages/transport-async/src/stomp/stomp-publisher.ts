@@ -60,25 +60,25 @@ export class StompPublisher {
         const headers: StompHeader[] = [['receipt', receipt], ...frame.headers];
 
         channel.write({ ...frame, headers }, send.unsent);
-        this.outbound.receipts.wait(receipt, this.answerTo(destination, send.ack?.id));
+        this.await(receipt, destination, send.ack);
     }
 
     /** With no name to answer to, the answer would read as a message that arrived. */
-    private answerTo(destination: string, replyTo: string | undefined): ReceiptWaiter {
-        const reply = { kind: 'text', data: '', event: destination, replyTo } as const;
-        const tell = (message: WsMessage): void => {
-            if (replyTo !== undefined) {
-                this.report(message);
-            }
-        };
+    private await(receipt: string, destination: string, ack: AsyncClientSend['ack']): void {
+        if (ack === undefined) {
+            return;
+        }
 
-        return {
+        const reply = { kind: 'text', data: '', event: destination, replyTo: ack.id } as const;
+        const waiter: ReceiptWaiter = {
             answered: () => {
-                tell(reply);
+                this.report(reply);
             },
             refused: ({ summary, answer }) => {
-                tell({ ...reply, refused: true, reason: summary || answer });
+                this.report({ ...reply, refused: true, reason: summary || answer });
             },
         };
+
+        this.outbound.receipts.waitWithin(receipt, waiter, ack.timeoutMs);
     }
 }

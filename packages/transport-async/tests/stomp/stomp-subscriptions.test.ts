@@ -60,6 +60,39 @@ describe('subscribing', () => {
         expect(headerIn((await framesOf(server, 'SUBSCRIBE'))[0], 'ack')).toBe('auto');
     });
 
+    it('counts as subscribed once a message of it arrives, receipt or none', async () => {
+        const server = await broker((frame, peer) => {
+            accepting()(frame, peer);
+
+            if (frame.startsWith('SUBSCRIBE\n')) {
+                const id = headerIn(frame, 'id') ?? '';
+
+                peer.write(messageFrame([`subscription:${id}`, 'destination:/topic/a']));
+            }
+        });
+        const watched = await opened(server.url, { answerTimeoutMs: 2_000 });
+
+        await expect(
+            subscriptionsOf(watched).subscribe({ destination: '/topic/a' }),
+        ).resolves.toEqual({});
+    });
+
+    it('is not confirmed by a message of another subscription, or of none', async () => {
+        const server = await broker((frame, peer) => {
+            accepting()(frame, peer);
+
+            if (frame.startsWith('SUBSCRIBE\n')) {
+                peer.write(messageFrame(['subscription:999999', 'destination:/topic/a']));
+                peer.write(messageFrame(['destination:/topic/a']));
+            }
+        });
+        const watched = await opened(server.url, { answerTimeoutMs: 30 });
+
+        await expect(
+            subscriptionsOf(watched).subscribe({ destination: '/topic/a' }),
+        ).resolves.toEqual({ unconfirmed: true });
+    });
+
     it('is refused by the ERROR that names it, and the rest are left unknown', async () => {
         const server = await broker((frame, peer) => {
             accepting()(frame, peer);
@@ -80,6 +113,22 @@ describe('subscribing', () => {
             message: 'not allowed',
         });
         await expect(other).rejects.toMatchObject({ reason: 'connection-lost' });
+    });
+
+    it('keeps the words of an ERROR that names no receipt, without calling it refused', async () => {
+        const server = await broker((frame, peer) => {
+            accepting()(frame, peer);
+
+            if (frame.startsWith('SUBSCRIBE\n')) {
+                peer.write("ERROR\nmessage:not_found\n\nno exchange 'nowhere'\0");
+                peer.hangUp();
+            }
+        });
+        const watched = await opened(server.url);
+        const asked = subscriptionsOf(watched).subscribe({ destination: '/exchange/nowhere' });
+
+        await expect(asked).rejects.toMatchObject({ reason: 'connection-lost' });
+        await expect(asked).rejects.toThrow("no exchange 'nowhere'");
     });
 
     it('is unknown when the line goes before the answer', async () => {
