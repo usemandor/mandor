@@ -1,7 +1,7 @@
 import type { RecordedMessageProperties } from '@mandor/ipc';
 
 /** The name in the messages of each property of a publish that is shown. */
-export type PropertyName =
+type PropertyName =
     'contentType' | 'correlationData' | 'messageExpiry' | 'responseTopic' | 'userProperties';
 
 export type ShownProperty = { name: PropertyName; value: string };

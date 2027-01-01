@@ -1,6 +1,5 @@
 // The tool of `test-connection-tool.ts` over MQTT: it asks for the topic filters, publishes,
 // waits by topic, judges contracts and says what the broker refused.
-import type { Packet } from 'mqtt-packet';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
@@ -16,7 +15,7 @@ import {
 const NOT_AUTHORIZED = 0x87;
 
 /** Refuses what hangs under `closed/`, and gives back whatever is published. */
-const ECHO: Behaviour = (packet: Packet, peer) => {
+const ECHO: Behaviour = (packet, peer) => {
     if (packet.cmd === 'subscribe' && packet.subscriptions[0]?.topic.startsWith('closed/')) {
         const messageId = packet.messageId ?? 0;
 

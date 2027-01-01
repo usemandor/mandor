@@ -2,15 +2,17 @@
  * A broker connection that comes back resolves its CONNECT again (`renew-socket`): the password is
  * read as the environment and `onBeforeConnect` have it now, not as the first try found it.
  */
-import type { Packet } from 'mqtt-packet';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
     startBroker,
+    type Behaviour,
     type Broker,
 } from '../../../../../../packages/transport-async/tests/support/mqtt-broker.js';
 import { waitFor } from '../../../../../../packages/transport-async/tests/support/wait-for.js';
 import { startScriptSockets, type ScriptSockets } from './support/script-sockets.js';
+
+type Packet = Parameters<Behaviour>[0];
 
 const RECONNECT = { baseMs: 5, ceilingMs: 10, maxAttempts: 2, spread: 0 };
 

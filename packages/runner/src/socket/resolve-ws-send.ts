@@ -54,14 +54,7 @@ export async function resolveWsSend(
     socket: SentThrough,
     scriptValues?: SetByScripts,
 ): Promise<SocketSendRequest & Withheld> {
-    const at = {
-        workspaceId: input.workspaceId,
-        environmentId: socket.environmentId,
-        parentPath: itemParentOf(input.itemPath),
-    };
-    const scope = await socketScope(place, at, scriptValues);
-    const withheld = new Set<string>();
-    const resolve = resolverOf(scope, socket.secretsOff, withheld);
+    const { scope, resolve, withheld } = await frameScope(place, input, socket, scriptValues);
     const message = resolve(input.template);
     const data = wireOf(message, input.binary);
     // Only a payload that says its own text can be read against the schema of its item.
@@ -82,6 +75,20 @@ export async function resolveWsSend(
         ...(written ? schemaMarkOf(input.schema, message, models) : {}),
         ...withheldIn(withheld, heldBy(place, scope, socket)),
     };
+}
+
+/** What a frame resolves in, and what resolving leaves as written. */
+export async function frameScope(
+    place: EnvironmentPlace,
+    { itemPath, workspaceId }: Pick<WsSendRequest, 'itemPath' | 'workspaceId'>,
+    { environmentId, secretsOff }: SentThrough,
+    scriptValues?: SetByScripts,
+): Promise<{ scope: VariableScope; resolve: Resolve; withheld: Set<string> }> {
+    const at = { workspaceId, environmentId, parentPath: itemParentOf(itemPath) };
+    const scope = await socketScope(place, at, scriptValues);
+    const withheld = new Set<string>();
+
+    return { scope, resolve: resolverOf(scope, secretsOff, withheld), withheld };
 }
 
 /**

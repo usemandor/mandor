@@ -1,21 +1,8 @@
-import type { WsActivityPush, WsSubscriptionState } from '@mandor/ipc';
+import type { WsActivityPush } from '@mandor/ipc';
 import { scopeToOrigin } from '@mandor/shell';
 import { createStore } from 'zustand/vanilla';
 
-import { heardOf } from './lib/heard-broker.js';
-
-/** What a broker has said of one connection while it was open. */
-export type LiveBroker = {
-    /** The client id of the last connection: the one written, or the one the broker gave. */
-    clientId?: string | undefined;
-    /** What became of each subscription, by the filter as the connection writes it. */
-    subscriptions: Readonly<Record<string, WsSubscriptionState>>;
-    /**
-     * Each filter as it was resolved, by how it is written. Kept once the socket is gone: what
-     * arrived through one is still on the timeline.
-     */
-    filters?: Readonly<Record<string, string>> | undefined;
-};
+import { heardOf, type LiveBroker } from './lib/heard-broker.js';
 
 type LiveBrokerStore = {
     byConnection: Readonly<Record<string, LiveBroker>>;
