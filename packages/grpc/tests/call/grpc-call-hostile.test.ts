@@ -63,6 +63,39 @@ describe('a message marked as compressed that cannot be opened', () => {
     });
 });
 
+describe('a grpc-status that is not a number', () => {
+    it.each(['abc', '', '1.5'])('is unknown and quotes %o', async (status) => {
+        const { end } = await answeredBy((stream) => {
+            reply(stream, { trailers: { 'grpc-status': status } });
+        });
+
+        expect(end).toMatchObject({
+            code: 2,
+            name: 'UNKNOWN',
+            message: `The server sent a grpc-status that is not a number: "${status}"`,
+            source: 'client',
+        });
+    });
+
+    it('keeps the words the server sent with it', async () => {
+        const { end } = await answeredBy((stream) => {
+            reply(stream, { trailers: { 'grpc-status': 'abc', 'grpc-message': 'no%20luck' } });
+        });
+
+        expect(end.message).toBe(
+            'The server sent a grpc-status that is not a number: "abc" (no luck)',
+        );
+    });
+
+    it('leaves a number outside the table as the server said it', async () => {
+        const { end } = await answeredBy((stream) => {
+            reply(stream, { trailers: { 'grpc-status': '99' } });
+        });
+
+        expect(end).toMatchObject({ code: 99, name: '99', source: 'server' });
+    });
+});
+
 describe('a port that does not speak HTTP/2', () => {
     it.each(['HTTP/1.1 400 Bad Request\r\ncontent-length: 2\r\n\r\nno', 'SSH-2.0-x\r\n'])(
         'is told by what it answers: %o',

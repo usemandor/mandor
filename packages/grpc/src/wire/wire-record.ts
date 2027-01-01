@@ -81,11 +81,22 @@ export class WireRecord {
         return this.stream !== undefined && !this.stream.destroyed && !this.stream.aborted;
     }
 
-    /** The `grpc-status` the server sent, if it did. */
-    serverStatus(): number | undefined {
+    /** The `grpc-status` the server sent, as it wrote it. */
+    statusText(): string | undefined {
         const index = this.trailers.indexOf('grpc-status');
 
-        return index === -1 ? undefined : Number(this.trailers[index + 1]);
+        return index === -1 ? undefined : this.trailers[index + 1];
+    }
+
+    /** The same as a number, `NaN` when it is not one. */
+    serverStatus(): number | undefined {
+        const text = this.statusText();
+
+        if (text === undefined) {
+            return undefined;
+        }
+
+        return /^\d+$/.test(text) ? Number(text) : Number.NaN;
     }
 
     /** Resolves when nothing more can arrive on the stream. */

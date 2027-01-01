@@ -126,6 +126,17 @@ describe('WireRecord', () => {
         expect(record.serverStatus()).toBe(7);
     });
 
+    it('reads a grpc-status that is not a number as none it knows', () => {
+        const record = new WireRecord(100);
+
+        expect(record.statusText()).toBeUndefined();
+
+        record.trailers = ['grpc-status', '1.5'];
+
+        expect(record.statusText()).toBe('1.5');
+        expect(record.serverStatus()).toBeNaN();
+    });
+
     it('takes headers that end the response as the trailers', () => {
         const record = new WireRecord(100);
         const stream = fakeStream();
