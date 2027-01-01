@@ -16,5 +16,6 @@ export { harFormat } from './har/har-format.js';
 export { DROPPED_HEADERS } from './har/import/entry-operation.js';
 export { postDataBodyOf } from './har/import/har-body.js';
 export { insomniaFormat } from './insomnia/insomnia-format.js';
+export { insomniaStreamsFormat } from './insomnia/insomnia-streams-format.js';
 export { openapiFormat } from './openapi/openapi-format.js';
 export { postmanFormat } from './postman/postman-format.js';

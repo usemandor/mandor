@@ -6,6 +6,7 @@ import { handshakeOptionsSchema } from '../../src/connection/handshake-options.j
 import { keepaliveOptionsSchema } from '../../src/connection/keepalive-options.js';
 import { retryOptionsSchema } from '../../src/connection/retry-options.js';
 import { socketIoOptionsSchema } from '../../src/connection/socketio-options.js';
+import { sseOptionsSchema } from '../../src/connection/sse-options.js';
 import { websocketOptionsSchema } from '../../src/connection/websocket-options.js';
 
 const SCHEMAS = {
@@ -14,6 +15,7 @@ const SCHEMAS = {
     keepalive: keepaliveOptionsSchema,
     retry: retryOptionsSchema,
     socketio: socketIoOptionsSchema,
+    sse: sseOptionsSchema,
     websocket: websocketOptionsSchema,
 };
 

@@ -24,6 +24,12 @@ describe('urlForTransport', () => {
         );
     });
 
+    it('moves a url to http for an event stream, which is a request', () => {
+        expect(urlForTransport('wss://example.com/events', 'sse')).toBe(
+            'https://example.com/events',
+        );
+    });
+
     it('leaves a url that already speaks the transport scheme alone', () => {
         expect(urlForTransport('ws://localhost:3000', 'websocket')).toBe('ws://localhost:3000');
         expect(urlForTransport('https://example.com', 'socketio')).toBe('https://example.com');

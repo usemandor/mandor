@@ -62,6 +62,7 @@
         "noConnections": "{{format}} n’a pas de connexions",
         "noGraphqlOperations": "{{format}} n’a pas d’emplacement pour les opérations GraphQL",
         "noGraphqlSockets": "{{format}} n’a pas de connexions GraphQL",
+        "noEventStreams": "{{format}} n’a pas de connexions Server-Sent Events",
         "noServerAddress": "{{format}} écrit un environnement comme serveur quand il donne une valeur à ce qui précède le path d’une requête, et celui-ci n’en donne aucune",
         "noSocketio": "{{format}} n’a pas de requêtes Socket.IO",
         "noVariables": "{{format}} n’a pas d’emplacement pour ces variables",

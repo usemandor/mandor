@@ -50,6 +50,7 @@ const DEFAULT_SCHEME: Record<ConnectionTransport, string> = {
     graphql: 'ws',
     websocket: 'ws',
     socketio: 'http',
+    sse: 'http',
 };
 
 /** The scheme gate of one transport: websocket and Socket.IO are asserted apart. */

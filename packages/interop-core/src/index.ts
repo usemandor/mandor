@@ -67,6 +67,7 @@ export { colonPathOfBraces, pathPlaceholdersOf } from '@mandor/vars';
 export { firstNameThat, namedApart } from './import/named-apart.js';
 export { TAG_SEPARATOR, tagPathOf } from './workspace/tag-paths.js';
 export { templatedUrlOf } from './workspace/templated-url.js';
+export { eventStreamConnectionOf } from './import/event-stream-connection.js';
 export { websocketConnectionOf } from './import/websocket-connection.js';
 export {
     definedOnly,

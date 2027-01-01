@@ -16,6 +16,7 @@ export const OUTLINE_KINDS = [
     'doc',
     'docFolder',
     'environment',
+    'eventStream',
     'folder',
     'graphql',
     'message',
@@ -81,6 +82,7 @@ export const OUTLINE_LOSSES = [
     'messagesNeedConnection',
     'messagesNotHttp',
     'noConnections',
+    'noEventStreams',
     'noGraphqlOperations',
     'noGraphqlSockets',
     'noServerAddress',
@@ -114,19 +116,21 @@ export type UnwrittenKinds = Readonly<Partial<Record<OutlineKind, OutlineLoss>>>
 
 /**
  * A connection is told by its transport: a format may write the WebSocket ones and have no place
- * for Socket.IO or GraphQL, which have protocols of their own.
+ * for Socket.IO, Server-Sent Events or GraphQL, which have protocols of their own.
  */
 const CONNECTION_KINDS: Record<ConnectionTransport, OutlineKind> = {
     graphql: 'graphql',
     socketio: 'socketio',
+    sse: 'eventStream',
     websocket: 'connection',
 };
 
 /**
- * The kind a format answers for when it names none for the one asked: Socket.IO and GraphQL are
- * connections, and an operation and a Socket.IO message are messages.
+ * The kind a format answers for when it names none for the one asked: Socket.IO, GraphQL and an
+ * event stream are connections, and an operation and a Socket.IO message are messages.
  */
 const FALLBACK_KINDS: Partial<Record<OutlineKind, OutlineKind>> = {
+    eventStream: 'connection',
     graphql: 'connection',
     operation: 'message',
     socketio: 'connection',
@@ -153,6 +157,7 @@ const BESIDE_KINDS: Partial<Record<OutlineKind, BesideKind>> = {
     doc: 'doc',
     docFolder: 'doc',
     environment: 'environment',
+    eventStream: 'connection',
     graphql: 'connection',
     socketio: 'connection',
 };

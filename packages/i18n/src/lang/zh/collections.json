@@ -101,7 +101,8 @@
                 "text": "消息的文本。",
                 "direction": "消息是收到的还是发出的。",
                 "binary": "消息是否为二进制。",
-                "event": "消息的 Socket.IO 事件名称。",
+                "event": "消息的事件名称，用于 Socket.IO 和 Server-Sent Events。",
+                "eventId": "服务器给 server-sent event 的 id。",
                 "json": "解析为 JSON 的消息文本。"
             },
             "socket": {

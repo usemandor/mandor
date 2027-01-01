@@ -62,6 +62,7 @@
         "noConnections": "{{format}} não tem conexões",
         "noGraphqlOperations": "{{format}} não tem lugar para operações GraphQL",
         "noGraphqlSockets": "{{format}} não tem conexões GraphQL",
+        "noEventStreams": "{{format}} não tem conexões Server-Sent Events",
         "noServerAddress": "{{format}} escreve um ambiente como servidor quando ele dá valor ao que vem antes do path de um request, e este não dá nenhum",
         "noSocketio": "{{format}} não tem requests Socket.IO",
         "noVariables": "{{format}} não tem lugar para estas variáveis",

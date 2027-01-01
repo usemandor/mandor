@@ -62,6 +62,7 @@
         "noConnections": "В {{format}} нет подключений",
         "noGraphqlOperations": "В {{format}} нет места для операций GraphQL",
         "noGraphqlSockets": "В {{format}} нет GraphQL-подключений",
+        "noEventStreams": "В {{format}} нет подключений Server-Sent Events",
         "noServerAddress": "{{format}} записывает окружение как server, когда оно задает значение части перед path запроса, а это окружение ее не задает",
         "noSocketio": "В {{format}} нет запросов Socket.IO",
         "noVariables": "В {{format}} нет места для этих переменных",

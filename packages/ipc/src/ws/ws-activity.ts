@@ -45,6 +45,8 @@ export type ActivityRecord = {
     id?: string | undefined;
     /** The identifier of the emission this frame answers. */
     replyTo?: string | undefined;
+    /** The id the server gave a server-sent event. */
+    eventId?: string | undefined;
     /** Whether this frame is the close of a wait that ran out of time. */
     timedOut?: boolean | undefined;
     /** Whether the frame left without meeting the schema its item promised. */
@@ -85,6 +87,7 @@ const activityRecordSchema = z.object({
     event: z.string().optional(),
     id: z.string().min(1).optional(),
     replyTo: z.string().min(1).optional(),
+    eventId: z.string().optional(),
     timedOut: z.boolean().optional(),
     schemaUnmet: z.boolean().optional(),
     schemaUnchecked: z.boolean().optional(),

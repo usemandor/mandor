@@ -62,6 +62,7 @@
         "noConnections": "{{format}} 不支持连接",
         "noGraphqlOperations": "{{format}} 无法存放 GraphQL 操作",
         "noGraphqlSockets": "{{format}} 不支持 GraphQL 连接",
+        "noEventStreams": "{{format}} 没有 Server-Sent Events 连接",
         "noServerAddress": "只有当环境为请求 Path 之前的部分提供值时，{{format}} 才将其写为服务器；此环境未提供任何值",
         "noSocketio": "{{format}} 不支持 Socket.IO 请求",
         "noVariables": "{{format}} 无法存放这些变量",

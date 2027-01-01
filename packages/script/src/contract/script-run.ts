@@ -44,6 +44,7 @@ const snapshotMessageSchema = z.strictObject({
     direction: z.enum(['incoming', 'outgoing']),
     binary: z.boolean(),
     event: z.string().optional(),
+    eventId: z.string().optional(),
 });
 
 /** What a script sees of the world when it starts: a photo that no later change reaches. */

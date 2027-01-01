@@ -1,16 +1,9 @@
-import { degradation, type Degradation } from '../resource/degradation.js';
-import {
-    connectionUrlSchema,
-    SUBPROTOCOL_PATTERN,
-    urlMatchesTransport,
-    type ConcreteAuth,
-    type ItemOriginKind,
-    type RequestLine,
-} from '@mandor/schema';
+import { SUBPROTOCOL_PATTERN, type ConcreteAuth, type RequestLine } from '@mandor/schema';
 
-import { connectionClaimFingerprint } from '../resource/connection-claim-fingerprint.js';
+import type { Degradation } from '../resource/degradation.js';
 import type { ImportResource } from '../resource/import-resource.js';
 import { definedOnly } from './resource-parts.js';
+import { type ConnectionSource, socketConnectionResource } from './socket-connection-resource.js';
 
 /** A WebSocket request as another app's document describes it, before it is a connection. */
 export type ForeignWebsocket = {
@@ -24,9 +17,6 @@ export type ForeignWebsocket = {
     /** What the format could not carry whole, one line each. */
     degradations: readonly Degradation[];
 };
-
-/** Who the connection comes from and the id it takes on disk. */
-export type ConnectionSource = { kind: ItemOriginKind; sourceId: string; route: string };
 
 // Neither app has a field for the subprotocols, so both send them as this header.
 const SUBPROTOCOL_HEADER = 'sec-websocket-protocol';
@@ -65,13 +55,6 @@ function nothingIf(empty: boolean, value: unknown): unknown {
     return empty ? undefined : value;
 }
 
-function urlProblems(url: string): Degradation[] {
-    const dialable =
-        connectionUrlSchema.safeParse(url).success && urlMatchesTransport('websocket', url);
-
-    return dialable ? [] : [degradation('urlNotWebsocket', { url })];
-}
-
 /**
  * The connection a WebSocket request becomes: its address, headers (on and off), query, notes
  * and auth, with the subprotocol header read as the subprotocols of the handshake. A url Mandor
@@ -83,29 +66,22 @@ export function websocketConnectionOf(
 ): ImportResource {
     const { subprotocols, rest } = splitSubprotocols(source.headers);
     const headers = rest.filter((line) => line.key !== '');
-    const fields = definedOnly({
+    const fields = {
         name: source.name,
         url: source.url,
-        transport: 'websocket',
+        transport: 'websocket' as const,
         // A line half typed is not a header; one switched off stays, switched off.
         headers,
-        params: nothingIf(source.query.length === 0, [...source.query]),
-        description: nothingIf(source.description === '', source.description),
-        auth: source.auth,
-        websocket: nothingIf(subprotocols.length === 0, { subprotocols }),
-    });
-
-    return {
-        place: 'connection',
-        itemKind: null,
-        route: where.route,
-        name: source.name,
-        fields,
-        origin: {
-            kind: where.kind,
-            sourceId: where.sourceId,
-            fingerprint: connectionClaimFingerprint(source.name, fields),
-        },
-        degradations: [...source.degradations, ...urlProblems(source.url)],
+        ...definedOnly({
+            params: nothingIf(source.query.length === 0, [...source.query]),
+            description: nothingIf(source.description === '', source.description),
+            auth: source.auth,
+            websocket: nothingIf(subprotocols.length === 0, { subprotocols }),
+        }),
     };
+
+    return socketConnectionResource(fields, where, {
+        degradations: source.degradations,
+        undialable: 'urlNotWebsocket',
+    });
 }

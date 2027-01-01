@@ -100,6 +100,7 @@
         "templateUnsupported": "不支持 Insomnia 的模板“{{template}}”；保留为文本",
         "urlFragmentNotKept": "URL 片段“#{{fragment}}”未保留",
         "urlNotWebsocket": "URL“{{url}}”不是 WebSocket 地址",
+        "urlNotEventStream": "URL“{{url}}”不是 http 或 https 地址",
         "variableIsObject": "变量“{{name}}”的值是对象或列表，已忽略",
         "variableNameUnusable": "Mandor 无法使用变量名“{{name}}”，已忽略",
         "scriptsNotApproved_other": "来自其他应用的 {{count, number}} 个脚本导入后处于未批准状态"
@@ -131,6 +132,7 @@
         "scripts": "脚本",
         "settings": "设置",
         "socketio": "Socket.IO",
+        "sse": "Server-Sent Events",
         "tags": "标签",
         "transport": "传输方式",
         "url": "URL",

@@ -87,6 +87,28 @@ describe('openOptionsOf', () => {
         expect(options.subprotocols).toEqual(['graphql-ws']);
     });
 
+    it('opens an event stream with its own cap and check, over what a websocket defaults to', () => {
+        const defaults = {
+            ...FACTORY_CONNECTION_DEFAULTS,
+            websocket: { maximumMessageSizeKiB: 1, verifyCertificate: false },
+        };
+        const stream = { transport: 'sse', url: 'http://localhost:3000' };
+
+        expect(openOptionsOf(connectionOf(stream), defaults)).toMatchObject({
+            maximumMessageSizeBytes: 1_024,
+            verifyCertificate: false,
+        });
+        expect(
+            openOptionsOf(
+                connectionOf({
+                    ...stream,
+                    sse: { maximumMessageSizeKiB: 2, verifyCertificate: true },
+                }),
+                defaults,
+            ),
+        ).toMatchObject({ maximumMessageSizeBytes: 2_048, verifyCertificate: true });
+    });
+
     it('turns a policy that is off into a policy that spends no attempt', () => {
         const options = openOptionsOf(
             connectionOf({ retry: { enabled: false, initialWaitMs: 250, maximumWaitMs: 4_000 } }),

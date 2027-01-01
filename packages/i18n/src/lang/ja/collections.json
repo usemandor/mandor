@@ -101,7 +101,8 @@
                 "text": "メッセージのテキストです。",
                 "direction": "メッセージが受信か送信かを表します。",
                 "binary": "メッセージがバイナリかどうかを表します。",
-                "event": "メッセージのSocket.IOイベント名です。",
+                "event": "Socket.IO と Server-Sent Events のメッセージのイベント名。",
+                "eventId": "サーバーが server-sent event に付けた id。",
                 "json": "JSONとして読み取ったメッセージのテキストです。"
             },
             "socket": {

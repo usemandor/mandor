@@ -35,8 +35,9 @@ export type PlannedSend = { id: string; name: string; path: string } & Content;
 
 type Sendable = { kind: string; noun: string; content: (item: CollectionItem) => Content };
 
-/** What each transport sends, and how the file of one is read. */
-const SENDABLE: Record<ConnectionTransport, Sendable> = {
+/** What each transport sends, and how the file of one is read; one that only listens, nothing. */
+const SENDABLE: Record<ConnectionTransport, Sendable | undefined> = {
+    sse: undefined,
     websocket: {
         kind: MESSAGE_ITEM_KIND,
         noun: 'messages (create_message)',
@@ -97,6 +98,12 @@ async function plannedSend({ found, transport }: SendsOf, written: string): Prom
 
     const { value } = await readHashed(file, parseCollectionItem);
     const sendable = SENDABLE[transport];
+
+    if (sendable === undefined) {
+        throw new Error(
+            `A ${transport} connection only receives: drop "send" and use "waitFor" to wait for its events.`,
+        );
+    }
 
     if (value.kind !== sendable.kind) {
         throw new Error(

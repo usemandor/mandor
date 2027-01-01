@@ -48,6 +48,7 @@
         "postman": "Postman",
         "request": "Запрос",
         "socketio": "Socket.IO",
+        "sse": "Server-Sent Events",
         "sync": "Request",
         "websocket": "WebSocket"
     },
@@ -112,6 +113,7 @@
         "scripts": "Скрипты",
         "settings": "Настройки",
         "socketio": "Socket.IO",
+        "sse": "Server-Sent Events",
         "status": "Статус",
         "tags": "Теги",
         "transport": "Транспорт",

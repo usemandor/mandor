@@ -29,6 +29,7 @@ export const PART_CODES = [
     'scripts',
     'settings',
     'socketio',
+    'sse',
     'tags',
     'transport',
     'url',

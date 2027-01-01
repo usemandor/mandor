@@ -32,6 +32,7 @@ export const connectionUrlSchema = z
 const SCHEMES: Record<ConnectionTransport, RegExp> = {
     graphql: /^wss?:\/\//,
     socketio: /^https?:\/\//,
+    sse: /^https?:\/\//,
     websocket: /^wss?:\/\//,
 };
 

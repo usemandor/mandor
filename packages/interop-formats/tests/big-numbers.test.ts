@@ -85,7 +85,7 @@ describe('a number with more digits than a double keeps', () => {
                 },
             ],
         });
-        const said = await written(readInsomnia, 'i.json', collection);
+        const said = await written((files) => readInsomnia(files), 'i.json', collection);
 
         expect(said).toContain(`\\"id\\": ${BIG}`);
     });
