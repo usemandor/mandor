@@ -35,6 +35,16 @@ function askEdits(before: Connection, after: Connection, workspaceId: string): v
     }
 }
 
+/**
+ * Whether a socket is there to be told, or on its way. An open has its target from the moment it
+ * is asked for, which is before it says any state: main holds what it hears meanwhile.
+ */
+function takesEdits(state: ConnectionsStore, connectionId: string): boolean {
+    return (
+        state.dialed[connectionId] !== undefined || LIVE.has(state.states[connectionId] ?? 'closed')
+    );
+}
+
 function follow(state: ConnectionsStore, previous: ConnectionsStore): void {
     if (state.connections === previous.connections) {
         return;
@@ -43,9 +53,13 @@ function follow(state: ConnectionsStore, previous: ConnectionsStore): void {
     for (const after of state.connections) {
         const before = previous.connections.find(({ id }) => id === after.id);
         const workspaceId = state.homes[after.id];
-        const live = LIVE.has(state.states[after.id] ?? 'closed');
 
-        if (live && before !== undefined && before !== after && workspaceId !== undefined) {
+        if (
+            takesEdits(state, after.id) &&
+            before !== undefined &&
+            before !== after &&
+            workspaceId !== undefined
+        ) {
             askEdits(before, after, workspaceId);
         }
     }

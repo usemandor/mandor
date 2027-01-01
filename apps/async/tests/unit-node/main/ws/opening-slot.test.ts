@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    afterOpening,
     beginOpening,
     cancelledOpen,
     endOpening,
@@ -70,5 +71,44 @@ describe('the open in flight of a connection', () => {
 
     it('refuses an open that was stopped with the code of a cancel', () => {
         expect(cancelledOpen()).toMatchObject({ ok: false, error: { code: 'ws-open-cancelled' } });
+    });
+});
+
+describe('what is asked of a connection while its open is in flight', () => {
+    it('waits for the open to leave the slot, and then runs in the order it was asked', async () => {
+        const opening = new Map<string, AbortController>();
+        const controller = beginOpening(opening, 'echo');
+        const ran: string[] = [];
+        const first = afterOpening(opening, 'echo', async () => {
+            await Promise.resolve();
+            ran.push('first');
+
+            throw new Error('refused');
+        });
+        const second = afterOpening(opening, 'echo', () => Promise.resolve(ran.push('second')));
+
+        await Promise.resolve();
+        expect(ran).toEqual([]);
+
+        endOpening(opening, 'echo', controller);
+
+        await expect(first).rejects.toThrow('refused');
+        await second;
+        expect(ran).toEqual(['first', 'second']);
+    });
+
+    it('runs what waited on an open another one replaced', async () => {
+        const opening = new Map<string, AbortController>();
+        const older = beginOpening(opening, 'echo');
+        const asked = afterOpening(opening, 'echo', () => Promise.resolve('ran'));
+
+        beginOpening(opening, 'echo');
+        endOpening(opening, 'echo', older);
+
+        await expect(asked).resolves.toBe('ran');
+    });
+
+    it('has nothing to wait for with no open in flight', () => {
+        expect(afterOpening(new Map(), 'echo', () => Promise.resolve())).toBeUndefined();
     });
 });

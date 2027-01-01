@@ -110,13 +110,12 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
     const opened = new Map<string, OpenedSocket>();
     const opening = new Map<string, AbortController>();
     const names = new SubscriptionNames();
-    const tell = (note: EventNote) => deps.onScriptNote?.(note);
     const activity = registerActivityWeight(ipc);
     const events = newScriptEvents({
         scripts: scriptsOf(deps),
         opened,
         send: (request) => manager.send(request),
-        say: tell,
+        say: (note) => deps.onScriptNote?.(note),
         limits: deps.scriptLimits,
     });
     const manager = createManager({
@@ -139,6 +138,14 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
         },
     });
 
+    // What asking anything of an open socket takes, whoever asks.
+    const sockets = {
+        manager,
+        opened,
+        readSecret: deps.readSecret,
+        scriptVariables: deps.scriptVariables,
+    };
+
     ipc.handle(CHANNELS.wsOpen, (_event, raw) =>
         openSocket(
             {
@@ -153,22 +160,12 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
                 pushState: (push) => {
                     pushToWindow(deps.window, CHANNELS.wsState, push);
                 },
-                onScriptNote: tell,
+                onScriptNote: deps.onScriptNote,
             },
             raw,
         ),
     );
-    ipc.handle(CHANNELS.wsSend, (_event, raw) =>
-        sendOverSocket(
-            {
-                manager,
-                opened,
-                readSecret: deps.readSecret,
-                scriptVariables: deps.scriptVariables,
-            },
-            raw,
-        ),
-    );
+    ipc.handle(CHANNELS.wsSend, (_event, raw) => sendOverSocket(sockets, raw));
     ipc.handle(CHANNELS.wsClose, (_event, raw) =>
         closeSocket({ manager, opened, opening, events }, raw),
     );
@@ -184,20 +181,9 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
         manager.checkLines();
     });
 
-    const removeGraphql = registerWsGraphqlHandlers(ipc, {
-        manager,
-        opened,
-        readSecret: deps.readSecret,
-        scriptVariables: deps.scriptVariables,
-    });
+    const removeGraphql = registerWsGraphqlHandlers(ipc, sockets);
 
-    const removeSubscriptions = registerWsSubscriptionHandlers(ipc, {
-        manager,
-        opened,
-        names,
-        readSecret: deps.readSecret,
-        scriptVariables: deps.scriptVariables,
-    });
+    const removeSubscriptions = registerWsSubscriptionHandlers(ipc, { ...sockets, opening, names });
 
     return () => {
         for (const controller of opening.values()) {

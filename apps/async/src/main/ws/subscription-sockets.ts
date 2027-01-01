@@ -18,6 +18,7 @@ import {
     WsClientError,
 } from '@mandor/transport-async';
 
+import { afterOpening } from './opening-slot.js';
 import { socketAttempt } from './socket-attempt.js';
 import type { SocketManager } from './socket-manager.js';
 import { socketRequestOf } from './socket-request.js';
@@ -26,6 +27,8 @@ import type { SubscriptionNames } from './subscription-names.js';
 export type SubscriptionDeps = {
     manager: SocketManager;
     opened: Map<string, OpenedSocket>;
+    /** The open in flight of each connection, which has no socket to ask anything of yet. */
+    opening: ReadonlyMap<string, AbortController>;
     names: SubscriptionNames;
     readSecret: ReadSecretValue;
     /** What scripts set. Absent: no script runs. */
@@ -74,6 +77,27 @@ async function ended(
     );
 }
 
+/**
+ * Asks something of the socket of a connection. While its open is on the way there is none yet:
+ * the ask waits for it. A connection with no socket has nothing to be asked, and that is no
+ * failure: its next open asks for whatever is switched on.
+ */
+function onSocket(
+    deps: SubscriptionDeps,
+    connectionId: string,
+    ask: (socket: OpenedSocket) => Promise<Result<Empty>>,
+): Promise<Result<Empty>> {
+    const later = afterOpening(deps.opening, connectionId, () => onSocket(deps, connectionId, ask));
+
+    if (later !== undefined) {
+        return later;
+    }
+
+    const socket = deps.opened.get(connectionId);
+
+    return socket === undefined ? Promise.resolve(success({})) : ask(socket);
+}
+
 /** Asks the broker of an open connection for a filter, resolved against what it opened with. */
 export async function subscribeOverSocket(
     deps: SubscriptionDeps,
@@ -87,29 +111,30 @@ export async function subscribeOverSocket(
 
     const { data, place } = request.value;
     const id = data.connectionId;
-    const socket = deps.opened.get(id);
 
-    if (socket === undefined) {
-        return failure('ws-send-failed', 'the socket is not open');
-    }
+    return onSocket(deps, id, (socket) =>
+        socketAttempt('ws-send-failed', async () => {
+            const subscription = await resolveWsSubscription(
+                place,
+                data,
+                socket,
+                deps.scriptVariables,
+            );
+            const ask = { connectionId: id, ...subscription };
+            const stale = deps.names.asked(id, subscription);
 
-    return socketAttempt('ws-send-failed', async () => {
-        const subscription = await resolveWsSubscription(place, data, socket, deps.scriptVariables);
-        const ask = { connectionId: id, ...subscription };
+            if (stale !== undefined) {
+                await ended(deps, { connectionId: id, destination: stale });
+            }
 
-        const stale = deps.names.asked(id, subscription);
-
-        if (stale !== undefined) {
-            await ended(deps, { connectionId: id, destination: stale });
-        }
-
-        await changed(
-            () => deps.manager.subscribe(ask),
-            () => {
-                deps.manager.rememberSubscription({ ...ask, subscription });
-            },
-        );
-    });
+            await changed(
+                () => deps.manager.subscribe(ask),
+                () => {
+                    deps.manager.rememberSubscription({ ...ask, subscription });
+                },
+            );
+        }),
+    );
 }
 
 /** Ends a subscription. A socket that is not open has none, so there is nothing to end. */
@@ -125,17 +150,15 @@ export async function unsubscribeOverSocket(
 
     const { connectionId, destination } = request.data;
 
-    if (!deps.opened.has(connectionId)) {
-        return success({});
-    }
+    return onSocket(deps, connectionId, () => {
+        const filter = deps.names.dropped(connectionId, destination);
 
-    const filter = deps.names.dropped(connectionId, destination);
+        if (filter === undefined) {
+            return Promise.resolve(success({}));
+        }
 
-    if (filter === undefined) {
-        return success({});
-    }
-
-    return socketAttempt('ws-send-failed', () =>
-        ended(deps, { connectionId, destination: filter }),
-    );
+        return socketAttempt('ws-send-failed', () =>
+            ended(deps, { connectionId, destination: filter }),
+        );
+    });
 }
