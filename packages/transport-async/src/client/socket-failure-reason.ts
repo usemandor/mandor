@@ -5,6 +5,8 @@ import { errorChainOf, fieldOf } from './error-chain.js';
 import { KeepaliveExpiredError } from './keepalive-expired-error.js';
 import { ProxyDialError } from './proxy-dial-error.js';
 import { SseRefusedError } from '../sse/sse-refused-error.js';
+import { StompProtocolError } from '../stomp/stomp-protocol-error.js';
+import { StompRefusedError } from '../stomp/stomp-refused-error.js';
 
 /**
  * Why a socket could not open. The list is closed: the window puts each reason in words of its
@@ -122,6 +124,8 @@ function ownReasonOf(value: unknown): SocketFailureReason | undefined {
         value instanceof ClientCertError ||
         value instanceof ProxyDialError ||
         value instanceof SseRefusedError ||
+        value instanceof StompProtocolError ||
+        value instanceof StompRefusedError ||
         value instanceof EventTooLargeError;
 
     return reasoned ? value.reason : undefined;

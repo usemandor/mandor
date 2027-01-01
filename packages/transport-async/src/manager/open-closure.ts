@@ -10,6 +10,7 @@ const CLOSE_CODE_TELLS_WHY: Record<SocketTransport, boolean> = {
     graphql: true,
     socketio: false,
     sse: false,
+    stomp: false,
     websocket: false,
 };
 

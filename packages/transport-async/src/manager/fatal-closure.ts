@@ -1,4 +1,5 @@
 import { isFatalGraphqlClose } from '../graphql/graphql-fatal-close.js';
+import { isFatalStompClose } from '../stomp/stomp-fatal-close.js';
 import type { SocketClosure } from './connection-manager-events.js';
 import type { SocketTransport } from '../url/assert-socket-url.js';
 
@@ -7,6 +8,7 @@ const FATAL_CLOSE: Record<SocketTransport, (code: number) => boolean> = {
     graphql: isFatalGraphqlClose,
     socketio: neverFatal,
     sse: neverFatal,
+    stomp: isFatalStompClose,
     websocket: neverFatal,
 };
 
@@ -16,6 +18,7 @@ const FAREWELL: Record<SocketTransport, (code: number) => boolean> = {
     socketio: neverFatal,
     // No content, as the status of the answer.
     sse: (code) => code === 204,
+    stomp: neverFatal,
     websocket: neverFatal,
 };
 

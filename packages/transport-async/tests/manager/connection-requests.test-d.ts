@@ -9,9 +9,9 @@ import type {
 import type { SocketTransport } from '../../src/url/assert-socket-url.js';
 
 describe('the requests the connection manager accepts', () => {
-    it('holds four transports, and only those', () => {
+    it('holds five transports, and only those', () => {
         expectTypeOf<SocketTransport>().toEqualTypeOf<
-            'websocket' | 'socketio' | 'graphql' | 'sse'
+            'websocket' | 'socketio' | 'graphql' | 'sse' | 'stomp'
         >();
     });
 

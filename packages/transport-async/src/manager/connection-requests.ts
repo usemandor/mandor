@@ -1,6 +1,7 @@
 import type { KeepaliveSettings } from '../client/keepalive-watchdog.js';
 import type { ClientProxy, ClientTls } from '../client/client-network.js';
 import type { EngineTransport, SocketIoVersion } from '../client/socketio-dial.js';
+import type { StompGreeting } from '../stomp/stomp-greeting.js';
 import type { GraphqlPayload, GraphqlProtocol } from '../graphql/graphql-protocol.js';
 import type { SocketTransport } from '../url/assert-socket-url.js';
 import type { ReconnectPolicy } from './reconnect-policy.js';
@@ -42,6 +43,8 @@ export type OpenConnectionRequest = {
     connectionParams?: Record<string, unknown> | undefined;
     /** How long a GraphQL server may take to acknowledge the greeting. Absent: ten seconds. */
     ackTimeoutMs?: number | undefined;
+    /** What the CONNECT frame of a STOMP connection says, already resolved. */
+    stomp?: StompGreeting | undefined;
 };
 
 /**

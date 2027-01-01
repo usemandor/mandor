@@ -18,6 +18,7 @@ describe('the close that ended a socket before it opened', () => {
     it('is dropped by the transports whose close codes mean nothing in particular', () => {
         expect(openClosureOf('websocket', CLOSURE)).toBeUndefined();
         expect(openClosureOf('socketio', CLOSURE)).toBeUndefined();
+        expect(openClosureOf('stomp', CLOSURE)).toBeUndefined();
     });
 
     /** A server that refuses the `connection_init` closes the socket before the ack: the open fails with that code. */

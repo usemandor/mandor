@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { KeepaliveExpiredError } from '../../src/client/keepalive-expired-error.js';
 import { socketFailureReasonOf } from '../../src/client/socket-failure-reason.js';
+import { StompProtocolError } from '../../src/stomp/stomp-protocol-error.js';
+import { StompRefusedError } from '../../src/stomp/stomp-refused-error.js';
 
 /** A Node error as the network layer raises it: a message and the system code beside it. */
 function systemError(message: string, code: string): Error {
@@ -152,6 +154,14 @@ describe('why a socket could not open', () => {
         null,
     ])('says unknown for what it cannot name: %s', (error) => {
         expect(socketFailureReasonOf(error)).toBe('unknown');
+    });
+
+    it.each([
+        [new StompProtocolError('protocol', 'a frame with no end'), 'protocol'],
+        [new StompProtocolError('too-large', 'a frame past the limit'), 'too-large'],
+        [new StompRefusedError('Access refused', 'Bad login'), 'rejected'],
+    ])('reads the reason a STOMP failure carries: %s', (error, reason) => {
+        expect(socketFailureReasonOf(error)).toBe(reason);
     });
 
     it('stops walking a cause that refers back to itself', () => {
