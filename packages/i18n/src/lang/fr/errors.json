@@ -90,6 +90,7 @@
     "subscription-invalid": "Ce filtre ou cette destination ne permet pas de s’abonner.",
     "stomp-destination": "Un message STOMP a besoin d’une destination. Rien n’a été envoyé.",
     "stomp-ack-failed": "Le broker n’a pas accepté la réponse à ce message.",
+    "stomp-ack-unsent": "La réponse n’a pas été envoyée : ce message n’en accepte plus.",
     "ws-url-invalid": "Cette adresse n’est pas une URL lisible : vérifiez son écriture.",
     "network-file": "Impossible de lire un fichier de certificat des réglages réseau. Choisissez-le à nouveau.",
     "network-proxy": "Mandor ne peut pas passer par ce proxy. Les requêtes prennent en charge HTTP, HTTPS et SOCKS5 ; les connexions aussi SOCKS4.",

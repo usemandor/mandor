@@ -1,6 +1,23 @@
 import { describe, expect, it } from 'vitest';
 
-import { wsAcknowledgeRequestSchema } from '../../src/ws/ws-acknowledge.js';
+import {
+    wsAcknowledgementSchema,
+    wsAcknowledgeRequestSchema,
+} from '../../src/ws/ws-acknowledge.js';
+import { wsSubscriptionStateSchema } from '../../src/ws/ws-subscription.js';
+
+describe('what comes back of an answer', () => {
+    it('says whether the broker confirmed it', () => {
+        expect(wsAcknowledgementSchema.parse({ confirmed: false })).toEqual({ confirmed: false });
+        expect(wsAcknowledgementSchema.safeParse({}).success).toBe(false);
+    });
+
+    it('keeps the id of a subscription on its state', () => {
+        const state = { destination: '/queue/a', filter: '/queue/a', outcome: 'subscribed', id: 3 };
+
+        expect(wsSubscriptionStateSchema.parse(state)).toEqual(state);
+    });
+});
 
 describe('ws:acknowledge payload', () => {
     it.each([

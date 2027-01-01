@@ -16,6 +16,8 @@ export type ConnectionMessage = FollowedRecord & {
     confirmation?: PublishConfirmation | undefined;
     /** What the person told the broker of a message that waited for it. */
     answered?: AckAnswer | undefined;
+    /** Whether a receipt of the broker said it took that answer. */
+    answerConfirmed?: boolean | undefined;
 };
 
 export type AckAnswer = 'acknowledged' | 'rejected';

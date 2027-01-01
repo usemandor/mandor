@@ -358,6 +358,8 @@
     "clearRetained": "Удалить retain",
     "acknowledgeMessage": "Подтвердить",
     "rejectMessage": "Отклонить",
-    "factAcknowledged": "Подтверждено",
-    "factRejected": "Отклонено"
+    "factAcknowledged": "ACK подтверждён брокером",
+    "factAcknowledgedUnanswered": "ACK отправлен, ответа от брокера нет",
+    "factRejected": "NACK подтверждён брокером",
+    "factRejectedUnanswered": "NACK отправлен, ответа от брокера нет"
 }

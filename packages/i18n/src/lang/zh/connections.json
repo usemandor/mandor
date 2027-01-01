@@ -328,6 +328,8 @@
     "clearRetained": "清除保留消息",
     "acknowledgeMessage": "确认",
     "rejectMessage": "拒绝",
-    "factAcknowledged": "已确认",
-    "factRejected": "已拒绝"
+    "factAcknowledged": "broker 已确认 ACK",
+    "factAcknowledgedUnanswered": "ACK 已发送，broker 未应答",
+    "factRejected": "broker 已确认 NACK",
+    "factRejectedUnanswered": "NACK 已发送，broker 未应答"
 }

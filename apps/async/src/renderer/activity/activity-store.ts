@@ -42,7 +42,7 @@ type ActivityActions = {
     trimActivity: () => void;
     setNarrowing: (resource: ResourceUri, narrowing: TimelineNarrowing) => void;
     /** Says on its line, whichever timeline holds it, what was told of a message. */
-    answerMessage: (entryId: string, answer: AckAnswer) => void;
+    answerMessage: (entryId: string, answer: AckAnswer, confirmed: boolean) => void;
     reset: () => void;
 };
 
@@ -118,11 +118,12 @@ function answeredAll(
     entries: ActivitySlice['entries'],
     entryId: string,
     answer: AckAnswer,
+    confirmed: boolean,
 ): ActivitySlice['entries'] {
     return Object.fromEntries(
         Object.entries(entries).map(([resource, buffer]) => [
             resource,
-            answeredIn(buffer, entryId, answer),
+            answeredIn(buffer, entryId, answer, confirmed),
         ]),
     );
 }
@@ -167,8 +168,8 @@ function actionsFor(set: ActivityStoreApi['setState'], interval: number): Activi
                 narrowings: { ...state.narrowings, [resource]: narrowing },
             }));
         },
-        answerMessage: (entryId, answer) => {
-            set(({ entries }) => ({ entries: answeredAll(entries, entryId, answer) }));
+        answerMessage: (entryId, answer, confirmed) => {
+            set(({ entries }) => ({ entries: answeredAll(entries, entryId, answer, confirmed) }));
         },
         reset: () => {
             pace.clear();

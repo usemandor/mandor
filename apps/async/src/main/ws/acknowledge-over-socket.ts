@@ -1,4 +1,10 @@
-import { failure, wsAcknowledgeRequestSchema, type Empty, type Result } from '@mandor/ipc';
+import {
+    failure,
+    success,
+    wsAcknowledgeRequestSchema,
+    type Result,
+    type WsAcknowledgement,
+} from '@mandor/ipc';
 
 import { socketAttempt } from './socket-attempt.js';
 import type { SocketManager } from './socket-manager.js';
@@ -7,14 +13,17 @@ import type { SocketManager } from './socket-manager.js';
 export async function acknowledgeOverSocket(
     manager: Pick<SocketManager, 'acknowledge'>,
     raw: unknown,
-): Promise<Result<Empty>> {
+): Promise<Result<WsAcknowledgement>> {
     const request = wsAcknowledgeRequestSchema.safeParse(raw);
 
     if (!request.success) {
         return failure('bad-request', request.error.message);
     }
 
-    return socketAttempt('stomp-ack-failed', async () => {
-        await manager.acknowledge(request.data);
+    let confirmed = false;
+    const attempted = await socketAttempt('stomp-ack-failed', async () => {
+        ({ confirmed } = await manager.acknowledge(request.data));
     });
+
+    return attempted.ok ? success({ confirmed }) : attempted;
 }

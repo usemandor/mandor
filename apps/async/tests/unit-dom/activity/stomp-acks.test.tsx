@@ -11,11 +11,13 @@ import type {
 import { activityStore } from '../../../src/renderer/activity/activity-store.js';
 import { ConnectionMessageRow } from '../../../src/renderer/activity/components/row/ConnectionMessageRow.js';
 import { TimelineConnectionContext } from '../../../src/renderer/activity/connection-of-timeline.js';
-import { addressCovers } from '../../../src/renderer/activity/lib/address-covers.js';
+import { cameThrough } from '../../../src/renderer/activity/lib/address-covers.js';
 import { answeredIn } from '../../../src/renderer/activity/lib/answered-in.js';
 import { staleAcksDropped } from '../../../src/renderer/activity/lib/stale-acks-dropped.js';
+import { coloredSubscriptionOf } from '../../../src/renderer/activity/lib/subscription-of-topic.js';
 import { asyncBridge } from '../../../src/renderer/app/async-bridge.js';
 import { connectionsStore } from '../../../src/renderer/features/connections/connections-store.js';
+import { liveBrokerStore } from '../../../src/renderer/features/connections/live-broker-store.js';
 import { messageEntryOf, statusEntryOf } from '../support/activity-entries.js';
 import { AppProviders } from '../support/app-providers.js';
 
@@ -47,14 +49,26 @@ function draw(record: Partial<ConnectionMessage>): void {
     );
 }
 
+/** What the broker last said of the one subscription the message came through. */
+function hear(outcome: 'subscribed' | 'unsubscribed' | 'unconfirmed', id = 2): void {
+    const state = { destination: '/queue/a', filter: '/queue/a', outcome, id };
+
+    liveBrokerStore
+        .getState()
+        .hear({ connectionId: 'plant', environmentId: null, records: [], subscriptions: [state] });
+}
+
 beforeEach(() => {
     connectionsStore.getState().reset();
+    liveBrokerStore.getState().reset();
     activityStore.getState().reset();
     connectionsStore
         .getState()
         .upsertConnection(
             createConnection({ id: 'plant', name: 'Plant', transport: 'stomp', url: 'stomp://a' }),
         );
+    connectionsStore.setState({ states: { plant: 'open' } });
+    hear('subscribed');
 });
 
 afterEach(() => {
@@ -63,7 +77,9 @@ afterEach(() => {
 
 describe('a message that waits for the word of the person (AckActions)', () => {
     it('tells the broker to take it, naming the message and its subscription', async () => {
-        const acknowledge = vi.spyOn(asyncBridge.ws, 'acknowledge').mockResolvedValue(success({}));
+        const acknowledge = vi
+            .spyOn(asyncBridge.ws, 'acknowledge')
+            .mockResolvedValue(success({ confirmed: true }));
 
         draw(ASKED);
         await act(async () => {
@@ -102,11 +118,50 @@ describe('a message that waits for the word of the person (AckActions)', () => {
         expect(screen.queryByRole('button', { name: 'Reject' })).toBeNull();
     });
 
-    it('says what was done in place of the buttons (brokerFactsOf)', () => {
-        draw({ ...ASKED, answered: 'rejected' });
+    it.each([
+        [
+            'while the connection comes back',
+            () => {
+                connectionsStore.setState({ states: { plant: 'reconnecting' } });
+            },
+        ],
+        [
+            'once the subscription is switched off',
+            () => {
+                hear('unsubscribed');
+            },
+        ],
+        [
+            'once the subscription was asked for again',
+            () => {
+                hear('subscribed', 7);
+            },
+        ],
+    ])('offers nothing %s', (_when, happen) => {
+        happen();
+        draw(ASKED);
 
         expect(screen.queryByRole('button', { name: 'Acknowledge' })).toBeNull();
-        expect(byPart('broker-facts').textContent).toBe('Rejected');
+        expect(screen.queryByRole('button', { name: 'Reject' })).toBeNull();
+    });
+
+    it('offers it on a subscription the broker never confirmed', () => {
+        hear('unconfirmed');
+        draw(ASKED);
+
+        expect(screen.getByRole('button', { name: 'Acknowledge' })).toBeVisible();
+    });
+
+    it.each([
+        ['acknowledged', true, 'ACK confirmed by the broker'],
+        ['acknowledged', false, 'ACK sent, no answer from the broker'],
+        ['rejected', true, 'NACK confirmed by the broker'],
+        ['rejected', false, 'NACK sent, no answer from the broker'],
+    ] as const)('says what was %s, receipt %s (brokerFactsOf)', (answered, confirmed, words) => {
+        draw({ ...ASKED, answered, answerConfirmed: confirmed });
+
+        expect(screen.queryByRole('button', { name: 'Acknowledge' })).toBeNull();
+        expect(byPart('broker-facts').textContent).toBe(words);
     });
 
     it('says a receipt came in those words', () => {
@@ -123,7 +178,7 @@ describe('what an answer covers (answeredIn)', () => {
     const entries = [first, other, held({}, 'c'), last];
 
     it('is the one message, each on its own', () => {
-        expect(detailOf(answeredIn(entries, 'c', 'acknowledged'))).toEqual([
+        expect(detailOf(answeredIn(entries, 'c', 'acknowledged', true))).toEqual([
             'waits',
             'waits',
             'acknowledged',
@@ -135,7 +190,7 @@ describe('what an answer covers (answeredIn)', () => {
         const client = { ackDue: { mode: 'client', refusable: true } } as const;
         const all = [first, other, held(client, 'c'), last];
 
-        expect(detailOf(answeredIn(all, 'c', 'acknowledged'))).toEqual([
+        expect(detailOf(answeredIn(all, 'c', 'acknowledged', true))).toEqual([
             'acknowledged',
             'waits',
             'acknowledged',
@@ -144,7 +199,13 @@ describe('what an answer covers (answeredIn)', () => {
     });
 
     it('leaves a buffer without the message as it was', () => {
-        expect(answeredIn(entries, 'z', 'rejected')).toBe(entries);
+        expect(answeredIn(entries, 'z', 'rejected', true)).toBe(entries);
+    });
+
+    it('says on each one whether the broker confirmed it', () => {
+        const answered = answeredIn(entries, 'c', 'acknowledged', false);
+
+        expect(answered[2]).toMatchObject({ detail: { answerConfirmed: false } });
     });
 });
 
@@ -158,11 +219,29 @@ describe('the answers a new line takes back (staleAcksDropped)', () => {
     });
 });
 
-describe('what came in through a subscription (addressCovers)', () => {
-    it('is a pattern for MQTT and one address for STOMP', () => {
-        expect(addressCovers('plant/#', 'plant/a')).toBe(true);
-        expect(addressCovers('/topic/#', '/topic/a', true)).toBe(false);
-        expect(addressCovers('/topic/a', '/topic/a', true)).toBe(true);
-        expect(addressCovers('/topic/a', undefined, true)).toBe(false);
+describe('what came in through a subscription (cameThrough)', () => {
+    const pattern = { event: '/topic/a.b', subscribedTo: '/topic/a.*' };
+
+    it('is what that subscription asked for, where the broker says which brought it', () => {
+        expect(cameThrough('/topic/a.*', pattern)).toBe(true);
+        expect(cameThrough('/topic/a.b', pattern)).toBe(false);
+    });
+
+    it('is matched as a topic filter where nothing says which', () => {
+        expect(cameThrough('plant/#', { event: 'plant/a' })).toBe(true);
+        expect(cameThrough('/topic/a', { event: '/topic/b' })).toBe(false);
+        expect(cameThrough('/topic/a', {})).toBe(false);
+    });
+
+    it('takes the color of that line (coloredSubscriptionOf)', () => {
+        const line = { destination: '/topic/a.*', enabled: true, color: 'green' } as const;
+        const connection = createConnection({
+            id: 'plant',
+            name: 'Plant',
+            transport: 'stomp',
+            url: 'stomp://a',
+        });
+
+        expect(coloredSubscriptionOf({ ...connection, subscriptions: [line] }, pattern)).toBe(line);
     });
 });

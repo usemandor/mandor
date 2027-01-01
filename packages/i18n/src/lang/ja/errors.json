@@ -90,6 +90,7 @@
     "subscription-invalid": "このフィルターまたは destination はサブスクライブできません。",
     "stomp-destination": "STOMP のメッセージには destination が必要です。何も送信していません。",
     "stomp-ack-failed": "broker はそのメッセージへの応答を受け付けませんでした。",
+    "stomp-ack-unsent": "応答は送信されませんでした。このメッセージはもう応答を受け付けません。",
     "ws-url-invalid": "このアドレスはURLとして読み取れません。書き方を確認してください。",
     "network-file": "ネットワーク設定の証明書ファイルを読み込めませんでした。選び直してください。",
     "network-proxy": "このProxyは利用できません。リクエストはHTTP、HTTPS、SOCKS5に対応し、接続はSOCKS4にも対応します。",

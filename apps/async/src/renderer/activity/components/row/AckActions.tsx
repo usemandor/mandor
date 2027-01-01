@@ -5,6 +5,7 @@ import { use } from 'react';
 
 import type { AckAnswer, ConnectionMessageEntry } from '../../activity-entry.js';
 import { TimelineConnectionContext } from '../../connection-of-timeline.js';
+import { useAnswerOffered } from '../../hooks/useAnswerOffered.js';
 import { acknowledgeMessage } from '../../lib/acknowledge-message.js';
 
 type AckActionsProps = { entry: ConnectionMessageEntry };
@@ -15,6 +16,17 @@ export function AckActions({ entry }: AckActionsProps) {
     const { ackDue, answered } = entry.detail;
 
     if (connectionId === undefined || ackDue === undefined || answered !== undefined) {
+        return null;
+    }
+
+    return <OfferedAcks connectionId={connectionId} entry={entry} />;
+}
+
+/** Only a message that waits listens to its line and its subscription. */
+function OfferedAcks({ connectionId, entry }: AckActionsProps & { connectionId: string }) {
+    const offered = useAnswerOffered(connectionId, entry.detail.properties?.subscriptionIds?.[0]);
+
+    if (!offered) {
         return null;
     }
 

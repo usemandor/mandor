@@ -338,6 +338,8 @@
     "clearRetained": "Clear retained",
     "acknowledgeMessage": "Acknowledge",
     "rejectMessage": "Reject",
-    "factAcknowledged": "Acknowledged",
-    "factRejected": "Rejected"
+    "factAcknowledged": "ACK confirmed by the broker",
+    "factAcknowledgedUnanswered": "ACK sent, no answer from the broker",
+    "factRejected": "NACK confirmed by the broker",
+    "factRejectedUnanswered": "NACK sent, no answer from the broker"
 }

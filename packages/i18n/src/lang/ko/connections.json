@@ -328,6 +328,8 @@
     "clearRetained": "retain 삭제",
     "acknowledgeMessage": "확인",
     "rejectMessage": "거부",
-    "factAcknowledged": "확인함",
-    "factRejected": "거부함"
+    "factAcknowledged": "broker가 ACK를 확인함",
+    "factAcknowledgedUnanswered": "ACK를 보냈지만 broker 응답 없음",
+    "factRejected": "broker가 NACK를 확인함",
+    "factRejectedUnanswered": "NACK를 보냈지만 broker 응답 없음"
 }

@@ -11,10 +11,11 @@ const CONFIRMATION_WORDS = {
     unknown: 'publishUnknown',
 } as const satisfies Record<PublishConfirmation, string>;
 
+/** What was done with a message, by whether a receipt says the broker took it. */
 const ANSWER_WORDS = {
-    acknowledged: 'factAcknowledged',
-    rejected: 'factRejected',
-} as const satisfies Record<AckAnswer, string>;
+    acknowledged: { confirmed: 'factAcknowledged', sent: 'factAcknowledgedUnanswered' },
+    rejected: { confirmed: 'factRejected', sent: 'factRejectedUnanswered' },
+} as const satisfies Record<AckAnswer, Record<'confirmed' | 'sent', string>>;
 
 const OUTCOME_WORDS = {
     refused: 'subscriptionRefused',
@@ -101,15 +102,23 @@ function confirmationWords(record: ConnectionMessage, labels: Labels): string[] 
     return [reason === undefined ? said : `${said}: ${reason}`];
 }
 
+function answerWords({ answered, answerConfirmed }: ConnectionMessage, labels: Labels): string[] {
+    if (answered === undefined) {
+        return [];
+    }
+
+    return [labels(ANSWER_WORDS[answered][answerConfirmed === true ? 'confirmed' : 'sent'])];
+}
+
 /** What a message of a broker says beside its payload; nothing for the other transports. */
 export function brokerFactsOf(record: ConnectionMessage, labels: Labels): string[] {
-    const { answered, dup, qos, retain } = record;
+    const { dup, qos, retain } = record;
 
     return [
         ...(qos === undefined ? [] : [`QoS ${String(qos)}`]),
         ...(retain === true ? [labels('factRetained')] : []),
         ...(dup === true ? [labels('factDuplicate')] : []),
         ...confirmationWords(record, labels),
-        ...(answered === undefined ? [] : [labels(ANSWER_WORDS[answered])]),
+        ...answerWords(record, labels),
     ];
 }

@@ -5,6 +5,7 @@ import {
     graphqlIntrospectResultSchema,
     graphqlSchemaReadResultSchema,
     type WsArea,
+    wsAcknowledgementResultSchema,
     wsActivityPushSchema,
     wsScriptNoteSchema,
     wsStatePushSchema,
@@ -27,7 +28,7 @@ export function createWsBridge({ call, subscribe }: BridgeKit): WsArea {
         operationStop: (input) => call(CHANNELS.wsOperationStop, emptyResultSchema, input),
         subscribe: (input) => call(CHANNELS.wsSubscribe, emptyResultSchema, input),
         unsubscribe: (input) => call(CHANNELS.wsUnsubscribe, emptyResultSchema, input),
-        acknowledge: (input) => call(CHANNELS.wsAcknowledge, emptyResultSchema, input),
+        acknowledge: (input) => call(CHANNELS.wsAcknowledge, wsAcknowledgementResultSchema, input),
         readGraphqlSchema: (input) =>
             call(CHANNELS.wsGraphqlSchemaRead, graphqlSchemaReadResultSchema, input),
         introspectGraphqlSchema: (input) =>

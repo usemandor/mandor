@@ -328,6 +328,8 @@
     "clearRetained": "retain を削除",
     "acknowledgeMessage": "確認応答する",
     "rejectMessage": "拒否する",
-    "factAcknowledged": "確認応答済み",
-    "factRejected": "拒否済み"
+    "factAcknowledged": "ACK は broker が確認しました",
+    "factAcknowledgedUnanswered": "ACK を送信しました。broker からの応答はありません",
+    "factRejected": "NACK は broker が確認しました",
+    "factRejectedUnanswered": "NACK を送信しました。broker からの応答はありません"
 }

@@ -27,6 +27,7 @@ export function answeredIn(
     entries: ActivityEntry[],
     entryId: string,
     answered: AckAnswer,
+    answerConfirmed: boolean,
 ): ActivityEntry[] {
     const at = entries.findIndex((entry) => entry.id === entryId);
     const target = entries[at];
@@ -40,6 +41,6 @@ export function answeredIn(
             return entry;
         }
 
-        return { ...entry, detail: { ...entry.detail, answered } };
+        return { ...entry, detail: { ...entry.detail, answered, answerConfirmed } };
     });
 }

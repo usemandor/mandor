@@ -90,6 +90,7 @@
     "subscription-invalid": "无法订阅该过滤器或 destination。",
     "stomp-destination": "STOMP 消息需要一个 destination。未发送任何内容。",
     "stomp-ack-failed": "broker 未接受对该消息的应答。",
+    "stomp-ack-unsent": "未发送应答：该消息已不再接受应答。",
     "ws-url-invalid": "无法将此地址识别为 URL：请检查写法。",
     "network-file": "无法读取网络设置中的某个证书文件。请重新选择。",
     "network-proxy": "Mandor 无法通过此 Proxy。请求支持 HTTP、HTTPS 和 SOCKS5；连接还支持 SOCKS4。",

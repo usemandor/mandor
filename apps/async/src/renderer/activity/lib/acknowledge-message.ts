@@ -8,7 +8,7 @@ const REFUSES: Readonly<Record<AckAnswer, boolean>> = { acknowledged: false, rej
 
 /**
  * Tells the broker what the person did with a message that waited for it, and says it on its
- * line once main took it. A refusal lands on the connection as a code the interface translates.
+ * line, and whether the broker confirmed it. A refusal lands on the connection as a code the interface translates.
  */
 export async function acknowledgeMessage(
     connectionId: string,
@@ -31,5 +31,5 @@ export async function acknowledgeMessage(
         return;
     }
 
-    activityStore.getState().answerMessage(id, answer);
+    activityStore.getState().answerMessage(id, answer, result.value.confirmed);
 }

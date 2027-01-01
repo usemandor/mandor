@@ -53,6 +53,7 @@ export const errorCodeSchema = z.enum([
     'subscription-invalid',
     'stomp-destination',
     'stomp-ack-failed',
+    'stomp-ack-unsent',
     'graphql-closed-ack-timeout',
     'graphql-closed-already-subscribed',
     'graphql-closed-bad-request',
