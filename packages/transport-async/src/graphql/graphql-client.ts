@@ -173,12 +173,12 @@ export class GraphqlClient implements AsyncClient {
         }
     }
 
-    /** A ping is answered at once, as the protocol asks; an acknowledgement opens the socket. */
+    /** A ping is answered at once, with what it carried; an acknowledgement opens the socket. */
     private react(event: GraphqlEvent): void {
         const answer = this.speech.answers[event.kind];
 
         if (answer !== undefined) {
-            this.say(answer.kind, answer.type);
+            this.say(answer.kind, answer.type, undefined, event.payload);
         }
 
         this.reactions[event.kind]?.(event);
