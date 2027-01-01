@@ -14,8 +14,8 @@ that exists: MCP tools, or import the API document.
 1. Start from the file below of the right app.
 2. Unsure of a field: look it up, never guess. `mandor schema` prints the JSON Schema. A complete file
    of each app, every kind and field:
-   [Request](https://usemandor.com/schemas/workspace/1.4.0/examples/request.mandor.yaml),
-   [Realtime](https://usemandor.com/schemas/workspace/1.4.0/examples/realtime.mandor.yaml).
+   [Request](https://usemandor.com/schemas/workspace/1.5.0/examples/request.mandor.yaml),
+   [Realtime](https://usemandor.com/schemas/workspace/1.5.0/examples/realtime.mandor.yaml).
 3. `mandor validate shop.mandor.yaml --strict --json`. Reads that one file; no network. Fix each
    problem at its `line` and `column`. Run again.
 4. Done when exit is 0, `valid` is true and `problems` is empty. Only then import it or hand it
@@ -207,9 +207,9 @@ collections:
 - Ids of `environments`, `connections`, `graphqlSchemas`: lowercase letters, digits, `-`; each is
   unique in its list, or the file is refused.
 - Connection needs `id`, `name`, `url`, `headers`, `environmentId` (an id of `environments`, or
-  `null` to follow the environment of the app window; in the CLI, the workspace default). `transport` absent is `websocket`. Its group (`websocket`, `socketio`, `graphql`) and each
-  key in it are optional. `websocket` and `graphql` dial `ws:` or `wss:`; `socketio` dials `http:` or
-  `https:`.
+  `null` to follow the environment of the app window; in the CLI, the workspace default). `transport` absent is `websocket`. Its group (`websocket`, `socketio`, `graphql`, `sse`)
+  and each key in it are optional. `websocket` and `graphql` dial `ws:` or `wss:`; `socketio` and
+  `sse` dial `http:` or `https:`.
 - Also carried, all optional: `settings` of a request; `retry`, `keepalive`,
   `handshake` and `scripts` of a connection; `auth`, `headers`, `variables` and `scripts` of a
   collection or folder; `auth` and `variables` of `workspace`. Keys: in the schema.

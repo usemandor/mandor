@@ -15,6 +15,8 @@ contract: [design-api.md](design-api.md#mandor-owns-the-contract).
   converts them; `scripts` of the answer names what is left to do by hand.
 - An AsyncAPI server with no WebSocket or Socket.IO transport stays out and is named; the rest
   comes in.
+- An `sse` connection has no place in AsyncAPI or Bruno: it stays out and is named. Insomnia keeps
+  it as its Event Stream request.
 - AsyncAPI brings every message of every operation and of its `reply`: those the server sends are
   saved with `direction: "incoming"`.
 - A channel parameter or a server variable with no default enters as `{{name}}`: give it a value in

@@ -8,10 +8,10 @@ description: Build, test and document an API in Mandor, over its MCP server (`ma
 API collections, kept as files on the person's machine. Two apps show them live: what you write
 appears on screen while you work. One workspace belongs to one app.
 
-| App      | `app`      | Holds                                                      |
-| -------- | ---------- | ---------------------------------------------------------- |
-| Request  | `request`  | HTTP and GraphQL requests                                  |
-| Realtime | `realtime` | WebSocket, Socket.IO and GraphQL connections, and messages |
+| App      | `app`      | Holds                                                       |
+| -------- | ---------- | ----------------------------------------------------------- |
+| Request  | `request`  | HTTP and GraphQL requests                                   |
+| Realtime | `realtime` | WebSocket, Socket.IO, GraphQL and SSE connections, messages |
 
 Tree: origin → workspace → collection → folder → item. A workspace also holds environments, docs,
 which are read in order, models, JSON Schemas with a name, and, in Request, shared responses,

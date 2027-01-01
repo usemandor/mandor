@@ -3,4 +3,6 @@ import { z } from 'zod';
 /** The app a tool is about, as every tool that asks for one says it. */
 export const APP = z
     .enum(['request', 'realtime'])
-    .describe('request: HTTP and GraphQL requests; realtime: WebSocket and Socket.IO.');
+    .describe(
+        'request: HTTP and GraphQL requests; realtime: WebSocket, Socket.IO and Server-Sent Events.',
+    );

@@ -5,6 +5,7 @@ import {
     keepaliveOptionsSchema,
     retryOptionsSchema,
     socketIoOptionsSchema,
+    sseOptionsSchema,
     websocketOptionsSchema,
 } from '@mandor/schema';
 import { z } from 'zod';
@@ -24,7 +25,7 @@ const CONNECTION_FIELDS = {
         .string()
         .optional()
         .describe(
-            'ws:// or wss:// for websocket and graphql, http:// or https:// for socketio. May hold {{variables}}.',
+            'ws:// or wss:// for websocket and graphql, http:// or https:// for socketio and sse. May hold {{variables}}.',
         ),
     transport: z
         .enum(CONNECTION_TRANSPORTS)
@@ -75,6 +76,13 @@ const CONNECTION_FIELDS = {
         .describe(
             'Of a socketio connection: namespace, enginePath, engineTransport, auth (the auth of the handshake), disabledAuth, ackTimeoutMs, version, maximumMessageSizeKiB.',
         ),
+    sse: sseOptionsSchema
+        .strict()
+        .nullable()
+        .optional()
+        .describe(
+            'Of an sse connection, which only receives: maximumMessageSizeKiB (the largest event), verifyCertificate.',
+        ),
     retry: retryOptionsSchema
         .strict()
         .nullable()
@@ -84,7 +92,9 @@ const CONNECTION_FIELDS = {
         .strict()
         .nullable()
         .optional()
-        .describe('Whether it pings while quiet.'),
+        .describe(
+            'Whether it pings while quiet. An sse connection probes the line: only intervalMs.',
+        ),
     handshake: handshakeOptionsSchema
         .strict()
         .nullable()
