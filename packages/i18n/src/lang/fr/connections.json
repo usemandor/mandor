@@ -310,6 +310,7 @@
     "subscriptionGranted": "Abonné",
     "subscriptionRefused": "Refusé",
     "subscriptionUnknown": "Résultat inconnu",
+    "subscriptionUnconfirmed": "Demandé, le serveur ne confirme pas",
     "subscriptionEnded": "Désabonné",
     "subscriptionEndRefused": "Désabonnement refusé",
     "subscriptionResumed": "Redemandé",

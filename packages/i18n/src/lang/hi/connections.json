@@ -310,6 +310,7 @@
     "subscriptionGranted": "सदस्यता ली गई",
     "subscriptionRefused": "अस्वीकृत",
     "subscriptionUnknown": "परिणाम अज्ञात",
+    "subscriptionUnconfirmed": "माँगी गई, सर्वर पुष्टि नहीं करता",
     "subscriptionEnded": "सदस्यता रद्द",
     "subscriptionEndRefused": "सदस्यता रद्द करना अस्वीकृत",
     "subscriptionResumed": "दोबारा माँगी गई",

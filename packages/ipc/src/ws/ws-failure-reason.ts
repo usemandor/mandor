@@ -28,6 +28,9 @@ export const wsFailureReasonSchema = z.enum([
     'not-stream',
     'redirected',
     'unauthorized',
+    'auth',
+    'sign-in',
+    'script',
     'unknown',
 ]);
 
@@ -62,5 +65,8 @@ export const WS_FAILURE_CODE: Record<WsFailureReason, ErrorCode> = {
     'not-stream': 'ws-open-not-stream',
     redirected: 'ws-open-redirected',
     unauthorized: 'ws-open-unauthorized',
+    auth: 'auth-token-failed',
+    'sign-in': 'auth-interactive',
+    script: 'script-failed',
     unknown: 'ws-open-failed',
 };

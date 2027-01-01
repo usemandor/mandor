@@ -30,7 +30,6 @@ const SCRIPT_NOTICE_CODES = [
     'lines-cut',
     'message-field-readonly',
     'message-too-large',
-    'no-reconnect',
     'note-cut',
     'output-cut',
     'queue-full',

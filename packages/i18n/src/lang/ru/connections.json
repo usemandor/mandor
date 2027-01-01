@@ -330,6 +330,7 @@
     "subscriptionGranted": "Подписка оформлена",
     "subscriptionRefused": "Отклонена",
     "subscriptionUnknown": "Результат неизвестен",
+    "subscriptionUnconfirmed": "Запрошена, сервер не подтверждает",
     "subscriptionEnded": "Подписка отменена",
     "subscriptionEndRefused": "Отмена подписки отклонена",
     "subscriptionResumed": "Запрошена снова",

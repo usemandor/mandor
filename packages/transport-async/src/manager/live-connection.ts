@@ -19,6 +19,8 @@ export type LiveConnection = {
     /** The policy this connection came in with; the manager default filled it when absent. */
     policy: ReconnectPolicy;
     reconnectTimer: Timer | undefined;
+    /** The request of the next attempt being renewed; the switch that drops that attempt. */
+    renewing?: AbortController | undefined;
     pendingOpen: { resolve: () => void; reject: (error: unknown) => void } | undefined;
     userClosed: boolean;
     /** Whether the socket ever opened: a first attempt that never opened is not retried. */
@@ -120,7 +122,7 @@ export function openLiveConnection(
     }
 }
 
-/** The retry: the old client goes, a fresh one opens with the same request and handlers. */
+/** The retry: the old client goes, a fresh one opens with the request as it is now. */
 export function redial(connection: LiveConnection, handlers: LiveConnectionHandlers): void {
     connection.client.dispose();
     connection.lastError = undefined;

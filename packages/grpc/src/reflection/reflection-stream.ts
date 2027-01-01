@@ -1,0 +1,94 @@
+import type { CallReport } from '../call/call-report.js';
+import { GrpcCall } from '../call/grpc-call.js';
+import { contractFromProto } from '../contract/contract-from-proto.js';
+import type { GrpcConnection } from '../network/grpc-connection.js';
+
+import { errorOfEnd } from './error-of-end.js';
+import { ReflectionError } from './reflection-error.js';
+import {
+    type ReflectionAnswer,
+    reflectionMethod,
+    reflectionProto,
+    type ReflectionRequest,
+    type ReflectionVersion,
+} from './reflection-proto.js';
+
+export type ReflectionOptions = GrpcConnection & {
+    deadlineMs?: number | undefined;
+    /** Cancels the reading at any point, connecting included. */
+    signal?: AbortSignal | undefined;
+};
+
+/** One reflection call, asked one question at a time. */
+export class ReflectionStream {
+    private readonly call: GrpcCall;
+    private readonly signal: AbortSignal | undefined;
+    private waiting: PromiseWithResolvers<ReflectionAnswer> | undefined;
+    private failure: ReflectionError | undefined;
+
+    constructor(options: ReflectionOptions, version: ReflectionVersion) {
+        this.signal = options.signal;
+        this.call = new GrpcCall({
+            ...options,
+            contract: contractFromProto([reflectionProto(version)]),
+            method: reflectionMethod(version),
+            onReport: (report) => {
+                this.take(report);
+            },
+        });
+        this.signal?.addEventListener('abort', this.abort, { once: true });
+    }
+
+    ask(request: ReflectionRequest): Promise<ReflectionAnswer> {
+        if (this.failure !== undefined) {
+            return Promise.reject(this.failure);
+        }
+
+        const waiting = Promise.withResolvers<ReflectionAnswer>();
+
+        this.waiting = waiting;
+
+        // A call already closed has the report that says why on its way.
+        if (this.call.writable) {
+            this.call.send(JSON.stringify(request));
+        }
+
+        return waiting.promise;
+    }
+
+    dispose(): void {
+        this.signal?.removeEventListener('abort', this.abort);
+        this.call.dispose();
+    }
+
+    private readonly abort = (): void => {
+        this.call.dispose();
+        this.fail(new ReflectionError('cancelled', 'the reading was cancelled'));
+    };
+
+    private take(report: CallReport): void {
+        if (report.kind === 'message') {
+            this.deliver(report.json as ReflectionAnswer);
+        }
+
+        if ('reason' in report) {
+            this.fail(new ReflectionError('failed', `unreadable answer: ${report.reason}`));
+        }
+
+        if ('code' in report) {
+            this.fail(errorOfEnd(report));
+        }
+    }
+
+    /** One answer per question: anything sent unasked is not waited for. */
+    private deliver(answer: ReflectionAnswer): void {
+        this.waiting?.resolve(answer);
+        this.waiting = undefined;
+    }
+
+    private fail(error: ReflectionError): void {
+        this.failure ??= error;
+        this.waiting?.reject(this.failure);
+        this.waiting = undefined;
+    }
+}

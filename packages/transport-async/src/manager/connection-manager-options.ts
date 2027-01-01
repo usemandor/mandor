@@ -11,7 +11,7 @@ export type ConnectionManagerOptions = {
     reconnect?: ReconnectPolicy;
 };
 
-/** How the activity of each connection is batched, with what nobody chose filled in. */
+/** How much each connection buffers and how often it hands its records on. */
 export function sizingOf(options: ConnectionManagerOptions): LiveConnectionSizing {
     return {
         batchSize: options.batchSize ?? 100,

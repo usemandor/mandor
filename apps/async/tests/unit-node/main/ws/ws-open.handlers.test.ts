@@ -120,6 +120,7 @@ describe('opening a socket from the renderer', () => {
                 connectionId: 'echo',
                 url: 'wss://echo.example/socket',
                 headers: { 'x-target': 'echo.example' },
+                renew: expect.any(Function) as unknown,
             },
         ]);
         expect(asserted).toEqual(['wss://echo.example/socket']);

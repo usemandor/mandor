@@ -1,0 +1,41 @@
+import type { MetadataEntry } from '../metadata/metadata-entry.js';
+
+/** Why a call never got to talk to its server. */
+export type ConnectFailure =
+    | 'unresolved'
+    | 'refused'
+    | 'connect-timeout'
+    | 'proxy'
+    | 'untrusted-certificate'
+    | 'client-certificate'
+    | 'server-without-tls'
+    | 'no-http2'
+    | 'unreachable';
+
+export type StatusDetail = unknown;
+
+export type CallEnd = {
+    kind: 'end';
+    code: number;
+    name: string;
+    message: string;
+    trailers: readonly MetadataEntry[];
+    /** `grpc-status-details-bin` opened, each as an `Any`. */
+    details: readonly StatusDetail[];
+    /** Whether the server sent this status, or this end made it up from what happened. */
+    source: 'server' | 'client';
+    /** What answered, when it was not gRPC. */
+    http?: { status: number; contentType: string | undefined } | undefined;
+    failure?: ConnectFailure | undefined;
+};
+
+export type CallReport =
+    | { kind: 'metadata'; metadata: readonly MetadataEntry[] }
+    /** The message of that `send` was handed to the connection. */
+    | { kind: 'sent'; index: number }
+    /** It was not: the call ended first. */
+    | { kind: 'unsent'; index: number }
+    | { kind: 'message'; size: number; json: unknown }
+    /** A message arrived that the contract cannot read. */
+    | { kind: 'unreadable'; size: number; base64: string; reason: string }
+    | CallEnd;

@@ -108,7 +108,7 @@
         "Whether restoring the window of the app opens it again.": "Si al restaurar la ventana de la app se vuelve a abrir.",
         "Of a graphql connection: protocol, connectionParams (JSON text, may hold {{variables}}), ackTimeoutMs, schema (the id of a saved schema).": "De una conexión graphql: protocol, connectionParams (texto JSON, puede llevar {{variables}}), ackTimeoutMs, schema (el id de un schema guardado).",
         "Of a websocket or graphql connection: subprotocols, maximumMessageSizeKiB, verifyCertificate.": "De una conexión websocket o graphql: subprotocols, maximumMessageSizeKiB, verifyCertificate.",
-        "Of a socketio connection: namespace, enginePath, engineTransport, auth (the auth of the handshake), disabledAuth, ackTimeoutMs, version, maximumMessageSizeKiB.": "De una conexión socketio: namespace, enginePath, engineTransport, auth (la auth del handshake), disabledAuth, ackTimeoutMs, version, maximumMessageSizeKiB.",
+        "Of a socketio connection: namespace, enginePath, engineTransport, auth (the auth of the handshake), disabledAuth, ackTimeoutMs, version, maximumMessageSizeKiB, verifyCertificate.": "De una conexión socketio: namespace, enginePath, engineTransport, auth (la auth del handshake), disabledAuth, ackTimeoutMs, version, maximumMessageSizeKiB, verifyCertificate.",
         "How it comes back when the server hangs up.": "Cómo vuelve cuando el servidor corta.",
         "Whether it pings while quiet. An sse connection probes the line: only intervalMs.": "Si hace ping mientras no hay tráfico. Una conexión sse sondea la línea: solo intervalMs.",
         "How long it may take to open, and encodeUrl.": "Cuánto puede tardar en abrir, y encodeUrl.",
@@ -405,6 +405,10 @@
         "socketio.maximumMessageSizeKiB": {
             "en": "The largest message taken in, in KiB. Default 102400.",
             "es": "El mensaje más grande que se recibe, en KiB. Por defecto, 102400."
+        },
+        "socketio.verifyCertificate": {
+            "en": "Checks the certificate of an https server. Default true.",
+            "es": "Comprueba el certificado de un servidor https. Por defecto, true."
         },
         "retry.attempts": {
             "en": "Attempts to come back. Default 5.",

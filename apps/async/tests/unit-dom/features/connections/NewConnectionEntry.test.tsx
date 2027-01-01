@@ -61,7 +61,7 @@ describe('the add action in the header of the connections', () => {
         );
     });
 
-    it('offers the three transports and makes the connection of the one picked', async () => {
+    it('offers every transport and makes the connection of the one picked', async () => {
         const create = vi
             .spyOn(asyncBridge.connection, 'create')
             .mockResolvedValue(success(fakeConnection('fresh', 'New connection')));
@@ -82,6 +82,8 @@ describe('the add action in the header of the connections', () => {
             'WebSocket',
             'Socket.IO',
             'GraphQL',
+            'Server-Sent Events',
+            'MQTT',
         ]);
         fireEvent.click(screen.getByRole('menuitem', { name: 'GraphQL' }));
 

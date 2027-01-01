@@ -29,7 +29,6 @@
     "notice-lines-cut": "1件の出力で{{limit}}行を超える分は省略しました。",
     "notice-message-field-readonly": "{{field}}は書き換えできません。",
     "notice-message-too-large": "メッセージが{{limit, size}}を超えているため、onMessageはテキストなしで実行しました。サイズは「設定 → スクリプト」で変更できます。",
-    "notice-no-reconnect": "この接続を開く前にスクリプトが実行されたため、自動では再接続しません。",
     "notice-note-cut": "スクリプトの出力が長すぎるため、残りを省略しました。",
     "notice-output-cut": "出力を省略しました。破棄したコンソールの行: {{lines}}、破棄したテストケース: {{cases}}。",
     "notice-queue-full_other": "キューが満杯の間にメッセージが{{count, number}}件届き、スクリプトは実行しませんでした。",

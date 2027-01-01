@@ -300,6 +300,7 @@
     "subscriptionGranted": "購読中",
     "subscriptionRefused": "拒否",
     "subscriptionUnknown": "結果不明",
+    "subscriptionUnconfirmed": "要求済み、サーバーは確認を返しません",
     "subscriptionEnded": "購読解除",
     "subscriptionEndRefused": "購読解除を拒否",
     "subscriptionResumed": "再要求",

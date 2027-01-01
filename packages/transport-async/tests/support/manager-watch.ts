@@ -1,5 +1,5 @@
-import { ConnectionManager } from '../../src/manager/connection-manager.js';
 import type { ConnectionManagerOptions } from '../../src/manager/connection-manager-options.js';
+import { ConnectionManager } from '../../src/manager/connection-manager.js';
 import type { ActivityRecord } from '../../src/index.js';
 import type {
     ConnectionActivityPush,

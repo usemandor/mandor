@@ -1,4 +1,5 @@
 import { hostOf } from '../client/tcp-dial.js';
+import { decodedUrlPart } from '../url/decoded-url-part.js';
 import { heartbeatText, DEFAULT_STOMP_HEARTBEAT, type StompHeartbeat } from './stomp-heartbeat.js';
 import type { StompFrame, StompHeader } from './stomp-frame.js';
 import { STOMP_VERSIONS } from './stomp-version.js';
@@ -18,9 +19,7 @@ export type StompGreeting = {
 const BARE: ReadonlySet<string> = new Set(['stomp:', 'stomps:']);
 
 function writtenInAddress(url: URL, part: 'username' | 'password'): string | undefined {
-    return BARE.has(url.protocol) && url.username !== ''
-        ? decodeURIComponent(url[part])
-        : undefined;
+    return BARE.has(url.protocol) && url.username !== '' ? decodedUrlPart(url[part]) : undefined;
 }
 
 /** The CONNECT frame of a connection to `url`. */

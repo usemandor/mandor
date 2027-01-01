@@ -1,17 +1,20 @@
+import { keptAnswerOf } from '../client/server-answer.js';
 import { cancelAcks, loseAcks } from './ack-waiting.js';
 import type { LiveConnection } from './live-connection.js';
 import { forgetOperations, rejectAnswers } from './operation-book.js';
 import { loseOperations } from './operations.js';
-import { cancelRetry } from './reconnect-policy.js';
+import { cancelRetry, isWaitingToDial } from './reconnect-policy.js';
 import { forgetSubscriptions } from './subscription-book.js';
 import { loseSubscriptions } from './subscription-notes.js';
 
 /** What a dropped line leaves unanswered is said at once: nobody knows what the server did. */
 export function loseUnanswered(connection: LiveConnection): void {
+    const said = keptAnswerOf(connection.lastError);
+
     rejectAnswers(connection.operations);
     loseOperations(connection);
-    loseAcks(connection);
-    loseSubscriptions(connection);
+    loseAcks(connection, said);
+    loseSubscriptions(connection, said);
 }
 
 /**
@@ -20,7 +23,7 @@ export function loseUnanswered(connection: LiveConnection): void {
  * the caller.
  */
 export function silenceConnection(connection: LiveConnection): boolean {
-    const waited = connection.reconnectTimer !== undefined;
+    const waited = isWaitingToDial(connection);
 
     connection.userClosed = true;
     cancelRetry(connection);
@@ -89,6 +92,7 @@ export function takeOverId(
         return undefined;
     }
 
+    loseAcks(previous);
     previous.batcher.flush();
     retireConnection(previous);
 

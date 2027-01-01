@@ -31,7 +31,6 @@
     "notice-lines-cut": "Una nota admite {{limit}} líneas: las demás se cortaron.",
     "notice-message-field-readonly": "{{field}} es de solo lectura.",
     "notice-message-too-large": "Un mensaje supera {{limit, size}}: onMessage se ejecutó sin su texto. Cambia el tamaño en Configuración → Scripts.",
-    "notice-no-reconnect": "Un script se ejecutó antes de abrir esta conexión: no se reconecta sola.",
     "notice-note-cut": "La salida de los scripts era demasiado larga: se cortó el resto.",
     "notice-output-cut": "Salida cortada. Líneas de consola descartadas: {{lines}}. Casos de test descartados: {{cases}}.",
     "notice-queue-full_one": "Llegó {{count, number}} mensaje con la cola llena: no se ejecutó ningún script sobre él.",

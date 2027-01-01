@@ -93,6 +93,11 @@ export type SocketOpenRequest = {
         | { baseMs: number; ceilingMs: number; maxAttempts: number; spread?: number | undefined }
         | undefined;
     keepalive?: { intervalMs: number; pongTimeoutMs: number } | undefined;
+    /**
+     * This request as it would be made now, asked before each attempt to come back: a token may
+     * have run out since. Absent: every attempt dials what the socket opened with.
+     */
+    renew?: ((signal: AbortSignal) => Promise<SocketOpenRequest>) | undefined;
 };
 
 /**

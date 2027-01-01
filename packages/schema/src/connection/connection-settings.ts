@@ -50,6 +50,7 @@ export type ResolvedSocketio = {
     engineTransport: SocketIoEngineTransport;
     ackTimeoutMs: number;
     maximumMessageSizeKiB: number;
+    verifyCertificate: boolean;
 };
 
 /** What a GraphQL connection dials with beside its url; the saved schema is no dial setting. */
@@ -85,8 +86,11 @@ export type WebsocketDefaults = Pick<
     'maximumMessageSizeKiB' | 'verifyCertificate'
 >;
 
-/** The Socket.IO settings that are the app's to default: how long an ack, how big a frame. */
-export type SocketioDefaults = Pick<ResolvedSocketio, 'ackTimeoutMs' | 'maximumMessageSizeKiB'>;
+/** The Socket.IO settings that are the app's to default: ack wait, frame size, trust. */
+export type SocketioDefaults = Pick<
+    ResolvedSocketio,
+    'ackTimeoutMs' | 'maximumMessageSizeKiB' | 'verifyCertificate'
+>;
 
 /**
  * What every connection dials with while it keeps nothing of its own. What names a place — a
@@ -109,6 +113,7 @@ export const FACTORY_CONNECTION_DEFAULTS: ConnectionDefaults = {
     socketio: {
         ackTimeoutMs: DEFAULT_SOCKETIO_OPTIONS.ackTimeoutMs,
         maximumMessageSizeKiB: DEFAULT_SOCKETIO_OPTIONS.maximumMessageSizeKiB,
+        verifyCertificate: DEFAULT_SOCKETIO_OPTIONS.verifyCertificate,
     },
     websocket: {
         maximumMessageSizeKiB: DEFAULT_WEBSOCKET_OPTIONS.maximumMessageSizeKiB,
@@ -216,6 +221,7 @@ export function resolvedSocketio(
         engineTransport: DEFAULT_SOCKETIO_OPTIONS.engineTransport,
         ackTimeoutMs: defaults.socketio.ackTimeoutMs,
         maximumMessageSizeKiB: defaults.socketio.maximumMessageSizeKiB,
+        verifyCertificate: defaults.socketio.verifyCertificate,
     };
 
     return fieldsOver(connection.socketio, fallback);

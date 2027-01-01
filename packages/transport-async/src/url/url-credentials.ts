@@ -1,15 +1,9 @@
+import { decodedUrlPart } from './decoded-url-part.js';
+
 type Dialed = {
     uri: string;
     headers: Record<string, string> | undefined;
 };
-
-function decoded(text: string): string {
-    try {
-        return decodeURIComponent(text);
-    } catch {
-        return text;
-    }
-}
 
 /**
  * The address and headers a Socket.IO client dials with. Its client drops the credentials of
@@ -27,7 +21,7 @@ export function credentialsAsHeader(
         return { uri, headers };
     }
 
-    const pair = `${decoded(url.username)}:${decoded(url.password)}`;
+    const pair = `${decodedUrlPart(url.username)}:${decodedUrlPart(url.password)}`;
     const written = Object.keys(headers ?? {}).some(
         (name) => name.toLowerCase() === 'authorization',
     );

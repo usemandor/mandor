@@ -93,6 +93,9 @@ description: 连接 WebSocket、Socket.IO、基于 WebSocket 的 GraphQL 和 Ser
     <code>retry:</code> 是最短等待时间。它不发 ping，而是每 30 秒探测一次线路，安静的 stream
     会保持打开。
 </p>
+<p>
+    每次尝试都像第一次一样建立连接：重新读取变量、认证、代理和证书，续期过期的令牌，并再次运行<code>onBeforeConnect</code>，依据的是你连接时的内容。任何尝试都不会打开浏览器：如果令牌需要登录，该次尝试失败并说明原因。
+</p>
 
 <h2 id="next">下一步</h2>
 <p><a href="{{docs}}realtime/messages.html">保存消息、请求 ack 并检查消息</a>。</p>

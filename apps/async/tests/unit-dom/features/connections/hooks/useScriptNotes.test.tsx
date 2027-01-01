@@ -88,7 +88,7 @@ describe('what the window hears of the scripts of a connection', () => {
                 event: 'onConnect',
                 logs: [
                     { level: 'log', text: 'hi' },
-                    { level: 'warn', notice: 'no-reconnect' },
+                    { level: 'warn', notice: 'note-cut' },
                 ],
             }),
         );
@@ -101,7 +101,7 @@ describe('what the window hears of the scripts of a connection', () => {
         ]);
         expect(entries.map((entry) => entry.text)).toEqual([
             'hi',
-            'A script ran before this connection opened: it does not reconnect on its own.',
+            'The scripts’ output was too long: the rest was cut.',
         ]);
     });
 

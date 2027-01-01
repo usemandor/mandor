@@ -97,6 +97,7 @@ describe('what a connection loses in a format that writes it as an address', () 
         ['it keeps alive', { keepalive: { enabled: true } }],
         ['it reconnects', { retry: { attempts: 1 } }],
         ['it skips the certificate', { websocket: { verifyCertificate: false } }],
+        ['Socket.IO skips the certificate', { socketio: { verifyCertificate: false } }],
     ])('says how it dials does not leave when %s', (_, connection) => {
         expect(lost(connection)).toEqual(['connectionDialingDropped']);
     });

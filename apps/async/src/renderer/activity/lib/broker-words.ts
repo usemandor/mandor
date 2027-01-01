@@ -14,6 +14,7 @@ const CONFIRMATION_WORDS = {
 const OUTCOME_WORDS = {
     refused: 'subscriptionRefused',
     subscribed: 'subscriptionGranted',
+    unconfirmed: 'subscriptionUnconfirmed',
     unknown: 'subscriptionUnknown',
     unsubscribed: 'subscriptionEnded',
     'unsubscribe-refused': 'subscriptionEndRefused',

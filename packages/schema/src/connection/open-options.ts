@@ -85,16 +85,16 @@ export function openOptionsOf(
 }
 
 /**
- * Only the ceiling of a frame rides the socket for Socket.IO: the rest of its group travels with
- * the open itself.
+ * Only the ceiling of a frame and the certificate check ride the socket for Socket.IO: the rest
+ * of its group travels with the open itself.
  */
 function socketioOptionsOf(
     connection: Connection,
     defaults: ConnectionDefaults,
 ): Partial<OpenSocketOptions> {
-    const { maximumMessageSizeKiB } = resolvedSocketio(connection, defaults);
+    const { maximumMessageSizeKiB, verifyCertificate } = resolvedSocketio(connection, defaults);
 
-    return { maximumMessageSizeBytes: maximumMessageSizeKiB * KIB };
+    return { maximumMessageSizeBytes: maximumMessageSizeKiB * KIB, verifyCertificate };
 }
 
 function mqttOptionsOf(

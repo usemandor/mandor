@@ -25,7 +25,7 @@ describe('the text an entry of the timeline carries', () => {
         const entry = scriptEntryOf({
             logs: [
                 { level: 'log', text: 'ticket ok' },
-                { level: 'warn', notice: 'no-reconnect' },
+                { level: 'warn', notice: 'note-cut' },
             ],
             tests: [{ name: 'has ticket', passed: true }],
             error: { message: 'x is not defined', errorName: 'ReferenceError' },

@@ -10,6 +10,7 @@ import { HandshakeTimeoutRow } from './HandshakeTimeoutRow.js';
 import { KeepaliveRows } from './KeepaliveRows.js';
 import { MessageSizeRow } from './MessageSizeRow.js';
 import { RetryRows } from './RetryRows.js';
+import { VerifyCertificateRow } from './VerifyCertificateRow.js';
 import { WebsocketLimitRows } from './WebsocketLimitRows.js';
 
 /**
@@ -55,6 +56,7 @@ export function ConnectionDefaultsSection() {
             <SettingsGroup title={messages('transportSocketio')}>
                 <AckTimeoutRow editing={groupEditing('socketio')} />
                 <MessageSizeRow editing={groupEditing('socketio')} />
+                <VerifyCertificateRow editing={groupEditing('socketio')} scheme="https" />
             </SettingsGroup>
         </div>
     );

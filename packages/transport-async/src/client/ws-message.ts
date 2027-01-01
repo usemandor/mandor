@@ -15,7 +15,7 @@ type SocketFrame =
           data: string;
           event?: string | undefined;
           replyTo?: string | undefined;
-          /** The id the server gave the event: only server-sent events carry one. */
+          /** The id the server gave the event or the message: event streams and brokers do. */
           eventId?: string | undefined;
           /** How many arguments the event carried, when it was not exactly one. */
           args?: number | undefined;
@@ -35,6 +35,6 @@ type SocketFrame =
           asString?: undefined;
           /** A frame that is not text has no GraphQL reading: the field exists to be read as absent. */
           graphql?: undefined;
-          /** An event stream is text: the field exists to be read as absent. */
-          eventId?: undefined;
+          /** The id a broker gave the message. */
+          eventId?: string | undefined;
       };

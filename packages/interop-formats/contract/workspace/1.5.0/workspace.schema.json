@@ -1585,6 +1585,9 @@
                                         "type": "integer",
                                         "exclusiveMinimum": 0,
                                         "maximum": 262144
+                                    },
+                                    "verifyCertificate": {
+                                        "type": "boolean"
                                     }
                                 }
                             },

@@ -29,6 +29,7 @@ describe('resolvedSocketio', () => {
         ).toEqual({
             ackTimeoutMs: 10_000,
             maximumMessageSizeKiB: 102_400,
+            verifyCertificate: true,
             enginePath: '/socket.io',
             engineTransport: 'polling-then-upgrade',
             namespace: '/',
@@ -48,6 +49,7 @@ describe('resolvedSocketio', () => {
         ).toEqual({
             ackTimeoutMs: 10_000,
             maximumMessageSizeKiB: 102_400,
+            verifyCertificate: true,
             enginePath: '/socket.io',
             engineTransport: 'polling-only',
             namespace: '/admin',

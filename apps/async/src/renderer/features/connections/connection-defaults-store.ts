@@ -102,6 +102,7 @@ function defaultsOf(value: unknown): ConnectionDefaults {
         socketio: {
             ackTimeoutMs: socketio.ackTimeoutMs,
             maximumMessageSizeKiB: socketio.maximumMessageSizeKiB,
+            verifyCertificate: socketio.verifyCertificate,
         },
         websocket: { maximumMessageSizeKiB, verifyCertificate },
     };

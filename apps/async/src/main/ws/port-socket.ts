@@ -1,7 +1,6 @@
 import {
     type DialNetwork,
     networkFieldsOf,
-    NO_RECONNECT,
     type OpenedSocket,
     type SocketOpenRequest,
 } from '@mandor/runner';
@@ -21,8 +20,6 @@ export type PortedOpen = {
     entry: OpenedSocket;
     request: SocketOpenRequest;
     network: DialNetwork;
-    /** A script ran before the open: the socket does not retry on its own. */
-    ran: boolean;
 };
 
 /**
@@ -31,7 +28,7 @@ export type PortedOpen = {
  */
 export async function portSocket(
     deps: PortDeps,
-    { entry, request, network, ran }: PortedOpen,
+    { entry, request, network }: PortedOpen,
     run: { ported: boolean },
 ): Promise<void> {
     const id = request.connectionId;
@@ -41,11 +38,7 @@ export async function portSocket(
     run.ported = true;
 
     try {
-        await deps.manager.open({
-            ...request,
-            ...(ran ? { reconnect: NO_RECONNECT } : {}),
-            ...networkFieldsOf(network),
-        });
+        await deps.manager.open({ ...request, ...networkFieldsOf(network) });
     } catch (error) {
         // Another open may hold the slot by now: only this open's entry leaves with it.
         if (deps.opened.get(id) === entry) {

@@ -1,6 +1,7 @@
 import { Duplex } from 'node:stream';
 
 import type { MqttError } from './mqtt-error.js';
+import { HEARD_MS } from './mqtt-goodbye.js';
 import { packetGuard } from './mqtt-packet-guard.js';
 import { firstPacketSize } from './password-only-connect.js';
 
@@ -25,6 +26,7 @@ export class MqttLine extends Duplex {
     private rewrite: ((packet: Buffer) => Buffer) | undefined;
     private held: Buffer = Buffer.alloc(0);
     private refused = false;
+    private parting: Buffer | undefined;
 
     constructor(
         private readonly transport: Duplex,
@@ -39,9 +41,12 @@ export class MqttLine extends Duplex {
         transport.on('error', (error: Error) => {
             options.onFailure(error);
         });
+        // A websocket the broker closes politely only ends: nothing else says that it went.
+        transport.on('end', () => {
+            this.gone();
+        });
         transport.on('close', () => {
-            this.end();
-            this.push(null);
+            this.gone();
         });
         this.on('end', () => this.destroy());
     }
@@ -71,8 +76,42 @@ export class MqttLine extends Duplex {
     }
 
     override _destroy(error: Error | null, done: Written): void {
-        this.transport.destroy();
+        if (this.parting === undefined || this.transport.destroyed) {
+            this.transport.destroy();
+        } else {
+            this.part(this.parting);
+        }
+
         done(error);
+    }
+
+    /**
+     * Lets go of the line at once for whoever speaks over it, and leaves the socket behind just
+     * long enough for the broker to hear the goodbye.
+     */
+    leave(goodbye: Buffer): void {
+        this.refused = true;
+        this.parting = goodbye;
+        this.destroy();
+    }
+
+    private part(goodbye: Buffer): void {
+        const { transport } = this;
+        const cut = setTimeout(() => {
+            transport.destroy();
+        }, HEARD_MS);
+
+        transport.once('close', () => {
+            clearTimeout(cut);
+        });
+        transport.resume();
+        transport.write(goodbye);
+    }
+
+    /** The far side went: nothing more arrives, and nothing more can be written. */
+    private gone(): void {
+        this.end();
+        this.push(null);
     }
 
     private gather(chunk: Buffer, rewrite: (packet: Buffer) => Buffer): Buffer {

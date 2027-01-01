@@ -44,5 +44,14 @@ describe('what goes beside the server of a connection', () => {
                 websocket: { verifyCertificate: false, maximumMessageSizeKiB: 64 },
             }),
         ).toEqual({ websocket: { maximumMessageSizeKiB: 64 } });
+        expect(settingsBesideOf({ ...CONNECTION, socketio: { verifyCertificate: false } })).toEqual(
+            {},
+        );
+        expect(
+            settingsBesideOf({
+                ...CONNECTION,
+                socketio: { verifyCertificate: false, namespace: '/desk' },
+            }),
+        ).toEqual({ socketio: { namespace: '/desk' } });
     });
 });

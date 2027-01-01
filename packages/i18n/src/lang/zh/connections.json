@@ -300,6 +300,7 @@
     "subscriptionGranted": "已订阅",
     "subscriptionRefused": "已拒绝",
     "subscriptionUnknown": "结果未知",
+    "subscriptionUnconfirmed": "已请求，服务器不作确认",
     "subscriptionEnded": "已取消订阅",
     "subscriptionEndRefused": "取消订阅被拒绝",
     "subscriptionResumed": "已重新请求",

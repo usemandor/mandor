@@ -15,8 +15,9 @@ file said.
   a `color` and, under `mqtt`, the QoS and the MQTT 5 options.
 - A collection of `Mandor Realtime` may hold items of the kind `mqtt`: a message with its `topic`,
   `qos`, `retain` and MQTT 5 `properties`.
-- A reader of 1.4.0 refuses a file that holds such a connection or message, and reads every other
-  one.
+- A connection of `transport: socketio` may carry `verifyCertificate` in `socketio`. Without it the
+  certificate is checked, as before, unless the app says otherwise.
+- A reader of 1.4.0 refuses a file that holds any of these, and reads every other one.
 
 ## What it covers
 

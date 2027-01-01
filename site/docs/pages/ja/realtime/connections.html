@@ -77,6 +77,9 @@ description: WebSocket、Socket.IO、GraphQL over WebSocket、Server-Sent Events
     sごとにpingを送り、10 s以内にpongがなければ接続を切ります。 Server-Sent
     Eventsは<code>Last-Event-ID</code>を送って再接続し、行にはどのイベントの後から続くかが表示されます。サーバーの<code>retry:</code>が最短の待ち時間になります。pingの代わりに30秒ごとに回線を確認し、無音のstreamは開いたままです。
 </p>
+<p>
+    各試行は最初の接続と同じように開きます。変数、Auth、proxy、証明書を読み直し、期限切れのトークンは更新し、<code>onBeforeConnect</code>も再実行します。対象は接続した時点の内容です。試行がブラウザーを開くことはありません。トークンの取得にサインインが必要な場合、その試行は失敗し、理由を表示します。
+</p>
 
 <h2 id="next">次のステップ</h2>
 <p><a href="{{docs}}realtime/messages.html">メッセージを保存し、ackを要求して確認する</a>。</p>

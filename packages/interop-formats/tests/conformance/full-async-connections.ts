@@ -61,6 +61,7 @@ function socketio(
             ackTimeoutMs: 5000,
             version,
             maximumMessageSizeKiB: 512,
+            verifyCertificate: false,
         },
     };
 }

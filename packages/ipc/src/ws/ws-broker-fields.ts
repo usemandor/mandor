@@ -27,9 +27,13 @@ export type RecordedBrokerNotice =
       }
     | { kind: 'disconnected'; reasonCode: number; reason: string };
 
-/** What became of a subscription, by the broker's word; `unknown` when nobody knows. */
+/**
+ * What became of a subscription, by the broker's word; `unknown` when nobody knows, and
+ * `unconfirmed` when the server answers no subscription at all.
+ */
 export const WS_SUBSCRIPTION_OUTCOMES = [
     'subscribed',
+    'unconfirmed',
     'refused',
     'unsubscribed',
     'unsubscribe-refused',

@@ -1,5 +1,5 @@
 import { ByteQueue } from './byte-queue.js';
-import { escapesOf, unescapeHeader } from './stomp-escaping.js';
+import { headerReader } from './stomp-escaping.js';
 import { headerOf, type StompFrame, type StompHeader } from './stomp-frame.js';
 import { StompProtocolError } from './stomp-protocol-error.js';
 import type { StompVersion } from './stomp-version.js';
@@ -76,7 +76,7 @@ export class StompDecoder {
 
     /** The header lines that came, up to the blank one that opens the body. */
     private readHeaders(command: string, version: StompVersion | undefined): void {
-        const escapes = escapesOf(command, version);
+        const read = headerReader(command, version);
 
         while (!this.inBody) {
             const line = this.nextLine(version);
@@ -97,10 +97,7 @@ export class StompDecoder {
                 throw new StompProtocolError('protocol', 'a header line has no colon');
             }
 
-            this.headers.push([
-                unescapeHeader(line.slice(0, colon), escapes),
-                unescapeHeader(line.slice(colon + 1), escapes),
-            ]);
+            this.headers.push([read(line.slice(0, colon)), read(line.slice(colon + 1))]);
         }
     }
 

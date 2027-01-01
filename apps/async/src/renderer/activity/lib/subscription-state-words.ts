@@ -14,6 +14,7 @@ const SAID: Record<WsSubscriptionOutcome, (state: WsSubscriptionState, labels: L
                 ? labels('subscriptionRefused')
                 : `${labels('subscriptionRefused')}: ${reason}`,
         subscribed: ({ qos }) => `QoS ${String(qos ?? 0)}`,
+        unconfirmed: (_state, labels) => labels('subscriptionUnconfirmed'),
         unknown: (_state, labels) => labels('subscriptionUnknown'),
         unsubscribed: () => '',
         'unsubscribe-refused': (_state, labels) => labels('subscriptionEndRefused'),
