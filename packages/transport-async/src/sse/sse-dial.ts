@@ -18,7 +18,7 @@ export type SseDial = {
 /**
  * Asks for the stream. What cannot be sent is thrown here, before anything is dialed. A redirect
  * is answered as it came, as a websocket does: nothing the person wrote is taken elsewhere. The
- * body comes decoded as it arrives, and no clock runs over a stream that stays quiet.
+ * body comes as it travels, and no clock runs over a stream that stays quiet.
  */
 export function dialSse(
     url: URL,
