@@ -13,7 +13,7 @@ import type { StompFrame } from './stomp-frame.js';
 import { connectFrameOf } from './stomp-greeting.js';
 import type { StompOperations } from './stomp-operations.js';
 import { StompProtocolError } from './stomp-protocol-error.js';
-import { reactionsOf, STRICT_STATES } from './stomp-reactions.js';
+import { reactionsOf, UNAWAITED_FRAME } from './stomp-reactions.js';
 import { refusalOf, refusesCredentials } from './stomp-refusal.js';
 import { StompTraffic } from './stomp-traffic.js';
 
@@ -170,8 +170,10 @@ export class StompClient implements AsyncClient {
             return;
         }
 
-        if (STRICT_STATES.has(this.current)) {
-            throw new StompProtocolError('protocol', `an unexpected ${frame.command} frame`);
+        const reason = UNAWAITED_FRAME[this.current];
+
+        if (reason !== undefined) {
+            throw new StompProtocolError(reason, `an unexpected ${frame.command} frame`);
         }
     }
 
@@ -230,7 +232,7 @@ export class StompClient implements AsyncClient {
         // A server that hangs up on a CONNECT it never answered has said nothing to show.
         if (this.current === 'connecting') {
             this.broke(
-                new StompProtocolError('protocol', 'the connection closed before CONNECTED'),
+                new StompProtocolError('unanswered', 'the connection closed before CONNECTED'),
             );
         }
 

@@ -68,10 +68,15 @@ export class StompDecoder {
         const command = this.nextLine(version);
 
         if (command !== undefined && !COMMAND.test(command)) {
-            throw new StompProtocolError('protocol', 'what arrived is no STOMP frame');
+            throw new StompProtocolError(this.breach(version), 'what arrived is no STOMP frame');
         }
 
         return command;
+    }
+
+    /** Bytes that read as no frame before a version is agreed come from no broker at all. */
+    private breach(version: StompVersion | undefined): 'protocol' | 'foreign' {
+        return version === undefined && this.command === undefined ? 'foreign' : 'protocol';
     }
 
     /** The header lines that came, up to the blank one that opens the body. */
@@ -110,7 +115,7 @@ export class StompDecoder {
         const seen = end === -1 ? this.queue.length : end;
 
         if (this.queue.indexOf(NUL, this.searched, seen) !== -1) {
-            throw new StompProtocolError('protocol', 'a frame ended before its headers did');
+            throw new StompProtocolError(this.breach(version), 'a frame ended before its headers did');
         }
 
         this.assertFits(this.read + seen);
@@ -129,7 +134,7 @@ export class StompDecoder {
         this.read += end + 1;
 
         if (line === undefined) {
-            throw new StompProtocolError('protocol', 'a header line is not UTF-8');
+            throw new StompProtocolError(this.breach(version), 'a header line is not UTF-8');
         }
 
         return line;

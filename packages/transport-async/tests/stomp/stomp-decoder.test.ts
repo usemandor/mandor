@@ -120,6 +120,21 @@ describe('reading frames', () => {
         expect(refusalOf(text)).toBe('protocol');
     });
 
+    /** Before a version is agreed nothing says a broker is on the other end. */
+    it.each([
+        ['a greeting of another protocol', 'SSH-2.0-OpenSSH\r\n'],
+        ['binary with no line', '\u0001\u0002\0'],
+        ['a line that is no text', Buffer.from([0xff, 0xfe, 0x0a])],
+    ])('takes %s before CONNECTED for no broker at all', (_case, answer) => {
+        const decoder = new StompDecoder(1_000);
+
+        decoder.push(Buffer.from(answer));
+
+        expect(() => decoder.next(undefined)).toThrow(
+            expect.objectContaining({ reason: 'foreign' }),
+        );
+    });
+
     it('refuses a header line that is not UTF-8', () => {
         const bytes = Buffer.concat([Buffer.from('MESSAGE\na:'), Buffer.from([0xff, 0x0a])]);
 
