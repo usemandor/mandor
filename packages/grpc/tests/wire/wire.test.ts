@@ -34,6 +34,23 @@ describe('FrameQueue', () => {
         expect(queue.shift()).toBeUndefined();
     });
 
+    it('does not copy what came in one piece, however many messages it holds', () => {
+        const queue = new FrameQueue(100);
+        const chunk = Buffer.concat([frameOf(Buffer.from('a')), frameOf(Buffer.from('b'))]);
+        const joins = vi.spyOn(Buffer, 'concat');
+
+        queue.write(chunk);
+
+        const copies = joins.mock.calls.length;
+
+        joins.mockRestore();
+        expect(copies).toBe(0);
+        expect([queue.shift()?.bytes.toString(), queue.shift()?.bytes.toString()]).toEqual([
+            'a',
+            'b',
+        ]);
+    });
+
     it('reads nothing more after a message over the limit', () => {
         const queue = new FrameQueue(1);
 
