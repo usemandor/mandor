@@ -1,0 +1,51 @@
+import { isUtf8 } from 'node:buffer';
+
+import type { IConnackPacket, IDisconnectPacket, IPublishPacket } from 'mqtt';
+
+import type { WsMessage } from '../client/ws-message.js';
+import { MqttError } from './mqtt-error.js';
+import { messagePropertiesOf } from './mqtt-properties.js';
+import { reasonWordsOf } from './mqtt-reason.js';
+
+/** How a broker ended or refused a connection, in its own code and words. */
+export type BrokerEnd = { code: number; reason: string; error: MqttError };
+
+function endOf(code: number, said: string | undefined, what: string): BrokerEnd {
+    const reason = reasonWordsOf(code, said);
+    const answer = `${what}: ${reason} (${String(code)})`;
+
+    return { code, reason, error: new MqttError('rejected', answer, answer) };
+}
+
+/** What a CONNACK that refuses says; nothing when it accepts. */
+export function refusalOf(packet: IConnackPacket): BrokerEnd | undefined {
+    const code = packet.reasonCode ?? packet.returnCode ?? 0;
+
+    return code === 0
+        ? undefined
+        : endOf(code, packet.properties?.reasonString, 'Connection refused');
+}
+
+/** What the DISCONNECT of an MQTT 5 broker says. */
+export function farewellOf(packet: IDisconnectPacket): BrokerEnd {
+    const code = packet.reasonCode ?? 0;
+
+    return endOf(code, packet.properties?.reasonString, 'Disconnected by the broker');
+}
+
+/** A published message as the timeline takes it: text only when its bytes are UTF-8. */
+export function messageOf(topic: string, payload: Buffer, packet: IPublishPacket): WsMessage {
+    const body = isUtf8(payload)
+        ? ({ kind: 'text', data: payload.toString() } as const)
+        : ({ kind: 'binary', data: payload } as const);
+    const properties = messagePropertiesOf(packet.properties);
+
+    return {
+        ...body,
+        event: topic,
+        qos: packet.qos,
+        ...(packet.retain ? { retain: true } : {}),
+        ...(packet.dup ? { dup: true } : {}),
+        ...(properties === undefined ? {} : { properties }),
+    };
+}

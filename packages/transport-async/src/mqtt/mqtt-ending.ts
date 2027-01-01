@@ -1,0 +1,92 @@
+import { MqttError } from './mqtt-error.js';
+import { DISCONNECT_TOO_LARGE, FAREWELL_MS, TOO_LARGE } from './mqtt-goodbye.js';
+import type { MqttSession } from './mqtt-session.js';
+
+/**
+ * How one connection comes to its end: what failed first, what the broker said of it, whether it
+ * was asked for, and the clocks that end it when nothing else does.
+ */
+export class MqttEnding {
+    asked = false;
+    closure = { code: 0, reason: '' };
+    private failure: Error | undefined;
+    private deadline: ReturnType<typeof setTimeout> | undefined;
+    private farewell: ReturnType<typeof setTimeout> | undefined;
+
+    constructor(private readonly finish: () => void) {}
+
+    /** The first failure is the reason; what follows it is its consequence. */
+    because(error: Error): void {
+        this.failure ??= error;
+    }
+
+    /** The line went while the CONNECT waited: said only when nothing else explains it. */
+    unanswered(): void {
+        const words = 'the broker closed the connection before answering the CONNECT';
+
+        this.because(new MqttError('unknown', words));
+    }
+
+    by(closure: { code: number; reason: string }, error: Error): void {
+        this.closure = closure;
+        this.because(error);
+    }
+
+    /** The failure to say; an end that was asked for has none. */
+    toSay(): Error | undefined {
+        return this.asked ? undefined : this.failure;
+    }
+
+    /** Fails the opening when the broker does not answer in time. */
+    expectGreeting(waitMs: number): void {
+        this.deadline = setTimeout(() => {
+            this.because(new Error('Opening handshake has timed out'));
+            this.finish();
+        }, waitMs);
+    }
+
+    greeted(): void {
+        clearTimeout(this.deadline);
+    }
+
+    within(ms: number): void {
+        this.farewell = setTimeout(this.finish, ms);
+    }
+
+    /** Writes the goodbye and gives the broker a moment to hang up. */
+    hangUp(session: MqttSession | undefined, goodbye: Buffer): void {
+        session?.line.end(goodbye);
+        this.within(FAREWELL_MS);
+    }
+
+    /**
+     * What the line found wrong. A socket that failed closes by itself; bytes that cannot be
+     * read on end the connection here, and an MQTT 5 broker is told of a packet past the cap.
+     */
+    fault(error: Error, session: MqttSession | undefined): void {
+        this.because(error);
+
+        if (!(error instanceof MqttError)) {
+            return;
+        }
+
+        if (error.reason !== 'too-large') {
+            this.finish();
+
+            return;
+        }
+
+        this.closure = { code: TOO_LARGE, reason: error.message };
+
+        if (session?.version5 === true) {
+            this.hangUp(session, DISCONNECT_TOO_LARGE);
+        } else {
+            this.finish();
+        }
+    }
+
+    stop(): void {
+        clearTimeout(this.deadline);
+        clearTimeout(this.farewell);
+    }
+}

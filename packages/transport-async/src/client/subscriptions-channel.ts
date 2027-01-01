@@ -1,0 +1,25 @@
+import type { MqttSubscriptionOptions } from '../mqtt/mqtt-settings.js';
+import type { MessageQos } from './message-delivery.js';
+
+/**
+ * What a client asks a broker to send it. The destination is what every broker has; what its
+ * protocol takes to ask for it rides under the protocol's own name.
+ */
+export type Subscription = {
+    destination: string;
+    mqtt?: MqttSubscriptionOptions | undefined;
+};
+
+/** What the broker granted, when its protocol says more than yes. */
+export type Subscribed = { mqtt?: { qos: MessageQos } | undefined };
+
+/**
+ * The subscriptions of a broker. Each call answers only with what the broker confirmed, and
+ * rejects with a `SubscriptionError` otherwise.
+ */
+export type SubscriptionsChannel = {
+    /** Whether the broker kept the subscriptions of the session before this one. */
+    readonly sessionResumed: boolean;
+    subscribe(subscription: Subscription): Promise<Subscribed>;
+    unsubscribe(destination: string): Promise<void>;
+};

@@ -59,6 +59,20 @@ describe('assertSocketUrl', () => {
         }).toThrow(SocketUrlError);
     });
 
+    it('lets through the four schemes a broker is reached by, and no other', () => {
+        for (const url of ['mqtt://a', 'mqtts://a:8883', 'ws://a/mqtt', 'wss://a/mqtt']) {
+            expect(assertSocketUrl('mqtt', url).hostname).toBe('a');
+        }
+
+        expect(reasonOf('mqtt', 'http://example.com')).toBe('scheme');
+        expect(reasonOf('mqtt', 'tcp://example.com')).toBe('scheme');
+    });
+
+    /** `mqtt:` is no special scheme of a URL: it parses with an empty host. */
+    it('refuses a broker address without a host', () => {
+        expect(reasonOf('mqtt', 'mqtt:///topic')).toBe('unparsable');
+    });
+
     it('keeps the path and the query of what it lets through', () => {
         const url = assertSocketUrl('websocket', 'wss://example.com/socket?token=abc');
 

@@ -1,18 +1,37 @@
 import { describe, expectTypeOf, it } from 'vitest';
 
+import type { MessageDelivery } from '../../src/client/message-delivery.js';
 import type {
     CloseConnectionRequest,
     OpenConnectionRequest,
     RetryNowConnectionRequest,
     SendConnectionRequest,
+    SubscribeRequest,
+    UnsubscribeRequest,
 } from '../../src/manager/connection-requests.js';
+import type { MqttSettings } from '../../src/mqtt/mqtt-settings.js';
 import type { SocketTransport } from '../../src/url/assert-socket-url.js';
 
 describe('the requests the connection manager accepts', () => {
-    it('holds four transports, and only those', () => {
+    it('holds five transports, and only those', () => {
         expectTypeOf<SocketTransport>().toEqualTypeOf<
-            'websocket' | 'socketio' | 'graphql' | 'sse'
+            'websocket' | 'socketio' | 'graphql' | 'sse' | 'mqtt'
         >();
+    });
+
+    it('lets an mqtt opening carry its settings and an emission say how it is delivered', () => {
+        expectTypeOf<OpenConnectionRequest['mqtt']>().toEqualTypeOf<MqttSettings | undefined>();
+        expectTypeOf<SendConnectionRequest['delivery']>().toEqualTypeOf<
+            MessageDelivery | undefined
+        >();
+    });
+
+    it('names the connection and the destination of a subscription', () => {
+        expectTypeOf<SubscribeRequest>().toExtend<{ connectionId: string; destination: string }>();
+        expectTypeOf<UnsubscribeRequest>().toEqualTypeOf<{
+            connectionId: string;
+            destination: string;
+        }>();
     });
 
     it('needs an id, a transport and an address to open a connection', () => {

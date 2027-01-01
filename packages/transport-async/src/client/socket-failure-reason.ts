@@ -1,6 +1,7 @@
 import { ClientCertError } from './client-cert-error.js';
 import { errorChainOf, fieldOf } from './error-chain.js';
 import { KeepaliveExpiredError } from './keepalive-expired-error.js';
+import { MqttError } from '../mqtt/mqtt-error.js';
 import { ProxyDialError } from './proxy-dial-error.js';
 import { SseEventTooLargeError } from '../sse/sse-event-too-large-error.js';
 import { SseRefusedError } from '../sse/sse-refused-error.js';
@@ -120,6 +121,7 @@ function ownReasonOf(value: unknown): SocketFailureReason | undefined {
     const reasoned =
         value instanceof ClientCertError ||
         value instanceof ProxyDialError ||
+        value instanceof MqttError ||
         value instanceof SseRefusedError ||
         value instanceof SseEventTooLargeError;
 

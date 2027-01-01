@@ -1,10 +1,12 @@
 import { isFatalGraphqlClose } from '../graphql/graphql-fatal-close.js';
 import type { SocketClosure } from './connection-manager-events.js';
 import type { SocketTransport } from '../url/assert-socket-url.js';
+import { isFatalMqttClose } from '../mqtt/mqtt-fatal-close.js';
 
 /** Whether a close ends the tries, by what the protocol of the transport says: the rest has no such code. */
 const FATAL_CLOSE: Record<SocketTransport, (code: number) => boolean> = {
     graphql: isFatalGraphqlClose,
+    mqtt: isFatalMqttClose,
     socketio: neverFatal,
     sse: neverFatal,
     websocket: neverFatal,
@@ -13,6 +15,7 @@ const FATAL_CLOSE: Record<SocketTransport, (code: number) => boolean> = {
 /** Whether a close is the server asking to be left alone: nothing failed, and no one dials again. */
 const FAREWELL: Record<SocketTransport, (code: number) => boolean> = {
     graphql: neverFatal,
+    mqtt: neverFatal,
     socketio: neverFatal,
     // No content, as the status of the answer.
     sse: (code) => code === 204,

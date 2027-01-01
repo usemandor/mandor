@@ -1,4 +1,25 @@
-export type { ActivityRecord } from './activity/activity-record.js';
+export type {
+    ActivityRecord,
+    RecordedProperties,
+    SubscriptionOutcome,
+} from './activity/activity-record.js';
+export type {
+    BrokerNotice,
+    MessageDelivery,
+    MessageProperties,
+    MessageQos,
+} from './client/message-delivery.js';
+export { SubscriptionError } from './client/subscription-error.js';
+export type { SubscriptionFailure } from './client/subscription-failure.js';
+export type { Subscribed, Subscription } from './client/subscriptions-channel.js';
+export type {
+    MqttSettings,
+    MqttSubscriptionOptions,
+    MqttVersion,
+    MqttWill,
+} from './mqtt/mqtt-settings.js';
+export { MqttUnsendableError } from './mqtt/mqtt-unsendable-error.js';
+export type { MqttUnsendableReason } from './mqtt/mqtt-unsendable-reason.js';
 
 export { WsClientError } from './client/ws-client-error.js';
 export { SocketIoReservedEventError } from './client/socketio-reserved-event-error.js';
