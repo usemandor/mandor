@@ -4,11 +4,13 @@ import {
     type ConnectionTransport,
     eventOfMessage,
     type GraphqlBlock,
+    GRPC_MESSAGE_ITEM_KIND,
     MESSAGE_ITEM_KIND,
     MQTT_MESSAGE_ITEM_KIND,
     type MessagePayloadType,
     OPERATION_ITEM_KIND,
     parseCollectionItem,
+    parseGrpcMessageItem,
     parseMessageItem,
     parseMqttMessageItem,
     parseOperationItem,
@@ -36,7 +38,10 @@ export type SavedFrame = {
     delivery?: WsSendRequest['delivery'];
 };
 
-type Content = { frame: SavedFrame } | { operation: GraphqlBlock };
+/** A saved gRPC message: the method it is for and what is written to its call. */
+export type SavedCall = { method: string; payload: string; schema: string };
+
+type Content = { frame: SavedFrame } | { operation: GraphqlBlock } | { call: SavedCall };
 
 /** One saved item a test sends, read before anything is dialed. */
 export type PlannedSend = { id: string; name: string; path: string } & Content;
@@ -46,6 +51,15 @@ type Sendable = { kind: string; noun: string; content: (item: CollectionItem) =>
 /** What each transport sends, and how the file of one is read; one that only listens, nothing. */
 const SENDABLE: Record<ConnectionTransport, Sendable | undefined> = {
     sse: undefined,
+    grpc: {
+        kind: GRPC_MESSAGE_ITEM_KIND,
+        noun: 'gRPC messages (create_grpc_message)',
+        content: (item) => {
+            const { method = '', payload, schema = '' } = parseGrpcMessageItem(item);
+
+            return { call: { method, payload, schema } };
+        },
+    },
     mqtt: {
         kind: MQTT_MESSAGE_ITEM_KIND,
         noun: 'MQTT messages (create_mqtt_message)',

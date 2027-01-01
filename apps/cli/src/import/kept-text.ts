@@ -13,6 +13,7 @@ const PART_WORDS: Record<PartCode, string> = {
     event: 'event',
     expectAck: 'ack',
     graphql: 'GraphQL',
+    grpc: 'gRPC',
     handshake: 'handshake',
     header: 'header',
     keepalive: 'keepalive',

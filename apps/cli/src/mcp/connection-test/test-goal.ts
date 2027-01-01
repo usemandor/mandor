@@ -1,0 +1,104 @@
+import { type ConnectionTransport, topicMatches } from '@mandor/schema';
+
+import { answered, callsEnded, conditionMet, type NameMatch } from './stop-rule.js';
+import { scriptsOn, type Session } from './test-session.js';
+import type { WatchedSocket } from './watched-socket.js';
+
+/** How long a server is quiet before a test with nothing to send takes it has had its say. */
+const QUIET_MS = 2_000;
+
+/** The transports answered call by call: each call says its own end, and a stream may not. */
+const BY_CALLS: ReadonlySet<ConnectionTransport> = new Set(['grpc']);
+
+function sameName(wanted: string, named: string): boolean {
+    return wanted === named;
+}
+
+/**
+ * How the transports whose server says what each message is by a name of its own read the one a
+ * test waits for: a broker takes a filter, which may name many topics.
+ */
+export const NAME_MATCH: Record<ConnectionTransport, NameMatch | undefined> = {
+    websocket: undefined,
+    socketio: sameName,
+    graphql: undefined,
+    mqtt: topicMatches,
+    sse: sameName,
+    stomp: sameName,
+    grpc: undefined,
+};
+
+/** What ends the listening of a test: what its `waitFor` asks, or else what was sent asks. */
+export function goalOf({ socket, input, target }: Session) {
+    const { waitFor } = input;
+    const { transport } = target.open;
+    const matches = NAME_MATCH[transport] ?? sameName;
+
+    if (waitFor === undefined) {
+        const byCalls = BY_CALLS.has(transport);
+
+        return {
+            held: 'settled' as const,
+            // What a call owes is kept by the socket, as an ack is.
+            met: (from: number | null) => byCalls || answered(socket.frames, from),
+            missed: () => false,
+        };
+    }
+
+    function met(): boolean {
+        return waitFor !== undefined && conditionMet(socket.frames, waitFor, matches);
+    }
+
+    return { held: 'condition' as const, met, missed: () => !met() };
+}
+
+/**
+ * Listens until nothing has arrived or left for `QUIET_MS` or `over` says so, and answers whether
+ * one of the two happened: a socket that closed or filled up, or a test out of time, did neither.
+ */
+async function wentQuiet(
+    socket: WatchedSocket,
+    signal: AbortSignal,
+    over: () => boolean,
+): Promise<boolean> {
+    const quiet = new AbortController();
+    let heard = -1;
+    let timer: NodeJS.Timeout | undefined;
+
+    function settled(): boolean {
+        if (socket.frames.length !== heard) {
+            heard = socket.frames.length;
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                quiet.abort();
+            }, QUIET_MS);
+        }
+
+        return over();
+    }
+
+    await socket.until(settled, AbortSignal.any([signal, quiet.signal]));
+    clearTimeout(timer);
+
+    return quiet.signal.aborted || over();
+}
+
+/**
+ * Whether the server has had its say, asked once everything was sent. It is waited for when a
+ * script judges what arrives and nothing was sent, and on calls with no `waitFor`.
+ */
+export async function heardOut(
+    { input, target, allowed, socket, signal }: Session,
+    sent: number,
+): Promise<boolean> {
+    const named = input.waitFor !== undefined;
+    const byCalls = !named && BY_CALLS.has(target.open.transport);
+    const judges = allowed && scriptsOn(target.connection).includes('onMessage');
+    const alone = judges && sent === 0 && !named;
+
+    if (!alone && !byCalls) {
+        return true;
+    }
+
+    return wentQuiet(socket, signal, () => byCalls && callsEnded(socket.frames));
+}

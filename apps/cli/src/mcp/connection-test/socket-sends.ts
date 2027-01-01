@@ -17,6 +17,7 @@ import {
 import { wireJson } from '@mandor/validate';
 
 import type { Target } from './connection-target.js';
+import { type GrpcCalls, sendGrpcMessage } from './grpc-sends.js';
 import type { PlannedSend, SavedFrame } from './planned-sends.js';
 import type { WatchedSocket } from './watched-socket.js';
 
@@ -32,7 +33,12 @@ export type SentView = {
 };
 
 /** The open socket a send goes through. */
-export type Through = { target: Target; socket: WatchedSocket; entry: OpenedSocket };
+export type Through = {
+    target: Target;
+    socket: WatchedSocket;
+    entry: OpenedSocket;
+    calls: GrpcCalls;
+};
 
 /** A JSON payload leaves without its comments, as the app sends it; any other as written. */
 const WIRE_OF: Record<MessagePayloadType, (text: string) => string> = {
@@ -124,14 +130,24 @@ async function sendOperation(
     return { withheld: request.withheld, withheldCauses: request.withheldCauses };
 }
 
+/** Each item goes the way of what it holds. */
+async function outcomeOf(through: Through, planned: PlannedSend): Promise<Outcome> {
+    if ('frame' in planned) {
+        return sendFrame(through, planned, planned.frame);
+    }
+
+    if ('operation' in planned) {
+        return sendOperation(through, planned, planned.operation);
+    }
+
+    return sendGrpcMessage(through, planned, planned.call);
+}
+
 export async function sendPlanned(through: Through, planned: PlannedSend): Promise<SentView> {
     const { id, name } = planned;
 
     try {
-        const outcome =
-            'frame' in planned
-                ? await sendFrame(through, planned, planned.frame)
-                : await sendOperation(through, planned, planned.operation);
+        const outcome = await outcomeOf(through, planned);
 
         return { id, name, ...outcome };
     } catch (error) {

@@ -106,6 +106,7 @@ const TAKES_UNNAMED: Record<ConnectionTransport, boolean> = {
     mqtt: false,
     sse: true,
     stomp: false,
+    grpc: false,
 };
 
 /** Only some have messages with no channel, and only a JSON object is judged by one. */

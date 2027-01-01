@@ -1,24 +1,22 @@
 import { redactAnswer } from '@mandor/runner';
-import { type ConnectionTransport, topicMatches } from '@mandor/schema';
 
 import type { ExecuteContext } from '../agent-run.js';
 import { subscriptionsAnswered } from './broker-frames.js';
 import { connectionTarget, type Target } from './connection-target.js';
+import { endGrpcCalls, newGrpcCalls } from './grpc-sends.js';
 import { type PlannedSend, plannedSends } from './planned-sends.js';
 import { receivedContracts } from './received-contracts.js';
 import { type Cut, type Opening, openSocket } from './socket-opening.js';
 import { type SentView, sendPlanned, type Through } from './socket-sends.js';
-import { answered, conditionMet, type Full, type NameMatch } from './stop-rule.js';
+import type { Full } from './stop-rule.js';
+import { goalOf, heardOut, NAME_MATCH } from './test-goal.js';
 import type { TestInput } from './test-input.js';
 import { type Heard, reportOf } from './test-report.js';
-import { drained, testSession, scriptsOn, type Session } from './test-session.js';
+import { drained, testSession, type Session } from './test-session.js';
 import { unlessAborted } from './unless-aborted.js';
 
 /** Why the test stopped listening once the socket was open. */
 type Ended = 'settled' | 'condition' | 'closed' | Full | Cut;
-
-/** How long a server is quiet before a test with nothing to send takes it has had its say. */
-const QUIET_MS = 2_000;
 
 const NOT_SENT: Record<Cut, string> = {
     timeout: 'Not sent: the test ran out of time.',
@@ -47,71 +45,9 @@ async function sendAll(
         sent.push(view);
     }
 
+    await endGrpcCalls(through);
+
     return { sent, from };
-}
-
-/**
- * Listens until nothing has arrived or left for `QUIET_MS`, and says whether it went quiet: a
- * socket that closed or filled up, or a test out of time, did not.
- */
-async function wentQuiet(socket: Through['socket'], signal: AbortSignal): Promise<boolean> {
-    const quiet = new AbortController();
-    let heard = -1;
-    let timer: NodeJS.Timeout | undefined;
-
-    function never(): boolean {
-        if (socket.frames.length !== heard) {
-            heard = socket.frames.length;
-            clearTimeout(timer);
-            timer = setTimeout(() => {
-                quiet.abort();
-            }, QUIET_MS);
-        }
-
-        return false;
-    }
-
-    await socket.until(never, AbortSignal.any([signal, quiet.signal]));
-    clearTimeout(timer);
-
-    return quiet.signal.aborted;
-}
-
-function sameName(wanted: string, named: string): boolean {
-    return wanted === named;
-}
-
-/**
- * How the transports whose server says what each message is by a name of its own read the one a
- * test waits for: a broker takes a filter, which may name many topics.
- */
-const NAME_MATCH: Record<ConnectionTransport, NameMatch | undefined> = {
-    websocket: undefined,
-    socketio: sameName,
-    graphql: undefined,
-    mqtt: topicMatches,
-    sse: sameName,
-    stomp: sameName,
-};
-
-/** What ends the listening of a test: what its `waitFor` asks, or else what was sent asks. */
-function goalOf({ socket, input, target }: Session) {
-    const { waitFor } = input;
-    const matches = NAME_MATCH[target.open.transport] ?? sameName;
-
-    if (waitFor === undefined) {
-        return {
-            held: 'settled' as const,
-            met: (from: number | null) => answered(socket.frames, from),
-            missed: () => false,
-        };
-    }
-
-    function met(): boolean {
-        return waitFor !== undefined && conditionMet(socket.frames, waitFor, matches);
-    }
-
-    return { held: 'condition' as const, met, missed: () => !met() };
 }
 
 /** Sends what was asked and listens until there is nothing left to wait for. */
@@ -121,7 +57,7 @@ async function exchanged(
     planned: readonly PlannedSend[],
     asked: number,
 ): Promise<Heard<Ended>> {
-    const { socket, events, input, signal, target } = state;
+    const { socket, events, signal, target } = state;
     const { connectionId } = target.open;
     const goal = goalOf(state);
 
@@ -131,11 +67,8 @@ async function exchanged(
     await socket.until(() => subscriptionsAnswered(socket.frames, asked), signal);
 
     const { sent, from } = await sendAll(through, planned, signal);
-    // With nothing to send, a script that judges what arrives is given all the server has to say.
-    const judges = state.allowed && scriptsOn(target.connection).includes('onMessage');
-    const alone = judges && planned.length === 0 && input.waitFor === undefined;
-    const heardOut = alone ? await wentQuiet(socket, signal) : true;
-    const done = () => heardOut && goal.met(from) && !socket.awaiting();
+    const heard = await heardOut(state, planned.length);
+    const done = () => heard && goal.met(from) && !socket.awaiting();
 
     await socket.until(done, signal);
 
@@ -165,7 +98,12 @@ async function session(
 
     opened.set(target.open.connectionId, entry);
 
-    const heard = await exchanged(state, { target, socket, entry }, planned, opening.asked ?? 0);
+    const heard = await exchanged(
+        state,
+        { target, socket, entry, calls: newGrpcCalls() },
+        planned,
+        opening.asked ?? 0,
+    );
 
     return { ...opening, ...heard };
 }

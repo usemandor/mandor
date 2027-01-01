@@ -11,6 +11,12 @@ export type Full = 'max-messages' | 'max-bytes';
 /** What a GraphQL operation is answered with. The greeting and the pings answer nothing. */
 const ANSWERS: ReadonlySet<string> = new Set(['next', 'error']);
 
+/** Of a gRPC call only its messages are counted: neither what opens it nor what ends it. */
+const CALL_MESSAGES: ReadonlySet<string> = new Set(['message', 'unreadable']);
+
+/** After one of these nothing more comes for a call. */
+const CALL_ENDS: ReadonlySet<string> = new Set(['end', 'lost']);
+
 /** After one of these nothing more comes for an operation. */
 const ENDINGS: ReadonlySet<string> = new Set(['complete', 'error', 'lost', 'interrupted']);
 
@@ -38,6 +44,10 @@ function isArrival(frame: FrameView, published: ReadonlySet<string>): boolean {
 
 /** Whether an arrival is one of those `waitFor` counts. */
 function counted(frame: FrameView, event: string | undefined, matches: NameMatch): boolean {
+    if (frame.grpc !== undefined) {
+        return CALL_MESSAGES.has(frame.grpc.frame);
+    }
+
     // A broker may name a message unlike what was asked of it: its subscription says which.
     if (event !== undefined) {
         const named = matches(event, frame.event ?? '') || frame.subscribedTo === event;
@@ -57,6 +67,16 @@ export function conditionMet(
     const arrived = frames.filter((frame) => isArrival(frame, published));
 
     return arrived.filter((frame) => counted(frame, event, matches)).length >= messages;
+}
+
+/** Whether every call the frames speak of has ended. */
+export function callsEnded(frames: readonly FrameView[]): boolean {
+    const calls = frames.flatMap(({ grpc }) => (grpc === undefined ? [] : [grpc]));
+    const ended = new Set(
+        calls.filter(({ frame }) => CALL_ENDS.has(frame)).map(({ callId }) => callId),
+    );
+
+    return calls.every(({ callId }) => ended.has(callId));
 }
 
 /** Whether the first thing after what was sent came back, or nothing is to be waited for. */

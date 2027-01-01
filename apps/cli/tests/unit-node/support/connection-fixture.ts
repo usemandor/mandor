@@ -2,6 +2,7 @@ import {
     type Connection,
     connectionSchema,
     createEnvironment,
+    GRPC_MESSAGE_ITEM_KIND,
     MESSAGE_ITEM_KIND,
     MQTT_MESSAGE_ITEM_KIND,
     OPERATION_ITEM_KIND,
@@ -31,6 +32,7 @@ const KINDS = {
     socketio: SOCKETIO_MESSAGE_ITEM_KIND,
     mqtt: MQTT_MESSAGE_ITEM_KIND,
     stomp: STOMP_MESSAGE_ITEM_KIND,
+    grpc: GRPC_MESSAGE_ITEM_KIND,
     operation: OPERATION_ITEM_KIND,
 } as const;
 
@@ -68,6 +70,16 @@ export const REPORT = z.object({
             timedOut: z.boolean().optional(),
             lost: z.boolean().optional(),
             unsent: z.boolean().optional(),
+            grpc: z
+                .object({
+                    frame: z.string(),
+                    callId: z.string(),
+                    method: z.string(),
+                    status: z
+                        .object({ code: z.number(), name: z.string(), source: z.string() })
+                        .optional(),
+                })
+                .optional(),
             message: z.string().optional(),
             operationId: z.string().optional(),
             qos: z.number().optional(),

@@ -1,7 +1,8 @@
-import type {
-    handleBidiStreamingCall,
-    handleUnaryCall,
-    UntypedServiceImplementation,
+import {
+    type handleBidiStreamingCall,
+    type handleUnaryCall,
+    status,
+    type UntypedServiceImplementation,
 } from '@grpc/grpc-js';
 
 import type { Msg } from './echo-contract.js';
@@ -22,3 +23,8 @@ const chat: handleBidiStreamingCall<Msg, Msg> = (call) => {
 
 /** A server that gives back what it is sent. */
 export const ECHOING: UntypedServiceImplementation = { Unary: unary, Chat: chat };
+
+/** A unary method that answers with a status other than OK. */
+export const refusing: handleUnaryCall<Msg, Msg> = (_call, done) => {
+    done({ code: status.PERMISSION_DENIED, details: 'not yours' }, null);
+};

@@ -40,16 +40,16 @@ export const TEST_INPUT = toolArguments({
         .max(MOST_SENDS)
         .optional()
         .describe(
-            'Ids of saved items of the same workspace, sent in this order once it is open: messages for websocket, Socket.IO messages for socketio, MQTT messages for mqtt, STOMP messages for stomp, operations for graphql. An sse connection only receives: send nothing to it.',
+            'Ids of saved items of the same workspace, sent in this order once it is open: messages for websocket, Socket.IO messages for socketio, MQTT messages for mqtt, STOMP messages for stomp, operations for graphql, gRPC messages for grpc (each goes to its method; those of a client or bidi streaming method share one call, whose sending ends after the last). An sse connection only receives: send nothing to it.',
         ),
     strict: z
         .boolean()
         .optional()
         .describe(
-            'Also fails the test when something sent or received differs from the schema of its message, or that schema could not check it; without tests, also a GraphQL operation the server refused.',
+            'Also fails the test when something sent or received differs from the schema of its message, or that schema could not check it; without tests, also a GraphQL operation the server refused, or a gRPC status other than OK.',
         ),
     waitFor: WAIT_FOR.optional().describe(
-        'When to stop listening, checked once everything was sent: incoming messages, or results of operations for graphql.',
+        'When to stop listening, checked once everything was sent: incoming messages, results of operations for graphql, or messages of the calls for grpc.',
     ),
     timeoutMs: z
         .number()

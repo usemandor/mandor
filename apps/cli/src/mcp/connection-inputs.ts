@@ -1,6 +1,7 @@
 import {
     CONNECTION_TRANSPORTS,
     graphqlOptionsSchema,
+    grpcOptionsSchema,
     handshakeOptionsSchema,
     keepaliveOptionsSchema,
     mqttOptionsSchema,
@@ -111,6 +112,13 @@ const CONNECTION_FIELDS = {
         .optional()
         .describe(
             'Of a stomp connection: version (negotiate, 1.2, 1.1 or 1.0), host (the virtual host), heartbeatOutMs, heartbeatInMs (0 turns a beat off), maximumMessageSizeKiB, verifyCertificate. Its login and passcode go in auth, type basic.',
+        ),
+    grpc: grpcOptionsSchema
+        .strict()
+        .nullable()
+        .optional()
+        .describe(
+            'Of a grpc connection: definition (the id of a saved one, list_grpc_definitions; without it the server is asked through reflection), authority, deadlineMs, includeDefaults, keepaliveMs, maximumMessageSizeKiB, verifyCertificate. Its headers are the metadata of every call.',
         ),
     subscriptions: z
         .array(SUBSCRIPTION)

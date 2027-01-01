@@ -2,9 +2,11 @@ import { answerRedactor } from '@mandor/runner';
 import { judgeableFrame } from '@mandor/schema';
 import { type ActivityRecord, ConnectionManager } from '@mandor/transport-async';
 
+import { type CallEndings, newCallEndings } from './call-endings.js';
 import { type FrameView, frameView } from './frame-view.js';
 import { refusesOperation } from './graphql-refusal.js';
 import { isBrokerNote } from './broker-frames.js';
+import { newPendingAnswers } from './pending-answers.js';
 import type { ArrivedFrame } from './received-contracts.js';
 import { type Full, fullOf } from './stop-rule.js';
 import { newUnsentFrames } from './unsent-frames.js';
@@ -14,9 +16,6 @@ export type Closure = { code: number; reason: string };
 
 /** How long the close of a test waits for the server to close its end too. */
 const CLOSE_WAIT_MS = 3_000;
-
-/** What the server answers a GraphQL operation with. */
-const ANSWERS: ReadonlySet<string> = new Set(['next', 'error', 'complete']);
 
 type Dial = Parameters<ConnectionManager['open']>[0];
 
@@ -29,8 +28,13 @@ export type WatchedSocket = {
     closed: () => boolean;
     closure: () => Closure | undefined;
     full: () => Full | undefined;
-    /** A GraphQL operation that must be answered, as a subscription need not: kept as an ack is. */
+    /**
+     * A GraphQL query or mutation, or a gRPC call, that must be answered, as a subscription or a
+     * server stream need not: kept as an ack is.
+     */
     owes: (operationId: string) => void;
+    /** How the calls of a gRPC connection went. */
+    calls: Pick<CallEndings, 'cutShort' | 'notOk' | 'held'>;
     /** An emission still waits for its ack, or an operation for its answer. */
     awaiting: () => boolean;
     /** One of those got none, in time or at all. */
@@ -61,42 +65,27 @@ export function watchedSocket(
     let closure: Closure | undefined;
     let changed: () => void = () => undefined;
     let heeded = true;
-    const unanswered = new Set<string>();
-    const heardOf = new Set<string>();
-    let expired = false;
     const unsent = newUnsentFrames();
+    const calls = newCallEndings();
+    const answers = newPendingAnswers(calls);
     let refused = false;
 
     function full(): Full | undefined {
         return fullOf(frames.length, bytes);
     }
 
-    // Read from every record, one past the room of the frames included.
-    function trackAck({ direction, graphql, id, lost, replyTo, timedOut }: ActivityRecord): void {
-        if (graphql !== undefined && ANSWERS.has(graphql.message)) {
-            heardOf.add(graphql.operationId ?? '');
-            unanswered.delete(graphql.operationId ?? '');
-        }
-
-        if (direction === 'out' && id !== undefined) {
-            unanswered.add(id);
-        }
-
-        // A wait whose connection dropped stays open: no answer came, and none will.
-        if (replyTo !== undefined && lost !== true) {
-            unanswered.delete(replyTo);
-            expired ||= timedOut === true;
-        }
-    }
-
     function keep(record: ActivityRecord): void {
         if (record.unsent === true) {
             unsent.takeBack(record);
 
-            return;
+            // The line of a gRPC message that never left is the only one it has.
+            if (record.grpc === undefined) {
+                return;
+            }
         }
 
-        trackAck(record);
+        // Read from every record, one past the room of the frames included.
+        answers.follow(record);
         refused ||= refusesOperation(record);
 
         if (full() !== undefined) {
@@ -189,14 +178,10 @@ export function watchedSocket(
         closed: () => closed,
         closure: () => closure,
         full,
-        owes: (operationId) => {
-            // The answer may have come before the send was told it left.
-            if (!heardOf.has(operationId)) {
-                unanswered.add(operationId);
-            }
-        },
-        awaiting: () => unanswered.size > 0,
-        unacked: () => expired || unanswered.size > 0,
+        calls,
+        owes: answers.owes,
+        awaiting: answers.awaiting,
+        unacked: answers.unacked,
         refused: () => refused,
         unsent: unsent.any,
         hush: () => {

@@ -84,6 +84,18 @@ function brokerAnswers(frames: Session['socket']['frames'], asked = 0) {
     };
 }
 
+/** What the socket says of what was sent; `strict` asks for what the server refused too. */
+function socketAnswers(socket: Session['socket'], strict: boolean) {
+    return {
+        unacked: socket.unacked(),
+        // A call still waiting for a free stream never left.
+        unsent: socket.unsent() || socket.calls.held(),
+        cutShort: socket.calls.cutShort(),
+        notOk: strict && socket.calls.notOk(),
+        refused: strict && socket.refused(),
+    };
+}
+
 /** The frames as answered, each with what its schema says of it. */
 function judgedFrames({ socket }: Session, received: ReadonlyMap<number, ReceivedContract>) {
     return socket.frames.map((frame, at) => {
@@ -115,21 +127,16 @@ export function reportOf<Ended extends string>(
     const closure = opened ? socket.closure() : undefined;
     const dropped = hungUp(rest.ended, closure);
     const held = heldAgainst(input.strict === true, sent, received);
-    const unacked = socket.unacked();
-    const unsent = socket.unsent();
-    const refused = input.strict === true && socket.refused();
 
     return {
         ...verdictOf({
             opened,
             sent,
             notes,
-            unacked,
-            unsent,
+            ...socketAnswers(socket, input.strict === true),
             unfinished,
             missed,
             dropped,
-            refused,
             ...brokerAnswers(socket.frames, asked),
             ...held,
         }),

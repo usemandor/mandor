@@ -11,7 +11,7 @@ export const ORIGIN_OF_APP = {
     app: z
         .enum(['request', 'realtime'])
         .describe(
-            'request: HTTP, GraphQL and gRPC. realtime: WebSocket, Socket.IO, Server-Sent Events, MQTT and STOMP.',
+            'request: HTTP, GraphQL and gRPC. realtime: WebSocket, Socket.IO, Server-Sent Events, MQTT, STOMP and gRPC.',
         ),
 };
 

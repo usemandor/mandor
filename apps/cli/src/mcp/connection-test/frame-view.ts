@@ -28,6 +28,15 @@ function hiddenData({ data, binary }: ActivityRecord, hide: Hide): string {
     return hide(spelled) === spelled ? hide(data) : HIDDEN;
 }
 
+/** The server writes the message of a status: it is hidden as the data of a frame is. */
+function hiddenGrpc(grpc: ActivityRecord['grpc'], hide: Hide): ActivityRecord['grpc'] {
+    if (grpc?.status === undefined) {
+        return grpc;
+    }
+
+    return { ...grpc, status: { ...grpc.status, message: hide(grpc.status.message) } };
+}
+
 /**
  * A frame as it is answered: hidden first and cut after, so a cut never leaves the first
  * characters of a secret behind. Whole characters only, never half of one.
@@ -43,6 +52,7 @@ export function frameView(record: ActivityRecord, startedAt: number, hide: Hide)
         ms: Math.max(0, at - startedAt),
         data: hidden.slice(0, read),
         ...(read < hidden.length ? { cut: true } : {}),
+        grpc: hiddenGrpc(record.grpc, hide),
         message: graphql?.message,
         operationId: graphql?.operationId,
     };

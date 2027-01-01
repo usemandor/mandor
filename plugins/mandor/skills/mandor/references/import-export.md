@@ -23,6 +23,8 @@ contract: [design-api.md](design-api.md#mandor-owns-the-contract).
 - STOMP travels in AsyncAPI as the `stomp` and `stomps` protocols, whose bindings are empty: the
   connection settings, subscriptions and headers ride in `x-mandor-*`, so only a Mandor document
   brings them back. Bruno, Insomnia and Postman have no STOMP: it stays out and is named.
+- A `grpc` connection and its messages have no place in AsyncAPI, Bruno, Insomnia or Postman: they
+  stay out and are named.
 - An `sse` connection has no place in AsyncAPI or Bruno: it stays out and is named. Insomnia keeps
   it as its Event Stream request.
 - AsyncAPI brings every message of every operation and of its `reply`: those the server sends are
