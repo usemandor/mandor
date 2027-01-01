@@ -46,7 +46,7 @@ export type Contract = {
     services: readonly ServiceSummary[];
     describeMessage: (name: string) => MessageSummary;
     /** An input to start from, as a JSON value. */
-    exampleOf: (name: string) => unknown;
+    exampleInputOf: (name: string) => unknown;
     /** JSON text to wire bytes. Throws `MessageError` naming the field that does not fit. */
     encode: (name: string, text: string) => Uint8Array;
     /** Wire bytes to the JSON value of the proto3 mapping. */

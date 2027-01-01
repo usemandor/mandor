@@ -1,6 +1,6 @@
 import { gunzipSync, inflateSync } from 'node:zlib';
 
-import type { Frame } from './frame-queue.js';
+import type { GrpcFrame } from './frame-queue.js';
 
 const INFLATERS: Readonly<Record<string, typeof gunzipSync>> = {
     gzip: gunzipSync,
@@ -8,7 +8,7 @@ const INFLATERS: Readonly<Record<string, typeof gunzipSync>> = {
 };
 
 /** The message of a frame. Throws when its encoding is not one gRPC names or it does not open. */
-export function inflateFrame(frame: Frame, encoding: string, limit: number): Buffer {
+export function inflateFrame(frame: GrpcFrame, encoding: string, limit: number): Buffer {
     const inflate = INFLATERS[encoding];
 
     if (!frame.compressed) {

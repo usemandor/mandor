@@ -12,10 +12,10 @@ import { WireRecord } from '../wire/wire-record.js';
 
 import { CallClosedError } from './call-closed-error.js';
 import type { GrpcCallOptions } from './call-options.js';
-import { endOf } from './end-of.js';
+import { callEndOf } from './call-end-of.js';
 import { type OpenStream, openStream } from './open-stream.js';
 import { Outbox } from './outbox.js';
-import { type Reading, readFrame, readMessage } from './read-message.js';
+import { type MessageReading, readDroppedFrame, readMessage } from './read-message.js';
 import { ReportQueue } from './report-queue.js';
 
 /** Methods that take one message: the sending side closes behind it. */
@@ -32,7 +32,7 @@ export class GrpcCall {
     private readonly record: WireRecord;
     private readonly queue: ReportQueue;
     private readonly outbox = new Outbox();
-    private readonly reading: Reading;
+    private readonly reading: MessageReading;
     private readonly open: OpenStream;
     private connectTimer: NodeJS.Timeout | undefined;
     private halfClosed = false;
@@ -171,7 +171,7 @@ export class GrpcCall {
             await this.record.settled();
         }
 
-        const end = endOf({
+        const end = callEndOf({
             status,
             record: this.record,
             contract: this.options.contract,
@@ -200,7 +200,7 @@ export class GrpcCall {
         const limit = this.options.maxReceiveBytes ?? DEFAULT_MAX_RECEIVE_BYTES;
 
         for (let frame = this.record.frames.shift(); frame; frame = this.record.frames.shift()) {
-            this.queue.push(readFrame(this.reading, frame, this.record.encoding, limit));
+            this.queue.push(readDroppedFrame(this.reading, frame, this.record.encoding, limit));
         }
     }
 

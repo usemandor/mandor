@@ -60,7 +60,7 @@ describe('a contract read from a server', () => {
         expect(contract.describeMessage('shop.Item').fields).toContainEqual(
             expect.objectContaining({ name: 'itemId', protoName: 'item_id', presence: false }),
         );
-        expect(contract.exampleOf('shop.Item')).toMatchObject({ itemId: '', rank: 0 });
+        expect(contract.exampleInputOf('shop.Item')).toMatchObject({ itemId: '', rank: 0 });
     });
 
     it('asks for each file once when the server sends the imports along', async () => {

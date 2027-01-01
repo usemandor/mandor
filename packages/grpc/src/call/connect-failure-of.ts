@@ -20,7 +20,7 @@ const CAUSES: readonly [RegExp, ConnectFailure][] = [
 /** The status UNAVAILABLE: the one a call that found no way to its server ends with. */
 const UNAVAILABLE = 14;
 
-export function failureOf(
+export function connectFailureOf(
     record: WireRecord,
     code: number,
     details: string,

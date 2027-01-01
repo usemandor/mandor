@@ -1,6 +1,6 @@
 import { parse, Root } from 'protobufjs';
 
-import { errorMessage } from '../error-message.js';
+import { wordsOfThrown } from '../words-of-thrown.js';
 
 import { addBuiltIns, isBuiltIn } from './add-built-in.js';
 import type { ContractFile } from './contract-file.js';
@@ -33,7 +33,7 @@ function importsOf(root: Root, file: ContractFile): string[] {
 
         return [...(result.imports ?? []), ...(result.weakImports ?? [])];
     } catch (error) {
-        const message = errorMessage(error);
+        const message = wordsOfThrown(error);
         const line = /\(line (\d+)\)/.exec(message)?.[1];
 
         throw new ContractError(message.replace(/ \(line \d+\)/, ''), {
@@ -63,7 +63,7 @@ function resolved(root: Root, files: readonly ContractFile[]): Root {
 
         return root;
     } catch (error) {
-        const message = errorMessage(error);
+        const message = wordsOfThrown(error);
         const name = /'(?:extend )?([^']+)'/.exec(message)?.[1];
 
         throw new ContractError(message, placeOf(files, name));

@@ -3,11 +3,11 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { CallReport } from '../../src/call/call-report.js';
 import { detailsOf } from '../../src/call/details-of.js';
-import { endOf } from '../../src/call/end-of.js';
-import { failureOf } from '../../src/call/failure-of.js';
+import { callEndOf } from '../../src/call/call-end-of.js';
+import { connectFailureOf } from '../../src/call/connect-failure-of.js';
 import { openStream } from '../../src/call/open-stream.js';
 import { Outbox } from '../../src/call/outbox.js';
-import { readFrame, readMessage } from '../../src/call/read-message.js';
+import { readDroppedFrame, readMessage } from '../../src/call/read-message.js';
 import { ReportQueue } from '../../src/call/report-queue.js';
 import { stopWatching } from '../../src/wire/watch-wire.js';
 import { WireRecord } from '../../src/wire/wire-record.js';
@@ -18,7 +18,7 @@ function record(changes: Partial<WireRecord> = {}): WireRecord {
     return Object.assign(new WireRecord(100), changes);
 }
 
-describe('failureOf', () => {
+describe('connectFailureOf', () => {
     it.each([
         ['Name resolution failed for target', 'unresolved'],
         ['connect ECONNREFUSED 1', 'refused'],
@@ -28,23 +28,27 @@ describe('failureOf', () => {
         ['Failed to connect (x)', 'unreachable'],
         ['something else', 'unreachable'],
     ])('names the cause in %s', (details, failure) => {
-        expect(failureOf(record(), 14, details, false)).toBe(failure);
+        expect(connectFailureOf(record(), 14, details, false)).toBe(failure);
     });
 
     it('tells a connection that closed before HTTP/2 from none at all', () => {
-        expect(failureOf(record({ connected: true }), 14, 'Failed to connect', false)).toBe(
+        expect(connectFailureOf(record({ connected: true }), 14, 'Failed to connect', false)).toBe(
             'no-http2',
         );
-        expect(failureOf(record({ connected: true }), 14, 'broke', false)).toBe('unreachable');
+        expect(connectFailureOf(record({ connected: true }), 14, 'broke', false)).toBe(
+            'unreachable',
+        );
     });
 
     it('blames the proxy unless it let the call through', () => {
-        expect(failureOf(record(), 14, 'ECONNREFUSED', true)).toBe('proxy');
-        expect(failureOf(record({ proxyStatus: 200 }), 14, 'ECONNREFUSED', true)).toBe('refused');
+        expect(connectFailureOf(record(), 14, 'ECONNREFUSED', true)).toBe('proxy');
+        expect(connectFailureOf(record({ proxyStatus: 200 }), 14, 'ECONNREFUSED', true)).toBe(
+            'refused',
+        );
     });
 
     it('says nothing of a status that is not about reaching the server', () => {
-        expect(failureOf(record(), 4, 'ECONNREFUSED', false)).toBeUndefined();
+        expect(connectFailureOf(record(), 4, 'ECONNREFUSED', false)).toBeUndefined();
     });
 });
 
@@ -54,7 +58,7 @@ describe('detailsOf', () => {
     });
 });
 
-describe('endOf', () => {
+describe('callEndOf', () => {
     const status = { code: Status.OK, details: '', metadata: new Metadata() };
 
     it('is the server word only when the server sent that very code', () => {
@@ -62,13 +66,13 @@ describe('endOf', () => {
         const base = { status, record: heard, contract: ECHO, proxied: false };
         const whole = { ...base, cancelled: false, timedOutAfter: undefined };
 
-        expect(endOf(whole)).toMatchObject({
+        expect(callEndOf(whole)).toMatchObject({
             source: 'server',
             trailers: [{ key: 'x', value: '1' }],
         });
-        expect(endOf({ ...whole, cancelled: true })).toMatchObject({ source: 'client' });
+        expect(callEndOf({ ...whole, cancelled: true })).toMatchObject({ source: 'client' });
         expect(
-            endOf({ ...whole, status: Object.assign({ ...status }, { code: 99 }) }),
+            callEndOf({ ...whole, status: Object.assign({ ...status }, { code: 99 }) }),
         ).toMatchObject({
             source: 'client',
             name: '99',
@@ -76,7 +80,7 @@ describe('endOf', () => {
     });
 });
 
-describe('readMessage and readFrame', () => {
+describe('readMessage and readDroppedFrame', () => {
     const reading = { contract: ECHO, type: 't.Msg', includeDefaults: false };
     const bytes = ECHO.encode('t.Msg', '{"text": "a"}');
 
@@ -87,9 +91,16 @@ describe('readMessage and readFrame', () => {
             json: { text: 'a' },
         });
         expect(
-            readFrame(reading, { compressed: false, bytes: Buffer.from(bytes) }, 'identity', 9),
+            readDroppedFrame(
+                reading,
+                { compressed: false, bytes: Buffer.from(bytes) },
+                'identity',
+                9,
+            ),
         ).toMatchObject({ kind: 'message' });
-        expect(readFrame(reading, { compressed: true, bytes: Buffer.from('x') }, 'br', 9)).toEqual({
+        expect(
+            readDroppedFrame(reading, { compressed: true, bytes: Buffer.from('x') }, 'br', 9),
+        ).toEqual({
             kind: 'unreadable',
             size: 1,
             base64: 'eA==',

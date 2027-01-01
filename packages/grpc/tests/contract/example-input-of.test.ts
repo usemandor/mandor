@@ -42,7 +42,7 @@ message A6 { string end = 1; }
 
 describe('an example of the input', () => {
     it('shows every field with its empty value, and can be sent as it is', () => {
-        const example = CONTRACT.exampleOf('t.All');
+        const example = CONTRACT.exampleInputOf('t.All');
 
         expect(example).toEqual({
             flag: false,
@@ -71,7 +71,7 @@ describe('an example of the input', () => {
     });
 
     it('stops a deep chain of messages instead of growing without end', () => {
-        expect(CONTRACT.exampleOf('t.A0')).toEqual({
+        expect(CONTRACT.exampleInputOf('t.A0')).toEqual({
             a: { a: { a: { a: { a: { a: {} } } } } },
         });
     });

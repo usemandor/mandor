@@ -1,4 +1,4 @@
-export type Frame = { compressed: boolean; bytes: Buffer };
+export type GrpcFrame = { compressed: boolean; bytes: Buffer };
 
 const PREFIX = 5;
 
@@ -8,7 +8,7 @@ export class FrameQueue {
     private chunks: Buffer[] = [];
     private held = 0;
     private wanted = PREFIX;
-    private readonly frames: Frame[] = [];
+    private readonly frames: GrpcFrame[] = [];
     private broken = false;
 
     constructor(limit: number) {
@@ -30,7 +30,7 @@ export class FrameQueue {
         }
     }
 
-    shift(): Frame | undefined {
+    shift(): GrpcFrame | undefined {
         return this.frames.shift();
     }
 

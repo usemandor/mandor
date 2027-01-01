@@ -85,7 +85,7 @@ export function frameOf(bytes: Uint8Array, compressed = false): Buffer {
     return Buffer.concat([prefix, bytes]);
 }
 
-export const GRPC_HEAD = { ':status': 200, 'content-type': 'application/grpc' };
+const GRPC_HEAD = { ':status': 200, 'content-type': 'application/grpc' };
 
 type Reply = {
     body?: Buffer;

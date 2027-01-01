@@ -1,7 +1,7 @@
 import descriptor from 'protobufjs/ext/descriptor.js';
 
 import type { FileDescriptor } from '../contract/file-descriptor.js';
-import { errorMessage } from '../error-message.js';
+import { wordsOfThrown } from '../words-of-thrown.js';
 
 import { ReflectionError } from './reflection-error.js';
 
@@ -14,7 +14,7 @@ export function decodeFile(base64: string): FileDescriptor {
 
         return file as FileDescriptor;
     } catch (error) {
-        const reason = `the server sent a descriptor that cannot be read: ${errorMessage(error)}`;
+        const reason = `the server sent a descriptor that cannot be read: ${wordsOfThrown(error)}`;
 
         throw new ReflectionError('failed', reason);
     }

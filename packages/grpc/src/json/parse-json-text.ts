@@ -1,4 +1,4 @@
-import { errorMessage } from '../error-message.js';
+import { wordsOfThrown } from '../words-of-thrown.js';
 
 import { assertUniqueKeys } from './assert-unique-keys.js';
 import { BigLiteral } from './big-literal.js';
@@ -21,7 +21,7 @@ function read(text: string): unknown {
     try {
         return JSON.parse(text, keepBigIntegers) as unknown;
     } catch (error) {
-        throw new MessageError([], errorMessage(error));
+        throw new MessageError([], wordsOfThrown(error));
     }
 }
 

@@ -1,6 +1,6 @@
 import { Metadata } from '@grpc/grpc-js';
 
-import { errorMessage } from '../error-message.js';
+import { wordsOfThrown } from '../words-of-thrown.js';
 import { base64Bytes } from '../json/base64-bytes.js';
 
 import type { MetadataEntry } from './metadata-entry.js';
@@ -58,6 +58,6 @@ function addEntry(metadata: Metadata, name: string, value: string): void {
     try {
         metadata.add(name, bytes);
     } catch (error) {
-        throw new MetadataError(name, errorMessage(error));
+        throw new MetadataError(name, wordsOfThrown(error));
     }
 }

@@ -25,7 +25,7 @@ const WELL_KNOWN: Readonly<Record<string, unknown>> = {
 };
 
 /** An input to start from: every field with its empty value. */
-export function exampleOf(type: Type): unknown {
+export function exampleInputOf(type: Type): unknown {
     return messageExample(type, []);
 }
 

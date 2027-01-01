@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { addAbsent } from '../../src/contract/add-absent.js';
 import { createContract } from '../../src/contract/create-contract.js';
 import { describeMessage } from '../../src/contract/describe-message.js';
-import { exampleOf } from '../../src/contract/example-of.js';
+import { exampleInputOf } from '../../src/contract/example-input-of.js';
 import { listServices } from '../../src/contract/list-services.js';
 import { parseFiles } from '../../src/contract/parse-files.js';
-import { errorMessage } from '../../src/error-message.js';
+import { wordsOfThrown } from '../../src/words-of-thrown.js';
 
 const FILE = {
     path: 'a.proto',
@@ -55,12 +55,12 @@ describe('createContract', () => {
     it('answers over the root it is given', () => {
         const contract = createContract(parseFiles([FILE]));
 
-        expect(contract.exampleOf('a.b.M')).toEqual({ n: 0 });
+        expect(contract.exampleInputOf('a.b.M')).toEqual({ n: 0 });
         expect(contract.describeMessage('a.b.M').fields).toHaveLength(1);
     });
 });
 
-describe('describeMessage and exampleOf', () => {
+describe('describeMessage and exampleInputOf', () => {
     const type = parseFiles([FILE]).lookupType('a.b.M');
 
     it('says each field and starts an input from its empty value', () => {
@@ -68,7 +68,7 @@ describe('describeMessage and exampleOf', () => {
             name: 'a.b.M',
             fields: [{ name: 'n', type: 'int32', presence: false, oneof: null }],
         });
-        expect(exampleOf(type)).toEqual({ n: 0 });
+        expect(exampleInputOf(type)).toEqual({ n: 0 });
     });
 });
 
@@ -86,9 +86,9 @@ describe('addAbsent', () => {
     });
 });
 
-describe('errorMessage', () => {
+describe('wordsOfThrown', () => {
     it('is the words of whatever was thrown', () => {
-        expect(errorMessage(new Error('a'))).toBe('a');
-        expect(errorMessage(2)).toBe('2');
+        expect(wordsOfThrown(new Error('a'))).toBe('a');
+        expect(wordsOfThrown(2)).toBe('2');
     });
 });

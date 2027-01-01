@@ -1,18 +1,18 @@
 import type { Contract } from '../contract/contract.js';
-import { errorMessage } from '../error-message.js';
-import type { Frame } from '../wire/frame-queue.js';
+import { wordsOfThrown } from '../words-of-thrown.js';
+import type { GrpcFrame } from '../wire/frame-queue.js';
 import { inflateFrame } from '../wire/inflate-frame.js';
 
 import type { CallReport } from './call-report.js';
 
-export type Reading = {
+export type MessageReading = {
     contract: Contract;
     /** The full name of the message type expected. */
     type: string;
     includeDefaults: boolean | undefined;
 };
 
-export function readMessage(reading: Reading, bytes: Uint8Array): CallReport {
+export function readMessage(reading: MessageReading, bytes: Uint8Array): CallReport {
     const { contract, type, includeDefaults } = reading;
 
     try {
@@ -25,9 +25,9 @@ export function readMessage(reading: Reading, bytes: Uint8Array): CallReport {
 }
 
 /** A message still as it came off the wire. */
-export function readFrame(
-    reading: Reading,
-    frame: Frame,
+export function readDroppedFrame(
+    reading: MessageReading,
+    frame: GrpcFrame,
     encoding: string,
     limit: number,
 ): CallReport {
@@ -43,6 +43,6 @@ function unreadable(bytes: Uint8Array, error: unknown): CallReport {
         kind: 'unreadable',
         size: bytes.length,
         base64: Buffer.from(bytes).toString('base64'),
-        reason: errorMessage(error),
+        reason: wordsOfThrown(error),
     };
 }

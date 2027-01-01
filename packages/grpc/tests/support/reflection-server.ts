@@ -43,7 +43,7 @@ export function answerBytes(answer: object): Buffer {
     return Buffer.from(RESPONSE.encode(answer).finish());
 }
 
-export type Asked = {
+type Asked = {
     host?: string;
     fileByFilename?: string;
     fileContainingSymbol?: string;

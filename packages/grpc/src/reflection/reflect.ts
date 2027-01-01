@@ -1,7 +1,7 @@
 import type { Contract } from '../contract/contract.js';
 import { createContract } from '../contract/create-contract.js';
 import { rootFromDescriptors } from '../contract/root-from-descriptors.js';
-import { errorMessage } from '../error-message.js';
+import { wordsOfThrown } from '../words-of-thrown.js';
 
 import { isUnimplemented } from './error-of-end.js';
 import { type Descriptors, type MissingService, readDescriptors } from './read-descriptors.js';
@@ -63,6 +63,6 @@ function rootOf(files: Descriptors['files'], withheld: Descriptors['withheld']) 
         const names = [...withheld].join(', ');
         const without = names === '' ? '' : ` (the server did not send ${names})`;
 
-        throw new ReflectionError('failed', `${errorMessage(error)}${without}`);
+        throw new ReflectionError('failed', `${wordsOfThrown(error)}${without}`);
     }
 }

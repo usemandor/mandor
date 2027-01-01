@@ -6,7 +6,7 @@ import type { WireRecord } from '../wire/wire-record.js';
 
 import type { CallEnd } from './call-report.js';
 import { detailsOf } from './details-of.js';
-import { failureOf } from './failure-of.js';
+import { connectFailureOf } from './connect-failure-of.js';
 
 /** A server may send a code the protocol does not name. */
 const NAMES: Readonly<Record<number, string>> = Status;
@@ -31,7 +31,7 @@ export type Ending = {
     timedOutAfter: number | undefined;
 };
 
-export function endOf(ending: Ending): CallEnd {
+export function callEndOf(ending: Ending): CallEnd {
     const { status, record, contract } = ending;
     const source = sourceOf(ending);
     const code = ending.timedOutAfter === undefined ? status.code : Status.UNAVAILABLE;
@@ -74,6 +74,8 @@ function localCause(ending: Ending): Pick<CallEnd, 'http' | 'failure'> {
 
     return {
         http: httpStatus === undefined ? undefined : { status: httpStatus, contentType },
-        failure: cancelled ? undefined : failureOf(record, status.code, status.details, proxied),
+        failure: cancelled
+            ? undefined
+            : connectFailureOf(record, status.code, status.details, proxied),
     };
 }

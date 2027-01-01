@@ -64,7 +64,9 @@ describe('a call over TLS', () => {
         const server = await secureServer(true);
         const key = KEY.toString();
 
-        expect(await endOf(server.url, { tls: { ca, cert: ca, key } })).toMatchObject({ code: 0 });
+        expect(await endOf(server.url, { tls: { ca, cert: ca, key } })).toMatchObject({
+            code: 0,
+        });
         expect(await endOf(server.url, { tls: { ca } })).toMatchObject({
             source: 'client',
             failure: 'client-certificate',
