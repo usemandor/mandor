@@ -2,7 +2,7 @@
     "name": "@mandor/sync",
     "version": "0.1.0",
     "private": true,
-    "description": "Local workbench for HTTP, GraphQL, OpenAPI, Swagger and Postman.",
+    "description": "Local workbench for HTTP, GraphQL, gRPC, OpenAPI, Swagger and Postman.",
     "author": "Mandor contributors",
     "license": "AGPL-3.0-only",
     "homepage": "https://usemandor.com/#request",

@@ -6,7 +6,7 @@
 
 **El cliente de APIs que vive en tu disco.**
 
-Envía HTTP, GraphQL, WebSocket y Socket.IO desde dos apps de escritorio rápidas.<br />
+Envía HTTP, GraphQL, gRPC, WebSocket, Socket.IO, SSE, MQTT y STOMP desde dos apps de escritorio rápidas.<br />
 Sin cuenta. Sin nube nuestra. Sin telemetría. Gratis y de código abierto.
 
 [**Descargar**](https://usemandor.com/es/#download) · [Sitio web](https://usemandor.com/es/) · [Docs](https://docs.usemandor.com/es/) · [English](README.md) · [Patrocinar](#patrocina-mandor)
@@ -48,6 +48,8 @@ dos: se ven y se usan igual, y cada una guarda sus propios workspaces.
   escribiste, codificada una sola vez.
 - **GraphQL** con autocompletado desde el esquema del servidor y la documentación de cada tipo
   junto al editor.
+- **gRPC** desde tus archivos `.proto` o desde lo que el servidor cuenta de sí mismo, unary y
+  server streaming, con el status, los trailers y los detalles tal como llegaron.
 - **Entornos y variables.** `{{baseUrl}}` pasa de Local a Staging con un clic. Una variable que no
   definiste queda como texto y nunca bloquea un envío.
 - **OAuth 2.0** con PKCE o client credentials, configurado una vez en una colección o una carpeta
@@ -67,8 +69,8 @@ dos: se ven y se usan igual, y cada una guarda sus propios workspaces.
   <img src="site/shots/realtime-es-light-2560.webp" width="100%" alt="Mandor Realtime conectado a un servidor Socket.IO: el mensaje order:update en el compositor y la Actividad con cada evento enviado y su acknowledgement." />
 </picture>
 
-- **WebSocket, Socket.IO (v2 a v4) y GraphQL sobre WebSocket**, cada conexión guardada con su URL,
-  sus headers y su entorno.
+- **WebSocket, Socket.IO (v2 a v4), GraphQL sobre WebSocket, gRPC, Server-Sent Events, MQTT (3.1.1
+  y 5) y STOMP**, cada conexión guardada con su URL, sus headers y su entorno.
 - **Una actividad en vivo** con cada marco que entra y sale, su tiempo y el detalle completo de
   cada mensaje.
 - **Socket.IO bien hecho.** El JSON sale como valor, los eventos llegan enteros y cada
