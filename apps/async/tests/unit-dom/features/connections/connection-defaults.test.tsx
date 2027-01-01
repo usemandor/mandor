@@ -155,6 +155,20 @@ describe('the section of the defaults in the settings of the app', () => {
         expect(readConnectionDefaults().handshake.encodeUrl).toBe(false);
     });
 
+    /** The same two rows a websocket has, for Socket.IO and its own default. */
+    it('writes whether a Socket.IO connection that says nothing checks the certificate', () => {
+        draw(<ConnectionDefaultsSection />);
+
+        const [, socketio] = screen.getAllByRole('switch', {
+            name: 'Verify the server certificate',
+        });
+
+        fireEvent.click(socketio as Element);
+
+        expect(readConnectionDefaults().socketio.verifyCertificate).toBe(false);
+        expect(readConnectionDefaults().websocket.verifyCertificate).toBe(true);
+    });
+
     it('is reached from the line under a row of a connection that follows it', () => {
         draw(
             <>

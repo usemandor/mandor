@@ -274,7 +274,9 @@ y conserva su contenido en el detalle; vale en WebSocket, Socket.IO y marcos esc
 GraphQL. El límite es el sistema operativo: lo que ya aceptó, aunque el servidor no llegue a leerlo,
 cuenta como enviado, y por polling cuenta desde que la petición sale. Ninguna de esas líneas suma en
 el conteo ni corre `onMessage`. Socket.IO no tiene latido propio que ajustar: el protocolo lo negocia con el servidor, y
-el diálogo de ajustes no ofrece keepalive para esa conexión (lo que ya había guardado se conserva).
+el diálogo de ajustes no ofrece keepalive para esa conexión (lo que ya había guardado se conserva). Sí
+ofrece verificar el certificado del servidor (`socketio.verifyCertificate`), como WebSocket, con su
+valor por defecto en los ajustes de la app.
 El límite de tamaño de mensaje es por evento y corta también por polling.
 Todo nombre que escriba el servidor llega, también un número o uno vacío. Los que Socket.IO se
 reserva (`connect`, `disconnect` y los demás de cada versión) no se envían, y el error lo dice.

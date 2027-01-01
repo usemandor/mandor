@@ -42,6 +42,19 @@ describe('the rows each transport dials with', () => {
         expect(screen.getByRole('textbox', { name: 'Path del engine' })).toBeVisible();
         expect(screen.getByRole('combobox', { name: 'Transporte del engine' })).toBeVisible();
         expect(screen.getByText('Timeout del ack')).toBeVisible();
+        expect(screen.getByText('Verificar el certificado del servidor')).toBeVisible();
+        expect(screen.getByText('Solo afecta a https.')).toBeVisible();
+    });
+
+    it('writes into the socketio group whether the certificate is checked', () => {
+        const change = vi.fn();
+
+        draw(<SocketIoSettingsRows connection={connectionOf({})} onConnectionChange={change} />);
+        fireEvent.click(
+            screen.getByRole('switch', { name: 'Verificar el certificado del servidor' }),
+        );
+
+        expect(change).toHaveBeenCalledWith({ socketio: { verifyCertificate: false } });
     });
 
     it('shows the transport a connection that saved none dials with', () => {
