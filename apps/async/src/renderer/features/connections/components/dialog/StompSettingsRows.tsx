@@ -86,7 +86,7 @@ export function StompSettingsRows({ connection, onConnectionChange }: StompSetti
                 </SettingRow>
             ))}
             <MessageSizeRow editing={limits} />
-            <VerifyCertificateRow editing={limits} scheme="stomps" />
+            <VerifyCertificateRow editing={limits} scheme="stomps / wss" />
         </>
     );
 }

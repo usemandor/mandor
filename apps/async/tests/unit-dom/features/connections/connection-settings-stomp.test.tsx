@@ -64,7 +64,7 @@ beforeEach(() => {
     );
 });
 
-describe('the settings of a STOMP connection (StompSettingsRows)', () => {
+describe('the settings of a STOMP connection (StompSettingsRows, SubscriptionHeaders)', () => {
     it('asks for a version and a virtual host, and writes the beats', () => {
         choose('Versión del protocolo', 'STOMP 1.1');
         type('Virtual host', '/ventas');
@@ -75,6 +75,10 @@ describe('the settings of a STOMP connection (StompSettingsRows)', () => {
             host: '/ventas',
             version: '1.1',
         });
+    });
+
+    it('says the certificate check reaches both of its TLS schemes', () => {
+        expect(screen.getByText('Solo afecta a stomps / wss.')).toBeVisible();
     });
 
     it('says how each destination is answered for, and what it is asked with', () => {
