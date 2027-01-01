@@ -170,3 +170,53 @@ describe('the size an event may be', () => {
         ).toEqual([{ data: 'a' }]);
     });
 });
+
+describe('skipping the events that do not fit', () => {
+    function skipping(chunks: string[], maximumBytes = 4) {
+        const events: StreamEvent[] = [];
+        let skipped = 0;
+        const parser = new EventStreamParser(
+            (event) => {
+                events.push(event);
+            },
+            maximumBytes,
+            {},
+            () => {
+                skipped += 1;
+            },
+        );
+
+        for (const chunk of chunks) {
+            parser.push(Buffer.from(chunk));
+        }
+
+        return { events, skipped, lastEventId: parser.lastEventId };
+    }
+
+    const STREAM_WITH_LARGE =
+        'data: ok\n\nevent: big\ndata: too large\ndata: and more\n\ndata: ab\ndata: cd\n\n' +
+        'data: end\n\n';
+
+    const SKIPPED = { events: [{ data: 'ok' }, { data: 'end' }], skipped: 2 };
+
+    it('drops the whole block of one, says it once and reads on', () => {
+        expect(skipping([STREAM_WITH_LARGE])).toMatchObject(SKIPPED);
+    });
+
+    it('drops the same fed a character at a time', () => {
+        expect(skipping(Array.from(STREAM_WITH_LARGE))).toMatchObject(SKIPPED);
+    });
+
+    it('reads nothing of a dropped block as an event, a line that never ends included', () => {
+        const chunks = ['data: ', 'x'.repeat(50), 'data: no', '\n: note\n', '\ndata: end\n\n'];
+
+        expect(skipping(chunks)).toMatchObject({ events: [{ data: 'end' }], skipped: 1 });
+    });
+
+    it('resumes after the id a dropped block had already carried', () => {
+        expect(skipping(['id: 7\ndata: too large\n\n'])).toMatchObject({
+            events: [],
+            lastEventId: '7',
+        });
+    });
+});
