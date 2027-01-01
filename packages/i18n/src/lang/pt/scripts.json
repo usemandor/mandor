@@ -43,6 +43,8 @@
     "notice-sends-dropped_other": "{{count, number}} chamadas a socket.send não foram enviadas: a conexão tinha caído ou o limite de {{limit}} por segundo foi ultrapassado.",
     "notice-sends-one-way_one": "{{count, number}} socket.send não foi enviado: Server-Sent Events só vem do servidor.",
     "notice-sends-one-way_other": "{{count, number}} chamadas a socket.send não foram enviadas: Server-Sent Events só vem do servidor.",
+    "notice-sends-unaddressed_one": "{{count, number}} socket.send não foi enviado: uma mensagem MQTT precisa de um topic.",
+    "notice-sends-unaddressed_other": "{{count, number}} chamadas a socket.send não foram enviadas: uma mensagem MQTT precisa de um topic.",
     "notice-signed-dynamic-value": "{{name}} é gerado de novo a cada envio, então a assinatura não vai bater. Leia-o antes com mandor.variables.replaceIn, salve-o com mandor.variables.set e use essa variável no lugar.",
     "notice-socket-sends-cap": "socket.send: no máximo {{limit}} envios em uma execução.",
     "notice-unhandled-rejection": "Erro não tratado em {{name}}, linha {{line}}: {{message}}",

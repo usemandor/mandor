@@ -1,9 +1,16 @@
-import type { BinaryEncoding, MessagePayloadType } from '@mandor/schema';
+import type { BinaryEncoding, MessagePayloadType, MqttMessageProperties } from '@mandor/schema';
 import { movedResource, scopeToOrigin } from '@mandor/shell';
 import { createStore } from 'zustand';
 
 import { type ByConnection, withComposer } from '../composer/by-connection.js';
 import { composerActions } from '../composer/composer-actions.js';
+
+/** How a broker is to deliver a publication: only an MQTT message says it. */
+export type ComposerPublish = {
+    qos?: 0 | 1 | 2 | undefined;
+    retain?: boolean | undefined;
+    properties?: MqttMessageProperties | undefined;
+};
 
 /** The event one connection's composer is holding, and whether it still differs from the file. */
 export type ComposerEvent = {
@@ -21,6 +28,8 @@ export type ComposerEvent = {
     /** Whether an emission of this event waits for the ack of the server, and for how long.
      * Free text holds no file, and with it no wait of its own. */
     expectAck?: { enabled: boolean; timeoutMs: number } | undefined;
+    /** On an MQTT connection `event` is the topic, and this is how it is published. */
+    publish?: ComposerPublish | undefined;
 };
 
 type State = {
@@ -38,6 +47,7 @@ type State = {
     setPayloadType: (connectionId: string, payloadType: MessagePayloadType) => void;
     setBinaryEncoding: (connectionId: string, binaryEncoding: BinaryEncoding) => void;
     setExpectAck: (connectionId: string, enabled: boolean) => void;
+    setPublish: (connectionId: string, part: ComposerPublish) => void;
 };
 
 function withEvent(
@@ -152,6 +162,15 @@ function createComposerEventsStore() {
                     })),
                 }));
             },
+            setPublish: (connectionId, part) => {
+                set((state) => ({
+                    byConnection: withEvent(state, connectionId, (event) => ({
+                        ...event,
+                        dirty: true,
+                        publish: { ...event.publish, ...part },
+                    })),
+                }));
+            },
         })),
     );
 }
@@ -164,3 +183,13 @@ export const composerEventsStore = createComposerEventsStore();
  * finds what it held in the one it had when it goes back to it.
  */
 export const socketIoComposerStore = createComposerEventsStore();
+
+/** And for the MQTT ones, whose event is a topic. */
+export const mqttComposerStore = createComposerEventsStore();
+
+/** Every store of messages: what follows, clears or saves a draft goes over them all. */
+export const MESSAGE_STORES = [
+    composerEventsStore,
+    socketIoComposerStore,
+    mqttComposerStore,
+] as const;

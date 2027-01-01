@@ -8,6 +8,8 @@ export type MqttWill = {
     message: string;
     qos?: MessageQos | undefined;
     retain?: boolean | undefined;
+    /** MQTT 5: how long the broker waits for the client to come back before publishing it. */
+    delaySeconds?: number | undefined;
 };
 
 /** What an MQTT connection is opened with, beyond what every socket takes. */

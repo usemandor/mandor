@@ -1,5 +1,5 @@
 import type { RecordStatus, WsState } from '@mandor/ipc';
-import type { Connection, ConnectionTransport } from '@mandor/schema';
+import type { Connection, ConnectionTransport, MqttVersionChoice } from '@mandor/schema';
 
 import type { ConnectionFault } from '../../activity/activity-entry.js';
 
@@ -56,4 +56,11 @@ export function selectTransportFor(
     connectionId: string,
 ): (state: ConnectionsStore) => ConnectionTransport | undefined {
     return (state) => state.connections.find((entry) => entry.id === connectionId)?.transport;
+}
+
+/** The version an MQTT connection speaks, when it says one. */
+export function selectMqttVersionFor(
+    connectionId: string,
+): (state: ConnectionsStore) => MqttVersionChoice | undefined {
+    return (state) => state.connections.find((entry) => entry.id === connectionId)?.mqtt?.version;
 }

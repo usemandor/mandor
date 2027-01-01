@@ -2,11 +2,13 @@ import {
     type CollectionItem,
     type ConnectionTransport,
     MESSAGE_ITEM_KIND,
+    MQTT_MESSAGE_ITEM_KIND,
     SOCKETIO_MESSAGE_ITEM_KIND,
 } from '@mandor/schema';
 
 const SENT_BY: ReadonlyMap<string, ConnectionTransport> = new Map([
     [MESSAGE_ITEM_KIND, 'websocket'],
+    [MQTT_MESSAGE_ITEM_KIND, 'mqtt'],
     [SOCKETIO_MESSAGE_ITEM_KIND, 'socketio'],
 ]);
 

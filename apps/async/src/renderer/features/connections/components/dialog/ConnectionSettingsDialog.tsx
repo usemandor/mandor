@@ -24,6 +24,8 @@ import { SettingsKeepaliveSection } from './SettingsKeepaliveSection.js';
 import { SettingsParamsSection } from './SettingsParamsSection.js';
 import { SettingsRetrySection } from './SettingsRetrySection.js';
 import { SettingsScriptsSection } from './SettingsScriptsSection.js';
+import { SettingsSubscriptionsSection } from './SettingsSubscriptionsSection.js';
+import { TransportNote } from './TransportNote.js';
 
 type SettingsSection =
     | 'auth'
@@ -33,7 +35,8 @@ type SettingsSection =
     | 'keepalive'
     | 'params'
     | 'retry'
-    | 'scripts';
+    | 'scripts'
+    | 'subscriptions';
 
 type SettingsSectionSpec = {
     icon: IconName;
@@ -46,7 +49,8 @@ type SettingsSectionSpec = {
         | 'sectionKeepalive'
         | 'sectionParams'
         | 'sectionRetry'
-        | 'sectionScripts';
+        | 'sectionScripts'
+        | 'sectionSubscriptions';
 };
 
 /** What every form of the dialog is handed; each one takes the part of it that it edits. */
@@ -68,6 +72,7 @@ const FORMS: Record<SettingsSection, ComponentType<SettingsFormProps>> = {
     params: SettingsParamsSection,
     retry: SettingsRetrySection,
     scripts: SettingsScriptsSection,
+    subscriptions: SettingsSubscriptionsSection,
 };
 
 /** The sections every transport answers by, in the order they are read. */
@@ -102,9 +107,21 @@ const WEBSOCKET_SECTIONS: readonly SettingsSectionSpec[] = [
     ...SHARED_SECTIONS,
 ];
 
+/**
+ * A broker connection is dialed by the same sections, with what it subscribes to among them; the
+ * beat is its protocol's own, and sits with the rest of its settings.
+ */
+const MQTT_SECTIONS: readonly SettingsSectionSpec[] = [
+    { icon: 'connection', id: 'connection', labelKey: 'sectionConnection' },
+    CONNECTION_AUTH,
+    { icon: 'arrow-inbound', id: 'subscriptions', labelKey: 'sectionSubscriptions' },
+    ...SHARED_SECTIONS.filter((section) => section.id !== 'keepalive'),
+];
+
 /** The sections of the settings dialog, keyed by the transport that asks for them. */
 const SECTIONS: Record<ConnectionTransport, readonly SettingsSectionSpec[]> = {
     graphql: WEBSOCKET_SECTIONS,
+    mqtt: MQTT_SECTIONS,
     socketio: [
         { icon: 'connection', id: 'connection', labelKey: 'sectionConnection' },
         { icon: 'key', id: 'auth', labelKey: 'sectionAuth' },
@@ -207,6 +224,7 @@ export function ConnectionSettingsDialog({
             </DialogNav>
             <DialogBody>
                 <AppliesOnNextConnect connectionId={connection.id} />
+                <TransportNote section={section} transport={connection.transport} />
                 <Form
                     connection={connection}
                     environment={environment}

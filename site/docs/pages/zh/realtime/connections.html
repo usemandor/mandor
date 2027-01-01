@@ -1,6 +1,6 @@
 <!--
 title: WebSocket 与 Socket.IO 客户端：连接 · Mandor
-description: 连接 WebSocket、Socket.IO、基于 WebSocket 的 GraphQL 和 Server-Sent Events，设置认证和 headers，并让连接保持活跃、自动重连。
+description: 连接 WebSocket、Socket.IO、MQTT、基于 WebSocket 的 GraphQL 和 Server-Sent Events，设置认证和 headers，并让连接保持活跃、自动重连。
 -->
 <h1>连接</h1>
 <p class="lead">
@@ -13,7 +13,7 @@ description: 连接 WebSocket、Socket.IO、基于 WebSocket 的 GraphQL 和 Ser
         在<strong>连接</strong>旁选择<strong>新建连接</strong>：<strong>WebSocket</strong>、<strong
             >Socket.IO</strong
         >
-        、<strong>GraphQL</strong> 或 <strong>Server-Sent Events</strong>。
+        、<strong>GraphQL</strong>、<strong>MQTT</strong> 或 <strong>Server-Sent Events</strong>。
     </li>
     <li>
         填写 URL：<code>ws://</code> 或 <code>wss://</code>；Socket.IO 和 Server-Sent Events 使用
@@ -74,6 +74,19 @@ description: 连接 WebSocket、Socket.IO、基于 WebSocket 的 GraphQL 和 Ser
         >onMessage</code
     >
     脚本会拿到名称和 <code>id</code>。
+</p>
+<h3 id="mqtt">MQTT</h3>
+<p>
+    地址为 <code>mqtt://</code>、<code>mqtts://</code>、<code>ws://</code> 或
+    <code>wss://</code>。默认使用 MQTT 5，可在<strong>设置</strong>中改为
+    3.1.1。<strong>订阅</strong>（topic
+    过滤器、QoS、可选颜色）也在那里：已启用的会在连接时请求，点击活动上方的过滤器只显示它的消息。client
+    id、clean start、会话过期时间、keepalive、last will 和证书也在其中设置。
+</p>
+<p>
+    已发送消息所在的行会显示 broker 确认了什么，<strong>清除保留消息</strong> 可删除它为某个 topic
+    保留的消息。只有连接意外断开时才会发布 last
+    will：主动断开会先道别。密码被拒绝或会话被其他客户端接管时不会重试，该行会说明原因。
 </p>
 
 <h2 id="auth">认证与设置</h2>

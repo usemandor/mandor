@@ -1,3 +1,4 @@
+import { isBrokerNote, publishIds } from './broker-frames.js';
 import type { FrameView } from './frame-view.js';
 import type { WaitFor } from './test-input.js';
 
@@ -21,14 +22,24 @@ export function fullOf(frames: number, bytes: number): Full | undefined {
     return bytes >= MOST_SHOWN_BYTES ? 'max-bytes' : undefined;
 }
 
-/** Whether a frame is one of those `waitFor` counts. */
-function counted(frame: FrameView, event: string | undefined): boolean {
-    if (frame.direction !== 'in' || frame.timedOut === true || frame.lost === true) {
+/** How the name a `waitFor` asks for is read against the one a frame carries. */
+export type NameMatch = (wanted: string, named: string) => boolean;
+
+/** Whether a frame is a message that came in: no note of a broker, no answer to a publish. */
+function isArrival(frame: FrameView, published: ReadonlySet<string>): boolean {
+    const { direction, timedOut, lost, replyTo } = frame;
+
+    if (direction !== 'in' || timedOut === true || lost === true || isBrokerNote(frame)) {
         return false;
     }
 
+    return !published.has(replyTo ?? '');
+}
+
+/** Whether an arrival is one of those `waitFor` counts. */
+function counted(frame: FrameView, event: string | undefined, matches: NameMatch): boolean {
     if (event !== undefined) {
-        return frame.replyTo === undefined && frame.event === event;
+        return frame.replyTo === undefined && matches(event, frame.event ?? '');
     }
 
     return frame.message === undefined || ANSWERS.has(frame.message);
@@ -37,14 +48,32 @@ function counted(frame: FrameView, event: string | undefined): boolean {
 export function conditionMet(
     frames: readonly FrameView[],
     { messages = 1, event }: WaitFor,
+    matches: NameMatch,
 ): boolean {
-    return frames.filter((frame) => counted(frame, event)).length >= messages;
+    const published = publishIds(frames);
+    const arrived = frames.filter((frame) => isArrival(frame, published));
+
+    return arrived.filter((frame) => counted(frame, event, matches)).length >= messages;
+}
+
+/** Whether the first thing after what was sent came back, or nothing is to be waited for. */
+function heardBack(frames: readonly FrameView[], from: number | null): boolean {
+    // A publish at QoS 0 has no answer, and a broker owes nothing else to who sent it.
+    if (
+        from === null ||
+        frames.some((each) => each.direction === 'out' && each.qos !== undefined)
+    ) {
+        return true;
+    }
+
+    return frames.slice(from).some((frame) => frame.direction === 'in' && !isBrokerNote(frame));
 }
 
 /**
  * Whether what was sent has its answer, for a test that says no condition. An emission that asks
- * for an ack and a GraphQL operation say themselves when they are done; anything else is done at
- * the first thing that comes back after it, `from` being where the first one sent landed.
+ * for an ack, a publish above QoS 0 and a GraphQL operation say themselves when they are done;
+ * anything else is done at the first thing that comes back after it, `from` being where the first
+ * one sent landed.
  */
 export function answered(frames: readonly FrameView[], from: number | null): boolean {
     const out = frames.filter((frame) => frame.direction === 'out');
@@ -52,7 +81,7 @@ export function answered(frames: readonly FrameView[], from: number | null): boo
     const operations = out.filter((frame) => frame.message === 'start');
 
     if (acks.length + operations.length === 0) {
-        return from === null || frames.slice(from).some((frame) => frame.direction === 'in');
+        return heardBack(frames, from);
     }
 
     return (

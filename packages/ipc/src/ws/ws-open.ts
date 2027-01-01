@@ -5,8 +5,10 @@ import {
     connectionTransportSchema,
     connectionUrlSchema,
     graphqlOptionsSchema,
+    mqttOptionsSchema,
     socketIoOptionsSchema,
     slugSchema,
+    subscriptionEntrySchema,
     urlMatchesTransport,
 } from '@mandor/schema';
 import { z } from 'zod';
@@ -45,6 +47,10 @@ export const wsOpenRequestSchema = z
         }),
         socketio: socketIoOptionsSchema.optional(),
         graphql: graphqlOptionsSchema.optional(),
+        // Like the graphql group: what of it is a template main resolves. The subscriptions that
+        // are on are asked for as soon as the broker takes the connection.
+        mqtt: mqttOptionsSchema.optional(),
+        subscriptions: z.array(subscriptionEntrySchema).optional(),
         // The scripts of the connection as the tab holds them: main runs `onBeforeConnect` before
         // it dials, and keeps them for the life of the socket. Whether each may run is main's call.
         scripts: connectionScriptsSchema.optional(),

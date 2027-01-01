@@ -37,5 +37,7 @@
     "subscription": "subscription",
     "text": "Текст",
     "variables": "Переменные",
-    "view": "Посмотреть карточку"
+    "view": "Посмотреть карточку",
+    "topic": "Topic",
+    "topicOf": "topic {{address}}"
 }

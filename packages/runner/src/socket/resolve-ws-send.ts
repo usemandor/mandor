@@ -20,6 +20,7 @@ import {
 import { PayloadUnreadableError } from './payload-unreadable-error.js';
 import type { SecretsOff } from './handshake-causes.js';
 import type { SocketSendRequest } from './socket-requests.js';
+import { socketDeliveryOf } from './socket-delivery.js';
 import { type SetByScripts, socketScope } from './socket-scope.js';
 
 /** What a frame takes of the socket it rides: the environment it opened with, and its secrets. */
@@ -53,14 +54,8 @@ export async function resolveWsSend(
     socket: SentThrough,
     scriptValues?: SetByScripts,
 ): Promise<SocketSendRequest & Withheld> {
-    const at = {
-        workspaceId: input.workspaceId,
-        environmentId: socket.environmentId,
-        parentPath: itemParentOf(input.itemPath),
-    };
-    const scope = await socketScope(place, at, scriptValues);
-    const withheld = new Set<string>();
-    const message = resolverOf(scope, socket.secretsOff, withheld)(input.template);
+    const { scope, resolve, withheld } = await frameScope(place, input, socket, scriptValues);
+    const message = resolve(input.template);
     const data = wireOf(message, input.binary);
     // Only a payload that says its own text can be read against the schema of its item.
     const written = (input.binary ?? 'text') === 'text';
@@ -74,12 +69,57 @@ export async function resolveWsSend(
         connectionId: input.connectionId,
         data,
         origin: input.origin ?? undefined,
-        event: input.event,
-        expectAck: input.expectAck,
+        ...addressedOf(input, resolve),
+        expectAck: awaitedOf(input),
         ...(input.asJson === true ? { json: true } : {}),
         ...(written ? schemaMarkOf(input.schema, message, models) : {}),
         ...withheldIn(withheld, heldBy(place, scope, socket)),
     };
+}
+
+/** What a frame resolves in, and what resolving leaves as written. */
+export async function frameScope(
+    place: EnvironmentPlace,
+    { itemPath, workspaceId }: Pick<WsSendRequest, 'itemPath' | 'workspaceId'>,
+    { environmentId, secretsOff }: SentThrough,
+    scriptValues?: SetByScripts,
+): Promise<{ scope: VariableScope; resolve: Resolve; withheld: Set<string> }> {
+    const at = { workspaceId, environmentId, parentPath: itemParentOf(itemPath) };
+    const scope = await socketScope(place, at, scriptValues);
+    const withheld = new Set<string>();
+
+    return { scope, resolve: resolverOf(scope, secretsOff, withheld), withheld };
+}
+
+/**
+ * Where a frame goes. A publish names its topic with a template, and says how to deliver it; the
+ * event of another transport travels as written.
+ */
+function addressedOf(
+    { delivery, event, literalEvent }: WsSendRequest,
+    resolve: Resolve,
+): Pick<SocketSendRequest, 'delivery' | 'event'> {
+    if (delivery === undefined) {
+        return { event };
+    }
+
+    return {
+        event: event === undefined || literalEvent === true ? event : resolve(event),
+        delivery: socketDeliveryOf(delivery, resolve),
+    };
+}
+
+/** How long a broker is waited for when the caller named no wait. */
+const CONFIRMATION_WAIT_MS = 30_000;
+
+/**
+ * The wait for an answer. A publish above QoS 0 is always waited for: the broker confirms it, and
+ * what it says of the message is only known by waiting.
+ */
+function awaitedOf({ delivery, expectAck }: WsSendRequest): SocketSendRequest['expectAck'] {
+    const confirmed = (delivery?.qos ?? 0) > 0;
+
+    return expectAck ?? (confirmed ? { timeoutMs: CONFIRMATION_WAIT_MS } : undefined);
 }
 
 /** Why a frame of this socket left a name as written. */

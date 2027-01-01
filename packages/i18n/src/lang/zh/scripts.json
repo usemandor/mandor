@@ -38,6 +38,7 @@
     "notice-secret-unreadable": "变量“{{name}}”是机密：脚本无法读取。",
     "notice-sends-dropped_other": "{{count, number}} 个 socket.send 未发出：连接已断开，或超过每秒 {{limit}} 次。",
     "notice-sends-one-way_other": "{{count, number}} 个 socket.send 未发出：Server-Sent Events 只接收服务器的消息。",
+    "notice-sends-unaddressed_other": "{{count, number}} 个 socket.send 未发出：MQTT 消息需要 topic。",
     "notice-signed-dynamic-value": "{{name}} 每次发送时重新生成，签名将不匹配。请先用 mandor.variables.replaceIn 取值，用 mandor.variables.set 保存，再改用该变量。",
     "notice-socket-sends-cap": "socket.send：单次运行最多发送 {{limit}} 次。",
     "notice-unhandled-rejection": "{{name}} 第 {{line}} 行有未被 await 处理的错误：{{message}}",

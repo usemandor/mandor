@@ -83,6 +83,7 @@ describe('the add action in the header of the connections', () => {
             'Socket.IO',
             'GraphQL',
             'Server-Sent Events',
+            'MQTT',
         ]);
         fireEvent.click(screen.getByRole('menuitem', { name: 'GraphQL' }));
 

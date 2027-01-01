@@ -13,8 +13,13 @@ contract: [design-api.md](design-api.md#mandor-owns-the-contract).
   `--new-workspace [name]`. Two origins would take it: add `origin`.
 - Scripts of another app (Postman, Insomnia, Bruno) come in as written: `convertScripts: true`
   converts them; `scripts` of the answer names what is left to do by hand.
-- An AsyncAPI server with no WebSocket or Socket.IO transport stays out and is named; the rest
-  comes in.
+- An AsyncAPI server with no WebSocket, Socket.IO or MQTT transport stays out and is named; the
+  rest comes in.
+- MQTT travels in AsyncAPI with its 0.2.0 bindings, both ways: connection, CONNECT settings, last
+  will, and each message's topic, QoS, retain and MQTT 5 properties. Subscriptions ride in
+  `x-mandor-connection`, so only a Mandor document brings them; in another one, a message the
+  server sends enters `incoming`: subscribe to it yourself. Bruno, Insomnia and Postman have no
+  MQTT: it stays out and is named.
 - An `sse` connection has no place in AsyncAPI or Bruno: it stays out and is named. Insomnia keeps
   it as its Event Stream request.
 - AsyncAPI brings every message of every operation and of its `reply`: those the server sends are

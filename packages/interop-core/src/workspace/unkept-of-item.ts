@@ -6,6 +6,7 @@ import {
     hasOwnScripts,
     httpSendOf,
     MESSAGE_ITEM_KIND,
+    MQTT_MESSAGE_ITEM_KIND,
     REQUEST_ITEM_KIND,
     requestItemBody,
     sendableItemOf,
@@ -22,7 +23,7 @@ import {
     type UnkeptLevels,
     type UnkeptOfRequest,
 } from './unkept-parts.js';
-import { messageLossesOf, socketIoLossesOf } from './unkept-of-message.js';
+import { messageLossesOf, mqttLossesOf, socketIoLossesOf } from './unkept-of-message.js';
 
 /**
  * What a row needs to know of a request. A request that does not read is not the outline's to
@@ -176,6 +177,7 @@ const LOSSES = new Map([
     [GRAPHQL_REQUEST_ITEM_KIND, requestLossesOf],
     [GRPC_REQUEST_ITEM_KIND, requestLossesOf],
     [MESSAGE_ITEM_KIND, messageLossesOf],
+    [MQTT_MESSAGE_ITEM_KIND, mqttLossesOf],
     [SOCKETIO_MESSAGE_ITEM_KIND, socketIoLossesOf],
 ]);
 

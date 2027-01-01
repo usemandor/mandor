@@ -86,6 +86,13 @@ describe('what the tools of the settings are sent is what the file keeps', () =>
             socketio: { namespace: '/chat', version: 'v4' },
             graphql: { ackTimeoutMs: 500 },
             sse: { maximumMessageSizeKiB: 64, verifyCertificate: false },
+            mqtt: {
+                version: '3.1.1',
+                will: { topic: 'gone', payload: 'bye', qos: 1, retain: true },
+            },
+            subscriptions: [
+                { destination: 'room/#', enabled: false, color: 'violet', mqtt: { qos: 2 } },
+            ],
             retry: { attempts: 3, initialWaitMs: 100, maximumWaitMs: 1000, spread: 0 },
             keepalive: { enabled: false },
             handshake: { timeoutMs: 1000, encodeUrl: false },

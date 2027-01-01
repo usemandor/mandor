@@ -37,5 +37,7 @@
     "subscription": "subscription",
     "text": "Texto",
     "variables": "Variáveis",
-    "view": "Ver"
+    "view": "Ver",
+    "topic": "Topic",
+    "topicOf": "topic {{address}}"
 }

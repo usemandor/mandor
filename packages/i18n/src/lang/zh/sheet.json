@@ -37,5 +37,7 @@
     "subscription": "subscription",
     "text": "文本",
     "variables": "变量",
-    "view": "查看"
+    "view": "查看",
+    "topic": "Topic",
+    "topicOf": "topic {{address}}"
 }

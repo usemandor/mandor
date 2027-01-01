@@ -1,6 +1,7 @@
 import {
     GRAPHQL_REQUEST_ITEM_KIND,
     GRPC_REQUEST_ITEM_KIND,
+    MQTT_MESSAGE_ITEM_KIND,
     SOCKETIO_MESSAGE_ITEM_KIND,
 } from '@mandor/schema';
 
@@ -18,11 +19,12 @@ function nothing(): null {
 
 /**
  * The kinds of item kept where another kind is: a GraphQL or gRPC request lives where requests
- * do, and a Socket.IO message where messages do.
+ * do, and a Socket.IO or MQTT message where messages do.
  */
 const ITEM_KEPT_AS: ReadonlyMap<string, StorableKind> = new Map([
     [GRAPHQL_REQUEST_ITEM_KIND, 'request'],
     [GRPC_REQUEST_ITEM_KIND, 'request'],
+    [MQTT_MESSAGE_ITEM_KIND, 'message'],
     [SOCKETIO_MESSAGE_ITEM_KIND, 'message'],
 ]);
 

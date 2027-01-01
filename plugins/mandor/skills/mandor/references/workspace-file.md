@@ -186,7 +186,7 @@ collections:
   exported this same format with a `2`: change it to `1`. Newer than 1 from any other app: do not
   touch it, the CLI and the app need an update.
 - `app` decides the item kinds: `sync` takes `request` and `graphql`; `async` takes `message`
-  (WebSocket), `socketio` (Socket.IO) and `operation` (GraphQL). One kind of the other app: whole file refused. `connections` only in `async`.
+  (WebSocket), `socketio` (Socket.IO), `mqtt` (MQTT) and `operation` (GraphQL). One kind of the other app: whole file refused. `connections` only in `async`.
 - Item: `kind`, `name`, `tags`, `body`. Every field an MCP tool takes goes inside `body`. So the HTTP
   body of a request is `body.body`, with a `type`: `none`; `json`, `text`, `xml` with `content`;
   `urlencoded`, `form` with `fields`; `binary` with no `file`. A `form` field with `kind: file` has
@@ -207,9 +207,11 @@ collections:
 - Ids of `environments`, `connections`, `graphqlSchemas`: lowercase letters, digits, `-`; each is
   unique in its list, or the file is refused.
 - Connection needs `id`, `name`, `url`, `headers`, `environmentId` (an id of `environments`, or
-  `null` to follow the environment of the app window; in the CLI, the workspace default). `transport` absent is `websocket`. Its group (`websocket`, `socketio`, `graphql`, `sse`)
+  `null` to follow the environment of the app window; in the CLI, the workspace default). `transport` absent is `websocket`. Its group (`websocket`, `socketio`, `graphql`, `sse`, `mqtt`)
   and each key in it are optional. `websocket` and `graphql` dial `ws:` or `wss:`; `socketio` and
-  `sse` dial `http:` or `https:`.
+  `sse` dial `http:` or `https:`; `mqtt` dials `mqtt:`, `mqtts:`, `ws:` or `wss:`.
+- An `mqtt` item says its `topic`, and may say `qos`, `retain` and `properties`. An `mqtt` connection
+  may list `subscriptions`: `{ destination, enabled, color?, mqtt? }`.
 - Also carried, all optional: `settings` of a request; `retry`, `keepalive`,
   `handshake` and `scripts` of a connection; `auth`, `headers`, `variables` and `scripts` of a
   collection or folder; `auth` and `variables` of `workspace`. Keys: in the schema.

@@ -21,6 +21,8 @@ export const brunoFormat: InteropFormat = {
         doc: 'noWorkspaceNotes',
         eventStream: 'noEventStreams',
         graphql: 'noGraphqlSockets',
+        mqtt: 'noMqtt',
+        mqttMessage: 'noMqtt',
         operation: 'noGraphqlOperations',
         socketio: 'noSocketio',
         socketioMessage: 'noSocketio',

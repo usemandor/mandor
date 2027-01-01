@@ -1,6 +1,6 @@
 <!--
 title: Cliente WebSocket y Socket.IO: conexiones · Mandor
-description: Conéctate por WebSocket, Socket.IO, GraphQL sobre WebSocket y Server-Sent Events, pon auth y headers, y mantén viva la conexión con reconexión.
+description: Conéctate por WebSocket, Socket.IO, MQTT, GraphQL sobre WebSocket y Server-Sent Events, pon auth y headers, y mantén viva la conexión con reconexión.
 -->
 <h1>Conexiones</h1>
 <p class="lead">
@@ -12,8 +12,8 @@ description: Conéctate por WebSocket, Socket.IO, GraphQL sobre WebSocket y Serv
 <ol>
     <li>
         Junto a <strong>Conexiones</strong>, elige <strong>Nueva conexión</strong>:
-        <strong>WebSocket</strong>, <strong>Socket.IO</strong>, <strong>GraphQL</strong> o
-        <strong>Server-Sent Events</strong>.
+        <strong>WebSocket</strong>, <strong>Socket.IO</strong>, <strong>GraphQL</strong>,
+        <strong>MQTT</strong> o <strong>Server-Sent Events</strong>.
     </li>
     <li>
         Escribe la URL: <code>ws://</code> o <code>wss://</code>; Socket.IO y Server-Sent Events
@@ -73,6 +73,21 @@ description: Conéctate por WebSocket, Socket.IO, GraphQL sobre WebSocket y Serv
     <code>id</code>; buscar encuentra por los dos. En <strong>Configuración</strong> se ajustan el
     tamaño máximo de un evento y la verificación del certificado. Los scripts
     <code>onMessage</code> reciben el nombre y el <code>id</code>.
+</p>
+<h3 id="mqtt">MQTT</h3>
+<p>
+    Las direcciones son <code>mqtt://</code>, <code>mqtts://</code>, <code>ws://</code> o
+    <code>wss://</code>. MQTT 5 es el valor de fábrica y en <strong>Configuración</strong> se cambia
+    a 3.1.1. Ahí mismo están las <strong>Suscripciones</strong> (filtro de topic, QoS, color
+    opcional): las activadas se piden al conectar, y al pulsar un filtro encima de la actividad
+    quedan solo sus mensajes. También están client id, clean start, expiración de sesión, keepalive,
+    last will y certificados.
+</p>
+<p>
+    La línea de un mensaje enviado dice lo que el broker confirmó, y
+    <strong>Borrar retenido</strong> borra lo que guarda de un topic. El last will solo se publica
+    si la conexión se cae: desconectar se despide. Una contraseña rechazada, o una sesión tomada por
+    otro cliente, no se reintenta, y la línea dice por qué.
 </p>
 
 <h2 id="auth">Auth y configuración</h2>

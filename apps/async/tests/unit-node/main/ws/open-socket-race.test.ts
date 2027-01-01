@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { openSocket } from '../../../../src/main/ws/open-socket.js';
 import { registerWsHandlers } from '../../../../src/main/ws/ws.handlers.js';
+import { SubscriptionNames } from '../../../../src/main/ws/subscription-names.js';
 import {
     assertUrlOf,
     createOpenWaits,
@@ -112,6 +113,7 @@ describe('the controller of an open', () => {
         return {
             manager: waits.manager,
             opened: new Map(),
+            names: new SubscriptionNames(),
             opening,
             assertUrl: (_transport: string, value: string) =>
                 refuse ? assertUrlOf(URL_BAD) : new URL(value),

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { ActivityEntry } from '../../../src/renderer/activity/activity-entry.js';
 import {
     narrowTimeline,
+    RESTING_NARROWING,
     type TimelineNarrowing,
     type TimelineSides,
 } from '../../../src/renderer/activity/lib/timeline-narrowing.js';
@@ -214,5 +215,19 @@ describe('narrowing the timeline', () => {
             expect(narrowTimeline(entries, narrowingWith())).toEqual(entries);
             expect(entries).toHaveLength(3);
         });
+    });
+});
+
+describe('the timeline held to a subscription', () => {
+    it('keeps what came in through its filter, and what is no message', () => {
+        const entries = [
+            statusEntryOf(),
+            messageEntryOf({ event: 'plant/1' }, 'in'),
+            messageEntryOf({ event: 'other' }, 'other'),
+            messageEntryOf({ direction: 'out', event: 'plant/1' }, 'out'),
+        ];
+        const held = narrowTimeline(entries, { ...RESTING_NARROWING, topicFilter: 'plant/+' });
+
+        expect(held.map((entry) => entry.id)).toEqual([entries[0]?.id, 'in']);
     });
 });

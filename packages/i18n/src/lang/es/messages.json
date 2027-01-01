@@ -15,5 +15,6 @@
     "binaryEncodingLabel": "Codificación binaria",
     "binaryEncodingText": "Texto (UTF-8)",
     "binaryUnreadableBase64": "Esto no es Base64, así que no se enviará.",
-    "binaryUnreadableHex": "Esto no es hexadecimal, así que no se enviará."
+    "binaryUnreadableHex": "Esto no es hexadecimal, así que no se enviará.",
+    "mqttMessage": "Mensaje MQTT"
 }

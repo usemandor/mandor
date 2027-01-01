@@ -1,13 +1,14 @@
 import { redactAnswer } from '@mandor/runner';
-import type { ConnectionTransport } from '@mandor/schema';
+import { type ConnectionTransport, topicMatches } from '@mandor/schema';
 
 import type { ExecuteContext } from '../agent-run.js';
+import { subscriptionsAnswered } from './broker-frames.js';
 import { connectionTarget, type Target } from './connection-target.js';
 import { type PlannedSend, plannedSends } from './planned-sends.js';
 import { receivedContracts } from './received-contracts.js';
 import { type Cut, type Opening, openSocket } from './socket-opening.js';
 import { type SentView, sendPlanned, type Through } from './socket-sends.js';
-import { answered, conditionMet, type Full } from './stop-rule.js';
+import { answered, conditionMet, type Full, type NameMatch } from './stop-rule.js';
 import type { TestInput } from './test-input.js';
 import { type Heard, reportOf } from './test-report.js';
 import { drained, testSession, scriptsOn, type Session } from './test-session.js';
@@ -76,36 +77,70 @@ async function wentQuiet(socket: Through['socket'], signal: AbortSignal): Promis
     return quiet.signal.aborted;
 }
 
+function sameName(wanted: string, named: string): boolean {
+    return wanted === named;
+}
+
+/**
+ * How the transports whose server says what each message is by a name of its own read the one a
+ * test waits for: a broker takes a filter, which may name many topics.
+ */
+const NAME_MATCH: Record<ConnectionTransport, NameMatch | undefined> = {
+    websocket: undefined,
+    socketio: sameName,
+    graphql: undefined,
+    mqtt: topicMatches,
+    sse: sameName,
+};
+
+/** What ends the listening of a test: what its `waitFor` asks, or else what was sent asks. */
+function goalOf({ socket, input, target }: Session) {
+    const { waitFor } = input;
+    const matches = NAME_MATCH[target.open.transport] ?? sameName;
+
+    if (waitFor === undefined) {
+        return {
+            held: 'settled' as const,
+            met: (from: number | null) => answered(socket.frames, from),
+            missed: () => false,
+        };
+    }
+
+    function met(): boolean {
+        return waitFor !== undefined && conditionMet(socket.frames, waitFor, matches);
+    }
+
+    return { held: 'condition' as const, met, missed: () => !met() };
+}
+
 /** Sends what was asked and listens until there is nothing left to wait for. */
 async function exchanged(
     state: Session,
     through: Through,
     planned: readonly PlannedSend[],
+    asked: number,
 ): Promise<Heard<Ended>> {
     const { socket, events, input, signal, target } = state;
     const { connectionId } = target.open;
-    const { waitFor } = input;
+    const goal = goalOf(state);
 
     events.connected(connectionId);
     await unlessAborted(events.settled(connectionId), signal);
+    // What is published before a broker takes a filter would not come back under it.
+    await socket.until(() => subscriptionsAnswered(socket.frames, asked), signal);
 
     const { sent, from } = await sendAll(through, planned, signal);
     // With nothing to send, a script that judges what arrives is given all the server has to say.
     const judges = state.allowed && scriptsOn(target.connection).includes('onMessage');
-    const alone = judges && planned.length === 0 && waitFor === undefined;
+    const alone = judges && planned.length === 0 && input.waitFor === undefined;
     const heardOut = alone ? await wentQuiet(socket, signal) : true;
-    const met = () =>
-        waitFor === undefined
-            ? answered(socket.frames, from)
-            : conditionMet(socket.frames, waitFor);
-    const done = () => heardOut && met() && !socket.awaiting();
+    const done = () => heardOut && goal.met(from) && !socket.awaiting();
 
     await socket.until(done, signal);
 
-    const held = waitFor === undefined ? 'settled' : 'condition';
     const cutBy = socket.full() ?? (socket.closed() ? 'closed' : (signal.reason as Cut));
-    const ended = done() ? held : cutBy;
-    const missed = waitFor !== undefined && !conditionMet(socket.frames, waitFor);
+    const ended = done() ? goal.held : cutBy;
+    const missed = goal.missed();
 
     // What arrives from here on is not of this test: the queue of `onMessage` can only empty.
     socket.hush();
@@ -129,7 +164,9 @@ async function session(
 
     opened.set(target.open.connectionId, entry);
 
-    return { ...opening, ...(await exchanged(state, { target, socket, entry }, planned)) };
+    const heard = await exchanged(state, { target, socket, entry }, planned, opening.asked ?? 0);
+
+    return { ...opening, ...heard };
 }
 
 /** The whole time of a test as one signal, which says whether time ran out or it was cancelled. */
@@ -158,21 +195,13 @@ function deadlineOf(timeoutMs: number, cancelled: AbortSignal) {
     };
 }
 
-/** The transports whose server says what each message is by a name of its own. */
-const NAMES_EVENTS: Record<ConnectionTransport, boolean> = {
-    websocket: false,
-    socketio: true,
-    graphql: false,
-    sse: true,
-};
-
 /** What will be sent, checked before anything dials: what cannot go refuses the whole test. */
 async function plannedFor({ found, open }: Target, input: TestInput): Promise<PlannedSend[]> {
     const { transport } = open;
 
-    if (input.waitFor?.event !== undefined && !NAMES_EVENTS[transport]) {
+    if (input.waitFor?.event !== undefined && NAME_MATCH[transport] === undefined) {
         throw new Error(
-            `"waitFor.event" counts named events, of Socket.IO or Server-Sent Events, and this connection is ${transport}: wait for a number of "messages".`,
+            `"waitFor.event" counts named events, of Socket.IO, Server-Sent Events or an MQTT topic, and this connection is ${transport}: wait for a number of "messages".`,
         );
     }
 

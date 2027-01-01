@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { CONNECTION_TRANSPORTS, DEFAULT_CONNECTION_TRANSPORT } from '../../src/index.js';
 
 describe('CONNECTION_TRANSPORTS', () => {
-    it('offers websocket first, then socket.io, graphql and server-sent events, closed', () => {
-        expect(CONNECTION_TRANSPORTS).toEqual(['websocket', 'socketio', 'graphql', 'sse']);
+    it('offers websocket first, then socket.io, graphql, server-sent events and mqtt, closed', () => {
+        expect(CONNECTION_TRANSPORTS).toEqual(['websocket', 'socketio', 'graphql', 'sse', 'mqtt']);
     });
 
     it('starts every new connection as a websocket', () => {

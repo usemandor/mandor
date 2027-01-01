@@ -66,6 +66,22 @@ describe('a password with no user name', () => {
     });
 });
 
+describe('the delay of a last will', () => {
+    const will = { topic: 'gone', message: 'bye', delaySeconds: 30 };
+
+    it('travels with the will of MQTT 5', async () => {
+        const connect = await connectOf({ will });
+
+        expect(connect.will?.properties).toEqual({ willDelayInterval: 30 });
+    });
+
+    it('is no part of MQTT 3.1.1', async () => {
+        const connect = await connectOf({ version: '3.1.1', will });
+
+        expect(connect.will?.properties).toBeUndefined();
+    });
+});
+
 describe('what no CONNECT can say', () => {
     it.each<[string, MqttSettings]>([
         ['client-id-required', { cleanSession: false }],

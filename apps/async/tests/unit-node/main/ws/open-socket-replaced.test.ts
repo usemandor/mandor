@@ -3,6 +3,7 @@ import type { Empty, Result } from '@mandor/ipc';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { openSocket } from '../../../../src/main/ws/open-socket.js';
+import { SubscriptionNames } from '../../../../src/main/ws/subscription-names.js';
 import type { OpenedSocket } from '@mandor/runner';
 import {
     assertUrlOf,
@@ -31,6 +32,7 @@ function open(url: string, environmentId: string | null = null): Promise<Result<
         {
             manager: waits.manager,
             opened: kept,
+            names: new SubscriptionNames(),
             opening,
             assertUrl: (_transport, value) => assertUrlOf(value),
             readSecret: waits.readSecret,

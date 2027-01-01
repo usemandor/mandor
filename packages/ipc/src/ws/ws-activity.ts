@@ -1,6 +1,9 @@
 import { entityNameSchema, slugSchema } from '@mandor/schema';
 import { z } from 'zod';
 
+import { brokerFieldsShape, type BrokerFields } from './ws-broker-fields.js';
+import { wsSubscriptionStateSchema, type WsSubscriptionState } from './ws-subscription.js';
+
 /** The frames a GraphQL socket carries, named as the timeline names them, whichever protocol. */
 const GRAPHQL_FRAME_KINDS = [
     'init',
@@ -22,7 +25,7 @@ const GRAPHQL_FRAME_KINDS = [
 type GraphqlFrameKind = (typeof GRAPHQL_FRAME_KINDS)[number];
 
 /** One frame seen on the socket, inbound or outbound. */
-export type ActivityRecord = {
+export type ActivityRecord = BrokerFields & {
     direction: 'in' | 'out';
     /** The text of the frame, or the base64 of its bytes when `binary` says so. */
     data: string;
@@ -98,6 +101,7 @@ const activityRecordSchema = z.object({
     lost: z.boolean().optional(),
     sendId: z.number().int().positive().optional(),
     unsent: z.boolean().optional(),
+    ...brokerFieldsShape,
     graphql: z
         .object({
             message: z.enum(GRAPHQL_FRAME_KINDS),
@@ -131,6 +135,11 @@ export type WsActivityPush = {
     /** The concrete environment used when this socket was opened. */
     environmentId: string | null;
     records: ActivityRecord[];
+    /**
+     * What a broker made of the subscriptions of the batch, said apart: the window knows each even
+     * when main left its frame behind.
+     */
+    subscriptions?: WsSubscriptionState[] | undefined;
 };
 
 export const wsActivityPushSchema = z.object({
@@ -139,4 +148,5 @@ export const wsActivityPushSchema = z.object({
     ended: z.array(z.string().min(1)).optional(),
     environmentId: slugSchema.nullable(),
     records: z.array(activityRecordSchema),
+    subscriptions: z.array(wsSubscriptionStateSchema).optional(),
 }) satisfies z.ZodType<WsActivityPush>;

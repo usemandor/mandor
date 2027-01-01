@@ -186,6 +186,7 @@ export {
 export type { SecretsOff } from './socket/handshake-causes.js';
 export { PayloadUnreadableError } from './socket/payload-unreadable-error.js';
 export { resolveWsSend, type SentThrough } from './socket/resolve-ws-send.js';
+export { resolveWsSubscription } from './socket/resolve-ws-subscription.js';
 export type { WithheldCause, WithheldCauses } from './request/withheld-causes.js';
 export {
     newScriptEvents,
@@ -197,6 +198,7 @@ export type {
     SocketOpenRequest,
     SocketSendRequest,
     SocketStartOperation,
+    SocketSubscription,
 } from './socket/socket-requests.js';
 export { type SetByScripts, socketScope } from './socket/socket-scope.js';
 

@@ -12,9 +12,11 @@ import { connectionUrlSchema, urlMatchesTransport } from './connection-url-schem
 import { graphqlOptionsSchema } from './graphql-options.js';
 import { handshakeOptionsSchema } from './handshake-options.js';
 import { keepaliveOptionsSchema } from './keepalive-options.js';
+import { mqttOptionsSchema } from './mqtt-options.js';
 import { retryOptionsSchema } from './retry-options.js';
 import { socketIoOptionsSchema } from './socketio-options.js';
 import { sseOptionsSchema } from './sse-options.js';
+import { subscriptionEntrySchema } from './subscription-entry.js';
 import { websocketOptionsSchema } from './websocket-options.js';
 import { withHeaderLines } from './with-header-lines.js';
 
@@ -36,6 +38,8 @@ export const connectionFieldsSchema = z.object({
     socketio: socketIoOptionsSchema.optional(),
     graphql: graphqlOptionsSchema.optional(),
     sse: sseOptionsSchema.optional(),
+    mqtt: mqttOptionsSchema.optional(),
+    subscriptions: z.array(subscriptionEntrySchema).optional(),
     retry: retryOptionsSchema.optional(),
     keepalive: keepaliveOptionsSchema.optional(),
     handshake: handshakeOptionsSchema.optional(),
@@ -45,7 +49,8 @@ export const connectionFieldsSchema = z.object({
 
 const URL_OF_OTHER_TRANSPORT =
     'The scheme of the url is not one its transport dials: websocket and graphql dial ws: or ' +
-    'wss:, socket.io and server-sent events dial http: or https:';
+    'wss:, socket.io and server-sent events dial http: or https:, and mqtt dials mqtt:, ' +
+    'mqtts:, ws: or wss:';
 
 /**
  * A connection as this version writes it, headers as lines. The pair of transport and url is the

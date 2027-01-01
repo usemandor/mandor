@@ -12,11 +12,15 @@ description: 보내는 메시지를 저장하고, Socket.IO acknowledgement를 �
 <ol>
     <li>
         컬렉션이나 폴더의 <strong>추가</strong>(<strong>+</strong>)에서
-        <strong>WebSocket 메시지</strong>, <strong>Socket.IO 메시지</strong>,
-        <strong>GraphQL 오퍼레이션</strong> 중 하나를 선택합니다.
+        <strong>WebSocket 메시지</strong>, <strong>MQTT 메시지</strong>,
+        <strong>Socket.IO 메시지</strong>, <strong>GraphQL 오퍼레이션</strong> 중 하나를 선택합니다.
     </li>
     <li>
         Socket.IO는 <strong>이벤트</strong>를 작성합니다. 비워 두면 메시지 이름이 이벤트가 됩니다.
+    </li>
+    <li>
+        MQTT는 <strong>Topic</strong>을 작성합니다. <code>{{variables}}</code>도 쓸 수 있습니다.
+        <strong>QoS</strong>와 <strong>Retain</strong>은 에디터 막대에 있습니다.
     </li>
     <li>
         연결된 탭에서 메시지를 열고 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>(macOS는

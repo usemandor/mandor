@@ -11,6 +11,7 @@ import type {
     AcknowledgeRequest,
     CloseConnectionRequest,
     OpenConnectionRequest,
+    RememberRequest,
     RetryNowConnectionRequest,
     SendConnectionRequest,
     StartOperationRequest,
@@ -45,6 +46,7 @@ import {
     retryConnectionNow,
 } from './reconnect-policy.js';
 import { sendEmission } from './send-emission.js';
+import { oweSubscriptions, rememberIn } from './subscription-book.js';
 import { stompOf } from './stomp-of.js';
 import { resubscribe, subscribe, unsubscribe } from './subscriptions.js';
 import type { Subscribed } from '../client/subscriptions-channel.js';
@@ -97,6 +99,7 @@ export class ConnectionManager {
         });
         const waiting = takeOverId(this.connections, this.closing, connection);
 
+        oweSubscriptions(connection.subscriptions, request.subscriptions);
         openLiveConnection(this.connections, connection, waiting);
 
         if (waiting !== undefined) {
@@ -157,6 +160,14 @@ export class ConnectionManager {
 
     async unsubscribe({ connectionId, ...request }: UnsubscribeRequest): Promise<void> {
         return unsubscribe(this.held(connectionId, 'unsubscribe'), request);
+    }
+
+    /**
+     * What a subscription switched while its line is away is to be on the next one: owed to it,
+     * or forgotten. Nothing is asked for now.
+     */
+    rememberSubscription({ connectionId, destination, subscription }: RememberRequest): void {
+        rememberIn(this.held(connectionId, 'subscribe').subscriptions, destination, subscription);
     }
 
     /** Answers a message with ACK or NACK, and settles with whether the server confirmed it. */
@@ -236,8 +247,9 @@ export class ConnectionManager {
 
             if (reopened) {
                 resendOperations(connection);
-                resubscribe(connection);
             }
+
+            resubscribe(connection, reopened);
         }
     }
 

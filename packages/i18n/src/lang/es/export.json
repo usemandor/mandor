@@ -44,6 +44,7 @@
         "foldersFlattened": "{{format}} aplana las carpetas de abajo, que pierden su doc",
         "fileFieldTypeDropped": "{{format}} no guarda el content type de un campo que envía un archivo",
         "formFieldDetailsDropped": "{{format}} no guarda todos los datos de los campos de este body: su descripción, su tipo, si son obligatorios o están activos, o si uno es un archivo",
+        "noMqtt": "{{format}} no tiene conexiones MQTT",
         "unresolvedExamples": "{{format}} no escribe el ejemplo de un valor con una variable sin resolver que no cumple su schema",
         "globalsMovedDown": "{{format}} no tiene variables globales: bajan al primer nivel",
         "graphqlAsPost": "{{format}} guarda este request GraphQL como el POST que envía: vuelve como un request HTTP",

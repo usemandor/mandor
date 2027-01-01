@@ -143,6 +143,8 @@ export const CHANNELS = {
     wsCheckLines: 'ws:check-lines',
     wsOperationStart: 'ws:operation-start',
     wsOperationStop: 'ws:operation-stop',
+    wsSubscribe: 'ws:subscribe',
+    wsUnsubscribe: 'ws:unsubscribe',
     wsGraphqlSchemaRead: 'ws:graphql-schema-read',
     wsGraphqlIntrospect: 'ws:graphql-introspect',
     wsState: 'ws:state',

@@ -1,4 +1,9 @@
-import { eventOfMessage, type Connection, type MessagePayloadType } from '@mandor/schema';
+import {
+    eventOfMessage,
+    type Connection,
+    type ConnectionTransport,
+    type MessagePayloadType,
+} from '@mandor/schema';
 import { fireAndForget } from '@mandor/shell';
 import type { ToastRequest } from '@mandor/ui';
 import type { TFunction } from 'i18next';
@@ -11,6 +16,14 @@ import { sendComposerMessage } from './send-composer-message.js';
 import { reconnectConnection } from './reconnect-connection.js';
 import { requestConnectionToggle } from './toggle-connection.js';
 import type { WorkspaceScope } from './workspace-scope.js';
+
+type Addressee = { name: string; event: string | undefined };
+
+/** What the send is addressed to, where it is not the event of a named message. */
+const ADDRESSES: Partial<Record<ConnectionTransport, (said: Addressee) => string>> = {
+    // A topic is only what was written: the name of a message never stands for one.
+    mqtt: ({ event }) => event ?? '',
+};
 
 type ConnectionActionsInput = {
     /** The event the composer holds, whose ack the send carries; free text asks for none. */
@@ -68,16 +81,16 @@ export function connectionActions(input: ConnectionActionsInput): {
     }
 
     function onSend(data: string): void {
+        const addressed = ADDRESSES[input.connection.transport] ?? eventOfMessage;
+
         sendComposerMessage({
             connection: input.connection,
             connectionId: input.connectionId,
             data,
             eventName: input.composerEvent === undefined ? '' : input.eventName,
             itemPath: itemPathOfResource(input.composerEvent?.eventResource ?? ''),
-            event: eventOfMessage({
-                name: input.eventName,
-                event: input.composerEvent?.event,
-            }),
+            event: addressed({ name: input.eventName, event: input.composerEvent?.event }),
+            publish: input.composerEvent?.publish,
             expectAck: input.composerEvent?.expectAck,
             payloadType: input.payloadType,
             binaryEncoding: input.composerEvent?.binaryEncoding,

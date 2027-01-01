@@ -9,7 +9,7 @@ import type { ConnectionTransport } from './connection-transport.js';
 // `{{base_url}}/socket` do: nothing about it can be judged before the dial, which checks the
 // scheme it resolved to. A url may also be empty: a connection is born with nothing in its
 // address bar, and the dial is what refuses a url that says nowhere, never the file that keeps it.
-const SCHEME = /^$|^\{\{[^{}]*\}\}|^wss?:\/\/|^https?:\/\//;
+const SCHEME = /^$|^\{\{[^{}]*\}\}|^wss?:\/\/|^https?:\/\/|^mqtts?:\/\//;
 const HAS_TEMPLATE = /\{\{[^{}]*\}\}/;
 const SCHEME_FROM_VARIABLE = /^\{\{[^{}]*\}\}/;
 
@@ -31,6 +31,7 @@ export const connectionUrlSchema = z
 
 const SCHEMES: Record<ConnectionTransport, RegExp> = {
     graphql: /^wss?:\/\//,
+    mqtt: /^(?:mqtts?|wss?):\/\//,
     socketio: /^https?:\/\//,
     sse: /^https?:\/\//,
     websocket: /^wss?:\/\//,

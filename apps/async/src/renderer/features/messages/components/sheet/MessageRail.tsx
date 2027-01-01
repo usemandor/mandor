@@ -22,6 +22,7 @@ import type { ComponentType, RefObject } from 'react';
 import { BinaryEncodingPalette } from '../../../../editor/BinaryEncodingPalette.js';
 import { payloadLanguage } from '../../../../editor/payload-language.js';
 import { PayloadTypePalette } from '../../../../editor/PayloadTypePalette.js';
+import { PublishOptions } from '../../../../editor/PublishOptions.js';
 import { WaitForAck } from '../../../../editor/WaitForAck.js';
 import { NO_WAIT } from '../../../../events/event-kinds.js';
 import { FormatButton } from '../../../../sheet/components/rail/FormatButton.js';
@@ -55,7 +56,7 @@ export function MessageRail({ section, writing, ...tools }: MessageRailProps) {
 }
 
 /**
- * Whether it waits for an answer, how the body is read, its layout and one made from the schema:
+ * Whether it waits for an answer or how it is published, how the body is read, its layout and one made from the schema:
  * only a json body has the last two.
  */
 function PayloadTools({ editor, message, onEdit, resource }: ToolsProps) {
@@ -69,6 +70,13 @@ function PayloadTools({ editor, message, onEdit, resource }: ToolsProps) {
                 onChange={(enabled) => {
                     onEdit({ expectAck: { ...(message.expectAck ?? NO_WAIT), enabled } });
                 }}
+                transport={SHEET_KINDS[message.kind].transport}
+            />
+            <PublishOptions
+                onChange={(part) => {
+                    onEdit(part);
+                }}
+                publish={message}
                 transport={SHEET_KINDS[message.kind].transport}
             />
             <PayloadTypePalette

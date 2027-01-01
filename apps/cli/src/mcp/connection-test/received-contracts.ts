@@ -10,8 +10,10 @@ import {
     judgedPayload,
     MESSAGE_ITEM_KIND,
     type MessageItem,
+    type MqttMessageItem,
     parseCollectionItem,
     parseMessageItem,
+    parseMqttMessageItem,
     parseSocketIoMessageItem,
     type SocketIoMessageItem,
 } from '@mandor/schema';
@@ -29,6 +31,8 @@ export type ArrivedFrame = {
     binary?: boolean | undefined;
     args?: number | undefined;
     asString?: boolean | undefined;
+    /** Only a broker says it: the name of the frame is then a topic. */
+    qos?: number | undefined;
 };
 
 type Verdict = Awaited<ReturnType<typeof textContract>>;
@@ -43,8 +47,11 @@ type Saved = { name: string; address: string | undefined; incoming: boolean; sch
 
 type SavedOf = (kind: InboundKind) => Promise<Saved[]>;
 
-const READ: Record<InboundKind, (item: CollectionItem) => MessageItem | SocketIoMessageItem> = {
+type Judging = MessageItem | MqttMessageItem | SocketIoMessageItem;
+
+const READ: Record<InboundKind, (item: CollectionItem) => Judging> = {
     message: parseMessageItem,
+    mqtt: parseMqttMessageItem,
     socketio: parseSocketIoMessageItem,
 };
 
@@ -91,6 +98,7 @@ const TAKES_UNNAMED: Record<ConnectionTransport, boolean> = {
     websocket: true,
     socketio: false,
     graphql: false,
+    mqtt: false,
     sse: true,
 };
 

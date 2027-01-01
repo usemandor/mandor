@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import {
     composerEventsStore,
+    mqttComposerStore,
     socketIoComposerStore,
 } from '../../../src/renderer/events/composer-events-store.js';
 import { markComposerSaved } from '../support/mark-composer-saved.js';
@@ -120,5 +121,26 @@ describe('the composers of the two kinds of message', () => {
         expect(composerEventsStore.getState().byConnection['alpha']).toBeUndefined();
 
         socketIoComposerStore.getState().reset();
+    });
+});
+
+describe('how a publication is to be delivered', () => {
+    it('keeps each part said and marks the event dirty', () => {
+        mqttComposerStore.getState().select('alpha', {
+            event: 'casa/luz',
+            eventName: 'Saludo',
+            eventResource: '',
+            payload: '',
+            payloadType: 'text',
+            schema: '',
+        });
+
+        mqttComposerStore.getState().setPublish('alpha', { qos: 1 });
+        mqttComposerStore.getState().setPublish('alpha', { retain: true });
+
+        expect(mqttComposerStore.getState().byConnection['alpha']).toMatchObject({
+            dirty: true,
+            publish: { qos: 1, retain: true },
+        });
     });
 });

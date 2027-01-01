@@ -2,6 +2,7 @@ import type { Connection } from './connection.js';
 import { DEFAULT_GRAPHQL_OPTIONS, type GraphqlProtocolChoice } from './graphql-options.js';
 import { DEFAULT_HANDSHAKE_OPTIONS } from './handshake-options.js';
 import { DEFAULT_KEEPALIVE_OPTIONS } from './keepalive-options.js';
+import { DEFAULT_MQTT_OPTIONS, type MqttOptions, type MqttVersionChoice } from './mqtt-options.js';
 import { DEFAULT_RETRY_OPTIONS } from './retry-options.js';
 import {
     DEFAULT_SOCKETIO_OPTIONS,
@@ -68,6 +69,17 @@ export type ResolvedSse = {
     verifyCertificate: boolean;
 };
 
+/** The MQTT settings with every default filled; what is not set stays absent. */
+export type ResolvedMqtt = {
+    cleanStart: boolean;
+    clientId: string;
+    keepaliveSeconds: number;
+    maximumMessageSizeKiB: number;
+    sessionExpirySeconds: number;
+    verifyCertificate: boolean;
+    version: MqttVersionChoice;
+} & Pick<MqttOptions, 'alpn' | 'userProperties' | 'will'>;
+
 /** The websocket settings that are the app's to default: how big a frame, how much trust. */
 export type WebsocketDefaults = Pick<
     ResolvedWebsocket,
@@ -133,6 +145,28 @@ export function resolvedSse(
         maximumMessageSizeKiB: defaults.websocket.maximumMessageSizeKiB,
         verifyCertificate: defaults.websocket.verifyCertificate,
     });
+}
+
+/** The MQTT settings this connection dials with; its limits default to the websocket's. */
+export function resolvedMqtt(
+    connection: Pick<Connection, 'mqtt'>,
+    defaults: ConnectionDefaults = FACTORY_CONNECTION_DEFAULTS,
+): ResolvedMqtt {
+    const { alpn, userProperties, will, ...saved } = connection.mqtt ?? {};
+
+    const fallback: Omit<ResolvedMqtt, 'alpn' | 'userProperties' | 'will'> = {
+        ...DEFAULT_MQTT_OPTIONS,
+        maximumMessageSizeKiB: defaults.websocket.maximumMessageSizeKiB,
+        verifyCertificate: defaults.websocket.verifyCertificate,
+    };
+
+    return {
+        ...fieldsOver(saved, fallback),
+        ...(alpn === undefined || alpn.length === 0 ? {} : { alpn }),
+        ...(userProperties === undefined ? {} : { userProperties }),
+        // A last will with no topic is a form left half filled: nothing is published for it.
+        ...(will === undefined || will.topic === '' ? {} : { will }),
+    };
 }
 
 /**

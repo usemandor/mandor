@@ -10,10 +10,15 @@ description: 送信するメッセージを保存し、Socket.IOのackを待っ�
 <h2 id="create">作成して送信する</h2>
 <ol>
     <li>
-        コレクションかフォルダの<strong>追加</strong>（<strong>+</strong>）を選び、<strong>WebSocketメッセージ</strong>、<strong>Socket.IOメッセージ</strong>、<strong>GraphQLオペレーション</strong>のいずれかを選びます。
+        コレクションかフォルダの<strong>追加</strong>（<strong>+</strong>）を選び、<strong>WebSocketメッセージ</strong>、<strong
+            >MQTT メッセージ</strong
+        >、<strong>Socket.IOメッセージ</strong>、<strong>GraphQLオペレーション</strong>のいずれかを選びます。
     </li>
     <li>
         Socket.IOの場合は<strong>イベント</strong>を書きます。空のままにすると、メッセージ名がイベントになります。
+    </li>
+    <li>
+        MQTTの場合は<strong>Topic</strong>を書きます。<code>{{variables}}</code>も使えます。<strong>QoS</strong>と<strong>Retain</strong>はエディタのバーにあります。
     </li>
     <li>
         接続中のタブから開き、<kbd>Ctrl</kbd>+<kbd>Enter</kbd>（macOSでは<kbd>Cmd</kbd>+<kbd>Enter</kbd>）を押します。

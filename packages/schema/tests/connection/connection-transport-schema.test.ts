@@ -18,7 +18,7 @@ describe('connectionTransportSchema', () => {
     });
 
     it('refuses a transport the domain does not know', () => {
-        expect(connectionTransportSchema.safeParse('mqtt').success).toBe(false);
+        expect(connectionTransportSchema.safeParse('amqp').success).toBe(false);
     });
 
     it('refuses a value that is not a transport name at all', () => {

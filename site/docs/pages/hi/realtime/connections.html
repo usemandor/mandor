@@ -1,6 +1,6 @@
 <!--
 title: WebSocket और Socket.IO क्लाइंट: कनेक्शन · Mandor
-description: WebSocket, Socket.IO, WebSocket पर GraphQL और Server-Sent Events से कनेक्ट करें, auth और headers सेट करें, और कनेक्शन को चालू रखें और दोबारा कनेक्ट करें।
+description: WebSocket, Socket.IO, MQTT, WebSocket पर GraphQL और Server-Sent Events से कनेक्ट करें, auth और headers सेट करें, और कनेक्शन को चालू रखें और दोबारा कनेक्ट करें।
 -->
 <h1>कनेक्शन</h1>
 <p class="lead">
@@ -11,7 +11,8 @@ description: WebSocket, Socket.IO, WebSocket पर GraphQL और Server-Sent E
 <ol>
     <li>
         <strong>कनेक्शन</strong> के बगल में <strong>नया कनेक्शन</strong> चुनें: <strong>WebSocket</strong>,
-        <strong>Socket.IO</strong>, <strong>GraphQL</strong> या <strong>Server-Sent Events</strong>।
+        <strong>Socket.IO</strong>, <strong>GraphQL</strong>, <strong>MQTT</strong> या
+        <strong>Server-Sent Events</strong>।
     </li>
     <li>
         URL लिखें: <code>ws://</code> या <code>wss://</code>; Socket.IO और Server-Sent Events
@@ -68,6 +69,20 @@ description: WebSocket, Socket.IO, WebSocket पर GraphQL और Server-Sent E
     को नाम देता है तो उसकी पंक्ति उसी नाम से शुरू होती है, और विवरण में उसका <code>id</code> भी दिखता है; खोज
     दोनों से मिलती है। <strong>सेटिंग</strong> में एक event का अधिकतम आकार और certificate की जाँच तय होती है।
     <code>onMessage</code> scripts को नाम और <code>id</code> मिलते हैं।
+</p>
+<h3 id="mqtt">MQTT</h3>
+<p>
+    पते <code>mqtt://</code>, <code>mqtts://</code>, <code>ws://</code> या <code>wss://</code> होते हैं।
+    डिफ़ॉल्ट MQTT 5 है और <strong>सेटिंग</strong> में 3.1.1 चुन सकते हैं। वहीं <strong>सदस्यताएँ</strong> भी हैं
+    (topic filter, QoS, वैकल्पिक रंग): चालू वाली कनेक्ट होते ही माँगी जाती हैं, और गतिविधि के ऊपर किसी filter
+    पर क्लिक करने से सिर्फ़ उसके संदेश दिखते हैं। Client id, clean start, सेशन की समय-सीमा, keepalive, last will
+    और सर्टिफ़िकेट भी वहीं हैं।
+</p>
+<p>
+    भेजे गए संदेश की पंक्ति बताती है कि broker ने क्या पुष्टि की, और <strong>retain संदेश हटाएँ</strong> किसी
+    topic के लिए उसमें रखा संदेश मिटाता है। last will तभी प्रकाशित होता है जब कनेक्शन टूट जाए: डिस्कनेक्ट करना
+    विदा कहता है। अस्वीकृत पासवर्ड, या किसी दूसरे क्लाइंट का ले लिया गया सेशन, दोबारा नहीं आज़माया जाता, और पंक्ति
+    कारण बताती है।
 </p>
 
 <h2 id="auth">Auth और सेटिंग</h2>

@@ -4,6 +4,7 @@ import {
     ownEventOf,
     parseCollectionItem,
     parseMessageItem,
+    parseMqttMessageItem,
     parseSocketIoMessageItem,
 } from '@mandor/schema';
 
@@ -11,6 +12,7 @@ import { composedKindNamed, type MessageKind } from '../composer/composed-kind.j
 import {
     type ComposerEvent,
     composerEventsStore,
+    mqttComposerStore,
     socketIoComposerStore,
 } from './composer-events-store.js';
 
@@ -60,6 +62,30 @@ function socketIoAddress(event: ComposerEvent, name: string): Record<string, unk
     };
 }
 
+function readMqttMessage(item: CollectionItem): Held {
+    const message = parseMqttMessageItem(item);
+    const { qos, retain, properties } = message;
+
+    return {
+        binaryEncoding: message.binaryEncoding,
+        event: message.topic ?? '',
+        payload: message.payload,
+        payloadType: message.payloadType,
+        publish: { qos, retain, properties },
+        schema: message.schema ?? '',
+    };
+}
+
+/** What says nothing is left out of the file, as the message itself writes it. */
+function mqttAddress({ event, publish }: ComposerEvent): Record<string, unknown> {
+    return {
+        properties: publish?.properties,
+        qos: publish?.qos === 0 ? undefined : publish?.qos,
+        retain: publish?.retain === true ? true : undefined,
+        topic: event.trim() === '' ? undefined : event,
+    };
+}
+
 /** A WebSocket message composes no address: its channel is left as the file has it. */
 export const EVENT_KINDS: Readonly<Record<MessageKind, EventKind>> = {
     message: {
@@ -71,6 +97,11 @@ export const EVENT_KINDS: Readonly<Record<MessageKind, EventKind>> = {
         address: socketIoAddress,
         read: readSocketIoMessage,
         store: socketIoComposerStore,
+    },
+    mqtt: {
+        address: mqttAddress,
+        read: readMqttMessage,
+        store: mqttComposerStore,
     },
 };
 

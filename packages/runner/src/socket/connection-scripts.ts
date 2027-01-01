@@ -51,9 +51,16 @@ type ScriptEffect = ChainResult['effects'][number];
  */
 const SEND_EVENT: Record<ConnectionTransport, { event?: string } | undefined> = {
     graphql: {},
+    // A publish names its topic, and a script only says the content: it has nowhere to go.
+    mqtt: undefined,
     sse: undefined,
     websocket: {},
     socketio: { event: 'message' },
+};
+
+/** Why a transport that takes no `socket.send` takes none. */
+const UNSENT_NOTICE: Partial<Record<ConnectionTransport, 'sends-unaddressed'>> = {
+    mqtt: 'sends-unaddressed',
 };
 
 /** `onMessage` has no `sendRequest`: a frame never starts a request. */
@@ -135,7 +142,7 @@ async function sendOne(deps: EventRunDeps, run: EventRun, data: string): Promise
 /** Why the sends of a run stayed behind. */
 function droppedNotice(run: EventRun, count: number): ChainLog {
     if (SEND_EVENT[run.socket.transport] === undefined) {
-        return scriptNotice('sends-one-way', { count });
+        return scriptNotice(UNSENT_NOTICE[run.socket.transport] ?? 'sends-one-way', { count });
     }
 
     return scriptNotice('sends-dropped', { count, limit: run.rate.limit });

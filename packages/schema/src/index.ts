@@ -120,6 +120,8 @@ export {
     type ResolvedRetry,
     resolvedSocketio,
     type ResolvedSocketio,
+    resolvedMqtt,
+    type ResolvedMqtt,
     resolvedSse,
     type ResolvedSse,
     resolvedWebsocket,
@@ -154,6 +156,21 @@ export {
     type SocketIoVersion,
 } from './connection/socketio-options.js';
 export { sseOptionsSchema } from './connection/sse-options.js';
+export {
+    DEFAULT_MQTT_OPTIONS,
+    MQTT_VERSIONS,
+    mqttOptionsSchema,
+    type MqttLastWill,
+    type MqttOptions,
+    type MqttVersionChoice,
+} from './connection/mqtt-options.js';
+export {
+    SUBSCRIPTION_COLORS,
+    subscriptionEntrySchema,
+    type MqttSubscriptionEntry,
+    type SubscriptionColor,
+    type SubscriptionEntry,
+} from './connection/subscription-entry.js';
 export {
     DEFAULT_WEBSOCKET_OPTIONS,
     SUBPROTOCOL_PATTERN,
@@ -280,6 +297,19 @@ export {
 export { parseMessageItem } from './message/parse-message-item.js';
 export { parseSocketIoMessageItem } from './message/parse-socketio-message-item.js';
 export { socketIoMessageItemBody } from './message/socketio-message-item-body.js';
+export {
+    createMqttMessageItem,
+    type CreateMqttMessageItemInput,
+} from './message/create-mqtt-message-item.js';
+export { mqttMessageItemBody } from './message/mqtt-message-item-body.js';
+export { MQTT_MESSAGE_ITEM_KIND } from './message/mqtt-message-item-kind.js';
+export {
+    mqttMessageItemSchema,
+    mqttMessagePropertiesSchema,
+} from './message/mqtt-message-item-schema.js';
+export type { MqttMessageItem, MqttMessageProperties } from './message/mqtt-message-item.js';
+export { parseMqttMessageItem } from './message/parse-mqtt-message-item.js';
+export { topicMatches } from './message/topic-matches.js';
 export { socketIoMessageItemSchema } from './message/socketio-message-item-schema.js';
 export { SOCKETIO_MESSAGE_ITEM_KIND } from './message/socketio-message-item-kind.js';
 export type { SocketIoMessageItem } from './message/socketio-message-item.js';

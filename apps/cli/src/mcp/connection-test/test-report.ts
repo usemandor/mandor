@@ -1,6 +1,7 @@
 import type { WithheldCauses } from '@mandor/runner';
 
 import type { HintReader } from '../../run/secrets-hint.js';
+import { publishRefused, subscriptionsStand } from './broker-frames.js';
 import { secretsHint } from '../withheld-view.js';
 import type { ReceivedContract } from './received-contracts.js';
 import type { Opening } from './socket-opening.js';
@@ -63,6 +64,14 @@ function heldAgainst(
     };
 }
 
+/** What a broker did not take: a publish, or a filter the connection asks for. */
+function brokerAnswers(frames: Session['socket']['frames'], asked = 0) {
+    return {
+        unpublished: publishRefused(frames),
+        unsubscribed: !subscriptionsStand(frames, asked),
+    };
+}
+
 /** The frames as answered, each with what its schema says of it. */
 function judgedFrames({ socket }: Session, received: ReadonlyMap<number, ReceivedContract>) {
     return socket.frames.map((frame, at) => {
@@ -87,6 +96,7 @@ export function reportOf<Ended>(
         withheldCauses,
         missed = false,
         unfinished = false,
+        asked,
         ...rest
     } = opening;
     const opened = entry !== undefined;
@@ -106,6 +116,7 @@ export function reportOf<Ended>(
             unfinished,
             missed,
             refused,
+            ...brokerAnswers(socket.frames, asked),
             ...held,
         }),
         opened,
