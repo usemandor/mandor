@@ -131,7 +131,7 @@ describe('the connection edits, saved on their own', () => {
         expect(update).not.toHaveBeenCalled();
     });
 
-    it('lands the failure on the connection when main refuses the write', async () => {
+    it('tells the failure on the connection when main refuses the write', async () => {
         const fakeBridge = window.mandor as FakeBridge;
 
         vi.spyOn(fakeBridge.connection, 'update').mockResolvedValue({
@@ -144,7 +144,10 @@ describe('the connection edits, saved on their own', () => {
 
         await vi.advanceTimersByTimeAsync(400);
 
-        expect(connectionsStore.getState().faults).toHaveProperty('alpha');
+        expect(connectionsStore.getState().failure).toMatchObject({
+            connectionId: 'alpha',
+            fault: { code: 'fs-write' },
+        });
     });
 
     it('leaves the record alone without a workspace to write in', async () => {

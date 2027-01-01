@@ -99,6 +99,7 @@ describe('a message that waits for the word of the person (AckActions, useAnswer
         vi.spyOn(asyncBridge.ws, 'acknowledge').mockResolvedValue(
             failure('stomp-ack-failed', 'gone'),
         );
+        connectionsStore.getState().setConnectionError('plant', 'ws-keepalive-expired');
 
         draw(ASKED);
         await act(async () => {
@@ -106,8 +107,13 @@ describe('a message that waits for the word of the person (AckActions, useAnswer
             await Promise.resolve();
         });
 
+        // A line of its own: why the connection is not well stays as it was.
+        expect(connectionsStore.getState().failure).toMatchObject({
+            connectionId: 'plant',
+            fault: { code: 'stomp-ack-failed' },
+        });
         expect(connectionsStore.getState().faults).toMatchObject({
-            plant: { code: 'stomp-ack-failed' },
+            plant: { code: 'ws-keepalive-expired' },
         });
     });
 

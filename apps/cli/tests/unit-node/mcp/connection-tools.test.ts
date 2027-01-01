@@ -136,7 +136,7 @@ describe('registering connections from an agent', () => {
             url: 'https://api.test/graphql',
         });
 
-        expect(refusal).toContain('and so does a graphql connection');
+        expect(refusal).toContain('graphql dials ws://, wss://');
     });
 
     it('changes only the fields an update names, and keeps the rest', async () => {
@@ -173,7 +173,8 @@ describe('registering connections from an agent', () => {
 
         for (const answer of [created, updated]) {
             expect(answer.isError).toBe(true);
-            expect(answer.text).toContain('A websocket dials ws:// or wss://');
+            expect(answer.text).toContain('websocket dials ws://, wss://');
+            expect(answer.text).toContain('mqtt dials mqtt://, mqtts://, ws://, wss://');
         }
 
         expect(await connectionAt(id)).toMatchObject({ url: 'wss://chat.test/socket' });

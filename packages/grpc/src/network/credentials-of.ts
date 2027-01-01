@@ -9,8 +9,11 @@ import type { GrpcTls } from './grpc-connection.js';
 import { opensslWords } from './openssl-words.js';
 import { WithoutIpServername } from './without-ip-servername.js';
 
-/** What OpenSSL says of a key its passphrase does not open: of a PEM one, or of a PKCS#12 one. */
-const LOCKED = /bad decrypt|mac verify failure/;
+/**
+ * What is said of a key its passphrase does not open, a PEM one or a PKCS#12 one: by OpenSSL, which
+ * Node carries, and by BoringSSL, which Electron does.
+ */
+const LOCKED = /bad decrypt|mac verify failure|incorrect password/;
 
 /**
  * Only the certificate, the key and the bundle of the client can be refused here: Node takes an
@@ -20,10 +23,10 @@ function contextOf(options: SecureContextOptions): SecureContext {
     try {
         return createSecureContext(options);
     } catch (error) {
-        const said = wordsOfThrown(error);
+        const said = opensslWords(wordsOfThrown(error));
         const reason = LOCKED.test(said) ? 'tls-passphrase' : 'client-certificate';
 
-        throw new ClientCertificateError(reason, opensslWords(said));
+        throw new ClientCertificateError(reason, said);
     }
 }
 

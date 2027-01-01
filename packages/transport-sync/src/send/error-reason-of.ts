@@ -51,11 +51,16 @@ const REASON_OF_CODE: ReadonlyMap<string, SyncSendReason> = new Map<string, Sync
     ['ERR_HTTP_VERSION_REFUSED', 'http-version'],
     // A server that speaks ALPN and shares no protocol with the offer ends the handshake so.
     ['ERR_SSL_TLSV1_ALERT_NO_APPLICATION_PROTOCOL', 'http-version'],
-    // The handshake failed for a cause the person can act on.
+    // The handshake failed for a cause the person can act on. Node carries OpenSSL and Electron
+    // carries BoringSSL, which names some of them its own way.
     ['ERR_SSL_WRONG_VERSION_NUMBER', 'tls-plain'],
     ['ERR_SSL_PACKET_LENGTH_TOO_LONG', 'tls-plain'],
+    ['ERR_SSL_DATA_LENGTH_TOO_LONG', 'tls-plain'],
+    ['ERR_SSL_ENCRYPTED_LENGTH_TOO_LONG', 'tls-plain'],
     ['ERR_SSL_TLSV13_ALERT_CERTIFICATE_REQUIRED', 'tls-client-required'],
+    ['ERR_SSL_TLSV1_ALERT_CERTIFICATE_REQUIRED', 'tls-client-required'],
     ['ERR_SSL_NO_PROTOCOLS_AVAILABLE', 'tls-versions'],
+    ['ERR_SSL_NO_SUPPORTED_VERSIONS_ENABLED', 'tls-versions'],
     ['ERR_SSL_TLSV1_ALERT_PROTOCOL_VERSION', 'tls-mismatch'],
     ['ERR_SSL_SSL/TLS_ALERT_HANDSHAKE_FAILURE', 'tls-mismatch'],
     ['ERR_SSL_SSLV3_ALERT_HANDSHAKE_FAILURE', 'tls-mismatch'],

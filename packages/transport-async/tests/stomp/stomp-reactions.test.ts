@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { WsClientState } from '../../src/client/ws-client-state.js';
-import { reactionsOf, STRICT_STATES } from '../../src/stomp/stomp-reactions.js';
+import { reactionsOf, UNAWAITED_FRAME } from '../../src/stomp/stomp-reactions.js';
 
 const handlers = { greeted: vi.fn(), refused: vi.fn(), answered: vi.fn(), arrived: vi.fn() };
 const reactions = reactionsOf(handlers);
@@ -29,6 +29,6 @@ describe('what each frame of a STOMP server does (reactionsOf)', () => {
             RECEIPT: handlers.answered,
             MESSAGE: handlers.arrived,
         });
-        expect([...STRICT_STATES]).toEqual(['connecting', 'open']);
+        expect(UNAWAITED_FRAME).toEqual({ connecting: 'foreign', open: 'protocol' });
     });
 });

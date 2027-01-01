@@ -4,8 +4,8 @@ import { LANGUAGE_CODES } from '../src/generated/resources.js';
 import { readLanguage } from '../src/held-messages.js';
 import { INTERFACE_VOCABULARY } from './support/interface-vocabulary.js';
 
-/** No string of the interface leaks a path of this machine. */
-const ABSOLUTE_PATH = /[A-Za-z]:[\\/]|\/(Users|home|var|tmp|etc)\//;
+/** No string of the interface leaks a path of this machine: a drive is one letter, `grpcs://` is not. */
+const ABSOLUTE_PATH = /\b[A-Za-z]:[\\/]|\/(Users|home|var|tmp|etc)\//;
 
 /**
  * A text that ends in dots reads as one the screen cut. Only a list that goes on may, and the
@@ -65,8 +65,15 @@ describe('the interface vocabulary', () => {
         expect(sentence).not.toMatch(INTERFACE_VOCABULARY);
     });
 
+    it('asks to add in one word of Spanish: «agregar»', () => {
+        const said = SAID.filter(([at]) => at.startsWith('es.'));
+
+        expect(said.filter(([, text]) => /añad/iu.test(text))).toEqual([]);
+    });
+
     it('never shows an absolute path of the machine', () => {
         expect(offenders(ABSOLUTE_PATH)).toEqual([]);
+        expect('In C:\\Users').toMatch(ABSOLUTE_PATH);
     });
 
     it('leaves the dots at the end of a text to the screen that cuts it', () => {

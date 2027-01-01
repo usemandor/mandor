@@ -28,6 +28,7 @@ describe('retrying a connection now', () => {
 
         await retryConnectionNow('gateway');
 
-        expect(selectFaultFor('gateway')(connectionsStore.getState())?.code).toBe('unknown');
+        expect(connectionsStore.getState().failure?.fault.code).toBe('unknown');
+        expect(selectFaultFor('gateway')(connectionsStore.getState())).toBeUndefined();
     });
 });

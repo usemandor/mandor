@@ -7,6 +7,7 @@ import { connectionsStore } from '../connections-store.js';
 import { connectionEnvironmentId } from './connection-environment-id.js';
 import { isLive } from './live-state.js';
 import { openSocket } from './open-socket.js';
+import { reportFailure } from './report-failure.js';
 import { owedConnectionChanges, settlePendingConnectionWrite } from './pending-connection-write.js';
 import { toggleConnection } from './toggle-connection.js';
 import type { WorkspaceScope } from './workspace-scope.js';
@@ -42,7 +43,7 @@ export async function updateConnectionEnvironment(
     const store = connectionsStore.getState();
 
     if (!result.ok) {
-        store.setConnectionError(connection.id, result.error.code);
+        reportFailure(connection.id, result.error);
 
         return;
     }

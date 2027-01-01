@@ -4,7 +4,8 @@ import type { Connection } from '@mandor/schema';
 import type { ConsoleWrite } from '@mandor/shell';
 import type { ConsoleLevel } from '@mandor/ui';
 
-import type { ConnectionStatus } from '../../../activity/activity-entry.js';
+import type { ConnectionFault, ConnectionStatus } from '../../../activity/activity-entry.js';
+import { faultWords } from '../../../activity/lib/fault-words.js';
 
 import type { ConnectionsSlice } from '../connections.slice.js';
 import { connectionStatusOf } from './connection-status-entry.js';
@@ -14,7 +15,10 @@ type Labels = {
     errors: ReturnType<typeof useMessages<'errors'>>;
 };
 
-type ConsoleSlice = Pick<ConnectionsSlice, 'attempts' | 'connections' | 'faults' | 'states'>;
+type ConsoleSlice = Pick<
+    ConnectionsSlice,
+    'attempts' | 'connections' | 'failure' | 'faults' | 'states'
+>;
 
 /** How the socket coming up or going down reads: up is news, down is the quiet end of it. */
 const STATUS_LINES: Record<
@@ -84,12 +88,29 @@ function faultLines(
         return [];
     }
 
-    const message = fault.answer ?? fault.message ?? '';
-    const text = `${connection.url} · ${labels.errors(fault.code)}`;
+    return [faultLine(connection, fault, labels)];
+}
 
-    return [
-        { ...written(connection, 'error', text), detail: message === '' ? undefined : message },
-    ];
+function failureLines(
+    connection: Connection,
+    previous: ConsoleSlice,
+    next: ConsoleSlice,
+    labels: Labels,
+): ConsoleWrite[] {
+    const { failure } = next;
+
+    if (failure === previous.failure || failure?.connectionId !== connection.id) {
+        return [];
+    }
+
+    return [faultLine(connection, failure.fault, labels)];
+}
+
+function faultLine(connection: Connection, fault: ConnectionFault, labels: Labels): ConsoleWrite {
+    const message = fault.answer ?? fault.message ?? '';
+    const text = `${connection.url} · ${faultWords(labels.errors, fault)}`;
+
+    return { ...written(connection, 'error', text), detail: message === '' ? undefined : message };
 }
 
 /**
@@ -112,6 +133,7 @@ export function connectionConsoleWrites(
             ...moved,
             ...retryLines(connection, previous, next, labels),
             ...faultLines(connection, previous, next, labels),
+            ...failureLines(connection, previous, next, labels),
         ];
     });
 }

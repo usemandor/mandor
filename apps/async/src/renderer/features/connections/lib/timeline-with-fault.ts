@@ -7,7 +7,8 @@ import type {
 /**
  * The failure of a connection as one more line of its timeline, composed on the way to the log
  * instead of pushed into the buffer: a fault is a state that clears, and the line stops being
- * drawn the moment the connection stops failing.
+ * drawn the moment the connection stops failing. It stands at its moment, before whatever
+ * happened after it.
  */
 export function timelineWithFault(
     entries: readonly ActivityEntry[],
@@ -25,5 +26,7 @@ export function timelineWithFault(
         kind: 'connection-fault',
     };
 
-    return [...entries, line];
+    const after = entries.findLastIndex((entry) => entry.at <= fault.at) + 1;
+
+    return entries.toSpliced(after, 0, line);
 }

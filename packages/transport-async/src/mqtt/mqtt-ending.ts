@@ -28,10 +28,13 @@ export class MqttEnding {
 
     /** The line went while the CONNECT waited: said only when nothing else explains it. */
     unanswered(): void {
-        const words = 'the broker closed the connection before answering the CONNECT';
-
         // A 3.1.1 broker does this with bad credentials, and so does a port that is no broker's.
-        this.because(new MqttError('protocol', words, words));
+        this.because(
+            new MqttError(
+                'unanswered',
+                'the broker closed the connection before answering the CONNECT',
+            ),
+        );
     }
 
     by(closure: { code: number; reason: string }, error: Error): void {

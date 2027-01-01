@@ -32,10 +32,8 @@ async function openedOn(
     return { watch, stream };
 }
 
-const WORDS = 'the compressed stream cannot be read: incorrect header check';
-
 describe('a stream whose compression is broken', () => {
-    it('says the answer cannot be read, and why, at each end', async () => {
+    it('says at each end that the answer cannot be read, in no words of the server', async () => {
         const { watch } = await openedOn((response) => {
             openStream(response, { 'content-encoding': 'gzip' });
             response.write('data: not packed at all\n\n');
@@ -50,8 +48,8 @@ describe('a stream whose compression is broken', () => {
         );
 
         expect(said).toEqual([
-            { reason: 'unreadable', answer: WORDS },
-            { reason: 'unreadable', answer: WORDS },
+            { reason: 'unreadable', answer: undefined },
+            { reason: 'unreadable', answer: undefined },
         ]);
     });
 

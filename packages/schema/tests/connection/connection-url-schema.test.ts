@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { connectionAsWrittenSchema } from '../../src/connection/connection-schema.js';
-import { connectionUrlSchema, URL_UNREADABLE, urlMatchesTransport } from '../../src/index.js';
+import {
+    connectionUrlSchema,
+    SCHEME_RULE,
+    URL_UNREADABLE,
+    urlMatchesTransport,
+} from '../../src/index.js';
 
 describe('connectionUrlSchema', () => {
     it.each(['ws://localhost:8080', 'wss://example.com/socket', 'https://example.com'])(
@@ -83,8 +88,7 @@ describe('the url of a connection against its transport (connectionAsWrittenSche
         expect(read.error?.issues).toEqual([
             expect.objectContaining({
                 path: ['url'],
-                message:
-                    'The scheme of the url is not one its transport dials: websocket and graphql dial ws: or wss:, socket.io and server-sent events dial http: or https:, mqtt dials mqtt:, mqtts:, ws: or wss:, and stomp dials stomp:, stomps:, ws: or wss:',
+                message: `The scheme of the url is not one its transport dials: ${SCHEME_RULE}`,
             }),
         ]);
     });

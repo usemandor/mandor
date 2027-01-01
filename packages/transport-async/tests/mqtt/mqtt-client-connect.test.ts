@@ -192,7 +192,7 @@ describe('what a CONNACK says', () => {
         expect(watch.states).toEqual(['connecting', 'error', 'closed']);
         expect(watch.errors[0]).toMatchObject({
             reason: 'rejected',
-            answer: 'Connection refused: Bad user name or password (4)',
+            answer: 'Bad user name or password (4)',
         });
     });
 

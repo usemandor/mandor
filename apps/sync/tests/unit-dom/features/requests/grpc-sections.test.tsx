@@ -62,6 +62,12 @@ afterEach(() => {
 });
 
 describe('the sections of a gRPC request (GrpcSections)', () => {
+    it('offers no jar of cookies, since a call carries none', async () => {
+        await draw();
+
+        expect(screen.queryByRole('button', { name: 'Cookies' })).toBeNull();
+    });
+
     it('opens on the message, with the metadata one tab away and no body', async () => {
         await draw();
 

@@ -534,7 +534,7 @@ export {
     wsGraphqlSchemaRequestSchema,
     type WsGraphqlSchemaRequest,
 } from './ws/ws-graphql-schema.js';
-export { WS_FAILURE_CODE, type WsFailureReason } from './ws/ws-failure-reason.js';
+export { WS_FAILURE_CODE, wsFailureCode, type WsFailureReason } from './ws/ws-failure-reason.js';
 export { graphqlCloseError } from './ws/graphql-close-error.js';
 export { wsStatePushSchema, type WsState, type WsStatePush } from './ws/ws-state.js';
 export {

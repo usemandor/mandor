@@ -10,6 +10,7 @@ import {
     stompOptionsSchema,
     subscriptionEntrySchema,
     websocketOptionsSchema,
+    SCHEME_RULE,
 } from '@mandor/schema';
 import { z } from 'zod';
 
@@ -41,12 +42,7 @@ const SUBSCRIPTION = subscriptionEntrySchema
  * sent whole.
  */
 const CONNECTION_FIELDS = {
-    url: z
-        .string()
-        .optional()
-        .describe(
-            'ws:// or wss:// for websocket and graphql, http:// or https:// for socketio and sse, mqtt://, mqtts://, ws:// or wss:// for mqtt, stomp://, stomps://, ws:// or wss:// for stomp. May hold {{variables}}.',
-        ),
+    url: z.string().optional().describe(`${SCHEME_RULE}. May hold {{variables}}.`),
     transport: z
         .enum(CONNECTION_TRANSPORTS)
         .optional()

@@ -6,7 +6,6 @@ import { asyncBridge } from '../../../../../src/renderer/app/async-bridge.js';
 import { connectionsStore } from '../../../../../src/renderer/features/connections/connections-store.js';
 import { deleteConnection } from '../../../../../src/renderer/features/connections/lib/delete-connection.js';
 import { scheduleConnectionWrite } from '../../../../../src/renderer/features/connections/lib/pending-connection-write.js';
-import { selectFaultFor } from '../../../../../src/renderer/features/connections/selectors.js';
 import { fakeConnection } from '../support/fake-connections.js';
 
 const SCOPE = { workspaceId: 'events' };
@@ -71,7 +70,7 @@ describe('deleting a connection', () => {
         expect(connectionsStore.getState().states['echo']).toBeUndefined();
     });
 
-    it('puts the connection and its tab back when main refuses, and says why on the connection', async () => {
+    it('puts the connection and its tab back when main refuses, and says why', async () => {
         vi.spyOn(asyncBridge.connection, 'delete').mockResolvedValue(failure('unknown', 'locked'));
         vi.spyOn(asyncBridge.connection, 'list').mockResolvedValue(
             success([fakeConnection('echo', 'Echo')]),
@@ -81,7 +80,7 @@ describe('deleting a connection', () => {
 
         expect(connectionsStore.getState().connections).toHaveLength(1);
         expect(selectGroupOfTab(shellStore.getState(), 'echo')).toBe(ROOT_GROUP_ID);
-        expect(selectFaultFor('echo')(connectionsStore.getState())?.code).toBe('unknown');
+        expect(connectionsStore.getState().failure?.fault.code).toBe('unknown');
     });
 });
 

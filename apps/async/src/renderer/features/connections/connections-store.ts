@@ -12,7 +12,13 @@ import {
 } from './connections.slice.js';
 import type { AskedSettings } from './lib/asked-settings.js';
 import type { DialedTarget } from './lib/dialed-target.js';
-import { updatedDialed, updatedOpenings, updatedReleased, without } from './lib/live-state.js';
+import {
+    updatedDialed,
+    updatedFaults,
+    updatedOpenings,
+    updatedReleased,
+    without,
+} from './lib/live-state.js';
 
 type ConnectionsActions = {
     /** Shows the settings of a connection, or closes the ones shown. */
@@ -33,6 +39,7 @@ type ConnectionsActions = {
         answer?: string,
     ) => void;
     setConnections: (connections: Connection[]) => void;
+    tellFailure: (connectionId: string, fault: ConnectionFault) => void;
     setConnectionState: (
         connectionId: string,
         state: WsState,
@@ -56,34 +63,6 @@ function upsert<T extends { id: string }>(list: readonly T[], entry: T): T[] {
     }
 
     return [...list, entry];
-}
-
-function sameWords(fault: ConnectionFault, said: Pick<ConnectionFault, 'answer' | 'message'>) {
-    return fault.message === said.message && fault.answer === said.answer;
-}
-
-function updatedFaults(
-    faults: Record<string, ConnectionFault>,
-    connectionId: string,
-    code: ErrorCode | null,
-    said: Pick<ConnectionFault, 'answer' | 'message'>,
-): Record<string, ConnectionFault> {
-    const current = faults[connectionId];
-
-    if (code === null && current === undefined) {
-        return faults;
-    }
-
-    if (code !== null && current?.code === code && sameWords(current, said)) {
-        return faults;
-    }
-
-    if (code === null) {
-        return Object.fromEntries(Object.entries(faults).filter(([key]) => key !== connectionId));
-    }
-
-    // The moment of the failure is stamped on arrival: it is what puts the row in the timeline.
-    return { ...faults, [connectionId]: { at: Date.now(), code, ...said } };
 }
 
 /** The window without anything it held of the socket under an id. */
@@ -144,9 +123,17 @@ function actionsFor(set: ConnectionsStoreApi['setState']): ConnectionsActions {
             set({ activeConnectionId });
         },
         setConnectionError: (connectionId, code, message, answer) => {
-            const said = { message, answer };
+            set((state) => {
+                const transport = state.connections.find(
+                    ({ id }) => id === connectionId,
+                )?.transport;
+                const said = { message, answer, transport };
 
-            set((state) => ({ faults: updatedFaults(state.faults, connectionId, code, said) }));
+                return { faults: updatedFaults(state.faults, connectionId, code, said) };
+            });
+        },
+        tellFailure: (connectionId, fault) => {
+            set({ failure: { connectionId, fault } });
         },
         setConnections: (connections) => {
             set({ connections: [...connections] });

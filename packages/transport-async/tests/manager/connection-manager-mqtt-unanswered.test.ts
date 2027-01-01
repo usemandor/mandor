@@ -20,8 +20,8 @@ describe('a broker that hangs up on the CONNECT without an answer', () => {
         await expect(
             manager.open({ connectionId: 'broker', transport: 'mqtt', url: server.url }),
         ).rejects.toMatchObject({
-            reason: 'protocol',
-            answer: 'the broker closed the connection before answering the CONNECT',
+            reason: 'unanswered',
+            answer: undefined,
         });
         manager.disposeAll();
         await server.close();

@@ -9,6 +9,7 @@ const TOLD: ReadonlySet<SocketFailureReason> = new Set([
     'too-large',
     'protocol',
     'foreign',
+    'unreadable',
 ]);
 
 /**

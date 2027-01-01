@@ -52,6 +52,7 @@ function deps(opened = new Map([['broker', ENTRY]])): SubscriptionDeps {
             },
         },
         opened,
+        opening: new Map(),
         names: new SubscriptionNames(),
         readSecret: waits.readSecret,
     };
@@ -104,10 +105,10 @@ describe('subscribing over a broker connection', () => {
         });
     });
 
-    it('asks nothing of a connection that is not open', async () => {
+    /** Its next open asks for whatever is switched on: there is nothing to report. */
+    it('asks nothing of a connection that is not open, and calls it no failure', async () => {
         await expect(subscribeOverSocket(deps(new Map()), ASK)).resolves.toMatchObject({
-            ok: false,
-            error: { code: 'ws-send-failed' },
+            ok: true,
         });
         await expect(unsubscribeOverSocket(deps(new Map()), END)).resolves.toMatchObject({
             ok: true,
@@ -201,7 +202,7 @@ describe('the channels of a broker connection', () => {
         const remove = registerWsSubscriptionHandlers(ipc, deps(new Map()));
 
         await expect(ipc.call(CHANNELS.wsUnsubscribe, END)).resolves.toMatchObject({ ok: true });
-        await expect(ipc.call(CHANNELS.wsSubscribe, ASK)).resolves.toMatchObject({ ok: false });
+        await expect(ipc.call(CHANNELS.wsSubscribe, ASK)).resolves.toMatchObject({ ok: true });
 
         remove();
 

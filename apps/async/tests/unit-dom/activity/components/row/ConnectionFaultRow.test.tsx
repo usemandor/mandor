@@ -34,6 +34,20 @@ describe('the row of a network failure', () => {
         expect(byPart('activity-fault-row')).not.toHaveTextContent('content-type');
     });
 
+    it('names the schemes of the connection the address does not match', () => {
+        const entry = faultEntryOf('ws-url-scheme');
+
+        render(
+            <ConnectionFaultRow
+                entry={{ ...entry, detail: { ...entry.detail, transport: 'mqtt' } }}
+            />,
+            { wrapper: Wrapper },
+        );
+
+        expect(byPart('activity-fault-row')).toHaveTextContent('mqtt://, mqtts://, ws://, wss://');
+        expect(byPart('activity-fault-row')).not.toHaveTextContent('{{');
+    });
+
     it('marks the row with the error state of the connection', () => {
         render(<ConnectionFaultRow entry={faultEntryOf()} />, { wrapper: Wrapper });
 

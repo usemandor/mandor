@@ -1,8 +1,10 @@
+import { failure } from '@mandor/ipc';
 import { createConnection, type Connection, type SubscriptionEntry } from '@mandor/schema';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { asyncBridge } from '../../../../src/renderer/app/async-bridge.js';
 import { connectionsStore } from '../../../../src/renderer/features/connections/connections-store.js';
+import { dialedTargetOf } from '../../../../src/renderer/features/connections/lib/dialed-target.js';
 import { followSubscriptionEdits } from '../../../../src/renderer/features/connections/lib/follow-subscription-edits.js';
 import { subscriptionEditsOf } from '../../../../src/renderer/features/connections/lib/subscription-edits.js';
 
@@ -74,6 +76,35 @@ describe('following the edits (followSubscriptionEdits)', () => {
             connectionId: 'plant',
             subscription: HELD,
             workspaceId: 'events',
+        });
+    });
+
+    /** An open still renewing a token or reading a certificate has said no state yet. */
+    it('sends them while an open is on its way, whatever state it has said', () => {
+        const subscribe = vi.spyOn(asyncBridge.ws, 'subscribe');
+        const stop = followSubscriptionEdits();
+
+        connectionsStore.getState().setDialed('plant', dialedTargetOf(plant([HELD]), null));
+        connectionsStore
+            .getState()
+            .upsertConnection(plant([HELD, { destination: 'b', enabled: true }]));
+        stop();
+
+        expect(subscribe).toHaveBeenCalledOnce();
+    });
+
+    it('tells a subscription main turned down', async () => {
+        vi.spyOn(asyncBridge.ws, 'subscribe').mockResolvedValue(failure('ws-send-failed', 'down'));
+        const stop = followSubscriptionEdits();
+
+        connectionsStore.getState().setConnectionState('plant', 'open');
+        connectionsStore
+            .getState()
+            .upsertConnection(plant([HELD, { destination: 'b', enabled: true }]));
+        stop();
+
+        await vi.waitFor(() => {
+            expect(connectionsStore.getState().failure?.fault.code).toBe('ws-send-failed');
         });
     });
 });

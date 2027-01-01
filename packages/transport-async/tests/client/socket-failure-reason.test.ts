@@ -37,6 +37,19 @@ describe('why a socket could not open', () => {
         ['dns', systemError('getaddrinfo EAI_AGAIN nowhere.invalid', 'EAI_AGAIN')],
         ['refused', systemError('connect ECONNREFUSED 127.0.0.1:1', 'ECONNREFUSED')],
         ['timeout', systemError('connect ETIMEDOUT 10.0.0.1:443', 'ETIMEDOUT')],
+        ['closed', systemError('socket hang up', 'ECONNRESET')],
+        ['closed', systemError('read ECONNRESET', 'ECONNRESET')],
+        ['closed', systemError('write EPIPE', 'EPIPE')],
+        ['closed', systemError('write ECONNABORTED', 'ECONNABORTED')],
+        ['closed', systemError('other side closed', 'UND_ERR_SOCKET')],
+        [
+            'tls-cut',
+            systemError(
+                'Client network socket disconnected before secure TLS connection was established',
+                'ECONNRESET',
+            ),
+        ],
+        ['foreign', systemError('Parse Error: Expected HTTP/', 'HPE_INVALID_CONSTANT')],
         ['tls-authority', systemError('self-signed certificate', 'DEPTH_ZERO_SELF_SIGNED_CERT')],
         ['tls-authority', systemError('unable to verify', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE')],
         ['tls', systemError('altname', 'ERR_TLS_CERT_ALTNAME_INVALID')],
@@ -46,6 +59,17 @@ describe('why a socket could not open', () => {
         ['tls-versions', systemError('no protocols', 'ERR_SSL_NO_PROTOCOLS_AVAILABLE')],
         ['tls-mismatch', systemError('alert', 'ERR_SSL_TLSV1_ALERT_PROTOCOL_VERSION')],
         ['tls-mismatch', systemError('alert', 'ERR_SSL_SSL/TLS_ALERT_HANDSHAKE_FAILURE')],
+        // The same failures as Electron tells them, which carries BoringSSL.
+        [
+            'tls-plain',
+            systemError(
+                'write EPROTO: OPENSSL_internal:WRONG_VERSION_NUMBER:tls_record.cc',
+                'EPROTO',
+            ),
+        ],
+        ['tls-plain', systemError('length', 'ERR_SSL_ENCRYPTED_LENGTH_TOO_LONG')],
+        ['tls-client-required', systemError('alert', 'ERR_SSL_TLSV1_ALERT_CERTIFICATE_REQUIRED')],
+        ['tls-versions', systemError('versions', 'ERR_SSL_NO_SUPPORTED_VERSIONS_ENABLED')],
         ['tls', systemError('write EPROTO', 'EPROTO')],
         ['refused', systemError('connect ENETUNREACH 10.0.0.1:443', 'ENETUNREACH')],
         ['refused', systemError('connect EHOSTUNREACH 10.0.0.1:443', 'EHOSTUNREACH')],
@@ -148,7 +172,7 @@ describe('why a socket could not open', () => {
     /** The code is the system's, not ours: a name every object answers to is still unknown. */
     it.each([
         new Error('socket hang up'),
-        systemError('reset', 'ECONNRESET'),
+        systemError('busy', 'EBUSY'),
         systemError('odd', 'constructor'),
         'a string thrown as is',
         null,

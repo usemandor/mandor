@@ -23,9 +23,17 @@ const SECTION_WORDS: Readonly<
     request: {},
 };
 
+/** The kinds that go out with the cookies of the jar: a call of gRPC has none. */
+const SENDS_COOKIES: Readonly<Record<SendableKind, boolean>> = {
+    graphql: true,
+    grpc: false,
+    request: true,
+};
+
 /**
  * The strip of the sections of a request, each tab with the mark of what it holds, and the jar
- * of cookies at its end: the same for every kind of request, whatever its sections.
+ * of cookies at its end where the request takes them: the same for every kind, whatever its
+ * sections.
  */
 export function RequestSectionStrip({ request, sections, verdicts }: RequestSectionStripProps) {
     const labels = useMessages('requests');
@@ -42,7 +50,15 @@ export function RequestSectionStrip({ request, sections, verdicts }: RequestSect
                     />
                 ))}
             </TabsList>
-            <CookiesButton />
+            <CookieJar kind={request.kind} />
         </TabsStrip>
     );
+}
+
+function CookieJar({ kind }: { kind: SendableKind }) {
+    if (!SENDS_COOKIES[kind]) {
+        return null;
+    }
+
+    return <CookiesButton />;
 }

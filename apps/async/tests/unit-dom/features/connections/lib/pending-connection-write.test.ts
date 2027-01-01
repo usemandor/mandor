@@ -136,6 +136,32 @@ describe('a change of a connection that main refuses', () => {
         return { file, update };
     }
 
+    /** Every failure told, in the order the window heard them. */
+    function heard(): string[] {
+        const codes: string[] = [];
+
+        connectionsStore.subscribe(({ failure: told }, { failure: before }) => {
+            if (told !== before && told !== undefined) {
+                codes.push(told.fault.code);
+            }
+        });
+
+        return codes;
+    }
+
+    it('is told once, however often it goes out again', async () => {
+        const { file } = disk();
+        const told = heard();
+
+        file.down = true;
+        connectionsStore.getState().setConnections([CONNECTION]);
+        scheduleConnectionWrite(SCOPE, CONNECTION, { url: MOVED, description: '# Eco' });
+        await settlePendingConnectionWrites();
+        await settlePendingConnectionWrites();
+
+        expect(told).toEqual(['fs-write']);
+    });
+
     it('goes out again with the next edit', async () => {
         const { file } = await refusedUrl();
 

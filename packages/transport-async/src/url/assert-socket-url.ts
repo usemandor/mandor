@@ -31,7 +31,7 @@ export function assertSocketUrl(transport: SocketTransport, value: string): URL 
     }
 
     if (!SCHEMES[transport].includes(url.protocol)) {
-        throw new SocketUrlError('scheme', `refused the scheme ${url.protocol} for ${transport}`);
+        throw otherScheme(transport, url.protocol);
     }
 
     if (url.hostname === '') {
@@ -41,6 +41,16 @@ export function assertSocketUrl(transport: SocketTransport, value: string): URL 
     url.hash = '';
 
     return url;
+}
+
+/** The scheme is all it names of the url, and what this transport dials instead. */
+function otherScheme(transport: SocketTransport, protocol: string): SocketUrlError {
+    const dialed = SCHEMES[transport].map((scheme) => `${scheme}//`).join(', ');
+
+    return new SocketUrlError(
+        'scheme',
+        `refused the scheme ${protocol} for ${transport}: it dials ${dialed}`,
+    );
 }
 
 function unparsable(transport: SocketTransport): SocketUrlError {

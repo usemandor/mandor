@@ -1,3 +1,4 @@
+import { opensslWords } from '../network/openssl-words.js';
 import type { WireRecord } from '../wire/wire-record.js';
 
 import type { ConnectFailure } from './call-report.js';
@@ -14,7 +15,7 @@ const CAUSES: readonly [RegExp, ConnectFailure][] = [
         /self-signed|self signed|unable to (verify|get)|certificate has|altnames|CERT_/i,
         'untrusted-certificate',
     ],
-    [/wrong version number|packet length too long/i, 'server-without-tls'],
+    [/wrong version number|(?:packet|data|encrypted) length too long/i, 'server-without-tls'],
 ];
 
 /** The status UNAVAILABLE: the one a call that found no way to its server ends with. */
@@ -28,10 +29,16 @@ export function connectFailureOf(
     details: string,
     proxied: boolean,
 ): ConnectFailure | undefined {
-    const cause = CAUSES.find(([pattern]) => pattern.test(details));
+    // The library gives no words at all to some ends; none of those is this one.
+    if (code !== UNAVAILABLE) {
+        return undefined;
+    }
+
+    const words = opensslWords(details);
+    const cause = CAUSES.find(([pattern]) => pattern.test(words));
 
     // A refused client certificate may only show once the stream is already open.
-    if (code !== UNAVAILABLE || (record.isWritable() && cause === undefined)) {
+    if (record.isWritable() && cause === undefined) {
         return undefined;
     }
 

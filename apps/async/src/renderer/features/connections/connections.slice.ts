@@ -19,6 +19,9 @@ export type ConnectionChange = {
 /** The resting answer for every connection the recorder does not write. */
 export const RESTING_RECORDING: RecordStatus = Object.freeze({ active: false, entries: 0 });
 
+/** One thing asked of a connection that did not go through, and which connection it was. */
+type ConnectionFailure = { connectionId: string; fault: ConnectionFault };
+
 export type ConnectionsSlice = {
     activeConnectionId: string | null;
     /** The settings asked for from outside the list, shown until closed; never saved. */
@@ -27,7 +30,13 @@ export type ConnectionsSlice = {
     connections: Connection[];
     /** What each live connection was dialed with, to tell when the address was edited after. */
     dialed: Record<string, DialedTarget>;
+    /** Why a socket could not open or fell: a state of the connection, cleared by the next dial. */
     faults: Record<string, ConnectionFault>;
+    /**
+     * The last send or request that failed, for the console to write as it happens. It is no
+     * state of the connection: its line on the timeline is an entry like any other.
+     */
+    failure: ConnectionFailure | undefined;
     /** The workspace each id was last listed in: what the window holds under it is of that one. */
     homes: Record<string, string>;
     /** When each open socket opened, for the time it has been connected. */
@@ -60,6 +69,7 @@ export function initialConnectionsSlice(): ConnectionsSlice {
         connections: [],
         dialed: {},
         faults: {},
+        failure: undefined,
         homes: {},
         openedAt: {},
         pending: [],

@@ -269,7 +269,7 @@
     "subscriptionAck": "Ack",
     "subscriptionOn": "Suscribir al conectar",
     "subscriptionActions": "Acciones",
-    "addSubscription": "Añadir suscripción",
+    "addSubscription": "Agregar suscripción",
     "removeSubscription": "Quitar suscripción",
     "subscriptionOptions": "Opciones de MQTT 5",
     "noLocal": "No local: sin lo que publica este cliente",

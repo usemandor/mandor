@@ -5,6 +5,7 @@ import { createPendingWrites, fireAndForget } from '@mandor/shell';
 import { asyncBridge } from '../../../app/async-bridge.js';
 import { connectionsStore } from '../connections-store.js';
 
+import { reportFailure, type Refusal } from './report-failure.js';
 import type { WorkspaceScope } from './workspace-scope.js';
 
 /** What an edit of the connection may touch. The id is the file name: never an edit. */
@@ -17,6 +18,9 @@ type Waiting = {
     changes: ConnectionWrite;
     refused?: true;
 };
+
+/** A write main turned down, and why. */
+type Refused = { changes: ConnectionWrite; refusal: Refusal };
 
 const PENDING = createPendingWrites<string, Waiting>((_key, waiting) => writeNow(waiting));
 
@@ -52,9 +56,9 @@ export function connectionBeingMade(
  * moment the typing stops, so the user never has to think about saving. Edits that arrive
  * within the same pause travel together in one write.
  *
- * A refusal leaves the edit in the window and lands the code on the connection; the interface
+ * A refusal leaves the edit in the window and tells its code on the timeline; the interface
  * translates the code, never the raw message. What was refused goes out again with the next edit
- * of the connection, or when the queue is flushed.
+ * of the connection, or when the queue is flushed, and says nothing more while nothing changed.
  */
 export function scheduleConnectionWrite(
     scope: WorkspaceScope,
@@ -124,59 +128,78 @@ export async function settlePendingConnectionWrite(
     return retried || PENDING.waiting(key)?.refused !== true;
 }
 
-async function writeNow({ scope, connectionId, changes }: Waiting): Promise<void> {
+async function writeNow({ scope, connectionId, changes, refused }: Waiting): Promise<void> {
     const made = connectionBeingMade(scope, connectionId);
 
     if (made !== undefined && !(await made)) {
         return;
     }
 
-    if (await send(scope, connectionId, changes)) {
+    const refusal = await send(scope, connectionId, changes);
+
+    if (refusal === undefined) {
         return;
     }
 
-    keep(scope, connectionId, await refusedOf(scope, connectionId, changes));
+    const left = await refusedOf(scope, connectionId, { changes, refusal });
+
+    if (refused !== true) {
+        tell(connectionId, left);
+    }
+
+    const kept = left.reduce<ConnectionWrite>((all, each) => ({ ...all, ...each.changes }), {});
+
+    keep(scope, connectionId, kept);
 }
 
-/** Whether the file took it; a refusal leaves its code on the connection. */
+/** What main said of a write it turned down; nothing when the file took it. */
 async function send(
     scope: WorkspaceScope,
     connectionId: string,
     changes: ConnectionWrite,
-): Promise<boolean> {
+): Promise<Refusal | undefined> {
     const result = await asyncBridge.connection.update({
         ...scope,
         changes: onTheWire(changes),
         connectionId,
     });
 
-    if (!result.ok) {
-        connectionsStore.getState().setConnectionError(connectionId, result.error.code);
-    }
+    return result.ok ? undefined : result.error;
+}
 
-    return result.ok;
+/** A write that was turned down is one failure to the person: each cause is told once. */
+function tell(connectionId: string, left: readonly Refused[]): void {
+    const causes = new Map(left.map(({ refusal }) => [refusal.code, refusal]));
+
+    for (const refusal of causes.values()) {
+        reportFailure(connectionId, refusal);
+    }
 }
 
 /**
  * The write is one for the whole pause, so one field main turns down takes the others with it:
- * each goes on its own, and what is returned is what the file still does not take.
+ * each goes on its own, and what is returned is what the file still does not take, and why.
  */
 async function refusedOf(
     scope: WorkspaceScope,
     connectionId: string,
-    changes: ConnectionWrite,
-): Promise<ConnectionWrite> {
-    const parts = partsOf(changes);
+    whole: Refused,
+): Promise<readonly Refused[]> {
+    const parts = partsOf(whole.changes);
 
     if (parts.length < 2) {
-        return changes;
+        return [whole];
     }
 
-    const taken = await Promise.all(parts.map((part) => send(scope, connectionId, part)));
+    const answers = await Promise.all(
+        parts.map(async (changes) => {
+            const refusal = await send(scope, connectionId, changes);
 
-    return parts
-        .filter((_, index) => taken[index] !== true)
-        .reduce<ConnectionWrite>((refused, part) => ({ ...refused, ...part }), {});
+            return refusal === undefined ? [] : [{ changes, refusal }];
+        }),
+    );
+
+    return answers.flat();
 }
 
 /** The transport and the address are judged together: one decides what the other may be. */

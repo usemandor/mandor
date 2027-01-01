@@ -34,6 +34,17 @@ describe('the words of a failure', () => {
         expect(connectionWords(alert)).toBe('tlsv13 alert certificate required');
     });
 
+    it('says in the same words what BoringSSL says, which Electron carries', () => {
+        const at = '..\\..\\third_party\\boringssl\\src\\ssl\\tls_record.cc';
+        const said = `8901888:error:100000f7:SSL routines:OPENSSL_internal:WRONG_VERSION_NUMBER:${at}:127:\n`;
+        const alert = `8901888:error:1000045c:SSL routines:OPENSSL_internal:TLSV1_ALERT_CERTIFICATE_REQUIRED:${at}:491:SSL alert number 116\n`;
+
+        expect(connectionWords(said)).toBe('wrong version number');
+        expect(connectionWords(alert)).toBe('tlsv1 alert certificate required');
+        expect(opensslWords('INCORRECT_PASSWORD')).toBe('incorrect password');
+        expect(opensslWords('ECONNRESET')).toBe('ECONNRESET');
+    });
+
     it('finds what OpenSSL says inside other words, and in its short form', () => {
         const short = 'error:0480006C:PEM routines::no start line';
 

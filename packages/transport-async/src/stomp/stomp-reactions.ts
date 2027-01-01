@@ -7,8 +7,14 @@ type Handlers = Record<'greeted' | 'refused' | 'answered' | 'arrived', Reaction>
 
 export type StompReactions = Partial<Record<WsClientState, Partial<Record<string, Reaction>>>>;
 
-/** Where a frame nobody waits for breaks the protocol; past the goodbye it is only late. */
-export const STRICT_STATES: ReadonlySet<WsClientState> = new Set(['connecting', 'open']);
+/**
+ * What a frame nobody waits for says, by the state it arrives in: before the greeting, that no
+ * broker is there, as a CONNECT echoed back does. Past the goodbye it is only late.
+ */
+export const UNAWAITED_FRAME: Partial<Record<WsClientState, 'foreign' | 'protocol'>> = {
+    connecting: 'foreign',
+    open: 'protocol',
+};
 
 /** What each frame of the server does, by the state it arrives in. */
 export function reactionsOf({ greeted, refused, answered, arrived }: Handlers): StompReactions {

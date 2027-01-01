@@ -31,6 +31,9 @@ describe('connectFailureOf', () => {
         ['ssl alert number 116', 'client-certificate'],
         ['unable to verify the first certificate', 'untrusted-certificate'],
         ['packet length too long', 'server-without-tls'],
+        ['WRONG_VERSION_NUMBER', 'server-without-tls'],
+        ['ENCRYPTED_LENGTH_TOO_LONG', 'server-without-tls'],
+        ['TLSV1_ALERT_CERTIFICATE_REQUIRED', 'client-certificate'],
         ['Failed to connect (x)', 'unreachable'],
         ['something else', 'unreachable'],
     ])('names the cause in %s', (details, failure) => {

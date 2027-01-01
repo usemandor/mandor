@@ -12,9 +12,10 @@ export type BrokerEnd = { code: number; reason: string; error: MqttError };
 
 function endOf(code: number, said: string | undefined, what: string): BrokerEnd {
     const reason = reasonWordsOf(code, said);
-    const answer = `${what}: ${reason} (${String(code)})`;
+    const answer = `${reason} (${String(code)})`;
 
-    return { code, reason, error: new MqttError('rejected', answer, answer) };
+    // Which of the two it was is ours to say, for the log: the broker sent a code and its words.
+    return { code, reason, error: new MqttError('rejected', `${what}: ${answer}`, answer) };
 }
 
 /** What a CONNACK that refuses says; nothing when it accepts. */

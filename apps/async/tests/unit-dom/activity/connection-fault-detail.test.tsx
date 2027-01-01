@@ -43,6 +43,19 @@ describe('the detail of a fault', () => {
         );
     });
 
+    it('names the schemes of the connection the address does not match', () => {
+        const entry = faultEntry('ws-url-scheme');
+
+        render(
+            <ConnectionFaultDetail
+                entry={{ ...entry, detail: { ...entry.detail, transport: 'socketio' } }}
+            />,
+            { wrapper: Wrapper },
+        );
+
+        expect(byPart('activity-detail')).toHaveTextContent('http://, https://');
+    });
+
     /** The moment and the direction are the band's to say; the dock adds nothing of the kind. */
     it('says nothing but the message itself', () => {
         render(<ConnectionFaultDetail entry={faultEntry('fs-read')} />, { wrapper: Wrapper });
