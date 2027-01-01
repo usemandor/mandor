@@ -100,7 +100,7 @@ describe('subscribing over a broker connection', () => {
 
         await expect(subscribeOverSocket(deps(), ASK)).resolves.toMatchObject({
             ok: false,
-            error: { code: 'mqtt-subscription-invalid' },
+            error: { code: 'subscription-invalid' },
         });
     });
 

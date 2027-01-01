@@ -103,7 +103,7 @@ describe('what carries something the person has to read', () => {
             'mqtt-password-without-username',
         ],
         [new MqttUnsendableError('packet-size', 'x'), 'mqtt-packet-size'],
-        [new SubscriptionError('invalid', 'x'), 'mqtt-subscription-invalid'],
+        [new SubscriptionError('invalid', 'x'), 'subscription-invalid'],
     ])('tells what MQTT does not take: %s', async (thrown, code) => {
         await expect(toldOf(thrown)).resolves.toMatchObject({ ok: false, error: { code } });
     });

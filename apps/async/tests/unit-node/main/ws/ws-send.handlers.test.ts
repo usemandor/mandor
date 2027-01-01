@@ -47,6 +47,7 @@ function manager(): SocketManager {
         subscribe: () => Promise.resolve(),
         unsubscribe: () => Promise.resolve(),
         rememberSubscription: () => undefined,
+        acknowledge: () => Promise.resolve({ confirmed: true }),
         stopOperation: () => Promise.resolve(),
         send: (request) => {
             if (!live.has(request.connectionId)) {

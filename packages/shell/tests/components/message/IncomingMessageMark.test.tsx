@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { IncomingMessageMark } from '../../../src/components/message/IncomingMessageMark.js';
 
-function draw(transport: 'socketio' | 'websocket'): void {
+function draw(transport: 'socketio' | 'stomp' | 'websocket'): void {
     render(
         <MessagesProvider preferences={{ language: 'es' }}>
             <TooltipProvider delayDuration={0}>
@@ -20,6 +20,7 @@ describe('the mark of a message the server sends', () => {
     it.each([
         ['websocket', 'Lo envía el servidor por WebSocket'],
         ['socketio', 'Lo envía el servidor por Socket.IO'],
+        ['stomp', 'Lo envía el servidor por STOMP'],
     ] as const)('says who sends it and over what, on %s', (transport, words) => {
         draw(transport);
 

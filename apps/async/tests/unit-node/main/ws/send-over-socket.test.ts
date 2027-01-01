@@ -23,6 +23,7 @@ function deps(sent: unknown[]) {
         subscribe: () => Promise.resolve(),
         unsubscribe: () => Promise.resolve(),
         rememberSubscription: () => undefined,
+        acknowledge: () => Promise.resolve({ confirmed: true }),
         stopOperation: () => Promise.resolve(),
     };
 
@@ -69,6 +70,35 @@ describe('sending one frame over a socket main holds', () => {
                 delivery: { qos: 0, retain: false },
             }),
         ).resolves.toMatchObject({ ok: false, error: { code: 'mqtt-topic' } });
+        expect(sent).toEqual([]);
+
+        closeRepo();
+    });
+
+    it('refuses a STOMP message that names no destination, and sends nothing', async () => {
+        const sent: unknown[] = [];
+        const wired = deps(sent);
+
+        wired.opened.set('broker', {
+            environmentId: null,
+            transport: 'stomp',
+            workspaceId: 'ws',
+            scripts: undefined,
+            secretsOff: null,
+            place: { root: '', repo: 'demo', readSecret: () => Promise.resolve(null) },
+        });
+        openRepo(tmpdir());
+
+        await expect(
+            sendOverSocket(wired, {
+                connectionId: 'broker',
+                workspaceId: 'ws',
+                template: '{}',
+                origin: null,
+                itemPath: null,
+                delivery: { receipt: true },
+            }),
+        ).resolves.toMatchObject({ ok: false, error: { code: 'stomp-destination' } });
         expect(sent).toEqual([]);
 
         closeRepo();

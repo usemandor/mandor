@@ -26,6 +26,7 @@ import {
     SocketIoReservedEventError,
     SocketOpenError,
     SocketUrlError,
+    StompCommandError,
     SubscriptionError,
     UnsendableValueError,
     type UnsendablePart,
@@ -101,7 +102,8 @@ const CODE_OF_CLASS: readonly CodeOf[] = [
     ofClass(SocketIoReservedEventError, () => 'ws-event-reserved'),
     ofClass(UnsendableValueError, ({ part }) => CODE_OF_PART[part]),
     ofClass(MqttUnsendableError, ({ reason }) => CODE_OF_MQTT[reason]),
-    ofClass(SubscriptionError, () => 'mqtt-subscription-invalid'),
+    ofClass(SubscriptionError, () => 'subscription-invalid'),
+    ofClass(StompCommandError, () => 'stomp-ack-failed'),
 ];
 
 /** The code a failure of one of the classes above is told with, if it is one of them. */

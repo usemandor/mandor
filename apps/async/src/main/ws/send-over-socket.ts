@@ -18,6 +18,7 @@ type SendDeps = {
 /** What a frame that names nowhere to go is refused with, on the transports that need it. */
 const UNNAMED: Partial<Record<ConnectionTransport, { code: ErrorCode; message: string }>> = {
     mqtt: { code: 'mqtt-topic', message: 'a publish names the topic it is published to' },
+    stomp: { code: 'stomp-destination', message: 'a message names the destination it is sent to' },
     socketio: {
         code: 'bad-request',
         message: 'a Socket.IO emission names the event it is emitted to',

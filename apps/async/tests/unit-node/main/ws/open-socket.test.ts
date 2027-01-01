@@ -51,6 +51,7 @@ function port(refuse?: Error): SocketManager {
         subscribe: () => Promise.resolve(),
         unsubscribe: () => Promise.resolve(),
         rememberSubscription: () => undefined,
+        acknowledge: () => Promise.resolve({ confirmed: true }),
         stopOperation: () => Promise.resolve(),
         send: () => Promise.resolve(),
     };
