@@ -25,7 +25,7 @@ export async function expectFirstRun(page: Page): Promise<void> {
 }
 
 /** The transports the add action of the section offers, by the name its list gives them. */
-type TransportName = 'GraphQL' | 'Socket.IO' | 'WebSocket';
+type TransportName = 'GraphQL' | 'Server-Sent Events' | 'Socket.IO' | 'WebSocket';
 
 /** What a connection is born with: the name its row takes, the address it dials and where it is kept. */
 type NewConnection = { name: string; repoRoot: string; url: string };
@@ -51,6 +51,16 @@ export async function createGraphqlConnection(
     repoRoot: string,
 ): Promise<void> {
     await createConnectionOf(page, 'GraphQL', { name, repoRoot, url });
+}
+
+/** The same, for a connection that only listens to a stream of server-sent events. */
+export async function createSseConnection(
+    page: Page,
+    name: string,
+    url: string,
+    repoRoot: string,
+): Promise<void> {
+    await createConnectionOf(page, 'Server-Sent Events', { name, repoRoot, url });
 }
 
 /**
