@@ -1,8 +1,9 @@
+import { EventStreamParser, type Resumption } from '@mandor/event-stream';
 import type { Readable } from 'node:stream';
 
 import type { Dispatcher } from 'undici';
 
-import type { AsyncClient, AsyncClientEvents, Resumption } from '../client/async-client.js';
+import type { AsyncClient, AsyncClientEvents } from '../client/async-client.js';
 import { DEFAULT_HANDSHAKE_TIMEOUT_MS } from '../client/client-network.js';
 import type { WsClientOptions } from '../client/dial-options-of.js';
 import { KeepaliveExpiredError } from '../client/keepalive-expired-error.js';
@@ -11,7 +12,6 @@ import type { WsClientState } from '../client/ws-client-state.js';
 import { assertSocketUrl } from '../url/assert-socket-url.js';
 import { sseRefusalOf } from './sse-answer.js';
 import { dialSse, type SseDial } from './sse-dial.js';
-import { SseParser } from './sse-parser.js';
 import type { SseRefusedError } from './sse-refused-error.js';
 import { SseSendError } from './sse-send-error.js';
 
@@ -35,7 +35,7 @@ export class SseClient implements AsyncClient {
     /** The socket is being taken down: nothing it still says is heard. */
     private ended = false;
     private deadline: Timer | undefined;
-    private readonly parser: SseParser;
+    private readonly parser: EventStreamParser;
 
     constructor(
         private readonly url: string,
@@ -43,7 +43,7 @@ export class SseClient implements AsyncClient {
         private readonly options: WsClientOptions = {},
         resumption?: Resumption,
     ) {
-        this.parser = new SseParser(
+        this.parser = new EventStreamParser(
             (event) => {
                 // One chunk may carry many events, and hearing one may close the stream.
                 if (!this.ended) {

@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Resumption } from '../../src/client/async-client.js';
-import { SseEventTooLargeError } from '../../src/sse/sse-event-too-large-error.js';
-import { SseParser, type SseEvent } from '../../src/sse/sse-parser.js';
+import { EventStreamParser, type StreamEvent } from '../src/event-stream-parser.js';
+import { EventTooLargeError } from '../src/event-too-large-error.js';
+import type { Resumption } from '../src/resumption.js';
 
 const ROOMY = 1024;
 
 function read(chunks: Uint8Array[], maximumBytes = ROOMY, resumption?: Resumption) {
-    const events: SseEvent[] = [];
-    const parser = new SseParser(
+    const events: StreamEvent[] = [];
+    const parser = new EventStreamParser(
         (event) => {
             events.push(event);
         },
@@ -146,12 +146,12 @@ describe('the size an event may be', () => {
         ['lines that hold nothing', 'data\n'.repeat(6)],
         ['a line that never ends', `data: ${'a'.repeat(5)}`],
     ])('refuses more than the limit in %s', (_, text) => {
-        expect(() => readText(text, 4)).toThrow(SseEventTooLargeError);
+        expect(() => readText(text, 4)).toThrow(EventTooLargeError);
     });
 
     it('hands over what came before the event that does not fit', () => {
-        const events: SseEvent[] = [];
-        const parser = new SseParser((event) => events.push(event), 4);
+        const events: StreamEvent[] = [];
+        const parser = new EventStreamParser((event) => events.push(event), 4);
 
         expect(() => {
             parser.push(Buffer.from('data: ok\n\ndata: too large\n\n'));

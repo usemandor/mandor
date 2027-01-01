@@ -1,10 +1,10 @@
+import { EventTooLargeError } from '@mandor/event-stream';
 import { Socket } from 'node:net';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { socketFailureReasonOf } from '../../src/client/socket-failure-reason.js';
 import { WsClientError } from '../../src/client/ws-client-error.js';
-import { SseEventTooLargeError } from '../../src/sse/sse-event-too-large-error.js';
 import { SseSendError } from '../../src/sse/sse-send-error.js';
 import { SocketUrlError } from '../../src/url/socket-url-error.js';
 import { startSilentServer, type Closable } from '../support/network-servers.js';
@@ -186,7 +186,7 @@ describe('an open stream', () => {
             expect(server.gone()).toBe(1);
             expect(watched.closes).toEqual([200]);
         });
-        expect(watched.errors[0]).toBeInstanceOf(SseEventTooLargeError);
+        expect(watched.errors[0]).toBeInstanceOf(EventTooLargeError);
         expect(socketFailureReasonOf(watched.errors[0])).toBe('too-large');
         expect(watched.messages).toEqual([]);
     });

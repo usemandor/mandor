@@ -1,8 +1,9 @@
+import { EventTooLargeError } from '@mandor/event-stream';
+
 import { ClientCertError } from './client-cert-error.js';
 import { errorChainOf, fieldOf } from './error-chain.js';
 import { KeepaliveExpiredError } from './keepalive-expired-error.js';
 import { ProxyDialError } from './proxy-dial-error.js';
-import { SseEventTooLargeError } from '../sse/sse-event-too-large-error.js';
 import { SseRefusedError } from '../sse/sse-refused-error.js';
 
 /**
@@ -121,7 +122,7 @@ function ownReasonOf(value: unknown): SocketFailureReason | undefined {
         value instanceof ClientCertError ||
         value instanceof ProxyDialError ||
         value instanceof SseRefusedError ||
-        value instanceof SseEventTooLargeError;
+        value instanceof EventTooLargeError;
 
     return reasoned ? value.reason : undefined;
 }

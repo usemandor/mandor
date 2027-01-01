@@ -1,4 +1,6 @@
-import type { AsyncClient, AsyncClientEvents, Resumption } from '../client/async-client.js';
+import type { Resumption } from '@mandor/event-stream';
+
+import type { AsyncClient, AsyncClientEvents } from '../client/async-client.js';
 import type { WsClientOptions } from '../client/dial-options-of.js';
 import { GraphqlClient, type GraphqlClientOptions } from '../graphql/graphql-client.js';
 import { SocketIoClient, type SocketIoClientOptions } from '../client/socketio-client.js';

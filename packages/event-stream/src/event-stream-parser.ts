@@ -1,8 +1,9 @@
-import type { Resumption } from '../client/async-client.js';
-import { SseEventTooLargeError } from './sse-event-too-large-error.js';
+import { EventTooLargeError } from './event-too-large-error.js';
+import type { Resumption } from './resumption.js';
+import { utf8Length } from './utf8-length.js';
 
 /** One event of a stream, as its block carried it. */
-export type SseEvent = {
+export type StreamEvent = {
     data: string;
     /** The name of the event; absent for the default one, `message`. */
     event?: string | undefined;
@@ -29,7 +30,7 @@ function emptyBlock(): Block {
  * cut anywhere. A block is said at its blank line: one still open when the stream ends is lost,
  * its id with it.
  */
-export class SseParser {
+export class EventStreamParser {
     /** The id a new stream resumes after; empty once the server reset it. */
     lastEventId: string | undefined;
     /** How long the server asks to be left alone before a new stream. */
@@ -74,7 +75,7 @@ export class SseParser {
     ]);
 
     constructor(
-        private readonly emit: (event: SseEvent) => void,
+        private readonly emit: (event: StreamEvent) => void,
         private readonly maximumBytes: number,
         resumption: Resumption = {},
     ) {
@@ -114,13 +115,13 @@ export class SseParser {
         }
 
         this.line += part;
-        this.lineBytes += Buffer.byteLength(part);
+        this.lineBytes += utf8Length(part);
         this.assertFits(this.block.dataBytes + this.lineBytes - FIELD_PREFIX_BYTES);
     }
 
     private assertFits(bytes: number): void {
         if (bytes > this.maximumBytes) {
-            throw new SseEventTooLargeError(this.maximumBytes);
+            throw new EventTooLargeError(this.maximumBytes);
         }
     }
 
@@ -157,7 +158,7 @@ export class SseParser {
         const separator = this.block.data.length === 0 ? 0 : 1;
 
         this.block.data.push(value);
-        this.block.dataBytes += Buffer.byteLength(value) + separator;
+        this.block.dataBytes += utf8Length(value) + separator;
         this.assertFits(this.block.dataBytes);
     }
 

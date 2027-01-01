@@ -1,4 +1,4 @@
-import type { Resumption } from '../../src/client/async-client.js';
+import type { Resumption } from '@mandor/event-stream';
 import type { WsClientOptions } from '../../src/client/dial-options-of.js';
 import type { WsClientState } from '../../src/client/ws-client-state.js';
 import type { WsMessage } from '../../src/client/ws-message.js';

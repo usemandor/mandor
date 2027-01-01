@@ -191,7 +191,7 @@ by something.
 
 `schema-depends-on-nothing` · `ipc-is-types-only` · `ui-knows-no-domain` ·
 `pure-packages-have-no-runtime-host` · `store-fs-does-not-run-git` ·
-`merge-touches-neither-git-nor-disk` · `vars-imports-only-schema` · `validate-imports-only-itself`
+`merge-touches-neither-git-nor-disk` · `vars-imports-only-schema` · `validate-imports-only-itself` · `event-stream-imports-only-itself`
 · `interop-imports-only-schema-and-itself` ·
 `formats-do-not-import-formats` ·
 `a-format-library-stays-in-its-format` · `listing-a-format-loads-no-parser` · `transport-stays-a-leaf` ·
