@@ -59,6 +59,7 @@
     "ws-open-tls": "Не удалось проверить защищенное соединение. Проверьте сертификат.",
     "ws-open-timeout": "Сервер не ответил вовремя.",
     "ws-open-rejected": "Сервер отклонил подключение. Проверьте адрес, headers и аутентификацию.",
+    "ws-open-sockjs": "Сервер отвечает как SockJS, а не как обычный WebSocket. В Spring URL WebSocket заканчивается на /websocket, например /ws/websocket.",
     "ws-keepalive-expired": "Сервер перестал отвечать на keepalive.",
     "ws-message-too-large": "Пришло сообщение больше лимита подключения.",
     "ws-connection-lost": "Подключение к серверу потеряно.",

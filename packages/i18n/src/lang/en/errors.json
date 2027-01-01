@@ -59,6 +59,7 @@
     "ws-open-tls": "The secure connection could not be verified. Check the certificate.",
     "ws-open-timeout": "The server did not answer in time.",
     "ws-open-rejected": "The server refused the connection. Check the address, the headers and the authentication.",
+    "ws-open-sockjs": "The server answers as SockJS, not as a plain WebSocket. In Spring, the WebSocket address ends in /websocket, as in /ws/websocket.",
     "ws-keepalive-expired": "The server stopped answering the keepalive.",
     "ws-message-too-large": "A message larger than the limit of the connection arrived.",
     "ws-connection-lost": "The connection to the server was lost.",

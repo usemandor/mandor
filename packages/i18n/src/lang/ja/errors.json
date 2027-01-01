@@ -59,6 +59,7 @@
     "ws-open-tls": "安全な接続を検証できませんでした。証明書を確認してください。",
     "ws-open-timeout": "サーバーが時間内に応答しませんでした。",
     "ws-open-rejected": "サーバーが接続を拒否しました。アドレス、Header、認証を確認してください。",
+    "ws-open-sockjs": "サーバーは素の WebSocket ではなく SockJS として応答しています。Spring の WebSocket URL は /ws/websocket のように /websocket で終わります。",
     "ws-keepalive-expired": "サーバーがkeepaliveに応答しなくなりました。",
     "ws-message-too-large": "接続の上限を超える大きさのメッセージが届きました。",
     "ws-connection-lost": "サーバーとの接続が切れました。",

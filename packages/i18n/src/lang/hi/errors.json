@@ -59,6 +59,7 @@
     "ws-open-tls": "सुरक्षित कनेक्शन की पुष्टि नहीं हो सकी। सर्टिफ़िकेट जाँचें।",
     "ws-open-timeout": "सर्वर ने समय पर जवाब नहीं दिया।",
     "ws-open-rejected": "सर्वर ने कनेक्शन अस्वीकार कर दिया। पता, header और authentication जाँचें।",
+    "ws-open-sockjs": "सर्वर सीधे WebSocket के बजाय SockJS के रूप में जवाब देता है। Spring में WebSocket URL /websocket पर ख़त्म होता है, जैसे /ws/websocket।",
     "ws-keepalive-expired": "सर्वर ने keepalive का जवाब देना बंद कर दिया।",
     "ws-message-too-large": "कनेक्शन की सीमा से बड़ा संदेश आया।",
     "ws-connection-lost": "सर्वर से कनेक्शन टूट गया।",

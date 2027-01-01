@@ -21,6 +21,7 @@ export const errorCodeSchema = z.enum([
     'ws-open-tls',
     'ws-open-timeout',
     'ws-open-rejected',
+    'ws-open-sockjs',
     'ws-connection-lost',
     'ws-keepalive-expired',
     'ws-message-too-large',

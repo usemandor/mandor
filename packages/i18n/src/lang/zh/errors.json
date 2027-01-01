@@ -59,6 +59,7 @@
     "ws-open-tls": "无法验证安全连接。请检查证书。",
     "ws-open-timeout": "服务器未及时应答。",
     "ws-open-rejected": "服务器拒绝连接。请检查地址、Headers 和认证。",
+    "ws-open-sockjs": "服务器按 SockJS 应答，而不是直接的 WebSocket。在 Spring 中，WebSocket 的 URL 以 /websocket 结尾，例如 /ws/websocket。",
     "ws-keepalive-expired": "服务器停止应答 Keepalive 消息。",
     "ws-message-too-large": "收到的消息超过了连接的大小上限。",
     "ws-connection-lost": "与服务器的连接已断开。",

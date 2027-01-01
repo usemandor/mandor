@@ -59,6 +59,7 @@
     "ws-open-tls": "보안 연결을 검증하지 못했습니다. 인증서를 확인하세요.",
     "ws-open-timeout": "서버가 제때 응답하지 않았습니다.",
     "ws-open-rejected": "서버가 연결을 거부했습니다. 주소, Header, 인증을 확인하세요.",
+    "ws-open-sockjs": "서버가 순수 WebSocket이 아니라 SockJS로 응답합니다. Spring의 WebSocket URL은 /ws/websocket처럼 /websocket으로 끝납니다.",
     "ws-keepalive-expired": "서버가 keepalive에 더 이상 응답하지 않습니다.",
     "ws-message-too-large": "연결의 한도보다 큰 메시지가 도착했습니다.",
     "ws-connection-lost": "서버와의 연결이 끊겼습니다.",
