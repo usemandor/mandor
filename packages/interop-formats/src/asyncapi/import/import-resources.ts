@@ -12,7 +12,7 @@ import {
 } from '@mandor/interop-core';
 import type { ItemOrigin } from '@mandor/schema';
 
-import { addressFieldsOf, addressOf, channelOf } from './address-fields.js';
+import { addressFieldsOf, sentAddressOf, namedChannelOf } from './address-fields.js';
 import { connectionsOfServers } from './connections-of-servers.js';
 import { heldConnections } from './held-connections.js';
 import { itemKindOfOperation } from './item-kind-of-operation.js';
@@ -155,7 +155,7 @@ function nameOf(
     }
 
     const candidates = [
-        channelOf(document, operation.channel)?.template ?? addressOf(operation, document),
+        namedChannelOf(document, operation.channel)?.template ?? sentAddressOf(operation, document),
         operation.message?.name,
         operation.channel,
         operation.name,
@@ -195,7 +195,7 @@ function knownFieldsOf(
     operation: InteropOperation,
     document: InteropDocument,
 ): Record<string, unknown> {
-    const channel = channelOf(document, operation.channel);
+    const channel = namedChannelOf(document, operation.channel);
     const message = operation.message;
     const schema = schemaOf(message, document);
     const described = message?.extras['description'];

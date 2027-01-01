@@ -19,15 +19,20 @@ export function addressFieldsOf(
     document: InteropDocument,
     { itemKind, name }: { itemKind: SendableItemKind; name: string },
 ): Record<string, unknown> {
-    return ADDRESS_FIELDS[itemKind](addressOf(operation, document), name, operation);
+    return ADDRESS_FIELDS[itemKind](sentAddressOf(operation, document), name, operation);
 }
 
 /** What the message is sent to: the event it says, or the address of its channel. */
-export function addressOf(operation: InteropOperation, document: InteropDocument): string {
-    return operation.event ?? channelOf(document, operation.channel)?.address ?? operation.channel;
+export function sentAddressOf(operation: InteropOperation, document: InteropDocument): string {
+    return (
+        operation.event ?? namedChannelOf(document, operation.channel)?.address ?? operation.channel
+    );
 }
 
-export function channelOf(document: InteropDocument, name: string): InteropChannel | undefined {
+export function namedChannelOf(
+    document: InteropDocument,
+    name: string,
+): InteropChannel | undefined {
     return document.channels.find((each) => each.name === name);
 }
 

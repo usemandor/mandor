@@ -12,7 +12,7 @@ import type { TemplateIssue } from '@mandor/validate';
 import { Tabs, TabsList, TabsPanel, TabsStrip, TabsTab } from '@mandor/ui';
 
 import { useEventBreaks } from '../../hooks/useEventBreaks.js';
-import { openSectionOf, OWN_SECTIONS } from '../../lib/open-section.js';
+import { shownSectionOf, OWN_SECTIONS } from '../../lib/open-section.js';
 import type { ComposerEvent, ComposerPublish } from '../../../../events/composer-events-store.js';
 import { itemPathOfResource } from '../../../../events/item-path-of-resource.js';
 
@@ -72,7 +72,7 @@ export function ConnectionStrip({
 }: ConnectionStripProps) {
     const messages = useMessages('connections');
     const eventResource = event?.eventResource ?? '';
-    const open = openSectionOf(section, transport);
+    const open = shownSectionOf(section, transport);
     const breaks = useEventBreaks(event, payloadType);
 
     function send(): void {

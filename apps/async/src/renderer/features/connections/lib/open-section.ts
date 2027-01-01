@@ -11,7 +11,7 @@ export const OWN_SECTIONS: Partial<Record<ConnectionTransport, string>> = { mqtt
  * A window that last saw a resource on a section the strip no longer carries answers with the
  * one it is for.
  */
-export function openSectionOf(section: string, transport: ConnectionTransport): string {
+export function shownSectionOf(section: string, transport: ConnectionTransport): string {
     const known = SECTIONS.includes(section) || OWN_SECTIONS[transport] === section;
 
     return known ? section : DEFAULT_CONNECTION_SECTION;

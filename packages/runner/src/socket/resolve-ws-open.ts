@@ -21,7 +21,7 @@ import { guardedHandshake, type Handshake } from './guarded-handshake.js';
 import { type SecretsOff, withheldTold } from './handshake-causes.js';
 import type { ConnectionGuard } from './before-connect.js';
 import { graphqlFieldsOf } from './graphql-fields.js';
-import { headerLinesOf, mqttFieldsOf } from './mqtt-fields.js';
+import { handshakeHeaderLinesOf, mqttFieldsOf } from './mqtt-fields.js';
 import { resolverOf } from './resolve-ws-send.js';
 import type { SocketOpenRequest } from './socket-requests.js';
 import { subscriptionsFieldOf } from './socket-subscription.js';
@@ -160,7 +160,7 @@ export async function resolveWsOpen(
             }),
             headers: headersWithAuth(
                 handshakeHeaders(handshake.values),
-                headerLinesOf(input.transport, parts),
+                handshakeHeaderLinesOf(input.transport, parts),
             ),
             ...broker,
             ...subscriptionsFieldOf(input.subscriptions, resolve),

@@ -78,7 +78,7 @@ export function mqttFieldsOf(
  * The header lines of the auth that a handshake carries. A broker takes the pair of Basic in
  * fields of its own, so no header repeats it.
  */
-export function headerLinesOf(
+export function handshakeHeaderLinesOf(
     transport: ConnectionTransport,
     { headers, pair }: Pick<AuthParts, 'headers' | 'pair'>,
 ): AuthParts['headers'] {
