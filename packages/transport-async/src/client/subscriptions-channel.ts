@@ -1,4 +1,5 @@
 import type { MqttSubscriptionOptions } from '../mqtt/mqtt-settings.js';
+import type { StompSubscriptionOptions } from '../stomp/stomp-options.js';
 import type { MessageQos } from './message-delivery.js';
 
 /**
@@ -8,10 +9,15 @@ import type { MessageQos } from './message-delivery.js';
 export type Subscription = {
     destination: string;
     mqtt?: MqttSubscriptionOptions | undefined;
+    stomp?: StompSubscriptionOptions | undefined;
 };
 
 /** What the broker granted, when its protocol says more than yes. */
-export type Subscribed = { mqtt?: { qos: MessageQos } | undefined };
+export type Subscribed = {
+    mqtt?: { qos: MessageQos } | undefined;
+    /** It was asked for and the server confirmed nothing. */
+    unconfirmed?: true | undefined;
+};
 
 /**
  * The subscriptions of a broker. Each call answers only with what the broker confirmed, and

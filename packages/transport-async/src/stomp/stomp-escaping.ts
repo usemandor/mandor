@@ -38,6 +38,29 @@ export function escapeHeader(text: string, escapes: Escapes): string {
     });
 }
 
+/**
+ * How the headers of a frame are read. An ERROR that comes before a version is agreed is from a
+ * server that may escape as 1.2 does: what 1.2 knows is read, and the rest stays as written.
+ */
+export function headerReader(
+    command: string,
+    version: StompVersion | undefined,
+): (text: string) => string {
+    if (version === undefined && command === 'ERROR') {
+        return unescapeKnown;
+    }
+
+    const escapes = escapesOf(command, version);
+
+    return (text) => unescapeHeader(text, escapes);
+}
+
+function unescapeKnown(text: string): string {
+    const plain = new Map([...ESCAPES['1.2']].map(([character, letter]) => [letter, character]));
+
+    return text.replace(/\\(.?)/gsu, (found, letter: string) => plain.get(letter) ?? found);
+}
+
 /** Reads the escapes in one pass, so an escaped backslash never starts another one. */
 export function unescapeHeader(text: string, escapes: Escapes): string {
     const plain = new Map([...escapes].map(([character, letter]) => [letter, character]));

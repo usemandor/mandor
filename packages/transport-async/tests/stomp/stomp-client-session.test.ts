@@ -32,6 +32,19 @@ describe('an ERROR', () => {
         expect(errors).toHaveLength(1);
     });
 
+    it('reads the escapes a server writes before agreeing a version, and keeps the rest', async () => {
+        const server = await broker((_frame, peer) => {
+            peer.write('ERROR\nmessage:Security Error occurred\\c User \\x \\\\n\n\n\0');
+            peer.hangUp();
+        });
+        const { client, errors, closed } = watch(server.url);
+
+        client.open();
+        await closed();
+
+        expect(serverAnswerOf(errors[0])).toBe('Security Error occurred: User \\x \\n');
+    });
+
     it('is part of the conversation once open, and its close keeps its words', async () => {
         const server = await broker();
         const { errors, closes, messages, states, closed } = await opened(server.url);
@@ -129,20 +142,20 @@ describe('an open connection', () => {
         expect(errors).toEqual([]);
     });
 
-    it('takes no message yet', async () => {
+    it('refuses a message with no destination', async () => {
         const server = await broker();
         const { client } = await opened(server.url);
 
         expect(() => {
-            client.send();
+            client.send('hello');
         }).toThrow(StompProtocolError);
     });
 });
 
 describe('closing', () => {
-    it('does not wait for ever on a receipt that never comes, nor hear what follows', async () => {
+    it('does not wait for ever on a receipt that never comes, nor minds a stray frame', async () => {
         const server = await broker((frame, peer) => {
-            peer.write(frame.startsWith('CONNECT\n') ? connectedFrame() : 'MESSAGE\n\n\0');
+            peer.write(frame.startsWith('CONNECT\n') ? connectedFrame() : 'CONNECTED\n\n\0');
         });
         const { client, errors, messages, closes, closed } = await opened(server.url);
 
@@ -154,6 +167,25 @@ describe('closing', () => {
         expect(errors).toEqual([]);
         expect(messages).toEqual([]);
         expect(server.frames.filter((frame) => frame.startsWith('DISCONNECT'))).toHaveLength(1);
+    });
+
+    it('still shows what was delivered before the server took the goodbye', async () => {
+        const server = await broker((frame, peer) => {
+            if (frame.startsWith('CONNECT\n')) {
+                peer.write(connectedFrame());
+
+                return;
+            }
+
+            peer.write('MESSAGE\ndestination:/queue/a\nmessage-id:m\nsubscription:1\n\nlate\0');
+            peer.hangUp();
+        });
+        const { client, messages, closed } = await opened(server.url);
+
+        client.close();
+        await closed();
+
+        expect(messages).toMatchObject([{ event: '/queue/a', data: 'late' }]);
     });
 
     it('tells the ERROR a server answers its goodbye with', async () => {

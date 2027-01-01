@@ -19,6 +19,15 @@ describe('the wait an emission opens', () => {
         expect(ackWaitOf(ASKED, opened)).toBeUndefined();
     });
 
+    it('opens one over STOMP only for a send that asks for a receipt', () => {
+        const opened = { transport: 'stomp' } as const;
+        const receipt = { ...SEND, delivery: { stomp: { receipt: true } } };
+
+        expect(ackWaitOf(receipt, opened)).toEqual({ timeoutMs: 30_000 });
+        expect(ackWaitOf(receipt, { ...opened, ackTimeoutMs: 9 })).toEqual({ timeoutMs: 9 });
+        expect(ackWaitOf(ASKED, opened)).toBeUndefined();
+    });
+
     it.each(['websocket', 'socketio', 'graphql', 'sse'] as const)(
         'opens only what the sender asks for over %s',
         (transport) => {

@@ -1,66 +1,51 @@
-import type { AsyncClient, AsyncClientEvents } from '../client/async-client.js';
+import type { AsyncClient, AsyncClientEvents, AsyncClientSend } from '../client/async-client.js';
 import { DEFAULT_HANDSHAKE_TIMEOUT_MS } from '../client/client-network.js';
-import { CLOSE_ANSWER_MS, type WsClientOptions } from '../client/dial-options-of.js';
+import { CLOSE_ANSWER_MS } from '../client/dial-options-of.js';
+import type { SubscriptionsChannel } from '../client/subscriptions-channel.js';
 import { WsClientError } from '../client/ws-client-error.js';
 import type { WsClientState } from '../client/ws-client-state.js';
 import { assertSocketUrl } from '../url/assert-socket-url.js';
 import { StompChannel } from './stomp-channel.js';
+import type { StompClientOptions } from './stomp-client-options.js';
 import { STOMP_CREDENTIALS_CLOSE } from './stomp-fatal-close.js';
 import type { StompFrame } from './stomp-frame.js';
-import { connectFrameOf, type StompGreeting } from './stomp-greeting.js';
+import { connectFrameOf } from './stomp-greeting.js';
+import type { StompOperations } from './stomp-operations.js';
 import { StompProtocolError } from './stomp-protocol-error.js';
-import { StompReceipts } from './stomp-receipts.js';
+import { reactionsOf, STRICT_STATES } from './stomp-reactions.js';
 import { refusalOf, refusesCredentials } from './stomp-refusal.js';
-
-export type StompClientOptions = WsClientOptions & { greeting?: StompGreeting | undefined };
-
-type Reactions = Partial<Record<string, (frame: StompFrame) => void>>;
-
-/** Where a frame nobody waits for breaks the protocol; past the goodbye it is only late. */
-const STRICT: ReadonlySet<WsClientState> = new Set(['connecting', 'open']);
+import { StompTraffic } from './stomp-traffic.js';
 
 /**
  * A STOMP connection: it sends CONNECT and reports itself open only once the server answers
  * CONNECTED, so an open one is one the server accepted. An ERROR is told with what it said, and a
- * close says goodbye with a receipt.
+ * close says goodbye with a receipt. It answers no message and retries nothing by itself.
  */
 export class StompClient implements AsyncClient {
+    readonly subscriptions: SubscriptionsChannel;
+    readonly stomp: StompOperations;
+    private readonly traffic: StompTraffic;
     private current: WsClientState = 'idle';
     private channel: StompChannel | undefined;
-    private readonly receipts = new StompReceipts();
     /** The one wait in hand: for CONNECTED, for the goodbye, or for a server that sent ERROR. */
     private wait: ReturnType<typeof setTimeout> | undefined;
     /** What the ERROR that ended the connection is told as with its close. */
     private refusal: { code: number | undefined; reason: string } | undefined;
 
-    /** What each frame of the server does, by the state it arrives in. */
-    private readonly reactions: Partial<Record<WsClientState, Reactions>> = {
-        connecting: {
-            CONNECTED: (frame) => {
-                this.greeted(frame);
-            },
-            ERROR: (frame) => {
-                this.refused(frame);
-            },
+    private readonly reactions = reactionsOf({
+        greeted: (frame) => {
+            this.greeted(frame);
         },
-        open: {
-            ERROR: (frame) => {
-                this.refused(frame);
-            },
-            RECEIPT: (frame) => {
-                this.receipts.answer(frame);
-            },
+        refused: (frame) => {
+            this.refused(frame);
         },
-        closing: {
-            // A server may answer the goodbye itself with an ERROR: that is still told.
-            ERROR: (frame) => {
-                this.refused(frame);
-            },
-            RECEIPT: (frame) => {
-                this.receipts.answer(frame);
-            },
+        answered: (frame) => {
+            this.traffic.outbound.receipts.answer(frame);
         },
-    };
+        arrived: (frame) => {
+            this.traffic.arrived(frame);
+        },
+    });
 
     /** What a close does, by the state it is asked in; a state not here is already on its way out. */
     private readonly farewells: Partial<Record<WsClientState, () => void>> = {
@@ -78,7 +63,15 @@ export class StompClient implements AsyncClient {
         private readonly url: string,
         private readonly events: AsyncClientEvents,
         private readonly options: StompClientOptions = {},
-    ) {}
+    ) {
+        this.traffic = new StompTraffic(
+            events,
+            () => this.openChannel(),
+            options.answerTimeoutMs ?? this.handshakeMs(),
+        );
+        this.subscriptions = this.traffic.subscriber;
+        this.stomp = this.traffic.settling;
+    }
 
     get state(): WsClientState {
         return this.current;
@@ -102,9 +95,13 @@ export class StompClient implements AsyncClient {
         }
     }
 
-    /** A SEND frame needs a destination, and this client takes none yet. */
-    send(): void {
-        throw new StompProtocolError('protocol', 'a message needs a destination');
+    /** The event of a send is its destination. */
+    send(data: string | Uint8Array, send: AsyncClientSend = {}): void {
+        if (this.current !== 'open') {
+            throw new WsClientError('send', this.current);
+        }
+
+        this.traffic.publisher.publish(data, send);
     }
 
     close(): void {
@@ -113,9 +110,9 @@ export class StompClient implements AsyncClient {
 
     dispose(): void {
         this.stopClocks();
-        this.receipts.clear();
         this.channel?.dispose();
         this.current = 'closed';
+        this.traffic.lost();
     }
 
     private dial(url: URL): void {
@@ -123,7 +120,7 @@ export class StompClient implements AsyncClient {
 
         this.wait = setTimeout(() => {
             this.fail(new Error('Opening handshake has timed out'));
-        }, this.options.handshakeTimeoutMs ?? DEFAULT_HANDSHAKE_TIMEOUT_MS);
+        }, this.handshakeMs());
         this.channel = new StompChannel(url, connect, this.options, {
             onFrame: (frame) => {
                 this.react(frame);
@@ -140,6 +137,18 @@ export class StompClient implements AsyncClient {
         });
     }
 
+    private openChannel(): StompChannel | undefined {
+        if (this.current !== 'open') {
+            return undefined;
+        }
+
+        return this.channel;
+    }
+
+    private handshakeMs(): number {
+        return this.options.handshakeTimeoutMs ?? DEFAULT_HANDSHAKE_TIMEOUT_MS;
+    }
+
     private react(frame: StompFrame): void {
         const reaction = this.reactions[this.current]?.[frame.command];
 
@@ -149,7 +158,7 @@ export class StompClient implements AsyncClient {
             return;
         }
 
-        if (STRICT.has(this.current)) {
+        if (STRICT_STATES.has(this.current)) {
             throw new StompProtocolError('protocol', `an unexpected ${frame.command} frame`);
         }
     }
@@ -178,6 +187,8 @@ export class StompClient implements AsyncClient {
             this.events.onMessage({ kind: 'text', data: error.answer, event: 'ERROR' });
         }
 
+        this.traffic.refused(frame, error);
+
         this.stopClocks();
         this.setState('error');
         this.events.onError(error);
@@ -187,17 +198,13 @@ export class StompClient implements AsyncClient {
     }
 
     private sayGoodbye(): void {
-        const receipt = this.receipts.ask(() => {
+        const goodbye = this.traffic.goodbye(() => {
             this.channel?.close();
         });
 
         this.stopClocks();
         this.setState('closing');
-        this.channel?.write({
-            command: 'DISCONNECT',
-            headers: [['receipt', receipt]],
-            body: new Uint8Array(),
-        });
+        this.channel?.write(goodbye);
         // A receipt that never comes does not hold the line.
         this.wait = setTimeout(() => {
             this.channel?.close();
@@ -230,7 +237,7 @@ export class StompClient implements AsyncClient {
         }
 
         this.stopClocks();
-        this.receipts.clear();
+        this.traffic.lost();
         this.setState('closed');
         this.events.onClose(this.refusal?.code ?? code, this.refusal?.reason ?? reason);
     }

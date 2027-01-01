@@ -18,6 +18,13 @@ export type {
     MqttVersion,
     MqttWill,
 } from './mqtt/mqtt-settings.js';
+export type {
+    StompAckMode,
+    StompDelivery,
+    StompSubscriptionOptions,
+} from './stomp/stomp-options.js';
+export type { Acknowledgement, Confirmation, TransactionStep } from './stomp/stomp-operations.js';
+export { StompCommandError } from './stomp/stomp-command-error.js';
 export { MqttUnsendableError } from './mqtt/mqtt-unsendable-error.js';
 export type { MqttUnsendableReason } from './mqtt/mqtt-unsendable-reason.js';
 

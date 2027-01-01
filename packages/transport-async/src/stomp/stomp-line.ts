@@ -1,7 +1,12 @@
 /** The bytes under a STOMP connection, whether a websocket or a bare socket carries them. */
 export type StompLine = {
-    /** Writes a whole frame, or a beat. A line that no longer takes bytes drops it. */
-    write: (bytes: Uint8Array) => void;
+    /**
+     * Writes a whole frame, or a beat. A line that no longer takes bytes drops it; `unsent` is
+     * called when it went with the bytes still on this side.
+     */
+    write: (bytes: Uint8Array, unsent?: () => void) => void;
+    /** Whether bytes written now are taken. */
+    writable: () => boolean;
     /** How many bytes the line has brought so far. */
     received: () => number;
     /** Ends it politely; `onClose` follows. */

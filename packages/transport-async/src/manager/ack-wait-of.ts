@@ -15,22 +15,30 @@ function asked({ expectAck }: SendConnectionRequest): SendConnectionRequest['exp
     return expectAck;
 }
 
-/** A broker answers every message of QoS 1 and 2, and none of QoS 0: no one has to ask. */
-function owedByBroker(
-    { delivery, expectAck }: SendConnectionRequest,
+/** The wait for an answer a broker owes, as long as the send or the connection says. */
+function brokerWait(
+    { expectAck }: SendConnectionRequest,
     { ackTimeoutMs }: Pick<LiveConnection['request'], 'ackTimeoutMs'>,
 ): SendConnectionRequest['expectAck'] {
-    return (delivery?.qos ?? 0) === 0
-        ? undefined
-        : { timeoutMs: expectAck?.timeoutMs ?? ackTimeoutMs ?? BROKER_WAIT_MS };
+    return { timeoutMs: expectAck?.timeoutMs ?? ackTimeoutMs ?? BROKER_WAIT_MS };
+}
+
+/** A broker answers every message of QoS 1 and 2, and none of QoS 0: no one has to ask. */
+function owedByQos(...[request, opened]: Parameters<Wait>): SendConnectionRequest['expectAck'] {
+    return (request.delivery?.qos ?? 0) === 0 ? undefined : brokerWait(request, opened);
+}
+
+/** A STOMP server answers what asked for a receipt. */
+function owedByReceipt(...[request, opened]: Parameters<Wait>): SendConnectionRequest['expectAck'] {
+    return request.delivery?.stomp?.receipt === true ? brokerWait(request, opened) : undefined;
 }
 
 const WAITS: Record<SocketTransport, Wait> = {
     graphql: asked,
-    mqtt: owedByBroker,
+    mqtt: owedByQos,
     socketio: asked,
     sse: asked,
-    stomp: asked,
+    stomp: owedByReceipt,
     websocket: asked,
 };
 
