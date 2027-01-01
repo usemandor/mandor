@@ -5,6 +5,7 @@ import type {
     MqttSubscriptionEntry,
     MqttVersionChoice,
     SocketIoVersion,
+    StompAckChoice,
 } from '@mandor/schema';
 
 /** The certificate material of one dial, read from disk by main; the passphrase unsealed. */
@@ -30,11 +31,22 @@ export type SocketMqtt = {
     alpn?: string[] | undefined;
 };
 
+/** What the CONNECT frame of a STOMP connection says, every value resolved. */
+export type SocketStomp = {
+    host?: string | undefined;
+    login?: string | undefined;
+    passcode?: string | undefined;
+    headers?: Record<string, string> | undefined;
+    heartbeat?: { sendMs: number; receiveMs: number } | undefined;
+};
+
 /** A subscription on its way to the broker: `written` is the filter as the connection says it. */
 export type SocketSubscription = {
     written: string;
     destination: string;
     mqtt?: MqttSubscriptionEntry | undefined;
+    stomp?:
+        { ack?: StompAckChoice | undefined; headers?: [string, string][] | undefined } | undefined;
 };
 
 /** How a broker is to deliver one message, every value resolved. */
@@ -50,6 +62,8 @@ export type SocketDelivery = {
               userProperties?: [string, string][] | undefined;
           }
         | undefined;
+    /** Whether a STOMP server is asked to answer that it took the message. */
+    stomp?: { receipt?: boolean | undefined } | undefined;
 };
 
 export type SocketOpenRequest = {
@@ -86,6 +100,8 @@ export type SocketOpenRequest = {
     ackTimeoutMs?: number | undefined;
     /** What only an MQTT connection is opened with. */
     mqtt?: SocketMqtt | undefined;
+    /** What only a STOMP connection is opened with. */
+    stomp?: SocketStomp | undefined;
     /** What a broker is asked for as soon as it takes the connection. */
     subscriptions?: SocketSubscription[] | undefined;
     /** How the connection comes back when the server hangs up. Absent: the transport default. */

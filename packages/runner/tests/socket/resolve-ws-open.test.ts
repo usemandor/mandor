@@ -262,3 +262,26 @@ describe('resolveWsOpen of a broker', () => {
         ]);
     });
 });
+
+describe('resolveWsOpen of a STOMP connection', () => {
+    it('greets with the pair of Basic and no header of it, over a bare address', async () => {
+        const { request } = await open({
+            transport: 'stomp',
+            template: {
+                url: '{{host}}:61613',
+                headers: {},
+                auth: { type: 'basic', username: 'ana', password: 's3cret' },
+            },
+            stomp: { host: '{{host}}' },
+        });
+
+        expect(request.url).toBe('stomp://echo.example:61613');
+        expect(request.headers).toEqual({});
+        expect(request.stomp).toMatchObject({
+            host: 'echo.example',
+            login: 'ana',
+            passcode: 's3cret',
+        });
+        expect(request.mqtt).toBeUndefined();
+    });
+});
