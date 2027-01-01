@@ -24,6 +24,10 @@ const REALTIME = [
 /** The tools that only a workspace of Request can take. */
 const REQUEST = [
     'create_graphql_request',
+    'create_grpc_request',
+    'delete_grpc_definition',
+    'list_grpc_definitions',
+    'save_grpc_definition',
     'create_request',
     'delete_example',
     'delete_response',
@@ -33,6 +37,7 @@ const REQUEST = [
     'save_response',
     'send_request',
     'update_graphql_request',
+    'update_grpc_request',
     'update_request',
 ];
 

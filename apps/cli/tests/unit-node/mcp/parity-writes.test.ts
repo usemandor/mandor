@@ -260,7 +260,7 @@ describe('what the tools are sent is what the file keeps', () => {
         expect(Object.keys(EXAMPLE).filter((key) => !(key in sent))).toEqual(['$ref']);
         expect(
             Object.keys(EXAMPLE.request.unwrap().shape).filter(
-                (key) => key !== 'graphql' && !(key in EXAMPLE_SENT.request),
+                (key) => !['graphql', 'grpc'].includes(key) && !(key in EXAMPLE_SENT.request),
             ),
         ).toEqual([]);
         expect(Object.keys(REQUEST.settings)).toEqual(
