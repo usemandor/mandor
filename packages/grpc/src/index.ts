@@ -1,8 +1,17 @@
 export type { CallReport, CallEnd, ConnectFailure, StatusDetail } from './call/call-report.js';
-export type { GrpcCallOptions } from './call/call-options.js';
+export type { ChannelCallOptions, GrpcCallOptions } from './call/call-options.js';
 export { CallClosedError } from './call/call-closed-error.js';
 export type { GrpcCall } from './call/grpc-call.js';
 export { startGrpcCall } from './call/start-grpc-call.js';
+export { ChannelOpenError } from './channel/channel-open-error.js';
+export type { ChannelOpenOptions } from './channel/channel-open-options.js';
+export type {
+    ChannelDownReason,
+    ChannelState,
+    ChannelStateHandler,
+} from './channel/channel-state.js';
+export type { GrpcChannel } from './channel/grpc-channel.js';
+export { openGrpcChannel } from './channel/open-grpc-channel.js';
 export { ContractError } from './contract/contract-error.js';
 export type { ContractFile } from './contract/contract-file.js';
 export type {
