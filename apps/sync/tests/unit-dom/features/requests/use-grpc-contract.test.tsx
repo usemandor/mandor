@@ -39,8 +39,10 @@ describe('the contract of a gRPC request (useGrpcContract)', () => {
         });
         expect(ask).toHaveBeenCalledTimes(1);
 
-        await act(async () => {
+        await act(() => {
             bumpGrpcDefinitions();
+
+            return Promise.resolve();
         });
 
         expect(ask).toHaveBeenCalledTimes(2);
@@ -56,8 +58,10 @@ describe('the contract of a gRPC request (useGrpcContract)', () => {
         });
 
         expect(ask).not.toHaveBeenCalled();
-        await act(async () => {
+        await act(() => {
             result.current.ask();
+
+            return Promise.resolve();
         });
         expect(result.current.facts.contract).toEqual(CONTRACT);
     });
@@ -77,8 +81,10 @@ describe('the definitions of a workspace (useGrpcDefinitions)', () => {
         });
 
         list.mockResolvedValue(success([]));
-        await act(async () => {
+        await act(() => {
             bumpGrpcDefinitions();
+
+            return Promise.resolve();
         });
 
         expect(result.current).toEqual([]);

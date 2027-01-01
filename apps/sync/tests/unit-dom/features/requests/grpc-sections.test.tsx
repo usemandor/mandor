@@ -33,8 +33,10 @@ async function draw(block: Record<string, unknown> = {}, onChange = vi.fn()) {
 }
 
 async function settings(): Promise<void> {
-    await act(async () => {
+    await act(() => {
         fireEvent.mouseDown(screen.getByRole('tab', { name: 'Settings' }));
+
+        return Promise.resolve();
     });
 }
 
@@ -102,8 +104,10 @@ describe('the sections of a gRPC request (GrpcSections)', () => {
 
         await draw({ definition: undefined });
         expect(ask).not.toHaveBeenCalled();
-        await act(async () => {
+        await act(() => {
             fireEvent.click(screen.getByRole('button', { name: 'Ask the server' }));
+
+            return Promise.resolve();
         });
 
         expect(ask).toHaveBeenCalledTimes(1);
