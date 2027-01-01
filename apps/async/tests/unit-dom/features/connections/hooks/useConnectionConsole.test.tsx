@@ -71,6 +71,16 @@ describe('what every connection writes to the console of the window', () => {
         ]);
     });
 
+    it('names the schemes of the connection an address does not match', () => {
+        hear();
+
+        move(() => {
+            connectionsStore.getState().setConnectionError('alpha', 'ws-url-scheme');
+        });
+
+        expect(written()[0]?.text).toContain('ws://, wss://');
+    });
+
     it('writes a failure in red, with what the transport said under it', () => {
         hear();
 

@@ -4,6 +4,7 @@ import { use } from 'react';
 
 import type { ConnectionFault, ConnectionFaultEntry } from '../../activity-entry.js';
 import { FaultActionsContext } from '../../fault-actions.js';
+import { faultWords } from '../../lib/fault-words.js';
 import { DockBand } from './DockBand.js';
 
 type ConnectionFaultDetailProps = {
@@ -29,7 +30,7 @@ export function ConnectionFaultDetail({ entry }: ConnectionFaultDetailProps) {
                 data-format="text"
                 data-part="activity-detail"
             >
-                <p className="text-sm text-text-error">{errorMessages(fault.code)}</p>
+                <p className="text-sm text-text-error">{faultWords(errorMessages, fault)}</p>
                 <FaultMessage message={fault.answer ?? fault.message} />
                 <ConnectWithoutScripts fault={fault} />
             </div>

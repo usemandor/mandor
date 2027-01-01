@@ -66,7 +66,7 @@
     "ws-connection-lost": "सर्वर से कनेक्शन टूट गया।",
     "ws-send-failed": "संदेश नहीं भेजा जा सका क्योंकि socket खुला नहीं है।",
     "ws-payload-unreadable": "बाइनरी payload को Base64 या Hex के रूप में नहीं पढ़ा जा सकता, इसलिए उसे नहीं भेजा गया।",
-    "ws-url-scheme": "यह पता कनेक्शन के प्रकार से मेल नहीं खाता: WebSocket और GraphQL ws या wss पते लेते हैं; Socket.IO और Server-Sent Events http या https लेते हैं।",
+    "ws-url-scheme": "यह पता कनेक्शन के प्रकार से मेल नहीं खाता। यह {{schemes}} से शुरू होने वाले पते स्वीकार करता है।",
     "ws-open-not-socketio": "जवाब Socket.IO का नहीं है। कनेक्शन का URL, path और वर्शन जाँचें।",
     "mqtt-open-foreign": "उस पते पर कोई MQTT ब्रोकर जवाब नहीं देता। होस्ट और पोर्ट जाँचें।",
     "mqtt-open-unanswered": "ब्रोकर ने बिना जवाब दिए कनेक्शन काट दिया। उपयोगकर्ता नाम और पासवर्ड जाँचें, और देखें कि पोर्ट MQTT का ही है।",

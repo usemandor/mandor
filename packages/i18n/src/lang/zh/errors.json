@@ -66,7 +66,7 @@
     "ws-connection-lost": "与服务器的连接已断开。",
     "ws-send-failed": "套接字未打开，无法发送消息。",
     "ws-payload-unreadable": "二进制 Payload 无法按 Base64 或 Hex 读取，因此未发送。",
-    "ws-url-scheme": "此地址与连接类型不符：WebSocket 和 GraphQL 使用 ws 或 wss 地址；Socket.IO 和 Server-Sent Events 使用 http 或 https。",
+    "ws-url-scheme": "此地址与连接类型不匹配，该类型接受以 {{schemes}} 开头的地址。",
     "ws-open-not-socketio": "返回的应答不是 Socket.IO。请检查连接的 URL、Path 和版本。",
     "mqtt-open-foreign": "该地址上没有 MQTT 代理应答。请检查主机和端口。",
     "mqtt-open-unanswered": "代理未应答就断开了连接。请检查用户名和密码，以及该端口是否为 MQTT 端口。",

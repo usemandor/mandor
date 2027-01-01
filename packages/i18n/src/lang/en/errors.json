@@ -66,7 +66,7 @@
     "ws-connection-lost": "The connection to the server was lost.",
     "ws-send-failed": "The message could not be sent because the socket is not open.",
     "ws-payload-unreadable": "The binary payload cannot be read as Base64 or Hex, so it was not sent.",
-    "ws-url-scheme": "This address does not fit the connection type: WebSocket and GraphQL take ws or wss addresses; Socket.IO and Server-Sent Events take http or https.",
+    "ws-url-scheme": "This address does not match the type of connection, which takes addresses that start with {{schemes}}.",
     "ws-open-not-socketio": "The answer is not Socket.IO. Check the URL, the path and the version of the connection.",
     "mqtt-open-foreign": "No MQTT broker answers at that address. Check the host and the port.",
     "mqtt-open-unanswered": "The broker hung up without answering. Check the username and password, and that the port is an MQTT one.",

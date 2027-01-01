@@ -148,6 +148,17 @@ describe('assertSocketUrl', () => {
         expect(reasonOf(transport, value)).toBe(reason);
     });
 
+    /** The CLI and the MCP print this message as it comes. */
+    it.each([
+        ['mqtt', 'https://example.com', 'mqtt://, mqtts://, ws://, wss://'],
+        ['stomp', 'http://example.com', 'ws://, wss://, stomp://, stomps://'],
+        ['socketio', 'ws://example.com', 'http://, https://'],
+    ] as const)('names what %s dials when it refuses %s', (transport, value, dialed) => {
+        expect(() => {
+            assertSocketUrl(transport, value);
+        }).toThrow(`it dials ${dialed}`);
+    });
+
     it('refuses a string that is not a url at all', () => {
         expect(() => {
             assertSocketUrl('socketio', 'not a url');

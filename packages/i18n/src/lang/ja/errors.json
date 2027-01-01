@@ -66,7 +66,7 @@
     "ws-connection-lost": "サーバーとの接続が切れました。",
     "ws-send-failed": "ソケットが開いていないため、メッセージを送信できませんでした。",
     "ws-payload-unreadable": "バイナリPayloadをBase64やHexとして読み取れないため、送信していません。",
-    "ws-url-scheme": "このアドレスは接続の種類に合いません。WebSocketとGraphQLはwsかwss、Socket.IOとServer-Sent Eventsはhttpかhttpsのアドレスを指定してください。",
+    "ws-url-scheme": "このアドレスは接続の種類に合いません。{{schemes}} で始まるアドレスを指定してください。",
     "ws-open-not-socketio": "応答がSocket.IOではありません。接続のURL、Path、バージョンを確認してください。",
     "mqtt-open-foreign": "そのアドレスでは MQTT ブローカーが応答しません。ホストとポートを確認してください。",
     "mqtt-open-unanswered": "ブローカーが応答せずに切断しました。ユーザー名とパスワード、そしてポートが MQTT 用かを確認してください。",

@@ -5,6 +5,7 @@ import type { ConsoleWrite } from '@mandor/shell';
 import type { ConsoleLevel } from '@mandor/ui';
 
 import type { ConnectionFault, ConnectionStatus } from '../../../activity/activity-entry.js';
+import { faultWords } from '../../../activity/lib/fault-words.js';
 
 import type { ConnectionsSlice } from '../connections.slice.js';
 import { connectionStatusOf } from './connection-status-entry.js';
@@ -107,7 +108,7 @@ function failureLines(
 
 function faultLine(connection: Connection, fault: ConnectionFault, labels: Labels): ConsoleWrite {
     const message = fault.answer ?? fault.message ?? '';
-    const text = `${connection.url} · ${labels.errors(fault.code)}`;
+    const text = `${connection.url} · ${faultWords(labels.errors, fault)}`;
 
     return { ...written(connection, 'error', text), detail: message === '' ? undefined : message };
 }

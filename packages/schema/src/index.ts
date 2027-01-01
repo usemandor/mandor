@@ -103,6 +103,7 @@ export {
     URL_UNREADABLE,
     urlMatchesTransport,
 } from './connection/connection-url-schema.js';
+export { SCHEME_RULE, writtenSchemesOf } from './connection/transport-schemes.js';
 export { urlForTransport } from './connection/url-for-transport.js';
 export { CONNECTION_MAXIMA } from './connection/connection-maxima.js';
 export { connectionTransportSchema } from './connection/connection-transport-schema.js';

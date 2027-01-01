@@ -1,4 +1,4 @@
-import { connectionSchema, FormatError, newId, parseConnection } from '@mandor/schema';
+import { connectionSchema, FormatError, newId, parseConnection, SCHEME_RULE } from '@mandor/schema';
 import {
     connectionFile,
     type ConnectionPatch,
@@ -52,10 +52,6 @@ async function changesOf(
     return { ...changes, environmentId };
 }
 
-/** The rule a url breaks most: the scheme is the transport's, and a field alone does not say so. */
-const SCHEME_RULE =
-    'A websocket dials ws:// or wss://, and so does a graphql connection; socketio and sse dial http:// or https://; mqtt dials mqtt://, mqtts://, ws:// or wss://.';
-
 async function create(
     context: McpContext,
     { workspace: written, ...fields }: CreateInput,
@@ -71,7 +67,6 @@ async function create(
         connectionSchema,
         { environmentId: null, ...changes, id, headers: changes.headers ?? [] },
         'connection',
-        SCHEME_RULE,
     );
     const file = connectionFile(repo.root, workspace.id, id);
 
@@ -96,7 +91,7 @@ async function create(
     );
 }
 
-/** A change the domain refuses, told with the rule an agent is likeliest to have missed. */
+/** A change the domain refuses names only its fields: the rule of the url is said after them. */
 function refusedChange(error: unknown): never {
     if (error instanceof FormatError) {
         throw new Error(

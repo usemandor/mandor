@@ -1,4 +1,5 @@
 import type { ActivityRecord, ErrorCode, WsScriptNote } from '@mandor/ipc';
+import type { ConnectionTransport } from '@mandor/schema';
 
 /**
  * A frame the window followed against the operations alive on its connection. `late` says it
@@ -27,6 +28,8 @@ export type ConnectionFault = {
     message?: string | undefined;
     /** What the server answered, or the value or name that could not be sent. */
     answer?: string | undefined;
+    /** What the connection it happened to speaks: some words name its schemes. */
+    transport?: ConnectionTransport | undefined;
 };
 
 /** The socket of a connection coming up or going down: the lines that frame what it moved. */

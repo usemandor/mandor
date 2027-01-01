@@ -9,6 +9,7 @@ import { requestLineSchema } from '../request/request-item-schema.js';
 import type { Connection } from './connection.js';
 import { CONNECTION_TRANSPORTS, DEFAULT_CONNECTION_TRANSPORT } from './connection-transport.js';
 import { connectionUrlSchema, urlMatchesTransport } from './connection-url-schema.js';
+import { SCHEME_RULE } from './transport-schemes.js';
 import { graphqlOptionsSchema } from './graphql-options.js';
 import { handshakeOptionsSchema } from './handshake-options.js';
 import { keepaliveOptionsSchema } from './keepalive-options.js';
@@ -47,10 +48,7 @@ export const connectionFieldsSchema = z.object({
     scripts: connectionScriptsSchema.optional(),
 });
 
-const URL_OF_OTHER_TRANSPORT =
-    'The scheme of the url is not one its transport dials: websocket and graphql dial ws: or ' +
-    'wss:, socket.io and server-sent events dial http: or https:, and mqtt dials mqtt:, ' +
-    'mqtts:, ws: or wss:';
+const URL_OF_OTHER_TRANSPORT = `The scheme of the url is not one its transport dials: ${SCHEME_RULE}`;
 
 /**
  * A connection as this version writes it, headers as lines. The pair of transport and url is the

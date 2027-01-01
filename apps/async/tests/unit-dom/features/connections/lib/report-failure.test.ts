@@ -40,6 +40,17 @@ describe('a send or a request that did not go through', () => {
         expect(connectionsStore.getState().faults['alpha']?.code).toBe('ws-open-unreachable');
     });
 
+    it('carries what the connection speaks, as its fault does', () => {
+        reportFailure('alpha', { code: 'ws-url-scheme' });
+        connectionsStore.getState().setConnectionError('alpha', 'ws-url-scheme');
+
+        const { failure, faults } = connectionsStore.getState();
+        const transport = fakeConnection('alpha', 'Gateway').transport;
+
+        expect(failure?.fault.transport).toBe(transport);
+        expect(faults['alpha']?.transport).toBe(transport);
+    });
+
     it('is told for the console even with no tab to draw it', () => {
         reportFailure('alpha', { code: 'ws-send-failed', answer: 'QUEUE FULL' });
 
