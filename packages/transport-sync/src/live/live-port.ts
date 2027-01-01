@@ -1,6 +1,7 @@
 import type { StreamEvent } from '@mandor/event-stream';
 
 import type { SyncResponse } from '../response/sync-response.js';
+import type { SyncHeadSizes } from '../response/sync-head-sizes.js';
 
 /**
  * The head of an event stream, told while its body is still on its way. Its total time is not
@@ -9,7 +10,10 @@ import type { SyncResponse } from '../response/sync-response.js';
 export type LiveHead = Pick<
     SyncResponse,
     'headers' | 'httpVersion' | 'status' | 'statusText' | 'timings'
->;
+> & {
+    /** What the two heads weigh; of the body nothing is known yet. */
+    sizes: SyncHeadSizes;
+};
 
 /** What one piece of the body brought. */
 export type LivePiece = {

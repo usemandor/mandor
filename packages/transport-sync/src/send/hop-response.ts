@@ -32,12 +32,12 @@ export type AnsweredRequest = Pick<SyncRequest, 'body' | 'headers' | 'method' | 
 export function headOf(
     handler: RawResponseHandler,
     phases: ConnectionPhases,
-    request: Pick<AnsweredRequest, 'proxy'>,
+    request: AnsweredRequest,
 ): LiveHead {
     const { status, headers } = handler.head;
     const raw = handler.head.statusText;
 
-    return {
+    const head = {
         status,
         statusText: raw === '' ? (http.STATUS_CODES[status] ?? '') : raw,
         httpVersion: HTTP_VERSION_OF_ALPN.get(phases.alpnProtocol) ?? '1.1',
@@ -51,6 +51,8 @@ export function headOf(
             viaProxy: request.proxy !== undefined,
         },
     };
+
+    return { ...head, sizes: headSizesOf(request, head) };
 }
 
 export function responseOf(
@@ -59,12 +61,12 @@ export function responseOf(
     body: ReadBodyOutcome,
     request: AnsweredRequest,
 ): SyncResponse {
-    const head = headOf(handler, phases, request);
+    const { sizes, ...head } = headOf(handler, phases, request);
 
     return {
         ...head,
         body: body.body,
-        sizes: { ...body.sizes, ...headSizesOf(request, head) },
+        sizes: { ...body.sizes, ...sizes },
         redirects: [],
         ...(phases.network === null ? {} : { network: phases.network }),
     };
