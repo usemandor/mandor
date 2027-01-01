@@ -1,6 +1,7 @@
 import { ActivityBatcher } from '../activity/activity-batcher.js';
 import type { ActivityRecord } from '../activity/activity-record.js';
 import type { AsyncClient, AsyncClientEvents, SentFrame } from '../client/async-client.js';
+import type { BrokerNotice } from '../client/message-delivery.js';
 import type { WsClientState } from '../client/ws-client-state.js';
 import type { WsMessage } from '../client/ws-message.js';
 import { clientOf } from './client-of.js';
@@ -8,6 +9,7 @@ import type { SocketClosure } from './connection-manager-events.js';
 import type { OpenConnectionRequest } from './connection-requests.js';
 import type { OperationBook } from './operation-book.js';
 import type { ReconnectPolicy } from './reconnect-policy.js';
+import { emptySubscriptionBook, type SubscriptionBook } from './subscription-book.js';
 
 /** One connection the manager holds: its socket, its batcher, and its retry bookkeeping. */
 export type LiveConnection = {
@@ -39,6 +41,8 @@ export type LiveConnection = {
     expiredAcks: Map<string, number>;
     /** The operations alive on a GraphQL socket, by the name the server knows them by. */
     operations: OperationBook;
+    /** What a broker was asked to deliver. */
+    subscriptions: SubscriptionBook;
 };
 
 /** What the manager does with whatever happens on the socket. */
@@ -46,6 +50,7 @@ export type LiveConnectionHandlers = {
     onState: (connection: LiveConnection, state: WsClientState) => void;
     onMessage: (connection: LiveConnection, message: WsMessage) => void;
     onSent: (connection: LiveConnection, frame: SentFrame) => void;
+    onNotice: (connection: LiveConnection, notice: BrokerNotice) => void;
     onClosed: (connection: LiveConnection, closure: SocketClosure) => void;
     onActivity: (connectionId: string, records: ActivityRecord[]) => void;
 };
@@ -91,6 +96,7 @@ export function buildLiveConnection(
         acks: new Map(),
         expiredAcks: new Map(),
         operations: new Map(),
+        subscriptions: emptySubscriptionBook(),
     };
 
     return connection;
@@ -137,6 +143,9 @@ function eventsOf(
         },
         onSent: (frame) => {
             handlers.onSent(connection(), frame);
+        },
+        onNotice: (notice) => {
+            handlers.onNotice(connection(), notice);
         },
         onClose: (code, reason) => {
             handlers.onClosed(connection(), { code, reason });

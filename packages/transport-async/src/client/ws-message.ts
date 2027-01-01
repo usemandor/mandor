@@ -1,11 +1,15 @@
 import type { GraphqlEvent } from '../graphql/graphql-protocol.js';
+import type { BrokerMessageFields } from './message-delivery.js';
 
 /**
  * One frame seen on a socket. Text and binary travel apart, and binary is never coerced to
  * string: a frame that is not UTF-8 would be destroyed by the conversion, silently. A frame
  * that a named event carried says which one; the transports without names say nothing here.
+ * A broker says more of each one, in fields the rest leave out.
  */
-export type WsMessage =
+export type WsMessage = BrokerMessageFields & SocketFrame;
+
+type SocketFrame =
     | {
           kind: 'text';
           data: string;

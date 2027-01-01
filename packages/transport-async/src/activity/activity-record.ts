@@ -1,3 +1,8 @@
+import type {
+    BrokerMessageFields,
+    BrokerNotice,
+    MessageProperties,
+} from '../client/message-delivery.js';
 import type { GraphqlEvent, GraphqlFrameKind } from '../graphql/graphql-protocol.js';
 
 // This type mirrors the contract on purpose: the package may not import it.
@@ -50,8 +55,62 @@ export type ActivityRecord = {
     unsent?: boolean | undefined;
     /** What a GraphQL socket made of the frame: its kind, and the operation it belongs to. */
     graphql?: { message: GraphqlFrameKind; operationId?: string | undefined } | undefined;
+    /** How hard the broker tries to deliver the message: 0, 1 or 2. */
+    qos?: 0 | 1 | 2 | undefined;
+    /** Whether the message is kept by the broker for those who come later. */
+    retain?: boolean | undefined;
+    /** Whether the broker says it sent this one before. */
+    dup?: boolean | undefined;
+    /** What travelled beside the payload; the correlation data as base64. */
+    properties?: RecordedProperties | undefined;
+    /** The code of the broker's answer to an emission, when it says something. */
+    reasonCode?: number | undefined;
+    reason?: string | undefined;
+    /** Whether the broker answered that it did not take it. */
+    refused?: boolean | undefined;
+    /** What became of the subscription to `event`, by the broker's word. */
+    subscription?: SubscriptionOutcome | undefined;
+    /** Whether the subscription was asked for again by itself, on a new line. */
+    resumed?: boolean | undefined;
+    /** What the broker said of the connection. */
+    broker?: BrokerNotice | undefined;
 };
 // jscpd:ignore-end
+
+export type RecordedProperties = Omit<MessageProperties, 'correlationData'> & {
+    correlationData?: string | undefined;
+};
+
+/** `unknown`: the line went, or nothing answered, and nobody knows what the broker did. */
+export type SubscriptionOutcome =
+    'subscribed' | 'refused' | 'unsubscribed' | 'unsubscribe-refused' | 'unknown';
+
+function recordedProperties({
+    correlationData,
+    ...properties
+}: MessageProperties): RecordedProperties {
+    if (correlationData === undefined) {
+        return properties;
+    }
+
+    return { ...properties, correlationData: Buffer.from(correlationData).toString('base64') };
+}
+
+/** The record with what a broker said of its message; a frame of no broker stays as it was. */
+export function withBroker(record: ActivityRecord, said: BrokerMessageFields): ActivityRecord {
+    const { qos, retain, dup, properties, reasonCode, reason, refused } = said;
+
+    return {
+        ...record,
+        ...(qos === undefined ? {} : { qos }),
+        ...(retain === true ? { retain } : {}),
+        ...(dup === true ? { dup } : {}),
+        ...(properties === undefined ? {} : { properties: recordedProperties(properties) }),
+        ...(reasonCode === undefined ? {} : { reasonCode }),
+        ...(reason === undefined ? {} : { reason }),
+        ...(refused === true ? { refused } : {}),
+    };
+}
 
 /**
  * The record of one frame seen now, with the name of what carried it when there is one. Bytes

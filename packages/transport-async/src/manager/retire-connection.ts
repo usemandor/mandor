@@ -1,7 +1,18 @@
-import { cancelAcks } from './ack-waiting.js';
+import { cancelAcks, loseAcks } from './ack-waiting.js';
 import type { LiveConnection } from './live-connection.js';
-import { forgetOperations } from './operation-book.js';
+import { forgetOperations, rejectAnswers } from './operation-book.js';
+import { loseOperations } from './operations.js';
 import { cancelRetry } from './reconnect-policy.js';
+import { forgetSubscriptions } from './subscription-book.js';
+import { loseSubscriptions } from './subscription-notes.js';
+
+/** What a dropped line leaves unanswered is said at once: nobody knows what the server did. */
+export function loseUnanswered(connection: LiveConnection): void {
+    rejectAnswers(connection.operations);
+    loseOperations(connection);
+    loseAcks(connection);
+    loseSubscriptions(connection);
+}
 
 /**
  * Stops what a connection would still do by itself — its retry, its ack waits, its operations —
@@ -15,6 +26,7 @@ export function silenceConnection(connection: LiveConnection): boolean {
     cancelRetry(connection);
     cancelAcks(connection);
     forgetOperations(connection.operations);
+    forgetSubscriptions(connection.subscriptions);
 
     return waited;
 }
@@ -28,6 +40,29 @@ export function retireConnection(connection: LiveConnection): void {
     silenceConnection(connection);
     connection.batcher.dispose();
     connection.client.dispose();
+}
+
+/**
+ * A connection that ended for good leaves the map, as a close by the user does: it held the
+ * headers and the keys it opened with, and nothing closes an id whose view reads it as ended
+ * — not leaving the origin either — so kept, they outlived the origin they were resolved from.
+ */
+export function releaseConnection(
+    held: Map<string, LiveConnection>,
+    closing: Map<string, LiveConnection>,
+    connection: LiveConnection,
+): void {
+    const { connectionId } = connection.request;
+
+    retireConnection(connection);
+
+    if (held.get(connectionId) === connection) {
+        held.delete(connectionId);
+    }
+
+    if (closing.get(connectionId) === connection) {
+        closing.delete(connectionId);
+    }
 }
 
 /**

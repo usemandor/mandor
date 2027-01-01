@@ -1,6 +1,8 @@
 import type { Resumption } from '@mandor/event-stream';
 
 import type { GraphqlEvent, GraphqlPayload } from '../graphql/graphql-protocol.js';
+import type { BrokerNotice, MessageDelivery } from './message-delivery.js';
+import type { SubscriptionsChannel } from './subscriptions-channel.js';
 import type { WsClientState } from './ws-client-state.js';
 import type { WsMessage } from './ws-message.js';
 
@@ -20,6 +22,8 @@ export type AsyncClient = {
     readonly operations?: OperationsChannel | undefined;
     /** What only an event stream has: where a new one takes over from this one. */
     readonly resumption?: Resumption | undefined;
+    /** What only a connection to a broker has: what it is asked to deliver. */
+    readonly subscriptions?: SubscriptionsChannel | undefined;
 };
 
 /**
@@ -42,6 +46,8 @@ export type AsyncClientSend = {
     json?: boolean | undefined;
     /** Called at most once, when the line went before the frame left; never after `dispose`. */
     unsent?: (() => void) | undefined;
+    /** How a broker is to deliver it; the other transports ignore it. */
+    delivery?: MessageDelivery | undefined;
 };
 
 /** The four reports a client makes, by whatever name its protocol calls them. */
@@ -52,6 +58,8 @@ export type AsyncClientEvents = {
     onError: (error: Error) => void;
     /** A frame the client wrote on its own account — a greeting, a pong — for the timeline. */
     onSent?: ((frame: SentFrame) => void) | undefined;
+    /** What a broker said of the connection, for the timeline. */
+    onNotice?: ((notice: BrokerNotice) => void) | undefined;
 };
 
 /** A frame a GraphQL client wrote by itself: its text, and what it said. */

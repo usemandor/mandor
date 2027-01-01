@@ -25,6 +25,15 @@ describe('which closes end the tries to come back (isFatalClosure)', () => {
     });
 });
 
+describe('which closes of a broker end the tries to come back', () => {
+    it('ends them on refused credentials and on a client id taken over', () => {
+        expect(isFatalClosure('mqtt', closing(134))).toBe(true);
+        expect(isFatalClosure('mqtt', closing(142))).toBe(true);
+        expect(isFatalClosure('mqtt', closing(136))).toBe(false);
+        expect(isFarewell('mqtt', closing(204))).toBe(false);
+    });
+});
+
 describe('which closes ask for no new attempt (isFarewell)', () => {
     it('takes the answer of no content of an event stream as one', () => {
         expect(isFarewell('sse', closing(204))).toBe(true);

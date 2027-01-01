@@ -34,7 +34,7 @@ function targetOf(request: Buffer): string {
  * A SOCKS5 proxy with no auth that only CONNECTs, enough to prove a socket tunnels through it:
  * greeting, the request, then bytes both ways.
  */
-export async function startSocksProxy(): Promise<SocksProxy> {
+export async function startSocksProxy(held?: Promise<void>): Promise<SocksProxy> {
     const targets: string[] = [];
     const open = new Set<net.Socket>();
     const server = net.createServer((client) => {
@@ -48,9 +48,12 @@ export async function startSocksProxy(): Promise<SocksProxy> {
                 const [host = '', port = '0'] = target.split(':');
                 const upstream = net.connect(Number(port), host, () => {
                     targets.push(target);
-                    client.write(Buffer.from([VERSION, 0, 0, IPV4, 0, 0, 0, 0, 0, 0]));
-                    upstream.pipe(client);
-                    client.pipe(upstream);
+                    // The tunnel is said open when the test lets it, if it holds it at all.
+                    void Promise.resolve(held).then(() => {
+                        client.write(Buffer.from([VERSION, 0, 0, IPV4, 0, 0, 0, 0, 0, 0]));
+                        upstream.pipe(client);
+                        client.pipe(upstream);
+                    });
                 });
 
                 upstream.on('error', () => client.destroy());

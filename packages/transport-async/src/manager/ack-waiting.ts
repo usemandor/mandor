@@ -1,7 +1,13 @@
 import type { AsyncClientSend } from '../client/async-client.js';
 import { emitsNothing } from '../client/socketio-payload.js';
+import { ackWaitOf } from './ack-wait-of.js';
 import type { SendConnectionRequest } from './connection-requests.js';
-import { recordOf, withArgs, type ActivityRecord } from '../activity/activity-record.js';
+import {
+    recordOf,
+    withArgs,
+    withBroker,
+    type ActivityRecord,
+} from '../activity/activity-record.js';
 
 import type { LiveConnection } from './live-connection.js';
 
@@ -14,7 +20,7 @@ export const EXPIRED_ACKS_KEPT = 64;
  */
 export type AckBook = Pick<LiveConnection, 'acks' | 'ackSeq' | 'expiredAcks'> & {
     batcher: Pick<LiveConnection['batcher'], 'record'>;
-    request: Pick<LiveConnection['request'], 'connectionId' | 'transport'>;
+    request: Pick<LiveConnection['request'], 'connectionId' | 'transport' | 'ackTimeoutMs'>;
 };
 
 /** The whole milliseconds gone by since a reading of `performance.now()`. */
@@ -36,27 +42,33 @@ export function emissionOf(
     // An event that left with no argument reads as one that arrived with none.
     const bare = connection.request.transport === 'socketio' && emitsNothing(request.data, mark);
     const out: ActivityRecord = {
-        ...withArgs(
-            recordOf('out', request.data, request.origin, request.event),
-            bare ? 0 : undefined,
+        ...withBroker(
+            withArgs(
+                recordOf('out', request.data, request.origin, request.event),
+                bare ? 0 : undefined,
+            ),
+            request.delivery ?? {},
         ),
         ...(request.schemaUnmet === true ? { schemaUnmet: true } : {}),
         ...(request.schemaUnchecked === true ? { schemaUnchecked: true } : {}),
     };
 
-    if (request.expectAck === undefined) {
-        return { record: out, send: { event: request.event, ...mark } };
+    const wait = ackWaitOf(request, connection.request);
+    const named = {
+        event: request.event,
+        ...mark,
+        ...(request.delivery === undefined ? {} : { delivery: request.delivery }),
+    };
+
+    if (wait === undefined) {
+        return { record: out, send: named };
     }
 
     const id = `ack-${connection.request.connectionId}-${String((connection.ackSeq += 1))}`;
 
     return {
         record: { ...out, id },
-        send: {
-            event: request.event,
-            ack: { id, timeoutMs: request.expectAck.timeoutMs },
-            ...mark,
-        },
+        send: { ...named, ack: { id, timeoutMs: wait.timeoutMs } },
     };
 }
 

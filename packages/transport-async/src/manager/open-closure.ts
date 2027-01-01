@@ -8,6 +8,7 @@ import { SocketOpenError } from './socket-open-error.js';
 /** Whether the code a socket closed with says why: only the GraphQL protocols give theirs meaning. */
 const CLOSE_CODE_TELLS_WHY: Record<SocketTransport, boolean> = {
     graphql: true,
+    mqtt: false,
     socketio: false,
     sse: false,
     websocket: false,

@@ -1,4 +1,3 @@
-import { loseAcks } from './ack-waiting.js';
 import type { WsClientState } from '../client/ws-client-state.js';
 import { WsClientError } from '../client/ws-client-error.js';
 import { socketFailureReasonOf } from '../client/socket-failure-reason.js';
@@ -13,6 +12,8 @@ import type {
     SendConnectionRequest,
     StartOperationRequest,
     StopOperationRequest,
+    SubscribeRequest,
+    UnsubscribeRequest,
 } from './connection-requests.js';
 import {
     buildLiveConnection,
@@ -22,10 +23,15 @@ import {
     type LiveConnectionHandlers,
     type LiveConnectionSizing,
 } from './live-connection.js';
-import { recordIncoming, recordSent } from './frame-records.js';
-import { rejectAnswers } from './operation-book.js';
-import { loseOperations, resendOperations, startOperation, stopOperation } from './operations.js';
-import { retireConnection, silenceConnection, takeOverId } from './retire-connection.js';
+import { recordIncoming, recordNotice, recordSent } from './frame-records.js';
+import { resendOperations, startOperation, stopOperation } from './operations.js';
+import {
+    loseUnanswered,
+    releaseConnection,
+    retireConnection,
+    silenceConnection,
+    takeOverId,
+} from './retire-connection.js';
 import {
     beginOpen,
     DEFAULT_RECONNECT_POLICY,
@@ -36,6 +42,8 @@ import {
 } from './reconnect-policy.js';
 import { retryAfter } from './retry-after.js';
 import { sendEmission } from './send-emission.js';
+import { resubscribe, subscribe, unsubscribe } from './subscriptions.js';
+import type { Subscribed } from '../client/subscriptions-channel.js';
 
 export type ConnectionManagerOptions = {
     /** Hard ceiling of buffered records per connection. The oldest are dropped past it. */
@@ -75,6 +83,7 @@ export class ConnectionManager {
             onState: this.handleState.bind(this),
             onMessage: recordIncoming,
             onSent: recordSent,
+            onNotice: recordNotice,
             onClosed: this.handleClosed.bind(this),
             onActivity: (connectionId, records) => {
                 this.events.onActivity({ connectionId, records });
@@ -139,6 +148,18 @@ export class ConnectionManager {
         });
     }
 
+    /**
+     * Asks a broker to deliver a destination. The promise settles with the broker's own answer,
+     * and a subscription it took is asked for again on every new line.
+     */
+    async subscribe({ connectionId, ...request }: SubscribeRequest): Promise<Subscribed> {
+        return subscribe(this.held(connectionId, 'subscribe'), request);
+    }
+
+    async unsubscribe({ connectionId, ...request }: UnsubscribeRequest): Promise<void> {
+        return unsubscribe(this.held(connectionId, 'unsubscribe'), request);
+    }
+
     close(request: CloseConnectionRequest): Promise<void> {
         const connection = this.connections.get(request.connectionId);
 
@@ -159,7 +180,7 @@ export class ConnectionManager {
         if (waiting) {
             this.events.onState({ connectionId: request.connectionId, state: 'closing' });
             this.events.onState({ connectionId: request.connectionId, state: 'closed' });
-            this.release(connection);
+            releaseConnection(this.connections, this.closing, connection);
         }
 
         return Promise.resolve();
@@ -192,12 +213,13 @@ export class ConnectionManager {
 
             if (reopened) {
                 resendOperations(connection);
+                resubscribe(connection);
             }
         }
     }
 
     /** The connection a request names; one the manager does not hold is the caller's mistake. */
-    private held(connectionId: string, operation: 'start an operation' | 'stop an operation') {
+    private held(connectionId: string, operation: ConnectionManagerError['operation']) {
         const connection = this.connections.get(connectionId);
 
         if (connection === undefined) {
@@ -216,9 +238,7 @@ export class ConnectionManager {
         const dropped = endOpen(connection, performance.now());
         const reason = socketFailureReasonOf(connection.lastError);
 
-        rejectAnswers(connection.operations);
-        loseOperations(connection);
-        loseAcks(connection);
+        loseUnanswered(connection);
 
         refusePendingOpen(connection, reason, closure);
 
@@ -239,26 +259,7 @@ export class ConnectionManager {
         }
 
         if (outcome !== 'scheduled') {
-            this.release(connection);
-        }
-    }
-
-    /**
-     * A connection that ended for good leaves the map, as a close by the user does: it held the
-     * headers and the keys it opened with, and nothing closes an id whose view reads it as ended
-     * — not leaving the origin either — so kept, they outlived the origin they were resolved from.
-     */
-    private release(connection: LiveConnection): void {
-        const { connectionId } = connection.request;
-
-        retireConnection(connection);
-
-        if (this.connections.get(connectionId) === connection) {
-            this.connections.delete(connectionId);
-        }
-
-        if (this.closing.get(connectionId) === connection) {
-            this.closing.delete(connectionId);
+            releaseConnection(this.connections, this.closing, connection);
         }
     }
 

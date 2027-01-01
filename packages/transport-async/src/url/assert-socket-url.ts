@@ -1,10 +1,11 @@
 import { SocketUrlError } from './socket-url-error.js';
 
 /** The transports a connection of this app dials, and the schemes each one speaks. */
-export type SocketTransport = 'websocket' | 'socketio' | 'graphql' | 'sse';
+export type SocketTransport = 'websocket' | 'socketio' | 'graphql' | 'sse' | 'mqtt';
 
 const SCHEMES: Record<SocketTransport, readonly string[]> = {
     graphql: ['ws:', 'wss:'],
+    mqtt: ['mqtt:', 'mqtts:', 'ws:', 'wss:'],
     socketio: ['http:', 'https:'],
     sse: ['http:', 'https:'],
     websocket: ['ws:', 'wss:'],
@@ -13,10 +14,11 @@ const SCHEMES: Record<SocketTransport, readonly string[]> = {
 /**
  * The single gate between user input and a dial. Each transport only accepts the schemes it
  * speaks — a websocket and a GraphQL socket dial ws(s), Socket.IO and server-sent events dial
- * http(s) — and anything else (`file:`, `javascript:`) never touches a socket. An empty host never survives the parse: both schemes of
- * each transport are special, so the WHATWG parser itself throws. The url is not repaired: a user
- * who typed the wrong scheme sees an error. Only its fragment is left out, which never travels
- * and `ws` refuses to dial.
+ * http(s), MQTT dials mqtt(s) or ws(s) — and anything else (`file:`, `javascript:`) never touches
+ * a socket. An empty host never survives: the WHATWG parser throws on it for the special schemes,
+ * and it is refused here for `mqtt:`, which is none. The url is not repaired: a user who typed
+ * the wrong scheme sees an error. Only its fragment is left out, which never travels and `ws`
+ * refuses to dial.
  */
 export function assertSocketUrl(transport: SocketTransport, value: string): URL {
     let url: URL;
@@ -24,14 +26,22 @@ export function assertSocketUrl(transport: SocketTransport, value: string): URL 
     try {
         url = new URL(value);
     } catch {
-        throw new SocketUrlError('unparsable', `refused a ${transport} URL that does not parse`);
+        throw unparsable(transport);
     }
 
     if (!SCHEMES[transport].includes(url.protocol)) {
         throw new SocketUrlError('scheme', `refused the scheme ${url.protocol} for ${transport}`);
     }
 
+    if (url.hostname === '') {
+        throw unparsable(transport);
+    }
+
     url.hash = '';
 
     return url;
+}
+
+function unparsable(transport: SocketTransport): SocketUrlError {
+    return new SocketUrlError('unparsable', `refused a ${transport} URL that does not parse`);
 }

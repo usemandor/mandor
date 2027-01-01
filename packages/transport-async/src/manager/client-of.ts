@@ -5,6 +5,7 @@ import type { WsClientOptions } from '../client/dial-options-of.js';
 import { GraphqlClient, type GraphqlClientOptions } from '../graphql/graphql-client.js';
 import { SocketIoClient, type SocketIoClientOptions } from '../client/socketio-client.js';
 import { WsClient } from '../client/ws-client.js';
+import { MqttClient } from '../mqtt/mqtt-client.js';
 import { SseClient } from '../sse/sse-client.js';
 import type { SocketTransport } from '../url/assert-socket-url.js';
 import type { OpenConnectionRequest } from './connection-requests.js';
@@ -23,6 +24,12 @@ const CLIENTS: Record<SocketTransport, ClientFactory> = {
     sse: (request, events, resumption) =>
         new SseClient(request.url, events, toClientOptions(request), resumption),
     graphql: (request, events) => new GraphqlClient(request.url, events, graphqlOptionsOf(request)),
+    mqtt: (request, events) =>
+        new MqttClient(request.url, events, {
+            ...toClientOptions(request),
+            mqtt: request.mqtt,
+            answerTimeoutMs: request.ackTimeoutMs,
+        }),
 };
 
 /** The options a GraphQL client dials with: those of a websocket, and how it greets. */
