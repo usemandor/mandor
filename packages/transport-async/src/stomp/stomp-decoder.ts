@@ -115,7 +115,10 @@ export class StompDecoder {
         const seen = end === -1 ? this.queue.length : end;
 
         if (this.queue.indexOf(NUL, this.searched, seen) !== -1) {
-            throw new StompProtocolError(this.breach(version), 'a frame ended before its headers did');
+            throw new StompProtocolError(
+                this.breach(version),
+                'a frame ended before its headers did',
+            );
         }
 
         this.assertFits(this.read + seen);
