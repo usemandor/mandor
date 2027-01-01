@@ -21,7 +21,10 @@ import { guardedHandshake, type Handshake } from './guarded-handshake.js';
 import { type SecretsOff, withheldTold } from './handshake-causes.js';
 import type { ConnectionGuard } from './before-connect.js';
 import { graphqlFieldsOf } from './graphql-fields.js';
+import { handshakeHeaderLinesOf, mqttFieldsOf } from './mqtt-fields.js';
+import { resolverOf } from './resolve-ws-send.js';
 import type { SocketOpenRequest } from './socket-requests.js';
+import { subscriptionsFieldOf } from './socket-subscription.js';
 import {
     definedOf,
     handshakeHeaders,
@@ -48,6 +51,7 @@ export type ResolvedWsOpen = {
 /** The scheme a url typed without one is dialed with, by the transport that dials it. */
 const DEFAULT_SCHEME: Record<ConnectionTransport, string> = {
     graphql: 'ws',
+    mqtt: 'mqtt',
     websocket: 'ws',
     socketio: 'http',
     sse: 'http',
@@ -139,6 +143,8 @@ export async function resolveWsOpen(
         ...(auth.withheld ?? []),
         ...greetingWithheld(input, handshake),
     ]);
+    const resolve = resolverOf(handshake.composed, handshake.secretsOff, withheld);
+    const broker = mqttFieldsOf(input, parts.pair, resolve);
 
     return {
         environmentId,
@@ -152,7 +158,12 @@ export async function resolveWsOpen(
                 literal: parts.query,
                 encode: input.encodeUrl,
             }),
-            headers: headersWithAuth(handshakeHeaders(handshake.values), parts.headers),
+            headers: headersWithAuth(
+                handshakeHeaders(handshake.values),
+                handshakeHeaderLinesOf(input.transport, parts),
+            ),
+            ...broker,
+            ...subscriptionsFieldOf(input.subscriptions, resolve),
             ...socketioFieldsOf(input.socketio, handshake.values),
             ...graphqlFieldsOf(input, handshake.composed, handshake.secretsOff !== null),
             ...subprotocolsField(input, parts),

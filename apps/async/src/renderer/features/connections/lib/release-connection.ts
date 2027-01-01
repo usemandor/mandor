@@ -2,10 +2,7 @@ import type { Connection, ResourceUri } from '@mandor/schema';
 import { fireAndForget } from '@mandor/shell';
 
 import { activityStore } from '../../../activity/activity-store.js';
-import {
-    composerEventsStore,
-    socketIoComposerStore,
-} from '../../../events/composer-events-store.js';
+import { MESSAGE_STORES } from '../../../events/composer-events-store.js';
 import { asyncBridge } from '../../../app/async-bridge.js';
 import { liveOperationsStore } from '../../../operation-composer/live-operations-store.js';
 import { operationComposerStore } from '../../../operation-composer/operation-composer-store.js';
@@ -25,8 +22,11 @@ import { connectionsStore } from '../connections-store.js';
 export function releaseConnection(connectionId: string, resource: ResourceUri): void {
     fireAndForget(asyncBridge.ws.close({ connectionId }));
     activityStore.getState().clearActivity(resource);
-    composerEventsStore.getState().clear(connectionId);
-    socketIoComposerStore.getState().clear(connectionId);
+
+    for (const store of MESSAGE_STORES) {
+        store.getState().clear(connectionId);
+    }
+
     operationComposerStore.getState().clear(connectionId);
     liveOperationsStore.getState().clear(connectionId);
     connectionsStore.getState().setRevivable(connectionId, false);

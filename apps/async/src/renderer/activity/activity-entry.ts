@@ -12,7 +12,12 @@ export type ConnectionMessage = FollowedRecord & {
     environmentId: string | null;
     /** The row says the name of the event before its payload: the server named it, on purpose. */
     namedInRow?: true | undefined;
+    /** What the broker made of a publish it was to answer for; absent until it says. */
+    confirmation?: PublishConfirmation | undefined;
 };
+
+/** What is known of a publish the broker answers for; `unknown` when no answer came. */
+export type PublishConfirmation = 'confirmed' | 'refused' | 'unknown';
 
 /** A network failure with the moment it happened: the activity log needs both. */
 export type ConnectionFault = {

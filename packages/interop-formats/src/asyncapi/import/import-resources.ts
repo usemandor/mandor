@@ -3,7 +3,6 @@ import {
     collectionResourceOf,
     fingerprintOf,
     type ImportResource,
-    type InteropChannel,
     type InteropDocument,
     type InteropOperation,
     modelResourceOf,
@@ -11,22 +10,14 @@ import {
     nameSaid,
     type TakenRoutes,
 } from '@mandor/interop-core';
-import { type ItemOrigin, ownEventOf, SOCKETIO_MESSAGE_ITEM_KIND } from '@mandor/schema';
+import type { ItemOrigin } from '@mandor/schema';
 
+import { addressFieldsOf, sentAddressOf, namedChannelOf } from './address-fields.js';
 import { connectionsOfServers } from './connections-of-servers.js';
 import { heldConnections } from './held-connections.js';
-import { itemKindOfOperation, type SendableItemKind } from './item-kind-of-operation.js';
+import { itemKindOfOperation } from './item-kind-of-operation.js';
 import { payloadOf, schemaOf } from './payload-of-message.js';
 import { folderResourceOf, operationGroupOf, tagsBesideGroup } from './operation-group.js';
-
-/** What each kind of message writes of the address of its channel. */
-const ADDRESS_FIELDS: Record<
-    SendableItemKind,
-    (address: string, name: string) => Record<string, unknown>
-> = {
-    message: channelFields,
-    [SOCKETIO_MESSAGE_ITEM_KIND]: eventFields,
-};
 
 // The envelope keys the collection owns. A document key by one of these names would write over
 // the envelope itself, so it is kept aside instead of spread into the item.
@@ -114,11 +105,7 @@ function itemResourceOf(
     const name = nameSaid(operation) ?? nameOf(operation, document, crowded);
     const itemKind = itemKindOfOperation(operation);
     const fields = {
-        ...fieldsOf(
-            operation,
-            document,
-            ADDRESS_FIELDS[itemKind](addressOf(operation, document), name),
-        ),
+        ...fieldsOf(operation, document, addressFieldsOf(operation, document, { itemKind, name })),
         ...(tags.length === 0 ? {} : { tags }),
     };
 
@@ -168,7 +155,7 @@ function nameOf(
     }
 
     const candidates = [
-        channelOf(document, operation.channel)?.template ?? addressOf(operation, document),
+        namedChannelOf(document, operation.channel)?.template ?? sentAddressOf(operation, document),
         operation.message?.name,
         operation.channel,
         operation.name,
@@ -187,21 +174,6 @@ function nameOf(
  */
 function originOf(sourceId: string, owned: Record<string, unknown>): ItemOrigin {
     return { kind: 'asyncapi', sourceId, fingerprint: fingerprintOf(owned) };
-}
-
-/** What the message is sent to: the event it says, or the address of its channel. */
-function addressOf(operation: InteropOperation, document: InteropDocument): string {
-    return operation.event ?? channelOf(document, operation.channel)?.address ?? operation.channel;
-}
-
-function channelFields(address: string): Record<string, unknown> {
-    return { channel: address };
-}
-
-function eventFields(address: string, name: string): Record<string, unknown> {
-    const event = ownEventOf({ name, event: address });
-
-    return event === undefined ? {} : { event };
 }
 
 function fieldsOf(
@@ -223,7 +195,7 @@ function knownFieldsOf(
     operation: InteropOperation,
     document: InteropDocument,
 ): Record<string, unknown> {
-    const channel = channelOf(document, operation.channel);
+    const channel = namedChannelOf(document, operation.channel);
     const message = operation.message;
     const schema = schemaOf(message, document);
     const described = message?.extras['description'];
@@ -256,10 +228,6 @@ function bookkeepingOf(operation: InteropOperation): Record<string, unknown> {
         ...(operation.security.length === 0 ? {} : { security: operation.security }),
         ...(messageName === undefined ? {} : { messageName }),
     };
-}
-
-function channelOf(document: InteropDocument, name: string): InteropChannel | undefined {
-    return document.channels.find((each) => each.name === name);
 }
 
 /**

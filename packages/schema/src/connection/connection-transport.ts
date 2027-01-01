@@ -1,5 +1,5 @@
 /** The transports an async connection can use, in the order the picker offers them. */
-export const CONNECTION_TRANSPORTS = ['websocket', 'socketio', 'graphql', 'sse'] as const;
+export const CONNECTION_TRANSPORTS = ['websocket', 'socketio', 'graphql', 'sse', 'mqtt'] as const;
 
 export type ConnectionTransport = (typeof CONNECTION_TRANSPORTS)[number];
 

@@ -25,6 +25,8 @@ export function createWsBridge({ call, subscribe }: BridgeKit): WsArea {
         configureActivity: (input) => call(CHANNELS.wsActivityConfigure, emptyResultSchema, input),
         operationStart: (input) => call(CHANNELS.wsOperationStart, emptyResultSchema, input),
         operationStop: (input) => call(CHANNELS.wsOperationStop, emptyResultSchema, input),
+        subscribe: (input) => call(CHANNELS.wsSubscribe, emptyResultSchema, input),
+        unsubscribe: (input) => call(CHANNELS.wsUnsubscribe, emptyResultSchema, input),
         readGraphqlSchema: (input) =>
             call(CHANNELS.wsGraphqlSchemaRead, graphqlSchemaReadResultSchema, input),
         introspectGraphqlSchema: (input) =>

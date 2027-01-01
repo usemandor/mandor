@@ -13,12 +13,16 @@ description: Gesendete Nachrichten speichern, auf Socket.IO-Bestätigungen warte
 <ol>
     <li>
         <strong>Hinzufügen</strong> (<strong>+</strong>) an einer Sammlung oder einem Ordner, dann
-        <strong>WebSocket-Nachricht</strong>, <strong>Socket.IO-Nachricht</strong> oder
-        <strong>GraphQL-Operation</strong>.
+        <strong>WebSocket-Nachricht</strong>, <strong>MQTT-Nachricht</strong>,
+        <strong>Socket.IO-Nachricht</strong> oder <strong>GraphQL-Operation</strong>.
     </li>
     <li>
         Für Socket.IO schreiben Sie das <strong>Event</strong>; lassen Sie es leer, ist der Name der
         Nachricht das Event.
+    </li>
+    <li>
+        Schreiben Sie bei MQTT das <strong>Topic</strong>, gern mit <code>{{variables}}</code>;
+        <strong>QoS</strong> und <strong>Retain</strong> stehen in der Leiste des Editors.
     </li>
     <li>
         Öffnen Sie sie aus einem verbundenen Tab und drücken Sie

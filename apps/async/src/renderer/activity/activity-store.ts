@@ -5,6 +5,7 @@ import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { ActivityEntry, NewActivityEntry } from './activity-entry.js';
 import { createActivityPace, type Waiting } from './activity-pace.js';
 import { initialActivitySlice, type ActivitySlice } from './activity.slice.js';
+import { publishesConfirmed } from './lib/publishes-confirmed.js';
 import type { TimelineNarrowing } from './lib/timeline-narrowing.js';
 import { unsentMarked } from './lib/unsent-marked.js';
 import { trimmedBuffer } from './trimmed-buffer.js';
@@ -96,7 +97,8 @@ function arrivedIn(
     for (const [resource, arrived] of waiting) {
         const before = state.entries[resource] ?? [];
         const stood = arrived.cut ? [] : before;
-        const { dropped, kept } = trimmedBuffer(unsentMarked([...stood, ...arrived.entries]));
+        const merged = publishesConfirmed(unsentMarked([...stood, ...arrived.entries]));
+        const { dropped, kept } = trimmedBuffer(merged);
         const gone = arrived.dropped + before.length - stood.length + dropped;
 
         entries[resource] = kept;

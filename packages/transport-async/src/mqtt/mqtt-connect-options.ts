@@ -98,14 +98,20 @@ function connectProperties(settings: MqttSettings): IClientOptions {
     };
 }
 
-function willOf({ will }: MqttSettings): IClientOptions {
+function willOf(settings: MqttSettings): IClientOptions {
+    const { will } = settings;
+
     if (will === undefined) {
         return {};
     }
 
-    const { topic, message, qos = 0, retain = false } = will;
+    const { topic, message, qos = 0, retain = false, delaySeconds } = will;
+    const delayed =
+        versionOf(settings) === '5' && delaySeconds !== undefined
+            ? { properties: { willDelayInterval: delaySeconds } }
+            : {};
 
-    return { will: { topic, payload: Buffer.from(message), qos, retain } };
+    return { will: { topic, payload: Buffer.from(message), qos, retain, ...delayed } };
 }
 
 function credentialsOf(settings: MqttSettings): IClientOptions {

@@ -4,7 +4,15 @@ import { pickByKind, type ActivityEntry, type ByEntryKind } from '../activity-en
 
 /** What a message of the activity is, read from its record. */
 export type MessageSort =
-    'ended' | 'lost-reply' | 'received' | 'reply' | 'sent' | 'unanswered' | 'unsent';
+    | 'broker'
+    | 'ended'
+    | 'lost-reply'
+    | 'received'
+    | 'reply'
+    | 'sent'
+    | 'subscription'
+    | 'unanswered'
+    | 'unsent';
 
 /** What an entry of the activity is, which decides its mark and its words. */
 export type EntrySort =
@@ -19,6 +27,9 @@ const CUTS = [
 
 const SORT_OF_DIRECTION = { in: 'received', out: 'sent' } as const;
 
+/** What a broker says that is no message, by the field that carries it. */
+const NOTES = ['broker', 'subscription'] as const;
+
 /**
  * The frame the app writes for an operation it lost is none that crossed, and neither is a send
  * that never left or the close of a wait; what answers to something sent is its reply.
@@ -32,6 +43,12 @@ export function messageSortOf(record: ActivityRecord): MessageSort {
 
     if (cut !== undefined) {
         return cut[1];
+    }
+
+    const note = NOTES.find((field) => record[field] !== undefined);
+
+    if (note !== undefined) {
+        return note;
     }
 
     if (record.replyTo !== undefined) {

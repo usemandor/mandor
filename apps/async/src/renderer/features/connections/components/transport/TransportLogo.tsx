@@ -1,6 +1,7 @@
 import {
     GraphqlIcon,
     type IconComponent,
+    TransportMqttIcon,
     TransportSocketioIcon,
     TransportSseIcon,
     TransportWebsocketIcon,
@@ -13,11 +14,12 @@ type TransportLogoProps = {
 
 /**
  * The mark of each transport. Its colour comes from the `data-transport` attribute, resolved by
- * the closed table of brand colours in the stylesheet. The marks of gRPC, MQTT and STOMP are
+ * the closed table of brand colours in the stylesheet. The marks of gRPC and STOMP are
  * drawn and coloured already: the transport that arrives adds its row here and nothing else.
  */
 const LOGOS: Record<ConnectionTransport, IconComponent> = {
     graphql: GraphqlIcon,
+    mqtt: TransportMqttIcon,
     socketio: TransportSocketioIcon,
     sse: TransportSseIcon,
     websocket: TransportWebsocketIcon,

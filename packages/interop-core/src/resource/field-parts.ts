@@ -1,6 +1,7 @@
 import type {
     GraphqlRequestItem,
     MessageItem,
+    MqttMessageItem,
     RequestItem,
     SocketIoMessageItem,
 } from '@mandor/schema';
@@ -17,6 +18,7 @@ type Field =
     | keyof GraphqlRequestItem
     | keyof MessageItem
     | keyof SocketIoMessageItem
+    | keyof MqttMessageItem
     | keyof ConnectionWritten
     | 'tags'
     | 'responseSchemas';
@@ -40,20 +42,26 @@ const FIELD_PARTS = {
     headers: 'header',
     keepalive: 'keepalive',
     method: 'url',
+    mqtt: 'mqtt',
     name: 'name',
     params: 'params',
     pathParams: 'path',
     payload: 'payload',
     payloadType: 'payloadType',
+    properties: 'properties',
+    qos: 'qos',
     query: 'query',
     responseSchemas: 'response',
+    retain: 'retain',
     retry: 'retry',
     schema: 'schema',
     scripts: 'scripts',
     settings: 'settings',
     socketio: 'socketio',
     sse: 'sse',
+    subscriptions: 'subscriptions',
     tags: 'tags',
+    topic: 'topic',
     transport: 'transport',
     url: 'url',
     websocket: 'websocket',

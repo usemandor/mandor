@@ -3,8 +3,11 @@ import {
     INBOUND_ADDRESS,
     type MessageItem,
     messageItemBody,
+    type MqttMessageItem,
+    mqttMessageItemBody,
     ownEventOf,
     parseMessageItem,
+    parseMqttMessageItem,
     parseSocketIoMessageItem,
     type SocketIoMessageItem,
     socketIoMessageItemBody,
@@ -24,10 +27,10 @@ type MessageRules = {
     changed: (value: string) => Partial<HeldMessage>;
     /** What that field says while empty; null stands for the name of the message. */
     empty: 'none' | null;
-    label: 'channel' | 'event';
+    label: 'channel' | 'event' | 'topic';
     /** The line under the name that says the address. */
-    line: 'channelOf' | 'eventOf';
-    read: (item: CollectionItem) => MessageItem | SocketIoMessageItem;
+    line: 'channelOf' | 'eventOf' | 'topicOf';
+    read: (item: CollectionItem) => MessageItem | MqttMessageItem | SocketIoMessageItem;
     /** The address the message has of its own, the one worth saying; empty when it has none. */
     said: (message: HeldMessage) => string;
     /** The address as the field holds it. */
@@ -62,5 +65,17 @@ export const MESSAGE_KINDS: Readonly<Record<MessageKind, MessageRules>> = {
         read: parseSocketIoMessageItem,
         said: (message) => ownEventOf(message) ?? '',
         written: (message) => message.event ?? '',
+    },
+    mqtt: {
+        address: INBOUND_ADDRESS.mqtt,
+        awaits: () => false,
+        body: mqttMessageItemBody,
+        changed: (value) => ({ topic: unlessBlank(value) }),
+        empty: 'none',
+        label: 'topic',
+        line: 'topicOf',
+        read: parseMqttMessageItem,
+        said: (message) => message.topic ?? '',
+        written: (message) => message.topic ?? '',
     },
 };

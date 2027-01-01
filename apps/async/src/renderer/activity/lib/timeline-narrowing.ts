@@ -1,3 +1,5 @@
+import { topicMatches } from '@mandor/schema';
+
 import { pickByKind, type ActivityEntry, type ByEntryKind } from '../activity-entry.js';
 import { activityText } from '../activity-text.js';
 import { frameOf } from './frame-of.js';
@@ -25,6 +27,8 @@ export type TimelineNarrowing = {
     operationId: string | null;
     query: string;
     schemaOnly: boolean;
+    /** The subscription the timeline is held to, as its filter: only what came in through it. */
+    topicFilter?: string | undefined;
     sides: TimelineSides;
 };
 
@@ -86,11 +90,31 @@ function drawnOperation(entry: ActivityEntry, operationId: string | null): boole
     );
 }
 
+/**
+ * Held to a subscription, a message stays only when it arrived through it; what is no message
+ * frames every one of them and stays.
+ */
+function drawnTopic(entry: ActivityEntry, filter: string | undefined): boolean {
+    const frame = frameOf(entry);
+
+    if (filter === undefined || frame === undefined) {
+        return true;
+    }
+
+    return (
+        frame.direction === 'in' &&
+        frame.event !== undefined &&
+        frame.subscription === undefined &&
+        topicMatches(filter, frame.event)
+    );
+}
+
 function drawn(entry: ActivityEntry, narrowing: TimelineNarrowing, query: string): boolean {
     return (
         drawnSide(entry, narrowing.sides) &&
         drawnHeartbeat(entry, narrowing.keepalive) &&
         drawnOperation(entry, narrowing.operationId) &&
+        drawnTopic(entry, narrowing.topicFilter) &&
         matches(entry, query)
     );
 }

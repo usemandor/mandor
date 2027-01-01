@@ -12,6 +12,8 @@ export function crossedTheWire(record: ActivityRecord): boolean {
         localEndOf(record) === undefined &&
         record.timedOut !== true &&
         record.lost !== true &&
-        record.unsent !== true
+        record.unsent !== true &&
+        record.broker === undefined &&
+        record.subscription === undefined
     );
 }

@@ -112,7 +112,7 @@ describe('the inbound schemas of the messages feature', () => {
         const release = unreadPedido();
         const provider = inboundSchemas();
         const frames = [1, 2, 3].map(async () =>
-            provider?.schemaForChannel('pedidos.creado', false),
+            provider?.schemaForChannel('pedidos.creado', 'message'),
         );
 
         release();
@@ -128,7 +128,7 @@ describe('the inbound schemas of the messages feature', () => {
         const off = register();
         const release = unreadPedido();
         const provider = inboundSchemas();
-        const early = provider?.schemaForChannel('otros', false);
+        const early = provider?.schemaForChannel('otros', 'message');
 
         collectionStore.getState().setNodes([PEDIDO, { ...PEDIDO, path: 'otro' }]);
         held('otro', { kind: 'message', name: 'otro', channel: 'otros', schema: '{}' });
@@ -145,31 +145,31 @@ describe('the inbound schemas of the messages feature', () => {
         release();
 
         await expect(early).resolves.toBeUndefined();
-        await expect(provider?.schemaForChannel('otros', false)).resolves.toBe('{}');
+        await expect(provider?.schemaForChannel('otros', 'message')).resolves.toBe('{}');
 
         off();
     });
 
     it.each([
-        ['the channel of a WebSocket message', 'pedidos.creado', false, '{"type": "object"}'],
-        ['a Socket.IO event that is the name', 'order:created', true, '{"type": "array"}'],
-        ['a Socket.IO event of its own', 'order:paid', true, '{"type": "string"}'],
-    ])('answers for %s', async (_case, channel, named, schema) => {
+        ['the channel of a WebSocket message', 'pedidos.creado', 'message', '{"type": "object"}'],
+        ['a Socket.IO event that is the name', 'order:created', 'socketio', '{"type": "array"}'],
+        ['a Socket.IO event of its own', 'order:paid', 'socketio', '{"type": "string"}'],
+    ] as const)('answers for %s', async (_case, channel, kind, schema) => {
         const off = register();
 
-        await expect(inboundSchemas()?.schemaForChannel(channel, named)).resolves.toBe(schema);
+        await expect(inboundSchemas()?.schemaForChannel(channel, kind)).resolves.toBe(schema);
 
         off();
     });
 
     it.each([
-        ['a channel read as an event', 'pedidos.creado', true],
-        ['an event read as a channel', 'order:created', false],
-        ['the name of a message that names another event', 'Order paid', true],
-    ])('answers silence for %s', async (_case, channel, named) => {
+        ['a channel read as an event', 'pedidos.creado', 'socketio'],
+        ['an event read as a channel', 'order:created', 'message'],
+        ['the name of a message that names another event', 'Order paid', 'socketio'],
+    ] as const)('answers silence for %s', async (_case, channel, kind) => {
         const off = register();
 
-        await expect(inboundSchemas()?.schemaForChannel(channel, named)).resolves.toBeUndefined();
+        await expect(inboundSchemas()?.schemaForChannel(channel, kind)).resolves.toBeUndefined();
 
         off();
     });
@@ -188,11 +188,11 @@ describe('the inbound schemas of the messages feature', () => {
         });
 
         const asked = [1, 2].map(async () =>
-            inboundSchemas()?.schemaForChannel('pedidos.creado', false),
+            inboundSchemas()?.schemaForChannel('pedidos.creado', 'message'),
         );
 
         await expect(Promise.all(asked)).resolves.toEqual(['{"type": "null"}', '{"type": "null"}']);
-        await expect(inboundSchemas()?.schemaForChannel('pedidos.creado', false)).resolves.toBe(
+        await expect(inboundSchemas()?.schemaForChannel('pedidos.creado', 'message')).resolves.toBe(
             '{"type": "null"}',
         );
 
@@ -204,18 +204,20 @@ describe('the inbound schemas of the messages feature', () => {
         const off = register();
         const provider = inboundSchemas();
 
-        await expect(provider?.schemaForChannel('pedidos.creado', false)).resolves.toBe(
+        await expect(provider?.schemaForChannel('pedidos.creado', 'message')).resolves.toBe(
             '{"type": "object"}',
         );
 
         shellStore.setState({ activeWorkspaceId: 'compras' });
         collectionStore.getState().setNodes([]);
 
-        await expect(provider?.schemaForChannel('pedidos.creado', false)).resolves.toBeUndefined();
+        await expect(
+            provider?.schemaForChannel('pedidos.creado', 'message'),
+        ).resolves.toBeUndefined();
 
         shellStore.setState({ activeWorkspaceId: 'events' });
 
-        await expect(provider?.schemaForChannel('pedidos.creado', false)).resolves.toBe(
+        await expect(provider?.schemaForChannel('pedidos.creado', 'message')).resolves.toBe(
             '{"type": "object"}',
         );
 
@@ -230,8 +232,8 @@ describe('the inbound schemas of the messages feature', () => {
         const off = register();
         const provider = inboundSchemas();
 
-        await provider?.schemaForChannel('pedidos.creado', false);
-        await provider?.schemaForChannel('pedidos.pagado', false);
+        await provider?.schemaForChannel('pedidos.creado', 'message');
+        await provider?.schemaForChannel('pedidos.pagado', 'message');
         vi.spyOn(asyncBridge.collections, 'readItem').mockResolvedValue(
             success({
                 channel,
@@ -243,7 +245,7 @@ describe('the inbound schemas of the messages feature', () => {
         );
         changedOnDisk('pedido-creado');
 
-        await expect(provider?.schemaForChannel(channel, false)).resolves.toBe(schema);
+        await expect(provider?.schemaForChannel(channel, 'message')).resolves.toBe(schema);
 
         off();
     });
@@ -276,14 +278,14 @@ describe('the inbound schemas of the messages feature', () => {
         const off = register();
         const provider = inboundSchemas();
 
-        await expect(provider?.schemaForChannel('otros', false)).resolves.toBeUndefined();
+        await expect(provider?.schemaForChannel('otros', 'message')).resolves.toBeUndefined();
 
         collectionStore.getState().setNodes([PEDIDO, { ...PEDIDO, path: 'otro' }]);
         held('otro', { kind: 'message', name: 'otro', channel: 'otros', schema: '{}' });
         messagesStore.getState().forget(itemResource(originName(), 'events', 'pedido-creado'));
         held('pedido-creado', { kind: 'message', name: 'Pedido creado' });
 
-        await expect(provider?.schemaForChannel('otros', false)).resolves.toBe('{}');
+        await expect(provider?.schemaForChannel('otros', 'message')).resolves.toBe('{}');
 
         off();
     });

@@ -3,6 +3,8 @@ import {
     graphqlRequestItemSchema,
     MESSAGE_ITEM_KIND,
     messageItemSchema,
+    MQTT_MESSAGE_ITEM_KIND,
+    mqttMessageItemSchema,
     OPERATION_ITEM_KIND,
     operationItemSchema,
     REQUEST_ITEM_KIND,
@@ -17,6 +19,7 @@ const SHAPES: Partial<Record<string, object>> = {
     [GRAPHQL_REQUEST_ITEM_KIND]: graphqlRequestItemSchema.in.shape,
     [MESSAGE_ITEM_KIND]: { ...messageItemSchema.shape, direction: true },
     [SOCKETIO_MESSAGE_ITEM_KIND]: { ...socketIoMessageItemSchema.shape, direction: true },
+    [MQTT_MESSAGE_ITEM_KIND]: { ...mqttMessageItemSchema.shape, direction: true },
     [OPERATION_ITEM_KIND]: operationItemSchema.shape,
 };
 

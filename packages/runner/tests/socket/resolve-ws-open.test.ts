@@ -230,3 +230,35 @@ describe('resolveWsOpen', () => {
         ).rejects.toThrow('scheme refused');
     });
 });
+
+describe('resolveWsOpen of a broker', () => {
+    const broker = {
+        transport: 'mqtt' as const,
+        template: {
+            url: '{{host}}:1883',
+            headers: {},
+            auth: { type: 'basic' as const, username: 'ana', password: 's3cret' },
+        },
+    };
+
+    it('dials a bare address as mqtt and takes the pair of Basic as its credentials', async () => {
+        const { request } = await open(broker);
+
+        expect(request.url).toBe('mqtt://echo.example:1883');
+        expect(request.mqtt).toEqual({ username: 'ana', password: 's3cret' });
+        expect(request.headers).toEqual({});
+    });
+
+    it('resolves the subscriptions that are on, and only those', async () => {
+        const subscriptions = [
+            { destination: 'home/{{host}}', enabled: true },
+            { destination: 'away/#', enabled: false },
+        ];
+
+        const { request } = await open({ ...broker, subscriptions });
+
+        expect(request.subscriptions).toEqual([
+            { written: 'home/{{host}}', destination: 'home/echo.example' },
+        ]);
+    });
+});

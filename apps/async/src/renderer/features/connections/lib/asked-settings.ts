@@ -1,5 +1,5 @@
 /** The sections of the settings of a connection somebody can be taken to from outside. */
-const ASKABLE = ['headers', 'params', 'scripts'] as const;
+const ASKABLE = ['headers', 'params', 'scripts', 'subscriptions'] as const;
 
 type AskableSection = (typeof ASKABLE)[number];
 

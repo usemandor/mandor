@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 import { MESSAGE_ITEM_KIND } from '../message/message-item-kind.js';
 import { messageItemSchema } from '../message/message-item-schema.js';
+import { MQTT_MESSAGE_ITEM_KIND } from '../message/mqtt-message-item-kind.js';
+import { mqttMessageItemSchema } from '../message/mqtt-message-item-schema.js';
 import { exampleEntrySchema } from '../named-response/shared-entry.js';
 import { SOCKETIO_MESSAGE_ITEM_KIND } from '../message/socketio-message-item-kind.js';
 import { socketIoMessageItemSchema } from '../message/socketio-message-item-schema.js';
@@ -61,6 +63,7 @@ export const itemBodySchemas = {
     [MESSAGE_ITEM_KIND]: messageItemSchema.omit({ name: true }),
     [SOCKETIO_MESSAGE_ITEM_KIND]: socketIoMessageItemSchema.omit({ name: true }),
     [OPERATION_ITEM_KIND]: operationItemSchema.omit({ name: true }),
+    [MQTT_MESSAGE_ITEM_KIND]: mqttMessageItemSchema.omit({ name: true }),
 };
 
 /** A map, so a kind named like a property of an object is a kind nobody opens. */

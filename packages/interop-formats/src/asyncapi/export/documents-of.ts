@@ -14,6 +14,7 @@ import { irToDocument } from './interop-to-document.js';
  */
 const SPOKEN: Record<ConnectionTransport, boolean> = {
     graphql: false,
+    mqtt: true,
     socketio: true,
     sse: false,
     websocket: true,

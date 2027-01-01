@@ -10,6 +10,7 @@ export {
     type InteropGroup,
     type InteropHttpOperation,
     type InteropMessage,
+    type InteropMqttPublish,
     type InteropModel,
     type InteropSharedResponse,
     type InteropOperation,

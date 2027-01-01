@@ -22,6 +22,36 @@ export function emptySubscriptionBook(): SubscriptionBook {
     return { held: new Map(), pending: new Set() };
 }
 
+/**
+ * Takes note of a subscription nobody can be asked for yet: the next line to open asks for it.
+ * What the connection opens with starts here, and so does what is switched on while it is away.
+ */
+export function oweSubscription({ held }: SubscriptionBook, subscription: Subscription): void {
+    held.set(subscription.destination, { subscription, confirmed: false, owed: true });
+}
+
+export function oweSubscriptions(
+    book: SubscriptionBook,
+    subscriptions: readonly Subscription[] = [],
+): void {
+    for (const subscription of subscriptions) {
+        oweSubscription(book, subscription);
+    }
+}
+
+/** What a destination is to be from the next line on: owed as given, or forgotten with none. */
+export function rememberIn(
+    book: SubscriptionBook,
+    destination: string,
+    subscription?: Subscription,
+): void {
+    if (subscription === undefined) {
+        book.held.delete(destination);
+    } else {
+        oweSubscription(book, subscription);
+    }
+}
+
 /** Nothing more is said of a connection that is going away, and nothing is asked for again. */
 export function forgetSubscriptions({ held, pending }: SubscriptionBook): void {
     held.clear();

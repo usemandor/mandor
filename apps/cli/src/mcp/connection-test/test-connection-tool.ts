@@ -8,16 +8,17 @@ import { MOST_FRAMES, MOST_SHOWN_BYTES } from './stop-rule.js';
 import { TEST_INPUT } from './test-input.js';
 
 const DESCRIPTION = [
-    'Opens a saved WebSocket, Socket.IO, GraphQL or Server-Sent Events (sse) connection of Realtime',
-    'to the url written in it,',
+    'Opens a saved WebSocket, Socket.IO, GraphQL, Server-Sent Events (sse) or MQTT connection of',
+    'Realtime to the url written in it,',
     'sends the saved items in "send", listens and closes. To read what a server says on its own, a',
-    'subscription or an sse stream (which takes no "send"), give "waitFor".',
+    'subscription, an sse stream (which takes no "send") or an mqtt topic, give "waitFor". An mqtt',
+    'one sends once its filters are answered.',
     'Answers its verdict as send_request does: `tests` (each with its `event`), `verified` (a test ran;',
     'when false, judge the frames yourself), `passed` and `failure`: `error` (not opened, or a script',
     'broke), `send` (a message did not leave), `ack` (one asked for never came), `tests`,',
     '`graphql-errors` (the server refused an operation and no test ran), `contract` (something',
     'differs), `contract-unchecked` (a schema could not check it), these three only with "strict",',
-    'or `wait` ("waitFor" never met).',
+    '`publish` or `subscribe` (the broker refused one), or `wait` ("waitFor" never met).',
     'Also `opened`, each frame in order with its direction and `ms` (an ack carries `replyTo`, a GraphQL',
     'result `message` and `operationId`), and in `ended` why it stopped: `settled` (what was sent got',
     'its first answer; with nothing sent, as soon as it opened, or after 2 s of silence when an',

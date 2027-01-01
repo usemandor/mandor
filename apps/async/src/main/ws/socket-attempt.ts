@@ -19,11 +19,14 @@ import {
     UnsupportedProxyError,
 } from '@mandor/runner';
 import {
+    MqttUnsendableError,
+    type MqttUnsendableReason,
     OperationError,
     SocketOpenCancelledError,
     SocketIoReservedEventError,
     SocketOpenError,
     SocketUrlError,
+    SubscriptionError,
     UnsendableValueError,
     type UnsendablePart,
 } from '@mandor/transport-async';
@@ -67,6 +70,20 @@ const CODE_OF_PART: Record<UnsendablePart, ErrorCode> = {
     subprotocol: 'ws-subprotocol-invalid',
 };
 
+/** What MQTT, or this broker, does not take, told by which it is. */
+const CODE_OF_MQTT: Record<MqttUnsendableReason, ErrorCode> = {
+    'password-without-username': 'mqtt-password-without-username',
+    'client-id-required': 'mqtt-client-id-required',
+    keepalive: 'mqtt-keepalive',
+    'will-topic': 'mqtt-will-topic',
+    topic: 'mqtt-topic',
+    qos: 'mqtt-qos',
+    retain: 'mqtt-retain',
+    'packet-size': 'mqtt-packet-size',
+    'receive-maximum': 'mqtt-receive-maximum',
+    'client-refused': 'mqtt-client-refused',
+};
+
 /**
  * What a socket refuses with a code of its own: parameters that are no object stop the open, an
  * address of a scheme the connection type does not take never reaches a socket, a payload that
@@ -83,6 +100,8 @@ const CODE_OF_CLASS: readonly CodeOf[] = [
     ofClass(OperationError, ({ reason }) => CODE_OF_OPERATION[reason]),
     ofClass(SocketIoReservedEventError, () => 'ws-event-reserved'),
     ofClass(UnsendableValueError, ({ part }) => CODE_OF_PART[part]),
+    ofClass(MqttUnsendableError, ({ reason }) => CODE_OF_MQTT[reason]),
+    ofClass(SubscriptionError, () => 'mqtt-subscription-invalid'),
 ];
 
 /** The code a failure of one of the classes above is told with, if it is one of them. */

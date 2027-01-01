@@ -1121,12 +1121,13 @@
                                     "websocket",
                                     "socketio",
                                     "graphql",
-                                    "sse"
+                                    "sse",
+                                    "mqtt"
                                 ]
                             },
                             "url": {
                                 "type": "string",
-                                "pattern": "^$|^\\{\\{[^{}]*\\}\\}|^wss?:\\/\\/|^https?:\\/\\/"
+                                "pattern": "^$|^\\{\\{[^{}]*\\}\\}|^wss?:\\/\\/|^https?:\\/\\/|^mqtts?:\\/\\/"
                             },
                             "headers": {
                                 "type": "array",
@@ -1627,6 +1628,232 @@
                                     "verifyCertificate": {
                                         "type": "boolean"
                                     }
+                                }
+                            },
+                            "mqtt": {
+                                "type": "object",
+                                "properties": {
+                                    "version": {
+                                        "type": "string",
+                                        "enum": [
+                                            "5",
+                                            "3.1.1"
+                                        ]
+                                    },
+                                    "clientId": {
+                                        "type": "string",
+                                        "maxLength": 65535
+                                    },
+                                    "cleanStart": {
+                                        "type": "boolean"
+                                    },
+                                    "sessionExpirySeconds": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 4294967295
+                                    },
+                                    "keepaliveSeconds": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 65535
+                                    },
+                                    "will": {
+                                        "type": "object",
+                                        "properties": {
+                                            "topic": {
+                                                "type": "string"
+                                            },
+                                            "payload": {
+                                                "default": "",
+                                                "type": "string"
+                                            },
+                                            "qos": {
+                                                "anyOf": [
+                                                    {
+                                                        "type": "number",
+                                                        "const": 0
+                                                    },
+                                                    {
+                                                        "type": "number",
+                                                        "const": 1
+                                                    },
+                                                    {
+                                                        "type": "number",
+                                                        "const": 2
+                                                    }
+                                                ]
+                                            },
+                                            "retain": {
+                                                "type": "boolean"
+                                            },
+                                            "delaySeconds": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 4294967295
+                                            }
+                                        },
+                                        "required": [
+                                            "topic"
+                                        ]
+                                    },
+                                    "userProperties": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "key": {
+                                                    "type": "string"
+                                                },
+                                                "value": {
+                                                    "type": "string"
+                                                },
+                                                "enabled": {
+                                                    "default": true,
+                                                    "type": "boolean"
+                                                },
+                                                "bare": {
+                                                    "type": "boolean"
+                                                },
+                                                "schema": {
+                                                    "type": "string"
+                                                },
+                                                "required": {
+                                                    "type": "boolean"
+                                                },
+                                                "description": {
+                                                    "type": "string"
+                                                },
+                                                "meta": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "default": {
+                                                            "type": "string"
+                                                        },
+                                                        "deprecated": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "enumValues": {
+                                                            "type": "string"
+                                                        },
+                                                        "max": {
+                                                            "type": "string"
+                                                        },
+                                                        "min": {
+                                                            "type": "string"
+                                                        },
+                                                        "required": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "type": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "boolean",
+                                                                "integer",
+                                                                "number",
+                                                                "string"
+                                                            ]
+                                                        }
+                                                    }
+                                                },
+                                                "explode": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "key",
+                                                "value"
+                                            ]
+                                        }
+                                    },
+                                    "alpn": {
+                                        "maxItems": 8,
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "maxLength": 255,
+                                            "pattern": "^\\S+$"
+                                        }
+                                    },
+                                    "maximumMessageSizeKiB": {
+                                        "type": "integer",
+                                        "exclusiveMinimum": 0,
+                                        "maximum": 262144
+                                    },
+                                    "verifyCertificate": {
+                                        "type": "boolean"
+                                    }
+                                }
+                            },
+                            "subscriptions": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "destination": {
+                                            "type": "string",
+                                            "pattern": "\\S"
+                                        },
+                                        "enabled": {
+                                            "default": true,
+                                            "type": "boolean"
+                                        },
+                                        "color": {
+                                            "type": "string",
+                                            "enum": [
+                                                "red",
+                                                "orange",
+                                                "green",
+                                                "blue",
+                                                "violet"
+                                            ]
+                                        },
+                                        "mqtt": {
+                                            "type": "object",
+                                            "properties": {
+                                                "qos": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "number",
+                                                            "const": 0
+                                                        },
+                                                        {
+                                                            "type": "number",
+                                                            "const": 1
+                                                        },
+                                                        {
+                                                            "type": "number",
+                                                            "const": 2
+                                                        }
+                                                    ]
+                                                },
+                                                "noLocal": {
+                                                    "type": "boolean"
+                                                },
+                                                "retainAsPublished": {
+                                                    "type": "boolean"
+                                                },
+                                                "retainHandling": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "number",
+                                                            "const": 0
+                                                        },
+                                                        {
+                                                            "type": "number",
+                                                            "const": 1
+                                                        },
+                                                        {
+                                                            "type": "number",
+                                                            "const": 2
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "destination"
+                                    ]
                                 }
                             },
                             "retry": {
@@ -6198,6 +6425,176 @@
                                             },
                                             "description": {
                                                 "type": "string"
+                                            }
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "kind",
+                                    "name",
+                                    "body"
+                                ]
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "kind": {
+                                        "type": "string",
+                                        "const": "mqtt"
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "pattern": "\\S"
+                                    },
+                                    "tags": {
+                                        "default": [],
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "pattern": "\\S"
+                                        }
+                                    },
+                                    "body": {
+                                        "type": "object",
+                                        "properties": {
+                                            "payload": {
+                                                "default": "",
+                                                "type": "string"
+                                            },
+                                            "description": {
+                                                "type": "string"
+                                            },
+                                            "payloadType": {
+                                                "default": "json",
+                                                "type": "string",
+                                                "enum": [
+                                                    "json",
+                                                    "text",
+                                                    "binary"
+                                                ]
+                                            },
+                                            "binaryEncoding": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "text",
+                                                    "base64",
+                                                    "hex"
+                                                ]
+                                            },
+                                            "schema": {
+                                                "default": "",
+                                                "type": "string"
+                                            },
+                                            "topic": {
+                                                "type": "string",
+                                                "pattern": "\\S"
+                                            },
+                                            "qos": {
+                                                "anyOf": [
+                                                    {
+                                                        "type": "number",
+                                                        "const": 0
+                                                    },
+                                                    {
+                                                        "type": "number",
+                                                        "const": 1
+                                                    },
+                                                    {
+                                                        "type": "number",
+                                                        "const": 2
+                                                    }
+                                                ]
+                                            },
+                                            "retain": {
+                                                "type": "boolean"
+                                            },
+                                            "properties": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "contentType": {
+                                                        "type": "string"
+                                                    },
+                                                    "responseTopic": {
+                                                        "type": "string"
+                                                    },
+                                                    "correlationData": {
+                                                        "type": "string"
+                                                    },
+                                                    "messageExpirySeconds": {
+                                                        "type": "integer",
+                                                        "exclusiveMinimum": 0,
+                                                        "maximum": 4294967295
+                                                    },
+                                                    "userProperties": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "key": {
+                                                                    "type": "string"
+                                                                },
+                                                                "value": {
+                                                                    "type": "string"
+                                                                },
+                                                                "enabled": {
+                                                                    "default": true,
+                                                                    "type": "boolean"
+                                                                },
+                                                                "bare": {
+                                                                    "type": "boolean"
+                                                                },
+                                                                "schema": {
+                                                                    "type": "string"
+                                                                },
+                                                                "required": {
+                                                                    "type": "boolean"
+                                                                },
+                                                                "description": {
+                                                                    "type": "string"
+                                                                },
+                                                                "meta": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "default": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "deprecated": {
+                                                                            "type": "boolean"
+                                                                        },
+                                                                        "enumValues": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "max": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "min": {
+                                                                            "type": "string"
+                                                                        },
+                                                                        "required": {
+                                                                            "type": "boolean"
+                                                                        },
+                                                                        "type": {
+                                                                            "type": "string",
+                                                                            "enum": [
+                                                                                "boolean",
+                                                                                "integer",
+                                                                                "number",
+                                                                                "string"
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "explode": {
+                                                                    "type": "boolean"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "key",
+                                                                "value"
+                                                            ]
+                                                        }
+                                                    }
+                                                }
                                             }
                                         }
                                     }

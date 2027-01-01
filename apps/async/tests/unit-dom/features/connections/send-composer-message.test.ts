@@ -114,3 +114,23 @@ describe('sending what the composer holds', () => {
         expect(sendMessage).not.toHaveBeenCalled();
     });
 });
+
+describe('publishing what the composer holds', () => {
+    it('sends the topic with how the broker is to deliver it', () => {
+        sendComposerMessage({
+            connection: { ...CONNECTION, transport: 'mqtt' },
+            connectionId: 'alpha',
+            data: 'on',
+            eventName: 'Saludo',
+            itemPath: null,
+            event: 'casa/luz',
+            publish: { qos: 2, retain: true },
+            payloadType: 'text',
+            scope: SCOPE,
+        });
+
+        expect(sendMessage).toHaveBeenCalledWith(
+            expect.objectContaining({ event: 'casa/luz', delivery: { qos: 2, retain: true } }),
+        );
+    });
+});

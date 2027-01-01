@@ -100,9 +100,16 @@ describe('connectionResourceOf', () => {
     });
 
     it('says that a protocol nobody dials here enters as a websocket', () => {
-        expect(resourceOf({ protocol: 'mqtt', url: 'wss://a.test' }).degradations).toEqual([
-            degradation('protocolAsWebsocket', { protocol: 'mqtt' }),
+        expect(resourceOf({ protocol: 'amqp', url: 'wss://a.test' }).degradations).toEqual([
+            degradation('protocolAsWebsocket', { protocol: 'amqp' }),
         ]);
+    });
+
+    it('dials a broker with the scheme an address has, not the name of its protocol', () => {
+        const resource = resourceOf({ protocol: 'secure-mqtt', url: 'secure-mqtt://b.test' });
+
+        expect(resource.fields).toMatchObject({ transport: 'mqtt', url: 'mqtts://b.test' });
+        expect(resource.degradations).toEqual([]);
     });
 
     it('writes the address with the values the document gives, and says which they were', () => {

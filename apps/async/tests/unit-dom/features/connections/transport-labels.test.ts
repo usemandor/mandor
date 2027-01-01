@@ -6,6 +6,7 @@ describe('how a transport names itself', () => {
     it('gives every transport its message key', () => {
         expect(TRANSPORT_LABELS).toEqual({
             graphql: 'transportGraphql',
+            mqtt: 'transportMqtt',
             socketio: 'transportSocketio',
             sse: 'transportSse',
             websocket: 'transportWebsocket',

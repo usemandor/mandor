@@ -1,6 +1,6 @@
 import type { ActivityRecord } from '@mandor/ipc';
 import { calledSchema, withoutModels } from '@mandor/models';
-import { inboundAddressOf, judgedPayload, SOCKETIO_MESSAGE_ITEM_KIND } from '@mandor/schema';
+import { inboundAddressOf, judgedPayload } from '@mandor/schema';
 import { shellStore } from '@mandor/shell';
 import {
     loadSchemaChecker,
@@ -55,8 +55,7 @@ async function promisedSchema(record: ActivityRecord): Promise<string | undefine
         return undefined;
     }
 
-    const named = asked.kind === SOCKETIO_MESSAGE_ITEM_KIND;
-    const schema = await schemas.schemaForChannel(asked.channel, named);
+    const schema = await schemas.schemaForChannel(asked.channel, asked.kind);
 
     return schema?.trim() === '' ? undefined : schema;
 }

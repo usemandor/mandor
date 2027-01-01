@@ -3,9 +3,11 @@ import {
     graphqlOptionsSchema,
     handshakeOptionsSchema,
     keepaliveOptionsSchema,
+    mqttOptionsSchema,
     retryOptionsSchema,
     socketIoOptionsSchema,
     sseOptionsSchema,
+    subscriptionEntrySchema,
     websocketOptionsSchema,
 } from '@mandor/schema';
 import { z } from 'zod';
@@ -14,6 +16,15 @@ import { AUTH } from './auth-input.js';
 import { toolArguments } from './input-schema.js';
 import { LINES, LINES_OUTLINE } from './line-schema.js';
 import { CONNECTION_SCRIPTS } from './script-schemas.js';
+
+const MQTT = mqttOptionsSchema.extend({
+    will: mqttOptionsSchema.shape.will.unwrap().strict().optional(),
+    userProperties: LINES.unwrap().optional(),
+});
+
+const SUBSCRIPTION = subscriptionEntrySchema
+    .extend({ mqtt: subscriptionEntrySchema.shape.mqtt.unwrap().strict().optional() })
+    .strict();
 
 /**
  * What a connection may say beside its name, every field optional: an update names what changes,
@@ -25,7 +36,7 @@ const CONNECTION_FIELDS = {
         .string()
         .optional()
         .describe(
-            'ws:// or wss:// for websocket and graphql, http:// or https:// for socketio and sse. May hold {{variables}}.',
+            'ws:// or wss:// for websocket and graphql, http:// or https:// for socketio and sse, mqtt://, mqtts://, ws:// or wss:// for mqtt. May hold {{variables}}.',
         ),
     transport: z
         .enum(CONNECTION_TRANSPORTS)
@@ -82,6 +93,19 @@ const CONNECTION_FIELDS = {
         .optional()
         .describe(
             'Of an sse connection, which only receives: maximumMessageSizeKiB (the largest event), verifyCertificate.',
+        ),
+    mqtt: MQTT.strict()
+        .nullable()
+        .optional()
+        .describe(
+            'Of an mqtt connection: version (5 or 3.1.1), clientId, cleanStart, sessionExpirySeconds, keepaliveSeconds, will {topic, payload, qos, retain, delaySeconds}, userProperties, alpn, maximumMessageSizeKiB, verifyCertificate. Its username and password go in auth, type basic.',
+        ),
+    subscriptions: z
+        .array(SUBSCRIPTION)
+        .nullable()
+        .optional()
+        .describe(
+            'Of an mqtt connection, the topic filters it asks for when it opens, the whole list: {destination, enabled, color, mqtt: {qos, noLocal, retainAsPublished, retainHandling}}.',
         ),
     retry: retryOptionsSchema
         .strict()

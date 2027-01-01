@@ -151,6 +151,8 @@ const BRIDGE_METHODS: Record<ChannelKey, (bridge: WholeBridge) => unknown> = {
     wsActivityConfigure: (bridge) => bridge.ws.configureActivity,
     wsOperationStart: (bridge) => bridge.ws.operationStart,
     wsOperationStop: (bridge) => bridge.ws.operationStop,
+    wsSubscribe: (bridge) => bridge.ws.subscribe,
+    wsUnsubscribe: (bridge) => bridge.ws.unsubscribe,
     wsGraphqlSchemaRead: (bridge) => bridge.ws.readGraphqlSchema,
     wsGraphqlIntrospect: (bridge) => bridge.ws.introspectGraphqlSchema,
     wsState: (bridge) => bridge.ws.onState,

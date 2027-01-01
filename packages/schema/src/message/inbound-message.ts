@@ -2,12 +2,19 @@ import type { CollectionNode } from '../collection/collection-node.js';
 import { eventOfMessage } from './event-of-message.js';
 import { eventNameOf } from './inbound-frame.js';
 import { MESSAGE_ITEM_KIND } from './message-item-kind.js';
+import { MQTT_MESSAGE_ITEM_KIND } from './mqtt-message-item-kind.js';
 import { SOCKETIO_MESSAGE_ITEM_KIND } from './socketio-message-item-kind.js';
 
 /** The kinds of message a frame that came in can be judged by. */
-export type InboundKind = typeof MESSAGE_ITEM_KIND | typeof SOCKETIO_MESSAGE_ITEM_KIND;
+export type InboundKind =
+    typeof MESSAGE_ITEM_KIND | typeof MQTT_MESSAGE_ITEM_KIND | typeof SOCKETIO_MESSAGE_ITEM_KIND;
 
-type Addressed = { name: string; channel?: string | undefined; event?: string | undefined };
+type Addressed = {
+    name: string;
+    channel?: string | undefined;
+    event?: string | undefined;
+    topic?: string | undefined;
+};
 
 /** What a saved message of each kind is recognised by in a frame that came in. */
 export const INBOUND_ADDRESS: Readonly<
@@ -15,12 +22,15 @@ export const INBOUND_ADDRESS: Readonly<
 > = {
     [MESSAGE_ITEM_KIND]: (message) => message.channel,
     [SOCKETIO_MESSAGE_ITEM_KIND]: eventOfMessage,
+    [MQTT_MESSAGE_ITEM_KIND]: (message) => message.topic,
 };
 
 type Frame = {
     direction: string;
     data: string;
     event?: string | undefined;
+    /** How hard a broker delivered it; only a broker says it. */
+    qos?: number | undefined;
     replyTo?: string | undefined;
     binary?: boolean | undefined;
     /** How many arguments the event carried, when it was not exactly one. */
@@ -77,9 +87,13 @@ export function judgedPayload(frame: Frame): string {
 export function inboundAddressOf({
     data,
     event,
+    qos,
 }: Frame): { kind: InboundKind; channel: string } | null {
     if (event !== undefined) {
-        return { kind: SOCKETIO_MESSAGE_ITEM_KIND, channel: event };
+        // Only a message of a broker says how hard it was delivered: its name is a topic.
+        const kind = qos === undefined ? SOCKETIO_MESSAGE_ITEM_KIND : MQTT_MESSAGE_ITEM_KIND;
+
+        return { kind, channel: event };
     }
 
     // Asked only to judge, never while a row is drawn: a frame of any size names its message.

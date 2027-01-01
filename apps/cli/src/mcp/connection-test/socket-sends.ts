@@ -43,6 +43,17 @@ const WIRE_OF: Record<MessagePayloadType, (text: string) => string> = {
 
 type Outcome = Pick<SentView, 'contract' | 'withheld' | 'withheldCauses'>;
 
+/** Where a frame goes and what it asks back, of the transports that say either. */
+function addressOf({ event, delivery, expectAck }: SavedFrame, connection: Target['connection']) {
+    return {
+        ...(event === undefined ? {} : { event }),
+        ...(delivery === undefined ? {} : { delivery }),
+        ...(expectAck === true
+            ? { expectAck: { timeoutMs: resolvedSocketio(connection).ackTimeoutMs } }
+            : {}),
+    };
+}
+
 async function sendFrame(
     { target, socket, entry }: Through,
     { name, path }: PlannedSend,
@@ -63,10 +74,7 @@ async function sendFrame(
             ...(json ? { asJson: true } : {}),
             ...(binary === undefined ? {} : { binary }),
             ...(schema === undefined ? {} : { schema }),
-            ...(frame.event === undefined ? {} : { event: frame.event }),
-            ...(frame.expectAck === true
-                ? { expectAck: { timeoutMs: resolvedSocketio(connection).ackTimeoutMs } }
-                : {}),
+            ...addressOf(frame, connection),
         },
         entry,
         scripts.scriptVariables,

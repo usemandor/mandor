@@ -40,7 +40,7 @@ describe('judging the frames that arrive', () => {
 
         const { issues } = await judgeInbound({ id: 'a' }, recordOf(WRONG));
 
-        expect(schemaForChannel).toHaveBeenCalledWith('pedidos', false);
+        expect(schemaForChannel).toHaveBeenCalledWith('pedidos', 'message');
         expect(issues.map((issue) => issue.path)).toEqual(['/id']);
     });
 
@@ -49,7 +49,7 @@ describe('judging the frames that arrive', () => {
 
         await judgeInbound({ id: 'b' }, recordOf(RIGHT, 'in', 'otro'));
 
-        expect(schemaForChannel).toHaveBeenCalledWith('otro', true);
+        expect(schemaForChannel).toHaveBeenCalledWith('otro', 'socketio');
     });
 
     it('finds nothing wrong with a frame that fits', async () => {

@@ -12,12 +12,16 @@ description: Salve as mensagens que você envia, espere confirmações do Socket
 <ol>
     <li>
         <strong>Adicionar</strong> (<strong>+</strong>) em uma coleção ou pasta, depois
-        <strong>Mensagem WebSocket</strong>, <strong>Mensagem Socket.IO</strong> ou
-        <strong>Operação GraphQL</strong>.
+        <strong>Mensagem WebSocket</strong>, <strong>Mensagem MQTT</strong>,
+        <strong>Mensagem Socket.IO</strong> ou <strong>Operação GraphQL</strong>.
     </li>
     <li>
         No Socket.IO, escreva o <strong>Evento</strong>; se deixar vazio, o nome da mensagem é o
         evento.
+    </li>
+    <li>
+        No MQTT, escreva o <strong>Topic</strong>, com <code>{{variables}}</code> se quiser;
+        <strong>QoS</strong> e <strong>Retain</strong> ficam na barra do editor.
     </li>
     <li>
         Abra-a a partir de uma aba conectada e pressione <kbd>Ctrl</kbd>+<kbd>Enter</kbd>

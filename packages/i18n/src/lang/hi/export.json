@@ -44,6 +44,7 @@
         "foldersFlattened": "{{format}} नीचे के फ़ोल्डरों को एक स्तर पर ले आता है, और उनका डॉक खो जाता है",
         "fileFieldTypeDropped": "{{format}} फ़ाइल भेजने वाले फ़ील्ड का content type नहीं रखता",
         "formFieldDetailsDropped": "{{format}} इस body के फ़ील्ड का सब कुछ नहीं रखता: विवरण, प्रकार, ज़रूरी या चालू होना, या फ़ाइल होना",
+        "noMqtt": "{{format}} में MQTT कनेक्शन नहीं होते",
         "unresolvedExamples": "जिस वैल्यू में अनसुलझा वेरिएबल बचा हो और जो अपना schema तोड़े, उसके लिए {{format}} कोई उदाहरण नहीं लिखता",
         "globalsMovedDown": "{{format}} में ग्लोबल वेरिएबल नहीं होते: वे पहले स्तर पर उतार दिए जाते हैं",
         "graphqlAsPost": "{{format}} इस GraphQL request को उसके भेजे जाने वाले POST के रूप में रखता है: यह HTTP request बनकर लौटती है",

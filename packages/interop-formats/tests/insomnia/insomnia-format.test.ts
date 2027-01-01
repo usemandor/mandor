@@ -20,6 +20,8 @@ describe('insomniaFormat', () => {
             'doc',
             'graphql',
             'message',
+            'mqtt',
+            'mqttMessage',
             'operation',
             'socketio',
             'socketioMessage',

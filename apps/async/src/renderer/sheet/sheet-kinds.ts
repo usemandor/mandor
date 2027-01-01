@@ -24,6 +24,12 @@ export const SHEET_KINDS: Readonly<Record<ComposedKind, SheetKind>> = {
         transport: 'socketio',
         typeName: 'messageType',
     },
+    mqtt: {
+        emptyHint: 'noConnectionMessage',
+        openHeading: 'openMessage',
+        transport: 'mqtt',
+        typeName: 'messageType',
+    },
     operation: {
         emptyHint: 'noConnectionOperation',
         openHeading: 'openOperation',

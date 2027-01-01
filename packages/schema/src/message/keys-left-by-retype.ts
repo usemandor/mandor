@@ -1,10 +1,12 @@
 import { MESSAGE_ITEM_KIND } from './message-item-kind.js';
+import { MQTT_MESSAGE_ITEM_KIND } from './mqtt-message-item-kind.js';
 import { SOCKETIO_MESSAGE_ITEM_KIND } from './socketio-message-item-kind.js';
 
 /** The keys each type of message says beyond what both say. */
 const OWN_KEYS: Readonly<Record<string, readonly string[] | undefined>> = {
     [MESSAGE_ITEM_KIND]: ['channel'],
     [SOCKETIO_MESSAGE_ITEM_KIND]: ['event', 'expectAck'],
+    [MQTT_MESSAGE_ITEM_KIND]: ['topic', 'qos', 'retain', 'properties'],
 };
 
 /**

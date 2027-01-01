@@ -18,7 +18,9 @@ const WAIT_FOR = z.strictObject({
         .string()
         .min(1)
         .optional()
-        .describe('socketio and sse only: counts the incoming messages of this event, acks aside.'),
+        .describe(
+            'socketio, sse and mqtt only: counts the incoming messages of this event, acks aside. mqtt: a topic or a filter with + or #.',
+        ),
 });
 
 export type WaitFor = z.infer<typeof WAIT_FOR>;
@@ -38,7 +40,7 @@ export const TEST_INPUT = toolArguments({
         .max(MOST_SENDS)
         .optional()
         .describe(
-            'Ids of saved items of the same workspace, sent in this order once it is open: messages for websocket, Socket.IO messages for socketio, operations for graphql. An sse connection only receives: send nothing to it.',
+            'Ids of saved items of the same workspace, sent in this order once it is open: messages for websocket, Socket.IO messages for socketio, MQTT messages for mqtt, operations for graphql. An sse connection only receives: send nothing to it.',
         ),
     strict: z
         .boolean()

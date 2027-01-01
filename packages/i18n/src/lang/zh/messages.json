@@ -15,5 +15,6 @@
     "binaryEncodingLabel": "二进制编码",
     "binaryEncodingText": "文本（UTF-8）",
     "binaryUnreadableBase64": "这不是 Base64，因此不会发送。",
-    "binaryUnreadableHex": "这不是十六进制，因此不会发送。"
+    "binaryUnreadableHex": "这不是十六进制，因此不会发送。",
+    "mqttMessage": "MQTT 消息"
 }

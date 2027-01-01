@@ -37,5 +37,7 @@
     "subscription": "subscription",
     "text": "Texto",
     "variables": "Variables",
-    "view": "Ver la ficha"
+    "view": "Ver la ficha",
+    "topic": "Topic",
+    "topicOf": "topic {{address}}"
 }

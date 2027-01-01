@@ -4,7 +4,7 @@ import type { Connection, Environment, Variable } from '@mandor/schema';
 import type { ReactNode } from 'react';
 
 import { useConnectionEnvironmentId } from '../../hooks/useConnectionEnvironmentId.js';
-import { HANDSHAKE_SCHEMES } from '../../lib/handshake-schemes.js';
+import { HANDSHAKE_AUTH } from '../../lib/handshake-schemes.js';
 import type { ConnectionWrite } from '../../lib/pending-connection-write.js';
 
 type ConnectionAuthSectionProps = {
@@ -30,10 +30,11 @@ export function ConnectionAuthSection({
     const connections = useMessages('connections');
     const { auth } = useWorkspaceAuth(workspaceId);
     const environmentId = useConnectionEnvironmentId(connection);
+    const { help, schemes } = HANDSHAKE_AUTH[connection.transport];
 
     return (
         <div className="flex min-w-0 flex-col gap-gap-control" data-part="connection-auth">
-            <p className="py-1 text-xs text-text-secondary">{connections('handshakeAuthHelp')}</p>
+            <p className="py-1 text-xs text-text-secondary">{connections(help)}</p>
             <AuthEditor
                 environment={environment}
                 environmentId={environmentId}
@@ -46,7 +47,7 @@ export function ConnectionAuthSection({
                 onVariablesChange={onVariablesChange}
                 parentPath={null}
                 placements={['header', 'query', 'subprotocol']}
-                schemes={HANDSHAKE_SCHEMES}
+                schemes={schemes}
                 value={connection.auth}
             />
         </div>

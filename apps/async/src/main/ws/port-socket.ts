@@ -6,11 +6,13 @@ import {
 } from '@mandor/runner';
 
 import type { SocketManager } from './socket-manager.js';
+import type { SubscriptionNames } from './subscription-names.js';
 
 /** Where a socket goes once its open is resolved: the port that carries it and the slot it holds. */
 type PortDeps = {
     manager: SocketManager;
     opened: Map<string, OpenedSocket>;
+    names: SubscriptionNames;
 };
 
 /** The socket of an open that is resolved, with what it takes to dial it. */
@@ -32,6 +34,7 @@ export async function portSocket(
     const id = request.connectionId;
 
     deps.opened.set(id, entry);
+    deps.names.opened(id, request.subscriptions);
     run.ported = true;
 
     try {

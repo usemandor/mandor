@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
     composerEventsStore,
+    mqttComposerStore,
     socketIoComposerStore,
 } from '../../../../src/renderer/events/composer-events-store.js';
 import { connectionsStore } from '../../../../src/renderer/features/connections/index.js';
@@ -117,6 +118,18 @@ describe('the event name in the trail of the half of an event', () => {
             dirty: true,
             event: 'chat:bye',
         });
+    });
+
+    it('writes the topic of an MQTT connection, which the name never stands for', () => {
+        openComposerEvent('alpha', 'mqtt');
+        mountConnectionPanel('mqtt');
+        const field = screen.getByRole('textbox', { name: 'topic' });
+
+        expect(field).toHaveAttribute('placeholder', 'topic');
+
+        fireEvent.change(field, { target: { value: 'sensors/1' } });
+
+        expect(mqttComposerStore.getState().byConnection['alpha']?.event).toBe('sensors/1');
     });
 
     it.each(['websocket', 'graphql'] as const)('draws no field on a %s connection', (transport) => {

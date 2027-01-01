@@ -44,6 +44,7 @@
         "foldersFlattened": "{{format}} 会展平下级文件夹，这些文件夹将丢失文档",
         "fileFieldTypeDropped": "{{format}} 不保留发送文件的字段的 content type",
         "formFieldDetailsDropped": "{{format}} 不保留此 Body 字段的全部信息：描述、类型、是否必填或启用，以及是否为文件",
+        "noMqtt": "{{format}} 不支持 MQTT 连接",
         "unresolvedExamples": "对于仍含未解析变量且不符合 Schema 的值，{{format}} 不写入示例",
         "globalsMovedDown": "{{format}} 没有全局变量：它们下移到第一层级",
         "graphqlAsPost": "{{format}} 将此 GraphQL 请求保存为其实际发送的 POST：重新导入时为 HTTP 请求",

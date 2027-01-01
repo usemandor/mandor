@@ -38,6 +38,7 @@
     "notice-secret-unreadable": "“{{name}}” 변수는 시크릿이어서 스크립트가 읽을 수 없습니다.",
     "notice-sends-dropped_other": "socket.send {{count, number}}건을 보내지 못했습니다: 연결이 끊겼거나 초당 {{limit}}건을 넘었습니다.",
     "notice-sends-one-way_other": "socket.send {{count, number}}건을 보내지 못했습니다: Server-Sent Events는 서버에서 받기만 합니다.",
+    "notice-sends-unaddressed_other": "socket.send {{count, number}}건을 보내지 못했습니다: MQTT 메시지에는 topic이 필요합니다.",
     "notice-signed-dynamic-value": "{{name}} 값은 보낼 때마다 새로 만들어져 서명이 일치하지 않습니다. mandor.variables.replaceIn으로 먼저 값을 만들고, mandor.variables.set으로 저장한 뒤, 값이 들어갈 곳에 그 변수를 쓰세요.",
     "notice-socket-sends-cap": "socket.send: 한 번의 실행에서 최대 {{limit}}건까지 보냅니다.",
     "notice-unhandled-rejection": "{{name}}의 {{line}}번째 줄에서 처리하지 않은 오류: {{message}}",

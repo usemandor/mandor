@@ -1,20 +1,27 @@
-# Realtime: WebSocket, Socket.IO, GraphQL, Server-Sent Events
+# Realtime: WebSocket, Socket.IO, GraphQL, Server-Sent Events, MQTT
 
 A Realtime workspace holds **connections** (where to dial) and, in collections, **saved items** (what
 to send). One open connection sends the items of its kind.
 
-| `transport` | `url`                 | Sends                             | Create items with          |
-| ----------- | --------------------- | --------------------------------- | -------------------------- |
-| `websocket` | `ws://`, `wss://`     | messages: text, JSON, binary      | `create_message`           |
-| `socketio`  | `http://`, `https://` | events, with ack                  | `create_socketio_message`  |
-| `graphql`   | `ws://`, `wss://`     | queries, mutations, subscriptions | `create_graphql_operation` |
-| `sse`       | `http://`, `https://` | nothing: it only receives         |                            |
+| `transport` | `url`                                    | Sends                             | Create items with          |
+| ----------- | ---------------------------------------- | --------------------------------- | -------------------------- |
+| `websocket` | `ws://`, `wss://`                        | messages: text, JSON, binary      | `create_message`           |
+| `socketio`  | `http://`, `https://`                    | events, with ack                  | `create_socketio_message`  |
+| `graphql`   | `ws://`, `wss://`                        | queries, mutations, subscriptions | `create_graphql_operation` |
+| `sse`       | `http://`, `https://`                    | nothing: it only receives         |                            |
+| `mqtt`      | `mqtt://`, `mqtts://`, `ws://`, `wss://` | messages published to a topic     | `create_mqtt_message`      |
 
 Same cycle as Request: create, `test_connection`, read, fix.
 
 An `sse` connection takes no `send`: give `waitFor` a number of `messages`, or the `event` name the
 server gives. A named event is judged by the `incoming` Socket.IO message of that `event`; one with
 no name, as a WebSocket frame that names no channel.
+
+An `mqtt` connection asks for its `subscriptions` when it opens, and `test_connection` publishes once
+they are answered. `waitFor.event` is a topic or a filter with `+` or `#`, and an arrival is judged by
+the `incoming` MQTT message of its `topic`. A subscription the broker refused fails the test with
+`subscribe`; a publish it refused, with `publish`. "Confirmed" means the broker took it, never that
+someone received it. The will is published only on a real drop, not when the test closes.
 
 ## Set up
 
@@ -147,7 +154,21 @@ A message made only to test (broken JSON, an unknown type) is no part of the con
 }
 ```
 
-Change them with `update_message`, `update_socketio_message`, `update_graphql_operation`.
+MQTT: published to `topic`, which takes no `+` or `#`. `properties` are MQTT 5 only.
+
+```json create_mqtt_message
+{
+    "parent": "<id of Events>",
+    "name": "Lamp on",
+    "topic": "home/lamp/set",
+    "payload": { "on": true },
+    "qos": 1,
+    "retain": false
+}
+```
+
+Change them with `update_message`, `update_socketio_message`, `update_mqtt_message`,
+`update_graphql_operation`.
 
 ## Connections
 
@@ -190,6 +211,20 @@ Change them with `update_message`, `update_socketio_message`, `update_graphql_op
     "url": "http://localhost:3000/events",
     "transport": "sse",
     "sse": { "maximumMessageSizeKiB": 512 }
+}
+```
+
+Username and password of a broker go in `auth`, type `basic`; `mqtt` holds the rest (`version`,
+`clientId`, `will`).
+
+```json create_connection
+{
+    "workspace": "Shop live",
+    "name": "Home broker",
+    "url": "mqtt://localhost:1883",
+    "transport": "mqtt",
+    "mqtt": { "version": "5", "will": { "topic": "home/tester", "payload": "gone" } },
+    "subscriptions": [{ "destination": "home/#", "enabled": true, "mqtt": { "qos": 1 } }]
 }
 ```
 
@@ -245,15 +280,15 @@ Tests live in the scripts of the connection, on each message. Same rules as
 
 ## Read the report
 
-| Field      | Read                                                                                                                |
-| ---------- | ------------------------------------------------------------------------------------------------------------------- |
-| `passed`   | opened, all sent, `waitFor` met, tests green                                                                        |
-| `verified` | a test looked. Not: judge `frames` yourself                                                                         |
-| `failure`  | `error`, `send`, `ack` (none came), `tests`, `wait`; strict adds `graphql-errors`, `contract`, `contract-unchecked` |
-| `tests`    | each test, with its event                                                                                           |
-| `frames`   | in order, with direction and `ms`; acks carry `replyTo`; long ones are cut                                          |
-| `ended`    | why it stopped listening. Not a verdict: read `passed` and `failure`                                                |
-| `error`    | why it did not open: `reason`, `message`, `closure`                                                                 |
+| Field      | Read                                                                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `passed`   | opened, all sent, `waitFor` met, tests green                                                                                                |
+| `verified` | a test looked. Not: judge `frames` yourself                                                                                                 |
+| `failure`  | `error`, `send`, `ack` (none came), `publish`, `subscribe`, `tests`, `wait`; strict adds `graphql-errors`, `contract`, `contract-unchecked` |
+| `tests`    | each test, with its event                                                                                                                   |
+| `frames`   | in order, with direction and `ms`; acks carry `replyTo`; long ones are cut                                                                  |
+| `ended`    | why it stopped listening. Not a verdict: read `passed` and `failure`                                                                        |
+| `error`    | why it did not open: `reason`, `message`, `closure`                                                                                         |
 
 `send_request` and `run_collection` are for Request only. The connection does not stay open: live use
 is in the app.

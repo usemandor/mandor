@@ -2,6 +2,7 @@ import {
     type CollectionItem,
     eventOfMessage,
     isSentOverHttp,
+    MQTT_MESSAGE_ITEM_KIND,
     SOCKETIO_MESSAGE_ITEM_KIND,
 } from '@mandor/schema';
 
@@ -62,8 +63,13 @@ function channelOf(name: string, items: readonly CollectionItem[]): InteropChann
 
 /** Where a kind of item says its address, for those that do not say it as their channel. */
 const ADDRESS_OF: ReadonlyMap<string, (item: CollectionItem) => unknown> = new Map([
+    [MQTT_MESSAGE_ITEM_KIND, topicOfItem],
     [SOCKETIO_MESSAGE_ITEM_KIND, eventOfItem],
 ]);
+
+function topicOfItem({ body }: CollectionItem): unknown {
+    return body['topic'];
+}
 
 function eventOfItem({ name, body }: CollectionItem): string {
     const event = typeof body['event'] === 'string' ? body['event'] : undefined;

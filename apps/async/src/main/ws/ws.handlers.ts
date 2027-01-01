@@ -34,8 +34,10 @@ import { retryNowSocket } from './retry-now-socket.js';
 import { sendOverSocket } from './send-over-socket.js';
 import { socketAttempt } from './socket-attempt.js';
 import type { CreateSocketManager, SocketManager } from './socket-manager.js';
+import { SubscriptionNames } from './subscription-names.js';
 import { windowBatch } from './window-tail.js';
 import { registerWsGraphqlHandlers } from './ws-graphql.handlers.js';
+import { registerWsSubscriptionHandlers } from './ws-subscription.handlers.js';
 
 export type WsHandlerDeps = {
     window: PushTarget;
@@ -107,6 +109,7 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
 
     const opened = new Map<string, OpenedSocket>();
     const opening = new Map<string, AbortController>();
+    const names = new SubscriptionNames();
     const tell = (note: EventNote) => deps.onScriptNote?.(note);
     const activity = registerActivityWeight(ipc);
     const events = newScriptEvents({
@@ -129,6 +132,7 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
                 ...push,
                 environmentId: opened.get(push.connectionId)?.environmentId ?? null,
                 ...windowBatch(push.records, activity.bytes()),
+                ...names.statesOf(push.connectionId, push.records),
             });
             // onMessage queues what arrived and never makes the port wait.
             events.arrived(push.connectionId, push.records);
@@ -140,6 +144,7 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
             {
                 manager,
                 opened,
+                names,
                 opening,
                 assertUrl,
                 readSecret: deps.readSecret,
@@ -186,6 +191,14 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
         scriptVariables: deps.scriptVariables,
     });
 
+    const removeSubscriptions = registerWsSubscriptionHandlers(ipc, {
+        manager,
+        opened,
+        names,
+        readSecret: deps.readSecret,
+        scriptVariables: deps.scriptVariables,
+    });
+
     return () => {
         for (const controller of opening.values()) {
             controller.abort('closed' satisfies OpeningEnd);
@@ -202,6 +215,8 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
         ipc.removeHandler(CHANNELS.wsRetryNow);
         ipc.removeHandler(CHANNELS.wsCheckLines);
         removeGraphql();
+        removeSubscriptions();
+        names.clear();
         activity.remove();
     };
 }

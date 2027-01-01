@@ -37,5 +37,7 @@
     "subscription": "subscription",
     "text": "텍스트",
     "variables": "변수",
-    "view": "보기"
+    "view": "보기",
+    "topic": "Topic",
+    "topicOf": "topic {{address}}"
 }

@@ -7,6 +7,7 @@ import {
 } from '@mandor/schema';
 import { fireAndForget } from '@mandor/shell';
 
+import type { ComposerPublish } from '../../../events/composer-events-store.js';
 import { wirePayload } from '../../../events/wire-payload.js';
 
 import { connectionDefaultsStore } from '../connection-defaults-store.js';
@@ -22,8 +23,10 @@ type Input = {
     eventName: string;
     /** Where the item the composer loaded sits in the collection; null for free text. */
     itemPath: string | null;
-    /** The event this connection emits to; the transports without names leave it out. */
+    /** The event or topic this connection sends to; the transports without names leave it out. */
     event: string;
+    /** How a broker is to deliver it; absent, the transport has none. */
+    publish?: ComposerPublish | undefined;
     /**
      * Whether the event waits for an answer; absent, or off, is fire and forget. How long it
      * waits is the connection's, which follows the defaults of the app.
@@ -79,6 +82,7 @@ export function sendComposerMessage(input: Input): boolean {
             ...bytesMarkOf(input),
             ...(input.schema === undefined ? {} : { schema: input.schema }),
             ...(input.event === '' ? {} : { event: input.event }),
+            ...(input.publish === undefined ? {} : { delivery: input.publish }),
             ...(input.expectAck?.enabled === true
                 ? { expectAck: { timeoutMs: ackTimeoutOf(input.connection) } }
                 : {}),

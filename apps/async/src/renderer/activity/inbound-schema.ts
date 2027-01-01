@@ -1,3 +1,5 @@
+import type { InboundKind } from '@mandor/schema';
+
 /**
  * The schemas inbound frames are judged against, keyed by the channel or event they answer.
  * The feature that owns the messages teaches this registry who has which schema; the timeline
@@ -5,8 +7,8 @@
  * frame is judged by nobody — silence, never an invented warning.
  */
 export type InboundSchemas = {
-    /** `named` says the transport named it, as an event; otherwise the payload did. */
-    schemaForChannel: (channel: string, named: boolean) => Promise<string | undefined>;
+    /** `kind` says what named the frame: the transport, a broker or the payload itself. */
+    schemaForChannel: (channel: string, kind: InboundKind) => Promise<string | undefined>;
 };
 
 let provider: InboundSchemas | undefined;

@@ -5,6 +5,7 @@ import {
     FACTORY_CONNECTION_DEFAULTS,
     resolvedHandshake,
     resolvedKeepalive,
+    resolvedMqtt,
     resolvedRetry,
     resolvedSocketio,
     resolvedSse,
@@ -31,6 +32,7 @@ type TransportOptions = (
 /** The dial options each transport adds, keyed by the transport that owns them. */
 const TRANSPORT_OPTIONS: Record<ConnectionTransport, TransportOptions> = {
     graphql: websocketOptionsOf,
+    mqtt: mqttOptionsOf,
     socketio: socketioOptionsOf,
     sse: sseOptionsOf,
     websocket: websocketOptionsOf,
@@ -91,6 +93,15 @@ function socketioOptionsOf(
     defaults: ConnectionDefaults,
 ): Partial<OpenSocketOptions> {
     const { maximumMessageSizeKiB, verifyCertificate } = resolvedSocketio(connection, defaults);
+
+    return { maximumMessageSizeBytes: maximumMessageSizeKiB * KIB, verifyCertificate };
+}
+
+function mqttOptionsOf(
+    connection: Connection,
+    defaults: ConnectionDefaults,
+): Partial<OpenSocketOptions> {
+    const { maximumMessageSizeKiB, verifyCertificate } = resolvedMqtt(connection, defaults);
 
     return { maximumMessageSizeBytes: maximumMessageSizeKiB * KIB, verifyCertificate };
 }

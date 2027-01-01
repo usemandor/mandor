@@ -12,12 +12,16 @@ description: Enregistrer les messages envoyés, attendre les accusés de récept
 <ol>
     <li>
         <strong>Ajouter</strong> (<strong>+</strong>) sur une collection ou un dossier, puis
-        <strong>Message WebSocket</strong>, <strong>Message Socket.IO</strong> ou
-        <strong>Opération GraphQL</strong>.
+        <strong>Message WebSocket</strong>, <strong>Message MQTT</strong>,
+        <strong>Message Socket.IO</strong> ou <strong>Opération GraphQL</strong>.
     </li>
     <li>
         Pour Socket.IO, saisissez l’<strong>Événement</strong> ; si vous le laissez vide, le nom du
         message sert d’événement.
+    </li>
+    <li>
+        Pour MQTT, écrivez le <strong>Topic</strong>, avec des <code>{{variables}}</code> si vous
+        voulez ; <strong>QoS</strong> et <strong>Retain</strong> sont dans la barre de l’éditeur.
     </li>
     <li>
         Ouvrez-le depuis un onglet connecté et appuyez sur

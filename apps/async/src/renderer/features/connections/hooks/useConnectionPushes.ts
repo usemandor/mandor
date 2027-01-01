@@ -14,10 +14,12 @@ import { followOperationMoves } from '../../../operation-composer/follow-operati
 import { trackOperationFrames } from '../../../operation-composer/track-operation-frames.js';
 import { registerOutboundPort } from '../../../outbound/outbound-registry.js';
 import { connectionsStore } from '../connections-store.js';
+import { liveBrokerStore } from '../live-broker-store.js';
 import { selectConnections, selectConnectionStateFor, selectTransportFor } from '../selectors.js';
 import { connectionOutbound } from '../lib/connection-outbound.js';
 import { connectionFaultEntry } from '../lib/connection-fault-entry.js';
 import { connectionStatusEntry } from '../lib/connection-status-entry.js';
+import { followSubscriptionEdits } from '../lib/follow-subscription-edits.js';
 import { messageEntry } from '../lib/connection-message-entry.js';
 import { openConnection } from '../lib/open-connection.js';
 import { openConnectionResource } from '../lib/open-connection-resource.js';
@@ -45,14 +47,16 @@ const FALLEN: ReadonlySet<WsState> = new Set<WsState>(['closed', 'error', 'recon
 /** Whether the code a socket closed with says why: only the GraphQL protocols give theirs meaning. */
 const CLOSE_CODE_TELLS_WHY: Readonly<Record<ConnectionTransport, boolean>> = {
     graphql: true,
+    mqtt: false,
     socketio: false,
     sse: false,
     websocket: false,
 };
 
-/** Whether a row of the timeline says, before the payload, the name the server gave the event. */
+/** Whether a row of the timeline says, before the payload, the name the server gave the event or the topic. */
 const ROWS_NAME_THEIR_EVENT: Readonly<Record<ConnectionTransport, boolean>> = {
     graphql: false,
+    mqtt: true,
     socketio: false,
     sse: true,
     websocket: false,
@@ -63,6 +67,15 @@ const ROWS_NAME_THEIR_EVENT: Readonly<Record<ConnectionTransport, boolean>> = {
  * sends the live operations again once the socket is back, so the list keeps them meanwhile.
  */
 const ENDS_OPERATIONS: ReadonlySet<WsState> = new Set<WsState>(['closing', 'error']);
+
+/** Each dial asks its subscriptions anew: what the socket before was granted is over. */
+const ENDS_SUBSCRIPTIONS: ReadonlySet<WsState> = new Set<WsState>([
+    'closed',
+    'closing',
+    'connecting',
+    'error',
+    'reconnecting',
+]);
 
 function transportOf(connectionId: string): ConnectionTransport | undefined {
     return selectTransportFor(connectionId)(connectionsStore.getState());
@@ -98,6 +111,10 @@ function followSocketStates(onFallen: (connectionId: string) => void): () => voi
         // Every push says again whether the tries ran out: the next one that does not, takes it.
         connectionsStore.getState().setRevivable(push.connectionId, push.exhausted === true);
 
+        if (ENDS_SUBSCRIPTIONS.has(push.state)) {
+            liveBrokerStore.getState().forgetSubscriptions(push.connectionId);
+        }
+
         if (ENDS_OPERATIONS.has(push.state)) {
             liveOperationsStore.getState().clear(push.connectionId);
         }
@@ -127,9 +144,16 @@ function followRecordings(): () => void {
 
 function followActivity(): () => void {
     return asyncBridge.ws.onActivity((push) => {
+        if (isReleased(push.connectionId)) {
+            return;
+        }
+
+        // Heard whether or not a tab shows it: the line of subscriptions reads it later.
+        liveBrokerStore.getState().hear(push);
+
         const resource = openConnectionResource(push.connectionId);
 
-        if (resource === undefined || isReleased(push.connectionId)) {
+        if (resource === undefined) {
             return;
         }
 
@@ -192,6 +216,7 @@ export function useConnectionPushes(): void {
             // A composer holds a file of the collection: renaming it is a rename, never a close.
             followComposerEventMoves(),
             followOperationMoves(),
+            followSubscriptionEdits(),
             // What this app can send through: the collection writes frames and never learns sockets.
             registerOutboundPort(connectionOutbound()),
         ];

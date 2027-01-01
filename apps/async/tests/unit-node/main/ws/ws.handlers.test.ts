@@ -40,6 +40,9 @@ function spyManager(): ManagerSpy {
             manager.checks += 1;
         },
         startOperation: () => Promise.resolve(undefined),
+        subscribe: () => Promise.resolve(),
+        unsubscribe: () => Promise.resolve(),
+        rememberSubscription: () => undefined,
         stopOperation: () => Promise.resolve(),
         send: () => Promise.resolve(),
         close: (request) => {
@@ -123,6 +126,22 @@ describe('what the port pushes to the renderer', () => {
         events.onActivity({ connectionId: 'echo', records: [] });
 
         expect(window.sent).toEqual([]);
+    });
+
+    it('beside the frames, says what the broker said of each subscription', () => {
+        const record: ActivityRecord = {
+            at: 1,
+            data: '',
+            direction: 'in',
+            event: 'a/#',
+            subscription: 'subscribed',
+        };
+
+        events.onActivity({ connectionId: 'broker', records: [record] });
+
+        expect(window.sent[0]?.[1]).toMatchObject({
+            subscriptions: [{ destination: 'a/#', filter: 'a/#', outcome: 'subscribed' }],
+        });
     });
 
     /** The window drops the front of a flood on arrival; the recording keeps every frame. */
@@ -212,6 +231,8 @@ describe('the disposer of the ws handlers', () => {
             CHANNELS.wsOperationStop,
             CHANNELS.wsGraphqlSchemaRead,
             CHANNELS.wsGraphqlIntrospect,
+            CHANNELS.wsSubscribe,
+            CHANNELS.wsUnsubscribe,
         ]);
 
         dispose();
