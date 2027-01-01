@@ -2,6 +2,7 @@ import type { CallReport, GrpcCall, GrpcChannel } from '@mandor/grpc';
 
 import { WsClientError } from '../client/ws-client-error.js';
 import { GrpcDownError } from '../grpc/grpc-down-error.js';
+import type { GrpcStatus } from '../grpc/grpc-frame.js';
 import type { LiveCall } from './call-book.js';
 import { callRecord, recordOfReport, writtenRecord } from './call-records.js';
 import type { SendCallRequest, StartCallRequest } from './call-requests.js';
@@ -33,6 +34,20 @@ function liveCall(connection: LiveConnection, callId: string): LiveCall {
     return live;
 }
 
+/** What a report changes of the book, once its line is written. */
+const AFTER: Readonly<
+    Partial<Record<CallReport['kind'], (connection: LiveConnection, live: LiveCall) => void>>
+> = {
+    end: (connection, { callId }) => {
+        connection.calls.delete(callId);
+    },
+    sent: sayHalfClose,
+    // What never left took with it the half-close said after it.
+    unsent: (_connection, live) => {
+        live.owesHalfClose = false;
+    },
+};
+
 function heard(connection: LiveConnection, callId: string, report: CallReport): void {
     const live = connection.calls.get(callId);
 
@@ -42,13 +57,36 @@ function heard(connection: LiveConnection, callId: string, report: CallReport): 
 
     const record = recordOfReport(live, report);
 
-    if (report.kind === 'end') {
-        connection.calls.delete(callId);
-    }
-
     if (record !== undefined) {
         connection.batcher.record(record);
     }
+
+    AFTER[report.kind]?.(connection, live);
+}
+
+/**
+ * Writes the half-close a call owes once everything sent before it is on the timeline: the
+ * timeline says what left in the order it left. One whose message never left is never said.
+ */
+function sayHalfClose(connection: LiveConnection, live: LiveCall): void {
+    if (!live.owesHalfClose || live.pending.size > 0 || live.call.waiting) {
+        return;
+    }
+
+    live.owesHalfClose = false;
+    connection.batcher.record(callRecord(live, { direction: 'out', frame: 'half-close' }));
+}
+
+/** A call the server had no stream for has gone out: the timeline says it started. */
+function wentOut(connection: LiveConnection, callId: string): void {
+    const live = connection.calls.get(callId);
+
+    if (live === undefined) {
+        return;
+    }
+
+    connection.batcher.record(callRecord(live, { direction: 'out', frame: 'start' }));
+    sayHalfClose(connection, live);
 }
 
 /** Writes one message; what cannot be written throws and leaves no trace. */
@@ -66,7 +104,7 @@ export function startCall(connection: LiveConnection, request: StartCallRequest)
     const { callId, contract, method, message, origin } = request;
     const name = method.path.slice(1);
     const settings = connection.request.grpc;
-    const book = { callId, method: name, origin, pending: new Map() };
+    const book = { callId, method: name, origin, pending: new Map(), owesHalfClose: false };
     const call = channel.call({
         contract,
         method,
@@ -76,8 +114,8 @@ export function startCall(connection: LiveConnection, request: StartCallRequest)
             heard(connection, callId, report);
         },
         onWaiting: (waiting) => {
-            if (!waiting && connection.calls.has(callId)) {
-                connection.batcher.record(callRecord(book, { direction: 'out', frame: 'start' }));
+            if (!waiting) {
+                wentOut(connection, callId);
             }
         },
     });
@@ -113,7 +151,8 @@ export function endSending(connection: LiveConnection, callId: string): void {
     }
 
     live.call.end();
-    connection.batcher.record(callRecord(live, { direction: 'out', frame: 'half-close' }));
+    live.owesHalfClose = true;
+    sayHalfClose(connection, live);
 }
 
 /** The end of a cancelled call arrives as any other, with what did not leave before it. */
@@ -121,20 +160,49 @@ export function cancelCall(connection: LiveConnection, callId: string): void {
     liveCall(connection, callId).call.cancel();
 }
 
+/** How a call this side gave up on ended, and what took a lost one with it. */
+type GivenUp = { frame: 'end' | 'lost'; status: GrpcStatus | undefined };
+
+const CANCELLED: GrpcStatus = {
+    code: 1,
+    name: 'CANCELLED',
+    message: 'Cancelled on client',
+    source: 'client',
+};
+
 /**
- * Gives up every call still alive as lost: what was not said sent did not leave, and nobody knows
- * how the call ended. None of them is asked again.
+ * Gives up every call still alive, each with its last line: what was not said sent did not leave.
+ * None of them is asked again, and nothing more of them is told.
  */
-export function cutCalls(connection: LiveConnection): void {
+function giveUp(connection: LiveConnection, { frame, status }: GivenUp): void {
     for (const [callId, live] of connection.calls) {
         for (const index of [...live.pending.keys()]) {
             connection.batcher.record({ ...writtenRecord(live, index), unsent: true });
         }
 
-        connection.batcher.record(callRecord(live, { direction: 'in', frame: 'lost' }));
+        connection.batcher.record(callRecord(live, { direction: 'in', frame, status }));
         live.call.dispose();
         connection.calls.delete(callId);
     }
+}
+
+/** What a line that went is to a call on it: gRPC's UNAVAILABLE, with the words of the drop. */
+function causeOf({ lastError }: LiveConnection): GrpcStatus | undefined {
+    if (!(lastError instanceof Error)) {
+        return undefined;
+    }
+
+    return { code: 14, name: 'UNAVAILABLE', message: lastError.message, source: 'client' };
+}
+
+/** Gives up every call still alive as lost: nobody knows how it ended. */
+export function cutCalls(connection: LiveConnection): void {
+    giveUp(connection, { frame: 'lost', status: causeOf(connection) });
+}
+
+/** Ends every call still alive as cancelled by this side: its connection is being let go. */
+export function cancelCalls(connection: LiveConnection): void {
+    giveUp(connection, { frame: 'end', status: CANCELLED });
 }
 
 /** A drop cuts the calls, unless the server said goodbye: then those in flight still finish. */

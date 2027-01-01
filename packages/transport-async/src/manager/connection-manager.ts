@@ -29,13 +29,13 @@ import {
     type LiveConnectionSizing,
 } from './live-connection.js';
 import { recordIncoming, recordNotice, recordSent } from './frame-records.js';
-import { loseAcks } from './ack-waiting.js';
 import { afterAttempt, dialAgain, type AttemptPorts } from './after-attempt.js';
 import { resendOperations, startOperation, stopOperation } from './operations.js';
 import {
     loseUnanswered,
     releaseConnection,
     retireConnection,
+    sayFarewell,
     silenceConnection,
     takeOverId,
 } from './retire-connection.js';
@@ -184,8 +184,8 @@ export class ConnectionManager {
             return Promise.resolve();
         }
 
-        // What still waited for an answer will get none: the timeline says so, as for a drop.
-        loseAcks(connection);
+        // Said and flushed here, so the timeline has it before the connection says it closed.
+        sayFarewell(connection);
 
         const waiting = silenceConnection(connection);
 

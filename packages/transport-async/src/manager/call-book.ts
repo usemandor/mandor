@@ -11,6 +11,8 @@ export type LiveCall = {
     method: string;
     origin: string | undefined;
     pending: Map<number, PendingMessage>;
+    /** This side said it sends no more, and the timeline does not say so yet. */
+    owesHalfClose: boolean;
 };
 
 export type CallBook = Map<string, LiveCall>;

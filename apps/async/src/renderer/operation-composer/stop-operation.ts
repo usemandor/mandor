@@ -21,11 +21,22 @@ function askToStop(connectionId: string, operationId: string) {
     return asyncBridge.ws.operationStop({ connectionId, operationId });
 }
 
-/** Stops one operation alive on a connection: main tells the server, which ends it. */
+/**
+ * Stops one operation alive on a connection: main tells the server, which ends it. A call main has
+ * nothing to cancel of, because it never started or is over, leaves the list and says nothing.
+ */
 export async function stopOperation(connectionId: string, operationId: string): Promise<void> {
     const result = await askToStop(connectionId, operationId);
 
-    if (!result.ok) {
-        reportFailure(connectionId, result.error);
+    if (result.ok) {
+        return;
     }
+
+    if (result.error.code === 'grpc-call-ended') {
+        liveOperationsStore.getState().end(connectionId, operationId);
+
+        return;
+    }
+
+    reportFailure(connectionId, result.error);
 }

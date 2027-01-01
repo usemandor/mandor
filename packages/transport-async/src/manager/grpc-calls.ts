@@ -1,6 +1,13 @@
 import type { GrpcChannel } from '@mandor/grpc';
 
-import { cancelCall, channelOf, endSending, sendOnCall, startCall } from './call-operations.js';
+import {
+    cancelCall,
+    cancelCalls,
+    channelOf,
+    endSending,
+    sendOnCall,
+    startCall,
+} from './call-operations.js';
 import type { CallRequest, SendCallRequest, StartCallRequest } from './call-requests.js';
 import type { LiveConnection } from './live-connection.js';
 
@@ -34,6 +41,14 @@ export class GrpcCalls {
     cancel({ connectionId, callId }: CallRequest): Promise<void> {
         return this.on(connectionId, (connection) => {
             cancelCall(connection, callId);
+        });
+    }
+
+    /** Ends every call alive on a connection as cancelled by this side, and says so at once. */
+    cancelAll(connectionId: string): Promise<void> {
+        return this.on(connectionId, (connection) => {
+            cancelCalls(connection);
+            connection.batcher.flush();
         });
     }
 

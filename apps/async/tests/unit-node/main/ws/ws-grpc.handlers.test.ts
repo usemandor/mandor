@@ -115,7 +115,8 @@ describe('the calls of an open gRPC connection', () => {
 
         const starting = sockets.start(dropped);
 
-        await expect(sockets.cancel(dropped)).resolves.toEqual(OK);
+        // No end of it will come: the answer itself says it is over.
+        await expect(sockets.cancel(dropped)).resolves.toMatchObject(refusal('grpc-call-ended'));
         await expect(starting).resolves.toMatchObject({ error: { code: 'grpc-call-ended' } });
         await sockets.start(next, '{"text":"a"}', 't.Echo/Unary');
         await ended();
@@ -165,13 +166,13 @@ describe('the calls of an open gRPC connection', () => {
         await expect(sockets.end(call)).resolves.toMatchObject(refusal('grpc-call-ended'));
     });
 
-    it('has no call to start, write or finish with no open socket, and none to cancel', async () => {
+    it('has no call to start, write, finish or cancel with no open socket', async () => {
         const call = randomUUID();
 
         await expect(sockets.start(call)).resolves.toMatchObject(refusal('ws-send-failed'));
         await expect(sockets.send(call, '{}')).resolves.toMatchObject(refusal('ws-send-failed'));
         await expect(sockets.end(call)).resolves.toMatchObject(refusal('grpc-call-ended'));
-        await expect(sockets.cancel(call)).resolves.toEqual(OK);
+        await expect(sockets.cancel(call)).resolves.toMatchObject(refusal('grpc-call-ended'));
     });
 
     it('refuses what is off the contract of each channel', async () => {

@@ -88,6 +88,22 @@ describe('a test of a gRPC connection', () => {
         expect(report).toMatchObject({ ended: 'settled', passed: true, failure: null });
     });
 
+    /** The test ends it after judging: what it heard is what passes or fails. */
+    it('says how a call still alive ended when the test closes, once', async () => {
+        await fixture.connected({ Split: split });
+
+        const send = [await fixture.message('one', 'Split', 'a')];
+        const report = await fixture.test({ id: 'chat/service', send });
+        const ends = report.frames.filter(({ grpc }) => grpc?.frame === 'end');
+
+        expect(report.passed).toBe(true);
+        expect(ends).toHaveLength(1);
+        expect(report.frames.at(-1)?.grpc).toMatchObject({
+            frame: 'end',
+            status: { name: 'CANCELLED', source: 'client' },
+        });
+    });
+
     it('counts only the messages of the calls for a waitFor', async () => {
         await fixture.connected({ Split: split });
 

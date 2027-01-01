@@ -1,6 +1,5 @@
 import {
     failure,
-    success,
     wsCallRequestSchema,
     wsCallSendRequestSchema,
     wsCallStartRequestSchema,
@@ -163,8 +162,13 @@ export async function cancelCallOverSocket(deps: CallDeps, raw: unknown): Promis
 
     const { connectionId, callId } = request.data;
 
-    if (deps.turns.starting.delete(callId) || !deps.opened.has(connectionId)) {
-        return success({});
+    // Neither will ever send an end: the answer says there is none to wait for.
+    if (deps.turns.starting.delete(callId)) {
+        return failure('grpc-call-ended', 'cancelled before it started');
+    }
+
+    if (!deps.opened.has(connectionId)) {
+        return failure('grpc-call-ended', 'the call ended with its connection');
     }
 
     return socketAttempt('ws-send-failed', () => deps.manager.calls.cancel(request.data));

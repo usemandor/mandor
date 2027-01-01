@@ -35,6 +35,8 @@ export type WatchedSocket = {
     owes: (operationId: string) => void;
     /** How the calls of a gRPC connection went. */
     calls: Pick<CallEndings, 'cutShort' | 'notOk' | 'held'>;
+    /** Cancels the calls still alive, each with its line; a connection that is gone has none. */
+    endCalls: (connectionId: string) => void;
     /** An emission still waits for its ack, or an operation for its answer. */
     awaiting: () => boolean;
     /** One of those got none, in time or at all. */
@@ -175,6 +177,9 @@ export function watchedSocket(
         closure: () => closure,
         full: room.full,
         calls,
+        endCalls(connectionId) {
+            void manager.calls.cancelAll(connectionId).catch(() => undefined);
+        },
         owes: answers.owes,
         awaiting: answers.awaiting,
         unacked: answers.unacked,

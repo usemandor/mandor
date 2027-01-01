@@ -39,7 +39,8 @@ ends after the last; a bidirectional one with `waitFor` stays open until it is m
 quiet for 2 s. The headers of the connection are the metadata of every call. `waitFor.messages`
 counts what the server answers. A method that does not stream back and never ends fails with `ack`;
 a call this side ended (deadline) or that was cut, with `call`; with `strict` and no test, a status
-other than OK, with `status`.
+other than OK, with `status`. A call still alive when the test ends is cancelled after it is judged,
+so each call says how it ended.
 
 ## Set up
 

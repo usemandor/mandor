@@ -1,71 +1,19 @@
 import { constants } from 'node:http2';
 
-import type { UntypedServiceImplementation } from '@grpc/grpc-js';
 import { CallClosedError, MessageError } from '@mandor/grpc';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import { ECHO, echoMethod, type EchoName } from '../../../grpc/tests/support/echo-contract.js';
+import { ECHO } from '../../../grpc/tests/support/echo-contract.js';
 import { ECHOING } from '../../../grpc/tests/support/echo-handlers.js';
-import { startEchoServer } from '../../../grpc/tests/support/echo-server.js';
 import { frameOf, reply, startRawServer } from '../../../grpc/tests/support/raw-server.js';
 import { startRelay } from '../../../grpc/tests/support/relay.js';
 import { started } from '../../../grpc/tests/support/started.js';
 import type { ActivityRecord } from '../../src/index.js';
-import type { StartCallRequest } from '../../src/manager/call-requests.js';
 import { ConnectionManagerError } from '../../src/manager/connection-manager-error.js';
-import type { OpenConnectionRequest } from '../../src/manager/connection-requests.js';
 import { OperationError } from '../../src/manager/operation-error.js';
 import { SocketOpenError } from '../../src/manager/socket-open-error.js';
-import { watchManager } from '../support/manager-watch.js';
+import { call, echoing, ID, managed, told, unheld } from '../support/managed-grpc.js';
 import { waitFor } from '../support/wait-for.js';
-
-const ID = 'service';
-const closers: (() => void)[] = [];
-
-afterEach(() => {
-    closers.splice(0).forEach((close) => {
-        close();
-    });
-});
-
-async function managed(url: string, how: Partial<OpenConnectionRequest> = {}, maxAttempts = 3) {
-    const reconnect = { baseMs: 5, ceilingMs: 5, maxAttempts, spread: 0 };
-    const watched = watchManager({ reconnect });
-
-    closers.push(() => {
-        watched.manager.disposeAll();
-    });
-    await watched.manager.open({ connectionId: ID, transport: 'grpc', url, ...how });
-
-    return watched;
-}
-
-async function echoing(
-    handlers: UntypedServiceImplementation = ECHOING,
-    settings: Record<string, number> = {},
-) {
-    return started(startEchoServer(handlers, { settings }));
-}
-
-function call(name: EchoName, callId = 'one', message?: string): StartCallRequest {
-    return {
-        connectionId: ID,
-        callId,
-        contract: ECHO,
-        method: echoMethod(name),
-        message,
-        origin: 'saved',
-    };
-}
-
-/** What each record says, metadata aside: its frame, and which way a message went. */
-function told(records: readonly ActivityRecord[], callId = 'one'): string[] {
-    return records
-        .filter(({ grpc }) => grpc?.callId === callId && grpc.frame !== 'metadata')
-        .map(({ direction, grpc }) =>
-            grpc?.frame === 'message' ? `message ${direction}` : String(grpc?.frame),
-        );
-}
 
 function endOf(records: readonly ActivityRecord[]) {
     return records.find(({ grpc }) => grpc?.frame === 'end')?.grpc?.status;
@@ -250,25 +198,8 @@ describe('a managed gRPC call', () => {
         });
     });
 
-    it('forgets the calls of a connection the person closes, with nothing more of them', async () => {
-        const server = await echoing();
-        const { manager, records, states } = await managed(server.url);
-
-        await manager.calls.start(call('Chat'));
-        await manager.close({ connectionId: ID });
-
-        await waitFor(() => {
-            expect(states.at(-1)?.state).toBe('closed');
-        });
-        expect(told(records).filter((said) => said !== 'start')).toEqual([]);
-    });
-
     it('is refused on a connection that is not gRPC, or not held', async () => {
-        const { manager } = watchManager();
-
-        closers.push(() => {
-            manager.disposeAll();
-        });
+        const { manager } = unheld();
 
         await expect(manager.calls.start(call('Chat'))).rejects.toThrow(ConnectionManagerError);
         void manager
@@ -280,7 +211,7 @@ describe('a managed gRPC call', () => {
 
 describe('opening a gRPC connection', () => {
     it('is refused with why when no server takes it', async () => {
-        const { manager } = watchManager();
+        const { manager } = unheld();
         const opening = manager.open({
             connectionId: ID,
             transport: 'grpc',

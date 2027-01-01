@@ -127,19 +127,23 @@ export function reportOf<Ended extends string>(
     const closure = opened ? socket.closure() : undefined;
     const dropped = hungUp(rest.ended, closure);
     const held = heldAgainst(input.strict === true, sent, received);
+    const verdict = verdictOf({
+        opened,
+        sent,
+        notes,
+        ...socketAnswers(socket, input.strict === true),
+        unfinished,
+        missed,
+        dropped,
+        ...brokerAnswers(socket.frames, asked),
+        ...held,
+    });
+
+    // The verdict is of what was heard. The calls still alive end after it, so each one says how.
+    socket.endCalls(target.open.connectionId);
 
     return {
-        ...verdictOf({
-            opened,
-            sent,
-            notes,
-            ...socketAnswers(socket, input.strict === true),
-            unfinished,
-            missed,
-            dropped,
-            ...brokerAnswers(socket.frames, asked),
-            ...held,
-        }),
+        ...verdict,
         opened,
         ...rest,
         environment: target.environment,
