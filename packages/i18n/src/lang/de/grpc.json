@@ -9,6 +9,7 @@
     "reading": "Dienste werden gelesen",
     "noServices": "Keine Dienste",
     "noMatch": "Keine Methode passt",
+    "moreMethods": "Weitere Methoden: {{count}}. Zum Finden tippen",
     "methodGone": "{{method}} ist nicht in dieser Definition",
     "undescribed": "Vom Server nicht beschrieben: {{services}}",
     "definitionNamed": "Definition: {{name}}",

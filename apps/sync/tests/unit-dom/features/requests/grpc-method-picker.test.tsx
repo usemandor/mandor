@@ -109,6 +109,29 @@ describe('the method of a gRPC request (GrpcMethod, GrpcMethodPicker)', () => {
         });
     });
 
+    /** A contract of thousands of methods would take a second to draw whole. */
+    it('draws the first hundred methods and says how many more typing finds', async () => {
+        const methods = Array.from({ length: 140 }, (_, index) => ({
+            ...GET_ORDER,
+            name: `Get${String(index)}`,
+            path: `shop.Orders/Get${String(index)}`,
+        }));
+
+        vi.spyOn(syncBridge.grpc, 'contract').mockResolvedValue(
+            success({ ...CONTRACT, services: [{ comment: '', methods, name: 'shop.Orders' }] }),
+        );
+        draw();
+        await openMenu(/Choose method/);
+
+        expect(screen.getAllByRole('menuitem', { name: /^Get/ })).toHaveLength(100);
+        expect(screen.getByText('More methods: 40. Type to find them')).toBeVisible();
+
+        write(screen.getByRole('searchbox', { name: 'Search methods' }), 'Get139');
+
+        expect(screen.getByRole('menuitem', { name: /^Get139/ })).toBeVisible();
+        expect(screen.queryByText(/More methods/)).toBeNull();
+    });
+
     it('narrows by what is typed and says when nothing matches', async () => {
         draw();
         await openMenu(/Choose method/);

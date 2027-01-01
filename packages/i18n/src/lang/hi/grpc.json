@@ -9,6 +9,7 @@
     "reading": "सेवाएँ पढ़ी जा रही हैं",
     "noServices": "कोई सेवा नहीं",
     "noMatch": "कोई मेथड मेल नहीं खाता",
+    "moreMethods": "और मेथड: {{count}}। ढूँढने के लिए टाइप करें",
     "methodGone": "{{method}} इस परिभाषा में नहीं है",
     "undescribed": "सर्वर ने वर्णन नहीं किया: {{services}}",
     "definitionNamed": "परिभाषा: {{name}}",

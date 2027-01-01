@@ -9,6 +9,7 @@
     "reading": "서비스를 읽는 중",
     "noServices": "서비스 없음",
     "noMatch": "일치하는 메서드 없음",
+    "moreMethods": "메서드 {{count}}개 더 있음. 입력해서 찾으세요",
     "methodGone": "{{method}}은(는) 이 정의에 없습니다",
     "undescribed": "서버가 설명하지 않은 서비스: {{services}}",
     "definitionNamed": "정의: {{name}}",

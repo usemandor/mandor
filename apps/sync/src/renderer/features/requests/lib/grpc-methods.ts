@@ -26,6 +26,32 @@ export function grpcServicesMatching(
         .filter((service) => service.methods.length > 0);
 }
 
+/** The most methods a menu draws at once: past a few hundred, opening it is felt. */
+const METHODS_DRAWN = 100;
+
+/** The matching services as far as a menu draws them, and how many methods are left out. */
+export function grpcServicesShown(
+    services: readonly GrpcServiceView[],
+    query: string,
+): { services: GrpcServiceView[]; hidden: number } {
+    const matching = grpcServicesMatching(services, query);
+    const total = matching.reduce((sum, { methods }) => sum + methods.length, 0);
+    let room = METHODS_DRAWN;
+
+    const shown = matching.map((service) => {
+        const methods = service.methods.slice(0, room);
+
+        room -= methods.length;
+
+        return { ...service, methods };
+    });
+
+    return {
+        services: shown.filter((service) => service.methods.length > 0),
+        hidden: total - (METHODS_DRAWN - room),
+    };
+}
+
 /**
  * The message a request takes with another method: the example of the new one, unless the person
  * wrote something of their own, which no choice of method throws away.

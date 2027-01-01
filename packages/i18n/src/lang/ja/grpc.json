@@ -9,6 +9,7 @@
     "reading": "サービスを読み込んでいます",
     "noServices": "サービスがありません",
     "noMatch": "一致するメソッドはありません",
+    "moreMethods": "ほかのメソッド: {{count}}。入力して検索",
     "methodGone": "{{method}} はこの定義にありません",
     "undescribed": "サーバーが記述していないもの: {{services}}",
     "definitionNamed": "定義: {{name}}",

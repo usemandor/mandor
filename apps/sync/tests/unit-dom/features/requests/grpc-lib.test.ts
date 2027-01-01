@@ -13,6 +13,7 @@ import {
     grpcMessageSchemaOf,
     grpcMethodIn,
     grpcServicesMatching,
+    grpcServicesShown,
     messageForMethod,
 } from '../../../../src/renderer/features/requests/lib/grpc-methods.js';
 import { grpcPlaceOf } from '../../../../src/renderer/features/requests/lib/grpc-place.js';
@@ -43,6 +44,23 @@ describe('the methods of a gRPC contract (grpc-methods)', () => {
         expect(found?.methods).toEqual([WATCH_ORDERS]);
         expect(grpcServicesMatching(CONTRACT.services, 'orders/')).toHaveLength(1);
         expect(grpcServicesMatching(CONTRACT.services, 'nothing')).toEqual([]);
+    });
+
+    it('draws no more than a hundred methods and counts the rest', () => {
+        const methods = Array.from({ length: 60 }, (_, at) => ({
+            ...GET_ORDER,
+            path: `shop.Orders/Get${String(at)}`,
+        }));
+        const services = ['shop.Orders', 'shop.Stock'].map((name) => ({
+            methods,
+            name,
+            comment: null,
+        }));
+        const { services: shown, hidden } = grpcServicesShown(services, '');
+
+        expect(shown.map((service) => service.methods.length)).toEqual([60, 40]);
+        expect(hidden).toBe(20);
+        expect(grpcServicesShown(services, 'get59')).toMatchObject({ hidden: 0 });
     });
 
     it('brings the example of a method, and never writes over what the person wrote', () => {

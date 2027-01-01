@@ -9,6 +9,7 @@
     "reading": "Чтение сервисов",
     "noServices": "Нет сервисов",
     "noMatch": "Нет подходящих методов",
+    "moreMethods": "Ещё методов: {{count}}. Начните вводить, чтобы найти их",
     "methodGone": "{{method}} нет в этом определении",
     "undescribed": "Сервер не описал: {{services}}",
     "definitionNamed": "Определение: {{name}}",

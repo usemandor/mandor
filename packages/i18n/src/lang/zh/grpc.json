@@ -9,6 +9,7 @@
     "reading": "正在读取服务",
     "noServices": "没有服务",
     "noMatch": "没有匹配的方法",
+    "moreMethods": "还有 {{count}} 个方法，输入即可查找",
     "methodGone": "此定义中没有 {{method}}",
     "undescribed": "服务器未描述：{{services}}",
     "definitionNamed": "定义：{{name}}",

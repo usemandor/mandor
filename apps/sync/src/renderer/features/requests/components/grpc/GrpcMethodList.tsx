@@ -3,7 +3,7 @@ import type { GrpcContractSummary, GrpcMethodView } from '@mandor/ipc';
 import type { GrpcBlock } from '@mandor/schema';
 import { MenuLabel } from '@mandor/ui';
 
-import { grpcMethodIn, grpcServicesMatching, messageForMethod } from '../../lib/grpc-methods.js';
+import { grpcMethodIn, grpcServicesShown, messageForMethod } from '../../lib/grpc-methods.js';
 import { GrpcMethodLine } from './GrpcMethodLine.js';
 
 type GrpcMethodListProps = {
@@ -22,7 +22,7 @@ export function GrpcMethodList({ block, contract, onChoose, query }: GrpcMethodL
         return null;
     }
 
-    const services = grpcServicesMatching(contract.services, query);
+    const { services, hidden } = grpcServicesShown(contract.services, query);
     const previous = grpcMethodIn(contract, block.method);
 
     function pick(method: GrpcMethodView): void {
@@ -31,7 +31,7 @@ export function GrpcMethodList({ block, contract, onChoose, query }: GrpcMethodL
 
     return (
         <div className="max-h-80 overflow-y-auto" data-part="grpc-method-list">
-            <NoMatch shown={query !== '' && services.length === 0} label={labels('noMatch')} />
+            <ListNote shown={query !== '' && services.length === 0} label={labels('noMatch')} />
             {services.map((service) => (
                 <div key={service.name}>
                     <MenuLabel>{service.name}</MenuLabel>
@@ -45,11 +45,13 @@ export function GrpcMethodList({ block, contract, onChoose, query }: GrpcMethodL
                     ))}
                 </div>
             ))}
+            <ListNote shown={hidden > 0} label={labels('moreMethods', { count: hidden })} />
         </div>
     );
 }
 
-function NoMatch({ label, shown }: { label: string; shown: boolean }) {
+/** What the list says of itself: that nothing matches, or that it holds more than it draws. */
+function ListNote({ label, shown }: { label: string; shown: boolean }) {
     if (!shown) {
         return null;
     }
