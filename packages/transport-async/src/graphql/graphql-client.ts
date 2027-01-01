@@ -3,11 +3,7 @@ import { MessageType } from 'graphql-ws/client';
 import type { AsyncClient, AsyncClientEvents, OperationsChannel } from '../client/async-client.js';
 import type { WsClientOptions } from '../client/dial-options-of.js';
 import { KeepaliveExpiredError } from '../client/keepalive-expired-error.js';
-import {
-    startKeepalive,
-    type KeepaliveSettings,
-    type KeepaliveSocket,
-} from '../client/keepalive-watchdog.js';
+import { startKeepalive, type KeepaliveSettings } from '../client/keepalive-watchdog.js';
 import type { WsClientState } from '../client/ws-client-state.js';
 import type { WsMessage } from '../client/ws-message.js';
 import { offerOf } from '../client/offered-subprotocols.js';
@@ -22,6 +18,8 @@ import {
     type GraphqlFrameKind,
     type GraphqlProtocol,
 } from './graphql-protocol.js';
+import { graphqlPinger, type GraphqlPinger } from './graphql-pinger.js';
+import { GraphqlRefusedError } from './graphql-refused-error.js';
 
 /** How long the server may take to acknowledge the greeting before the socket is closed. */
 const DEFAULT_ACK_TIMEOUT_MS = 10_000;
@@ -53,12 +51,15 @@ export class GraphqlClient implements AsyncClient {
     private readonly ws: WsClient;
     private readonly keepalive: KeepaliveSettings | undefined;
     /** What a frame read sets going besides its answer, by its kind. */
-    private readonly reactions: Partial<Record<GraphqlFrameKind, () => void>> = {
+    private readonly reactions: Partial<Record<GraphqlFrameKind, (event: GraphqlEvent) => void>> = {
         ack: () => {
             this.acknowledge();
         },
+        'connection-error': ({ payload }) => {
+            this.turnedDown(payload);
+        },
         pong: () => {
-            this.pongListener?.();
+            this.pinger?.pong();
         },
     };
     private current: WsClientState = 'idle';
@@ -66,7 +67,7 @@ export class GraphqlClient implements AsyncClient {
     private ackTimer: Timer | undefined;
     private ackExpired = false;
     private stopKeepalive: (() => void) | undefined;
-    private pongListener: (() => void) | undefined;
+    private pinger: GraphqlPinger | undefined;
 
     constructor(
         url: string,
@@ -180,7 +181,22 @@ export class GraphqlClient implements AsyncClient {
             this.say(answer.kind, answer.type);
         }
 
-        this.reactions[event.kind]?.();
+        this.reactions[event.kind]?.(event);
+    }
+
+    /**
+     * A greeting the server turned down ends the attempt at once, with its words. A server that
+     * had already acknowledged it is past that: the frame only reaches the timeline.
+     */
+    private turnedDown(payload: unknown): void {
+        if (this.current !== 'connecting') {
+            return;
+        }
+
+        this.stopTimers();
+        this.setState('error');
+        this.events.onError(new GraphqlRefusedError(payload));
+        this.ws.drop();
     }
 
     /** An acknowledgement opens a socket that waited for it; a socket already hanging up stays so. */
@@ -212,26 +228,16 @@ export class GraphqlClient implements AsyncClient {
             return;
         }
 
-        this.stopKeepalive = startKeepalive(this.pinger(ping), this.keepalive, () => {
+        this.pinger = graphqlPinger(
+            () => {
+                this.say('ping', ping);
+            },
+            () => this.ws.received(),
+        );
+        this.stopKeepalive = startKeepalive(this.pinger, this.keepalive, () => {
             this.events.onError(new KeepaliveExpiredError());
             this.ws.drop();
         });
-    }
-
-    /** The line as the watchdog sees it: a ping that goes out as a frame, and the pong that answers. */
-    private pinger(ping: string): KeepaliveSocket {
-        return {
-            ping: () => {
-                this.say('ping', ping);
-            },
-            on: (_event, listener) => {
-                this.pongListener = listener;
-            },
-            off: () => {
-                this.pongListener = undefined;
-            },
-            received: () => this.ws.received(),
-        };
     }
 
     private stopTimers(): void {

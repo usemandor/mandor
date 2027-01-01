@@ -2,6 +2,7 @@ import { EventTooLargeError } from '@mandor/event-stream';
 
 import { ClientCertError } from './client-cert-error.js';
 import { errorChainOf, fieldOf } from './error-chain.js';
+import { GraphqlRefusedError } from '../graphql/graphql-refused-error.js';
 import { KeepaliveExpiredError } from './keepalive-expired-error.js';
 import { MqttError } from '../mqtt/mqtt-error.js';
 import { ProxyDialError } from './proxy-dial-error.js';
@@ -122,20 +123,27 @@ function reasonOf(value: unknown): SocketFailureReason | undefined {
     return ownReasonOf(value) ?? reasonOfOthers(value);
 }
 
+/** The failures this package raises that carry their own reason. */
+const REASONED = [
+    ClientCertError,
+    GraphqlRefusedError,
+    RenewalError,
+    ProxyDialError,
+    MqttError,
+    RedirectedError,
+    SseRefusedError,
+    StompProtocolError,
+    StompRefusedError,
+    EventTooLargeError,
+] as const;
+
+function isReasoned(value: unknown): value is InstanceType<(typeof REASONED)[number]> {
+    return REASONED.some((raised) => value instanceof raised);
+}
+
 /** The reason of a failure this package raised, which carries it. */
 function ownReasonOf(value: unknown): SocketFailureReason | undefined {
-    const reasoned =
-        value instanceof ClientCertError ||
-        value instanceof RenewalError ||
-        value instanceof ProxyDialError ||
-        value instanceof MqttError ||
-        value instanceof RedirectedError ||
-        value instanceof SseRefusedError ||
-        value instanceof StompProtocolError ||
-        value instanceof StompRefusedError ||
-        value instanceof EventTooLargeError;
-
-    return reasoned ? value.reason : undefined;
+    return isReasoned(value) ? value.reason : undefined;
 }
 
 function reasonOfOthers(value: unknown): SocketFailureReason | undefined {
