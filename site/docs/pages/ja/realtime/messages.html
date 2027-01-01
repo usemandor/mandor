@@ -12,6 +12,7 @@ description: 送信するメッセージを保存し、Socket.IOのackを待っ�
     <li>
         コレクションかフォルダの<strong>追加</strong>（<strong>+</strong>）を選び、<strong>WebSocketメッセージ</strong>、<strong
             >MQTT メッセージ</strong
+        >、<strong>STOMP メッセージ</strong
         >、<strong>Socket.IOメッセージ</strong>、<strong>GraphQLオペレーション</strong>のいずれかを選びます。
     </li>
     <li>
@@ -19,6 +20,11 @@ description: 送信するメッセージを保存し、Socket.IOのackを待っ�
     </li>
     <li>
         MQTTの場合は<strong>Topic</strong>を書きます。<code>{{variables}}</code>も使えます。<strong>QoS</strong>と<strong>Retain</strong>はエディタのバーにあります。
+    </li>
+    <li>
+        STOMPの場合は<strong>Destination</strong>を書きます。<code>{{variables}}</code>も使えます。<strong
+            >receipt を要求</strong
+        >はエディタのバーにあり、既定でオンです。
     </li>
     <li>
         接続中のタブから開き、<kbd>Ctrl</kbd>+<kbd>Enter</kbd>（macOSでは<kbd>Cmd</kbd>+<kbd>Enter</kbd>）を押します。

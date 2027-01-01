@@ -13,7 +13,8 @@ description: Сохраняйте отправляемые сообщения, �
     <li>
         <strong>Добавить</strong> (<strong>+</strong>) на коллекции или папке, затем
         <strong>WebSocket-сообщение</strong>, <strong>Сообщение MQTT</strong>,
-        <strong>Socket.IO-сообщение</strong> или <strong>GraphQL-операция</strong>.
+        <strong>Сообщение STOMP</strong>, <strong>Socket.IO-сообщение</strong> или
+        <strong>GraphQL-операция</strong>.
     </li>
     <li>
         Для Socket.IO напишите <strong>Событие</strong>; если оставить поле пустым, событием будет
@@ -22,6 +23,10 @@ description: Сохраняйте отправляемые сообщения, �
     <li>
         Для MQTT напишите <strong>Topic</strong>, при желании с <code>{{variables}}</code>;
         <strong>QoS</strong> и <strong>Retain</strong> находятся на панели редактора.
+    </li>
+    <li>
+        Для STOMP напишите <strong>Destination</strong>, при желании с <code>{{variables}}</code>;
+        <strong>Запросить receipt</strong> находится в панели редактора и включён по умолчанию.
     </li>
     <li>
         Откройте его из подключенной вкладки и нажмите <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (в macOS —

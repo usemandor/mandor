@@ -1,6 +1,6 @@
 <!--
 title: WebSocket과 Socket.IO 클라이언트: 연결 · Mandor
-description: WebSocket, Socket.IO, MQTT, GraphQL over WebSocket, Server-Sent Events에 연결하고, Auth와 Header를 설정하고, 연결 유지와 재연결을 관리합니다.
+description: WebSocket, Socket.IO, MQTT, STOMP, GraphQL over WebSocket, Server-Sent Events에 연결하고, Auth와 Header를 설정하고, 연결 유지와 재연결을 관리합니다.
 -->
 <h1>연결</h1>
 <p class="lead">
@@ -13,7 +13,8 @@ description: WebSocket, Socket.IO, MQTT, GraphQL over WebSocket, Server-Sent Eve
     <li>
         <strong>연결</strong> 옆에서 <strong>새 연결</strong>을 선택합니다.
         <strong>WebSocket</strong>, <strong>Socket.IO</strong>, <strong>GraphQL</strong>,
-        <strong>MQTT</strong>, <strong>Server-Sent Events</strong> 중에서 고릅니다.
+        <strong>MQTT</strong>, <strong>STOMP</strong>, <strong>Server-Sent Events</strong> 중에서
+        고릅니다.
     </li>
     <li>
         URL을 작성합니다. <code>ws://</code> 또는 <code>wss://</code>이며, Socket.IO와 Server-Sent
@@ -87,6 +88,20 @@ description: WebSocket, Socket.IO, MQTT, GraphQL over WebSocket, Server-Sent Eve
     보관된 것을 지웁니다. last will은 연결이 끊어질 때만 발행됩니다. 직접 연결을 끊으면 작별 인사를
     보냅니다. 비밀번호 거부나 다른 클라이언트가 세션을 가져간 경우는 다시 시도하지 않으며, 줄에
     이유가 표시됩니다.
+</p>
+<h3 id="stomp">STOMP</h3>
+<p>
+    주소는 <code>stomp://</code>, <code>stomps://</code>, <code>ws://</code>,
+    <code>wss://</code>입니다. 버전은 기본으로 협상하며 <strong>설정</strong>에서 1.2, 1.1, 1.0으로
+    고정합니다. virtual host, heartbeat, 인증서, <strong>구독</strong>(destination, ack, headers,
+    선택 색상)도 같은 곳에 있습니다. 사용자 이름과 비밀번호는 <strong>Auth</strong>에 넣습니다.
+    Spring처럼 SockJS를 쓰면 WebSocket URL은 <code>/websocket</code>으로 끝납니다.
+</p>
+<p>
+    보낸 메시지의 줄은 해당 <code>RECEIPT</code>가 도착해야 <q>broker가 확인함</q>이라고 표시합니다.
+    ack가 <code>client</code>나 <code>client-individual</code>이면 구독이 살아 있는 동안 받은
+    메시지마다 <strong>확인</strong> 또는 <strong>거부</strong>를 할 수 있습니다. broker의
+    <code>ERROR</code>는 메시지와 본문과 함께 표시되고, STOMP 규정대로 연결을 닫습니다.
 </p>
 
 <h2 id="auth">Auth와 설정</h2>

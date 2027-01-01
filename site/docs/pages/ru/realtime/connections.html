@@ -1,6 +1,6 @@
 <!--
 title: Клиент WebSocket и Socket.IO: подключения · Mandor
-description: Подключайтесь к WebSocket, Socket.IO, MQTT, GraphQL и Server-Sent Events, задавайте auth и headers, поддерживайте подключение живым и переподключайтесь.
+description: Подключайтесь к WebSocket, Socket.IO, MQTT, STOMP, GraphQL и Server-Sent Events, задавайте auth и headers, поддерживайте подключение живым и переподключайтесь.
 -->
 <h1>Подключения</h1>
 <p class="lead">
@@ -13,7 +13,7 @@ description: Подключайтесь к WebSocket, Socket.IO, MQTT, GraphQL �
     <li>
         Рядом с разделом <strong>Подключения</strong> выберите <strong>Новое подключение</strong>:
         <strong>WebSocket</strong>, <strong>Socket.IO</strong>, <strong>GraphQL</strong>,
-        <strong>MQTT</strong> или <strong>Server-Sent Events</strong>.
+        <strong>MQTT</strong>, <strong>STOMP</strong> или <strong>Server-Sent Events</strong>.
     </li>
     <li>
         Напишите URL: <code>ws://</code> или <code>wss://</code>; Socket.IO и Server-Sent Events
@@ -91,6 +91,22 @@ description: Подключайтесь к WebSocket, Socket.IO, MQTT, GraphQL �
     <strong>Удалить retain</strong> удаляет то, что он хранит для topic. Last will публикуется,
     только если соединение обрывается: при отключении клиент прощается. Отклоненный пароль или
     сессия, перехваченная другим клиентом, не повторяются, и строка говорит почему.
+</p>
+<h3 id="stomp">STOMP</h3>
+<p>
+    Адреса: <code>stomp://</code>, <code>stomps://</code>, <code>ws://</code> или
+    <code>wss://</code>. Версия по умолчанию согласуется, а в разделе
+    <strong>Настройки</strong> можно задать 1.2, 1.1 или 1.0. Там же находятся virtual host,
+    heartbeats, сертификаты и <strong>Подписки</strong> (destination, ack, headers, цвет по
+    желанию). Имя пользователя и пароль указываются в <strong>Auth</strong>. За SockJS, как в
+    Spring, URL WebSocket заканчивается на <code>/websocket</code>.
+</p>
+<p>
+    Строка отправленного сообщения говорит <q>Подтверждено broker</q> только после того, как придёт
+    его <code>RECEIPT</code>. При ack <code>client</code> или <code>client-individual</code> каждое
+    полученное сообщение предлагает <strong>Подтвердить</strong> или <strong>Отклонить</strong>,
+    пока подписка активна. <code>ERROR</code> от broker показывается с сообщением и телом и
+    закрывает подключение, как требует STOMP.
 </p>
 
 <h2 id="auth">Auth и настройки</h2>
