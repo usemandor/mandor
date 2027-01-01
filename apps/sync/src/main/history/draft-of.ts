@@ -4,24 +4,17 @@ import { environmentScope, namedSecretsOf, type EnvironmentPlace } from '@mandor
 import {
     type AuthConfig,
     bodyContentType,
-    GRAPHQL_REQUEST_ITEM_KIND,
-    type GraphqlBlock,
-    graphqlBlockSchema,
     type HistoryEntry,
-    REQUEST_ITEM_KIND,
     type RequestBody,
-    type RequestItem,
     type RequestLine,
     SEND_DEFAULT_HEADERS,
-    type SendableItem,
 } from '@mandor/schema';
 
-import { draftBodyOf } from './draft-body.js';
-import { namedHeader, secretNamer } from './secret-namer.js';
+import { draftBodyOf, draftTextOf } from './draft-body.js';
+import { type Address, draftItemOf, grpcDraftItem } from './history-draft-item.js';
+import { namedHeader, secretNamer, type Namer } from './secret-namer.js';
 
 type Header = [string, string];
-
-type Address = Omit<RequestItem, 'method' | 'body'>;
 
 /** The bodies whose type a send writes by itself, whatever else it says of it. */
 const OWN_TYPE = new Set<RequestBody['type']>(['urlencoded', 'form']);
@@ -86,23 +79,18 @@ function addressOf(url: string, headers: readonly Header[], body: RequestBody): 
     };
 }
 
-/** The operation a body of GraphQL says, when it reads as one. */
-function graphqlOf(body: RequestBody): GraphqlBlock | undefined {
-    if (body.type !== 'json') {
-        return undefined;
-    }
+/** A remembered gRPC send: its message is the body that left, whatever no header says of it. */
+async function grpcDraft(
+    root: string,
+    request: HistoryEntry['request'],
+    method: string,
+    named: Namer,
+): Promise<HistoryDraft> {
+    const headers = request.headers.map((header) => namedHeader(header, named));
+    const address = addressOf(named(request.url), headers, { type: 'none' });
+    const message = named(await draftTextOf(root, request));
 
-    try {
-        const sent = JSON.parse(body.content) as Record<string, unknown>;
-        const { variables } = sent;
-
-        return graphqlBlockSchema.parse({
-            ...sent,
-            variables: variables === undefined ? '' : JSON.stringify(variables, null, 4),
-        });
-    } catch {
-        return undefined;
-    }
+    return { item: grpcDraftItem(address, method, message), files: [] };
 }
 
 /**
@@ -116,22 +104,14 @@ export async function historyDraftOf(
     const { request } = entry;
     const scope = await environmentScope(place, entry.workspaceId, entry.environmentId, null);
     const named = secretNamer(namedSecretsOf({ scope, script: {} }));
+
+    if (request.grpc !== undefined) {
+        return grpcDraft(place.root, request, request.grpc.method, named);
+    }
+
     const { body, files } = await draftBodyOf(place.root, request, named);
     const headers = request.headers.map((header) => namedHeader(header, named));
-    const operation = request.graphql === undefined ? undefined : graphqlOf(body);
-    const item: SendableItem =
-        operation === undefined
-            ? {
-                  kind: REQUEST_ITEM_KIND,
-                  ...addressOf(named(request.url), headers, body),
-                  method: request.method,
-                  body,
-              }
-            : {
-                  kind: GRAPHQL_REQUEST_ITEM_KIND,
-                  ...addressOf(named(request.url), headers, body),
-                  graphql: operation,
-              };
+    const address = addressOf(named(request.url), headers, body);
 
-    return { item, files };
+    return { item: draftItemOf({ request, address, body }), files };
 }

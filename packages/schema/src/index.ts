@@ -422,7 +422,7 @@ export {
 } from './saved-graphql-schema/saved-graphql-schema.js';
 export { conflictRecordSchema, type ConflictRecord } from './conflict/conflict-record.js';
 export { historyEntrySchema } from './history/history-entry-schema.js';
-export type { HistoryEntry, HistoryGraphql } from './history/history-entry.js';
+export type { HistoryEntry, HistoryGraphql, HistoryGrpc } from './history/history-entry.js';
 export {
     historySummaryOf,
     historySummarySchema,

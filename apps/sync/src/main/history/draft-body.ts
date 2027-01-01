@@ -82,6 +82,14 @@ function textOf(bytes: Uint8Array, headers: Headers, mime: string): string | und
     return bodyTextOf({ body: { kind: 'inline', ...encodingOf(bytes) }, headers });
 }
 
+/** The text a remembered request carried, for a body nothing types; empty when it is gone. */
+export async function draftTextOf(root: string, request: HistoryEntry['request']): Promise<string> {
+    const { body, headers } = request;
+    const bytes = body === null ? undefined : await bytesOf(root, body);
+
+    return bytes === undefined ? '' : (textOf(bytes, headers, '') ?? '');
+}
+
 /**
  * The body of a remembered request as the editor holds one, its secrets named. A file, bytes with
  * no text, or a body that is gone or too big to edit does not travel.
