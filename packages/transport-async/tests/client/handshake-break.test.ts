@@ -43,7 +43,7 @@ describe('a websocket handshake that fails without a refusal', () => {
     it('tells what was asked when the server chose no subprotocol', async () => {
         expect(await failed(startUpgradingServer(), ['chat', 'chat.v2'])).toEqual({
             reason: 'subprotocol',
-            answer: '> Sec-WebSocket-Protocol: chat, chat.v2\n< Sec-WebSocket-Protocol: —',
+            answer: 'HTTP 101 Switching Protocols\n> Sec-WebSocket-Protocol: chat, chat.v2\n< Sec-WebSocket-Protocol: —',
         });
     });
 
@@ -52,7 +52,7 @@ describe('a websocket handshake that fails without a refusal', () => {
 
         expect(await failed(server, ['chat'])).toEqual({
             reason: 'subprotocol',
-            answer: '> Sec-WebSocket-Protocol: chat\n< Sec-WebSocket-Protocol: soap',
+            answer: 'HTTP 101 Switching Protocols\n> Sec-WebSocket-Protocol: chat\n< Sec-WebSocket-Protocol: soap',
         });
     });
 
@@ -61,7 +61,7 @@ describe('a websocket handshake that fails without a refusal', () => {
 
         expect(await failed(server)).toEqual({
             reason: 'subprotocol',
-            answer: '> Sec-WebSocket-Protocol: —\n< Sec-WebSocket-Protocol: soap',
+            answer: 'HTTP 101 Switching Protocols\n> Sec-WebSocket-Protocol: —\n< Sec-WebSocket-Protocol: soap',
         });
     });
 
@@ -78,7 +78,7 @@ describe('a websocket handshake that fails without a refusal', () => {
 
         expect(socketFailureReasonOf(error)).toBe('subprotocol');
         expect(serverAnswerOf(error)).toBe(
-            '> Sec-WebSocket-Protocol: mqtt\n< Sec-WebSocket-Protocol: —',
+            'HTTP 101 Switching Protocols\n> Sec-WebSocket-Protocol: mqtt\n< Sec-WebSocket-Protocol: —',
         );
     });
 

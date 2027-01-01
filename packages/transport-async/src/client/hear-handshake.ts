@@ -11,13 +11,17 @@ const BREAK_OF_MESSAGE: readonly (readonly [RegExp, HandshakeBreak])[] = [
     [/^Invalid (?:Upgrade|Sec-WebSocket-Accept) header$/u, 'not-websocket'],
 ];
 
-/** What was asked and what came back, as the header travelled, for the breaks that have both. */
+/**
+ * What was asked and what came back, as the header travelled, for the breaks that have both. The
+ * status goes first, as in any refusal: it is the line a row of the activity has room for.
+ */
 const ANSWER_OF: Record<
     HandshakeBreak,
     (asked: readonly string[], answered: string | undefined) => string | undefined
 > = {
     subprotocol: (asked, answered) =>
         [
+            'HTTP 101 Switching Protocols',
             `> Sec-WebSocket-Protocol: ${asked.length === 0 ? NONE : asked.join(', ')}`,
             `< Sec-WebSocket-Protocol: ${answered ?? NONE}`,
         ].join('\n'),
