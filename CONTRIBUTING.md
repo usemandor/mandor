@@ -111,7 +111,8 @@ tree, uncommitted changes included.
 ## Layout
 
 Two Electron apps, one codebase. `apps/async` speaks realtime protocols (WebSocket, Socket.IO,
-AsyncAPI); `apps/sync` speaks request and response (HTTP, GraphQL, OpenAPI, Postman, HAR, curl).
+GraphQL subscriptions, gRPC streams, SSE, MQTT, STOMP, AsyncAPI); `apps/sync` speaks request and
+response (HTTP, GraphQL, gRPC, OpenAPI, Postman, HAR, curl).
 They never import each other.
 
 A package's layer comes from its dependencies: with `react` it is **dom**, with `electron` it is

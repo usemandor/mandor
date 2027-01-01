@@ -25,6 +25,8 @@ export type Happened = {
     unfinished: boolean;
     /** `waitFor` was given and never came. */
     missed: boolean;
+    /** The server hung up, and not as one that is done, before the answer to what was sent. */
+    dropped: boolean;
     /** `strict` was asked and the server refused a GraphQL operation. */
     refused: boolean;
     /** `strict` was asked and something sent or received differs from its schema. */
@@ -51,8 +53,9 @@ const FAILURES = [
             judged.sent.some((each) => each.error !== undefined) ||
             judged.notes.some((note) => note.dropped > 0),
     ],
-    ['publish', (judged: Judged) => judged.unpublished],
+    // First: a STOMP server hangs up over a subscription with an ERROR that does not name it.
     ['subscribe', (judged: Judged) => judged.unsubscribed],
+    ['publish', (judged: Judged) => judged.unpublished],
     ['ack', (judged: Judged) => judged.unacked],
     ['tests', (judged: Judged) => judged.tests.some((each) => !each.passed)],
     // As over HTTP: where a test ran, the errors of the answer are for it to judge.
@@ -60,6 +63,7 @@ const FAILURES = [
     ['contract', (judged: Judged) => judged.broken],
     ['contract-unchecked', (judged: Judged) => judged.unjudged],
     ['wait', (judged: Judged) => judged.missed],
+    ['closed', (judged: Judged) => judged.dropped && judged.tests.length === 0],
 ] as const;
 
 /** The notes of each event that ran, in the order a connection runs them. */

@@ -78,6 +78,10 @@ describe('a gRPC connection', () => {
         expect(closes).toEqual(['1006 ']);
     });
 
+    it('keeps a TLS handshake cut in the middle apart from an unreachable server', () => {
+        expect(new GrpcOpenError('tls-cut', 'cut').reason).toBe('tls-cut');
+    });
+
     it('refuses a certificate nothing can be dialled with', async () => {
         const { client, states, errors } = watched('grpcs://127.0.0.1:9', {
             tls: { cert: 'nothing', key: 'nothing' },

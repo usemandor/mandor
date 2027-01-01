@@ -29,8 +29,8 @@
         "code": "Source code on GitHub",
         "card": "Mandor Request after sending a POST request: the JSON body on the left and the 201 Created response on the right.",
         "seo": {
-            "request": "API client for HTTP and GraphQL requests. It saves every collection as plain files you can read, diff and commit, with no account and no cloud of ours.",
-            "realtime": "API client for WebSocket, Socket.IO and GraphQL subscriptions, with every frame in one live log. It saves your work as plain files, with no account and no cloud of ours."
+            "request": "API client for HTTP, GraphQL and gRPC requests. It saves every collection as plain files you can read, diff and commit, with no account and no cloud of ours.",
+            "realtime": "API client for WebSocket, Socket.IO, gRPC, MQTT, STOMP, SSE and GraphQL subscriptions, with every frame in one live log. It saves your work as plain files, with no account and no cloud of ours."
         },
         "footer": {
             "statement": "Free software under the AGPL-3.0-only license. Your work stays on your computer.",
@@ -78,7 +78,7 @@
         },
         "home": {
             "title": "Mandor: open source API client for HTTP and WebSocket",
-            "description": "Open source API client for your desktop: HTTP, GraphQL, WebSocket and Socket.IO. Your work is files on your computer, with no account and no cloud.",
+            "description": "Open source API client for your desktop: HTTP, GraphQL, gRPC, MQTT, WebSocket and Socket.IO. Your work is files on your computer, with no account and no cloud.",
             "hero": {
                 "title": "Design, test and document your APIs",
                 "lead": "Mandor is an open source API client for your desktop. Everything you do is saved as files on your computer, with no account and no cloud.",
@@ -197,8 +197,8 @@
         "code": "Código fuente en GitHub",
         "card": "Mandor Request tras enviar un request POST: el body JSON a la izquierda y la respuesta 201 Created a la derecha.",
         "seo": {
-            "request": "Cliente de API para requests HTTP y GraphQL. Guarda cada colección en archivos de texto que puedes leer, comparar y commitear, sin cuenta y sin una nube nuestra.",
-            "realtime": "Cliente de API para WebSocket, Socket.IO y suscripciones GraphQL, con cada frame en un solo registro en vivo. Guarda tu trabajo en archivos de texto, sin cuenta y sin una nube nuestra."
+            "request": "Cliente de API para requests HTTP, GraphQL y gRPC. Guarda cada colección en archivos de texto que puedes leer, comparar y commitear, sin cuenta y sin una nube nuestra.",
+            "realtime": "Cliente de API para WebSocket, Socket.IO, gRPC, MQTT, STOMP, SSE y suscripciones GraphQL, con cada frame en un solo registro en vivo. Guarda tu trabajo en archivos de texto, sin cuenta y sin una nube nuestra."
         },
         "footer": {
             "statement": "Software libre con licencia AGPL-3.0-only. Tu trabajo se queda en tu equipo.",
@@ -246,7 +246,7 @@
         },
         "home": {
             "title": "Mandor: cliente de API de código abierto para escritorio",
-            "description": "Cliente de API de código abierto para tu escritorio: HTTP, GraphQL, WebSocket y Socket.IO. Tu trabajo son archivos de tu equipo, sin cuenta y sin nube.",
+            "description": "Cliente de API de código abierto para escritorio: HTTP, GraphQL, gRPC, MQTT, WebSocket y Socket.IO. Tu trabajo son archivos de tu equipo, sin cuenta y sin nube.",
             "hero": {
                 "title": "Diseña, prueba y documenta tus APIs",
                 "lead": "Mandor es un cliente de API de código abierto para tu escritorio. Todo lo que haces se guarda en archivos de tu equipo, sin cuenta y sin nube.",
@@ -365,8 +365,8 @@
         "code": "Código-fonte no GitHub",
         "card": "O Mandor Request depois de enviar um request POST: o body JSON à esquerda e o response 201 Created à direita.",
         "seo": {
-            "request": "Cliente de API para requests HTTP e GraphQL. Salva cada coleção como arquivos simples que você pode ler, comparar e commitar, sem conta e sem nuvem nossa.",
-            "realtime": "Cliente de API para WebSocket, Socket.IO e subscriptions GraphQL, com cada frame em um único log ao vivo. Salva seu trabalho como arquivos simples, sem conta e sem nuvem nossa."
+            "request": "Cliente de API para requests HTTP, GraphQL e gRPC. Salva cada coleção como arquivos simples que você pode ler, comparar e commitar, sem conta e sem nuvem nossa.",
+            "realtime": "Cliente de API para WebSocket, Socket.IO, gRPC, MQTT, STOMP, SSE e subscriptions GraphQL, com cada frame em um único log ao vivo. Salva seu trabalho como arquivos simples, sem conta e sem nuvem nossa."
         },
         "footer": {
             "statement": "Software livre sob a licença AGPL-3.0-only. Seu trabalho fica no seu computador.",
@@ -414,7 +414,7 @@
         },
         "home": {
             "title": "Mandor: cliente de API de código aberto para desktop",
-            "description": "Cliente de API de código aberto para desktop: HTTP, GraphQL, WebSocket e Socket.IO. Seu trabalho são arquivos no seu computador, sem conta nem nuvem.",
+            "description": "Cliente de API de código aberto para desktop: HTTP, GraphQL, gRPC, MQTT, WebSocket e Socket.IO. Seu trabalho são arquivos no computador, sem conta nem nuvem.",
             "hero": {
                 "title": "Projete, teste e documente suas APIs",
                 "lead": "O Mandor é um cliente de API de código aberto para o seu desktop. Tudo o que você faz é salvo em arquivos no seu computador, sem conta e sem nuvem.",
@@ -533,8 +533,8 @@
         "code": "Code source sur GitHub",
         "card": "Mandor Request après l’envoi d’une requête POST : le body JSON à gauche et la réponse 201 Created à droite.",
         "seo": {
-            "request": "Client d’API pour les requêtes HTTP et GraphQL. Chaque collection est enregistrée en fichiers simples à lire, comparer et commiter, sans compte ni cloud de notre part.",
-            "realtime": "Client d’API pour WebSocket, Socket.IO et les subscriptions GraphQL, avec chaque trame dans un journal en direct. Votre travail reste en fichiers simples, sans compte ni cloud de notre part."
+            "request": "Client d’API pour les requêtes HTTP, GraphQL et gRPC. Chaque collection est enregistrée en fichiers simples à lire, comparer et commiter, sans compte ni cloud de notre part.",
+            "realtime": "Client d’API pour WebSocket, Socket.IO, gRPC, MQTT, STOMP, SSE et les subscriptions GraphQL, avec chaque trame dans un journal en direct. Votre travail reste en fichiers simples, sans compte ni cloud de notre part."
         },
         "footer": {
             "statement": "Logiciel libre sous licence AGPL-3.0-only. Votre travail reste sur votre ordinateur.",
@@ -582,7 +582,7 @@
         },
         "home": {
             "title": "Mandor : client d’API open source pour le bureau",
-            "description": "Client d’API open source pour le bureau : HTTP, GraphQL, WebSocket et Socket.IO. Votre travail reste en fichiers sur votre machine, sans compte ni cloud.",
+            "description": "Client d’API open source de bureau : HTTP, GraphQL, gRPC, MQTT, WebSocket et Socket.IO. Votre travail reste en fichiers sur votre machine, sans compte ni cloud.",
             "hero": {
                 "title": "Concevez, testez et documentez vos API",
                 "lead": "Mandor est un client d’API open source pour le bureau. Tout ce que vous faites est enregistré en fichiers sur votre ordinateur, sans compte ni cloud.",
@@ -701,8 +701,8 @@
         "code": "Quellcode auf GitHub",
         "card": "Mandor Request nach dem Senden eines POST-Requests: links der JSON-Body, rechts die Response 201 Created.",
         "seo": {
-            "request": "API-Client für HTTP- und GraphQL-Requests. Jede Sammlung liegt in einfachen Dateien, die Sie lesen, vergleichen und committen können, ohne Konto und ohne unsere Cloud.",
-            "realtime": "API-Client für WebSocket, Socket.IO und GraphQL-Subscriptions, mit jedem Frame in einem Live-Log. Ihre Arbeit liegt in einfachen Dateien, ohne Konto und ohne unsere Cloud."
+            "request": "API-Client für HTTP-, GraphQL- und gRPC-Requests. Jede Sammlung liegt in einfachen Dateien, die Sie lesen, vergleichen und committen können, ohne Konto und ohne unsere Cloud.",
+            "realtime": "API-Client für WebSocket, Socket.IO, gRPC, MQTT, STOMP, SSE und GraphQL-Subscriptions, mit jedem Frame in einem Live-Log. Ihre Arbeit liegt in einfachen Dateien, ohne Konto und ohne unsere Cloud."
         },
         "footer": {
             "statement": "Freie Software unter der Lizenz AGPL-3.0-only. Ihre Arbeit bleibt auf Ihrem Rechner.",
@@ -750,7 +750,7 @@
         },
         "home": {
             "title": "Mandor: Open-Source-API-Client für den Desktop",
-            "description": "Open-Source-API-Client für den Desktop: HTTP, GraphQL, WebSocket und Socket.IO. Ihre Arbeit liegt in Dateien auf Ihrem Rechner, ohne Konto und Cloud.",
+            "description": "Open-Source-API-Client für Desktops: HTTP, GraphQL, gRPC, MQTT, WebSocket und Socket.IO. Ihre Arbeit liegt in Dateien auf Ihrem Rechner, ohne Konto und Cloud.",
             "hero": {
                 "title": "API-Design, Tests und Dokumentation",
                 "lead": "Mandor ist ein Open-Source-API-Client für den Desktop. Alles, was Sie tun, wird in Dateien auf Ihrem Rechner gespeichert, ohne Konto und ohne Cloud.",
@@ -869,8 +869,8 @@
         "code": "Исходный код на GitHub",
         "card": "Mandor Request после отправки POST-запроса: слева JSON body, справа ответ 201 Created.",
         "seo": {
-            "request": "API-клиент для HTTP- и GraphQL-запросов. Сохраняет каждую коллекцию в обычных файлах, которые можно читать, сравнивать и коммитить, без учетной записи и без нашего облака.",
-            "realtime": "API-клиент для WebSocket, Socket.IO и подписок GraphQL: все фреймы в одном живом журнале. Сохраняет вашу работу в обычных файлах, без учетной записи и без нашего облака."
+            "request": "API-клиент для HTTP-, GraphQL- и gRPC-запросов. Сохраняет каждую коллекцию в обычных файлах, которые можно читать, сравнивать и коммитить, без учетной записи и без нашего облака.",
+            "realtime": "API-клиент для WebSocket, Socket.IO, gRPC, MQTT, STOMP, SSE и подписок GraphQL: все фреймы в одном живом журнале. Сохраняет вашу работу в обычных файлах, без учетной записи и без нашего облака."
         },
         "footer": {
             "statement": "Свободное ПО по лицензии AGPL-3.0-only. Ваша работа остается на вашем компьютере.",
@@ -918,7 +918,7 @@
         },
         "home": {
             "title": "Mandor: открытый API-клиент для десктопа",
-            "description": "Открытый API-клиент для десктопа: HTTP, GraphQL, WebSocket и Socket.IO. Ваша работа — файлы на вашем компьютере, без учетной записи и облака.",
+            "description": "Открытый API-клиент для десктопа: HTTP, GraphQL, gRPC, MQTT, WebSocket и Socket.IO. Ваша работа — файлы на вашем компьютере, без учетной записи и облака.",
             "hero": {
                 "title": "Дизайн, тесты и документация API",
                 "lead": "Mandor — это API-клиент с открытым кодом для десктопа. Всё, что вы делаете, сохраняется в файлах на вашем компьютере, без учетной записи и облака.",
@@ -1037,8 +1037,8 @@
         "code": "GitHub पर सोर्स कोड",
         "card": "POST request भेजने के बाद Mandor Request: बाईं ओर JSON body और दाईं ओर 201 Created response।",
         "seo": {
-            "request": "HTTP और GraphQL requests के लिए API क्लाइंट। वह हर कलेक्शन सादी फ़ाइलों के रूप में सेव करता है जिन्हें आप पढ़, diff और commit कर सकते हैं, बिना खाते और हमारे किसी क्लाउड के।",
-            "realtime": "WebSocket, Socket.IO और GraphQL subscriptions के लिए API क्लाइंट, जिसमें हर frame एक लाइव लॉग में दिखता है। वह आपका काम सादी फ़ाइलों के रूप में सेव करता है, बिना खाते और हमारे किसी क्लाउड के।"
+            "request": "HTTP, GraphQL और gRPC requests के लिए API क्लाइंट। वह हर कलेक्शन सादी फ़ाइलों के रूप में सेव करता है जिन्हें आप पढ़, diff और commit कर सकते हैं, बिना खाते और हमारे किसी क्लाउड के।",
+            "realtime": "WebSocket, Socket.IO, gRPC, MQTT, STOMP, SSE और GraphQL subscriptions के लिए API क्लाइंट, जिसमें हर frame एक लाइव लॉग में दिखता है। वह आपका काम सादी फ़ाइलों के रूप में सेव करता है, बिना खाते और हमारे किसी क्लाउड के।"
         },
         "footer": {
             "statement": "AGPL-3.0-only लाइसेंस के तहत मुफ़्त सॉफ़्टवेयर। आपका काम आपके कंप्यूटर पर रहता है।",
@@ -1086,7 +1086,7 @@
         },
         "home": {
             "title": "Mandor: डेस्कटॉप के लिए ओपन सोर्स API क्लाइंट",
-            "description": "डेस्कटॉप के लिए ओपन सोर्स API क्लाइंट: HTTP, GraphQL, WebSocket और Socket.IO। आपका काम आपके कंप्यूटर की फ़ाइलें हैं, बिना खाते और क्लाउड के।",
+            "description": "डेस्कटॉप के लिए ओपन सोर्स API क्लाइंट: HTTP, GraphQL, gRPC, MQTT, WebSocket और Socket.IO। आपका काम आपके कंप्यूटर की फ़ाइलें हैं, बिना खाते और क्लाउड के।",
             "hero": {
                 "title": "API डिज़ाइन करें, जाँचें और दस्तावेज़ बनाएं",
                 "lead": "Mandor आपके डेस्कटॉप के लिए एक ओपन सोर्स API क्लाइंट है। आप जो भी करते हैं वह आपके कंप्यूटर पर फ़ाइलों के रूप में सेव होता है, बिना खाते और क्लाउड के।",
@@ -1205,8 +1205,8 @@
         "code": "GitHub 上的源代码",
         "card": "发送 POST 请求后的 Mandor Request：左侧是 JSON Body，右侧是 201 Created 响应。",
         "seo": {
-            "request": "用于 HTTP 和 GraphQL 请求的 API 客户端。每个集合都保存为可阅读、比较和提交的纯文本文件，无需账户，也不经过我们的云。",
-            "realtime": "用于 WebSocket、Socket.IO 和 GraphQL 订阅的 API 客户端，所有帧汇总在一个实时日志中。工作内容保存为纯文本文件，无需账户，也不经过我们的云。"
+            "request": "用于 HTTP、GraphQL 和 gRPC 请求的 API 客户端。每个集合都保存为可阅读、比较和提交的纯文本文件，无需账户，也不经过我们的云。",
+            "realtime": "用于 WebSocket、Socket.IO、gRPC、MQTT、STOMP、SSE 和 GraphQL 订阅的 API 客户端，所有帧汇总在一个实时日志中。工作内容保存为纯文本文件，无需账户，也不经过我们的云。"
         },
         "footer": {
             "statement": "采用 AGPL-3.0-only 许可证的自由软件。工作内容保留在本机。",
@@ -1254,7 +1254,7 @@
         },
         "home": {
             "title": "Mandor：面向桌面的开源 API 客户端",
-            "description": "面向桌面的开源 API 客户端，支持 HTTP、GraphQL、WebSocket 和 Socket.IO。工作内容就是本机上的文件，无需账户，也不依赖云端。",
+            "description": "面向桌面的开源 API 客户端，支持 HTTP、GraphQL、gRPC、MQTT、WebSocket 和 Socket.IO。工作内容就是本机上的文件，无需账户，也不依赖云端。",
             "hero": {
                 "title": "API 的设计、测试与文档",
                 "lead": "Mandor 是面向桌面的开源 API 客户端。所有操作都保存为本机上的文件，无需账户，也不用云端。",
@@ -1373,8 +1373,8 @@
         "code": "GitHubのソースコード",
         "card": "POSTリクエストを送信した後のMandor Request。左にJSONのBody、右に201 Createdのレスポンス。",
         "seo": {
-            "request": "HTTPとGraphQLのリクエストに使うAPIクライアントです。すべてのコレクションを、読めて、差分を取れて、コミットできるプレーンなファイルに保存します。アカウントもMandorのクラウドも使いません。",
-            "realtime": "WebSocket、Socket.IO、GraphQLサブスクリプションに使うAPIクライアントです。すべてのフレームを1つのライブログにまとめ、作業内容をプレーンなファイルに保存します。アカウントもMandorのクラウドも不要です。"
+            "request": "HTTP、GraphQL、gRPCのリクエストに使うAPIクライアントです。すべてのコレクションを、読めて、差分を取れて、コミットできるプレーンなファイルに保存します。アカウントもMandorのクラウドも使いません。",
+            "realtime": "WebSocket、Socket.IO、gRPC、MQTT、STOMP、SSE、GraphQLサブスクリプションに使うAPIクライアントです。すべてのフレームを1つのライブログにまとめ、作業内容をプレーンなファイルに保存します。アカウントもMandorのクラウドも不要です。"
         },
         "footer": {
             "statement": "AGPL-3.0-onlyライセンスの自由ソフトウェアです。作業内容は手元のコンピューターに残ります。",
@@ -1422,7 +1422,7 @@
         },
         "home": {
             "title": "Mandor：デスクトップ向けオープンソースAPIクライアント",
-            "description": "デスクトップ向けのオープンソースAPIクライアントです。HTTP、GraphQL、WebSocket、Socket.IOに対応します。作業内容は手元のファイルで、アカウントは不要です。",
+            "description": "デスクトップ用オープンソースAPIクライアントです。HTTP、GraphQL、gRPC、MQTT、WebSocket、Socket.IOに対応します。作業内容は手元のファイルで、アカウントは不要です。",
             "hero": {
                 "title": "APIの設計、テスト、文書化",
                 "lead": "Mandorは、デスクトップ向けのオープンソースAPIクライアントです。操作はすべて手元のファイルに保存され、アカウントもクラウドも不要です。",
@@ -1541,8 +1541,8 @@
         "code": "GitHub의 소스 코드",
         "card": "POST 요청을 보낸 뒤의 Mandor Request: 왼쪽에는 JSON body, 오른쪽에는 201 Created 응답.",
         "seo": {
-            "request": "HTTP와 GraphQL 요청을 위한 API 클라이언트입니다. 모든 컬렉션을 읽고, 비교하고, 커밋할 수 있는 일반 파일로 저장하며, 계정도 Mandor의 클라우드도 없습니다.",
-            "realtime": "WebSocket, Socket.IO, GraphQL 구독을 위한 API 클라이언트이며, 모든 프레임이 하나의 실시간 로그에 남습니다. 작업은 일반 파일로 저장하며, 계정도 Mandor의 클라우드도 없습니다."
+            "request": "HTTP, GraphQL, gRPC 요청을 위한 API 클라이언트입니다. 모든 컬렉션을 읽고, 비교하고, 커밋할 수 있는 일반 파일로 저장하며, 계정도 Mandor의 클라우드도 없습니다.",
+            "realtime": "WebSocket, Socket.IO, gRPC, MQTT, STOMP, SSE, GraphQL 구독을 위한 API 클라이언트이며, 모든 프레임이 하나의 실시간 로그에 남습니다. 작업은 일반 파일로 저장하며, 계정도 Mandor의 클라우드도 없습니다."
         },
         "footer": {
             "statement": "AGPL-3.0-only 라이선스의 자유 소프트웨어입니다. 작업은 내 컴퓨터에 남습니다.",
@@ -1590,7 +1590,7 @@
         },
         "home": {
             "title": "Mandor: 데스크톱용 오픈 소스 API 클라이언트",
-            "description": "데스크톱용 오픈 소스 API 클라이언트입니다. HTTP, GraphQL, WebSocket, Socket.IO를 지원합니다. 작업은 내 컴퓨터의 파일로 남고, 계정도 클라우드도 없습니다.",
+            "description": "데스크톱용 오픈 소스 API 클라이언트입니다. HTTP, GraphQL, gRPC, MQTT, WebSocket, Socket.IO를 지원합니다. 작업은 내 컴퓨터에 파일로 남고 계정도 필요 없습니다.",
             "hero": {
                 "title": "API 설계부터 테스트와 문서까지",
                 "lead": "Mandor는 데스크톱용 오픈 소스 API 클라이언트입니다. 하는 일은 모두 내 컴퓨터의 파일로 저장되며, 계정도 클라우드도 없습니다.",

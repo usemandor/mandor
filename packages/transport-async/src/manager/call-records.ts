@@ -60,10 +60,11 @@ const RECORD_OF: { [K in CallReport['kind']]: Recorder<K> } = {
         binary: true,
         reason,
     }),
-    end: (call, { code, name, message, source, trailers, details }) =>
+    // A call cut with no status of the server is lost: nobody knows what it did.
+    end: (call, { code, name, message, source, cut, trailers, details }) =>
         callRecord(call, {
             direction: 'in',
-            frame: 'end',
+            frame: cut === true ? 'lost' : 'end',
             data: endData(trailers, details),
             status: { code, name, message, source },
         }),

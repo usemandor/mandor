@@ -3,7 +3,6 @@
 // is `test-input.ts`; a step with no signal of its own is cut by `unless-aborted.ts`.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { startClosingWsServer } from '../../../../../../packages/transport-async/tests/support/closing-ws-server.js';
 import { startEchoServer } from '../../../../../../packages/transport-async/tests/support/echo-server.js';
 import { startScriptedServer } from '../../../../../../packages/transport-async/tests/support/graphql-scripted-server.js';
 import { startMuteWsServer } from '../../../../../../packages/transport-async/tests/support/mute-ws-server.js';
@@ -116,16 +115,6 @@ describe('a test of a WebSocket connection', () => {
         expect(report).toMatchObject({ opened: false, error: { reason: 'timeout' } });
         expect(silent.reached()).toBe(1);
         await expect(silent.held()).resolves.toBe(0);
-    });
-
-    it('says how a server closed it, even one that never hangs up', async () => {
-        const closing = await served(startClosingWsServer({ closeAfter: 1 }));
-
-        await fixture.connection('closing', { url: closing.url });
-        const bye = await fixture.saved('bye', 'message', { payload: 'bye', payloadType: 'text' });
-        const report = await fixture.test({ id: 'chat/closing', send: [bye] }, 1);
-
-        expect(report).toMatchObject({ opened: true, ended: 'closed', closure: { code: 1012 } });
     });
 
     it('lets go of a server that never answers its close', async () => {

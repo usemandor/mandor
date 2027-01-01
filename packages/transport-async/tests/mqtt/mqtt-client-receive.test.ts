@@ -148,7 +148,7 @@ describe.each(VERSIONS)('receiving with MQTT %s', (version) => {
 
         peer()?.cut();
 
-        await expect(watch.closed).resolves.toEqual({ code: 0, reason: '' });
+        await expect(watch.closed).resolves.toEqual({ code: 1006, reason: '' });
         expect(watch.states).toEqual(['connecting', 'open', 'closed']);
         expect(watch.errors).toEqual([]);
     });

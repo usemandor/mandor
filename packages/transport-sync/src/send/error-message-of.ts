@@ -2,10 +2,22 @@
 const NODE_ADVICE =
     /; if the root CA is installed locally, try running Node\.js with --use-system-ca/u;
 
+/**
+ * An error as OpenSSL writes it, and BoringSSL in Electron: thread, number, library, function, the
+ * reason, then a source file nobody here has. Only the reason says something.
+ */
+const OPENSSL_LINE =
+    /(?:[\da-f]+:)?error:[\da-f]+:[^:\n]*:[^:\n]*:([^:\n]+)(?::[^\n]*:\d+:(?:SSL alert number \d+)?)?/giu;
+
+/** BoringSSL gives the reason as a constant: `WRONG_VERSION_NUMBER`. */
+function reasonInWords(_line: string, reason: string): string {
+    return reason.toLowerCase().replaceAll('_', ' ');
+}
+
 /** The words an error carries, trimmed; a value that is not an error or a text carries none. */
 function wordsOf(value: unknown): string {
     if (value instanceof Error) {
-        return value.message.replace(NODE_ADVICE, '').trim();
+        return value.message.replace(NODE_ADVICE, '').replace(OPENSSL_LINE, reasonInWords).trim();
     }
 
     return typeof value === 'string' ? value.trim() : '';

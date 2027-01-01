@@ -1444,7 +1444,9 @@ empaqueta (`write-notices.mjs node`); se publica como en §Publicación.
       WebSocket, sin canal, cumple con cualquiera de
       los entrantes sin canal, que se nombra, o es `unmatched` y también falla. Responde con el mismo
       veredicto que `send_request`, reuniendo los tests de `onBeforeConnect`, `onConnect` y `onMessage`.
-      Sin envíos y con script `onMessage` termina tras 2 s de silencio.
+      Sin envíos y con script `onMessage` termina tras 2 s de silencio. Si el servidor cuelga con un
+      código de error antes de lo que se esperaba, falla (`closed`), salvo que algún test lo juzgue;
+      el `ERROR` de un broker STOMP es un rechazo y nunca cuenta como mensaje.
     - Un envío responde `undefinedVariables`, solo nombres y solo cuando hay: lo que nada definió y
       salió como está escrito (`{{nombre}}` de url, query, headers, body o auth, y `:nombre` de la ruta
       sin valor). Un secreto sin valor va en `secretsWithheld`. Guardar un request por la CLI o el MCP

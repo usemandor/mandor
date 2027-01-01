@@ -22,6 +22,9 @@ const WORD_OF_SOURCE = {
     server: 'callEndedByServer',
 } as const;
 
+/** The frames whose status some side set; a lost call was ended by neither. */
+const NAMES_ITS_SIDE: ReadonlySet<WsGrpcFrameKind> = new Set(['end']);
+
 /** The status of a call that nobody cancelled and that the server did not answer well. */
 const OK = 0;
 const CANCELLED = 1;
@@ -46,16 +49,20 @@ export function isCallFailed({ frame, status }: WsGrpcFrame): boolean {
     return status !== undefined && status.code !== OK && !cancelled;
 }
 
-/** What the end of a call brought: its status, who set it and what it said. */
-function statusFacts({ status }: WsGrpcFrame, labels: Labels): string[] {
+/**
+ * What the end of a call brought: its status, who set it and what it said. Of a call that was
+ * lost nobody set it, so no side is named.
+ */
+function statusFacts({ frame, status }: WsGrpcFrame, labels: Labels): string[] {
     if (status === undefined) {
         return [];
     }
 
     const code = `${status.name} (${String(status.code)})`;
     const said = status.message === '' ? [] : [status.message];
+    const who = NAMES_ITS_SIDE.has(frame) ? [labels(WORD_OF_SOURCE[status.source])] : [];
 
-    return [code, labels(WORD_OF_SOURCE[status.source]), ...said];
+    return [code, ...who, ...said];
 }
 
 /** The title of what the app says of a call, and what it adds to it. */

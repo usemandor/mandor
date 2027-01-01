@@ -106,6 +106,9 @@ function namesTls(code: string | undefined, message: string): boolean {
 /** What the parser of undici says when the connection ends in the middle of an answer. */
 const CUT_ANSWER = 'Invalid EOF state';
 
+/** What Node says, as `ECONNRESET`, of a line cut before TLS was up. */
+const CUT_GREETING = 'before secure TLS connection was established';
+
 /** The parser names its refusals by class alone: an answer cut short, or one that is no HTTP. */
 function parsedReasonOf(error: unknown): SyncSendReason | undefined {
     if (!(error instanceof Error) || error.name !== 'HTTPParserError') {
@@ -119,6 +122,10 @@ function reasonOfError(error: unknown): SyncSendReason {
     const code = codeOf(error);
     const mapped = code === undefined ? undefined : REASON_OF_CODE.get(code);
     const message = error instanceof Error ? error.message : String(error);
+
+    if (message.includes(CUT_GREETING)) {
+        return 'tls-cut';
+    }
 
     const named = mapped ?? parsedReasonOf(error);
 

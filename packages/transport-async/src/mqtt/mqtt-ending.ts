@@ -6,13 +6,19 @@ import { MqttError } from './mqtt-error.js';
 import { DISCONNECT_TOO_LARGE, FAREWELL_MS, TOO_LARGE } from './mqtt-goodbye.js';
 import type { MqttSession } from './mqtt-session.js';
 
+/** A goodbye of this side: the normal disconnection of MQTT. */
+const NORMAL = 0;
+
+/** A line that went with no DISCONNECT. Not a code of MQTT, which has none for it. */
+const DROPPED = 1006;
+
 /**
  * How one connection comes to its end: what failed first, what the broker said of it, whether it
  * was asked for, and the clocks that end it when nothing else does.
  */
 export class MqttEnding {
     asked = false;
-    closure = { code: 0, reason: '' };
+    private said: { code: number; reason: string } | undefined;
     private failure: Error | undefined;
     private deadline: ReturnType<typeof setTimeout> | undefined;
     private farewell: ReturnType<typeof setTimeout> | undefined;
@@ -20,6 +26,11 @@ export class MqttEnding {
     private readonly lineCheck = new LineCheck();
 
     constructor(private readonly finish: () => void) {}
+
+    /** What the broker said, or how the line went when it said nothing. */
+    get closure(): { code: number; reason: string } {
+        return this.said ?? { code: this.asked ? NORMAL : DROPPED, reason: '' };
+    }
 
     /** The first failure is the reason; what follows it is its consequence. */
     because(error: Error): void {
@@ -38,7 +49,7 @@ export class MqttEnding {
     }
 
     by(closure: { code: number; reason: string }, error: Error): void {
-        this.closure = closure;
+        this.said = closure;
         this.because(error);
     }
 
@@ -101,7 +112,7 @@ export class MqttEnding {
             return;
         }
 
-        this.closure = { code: TOO_LARGE, reason: error.message };
+        this.said = { code: TOO_LARGE, reason: error.message };
 
         if (session?.version5 === true) {
             this.hangUp(session, DISCONNECT_TOO_LARGE);

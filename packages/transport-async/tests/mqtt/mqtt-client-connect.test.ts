@@ -147,7 +147,7 @@ describe.each(VERSIONS)('the CONNECT of MQTT %s', (version) => {
 
         watch.client.open();
 
-        await expect(watch.closed).resolves.toEqual({ code: 0, reason: '' });
+        await expect(watch.closed).resolves.toEqual({ code: 1006, reason: '' });
         expect(watch.states).toEqual(['connecting', 'error', 'closed']);
         expect(watch.errors.map(({ message }) => message)).toEqual([
             'the broker closed the connection before answering the CONNECT',

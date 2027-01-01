@@ -19,6 +19,9 @@ const CAUSE: Readonly<Record<CallEnd['source'], (ending: Ending) => Partial<Call
     client: localCause,
 };
 
+/** What the library ends a call with when its stream or its connection goes. */
+const CUTS: ReadonlySet<number> = new Set([Status.CANCELLED, Status.INTERNAL, Status.UNAVAILABLE]);
+
 /** Said by their own fields. */
 const STATUS_HEADERS: ReadonlySet<string> = new Set(['grpc-status', 'grpc-message']);
 
@@ -75,7 +78,16 @@ function localCause(ending: Ending): Partial<CallEnd> {
         ? undefined
         : connectFailureOf(record, status.code, status.details, proxy !== undefined);
 
-    return { http: answeredInstead(record), failure, ...proxyWordsOf(ending, failure) };
+    const http = answeredInstead(record);
+    const cut = failure === undefined && http === undefined && isCut(ending);
+
+    return { http, failure, ...(cut && { cut }), ...proxyWordsOf(ending, failure) };
+}
+
+function isCut({ status, record, cancelled }: Ending): boolean {
+    const silent = record.serverStatus() === undefined;
+
+    return CUTS.has(status.code) && record.streamed && silent && !cancelled;
 }
 
 /** What answered in the place of gRPC. A gRPC answer is not one. */

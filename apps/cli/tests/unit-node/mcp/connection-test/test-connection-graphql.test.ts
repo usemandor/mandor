@@ -111,9 +111,16 @@ describe('a test of a GraphQL connection', () => {
 
         await fixture.connection('mute', { transport: 'graphql', url: mute.url });
         const hello = await operation('hello', '{ hello }');
-        const report = await fixture.test({ id: 'chat/mute', send: [hello], timeoutMs: 2_000 });
+        const ticks = await operation('ticks', 'subscription { ticks }');
+        const report = await fixture.test({ id: 'chat/mute', send: [hello], timeoutMs: 1_000 });
 
         expect(report).toMatchObject({ opened: true, ended: 'timeout' });
+        expect(report).toMatchObject({ passed: false, failure: 'ack' });
+
+        // A subscription may have nothing to say yet.
+        const quiet = await fixture.test({ id: 'chat/mute', send: [ticks], timeoutMs: 1_000 });
+
+        expect(quiet).toMatchObject({ ended: 'timeout', passed: true });
         await mute.close();
     });
 

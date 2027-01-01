@@ -1,6 +1,5 @@
 import type { AsyncClient, AsyncClientEvents, AsyncClientSend } from '../client/async-client.js';
 import { DEFAULT_HANDSHAKE_TIMEOUT_MS } from '../client/client-network.js';
-import { CLOSE_ANSWER_MS } from '../client/dial-options-of.js';
 import type { SubscriptionsChannel } from '../client/subscriptions-channel.js';
 import { WsClientError } from '../client/ws-client-error.js';
 import type { WsClientState } from '../client/ws-client-state.js';
@@ -14,8 +13,11 @@ import { connectFrameOf } from './stomp-greeting.js';
 import type { StompOperations } from './stomp-operations.js';
 import { StompProtocolError } from './stomp-protocol-error.js';
 import { reactionsOf, UNAWAITED_FRAME } from './stomp-reactions.js';
-import { refusalOf, refusesCredentials } from './stomp-refusal.js';
+import { refusalMessage, refusalOf, refusesCredentials } from './stomp-refusal.js';
 import { StompTraffic } from './stomp-traffic.js';
+
+/** How long a server that sent ERROR has to hang up by itself: its words are all there is. */
+const HANG_UP_MS = 300;
 
 /**
  * A STOMP connection: it sends CONNECT and reports itself open only once the server answers
@@ -185,7 +187,7 @@ export class StompClient implements AsyncClient {
 
     /**
      * The server hangs up after an ERROR, so its close is waited for and told with the words of
-     * the frame; one that stays is cut.
+     * the frame; one that stays, as RabbitMQ does, is cut.
      */
     private refused(frame: StompFrame): void {
         const error = refusalOf(frame);
@@ -198,7 +200,7 @@ export class StompClient implements AsyncClient {
 
         // Once open, the frame is part of the conversation; before, the refused open says it.
         if (!greeting) {
-            this.events.onMessage({ kind: 'text', data: error.answer, event: 'ERROR' });
+            this.events.onMessage(refusalMessage(error));
         }
 
         this.traffic.refused(frame, error);
@@ -208,7 +210,7 @@ export class StompClient implements AsyncClient {
         this.events.onError(error);
         this.wait = setTimeout(() => {
             this.channel?.drop();
-        }, CLOSE_ANSWER_MS);
+        }, HANG_UP_MS);
     }
 
     /** A failure found on this side: told, and the line cut. */

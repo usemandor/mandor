@@ -49,6 +49,23 @@ describe('the rows of a gRPC call', () => {
         expect(screen.getByRole('img', { name: /Orders\/Talk/ })).toBeVisible();
     });
 
+    it('names no side for a call that was lost', () => {
+        const status = {
+            code: 14,
+            name: 'UNAVAILABLE',
+            message: 'read ECONNRESET',
+            source: 'client' as const,
+        };
+
+        draw(messageEntryOf({ data: '', direction: 'in', grpc: grpc('lost', status) }));
+
+        const row = byPart('activity-row');
+
+        expect(row).toHaveTextContent('UNAVAILABLE (14) · read ECONNRESET');
+        expect(row).not.toHaveTextContent('Set by');
+        expect(row).not.toHaveTextContent('Set on this side');
+    });
+
     it('keeps a message of a call as a message', () => {
         const entry = messageEntryOf({ data: '{"id":7}', direction: 'in', grpc: grpc('message') });
 

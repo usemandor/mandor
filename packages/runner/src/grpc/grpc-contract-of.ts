@@ -33,7 +33,8 @@ function refusalOf(error: unknown): unknown {
         return error;
     }
 
-    const cut = error.end === undefined ? undefined : endFailureOf(error.end, false);
+    // Asking what a server offers changes nothing there, so a cut one is no doubt.
+    const cut = error.end && endFailureOf(error.end, error.end.cut === true);
 
     if (cut !== undefined) {
         return new GrpcSendError(cut.code, cut.message);

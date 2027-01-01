@@ -52,6 +52,21 @@ describe('what a call puts on the timeline', () => {
         });
     });
 
+    it('gives up as lost a call that was cut with no status of the server', () => {
+        const record = recordOfReport(live(), {
+            kind: 'end',
+            code: 14,
+            name: 'UNAVAILABLE',
+            message: 'read ECONNRESET',
+            trailers: [],
+            details: [],
+            source: 'client',
+            cut: true,
+        });
+
+        expect(record?.grpc).toMatchObject({ frame: 'lost', status: { code: 14 } });
+    });
+
     it('keeps the bytes of a message it cannot read, and why', () => {
         const report = {
             kind: 'unreadable',

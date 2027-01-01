@@ -1,4 +1,5 @@
 import { boundedAnswer } from '../client/http-answer-text.js';
+import type { WsMessage } from '../client/ws-message.js';
 import { headerOf, type StompFrame } from './stomp-frame.js';
 import { StompRefusedError } from './stomp-refused-error.js';
 import { utf8Of } from './utf8-text.js';
@@ -34,6 +35,11 @@ export function refusalOf(frame: StompFrame): StompRefusedError {
     const answer = answerOf(summary, textOf(frame.body).trim());
 
     return new StompRefusedError(summary, boundedAnswer(answer));
+}
+
+/** An ERROR as it shows among what arrives: marked, so that nobody takes it for a message. */
+export function refusalMessage({ answer }: StompRefusedError): WsMessage {
+    return { kind: 'text', data: answer, event: 'ERROR', refused: true };
 }
 
 /** Whether the server turned down who asked, which asking again does not mend. */

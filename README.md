@@ -6,7 +6,7 @@
 
 **The API client that lives on your disk.**
 
-Send HTTP, GraphQL, WebSocket and Socket.IO from two fast desktop apps.<br />
+Send HTTP, GraphQL, gRPC, WebSocket, Socket.IO, SSE, MQTT and STOMP from two fast desktop apps.<br />
 No account. No cloud of ours. No telemetry. Free and open source.
 
 [**Download**](https://usemandor.com/#download) · [Docs](https://docs.usemandor.com/) · [Website](https://usemandor.com/) · [Español](README.es.md) · [Sponsor](#sponsor-mandor)
@@ -46,6 +46,8 @@ each keeps its own workspaces.
 - **HTTP with every method**, the new `QUERY` included, and the URL sent exactly as you wrote it,
   encoded once.
 - **GraphQL** completed from the server's schema, with the docs of every type beside the editor.
+- **gRPC** from your `.proto` files or from what the server tells of itself, unary and server
+  streaming, with the status, trailers and details as they came.
 - **Environments and variables.** `{{baseUrl}}` goes from Local to Staging in one click. A
   variable you have not defined stays as text and never blocks a send.
 - **OAuth 2.0** with PKCE or client credentials, set once on a collection or a folder and
@@ -65,8 +67,8 @@ each keeps its own workspaces.
   <img src="site/shots/realtime-en-light-2560.webp" width="100%" alt="Mandor Realtime connected to a Socket.IO server: the order:update message in the composer, and the Activity log with each event sent and its acknowledgement." />
 </picture>
 
-- **WebSocket, Socket.IO (v2 to v4) and GraphQL over WebSocket**, each connection saved with its
-  URL, headers and environment.
+- **WebSocket, Socket.IO (v2 to v4), GraphQL over WebSocket, gRPC, Server-Sent Events, MQTT (3.1.1
+  and 5) and STOMP**, each connection saved with its URL, headers and environment.
 - **A live activity log** of every frame in and out, with its timing and the full detail of each
   message.
 - **Socket.IO done right.** JSON goes out as a value, events arrive whole, and each

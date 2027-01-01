@@ -10,6 +10,7 @@ type GrpcOpenReason =
     | 'tls-authority'
     | 'tls-client-cert'
     | 'tls-plain'
+    | 'tls-cut'
     | 'foreign'
     | 'unknown';
 
@@ -23,6 +24,7 @@ const REASON_OF_FAILURE: Record<ConnectFailure, GrpcOpenReason> = {
     'untrusted-certificate': 'tls-authority',
     'client-certificate': 'tls-client-cert',
     'server-without-tls': 'tls-plain',
+    'tls-cut': 'tls-cut',
     'no-http2': 'foreign',
 };
 

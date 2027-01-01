@@ -6,6 +6,7 @@ import type { SyncSendReason } from './sync-send-reason.js';
 /** What the reason means, said before what Node said, for who reads the line in a terminal. */
 const SAID_OF_REASON: Partial<Record<SyncSendReason, string>> = {
     'tls-plain': 'the server speaks no TLS on that port',
+    'tls-cut': 'the port may speak no TLS',
     'tls-client-required': 'the server asks for a client certificate and got none',
     'tls-versions': 'the lowest TLS version allowed is above the highest',
     'tls-mismatch':

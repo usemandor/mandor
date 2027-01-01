@@ -39,7 +39,7 @@ export function MqttSettingsRows({
         <>
             <MqttSessionRows connection={connection} onWrite={write} />
             <MessageSizeRow editing={limits} />
-            <VerifyCertificateRow editing={limits} scheme="mqtts" />
+            <VerifyCertificateRow editing={limits} scheme="mqtts / wss" />
             <MqttAlpnRow alpn={connection.mqtt?.alpn} onWrite={write} />
             <UserProperties
                 environment={environment}

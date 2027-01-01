@@ -11,6 +11,8 @@ export type ConnectFailure =
     | 'untrusted-certificate'
     | 'client-certificate'
     | 'server-without-tls'
+    /** The line was cut in the middle of the TLS handshake. */
+    | 'tls-cut'
     | 'no-http2'
     | 'unreachable';
 
@@ -29,6 +31,11 @@ export type CallEnd = {
     /** What answered, when it was not gRPC. */
     http?: { status: number; contentType: string | undefined } | undefined;
     failure?: ConnectFailure | undefined;
+    /**
+     * The call was on its way and its stream or its connection went, with no status of the server
+     * and nobody here asking: what it did is unknown.
+     */
+    cut?: boolean | undefined;
 };
 
 export type CallReport =

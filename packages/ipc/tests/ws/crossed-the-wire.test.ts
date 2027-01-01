@@ -9,6 +9,7 @@ describe('a record of the timeline', () => {
     it('crossed the wire when it is a frame, an answer that came late included', () => {
         expect(crossedTheWire(FRAME)).toBe(true);
         expect(crossedTheWire({ ...FRAME, lateReply: true, replyTo: 'ack-1' })).toBe(true);
+        expect(crossedTheWire({ ...FRAME, refused: true, replyTo: 'ack-1' })).toBe(true);
         expect(crossedTheWire({ ...FRAME, direction: 'out', sendId: 3 })).toBe(true);
     });
 
@@ -19,7 +20,8 @@ describe('a record of the timeline', () => {
         { direction: 'out', graphql: { message: 'lost', operationId: 'op-1' } },
         { broker: { kind: 'disconnected', reason: 'Server busy', reasonCode: 137 } },
         { event: 'plant/#', subscription: 'subscribed' },
-    ])('did not when the app wrote it itself: %o', (said) => {
+        { event: 'ERROR', refused: true },
+    ])('did not when it is no message of either side: %o', (said) => {
         expect(crossedTheWire({ ...FRAME, ...said })).toBe(false);
     });
 });

@@ -58,7 +58,7 @@ export const WS_FAILURE_CODE: Record<WsFailureReason, ErrorCode> = {
     'tls-versions': 'network-tls-version-range',
     'tls-mismatch': 'network-tls-mismatch',
     'tls-authority': 'network-tls-authority',
-    'tls-cut': 'ws-open-tls-cut',
+    'tls-cut': 'network-tls-cut',
     'proxy-url': 'network-proxy-url',
     'proxy-auth': 'network-proxy-auth',
     'proxy-refused': 'network-proxy-refused',

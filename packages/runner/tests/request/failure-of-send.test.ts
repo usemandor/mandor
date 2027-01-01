@@ -36,6 +36,7 @@ const CODE_OF_REASON: [SyncSendReason, ErrorCode][] = [
     ['proxy-cut', 'network-proxy-failed'],
     ['proxy-url', 'network-proxy-url'],
     ['tls-plain', 'network-tls-plain'],
+    ['tls-cut', 'network-tls-cut'],
     ['tls-client-required', 'network-tls-client-required'],
     ['tls-versions', 'network-tls-version-range'],
     ['tls-mismatch', 'network-tls-mismatch'],

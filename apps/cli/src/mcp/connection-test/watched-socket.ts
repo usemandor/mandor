@@ -15,6 +15,9 @@ export type Closure = { code: number; reason: string };
 /** How long the close of a test waits for the server to close its end too. */
 const CLOSE_WAIT_MS = 3_000;
 
+/** What the server answers a GraphQL operation with. */
+const ANSWERS: ReadonlySet<string> = new Set(['next', 'error', 'complete']);
+
 type Dial = Parameters<ConnectionManager['open']>[0];
 
 /** One socket under test: what it carried, as the tool answers it, and how it ended. */
@@ -26,9 +29,11 @@ export type WatchedSocket = {
     closed: () => boolean;
     closure: () => Closure | undefined;
     full: () => Full | undefined;
-    /** An emission still waits for its ack. */
+    /** A GraphQL operation that must be answered, as a subscription need not: kept as an ack is. */
+    owes: (operationId: string) => void;
+    /** An emission still waits for its ack, or an operation for its answer. */
     awaiting: () => boolean;
-    /** An emission asked for an ack and got none, in time or at all. */
+    /** One of those got none, in time or at all. */
     unacked: () => boolean;
     /** The server refused a GraphQL operation. */
     refused: () => boolean;
@@ -57,6 +62,7 @@ export function watchedSocket(
     let changed: () => void = () => undefined;
     let heeded = true;
     const unanswered = new Set<string>();
+    const heardOf = new Set<string>();
     let expired = false;
     const unsent = newUnsentFrames();
     let refused = false;
@@ -66,7 +72,12 @@ export function watchedSocket(
     }
 
     // Read from every record, one past the room of the frames included.
-    function trackAck({ direction, id, lost, replyTo, timedOut }: ActivityRecord): void {
+    function trackAck({ direction, graphql, id, lost, replyTo, timedOut }: ActivityRecord): void {
+        if (graphql !== undefined && ANSWERS.has(graphql.message)) {
+            heardOf.add(graphql.operationId ?? '');
+            unanswered.delete(graphql.operationId ?? '');
+        }
+
         if (direction === 'out' && id !== undefined) {
             unanswered.add(id);
         }
@@ -178,6 +189,12 @@ export function watchedSocket(
         closed: () => closed,
         closure: () => closure,
         full,
+        owes: (operationId) => {
+            // The answer may have come before the send was told it left.
+            if (!heardOf.has(operationId)) {
+                unanswered.add(operationId);
+            }
+        },
         awaiting: () => unanswered.size > 0,
         unacked: () => expired || unanswered.size > 0,
         refused: () => refused,

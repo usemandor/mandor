@@ -13,6 +13,8 @@ export type SyncSendReason =
     | 'tls'
     /** The port answers in plain text: it speaks no TLS. */
     | 'tls-plain'
+    /** The line was cut while TLS was still greeting: the port may speak none. */
+    | 'tls-cut'
     /** The server asks for a client certificate and got none. */
     | 'tls-client-required'
     /** The lowest version the request allows is above the highest. */
