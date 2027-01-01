@@ -1,7 +1,18 @@
 import { Enum, type Field, MapField, Type } from 'protobufjs';
 
+import { isWrapper } from '../json/well-known.js';
+
 /** How deep an example goes before leaving a message empty. */
 const MAX_DEPTH = 6;
+
+/** How many messages one example writes out: wide contracts multiply at every level. */
+const MAX_MESSAGES = 500;
+
+type Walk = {
+    /** The messages on the way down to this one. */
+    seen: readonly Type[];
+    budget: { left: number };
+};
 
 const SCALARS: Readonly<Record<string, unknown>> = {
     bool: false,
@@ -26,35 +37,32 @@ const WELL_KNOWN: Readonly<Record<string, unknown>> = {
 
 /** An input to start from: every field with its empty value. */
 export function exampleInputOf(type: Type): unknown {
-    return messageExample(type, []);
+    return messageExample(type, { seen: [], budget: { left: MAX_MESSAGES } });
 }
 
-function messageExample(type: Type, seen: readonly Type[]): unknown {
+function messageExample(type: Type, walk: Walk): unknown {
     if (Object.hasOwn(WELL_KNOWN, type.fullName)) {
         return WELL_KNOWN[type.fullName];
     }
 
-    const wrapped = wrapperOf(type);
-
-    if (wrapped !== undefined) {
-        return scalarExample(wrapped);
+    if (isWrapper(type.fullName)) {
+        return scalarExample(String(type.fieldsById[1]?.type));
     }
 
-    if (seen.includes(type) || seen.length >= MAX_DEPTH) {
+    if (isTooFar(type, walk)) {
         return {};
     }
 
-    const inner = [...seen, type];
+    walk.budget.left -= 1;
+
+    const inner = { seen: [...walk.seen, type], budget: walk.budget };
     const fields = type.fieldsArray.filter(isFirstOfItsOneof);
 
     return Object.fromEntries(fields.map((field) => [field.jsonName, fieldExample(field, inner)]));
 }
 
-/** The scalar a `google.protobuf` wrapper stands for. */
-function wrapperOf(type: Type): string | undefined {
-    const wrapper = /^\.google\.protobuf\.\w+Value$/.test(type.fullName);
-
-    return wrapper ? type.fieldsById[1]?.type : undefined;
+function isTooFar(type: Type, { seen, budget }: Walk): boolean {
+    return seen.includes(type) || seen.length >= MAX_DEPTH || budget.left <= 0;
 }
 
 /** A oneof takes one member: naming two would not be sendable. */
@@ -62,13 +70,13 @@ function isFirstOfItsOneof(field: Field): boolean {
     return field.partOf === null || field.partOf.fieldsArray[0] === field;
 }
 
-function fieldExample(field: Field, seen: readonly Type[]): unknown {
+function fieldExample(field: Field, walk: Walk): unknown {
     if (field instanceof MapField) {
         return {};
     }
 
     const resolved = field.resolve().resolvedType;
-    const one = valueExample(field, seen);
+    const one = valueExample(field, walk);
 
     if (!field.repeated) {
         return one;
@@ -78,11 +86,11 @@ function fieldExample(field: Field, seen: readonly Type[]): unknown {
     return resolved instanceof Type ? [one] : [];
 }
 
-function valueExample(field: Field, seen: readonly Type[]): unknown {
+function valueExample(field: Field, walk: Walk): unknown {
     const resolved = field.resolvedType;
 
     if (resolved instanceof Type) {
-        return messageExample(resolved, seen);
+        return messageExample(resolved, walk);
     }
 
     if (resolved instanceof Enum) {
