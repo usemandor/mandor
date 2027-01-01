@@ -14,7 +14,7 @@ flowchart LR
 
 - `contract/` — un contrato desde textos `.proto` o desde los descriptores de un servidor: servicios, métodos, campos y un ejemplo vacío de cada entrada. Los ficheros de Google que un contrato suele importar (`google/protobuf`, `google/api`, `google/rpc`, `google/type`) ya vienen.
 - `json/` — la traducción entre JSON y protobuf según el mapeo de proto3. Un campo que no existe o un valor que no cabe es un `MessageError` con su ruta; nada se descarta en silencio.
-- `reflection/` — el contrato que publica el propio servidor, por `v1` o, solo si no existe, `v1alpha`.
+- `reflection/` — el contrato que publica el propio servidor, por `v1` o, solo si no existe, `v1alpha`. Con `services` lee solo esos, sin pedir la lista. Todo servicio listado o nombrado acaba en el contrato o en `missing`, y no se pregunta por lo que un archivo ya trajo.
 - `call/` — una interfaz para unary, streaming de servidor, de cliente y bidireccional: `send`, `end`, `cancel`, `dispose` y los informes.
 - `network/`, `wire/`, `metadata/` — cómo se marca la llamada a la red, qué se observa de lo que contestó y la metadata en los dos sentidos.
 

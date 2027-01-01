@@ -9,12 +9,12 @@ import { ReflectionError } from './reflection-error.js';
 import type { ReflectionVersion } from './reflection-proto.js';
 import { type ReflectionOptions, ReflectionStream } from './reflection-stream.js';
 
-/** A service the server lists and then does not describe. */
+/** A service listed by the server, or asked for by name, that it then does not describe. */
 export type MissingService = { service: string; reason: string };
 
 export type ReflectedContract = {
     contract: Contract;
-    /** Listed by the server, then not described: they are not in the contract. */
+    /** Listed or asked for, then not described: they are not in the contract. */
     missing: readonly MissingService[];
     version: ReflectionVersion;
 };
@@ -43,7 +43,7 @@ async function reflectOver(
     const stream = new ReflectionStream(options, version);
 
     try {
-        const found = await readDescriptors((request) => stream.ask(request));
+        const found = await readDescriptors((request) => stream.ask(request), options.services);
         const contract = contractOf(found);
 
         return { contract, missing: missingOf(found, contract), version };
@@ -52,7 +52,7 @@ async function reflectOver(
     }
 }
 
-/** Only the listed services: a descriptor file may declare others the server does not serve. */
+/** Only those services: a descriptor file may declare others the server does not serve. */
 function contractOf({ files, services, withheld }: Descriptors): Contract {
     const listed = new Set(services);
     const contract = createContract(rootOf(files, withheld));
@@ -60,7 +60,7 @@ function contractOf({ files, services, withheld }: Descriptors): Contract {
     return { ...contract, services: contract.services.filter(({ name }) => listed.has(name)) };
 }
 
-/** Every listed service is in the contract or here, whatever the server sent for it. */
+/** Every one of them is in the contract or here, whatever the server sent for it. */
 function missingOf({ services, refused }: Descriptors, contract: Contract): MissingService[] {
     const described = new Set(contract.services.map(({ name }) => name));
 

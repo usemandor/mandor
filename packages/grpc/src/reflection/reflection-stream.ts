@@ -17,6 +17,11 @@ import {
 export type ReflectionOptions = GrpcConnection & {
     /** For the whole reading; `DEFAULT_REFLECTION_DEADLINE_MS` unless set, zero for none. */
     deadlineMs?: number | undefined;
+    /**
+     * Reads only these, by full name, without asking for the list: what a send needs of a large
+     * server. An empty list asks nothing.
+     */
+    services?: readonly string[] | undefined;
     /** Cancels the reading at any point, connecting included. */
     signal?: AbortSignal | undefined;
 };

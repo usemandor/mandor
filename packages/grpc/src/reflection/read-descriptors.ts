@@ -21,13 +21,16 @@ type Ask = (request: ReflectionRequest) => Promise<ReflectionAnswer>;
 /** What has arrived: each file by its name, and the services they declare. */
 type Held = { files: Map<string, FileDescriptor>; declared: Set<string> };
 
-/** Asks for the services, their files and every file those import. */
-export async function readDescriptors(ask: Ask): Promise<Descriptors> {
+/**
+ * Asks for the services, their files and every file those import. With `named`, those are the
+ * services and the server is never asked for its list.
+ */
+export async function readDescriptors(ask: Ask, named?: readonly string[]): Promise<Descriptors> {
     const held: Held = { files: new Map(), declared: new Set() };
     const { files } = held;
     const refused = new Map<string, string>();
     const withheld = new Set<string>();
-    const services = await listedServices(ask);
+    const services = named ?? (await listedServices(ask));
 
     for (const service of services) {
         // One file declares many services: a round trip for each would add up.
