@@ -57,6 +57,8 @@
     "ws-open-failed": "无法打开连接。",
     "ws-open-unreachable": "无法连接服务器。请检查地址和网络。",
     "ws-open-tls": "无法验证安全连接。请检查证书。",
+    "ws-open-tls-cut": "对方在 TLS 握手过程中断开了连接。该端口可能未使用 TLS：请检查 URL 的协议和端口。",
+    "ws-open-closed": "连接打开之前就被对方关闭了。请检查地址和端口。",
     "ws-open-timeout": "服务器未及时应答。",
     "ws-open-rejected": "服务器拒绝连接。请检查地址、Headers 和认证。",
     "ws-keepalive-expired": "服务器停止应答 Keepalive 消息。",

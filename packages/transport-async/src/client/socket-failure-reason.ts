@@ -28,12 +28,16 @@ export type SocketFailureReason =
     | 'tls-versions'
     | 'tls-mismatch'
     | 'tls-authority'
+    // The line was cut while TLS was still greeting: the port may speak none.
+    | 'tls-cut'
     | 'tls-client-cert'
     | 'tls-passphrase'
     | 'proxy-auth'
     | 'proxy-refused'
     | 'proxy-failed'
     | 'rejected'
+    // The other side hung up before the connection was open; a live one that drops says nothing.
+    | 'closed'
     | 'keepalive'
     | 'too-large'
     | 'protocol'
@@ -56,6 +60,14 @@ const REASON_OF_CODE = new Map<string, SocketFailureReason>([
     ['ENETUNREACH', 'refused'],
     ['ENETDOWN', 'refused'],
     ['EADDRNOTAVAIL', 'refused'],
+    // The line was taken and then cut, by a reset or by a write to who had already left.
+    ['ECONNRESET', 'closed'],
+    ['ECONNABORTED', 'closed'],
+    ['EPIPE', 'closed'],
+    // The same, as undici says it.
+    ['UND_ERR_SOCKET', 'closed'],
+    // What answers a request is no HTTP at all.
+    ['HPE_INVALID_CONSTANT', 'foreign'],
     // TLS against a port that speaks none: Node fails the write of the handshake with this.
     ['EPROTO', 'tls'],
     ['ETIMEDOUT', 'timeout'],
@@ -163,26 +175,67 @@ function reasonOfOthers(value: unknown): SocketFailureReason | undefined {
     }
 
     // Socket.IO raises the refusal of a namespace with the server's own words and its `data`.
-    if (typeof value === 'object' && value !== null && Object.hasOwn(value, 'data')) {
+    if (isRefusal(value)) {
         return 'rejected';
     }
 
     return reasonOfRaised(value);
 }
 
+/**
+ * Whether a server turned this down and left its `data` with it. The parsers of Node and of undici
+ * keep the bytes they could not read under that name too.
+ */
+export function isRefusal(value: unknown): value is object {
+    return (
+        typeof value === 'object' &&
+        value !== null &&
+        Object.hasOwn(value, 'data') &&
+        !isUnparsed(value)
+    );
+}
+
+function isUnparsed(value: unknown): boolean {
+    const code = fieldOf(value, 'code');
+
+    return (
+        fieldOf(value, 'name') === PARSER_ERROR ||
+        (typeof code === 'string' && code.startsWith('HPE_'))
+    );
+}
+
 /** What the words and the code an error was raised with name. */
 function reasonOfRaised(value: unknown): SocketFailureReason | undefined {
     const message = fieldOf(value, 'message');
-    const coded = plainReasonOf(message) ?? reasonOfCode(fieldOf(value, 'code'));
+    const coded = tellingReasonOf(message) ?? reasonOfCode(fieldOf(value, 'code'));
 
-    return coded ?? reasonOfMessage(message);
+    return coded ?? reasonOfParser(value) ?? reasonOfMessage(message);
 }
 
-/** A plain answer to a TLS handshake reaches the write as `EPROTO`, with OpenSSL's words. */
-const PLAIN_ANSWER = /wrong version number|packet length too long/u;
+/** undici raises what it cannot read of an answer with no code to tell it by. */
+const PARSER_ERROR = 'HTTPParserError';
 
-function plainReasonOf(message: unknown): SocketFailureReason | undefined {
-    return typeof message === 'string' && PLAIN_ANSWER.test(message) ? 'tls-plain' : undefined;
+function reasonOfParser(value: unknown): SocketFailureReason | undefined {
+    return fieldOf(value, 'name') === PARSER_ERROR ? 'foreign' : undefined;
+}
+
+/** Words that say more than the code they come with: they are asked first. */
+const TELLING_WORDS: readonly (readonly [RegExp, SocketFailureReason])[] = [
+    // A plain answer to a TLS handshake reaches the write as `EPROTO`, with OpenSSL's words.
+    [/wrong version number|packet length too long/u, 'tls-plain'],
+    // Node's `ECONNRESET` of a line cut before TLS was up.
+    [
+        /^Client network socket disconnected before secure TLS connection was established$/u,
+        'tls-cut',
+    ],
+];
+
+function tellingReasonOf(message: unknown): SocketFailureReason | undefined {
+    if (typeof message !== 'string') {
+        return undefined;
+    }
+
+    return TELLING_WORDS.find(([pattern]) => pattern.test(message))?.[1];
 }
 
 function reasonOfCode(code: unknown): SocketFailureReason | undefined {

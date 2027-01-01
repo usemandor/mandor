@@ -19,6 +19,8 @@ export const errorCodeSchema = z.enum([
     'ws-open-cancelled',
     'ws-open-unreachable',
     'ws-open-tls',
+    'ws-open-tls-cut',
+    'ws-open-closed',
     'ws-open-timeout',
     'ws-open-rejected',
     'ws-connection-lost',

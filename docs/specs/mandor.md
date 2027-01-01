@@ -255,7 +255,9 @@ en el protocolo GraphQL antiguo, `DISCONNECT` en STOMP y en MQTT, `disconnect` e
 
 Un saludo de WebSocket que falla sin rechazo HTTP dice por qué, también en GraphQL, STOMP, MQTT y
 `test_connection`: el subprotocolo no coincide (con lo pedido y lo respondido) o la respuesta no es
-de WebSocket. Un fallo sin nombre propio muestra las palabras de la librería.
+de WebSocket. Un fallo sin nombre propio muestra las palabras de la librería. Un corte antes de abrir
+tiene nombre en cualquier transporte: en pleno saludo TLS dice que ese puerto puede no usar TLS, y
+si no, que el otro lado cerró la conexión.
 
 Un rechazo de credenciales sobre una conexión abierta (GraphQL 4401, `DISCONNECT` 135 de MQTT 5)
 puede ser un token vencido: vuelve una vez con el saludo renovado. Si la vuelven a rechazar antes de

@@ -16,6 +16,7 @@ describe('what a retry push says of the attempt before it', () => {
 
     it('stays quiet about a live socket that only dropped', () => {
         expect(closedBecause(true, 'unknown', raised)).toEqual({});
+        expect(closedBecause(true, 'closed', raised)).toEqual({});
     });
 
     it('says a live stream was dropped for bytes nobody could read, with nothing to quote', () => {

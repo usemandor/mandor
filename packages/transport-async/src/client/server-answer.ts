@@ -1,6 +1,6 @@
 import { errorChainOf, fieldOf } from './error-chain.js';
 import { boundedAnswer } from './http-answer-text.js';
-import { isReasoned, socketFailureReasonOf } from './socket-failure-reason.js';
+import { isReasoned, isRefusal, socketFailureReasonOf } from './socket-failure-reason.js';
 import { shown } from './socketio-message.js';
 
 /** Set by whoever heard the server: a refused handshake, an ERROR, a value that cannot be sent. */
@@ -41,7 +41,7 @@ function breachWords(value: unknown): string | undefined {
 
 /** A namespace that turned the socket down: the words of the server and the `data` with them. */
 function namespaceRefusal(value: unknown): string | undefined {
-    if (!(value instanceof Error) || !Object.hasOwn(value, 'data')) {
+    if (!(value instanceof Error) || !isRefusal(value)) {
         return undefined;
     }
 

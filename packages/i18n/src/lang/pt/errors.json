@@ -57,6 +57,8 @@
     "ws-open-failed": "Não foi possível abrir a conexão.",
     "ws-open-unreachable": "Não foi possível alcançar o servidor. Verifique o endereço e sua rede.",
     "ws-open-tls": "Não foi possível verificar a conexão segura. Verifique o certificado.",
+    "ws-open-tls-cut": "O outro lado desligou no meio do handshake TLS. Talvez essa porta não use TLS: verifique o esquema da URL e a porta.",
+    "ws-open-closed": "O outro lado fechou a conexão antes de ela abrir. Verifique o endereço e a porta.",
     "ws-open-timeout": "O servidor não respondeu a tempo.",
     "ws-open-rejected": "O servidor recusou a conexão. Verifique o endereço, os headers e a autenticação.",
     "ws-keepalive-expired": "O servidor parou de responder ao keepalive.",
