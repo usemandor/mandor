@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { WS_FAILURE_CODE } from '../../src/index.js';
+import { WS_FAILURE_CODE, wsFailureCode } from '../../src/index.js';
 import { wsFailureReasonSchema } from '../../src/ws/ws-failure-reason.js';
 
 describe('why a socket could not open', () => {
@@ -24,9 +24,27 @@ describe('why a socket could not open', () => {
         expect(WS_FAILURE_CODE['too-large']).toBe('ws-message-too-large');
     });
 
-    it('has words for what answers without speaking the protocol, and for who breaks it', () => {
-        expect(WS_FAILURE_CODE.foreign).toBe('ws-open-not-socketio');
+    it('has words for who breaks the protocol, whichever it is', () => {
         expect(WS_FAILURE_CODE.protocol).toBe('ws-protocol-error');
+    });
+
+    it.each([
+        ['websocket', 'ws-open-not-websocket'],
+        ['graphql', 'ws-open-not-websocket'],
+        ['socketio', 'ws-open-not-socketio'],
+        ['sse', 'ws-open-not-stream'],
+        ['mqtt', 'mqtt-open-foreign'],
+    ] as const)(
+        'names what a %s connection expected when another thing answers',
+        (transport, code) => {
+            expect(wsFailureCode('foreign', transport)).toBe(code);
+        },
+    );
+
+    it('keeps the general words when nobody knows what was expected', () => {
+        expect(wsFailureCode('foreign', undefined)).toBe('ws-open-failed');
+        expect(wsFailureCode('refused', undefined)).toBe('ws-open-unreachable');
+        expect(wsFailureCode('refused', 'mqtt')).toBe('ws-open-unreachable');
     });
 
     it('names a websocket handshake that failed without a refusal', () => {

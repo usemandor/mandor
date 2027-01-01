@@ -65,6 +65,19 @@ describe('what an address no socket may dial is told as', () => {
     });
 });
 
+describe('what an answer of another protocol is told as', () => {
+    it.each<['mqtt' | 'socketio', ErrorCode]>([
+        ['mqtt', 'mqtt-open-foreign'],
+        ['socketio', 'ws-open-not-socketio'],
+    ])('names what a %s connection expected', async (transport, code) => {
+        const thrown = new SocketOpenError('foreign', new Error('other words'));
+
+        await expect(
+            socketAttempt('ws-open-failed', () => Promise.reject(thrown), transport),
+        ).resolves.toMatchObject({ ok: false, error: { code } });
+    });
+});
+
 describe('what a failure nobody names is told as', () => {
     it('gives it the code of the attempt', async () => {
         await expect(toldOf(new Error('who knows'))).resolves.toMatchObject({

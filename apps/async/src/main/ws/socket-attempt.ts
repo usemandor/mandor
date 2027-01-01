@@ -2,7 +2,7 @@ import {
     failure,
     graphqlCloseError,
     success,
-    WS_FAILURE_CODE,
+    wsFailureCode,
     type Empty,
     type ErrorCode,
     type Result,
@@ -30,6 +30,7 @@ import {
     UnsendableValueError,
     type UnsendablePart,
 } from '@mandor/transport-async';
+import type { ConnectionTransport } from '@mandor/schema';
 
 /** The failures with a code of their own: the interface says why, not just that. */
 const SAID_BY_HOST = [AuthTokenError, NetworkFileError, UnsupportedProxyError];
@@ -112,12 +113,15 @@ function codeOfClass(error: unknown): ErrorCode | undefined {
 /**
  * What a socket that never opened is explained by: the code the server closed it with, when the
  * protocol gives that code a meaning — a GraphQL server refusing the `connection_init` — or else
- * the reason the attempt failed for.
+ * the reason the attempt failed for, worded for the type of the connection that dialed.
  */
-function openFailureCode(error: SocketOpenError): ErrorCode {
+function openFailureCode(
+    error: SocketOpenError,
+    transport: ConnectionTransport | undefined,
+): ErrorCode {
     const closed = error.closure === undefined ? undefined : graphqlCloseError(error.closure.code);
 
-    return closed ?? WS_FAILURE_CODE[error.reason];
+    return closed ?? wsFailureCode(error.reason, transport);
 }
 
 /** The classes whose failure names something the code alone cannot: which value, which name. */
@@ -129,10 +133,14 @@ function namedBy(error: unknown): string | undefined {
         : undefined;
 }
 
-/** The socket channels give nothing back, so only the refusal ever carries anything. */
+/**
+ * The socket channels give nothing back, so only the refusal ever carries anything. Opening says
+ * the type of the connection, which is what the words of some of its failures are about.
+ */
 export async function socketAttempt(
     code: ErrorCode,
     act: () => Promise<void>,
+    transport?: ConnectionTransport,
 ): Promise<Result<Empty>> {
     try {
         await act();
@@ -143,7 +151,7 @@ export async function socketAttempt(
 
         // A socket that ended before it opened says why: the window words each reason apart.
         if (error instanceof SocketOpenError) {
-            return failure(openFailureCode(error), error.message, error.answer);
+            return failure(openFailureCode(error, transport), error.message, error.answer);
         }
 
         const coded = codeOfClass(error);

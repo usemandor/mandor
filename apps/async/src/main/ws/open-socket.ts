@@ -180,7 +180,8 @@ export async function openSocket(deps: OpenDeps, raw: unknown): Promise<Result<E
         secretsOff: null,
         withheld: [],
     };
-    const attempt = await socketAttempt('ws-open-failed', async () => {
+
+    async function open(): Promise<void> {
         try {
             const guarded = await guardOf(deps, run, input);
 
@@ -196,7 +197,9 @@ export async function openSocket(deps: OpenDeps, raw: unknown): Promise<Result<E
             // opening until here: a way out that skips `dial` would leave a controller nobody ends.
             leaveOpening(deps, run, input.connectionId);
         }
-    });
+    }
+
+    const attempt = await socketAttempt('ws-open-failed', open, input.transport);
     const result = run.refusal ?? attempt;
 
     if (run.said !== undefined) {

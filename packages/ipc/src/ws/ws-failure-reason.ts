@@ -1,3 +1,4 @@
+import type { ConnectionTransport } from '@mandor/schema';
 import { z } from 'zod';
 
 import type { ErrorCode } from '../result/error-code.js';
@@ -63,7 +64,8 @@ export const WS_FAILURE_CODE: Record<WsFailureReason, ErrorCode> = {
     keepalive: 'ws-keepalive-expired',
     'too-large': 'ws-message-too-large',
     protocol: 'ws-protocol-error',
-    foreign: 'ws-open-not-socketio',
+    // Who was expected is what the words are about: `wsFailureCode` knows it.
+    foreign: 'ws-open-failed',
     'not-websocket': 'ws-open-not-websocket',
     subprotocol: 'ws-open-subprotocol',
     'no-content': 'ws-open-no-content',
@@ -76,3 +78,26 @@ export const WS_FAILURE_CODE: Record<WsFailureReason, ErrorCode> = {
     script: 'script-failed',
     unknown: 'ws-open-failed',
 };
+
+/** The reasons whose words say who was expected to answer. */
+type WordedByTransport = 'foreign';
+
+/** Typed by transport, so a new connection type does not compile until it has its words. */
+const WORDS_OF_TRANSPORT: Record<ConnectionTransport, Record<WordedByTransport, ErrorCode>> = {
+    graphql: { foreign: 'ws-open-not-websocket' },
+    mqtt: { foreign: 'mqtt-open-foreign' },
+    socketio: { foreign: 'ws-open-not-socketio' },
+    sse: { foreign: 'ws-open-not-stream' },
+    websocket: { foreign: 'ws-open-not-websocket' },
+};
+
+/** What the window says of a reason, on a connection of this type when it is known. */
+export function wsFailureCode(
+    reason: WsFailureReason,
+    transport: ConnectionTransport | undefined,
+): ErrorCode {
+    const own: Partial<Record<WsFailureReason, ErrorCode>> =
+        transport === undefined ? {} : WORDS_OF_TRANSPORT[transport];
+
+    return own[reason] ?? WS_FAILURE_CODE[reason];
+}
