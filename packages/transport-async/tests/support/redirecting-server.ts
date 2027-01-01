@@ -2,7 +2,7 @@ import { createServer, type IncomingHttpHeaders } from 'node:http';
 
 import { closer, listening, type Closable } from './network-servers.js';
 
-export type Received = { method: string; url: string; headers: IncomingHttpHeaders };
+type Received = { method: string; url: string; headers: IncomingHttpHeaders };
 
 export type RedirectingScript = {
     status: number;

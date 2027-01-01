@@ -7,7 +7,7 @@ import type { WsMessage } from '../client/ws-message.js';
 import { clientOf } from './client-of.js';
 import type { SocketClosure } from './connection-manager-events.js';
 import type { OpenConnectionRequest } from './connection-requests.js';
-import { dialRefusalOf } from './open-closure.js';
+import { dialRefusalOf } from './dial-refusal.js';
 import type { OperationBook } from './operation-book.js';
 import type { ReconnectPolicy } from './reconnect-policy.js';
 import { emptySubscriptionBook, type SubscriptionBook } from './subscription-book.js';

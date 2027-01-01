@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { GraphqlRefusedError } from '../../src/graphql/graphql-refused-error.js';
 import type { OpenConnectionRequest } from '../../src/manager/connection-requests.js';
 import { frameOf } from '../support/graphql-frame.js';
 import { startScriptedServer, type ScriptedServer } from '../support/graphql-scripted-server.js';
@@ -55,6 +56,13 @@ describe('a greeting the old protocol turns down (connection_error)', () => {
             expect(server.clients().size).toBe(0);
         });
         expect(watched.states.map((push) => push.state)).toEqual(['connecting', 'error', 'closed']);
+    });
+
+    it('says no words of a refusal that brought none', () => {
+        expect(new GraphqlRefusedError(undefined)).toMatchObject({
+            reason: 'rejected',
+            answer: '',
+        });
     });
 
     it('changes nothing once the server had acknowledged the greeting', async () => {
