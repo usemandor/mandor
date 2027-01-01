@@ -1,8 +1,26 @@
+import type { ServerHttp2Stream } from 'node:http2';
+
 import { describe, expect, it } from 'vitest';
 
-import { startTcpServer } from '../support/raw-server.js';
+import type { CallReport } from '../../src/call/call-report.js';
+import { ECHO } from '../support/echo-contract.js';
+import { frameOf, reply, startRawServer, startTcpServer } from '../support/raw-server.js';
 import { runCall } from '../support/run-call.js';
 import { started } from '../support/started.js';
+
+function textFrame(text: string, compressed = false): Buffer {
+    return frameOf(ECHO.encode('t.Msg', JSON.stringify({ text })), compressed);
+}
+
+/** One call to an HTTP/2 server that answers as `handle` says. */
+async function answeredBy(handle: (stream: ServerHttp2Stream) => void) {
+    const server = await started(startRawServer(handle));
+    const run = runCall('Split', { url: server.url });
+
+    run.call.send('{}');
+
+    return { end: await run.end, reports: run.reports };
+}
 
 /** One call to a port that reads the request and then says `answer` and hangs up. */
 async function hungUpBy(answer: string) {
@@ -17,6 +35,33 @@ async function hungUpBy(answer: string) {
 
     return run.end;
 }
+
+function unreadableOf(reports: readonly CallReport[]) {
+    return reports.filter((report) => report.kind === 'unreadable');
+}
+
+describe('a message marked as compressed that cannot be opened', () => {
+    const unnamed = 'the message is marked as compressed and no compression was named';
+
+    it.each([
+        [undefined, unnamed],
+        ['br', 'the message is compressed with "br", which is not known'],
+    ])('is an internal error of this end, under the encoding %s', async (encoding, reason) => {
+        const { end, reports } = await answeredBy((stream) => {
+            const head = encoding === undefined ? {} : { 'grpc-encoding': encoding };
+
+            reply(stream, { head, body: textFrame('a', true) });
+        });
+
+        expect(end).toMatchObject({
+            code: 13,
+            name: 'INTERNAL',
+            message: `A message could not be opened: ${reason}`,
+            source: 'client',
+        });
+        expect(unreadableOf(reports)).toEqual([expect.objectContaining({ reason })]);
+    });
+});
 
 describe('a port that does not speak HTTP/2', () => {
     it.each(['HTTP/1.1 400 Bad Request\r\ncontent-length: 2\r\n\r\nno', 'SSH-2.0-x\r\n'])(

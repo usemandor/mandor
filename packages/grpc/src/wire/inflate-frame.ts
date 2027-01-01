@@ -8,6 +8,15 @@ const INFLATERS: ReadonlyMap<string, typeof gunzipSync> = new Map([
     ['deflate', inflateSync],
 ]);
 
+/** Why a message marked as compressed cannot be opened under an encoding gRPC does not name. */
+export function whyNotOpened(encoding: string): string {
+    if (encoding === 'identity') {
+        return 'the message is marked as compressed and no compression was named';
+    }
+
+    return `the message is compressed with "${encoding}", which is not known`;
+}
+
 /** The message of a frame. Throws when its encoding is not one gRPC names or it does not open. */
 export function inflateFrame(frame: GrpcFrame, encoding: string, limit: number): Buffer {
     const inflate = INFLATERS.get(encoding);
@@ -17,7 +26,7 @@ export function inflateFrame(frame: GrpcFrame, encoding: string, limit: number):
     }
 
     if (inflate === undefined) {
-        throw new Error(`the message is compressed with "${encoding}", which is not known`);
+        throw new Error(whyNotOpened(encoding));
     }
 
     return inflate(frame.bytes, { maxOutputLength: limit });

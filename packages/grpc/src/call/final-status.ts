@@ -1,12 +1,11 @@
 import { status as Status } from '@grpc/grpc-js';
 
 import { connectionWords } from './connection-words.js';
-import type { Ending } from './ending.js';
+import type { Ending, FinalStatus } from './ending.js';
+import { wireFaultOf } from './wire-fault.js';
 
 /** What `grpc-timeout`, rounded, and two clocks can be apart. */
 const DEADLINE_SLACK_MS = 20;
-
-type FinalStatus = { code: number; message: string };
 
 /**
  * The status to tell. The library writes "cancelled" for a stream the server reset, which nobody
@@ -21,7 +20,7 @@ export function finalStatusOf(ending: Ending): FinalStatus {
         return { code: Status.UNAVAILABLE, message };
     }
 
-    return libraryStatusOf(ending);
+    return wireFaultOf(ending) ?? libraryStatusOf(ending);
 }
 
 function libraryStatusOf(ending: Ending): FinalStatus {

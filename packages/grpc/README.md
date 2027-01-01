@@ -24,6 +24,8 @@ flowchart LR
 
 `source` distingue el estado que puso el servidor (`server`) del que puso el cliente (`client`): sin conexión, plazo cumplido, cancelación, un corte del servidor sin estado o una respuesta que no era gRPC, con su estado HTTP. Un corte que nadie pidió se cuenta como plazo si este ya se cumplió, como hace grpc-go; si no, se dice que fue el servidor. `failure` nombra por qué no se llegó a hablar: nombre que no resuelve, puerto cerrado, espera de conexión agotada, proxy, certificado no confiable, certificado de cliente, TLS contra un puerto sin él o al revés, o algo que no habla HTTP/2. Un puerto TLS al que se habla sin él y un servidor que cuelga sin decir nada hacen lo mismo en la red: de ambos se cuenta solo que la conexión se cerró antes de cualquier HTTP/2.
 
+Lo que llega y no es gRPC tiene siempre código y palabras, y nada se pierde callado: un mensaje comprimido que no se puede abrir es `INTERNAL` y se entrega como `unreadable` (`call/wire-fault.ts`).
+
 Un mensaje consta como `sent` cuando salió por la conexión; si la llamada acabó antes, como `unsent`. No hay reintentos ni `waitForReady`.
 
 ## Límites y valores por defecto
