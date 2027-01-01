@@ -18,6 +18,7 @@ export type { DecodeOptions } from './json/decode-message.js';
 export { MessageError } from './json/message-error.js';
 export type { MetadataEntry } from './metadata/metadata-entry.js';
 export { MetadataError } from './metadata/metadata-error.js';
+export { ClientCertificateError } from './network/client-certificate-error.js';
 export {
     DEFAULT_CONNECT_TIMEOUT_MS,
     DEFAULT_MAX_RECEIVE_BYTES,
