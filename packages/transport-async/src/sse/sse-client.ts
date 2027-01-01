@@ -6,12 +6,12 @@ import type { Dispatcher } from 'undici';
 import type { AsyncClient, AsyncClientEvents } from '../client/async-client.js';
 import { DEFAULT_HANDSHAKE_TIMEOUT_MS } from '../client/client-network.js';
 import type { WsClientOptions } from '../client/dial-options-of.js';
-import { KeepaliveExpiredError } from '../client/keepalive-expired-error.js';
 import { WsClientError } from '../client/ws-client-error.js';
 import type { WsClientState } from '../client/ws-client-state.js';
 import { assertSocketUrl } from '../url/assert-socket-url.js';
 import { sseRefusalOf } from './sse-answer.js';
 import { dialSse, type SseDial } from './sse-dial.js';
+import { sseLineErrorOf } from './sse-line-error.js';
 import type { SseRefusedError } from './sse-refused-error.js';
 import { SseSendError } from './sse-send-error.js';
 
@@ -162,7 +162,7 @@ export class SseClient implements AsyncClient {
             this.finish();
         });
         body.on('error', (error) => {
-            this.fail(lineErrorOf(error));
+            this.fail(sseLineErrorOf(error));
         });
         this.setState('open');
     }
@@ -212,13 +212,4 @@ export class SseClient implements AsyncClient {
         this.current = state;
         this.events.onState(state);
     }
-}
-
-/** An open stream writes nothing, so the only answer that can time out is the one to a probe. */
-function lineErrorOf(error: NodeJS.ErrnoException): Error {
-    if (error.code === 'ETIMEDOUT') {
-        return new KeepaliveExpiredError();
-    }
-
-    return error;
 }

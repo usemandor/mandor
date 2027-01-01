@@ -34,6 +34,7 @@ describe('why a socket could not open', () => {
         expect(WS_FAILURE_CODE['not-stream']).toBe('ws-open-not-stream');
         expect(WS_FAILURE_CODE.redirected).toBe('ws-open-redirected');
         expect(WS_FAILURE_CODE.unauthorized).toBe('ws-open-unauthorized');
+        expect(WS_FAILURE_CODE.unreadable).toBe('request-unreadable');
     });
 
     it('names an unusable client certificate and its passphrase as a send does', () => {

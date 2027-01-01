@@ -9,6 +9,7 @@ import { ProxyDialError } from './proxy-dial-error.js';
 import { RedirectedError } from './redirected-error.js';
 import { RenewalError } from './renewal-error.js';
 import { SseRefusedError } from '../sse/sse-refused-error.js';
+import { SseUnreadableError } from '../sse/sse-unreadable-error.js';
 import { StompProtocolError } from '../stomp/stomp-protocol-error.js';
 import { StompRefusedError } from '../stomp/stomp-refused-error.js';
 
@@ -37,6 +38,7 @@ export type SocketFailureReason =
     | 'foreign'
     | 'no-content'
     | 'not-stream'
+    | 'unreadable'
     | 'redirected'
     | 'unauthorized';
 
@@ -132,6 +134,7 @@ const REASONED = [
     MqttError,
     RedirectedError,
     SseRefusedError,
+    SseUnreadableError,
     StompProtocolError,
     StompRefusedError,
     EventTooLargeError,
