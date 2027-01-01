@@ -8,6 +8,8 @@ type AfterClose = {
     outcome: ReturnType<typeof scheduleRetry>;
     /** Whether the window may open the connection again by itself. */
     gaveUp: { exhausted?: true };
+    /** A socket that had opened was answered that there is nothing more to dial for. */
+    farewell: boolean;
 };
 
 /**
@@ -24,7 +26,9 @@ export function retryAfter(
     const { transport } = connection.request;
 
     if (isFarewell(transport, closure)) {
-        return { outcome: 'skipped', gaveUp: {} };
+        const farewell = connection.openedOnce && !connection.userClosed;
+
+        return { outcome: 'skipped', gaveUp: {}, farewell };
     }
 
     const fatal = isFatalClosure(transport, closure);
@@ -32,5 +36,5 @@ export function retryAfter(
     const outcome = scheduleRetry(connection, policy, retry, connection.client.resumption?.retryMs);
     const exhausted = outcome === 'exhausted' && !fatal && connection.policy.maxAttempts > 0;
 
-    return { outcome, gaveUp: exhausted ? { exhausted: true } : {} };
+    return { outcome, gaveUp: exhausted ? { exhausted: true } : {}, farewell: false };
 }

@@ -228,7 +228,7 @@ export class ConnectionManager {
 
         connection.batcher.flush();
 
-        const { outcome, gaveUp } = retryAfter(connection, closure, () => {
+        const { outcome, gaveUp, farewell } = retryAfter(connection, closure, () => {
             this.retry(connection);
         });
         const push = retryStatePush(connection.request.connectionId, connection, outcome);
@@ -240,6 +240,13 @@ export class ConnectionManager {
                 ...closedBecause(dropped, reason, connection.lastError),
                 ...gaveUp,
             });
+        }
+
+        // No retry follows to say why: the server asked, on a return, to be left alone.
+        if (farewell) {
+            const { connectionId } = connection.request;
+
+            this.events.onState({ connectionId, reason, state: 'closed' });
         }
 
         if (outcome !== 'scheduled') {

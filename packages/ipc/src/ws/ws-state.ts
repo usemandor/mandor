@@ -41,7 +41,11 @@ export type WsStatePush = {
     exhausted?: boolean | undefined;
     /** Why the attempt a retry push follows could not open. Absent: a live socket dropped. */
     reason?: WsFailureReason | undefined;
+    /** The id an open event stream asked to go on from: said only when the request sent it. */
+    resumedAfter?: string | undefined;
     state: WsState;
+    /** How long a retry waits, said only when the server asked to be waited. */
+    waitMs?: number | undefined;
 };
 
 export const wsStatePushSchema = z.object({
@@ -51,5 +55,7 @@ export const wsStatePushSchema = z.object({
     connectionId: slugSchema,
     exhausted: z.boolean().optional(),
     reason: wsFailureReasonSchema.optional(),
+    resumedAfter: z.string().optional(),
     state: wsStateSchema,
+    waitMs: z.number().int().nonnegative().optional(),
 }) satisfies z.ZodType<WsStatePush>;

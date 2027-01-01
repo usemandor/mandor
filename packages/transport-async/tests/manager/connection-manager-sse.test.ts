@@ -173,7 +173,7 @@ describe('server-sent events through the manager', () => {
         });
 
         await waitFor(() => {
-            expect(watched.states.filter((push) => push.state === 'closed')).toHaveLength(2);
+            expect(watched.states.filter((push) => push.state === 'closed')).toHaveLength(3);
         });
         // timing-policy: an attempt that must not happen has no condition to wait on.
         await new Promise((resolve) => setTimeout(resolve, 100));
@@ -186,7 +186,10 @@ describe('server-sent events through the manager', () => {
             'reconnecting',
             'connecting',
             'closed',
+            'closed',
         ]);
+        // No retry follows to explain it: the last push says why no one dials again.
+        expect(watched.states.at(-1)).toMatchObject({ reason: 'no-content' });
         expect(watched.states.every((push) => !('exhausted' in push))).toBe(true);
         await expect(watched.manager.send({ connectionId: 'feed', data: 'x' })).rejects.toThrow(
             'feed',
@@ -206,9 +209,9 @@ describe('server-sent events through the manager', () => {
     });
 
     it.each([
-        [204, 'an answer of no content'],
-        [404, 'a missing address'],
-    ])('turns down the open of %i, %s, and dials once', async (status) => {
+        [204, 'an answer of no content', 'no-content'],
+        [404, 'a missing address', 'rejected'],
+    ])('turns down the open of %i, %s, and dials once', async (status, _, reason) => {
         server = await startSseServer((response) => {
             response.writeHead(status);
             response.end();
@@ -217,7 +220,7 @@ describe('server-sent events through the manager', () => {
 
         await expect(
             watched.manager.open({ connectionId: 'feed', transport: 'sse', url: server.url }),
-        ).rejects.toMatchObject({ reason: 'rejected', closure: undefined });
+        ).rejects.toMatchObject({ reason, closure: undefined });
         expect(server.requests).toHaveLength(1);
     });
 });
