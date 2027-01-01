@@ -153,6 +153,7 @@ const BRIDGE_METHODS: Record<ChannelKey, (bridge: WholeBridge) => unknown> = {
     wsOperationStop: (bridge) => bridge.ws.operationStop,
     wsSubscribe: (bridge) => bridge.ws.subscribe,
     wsUnsubscribe: (bridge) => bridge.ws.unsubscribe,
+    wsAcknowledge: (bridge) => bridge.ws.acknowledge,
     wsGraphqlSchemaRead: (bridge) => bridge.ws.readGraphqlSchema,
     wsGraphqlIntrospect: (bridge) => bridge.ws.introspectGraphqlSchema,
     wsState: (bridge) => bridge.ws.onState,

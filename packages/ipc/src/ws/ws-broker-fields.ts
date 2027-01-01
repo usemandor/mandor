@@ -62,7 +62,14 @@ export type BrokerFields = {
     resumed?: boolean | undefined;
     /** What the broker said of the connection. */
     broker?: RecordedBrokerNotice | undefined;
+    /** Whether the frame left asking the broker for a receipt. */
+    receipt?: boolean | undefined;
+    /** What a received message of STOMP still waits to be told; absent when nothing. */
+    ackDue?: RecordedAckDue | undefined;
 };
+
+/** `client` covers every earlier message of its subscription; STOMP 1.0 turns none down. */
+export type RecordedAckDue = { mode: 'client' | 'client-individual'; refusable: boolean };
 
 export const wsQosSchema = z.union([z.literal(0), z.literal(1), z.literal(2)]);
 
@@ -101,4 +108,8 @@ export const brokerFieldsShape = {
     subscription: z.enum(WS_SUBSCRIPTION_OUTCOMES).optional(),
     resumed: z.boolean().optional(),
     broker: brokerNoticeSchema.optional(),
+    receipt: z.boolean().optional(),
+    ackDue: z
+        .object({ mode: z.enum(['client', 'client-individual']), refusable: z.boolean() })
+        .optional(),
 };

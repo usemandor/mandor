@@ -18,6 +18,8 @@ describe('what a broker says of a frame', () => {
             resumed: true,
             broker: { kind: 'disconnected', reasonCode: 142, reason: 'Session taken over' },
             properties: { contentType: 'application/json', userProperties: [['k', 'v']] },
+            receipt: true,
+            ackDue: { mode: 'client', refusable: false },
         };
 
         expect(fields.parse(frame)).toEqual(frame);
@@ -27,7 +29,12 @@ describe('what a broker says of a frame', () => {
         expect(fields.parse({})).toEqual({});
     });
 
-    it.each([{ qos: 3 }, { subscription: 'lost' }, { reasonCode: 'x' }])('rejects %j', (frame) => {
+    it.each([
+        { qos: 3 },
+        { subscription: 'lost' },
+        { reasonCode: 'x' },
+        { ackDue: { mode: 'auto' } },
+    ])('rejects %j', (frame) => {
         expect(fields.safeParse(frame).success).toBe(false);
     });
 });

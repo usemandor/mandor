@@ -8,6 +8,7 @@ import {
     mqttOptionsSchema,
     socketIoOptionsSchema,
     slugSchema,
+    stompOptionsSchema,
     subscriptionEntrySchema,
     urlMatchesTransport,
 } from '@mandor/schema';
@@ -50,6 +51,7 @@ export const wsOpenRequestSchema = z
         // Like the graphql group: what of it is a template main resolves. The subscriptions that
         // are on are asked for as soon as the broker takes the connection.
         mqtt: mqttOptionsSchema.optional(),
+        stomp: stompOptionsSchema.optional(),
         subscriptions: z.array(subscriptionEntrySchema).optional(),
         // The scripts of the connection as the tab holds them: main runs `onBeforeConnect` before
         // it dials, and keeps them for the life of the socket. Whether each may run is main's call.

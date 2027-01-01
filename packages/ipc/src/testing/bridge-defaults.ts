@@ -179,6 +179,7 @@ export function defaultWs(
         operationStop: () => Promise.resolve(success({})),
         subscribe: () => Promise.resolve(success({})),
         unsubscribe: () => Promise.resolve(success({})),
+        acknowledge: () => Promise.resolve(success({})),
         readGraphqlSchema: () => Promise.resolve(success(null)),
         introspectGraphqlSchema: () =>
             Promise.resolve(
