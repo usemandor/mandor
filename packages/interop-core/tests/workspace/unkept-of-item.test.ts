@@ -1,6 +1,7 @@
 import {
     type CollectionItem,
     GRAPHQL_REQUEST_ITEM_KIND,
+    GRPC_REQUEST_ITEM_KIND,
     SOCKETIO_MESSAGE_ITEM_KIND,
 } from '@mandor/schema';
 import { describe, expect, it } from 'vitest';
@@ -98,7 +99,7 @@ describe('what a format loses of an item', () => {
     });
 
     it('has nothing to say of an item of any other kind', () => {
-        const other: CollectionItem = { kind: 'grpc', name: 'Otro', tags: ['a'], body: {} };
+        const other: CollectionItem = { kind: 'unknown', name: 'Otro', tags: ['a'], body: {} };
 
         expect(itemNoteOf(other, RULES)).toEqual({});
     });
@@ -203,6 +204,50 @@ describe('what a format loses of an item', () => {
         expect(itemNoteOf(graphqlRequest(held), rules).unkept).toEqual([
             'graphqlSchemaDropped',
             'operationNameDropped',
+        ]);
+    });
+});
+
+describe('what a format loses of a gRPC request', () => {
+    const rules: UnkeptLevels = {
+        collection: {},
+        folder: {},
+        request: {
+            grpc: {
+                definition: 'protoDropped',
+                settings: 'settingsDropped',
+                examples: 'examplesDropped',
+            },
+        },
+    };
+
+    function call(
+        grpc: Record<string, unknown>,
+        extra: Record<string, unknown> = {},
+    ): CollectionItem {
+        const body = { url: 'h', grpc: { method: 'a.B/C', message: '{}', ...grpc }, ...extra };
+
+        return { kind: GRPC_REQUEST_ITEM_KIND, name: 'Pide', tags: [], body };
+    }
+
+    it('says nothing of a call that holds nothing but its method and message', () => {
+        expect(itemNoteOf(call({}), rules)).toEqual({});
+    });
+
+    it('names its contract, its settings and its examples', () => {
+        const item = call(
+            { definition: 'petstore', deadlineMs: 5 },
+            {
+                examples: [
+                    { name: 'ok', status: '0', contentType: 'application/json', body: '{}' },
+                ],
+            },
+        );
+
+        expect(itemNoteOf(item, rules).unkept).toEqual([
+            'examplesDropped',
+            'protoDropped',
+            'settingsDropped',
         ]);
     });
 });

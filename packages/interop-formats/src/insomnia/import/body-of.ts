@@ -27,6 +27,7 @@ const BUILDERS = new Map<string, Builder>([
     ['multipart/form-data', form],
     ['application/octet-stream', binary],
     ['application/graphql', graphql],
+    ['application/grpc', grpc],
 ]);
 
 /** The content type without its parameters, the way the table of builders knows it. */
@@ -138,4 +139,11 @@ function jsonOf(text: string): unknown {
     } catch {
         return undefined;
     }
+}
+
+/** Insomnia names a method from the root; Mandor names it without. */
+function grpc(body: InsomniaBody): BodyMapping {
+    const method = (body.method ?? '').replace(/^\//u, '');
+
+    return { body: { type: 'grpc', method, message: body.text }, degradations: [] };
 }

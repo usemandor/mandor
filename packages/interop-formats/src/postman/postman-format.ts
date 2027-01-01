@@ -20,6 +20,7 @@ export const postmanFormat: InteropFormat = {
     unwritten: {
         connection: 'noConnections',
         doc: 'noWorkspaceNotes',
+        grpc: 'noGrpc',
         message: 'messagesNotHttp',
     },
     unkept: {

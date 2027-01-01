@@ -7,8 +7,8 @@ import {
 } from '@mandor/interop-core';
 import type { SendableBody } from '@mandor/schema';
 
-/** What Bruno keeps a request as: an HTTP one, or a GraphQL one that holds a query. */
-type BrunoRequestKind = 'http' | 'graphql';
+/** What Bruno keeps a request as: an HTTP one, a GraphQL one with a query or a gRPC call. */
+type BrunoRequestKind = 'http' | 'graphql' | 'grpc';
 
 /** The body of a request and the kind of request it makes it; none when it sends no body. */
 export type BodyDocument = { kind: BrunoRequestKind; body: FormatDocument | undefined };
@@ -59,9 +59,17 @@ const BODIES: KeyHandlers<'type', SendableBody, BodyDocument> = {
         kind: 'graphql',
         body: { query: body.query, variables: body.variables },
     }),
+    // Bruno names a method from the root, and keeps the message beside it.
+    grpc: (body) => ({
+        kind: 'grpc',
+        body: {
+            ...(body.method === '' ? {} : { method: `/${body.method}` }),
+            message: body.message,
+        },
+    }),
 };
 
-/** The `body` of a request of Bruno, and whether the request is an HTTP one or a GraphQL one. */
+/** The `body` of a request of Bruno, and what kind of request it makes it. */
 export function bodyDocumentOf(body: SendableBody): BodyDocument {
     return chooseByKey(BODIES, body.type, body);
 }

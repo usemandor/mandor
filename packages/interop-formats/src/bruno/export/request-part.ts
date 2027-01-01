@@ -34,3 +34,12 @@ export function requestPartOf(request: HttpSend): FormatDocument {
         ...listedRows('params', paramsOf(request)),
     };
 }
+
+/** A gRPC request keeps its address as typed, its headers as metadata and its call beside them. */
+export function grpcPartOf(request: HttpSend, call: FormatDocument | undefined): FormatDocument {
+    return {
+        url: request.url,
+        ...call,
+        ...listedRows('metadata', describedRowsOf(request.headers)),
+    };
+}

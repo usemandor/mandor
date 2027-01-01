@@ -1,6 +1,6 @@
 import type { InteropFile } from '@mandor/interop-core';
 import { bruRequestSchema, type BruRequest } from './bru-schema.js';
-import type { BrunoNode, BrunoSkipped } from './bruno-tree.js';
+import type { BrunoNode, BrunoRequest, BrunoSkipped } from './bruno-tree.js';
 import { stemOf } from './file-name.js';
 import { leftOutOf } from './left-out-of.js';
 import { sequenceOf } from './order-nodes.js';
@@ -26,7 +26,7 @@ function placeOfRequest({ meta }: BruRequest): { tags: string[]; seq: number } {
     return { tags: meta?.tags ?? [], seq: sequenceOf(meta?.seq) };
 }
 
-function nodeOfRequest(request: BruRequest, name: string): BrunoNode {
+function nodeOfRequest(request: BruRequest, name: string): BrunoRequest {
     const { examples, unread } = examplesOfBru(request.examples);
 
     return {
@@ -48,10 +48,38 @@ function nodeOfRequest(request: BruRequest, name: string): BrunoNode {
     };
 }
 
-/** The nodes `.bru` has for each kind of request it names; any other kind (gRPC…) is left out. */
+/** A gRPC request: what any request says, with its call where an HTTP one keeps method and body. */
+function nodeOfGrpc(request: BruRequest, name: string): BrunoNode {
+    const { grpc, body, metadata, auth } = request;
+    const messages = body?.grpc ?? [];
+    const node = nodeOfRequest(request, name);
+
+    return {
+        ...node,
+        method: 'POST',
+        url: grpc?.url ?? '',
+        headers: rowsOfBru(metadata),
+        auth: authOfBru(grpc?.auth, auth),
+        body: {
+            type: 'grpc',
+            method: grpc?.method ?? '',
+            text: messages[0]?.content ?? '',
+            variables: '',
+            rows: [],
+            file: '',
+        },
+        leftOut: [
+            ...leftOutOfRequest(request, false),
+            ...leftOutOf({ 'saved messages': messages.length > 1 }),
+        ],
+    };
+}
+
+/** The nodes `.bru` has for each kind of request it names; any other kind is left out. */
 const NODE_OF_KIND: Partial<Record<string, (request: BruRequest, name: string) => BrunoNode>> = {
     http: nodeOfRequest,
     graphql: nodeOfRequest,
+    grpc: nodeOfGrpc,
     ws: websocketOfBru,
 };
 

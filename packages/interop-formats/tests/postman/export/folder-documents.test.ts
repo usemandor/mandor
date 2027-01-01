@@ -33,6 +33,15 @@ describe('folderDocumentsOf', () => {
         expect(itemsOf(folder).map((item) => item['name'])).toEqual(['borra']);
     });
 
+    it('leaves a gRPC call out, which its file has no place for', () => {
+        const call = { kind: 'grpc', name: 'saluda', tags: [], body: { url: 'h', grpc: {} } };
+        const [folder] = folderDocumentsOf([
+            folderOf('Admin', { items: [requestOf('borra'), call] }),
+        ]);
+
+        expect(itemsOf(folder).map((item) => item['name'])).toEqual(['borra']);
+    });
+
     it('writes the auth a folder declares and none where it inherits', () => {
         const [own, plain] = folderDocumentsOf([
             folderOf('Own', {}, { type: 'bearer', token: '{{t}}' }),

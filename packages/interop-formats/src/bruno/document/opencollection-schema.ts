@@ -112,6 +112,17 @@ export const httpSchema = z.object({ ...detailsShape, body: bodiesSchema });
 
 export const graphqlSchema = z.object({ ...detailsShape, body: graphqlBodiesSchema });
 
+/** A gRPC call: where it goes, its method, its headers and the message or messages it saves. */
+export const grpcSchema = z.object({
+    url: text,
+    method: text,
+    metadata: z.array(headerSchema).nullish(),
+    message: z
+        .union([z.string(), z.array(z.object({ title: text, selected: flag, message: text }))])
+        .nullish(),
+    auth: authSchema,
+});
+
 const messageSchema = z.object({ type: text, data: text });
 
 /** A saved message, or the variants of one, each titled and one of them marked `selected`. */
@@ -157,6 +168,7 @@ export const itemSchema = z.object({
     info: infoSchema.nullish(),
     http: httpSchema.nullish(),
     graphql: graphqlSchema.nullish(),
+    grpc: grpcSchema.nullish(),
     websocket: websocketSchema.nullish(),
     items: z.array(z.unknown()).nullish(),
     request: requestDefaultsSchema.nullish(),
