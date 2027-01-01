@@ -74,7 +74,7 @@ function answerText(
     out: OutResult,
     output: Output,
 ): string {
-    const head = `${statusText(step.status, output)}  ${output.paint('dim', timeText(step))}\n`;
+    const head = `${statusText(step.status, output, step.method)}  ${output.paint('dim', timeText(step))}\n`;
     const redirects = redirectLines(step).map((line) => `${line}\n`);
     const headers = response.headers.map(([name, value]) => `${name}: ${value}\n`);
     const rest = `${redirects.join('')}${headers.join('')}${bodyLines(toldBody(response, out))}`;
