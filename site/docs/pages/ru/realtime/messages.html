@@ -12,12 +12,16 @@ description: Сохраняйте отправляемые сообщения, �
 <ol>
     <li>
         <strong>Добавить</strong> (<strong>+</strong>) на коллекции или папке, затем
-        <strong>WebSocket-сообщение</strong>, <strong>Socket.IO-сообщение</strong> или
-        <strong>GraphQL-операция</strong>.
+        <strong>WebSocket-сообщение</strong>, <strong>Сообщение MQTT</strong>,
+        <strong>Socket.IO-сообщение</strong> или <strong>GraphQL-операция</strong>.
     </li>
     <li>
         Для Socket.IO напишите <strong>Событие</strong>; если оставить поле пустым, событием будет
         имя сообщения.
+    </li>
+    <li>
+        Для MQTT напишите <strong>Topic</strong>, при желании с <code>{{variables}}</code>;
+        <strong>QoS</strong> и <strong>Retain</strong> находятся на панели редактора.
     </li>
     <li>
         Откройте его из подключенной вкладки и нажмите <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (в macOS —

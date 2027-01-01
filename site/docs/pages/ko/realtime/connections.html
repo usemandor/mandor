@@ -1,6 +1,6 @@
 <!--
 title: WebSocket과 Socket.IO 클라이언트: 연결 · Mandor
-description: WebSocket, Socket.IO, GraphQL over WebSocket, Server-Sent Events에 연결하고, Auth와 Header를 설정하고, 연결 유지와 재연결을 관리합니다.
+description: WebSocket, Socket.IO, MQTT, GraphQL over WebSocket, Server-Sent Events에 연결하고, Auth와 Header를 설정하고, 연결 유지와 재연결을 관리합니다.
 -->
 <h1>연결</h1>
 <p class="lead">
@@ -13,7 +13,7 @@ description: WebSocket, Socket.IO, GraphQL over WebSocket, Server-Sent Events에
     <li>
         <strong>연결</strong> 옆에서 <strong>새 연결</strong>을 선택합니다.
         <strong>WebSocket</strong>, <strong>Socket.IO</strong>, <strong>GraphQL</strong>,
-        <strong>Server-Sent Events</strong> 중에서 고릅니다.
+        <strong>MQTT</strong>, <strong>Server-Sent Events</strong> 중에서 고릅니다.
     </li>
     <li>
         URL을 작성합니다. <code>ws://</code> 또는 <code>wss://</code>이며, Socket.IO와 Server-Sent
@@ -73,6 +73,20 @@ description: WebSocket, Socket.IO, GraphQL over WebSocket, Server-Sent Events에
     붙이면 줄이 그 이름으로 시작하고, 상세에는 <code>id</code>도 나옵니다. 검색은 둘 다 찾습니다.
     <strong>설정</strong>에서 이벤트 최대 크기와 인증서 확인을 정합니다.
     <code>onMessage</code> 스크립트는 이름과 <code>id</code>를 받습니다.
+</p>
+<h3 id="mqtt">MQTT</h3>
+<p>
+    주소는 <code>mqtt://</code>, <code>mqtts://</code>, <code>ws://</code> 또는
+    <code>wss://</code>입니다. 기본값은 MQTT 5이며 <strong>설정</strong>에서 3.1.1로 바꿉니다.
+    <strong>구독</strong>(topic 필터, QoS, 선택 색상)도 같은 곳에 있습니다. 켜 둔 것은 연결할 때
+    요청하고, 활동 위의 필터를 누르면 그 메시지만 보입니다. Client id, clean start, 세션 만료,
+    keepalive, last will, 인증서도 여기에 있습니다.
+</p>
+<p>
+    보낸 메시지의 줄에는 broker가 확인한 내용이 표시되고, <strong>retain 삭제</strong>로 topic에
+    보관된 것을 지웁니다. last will은 연결이 끊어질 때만 발행됩니다. 직접 연결을 끊으면 작별 인사를
+    보냅니다. 비밀번호 거부나 다른 클라이언트가 세션을 가져간 경우는 다시 시도하지 않으며, 줄에
+    이유가 표시됩니다.
 </p>
 
 <h2 id="auth">Auth와 설정</h2>

@@ -1,6 +1,6 @@
 <!--
 title: Клиент WebSocket и Socket.IO: подключения · Mandor
-description: Подключайтесь к WebSocket, Socket.IO, GraphQL и Server-Sent Events, задавайте auth и headers, поддерживайте подключение живым и переподключайтесь.
+description: Подключайтесь к WebSocket, Socket.IO, MQTT, GraphQL и Server-Sent Events, задавайте auth и headers, поддерживайте подключение живым и переподключайтесь.
 -->
 <h1>Подключения</h1>
 <p class="lead">
@@ -12,8 +12,8 @@ description: Подключайтесь к WebSocket, Socket.IO, GraphQL и Serv
 <ol>
     <li>
         Рядом с разделом <strong>Подключения</strong> выберите <strong>Новое подключение</strong>:
-        <strong>WebSocket</strong>, <strong>Socket.IO</strong>, <strong>GraphQL</strong> или
-        <strong>Server-Sent Events</strong>.
+        <strong>WebSocket</strong>, <strong>Socket.IO</strong>, <strong>GraphQL</strong>,
+        <strong>MQTT</strong> или <strong>Server-Sent Events</strong>.
     </li>
     <li>
         Напишите URL: <code>ws://</code> или <code>wss://</code>; Socket.IO и Server-Sent Events
@@ -76,6 +76,21 @@ description: Подключайтесь к WebSocket, Socket.IO, GraphQL и Serv
     события начинается с его имени, если сервер дал имя, а в деталях есть и его <code>id</code>;
     поиск находит по обоим. В <strong>Настройки</strong> задаются максимальный размер события и
     проверка сертификата. Скрипты <code>onMessage</code> получают имя и <code>id</code>.
+</p>
+<h3 id="mqtt">MQTT</h3>
+<p>
+    Адреса: <code>mqtt://</code>, <code>mqtts://</code>, <code>ws://</code> или <code>wss://</code>.
+    По умолчанию используется MQTT 5, а в разделе <strong>Настройки</strong> можно переключиться на
+    3.1.1. Там же находятся <strong>Подписки</strong> (фильтр topic, QoS, цвет по желанию):
+    включенные запрашиваются при подключении, а щелчок по фильтру над активностью оставляет только
+    его сообщения. Там же задаются client id, clean start, срок сессии, keepalive, last will и
+    сертификаты.
+</p>
+<p>
+    Строка отправленного сообщения показывает, что подтвердил broker, а
+    <strong>Удалить retain</strong> удаляет то, что он хранит для topic. Last will публикуется,
+    только если соединение обрывается: при отключении клиент прощается. Отклоненный пароль или
+    сессия, перехваченная другим клиентом, не повторяются, и строка говорит почему.
 </p>
 
 <h2 id="auth">Auth и настройки</h2>

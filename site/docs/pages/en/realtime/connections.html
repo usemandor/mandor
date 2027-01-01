@@ -1,6 +1,6 @@
 <!--
 title: WebSocket and Socket.IO client: connections · Mandor
-description: Connect to WebSocket, Socket.IO, GraphQL over WebSocket and Server-Sent Events, set auth and headers, and keep the connection alive and reconnecting.
+description: Connect to WebSocket, Socket.IO, MQTT, GraphQL over WebSocket and Server-Sent Events, set auth and headers, and keep the connection alive and reconnecting.
 -->
 <h1>Connections</h1>
 <p class="lead">
@@ -12,8 +12,8 @@ description: Connect to WebSocket, Socket.IO, GraphQL over WebSocket and Server-
 <ol>
     <li>
         Next to <strong>Connections</strong>, choose <strong>New connection</strong>:
-        <strong>WebSocket</strong>, <strong>Socket.IO</strong>, <strong>GraphQL</strong> or
-        <strong>Server-Sent Events</strong>.
+        <strong>WebSocket</strong>, <strong>Socket.IO</strong>, <strong>GraphQL</strong>,
+        <strong>MQTT</strong> or <strong>Server-Sent Events</strong>.
     </li>
     <li>
         Write the URL: <code>ws://</code> or <code>wss://</code>; Socket.IO and Server-Sent Events
@@ -70,6 +70,21 @@ description: Connect to WebSocket, Socket.IO, GraphQL over WebSocket and Server-
     an event says its name first when the server gives it one, and the detail also says its
     <code>id</code>; search finds both. <strong>Settings</strong> holds the largest event and the
     certificate check. <code>onMessage</code> scripts get the name and the <code>id</code>.
+</p>
+<h3 id="mqtt">MQTT</h3>
+<p>
+    Addresses are <code>mqtt://</code>, <code>mqtts://</code>, <code>ws://</code> or
+    <code>wss://</code>. MQTT 5 is the default, and <strong>Settings</strong> switches to 3.1.1. The
+    same place holds the <strong>Subscriptions</strong> (topic filter, QoS, optional color): the
+    ones turned on are asked for on connect, and a click on a filter above the activity shows only
+    its messages. Client id, clean start, session expiry, keepalive, last will and certificates are
+    there too.
+</p>
+<p>
+    The line of a sent message says what the broker confirmed, and
+    <strong>Clear retained</strong> deletes what it holds for a topic. The last will is published
+    only if the connection drops: disconnecting says goodbye. A rejected password, or a session
+    taken over by another client, is not retried, and the line says why.
 </p>
 
 <h2 id="auth">Auth and settings</h2>

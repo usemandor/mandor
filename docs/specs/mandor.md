@@ -73,6 +73,7 @@ sola app cita su fila en el PR. Fila nueva = decisión nueva, con motivo.
 | Reintento                 | reconexión con backoff, política de sesión. Al volver, solo se reanuda una suscripción; una query o una mutación en curso se da por perdida y se dice                                           | reintento de petición                                                                                                               |
 | Documento estándar        | AsyncAPI                                                                                                                                                                                        | OpenAPI                                                                                                                             |
 | GraphQL                   | conexión GraphQL sobre WebSocket (`graphql-transport-ws`; `graphql-ws` con `auto`); la operación es un item sin destino que sale por la conexión activa, y su actividad se agrupa por operación | request de tipo propio sobre HTTP, con su pestaña, destino y respuesta                                                              |
+| MQTT                      | transporte de conexión con suscripciones guardadas; el mensaje es un item con topic, QoS y retain, y sale por la conexión activa                                                                | no es un transporte                                                                                                                 |
 | Server-Sent Events        | transporte de conexión que solo recibe, sin items que montar                                                                                                                                    | no es un transporte: la respuesta es de su request                                                                                  |
 | GraphQL mal escrito       | no sale: una query que no parsea o variables que no son objeto hacen que el servidor cierre la conexión entera                                                                                  | sale como está escrito; el servidor contesta el error                                                                               |
 | Panel al lado del item    | actividad: lista, filtros y detalle del marco                                                                                                                                                   | respuesta: body, cabeceras, cookies, tiempos; el historial es superficie aparte                                                     |
@@ -297,6 +298,24 @@ esperar y el silencio no corta) y Scripts. Un 204, una respuesta que no es `text
 eventos por nombre (`waitFor.event`) o por número y juzga cada uno: el de nombre contra el
 mensaje de Socket.IO de ese evento, como en la app; el que no lo tiene, contra los mensajes que
 manda el servidor. Pedirle que envíe se rechaza antes de marcar.
+
+Una conexión MQTT (`mqtt`, direcciones `mqtt`/`mqtts`/`ws`/`wss`) habla MQTT 5, o 3.1.1 si se elige.
+El mensaje es un item `mqtt`: el topic se escribe donde Socket.IO escribe el evento y admite
+`{{var}}`; vacío o con `+` o `#` no se envía, y se dice al enviar. QoS y retain van en la barra
+del editor; las propiedades de MQTT 5 (content type, response topic, datos de correlación,
+caducidad, user properties), en los ajustes del mensaje, y con 3.1.1 se guardan sin enviarse. La
+línea de lo enviado dice lo que el broker confirmó. La conexión guarda sus suscripciones (filtro,
+QoS, color opcional, encendida o no, y las opciones de MQTT 5): las encendidas se piden al
+conectar, un cambio llega al momento a una conexión abierta, y una línea encima de la actividad
+las enseña; pulsar un filtro deja solo sus mensajes. Lo recibido dice su topic y si venía retenido
+o duplicado, se busca por topic, y desde un retenido se borra en el broker (un publish retenido
+vacío). Ajustes: versión, client id (vacío: uno nuevo cada vez), clean start, expiración de
+sesión, keepalive, ALPN, tamaño máximo de un mensaje, last will, certificado, Auth (usuario y
+contraseña), user properties, Reintento y Scripts; headers y params solo viajan por `ws`/`wss`.
+Cerrar, salir de la app o reabrir se despide del broker: el will solo se publica si la conexión
+cae. Un rechazo de credenciales o una sesión tomada por otro cliente no se reintentan, y la línea
+dice por qué. En la CLI y el MCP, `test_connection` suscribe, publica, espera por topic y juzga
+cada mensaje contra el contrato del de su topic.
 
 Cada fallo tiene un código, y el código elige la frase traducida; el detalle (la línea y la
 columna de un error de sintaxis) viaja como mensaje. Un GraphQL que no sale dice si fue por las
@@ -715,7 +734,12 @@ test falla si pierde algo sin declararlo.
   escrita, su entorno, sus variables (de una secreta, solo el nombre) y sus ajustes; headers y query
   van además en el binding `ws`, y el namespace de Socket.IO en `pathname`. Cada operación lleva
   `x-mandor-name`. Importar un documento de Mandor devuelve conexiones, entornos y mensajes, los que
-  llegan incluidos, y exportarlo otra vez da el mismo documento. No viajan credenciales, scripts,
+  llegan incluidos, y exportarlo otra vez da el mismo documento. MQTT usa además los bindings 0.2.0
+  de AsyncAPI (CONNECT y last will en el server; QoS, retain y caducidad en la operación; content
+  type, response topic y correlación en el mensaje), que también se leen de un documento ajeno; lo
+  que el binding no nombra (user properties, mensaje sin topic) va en `x-mandor-mqtt`, y las
+  suscripciones en `x-mandor-connection`. Bruno, Insomnia y Postman no tienen MQTT: la exportación
+  lo dice. No viajan credenciales, scripts,
   reconexión, plazos ni la verificación del certificado; lo dicen el diálogo, la CLI y el MCP, con
   un aviso aparte y solo para la conexión que tiene algo de eso, nombrada sin ningún valor.
 - **Mensajes.** Lo que un documento AsyncAPI no tiene cómo decir va en una extensión que solo lee
@@ -758,8 +782,8 @@ test falla si pierde algo sin declararlo.
   que dice de cada uno si es válido y dónde empieza su primer problema). Un test corre el corpus
   por `parseMandorDocument` y por Ajv sobre el JSON Schema: si no dan el mismo veredicto, se
   arregla el esquema zod, no el caso. La 1.4.0 añade los modelos, con sus carpetas y su orden, y las
-  respuestas compartidas; un archivo 1.3.0 se lee igual. La 1.5.0 añade el transporte `sse` y su
-  grupo de ajustes. Una selección lleva los que alcanza, y los
+  respuestas compartidas; un archivo 1.3.0 se lee igual. La 1.5.0 añade los transportes `sse` y
+  `mqtt`, con sus grupos de ajustes, las suscripciones de una conexión y el item `mqtt`. Una selección lleva los que alcanza, y los
   fijados, que son de cada persona, no viajan.
 - Cada app tiene su e2e `mandor-round-trip`: siembra la muestra completa, la exporta desde el
   diálogo, la importa en un workspace nuevo y compara las carpetas de los dos en disco, archivo a

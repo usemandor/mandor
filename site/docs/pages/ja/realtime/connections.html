@@ -1,6 +1,6 @@
 <!--
 title: WebSocketとSocket.IOのクライアント：接続 · Mandor
-description: WebSocket、Socket.IO、GraphQL over WebSocket、Server-Sent Eventsに接続し、AuthとHeaderを設定して、接続の維持と再接続を行います。
+description: WebSocket、Socket.IO、MQTT、GraphQL over WebSocket、Server-Sent Eventsに接続し、AuthとHeaderを設定して、接続の維持と再接続を行います。
 -->
 <h1>接続</h1>
 <p class="lead">
@@ -11,7 +11,7 @@ description: WebSocket、Socket.IO、GraphQL over WebSocket、Server-Sent Events
 <ol>
     <li>
         <strong>接続</strong
-        >の横で<strong>新しい接続</strong>を選び、<strong>WebSocket</strong>、<strong>Socket.IO</strong>、<strong>GraphQL</strong>、<strong
+        >の横で<strong>新しい接続</strong>を選び、<strong>WebSocket</strong>、<strong>Socket.IO</strong>、<strong>GraphQL</strong>、<strong>MQTT</strong>、<strong
             >Server-Sent Events</strong
         >のいずれかを選びます。
     </li>
@@ -60,6 +60,17 @@ description: WebSocket、Socket.IO、GraphQL over WebSocket、Server-Sent Events
 <h3 id="sse">Server-Sent Events</h3>
 <p>
     この接続は受信のみです。送信するものはなく、アクティビティが全幅を使います。サーバーがイベントに名前を付けると、行はその名前から始まり、詳細には<code>id</code>も表示されます。検索はどちらでも見つかります。<strong>設定</strong>ではイベントの最大サイズと証明書の検証を指定します。<code>onMessage</code>スクリプトは名前と<code>id</code>を受け取ります。
+</p>
+<h3 id="mqtt">MQTT</h3>
+<p>
+    アドレスは<code>mqtt://</code>、<code>mqtts://</code>、<code>ws://</code>、<code>wss://</code>です。既定はMQTT
+    5で、<strong>設定</strong>で3.1.1に切り替えられます。<strong>サブスクリプション</strong>（topicフィルタ、QoS、任意の色）も同じ場所にあります。オンのものは接続時に要求され、アクティビティの上のフィルタをクリックするとそのメッセージだけが表示されます。Client
+    id、clean start、セッションの有効期限、keepalive、last will、証明書もここで設定します。
+</p>
+<p>
+    送信したメッセージの行にはbrokerが確認した内容が表示され、<strong>retain を削除</strong
+    >でtopicに保持されているものを削除できます。last
+    willは接続が落ちた場合にだけ発行されます。切断はきちんと別れを告げます。パスワードの拒否や、別のクライアントによるセッションの引き継ぎは再試行せず、行に理由が表示されます。
 </p>
 
 <h2 id="auth">Authと設定</h2>

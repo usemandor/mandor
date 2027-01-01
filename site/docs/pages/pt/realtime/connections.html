@@ -1,6 +1,6 @@
 <!--
 title: Cliente WebSocket e Socket.IO: conexões · Mandor
-description: Conecte-se a WebSocket, Socket.IO, GraphQL sobre WebSocket e Server-Sent Events, defina auth e headers e mantenha a conexão viva e se reconectando.
+description: Conecte-se a WebSocket, Socket.IO, MQTT, GraphQL sobre WebSocket e Server-Sent Events, defina auth e headers e mantenha a conexão viva e se reconectando.
 -->
 <h1>Conexões</h1>
 <p class="lead">
@@ -12,8 +12,8 @@ description: Conecte-se a WebSocket, Socket.IO, GraphQL sobre WebSocket e Server
 <ol>
     <li>
         Ao lado de <strong>Conexões</strong>, escolha <strong>Nova conexão</strong>:
-        <strong>WebSocket</strong>, <strong>Socket.IO</strong>, <strong>GraphQL</strong> ou
-        <strong>Server-Sent Events</strong>.
+        <strong>WebSocket</strong>, <strong>Socket.IO</strong>, <strong>GraphQL</strong>,
+        <strong>MQTT</strong> ou <strong>Server-Sent Events</strong>.
     </li>
     <li>
         Escreva a URL: <code>ws://</code> ou <code>wss://</code>; Socket.IO e Server-Sent Events
@@ -75,6 +75,21 @@ description: Conecte-se a WebSocket, Socket.IO, GraphQL sobre WebSocket e Server
     busca encontra os dois. Em <strong>Configurações</strong> ficam o tamanho máximo de um evento e
     a verificação do certificado. Os scripts <code>onMessage</code> recebem o nome e o
     <code>id</code>.
+</p>
+<h3 id="mqtt">MQTT</h3>
+<p>
+    Os endereços são <code>mqtt://</code>, <code>mqtts://</code>, <code>ws://</code> ou
+    <code>wss://</code>. MQTT 5 é o padrão, e em <strong>Configurações</strong> se muda para 3.1.1.
+    No mesmo lugar ficam as <strong>Assinaturas</strong> (filtro de topic, QoS, cor opcional): as
+    ativadas são pedidas ao conectar, e um clique em um filtro acima da atividade mostra só as
+    mensagens dele. Client id, clean start, expiração da sessão, keepalive, last will e certificados
+    também estão ali.
+</p>
+<p>
+    A linha de uma mensagem enviada diz o que o broker confirmou, e
+    <strong>Apagar retido</strong> apaga o que ele guarda de um topic. O last will só é publicado se
+    a conexão cair: desconectar se despede. Uma senha recusada, ou uma sessão tomada por outro
+    cliente, não é tentada de novo, e a linha diz por quê.
 </p>
 
 <h2 id="auth">Auth e configurações</h2>
