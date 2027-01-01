@@ -18,8 +18,11 @@ export function connectionWords(details: string): string {
         return details;
     }
 
-    const [, last = '', note = ''] = wrapped;
-    const cause = last.replace(STAMP, '').replace(/^Error: /, '');
+    // Both groups take part in every match, if only as nothing.
+    const note = String(wrapped[2]);
+    const cause = String(wrapped[1])
+        .replace(STAMP, '')
+        .replace(/^Error: /, '');
 
     // With nothing tried, the resolver is the only one with something to say.
     if (cause === 'null' || cause === 'undefined') {

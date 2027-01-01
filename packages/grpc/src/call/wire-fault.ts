@@ -23,13 +23,14 @@ export function wireFaultOf(ending: Ending): FinalStatus | undefined {
 }
 
 function unreadableStatus({ status, record }: Ending): FinalStatus | undefined {
-    if (!Number.isNaN(record.serverStatus())) {
+    const text = record.statusText();
+
+    if (text === undefined || !Number.isNaN(record.serverStatus())) {
         return undefined;
     }
 
-    const quoted = `"${record.statusText() ?? ''}"`;
     const said = status.details === '' ? '' : ` (${status.details})`;
-    const message = `The server sent a grpc-status that is not a number: ${quoted}${said}`;
+    const message = `The server sent a grpc-status that is not a number: "${text}"${said}`;
 
     return { code: Status.UNKNOWN, message };
 }
