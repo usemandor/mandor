@@ -23,10 +23,10 @@ export class FrameQueue {
         this.chunks.push(chunk);
         this.held += chunk.length;
 
-        let more = true;
+        if (this.held >= this.wanted) {
+            const alone = this.chunks.length === 1;
 
-        while (more && this.held >= this.wanted) {
-            more = this.cut();
+            this.cut(alone ? chunk : Buffer.concat(this.chunks, this.held));
         }
     }
 
@@ -34,26 +34,31 @@ export class FrameQueue {
         return this.frames.shift();
     }
 
-    /** Takes the first frame of what is held, once all of it is here. */
-    private cut(): boolean {
-        const buffer = Buffer.concat(this.chunks);
-        const length = buffer.readUInt32BE(1);
-        const end = PREFIX + length;
+    /** Walks from one message to the next without copying, and keeps what is left unfinished. */
+    private cut(buffer: Buffer): void {
+        let at = 0;
+        let wanted = wantedAt(buffer, at);
 
-        // Over the limit, or not gRPC at all: nothing after it can be read either.
-        this.broken = length > this.limit;
-        this.wanted = end;
-        this.chunks = [buffer];
+        while (wanted <= PREFIX + this.limit && at + wanted <= buffer.length) {
+            const bytes = buffer.subarray(at + PREFIX, at + wanted);
 
-        if (this.broken || buffer.length < end) {
-            return false;
+            this.frames.push({ compressed: buffer[at] === 1, bytes });
+            at += wanted;
+            wanted = wantedAt(buffer, at);
         }
 
-        this.frames.push({ compressed: buffer[0] === 1, bytes: buffer.subarray(PREFIX, end) });
-        this.chunks = [buffer.subarray(end)];
-        this.held = buffer.length - end;
-        this.wanted = PREFIX;
+        // Over the limit, or not gRPC at all: nothing after it can be read either.
+        this.broken = wanted > PREFIX + this.limit;
 
-        return true;
+        const rest = this.broken ? Buffer.alloc(0) : buffer.subarray(at);
+
+        this.chunks = rest.length === 0 ? [] : [rest];
+        this.held = rest.length;
+        this.wanted = wanted;
     }
+}
+
+/** The bytes the message starting at `at` takes, as far as they are known. */
+function wantedAt(buffer: Buffer, at: number): number {
+    return buffer.length - at < PREFIX ? PREFIX : PREFIX + buffer.readUInt32BE(at + 1);
 }

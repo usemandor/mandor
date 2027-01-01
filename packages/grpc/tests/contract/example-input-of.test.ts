@@ -76,3 +76,39 @@ describe('an example of the input', () => {
         });
     });
 });
+
+describe('an example of a very wide contract', () => {
+    /** Every level names ten messages of the next: a million objects if written whole. */
+    it('stops growing, however many fields each message has', () => {
+        const levels = Array.from({ length: 7 }, (_, level) => {
+            const fields = Array.from(
+                { length: 10 },
+                (__, field) => `W${String(level + 1)} f${String(field)} = ${String(field + 1)};`,
+            );
+
+            return `message W${String(level)} { ${fields.join(' ')} }`;
+        });
+        const wide = contractOf(`${levels.join('\n')} message W7 { string end = 1; }`);
+        const example = wide.exampleInputOf('t.W0');
+
+        expect(Object.keys(example as object)).toHaveLength(10);
+        expect(JSON.stringify(example).length).toBeLessThan(100_000);
+    });
+});
+
+describe('an example of a google message whose name ends in Value', () => {
+    /** Only the nine wrappers are written as the scalar they hold. */
+    it('shows the fields of one that is no wrapper', () => {
+        const contract = contractOf(`
+import "google/protobuf/type.proto";
+message Holder { google.protobuf.EnumValue one = 1; }
+`);
+        const example = contract.exampleInputOf('t.Holder');
+
+        // A list of messages shows one.
+        expect(example).toEqual({
+            one: { name: '', number: 0, options: [{ name: '', value: {} }] },
+        });
+        expect(() => roundTrip(contract, 't.Holder', example)).not.toThrow();
+    });
+});

@@ -49,7 +49,13 @@ export function watchWire<T>(record: WireRecord, open: () => T): T {
 
     watchers += 1;
 
-    return owner.run(record, open);
+    try {
+        return owner.run(record, open);
+    } catch (error) {
+        stopWatching();
+
+        throw error;
+    }
 }
 
 export function stopWatching(): void {

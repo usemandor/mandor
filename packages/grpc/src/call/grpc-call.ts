@@ -26,6 +26,9 @@ const TAKES_ONE: Readonly<Record<MethodKind, boolean>> = {
     bidi: false,
 };
 
+/** A longer delay fires at once. */
+const LONGEST_TIMER_MS = 2_147_483_647;
+
 /** One call over its own connection. Reports everything through `onReport`, `end` last. */
 export class GrpcCall {
     private readonly options: GrpcCallOptions;
@@ -40,6 +43,7 @@ export class GrpcCall {
     private cancelled = false;
     private timedOutAfter: number | undefined;
     private released = false;
+    private endedAt = 0;
 
     constructor(options: GrpcCallOptions) {
         const { contract, method, includeDefaults, onReport } = options;
@@ -55,7 +59,7 @@ export class GrpcCall {
 
     /** Whether `send` still takes a message. */
     get writable(): boolean {
-        return !this.halfClosed && !this.ended;
+        return !this.halfClosed && !this.ended && !this.cancelled;
     }
 
     /**
@@ -85,7 +89,7 @@ export class GrpcCall {
 
     /** No more messages from this side. */
     end(): void {
-        if (!this.halfClosed && !this.ended) {
+        if (this.writable) {
             this.halfClosed = true;
             this.open.stream.end();
         }
@@ -111,11 +115,14 @@ export class GrpcCall {
             return;
         }
 
-        this.connectTimer = setTimeout(() => {
-            this.timedOutAfter = timeoutMs;
-            this.open.stream.cancel();
-            this.record.destroy();
-        }, timeoutMs);
+        this.connectTimer = setTimeout(
+            () => {
+                this.timedOutAfter = timeoutMs;
+                this.open.stream.cancel();
+                this.record.destroy();
+            },
+            Math.min(timeoutMs, LONGEST_TIMER_MS),
+        );
         this.record.whenStreaming(() => {
             clearTimeout(this.connectTimer);
         });
@@ -126,6 +133,7 @@ export class GrpcCall {
         const status = new Promise<StatusObject>((resolve) => {
             stream.on('status', (result: StatusObject) => {
                 this.ended = true;
+                this.endedAt = Date.now();
                 clearTimeout(this.connectTimer);
                 resolve(result);
             });
@@ -178,9 +186,11 @@ export class GrpcCall {
             proxied: this.options.proxy !== undefined,
             cancelled: this.cancelled,
             timedOutAfter: this.timedOutAfter,
+            deadline: this.open.deadline,
+            endedAt: this.endedAt,
         });
 
-        if (end.source === 'server') {
+        if (!this.cancelled) {
             this.readDropped();
         }
 
@@ -193,8 +203,8 @@ export class GrpcCall {
     }
 
     /**
-     * On an error status the library throws away the messages it had not handed over yet. The
-     * server did send them, so they are read from the wire.
+     * On an error the library throws away the messages it had not handed over yet. They did arrive,
+     * so they are read from the wire, unless the person asked for no more.
      */
     private readDropped(): void {
         const limit = this.options.maxReceiveBytes ?? DEFAULT_MAX_RECEIVE_BYTES;

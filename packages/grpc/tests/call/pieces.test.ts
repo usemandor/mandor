@@ -64,13 +64,23 @@ describe('callEndOf', () => {
     it('is the server word only when the server sent that very code', () => {
         const heard = record({ trailers: ['grpc-status', '0', 'x', '1'] });
         const base = { status, record: heard, contract: ECHO, proxied: false };
-        const whole = { ...base, cancelled: false, timedOutAfter: undefined };
+        const whole = {
+            ...base,
+            cancelled: false,
+            timedOutAfter: undefined,
+            deadline: undefined,
+            endedAt: 0,
+        };
 
         expect(callEndOf(whole)).toMatchObject({
             source: 'server',
             trailers: [{ key: 'x', value: '1' }],
         });
-        expect(callEndOf({ ...whole, cancelled: true })).toMatchObject({ source: 'client' });
+        const gone = Object.assign({ ...status }, { code: Status.CANCELLED });
+
+        expect(callEndOf({ ...whole, status: gone, cancelled: true })).toMatchObject({
+            source: 'client',
+        });
         expect(
             callEndOf({ ...whole, status: Object.assign({ ...status }, { code: 99 }) }),
         ).toMatchObject({
@@ -171,5 +181,19 @@ describe('openStream', () => {
         opened.stream.cancel();
         opened.client.close();
         stopWatching();
+    });
+});
+
+describe('the sides of a call ending', () => {
+    it('keeps the status of the server when the cancel came too late for it', () => {
+        const status = { code: Status.NOT_FOUND, details: '', metadata: new Metadata() };
+        const heard = record({ trailers: ['grpc-status', '5'] });
+        const times = { deadline: undefined, endedAt: 0, timedOutAfter: undefined };
+        const ending = { status, record: heard, contract: ECHO, proxied: false, ...times };
+
+        expect(callEndOf({ ...ending, cancelled: true, timedOutAfter: undefined })).toMatchObject({
+            source: 'server',
+            code: 5,
+        });
     });
 });

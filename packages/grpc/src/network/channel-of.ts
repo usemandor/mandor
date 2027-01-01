@@ -1,6 +1,7 @@
 import type { ChannelOptions } from '@grpc/grpc-js';
 
 import { DEFAULT_MAX_RECEIVE_BYTES, type GrpcConnection } from './grpc-connection.js';
+import { GrpcUrlError } from './grpc-url-error.js';
 import type { GrpcAddress } from './parse-grpc-url.js';
 import { proxyOf } from './proxy-of.js';
 
@@ -17,6 +18,9 @@ const FIXED: ChannelOptions = {
     'grpc.max_send_message_length': -1,
 };
 
+/** What an `:authority` header can be made of: printable ASCII, no spaces. */
+const AUTHORITY = /^[\x21-\x7e]+$/;
+
 /** The host of `host:port`, which is what a certificate names. */
 function nameOf(authority: string): string {
     return authority.replace(/:\d+$/, '').replace(/^\[(.*)\]$/, '$1');
@@ -25,6 +29,11 @@ function nameOf(authority: string): string {
 function authorityOptions(authority: string | undefined): ChannelOptions {
     if (authority === undefined || authority === '') {
         return {};
+    }
+
+    // Anything else is refused by HTTP/2 from inside the library, where nobody would catch it.
+    if (!AUTHORITY.test(authority)) {
+        throw new GrpcUrlError('an authority is a host and port, in plain ASCII without spaces');
     }
 
     return {

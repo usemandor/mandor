@@ -67,6 +67,7 @@ describe('the well known types', () => {
         expect(isSpecialJson('.google.protobuf.UInt32Value')).toBe(true);
         expect(isSpecialJson('.google.protobuf.Empty')).toBe(false);
         expect(isSpecialJson('.google.protobuf.EnumValue')).toBe(false);
+        expect(isSpecialJson('.google.protobuf.FieldValue')).toBe(false);
         expect(isSpecialJson('.t.Value')).toBe(false);
     });
 });

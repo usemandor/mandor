@@ -1,3 +1,4 @@
+import { contractFromProto } from '../../src/contract/contract-from-proto.js';
 import { describe, expect, it } from 'vitest';
 
 import { MessageError } from '../../src/json/message-error.js';
@@ -131,5 +132,14 @@ describe('writing a message from JSON', () => {
         const json = `${'{"child":'.repeat(101)}{}${'}'.repeat(101)}`;
 
         expect(failureOf(json)).toContain('nested too deeply');
+    });
+});
+
+describe('a required field named like something every object has', () => {
+    it('is still missed when it is not written', () => {
+        const text = 'syntax = "proto2"; message M { required int32 toString = 1; }';
+        const contract = contractFromProto([{ path: 'm.proto', text }]);
+
+        expect(() => contract.encode('M', '{}')).toThrow('toString: is required');
     });
 });

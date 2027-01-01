@@ -158,3 +158,19 @@ describe('closeForGood', () => {
         expect(client.getChannel().getConnectivityState(false)).toBe(4);
     });
 });
+
+describe('an address that cannot travel', () => {
+    it('refuses a proxy whose password is not written as a URL writes it', () => {
+        expect(() => proxyOf('http://user:%zz@127.0.0.1:1')).toThrow(GrpcUrlError);
+    });
+
+    it('keeps a password given without a user', () => {
+        expect(proxyOf('http://:secret@127.0.0.1:1').credentials).toBe(':secret');
+    });
+
+    it.each(['a b', 'host\n', 'h\u00e9'])('refuses the authority %j', (authority) => {
+        const address = { host: 'h', port: 1, secure: false, prefix: '' };
+
+        expect(() => channelOf(address, { url: '', authority }, undefined)).toThrow(GrpcUrlError);
+    });
+});
