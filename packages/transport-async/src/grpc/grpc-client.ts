@@ -1,4 +1,9 @@
-import { openGrpcChannel, type ChannelState, type GrpcChannel } from '@mandor/grpc';
+import {
+    openGrpcChannel,
+    type ChannelDownReason,
+    type ChannelState,
+    type GrpcChannel,
+} from '@mandor/grpc';
 
 import type { AsyncClient, AsyncClientEvents } from '../client/async-client.js';
 import { WsClientError } from '../client/ws-client-error.js';
@@ -14,6 +19,17 @@ import { GrpcDownError } from './grpc-down-error.js';
  * says nothing of any service. Calls go through `grpc`. A channel that falls is told as a drop,
  * and nothing is retried here.
  */
+/** gRPC closes with no code of its own: these are the ones the other transports use. */
+const GOODBYE = 1000;
+const LINE_GONE = 1006;
+
+/** A GOAWAY is the server going away; the rest is the line. */
+const CODE_OF_DOWN: Record<ChannelDownReason, number> = {
+    goaway: 1001,
+    lost: LINE_GONE,
+    keepalive: LINE_GONE,
+};
+
 export class GrpcClient implements AsyncClient {
     private current: WsClientState = 'idle';
     private channel: GrpcChannel | undefined;
@@ -41,7 +57,7 @@ export class GrpcClient implements AsyncClient {
         },
         closing: (channel) => {
             void channel.close();
-            this.ended('');
+            this.ended(GOODBYE);
         },
         closed: (channel) => {
             void channel.close();
@@ -52,10 +68,10 @@ export class GrpcClient implements AsyncClient {
     private readonly failures: Partial<Record<WsClientState, (error: Error) => void>> = {
         connecting: (error) => {
             this.broke(error);
-            this.ended('');
+            this.ended(LINE_GONE);
         },
         closing: () => {
-            this.ended('');
+            this.ended(GOODBYE);
         },
     };
 
@@ -137,13 +153,13 @@ export class GrpcClient implements AsyncClient {
         }
 
         this.broke(new GrpcDownError(state.reason, state.message));
-        this.ended(state.message);
+        this.ended(CODE_OF_DOWN[state.reason], state.message);
     }
 
     /** A client disposed while it said goodbye has nothing left to tell. */
     private goodbyeSaid(): void {
         if (this.current === 'closing') {
-            this.ended('');
+            this.ended(GOODBYE);
         }
     }
 
@@ -152,10 +168,9 @@ export class GrpcClient implements AsyncClient {
         this.events.onError(error);
     }
 
-    /** gRPC closes with no code of its own. */
-    private ended(reason: string): void {
+    private ended(code: number, reason = ''): void {
         this.setState('closed');
-        this.events.onClose(0, reason);
+        this.events.onClose(code, reason);
     }
 
     private setState(state: WsClientState): void {

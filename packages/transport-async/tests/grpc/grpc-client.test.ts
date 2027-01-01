@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ECHOING } from '../../../grpc/tests/support/echo-handlers.js';
 import { startEchoServer } from '../../../grpc/tests/support/echo-server.js';
-import { startSilentServer } from '../../../grpc/tests/support/raw-server.js';
+import { startRawServer, startSilentServer } from '../../../grpc/tests/support/raw-server.js';
 import { startRelay } from '../../../grpc/tests/support/relay.js';
 import { started } from '../../../grpc/tests/support/started.js';
 import { ClientCertError } from '../../src/client/client-cert-error.js';
@@ -60,7 +60,7 @@ describe('a gRPC connection', () => {
 
         await ended(states);
         expect(states).toEqual(['connecting', 'open', 'closing', 'closed']);
-        expect(closes).toEqual(['0 ']);
+        expect(closes).toEqual(['1000 ']);
         expect(client.grpc).toBeUndefined();
     });
 
@@ -68,13 +68,14 @@ describe('a gRPC connection', () => {
         ['refused', 'grpc://127.0.0.1:9'],
         ['dns', 'grpc://no-such-host.invalid:50051'],
     ])('says %s when it cannot reach the server', async (reason, url) => {
-        const { client, states, errors } = watched(url);
+        const { client, states, errors, closes } = watched(url);
 
         client.open();
 
         await ended(states);
         expect(errors[0]).toBeInstanceOf(GrpcOpenError);
         expect(errors[0]).toMatchObject({ reason });
+        expect(closes).toEqual(['1006 ']);
     });
 
     it('refuses a certificate nothing can be dialled with', async () => {
@@ -91,7 +92,7 @@ describe('a gRPC connection', () => {
 
     it('closes while it dials with nothing gone wrong', async () => {
         const server = await started(startSilentServer());
-        const { client, states, errors } = watched(server.url);
+        const { client, states, errors, closes } = watched(server.url);
 
         client.open();
         client.close();
@@ -99,6 +100,7 @@ describe('a gRPC connection', () => {
         await ended(states);
         expect(states).toEqual(['connecting', 'closing', 'closed']);
         expect(errors).toEqual([]);
+        expect(closes).toEqual(['1000 ']);
     });
 
     it('says nothing more once disposed while it dials', async () => {
@@ -118,7 +120,7 @@ describe('a gRPC connection', () => {
     it('tells a line that is cut as a drop, with its words', async () => {
         const server = await started(startEchoServer(ECHOING));
         const relay = await started(startRelay(server.port));
-        const { client, states, errors } = watched(relay.url);
+        const { client, states, errors, closes } = watched(relay.url);
 
         client.open();
         await waitFor(() => {
@@ -130,6 +132,39 @@ describe('a gRPC connection', () => {
         expect(states).toEqual(['connecting', 'open', 'error', 'closed']);
         expect(errors[0]).toBeInstanceOf(GrpcDownError);
         expect(errors[0]).toMatchObject({ down: 'lost', reason: 'rejected' });
+        expect(closes[0]).toMatch(/^1006 /);
+    });
+
+    it('tells a GOAWAY as the server going away', async () => {
+        const server = await started(startRawServer(() => undefined));
+        const { client, states, errors, closes } = watched(server.url);
+
+        client.open();
+        await waitFor(() => {
+            expect(client.state).toBe('open');
+        });
+        server.sessions[0]?.goaway();
+
+        await ended(states);
+        expect(errors[0]).toMatchObject({ down: 'goaway' });
+        expect(closes[0]).toMatch(/^1001 /);
+    });
+
+    it('tells a ping nobody answered as a line that went', async () => {
+        const server = await started(startEchoServer(ECHOING));
+        const relay = await started(startRelay(server.port));
+        const { client, states, errors, closes } = watched(relay.url);
+
+        client.open();
+        await waitFor(() => {
+            expect(client.state).toBe('open');
+        });
+        relay.hush();
+        await client.grpc?.check(200);
+
+        await ended(states);
+        expect(errors[0]).toMatchObject({ down: 'keepalive', reason: 'keepalive' });
+        expect(closes[0]).toMatch(/^1006 /);
     });
 
     it('dials only its own schemes', () => {
