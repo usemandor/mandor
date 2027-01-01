@@ -27,10 +27,12 @@ describe('AsyncAPI as a format the app lists', () => {
         expect(asyncapiFormat.input).toBe('file');
     });
 
-    it('leaves out of the tree an export offers only what AsyncAPI has no place for: GraphQL and event streams', () => {
+    it('leaves out of the tree an export offers only what AsyncAPI has no place for: GraphQL, gRPC and event streams', () => {
         expect(asyncapiFormat.unwritten).toEqual({
             eventStream: 'noEventStreams',
             graphql: 'noGraphqlSockets',
+            grpcConnection: 'noGrpcConnections',
+            grpcMessage: 'noGrpcConnections',
             operation: 'noGraphqlOperations',
         });
     });

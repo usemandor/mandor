@@ -19,6 +19,8 @@ describe('insomniaFormat', () => {
         expect(Object.keys(insomniaFormat.unwritten).sort()).toEqual([
             'doc',
             'graphql',
+            'grpcConnection',
+            'grpcMessage',
             'message',
             'mqtt',
             'mqttMessage',

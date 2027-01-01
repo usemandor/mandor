@@ -20,6 +20,8 @@ describe('brunoFormat', () => {
             'doc',
             'eventStream',
             'graphql',
+            'grpcConnection',
+            'grpcMessage',
             'mqtt',
             'mqttMessage',
             'operation',

@@ -139,6 +139,7 @@
         "settings": "설정",
         "socketio": "Socket.IO",
         "sse": "Server-Sent Events",
+        "grpc": "gRPC",
         "stomp": "STOMP",
         "subscriptions": "구독",
         "tags": "태그",

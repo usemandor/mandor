@@ -1,18 +1,28 @@
 import { fitsFileName, type ItemOrigin } from '@mandor/schema';
 
 import type { ExistingResource } from '../resource/existing-resource.js';
+import { connectionClaimFingerprint } from '../resource/connection-claim-fingerprint.js';
 import type { ImportResource } from '../resource/import-resource.js';
+import type { ResourcePlace } from '../resource/resource-place.js';
 import { fingerprintOf } from './fingerprint-of.js';
 import { NAMED_FILES, type NamedFile } from './named-files.js';
 
+/** How each place that names a file claims what it says, as its mapper did. */
+const CLAIMS: Partial<
+    Record<ResourcePlace, (name: string, fields: ImportResource['fields']) => string>
+> = {
+    connection: connectionClaimFingerprint,
+    item: (name, fields) => fingerprintOf({ name, ...fields }),
+};
+
 /**
- * Moves each file that items name (a GraphQL schema, a gRPC definition) off an id a stranger
+ * Moves each file that items and connections name (a GraphQL schema, a gRPC definition) off an id a stranger
  * holds. It keeps the id it arrives with while that id is free or holds what the same source
  * wrote; when a person's file, or another source's, sits on it, it takes an id drawn from its
  * source and its own id instead of raising a conflict. The id is drawn, not random, so the next
- * import of the same document finds it again and updates it in place. An item of the same source
- * that names a file that moved names its new id. An id too long to name its files takes the drawn
- * one.
+ * import of the same document finds it again and updates it in place. An item or connection of the
+ * same source that names a file that moved names its new id. An id too long to name its files takes
+ * the drawn one.
  */
 export function placeNamedFiles(
     resources: readonly ImportResource[],
@@ -33,7 +43,7 @@ function placeFiles(
     return moved.map((resource) => following(file, resource, moves));
 }
 
-/** A file that left the id it arrived with, for the items of its source that name that id. */
+/** A file that left the id it arrived with, for what of its source names that id. */
 type Move = { origin: ItemOrigin; from: string; to: string };
 
 function movesOf(
@@ -53,8 +63,8 @@ function movesOf(
 }
 
 /**
- * The item with the id its file took. What it writes changed, so it hashes it again, the name
- * and the fields, as its mapper did: the next import draws the same id and finds it untouched.
+ * The resource with the id its file took. What it writes changed, so it claims it again, as its
+ * mapper did: the next import draws the same id and finds it untouched.
  */
 function following(
     file: NamedFile,
@@ -66,7 +76,9 @@ function following(
         (each) => each.from === named && sameOrigin(each.origin, resource.origin),
     );
 
-    if (resource.place !== 'item' || move === undefined) {
+    const claim = CLAIMS[resource.place];
+
+    if (claim === undefined || move === undefined) {
         return resource;
     }
 
@@ -77,7 +89,7 @@ function following(
         fields,
         origin: {
             ...resource.origin,
-            fingerprint: fingerprintOf({ name: resource.name, ...fields }),
+            fingerprint: claim(resource.name, fields),
         },
     };
 }

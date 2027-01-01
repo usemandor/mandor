@@ -1,5 +1,6 @@
 import type { Connection } from '@mandor/schema';
 
+import { GRPC_OPTIONS } from './full-async-grpc.js';
 import { STOMP_OPTIONS } from './full-async-stomp.js';
 import { AUTHS, fullLine, line, sampleLines, script } from './support/sample-parts.js';
 
@@ -10,6 +11,7 @@ const URLS = {
     sse: 'https://api.pasarela.test/eventos',
     mqtt: 'mqtts://broker.pasarela.test:8883',
     stomp: 'stomps://broker.pasarela.test:61614',
+    grpc: 'grpcs://api.pasarela.test:443',
 } as const;
 
 function connection(
@@ -189,4 +191,5 @@ export const ASYNC_CONNECTIONS: readonly Connection[] = [
     connection('stomp-uno-uno', 'stomp', { stomp: { version: '1.1' } }),
     connection('stomp-uno-cero', 'stomp', { stomp: { version: '1.0' } }),
     connection('stomp-negociada', 'stomp', { stomp: { version: 'negotiate' } }),
+    connection('grpc-completa', 'grpc', { ...COMMON, ...GRPC_OPTIONS, auth: AUTHS.bearer }),
 ];

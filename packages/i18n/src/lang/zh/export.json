@@ -45,6 +45,7 @@
         "fileFieldTypeDropped": "{{format}} 不保留发送文件的字段的 content type",
         "formFieldDetailsDropped": "{{format}} 不保留此 Body 字段的全部信息：描述、类型、是否必填或启用，以及是否为文件",
         "noMqtt": "{{format}} 不支持 MQTT 连接",
+        "noGrpcConnections": "{{format}} 不支持 gRPC 连接",
         "noStomp": "{{format}} 不支持 STOMP 连接",
         "unresolvedExamples": "对于仍含未解析变量且不符合 Schema 的值，{{format}} 不写入示例",
         "globalsMovedDown": "{{format}} 没有全局变量：它们下移到第一层级",

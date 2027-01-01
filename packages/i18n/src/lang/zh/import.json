@@ -139,6 +139,7 @@
         "settings": "设置",
         "socketio": "Socket.IO",
         "sse": "Server-Sent Events",
+        "grpc": "gRPC",
         "stomp": "STOMP",
         "subscriptions": "订阅",
         "tags": "标签",

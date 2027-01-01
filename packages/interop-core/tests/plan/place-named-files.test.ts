@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { fingerprintOf } from '../../src/plan/fingerprint-of.js';
 import { importPlan } from '../../src/plan/import-plan.js';
 import { placeNamedFiles } from '../../src/plan/place-named-files.js';
+import { connectionClaimFingerprint } from '../../src/resource/connection-claim-fingerprint.js';
 import type { ExistingResource } from '../../src/resource/existing-resource.js';
 import type { ImportResource } from '../../src/resource/import-resource.js';
 
@@ -172,5 +173,30 @@ describe('where the gRPC definitions of an import land', () => {
         expect(moved?.route).not.toBe('orders');
         expect(follower?.fields['grpc']).toEqual({ method: 'a.B/C', definition: moved?.route });
         expect(placeNamedFiles([definition, call], [held('orders')])[1]).toBe(call);
+    });
+
+    /** A connection names its file inside the settings of its transport, and is claimed its way. */
+    it.each([
+        ['grpc-definition', 'grpc', 'definition'],
+        ['graphql-schema', 'graphql', 'schema'],
+    ] as const)('moves the connections that name a %s that had to move', (place, part, key) => {
+        const file: ImportResource = { ...schema('orders'), place };
+        const fields = { url: 'h', transport: part, [part]: { [key]: 'orders' } };
+        const connection: ImportResource = {
+            place: 'connection',
+            itemKind: null,
+            route: 'broker',
+            name: 'Broker',
+            fields,
+            origin: { ...origin, fingerprint: connectionClaimFingerprint('Broker', fields) },
+            degradations: [],
+        };
+        const stranger: ExistingResource = { ...held('orders'), place };
+        const [moved, follower] = placeNamedFiles([file, connection], [stranger]);
+        const renamed = { ...fields, [part]: { [key]: moved?.route } };
+
+        expect(moved?.route).not.toBe('orders');
+        expect(follower?.fields).toEqual(renamed);
+        expect(follower?.origin.fingerprint).toBe(connectionClaimFingerprint('Broker', renamed));
     });
 });

@@ -47,6 +47,7 @@
         "request": "Request",
         "socketio": "Socket.IO",
         "sse": "Server-Sent Events",
+        "grpc": "gRPC",
         "stomp": "STOMP",
         "sync": "Request",
         "websocket": "WebSocket"
@@ -117,6 +118,7 @@
         "settings": "Configurações",
         "socketio": "Socket.IO",
         "sse": "Server-Sent Events",
+        "grpc": "gRPC",
         "stomp": "STOMP",
         "status": "Status",
         "subscriptions": "Assinaturas",

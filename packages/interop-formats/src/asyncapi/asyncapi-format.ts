@@ -20,6 +20,8 @@ export const asyncapiFormat: InteropFormat = {
     unwritten: {
         eventStream: 'noEventStreams',
         graphql: 'noGraphqlSockets',
+        grpcConnection: 'noGrpcConnections',
+        grpcMessage: 'noGrpcConnections',
         operation: 'noGraphqlOperations',
     },
     unkept: {

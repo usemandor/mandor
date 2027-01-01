@@ -14,6 +14,7 @@ export const PART_CODES = [
     'event',
     'expectAck',
     'graphql',
+    'grpc',
     'handshake',
     'header',
     'keepalive',

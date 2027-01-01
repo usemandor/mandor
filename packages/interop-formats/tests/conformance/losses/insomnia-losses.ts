@@ -107,6 +107,9 @@ export const INSOMNIA_ASYNC_LOSSES: readonly LossRow[] = [
     row('connections[]', { note: 'noGraphqlSockets' }, wentWith('transport', 'graphql')),
     row('connections[]', { note: 'noMqtt' }, wentWith('transport', 'mqtt')),
     row('connections[]', { note: 'noStomp' }, wentWith('transport', 'stomp')),
+    row('connections[]', { note: 'noGrpcConnections' }, wentWith('transport', 'grpc')),
+    // A definition of Realtime is the one a gRPC connection calls through: it leaves with none.
+    row('grpcDefinitions', { note: 'noGrpcConnections' }),
     row('connections[].auth', { note: 'authMovedDown' }),
     row('connections[].autoConnect', { note: 'connectionSettingsDropped' }),
     row('connections[].environmentId', { note: 'connectionSettingsDropped' }),

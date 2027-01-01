@@ -19,6 +19,8 @@ export const insomniaFormat: InteropFormat = {
     unwritten: {
         doc: 'noWorkspaceNotes',
         graphql: 'noGraphqlSockets',
+        grpcConnection: 'noGrpcConnections',
+        grpcMessage: 'noGrpcConnections',
         mqtt: 'noMqtt',
         mqttMessage: 'noMqtt',
         stomp: 'noStomp',

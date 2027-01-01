@@ -2,6 +2,7 @@ import type { WorkspaceData, WorkspaceFolderNode } from '@mandor/interop-core';
 import {
     type CollectionItem,
     graphqlRequestItemSchema,
+    grpcMessageItemSchema,
     grpcRequestItemSchema,
     messageItemSchema,
     mqttMessageItemSchema,
@@ -153,6 +154,7 @@ const SAMPLES: readonly AppSample[] = [
             message: messageItemSchema,
             socketio: socketIoMessageItemSchema,
             stomp: stompMessageItemSchema,
+            'grpc-message': grpcMessageItemSchema,
             operation: operationItemSchema,
             mqtt: mqttMessageItemSchema,
         },
@@ -164,8 +166,6 @@ const SAMPLES: readonly AppSample[] = [
             // of its formats), so no workspace of it holds them.
             'bundle.collections[].auth',
             'bundle.collections[].headers',
-            // Realtime opens no gRPC call, so no workspace of it keeps a definition.
-            'bundle.grpcDefinitions',
         ],
     },
 ];

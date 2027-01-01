@@ -24,6 +24,7 @@ const AUTH_DETAILS = [
 export const ASYNCAPI_LOSSES: readonly LossRow[] = [
     row('connections[]', { note: 'noGraphqlSockets' }, wentWith('transport', 'graphql')),
     row('connections[]', { note: 'noEventStreams' }, wentWith('transport', 'sse')),
+    row('connections[]', { note: 'noGrpcConnections' }, wentWith('transport', 'grpc')),
     row('connections[].auth', { note: 'connectionCredentialsDropped' }),
     // An AWS signature has no scheme: not even its kind leaves.
     row('connections[].auth', { note: 'connectionAuthDropped' }, wentWith('type', 'awsv4')),
@@ -47,6 +48,7 @@ export const ASYNCAPI_LOSSES: readonly LossRow[] = [
     row('environments', { note: 'connectionAsServer' }),
     row('levels[].settings.description', { note: 'docInDescription' }),
     row('items[]', { note: 'noGraphqlOperations' }, wentWith('kind', 'operation')),
+    row('items[]', { note: 'noGrpcConnections' }, wentWith('kind', 'grpc-message')),
     row('items[].at', { note: 'foldersFlattened' }),
     row('items[].at', { note: 'collectionNameAsFolder' }),
     row('items[].body.expectAck', { note: 'acknowledgementDropped' }),
