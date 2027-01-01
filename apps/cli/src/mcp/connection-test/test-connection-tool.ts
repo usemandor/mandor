@@ -15,7 +15,7 @@ const DESCRIPTION = [
     'give "waitFor". An mqtt or stomp one sends once what it subscribes is answered.',
     'Answers its verdict as send_request does: `tests` (each with its `event`), `verified` (a test ran;',
     'when false, judge the frames yourself), `passed` and `failure`: `error` (not opened, or a script',
-    'broke), `send` (a message did not leave), `ack` (one never came), `tests`,',
+    'broke), `send` (a message did not leave), `ack` (one, or the answer of a query, never came), `tests`,',
     '`graphql-errors` (the server refused an operation and no test ran), `contract` (something',
     'differs), `contract-unchecked` (a schema could not check it), these three only with "strict",',
     '`publish` or `subscribe` (the broker refused one), `wait` ("waitFor" never met), or `closed`',

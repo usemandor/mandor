@@ -116,6 +116,11 @@ async function sendOperation(
 
     await socket.manager.startOperation(request);
 
+    // One that does not resume is a query or a mutation.
+    if (!request.resume) {
+        socket.owes(request.operationId);
+    }
+
     return { withheld: request.withheld, withheldCauses: request.withheldCauses };
 }
 
