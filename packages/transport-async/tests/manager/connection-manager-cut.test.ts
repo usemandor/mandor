@@ -143,9 +143,10 @@ describe('a live socket the other side resets', () => {
 
         managers = [...managers, manager];
         await new Promise((resolve) => server.once('listening', resolve));
-        server.on('connection', (_socket, request) => {
-            setImmediate(() => request.socket.resetAndDestroy());
-        });
+
+        const wires: Socket[] = [];
+
+        server.on('connection', (_socket, request) => wires.push(request.socket));
 
         const { port } = server.address() as AddressInfo;
 
@@ -155,6 +156,8 @@ describe('a live socket the other side resets', () => {
             url: `ws://127.0.0.1:${String(port)}`,
             reconnect: NO_RETRIES,
         });
+        // Only once the client has read the greeting: on Windows a reset takes along what it had not.
+        wires[0]?.resetAndDestroy();
         await expect.poll(() => states.at(-1)?.state).toBe('error');
 
         expect(states.map(({ reason }) => reason).filter(Boolean)).toEqual([]);
