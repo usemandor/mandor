@@ -1,0 +1,68 @@
+import type { Contract } from '../contract/contract.js';
+import { createContract } from '../contract/create-contract.js';
+import { rootFromDescriptors } from '../contract/root-from-descriptors.js';
+import { errorMessage } from '../error-message.js';
+
+import { isUnimplemented } from './error-of-end.js';
+import { type Descriptors, type MissingService, readDescriptors } from './read-descriptors.js';
+import { ReflectionError } from './reflection-error.js';
+import type { ReflectionVersion } from './reflection-proto.js';
+import { type ReflectionOptions, ReflectionStream } from './reflection-stream.js';
+
+export type ReflectedContract = {
+    contract: Contract;
+    /** Listed by the server, then not described: they are not in the contract. */
+    missing: readonly MissingService[];
+    version: ReflectionVersion;
+};
+
+/** Reads the contract of a server, over `v1` or, only if it has none, `v1alpha`. */
+export async function reflect(options: ReflectionOptions): Promise<ReflectedContract> {
+    try {
+        return await reflectOver(options, 'v1');
+    } catch (error) {
+        if (!isUnimplemented(error)) {
+            throw error;
+        }
+    }
+
+    return reflectOver(options, 'v1alpha');
+}
+
+async function reflectOver(
+    options: ReflectionOptions,
+    version: ReflectionVersion,
+): Promise<ReflectedContract> {
+    if (options.signal?.aborted === true) {
+        throw new ReflectionError('cancelled', 'the reading was cancelled');
+    }
+
+    const stream = new ReflectionStream(options, version);
+
+    try {
+        const found = await readDescriptors((request) => stream.ask(request));
+
+        return { contract: contractOf(found), missing: found.missing, version };
+    } finally {
+        stream.dispose();
+    }
+}
+
+/** Only the listed services: a descriptor file may declare others the server does not serve. */
+function contractOf({ files, services, withheld }: Descriptors): Contract {
+    const listed = new Set(services);
+    const contract = createContract(rootOf(files, withheld));
+
+    return { ...contract, services: contract.services.filter(({ name }) => listed.has(name)) };
+}
+
+function rootOf(files: Descriptors['files'], withheld: Descriptors['withheld']) {
+    try {
+        return rootFromDescriptors(files, withheld);
+    } catch (error) {
+        const names = [...withheld].join(', ');
+        const without = names === '' ? '' : ` (the server did not send ${names})`;
+
+        throw new ReflectionError('failed', `${errorMessage(error)}${without}`);
+    }
+}
