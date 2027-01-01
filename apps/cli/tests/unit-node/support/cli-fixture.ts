@@ -108,6 +108,19 @@ const STATUS_OF_URL: Record<string, number> = { '/boom': 500 };
  * which grants a token, `/boom`, which fails with a 500, `/hero-errors`, which says in a 200
  * that its operation of GraphQL failed, and `/too-large`, which says it in a 200 too large to read.
  */
+/** Writes two events, the second with the token it was handed; `/events/open` never ends. */
+function streamed(request: IncomingMessage, response: ServerResponse): void {
+    const token = request.headers['x-token'] ?? 'none';
+
+    response.writeHead(200, { 'content-type': 'text/event-stream' });
+    response.write('data: one\n\n');
+    response.write(`event: tick\ndata: two ${String(token)}\n\n`);
+
+    if (request.url !== '/events/open') {
+        response.end();
+    }
+}
+
 function answer(request: IncomingMessage, response: ServerResponse): void {
     const echoed = { url: request.url, headers: request.headers };
 
@@ -164,7 +177,9 @@ async function serve(
             }
         });
         request.on('end', () => {
-            answer(request, response);
+            const reply = request.url?.startsWith('/events') === true ? streamed : answer;
+
+            reply(request, response);
         });
     });
 

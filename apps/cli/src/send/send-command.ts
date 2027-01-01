@@ -9,6 +9,7 @@ import { runDeps } from '../run/run-deps.js';
 import { curlCommand, type CurlCommand, readCurl, type ReadCurl } from './curl-command.js';
 import { type CurlSend, curlWithFiles } from './curl-files.js';
 import { curlItem } from './curl-item.js';
+import { type LiveTeller, liveTeller } from './live-teller.js';
 import { type OutFile, outFile, type OutResult } from './out-file.js';
 import { saveSent, saveTarget } from './save-sent.js';
 import { type SendOptions, sendOptions, strayOption } from './send-options.js';
@@ -69,18 +70,19 @@ async function commandOf(io: CliIo, { command, separated }: SendOptions): Promis
     return { written: read.request, named: read.files, send };
 }
 
+/** A program reads one document at the end, and a body that goes to a file is not shown. */
+function tellerOf(io: CliIo, json: boolean, file: OutFile | null): LiveTeller | undefined {
+    return json || file !== null ? undefined : liveTeller(io);
+}
+
 async function sent(
     io: CliIo,
     where: SendPlace,
     { files, request }: CurlSend,
-    out: OutFile | null,
+    { out, live }: { out: OutFile | null; live: LiveTeller | undefined },
 ): Promise<RequestRan> {
-    const deps = runDeps(io, {
-        onEvent: () => undefined,
-        interrupt: () => undefined,
-        caPaths: [],
-        host: where.host,
-    });
+    const hooks = { onEvent: () => undefined, interrupt: () => undefined, caPaths: [] };
+    const deps = { ...runDeps(io, { ...hooks, host: where.host }), live };
     const { workspaceId, environmentId, variables } = where;
     const input = {
         workspaceId,
@@ -128,16 +130,17 @@ export async function sendCommand(io: CliIo, args: readonly string[]): Promise<n
     const where = await sendPlace(io, options);
     const target = options.out ?? send.output;
     const file = target === null ? null : outFile(target);
+    const live = tellerOf(io, options.json, file);
 
     try {
-        const ran = await sent(io, where, send, file);
+        const ran = await sent(io, where, send, { out: file, live });
         const out = (await file?.close(ran.response !== null)) ?? null;
         const keep = saving !== null && !io.signal.aborted;
         const saved = keep ? await saveSent(saving, written) : null;
         const unmet = unmetWarnings({ out: options.out, output: send.output, named, saved });
         const warnings = [...sendWarnings(ran.step, send.notices), ...unmet];
 
-        sendReport(io, options.json, { ran, warnings, out, saved });
+        sendReport(io, options.json, { ran, warnings, out, saved, streamed: live?.started() });
 
         return exitOf(io, ran, out);
     } finally {

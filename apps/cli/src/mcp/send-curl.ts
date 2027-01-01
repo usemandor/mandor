@@ -9,12 +9,13 @@ import { executeDeps, type ExecuteContext } from './agent-run.js';
 import { answered } from './answer-view.js';
 import { sentRequest } from './run-view.js';
 import { findWorkspace } from './served-workspace.js';
+import { type StreamAsk, streamed, streamLimit, type StreamTold } from './stream-limit.js';
 import { sentView, wentOut } from './sent-view.js';
 import type { HintReader } from '../run/secrets-hint.js';
 import { readerOf, secretsHint } from './withheld-view.js';
 import { assertApp } from './workspace-app.js';
 
-export type SendCurlInput = {
+export type SendCurlInput = StreamAsk & {
     curl: string;
     workspace?: string | undefined;
     environment?: string | undefined;
@@ -75,9 +76,13 @@ async function placeOf(context: ExecuteContext, input: SendCurlInput): Promise<S
 }
 
 /** The answer as send_request tells it, of a request that has no id: it is in no collection. */
-function told({ step, response }: RequestRan, left: SentRequest | undefined, reader: HintReader) {
+function told(
+    { step, response }: RequestRan,
+    left: SentRequest | undefined,
+    { reader, stream }: { reader: HintReader; stream: StreamTold | undefined },
+) {
     return {
-        ...sentRequest(step),
+        ...streamed(sentRequest(step), stream),
         id: undefined,
         name: undefined,
         trail: undefined,
@@ -102,24 +107,29 @@ export async function sentCurl(context: ExecuteContext, input: SendCurlInput, si
         return Promise.resolve();
     }
 
+    const limit = streamLimit(input, signal);
+
     try {
         const { workspaceId, environmentId, variables } = where;
         const result = await sendLoose(
-            executeDeps(context, where.host, () => undefined, { watch }),
+            executeDeps(context, where.host, () => undefined, { watch, live: limit.live }),
             { ...where.place, urlByCall: true },
             { workspaceId, environmentId, variables, request: curlItem(request) },
-            AbortSignal.any([context.io.signal, signal]),
+            AbortSignal.any([context.io.signal, limit.signal]),
         );
 
         if (!result.ok) {
             throw new Error(result.error.message);
         }
 
+        const stream = limit.told(result.value.response);
+
         return {
-            ...told(result.value, left, readerOf(context)),
+            ...told(result.value, left, { reader: readerOf(context), stream }),
             warnings: notices.map(noticeText),
         };
     } finally {
+        limit.end();
         await where.drop();
     }
 }
