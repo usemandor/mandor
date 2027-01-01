@@ -60,6 +60,8 @@ describe('a socket under test whose connection drops', () => {
                 unacked: socket.unacked(),
                 unfinished: false,
                 unjudged: false,
+                unpublished: false,
+                unsubscribed: false,
                 unsent: socket.unsent(),
             }),
         ).toMatchObject({ failure: 'send', passed: false });

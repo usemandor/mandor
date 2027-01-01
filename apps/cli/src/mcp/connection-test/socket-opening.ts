@@ -27,6 +27,8 @@ export type Opening = {
     withheld?: string[];
     withheldCauses?: WithheldCauses | undefined;
     entry?: OpenedSocket;
+    /** How many topic filters a broker was asked for on opening. */
+    asked?: number;
     error?: OpenFailure;
 };
 
@@ -116,8 +118,11 @@ export async function openSocket(run: OpeningRun): Promise<Opening> {
             signal,
         );
 
+        const filters = to.request.subscriptions?.map(({ destination }) => destination);
+
         return {
             url,
+            asked: new Set(filters).size,
             secretsOff: to.secretsOff,
             withheld: to.withheld,
             withheldCauses: to.withheldCauses,

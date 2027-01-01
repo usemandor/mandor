@@ -21,6 +21,7 @@ import { registerOriginRemovalTools } from './origin-removal-tools.js';
 import { registerOriginTools } from './origin-tools.js';
 import { registerRequestTools } from './request-tools.js';
 import { registerSocketIoMessageTools } from './socketio-message-tools.js';
+import { registerMqttMessageTools } from './mqtt-message-tools.js';
 import { offers } from './app-tools.js';
 import { registerDocTools } from './doc-tools.js';
 import { registerModelTools } from './model-tools.js';
@@ -32,7 +33,7 @@ import { registerWorkspaceTools } from './workspace-tools.js';
 import { registerWorkspaceReadTools } from './workspace-read-tools.js';
 
 /** What the agent is told once, when it connects: how the tools fit together. */
-const INSTRUCTIONS = `Mandor keeps API collections as files in repos on this machine, and the Mandor apps show them: Request (HTTP and GraphQL requests) and Realtime (WebSocket, Socket.IO, GraphQL and Server-Sent Events connections, with their messages and GraphQL operations).
+const INSTRUCTIONS = `Mandor keeps API collections as files in repos on this machine, and the Mandor apps show them: Request (HTTP and GraphQL requests) and Realtime (WebSocket, Socket.IO, GraphQL, Server-Sent Events and MQTT connections, with their messages and GraphQL operations).
 Read before you write: list_workspaces, then list_items, then get_item. Ids are <workspace id>/<path>, as list_items gives them. Where the id of a collection, folder or request is asked, its address by names works too: <workspace name>/<collection>/<request>.
 Every read and write of an item or connection answers a hash. update_* and delete_items take it as expectedHash and refuse when the file changed since: read again, and decide with what is there now.
 Each write is saved in the history of its origin; the app sends it when it syncs, never this server. A commitError means on disk but not in the history: stop, tell the person, never create it again. committed: false without one is normal, as in a folder given with --repo.
@@ -96,6 +97,7 @@ const ITEM_TOOLS: Record<AppName, readonly Register[]> = {
     realtime: [
         registerMessageTools,
         registerSocketIoMessageTools,
+        registerMqttMessageTools,
         registerOperationTools,
         registerConnectionTools,
     ],

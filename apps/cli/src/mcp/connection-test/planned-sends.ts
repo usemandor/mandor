@@ -15,12 +15,13 @@ import {
     parseSocketIoMessageItem,
     SOCKETIO_MESSAGE_ITEM_KIND,
 } from '@mandor/schema';
+import type { WsSendRequest } from '@mandor/ipc';
 import { fileExists, isFolder, itemFile, readHashed } from '@mandor/store-fs';
 
 import type { FoundWorkspace } from '../../repos/repo-workspaces.js';
 import { writtenNodePlace } from '../node-place.js';
 
-/** A saved message as it goes over a socket: its text, and what a Socket.IO adds to it. */
+/** A saved message as it goes over a socket: its text, and what its transport adds to it. */
 export type SavedFrame = {
     payload: string;
     payloadType: MessagePayloadType;
@@ -28,6 +29,8 @@ export type SavedFrame = {
     schema: string;
     event?: string;
     expectAck?: boolean;
+    /** Of a publish: how its broker is to deliver it. */
+    delivery?: WsSendRequest['delivery'];
 };
 
 type Content = { frame: SavedFrame } | { operation: GraphqlBlock };
@@ -46,8 +49,12 @@ const SENDABLE: Record<ConnectionTransport, Sendable | undefined> = {
         content: (item) => {
             const message = parseMqttMessageItem(item);
             const { payload, payloadType, binaryEncoding, schema = '', topic = '' } = message;
+            const { qos = 0, retain = false, properties } = message;
+            const delivery = { qos, retain, ...(properties === undefined ? {} : { properties }) };
 
-            return { frame: { payload, payloadType, binaryEncoding, schema, event: topic } };
+            return {
+                frame: { payload, payloadType, binaryEncoding, schema, event: topic, delivery },
+            };
         },
     },
     websocket: {

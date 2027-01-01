@@ -17,6 +17,10 @@ export type Happened = {
     unacked: boolean;
     /** The connection dropped before something that was sent had left. */
     unsent: boolean;
+    /** A broker answered that it did not take something published. */
+    unpublished: boolean;
+    /** A broker refused a topic filter the connection asks for, or never answered for it. */
+    unsubscribed: boolean;
     /** The scripts were still running when their time was over. */
     unfinished: boolean;
     /** `waitFor` was given and never came. */
@@ -47,6 +51,8 @@ const FAILURES = [
             judged.sent.some((each) => each.error !== undefined) ||
             judged.notes.some((note) => note.dropped > 0),
     ],
+    ['publish', (judged: Judged) => judged.unpublished],
+    ['subscribe', (judged: Judged) => judged.unsubscribed],
     ['ack', (judged: Judged) => judged.unacked],
     ['tests', (judged: Judged) => judged.tests.some((each) => !each.passed)],
     // As over HTTP: where a test ran, the errors of the answer are for it to judge.

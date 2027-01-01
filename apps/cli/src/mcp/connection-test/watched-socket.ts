@@ -4,6 +4,7 @@ import { type ActivityRecord, ConnectionManager } from '@mandor/transport-async'
 
 import { type FrameView, frameView } from './frame-view.js';
 import { refusesOperation } from './graphql-refusal.js';
+import { isBrokerNote } from './broker-frames.js';
 import type { ArrivedFrame } from './received-contracts.js';
 import { type Full, fullOf } from './stop-rule.js';
 import { newUnsentFrames } from './unsent-frames.js';
@@ -93,9 +94,10 @@ export function watchedSocket(
 
         const frame = frameView(record, startedAt, answerRedactor());
 
-        if (judgeableFrame(record)) {
-            const { direction, data, event, replyTo, binary, args, asString } = record;
-            const shape = { event, replyTo, binary, args, asString };
+        // What a broker says of a subscription carries its filter, and is no message under it.
+        if (!isBrokerNote(record) && judgeableFrame(record)) {
+            const { direction, data, event, replyTo, binary, args, asString, qos } = record;
+            const shape = { event, replyTo, binary, args, asString, qos };
 
             arrived.push({ at: frames.length, direction, data, ...shape });
         }

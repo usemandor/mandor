@@ -31,6 +31,8 @@ export type ArrivedFrame = {
     binary?: boolean | undefined;
     args?: number | undefined;
     asString?: boolean | undefined;
+    /** Only a broker says it: the name of the frame is then a topic. */
+    qos?: number | undefined;
 };
 
 type Verdict = Awaited<ReturnType<typeof textContract>>;

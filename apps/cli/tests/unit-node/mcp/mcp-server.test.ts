@@ -73,6 +73,8 @@ const WRITES = [
     'update_message',
     'create_socketio_message',
     'update_socketio_message',
+    'create_mqtt_message',
+    'update_mqtt_message',
     'create_graphql_operation',
     'update_graphql_operation',
     'create_connection',
