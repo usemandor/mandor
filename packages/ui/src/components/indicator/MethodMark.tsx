@@ -1,4 +1,4 @@
-import { GraphqlIcon } from '@mandor/icons';
+import { GraphqlIcon, TransportGrpcIcon } from '@mandor/icons';
 
 import { cn } from '../../lib/cn.js';
 
@@ -23,8 +23,14 @@ const METHOD_TONES: Readonly<Record<string, string>> = {
     QUERY: 'text-text-method-query',
 };
 
-/** The mark of a request that has no verb: a GraphQL one always leaves as the same POST. */
-const GRAPHQL_MARK = 'GQL';
+/**
+ * The marks of the requests that have no verb, each by the glyph of its protocol in its hue: a
+ * GraphQL request and a gRPC call always leave the same way.
+ */
+const GLYPH_MARKS: Readonly<Record<string, { Glyph: typeof GraphqlIcon; tone: string }>> = {
+    GQL: { Glyph: GraphqlIcon, tone: 'text-text-method-graphql' },
+    GRPC: { Glyph: TransportGrpcIcon, tone: 'text-transport-grpc' },
+};
 
 /** The verbs too long for the compact slot, cut the way every HTTP client cuts them. */
 const SHORT_FORMS: Readonly<Record<string, string>> = {
@@ -40,8 +46,8 @@ const SHORT_FORMS: Readonly<Record<string, string>> = {
 export function MethodMark({ compact = false, method }: MethodMarkProps) {
     const word = method.toUpperCase();
 
-    if (word === GRAPHQL_MARK) {
-        return <GraphqlMark />;
+    if (Object.hasOwn(GLYPH_MARKS, word)) {
+        return <GlyphMark word={word} />;
     }
 
     return (
@@ -61,19 +67,25 @@ export function MethodMark({ compact = false, method }: MethodMarkProps) {
 }
 
 /**
- * A GraphQL request has no verb to show: the glyph of GraphQL stands where the verb would, in the
- * hue of GraphQL, the way Postman marks it in its tree and its tabs. The word stays for whoever
- * hears the mark instead of seeing it.
+ * A request with no verb to show wears the glyph of its protocol where the verb would stand, the
+ * way Postman marks it in its tree and its tabs. The word stays for whoever hears the mark instead
+ * of seeing it.
  */
-function GraphqlMark() {
+function GlyphMark({ word }: { word: string }) {
+    const mark = GLYPH_MARKS[word];
+
+    if (mark === undefined) {
+        return null;
+    }
+
     return (
         <span
-            className="flex shrink-0 items-center text-text-method-graphql"
-            data-method={GRAPHQL_MARK}
+            className={cn('flex shrink-0 items-center', mark.tone)}
+            data-method={word}
             data-part="method-mark"
         >
-            <GraphqlIcon size="sm" />
-            <span className="sr-only">{GRAPHQL_MARK}</span>
+            <mark.Glyph size="sm" />
+            <span className="sr-only">{word}</span>
         </span>
     );
 }

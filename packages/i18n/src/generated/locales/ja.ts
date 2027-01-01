@@ -18,6 +18,7 @@ import jaErrors from '../../lang/ja/errors.json?raw';
 import jaExport from '../../lang/ja/export.json?raw';
 import jaFaults from '../../lang/ja/faults.json?raw';
 import jaGraphql from '../../lang/ja/graphql.json?raw';
+import jaGrpc from '../../lang/ja/grpc.json?raw';
 import jaHistory from '../../lang/ja/history.json?raw';
 import jaImport from '../../lang/ja/import.json?raw';
 import jaMenu from '../../lang/ja/menu.json?raw';
@@ -54,6 +55,7 @@ export function readMessages(): object {
         export: JSON.parse(jaExport) as object,
         faults: JSON.parse(jaFaults) as object,
         graphql: JSON.parse(jaGraphql) as object,
+        grpc: JSON.parse(jaGrpc) as object,
         history: JSON.parse(jaHistory) as object,
         import: JSON.parse(jaImport) as object,
         menu: JSON.parse(jaMenu) as object,

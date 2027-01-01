@@ -18,6 +18,7 @@ import koErrors from '../../lang/ko/errors.json?raw';
 import koExport from '../../lang/ko/export.json?raw';
 import koFaults from '../../lang/ko/faults.json?raw';
 import koGraphql from '../../lang/ko/graphql.json?raw';
+import koGrpc from '../../lang/ko/grpc.json?raw';
 import koHistory from '../../lang/ko/history.json?raw';
 import koImport from '../../lang/ko/import.json?raw';
 import koMenu from '../../lang/ko/menu.json?raw';
@@ -54,6 +55,7 @@ export function readMessages(): object {
         export: JSON.parse(koExport) as object,
         faults: JSON.parse(koFaults) as object,
         graphql: JSON.parse(koGraphql) as object,
+        grpc: JSON.parse(koGrpc) as object,
         history: JSON.parse(koHistory) as object,
         import: JSON.parse(koImport) as object,
         menu: JSON.parse(koMenu) as object,

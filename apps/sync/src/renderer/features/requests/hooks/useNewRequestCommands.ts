@@ -1,6 +1,11 @@
 import { useMessages } from '@mandor/i18n';
 import type { IconName } from '@mandor/icons';
-import { GRAPHQL_REQUEST_ITEM_KIND, REQUEST_ITEM_KIND, type SendableKind } from '@mandor/schema';
+import {
+    GRAPHQL_REQUEST_ITEM_KIND,
+    GRPC_REQUEST_ITEM_KIND,
+    REQUEST_ITEM_KIND,
+    type SendableKind,
+} from '@mandor/schema';
 import { registerCommand } from '@mandor/shell';
 import { useEffect } from 'react';
 
@@ -18,11 +23,17 @@ const NEW_REQUEST_COMMANDS: readonly NewRequestCommand[] = [
         kind: GRAPHQL_REQUEST_ITEM_KIND,
         title: 'requests:graphqlRequest',
     },
+    {
+        icon: 'transport-grpc',
+        id: 'request.newGrpc',
+        kind: GRPC_REQUEST_ITEM_KIND,
+        title: 'requests:grpcRequest',
+    },
 ];
 
 /**
- * Puts in the palette the commands that open a request saved nowhere, of HTTP or GraphQL, in the
- * group in front. They need an open workspace: without one there is nowhere to send from.
+ * Puts in the palette the commands that open a request saved nowhere, of each kind, in the group
+ * in front. They need an open workspace: without one there is nowhere to send from.
  */
 export function useNewRequestCommands(): void {
     const messages = useMessages('requests');

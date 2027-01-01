@@ -22,3 +22,7 @@ export const GRAPHQL_SECTIONS: ModuleLoad = () =>
 
 /** The name of the operation that runs, beside the send (`RequestRunName`). */
 export const GRAPHQL_RUN_NAME: ModuleLoad = () => import('@mandor/graphql-editor');
+
+/** The sections of a gRPC request (`RequestSections`). */
+export const GRPC_SECTIONS: ModuleLoad = () =>
+    import('../../../src/renderer/features/requests/components/panel/GrpcSections.js');

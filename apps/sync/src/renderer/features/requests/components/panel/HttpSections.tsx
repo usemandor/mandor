@@ -12,7 +12,9 @@ import { useScriptsBroke } from '../../hooks/useScriptsBroke.js';
 import { useBodyFiles } from '../../hooks/useBodyFiles.js';
 import { RequestBodyEditor } from '../body/RequestBodyEditor.js';
 import { RequestBodySchema } from '../body/RequestBodySchema.js';
+import { RequestSettingsForm } from '../settings/RequestSettingsForm.js';
 import { RequestMetaPanels } from './RequestMetaPanels.js';
+
 import { RequestSectionStrip } from './RequestSectionStrip.js';
 import { RequestVariablePanels } from './RequestVariablePanels.js';
 
@@ -103,7 +105,14 @@ export function HttpSections({
                     schema={bodySchema ?? ''}
                 />
             </TabsPanel>
-            <RequestMetaPanels onChange={onChange} request={request} resource={resource} />
+            <RequestMetaPanels onChange={onChange} request={request} resource={resource}>
+                <RequestSettingsForm
+                    onSettings={(settings) => {
+                        onChange({ settings });
+                    }}
+                    settings={request.settings}
+                />
+            </RequestMetaPanels>
         </Tabs>
     );
 }

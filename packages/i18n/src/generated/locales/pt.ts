@@ -18,6 +18,7 @@ import ptErrors from '../../lang/pt/errors.json?raw';
 import ptExport from '../../lang/pt/export.json?raw';
 import ptFaults from '../../lang/pt/faults.json?raw';
 import ptGraphql from '../../lang/pt/graphql.json?raw';
+import ptGrpc from '../../lang/pt/grpc.json?raw';
 import ptHistory from '../../lang/pt/history.json?raw';
 import ptImport from '../../lang/pt/import.json?raw';
 import ptMenu from '../../lang/pt/menu.json?raw';
@@ -54,6 +55,7 @@ export function readMessages(): object {
         export: JSON.parse(ptExport) as object,
         faults: JSON.parse(ptFaults) as object,
         graphql: JSON.parse(ptGraphql) as object,
+        grpc: JSON.parse(ptGrpc) as object,
         history: JSON.parse(ptHistory) as object,
         import: JSON.parse(ptImport) as object,
         menu: JSON.parse(ptMenu) as object,

@@ -37,8 +37,23 @@ export const GRAPHQL_REQUEST_SECTIONS = [
     'settings',
 ] as const;
 
+/**
+ * The halves of a gRPC request: the message first, where the work is; then the metadata and the
+ * auth that travel with it. No params, no method and no body: the method is chosen in the bar.
+ */
+export const GRPC_REQUEST_SECTIONS = [
+    'doc',
+    'auth',
+    'headers',
+    'message',
+    'scripts',
+    'settings',
+] as const;
+
 export type RequestSection =
-    (typeof GRAPHQL_REQUEST_SECTIONS)[number] | (typeof REQUEST_SECTIONS)[number];
+    | (typeof GRAPHQL_REQUEST_SECTIONS)[number]
+    | (typeof GRPC_REQUEST_SECTIONS)[number]
+    | (typeof REQUEST_SECTIONS)[number];
 
 /** The sections of one kind of request, the one opened first, and when each has something to say. */
 type KindSections<K extends SendableKind> = {
@@ -55,6 +70,7 @@ type KindSections<K extends SendableKind> = {
  */
 const KIND_SECTIONS: { [K in SendableKind]: KindSections<K> } = {
     graphql: { all: GRAPHQL_REQUEST_SECTIONS, first: 'query', shown: {} },
+    grpc: { all: GRPC_REQUEST_SECTIONS, first: 'message', shown: {} },
     request: {
         all: REQUEST_SECTIONS,
         first: DEFAULT_REQUEST_SECTION,

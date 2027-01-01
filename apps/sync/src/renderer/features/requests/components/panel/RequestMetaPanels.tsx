@@ -1,34 +1,32 @@
 import type { SendableBase } from '@mandor/schema';
 import { TabsPanel } from '@mandor/ui';
+import type { PropsWithChildren } from 'react';
 
 import { RequestScripts } from '../scripts/RequestScripts.js';
-import { RequestSettingsForm } from '../settings/RequestSettingsForm.js';
 import { RequestDescription } from './RequestDescription.js';
 import { RequestSectionBody } from './RequestSectionBody.js';
 
-type RequestMetaPanelsProps = {
+type RequestMetaPanelsProps = PropsWithChildren<{
     /** What changed in the request, as a patch: the owner decides how and when it is written. */
     onChange: (changes: Partial<SendableBase>) => void;
     request: SendableBase;
     resource: string;
-};
+}>;
 
 /**
- * The panels around what is sent, the same for every kind of request: how the send behaves, the
- * description, and the scripts that run before and after it.
+ * The panels around what is sent: how the send behaves, whose settings each kind writes as the
+ * children, and the description and the scripts, the same for every kind.
  */
-export function RequestMetaPanels({ onChange, request, resource }: RequestMetaPanelsProps) {
+export function RequestMetaPanels({
+    children,
+    onChange,
+    request,
+    resource,
+}: RequestMetaPanelsProps) {
     return (
         <>
             <TabsPanel value="settings">
-                <RequestSectionBody>
-                    <RequestSettingsForm
-                        onSettings={(settings) => {
-                            onChange({ settings });
-                        }}
-                        settings={request.settings}
-                    />
-                </RequestSectionBody>
+                <RequestSectionBody>{children}</RequestSectionBody>
             </TabsPanel>
             {/* No air around it: the doc and its rail stand in the box the body editor does. */}
             <TabsPanel value="doc">
