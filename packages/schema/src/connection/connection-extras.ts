@@ -17,6 +17,8 @@ const extrasSchema = z.object({
     socketio: shape.socketio,
     graphql: shape.graphql,
     sse: shape.sse,
+    mqtt: shape.mqtt,
+    subscriptions: shape.subscriptions,
     retry: shape.retry,
     keepalive: shape.keepalive,
     handshake: shape.handshake,

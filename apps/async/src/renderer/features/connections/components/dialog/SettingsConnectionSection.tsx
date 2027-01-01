@@ -26,6 +26,7 @@ type TransportSettingsRowsProps = SettingsConnectionSectionProps;
  */
 const TRANSPORT_SETTINGS: Record<ConnectionTransport, ComponentType<TransportSettingsRowsProps>> = {
     graphql: GraphqlSettingsRows,
+    mqtt: WebsocketSettingsRows,
     socketio: SocketIoSettingsRows,
     sse: SseSettingsRows,
     websocket: WebsocketSettingsRows,

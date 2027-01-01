@@ -211,6 +211,7 @@
     "transportNamed": "接続の種類: {{name}}",
     "transportPendingDetail": "このトランスポートは接続と一緒に保存されます。このトランスポートでの接続には今後対応します。",
     "transportPendingTitle": "このトランスポートはまだ接続できません",
+    "transportMqtt": "MQTT",
     "transportSocketio": "Socket.IO",
     "transportWebsocket": "WebSocket",
     "unitKib": "kB",

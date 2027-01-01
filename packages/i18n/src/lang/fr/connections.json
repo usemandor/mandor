@@ -221,6 +221,7 @@
     "transportNamed": "Type de connexion : {{name}}",
     "transportPendingDetail": "Ce transport est enregistré avec la connexion. Sa prise en charge pour se connecter arrivera plus tard.",
     "transportPendingTitle": "La connexion n’est pas encore prise en charge",
+    "transportMqtt": "MQTT",
     "transportSocketio": "Socket.IO",
     "transportWebsocket": "WebSocket",
     "unitKib": "Ko",

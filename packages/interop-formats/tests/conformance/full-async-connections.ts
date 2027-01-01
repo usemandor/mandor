@@ -7,6 +7,7 @@ const URLS = {
     socketio: 'https://api.pasarela.test',
     graphql: 'wss://api.pasarela.test/graphql',
     sse: 'https://api.pasarela.test/eventos',
+    mqtt: 'mqtts://broker.pasarela.test:8883',
 } as const;
 
 function connection(

@@ -221,6 +221,7 @@
     "transportNamed": "कनेक्शन का प्रकार: {{name}}",
     "transportPendingDetail": "यह ट्रांसपोर्ट कनेक्शन के साथ सेव होता है। इससे कनेक्ट करने की सुविधा आगे आएगी।",
     "transportPendingTitle": "कनेक्ट करना अभी समर्थित नहीं है",
+    "transportMqtt": "MQTT",
     "transportSocketio": "Socket.IO",
     "transportWebsocket": "WebSocket",
     "unitKib": "kB",

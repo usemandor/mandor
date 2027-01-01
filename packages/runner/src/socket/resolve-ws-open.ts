@@ -48,6 +48,7 @@ export type ResolvedWsOpen = {
 /** The scheme a url typed without one is dialed with, by the transport that dials it. */
 const DEFAULT_SCHEME: Record<ConnectionTransport, string> = {
     graphql: 'ws',
+    mqtt: 'mqtt',
     websocket: 'ws',
     socketio: 'http',
     sse: 'http',

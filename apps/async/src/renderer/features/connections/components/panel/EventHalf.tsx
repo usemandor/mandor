@@ -12,6 +12,7 @@ import { OperationHalf } from './OperationHalf.js';
 /** Which transports name the event they emit to: the name is a field of the trail only there. */
 const NAMES_ITS_EVENT: Record<ConnectionTransport, boolean> = {
     graphql: false,
+    mqtt: true,
     socketio: true,
     sse: false,
     websocket: false,

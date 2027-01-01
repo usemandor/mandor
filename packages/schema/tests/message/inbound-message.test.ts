@@ -75,6 +75,8 @@ describe('which message judges a frame that came in', () => {
         );
         expect(INBOUND_ADDRESS.socketio({ name: 'order:paid' })).toBe('order:paid');
         expect(INBOUND_ADDRESS.socketio({ name: 'Paid', event: 'order:paid' })).toBe('order:paid');
+        expect(INBOUND_ADDRESS.mqtt({ name: 'Paid', topic: 'orders/paid' })).toBe('orders/paid');
+        expect(INBOUND_ADDRESS.mqtt({ name: 'Paid' })).toBeUndefined();
     });
 
     it('asks first the messages of the kind the server sends, keeping the rest in order', () => {

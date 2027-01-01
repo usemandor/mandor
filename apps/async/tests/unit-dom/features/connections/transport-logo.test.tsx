@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { TransportSocketioIcon, TransportWebsocketIcon } from '@mandor/icons';
+import { TransportMqttIcon, TransportSocketioIcon, TransportWebsocketIcon } from '@mandor/icons';
 import { CONNECTION_TRANSPORTS, type ConnectionTransport } from '@mandor/schema';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
@@ -26,6 +26,7 @@ describe('the logo of a transport', () => {
     it.each([
         ['websocket', TransportWebsocketIcon],
         ['socketio', TransportSocketioIcon],
+        ['mqtt', TransportMqttIcon],
     ] as const)('draws the official mark of %s', (transport, Icon) => {
         const { container } = render(<Icon />);
 

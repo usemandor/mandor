@@ -3,17 +3,28 @@ import type { ConnectionTransport } from './connection-transport.js';
 const TO_WEBSOCKET: Record<string, string> = {
     'http://': 'ws://',
     'https://': 'wss://',
+    'mqtt://': 'ws://',
+    'mqtts://': 'wss://',
 };
 
 const TO_HTTP: Record<string, string> = {
     'ws://': 'http://',
     'wss://': 'https://',
+    'mqtt://': 'http://',
+    'mqtts://': 'https://',
+};
+
+// A broker behind a WebSocket is as good as a bare one: ws and wss stay as written.
+const TO_MQTT: Record<string, string> = {
+    'http://': 'mqtt://',
+    'https://': 'mqtts://',
 };
 
 /** The plain/secure pairs each transport rewrites, from the scheme found to the one it dials. */
 const SCHEMES_OF_TRANSPORT: Record<ConnectionTransport, Record<string, string>> = {
     // A GraphQL socket is a websocket underneath: it dials the same schemes.
     graphql: TO_WEBSOCKET,
+    mqtt: TO_MQTT,
     websocket: TO_WEBSOCKET,
     socketio: TO_HTTP,
     sse: TO_HTTP,

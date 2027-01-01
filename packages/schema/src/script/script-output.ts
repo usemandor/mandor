@@ -40,6 +40,7 @@ const SCRIPT_NOTICE_CODES = [
     'secret-unreadable',
     'sends-dropped',
     'sends-one-way',
+    'sends-unaddressed',
     'signed-dynamic-value',
     'socket-sends-cap',
     'unhandled-rejection',

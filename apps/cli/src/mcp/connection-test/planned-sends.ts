@@ -5,10 +5,12 @@ import {
     eventOfMessage,
     type GraphqlBlock,
     MESSAGE_ITEM_KIND,
+    MQTT_MESSAGE_ITEM_KIND,
     type MessagePayloadType,
     OPERATION_ITEM_KIND,
     parseCollectionItem,
     parseMessageItem,
+    parseMqttMessageItem,
     parseOperationItem,
     parseSocketIoMessageItem,
     SOCKETIO_MESSAGE_ITEM_KIND,
@@ -38,6 +40,16 @@ type Sendable = { kind: string; noun: string; content: (item: CollectionItem) =>
 /** What each transport sends, and how the file of one is read; one that only listens, nothing. */
 const SENDABLE: Record<ConnectionTransport, Sendable | undefined> = {
     sse: undefined,
+    mqtt: {
+        kind: MQTT_MESSAGE_ITEM_KIND,
+        noun: 'MQTT messages (create_mqtt_message)',
+        content: (item) => {
+            const message = parseMqttMessageItem(item);
+            const { payload, payloadType, binaryEncoding, schema = '', topic = '' } = message;
+
+            return { frame: { payload, payloadType, binaryEncoding, schema, event: topic } };
+        },
+    },
     websocket: {
         kind: MESSAGE_ITEM_KIND,
         noun: 'messages (create_message)',

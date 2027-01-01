@@ -169,4 +169,17 @@ describe('openOptionsOf', () => {
             ).maximumMessageSizeBytes,
         ).toBe(65_536);
     });
+
+    it('caps a broker packet and checks its certificate as the connection says', () => {
+        const broker = {
+            transport: 'mqtt',
+            url: 'mqtts://localhost:8883',
+            mqtt: { maximumMessageSizeKiB: 2, verifyCertificate: false },
+        };
+
+        expect(openOptionsOf(connectionOf(broker))).toMatchObject({
+            maximumMessageSizeBytes: 2_048,
+            verifyCertificate: false,
+        });
+    });
 });

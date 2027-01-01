@@ -105,6 +105,7 @@ const WEBSOCKET_SECTIONS: readonly SettingsSectionSpec[] = [
 /** The sections of the settings dialog, keyed by the transport that asks for them. */
 const SECTIONS: Record<ConnectionTransport, readonly SettingsSectionSpec[]> = {
     graphql: WEBSOCKET_SECTIONS,
+    mqtt: WEBSOCKET_SECTIONS,
     socketio: [
         { icon: 'connection', id: 'connection', labelKey: 'sectionConnection' },
         { icon: 'key', id: 'auth', labelKey: 'sectionAuth' },

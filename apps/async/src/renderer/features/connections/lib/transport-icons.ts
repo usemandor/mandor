@@ -4,6 +4,7 @@ import type { IconName } from '@mandor/ui';
 /** The glyph of each transport by name, for what draws its own icons. */
 export const TRANSPORT_ICONS: Readonly<Record<ConnectionTransport, IconName>> = {
     graphql: 'graphql',
+    mqtt: 'transport-mqtt',
     socketio: 'transport-socketio',
     sse: 'transport-sse',
     websocket: 'transport-websocket',

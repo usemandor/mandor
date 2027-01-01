@@ -241,6 +241,7 @@
     "transportNamed": "Тип подключения: {{name}}",
     "transportPendingDetail": "Этот транспорт сохраняется вместе с подключением. Поддержка появится позже.",
     "transportPendingTitle": "Подключение пока не поддерживается",
+    "transportMqtt": "MQTT",
     "transportSocketio": "Socket.IO",
     "transportWebsocket": "WebSocket",
     "unitKib": "КБ",

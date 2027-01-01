@@ -211,6 +211,7 @@
     "transportNamed": "연결 유형: {{name}}",
     "transportPendingDetail": "이 전송 방식은 연결과 함께 저장됩니다. 이 방식으로 연결하는 기능은 준비 중입니다.",
     "transportPendingTitle": "아직 연결할 수 없는 전송 방식",
+    "transportMqtt": "MQTT",
     "transportSocketio": "Socket.IO",
     "transportWebsocket": "WebSocket",
     "unitKib": "kB",

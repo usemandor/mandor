@@ -1,4 +1,4 @@
-# 1.5.0 — A connection may be a stream of server-sent events.
+# 1.5.0 — A connection may be a stream of server-sent events, or an MQTT broker.
 
 The same file as 1.4.0, version 1. A minor: it adds optional keys and a value, and takes nothing a
 file said.
@@ -7,7 +7,16 @@ file said.
   `https` one, and the connection only receives.
 - A connection of that transport may carry `sse`, with `maximumMessageSizeKiB`, the largest event
   it accepts, and `verifyCertificate`. Without them it follows what the app says for a WebSocket.
-- A reader of 1.4.0 refuses a file that holds such a connection, and reads every other one.
+- The `transport` of a connection may be `mqtt`. Its `url` is an `mqtt`, `mqtts`, `ws` or `wss`
+  one. It may carry `mqtt`, with the protocol version (5 or 3.1.1), the client id, the session,
+  the keepalive, the last will, the user properties of the CONNECT, the ALPN protocols, the
+  largest packet it accepts and whether it checks the certificate.
+- A connection may carry `subscriptions`: each with its `destination`, whether it is `enabled`,
+  a `color` and, under `mqtt`, the QoS and the MQTT 5 options.
+- A collection of `Mandor Realtime` may hold items of the kind `mqtt`: a message with its `topic`,
+  `qos`, `retain` and MQTT 5 `properties`.
+- A reader of 1.4.0 refuses a file that holds such a connection or message, and reads every other
+  one.
 
 ## What it covers
 

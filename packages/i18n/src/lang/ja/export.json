@@ -44,6 +44,7 @@
         "foldersFlattened": "{{format}}では下位のフォルダを平坦にまとめます。それらのドキュメントは失われます",
         "fileFieldTypeDropped": "{{format}}は、ファイルを送るフィールドのContent-Typeを保持しません",
         "formFieldDetailsDropped": "{{format}}は、このBodyのフィールド情報の一部（説明、型、必須かどうか、オンかどうか、ファイルかどうか）を保持しません",
+        "noMqtt": "{{format}}にはMQTT接続がありません",
         "unresolvedExamples": "{{format}}では、未解決の変数が残ってSchemaに違反する値のサンプルを書き込みません",
         "globalsMovedDown": "{{format}}にはグローバル変数がないため、1つ下の階層に移します",
         "graphqlAsPost": "{{format}}は、このGraphQLリクエストを実際に送るPOSTとして保持します。HTTPリクエストとして戻ります",

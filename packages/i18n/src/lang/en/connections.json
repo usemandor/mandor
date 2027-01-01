@@ -221,6 +221,7 @@
     "transportNamed": "Connection type: {{name}}",
     "transportPendingDetail": "This transport is saved with the connection. Support for connecting with it is coming.",
     "transportPendingTitle": "Connecting is not supported yet",
+    "transportMqtt": "MQTT",
     "transportSocketio": "Socket.IO",
     "transportWebsocket": "WebSocket",
     "unitKib": "kB",

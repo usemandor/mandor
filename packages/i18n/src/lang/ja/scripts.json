@@ -39,6 +39,7 @@
     "notice-secret-unreadable": "変数「{{name}}」はシークレットのため、スクリプトでは読み取れません。",
     "notice-sends-dropped_other": "socket.send {{count, number}}件は送信されませんでした。接続がないか、1秒あたり{{limit}}件を超えています。",
     "notice-sends-one-way_other": "socket.send {{count, number}}件は送信されませんでした。Server-Sent Events はサーバーからの受信専用です。",
+    "notice-sends-unaddressed_other": "socket.send {{count, number}}件は送信されませんでした。MQTT のメッセージには topic が必要です。",
     "notice-signed-dynamic-value": "{{name}}は送信のたびに生成されるため、署名が一致しません。先にmandor.variables.replaceInで値を取得し、mandor.variables.setで保存してから、その変数を使う場所に書いてください。",
     "notice-socket-sends-cap": "socket.send: 1回の実行で送信できるのは{{limit}}件までです。",
     "notice-unhandled-rejection": "{{name}}の{{line}}行目で、処理されないエラーが発生しました: {{message}}",

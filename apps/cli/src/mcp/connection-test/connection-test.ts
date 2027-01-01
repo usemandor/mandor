@@ -163,6 +163,7 @@ const NAMES_EVENTS: Record<ConnectionTransport, boolean> = {
     websocket: false,
     socketio: true,
     graphql: false,
+    mqtt: true,
     sse: true,
 };
 
@@ -172,7 +173,7 @@ async function plannedFor({ found, open }: Target, input: TestInput): Promise<Pl
 
     if (input.waitFor?.event !== undefined && !NAMES_EVENTS[transport]) {
         throw new Error(
-            `"waitFor.event" counts named events, of Socket.IO or Server-Sent Events, and this connection is ${transport}: wait for a number of "messages".`,
+            `"waitFor.event" counts named events, of Socket.IO, Server-Sent Events or an MQTT topic, and this connection is ${transport}: wait for a number of "messages".`,
         );
     }
 

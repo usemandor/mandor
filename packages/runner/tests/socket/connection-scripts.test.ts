@@ -124,6 +124,16 @@ describe('an onMessage on the frame that arrived', () => {
         expect(note).toMatchObject({ event: 'onMessage', dropped: 0, switchedOff: 0 });
     });
 
+    it('sends nothing to a broker, where a message needs a topic, and says why', async () => {
+        const note = await run(onMessage('mandor.socket.send("pong");', 'mqtt'));
+
+        expect(sent).toEqual([]);
+        expect(note).toMatchObject({
+            dropped: 1,
+            logs: [expect.objectContaining({ notice: 'sends-unaddressed', params: { count: 1 } })],
+        });
+    });
+
     it('reads bytes as bytes, with no text', async () => {
         await run(
             onMessage(

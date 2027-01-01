@@ -211,6 +211,7 @@
     "transportNamed": "连接类型：{{name}}",
     "transportPendingDetail": "此传输方式会随连接保存，用此方式连接的功能即将推出。",
     "transportPendingTitle": "暂不支持用此传输方式连接",
+    "transportMqtt": "MQTT",
     "transportSocketio": "Socket.IO",
     "transportWebsocket": "WebSocket",
     "unitKib": "kB",
