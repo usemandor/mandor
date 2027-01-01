@@ -37,6 +37,23 @@ describe('how a broker is to deliver a message', () => {
         );
     });
 
+    it('asks a STOMP broker for a receipt until it is told not to', () => {
+        const onChange = vi.fn();
+
+        render(
+            <EditorRail label="Editor actions">
+                <PublishOptions onChange={onChange} publish={undefined} transport="stomp" />
+            </EditorRail>,
+            { wrapper: AppProviders },
+        );
+
+        const button = screen.getByRole('button', { name: /^Ask for receipt/u });
+
+        expect(button).toHaveAttribute('aria-pressed', 'true');
+        fireEvent.click(button);
+        expect(onChange).toHaveBeenCalledExactlyOnceWith({ receipt: false });
+    });
+
     it('draws nothing for a transport with no broker', () => {
         render(
             <EditorRail label="Editor actions">

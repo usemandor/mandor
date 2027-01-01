@@ -141,11 +141,10 @@ export function ConnectionStrip({
                     <ConnectionPublishSettings
                         connectionId={connectionId}
                         environment={environment}
-                        onChange={(properties) => {
-                            onPublishChange({ properties });
-                        }}
+                        onChange={onPublishChange}
                         onVariablesChange={onVariablesChange}
-                        properties={event?.publish?.properties}
+                        publish={event?.publish}
+                        transport={transport}
                     >
                         {lead}
                     </ConnectionPublishSettings>

@@ -9,6 +9,7 @@ import { liveBrokerStore } from '../../../features/connections/live-broker-store
 import { selectConnectionStateFor } from '../../../features/connections/selectors.js';
 import { switchSubscription } from '../../../features/connections/lib/switch-subscription.js';
 import { activityStore } from '../../activity-store.js';
+import { COMPARED_WHOLE } from '../../lib/address-covers.js';
 import { useActivityStore } from '../../hooks/useActivityStore.js';
 import { selectNarrowingFor } from '../../select-narrowing-for.js';
 import { subscriptionStateWords } from '../../lib/subscription-state-words.js';
@@ -34,7 +35,8 @@ export function LiveSubscription({ connection, entry, resource }: LiveSubscripti
     );
     const filter = resolved ?? entry.destination;
     const held = narrowing.topicFilter === filter;
-    const words = subscriptionStateWords(entry, state, socket, messages);
+    const { transport } = connection;
+    const words = subscriptionStateWords({ entry, socket, state, transport }, messages);
 
     return (
         <li className="flex shrink-0 items-center gap-gap-tight" data-part="live-subscription">
@@ -46,6 +48,7 @@ export function LiveSubscription({ connection, entry, resource }: LiveSubscripti
                     activityStore.getState().setNarrowing(resource, {
                         ...narrowing,
                         topicFilter: held ? undefined : filter,
+                        topicWhole: COMPARED_WHOLE[transport],
                     });
                 }}
                 size="sm"

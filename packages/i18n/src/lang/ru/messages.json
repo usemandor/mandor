@@ -16,5 +16,6 @@
     "binaryEncodingText": "Текст (UTF-8)",
     "binaryUnreadableBase64": "Это не Base64, поэтому сообщение не будет отправлено.",
     "binaryUnreadableHex": "Это не hex, поэтому сообщение не будет отправлено.",
-    "mqttMessage": "Сообщение MQTT"
+    "mqttMessage": "Сообщение MQTT",
+    "stompMessage": "Сообщение STOMP"
 }

@@ -53,7 +53,7 @@ function sentHeaders(connection: Connection): { key: string; value: string }[] {
 }
 
 function optionsOf(connection: Connection): string {
-    const { graphql, mqtt, socketio, websocket } = connection;
+    const { graphql, mqtt, socketio, stomp, websocket } = connection;
 
     return canonical({
         graphql: {
@@ -63,6 +63,7 @@ function optionsOf(connection: Connection): string {
         },
         // Every setting of a broker connection travels in its CONNECT.
         mqtt,
+        stomp,
         socketio: { engineTransport: socketio?.engineTransport, version: socketio?.version },
         subprotocols: websocket?.subprotocols,
     });

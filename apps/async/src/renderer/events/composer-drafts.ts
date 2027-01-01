@@ -5,6 +5,7 @@ import {
     mqttMessageItemSchema,
     mqttMessagePropertiesSchema,
     parseMessagePayloadType,
+    requestLineSchema,
 } from '@mandor/schema';
 import { z } from 'zod';
 
@@ -17,6 +18,7 @@ import {
     MESSAGE_STORES,
     mqttComposerStore,
     socketIoComposerStore,
+    stompComposerStore,
 } from './composer-events-store.js';
 import { EVENT_KINDS } from './event-kinds.js';
 
@@ -24,6 +26,8 @@ const publishSchema = z.object({
     qos: mqttMessageItemSchema.shape.qos,
     retain: mqttMessageItemSchema.shape.retain,
     properties: mqttMessagePropertiesSchema.optional(),
+    receipt: z.boolean().optional(),
+    headers: z.array(requestLineSchema).optional(),
 });
 
 /**
@@ -44,10 +48,11 @@ const draftSchema = z.object({
     publish: publishSchema.optional().catch(undefined),
 });
 
-/** Where the drafts of Socket.IO and MQTT connections travel, beside the flat one. */
+/** Where the drafts of Socket.IO and broker connections travel, beside the flat one. */
 const besideSchema = z.object({
     mqtt: z.unknown().optional(),
     socketio: z.unknown().optional(),
+    stomp: z.unknown().optional(),
 });
 
 /**
@@ -90,6 +95,7 @@ export function registerComposerDrafts(): () => void {
 
             restoreEvent('socketio', connectionId, beside?.socketio);
             restoreEvent('mqtt', connectionId, beside?.mqtt);
+            restoreEvent('stomp', connectionId, beside?.stomp);
             restoreOperation(connectionId, value);
         }
     });
@@ -138,12 +144,14 @@ function restoreOperation(connectionId: string, value: unknown): void {
 function draftOf(connectionId: string): Record<string, unknown> {
     const socketio = socketIoComposerStore.getState().byConnection[connectionId];
     const mqtt = mqttComposerStore.getState().byConnection[connectionId];
+    const stomp = stompComposerStore.getState().byConnection[connectionId];
     const operation = operationComposerStore.getState().byConnection[connectionId];
 
     return {
         ...composerEventsStore.getState().byConnection[connectionId],
         ...(socketio === undefined ? {} : { socketio: { ...socketio } }),
         ...(mqtt === undefined ? {} : { mqtt: { ...mqtt } }),
+        ...(stomp === undefined ? {} : { stomp: { ...stomp } }),
         ...(operation === undefined ? {} : { operation: { ...operation } }),
     };
 }

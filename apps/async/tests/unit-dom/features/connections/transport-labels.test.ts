@@ -9,6 +9,7 @@ describe('how a transport names itself', () => {
             mqtt: 'transportMqtt',
             socketio: 'transportSocketio',
             sse: 'transportSse',
+            stomp: 'transportStomp',
             websocket: 'transportWebsocket',
         });
     });

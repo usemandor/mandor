@@ -10,6 +10,11 @@ function askedOf(connection: Connection): Map<string, SubscriptionEntry> {
     return new Map(enabled.map((each) => [each.destination, each]));
 }
 
+/** How a line asks for delivery, by either broker. */
+function howOf({ mqtt, stomp }: SubscriptionEntry): string {
+    return JSON.stringify({ mqtt, stomp });
+}
+
 /** What changed in what is asked for; a color is nothing the broker knows. */
 export function subscriptionEditsOf(before: Connection, after: Connection): SubscriptionEdits {
     const held = askedOf(before);
@@ -17,7 +22,7 @@ export function subscriptionEditsOf(before: Connection, after: Connection): Subs
     const asked = [...wanted.values()].filter((each) => {
         const was = held.get(each.destination);
 
-        return was === undefined || JSON.stringify(was.mqtt) !== JSON.stringify(each.mqtt);
+        return was === undefined || howOf(was) !== howOf(each);
     });
 
     return { asked, dropped: [...held.keys()].filter((destination) => !wanted.has(destination)) };

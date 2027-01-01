@@ -31,7 +31,7 @@ export async function toggleConnection(
 
 /**
  * The transports this app knows how to dial today, one answer per transport. The record is
- * keyed by the transport union, so the transport that arrives tomorrow — gRPC, STOMP —
+ * keyed by the transport union, so the transport that arrives tomorrow — gRPC —
  * has to say here whether it dials before it compiles.
  */
 const DIALABLE: Record<ConnectionTransport, boolean> = {
@@ -39,6 +39,7 @@ const DIALABLE: Record<ConnectionTransport, boolean> = {
     mqtt: true,
     socketio: true,
     sse: true,
+    stomp: true,
     websocket: true,
 };
 

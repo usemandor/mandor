@@ -1,0 +1,91 @@
+import { MessagesProvider } from '@mandor/i18n';
+import { createConnection, type Connection } from '@mandor/schema';
+import { TooltipProvider } from '@mandor/ui';
+import { byPart } from '@mandor/ui/testing';
+import { fireEvent, render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { useStore } from 'zustand';
+
+import { ConnectionSettingsDialog } from '../../../../src/renderer/features/connections/components/dialog/ConnectionSettingsDialog.js';
+import { connectionsStore } from '../../../../src/renderer/features/connections/connections-store.js';
+
+function Holder(): ReactNode {
+    const connection = useStore(connectionsStore, (state) => state.connections[0]);
+
+    if (connection === undefined) {
+        return null;
+    }
+
+    return (
+        <ConnectionSettingsDialog
+            closeLabel="Cerrar"
+            connection={connection}
+            onOpenChange={() => undefined}
+            open
+            scope={{ workspaceId: 'events' }}
+        />
+    );
+}
+
+function stored(): Connection | undefined {
+    return connectionsStore.getState().connections[0];
+}
+
+function type(name: string, text: string): void {
+    const field = screen.getByRole('textbox', { name });
+
+    field.textContent = text;
+    fireEvent.input(field);
+}
+
+function choose(name: string, option: string): void {
+    fireEvent.keyDown(screen.getByRole('combobox', { name }), { key: 'Enter' });
+    fireEvent.click(screen.getByRole('option', { name: option }));
+}
+
+beforeEach(() => {
+    connectionsStore.getState().reset();
+    connectionsStore.getState().upsertConnection({
+        ...createConnection({
+            id: 'queue',
+            name: 'Queue',
+            transport: 'stomp',
+            url: 'stomp://127.0.0.1:61613',
+        }),
+        subscriptions: [{ destination: '/queue/a', enabled: true }],
+    });
+    render(
+        <MessagesProvider preferences={{ language: 'es' }}>
+            <TooltipProvider>
+                <Holder />
+            </TooltipProvider>
+        </MessagesProvider>,
+    );
+});
+
+describe('the settings of a STOMP connection (StompSettingsRows)', () => {
+    it('asks for a version and a virtual host, and writes the beats', () => {
+        choose('Versión del protocolo', 'STOMP 1.1');
+        type('Virtual host', '/ventas');
+        type('Heartbeat de salida', '5000');
+
+        expect(stored()?.stomp).toEqual({
+            heartbeatOutMs: 5000,
+            host: '/ventas',
+            version: '1.1',
+        });
+    });
+
+    it('says how each destination is answered for, and what it is asked with', () => {
+        fireEvent.click(screen.getByRole('option', { name: 'Suscripciones' }));
+
+        expect(screen.getByRole('textbox', { name: 'Destination' })).toHaveTextContent('/queue/a');
+
+        choose('Ack', 'client-individual');
+        fireEvent.click(screen.getByRole('button', { name: 'Headers' }));
+
+        expect(byPart('subscription-headers')).toBeVisible();
+        expect(stored()?.subscriptions?.[0]?.stomp).toEqual({ ack: 'client-individual' });
+    });
+});

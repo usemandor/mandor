@@ -2,6 +2,7 @@ import {
     type IconComponent,
     TransportMqttIcon,
     TransportSocketioIcon,
+    TransportStompIcon,
     TransportWebsocketIcon,
 } from '@mandor/icons';
 import type { ComponentProps } from 'react';
@@ -29,6 +30,15 @@ export function MqttGlyph(appearance: ComponentProps<IconComponent>) {
     return (
         <span className="inline-flex shrink-0" data-part="message-glyph" data-transport="mqtt">
             <TransportMqttIcon {...appearance} />
+        </span>
+    );
+}
+
+/** The same for a STOMP message. */
+export function StompGlyph(appearance: ComponentProps<IconComponent>) {
+    return (
+        <span className="inline-flex shrink-0" data-part="message-glyph" data-transport="stomp">
+            <TransportStompIcon {...appearance} />
         </span>
     );
 }

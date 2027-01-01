@@ -50,15 +50,17 @@ const CLOSE_CODE_TELLS_WHY: Readonly<Record<ConnectionTransport, boolean>> = {
     mqtt: false,
     socketio: false,
     sse: false,
+    stomp: false,
     websocket: false,
 };
 
-/** Whether a row of the timeline says, before the payload, the name the server gave the event or the topic. */
+/** Whether a row of the timeline says, before the payload, the name the server gave: event, topic or destination. */
 const ROWS_NAME_THEIR_EVENT: Readonly<Record<ConnectionTransport, boolean>> = {
     graphql: false,
     mqtt: true,
     socketio: false,
     sse: true,
+    stomp: true,
     websocket: false,
 };
 

@@ -39,5 +39,7 @@
     "variables": "वेरिएबल",
     "view": "देखें",
     "topic": "Topic",
-    "topicOf": "topic {{address}}"
+    "destination": "Destination",
+    "topicOf": "topic {{address}}",
+    "destinationOf": "destination {{address}}"
 }

@@ -7,5 +7,6 @@ export const TRANSPORT_ICONS: Readonly<Record<ConnectionTransport, IconName>> = 
     mqtt: 'transport-mqtt',
     socketio: 'transport-socketio',
     sse: 'transport-sse',
+    stomp: 'transport-stomp',
     websocket: 'transport-websocket',
 };

@@ -12,6 +12,7 @@ import { wirePayload } from '../../../events/wire-payload.js';
 
 import { connectionDefaultsStore } from '../connection-defaults-store.js';
 
+import { DELIVERY_OF } from './delivery-of-publish.js';
 import { sendMessage } from './send-message.js';
 
 type WorkspaceScope = { workspaceId: string };
@@ -82,7 +83,7 @@ export function sendComposerMessage(input: Input): boolean {
             ...bytesMarkOf(input),
             ...(input.schema === undefined ? {} : { schema: input.schema }),
             ...(input.event === '' ? {} : { event: input.event }),
-            ...(input.publish === undefined ? {} : { delivery: input.publish }),
+            ...DELIVERY_OF[input.connection.transport](input.publish, input.payloadType),
             ...(input.expectAck?.enabled === true
                 ? { expectAck: { timeoutMs: ackTimeoutOf(input.connection) } }
                 : {}),

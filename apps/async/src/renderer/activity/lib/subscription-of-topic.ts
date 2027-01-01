@@ -1,4 +1,6 @@
-import { type Connection, type SubscriptionEntry, topicMatches } from '@mandor/schema';
+import type { Connection, SubscriptionEntry } from '@mandor/schema';
+
+import { addressCovers, COMPARED_WHOLE } from './address-covers.js';
 
 /** The first subscription with a color that what arrived on a topic came in through. */
 export function coloredSubscriptionOf(
@@ -10,6 +12,10 @@ export function coloredSubscriptionOf(
         (each) =>
             each.color !== undefined &&
             each.enabled &&
-            topicMatches(filters[each.destination] ?? each.destination, topic),
+            addressCovers(
+                filters[each.destination] ?? each.destination,
+                topic,
+                COMPARED_WHOLE[connection.transport],
+            ),
     );
 }

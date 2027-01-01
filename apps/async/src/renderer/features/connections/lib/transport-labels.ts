@@ -7,11 +7,13 @@ export const TRANSPORT_LABELS: Record<
     | 'transportMqtt'
     | 'transportSocketio'
     | 'transportSse'
+    | 'transportStomp'
     | 'transportWebsocket'
 > = {
     graphql: 'transportGraphql',
     mqtt: 'transportMqtt',
     socketio: 'transportSocketio',
     sse: 'transportSse',
+    stomp: 'transportStomp',
     websocket: 'transportWebsocket',
 };

@@ -10,6 +10,7 @@ const BEAT_OF: Readonly<Record<ConnectionTransport, 'ping' | 'probe'>> = {
     mqtt: 'ping',
     socketio: 'ping',
     sse: 'probe',
+    stomp: 'ping',
     websocket: 'ping',
 };
 

@@ -1,8 +1,14 @@
-import type { MessageItem, MqttMessageItem, SocketIoMessageItem } from '@mandor/schema';
+import type {
+    MessageItem,
+    MqttMessageItem,
+    SocketIoMessageItem,
+    StompMessageItem,
+} from '@mandor/schema';
 
 import type { MessageKind } from '../../../composer/composed-kind.js';
 
 /** A message of any kind as the window holds it: the kind says which address it has. */
 export type HeldMessage = MessageItem &
     SocketIoMessageItem &
-    MqttMessageItem & { kind: MessageKind };
+    MqttMessageItem &
+    StompMessageItem & { kind: MessageKind };
