@@ -129,6 +129,41 @@ describe('an event stream watched while it arrives', () => {
         expect(seen.events).toHaveLength(2);
     });
 
+    /** The timeout is the wait for the answer to start: a stream may last for hours after it. */
+    it('lets a stream that started outlive the timeout of the request', async () => {
+        server = await startStreamServer();
+        const seen = watching();
+        const timeouts = { connectMs: 5_000, totalMs: 400 };
+        const sent = send(server.origin, { live: seen.live, timeouts });
+        const response = await server.asked();
+
+        response.writeHead(200, STREAM);
+        response.write('data: early\n\n');
+        await seen.told(1);
+        // timing-policy: the clock of the request is the subject, and it has to run out.
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        response.end('data: late\n\n');
+
+        expect(textOf(await sent)).toBe('data: early\n\ndata: late\n\n');
+    });
+
+    it.each([
+        ['a timeout that covers all of it', { timed: true }],
+        ['nobody watching', undefined],
+    ])('cuts the stream at the timeout with %s', async (_name, timed) => {
+        server = await startStreamServer();
+        const live = timed === undefined ? undefined : { ...watching().live, ...timed };
+        const timeouts = { connectMs: 5_000, totalMs: 400 };
+        const sent = send(server.origin, { live, timeouts });
+
+        void server.asked().then((response) => {
+            response.writeHead(200, STREAM);
+            response.write('data: early\n\n');
+        });
+
+        await expect(sent).rejects.toMatchObject({ reason: 'timeout-total' });
+    });
+
     it('says nothing of an answer that is no event stream, and reads it the same', async () => {
         server = await startStreamServer({
             '/': (response) => {

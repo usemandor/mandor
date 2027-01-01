@@ -235,7 +235,7 @@
     "settingsTls": "TLS",
     "sizeBody": "Body",
     "timeoutMs": "Délai d’attente",
-    "timeoutHelp": "Durée pendant laquelle l’envoi attend la réponse complète avant d’abandonner.",
+    "timeoutHelp": "Durée pendant laquelle l’envoi attend la réponse complète avant d’abandonner. Pour un flux d’événements, seulement jusqu’à son début.",
     "timingConnect": "Connexion",
     "timingDns": "Résolution DNS",
     "timingDownload": "Téléchargement",

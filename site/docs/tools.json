@@ -250,7 +250,7 @@
         "The hash get_response or the last write answered.": "El hash que respondió get_response o la última escritura.",
         "The name of a shared response: the example calls it, and is made into one when none has the name. false gives a shared one its own copy.": "El nombre de una respuesta compartida: el ejemplo la llama, y se convierte en una cuando ninguna tiene ese nombre. false le da a uno compartido su propia copia.",
         "Of an answer of events (text/event-stream): stops after this many. Absent, 100.": "De una respuesta de eventos (text/event-stream): para tras este número. Ausente, 100.",
-        "Of an answer of events: stops this long after it started. Absent, 10. The timeout of the request still cuts it.": "De una respuesta de eventos: para cuando pasa este tiempo desde que empezó. Ausente, 10. El tiempo límite del request la corta igual."
+        "Of an answer of events: stops this long after it started. Absent, 10.": "De una respuesta de eventos: para cuando pasa este tiempo desde que empezó. Ausente, 10."
     },
     "fields": {
         "save_example.headers.name": {

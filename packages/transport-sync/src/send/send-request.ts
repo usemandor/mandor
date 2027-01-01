@@ -101,6 +101,10 @@ function sendOnce(
                 );
                 reader.watcher = bodyWatchOf(request.live, () => headOf(handler, phases, request));
 
+                if (reader.watcher !== undefined && request.live?.timed !== true) {
+                    watch.unclock();
+                }
+
                 return started;
             },
             onResponseData: (controller, chunk) => {

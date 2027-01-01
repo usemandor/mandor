@@ -230,7 +230,7 @@
     "settingsTls": "TLS",
     "sizeBody": "Body",
     "timeoutMs": "タイムアウト",
-    "timeoutHelp": "レスポンス全体を受け取るまで待つ時間です。超えると送信を中止します。",
+    "timeoutHelp": "レスポンス全体を受け取るまで待つ時間です。超えると送信を中止します。イベントストリームでは開始までの時間です。",
     "timingConnect": "接続",
     "timingDns": "DNSルックアップ",
     "timingDownload": "ダウンロード",

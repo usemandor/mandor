@@ -235,7 +235,7 @@
     "settingsTls": "TLS",
     "sizeBody": "Body",
     "timeoutMs": "Timeout",
-    "timeoutHelp": "Wie lange beim Senden auf die vollständige Response gewartet wird, bevor abgebrochen wird.",
+    "timeoutHelp": "Wie lange beim Senden auf die vollständige Response gewartet wird, bevor abgebrochen wird. Bei einem Ereignisstrom zählt nur die Zeit bis zu seinem Beginn.",
     "timingConnect": "Verbindung",
     "timingDns": "DNS-Lookup",
     "timingDownload": "Download",

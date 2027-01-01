@@ -235,7 +235,7 @@
     "settingsTls": "TLS",
     "sizeBody": "Body",
     "timeoutMs": "टाइमआउट",
-    "timeoutHelp": "पूरे response का कितनी देर इंतज़ार किया जाए, उसके बाद request रोक दी जाती है।",
+    "timeoutHelp": "पूरे response का कितनी देर इंतज़ार किया जाए, उसके बाद request रोक दी जाती है। इवेंट स्ट्रीम में सिर्फ़ उसके शुरू होने तक।",
     "timingConnect": "कनेक्शन",
     "timingDns": "DNS lookup",
     "timingDownload": "डाउनलोड",

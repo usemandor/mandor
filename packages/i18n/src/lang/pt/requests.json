@@ -235,7 +235,7 @@
     "settingsTls": "TLS",
     "sizeBody": "Body",
     "timeoutMs": "Tempo limite",
-    "timeoutHelp": "Quanto tempo o envio espera pelo response completo antes de desistir.",
+    "timeoutHelp": "Quanto tempo o envio espera pelo response completo antes de desistir. Em um fluxo de eventos, só até ele começar.",
     "timingConnect": "Conexão",
     "timingDns": "Consulta DNS",
     "timingDownload": "Download",

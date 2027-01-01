@@ -235,7 +235,7 @@
     "settingsTls": "TLS",
     "sizeBody": "Body",
     "timeoutMs": "Timeout",
-    "timeoutHelp": "Cuánto espera el envío la response completa antes de fallar.",
+    "timeoutHelp": "Cuánto espera el envío la response completa antes de fallar. En un stream de eventos, solo hasta que empieza.",
     "timingConnect": "Conexión",
     "timingDns": "Búsqueda DNS",
     "timingDownload": "Descarga",

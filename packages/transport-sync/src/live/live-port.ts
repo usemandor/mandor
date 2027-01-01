@@ -36,6 +36,11 @@ export type LiveReader = {
 export type LivePort = {
     /** The largest event it is told, in bytes. */
     maxEventBytes: number;
+    /**
+     * The timeout of the request ends the stream too. Absent, it is the wait for the answer to
+     * start: whoever watches a stream ends it, and one may last for hours.
+     */
+    timed?: boolean | undefined;
     /** Asked once, with the head of the answer that stays: what it returns hears the body. */
     open: (head: LiveHead) => LiveReader | undefined;
 };

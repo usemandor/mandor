@@ -235,7 +235,7 @@
     "settingsTls": "TLS",
     "sizeBody": "Body",
     "timeoutMs": "Timeout",
-    "timeoutHelp": "How long the send waits for the whole response before it gives up.",
+    "timeoutHelp": "How long the send waits for the whole response before it gives up. For an event stream, only until it starts.",
     "timingConnect": "Connection",
     "timingDns": "DNS lookup",
     "timingDownload": "Download",

@@ -11,6 +11,8 @@ export type LiveAnswer = {
     events: (piece: LivePiece) => void;
     /** An event too big to be listed went by. */
     oversized: () => void;
+    /** The timeout of the request ends the answer even while it arrives. */
+    timed?: boolean | undefined;
 };
 
 function unarrived(head: LiveHead, url: string): HttpResponse {
@@ -28,6 +30,7 @@ export function livePortOf(live: LiveAnswer | undefined, url: string): LivePort 
 
     return {
         maxEventBytes: LIVE_EVENT_BYTES,
+        timed: live.timed,
         open: (head) => {
             live.head(unarrived(head, url));
 

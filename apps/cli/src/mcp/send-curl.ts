@@ -108,11 +108,12 @@ export async function sentCurl(context: ExecuteContext, input: SendCurlInput, si
     }
 
     const limit = streamLimit(input, signal);
+    const live = { ...limit.live, timed: request.settings.timeoutMs !== undefined };
 
     try {
         const { workspaceId, environmentId, variables } = where;
         const result = await sendLoose(
-            executeDeps(context, where.host, () => undefined, { watch, live: limit.live }),
+            executeDeps(context, where.host, () => undefined, { watch, live }),
             { ...where.place, urlByCall: true },
             { workspaceId, environmentId, variables, request: curlItem(request) },
             AbortSignal.any([context.io.signal, limit.signal]),

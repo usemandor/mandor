@@ -38,7 +38,7 @@ export const SEND_INPUT = toolArguments({
         .max(600)
         .optional()
         .describe(
-            `Of an answer of events: stops this long after it started. Absent, ${String(STREAM_LIMITS.seconds)}. The timeout of the request still cuts it.`,
+            `Of an answer of events: stops this long after it started. Absent, ${String(STREAM_LIMITS.seconds)}.`,
         ),
 });
 

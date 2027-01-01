@@ -230,7 +230,7 @@
     "settingsTls": "TLS",
     "sizeBody": "Body",
     "timeoutMs": "超时",
-    "timeoutHelp": "发送后等待完整响应的时长，超时则放弃。",
+    "timeoutHelp": "发送后等待完整响应的时长，超时则放弃。对于事件流，只计算到它开始为止。",
     "timingConnect": "建立连接",
     "timingDns": "DNS 查询",
     "timingDownload": "下载",

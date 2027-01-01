@@ -131,7 +131,8 @@ contra el schema ni corren pruebas; se copian y se guardan como ejemplo. `send_r
 `response` con `incomplete: true` y `error`.
 
 Solo una respuesta `text/event-stream` se enseña a medida que llega; el body se lee, se guarda y se
-limita como cualquier otro, y el tiempo límite del request la corta igual. En la app es la vista
+limita como cualquier otro. El tiempo límite del request cuenta hasta que el stream empieza; en `run`,
+con `--json`, con `--out` y con un `--max-time` escrito, cubre todo. En la app es la vista
 previa del body: una fila por evento, con su nombre y su hora, y detenerla tú no es un error. La
 ventana guarda los últimos 5000 eventos o 8 MiB y dice cuántos soltó; un evento de más de 1 MiB no
 se lista. El texto tal como llegó se ve al terminar, y desde el historial la lista sale del body,

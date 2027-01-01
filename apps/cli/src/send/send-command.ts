@@ -82,7 +82,12 @@ async function sent(
     { out, live }: { out: OutFile | null; live: LiveTeller | undefined },
 ): Promise<RequestRan> {
     const hooks = { onEvent: () => undefined, interrupt: () => undefined, caPaths: [] };
-    const deps = { ...runDeps(io, { ...hooks, host: where.host }), live };
+    // `--max-time` is how long the whole exchange may take, as it is in curl.
+    const timed = request.settings.timeoutMs !== undefined;
+    const deps = {
+        ...runDeps(io, { ...hooks, host: where.host }),
+        live: live === undefined ? undefined : { ...live, timed },
+    };
     const { workspaceId, environmentId, variables } = where;
     const input = {
         workspaceId,

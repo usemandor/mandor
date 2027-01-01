@@ -53,6 +53,15 @@ describe('mandor send: an answer of events', () => {
         expect(run.err.text()).toBe('');
     });
 
+    /** As in curl, `--max-time` is how long the whole exchange may take. */
+    it('ends a stream at the --max-time it was given', async () => {
+        const args = ['send', `curl --max-time 1 ${fixture.origin}/events/open`];
+        const run = testIo(args, { appData: fixture.appData });
+
+        await expect(runMandor(run.io)).resolves.toBe(EXIT_CODE.failed);
+        expect(run.out.text()).toContain('data: two');
+    });
+
     it('hides a secret the server writes back, as it arrives', async () => {
         const env = { MANDOR_VAR_TOKEN: 'tok_secret_of_stream' };
         const args = ['send', '--workspace', 'Payments', '{{baseUrl}}/events'];
