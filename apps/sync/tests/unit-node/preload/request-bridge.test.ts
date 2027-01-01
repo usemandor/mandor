@@ -126,6 +126,31 @@ describe('the request bridge', () => {
         }).toThrow();
     });
 
+    it('delivers what arrives of a live answer and refuses a push out of its schema', () => {
+        const ipc = spyBridgeIpc();
+        const seen: unknown[] = [];
+        const stop = createRequestBridge(bridgeKitOf(ipc)).onLive((push) => seen.push(push));
+        const push = {
+            kind: 'events',
+            sendId: ID,
+            events: [{ at: 1, data: 'one' }],
+            transferredBytes: 11,
+            dropped: 0,
+            oversized: 0,
+        };
+
+        ipc.emit(CHANNELS.requestLive, push);
+
+        expect(() => {
+            ipc.emit(CHANNELS.requestLive, { sendId: ID });
+        }).toThrow();
+
+        stop();
+        ipc.emit(CHANNELS.requestLive, push);
+
+        expect(seen).toEqual([push]);
+    });
+
     it('refuses a push of the scripts that does not match its schema', () => {
         const ipc = spyBridgeIpc();
 

@@ -60,6 +60,9 @@ const requestHandlers: AppHandlers = (ipc, context) => [
         tell: (output) => {
             pushToWindow(context.window, CHANNELS.requestScriptOutput, output);
         },
+        tellLive: (push) => {
+            pushToWindow(context.window, CHANNELS.requestLive, push);
+        },
         warn: (message) => {
             context.logger.log('warn', message);
         },

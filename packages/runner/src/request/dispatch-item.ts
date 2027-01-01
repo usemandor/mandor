@@ -15,6 +15,7 @@ import type { EnvironmentPlace } from '../environment/environment-scope.js';
 import { SPILL_BYTES } from './body-limits.js';
 import type { BodyHold } from './body-holds.js';
 import { diskBodySpill } from './disk-body-spill.js';
+import { livePortOf, type LiveAnswer } from './live-answer.js';
 import type { GuardedRequest, SendGuard } from './guarded-resolution.js';
 import { requestBodyBytes } from './request-body-bytes.js';
 import { resolveRequest } from './resolve-request.js';
@@ -44,6 +45,8 @@ export type DispatchContext = {
     onGuarded?: ((guarded: GuardedRequest | undefined) => void) | undefined;
     /** Told the names the request left written for want of a value. */
     onUnfilled?: ((unfilled: Unfilled) => void) | undefined;
+    /** Hears an answer of events while it arrives. */
+    live?: LiveAnswer | undefined;
 };
 
 /** What a caller that is not a send changes of how the answer is held; each one is optional. */
@@ -181,6 +184,7 @@ export async function dispatchItem(
             auth: signing,
             redirects: { ...rest.redirects, crossOriginGuard: crossOriginGuardOf(guarded) },
             cookies,
+            live: livePortOf(context.live, rest.url),
             maxResponseBytes: tightest([rest.maxResponseBytes, overrides.maxResponseBytes]),
             // The transport dials every hop, the first too, inside the send the cancel reaches.
             dial,

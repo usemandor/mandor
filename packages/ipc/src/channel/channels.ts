@@ -159,6 +159,7 @@ export const CHANNELS = {
     requestHideSecrets: 'request:hide-secrets',
     requestScriptOutput: 'request:script-output',
     requestSendLog: 'request:send-log',
+    requestLive: 'request:live',
     ...HISTORY_CHANNELS,
     graphqlSchemaRead: 'graphql:schema-read',
     graphqlIntrospect: 'graphql:introspect',

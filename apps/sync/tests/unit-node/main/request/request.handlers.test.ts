@@ -13,7 +13,7 @@ import {
     spyIpc,
     type IpcSpy,
 } from '@mandor/host/testing';
-import { CHANNELS } from '@mandor/ipc';
+import { CHANNELS, type RequestLive } from '@mandor/ipc';
 import { createEnvironment, createRequestItem } from '@mandor/schema';
 import { createWorkspace, writeRepoTree, writeEnvironment } from '@mandor/store-fs';
 import { REDACTED } from '@mandor/vars';
@@ -41,6 +41,7 @@ let dispose: () => void;
 let saved: string | null;
 /** The paths that reached the server, in order: a send in flight is one of them. */
 let arrived: string[];
+let pushed: RequestLive[];
 
 function payload(url: string, sendId = crypto.randomUUID()) {
     return {
@@ -61,10 +62,18 @@ beforeEach(async () => {
     root = await mkdtemp(join(tmpdir(), 'mandor-request-handlers-'));
     saved = null;
     arrived = [];
+    pushed = [];
     server = createServer((request, response) => {
         arrived.push(request.url ?? '');
 
         if (request.url === '/slow') {
+            return;
+        }
+
+        if (request.url === '/events') {
+            response.writeHead(200, { 'content-type': 'text/event-stream' });
+            response.write('data: one\n\n');
+
             return;
         }
 
@@ -95,6 +104,7 @@ beforeEach(async () => {
         chooseSavePath: () => Promise.resolve(saved),
         ...noScripts(),
         logger: { log: () => undefined },
+        tellLive: (push) => pushed.push(push),
     });
 });
 
@@ -151,6 +161,28 @@ describe('the channels of a request', () => {
         dispose();
 
         expect(await pending).toMatchObject({ ok: false, error: { code: 'request-aborted' } });
+    });
+
+    it('tells the window of an answer of events while it arrives, and keeps what came', async () => {
+        const sendId = crypto.randomUUID();
+        const pending = ipc.call(CHANNELS.requestSend, payload('{{baseUrl}}/events', sendId));
+
+        await vi.waitFor(() => {
+            expect(pushed).toEqual([
+                expect.objectContaining({ kind: 'head', sendId }),
+                expect.objectContaining({
+                    kind: 'events',
+                    events: [expect.objectContaining({ data: 'one' })],
+                }),
+            ]);
+        });
+        await ipc.call(CHANNELS.requestCancel, { sendId });
+
+        expect(await pending).toMatchObject({
+            ok: false,
+            error: { code: 'request-aborted' },
+            response: { incomplete: true, body: { text: 'data: one\n\n' } },
+        });
     });
 
     it('refuses what the contract does not describe, on every channel', async () => {
