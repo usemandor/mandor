@@ -16,11 +16,12 @@ function draw(block: Record<string, unknown> = {}, onChange = vi.fn()) {
     const request = grpcRequest(block);
 
     requestsStore.setState({ requests: { [GRPC_RESOURCE]: request } });
-    render(<GrpcMethod onChange={onChange} request={request} resource={GRPC_RESOURCE} />, {
-        wrapper: AppProviders,
-    });
+    const view = render(
+        <GrpcMethod onChange={onChange} request={request} resource={GRPC_RESOURCE} />,
+        { wrapper: AppProviders },
+    );
 
-    return { onChange, request };
+    return { onChange, request, view };
 }
 
 /** Radix opens a menu on pointerdown; its filter takes the focus a frame later. */
@@ -31,6 +32,7 @@ async function openMenu(button: RegExp): Promise<void> {
             ctrlKey: false,
         });
         await new Promise((resolve) => requestAnimationFrame(resolve));
+        await Promise.resolve();
     });
 }
 
@@ -39,12 +41,14 @@ async function openDefinitions(): Promise<void> {
         fireEvent.keyDown(screen.getByRole('menuitem', { name: /^Definition:/ }), {
             key: 'ArrowRight',
         });
+        await Promise.resolve();
     });
 }
 
 async function choose(name: string | RegExp): Promise<void> {
     await act(async () => {
         fireEvent.click(screen.getByRole('menuitem', { name }));
+        await Promise.resolve();
     });
 }
 
@@ -169,6 +173,29 @@ describe('where the contract comes from (GrpcDefinitionMenu)', () => {
         expect(onChange).toHaveBeenCalledWith({ grpc: { ...request.grpc, definition: 'shop' } });
     });
 
+    /** What was typed while the files were read is not undone by what lands after. */
+    it('applies what lands late over the request as it is by then', async () => {
+        const added =
+            Promise.withResolvers<Awaited<ReturnType<typeof syncBridge.grpc.addDefinition>>>();
+
+        vi.spyOn(syncBridge.grpc, 'addDefinition').mockReturnValue(added.promise);
+        const { view } = draw();
+        const edited = grpcRequest({ message: '{ "id": "7" }' });
+        const later = vi.fn();
+
+        await openMenu(/Choose method/);
+        await openDefinitions();
+        await choose('Add a folder');
+        view.rerender(<GrpcMethod onChange={later} request={edited} resource={GRPC_RESOURCE} />);
+        await act(async () => {
+            added.resolve(success({ id: 'shop', name: 'Shop' }));
+            await added.promise;
+            await Promise.resolve();
+        });
+
+        expect(later).toHaveBeenCalledWith({ grpc: { ...edited.grpc, definition: 'shop' } });
+    });
+
     /** GrpcDefinitionActions */
     it('reads the definition again from other files', async () => {
         const add = vi.spyOn(syncBridge.grpc, 'addDefinition').mockResolvedValue(success(null));
@@ -208,6 +235,7 @@ describe('where the contract comes from (GrpcDefinitionMenu)', () => {
         write(field, ' Shop ');
         await act(async () => {
             fireEvent.keyDown(field, { key: 'Enter' });
+            await Promise.resolve();
         });
 
         expect(rename).toHaveBeenCalledWith({ id: 'orders', name: 'Shop', workspaceId: 'local' });
@@ -226,6 +254,7 @@ describe('where the contract comes from (GrpcDefinitionMenu)', () => {
 
         await act(async () => {
             fireEvent.click(screen.getByRole('button', { name: 'Delete definition' }));
+            await Promise.resolve();
         });
 
         expect(remove).toHaveBeenCalledWith({ id: 'orders', workspaceId: 'local' });

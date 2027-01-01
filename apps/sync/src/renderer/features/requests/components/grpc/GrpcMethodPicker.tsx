@@ -2,7 +2,7 @@ import { useMessages } from '@mandor/i18n';
 import { ChevronDownIcon, WarningIcon } from '@mandor/icons';
 import type { GrpcBlock, SendableOf } from '@mandor/schema';
 import { Button, Menu, MenuContent, MenuTrigger } from '@mandor/ui';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 import { useGrpcContract } from '../../hooks/useGrpcContract.js';
 import { useGrpcDefinitions } from '../../hooks/useGrpcDefinitions.js';
@@ -43,8 +43,18 @@ export function GrpcMethodPicker({ onChange, request, resource }: GrpcMethodPick
         contract.facts.contract !== null &&
         grpcMethodIn(contract.facts.contract, method) === undefined;
 
+    // Adding and deleting a definition answer late: what they choose goes over the request as it
+    // is by then, never over the one whose menu was opened.
+    const latest = useRef({ onChange, request });
+
+    useLayoutEffect(() => {
+        latest.current = { onChange, request };
+    });
+
     function choose(changes: Partial<GrpcBlock>): void {
-        onChange({ grpc: { ...request.grpc, ...changes } });
+        const now = latest.current;
+
+        now.onChange({ grpc: { ...now.request.grpc, ...changes } });
     }
 
     function done(): void {
