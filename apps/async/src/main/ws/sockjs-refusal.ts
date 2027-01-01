@@ -1,7 +1,7 @@
 import type { Empty, Result, WsOpenRequest } from '@mandor/ipc';
 
-/** The status a STOMP endpoint behind SockJS may refuse an upgrade with. */
-const BAD_REQUEST = /^HTTP 400\b/u;
+/** What only SockJS answers: its welcome, and Spring's words to what it takes for no upgrade. */
+const OF_SOCKJS = ['Welcome to SockJS!', 'Can "Upgrade" only to "WebSocket"'];
 
 /** The address of the plain WebSocket a SockJS endpoint offers ends this way. */
 const DIRECT = /\/websocket\/?(?:\?|$)/u;
@@ -12,11 +12,7 @@ function isSockJs(request: WsOpenRequest, answer: string): boolean {
         return false;
     }
 
-    // Spring welcomes an upgrade asked of the base of a SockJS endpoint.
-    return (
-        answer.includes('Welcome to SockJS!') ||
-        (request.transport === 'stomp' && BAD_REQUEST.test(answer))
-    );
+    return OF_SOCKJS.some((said) => answer.includes(said));
 }
 
 /**

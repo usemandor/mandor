@@ -26,13 +26,18 @@ describe('a SockJS endpoint dialled as a WebSocket (sockJsRefusal)', () => {
         expect(result).toMatchObject({ error: { code: 'ws-open-sockjs', answer: WELCOME } });
     });
 
-    it('is suspected of a STOMP endpoint that answers 400', () => {
-        const answer = 'HTTP 400 Bad Request';
+    it('is told apart by what Spring answers to what is no upgrade', () => {
+        const answer = 'HTTP 400 Bad Request\n\nCan "Upgrade" only to "WebSocket".';
 
         expect(sockJsRefusal(request('ws://a/ws', 'stomp'), refused(answer))).toMatchObject({
             error: { code: 'ws-open-sockjs' },
         });
-        expect(sockJsRefusal(request('ws://a/ws', 'websocket'), refused(answer))).toEqual(
+    });
+
+    it('is not claimed of a 400 that says nothing of SockJS', () => {
+        const answer = 'HTTP 400 Bad Request';
+
+        expect(sockJsRefusal(request('ws://a/ws', 'stomp'), refused(answer))).toEqual(
             refused(answer),
         );
     });
