@@ -4,6 +4,7 @@ import { connect as connectPlain, isIP, type Socket } from 'node:net';
 import { addAbortSignal } from 'node:stream';
 import { connect as connectSecure } from 'node:tls';
 
+import { decodedUrlPart } from '../url/decoded-url-part.js';
 import { tlsOptionsOf } from './client-network.js';
 import type { WsClientOptions } from './dial-options-of.js';
 import { loopbackLookup } from './loopback-lookup.js';
@@ -21,7 +22,7 @@ export type TcpScheme = {
 
 /** The host as the network takes it: without the brackets of an IPv6 address. */
 export function hostOf(url: URL): string {
-    return decodeURIComponent(url.hostname).replace(/^\[|\]$/gu, '');
+    return decodedUrlPart(url.hostname).replace(/^\[|\]$/gu, '');
 }
 
 /** What a handshake says of itself: the name asked for and the protocols offered. */

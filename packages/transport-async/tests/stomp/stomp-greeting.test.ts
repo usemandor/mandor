@@ -52,6 +52,7 @@ describe('the CONNECT frame', () => {
 
     it('reads the credentials of the address only for a bare socket', () => {
         expect(headersOf('stomp://user:p%40ss@broker')).toContain('passcode:p@ss');
+        expect(headersOf('stomp://user:50%@broker')).toContain('passcode:50%');
         expect(headersOf('stomps://user@broker')).toContain('login:user');
         expect(headersOf('ws://user:pass@broker').join()).not.toContain('passcode');
     });
