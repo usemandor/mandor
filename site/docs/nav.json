@@ -262,6 +262,19 @@
                     "ko": "GraphQL 요청"
                 },
                 {
+                    "slug": "request/grpc",
+                    "en": "gRPC",
+                    "es": "gRPC",
+                    "pt": "gRPC",
+                    "fr": "gRPC",
+                    "de": "gRPC",
+                    "ru": "gRPC",
+                    "hi": "gRPC",
+                    "zh": "gRPC",
+                    "ja": "gRPC",
+                    "ko": "gRPC"
+                },
+                {
                     "slug": "request/network",
                     "en": "Certificates, proxy and cookies",
                     "es": "Certificados, proxy y cookies",

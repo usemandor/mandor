@@ -1,0 +1,77 @@
+<!--
+title: gRPC クライアント：unary とストリーム · Mandor
+description: .proto ファイルまたはサーバーリフレクションから gRPC 呼び出しを送り、ステータス、メタデータ、ストリームを確認して grpcurl としてコピーします。
+-->
+<h1>gRPC</h1>
+<p class="lead">
+    gRPC リクエストは unary
+    またはサーバーストリーミングの呼び出しを送ります。変数、auth、スクリプト、履歴はほかのリクエストと同じです。
+</p>
+
+<h2 id="write">書いて送る</h2>
+<ol>
+    <li>
+        コレクションかフォルダーの<strong>追加</strong>（<strong>+</strong>）で
+        <strong>gRPC リクエスト</strong>を作ります。
+    </li>
+    <li>
+        サーバーのアドレスを書きます。<code>grpcs://</code> も <code>https://</code> もなければ TLS
+        なしで呼び出します。
+    </li>
+    <li>
+        <strong>メソッドを選択</strong>し、メッセージを JSON
+        で書きます。<strong>型から例を作成</strong>で最初の例が入ります。
+    </li>
+    <li>送信します。</li>
+</ol>
+<pre><code class="language-bash">grpcurl -plaintext localhost:50051 list</code></pre>
+<pre><code class="language-json">{ "name": "{{user}}" }</code></pre>
+<p>
+    ヘッダーは<strong>メタデータ</strong>に書きます。<strong>設定</strong>には証明書の検証、authority、deadline、接続の待ち時間、受信上限、既定値、keepalive
+    があります。クライアントストリーミングと双方向ストリーミングのメソッドは一覧に表示され、<a
+        href="{{docs}}realtime/connections.html"
+        >Mandor Realtime</a
+    >
+    で開きます。
+</p>
+
+<h2 id="contract">契約の出どころ</h2>
+<p>
+    メソッドの選択欄で<strong>.proto ファイルを追加</strong
+    >または<strong>フォルダーを追加</strong>すると、内容が定義としてワークスペースに保存され、一緒に移動し、複数のリクエストで共有できます。置き換えで新しいファイルが読めない場合は直前の定義が残り、なくなったメソッドはリクエストに残り、選択欄に表示されます。
+</p>
+<p>
+    定義がない場合、<strong>サーバーに問い合わせる</strong>は送信のたびにリフレクションでサービスを読みます。リフレクションの内容は保存されません。TLS
+    なしの HTTP/1.1 サーバーは到達不能と表示されます。
+</p>
+
+<h2 id="answer">レスポンス</h2>
+<p>
+    ステータスは <code>5 NOT_FOUND</code> のような gRPC
+    のコードと名前で、メタデータとトレーラーはヘッダーの場所に表示されます。deadline
+    や接続切れのように、サーバーが送っていないステータスはそう示されます。サーバーストリームは届いた順にメッセージを並べ、<strong>中止</strong>で終了します。<code
+        >int64</code
+    >
+    は全桁を保ったテキストとして読みます。
+</p>
+
+<h2 id="tools">grpcurl、コマンドライン、ファイル</h2>
+<p>
+    <code>grpcurl</code> コマンドをアドレスかインポートに貼り付けると、gRPC
+    リクエストとして開きます。<strong>コード</strong>はリクエストを
+    <code>grpcurl</code> として書き出します。grpcurl
+    はリフレクションでサーバーに型を問い合わせます。<code>mandor run</code>
+    はほかのリクエストと同じように送ります。
+</p>
+<p>
+    gRPC リクエストは OpenCollection と Insomnia v5 で読み書きでき、Bruno と Insomnia v4
+    から読み込めます。Postman v2.1 と OpenAPI には gRPC
+    リクエストがなく、書き出されなかったものはエクスポート時に示されます。
+</p>
+
+<h2 id="next">次のステップ</h2>
+<p>
+    サーバーがアドレス以外も求める場合は<a href="{{docs}}request/network.html"
+        >証明書、Proxy、Cookie</a
+    >へ。
+</p>

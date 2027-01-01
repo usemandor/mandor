@@ -1,0 +1,74 @@
+<!--
+title: Cliente gRPC: unary e streaming do servidor · Mandor
+description: Envie uma chamada gRPC a partir de um .proto ou por reflection, leia o status, os metadados e o stream, e copie como grpcurl.
+-->
+<h1>gRPC</h1>
+<p class="lead">
+    Uma requisição gRPC envia uma chamada unary ou de streaming do servidor, com as mesmas
+    variáveis, auth, scripts e histórico de qualquer requisição.
+</p>
+
+<h2 id="write">Escreva e envie</h2>
+<ol>
+    <li>
+        Crie uma <strong>Requisição gRPC</strong> com
+        <strong>Adicionar</strong> (<strong>+</strong>) em uma coleção ou pasta.
+    </li>
+    <li>
+        Escreva o endereço do servidor. Sem <code>grpcs://</code> nem <code>https://</code> a
+        chamada vai sem TLS.
+    </li>
+    <li>
+        Use <strong>Escolher método</strong> e escreva a mensagem em JSON;
+        <strong>Exemplo a partir do tipo</strong> escreve a primeira.
+    </li>
+    <li>Envie.</li>
+</ol>
+<pre><code class="language-bash">grpcurl -plaintext localhost:50051 list</code></pre>
+<pre><code class="language-json">{ "name": "{{user}}" }</code></pre>
+<p>
+    Os headers ficam em <strong>Metadados</strong>. Em <strong>Configurações</strong> estão a
+    verificação do certificado, authority, deadline, espera de conexão, limite de recebimento,
+    valores padrão e keepalive. Os métodos de streaming do cliente e bidirecionais aparecem na
+    lista, e abrem no Mandor Realtime.
+</p>
+
+<h2 id="contract">De onde vem o contrato</h2>
+<p>
+    No seletor de método, <strong>Adicionar arquivos .proto</strong> ou
+    <strong>Adicionar uma pasta</strong> guarda os textos no workspace como uma definição que viaja
+    com ele e que várias requisições compartilham. Substituí-la mantém a última boa se os arquivos
+    novos falharem, e um método que sumiu continua na requisição, e o seletor avisa.
+</p>
+<p>
+    Sem definição, <strong>Perguntar ao servidor</strong> lê os serviços por reflection em cada
+    envio. O que a reflection diz não é salvo. Um servidor em HTTP/1.1 sem TLS aparece como
+    inalcançável.
+</p>
+
+<h2 id="answer">A resposta</h2>
+<p>
+    O status é o código e o nome do gRPC, como <code>5 NOT_FOUND</code>, com os metadados e os
+    trailers onde ficam os headers. Um status que o servidor não enviou, como um deadline ou uma
+    conexão perdida, é indicado. Um stream do servidor lista as mensagens conforme chegam e
+    <strong>Abortar</strong> o encerra. Um <code>int64</code> é lido como texto, com todos os
+    dígitos.
+</p>
+
+<h2 id="tools">grpcurl, linha de comando e arquivos</h2>
+<p>
+    Cole um comando <code>grpcurl</code> no endereço, ou na importação, e ele abre como requisição
+    gRPC. <strong>Código</strong> escreve a requisição como <code>grpcurl</code>, que pede os tipos
+    ao servidor por reflection. <code>mandor run</code> a envia como qualquer requisição.
+</p>
+<p>
+    Requisições gRPC entram e saem pelo OpenCollection e pelo Insomnia v5, e entram do Bruno e do
+    Insomnia v4. Postman v2.1 e OpenAPI não têm requisições gRPC, e a exportação diz quais ficaram
+    de fora.
+</p>
+
+<h2 id="next">Próximo passo</h2>
+<p>
+    <a href="{{docs}}request/network.html">Certificados, proxy e cookies</a>, quando o servidor pede
+    mais que um endereço.
+</p>
