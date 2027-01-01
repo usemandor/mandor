@@ -11,6 +11,8 @@ export type ConnectFailure =
     | 'untrusted-certificate'
     | 'client-certificate'
     | 'server-without-tls'
+    /** The line was cut in the middle of the TLS handshake. */
+    | 'tls-cut'
     | 'no-http2'
     | 'unreachable';
 

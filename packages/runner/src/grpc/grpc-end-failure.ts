@@ -11,6 +11,7 @@ const CODE_OF_CONNECT: Record<ConnectFailure, ErrorCode> = {
     'untrusted-certificate': 'network-tls-authority',
     'client-certificate': 'network-tls-client-cert',
     'server-without-tls': 'network-tls-plain',
+    'tls-cut': 'network-tls-cut',
     'no-http2': 'request-not-grpc',
 };
 

@@ -21,7 +21,7 @@ function read(text: string): unknown {
     try {
         return JSON.parse(text, keepBigIntegers) as unknown;
     } catch (error) {
-        throw new MessageError([], wordsOfThrown(error));
+        throw new MessageError([], `the message is not JSON: ${wordsOfThrown(error)}`);
     }
 }
 

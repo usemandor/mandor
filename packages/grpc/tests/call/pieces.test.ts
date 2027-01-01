@@ -34,16 +34,25 @@ describe('connectFailureOf', () => {
         ['WRONG_VERSION_NUMBER', 'server-without-tls'],
         ['ENCRYPTED_LENGTH_TOO_LONG', 'server-without-tls'],
         ['TLSV1_ALERT_CERTIFICATE_REQUIRED', 'client-certificate'],
+        ['socket disconnected before secure TLS connection was established', 'tls-cut'],
+        ['tlsv1 alert no application protocol', 'no-http2'],
         ['Failed to connect (x)', 'unreachable'],
+        ['read ECONNRESET', 'unreachable'],
         ['something else', 'unreachable'],
     ])('names the cause in %s', (details, failure) => {
         expect(connectFailureOf(record(), 14, details, false)).toBe(failure);
     });
 
-    it('tells a connection that closed before HTTP/2 from none at all', () => {
-        expect(connectFailureOf(dialled({ connected: true }), 14, 'Failed to connect', false)).toBe(
-            'no-http2',
-        );
+    it.each(['Failed to connect', 'read ECONNRESET'])(
+        'tells a connection that ended before HTTP/2 from none at all: %s',
+        (details) => {
+            expect(connectFailureOf(dialled({ connected: true }), 14, details, false)).toBe(
+                'no-http2',
+            );
+        },
+    );
+
+    it('does not guess of a connection that ended some other way', () => {
         expect(connectFailureOf(dialled({ connected: true }), 14, 'broke', false)).toBe(
             'unreachable',
         );
