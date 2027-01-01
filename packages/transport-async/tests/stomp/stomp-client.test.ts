@@ -20,7 +20,7 @@ describe.each(['tcp', 'ws'] as const)('connecting over %s', (carrier) => {
             await closed();
 
             expect(server.frames[0]).toMatch(
-                /^CONNECT\naccept-version:1\.0,1\.1,1\.2\nhost:127\.0\.0\.1\n/u,
+                /^CONNECT\naccept-version:1\.0,1\.1,1\.2\nheart-beat:/u,
             );
             expect(server.frames[1]).toMatch(/^DISCONNECT\nreceipt:.+\n\n$/u);
             expect(states).toEqual(['connecting', 'open', 'closing', 'closed']);

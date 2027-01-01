@@ -14,12 +14,26 @@ function textOf(body: Uint8Array): string {
     return utf8Of(body) ?? `(${String(body.length)} bytes that are not text)`;
 }
 
+/**
+ * The header is a title and the body the reason: as one line when the body is one, so that whoever
+ * reads only the first line of an answer reads the reason too.
+ */
+function answerOf(summary: string, body: string): string {
+    if (summary === '' || (!body.includes('\n') && body.includes(summary))) {
+        return body;
+    }
+
+    const between = body.includes('\n') ? '\n\n' : ': ';
+
+    return body === '' ? summary : `${summary}${between}${body}`;
+}
+
 /** What an ERROR frame says. */
 export function refusalOf(frame: StompFrame): StompRefusedError {
     const summary = headerOf(frame, 'message') ?? '';
-    const said = [summary, textOf(frame.body).trim()].filter((part) => part !== '');
+    const answer = answerOf(summary, textOf(frame.body).trim());
 
-    return new StompRefusedError(summary, boundedAnswer(said.join('\n\n')));
+    return new StompRefusedError(summary, boundedAnswer(answer));
 }
 
 /** Whether the server turned down who asked, which asking again does not mend. */

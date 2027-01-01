@@ -16,7 +16,7 @@ const { broker, watch, opened } = stompBench();
 describe('an ERROR', () => {
     it('refusing the credentials is shown with its words and told as such', async () => {
         const server = await broker((_frame, peer) => {
-            peer.write('ERROR\nmessage:Bad CONNECT: Access refused\n\nno such user\0');
+            peer.write('ERROR\nmessage:Bad CONNECT: Access refused: no such user\0');
             peer.hangUp();
         });
         const { client, errors, closes, messages, closed } = watch(server.url);
@@ -24,7 +24,7 @@ describe('an ERROR', () => {
         client.open();
         await closed();
 
-        expect(serverAnswerOf(errors[0])).toBe('Bad CONNECT: Access refused\n\nno such user');
+        expect(serverAnswerOf(errors[0])).toBe('Bad CONNECT: Access refused: no such user');
         expect(closes).toEqual([
             { code: STOMP_CREDENTIALS_CLOSE, reason: 'Bad CONNECT: Access refused' },
         ]);

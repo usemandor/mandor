@@ -1,4 +1,3 @@
-import { hostOf } from '../client/tcp-dial.js';
 import { decodedUrlPart } from '../url/decoded-url-part.js';
 import { heartbeatText, DEFAULT_STOMP_HEARTBEAT, type StompHeartbeat } from './stomp-heartbeat.js';
 import type { StompFrame, StompHeader } from './stomp-frame.js';
@@ -6,7 +5,10 @@ import { STOMP_VERSIONS } from './stomp-version.js';
 
 /** What a connection says of itself in its CONNECT frame. */
 export type StompGreeting = {
-    /** The virtual host asked for; absent is the host of the address. */
+    /**
+     * The virtual host asked for. Absent is not said, and the broker uses its own: RabbitMQ turns
+     * down whoever names the host of the address, which is none of its virtual hosts.
+     */
     host?: string | undefined;
     login?: string | undefined;
     passcode?: string | undefined;
@@ -27,7 +29,7 @@ export function connectFrameOf(url: URL, greeting: StompGreeting): StompFrame {
     const written = Object.entries(greeting.headers ?? {});
     const ours: [string, string | undefined][] = [
         ['accept-version', STOMP_VERSIONS.join(',')],
-        ['host', greeting.host ?? hostOf(url)],
+        ['host', greeting.host],
         ['login', greeting.login ?? writtenInAddress(url, 'username')],
         ['passcode', greeting.passcode ?? writtenInAddress(url, 'password')],
         ['heart-beat', heartbeatText(greeting.heartbeat ?? DEFAULT_STOMP_HEARTBEAT)],
