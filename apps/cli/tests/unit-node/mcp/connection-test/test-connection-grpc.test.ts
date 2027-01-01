@@ -5,34 +5,20 @@ import type {
     handleBidiStreamingCall,
     handleServerStreamingCall,
     handleUnaryCall,
-    UntypedServiceImplementation,
 } from '@grpc/grpc-js';
-import { writeGrpcDefinition } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { Msg } from '../../../../../../packages/grpc/tests/support/echo-contract.js';
 import { ECHOING, refusing } from '../../../../../../packages/grpc/tests/support/echo-handlers.js';
-import {
-    startEchoServer,
-    type TestServer,
-} from '../../../../../../packages/grpc/tests/support/echo-server.js';
+import { startEchoServer } from '../../../../../../packages/grpc/tests/support/echo-server.js';
 import { startReflectionServer } from '../../../../../../packages/grpc/tests/support/reflection-server.js';
 import { type Relay, startRelay } from '../../../../../../packages/grpc/tests/support/relay.js';
 import {
-    type ConnectionFixture,
-    startConnectionFixture,
-} from '../../support/connection-fixture.js';
-
-const PROTO = `syntax = "proto3";
-package t;
-service Echo {
-  rpc Unary(Msg) returns (Msg);
-  rpc Split(Msg) returns (stream Msg);
-  rpc Join(stream Msg) returns (Msg);
-  rpc Chat(stream Msg) returns (stream Msg);
-}
-message Msg { string text = 1; int32 times = 2; bytes blob = 3; }
-`;
+    type Frames,
+    type GrpcFixture,
+    startGrpcFixture,
+    told,
+} from '../../support/grpc-connection.js';
 
 /** Gives back what it is sent twice and then stays quiet, as a stream of news would. */
 const split: handleServerStreamingCall<Msg, Msg> = (call) => {
@@ -48,59 +34,15 @@ const deaf: handleBidiStreamingCall<Msg, Msg> = (call) => {
     call.on('data', () => undefined);
 };
 
-let fixture: ConnectionFixture;
-let server: TestServer | undefined;
+let fixture: GrpcFixture;
 
 beforeEach(async () => {
-    fixture = await startConnectionFixture();
+    fixture = await startGrpcFixture();
 });
 
 afterEach(async () => {
     await fixture.stop();
-    server?.stop();
 });
-
-/** The connection `service`, its methods read from a saved definition. */
-async function saved(url: string, options: { deadlineMs?: number } = {}): Promise<void> {
-    const files = [{ path: 't.proto', text: PROTO }];
-    const { id } = await writeGrpcDefinition(fixture.cli.realtimeRoot, 'chat', {
-        name: 'echo',
-        files,
-    });
-
-    await fixture.connection('service', {
-        transport: 'grpc',
-        url,
-        grpc: { definition: id, ...options },
-    });
-}
-
-/** A connection to a server that answers with these handlers. */
-async function connected(
-    handlers: UntypedServiceImplementation = {},
-    options: { deadlineMs?: number } = {},
-): Promise<void> {
-    server = await startEchoServer({ ...ECHOING, ...handlers });
-    await saved(server.url, options);
-}
-
-function message(name: string, method: string, text: string) {
-    const payload = `// said by the test\n{ "text": "${text}" }`;
-
-    return fixture.saved(name, 'grpc', {
-        method: `t.Echo/${method}`,
-        payload,
-        payloadType: 'json',
-        schema: '',
-    });
-}
-
-type Frames = Awaited<ReturnType<ConnectionFixture['test']>>['frames'];
-
-/** What each frame of a call is, with what it carried. */
-function told(frames: Frames): string[] {
-    return frames.map(({ direction, grpc }) => `${direction} ${String(grpc?.frame)}`);
-}
 
 function calls(frames: Frames): number {
     return new Set(frames.map(({ grpc }) => grpc?.callId)).size;
@@ -108,9 +50,12 @@ function calls(frames: Frames): number {
 
 describe('a test of a gRPC connection', () => {
     it('writes the messages of a bidi method on one call and ends it after the last', async () => {
-        await connected();
+        await fixture.connected();
 
-        const send = [await message('one', 'Chat', 'a'), await message('two', 'Chat', 'b')];
+        const send = [
+            await fixture.message('one', 'Chat', 'a'),
+            await fixture.message('two', 'Chat', 'b'),
+        ];
         const report = await fixture.test({ id: 'chat/service', send });
         const end = report.frames.at(-1);
 
@@ -122,9 +67,12 @@ describe('a test of a gRPC connection', () => {
     });
 
     it('makes a call of each message of a unary method', async () => {
-        await connected();
+        await fixture.connected();
 
-        const send = [await message('one', 'Unary', 'a'), await message('two', 'Unary', 'b')];
+        const send = [
+            await fixture.message('one', 'Unary', 'a'),
+            await fixture.message('two', 'Unary', 'b'),
+        ];
         const report = await fixture.test({ id: 'chat/service', send });
 
         expect(report).toMatchObject({ ended: 'settled', passed: true });
@@ -132,18 +80,18 @@ describe('a test of a gRPC connection', () => {
     });
 
     it('lets a server stream stay quiet', async () => {
-        await connected({ Split: split });
+        await fixture.connected({ Split: split });
 
-        const send = [await message('one', 'Split', 'a')];
+        const send = [await fixture.message('one', 'Split', 'a')];
         const report = await fixture.test({ id: 'chat/service', send });
 
         expect(report).toMatchObject({ ended: 'settled', passed: true, failure: null });
     });
 
     it('counts only the messages of the calls for a waitFor', async () => {
-        await connected({ Split: split });
+        await fixture.connected({ Split: split });
 
-        const send = [await message('one', 'Split', 'a')];
+        const send = [await fixture.message('one', 'Split', 'a')];
         const report = await fixture.test({
             id: 'chat/service',
             send,
@@ -166,9 +114,9 @@ describe('a test of a gRPC connection', () => {
             call.end();
         };
 
-        await connected({ Split: flood });
+        await fixture.connected({ Split: flood });
 
-        const send = [await message('one', 'Split', 'a')];
+        const send = [await fixture.message('one', 'Split', 'a')];
         const report = await fixture.test({
             id: 'chat/service',
             send,
@@ -180,18 +128,18 @@ describe('a test of a gRPC connection', () => {
     });
 
     it('fails a call that must be answered and was not', async () => {
-        await connected({ Unary: silent });
+        await fixture.connected({ Unary: silent });
 
-        const send = [await message('one', 'Unary', 'a')];
+        const send = [await fixture.message('one', 'Unary', 'a')];
         const report = await fixture.test({ id: 'chat/service', send, timeoutMs: 3_000 });
 
         expect(report).toMatchObject({ ended: 'timeout', passed: false, failure: 'ack' });
     });
 
     it('fails a status other than OK only when strict', async () => {
-        await connected({ Unary: refusing });
+        await fixture.connected({ Unary: refusing });
 
-        const send = [await message('one', 'Unary', 'a')];
+        const send = [await fixture.message('one', 'Unary', 'a')];
         const lenient = await fixture.test({ id: 'chat/service', send });
         const strict = await fixture.test({ id: 'chat/service', send, strict: true });
 
@@ -204,9 +152,9 @@ describe('a test of a gRPC connection', () => {
     });
 
     it('never passes a call this side had to end', async () => {
-        await connected({ Chat: deaf }, { deadlineMs: 300 });
+        await fixture.connected({ Chat: deaf }, { deadlineMs: 300 });
 
-        const send = [await message('one', 'Chat', 'a')];
+        const send = [await fixture.message('one', 'Chat', 'a')];
         const report = await fixture.test({ id: 'chat/service', send });
 
         expect(report).toMatchObject({ passed: false, failure: 'call' });
@@ -228,10 +176,10 @@ describe('a test of a gRPC connection', () => {
 
         const relay: Relay = await startRelay(behind.port);
 
-        server = { ...behind, url: `grpc://127.0.0.1:${String(relay.port)}` };
-        await saved(server.url);
+        fixture.serve(behind);
+        await fixture.defined(`grpc://127.0.0.1:${String(relay.port)}`);
 
-        const send = [await message('one', 'Chat', 'a')];
+        const send = [await fixture.message('one', 'Chat', 'a')];
         const report = await fixture.test({ id: 'chat/service', send });
 
         relay.stop();
@@ -240,7 +188,9 @@ describe('a test of a gRPC connection', () => {
     });
 
     it('asks the server for its methods when the connection has no definition', async () => {
-        server = await startReflectionServer();
+        const server = await startReflectionServer();
+
+        fixture.serve(server);
         await fixture.connection('asked', { transport: 'grpc', url: server.url });
 
         const send = [

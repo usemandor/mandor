@@ -17,8 +17,10 @@ import {
 import { wireJson } from '@mandor/validate';
 
 import type { Target } from './connection-target.js';
-import { type GrpcCalls, sendGrpcMessage } from './grpc-sends.js';
+import { type GrpcCalls, preparedGrpcMessage } from './grpc-sends.js';
 import type { PlannedSend, SavedFrame } from './planned-sends.js';
+import type { Cut } from './socket-opening.js';
+import { unlessAborted } from './unless-aborted.js';
 import type { WatchedSocket } from './watched-socket.js';
 
 /** One saved item as it went: whether what left meets its schema, or why it did not leave. */
@@ -49,6 +51,14 @@ const WIRE_OF: Record<MessagePayloadType, (text: string) => string> = {
 
 type Outcome = Pick<SentView, 'contract' | 'withheld' | 'withheldCauses'>;
 
+/** An item resolved: calling it is what sends it. */
+type Prepared = () => Promise<Outcome>;
+
+const NOT_SENT: Record<Cut, string> = {
+    timeout: 'Not sent: the test ran out of time.',
+    cancelled: 'Not sent: the test was cancelled.',
+};
+
 /** Where a frame goes and what it asks back, of the transports that say either. */
 function addressOf({ event, delivery, expectAck }: SavedFrame, connection: Target['connection']) {
     return {
@@ -60,11 +70,11 @@ function addressOf({ event, delivery, expectAck }: SavedFrame, connection: Targe
     };
 }
 
-async function sendFrame(
+async function preparedFrame(
     { target, socket, entry }: Through,
     { name, path }: PlannedSend,
     frame: SavedFrame,
-): Promise<Outcome> {
+): Promise<Prepared> {
     const { place, open, connection, scripts } = target;
     const json = frame.payloadType === 'json';
     const schema = json && frame.schema.trim() !== '' ? frame.schema : undefined;
@@ -86,25 +96,27 @@ async function sendFrame(
         scripts.scriptVariables,
     );
 
-    await socket.manager.send(request);
+    return async () => {
+        await socket.manager.send(request);
 
-    const { withheld, withheldCauses, data } = request;
+        const { withheld, withheldCauses, data } = request;
 
-    // Only a JSON payload has a schema, and it travels as text.
-    if (schema === undefined || typeof data !== 'string') {
-        return { withheld, withheldCauses };
-    }
+        // Only a JSON payload has a schema, and it travels as text.
+        if (schema === undefined || typeof data !== 'string') {
+            return { withheld, withheldCauses };
+        }
 
-    const models = await calledModels(place.root, open.workspaceId, [schema]);
+        const models = await calledModels(place.root, open.workspaceId, [schema]);
 
-    return { withheld, withheldCauses, contract: await textContract(schema, data, models) };
+        return { withheld, withheldCauses, contract: await textContract(schema, data, models) };
+    };
 }
 
-async function sendOperation(
+async function preparedOperation(
     { target, socket, entry }: Through,
     { name, path }: PlannedSend,
     block: GraphqlBlock,
-): Promise<Outcome> {
+): Promise<Prepared> {
     const { place, open, scripts } = target;
     const request = await resolveWsOperation(
         place,
@@ -120,36 +132,52 @@ async function sendOperation(
         scripts.scriptVariables,
     );
 
-    await socket.manager.startOperation(request);
+    return async () => {
+        await socket.manager.startOperation(request);
 
-    // One that does not resume is a query or a mutation.
-    if (!request.resume) {
-        socket.owes(request.operationId);
-    }
+        // One that does not resume is a query or a mutation.
+        if (!request.resume) {
+            socket.owes(request.operationId);
+        }
 
-    return { withheld: request.withheld, withheldCauses: request.withheldCauses };
+        return { withheld: request.withheld, withheldCauses: request.withheldCauses };
+    };
 }
 
 /** Each item goes the way of what it holds. */
-async function outcomeOf(through: Through, planned: PlannedSend): Promise<Outcome> {
+async function preparedOf(through: Through, planned: PlannedSend): Promise<Prepared> {
     if ('frame' in planned) {
-        return sendFrame(through, planned, planned.frame);
+        return preparedFrame(through, planned, planned.frame);
     }
 
     if ('operation' in planned) {
-        return sendOperation(through, planned, planned.operation);
+        return preparedOperation(through, planned, planned.operation);
     }
 
-    return sendGrpcMessage(through, planned, planned.call);
+    return preparedGrpcMessage(through, planned, planned.call);
 }
 
-export async function sendPlanned(through: Through, planned: PlannedSend): Promise<SentView> {
+/**
+ * Sends one item, unless `signal` aborts first. Resolving it may wait on a server, for a token or
+ * for its methods: the time of the test cuts that wait, and what was cut never leaves.
+ */
+export async function sendPlanned(
+    through: Through,
+    planned: PlannedSend,
+    signal: AbortSignal,
+): Promise<SentView & { cut?: true }> {
     const { id, name } = planned;
 
     try {
-        const outcome = await outcomeOf(through, planned);
+        const send = signal.aborted
+            ? undefined
+            : await unlessAborted(preparedOf(through, planned), signal);
 
-        return { id, name, ...outcome };
+        if (send === undefined) {
+            return { id, name, error: NOT_SENT[signal.reason as Cut], cut: true };
+        }
+
+        return { id, name, ...(await send()) };
     } catch (error) {
         return { id, name, error: error instanceof Error ? error.message : String(error) };
     }

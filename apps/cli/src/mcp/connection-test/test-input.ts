@@ -40,7 +40,7 @@ export const TEST_INPUT = toolArguments({
         .max(MOST_SENDS)
         .optional()
         .describe(
-            'Ids of saved items of the same workspace, sent in this order once it is open: messages for websocket, Socket.IO messages for socketio, MQTT messages for mqtt, STOMP messages for stomp, operations for graphql, gRPC messages for grpc (each goes to its method; those of a client or bidi streaming method share one call, whose sending ends after the last). An sse connection only receives: send nothing to it.',
+            'Ids of saved items of the same workspace, sent in this order once it is open: messages for websocket, Socket.IO messages for socketio, MQTT messages for mqtt, STOMP messages for stomp, operations for graphql, gRPC messages for grpc (each goes to its method; those of a client or bidi streaming method share one call, whose sending ends after the last; a bidi one with "waitFor" ends once it is met or after 2 s of silence). An sse connection only receives: send nothing to it.',
         ),
     strict: z
         .boolean()

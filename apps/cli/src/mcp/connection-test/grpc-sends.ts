@@ -26,6 +26,14 @@ const TAKES_MORE: Record<MethodKind, boolean> = {
     bidi: true,
 };
 
+/**
+ * The methods a server may end for good on seeing the sending end, with what it had yet to say
+ * unsaid: their calls stay open while a `waitFor` listens.
+ */
+export const HELD_BY_A_WAIT: ReadonlySet<MethodKind> = new Set(['bidi']);
+
+const NONE_HELD: ReadonlySet<MethodKind> = new Set();
+
 /** The methods whose server may stay quiet for as long as it likes. */
 const STREAMS_BACK: Record<MethodKind, boolean> = {
     unary: false,
@@ -34,8 +42,10 @@ const STREAMS_BACK: Record<MethodKind, boolean> = {
     bidi: true,
 };
 
+type OpenCall = { callId: string; kind: MethodKind };
+
 /** The calls of one test: the contracts read, and the calls that still take messages. */
-export type GrpcCalls = { contracts: ChannelContracts; open: Map<string, string> };
+export type GrpcCalls = { contracts: ChannelContracts; open: Map<string, OpenCall> };
 
 type CallThrough = {
     target: Target;
@@ -80,7 +90,7 @@ async function write({ target, socket, calls }: CallThrough, written: Written): 
     const live = calls.open.get(method.path);
 
     if (live !== undefined) {
-        await socket.manager.calls.send({ connectionId, callId: live, message, origin });
+        await socket.manager.calls.send({ connectionId, callId: live.callId, message, origin });
 
         return;
     }
@@ -97,7 +107,7 @@ async function write({ target, socket, calls }: CallThrough, written: Written): 
     });
 
     if (TAKES_MORE[method.kind]) {
-        calls.open.set(method.path, callId);
+        calls.open.set(method.path, { callId, kind: method.kind });
     }
 
     if (!STREAMS_BACK[method.kind]) {
@@ -105,12 +115,15 @@ async function write({ target, socket, calls }: CallThrough, written: Written): 
     }
 }
 
-/** Sends one saved message to the method it names, resolved as the app resolves it. */
-export async function sendGrpcMessage(
+/**
+ * Resolves one saved message for the method it names, as the app does, and answers what sends it:
+ * nothing of it leaves before that is called.
+ */
+export async function preparedGrpcMessage(
     through: CallThrough,
     { name, path }: PlannedSend,
     { method, payload, schema }: SavedCall,
-): Promise<CallOutcome> {
+): Promise<() => Promise<CallOutcome>> {
     const { place, open, scripts } = through.target;
     const contract = await contractFor(through);
     const named = methodNamed(contract, method);
@@ -121,15 +134,17 @@ export async function sendGrpcMessage(
         scripts.scriptVariables,
     );
 
-    await write(through, { contract, method: named, message, origin: name });
+    return async () => {
+        await write(through, { contract, method: named, message, origin: name });
 
-    if (schema.trim() === '') {
-        return { withheld, withheldCauses };
-    }
+        if (schema.trim() === '') {
+            return { withheld, withheldCauses };
+        }
 
-    const models = await calledModels(place.root, open.workspaceId, [schema]);
+        const models = await calledModels(place.root, open.workspaceId, [schema]);
 
-    return { withheld, withheldCauses, contract: await textContract(schema, message, models) };
+        return { withheld, withheldCauses, contract: await textContract(schema, message, models) };
+    };
 }
 
 async function endCall({ target, socket }: CallThrough, callId: string): Promise<void> {
@@ -143,13 +158,14 @@ async function endCall({ target, socket }: CallThrough, callId: string): Promise
 }
 
 /**
- * Says nothing more is sent on the calls that were taking messages. One that already ended stays
- * as it ended.
+ * Says nothing more is sent on the calls that were taking messages, but those of a kind `held`
+ * names. One that already ended stays as it ended.
  */
-export async function endGrpcCalls(through: CallThrough): Promise<void> {
-    for (const callId of through.calls.open.values()) {
+export async function endGrpcCalls(through: CallThrough, held = NONE_HELD): Promise<void> {
+    const due = [...through.calls.open].filter(([, { kind }]) => !held.has(kind));
+
+    for (const [method, { callId }] of due) {
+        through.calls.open.delete(method);
         await endCall(through, callId);
     }
-
-    through.calls.open.clear();
 }

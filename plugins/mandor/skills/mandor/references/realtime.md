@@ -32,13 +32,14 @@ An ERROR of the broker closes the connection, as STOMP says; a subscription it r
 with `subscribe`. A message asks for a receipt unless `receipt` is `false`, and "confirmed" means the
 broker took it, never that someone received it. A test does not answer `ack` or `nack`.
 
-A `grpc` connection opens a channel, and each message calls its `method`, of `definition` or, without
-one, of what the server says by reflection. Unary and server streaming: one call per message. Client
-streaming and bidirectional: the messages of a method share one call, whose sending ends after the
-last. The headers of the connection are the metadata of every call. `waitFor.messages` counts what
-the server answers. A method that does not stream back and never ends fails with `ack`; a call this
-side ended (deadline) or that was cut, with `call`; with `strict` and no test, a status other than
-OK, with `status`.
+A `grpc` connection opens a channel, and each message calls its `method`, of `definition` or,
+without one, of what the server says by reflection. Unary and server streaming: one call per
+message. Client streaming and bidirectional: the messages of a method share one call, whose sending
+ends after the last; a bidirectional one with `waitFor` stays open until it is met or the server is
+quiet for 2 s. The headers of the connection are the metadata of every call. `waitFor.messages`
+counts what the server answers. A method that does not stream back and never ends fails with `ack`;
+a call this side ended (deadline) or that was cut, with `call`; with `strict` and no test, a status
+other than OK, with `status`.
 
 ## Set up
 

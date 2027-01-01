@@ -56,7 +56,7 @@ export function goalOf({ socket, input, target }: Session) {
  * Listens until nothing has arrived or left for `QUIET_MS` or `over` says so, and answers whether
  * one of the two happened: a socket that closed or filled up, or a test out of time, did neither.
  */
-async function wentQuiet(
+export async function wentQuiet(
     socket: WatchedSocket,
     signal: AbortSignal,
     over: () => boolean,
