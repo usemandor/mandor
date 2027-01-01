@@ -40,7 +40,6 @@ const BODIES: KeyHandlers<'type', SendableBody, Sample | undefined> = {
     graphql: (body) => ({ contentType: 'application/json', value: graphQlOf(body) }),
     // A gRPC call is not a body of HTTP: a document of the workspace has no sample of it.
     grpc: () => undefined,
-
 };
 
 /**

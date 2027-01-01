@@ -12,7 +12,6 @@ describe('bodyAccept', () => {
     });
 
     it.each(['grpc', 'json', 'xml', 'text', 'urlencoded', 'form', 'none', 'binary'] as const)(
-
         'says a %s body implies none: the default of the send stands',
         (type) => {
             expect(bodyAccept({ type })).toBeNull();

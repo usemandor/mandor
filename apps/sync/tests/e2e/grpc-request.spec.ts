@@ -82,6 +82,7 @@ async function readStreamAndStop(page: Page): Promise<void> {
     await expect(panel.getByRole('option')).toHaveCount(2);
 }
 
+// system-policy: the dialog is stubbed and names one file; how files are named per system is a node test.
 test('sends a unary call from a .proto file, then reads a stream and stops it', async () => {
     const root = await mkdtemp(join(tmpdir(), 'mandor-sync-grpc-'));
     const server = await startEchoServer(HANDLERS);
