@@ -26,6 +26,11 @@ export type WsClientOptions = {
     tls?: ClientTls | undefined;
     /** The proxy the socket tunnels through. Absent goes direct. */
     proxy?: ClientProxy | undefined;
+    /**
+     * Every frame arrives as the bytes it carried, a text one unchecked: for a protocol that
+     * reads bytes, whose servers may send them as text whatever they are.
+     */
+    bytesOnly?: boolean | undefined;
 };
 
 /**
@@ -60,5 +65,6 @@ export function dialOptionsOf(options: WsClientOptions, signal?: AbortSignal): D
             ? {}
             : { maxPayload: options.maximumPayloadBytes }),
         ...(options.verifyCertificate === false ? { rejectUnauthorized: false } : {}),
+        ...(options.bytesOnly === true ? { skipUTF8Validation: true } : {}),
     };
 }
