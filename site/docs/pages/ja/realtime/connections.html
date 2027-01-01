@@ -1,6 +1,6 @@
 <!--
 title: WebSocketとSocket.IOのクライアント：接続 · Mandor
-description: WebSocket、Socket.IO、GraphQL over WebSocketに接続し、AuthとHeaderを設定して、接続の維持と再接続を行います。
+description: WebSocket、Socket.IO、GraphQL over WebSocket、Server-Sent Eventsに接続し、AuthとHeaderを設定して、接続の維持と再接続を行います。
 -->
 <h1>接続</h1>
 <p class="lead">
@@ -11,10 +11,13 @@ description: WebSocket、Socket.IO、GraphQL over WebSocketに接続し、Auth�
 <ol>
     <li>
         <strong>接続</strong
-        >の横で<strong>新しい接続</strong>を選び、<strong>WebSocket</strong>、<strong>Socket.IO</strong>、<strong>GraphQL</strong>のいずれかを選びます。
+        >の横で<strong>新しい接続</strong>を選び、<strong>WebSocket</strong>、<strong>Socket.IO</strong>、<strong>GraphQL</strong>、<strong
+            >Server-Sent Events</strong
+        >のいずれかを選びます。
     </li>
     <li>
-        URLを書きます。<code>ws://</code>か<code>wss://</code>です。Socket.IOは<code>http://</code>か<code>https://</code>を使います。<code>{{variables}}</code>も使えます。
+        URLを書きます。<code>ws://</code>か<code>wss://</code>です。Socket.IOとServer-Sent
+        Eventsは<code>http://</code>か<code>https://</code>を使います。<code>{{variables}}</code>も使えます。
     </li>
     <li><strong>接続</strong>をクリックします。</li>
 </ol>
@@ -54,6 +57,10 @@ description: WebSocket、Socket.IO、GraphQL over WebSocketに接続し、Auth�
     <code>graphql-transport-ws</code
     >か旧式の<code>graphql-ws</code>を使い、既定では自動判別します。<strong>接続パラメータ</strong>は<code>connection_init</code>で送られます。オペレーションは、開いている接続で送る項目です。サブスクリプションは、<strong>停止</strong>するまで受信し続けます。<strong>Schemaを取得</strong>にはライブ接続が必要です。構文解析できないQueryは、サーバーがソケットを閉じてしまうため送信しません。
 </p>
+<h3 id="sse">Server-Sent Events</h3>
+<p>
+    この接続は受信のみです。送信するものはなく、アクティビティが全幅を使います。サーバーがイベントに名前を付けると、行はその名前から始まり、詳細には<code>id</code>も表示されます。検索はどちらでも見つかります。<strong>設定</strong>ではイベントの最大サイズと証明書の検証を指定します。<code>onMessage</code>スクリプトは名前と<code>id</code>を受け取ります。
+</p>
 
 <h2 id="auth">Authと設定</h2>
 <p>
@@ -67,7 +74,8 @@ description: WebSocket、Socket.IO、GraphQL over WebSocketに接続し、Auth�
 <p>
     Mandorは既定で、最大5回まで再接続します。待ち時間は500 msから倍々に増え、最大8
     sです。接続が戻るとサブスクリプションは再開しますが、応答待ちだったQueryやmutationは失われたと報告し、二重に送ることはありません。WebSocketとGraphQLは30
-    sごとにpingを送り、10 s以内にpongがなければ接続を切ります。
+    sごとにpingを送り、10 s以内にpongがなければ接続を切ります。 Server-Sent
+    Eventsは<code>Last-Event-ID</code>を送って再接続し、行にはどのイベントの後から続くかが表示されます。サーバーの<code>retry:</code>が最短の待ち時間になります。pingの代わりに30秒ごとに回線を確認し、無音のstreamは開いたままです。
 </p>
 
 <h2 id="next">次のステップ</h2>

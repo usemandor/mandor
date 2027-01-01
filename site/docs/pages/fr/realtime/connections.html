@@ -1,6 +1,6 @@
 <!--
 title: Client WebSocket et Socket.IO : connexions · Mandor
-description: Se connecter à WebSocket, Socket.IO et GraphQL sur WebSocket, définir l’auth et les headers, et garder la connexion en vie et la rétablir.
+description: Se connecter à WebSocket, Socket.IO, GraphQL sur WebSocket et Server-Sent Events, définir l’auth et les headers, et garder la connexion en vie et la rétablir.
 -->
 <h1>Connexions</h1>
 <p class="lead">
@@ -12,11 +12,13 @@ description: Se connecter à WebSocket, Socket.IO et GraphQL sur WebSocket, déf
 <ol>
     <li>
         À côté de <strong>Connexions</strong>, choisissez <strong>Nouvelle connexion</strong> :
-        <strong>WebSocket</strong>, <strong>Socket.IO</strong> ou <strong>GraphQL</strong>.
+        <strong>WebSocket</strong>, <strong>Socket.IO</strong>, <strong>GraphQL</strong> ou
+        <strong>Server-Sent Events</strong>.
     </li>
     <li>
-        Saisissez l’URL : <code>ws://</code> ou <code>wss://</code> ; Socket.IO prend
-        <code>http://</code> ou <code>https://</code>. <code>{{variables}}</code> fonctionnent.
+        Saisissez l’URL : <code>ws://</code> ou <code>wss://</code> ; Socket.IO et Server-Sent
+        Events prennent <code>http://</code> ou <code>https://</code>.
+        <code>{{variables}}</code> fonctionnent.
     </li>
     <li>Cliquez sur <strong>Connecter</strong>.</li>
 </ol>
@@ -68,6 +70,14 @@ description: Se connecter à WebSocket, Socket.IO et GraphQL sur WebSocket, déf
     <strong>Récupérer le schema</strong> demande une connexion active. Une query qui ne s’analyse
     pas n’est pas envoyée, parce que le serveur fermerait le socket.
 </p>
+<h3 id="sse">Server-Sent Events</h3>
+<p>
+    La connexion ne fait que recevoir : il n’y a rien à envoyer et l’activité occupe toute la
+    largeur. La ligne d’un événement commence par son nom quand le serveur lui en donne un, et le
+    détail indique aussi son <code>id</code> ; la recherche trouve les deux. Les
+    <strong>Paramètres</strong> règlent la taille maximale d’un événement et la vérification du
+    certificat. Les scripts <code>onMessage</code> reçoivent le nom et l’<code>id</code>.
+</p>
 
 <h2 id="auth">Auth et réglages</h2>
 <p>
@@ -82,7 +92,10 @@ description: Se connecter à WebSocket, Socket.IO et GraphQL sur WebSocket, déf
     Mandor reconnecte par défaut, jusqu’à 5 tentatives, en attendant 500 ms puis en doublant jusqu’à
     8 s ; une fois la connexion revenue, les subscriptions repartent, mais une query ou une mutation
     en cours est signalée perdue et jamais envoyée deux fois. WebSocket et GraphQL envoient un ping
-    toutes les 30 s et coupent la connexion sans pong au bout de 10 s.
+    toutes les 30 s et coupent la connexion sans pong au bout de 10 s. Server-Sent Events revient en
+    envoyant <code>Last-Event-ID</code>, la ligne dit après quel événement il reprend, et le
+    <code>retry:</code> du serveur est l’attente minimale. Au lieu d’un ping, il sonde la ligne
+    toutes les 30 s, et un flux silencieux reste ouvert.
 </p>
 
 <h2 id="next">Étape suivante</h2>

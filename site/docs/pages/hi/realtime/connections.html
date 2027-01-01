@@ -1,6 +1,6 @@
 <!--
 title: WebSocket और Socket.IO क्लाइंट: कनेक्शन · Mandor
-description: WebSocket, Socket.IO और WebSocket पर GraphQL से कनेक्ट करें, auth और headers सेट करें, और कनेक्शन को चालू रखें और दोबारा कनेक्ट करें।
+description: WebSocket, Socket.IO, WebSocket पर GraphQL और Server-Sent Events से कनेक्ट करें, auth और headers सेट करें, और कनेक्शन को चालू रखें और दोबारा कनेक्ट करें।
 -->
 <h1>कनेक्शन</h1>
 <p class="lead">
@@ -11,11 +11,11 @@ description: WebSocket, Socket.IO और WebSocket पर GraphQL से कन�
 <ol>
     <li>
         <strong>कनेक्शन</strong> के बगल में <strong>नया कनेक्शन</strong> चुनें: <strong>WebSocket</strong>,
-        <strong>Socket.IO</strong> या <strong>GraphQL</strong>।
+        <strong>Socket.IO</strong>, <strong>GraphQL</strong> या <strong>Server-Sent Events</strong>।
     </li>
     <li>
-        URL लिखें: <code>ws://</code> या <code>wss://</code>; Socket.IO <code>http://</code> या
-        <code>https://</code> लेता है। <code>{{variables}}</code> काम करते हैं।
+        URL लिखें: <code>ws://</code> या <code>wss://</code>; Socket.IO और Server-Sent Events
+        <code>http://</code> या <code>https://</code> लेता है। <code>{{variables}}</code> काम करते हैं।
     </li>
     <li><strong>कनेक्ट करें</strong> पर क्लिक करें।</li>
 </ol>
@@ -62,6 +62,13 @@ description: WebSocket, Socket.IO और WebSocket पर GraphQL से कन�
     न रोकें। <strong>schema लाएं</strong> के लिए चालू कनेक्शन चाहिए। जो query parse नहीं होती वह भेजी नहीं
     जाती, क्योंकि सर्वर socket बंद कर देता।
 </p>
+<h3 id="sse">Server-Sent Events</h3>
+<p>
+    यह कनेक्शन केवल प्राप्त करता है: भेजने को कुछ नहीं होता और activity पूरी चौड़ाई लेती है। जब server किसी event
+    को नाम देता है तो उसकी पंक्ति उसी नाम से शुरू होती है, और विवरण में उसका <code>id</code> भी दिखता है; खोज
+    दोनों से मिलती है। <strong>सेटिंग</strong> में एक event का अधिकतम आकार और certificate की जाँच तय
+    होती है। <code>onMessage</code> scripts को नाम और <code>id</code> मिलते हैं।
+</p>
 
 <h2 id="auth">Auth और सेटिंग</h2>
 <p>
@@ -75,7 +82,9 @@ description: WebSocket, Socket.IO और WebSocket पर GraphQL से कन�
     Mandor डिफ़ॉल्ट रूप से दोबारा कनेक्ट करता है, 5 कोशिशों तक, 500 ms रुककर और हर बार दोगुना करते हुए 8 s तक;
     कनेक्शन लौटने पर subscription फिर शुरू हो जाते हैं, पर रास्ते में अटकी query या mutation खोई हुई बताई जाती है
     और दोबारा कभी नहीं भेजी जाती। WebSocket और GraphQL हर 30 s पर ping भेजते हैं और 10 s में pong न मिले तो
-    कनेक्शन तोड़ देते हैं।
+    कनेक्शन तोड़ देते हैं। Server-Sent Events <code>Last-Event-ID</code> भेजकर लौटता है, पंक्ति बताती है कि वह
+    किस event के बाद से जारी है, और server का <code>retry:</code> सबसे कम प्रतीक्षा है। ping की जगह वह हर
+    30 s में line जाँचता है, और शांत stream खुला रहता है।
 </p>
 
 <h2 id="next">अगला कदम</h2>

@@ -1,6 +1,6 @@
 <!--
 title: Cliente WebSocket y Socket.IO: conexiones · Mandor
-description: Conéctate por WebSocket, Socket.IO y GraphQL sobre WebSocket, pon auth y headers, y mantén viva la conexión con reconexión.
+description: Conéctate por WebSocket, Socket.IO, GraphQL sobre WebSocket y Server-Sent Events, pon auth y headers, y mantén viva la conexión con reconexión.
 -->
 <h1>Conexiones</h1>
 <p class="lead">
@@ -12,11 +12,12 @@ description: Conéctate por WebSocket, Socket.IO y GraphQL sobre WebSocket, pon 
 <ol>
     <li>
         Junto a <strong>Conexiones</strong>, elige <strong>Nueva conexión</strong>:
-        <strong>WebSocket</strong>, <strong>Socket.IO</strong> o <strong>GraphQL</strong>.
+        <strong>WebSocket</strong>, <strong>Socket.IO</strong>, <strong>GraphQL</strong> o
+        <strong>Server-Sent Events</strong>.
     </li>
     <li>
-        Escribe la URL: <code>ws://</code> o <code>wss://</code>; Socket.IO usa
-        <code>http://</code> o <code>https://</code>. Admite <code>{{variables}}</code>.
+        Escribe la URL: <code>ws://</code> o <code>wss://</code>; Socket.IO y Server-Sent Events
+        usan <code>http://</code> o <code>https://</code>. Admite <code>{{variables}}</code>.
     </li>
     <li>Haz clic en <strong>Conectar</strong>.</li>
 </ol>
@@ -65,6 +66,14 @@ description: Conéctate por WebSocket, Socket.IO y GraphQL sobre WebSocket, pon 
     detienes. <strong>Obtener schema</strong> necesita una conexión viva. Una query que no parsea no
     se envía, porque el servidor cerraría el socket.
 </p>
+<h3 id="sse">Server-Sent Events</h3>
+<p>
+    Solo recibe: no hay nada que enviar y la actividad ocupa todo el ancho. La línea de un evento
+    dice delante su nombre cuando el servidor le pone uno, y el detalle dice también su
+    <code>id</code>; buscar encuentra por los dos. En <strong>Configuración</strong> se ajustan el
+    tamaño máximo de un evento y la verificación del certificado. Los scripts
+    <code>onMessage</code> reciben el nombre y el <code>id</code>.
+</p>
 
 <h2 id="auth">Auth y configuración</h2>
 <p>
@@ -78,7 +87,9 @@ description: Conéctate por WebSocket, Socket.IO y GraphQL sobre WebSocket, pon 
     Mandor reconecta por defecto, hasta 5 intentos, esperando 500 ms y duplicando hasta 8 s; al
     volver, las subscriptions empiezan de nuevo, pero una query o mutation en vuelo se da por
     perdida y nunca se envía dos veces. WebSocket y GraphQL hacen ping cada 30 s y cortan si no
-    llega el pong en 10 s.
+    llega el pong en 10 s. Server-Sent Events vuelve mandando <code>Last-Event-ID</code>, la línea
+    dice después de qué evento sigue y el <code>retry:</code> del servidor es la espera mínima. En
+    vez de ping, sondea la línea cada 30 s, y un stream callado sigue abierto.
 </p>
 
 <h2 id="next">Siguiente paso</h2>
