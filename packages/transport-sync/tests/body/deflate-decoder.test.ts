@@ -31,6 +31,18 @@ describe('the decoder of a deflate body', () => {
         await expect(decoded(deflateSync(TEXT).subarray(0, -4))).resolves.toEqual(TEXT);
     });
 
+    /** The library never says it took a chunk that goes on past the end, and the send hung there. */
+    it.each([
+        ['in the same chunk', [Buffer.concat([deflateSync(TEXT), Buffer.from('more')])]],
+        ['in chunks of its own', [deflateSync(TEXT), Buffer.from('mo'), Buffer.from('re')]],
+        [
+            'in the chunk of the end and in others',
+            [Buffer.concat([deflateSync(TEXT), Buffer.from('mo')]), Buffer.from('re')],
+        ],
+    ])('ends where the stream does when more is written %s', async (_where, chunks) => {
+        await expect(decoded(...chunks)).resolves.toEqual(TEXT);
+    });
+
     it('fails on bytes that are no deflate stream', async () => {
         await expect(decoded(Buffer.from('not compressed at all'))).rejects.toThrow(
             'invalid block type',

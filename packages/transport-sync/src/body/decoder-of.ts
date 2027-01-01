@@ -8,11 +8,9 @@ function createTolerantGunzip(): Transform {
     return createGunzip({ flush: constants.Z_SYNC_FLUSH, finishFlush: constants.Z_SYNC_FLUSH });
 }
 
-function createTolerantBrotli(): Transform {
-    return createBrotliDecompress({
-        flush: constants.BROTLI_OPERATION_FLUSH,
-        finishFlush: constants.BROTLI_OPERATION_FLUSH,
-    });
+/** Brotli has no trailer to leave out: one that stops before its end was cut, and says so. */
+function createBrotli(): Transform {
+    return createBrotliDecompress({ flush: constants.BROTLI_OPERATION_FLUSH });
 }
 
 /** A map, not an object: the names come from the server, and `constructor` is no encoding. */
@@ -20,7 +18,7 @@ const DECODER_OF = new Map<string, () => Transform>([
     ['gzip', createTolerantGunzip],
     ['x-gzip', createTolerantGunzip],
     ['deflate', createDeflateDecoder],
-    ['br', createTolerantBrotli],
+    ['br', createBrotli],
     ['zstd', createZstdDecompress],
 ]);
 

@@ -15,18 +15,43 @@ const TOLERANT = { flush: constants.Z_SYNC_FLUSH, finishFlush: constants.Z_SYNC_
 
 /**
  * `deflate` is the zlib format, and many servers send the bare stream instead. The first byte says
- * which one this is, as undici's fetch, curl and the browsers read it.
+ * which one this is, as undici's fetch, curl and the browsers read it. What a server writes past
+ * the end of the stream is dropped, as it is for the other encodings.
  */
 class DeflateDecoder extends Transform {
     private inner: Inflate | InflateRaw | undefined;
+    /** Who waits for the chunk in hand to be read. */
+    private taking: TransformCallback | undefined;
 
     override _transform(chunk: Buffer, _encoding: BufferEncoding, done: TransformCallback): void {
-        this.inner ??= this.decoderFor(chunk);
-        this.inner.write(chunk, done);
+        const inner = (this.inner ??= this.decoderFor(chunk));
+
+        if (inner.readableEnded) {
+            done();
+
+            return;
+        }
+
+        // A chunk that goes on past the end of the stream is not said to be written, or only once the
+        // stream is torn down: its end says it first.
+        this.taking = done;
+
+        const taken = (): void => {
+            if (this.taking === done) {
+                this.taking = undefined;
+                done();
+            }
+        };
+
+        inner.once('end', taken);
+        inner.write(chunk, () => {
+            inner.off('end', taken);
+            taken();
+        });
     }
 
     override _flush(done: TransformCallback): void {
-        if (this.inner === undefined) {
+        if (this.inner === undefined || this.inner.readableEnded) {
             done();
 
             return;

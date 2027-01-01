@@ -69,7 +69,6 @@ describe('decoderOf', () => {
     it.each([
         ['deflate', deflateRawSync(Buffer.from('tolerated'))],
         ['gzip', gzipSync(Buffer.from('tolerated')).subarray(0, -8)],
-        ['br', brotliCompressSync(Buffer.from('tolerated')).subarray(0, -1)],
     ])('reads a %s body that is not quite whole or wrapped', async (encoding, wire) => {
         await expect(through(known(decoderOf([encoding])), wire)).resolves.toEqual(
             Buffer.from('tolerated'),
@@ -88,6 +87,18 @@ describe('decoderOf', () => {
         await expect(
             through(transforms, brotliCompressSync(Buffer.from('brotlied'))),
         ).resolves.toEqual(Buffer.from('brotlied'));
+    });
+
+    /** Without an error, what was cut read as a whole answer, and a short one as an empty one. */
+    it.each([
+        ['br', brotliCompressSync],
+        ['zstd', zstdCompressSync],
+    ])('fails on a %s stream cut before its end', async (encoding, compress) => {
+        const wire = compress(Buffer.from('half of this never came '.repeat(50)));
+
+        await expect(through(known(decoderOf([encoding])), wire.subarray(0, -6))).rejects.toThrow(
+            'unexpected end of file',
+        );
     });
 
     it('decodes zstd', async () => {
