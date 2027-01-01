@@ -82,10 +82,7 @@ export function connectionResourceOf(
     };
 }
 
-function protocolNotesOf(
-    { protocol }: InteropServer,
-    transport: SpokenTransport,
-): Degradation[] {
+function protocolNotesOf({ protocol }: InteropServer, transport: SpokenTransport): Degradation[] {
     const isDialed = transport === 'socketio' || protocol === 'ws' || protocol === 'wss';
 
     return isDialed ? [] : [degradation('protocolAsWebsocket', { protocol })];

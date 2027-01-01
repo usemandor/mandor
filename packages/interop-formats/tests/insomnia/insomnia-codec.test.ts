@@ -20,7 +20,7 @@ const STREAM = [
 
 describe('insomniaCodec', () => {
     it('reads through the import of its format', async () => {
-        const files = [{ name: 'stream.yaml', text: STREAM }];
+        const files = [{ path: 'stream.yaml', text: STREAM }];
 
         expect(await insomniaCodec.read(files, 'collection')).toEqual(
             await readFiles(files, isWebSocket),
@@ -29,7 +29,7 @@ describe('insomniaCodec', () => {
 
     /** What an app of connections dials, an app of requests keeps as the request it was. */
     it('reads an event stream as a connection only for an app of connections', async () => {
-        const files = [{ name: 'stream.yaml', text: STREAM }];
+        const files = [{ path: 'stream.yaml', text: STREAM }];
         const kept = await insomniaCodec.read(files, 'collection');
         const dialed = await insomniaStreamsCodec.read(files, 'collection');
 

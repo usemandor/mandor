@@ -1,5 +1,9 @@
 import { isEventStream } from '../document/is-event-stream.js';
-import type { InsomniaNode, InsomniaRequest, InsomniaWebSocket } from '../document/insomnia-tree.js';
+import type {
+    InsomniaNode,
+    InsomniaRequest,
+    InsomniaWebSocket,
+} from '../document/insomnia-tree.js';
 
 /** Which nodes of a collection enter as connections of the workspace, and not as its requests. */
 export type IsConnection = (node: InsomniaNode) => node is InsomniaRequest | InsomniaWebSocket;

@@ -20,10 +20,7 @@ export type SocketFields = Record<string, unknown> & {
 };
 
 /** A url Mandor could not dial says so, because writing it would be refused. */
-function urlProblems(
-    { transport, url }: SocketFields,
-    undialable: DegradationCode,
-): Degradation[] {
+function urlProblems({ transport, url }: SocketFields, undialable: DegradationCode): Degradation[] {
     const dialable =
         connectionUrlSchema.safeParse(url).success && urlMatchesTransport(transport, url);
 
@@ -34,7 +31,10 @@ function urlProblems(
 export function socketConnectionResource(
     fields: SocketFields,
     where: ConnectionSource,
-    { degradations, undialable }: { degradations: readonly Degradation[]; undialable: DegradationCode },
+    {
+        degradations,
+        undialable,
+    }: { degradations: readonly Degradation[]; undialable: DegradationCode },
 ): ImportResource {
     return {
         place: 'connection',
