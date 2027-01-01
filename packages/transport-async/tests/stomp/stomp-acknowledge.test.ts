@@ -58,6 +58,17 @@ function answersIn(server: StompTestServer): string[] {
 
 describe('answering a message', () => {
     it.each([
+        ['1.0', false],
+        ['1.2', true],
+    ])('says on STOMP %s what a received message waits to be told', async (version, refusable) => {
+        const { messages, delivered } = await subscribed(confirming(version), 'client');
+
+        await delivered('m');
+
+        expect(messages.at(-1)).toMatchObject({ ackDue: { mode: 'client', refusable } });
+    });
+
+    it.each([
         ['1.0', () => ({ 'message-id': 'm' })],
         ['1.1', (id: string) => ({ 'message-id': 'm', subscription: id })],
         ['1.2', () => ({ id: 'ack-of-m' })],

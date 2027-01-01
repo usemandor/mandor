@@ -1,4 +1,5 @@
 import type { AsyncClientEvents } from '../client/async-client.js';
+import type { AckDue } from '../client/message-delivery.js';
 import type { StompChannel } from './stomp-channel.js';
 import { headerOf, type StompFrame } from './stomp-frame.js';
 import { messageOf } from './stomp-inbound.js';
@@ -21,7 +22,7 @@ export class StompTraffic {
 
     constructor(
         private readonly events: Pick<AsyncClientEvents, 'onMessage'>,
-        open: () => StompChannel | undefined,
+        private readonly open: () => StompChannel | undefined,
         answerTimeoutMs: number,
     ) {
         this.outbound = new StompOutbound(open, answerTimeoutMs);
@@ -42,9 +43,20 @@ export class StompTraffic {
     }
 
     arrived(frame: StompFrame): void {
-        this.unacked.keep(frame);
+        const mode = this.unacked.keep(frame);
+
         this.subscriber.heard(headerOf(frame, 'subscription') ?? '');
-        this.events.onMessage(messageOf(frame));
+        this.events.onMessage(messageOf(frame, mode && this.dueOf(mode)));
+    }
+
+    /**
+     * What a message still waits to be told; nothing on a line saying goodbye, which takes no
+     * answer. STOMP 1.0 has no NACK: a message of it can only be taken.
+     */
+    private dueOf(mode: AckDue['mode']): AckDue | undefined {
+        const channel = this.open();
+
+        return channel && { mode, refusable: channel.agreed !== '1.0' };
     }
 
     /** An ERROR refuses what it names by its receipt; what it does not name hears its words. */

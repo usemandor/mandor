@@ -4,6 +4,7 @@ export type {
     SubscriptionOutcome,
 } from './activity/activity-record.js';
 export type {
+    AckDue,
     BrokerNotice,
     MessageDelivery,
     MessageProperties,
@@ -26,6 +27,10 @@ export type {
     StompSubscriptionOptions,
 } from './stomp/stomp-options.js';
 export type { Acknowledgement, Confirmation, TransactionStep } from './stomp/stomp-operations.js';
+export type { AcknowledgeRequest } from './manager/connection-requests.js';
+export type { StompGreeting } from './stomp/stomp-greeting.js';
+export type { StompHeartbeat } from './stomp/stomp-heartbeat.js';
+export { StompProtocolError } from './stomp/stomp-protocol-error.js';
 export { StompCommandError } from './stomp/stomp-command-error.js';
 export { MqttUnsendableError } from './mqtt/mqtt-unsendable-error.js';
 export type { MqttUnsendableReason } from './mqtt/mqtt-unsendable-reason.js';

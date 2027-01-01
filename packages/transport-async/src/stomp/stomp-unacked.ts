@@ -13,6 +13,15 @@ export type UnackedMessage = {
     transaction?: string | undefined;
 };
 
+/** The ways of answering that ask for an answer at all. */
+export type AnsweringMode = Exclude<StompAckMode, 'auto'>;
+
+const ANSWERS_AS: Record<StompAckMode, AnsweringMode> = {
+    auto: 'client-individual',
+    client: 'client',
+    'client-individual': 'client-individual',
+};
+
 /** Past this many of one subscription, the oldest can no longer be answered. */
 export const UNACKED_PER_SUBSCRIPTION = 10_000;
 
@@ -47,13 +56,13 @@ export class StompUnacked {
         this.waiting.delete(subscription);
     }
 
-    /** Takes note of a MESSAGE, when it is one to answer. */
-    keep(frame: StompFrame): void {
+    /** Takes note of a MESSAGE, when it is one to answer, and says how its answer counts. */
+    keep(frame: StompFrame): AnsweringMode | undefined {
         const messageId = headerOf(frame, 'message-id');
         const subscription = headerOf(frame, 'subscription');
 
         if (messageId === undefined || !this.isAnswered(subscription)) {
-            return;
+            return undefined;
         }
 
         const kept = this.keptFor(subscription ?? '');
@@ -69,6 +78,8 @@ export class StompUnacked {
 
             kept.delete(oldest);
         }
+
+        return this.answeringModeOf(subscription);
     }
 
     /**
@@ -125,6 +136,11 @@ export class StompUnacked {
         const mode = this.modes.get(subscription);
 
         return mode !== undefined && mode !== 'auto';
+    }
+
+    /** One that names no subscription is answered for itself alone. */
+    private answeringModeOf(subscription: string | undefined): AnsweringMode {
+        return ANSWERS_AS[this.modes.get(subscription ?? '') ?? 'client-individual'];
     }
 
     private keptFor(subscription: string): Map<string, UnackedMessage> {

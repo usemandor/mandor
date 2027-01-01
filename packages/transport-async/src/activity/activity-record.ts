@@ -1,4 +1,5 @@
 import type {
+    AckDue,
     BrokerMessageFields,
     BrokerNotice,
     MessageProperties,
@@ -74,6 +75,10 @@ export type ActivityRecord = {
     resumed?: boolean | undefined;
     /** What the broker said of the connection. */
     broker?: BrokerNotice | undefined;
+    /** Whether the frame left asking the broker for a receipt. */
+    receipt?: boolean | undefined;
+    /** What a received message of STOMP still waits to be told. */
+    ackDue?: AckDue | undefined;
 };
 // jscpd:ignore-end
 
@@ -99,6 +104,17 @@ function recordedProperties({
     return { ...properties, correlationData: Buffer.from(correlationData).toString('base64') };
 }
 
+/** What was asked of the broker about a receipt, or what one of its messages waits to be told. */
+function receiptsOf({
+    ackDue,
+    stomp,
+}: BrokerMessageFields): Pick<ActivityRecord, 'ackDue' | 'receipt'> {
+    return {
+        ...(ackDue === undefined ? {} : { ackDue }),
+        ...(stomp?.receipt === true ? { receipt: true } : {}),
+    };
+}
+
 /** The record with what a broker said of its message; a frame of no broker stays as it was. */
 export function withBroker(record: ActivityRecord, said: BrokerMessageFields): ActivityRecord {
     const { qos, retain, dup, properties, reasonCode, reason, refused } = said;
@@ -112,6 +128,7 @@ export function withBroker(record: ActivityRecord, said: BrokerMessageFields): A
         ...(reasonCode === undefined ? {} : { reasonCode }),
         ...(reason === undefined ? {} : { reason }),
         ...(refused === true ? { refused } : {}),
+        ...receiptsOf(said),
     };
 }
 
