@@ -154,6 +154,31 @@ describe('a test of a gRPC connection', () => {
         expect(told(report.frames).filter((each) => each === 'in message')).toHaveLength(2);
     });
 
+    /** The start, the metadata and what was sent are no message of the 100. */
+    it('has room for the 100 messages of a stream it waits for', async () => {
+        const flood: handleServerStreamingCall<Msg, Msg> = (call) => {
+            call.on('error', () => undefined);
+
+            for (let index = 0; index < 150; index += 1) {
+                call.write(call.request);
+            }
+
+            call.end();
+        };
+
+        await connected({ Split: flood });
+
+        const send = [await message('one', 'Split', 'a')];
+        const report = await fixture.test({
+            id: 'chat/service',
+            send,
+            waitFor: { messages: 100 },
+        });
+
+        expect(report).toMatchObject({ ended: 'condition', passed: true });
+        expect(told(report.frames).filter((each) => each === 'in message')).toHaveLength(100);
+    });
+
     it('fails a call that must be answered and was not', async () => {
         await connected({ Unary: silent });
 

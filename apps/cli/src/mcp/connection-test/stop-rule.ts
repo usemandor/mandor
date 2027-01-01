@@ -2,8 +2,10 @@ import { isBrokerNote, isPublish, publishIds } from './broker-frames.js';
 import type { FrameView } from './frame-view.js';
 import type { WaitFor } from './test-input.js';
 
-/** The most a test keeps: past either one it stops listening and says which. */
-export const MOST_FRAMES = 100;
+/** The most a test keeps: past any of these it stops listening and says which. */
+export const MOST_MESSAGES = 100;
+/** Lines that are no message of the server: what was sent, notes, confirmations, metadata. */
+export const MOST_OTHER_LINES = 200;
 export const MOST_SHOWN_BYTES = 64 * 1024;
 
 export type Full = 'max-messages' | 'max-bytes';
@@ -20,14 +22,6 @@ const CALL_ENDS: ReadonlySet<string> = new Set(['end', 'lost']);
 /** After one of these nothing more comes for an operation. */
 const ENDINGS: ReadonlySet<string> = new Set(['complete', 'error', 'lost', 'interrupted']);
 
-export function fullOf(frames: number, bytes: number): Full | undefined {
-    if (frames >= MOST_FRAMES) {
-        return 'max-messages';
-    }
-
-    return bytes >= MOST_SHOWN_BYTES ? 'max-bytes' : undefined;
-}
-
 /** How the name a `waitFor` asks for is read against the one a frame carries. */
 export type NameMatch = (wanted: string, named: string) => boolean;
 
@@ -42,20 +36,63 @@ function isArrival(frame: FrameView, published: ReadonlySet<string>): boolean {
     return !published.has(replyTo ?? '');
 }
 
-/** Whether an arrival is one of those `waitFor` counts. */
-function counted(frame: FrameView, event: string | undefined, matches: NameMatch): boolean {
+/** Whether a `waitFor` that names no event counts an arrival. */
+function isMessage(frame: FrameView): boolean {
     if (frame.grpc !== undefined) {
         return CALL_MESSAGES.has(frame.grpc.frame);
     }
 
-    // A broker may name a message unlike what was asked of it: its subscription says which.
-    if (event !== undefined) {
-        const named = matches(event, frame.event ?? '') || frame.subscribedTo === event;
+    return frame.message === undefined || ANSWERS.has(frame.message);
+}
 
-        return frame.replyTo === undefined && named;
+/** Whether an arrival is one of those `waitFor` counts. */
+function counted(frame: FrameView, event: string | undefined, matches: NameMatch): boolean {
+    // No call of gRPC is named by an event.
+    if (event === undefined || frame.grpc !== undefined) {
+        return isMessage(frame);
     }
 
-    return frame.message === undefined || ANSWERS.has(frame.message);
+    // A broker may name a message unlike what was asked of it: its subscription says which.
+    const named = matches(event, frame.event ?? '') || frame.subscribedTo === event;
+
+    return frame.replyTo === undefined && named;
+}
+
+/** What a test has room for, counted frame by frame so none is read twice. */
+export type Room = {
+    take: (frame: FrameView) => void;
+    full: () => Full | undefined;
+};
+
+/** The messages of the server have their own ceiling, so a `waitFor` can always reach it. */
+export function newRoom(): Room {
+    const published = new Set<string>();
+    let messages = 0;
+    let others = 0;
+    let bytes = 0;
+
+    return {
+        take(frame) {
+            if (isPublish(frame) && frame.id !== undefined) {
+                published.add(frame.id);
+            }
+
+            if (isArrival(frame, published) && isMessage(frame)) {
+                messages += 1;
+            } else {
+                others += 1;
+            }
+
+            bytes += Buffer.byteLength(frame.data);
+        },
+        full() {
+            if (messages >= MOST_MESSAGES || others >= MOST_OTHER_LINES) {
+                return 'max-messages';
+            }
+
+            return bytes >= MOST_SHOWN_BYTES ? 'max-bytes' : undefined;
+        },
+    };
 }
 
 export function conditionMet(

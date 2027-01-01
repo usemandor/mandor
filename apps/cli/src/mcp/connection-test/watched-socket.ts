@@ -8,7 +8,7 @@ import { refusesOperation } from './graphql-refusal.js';
 import { isBrokerNote } from './broker-frames.js';
 import { newPendingAnswers } from './pending-answers.js';
 import type { ArrivedFrame } from './received-contracts.js';
-import { type Full, fullOf } from './stop-rule.js';
+import { type Full, newRoom } from './stop-rule.js';
 import { newUnsentFrames } from './unsent-frames.js';
 
 /** How a server closed, as it said it. */
@@ -59,7 +59,7 @@ export function watchedSocket(
 ): WatchedSocket {
     const frames: FrameView[] = [];
     const arrived: ArrivedFrame[] = [];
-    let bytes = 0;
+    const room = newRoom();
     let dialed = false;
     let closed = false;
     let closure: Closure | undefined;
@@ -69,10 +69,6 @@ export function watchedSocket(
     const calls = newCallEndings();
     const answers = newPendingAnswers(calls);
     let refused = false;
-
-    function full(): Full | undefined {
-        return fullOf(frames.length, bytes);
-    }
 
     function keep(record: ActivityRecord): void {
         if (record.unsent === true) {
@@ -88,7 +84,7 @@ export function watchedSocket(
         answers.follow(record);
         refused ||= refusesOperation(record);
 
-        if (full() !== undefined) {
+        if (room.full() !== undefined) {
             return;
         }
 
@@ -105,7 +101,7 @@ export function watchedSocket(
 
         unsent.follow(record, frame);
         frames.push(frame);
-        bytes += Buffer.byteLength(frame.data);
+        room.take(frame);
     }
 
     // A batch of one: each frame is heard as it comes, and no batch keeps a timer.
@@ -177,7 +173,7 @@ export function watchedSocket(
         arrived,
         closed: () => closed,
         closure: () => closure,
-        full,
+        full: room.full,
         calls,
         owes: answers.owes,
         awaiting: answers.awaiting,
@@ -188,7 +184,7 @@ export function watchedSocket(
             heeded = false;
         },
         dial,
-        until: (done, signal) => waits(() => closed || full() !== undefined || done(), signal),
+        until: (done, signal) => waits(() => closed || room.full() !== undefined || done(), signal),
         async close(connectionId) {
             // Nothing to close and no close to wait for when it was never dialed.
             if (!dialed) {
