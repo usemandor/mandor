@@ -85,7 +85,7 @@ const inResponses = inTree('response', MODELS_ORDER_FILE, responseNameOfFile);
 
 /** An environment or a connection: one yaml file named by its id, directly in its folder. */
 function inYamlFolder(
-    area: 'environment' | 'connection',
+    area: 'environment' | 'connection' | 'grpc-definition',
     workspaceId: string,
     tail: string[],
 ): FileEntity | null {
@@ -121,6 +121,7 @@ const ENTITY_IN_FOLDER: ReadonlyMap<string, EntityIn> = new Map<string, EntityIn
     ['environments', (workspaceId, tail) => inYamlFolder('environment', workspaceId, tail)],
     ['connections', (workspaceId, tail) => inYamlFolder('connection', workspaceId, tail)],
     ['graphql-schemas', inSchemas],
+    ['grpc-definitions', (workspaceId, tail) => inYamlFolder('grpc-definition', workspaceId, tail)],
 ]);
 
 function inWorkspace(workspaceId: string, rest: string[]): FileEntity | null {
