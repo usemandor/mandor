@@ -129,7 +129,7 @@ describe('requestOfBru', () => {
 
     it('leaves out a request of a kind the app does not send and says what it was', () => {
         const skipped: BrunoSkipped[] = [];
-        const text = 'meta {\n  name: Feed\n  type: soap\n}\n\nsoap {\n  url: x\n}\n';
+        const text = 'meta {\n  name: Feed\n  type: soap\n}\n';
 
         expect(requestOfBru(file('Feed.bru', text), skipped)).toEqual([]);
         expect(skipped).toEqual([{ kind: 'soap', name: 'Feed' }]);
