@@ -71,7 +71,8 @@ export class SocketIoClient {
             this.handleDisconnect(reason, detail);
         });
         socket.on('connect_error', (error: Error) => {
-            this.handleError(error);
+            // The engine only says its poll failed: why is what the agent of the polls kept.
+            this.handleError(socket.redirected() ?? error);
         });
         // Every named event the server sends enters the same report; the reserved ones do not
         // pass through here — they have their own listeners above.
@@ -244,7 +245,7 @@ export class SocketIoClient {
             return;
         }
 
-        const breach = breachOf(reason, detail);
+        const breach = this.socket?.redirected() ?? breachOf(reason, detail);
 
         if (breach !== undefined) {
             this.setState('error');

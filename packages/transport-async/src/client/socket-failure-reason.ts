@@ -5,6 +5,7 @@ import { errorChainOf, fieldOf } from './error-chain.js';
 import { KeepaliveExpiredError } from './keepalive-expired-error.js';
 import { MqttError } from '../mqtt/mqtt-error.js';
 import { ProxyDialError } from './proxy-dial-error.js';
+import { RedirectedError } from './redirected-error.js';
 import { RenewalError } from './renewal-error.js';
 import { SseRefusedError } from '../sse/sse-refused-error.js';
 import { StompProtocolError } from '../stomp/stomp-protocol-error.js';
@@ -128,6 +129,7 @@ function ownReasonOf(value: unknown): SocketFailureReason | undefined {
         value instanceof RenewalError ||
         value instanceof ProxyDialError ||
         value instanceof MqttError ||
+        value instanceof RedirectedError ||
         value instanceof SseRefusedError ||
         value instanceof StompProtocolError ||
         value instanceof StompRefusedError ||
