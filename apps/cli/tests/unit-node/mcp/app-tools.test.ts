@@ -10,12 +10,14 @@ const REALTIME = [
     'create_connection',
     'create_graphql_operation',
     'create_message',
+    'create_mqtt_message',
     'create_socketio_message',
     'list_connections',
     'test_connection',
     'update_connection',
     'update_graphql_operation',
     'update_message',
+    'update_mqtt_message',
     'update_socketio_message',
 ];
 

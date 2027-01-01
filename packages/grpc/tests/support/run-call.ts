@@ -1,6 +1,7 @@
 import type { CallEnd, CallReport } from '../../src/call/call-report.js';
 import type { GrpcCallOptions } from '../../src/call/call-options.js';
-import { GrpcCall } from '../../src/call/grpc-call.js';
+import type { GrpcCall } from '../../src/call/grpc-call.js';
+import { singleCall } from '../../src/call/single-call.js';
 
 import { ECHO, echoMethod, type EchoName } from './echo-contract.js';
 
@@ -17,22 +18,20 @@ type Options = Partial<Omit<GrpcCallOptions, 'url' | 'method' | 'onReport'>> & {
     onReport?: GrpcCallOptions['onReport'];
 };
 
-export function runCall(name: EchoName, options: Options): Run {
+/** Follows the reports of the call that `start` makes. */
+export function runOn(
+    start: (onReport: GrpcCallOptions['onReport']) => GrpcCall,
+    also?: GrpcCallOptions['onReport'],
+): Run {
     const reports: CallReport[] = [];
     const waiting: ((report: CallReport) => void)[] = [];
-    const call = new GrpcCall({
-        contract: ECHO,
-        method: echoMethod(name),
-        includeDefaults: false,
-        ...options,
-        onReport: (report) => {
-            reports.push(report);
-            waiting.forEach((take) => {
-                take(report);
-            });
+    const call = start((report) => {
+        reports.push(report);
+        waiting.forEach((take) => {
+            take(report);
+        });
 
-            return options.onReport?.(report);
-        },
+        return also?.(report);
     });
 
     function first<K extends CallReport['kind']>(kind: K) {
@@ -49,6 +48,20 @@ export function runCall(name: EchoName, options: Options): Run {
     }
 
     return { call, reports, first, end: first('end') };
+}
+
+export function runCall(name: EchoName, options: Options): Run {
+    return runOn(
+        (onReport) =>
+            singleCall({
+                contract: ECHO,
+                method: echoMethod(name),
+                includeDefaults: false,
+                ...options,
+                onReport,
+            }),
+        options.onReport,
+    );
 }
 
 /** What arrived, as the JSON of each message. */

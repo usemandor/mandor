@@ -193,9 +193,114 @@ collections:
           expectAck:
             enabled: false
             timeoutMs: 1000
+      - kind: mqtt
+        name: publicar-lectura
+        tags:
+          - sensores
+        body:
+          topic: planta/{{sala}}/temperatura
+          payload: |-
+            {
+              "grados": 21
+            }
+          payloadType: json
+          description: Publica una lectura.
+          schema: |-
+            {
+              "type": "object"
+            }
+          qos: 1
+          retain: true
+          properties:
+            contentType: application/json
+            responseTopic: planta/respuestas
+            correlationData: lectura-1
+            messageExpirySeconds: 60
+            userProperties:
+              - key: u-simple
+                value: uno
+                enabled: true
+              - key: u-apagada
+                value: dos
+                enabled: false
+              - key: u-texto
+                value: "{{valor}}"
+                enabled: false
+                schema: '{"type":"string"}'
+                required: true
+                description: "Lo que dice u-texto, con ñ y acentos: ¿qué más?"
+                meta:
+                  default: "1"
+                  deprecated: true
+                  enumValues: 1,2,3
+                  max: "9"
+                  min: "0"
+                  required: false
+                  type: string
+              - key: u-entero
+                value: "{{valor}}"
+                enabled: true
+                schema: '{"type":"integer"}'
+                required: true
+                description: "Lo que dice u-entero, con ñ y acentos: ¿qué más?"
+                meta:
+                  default: "1"
+                  deprecated: true
+                  enumValues: 1,2,3
+                  max: "9"
+                  min: "0"
+                  required: false
+                  type: integer
+              - key: u-numero
+                value: "{{valor}}"
+                enabled: false
+                schema: '{"type":"number"}'
+                required: true
+                description: "Lo que dice u-numero, con ñ y acentos: ¿qué más?"
+                meta:
+                  default: "1"
+                  deprecated: true
+                  enumValues: 1,2,3
+                  max: "9"
+                  min: "0"
+                  required: false
+                  type: number
+              - key: u-booleano
+                value: "{{valor}}"
+                enabled: false
+                schema: '{"type":"boolean"}'
+                required: false
+                description: "Lo que dice u-booleano, con ñ y acentos: ¿qué más?"
+                meta:
+                  default: "1"
+                  deprecated: true
+                  enumValues: 1,2,3
+                  max: "9"
+                  min: "0"
+                  required: false
+                  type: boolean
+      - kind: mqtt
+        name: apagar
+        body:
+          topic: planta/orden
+          payload: 00 ff
+          payloadType: binary
+          binaryEncoding: hex
+          qos: 2
+          retain: false
+      - kind: mqtt
+        name: latido
+        body:
+          topic: planta/latido
+          payload: vivo
+          payloadType: text
+          qos: 0
     sequence:
       - item
       - folder
+      - item
+      - item
+      - item
       - item
       - item
       - item
@@ -460,7 +565,7 @@ connections:
       version: v4
       maximumMessageSizeKiB: 512
       verifyCertificate: false
-    auth:
+    auth: &a9
       type: none
   - id: gql-transport
     name: Conexión gql-transport
@@ -483,7 +588,7 @@ connections:
       connectionParams: '{"token":"{{token}}"}'
       ackTimeoutMs: 4000
       schema: pasarela
-    auth:
+    auth: &a8
       type: basic
       username: ana
       password: "{{clave}}"
@@ -657,6 +762,162 @@ connections:
       maximumMessageSizeKiB: 512
       verifyCertificate: false
     auth: *a7
+  - id: mqtt-completa
+    name: Conexión mqtt-completa
+    transport: mqtt
+    url: mqtts://broker.pasarela.test:8883
+    headers: *a1
+    environmentId: produccion
+    params: *a2
+    description: |-
+      Lo que hace esta conexión.
+
+      Con **markdown** y ñandúes.
+    autoConnect: true
+    retry: *a3
+    keepalive: *a4
+    handshake: *a5
+    scripts: *a6
+    mqtt:
+      version: "5"
+      clientId: pasarela-{{sala}}
+      cleanStart: false
+      sessionExpirySeconds: 3600
+      keepaliveSeconds: 30
+      will:
+        topic: pasarela/estado
+        payload: caída
+        qos: 1
+        retain: true
+        delaySeconds: 5
+      userProperties:
+        - key: u-simple
+          value: uno
+          enabled: true
+        - key: u-apagada
+          value: dos
+          enabled: false
+        - key: u-texto
+          value: "{{valor}}"
+          enabled: false
+          schema: '{"type":"string"}'
+          required: true
+          description: "Lo que dice u-texto, con ñ y acentos: ¿qué más?"
+          meta:
+            default: "1"
+            deprecated: true
+            enumValues: 1,2,3
+            max: "9"
+            min: "0"
+            required: false
+            type: string
+        - key: u-entero
+          value: "{{valor}}"
+          enabled: true
+          schema: '{"type":"integer"}'
+          required: true
+          description: "Lo que dice u-entero, con ñ y acentos: ¿qué más?"
+          meta:
+            default: "1"
+            deprecated: true
+            enumValues: 1,2,3
+            max: "9"
+            min: "0"
+            required: false
+            type: integer
+        - key: u-numero
+          value: "{{valor}}"
+          enabled: false
+          schema: '{"type":"number"}'
+          required: true
+          description: "Lo que dice u-numero, con ñ y acentos: ¿qué más?"
+          meta:
+            default: "1"
+            deprecated: true
+            enumValues: 1,2,3
+            max: "9"
+            min: "0"
+            required: false
+            type: number
+        - key: u-booleano
+          value: "{{valor}}"
+          enabled: false
+          schema: '{"type":"boolean"}'
+          required: false
+          description: "Lo que dice u-booleano, con ñ y acentos: ¿qué más?"
+          meta:
+            default: "1"
+            deprecated: true
+            enumValues: 1,2,3
+            max: "9"
+            min: "0"
+            required: false
+            type: boolean
+      alpn:
+        - mqtt
+        - x-amzn-mqtt-ca
+      maximumMessageSizeKiB: 512
+      verifyCertificate: false
+    subscriptions:
+      - destination: planta/+/temperatura
+        enabled: true
+        color: red
+        mqtt:
+          qos: 0
+          noLocal: true
+          retainAsPublished: true
+          retainHandling: 0
+      - destination: planta/{{sala}}/#
+        enabled: false
+        color: orange
+        mqtt:
+          qos: 1
+          noLocal: false
+          retainAsPublished: false
+          retainHandling: 1
+      - destination: $share/pasarela/avisos
+        enabled: true
+        color: green
+        mqtt:
+          qos: 2
+          retainHandling: 2
+      - destination: azul
+        enabled: true
+        color: blue
+      - destination: violeta
+        enabled: true
+        color: violet
+    auth: *a8
+  - id: mqtt-tres
+    name: Conexión mqtt-tres
+    transport: mqtt
+    url: mqtts://broker.pasarela.test:8883
+    headers: []
+    environmentId: null
+    mqtt:
+      version: 3.1.1
+      cleanStart: true
+      will:
+        topic: pasarela/estado
+        payload: caída
+        qos: 0
+        retain: false
+    auth: *a9
+  - id: mqtt-tres-dos
+    name: Conexión mqtt-tres-dos
+    transport: mqtt
+    url: mqtts://broker.pasarela.test:8883
+    headers: []
+    environmentId: null
+    mqtt:
+      version: 3.1.1
+      cleanStart: true
+      will:
+        topic: pasarela/estado
+        payload: caída
+        qos: 2
+        retain: false
+    auth: *a9
 globals:
   - name: region
     value: eu

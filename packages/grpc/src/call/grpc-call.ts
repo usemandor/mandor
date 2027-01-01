@@ -1,27 +1,22 @@
-import type { StatusObject } from '@grpc/grpc-js';
+import { type ClientDuplexStream, status as Status, type StatusObject } from '@grpc/grpc-js';
 
 import type { MethodKind } from '../contract/contract.js';
 import { fromRawHeaders } from '../metadata/from-raw-headers.js';
-import { closeForGood } from '../network/close-for-good.js';
-import {
-    DEFAULT_CONNECT_TIMEOUT_MS,
-    DEFAULT_MAX_RECEIVE_BYTES,
-} from '../network/grpc-connection.js';
+import { toMetadata } from '../metadata/to-metadata.js';
+import type { StreamRequest } from '../network/grpc-link.js';
 import { stopWatching } from '../wire/watch-wire.js';
 import { WireRecord } from '../wire/wire-record.js';
 
+import { atDeadline, awaitConnection, deadlineOf } from './call-clock.js';
 import { CallClosedError } from './call-closed-error.js';
-import type { GrpcCallOptions } from './call-options.js';
-import { callEndOf } from './call-end-of.js';
-import { type OpenStream, openStream } from './open-stream.js';
-import { Outbox } from './outbox.js';
-import {
-    type MessageReading,
-    readCutMessage,
-    readDroppedFrame,
-    readMessage,
-} from './read-message.js';
+import { callEndOf, clientEndOf } from './call-end-of.js';
+import type { ChannelCallOptions } from './call-options.js';
+import type { CallEnd } from './call-report.js';
+import type { CallRoute } from './call-route.js';
+import { listenStream } from './listen-stream.js';
+import { type MessageReading, readLeftMessages, readMessage } from './read-message.js';
 import { ReportQueue } from './report-queue.js';
+import { SendingSide } from './sending-side.js';
 
 /** Methods that take one message: the sending side closes behind it. */
 const TAKES_ONE: Readonly<Record<MethodKind, boolean>> = {
@@ -31,40 +26,56 @@ const TAKES_ONE: Readonly<Record<MethodKind, boolean>> = {
     bidi: false,
 };
 
-/** A longer delay fires at once. */
-const LONGEST_TIMER_MS = 2_147_483_647;
+type Stream = ClientDuplexStream<Buffer, Buffer>;
 
-/** One call over its own connection. Reports everything through `onReport`, `end` last. */
+/** One call. Reports everything through `onReport`, `end` last. */
 export class GrpcCall {
-    private readonly options: GrpcCallOptions;
+    private readonly options: ChannelCallOptions;
+    private readonly route: CallRoute;
+    /** What goes on the wire when the call goes out. */
+    private readonly request: StreamRequest;
     private readonly record: WireRecord;
     private readonly queue: ReportQueue;
-    private readonly outbox = new Outbox();
+    private readonly sending: SendingSide;
     private readonly reading: MessageReading;
-    private readonly open: OpenStream;
-    private connectTimer: NodeJS.Timeout | undefined;
-    private halfClosed = false;
+    /** Unset until the call goes out. */
+    private stream: Stream | undefined;
+    /** For the connection to come, or for a call that waits for its deadline. */
+    private timer: NodeJS.Timeout | undefined;
+    private waited = false;
     private ended = false;
     private cancelled = false;
     private timedOutAfter: number | undefined;
     private released = false;
     private endedAt = 0;
 
-    constructor(options: GrpcCallOptions) {
+    /** Throws when the metadata cannot be sent. Nothing goes out until `dispatch`. */
+    constructor(options: ChannelCallOptions, route: CallRoute) {
         const { contract, method, includeDefaults, onReport } = options;
 
         this.options = options;
+        this.route = route;
+        this.request = {
+            path: method.path,
+            metadata: toMetadata(options.metadata).metadata,
+            deadline: deadlineOf(options.deadlineMs),
+        };
         this.reading = { contract, type: method.output, includeDefaults };
         this.queue = new ReportQueue(onReport);
-        this.record = new WireRecord(options.maxReceiveBytes ?? DEFAULT_MAX_RECEIVE_BYTES);
-        this.open = openStream(options, this.record);
-        this.watchConnect(options.connectTimeoutMs ?? DEFAULT_CONNECT_TIMEOUT_MS);
-        this.listen();
+        this.record = new WireRecord(route.maxReceiveBytes, route.dial);
+        this.sending = new SendingSide(this.record, this.queue);
     }
 
     /** Whether `send` still takes a message. */
     get writable(): boolean {
-        return !this.halfClosed && !this.ended && !this.cancelled;
+        return !this.sending.halfClosed && !this.ended && !this.cancelled;
+    }
+
+    /** Sends the call on its way, or holds it until its route has room. */
+    dispatch(): void {
+        if (this.route.enter(this.go)) {
+            this.holdBack();
+        }
     }
 
     /**
@@ -78,12 +89,7 @@ export class GrpcCall {
             throw new CallClosedError();
         }
 
-        const bytes = contract.encode(method.input, text);
-        const index = this.outbox.add();
-
-        this.open.stream.write(Buffer.from(bytes), () => {
-            this.confirm(index);
-        });
+        const index = this.sending.add(Buffer.from(contract.encode(method.input, text)));
 
         if (TAKES_ONE[method.kind]) {
             this.end();
@@ -95,87 +101,105 @@ export class GrpcCall {
     /** No more messages from this side. */
     end(): void {
         if (this.writable) {
-            this.halfClosed = true;
-            this.open.stream.end();
+            this.sending.close();
         }
     }
 
     cancel(): void {
-        if (!this.ended) {
-            this.cancelled = true;
-            this.open.stream.cancel();
+        if (this.ended) {
+            return;
         }
+
+        this.cancelled = true;
+        this.stream?.cancel();
+        this.refuse(clientEndOf(Status.CANCELLED, 'Cancelled on client'));
     }
 
-    /** Drops the call, its connection and its reports. */
+    /** Drops the call, its reports and any connection that is its own. */
     dispose(): void {
         this.queue.silence();
         this.cancel();
         this.release();
         this.record.destroy();
+        this.route.cut();
     }
 
-    private watchConnect(timeoutMs: number): void {
-        if (timeoutMs <= 0) {
-            return;
+    /** Ends a call that never went out, with what this side has to say of it. */
+    refuse(end: CallEnd): void {
+        if (this.stream === undefined && !this.ended) {
+            this.ended = true;
+            this.settle(end);
+        }
+    }
+
+    private readonly go = (): void => {
+        clearTimeout(this.timer);
+
+        const stream = this.route.open(this.record, this.request);
+
+        this.stream = stream;
+        this.watchConnect(stream);
+        void this.listen(stream);
+
+        if (this.waited) {
+            this.tellWaiting(false);
         }
 
-        this.connectTimer = setTimeout(
-            () => {
-                this.timedOutAfter = timeoutMs;
-                this.open.stream.cancel();
-                this.record.destroy();
-            },
-            Math.min(timeoutMs, LONGEST_TIMER_MS),
-        );
-        this.record.whenStreaming(() => {
-            clearTimeout(this.connectTimer);
+        this.sending.attach(stream);
+    };
+
+    private holdBack(): void {
+        const message = 'The deadline passed before the server had a free stream for the call';
+
+        this.waited = true;
+        this.tellWaiting(true);
+        this.timer = atDeadline(this.request.deadline, () => {
+            this.refuse(clientEndOf(Status.DEADLINE_EXCEEDED, message));
         });
     }
 
-    private listen(): void {
-        const { stream } = this.open;
-        const status = new Promise<StatusObject>((resolve) => {
-            stream.on('status', (result: StatusObject) => {
+    private tellWaiting(waiting: boolean): void {
+        this.queue.after(() => this.options.onWaiting?.(waiting));
+    }
+
+    private watchConnect(stream: Stream): void {
+        const timeoutMs = this.route.connectTimeoutMs;
+
+        this.timer = awaitConnection(this.record, timeoutMs, () => {
+            this.timedOutAfter = timeoutMs;
+            stream.cancel();
+            this.record.destroy();
+            this.route.cut();
+        });
+    }
+
+    private async listen(stream: Stream): Promise<void> {
+        const status = await listenStream(stream, {
+            metadata: () => {
+                const metadata = fromRawHeaders(this.record.responseHeaders);
+
+                this.queue.push({ kind: 'metadata', metadata });
+            },
+            data: (bytes) => {
+                this.receive(stream, bytes);
+            },
+            status: () => {
                 this.ended = true;
                 this.endedAt = Date.now();
-                clearTimeout(this.connectTimer);
-                resolve(result);
-            });
-        });
-        const drained = new Promise<void>((resolve) => {
-            stream.on('end', resolve);
+                clearTimeout(this.timer);
+            },
         });
 
-        // The status says the same and more.
-        stream.on('error', () => undefined);
-        stream.on('metadata', () => {
-            const metadata = fromRawHeaders(this.record.responseHeaders);
-
-            this.queue.push({ kind: 'metadata', metadata });
-        });
-        stream.on('data', (bytes: Buffer) => {
-            this.receive(bytes);
-        });
-        void Promise.all([status, drained]).then(([result]) => this.finish(result));
+        await this.finish(status);
     }
 
     /** The stream stays paused while the reader works, so the server is held back too. */
-    private receive(bytes: Buffer): void {
-        const { stream } = this.open;
-
+    private receive(stream: Stream, bytes: Buffer): void {
         this.record.frames.shift();
         stream.pause();
         this.queue.push(readMessage(this.reading, bytes));
         this.queue.after(() => {
             stream.resume();
-        });
-    }
-
-    /** The library says the same of a write that went out and of one that had nowhere to go. */
-    private confirm(index: number): void {
-        this.outbox.settle(index, () => {
-            this.queue.push({ kind: this.record.isWritable() ? 'sent' : 'unsent', index });
         });
     }
 
@@ -188,18 +212,30 @@ export class GrpcCall {
             status,
             record: this.record,
             contract: this.options.contract,
-            proxy: this.open.proxy,
+            proxy: this.route.proxy,
             cancelled: this.cancelled,
             timedOutAfter: this.timedOutAfter,
-            deadline: this.open.deadline,
+            deadline: this.request.deadline,
             endedAt: this.endedAt,
         });
 
-        if (!this.cancelled) {
-            this.readDropped();
+        // Whoever cancelled asked for no more messages.
+        const left = this.cancelled
+            ? []
+            : readLeftMessages(this.reading, this.record, this.route.maxReceiveBytes);
+
+        for (const report of left) {
+            this.queue.push(report);
         }
 
-        for (const index of this.outbox.drain()) {
+        this.settle(end);
+    }
+
+    /** What never went out is told, then the end. */
+    private settle(end: CallEnd): void {
+        clearTimeout(this.timer);
+
+        for (const index of this.sending.drain()) {
             this.queue.push({ kind: 'unsent', index });
         }
 
@@ -207,36 +243,16 @@ export class GrpcCall {
         this.release();
     }
 
-    /**
-     * On an error the library throws away the messages it had not handed over yet. They did arrive,
-     * so they are read from the wire, unless the person asked for no more.
-     */
-    private readDropped(): void {
-        const limit = this.options.maxReceiveBytes ?? DEFAULT_MAX_RECEIVE_BYTES;
-
-        for (let frame = this.record.frames.shift(); frame; frame = this.record.frames.shift()) {
-            this.queue.push(readDroppedFrame(this.reading, frame, this.record.encoding, limit));
-        }
-
-        const cut = this.record.frames.unfinished();
-
-        if (cut !== undefined && !this.record.foreign) {
-            this.queue.push(readCutMessage(cut));
-        }
-    }
-
     private release(): void {
-        if (!this.released) {
-            this.released = true;
-            clearTimeout(this.connectTimer);
-            this.open.dialling.stop();
-            closeForGood(this.open.client);
+        if (this.released) {
+            return;
+        }
 
-            // Closing does not stop an attempt still connecting, which could hang for good.
-            if (!this.record.streamed) {
-                this.record.destroy();
-            }
+        this.released = true;
+        clearTimeout(this.timer);
+        this.route.leave(this.record);
 
+        if (this.stream !== undefined) {
             stopWatching();
         }
     }

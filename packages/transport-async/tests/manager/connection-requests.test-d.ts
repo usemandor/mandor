@@ -2,14 +2,17 @@ import { describe, expectTypeOf, it } from 'vitest';
 
 import type { MessageDelivery } from '../../src/client/message-delivery.js';
 import type {
+    AcknowledgeRequest,
     CloseConnectionRequest,
     OpenConnectionRequest,
     RetryNowConnectionRequest,
     SendConnectionRequest,
     SubscribeRequest,
+    TransactionRequest,
     UnsubscribeRequest,
 } from '../../src/manager/connection-requests.js';
 import type { MqttSettings } from '../../src/mqtt/mqtt-settings.js';
+import type { TransactionStep } from '../../src/stomp/stomp-operations.js';
 import type { SocketTransport } from '../../src/url/assert-socket-url.js';
 
 describe('the requests the connection manager accepts', () => {
@@ -68,5 +71,14 @@ describe('the requests the connection manager accepts', () => {
     it('names only the connection to close it or to retry it now', () => {
         expectTypeOf<CloseConnectionRequest>().toEqualTypeOf<{ connectionId: string }>();
         expectTypeOf<RetryNowConnectionRequest>().toEqualTypeOf<{ connectionId: string }>();
+    });
+
+    it('needs only the message id to answer it, and knows three steps of a transaction', () => {
+        expectTypeOf<{
+            connectionId: string;
+            messageId: string;
+        }>().toExtend<AcknowledgeRequest>();
+        expectTypeOf<TransactionStep['action']>().toEqualTypeOf<'begin' | 'commit' | 'abort'>();
+        expectTypeOf<TransactionRequest>().toExtend<TransactionStep & { connectionId: string }>();
     });
 });

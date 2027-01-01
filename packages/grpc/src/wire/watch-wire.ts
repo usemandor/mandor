@@ -13,13 +13,13 @@ const owner = new AsyncLocalStorage<WireRecord>();
 /** What Node publishes, and what of it belongs to the call that caused it. */
 const CHANNELS: Readonly<Record<string, (record: WireRecord, message: Published) => void>> = {
     'net.client.socket': (record, { socket }) => {
-        record.addSocket(socket);
+        record.dial.addSocket(socket);
     },
     'http2.client.stream.start': (record, { stream }) => {
         record.addStream(stream);
     },
     'http.client.request.start': (record, { request }) => {
-        record.addProxyRequest(request);
+        record.dial.addProxyRequest(request);
     },
 };
 

@@ -1,8 +1,7 @@
 import type { AsyncClientEvents } from '../client/async-client.js';
-import type { StompChannel } from './stomp-channel.js';
 import { headerOf, type StompFrame } from './stomp-frame.js';
 import { messageOf } from './stomp-inbound.js';
-import { StompOutbound } from './stomp-outbound.js';
+import { StompOutbound, type OpenLine } from './stomp-outbound.js';
 import { StompPublisher } from './stomp-publisher.js';
 import type { StompRefusedError } from './stomp-refused-error.js';
 import { StompSettling } from './stomp-settling.js';
@@ -21,7 +20,7 @@ export class StompTraffic {
 
     constructor(
         private readonly events: Pick<AsyncClientEvents, 'onMessage'>,
-        open: () => StompChannel | undefined,
+        open: () => OpenLine | undefined,
         answerTimeoutMs: number,
     ) {
         this.outbound = new StompOutbound(open, answerTimeoutMs);

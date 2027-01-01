@@ -1,18 +1,16 @@
 import type { EventEmitter } from 'node:events';
-import type { IncomingMessage } from 'node:http';
 import { constants } from 'node:http2';
-import type { Socket } from 'node:net';
 
+import { DialRecord } from './dial-record.js';
 import { FrameQueue } from './frame-queue.js';
 
-/** What is read of the HTTP/2 stream and of the request to a proxy. */
+/** What is read of the HTTP/2 stream. */
 export type WiredStream = EventEmitter & {
     destroyed: boolean;
     aborted: boolean;
     closed: boolean;
     destroy: () => unknown;
 };
-export type WiredRequest = EventEmitter & { method: string };
 
 /** `application/grpc`, alone or with the suffix of what its messages are written in. */
 const GRPC_TYPE = /^application\/grpc($|[+;])/i;
@@ -29,17 +27,14 @@ export class WireRecord {
     httpStatus: number | undefined;
     contentType: string | undefined;
     encoding = 'identity';
-    proxyStatus: number | undefined;
-    /** Why no answer came from the proxy, in the words of Node. */
-    proxyError: string | undefined;
-    /** Whether any socket of the call got connected. */
-    connected = false;
+    /** What it took to reach the server, which is not the call's alone. */
+    readonly dial: DialRecord;
     private stream: WiredStream | undefined;
-    private readonly sockets: Socket[] = [];
     private onStream: (() => void) | undefined;
 
-    constructor(maxReceiveBytes: number) {
+    constructor(maxReceiveBytes: number, dial = new DialRecord()) {
         this.frames = new FrameQueue(maxReceiveBytes);
+        this.dial = dial;
     }
 
     /** Whether the call ever had a connection to go on. */
@@ -50,24 +45,6 @@ export class WireRecord {
     /** Called once the call has a connection to go on. */
     whenStreaming(listener: () => void): void {
         this.onStream = listener;
-    }
-
-    addSocket(socket: Socket): void {
-        this.sockets.push(socket);
-        socket.once('connect', () => {
-            this.connected = true;
-        });
-    }
-
-    addProxyRequest(request: WiredRequest): void {
-        if (request.method === 'CONNECT') {
-            request.once('connect', (response: IncomingMessage) => {
-                this.proxyStatus = response.statusCode;
-            });
-            request.once('error', (error: Error) => {
-                this.proxyError = error.message;
-            });
-        }
     }
 
     addStream(stream: WiredStream): void {
@@ -129,12 +106,9 @@ export class WireRecord {
         });
     }
 
+    /** Drops the stream, never the connection under it. */
     destroy(): void {
         this.stream?.destroy();
-
-        for (const socket of this.sockets) {
-            socket.destroy();
-        }
     }
 
     private readHeaders(headers: Record<string, unknown>, raw: string[], trailing: boolean): void {

@@ -3,7 +3,7 @@ import type { CollectionItem } from '@mandor/schema';
 
 import { SECRET } from './all-formats.js';
 import { ASYNC_CONNECTIONS } from './full-async-connections.js';
-import { AUTHS, jsonText, script } from './support/sample-parts.js';
+import { AUTHS, jsonText, sampleLines, script } from './support/sample-parts.js';
 
 function message(name: string, tags: string[], body: Record<string, unknown>): CollectionItem {
     return { kind: 'message', name, tags, body: { channel: 'pedidos', ...body } };
@@ -15,6 +15,10 @@ function socketIoMessage(
     body: Record<string, unknown>,
 ): CollectionItem {
     return { kind: 'socketio', name, tags, body };
+}
+
+function mqttMessage(name: string, tags: string[], body: Record<string, unknown>): CollectionItem {
+    return { kind: 'mqtt', name, tags, body };
 }
 
 function operation(name: string, tags: string[], body: Record<string, unknown>): CollectionItem {
@@ -49,6 +53,36 @@ const MESSAGES: readonly CollectionItem[] = [
         payloadType: 'binary',
         binaryEncoding: 'hex',
         expectAck: { enabled: false, timeoutMs: 1000 },
+    }),
+    mqttMessage('publicar-lectura', ['sensores'], {
+        topic: 'planta/{{sala}}/temperatura',
+        payload: jsonText({ grados: 21 }),
+        payloadType: 'json',
+        description: 'Publica una lectura.',
+        schema: jsonText({ type: 'object' }),
+        qos: 1,
+        retain: true,
+        properties: {
+            contentType: 'application/json',
+            responseTopic: 'planta/respuestas',
+            correlationData: 'lectura-1',
+            messageExpirySeconds: 60,
+            userProperties: sampleLines('u'),
+        },
+    }),
+    mqttMessage('apagar', [], {
+        topic: 'planta/orden',
+        payload: '00 ff',
+        payloadType: 'binary',
+        binaryEncoding: 'hex',
+        qos: 2,
+        retain: false,
+    }),
+    mqttMessage('latido', [], {
+        topic: 'planta/latido',
+        payload: 'vivo',
+        payloadType: 'text',
+        qos: 0,
     }),
 ];
 
@@ -122,7 +156,7 @@ const ORDERS: WorkspaceFolderNode = {
     },
     folders: [INCOMING],
     items: MESSAGES,
-    sequence: ['item', 'folder', 'item', 'item', 'item', 'item'],
+    sequence: ['item', 'folder', 'item', 'item', 'item', 'item', 'item', 'item', 'item'],
 };
 
 const NOTICES: WorkspaceFolderNode = {
