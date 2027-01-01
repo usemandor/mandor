@@ -44,7 +44,7 @@ function grpcSendOf(message: string, response = responseOf(null)) {
 }
 
 function place() {
-    return { root, repo: root, readSecret: () => Promise.resolve(undefined) };
+    return { root, repo: root, readSecret: () => Promise.resolve(null) };
 }
 
 describe('the history of a gRPC call', () => {
