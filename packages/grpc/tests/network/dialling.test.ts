@@ -9,6 +9,7 @@ import { credentialsOf } from '../../src/network/credentials-of.js';
 import { DialWhileWanted } from '../../src/network/dial-while-wanted.js';
 import { DEFAULT_MAX_RECEIVE_BYTES } from '../../src/network/grpc-connection.js';
 import { GrpcUrlError } from '../../src/network/grpc-url-error.js';
+import { subchannelsOf } from '../../src/network/library-internals.js';
 import { parseGrpcUrl } from '../../src/network/parse-grpc-url.js';
 import { proxyOf } from '../../src/network/proxy-of.js';
 import { WithoutIpServername } from '../../src/network/without-ip-servername.js';
@@ -224,6 +225,21 @@ describe('closeForGood', () => {
         closeForGood({ close, getChannel: () => null });
 
         expect(close).toHaveBeenCalledOnce();
+    });
+
+    /** The library hands over the address of an IP a moment later, closed or not. */
+    it('leaves no connection behind in a client closed as it began to dial', async () => {
+        const client = new Client('dns:127.0.0.1:1', ChannelCredentials.createInsecure(), {
+            'grpc.use_local_subchannel_pool': 1,
+        });
+        const turn = (): Promise<unknown> => new Promise((resolve) => setImmediate(resolve));
+
+        client.getChannel().getConnectivityState(true);
+        closeForGood(client);
+        await turn();
+        await turn();
+
+        expect(subchannelsOf(client)).toEqual([]);
     });
 
     it('closes a client that never connected', () => {

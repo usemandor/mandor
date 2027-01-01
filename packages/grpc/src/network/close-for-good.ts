@@ -8,7 +8,7 @@ type Closable = { close: () => void; getChannel: () => unknown };
  * clock of a failed connection running, and about a second later it knocks once more on a server
  * or a proxy the call is done with.
  */
-export function closeForGood(client: Closable): void {
+function shut(client: Closable): void {
     const connections = subchannelsOf(client);
 
     client.close();
@@ -16,4 +16,16 @@ export function closeForGood(client: Closable): void {
     for (const connection of connections) {
         connection.stopBackoff();
     }
+}
+
+/**
+ * Closes the client and lets go of everything it holds. A client closed in the turn it began to
+ * dial is handed its address afterwards, and sets up a connection that nothing takes down: it
+ * would stay in memory, its clock running, for as long as the process. Hence the second time.
+ */
+export function closeForGood(client: Closable): void {
+    shut(client);
+    setImmediate(() => {
+        shut(client);
+    });
 }
