@@ -24,6 +24,8 @@ export type WsArea = {
     send: (input: WsSendRequest) => Promise<Result<Empty>>;
     close: (input: WsCloseRequest) => Promise<Result<Empty>>;
     retryNow: (input: WsRetryNowRequest) => Promise<Result<Empty>>;
+    /** Checks the open connections at once and dials the ones waiting for their next try. */
+    checkLines: () => Promise<Result<Empty>>;
     /** Starts a GraphQL operation on the open socket of a connection. */
     operationStart: (input: WsOperationStartRequest) => Promise<Result<Empty>>;
     /** Ends it: the server stops sending its frames. */

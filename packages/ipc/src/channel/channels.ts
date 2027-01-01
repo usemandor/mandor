@@ -139,6 +139,7 @@ export const CHANNELS = {
     wsSend: 'ws:send',
     wsClose: 'ws:close',
     wsRetryNow: 'ws:retry-now',
+    wsCheckLines: 'ws:check-lines',
     wsOperationStart: 'ws:operation-start',
     wsOperationStop: 'ws:operation-stop',
     wsGraphqlSchemaRead: 'ws:graphql-schema-read',

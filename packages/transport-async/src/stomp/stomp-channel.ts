@@ -1,10 +1,11 @@
 import { KeepaliveExpiredError } from '../client/keepalive-expired-error.js';
 import type { WsClientOptions } from '../client/dial-options-of.js';
+import { ANSWER_WAIT_MS, LineCheck } from '../client/line-check.js';
 import { encodeStompFrame, type OutgoingStompFrame } from './encode-stomp-frame.js';
 import { readConnected } from './read-connected.js';
 import { StompDecoder } from './stomp-decoder.js';
 import type { StompFrame } from './stomp-frame.js';
-import { startStompBeats } from './stomp-heartbeat.js';
+import { BEAT, startStompBeats } from './stomp-heartbeat.js';
 import { stompLineOf } from './stomp-line-of.js';
 import type { StompLine } from './stomp-line.js';
 import type { StompVersion } from './stomp-version.js';
@@ -32,6 +33,9 @@ export class StompChannel {
     /** The version agreed, for what is asked of a connection the server has answered. */
     agreed: StompVersion = '1.0';
     private stopBeats: (() => void) | undefined;
+    /** How often the server said it would write; 0 until it says, and when it will not. */
+    private serverBeatMs = 0;
+    private readonly lineCheck = new LineCheck();
 
     constructor(
         url: URL,
@@ -74,12 +78,44 @@ export class StompChannel {
 
         this.version = version;
         this.agreed = version;
+        this.serverBeatMs = beats.receiveMs;
         this.stopBeats = startStompBeats(this.line, beats, () => {
             this.events.onFault(new KeepaliveExpiredError());
         });
     }
 
+    /**
+     * Asks whether the server is still there. A websocket has its ping. A bare socket has only
+     * the beat: writing one brings out a connection the server reset, and silence says something
+     * only where the server promised to write, for which it gets one of its beats to do it.
+     */
+    check(): void {
+        if (this.line.check !== undefined) {
+            this.line.check();
+
+            return;
+        }
+
+        if (this.serverBeatMs === 0) {
+            this.line.write(BEAT);
+
+            return;
+        }
+
+        const line = {
+            ping: () => {
+                this.line.write(BEAT);
+            },
+            received: () => this.line.received(),
+        };
+
+        this.lineCheck.ask(line, this.serverBeatMs + ANSWER_WAIT_MS, () => {
+            this.events.onFault(new KeepaliveExpiredError());
+        });
+    }
+
     stopBeating(): void {
+        this.lineCheck.cancel();
         this.stopBeats?.();
         this.stopBeats = undefined;
     }

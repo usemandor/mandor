@@ -240,6 +240,14 @@ script que falla o un plazo vencido cuentan como intento fallido con su motivo. 
 nunca abre el navegador: iniciar sesión solo lo hace una persona al conectar. Server-Sent Events
 conserva `Last-Event-ID` y su espera mínima.
 
+Al despertar el equipo y al volver la red, Realtime comprueba en el momento cada conexión abierta
+con lo que su protocolo tiene (ping de WebSocket, `PINGREQ` de MQTT, latido de STOMP, `ping` de
+GraphQL, ping de Engine.IO), también con el keepalive apagado: si no contesta en el plazo del
+pong, cae como cualquier corte y reconecta. La que esperaba su próximo intento lo hace ya, sin
+gastar uno de los que quedan. A una conexión sana no le aparece ninguna fila ni cambio de estado.
+Server-Sent Events y Socket.IO 4 por long-polling no tienen con qué preguntar: se enteran como
+antes.
+
 En Realtime, un payload escrito como JSON sale por Socket.IO como el valor que escribe (objeto,
 lista, número o `null`), igual que lo manda cualquier cliente de Socket.IO; uno de tipo texto sale
 como texto, y uno de JSON que no se lee como JSON sale como el texto que es. La actividad guarda lo

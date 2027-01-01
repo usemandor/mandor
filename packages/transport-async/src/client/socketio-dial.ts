@@ -21,6 +21,7 @@ import { pollingAgentOf } from './polling-agent-of.js';
 import { baseAgentOf } from './prepared-agent-of.js';
 import { proxyAgentOf } from './proxy-agent-of.js';
 import { queryAgentOf, withoutQuery } from './query-agent-of.js';
+import { engineSocketLine, engineV2Line, type EngineLine } from './socketio-line.js';
 import { endUnreadableFrames, refuseForeignPackets } from './refuse-foreign-packets.js';
 import { SocketIoRefusedError } from './socketio-refused-error.js';
 import { dropStalledUpgrade, type EngineHolder } from './stalled-upgrade.js';
@@ -84,6 +85,8 @@ export type DialedSocket = {
      * its own with `disconnect` and is not aborted.
      */
     abort: () => void;
+    /** What an open socket can be asked with; nothing where the protocol has no ping. */
+    line: () => EngineLine | undefined;
 };
 
 const ENGINE_TRANSPORTS: Record<EngineTransport, string[]> = {
@@ -123,6 +126,7 @@ const DIALS: Record<SocketIoVersion, Dial> = {
                 trail.watch(socket.io.engine);
             },
             follow: trail.follow.bind(trail),
+            line: () => engineSocketLine(socket.io.engine),
         });
     },
 };
@@ -200,7 +204,7 @@ function sharedOptionsOf(
  */
 type V2Packet = { data: [string | number, ...unknown[]] };
 
-type V2Socket = Omit<DialedSocket, 'abort' | 'follow' | 'onAny'> & {
+type V2Socket = Omit<DialedSocket, 'abort' | 'follow' | 'line' | 'onAny'> & {
     readonly connected: boolean;
     readonly io: EngineHolder;
     onevent: (packet: V2Packet) => void;
@@ -266,6 +270,7 @@ function dialV2(uri: string, options: SocketIoDialOptions): DialedSocket {
             return socket.removeAllListeners();
         },
         abort,
+        line: () => engineV2Line(socket.io.engine),
     };
 }
 

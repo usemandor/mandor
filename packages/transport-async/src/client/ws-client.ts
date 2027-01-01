@@ -4,10 +4,11 @@ import { WebSocket, type RawData } from 'ws';
 
 import { DEFAULT_HANDSHAKE_TIMEOUT_MS } from './client-network.js';
 import { dialOptionsOf, type WsClientOptions } from './dial-options-of.js';
-import { beatenLine, startKeepalive, type KeepaliveSettings } from './keepalive-watchdog.js';
+import type { KeepaliveSettings } from './keepalive-watchdog.js';
 import { assertSendable } from './assert-sendable.js';
 import { assertUsableCertificate } from './assert-usable-certificate.js';
 import { hearRefusal } from './hear-refusal.js';
+import { LineWatch } from './line-watch.js';
 import { offerOf } from './offered-subprotocols.js';
 import { assertSocketUrl } from '../url/assert-socket-url.js';
 import { KeepaliveExpiredError } from './keepalive-expired-error.js';
@@ -26,7 +27,11 @@ export class WsClient {
     /** The line under the socket, which counts what arrives before a message is whole. */
     private line: Socket | undefined;
     private current: WsClientState = 'idle';
-    private stopKeepalive: (() => void) | undefined;
+    private readonly watch = new LineWatch(() => {
+        // The cause first: the close that follows is ours, and the manager reads it from here.
+        this.events.onError(new KeepaliveExpiredError());
+        this.drop();
+    });
     /** Ends the tunnel to a proxy of the attempt in flight, which waits on it with no clock. */
     private attempt: AbortController | undefined;
 
@@ -70,7 +75,10 @@ export class WsClient {
         });
         socket.on('open', () => {
             this.setState('open');
-            this.startKeepalive(socket);
+
+            if (this.options.keepalive !== undefined) {
+                this.beat(this.options.keepalive);
+            }
         });
         socket.on('message', (data: RawData, isBinary: boolean) => {
             this.handleMessage(data, isBinary);
@@ -165,7 +173,7 @@ export class WsClient {
     }
 
     dispose(): void {
-        this.stopBeating();
+        this.watch.stop();
         this.socket?.removeAllListeners();
 
         const socket = this.socket;
@@ -239,34 +247,23 @@ export class WsClient {
             return;
         }
 
-        this.watch(this.socket, settings);
+        this.watch.beat(this.socket, () => this.received(), settings);
+    }
+
+    /** Asks an open line whether it is still there; silence drops it as the keepalive would. */
+    check(): void {
+        if (this.socket === undefined || !this.writable) {
+            return;
+        }
+
+        const timeoutMs = this.options.keepalive?.pongTimeoutMs;
+
+        this.watch.ask(this.socket, () => this.received(), timeoutMs);
     }
 
     /** How many bytes the line has brought, those of a message still arriving included. */
     received(): number {
         return this.line?.bytesRead ?? 0;
-    }
-
-    private startKeepalive(socket: WebSocket): void {
-        if (this.options.keepalive !== undefined) {
-            this.watch(socket, this.options.keepalive);
-        }
-    }
-
-    private watch(socket: WebSocket, settings: KeepaliveSettings): void {
-        const line = beatenLine(socket, () => this.received());
-
-        // A pong that overstayed its timeout is a dead line.
-        this.stopKeepalive = startKeepalive(line, settings, () => {
-            // The cause first: the close that follows is ours, and the manager reads it from here.
-            this.events.onError(new KeepaliveExpiredError());
-            this.drop();
-        });
-    }
-
-    private stopBeating(): void {
-        this.stopKeepalive?.();
-        this.stopKeepalive = undefined;
     }
 
     private handleMessage(data: RawData, isBinary: boolean): void {
@@ -286,7 +283,7 @@ export class WsClient {
     }
 
     private handleClose(code: number, reason: Buffer): void {
-        this.stopBeating();
+        this.watch.stop();
         this.setState('closed');
         this.events.onClose(code, reason.toString());
     }

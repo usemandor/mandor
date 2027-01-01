@@ -27,6 +27,7 @@ export class MqttLine extends Duplex {
     private held: Buffer = Buffer.alloc(0);
     private refused = false;
     private parting: Buffer | undefined;
+    private arrived = 0;
 
     constructor(
         private readonly transport: Duplex,
@@ -49,6 +50,11 @@ export class MqttLine extends Duplex {
             this.gone();
         });
         this.on('end', () => this.destroy());
+    }
+
+    /** How many bytes the socket has brought, those of a packet still arriving included. */
+    get received(): number {
+        return this.arrived;
     }
 
     override _read(): void {
@@ -129,6 +135,8 @@ export class MqttLine extends Duplex {
     }
 
     private receive(chunk: Buffer): void {
+        this.arrived += chunk.length;
+
         if (this.refused) {
             return;
         }

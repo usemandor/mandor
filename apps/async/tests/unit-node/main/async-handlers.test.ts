@@ -13,6 +13,7 @@ vi.mock('electron', () => ({
     ipcMain: {},
     Menu: {},
     net: {},
+    powerMonitor: { on: () => undefined, off: () => undefined },
     protocol: {},
     safeStorage: {},
     session: {},

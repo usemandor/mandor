@@ -6,6 +6,7 @@ import { WsClientError } from '../client/ws-client-error.js';
 import type { WsClientState } from '../client/ws-client-state.js';
 import { assertSocketUrl } from '../url/assert-socket-url.js';
 import { StompChannel } from './stomp-channel.js';
+import { sayStompGoodbye } from './stomp-farewell.js';
 import type { StompClientOptions } from './stomp-client-options.js';
 import { STOMP_CREDENTIALS_CLOSE } from './stomp-fatal-close.js';
 import type { StompFrame } from './stomp-frame.js';
@@ -55,7 +56,9 @@ export class StompClient implements AsyncClient {
             this.channel?.drop();
         },
         open: () => {
-            this.sayGoodbye();
+            this.stopClocks();
+            this.setState('closing');
+            this.wait = sayStompGoodbye(this.channel, this.traffic);
         },
     };
 
@@ -106,6 +109,10 @@ export class StompClient implements AsyncClient {
 
     close(): void {
         this.farewells[this.current]?.();
+    }
+
+    check(): void {
+        this.openChannel()?.check();
     }
 
     dispose(): void {
@@ -194,20 +201,6 @@ export class StompClient implements AsyncClient {
         this.events.onError(error);
         this.wait = setTimeout(() => {
             this.channel?.drop();
-        }, CLOSE_ANSWER_MS);
-    }
-
-    private sayGoodbye(): void {
-        const goodbye = this.traffic.goodbye(() => {
-            this.channel?.close();
-        });
-
-        this.stopClocks();
-        this.setState('closing');
-        this.channel?.write(goodbye);
-        // A receipt that never comes does not hold the line.
-        this.wait = setTimeout(() => {
-            this.channel?.close();
         }, CLOSE_ANSWER_MS);
     }
 

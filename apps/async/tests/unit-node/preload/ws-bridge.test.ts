@@ -25,6 +25,7 @@ describe('the ws bridge of the preload', () => {
             itemPath: null,
         });
         await bridge.close({ connectionId: 'echo' });
+        await bridge.checkLines();
 
         expect(ipc.calls).toEqual([
             [
@@ -48,6 +49,7 @@ describe('the ws bridge of the preload', () => {
                 },
             ],
             [CHANNELS.wsClose, { connectionId: 'echo' }],
+            [CHANNELS.wsCheckLines, {}],
         ]);
     });
 

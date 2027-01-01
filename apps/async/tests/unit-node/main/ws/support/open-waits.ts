@@ -76,6 +76,7 @@ export function createOpenWaits(): OpenWaits {
             },
             send: () => Promise.resolve(),
             retryNow: () => Promise.resolve(),
+            checkLines: () => undefined,
             startOperation: () => Promise.resolve(undefined),
             stopOperation: () => Promise.resolve(),
             disposeAll: () => undefined,

@@ -14,6 +14,7 @@ import { registerJsonlExportHandlers } from './export/jsonl.handlers.js';
 import { createActivityRecorder } from './record/activity-recorder.js';
 import { registerRecordHandlers } from './record/record.handlers.js';
 import { systemReveal } from './record/system-reveal.js';
+import { onSystemResume } from './ws/system-resume.js';
 import { registerWsHandlers } from './ws/ws.handlers.js';
 
 /** What the activity of a socket is written as, whether recorded or exported: lines of JSON. */
@@ -47,6 +48,7 @@ const socketHandlers: AppHandlers = (ipc, context) => {
             assertUrl: assertSocketUrl,
             readSecret: (key) => readSecret(userDataDir, key),
             networkFor: systemNetworkFor(userDataDir),
+            onResume: onSystemResume,
             recorder,
             scriptWorker: context.scripts,
             scriptVariables: context.scriptVariables,
