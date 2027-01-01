@@ -5,6 +5,7 @@ import {
     MESSAGE_DIRECTIONS,
     type BinaryEncoding,
     type MessagePayloadType,
+    type MqttMessageItem,
     type RequestScriptEvent,
     type ResponseCookie,
     type ResponseHeader,
@@ -131,6 +132,8 @@ export type InteropServer = {
     url: string;
     /** What the document says speaks at this endpoint. The mapper chooses the transport it maps to. */
     protocol: string;
+    /** The version of that protocol, when the document says one. */
+    protocolVersion?: string | undefined;
     /** Names of security schemes this endpoint asks for. Values are never carried here. */
     security: string[];
     /** The `{name}` placeholders of the url, each with the value it takes when nobody says otherwise. */
@@ -179,6 +182,8 @@ export type InteropOperation = {
     transport?: ConnectionTransport | undefined;
     /** The event a Socket.IO message is emitted by, when the address of its channel is a namespace. */
     event?: string | undefined;
+    /** How an MQTT message is published; its topic is the address of its channel. */
+    mqtt?: InteropMqttPublish | undefined;
     /** Names of security schemes using this operation asks for. */
     security: string[];
     /** What a request/response operation says beyond a message: method, path, parameters. */
@@ -188,6 +193,12 @@ export type InteropOperation = {
     /** What a workspace labels the message with, beyond the folder it hangs from. */
     tags?: string[] | undefined;
     extras: Record<string, unknown>;
+};
+
+/** What an MQTT publish says beside its topic and its payload. */
+export type InteropMqttPublish = Pick<MqttMessageItem, 'qos' | 'retain' | 'properties'> & {
+    /** Nobody gave it a topic: the address of its channel is its name. */
+    isTopicless?: boolean | undefined;
 };
 
 /** An operation of a document that speaks request and response, as the item that sends it needs it. */

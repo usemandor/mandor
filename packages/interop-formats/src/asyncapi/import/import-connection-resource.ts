@@ -10,10 +10,12 @@ import {
     type ImportResource,
     type InteropDocument,
     type InteropServer,
+    isRecord,
 } from '@mandor/interop-core';
-import type { ConcreteAuth, ConnectionTransport } from '@mandor/schema';
+import type { ConcreteAuth } from '@mandor/schema';
 
-import { speaksSocketIo } from '../document/speaks-socketio.js';
+import { type SendingTransport, transportOfServer } from '../document/transport-of-channel.js';
+import { mqttSettingsOf } from './mqtt-settings.js';
 
 /** Where the server comes from: its document, the id it takes on disk and the schemes it names. */
 export type ServerContext = {
@@ -28,29 +30,25 @@ export type ServerContext = {
     bound?: Pick<ConnectionBeside, 'headers' | 'params'> | undefined;
 };
 
-/** The transports a server of the format can name. */
-type SpokenTransport = Extract<ConnectionTransport, 'socketio' | 'websocket'>;
-
 /**
  * The connection one server becomes. The protocol chooses the transport — and the url has to
  * speak that transport's scheme, because Socket.IO dials http(s) while a websocket dials
- * ws(s). A protocol Mandor cannot dial yet still enters, as websocket, saying so: dropping
+ * ws(s) and a broker mqtt(s). A protocol Mandor cannot dial yet still enters, as websocket, saying so: dropping
  * the endpoint would be dropping the service's front door.
  */
 export function connectionResourceOf(
     server: InteropServer,
     { sourceId, route, security, beside, environmentId, bound = {} }: ServerContext,
 ): ImportResource {
-    const transport: SpokenTransport = speaksSocketIo(server) ? 'socketio' : 'websocket';
+    const transport = transportOfServer(server);
     const { auth, degradations } = authOf(server.security, security);
     const named = withVariablesNamed(server);
-    const extras = Object.fromEntries(
-        Object.entries(server.extras).filter(([key]) => key !== CONNECTION_BESIDE),
-    );
+    const { extras, said } = SAID_BY_SERVER[transport](server);
     const fields = {
         // The keys of the document go first: none of them writes over what the connection owns.
         ...extras,
         ...bound,
+        ...said,
         ...settingsOf(beside),
         name: server.name,
         url: beside?.url ?? ADDRESSES[transport](addressOf(named)),
@@ -82,8 +80,38 @@ export function connectionResourceOf(
     };
 }
 
-function protocolNotesOf({ protocol }: InteropServer, transport: SpokenTransport): Degradation[] {
-    const isDialed = transport === 'socketio' || protocol === 'ws' || protocol === 'wss';
+/** What a server says of its connection in its own words, and the keys that ride along as loose. */
+type Said = { extras: Record<string, unknown>; said: Record<string, unknown> };
+
+function looseOf({ extras }: InteropServer): Said {
+    const loose = Object.entries(extras).filter(([key]) => key !== CONNECTION_BESIDE);
+
+    return { extras: Object.fromEntries(loose), said: {} };
+}
+
+/** The `mqtt` binding becomes the settings of the connection, so it does not ride along too. */
+function brokerOf(server: InteropServer): Said {
+    const { extras } = looseOf(server);
+    const { bindings, ...rest } = extras;
+    const mqtt = mqttSettingsOf(server);
+    const others = Object.entries(isRecord(bindings) ? bindings : {}).filter(
+        ([key]) => key !== 'mqtt',
+    );
+
+    return {
+        extras: others.length === 0 ? rest : { ...rest, bindings: Object.fromEntries(others) },
+        said: mqtt === undefined ? {} : { mqtt },
+    };
+}
+
+const SAID_BY_SERVER: Readonly<Record<SendingTransport, (server: InteropServer) => Said>> = {
+    mqtt: brokerOf,
+    socketio: looseOf,
+    websocket: looseOf,
+};
+
+function protocolNotesOf({ protocol }: InteropServer, transport: SendingTransport): Degradation[] {
+    const isDialed = transport !== 'websocket' || protocol === 'ws' || protocol === 'wss';
 
     return isDialed ? [] : [degradation('protocolAsWebsocket', { protocol })];
 }
@@ -144,8 +172,19 @@ const DIALED: ReadonlyMap<string, string> = new Map([
     ['socketio', 'https'],
 ]);
 
+/** The scheme a broker is dialed with, for the protocols that are no scheme of an address. */
+const BROKER_DIALED: ReadonlyMap<string, string> = new Map([
+    ['mqtt5', 'mqtt'],
+    ['secure-mqtt', 'mqtts'],
+]);
+
+function brokerUrlOf(url: string): string {
+    return url.replace(/^[a-z0-9-]+(?=:\/\/)/u, (scheme) => BROKER_DIALED.get(scheme) ?? scheme);
+}
+
 /** The address each transport dials. */
-const ADDRESSES: Readonly<Record<SpokenTransport, (address: string) => string>> = {
+const ADDRESSES: Readonly<Record<SendingTransport, (address: string) => string>> = {
+    mqtt: brokerUrlOf,
     socketio: httpUrlOf,
     websocket: asWritten,
 };
@@ -160,8 +199,8 @@ function httpUrlOf(url: string): string {
 
 /** The rows and dialing settings written beside the server, each only when it was. */
 function settingsOf(beside: ConnectionBeside | undefined): Record<string, unknown> {
-    const { headers, params, socketio, websocket } = beside ?? {};
-    const written = Object.entries({ headers, params, socketio, websocket });
+    const { headers, params, socketio, websocket, mqtt, subscriptions } = beside ?? {};
+    const written = Object.entries({ headers, params, socketio, websocket, mqtt, subscriptions });
 
     return Object.fromEntries(written.filter(([, value]) => value !== undefined));
 }

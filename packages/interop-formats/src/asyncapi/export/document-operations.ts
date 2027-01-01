@@ -10,6 +10,7 @@ import { nameBeside, transportBeside } from '../document/transport-beside.js';
 import { writtenAddress } from './channel-address.js';
 import { messagesOfDocument, type WrittenMessages } from './document-messages.js';
 import { channelServersOf, serversOfDocument } from './document-servers.js';
+import { mqttOperationOf } from './mqtt-bindings.js';
 import { pointerOf } from './pointer-of.js';
 
 /** The AsyncAPI action each direction of the IR is written as. */
@@ -73,6 +74,7 @@ function operationOf(operation: InteropOperation, traffic: Traffic): Record<stri
         ...(operation.security.length === 0 ? {} : { security: securityOf(operation.security) }),
         ...transportBeside(operation, traffic.document),
         ...nameBeside(operation),
+        ...mqttOperationOf(operation.mqtt),
     };
 }
 

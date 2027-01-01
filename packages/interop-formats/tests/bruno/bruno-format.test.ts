@@ -20,6 +20,8 @@ describe('brunoFormat', () => {
             'doc',
             'eventStream',
             'graphql',
+            'mqtt',
+            'mqttMessage',
             'operation',
             'socketio',
             'socketioMessage',

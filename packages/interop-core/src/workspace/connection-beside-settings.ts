@@ -1,4 +1,4 @@
-import type { Connection, RequestLine } from '@mandor/schema';
+import type { Connection, RequestLine, SubscriptionEntry } from '@mandor/schema';
 
 /** A value that is a variable and nothing else: it says a name, not a value. */
 const REFERENCE = /^\{\{[^{}]+\}\}$/u;
@@ -6,6 +6,7 @@ const REFERENCE = /^\{\{[^{}]+\}\}$/u;
 type SocketIo = Connection['socketio'];
 type SocketIoBeside = Omit<NonNullable<SocketIo>, 'verifyCertificate'>;
 type Websocket = NonNullable<Connection['websocket']>;
+type Mqtt = NonNullable<Connection['mqtt']>;
 
 /** The settings of a connection a server of a document has no field for. */
 export type BesideSettings = {
@@ -14,10 +15,13 @@ export type BesideSettings = {
     /** Without their certificate check: a document never turns it off for whoever imports it. */
     socketio?: SocketIoBeside | undefined;
     websocket?: Omit<Websocket, 'verifyCertificate'> | undefined;
+    mqtt?: Omit<Mqtt, 'verifyCertificate'> | undefined;
+    subscriptions?: SubscriptionEntry[] | undefined;
 };
 
 export function settingsBesideOf(connection: Connection): BesideSettings {
-    const { headers, params = [] } = connection;
+    const { headers, params = [], subscriptions = [] } = connection;
+    const mqtt = mqttBesideOf(connection.mqtt);
     const socketio = socketioBesideOf(connection.socketio);
     const websocket = websocketBesideOf(connection.websocket);
 
@@ -26,7 +30,17 @@ export function settingsBesideOf(connection: Connection): BesideSettings {
         ...(params.length === 0 ? {} : { params }),
         ...(socketio === undefined ? {} : { socketio }),
         ...(websocket === undefined ? {} : { websocket }),
+        ...(mqtt === undefined ? {} : { mqtt }),
+        ...(subscriptions.length === 0 ? {} : { subscriptions }),
     };
+}
+
+function mqttBesideOf(options: Connection['mqtt']): BesideSettings['mqtt'] {
+    const written = { ...options };
+
+    delete written.verifyCertificate;
+
+    return Object.keys(written).length === 0 ? undefined : written;
 }
 
 /** Whether an entry of the handshake auth, switched on or off, holds a value of its own. */

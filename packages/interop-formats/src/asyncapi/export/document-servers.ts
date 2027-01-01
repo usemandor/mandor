@@ -53,6 +53,9 @@ function serverOf(server: InteropServer): Record<string, unknown> {
         host,
         ...(pathname === '' ? {} : { pathname }),
         protocol: server.protocol,
+        ...(server.protocolVersion === undefined
+            ? {}
+            : { protocolVersion: server.protocolVersion }),
         ...(beside === undefined ? {} : { [ADDRESS_BESIDE]: beside }),
         ...(server.description === undefined ? {} : { description: server.description }),
         ...writtenServerVariables(variablesIn(beside ?? `${host}${pathname}`, server.variables)),
