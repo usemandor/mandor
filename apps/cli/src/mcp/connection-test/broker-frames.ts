@@ -28,13 +28,14 @@ export function subscriptionsStand(frames: readonly FrameView[], asked: number):
     return !refused && subscriptionsAnswered(frames, asked);
 }
 
+/** Whether a frame left for a broker: with a delivery grade, or with headers beside it. */
+export function isPublish({ direction, qos, properties }: FrameView): boolean {
+    return direction === 'out' && (qos !== undefined || properties !== undefined);
+}
+
 /** The publishes a broker answers for: what replies to one is its confirmation, no message. */
 export function publishIds(frames: readonly FrameView[]): ReadonlySet<string> {
-    return new Set(
-        frames.flatMap(({ direction, qos, id }) =>
-            direction === 'out' && qos !== undefined ? (id ?? []) : [],
-        ),
-    );
+    return new Set(frames.flatMap((frame) => (isPublish(frame) ? (frame.id ?? []) : [])));
 }
 
 /** Whether a broker answered that it did not take something published. */

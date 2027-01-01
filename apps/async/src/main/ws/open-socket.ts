@@ -29,6 +29,7 @@ import { renewSocket } from './renew-socket.js';
 import { beforeConnectNote, resolveSocket, type SocketInput } from './resolve-socket.js';
 import { socketAttempt } from './socket-attempt.js';
 import { socketRequestOf } from './socket-request.js';
+import { sockJsRefusal } from './sockjs-refusal.js';
 import type { SocketManager } from './socket-manager.js';
 import type { SubscriptionNames } from './subscription-names.js';
 
@@ -197,7 +198,7 @@ export async function openSocket(deps: OpenDeps, raw: unknown): Promise<Result<E
             leaveOpening(deps, run, input.connectionId);
         }
     });
-    const result = run.refusal ?? attempt;
+    const result = sockJsRefusal(input, run.refusal ?? attempt);
 
     if (run.said !== undefined) {
         deps.onScriptNote?.(beforeConnectNote(input.connectionId, run.said, run));

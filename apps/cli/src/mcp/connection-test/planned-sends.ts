@@ -13,7 +13,10 @@ import {
     parseMqttMessageItem,
     parseOperationItem,
     parseSocketIoMessageItem,
+    parseStompMessageItem,
     SOCKETIO_MESSAGE_ITEM_KIND,
+    STOMP_MESSAGE_ITEM_KIND,
+    stompDeliveryOf,
 } from '@mandor/schema';
 import type { WsSendRequest } from '@mandor/ipc';
 import { fileExists, isFolder, itemFile, readHashed } from '@mandor/store-fs';
@@ -55,6 +58,18 @@ const SENDABLE: Record<ConnectionTransport, Sendable | undefined> = {
             return {
                 frame: { payload, payloadType, binaryEncoding, schema, event: topic, delivery },
             };
+        },
+    },
+    stomp: {
+        kind: STOMP_MESSAGE_ITEM_KIND,
+        noun: 'STOMP messages (create_stomp_message)',
+        content: (item) => {
+            const message = parseStompMessageItem(item);
+            const { payload, payloadType, binaryEncoding, schema = '' } = message;
+            const event = message.destination ?? '';
+            const delivery = stompDeliveryOf(message);
+
+            return { frame: { payload, payloadType, binaryEncoding, schema, event, delivery } };
         },
     },
     websocket: {

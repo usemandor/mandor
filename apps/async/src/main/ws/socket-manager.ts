@@ -1,4 +1,11 @@
-import type { ActivityRecord, WsCloseRequest, WsRetryNowRequest, WsStatePush } from '@mandor/ipc';
+import type {
+    ActivityRecord,
+    WsAcknowledgeRequest,
+    WsAcknowledgement,
+    WsCloseRequest,
+    WsRetryNowRequest,
+    WsStatePush,
+} from '@mandor/ipc';
 import type {
     SocketOpenRequest,
     SocketSendRequest,
@@ -48,6 +55,8 @@ export type SocketManager = {
     rememberSubscription: (
         request: SocketUnsubscribe & { subscription?: SocketSubscription | undefined },
     ) => void;
+    /** Takes, or turns down, a message a broker waits an answer for. */
+    acknowledge: (request: WsAcknowledgeRequest) => Promise<WsAcknowledgement>;
     /** Teardown answers nobody, so it does not hand back a promise for nobody to await. */
     disposeAll: () => void;
 };

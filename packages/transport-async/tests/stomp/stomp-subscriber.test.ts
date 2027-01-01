@@ -27,7 +27,7 @@ describe('the subscriptions of one line (StompSubscriber)', () => {
         outbound.receipts.refuse(receiptOf(0), new StompRefusedError('no', 'no'));
         await expect(first).rejects.toMatchObject({ reason: 'refused' });
         outbound.receipts.confirm(receiptOf(2));
-        await expect(second).resolves.toEqual({});
+        await expect(second).resolves.not.toHaveProperty('unconfirmed');
 
         const ended = subscriber.unsubscribe(NEWS.destination);
 

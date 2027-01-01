@@ -45,6 +45,7 @@ describe('the head of the sheet of a message', () => {
             'WebSocket',
             'Socket.IO',
             'MQTT',
+            'STOMP',
         ]);
         fireEvent.click(within(listbox).getByRole('option', { name: 'WebSocket' }));
         expect(onRetype).toHaveBeenCalledWith('message');

@@ -57,6 +57,8 @@ describe('a managed STOMP subscription', () => {
                 ['/queue/a', outcome],
             ]);
         });
+        // The messages name the subscription by this id: the timeline has to know it.
+        expect(records[0]?.subscriptionId).toEqual(expect.any(Number));
     });
 
     it('is asked for again by itself on a new line, and says so', async () => {

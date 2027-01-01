@@ -15,20 +15,25 @@ const NAMES_ITS_EVENT: Record<ConnectionTransport, boolean> = {
     mqtt: true,
     socketio: true,
     sse: false,
+    stomp: true,
     websocket: false,
 };
 
 /** What the field of the trail is called, where there is one. */
-const FIELD_LABELS: Readonly<Record<ConnectionTransport, 'eventName' | 'topic'>> = {
+const FIELD_LABELS: Readonly<Record<ConnectionTransport, 'destination' | 'eventName' | 'topic'>> = {
     graphql: 'eventName',
     mqtt: 'topic',
     socketio: 'eventName',
     sse: 'eventName',
+    stomp: 'destination',
     websocket: 'eventName',
 };
 
-/** An MQTT message takes no topic from its name: the empty field asks for one. */
-const NAMELESS: Partial<Record<ConnectionTransport, 'topic'>> = { mqtt: 'topic' };
+/** A broker message takes no address from its name: the empty field asks for one. */
+const NAMELESS: Partial<Record<ConnectionTransport, 'destination' | 'topic'>> = {
+    mqtt: 'topic',
+    stomp: 'destination',
+};
 
 /** What the strip takes from here: everything but what the event itself answers. */
 type StripProps = Omit<ComponentProps<typeof ConnectionStrip>, 'payloadType'>;
@@ -47,6 +52,7 @@ const HALVES: Readonly<Record<ComposedKind, ComponentType<EventHalfProps>>> = {
     message: MessageHalf,
     socketio: MessageHalf,
     mqtt: MessageHalf,
+    stomp: MessageHalf,
     operation: ConnectionOperationHalf,
 };
 

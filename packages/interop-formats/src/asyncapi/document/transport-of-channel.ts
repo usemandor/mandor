@@ -3,12 +3,14 @@ import type { ConnectionTransport } from '@mandor/schema';
 
 import { speaksMqtt } from './speaks-mqtt.js';
 import { speaksSocketIo } from './speaks-socketio.js';
+import { speaksStomp } from './speaks-stomp.js';
 
 /** The transports a message is sent by. */
 export const SENDING_TRANSPORTS = [
     'websocket',
     'socketio',
     'mqtt',
+    'stomp',
 ] as const satisfies readonly ConnectionTransport[];
 
 export type SendingTransport = (typeof SENDING_TRANSPORTS)[number];
@@ -17,6 +19,7 @@ export type SendingTransport = (typeof SENDING_TRANSPORTS)[number];
 const SPEAKERS: readonly (readonly [SendingTransport, (server: InteropServer) => boolean])[] = [
     ['mqtt', speaksMqtt],
     ['socketio', speaksSocketIo],
+    ['stomp', speaksStomp],
 ];
 
 /** The transport one server is dialed with. */

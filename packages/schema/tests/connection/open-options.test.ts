@@ -194,4 +194,17 @@ describe('openOptionsOf', () => {
             verifyCertificate: false,
         });
     });
+
+    it('caps a STOMP frame and checks its certificate as the connection says', () => {
+        const broker = {
+            transport: 'stomp',
+            url: 'stomps://localhost:61614',
+            stomp: { maximumMessageSizeKiB: 2, verifyCertificate: false },
+        };
+
+        expect(openOptionsOf(connectionOf(broker))).toMatchObject({
+            maximumMessageSizeBytes: 2_048,
+            verifyCertificate: false,
+        });
+    });
 });

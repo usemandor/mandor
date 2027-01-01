@@ -21,8 +21,10 @@ import { guardedHandshake, type Handshake } from './guarded-handshake.js';
 import { type SecretsOff, withheldTold } from './handshake-causes.js';
 import type { ConnectionGuard } from './before-connect.js';
 import { graphqlFieldsOf } from './graphql-fields.js';
-import { handshakeHeaderLinesOf, mqttFieldsOf } from './mqtt-fields.js';
+import { handshakeHeaderLinesOf } from './handshake-header-lines.js';
+import { mqttFieldsOf } from './mqtt-fields.js';
 import { resolverOf } from './resolve-ws-send.js';
+import { stompFieldsOf } from './stomp-fields.js';
 import type { SocketOpenRequest } from './socket-requests.js';
 import { subscriptionsFieldOf } from './socket-subscription.js';
 import {
@@ -55,6 +57,7 @@ const DEFAULT_SCHEME: Record<ConnectionTransport, string> = {
     websocket: 'ws',
     socketio: 'http',
     sse: 'http',
+    stomp: 'stomp',
 };
 
 /** The scheme gate of one transport: websocket and Socket.IO are asserted apart. */
@@ -144,7 +147,10 @@ export async function resolveWsOpen(
         ...greetingWithheld(input, handshake),
     ]);
     const resolve = resolverOf(handshake.composed, handshake.secretsOff, withheld);
-    const broker = mqttFieldsOf(input, parts.pair, resolve);
+    const broker = {
+        ...mqttFieldsOf(input, parts.pair, resolve),
+        ...stompFieldsOf(input, parts.pair, resolve),
+    };
 
     return {
         environmentId,

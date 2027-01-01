@@ -52,6 +52,7 @@ describe('the transport of the bar', () => {
             'GraphQL',
             'Server-Sent Events',
             'MQTT',
+            'STOMP',
         ]);
         expect(document.querySelector('[data-part="menu-content"]')).toHaveAttribute(
             'data-fit-trigger',

@@ -1,4 +1,4 @@
-import { isBrokerNote, publishIds } from './broker-frames.js';
+import { isBrokerNote, isPublish, publishIds } from './broker-frames.js';
 import type { FrameView } from './frame-view.js';
 import type { WaitFor } from './test-input.js';
 
@@ -38,8 +38,11 @@ function isArrival(frame: FrameView, published: ReadonlySet<string>): boolean {
 
 /** Whether an arrival is one of those `waitFor` counts. */
 function counted(frame: FrameView, event: string | undefined, matches: NameMatch): boolean {
+    // A broker may name a message unlike what was asked of it: its subscription says which.
     if (event !== undefined) {
-        return frame.replyTo === undefined && matches(event, frame.event ?? '');
+        const named = matches(event, frame.event ?? '') || frame.subscribedTo === event;
+
+        return frame.replyTo === undefined && named;
     }
 
     return frame.message === undefined || ANSWERS.has(frame.message);
@@ -58,11 +61,8 @@ export function conditionMet(
 
 /** Whether the first thing after what was sent came back, or nothing is to be waited for. */
 function heardBack(frames: readonly FrameView[], from: number | null): boolean {
-    // A publish at QoS 0 has no answer, and a broker owes nothing else to who sent it.
-    if (
-        from === null ||
-        frames.some((each) => each.direction === 'out' && each.qos !== undefined)
-    ) {
+    // A publish nobody confirms has no answer, and a broker owes nothing else to who sent it.
+    if (from === null || frames.some(isPublish)) {
         return true;
     }
 

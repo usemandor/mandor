@@ -139,7 +139,7 @@ export function registerWorkspaceReadTools(server: McpServer, context: McpContex
         {
             title: 'List workspaces',
             description:
-                'The workspaces of Mandor on this machine: id, name, app (request: HTTP and GraphQL requests; realtime: WebSocket, Socket.IO, Server-Sent Events and MQTT connections and their messages), origin, auth, default environment and the hash update_workspace asks for.',
+                'The workspaces of Mandor on this machine: id, name, app (request: HTTP and GraphQL requests; realtime: WebSocket, Socket.IO, Server-Sent Events, MQTT and STOMP connections and their messages), origin, auth, default environment and the hash update_workspace asks for.',
             inputSchema: toolArguments({}),
             annotations: TOOL_HINTS.read,
         },

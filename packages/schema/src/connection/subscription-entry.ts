@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+import { requestLineSchema } from '../request/request-item-schema.js';
+import type { RequestLine } from '../request/request-line.js';
+
 /** The colors a subscription can tint its rows with. */
 export const SUBSCRIPTION_COLORS = ['red', 'orange', 'green', 'blue', 'violet'] as const;
 
@@ -16,6 +19,18 @@ export type MqttSubscriptionEntry = {
     retainHandling?: 0 | 1 | 2 | undefined;
 };
 
+/** When a STOMP broker counts a message as taken: at once, or once the client says so. */
+export const STOMP_ACK_MODES = ['auto', 'client', 'client-individual'] as const;
+
+export type StompAckChoice = (typeof STOMP_ACK_MODES)[number];
+
+/** What STOMP takes to subscribe beside the destination. */
+export type StompSubscriptionEntry = {
+    /** Absent is `auto`. */
+    ack?: StompAckChoice | undefined;
+    headers?: RequestLine[] | undefined;
+};
+
 /** What a connection asks its broker to deliver: the address, and how its protocol asks. */
 export type SubscriptionEntry = {
     /** The filter or address subscribed to, kept as written: `{{var}}` resolves on the way out. */
@@ -24,6 +39,7 @@ export type SubscriptionEntry = {
     enabled: boolean;
     color?: SubscriptionColor | undefined;
     mqtt?: MqttSubscriptionEntry | undefined;
+    stomp?: StompSubscriptionEntry | undefined;
 };
 
 export const qosSchema = z.union([z.literal(0), z.literal(1), z.literal(2)]);
@@ -38,6 +54,12 @@ export const subscriptionEntrySchema = z.object({
             noLocal: z.boolean().optional(),
             retainAsPublished: z.boolean().optional(),
             retainHandling: qosSchema.optional(),
+        })
+        .optional(),
+    stomp: z
+        .object({
+            ack: z.enum(STOMP_ACK_MODES).optional(),
+            headers: z.array(requestLineSchema).optional(),
         })
         .optional(),
 }) satisfies z.ZodType<SubscriptionEntry>;

@@ -9,8 +9,11 @@ import {
     parseMessageItem,
     parseMqttMessageItem,
     parseSocketIoMessageItem,
+    parseStompMessageItem,
     type SocketIoMessageItem,
     socketIoMessageItemBody,
+    type StompMessageItem,
+    stompMessageItemBody,
 } from '@mandor/schema';
 
 import type { MessageKind } from '../../../composer/composed-kind.js';
@@ -27,10 +30,12 @@ type MessageRules = {
     changed: (value: string) => Partial<HeldMessage>;
     /** What that field says while empty; null stands for the name of the message. */
     empty: 'none' | null;
-    label: 'channel' | 'event' | 'topic';
+    label: 'channel' | 'destination' | 'event' | 'topic';
     /** The line under the name that says the address. */
-    line: 'channelOf' | 'eventOf' | 'topicOf';
-    read: (item: CollectionItem) => MessageItem | MqttMessageItem | SocketIoMessageItem;
+    line: 'channelOf' | 'destinationOf' | 'eventOf' | 'topicOf';
+    read: (
+        item: CollectionItem,
+    ) => MessageItem | MqttMessageItem | SocketIoMessageItem | StompMessageItem;
     /** The address the message has of its own, the one worth saying; empty when it has none. */
     said: (message: HeldMessage) => string;
     /** The address as the field holds it. */
@@ -77,5 +82,17 @@ export const MESSAGE_KINDS: Readonly<Record<MessageKind, MessageRules>> = {
         read: parseMqttMessageItem,
         said: (message) => message.topic ?? '',
         written: (message) => message.topic ?? '',
+    },
+    stomp: {
+        address: INBOUND_ADDRESS.stomp,
+        awaits: () => false,
+        body: stompMessageItemBody,
+        changed: (value) => ({ destination: unlessBlank(value) }),
+        empty: 'none',
+        label: 'destination',
+        line: 'destinationOf',
+        read: parseStompMessageItem,
+        said: (message) => message.destination ?? '',
+        written: (message) => message.destination ?? '',
     },
 };

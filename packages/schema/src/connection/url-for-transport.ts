@@ -5,6 +5,8 @@ const TO_WEBSOCKET: Record<string, string> = {
     'https://': 'wss://',
     'mqtt://': 'ws://',
     'mqtts://': 'wss://',
+    'stomp://': 'ws://',
+    'stomps://': 'wss://',
 };
 
 const TO_HTTP: Record<string, string> = {
@@ -12,12 +14,23 @@ const TO_HTTP: Record<string, string> = {
     'wss://': 'https://',
     'mqtt://': 'http://',
     'mqtts://': 'https://',
+    'stomp://': 'http://',
+    'stomps://': 'https://',
 };
 
 // A broker behind a WebSocket is as good as a bare one: ws and wss stay as written.
 const TO_MQTT: Record<string, string> = {
     'http://': 'mqtt://',
     'https://': 'mqtts://',
+    'stomp://': 'mqtt://',
+    'stomps://': 'mqtts://',
+};
+
+const TO_STOMP: Record<string, string> = {
+    'http://': 'stomp://',
+    'https://': 'stomps://',
+    'mqtt://': 'stomp://',
+    'mqtts://': 'stomps://',
 };
 
 /** The plain/secure pairs each transport rewrites, from the scheme found to the one it dials. */
@@ -28,6 +41,7 @@ const SCHEMES_OF_TRANSPORT: Record<ConnectionTransport, Record<string, string>> 
     websocket: TO_WEBSOCKET,
     socketio: TO_HTTP,
     sse: TO_HTTP,
+    stomp: TO_STOMP,
 };
 
 /**

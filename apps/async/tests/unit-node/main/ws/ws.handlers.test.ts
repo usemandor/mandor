@@ -43,6 +43,7 @@ function spyManager(): ManagerSpy {
         subscribe: () => Promise.resolve(),
         unsubscribe: () => Promise.resolve(),
         rememberSubscription: () => undefined,
+        acknowledge: () => Promise.resolve({ confirmed: true }),
         stopOperation: () => Promise.resolve(),
         send: () => Promise.resolve(),
         close: (request) => {
@@ -233,6 +234,7 @@ describe('the disposer of the ws handlers', () => {
             CHANNELS.wsGraphqlIntrospect,
             CHANNELS.wsSubscribe,
             CHANNELS.wsUnsubscribe,
+            CHANNELS.wsAcknowledge,
         ]);
 
         dispose();

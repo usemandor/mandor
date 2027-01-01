@@ -9,6 +9,7 @@ const TRANSPORT_NAMES: Record<ConnectionTransport, string> = {
     mqtt: 'MQTT',
     socketio: 'Socket.IO',
     sse: 'Server-Sent Events',
+    stomp: 'STOMP',
     websocket: 'WebSocket',
 };
 

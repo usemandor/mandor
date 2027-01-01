@@ -43,6 +43,14 @@ describe('how a connection writes the filters its broker knows', () => {
         });
     });
 
+    it('says the id the broker names the subscription by', () => {
+        const told = opened().statesOf('broker', [
+            frame('home/kitchen', { subscription: 'subscribed', subscriptionId: 4 }),
+        ]);
+
+        expect(told.subscriptions?.[0]).toMatchObject({ id: 4 });
+    });
+
     it('learns a filter asked for later, and finds it back by its words', () => {
         const names = opened();
 

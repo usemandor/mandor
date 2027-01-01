@@ -1,5 +1,6 @@
 import type { Connection } from '@mandor/schema';
 
+import { STOMP_OPTIONS } from './full-async-stomp.js';
 import { AUTHS, fullLine, line, sampleLines, script } from './support/sample-parts.js';
 
 const URLS = {
@@ -8,6 +9,7 @@ const URLS = {
     graphql: 'wss://api.pasarela.test/graphql',
     sse: 'https://api.pasarela.test/eventos',
     mqtt: 'mqtts://broker.pasarela.test:8883',
+    stomp: 'stomps://broker.pasarela.test:61614',
 } as const;
 
 function connection(
@@ -183,4 +185,8 @@ export const ASYNC_CONNECTIONS: readonly Connection[] = [
     connection('mqtt-completa', 'mqtt', { ...COMMON, ...MQTT_OPTIONS, auth: AUTHS.basic }),
     connection('mqtt-tres', 'mqtt', { ...mqttThree(0), auth: AUTHS.none }),
     connection('mqtt-tres-dos', 'mqtt', { ...mqttThree(2), auth: AUTHS.none }),
+    connection('stomp-completa', 'stomp', { ...COMMON, ...STOMP_OPTIONS, auth: AUTHS.basic }),
+    connection('stomp-uno-uno', 'stomp', { stomp: { version: '1.1' } }),
+    connection('stomp-uno-cero', 'stomp', { stomp: { version: '1.0' } }),
+    connection('stomp-negociada', 'stomp', { stomp: { version: 'negotiate' } }),
 ];

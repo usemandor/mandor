@@ -60,12 +60,17 @@ export class StompSubscriber implements SubscriptionsChannel {
                 ...headers,
             ]);
 
-            return confirmed ? {} : { unconfirmed: true };
+            return { stomp: { id: Number(id) }, ...(confirmed ? {} : { unconfirmed: true }) };
         } catch (error) {
             this.forget(destination, id);
 
             return failed(error);
         }
+    }
+
+    /** What the subscription of that id asked for; nothing of one let go of. */
+    destinationOf(id: string): string | undefined {
+        return [...this.ids].find(([, own]) => own === id)?.[0];
     }
 
     /** A message of a subscription proves it stands, from a server that sends receipts or not. */

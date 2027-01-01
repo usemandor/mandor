@@ -34,7 +34,17 @@ export type BrokerMessageFields = MessageDelivery & {
     reason?: string | undefined;
     /** Whether the answer is that the broker did not take the message. */
     refused?: boolean | undefined;
+    /** What a received message of STOMP still waits to be told; absent when nothing. */
+    ackDue?: AckDue | undefined;
+    /** The destination asked for by the subscription that brought a received message. */
+    subscribedTo?: string | undefined;
 };
+
+/**
+ * The answer a STOMP message waits for: `client` covers every earlier one of its subscription
+ * too, and STOMP 1.0 cannot turn one down.
+ */
+export type AckDue = { mode: 'client' | 'client-individual'; refusable: boolean };
 
 /** What a broker says of the connection itself, outside any message. */
 export type BrokerNotice =

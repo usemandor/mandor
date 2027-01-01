@@ -8,11 +8,16 @@ import type {
 /** What the answer to a publish says, and why when the broker added something. */
 type Answer = { confirmation: PublishConfirmation; reason: string | undefined };
 
+/** Whether a broker is to answer for a publish: MQTT past QoS 0, STOMP one that asked. */
+function answerable({ qos, receipt }: ConnectionMessage): boolean {
+    return (qos ?? 0) > 0 || receipt === true;
+}
+
 /** The publishes on the timeline a broker is to answer for, by the name of their wait. */
 function awaitedPublishes(entries: readonly ActivityEntry[]): ReadonlySet<string> {
     return new Set(
         entries.flatMap((entry) =>
-            entry.kind === 'connection-message' && (entry.detail.qos ?? 0) > 0
+            entry.kind === 'connection-message' && answerable(entry.detail)
                 ? (entry.detail.id ?? [])
                 : [],
         ),

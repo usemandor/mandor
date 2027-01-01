@@ -54,7 +54,7 @@ async function changesOf(
 
 /** The rule a url breaks most: the scheme is the transport's, and a field alone does not say so. */
 const SCHEME_RULE =
-    'A websocket dials ws:// or wss://, and so does a graphql connection; socketio and sse dial http:// or https://; mqtt dials mqtt://, mqtts://, ws:// or wss://.';
+    'A websocket dials ws:// or wss://, and so does a graphql connection; socketio and sse dial http:// or https://; mqtt dials mqtt://, mqtts://, ws:// or wss://; stomp dials stomp://, stomps://, ws:// or wss://.';
 
 async function create(
     context: McpContext,
@@ -143,7 +143,7 @@ export function registerConnectionTools(server: McpServer, context: McpContext):
         {
             title: 'Create a connection',
             description:
-                'A WebSocket, Socket.IO, GraphQL, Server-Sent Events or MQTT connection of a Realtime workspace. Answers its id and hash.',
+                'A WebSocket, Socket.IO, GraphQL, Server-Sent Events, MQTT or STOMP connection of a Realtime workspace. Answers its id and hash.',
             inputSchema: CREATE_CONNECTION_INPUT,
             annotations: TOOL_HINTS.write,
         },

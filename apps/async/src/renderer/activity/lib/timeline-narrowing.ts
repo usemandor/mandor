@@ -1,7 +1,6 @@
-import { topicMatches } from '@mandor/schema';
-
 import { pickByKind, type ActivityEntry, type ByEntryKind } from '../activity-entry.js';
 import { activityText } from '../activity-text.js';
+import { cameThrough } from './came-through.js';
 import { frameOf } from './frame-of.js';
 
 /**
@@ -94,7 +93,7 @@ function drawnOperation(entry: ActivityEntry, operationId: string | null): boole
  * Held to a subscription, a message stays only when it arrived through it; what is no message
  * frames every one of them and stays.
  */
-function drawnTopic(entry: ActivityEntry, filter: string | undefined): boolean {
+function drawnTopic(entry: ActivityEntry, { topicFilter: filter }: TimelineNarrowing): boolean {
     const frame = frameOf(entry);
 
     if (filter === undefined || frame === undefined) {
@@ -102,10 +101,7 @@ function drawnTopic(entry: ActivityEntry, filter: string | undefined): boolean {
     }
 
     return (
-        frame.direction === 'in' &&
-        frame.event !== undefined &&
-        frame.subscription === undefined &&
-        topicMatches(filter, frame.event)
+        frame.direction === 'in' && frame.subscription === undefined && cameThrough(filter, frame)
     );
 }
 
@@ -114,7 +110,7 @@ function drawn(entry: ActivityEntry, narrowing: TimelineNarrowing, query: string
         drawnSide(entry, narrowing.sides) &&
         drawnHeartbeat(entry, narrowing.keepalive) &&
         drawnOperation(entry, narrowing.operationId) &&
-        drawnTopic(entry, narrowing.topicFilter) &&
+        drawnTopic(entry, narrowing) &&
         matches(entry, query)
     );
 }

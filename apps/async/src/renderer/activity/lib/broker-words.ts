@@ -1,7 +1,7 @@
 import type { useMessages } from '@mandor/i18n';
 import type { RecordedBrokerNotice, WsSubscriptionOutcome } from '@mandor/ipc';
 
-import type { ConnectionMessage, PublishConfirmation } from '../activity-entry.js';
+import type { AckAnswer, ConnectionMessage, PublishConfirmation } from '../activity-entry.js';
 
 type Labels = ReturnType<typeof useMessages<'connections'>>;
 
@@ -10,6 +10,12 @@ const CONFIRMATION_WORDS = {
     refused: 'publishRefused',
     unknown: 'publishUnknown',
 } as const satisfies Record<PublishConfirmation, string>;
+
+/** What was done with a message, by whether a receipt says the broker took it. */
+const ANSWER_WORDS = {
+    acknowledged: { confirmed: 'factAcknowledged', sent: 'factAcknowledgedUnanswered' },
+    rejected: { confirmed: 'factRejected', sent: 'factRejectedUnanswered' },
+} as const satisfies Record<AckAnswer, Record<'confirmed' | 'sent', string>>;
 
 const OUTCOME_WORDS = {
     refused: 'subscriptionRefused',
@@ -75,14 +81,33 @@ export function noteWordsOf(record: ConnectionMessage, labels: Labels): NoteWord
     return { facts, title: labels(OUTCOME_WORDS[subscription]) };
 }
 
-function confirmationWords({ confirmation, reason }: ConnectionMessage, labels: Labels): string[] {
+/** A receipt is the broker saying it took it, and the line says it in those words. */
+function confirmedWord(confirmation: PublishConfirmation, receipt: boolean | undefined) {
+    if (receipt === true && confirmation === 'confirmed') {
+        return 'receiptConfirmed';
+    }
+
+    return CONFIRMATION_WORDS[confirmation];
+}
+
+function confirmationWords(record: ConnectionMessage, labels: Labels): string[] {
+    const { confirmation, reason, receipt } = record;
+
     if (confirmation === undefined) {
         return [];
     }
 
-    const said = labels(CONFIRMATION_WORDS[confirmation]);
+    const said = labels(confirmedWord(confirmation, receipt));
 
     return [reason === undefined ? said : `${said}: ${reason}`];
+}
+
+function answerWords({ answered, answerConfirmed }: ConnectionMessage, labels: Labels): string[] {
+    if (answered === undefined) {
+        return [];
+    }
+
+    return [labels(ANSWER_WORDS[answered][answerConfirmed === true ? 'confirmed' : 'sent'])];
 }
 
 /** What a message of a broker says beside its payload; nothing for the other transports. */
@@ -94,5 +119,6 @@ export function brokerFactsOf(record: ConnectionMessage, labels: Labels): string
         ...(retain === true ? [labels('factRetained')] : []),
         ...(dup === true ? [labels('factDuplicate')] : []),
         ...confirmationWords(record, labels),
+        ...answerWords(record, labels),
     ];
 }

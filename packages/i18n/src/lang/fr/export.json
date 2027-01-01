@@ -45,6 +45,7 @@
         "fileFieldTypeDropped": "{{format}} ne conserve pas le type de contenu d’un champ qui envoie un fichier",
         "formFieldDetailsDropped": "{{format}} ne conserve pas tout des champs de ce body : leur description, leur type, leur caractère obligatoire ou actif, ou le fait que l’un d’eux soit un fichier",
         "noMqtt": "{{format}} n’a pas de connexions MQTT",
+        "noStomp": "{{format}} n’a pas de connexions STOMP",
         "unresolvedExamples": "{{format}} n’écrit aucun exemple pour une valeur qui garde une variable non résolue et ne respecte pas son schema",
         "globalsMovedDown": "{{format}} n’a pas de variables globales : elles descendent au premier niveau",
         "graphqlAsPost": "{{format}} conserve cette requête GraphQL sous la forme du POST envoyé : elle revient comme une requête HTTP",

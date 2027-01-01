@@ -9,16 +9,19 @@ type UserPropertiesProps = {
     onChange: (lines: RequestLine[]) => void;
     onVariablesChange?: ((variables: readonly Variable[]) => void) | undefined;
     properties: readonly RequestLine[] | undefined;
+    /** What the protocol calls its pairs; MQTT's user properties when absent. */
+    title?: string | undefined;
 };
 
 const OPENING_COLUMNS: KeyValueColumns = { description: false, value: true };
 
-/** The pairs of names and values MQTT 5 carries, each one on or off. */
+/** The pairs of names and values a broker message carries, each one on or off. */
 export function UserProperties({
     environment,
     onChange,
     onVariablesChange,
     properties = [],
+    title,
 }: UserPropertiesProps) {
     const messages = useMessages('connections');
     const [columns, setColumns] = useState<KeyValueColumns>(OPENING_COLUMNS);
@@ -35,7 +38,7 @@ export function UserProperties({
             onVariablesChange={(variables) => {
                 onVariablesChange?.(variables);
             }}
-            title={messages('userProperties')}
+            title={title ?? messages('userProperties')}
             typed={false}
             variables={onVariablesChange !== undefined}
         />

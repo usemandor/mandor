@@ -30,6 +30,14 @@ describe('urlForTransport', () => {
         );
     });
 
+    it('moves a web url to stomp for a broker, which is also dialed over a websocket', () => {
+        expect(urlForTransport('http://broker.test', 'stomp')).toBe('stomp://broker.test');
+        expect(urlForTransport('mqtts://broker.test', 'stomp')).toBe('stomps://broker.test');
+        expect(urlForTransport('wss://broker.test/ws', 'stomp')).toBe('wss://broker.test/ws');
+        expect(urlForTransport('stomps://broker.test', 'websocket')).toBe('wss://broker.test');
+        expect(urlForTransport('stomp://broker.test', 'socketio')).toBe('http://broker.test');
+    });
+
     it('moves a web url to mqtt for a broker, which is also dialed over a websocket', () => {
         expect(urlForTransport('http://broker.test', 'mqtt')).toBe('mqtt://broker.test');
         expect(urlForTransport('https://broker.test', 'mqtt')).toBe('mqtts://broker.test');

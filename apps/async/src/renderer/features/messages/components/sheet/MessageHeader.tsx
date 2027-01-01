@@ -9,7 +9,7 @@ import { TRANSPORT_LABELS } from '../../../connections/lib/transport-labels.js';
 import type { HeldMessage } from '../../lib/held-message.js';
 import { MESSAGE_KINDS } from '../../lib/message-kinds.js';
 
-const TYPES = ['message', 'socketio', 'mqtt'] as const satisfies readonly MessageKind[];
+const TYPES = ['message', 'socketio', 'mqtt', 'stomp'] as const satisfies readonly MessageKind[];
 
 type MessageHeaderProps = {
     message: HeldMessage;

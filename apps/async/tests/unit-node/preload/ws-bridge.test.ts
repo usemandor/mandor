@@ -99,6 +99,19 @@ describe('the ws bridge of the preload', () => {
         ]);
     });
 
+    it('answers for a received message through its own channel', async () => {
+        const ipc = spyBridgeIpc();
+
+        await createWsBridge(bridgeKitOf(ipc)).acknowledge({
+            connectionId: 'broker',
+            messageId: 'm-1',
+        });
+
+        expect(ipc.calls).toEqual([
+            [CHANNELS.wsAcknowledge, { connectionId: 'broker', messageId: 'm-1' }],
+        ]);
+    });
+
     it('delivers a state push and stops at the unsubscribe', () => {
         const ipc = spyBridgeIpc();
         const seen: unknown[] = [];

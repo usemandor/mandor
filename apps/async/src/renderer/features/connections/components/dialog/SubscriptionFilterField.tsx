@@ -1,9 +1,10 @@
-import { useMessages } from '@mandor/i18n';
 import { Input } from '@mandor/ui';
 import { useEffect, useEffectEvent, useState } from 'react';
 
 type SubscriptionFilterFieldProps = {
     filter: string;
+    /** What the broker calls the address: a topic filter or a destination. */
+    label: string;
     onCommit: (filter: string) => void;
     repeated: boolean;
 };
@@ -14,10 +15,10 @@ type SubscriptionFilterFieldProps = {
  */
 export function SubscriptionFilterField({
     filter,
+    label,
     onCommit,
     repeated,
 }: SubscriptionFilterFieldProps) {
-    const messages = useMessages('connections');
     const [typed, setTyped] = useState(filter);
 
     function commit(): void {
@@ -40,7 +41,7 @@ export function SubscriptionFilterField({
         <Input
             className="w-full"
             invalid={repeated}
-            label={messages('subscriptionFilter')}
+            label={label}
             onKeyDown={(event) => {
                 if (event.key === 'Enter') {
                     commit();
@@ -48,7 +49,7 @@ export function SubscriptionFilterField({
             }}
             onLeave={commit}
             onValueChange={setTyped}
-            placeholder={messages('subscriptionFilter')}
+            placeholder={label}
             value={typed}
             variant="flat"
         />

@@ -21,6 +21,8 @@ export const insomniaFormat: InteropFormat = {
         graphql: 'noGraphqlSockets',
         mqtt: 'noMqtt',
         mqttMessage: 'noMqtt',
+        stomp: 'noStomp',
+        stompMessage: 'noStomp',
         message: 'noWebsocketMessages',
         operation: 'noGraphqlOperations',
         socketio: 'socketioOwnKind',

@@ -74,6 +74,7 @@ sola app cita su fila en el PR. Fila nueva = decisión nueva, con motivo.
 | Documento estándar        | AsyncAPI                                                                                                                                                                                        | OpenAPI                                                                                                                             |
 | GraphQL                   | conexión GraphQL sobre WebSocket (`graphql-transport-ws`; `graphql-ws` con `auto`); la operación es un item sin destino que sale por la conexión activa, y su actividad se agrupa por operación | request de tipo propio sobre HTTP, con su pestaña, destino y respuesta                                                              |
 | MQTT                      | transporte de conexión con suscripciones guardadas; el mensaje es un item con topic, QoS y retain, y sale por la conexión activa                                                                | no es un transporte                                                                                                                 |
+| STOMP                     | transporte de conexión con suscripciones guardadas y su modo de ack; el mensaje es un item con destination y headers, y sale por la conexión activa                                             | no es un transporte                                                                                                                 |
 | Server-Sent Events        | transporte de conexión que solo recibe, sin items que montar                                                                                                                                    | no es un transporte: la respuesta es de su request                                                                                  |
 | GraphQL mal escrito       | no sale: una query que no parsea o variables que no son objeto hacen que el servidor cierre la conexión entera                                                                                  | sale como está escrito; el servidor contesta el error                                                                               |
 | Panel al lado del item    | actividad: lista, filtros y detalle del marco                                                                                                                                                   | respuesta: body, cabeceras, cookies, tiempos; el historial es superficie aparte                                                     |
@@ -343,6 +344,24 @@ Cerrar, salir de la app o reabrir se despide del broker: el will solo se publica
 cae. Un rechazo de credenciales o una sesión tomada por otro cliente no se reintentan, y la línea
 dice por qué. En la CLI y el MCP, `test_connection` suscribe, publica, espera por topic y juzga
 cada mensaje contra el contrato del de su topic.
+
+Una conexión STOMP (`stomp`, direcciones `stomp`/`stomps`/`ws`/`wss`) negocia 1.2, 1.1 o 1.0, o
+habla la que se elija. El mensaje es un item `stomp`: el destination se escribe donde MQTT escribe
+el topic y admite `{{var}}`; sus headers van en la tabla de siempre, el content type sale del tipo
+del payload si ningún header lo dice, y «Pedir receipt», en la barra del editor, viene marcado. La
+línea de lo enviado dice que el broker lo confirmó solo con su `RECEIPT`. La conexión guarda sus
+suscripciones (destination, `ack` `auto`, `client` o `client-individual`, headers, color opcional,
+encendida o no), con la misma línea encima de la actividad que MQTT; un destination puede ser un
+patrón del broker, y el color y el filtro de lo recibido van por la suscripción que lo trajo. Con
+ack manual, cada fila recibida ofrece confirmar o rechazar mientras la conexión y su suscripción
+sigan vivas, y en la fila queda lo que se hizo: confirmado por el broker solo con su `RECEIPT`, o
+enviado sin respuesta. Un `ERROR` del broker se ve con su mensaje y su cuerpo y cierra la conexión.
+Ajustes: versión, virtual host, latidos de salida y de entrada, espera del saludo, certificado,
+tamaño máximo, Auth (usuario y contraseña, que viajan como `login` y `passcode`), Reintento y
+Scripts; headers y params solo viajan por `ws`/`wss`. Una URL de SockJS no se cambia: el fallo dice
+que la de WebSocket termina en `/websocket`. En la CLI y el MCP, `test_connection` se suscribe,
+envía, espera por destination y juzga cada mensaje contra el contrato del de su destination; no
+contesta ack ni nack. Las transacciones no se ofrecen en la ventana.
 
 Cada fallo tiene un código, y el código elige la frase traducida; el detalle (la línea y la
 columna de un error de sintaxis) viaja como mensaje. Un GraphQL que no sale dice si fue por las
@@ -771,7 +790,11 @@ test falla si pierde algo sin declararlo.
   suscripciones en `x-mandor-connection`. Bruno, Insomnia y Postman no tienen MQTT: la exportación
   lo dice. No viajan credenciales, scripts,
   reconexión, plazos ni la verificación del certificado; lo dicen el diálogo, la CLI y el MCP, con
-  un aviso aparte y solo para la conexión que tiene algo de eso, nombrada sin ningún valor.
+  un aviso aparte y solo para la conexión que tiene algo de eso, nombrada sin ningún valor. STOMP
+  sale como `stomp` o `stomps`, cuyos bindings están vacíos: los headers, el receipt y el mensaje sin
+  destination van en `x-mandor-stomp`, y sus suscripciones y ajustes en `x-mandor-connection`, así
+  que solo un documento de Mandor los devuelve. Bruno, Insomnia y Postman no tienen STOMP: la
+  exportación lo dice.
 - **Mensajes.** Lo que un documento AsyncAPI no tiene cómo decir va en una extensión que solo lee
   Mandor: `x-mandor-transport` si el servidor del canal no deja claro el transporte, y
   `x-mandor-payload` con el texto del payload cuando como valor no sería el mismo: una variable sin

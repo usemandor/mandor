@@ -1,6 +1,6 @@
 <!--
 title: WebSocketとSocket.IOのクライアント：接続 · Mandor
-description: WebSocket、Socket.IO、MQTT、GraphQL over WebSocket、Server-Sent Eventsに接続し、AuthとHeaderを設定して、接続の維持と再接続を行います。
+description: WebSocket、Socket.IO、MQTT、STOMP、GraphQL over WebSocket、Server-Sent Eventsに接続し、AuthとHeaderを設定して、接続の維持と再接続を行います。
 -->
 <h1>接続</h1>
 <p class="lead">
@@ -11,7 +11,7 @@ description: WebSocket、Socket.IO、MQTT、GraphQL over WebSocket、Server-Sent
 <ol>
     <li>
         <strong>接続</strong
-        >の横で<strong>新しい接続</strong>を選び、<strong>WebSocket</strong>、<strong>Socket.IO</strong>、<strong>GraphQL</strong>、<strong>MQTT</strong>、<strong
+        >の横で<strong>新しい接続</strong>を選び、<strong>WebSocket</strong>、<strong>Socket.IO</strong>、<strong>GraphQL</strong>、<strong>MQTT</strong>、<strong>STOMP</strong>、<strong
             >Server-Sent Events</strong
         >のいずれかを選びます。
     </li>
@@ -71,6 +71,15 @@ description: WebSocket、Socket.IO、MQTT、GraphQL over WebSocket、Server-Sent
     送信したメッセージの行にはbrokerが確認した内容が表示され、<strong>retain を削除</strong
     >でtopicに保持されているものを削除できます。last
     willは接続が落ちた場合にだけ発行されます。切断はきちんと別れを告げます。パスワードの拒否や、別のクライアントによるセッションの引き継ぎは再試行せず、行に理由が表示されます。
+</p>
+<h3 id="stomp">STOMP</h3>
+<p>
+    アドレスは<code>stomp://</code>、<code>stomps://</code>、<code>ws://</code>、<code>wss://</code>です。バージョンは既定でネゴシエーションし、<strong>設定</strong>で1.2、1.1、1.0に固定できます。virtual
+    host、heartbeat、証明書、<strong>サブスクリプション</strong>（destination、ack、headers、任意の色）も同じ場所にあります。ユーザー名とパスワードは<strong>Auth</strong>に入れます。SpringのようにSockJSを使う場合、WebSocketのURLは<code>/websocket</code>で終わります。
+</p>
+<p>
+    送信したメッセージの行が<q>broker が確認済み</q
+    >になるのは、その<code>RECEIPT</code>が届いたときだけです。ackが<code>client</code>か<code>client-individual</code>なら、サブスクリプションが有効な間、受信した各メッセージで<strong>確認応答する</strong>か<strong>拒否する</strong>を選べます。brokerの<code>ERROR</code>はメッセージと本文とともに表示され、STOMPの定めどおり接続を閉じます。
 </p>
 
 <h2 id="auth">Authと設定</h2>

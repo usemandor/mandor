@@ -25,7 +25,8 @@ export async function expectFirstRun(page: Page): Promise<void> {
 }
 
 /** The transports the add action of the section offers, by the name its list gives them. */
-type TransportName = 'GraphQL' | 'MQTT' | 'Server-Sent Events' | 'Socket.IO' | 'WebSocket';
+type TransportName =
+    'GraphQL' | 'MQTT' | 'Server-Sent Events' | 'Socket.IO' | 'STOMP' | 'WebSocket';
 
 /** What a connection is born with: the name its row takes, the address it dials and where it is kept. */
 type NewConnection = { name: string; repoRoot: string; url: string };
@@ -71,6 +72,15 @@ export async function createMqttConnection(
     repoRoot: string,
 ): Promise<void> {
     await createConnectionOf(page, 'MQTT', { name, repoRoot, url });
+}
+
+export async function createStompConnection(
+    page: Page,
+    name: string,
+    url: string,
+    repoRoot: string,
+): Promise<void> {
+    await createConnectionOf(page, 'STOMP', { name, repoRoot, url });
 }
 
 /**

@@ -19,10 +19,15 @@ import type { WorkspaceScope } from './workspace-scope.js';
 
 type Addressee = { name: string; event: string | undefined };
 
+/** A broker address is only what was written: the name of a message never stands for one. */
+function written({ event }: Addressee): string {
+    return event ?? '';
+}
+
 /** What the send is addressed to, where it is not the event of a named message. */
 const ADDRESSES: Partial<Record<ConnectionTransport, (said: Addressee) => string>> = {
-    // A topic is only what was written: the name of a message never stands for one.
-    mqtt: ({ event }) => event ?? '',
+    mqtt: written,
+    stomp: written,
 };
 
 type ConnectionActionsInput = {

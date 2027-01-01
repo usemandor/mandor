@@ -2,6 +2,7 @@ import type { Unsubscribe } from '../bridge/core-bridge.js';
 import type { GraphqlSchemaKept } from '../graphql/graphql-schema-kept.js';
 import type { Empty, Result } from '../result/result.js';
 import type { WsActivityConfigureRequest } from './ws-activity-configure.js';
+import type { WsAcknowledgeRequest, WsAcknowledgement } from './ws-acknowledge.js';
 import type { WsActivityPush } from './ws-activity.js';
 import type { WsCloseRequest } from './ws-close.js';
 import type { WsGraphqlSchemaRequest } from './ws-graphql-schema.js';
@@ -34,6 +35,8 @@ export type WsArea = {
     /** Asks the broker of an open connection to deliver a filter. */
     subscribe: (input: WsSubscribeRequest) => Promise<Result<Empty>>;
     unsubscribe: (input: WsUnsubscribeRequest) => Promise<Result<Empty>>;
+    /** Takes, or turns down, a message a STOMP subscription waits an answer for. */
+    acknowledge: (input: WsAcknowledgeRequest) => Promise<Result<WsAcknowledgement>>;
     /** The schema kept for what the connection dials, or `null` when none was ever fetched. */
     readGraphqlSchema: (input: WsGraphqlSchemaRequest) => Promise<Result<GraphqlSchemaKept | null>>;
     /** Asks the open socket for its schema, keeps the answer and returns it. */

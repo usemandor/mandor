@@ -16,6 +16,7 @@ import type { ConcreteAuth } from '@mandor/schema';
 
 import { type SendingTransport, transportOfServer } from '../document/transport-of-channel.js';
 import { mqttSettingsOf } from './mqtt-settings.js';
+import { stompSettingsOf } from './stomp-settings.js';
 
 /** Where the server comes from: its document, the id it takes on disk and the schemes it names. */
 export type ServerContext = {
@@ -33,7 +34,7 @@ export type ServerContext = {
 /**
  * The connection one server becomes. The protocol chooses the transport — and the url has to
  * speak that transport's scheme, because Socket.IO dials http(s) while a websocket dials
- * ws(s) and a broker mqtt(s). A protocol Mandor cannot dial yet still enters, as websocket, saying so: dropping
+ * ws(s) and a broker mqtt(s) or stomp(s). A protocol Mandor cannot dial yet still enters, as websocket, saying so: dropping
  * the endpoint would be dropping the service's front door.
  */
 export function connectionResourceOf(
@@ -104,9 +105,17 @@ function brokerOf(server: InteropServer): Said {
     };
 }
 
+/** The version a STOMP server speaks becomes the one the connection asks for. */
+function versionedOf(server: InteropServer): Said {
+    const stomp = stompSettingsOf(server);
+
+    return { ...looseOf(server), said: stomp === undefined ? {} : { stomp } };
+}
+
 const SAID_BY_SERVER: Readonly<Record<SendingTransport, (server: InteropServer) => Said>> = {
     mqtt: brokerOf,
     socketio: looseOf,
+    stomp: versionedOf,
     websocket: looseOf,
 };
 
@@ -186,6 +195,7 @@ function brokerUrlOf(url: string): string {
 const ADDRESSES: Readonly<Record<SendingTransport, (address: string) => string>> = {
     mqtt: brokerUrlOf,
     socketio: httpUrlOf,
+    stomp: asWritten,
     websocket: asWritten,
 };
 
@@ -199,8 +209,9 @@ function httpUrlOf(url: string): string {
 
 /** The rows and dialing settings written beside the server, each only when it was. */
 function settingsOf(beside: ConnectionBeside | undefined): Record<string, unknown> {
-    const { headers, params, socketio, websocket, mqtt, subscriptions } = beside ?? {};
-    const written = Object.entries({ headers, params, socketio, websocket, mqtt, subscriptions });
+    const { headers, params, socketio, websocket, mqtt, stomp, subscriptions } = beside ?? {};
+    const rows = { headers, params, subscriptions };
+    const written = Object.entries({ ...rows, socketio, websocket, mqtt, stomp });
 
     return Object.fromEntries(written.filter(([, value]) => value !== undefined));
 }

@@ -1,15 +1,23 @@
-import type { BinaryEncoding, MessagePayloadType, MqttMessageProperties } from '@mandor/schema';
+import type {
+    BinaryEncoding,
+    MessagePayloadType,
+    MqttMessageProperties,
+    RequestLine,
+} from '@mandor/schema';
 import { movedResource, scopeToOrigin } from '@mandor/shell';
 import { createStore } from 'zustand';
 
 import { type ByConnection, withComposer } from '../composer/by-connection.js';
 import { composerActions } from '../composer/composer-actions.js';
 
-/** How a broker is to deliver a publication: only an MQTT message says it. */
+/** How a broker is to deliver a message: MQTT says the first three, STOMP the rest. */
 export type ComposerPublish = {
     qos?: 0 | 1 | 2 | undefined;
     retain?: boolean | undefined;
     properties?: MqttMessageProperties | undefined;
+    /** Whether the broker is asked to say it took it; absent asks. */
+    receipt?: boolean | undefined;
+    headers?: RequestLine[] | undefined;
 };
 
 /** The event one connection's composer is holding, and whether it still differs from the file. */
@@ -28,7 +36,7 @@ export type ComposerEvent = {
     /** Whether an emission of this event waits for the ack of the server, and for how long.
      * Free text holds no file, and with it no wait of its own. */
     expectAck?: { enabled: boolean; timeoutMs: number } | undefined;
-    /** On an MQTT connection `event` is the topic, and this is how it is published. */
+    /** On a broker connection `event` is where it goes, and this is how it is delivered. */
     publish?: ComposerPublish | undefined;
 };
 
@@ -187,9 +195,13 @@ export const socketIoComposerStore = createComposerEventsStore();
 /** And for the MQTT ones, whose event is a topic. */
 export const mqttComposerStore = createComposerEventsStore();
 
+/** And for the STOMP ones, whose event is a destination. */
+export const stompComposerStore = createComposerEventsStore();
+
 /** Every store of messages: what follows, clears or saves a draft goes over them all. */
 export const MESSAGE_STORES = [
     composerEventsStore,
     socketIoComposerStore,
     mqttComposerStore,
+    stompComposerStore,
 ] as const;

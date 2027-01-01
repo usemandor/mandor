@@ -90,8 +90,14 @@ describe('what the tools of the settings are sent is what the file keeps', () =>
                 version: '3.1.1',
                 will: { topic: 'gone', payload: 'bye', qos: 1, retain: true },
             },
+            stomp: { version: '1.1', host: 'main', heartbeatOutMs: 0, verifyCertificate: false },
             subscriptions: [
                 { destination: 'room/#', enabled: false, color: 'violet', mqtt: { qos: 2 } },
+                {
+                    destination: '/queue/a',
+                    enabled: true,
+                    stomp: { ack: 'client', headers: [{ key: 'x', value: '1', enabled: true }] },
+                },
             ],
             retry: { attempts: 3, initialWaitMs: 100, maximumWaitMs: 1000, spread: 0 },
             keepalive: { enabled: false },

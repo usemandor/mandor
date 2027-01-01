@@ -51,9 +51,10 @@ type ScriptEffect = ChainResult['effects'][number];
  */
 const SEND_EVENT: Record<ConnectionTransport, { event?: string } | undefined> = {
     graphql: {},
-    // A publish names its topic, and a script only says the content: it has nowhere to go.
+    // A broker is told where each message goes, and a script only says the content.
     mqtt: undefined,
     sse: undefined,
+    stomp: undefined,
     websocket: {},
     socketio: { event: 'message' },
 };
@@ -61,6 +62,7 @@ const SEND_EVENT: Record<ConnectionTransport, { event?: string } | undefined> = 
 /** Why a transport that takes no `socket.send` takes none. */
 const UNSENT_NOTICE: Partial<Record<ConnectionTransport, 'sends-unaddressed'>> = {
     mqtt: 'sends-unaddressed',
+    stomp: 'sends-unaddressed',
 };
 
 /** `onMessage` has no `sendRequest`: a frame never starts a request. */

@@ -1,20 +1,11 @@
 import type { WsOpenRequest } from '@mandor/ipc';
-import type { ConnectionTransport, MqttOptions } from '@mandor/schema';
+import type { MqttOptions } from '@mandor/schema';
 import type { AuthParts } from '@mandor/vars';
 
+import { sentLinesOf } from './sent-lines.js';
 import type { SocketMqtt, SocketOpenRequest } from './socket-requests.js';
 
 type Resolve = (text: string) => string;
-
-/** Names and values of the rows that travel, in the order they are written. */
-export function userPropertiesOf(
-    lines: MqttOptions['userProperties'],
-    resolve: Resolve,
-): [string, string][] {
-    return (lines ?? [])
-        .filter((line) => line.enabled && line.key !== '')
-        .map((line) => [resolve(line.key), resolve(line.value)]);
-}
 
 /** A will with no topic is a form left half filled: nothing is published for it. */
 function willOf(will: MqttOptions['will'], resolve: Resolve): SocketMqtt['will'] {
@@ -44,7 +35,7 @@ function plainOf(options: MqttOptions): SocketMqtt {
 function resolvedOf(options: MqttOptions, pair: AuthParts['pair'], resolve: Resolve): SocketMqtt {
     const clientId = resolve(options.clientId ?? '');
     const will = willOf(options.will, resolve);
-    const userProperties = userPropertiesOf(options.userProperties, resolve);
+    const userProperties = sentLinesOf(options.userProperties, resolve);
     const { username = '', password = '' } = pair ?? {};
 
     return {
@@ -72,15 +63,4 @@ export function mqttFieldsOf(
     const options = input.mqtt ?? {};
 
     return { mqtt: { ...plainOf(options), ...resolvedOf(options, pair, resolve) } };
-}
-
-/**
- * The header lines of the auth that a handshake carries. A broker takes the pair of Basic in
- * fields of its own, so no header repeats it.
- */
-export function handshakeHeaderLinesOf(
-    transport: ConnectionTransport,
-    { headers, pair }: Pick<AuthParts, 'headers' | 'pair'>,
-): AuthParts['headers'] {
-    return transport === 'mqtt' && pair !== undefined ? [] : headers;
 }

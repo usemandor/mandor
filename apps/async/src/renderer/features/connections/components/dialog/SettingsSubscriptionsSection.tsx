@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import type { Connection } from '@mandor/schema';
+import type { Connection, ConnectionTransport } from '@mandor/schema';
 import {
     IconButton,
     Table,
@@ -22,9 +22,22 @@ type SettingsSubscriptionsSectionProps = {
 const COLUMNS: readonly TableColumn[] = [
     { id: 'check', kind: 'fixed', size: 'check' },
     { id: 'filter', kind: 'fluid', min: 'md', weight: 2 },
-    { id: 'qos', kind: 'fluid', min: 'sm', weight: 1.4 },
+    { id: 'delivery', kind: 'fluid', min: 'sm', weight: 1.4 },
     { id: 'color', kind: 'fluid', min: 'sm', weight: 1.4 },
 ];
+
+/** What each broker calls the address of a subscription and the way it is delivered. */
+const MQTT_HEADS = { address: 'subscriptionFilter', delivery: 'qosLevel' } as const;
+
+const HEADS: Partial<
+    Record<
+        ConnectionTransport,
+        { address: 'destination' | 'subscriptionFilter'; delivery: 'qosLevel' | 'subscriptionAck' }
+    >
+> = {
+    mqtt: MQTT_HEADS,
+    stomp: { address: 'destination', delivery: 'subscriptionAck' },
+};
 
 /** What the connection asks its broker for, each one on or off. */
 export function SettingsSubscriptionsSection({
@@ -36,6 +49,7 @@ export function SettingsSubscriptionsSection({
         onConnectionChange({ subscriptions });
     });
     const repeated = repeatedFilters(table.lines);
+    const heads = HEADS[connection.transport] ?? MQTT_HEADS;
 
     return (
         <div
@@ -48,10 +62,8 @@ export function SettingsSubscriptionsSection({
                     <TableHeaderCell column="check">
                         <span className="sr-only">{messages('subscriptionOn')}</span>
                     </TableHeaderCell>
-                    <TableHeaderCell column="filter">
-                        {messages('subscriptionFilter')}
-                    </TableHeaderCell>
-                    <TableHeaderCell column="qos">{messages('qosLevel')}</TableHeaderCell>
+                    <TableHeaderCell column="filter">{messages(heads.address)}</TableHeaderCell>
+                    <TableHeaderCell column="delivery">{messages(heads.delivery)}</TableHeaderCell>
                     <TableHeaderCell column="color">
                         {messages('subscriptionColor')}
                     </TableHeaderCell>
@@ -76,6 +88,7 @@ export function SettingsSubscriptionsSection({
                                 table.remove(id);
                             }}
                             repeated={repeated.has(entry.destination)}
+                            transport={connection.transport}
                         />
                     ))}
                 </tbody>

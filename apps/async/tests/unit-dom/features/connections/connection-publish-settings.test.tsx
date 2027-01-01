@@ -31,7 +31,8 @@ describe('the settings of the message being composed', () => {
                 environment={undefined}
                 onChange={vi.fn()}
                 onVariablesChange={vi.fn()}
-                properties={undefined}
+                publish={undefined}
+                transport="mqtt"
             >
                 <EditorRailButton icon="send" label="Send" onClick={vi.fn()} />
             </ConnectionPublishSettings>,
@@ -42,5 +43,25 @@ describe('the settings of the message being composed', () => {
             screen.getByRole('button', { name: 'Send' }),
         );
         expect(screen.getByText(/MQTT 3\.1\.1/u)).toBeInTheDocument();
+    });
+
+    it('hold the headers of a STOMP message in their own table (StompHeaders)', () => {
+        render(
+            <ConnectionPublishSettings
+                connectionId="alpha"
+                environment={undefined}
+                onChange={vi.fn()}
+                onVariablesChange={vi.fn()}
+                publish={{
+                    headers: [{ enabled: true, key: 'persistent', value: 'true' }],
+                }}
+                transport="stomp"
+            >
+                <EditorRailButton icon="send" label="Send" onClick={vi.fn()} />
+            </ConnectionPublishSettings>,
+            { wrapper: AppProviders },
+        );
+
+        expect(screen.getByRole('table', { name: 'Headers' })).toHaveTextContent('persistent');
     });
 });

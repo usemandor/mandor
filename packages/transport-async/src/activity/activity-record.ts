@@ -1,4 +1,5 @@
 import type {
+    AckDue,
     BrokerMessageFields,
     BrokerNotice,
     MessageProperties,
@@ -55,6 +56,10 @@ export type ActivityRecord = {
     unsent?: boolean | undefined;
     /** What a GraphQL socket made of the frame: its kind, and the operation it belongs to. */
     graphql?: { message: GraphqlFrameKind; operationId?: string | undefined } | undefined;
+    /** The destination asked for by the subscription that brought the frame. */
+    subscribedTo?: string | undefined;
+    /** The number a broker knows a subscription by, said on the entry that grants it. */
+    subscriptionId?: number | undefined;
     /** How hard the broker tries to deliver the message: 0, 1 or 2. */
     qos?: 0 | 1 | 2 | undefined;
     /** Whether the message is kept by the broker for those who come later. */
@@ -74,6 +79,10 @@ export type ActivityRecord = {
     resumed?: boolean | undefined;
     /** What the broker said of the connection. */
     broker?: BrokerNotice | undefined;
+    /** Whether the frame left asking the broker for a receipt. */
+    receipt?: boolean | undefined;
+    /** What a received message of STOMP still waits to be told. */
+    ackDue?: AckDue | undefined;
 };
 // jscpd:ignore-end
 
@@ -99,6 +108,19 @@ function recordedProperties({
     return { ...properties, correlationData: Buffer.from(correlationData).toString('base64') };
 }
 
+/** What only STOMP says: the receipt asked for, the answer due, the subscription behind. */
+function stompOf({
+    ackDue,
+    stomp,
+    subscribedTo,
+}: BrokerMessageFields): Pick<ActivityRecord, 'ackDue' | 'receipt' | 'subscribedTo'> {
+    return {
+        ...(subscribedTo === undefined ? {} : { subscribedTo }),
+        ...(ackDue === undefined ? {} : { ackDue }),
+        ...(stomp?.receipt === true ? { receipt: true } : {}),
+    };
+}
+
 /** The record with what a broker said of its message; a frame of no broker stays as it was. */
 export function withBroker(record: ActivityRecord, said: BrokerMessageFields): ActivityRecord {
     const { qos, retain, dup, properties, reasonCode, reason, refused } = said;
@@ -112,6 +134,7 @@ export function withBroker(record: ActivityRecord, said: BrokerMessageFields): A
         ...(reasonCode === undefined ? {} : { reasonCode }),
         ...(reason === undefined ? {} : { reason }),
         ...(refused === true ? { refused } : {}),
+        ...stompOf(said),
     };
 }
 

@@ -9,6 +9,7 @@ import { HandshakeTimeoutRow } from './HandshakeTimeoutRow.js';
 import { MqttSettingsRows } from './MqttSettingsRows.js';
 import { SocketIoSettingsRows } from './SocketIoSettingsRows.js';
 import { SseSettingsRows } from './SseSettingsRows.js';
+import { StompSettingsRows } from './StompSettingsRows.js';
 import { WebsocketSettingsRows } from './WebsocketSettingsRows.js';
 
 type SettingsConnectionSectionProps = {
@@ -30,6 +31,7 @@ const TRANSPORT_SETTINGS: Record<ConnectionTransport, ComponentType<TransportSet
     mqtt: MqttSettingsRows,
     socketio: SocketIoSettingsRows,
     sse: SseSettingsRows,
+    stomp: StompSettingsRows,
     websocket: WebsocketSettingsRows,
 };
 

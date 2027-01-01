@@ -8,11 +8,11 @@ import { MOST_FRAMES, MOST_SHOWN_BYTES } from './stop-rule.js';
 import { TEST_INPUT } from './test-input.js';
 
 const DESCRIPTION = [
-    'Opens a saved WebSocket, Socket.IO, GraphQL, Server-Sent Events (sse) or MQTT connection of',
-    'Realtime to the url written in it,',
+    'Opens a saved WebSocket, Socket.IO, GraphQL, Server-Sent Events (sse), MQTT or STOMP',
+    'connection of Realtime to its own url,',
     'sends the saved items in "send", listens and closes. To read what a server says on its own, a',
-    'subscription, an sse stream (which takes no "send") or an mqtt topic, give "waitFor". An mqtt',
-    'one sends once its filters are answered.',
+    'subscription, an sse stream (which takes no "send"), an mqtt topic or a stomp destination,',
+    'give "waitFor". An mqtt or stomp one sends once what it subscribes is answered.',
     'Answers its verdict as send_request does: `tests` (each with its `event`), `verified` (a test ran;',
     'when false, judge the frames yourself), `passed` and `failure`: `error` (not opened, or a script',
     'broke), `send` (a message did not leave), `ack` (one asked for never came), `tests`,',

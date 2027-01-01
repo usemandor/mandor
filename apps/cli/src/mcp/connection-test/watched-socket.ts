@@ -96,8 +96,9 @@ export function watchedSocket(
 
         // What a broker says of a subscription carries its filter, and is no message under it.
         if (!isBrokerNote(record) && judgeableFrame(record)) {
-            const { direction, data, event, replyTo, binary, args, asString, qos } = record;
-            const shape = { event, replyTo, binary, args, asString, qos };
+            const { direction, data, event, replyTo, binary, args, asString } = record;
+            const { qos, properties } = record;
+            const shape = { event, replyTo, binary, args, asString, qos, properties };
 
             arrived.push({ at: frames.length, direction, data, ...shape });
         }

@@ -33,10 +33,10 @@ export function MqttSessionRows({ connection, onWrite }: MqttSessionRowsProps) {
         <>
             <SettingRow
                 help={versionHelp === undefined ? undefined : messages(versionHelp)}
-                label={messages('mqttVersion')}
+                label={messages('protocolVersion')}
             >
                 <Select
-                    label={messages('mqttVersion')}
+                    label={messages('protocolVersion')}
                     onValueChange={(version) => {
                         onWrite({ version });
                     }}

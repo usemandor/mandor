@@ -5,7 +5,10 @@ import { DEFAULT_CONNECTION_SECTION } from './connection-section.js';
 const SECTIONS = ['description', 'payload', 'schema'];
 
 /** The section a transport has beside the ones every message has. */
-export const OWN_SECTIONS: Partial<Record<ConnectionTransport, string>> = { mqtt: 'settings' };
+export const OWN_SECTIONS: Partial<Record<ConnectionTransport, string>> = {
+    mqtt: 'settings',
+    stomp: 'settings',
+};
 
 /**
  * A window that last saw a resource on a section the strip no longer carries answers with the

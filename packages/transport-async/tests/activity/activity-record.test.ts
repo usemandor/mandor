@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { recordOf, withGraphql } from '../../src/activity/activity-record.js';
+import { recordOf, withBroker, withGraphql } from '../../src/activity/activity-record.js';
 
 describe('the record of a frame', () => {
     it('carries a text frame as it came', () => {
@@ -40,5 +40,20 @@ describe('what a GraphQL socket says of a frame', () => {
 
     it('leaves the record as it was when the frame is not one of the protocol', () => {
         expect(withGraphql(record, undefined)).toBe(record);
+    });
+});
+
+describe('what a STOMP broker is asked about a frame, and what it waits to be told', () => {
+    const record = recordOf('in', 'x', undefined, '/queue/a');
+
+    it('marks a message that waits for an answer and a send that asked a receipt', () => {
+        const ackDue = { mode: 'client', refusable: true } as const;
+
+        expect(withBroker(record, { ackDue })).toEqual({ ...record, ackDue });
+        expect(withBroker(record, { stomp: { receipt: true } })).toEqual({
+            ...record,
+            receipt: true,
+        });
+        expect(withBroker(record, { stomp: {} })).toEqual(record);
     });
 });

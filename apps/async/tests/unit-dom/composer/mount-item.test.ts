@@ -2,6 +2,7 @@ import { failure, ROOT_GROUP_ID, success } from '@mandor/ipc';
 import {
     MESSAGE_ITEM_KIND,
     MQTT_MESSAGE_ITEM_KIND,
+    STOMP_MESSAGE_ITEM_KIND,
     OPERATION_ITEM_KIND,
     SOCKETIO_MESSAGE_ITEM_KIND,
 } from '@mandor/schema';
@@ -28,6 +29,7 @@ const BODY: Record<ComposedKind, Record<string, unknown>> = {
     message: { kind: MESSAGE_ITEM_KIND, payload: 'hola' },
     socketio: { kind: SOCKETIO_MESSAGE_ITEM_KIND, payload: 'hola' },
     mqtt: { kind: MQTT_MESSAGE_ITEM_KIND, payload: 'hola' },
+    stomp: { kind: STOMP_MESSAGE_ITEM_KIND, payload: 'hola' },
     operation: { graphql: { query: '{ a }', variables: '' }, kind: OPERATION_ITEM_KIND },
 };
 

@@ -15,6 +15,8 @@ export type Subscription = {
 /** What the broker granted, when its protocol says more than yes. */
 export type Subscribed = {
     mqtt?: { qos: MessageQos } | undefined;
+    /** The number every message of this subscription names it by. */
+    stomp?: { id: number } | undefined;
     /** It was asked for and the server confirmed nothing. */
     unconfirmed?: true | undefined;
 };

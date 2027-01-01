@@ -5,8 +5,6 @@ import { TabsList, TabsPanel, TabsTab, type CodeEditorHandle } from '@mandor/ui'
 import { schemaFields } from '@mandor/validate';
 import { useRef } from 'react';
 
-import { PublishProperties } from '../../../../editor/PublishProperties.js';
-
 import { SheetConnections } from '../../../../sheet/components/connections/SheetConnections.js';
 import { Sheet } from '../../../../sheet/components/page/Sheet.js';
 import { SheetLead } from '../../../../sheet/components/page/SheetLead.js';
@@ -31,6 +29,7 @@ import { MessagePayloadPart } from './MessagePayloadPart.js';
 import { MessageRail } from './MessageRail.js';
 import { MessageSchemaPart } from './MessageSchemaPart.js';
 import { MessageStripEnd } from './MessageStripEnd.js';
+import { TRANSPORT_SETTINGS, TransportSettings } from './TransportSettings.js';
 
 /** The sheet of a message no connection has taken. */
 export function MessageSheet() {
@@ -59,7 +58,8 @@ function Page({ message, resource }: { message: HeldMessage; resource: string })
     const described = writing || rest !== '';
     const typed = writing || schema.trim() !== '';
     // Only a message a broker carries has settings, and they are fields to write.
-    const publishable = writing && SHEET_KINDS[message.kind].transport === 'mqtt';
+    const publishable =
+        writing && TRANSPORT_SETTINGS[SHEET_KINDS[message.kind].transport] !== undefined;
     const shown: Readonly<Record<string, boolean>> = {
         description: described,
         payload: true,
@@ -113,12 +113,7 @@ function Page({ message, resource }: { message: HeldMessage; resource: string })
                         />
                     </TabsPanel>
                     <TabsPanel value="settings">
-                        <PublishProperties
-                            onChange={(properties) => {
-                                edit({ properties });
-                            }}
-                            properties={message.properties}
-                        />
+                        <TransportSettings message={message} onEdit={edit} />
                     </TabsPanel>
                     <TabsPanel value="schema">
                         <MessageSchemaPart

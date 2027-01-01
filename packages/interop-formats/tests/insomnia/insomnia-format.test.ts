@@ -25,6 +25,8 @@ describe('insomniaFormat', () => {
             'operation',
             'socketio',
             'socketioMessage',
+            'stomp',
+            'stompMessage',
         ]);
     });
 
