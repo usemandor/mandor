@@ -18,7 +18,9 @@ const GRANTED = frame({ subscription: 'subscribed', event: 'a/#' });
 describe('what a broker puts on the frames of a test', () => {
     it('tells a note of the broker from a message', () => {
         expect(isBrokerNote(GRANTED)).toBe(true);
+        expect(isBrokerNote(frame({ event: 'ERROR', refused: true }))).toBe(true);
         expect(isBrokerNote(frame({ event: 'a/b', qos: 0 }))).toBe(false);
+        expect(isBrokerNote(frame({ refused: true, replyTo: '4' }))).toBe(false);
     });
 
     it('waits for one answer of each filter asked for', () => {

@@ -53,7 +53,9 @@ describe('an ERROR', () => {
         server.peers[0]?.hangUp();
         await closed();
 
-        expect(messages).toEqual([{ kind: 'text', data: 'Access refused', event: 'ERROR' }]);
+        expect(messages).toEqual([
+            { kind: 'text', data: 'Access refused', event: 'ERROR', refused: true },
+        ]);
         expect(closes).toEqual([{ code: 1006, reason: 'Access refused' }]);
         expect(states).toEqual(['connecting', 'open', 'error', 'closed']);
         expect(errors).toHaveLength(1);

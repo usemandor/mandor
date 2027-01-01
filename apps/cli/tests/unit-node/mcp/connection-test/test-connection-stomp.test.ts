@@ -131,4 +131,20 @@ describe('a test of a STOMP connection', () => {
             expect.objectContaining({ subscription: 'refused', event: '/queue/closed' }),
         );
     });
+
+    it('takes the ERROR of a broker for a refusal, never for the message it waits for', async () => {
+        await connected(refusing('SEND', 'Unknown destination'));
+
+        const id = await fixture.saved('send', 'stomp', { ...SEND, receipt: false });
+        const report = await fixture.test({
+            id: 'chat/home',
+            send: [id],
+            waitFor: { messages: 1 },
+        });
+
+        expect(report).toMatchObject({ ended: 'closed', passed: false, failure: 'publish' });
+        expect(report.frames).toContainEqual(
+            expect.objectContaining({ event: 'ERROR', refused: true }),
+        );
+    });
 });

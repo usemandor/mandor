@@ -5,12 +5,18 @@ import type { FrameView } from './frame-view.js';
 /** The answers that leave a subscription not standing, or unknown. */
 const NOT_STANDING: ReadonlySet<string> = new Set(['refused', 'unknown']);
 
+type BrokerWords = Pick<ActivityRecord, 'broker' | 'refused' | 'replyTo' | 'subscription'>;
+
+/** Whether a broker turned something down without saying what: the ERROR of STOMP. */
+function isBrokerError({ refused, replyTo }: BrokerWords): boolean {
+    return refused === true && replyTo === undefined;
+}
+
 /** Whether a record is what a broker says of the connection or of a subscription: no message. */
-export function isBrokerNote({
-    broker,
-    subscription,
-}: Pick<ActivityRecord, 'broker' | 'subscription'>): boolean {
-    return broker !== undefined || subscription !== undefined;
+export function isBrokerNote(record: BrokerWords): boolean {
+    return (
+        record.broker !== undefined || record.subscription !== undefined || isBrokerError(record)
+    );
 }
 
 /** Whether each of the filters asked for has had its answer, whatever it was. */
