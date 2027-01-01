@@ -287,7 +287,7 @@
     "protocolVersion": "Protokollversion",
     "stompNegotiate": "Aushandeln",
     "stompHost": "Virtual host",
-    "stompHostHelp": "Der Host, den der Broker bekommen soll. Leer nimmt den der URL.",
+    "stompHostHelp": "Der Host, den der Broker bekommen soll. Leer gilt der Standard-Host des Brokers.",
     "heartbeatOut": "Ausgehender Heartbeat",
     "heartbeatOutHelp": "Wie oft diese Seite anbietet, die Verbindung als lebendig zu zeigen. 0 bietet nichts an.",
     "heartbeatIn": "Eingehender Heartbeat",

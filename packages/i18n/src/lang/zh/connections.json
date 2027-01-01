@@ -277,7 +277,7 @@
     "protocolVersion": "协议版本",
     "stompNegotiate": "协商",
     "stompHost": "Virtual host",
-    "stompHostHelp": "向 broker 请求的 host。留空则请求 URL 中的 host。",
+    "stompHostHelp": "向 broker 请求的 host。留空则使用 broker 的默认 host。",
     "heartbeatOut": "发出的 heartbeat",
     "heartbeatOutHelp": "本端提议多久证明一次连接仍然存活。0 表示不提议。",
     "heartbeatIn": "接收的 heartbeat",

@@ -287,7 +287,7 @@
     "protocolVersion": "प्रोटोकॉल संस्करण",
     "stompNegotiate": "तय करें",
     "stompHost": "Virtual host",
-    "stompHostHelp": "broker से माँगा जाने वाला host। खाली हो तो URL वाला माँगा जाता है।",
+    "stompHostHelp": "broker से माँगा जाने वाला host। खाली हो तो broker का डिफ़ॉल्ट host रहता है।",
     "heartbeatOut": "भेजा जाने वाला heartbeat",
     "heartbeatOutHelp": "यह पक्ष कितनी बार कनेक्शन के चालू होने का सबूत देने को कहता है। 0 पर कुछ नहीं।",
     "heartbeatIn": "आने वाला heartbeat",

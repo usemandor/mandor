@@ -12,10 +12,9 @@ function headersOf(url: string, greeting: StompGreeting = {}): string[] {
 }
 
 describe('the CONNECT frame', () => {
-    it('offers every version, names the host and asks for beats', () => {
+    it('offers every version, asks for beats and names no virtual host nobody asked for', () => {
         expect(headersOf('stomp://broker.local:61613')).toEqual([
             'accept-version:1.0,1.1,1.2',
-            'host:broker.local',
             'heart-beat:10000,10000',
         ]);
     });
@@ -55,9 +54,5 @@ describe('the CONNECT frame', () => {
         expect(headersOf('stomp://user:50%@broker')).toContain('passcode:50%');
         expect(headersOf('stomps://user@broker')).toContain('login:user');
         expect(headersOf('ws://user:pass@broker').join()).not.toContain('passcode');
-    });
-
-    it('names an IPv6 host without its brackets', () => {
-        expect(headersOf('stomp://[::1]:61613')).toContain('host:::1');
     });
 });

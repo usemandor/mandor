@@ -14,7 +14,7 @@ export type StompVersionChoice = (typeof STOMP_VERSION_CHOICES)[number];
  */
 export type StompOptions = {
     version?: StompVersionChoice | undefined;
-    /** The virtual host asked for; empty is the host the url names. */
+    /** The virtual host asked for; empty leaves it to the broker. */
     host?: string | undefined;
     /** Milliseconds between the beats this client offers to send; 0 offers none. */
     heartbeatOutMs?: number | undefined;

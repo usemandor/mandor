@@ -277,7 +277,7 @@
     "protocolVersion": "プロトコルのバージョン",
     "stompNegotiate": "自動で決める",
     "stompHost": "Virtual host",
-    "stompHostHelp": "broker に要求する host です。空なら URL の host を要求します。",
+    "stompHostHelp": "broker に要求する host です。空なら broker の既定の host になります。",
     "heartbeatOut": "送信 heartbeat",
     "heartbeatOutHelp": "こちらが接続の生存を示す間隔の提案です。0 なら提案しません。",
     "heartbeatIn": "受信 heartbeat",

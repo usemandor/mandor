@@ -20,7 +20,7 @@ describe('an ERROR frame', () => {
 
         expect(error).toBeInstanceOf(StompRefusedError);
         expect(error.summary).toBe('bad destination');
-        expect(error.answer).toBe('bad destination\n\nno such queue');
+        expect(error.answer).toBe('bad destination: no such queue');
         expect(serverAnswerOf(error)).toBe(error.answer);
         expect(socketFailureReasonOf(error)).toBe('rejected');
     });
@@ -29,8 +29,22 @@ describe('an ERROR frame', () => {
         expect(refusalOf(errorFrame(undefined, 'only a body')).answer).toBe('only a body');
         expect(refusalOf(errorFrame(undefined)).answer).toBe('');
         expect(refusalOf(errorFrame('m', Buffer.from([0xff]))).answer).toBe(
-            'm\n\n(1 bytes that are not text)',
+            'm: (1 bytes that are not text)',
         );
+    });
+
+    it('says once what the header and the body both say', () => {
+        const words = 'User name [x] or password is invalid';
+
+        expect(refusalOf(errorFrame(words, `Security Error: ${words}\n`)).answer).toBe(
+            `Security Error: ${words}`,
+        );
+    });
+
+    it('keeps a body of many lines under its title', () => {
+        const error = refusalOf(errorFrame('Failed', 'java.lang.Exception: Failed\n\tat a.b(c)'));
+
+        expect(error.answer).toBe('Failed\n\njava.lang.Exception: Failed\n\tat a.b(c)');
     });
 
     it.each([

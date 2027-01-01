@@ -287,7 +287,7 @@
     "protocolVersion": "Protocol version",
     "stompNegotiate": "Negotiate",
     "stompHost": "Virtual host",
-    "stompHostHelp": "The host the broker is asked for. Empty asks for the one of the URL.",
+    "stompHostHelp": "The host the broker is asked for. Empty leaves the one the broker has by default.",
     "heartbeatOut": "Outgoing heartbeat",
     "heartbeatOutHelp": "How often this side offers to prove the connection alive. 0 offers nothing.",
     "heartbeatIn": "Incoming heartbeat",

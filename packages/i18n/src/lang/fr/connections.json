@@ -287,7 +287,7 @@
     "protocolVersion": "Version du protocole",
     "stompNegotiate": "Négocier",
     "stompHost": "Virtual host",
-    "stompHostHelp": "L’host demandé au broker. Vide demande celui de l’URL.",
+    "stompHostHelp": "L’host demandé au broker. Vide laisse celui du broker par défaut.",
     "heartbeatOut": "Heartbeat sortant",
     "heartbeatOutHelp": "À quelle fréquence ce côté propose de prouver que la connexion est en vie. 0 ne propose rien.",
     "heartbeatIn": "Heartbeat entrant",

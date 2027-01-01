@@ -277,7 +277,7 @@
     "protocolVersion": "프로토콜 버전",
     "stompNegotiate": "협상",
     "stompHost": "Virtual host",
-    "stompHostHelp": "broker에 요청하는 host입니다. 비우면 URL의 host를 요청합니다.",
+    "stompHostHelp": "broker에 요청하는 host입니다. 비우면 broker의 기본 host를 씁니다.",
     "heartbeatOut": "보내는 heartbeat",
     "heartbeatOutHelp": "이쪽에서 연결이 살아 있음을 알리겠다고 제안하는 간격입니다. 0이면 제안하지 않습니다.",
     "heartbeatIn": "받는 heartbeat",
