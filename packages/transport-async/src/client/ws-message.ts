@@ -11,6 +11,8 @@ export type WsMessage =
           data: string;
           event?: string | undefined;
           replyTo?: string | undefined;
+          /** The id the server gave the event: only server-sent events carry one. */
+          eventId?: string | undefined;
           /** How many arguments the event carried, when it was not exactly one. */
           args?: number | undefined;
           /** The one argument was a string that also reads as a number, a boolean or a null. */
@@ -29,4 +31,6 @@ export type WsMessage =
           asString?: undefined;
           /** A frame that is not text has no GraphQL reading: the field exists to be read as absent. */
           graphql?: undefined;
+          /** An event stream is text: the field exists to be read as absent. */
+          eventId?: undefined;
       };

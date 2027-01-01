@@ -6,6 +6,16 @@ import type { SocketTransport } from '../url/assert-socket-url.js';
 const FATAL_CLOSE: Record<SocketTransport, (code: number) => boolean> = {
     graphql: isFatalGraphqlClose,
     socketio: neverFatal,
+    sse: neverFatal,
+    websocket: neverFatal,
+};
+
+/** Whether a close is the server asking to be left alone: nothing failed, and no one dials again. */
+const FAREWELL: Record<SocketTransport, (code: number) => boolean> = {
+    graphql: neverFatal,
+    socketio: neverFatal,
+    // No content, as the status of the answer.
+    sse: (code) => code === 204,
     websocket: neverFatal,
 };
 
@@ -16,4 +26,9 @@ function neverFatal(): boolean {
 /** Whether the close of a connection of this transport is one a retry cannot mend. */
 export function isFatalClosure(transport: SocketTransport, closure: SocketClosure): boolean {
     return FATAL_CLOSE[transport](closure.code);
+}
+
+/** Whether the close of a connection of this transport asks for no new attempt at all. */
+export function isFarewell(transport: SocketTransport, closure: SocketClosure): boolean {
+    return FAREWELL[transport](closure.code);
 }

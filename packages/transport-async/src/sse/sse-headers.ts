@@ -1,0 +1,45 @@
+import { fitsHeaderValue } from '../client/assert-sendable.js';
+
+const RESUME_HEADER = 'Last-Event-ID';
+
+/** What a request for an event stream says on its own; the person's headers win over it. */
+const OWN_HEADERS = { Accept: 'text/event-stream', 'Cache-Control': 'no-cache' };
+
+type Named = Map<string, [string, string]>;
+
+function put(named: Named, headers: Record<string, string>): void {
+    for (const [name, value] of Object.entries(headers)) {
+        named.set(name.toLowerCase(), [name, value]);
+    }
+}
+
+/**
+ * An id travels as its UTF-8 bytes, which Node writes one per character. An empty one, or one
+ * with a control no header can carry, is not sent.
+ */
+function resumeHeaderOf(lastEventId: string): Record<string, string> {
+    const bytes = Buffer.from(lastEventId).toString('latin1');
+
+    return lastEventId === '' || !fitsHeaderValue(bytes) ? {} : { [RESUME_HEADER]: bytes };
+}
+
+/**
+ * The headers of one request. Once the stream said an id, it takes the place of any the person
+ * wrote: theirs was where to start, and asking for it again would repeat what already arrived.
+ */
+export function sseHeadersOf(
+    headers: Record<string, string> | undefined,
+    lastEventId: string | undefined,
+): Record<string, string> {
+    const named: Named = new Map();
+
+    put(named, OWN_HEADERS);
+    put(named, headers ?? {});
+
+    if (lastEventId !== undefined) {
+        named.delete(RESUME_HEADER.toLowerCase());
+        put(named, resumeHeaderOf(lastEventId));
+    }
+
+    return Object.fromEntries(named.values());
+}

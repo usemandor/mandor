@@ -196,3 +196,19 @@ export async function startTunnelProxy(): Promise<ProxyServer> {
         close,
     };
 }
+
+/** An HTTP proxy that turns every tunnel down, keeping what each one asked for. */
+export async function startRefusingProxy(): Promise<Closable & { url: string; targets: string[] }> {
+    const server = createHttpServer();
+    const targets: string[] = [];
+
+    server.on('connect', (request: IncomingMessage, client: net.Socket) => {
+        targets.push(request.url ?? '');
+        client.end('HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n');
+    });
+
+    const close = closer(server);
+    const port = await listening(server);
+
+    return { url: `http://127.0.0.1:${String(port)}`, targets, close };
+}

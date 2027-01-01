@@ -9,6 +9,7 @@ import { SocketOpenError } from './socket-open-error.js';
 const CLOSE_CODE_TELLS_WHY: Record<SocketTransport, boolean> = {
     graphql: true,
     socketio: false,
+    sse: false,
     websocket: false,
 };
 

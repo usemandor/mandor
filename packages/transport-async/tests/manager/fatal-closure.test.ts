@@ -1,7 +1,7 @@
 import { CloseCode } from 'graphql-ws/client';
 import { describe, expect, it } from 'vitest';
 
-import { isFatalClosure } from '../../src/manager/fatal-closure.js';
+import { isFarewell, isFatalClosure } from '../../src/manager/fatal-closure.js';
 
 /** The close that ends a socket, as the server said it. */
 function closing(code: number): { code: number; reason: string } {
@@ -22,5 +22,18 @@ describe('which closes end the tries to come back (isFatalClosure)', () => {
     it('lets a WebSocket and a Socket.IO connection try again whatever the code was', () => {
         expect(isFatalClosure('websocket', closing(CloseCode.Unauthorized))).toBe(false);
         expect(isFatalClosure('socketio', closing(CloseCode.BadRequest))).toBe(false);
+    });
+});
+
+describe('which closes ask for no new attempt (isFarewell)', () => {
+    it('takes the answer of no content of an event stream as one', () => {
+        expect(isFarewell('sse', closing(204))).toBe(true);
+        expect(isFarewell('sse', closing(200))).toBe(false);
+    });
+
+    it('takes none from a socket', () => {
+        expect(isFarewell('websocket', closing(204))).toBe(false);
+        expect(isFarewell('socketio', closing(204))).toBe(false);
+        expect(isFarewell('graphql', closing(204))).toBe(false);
     });
 });

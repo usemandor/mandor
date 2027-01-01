@@ -51,6 +51,14 @@ describe('assertSocketUrl', () => {
         }).toThrow(SocketUrlError);
     });
 
+    it('lets an http url through when the transport reads server-sent events', () => {
+        expect(assertSocketUrl('sse', 'http://localhost:3000/events').protocol).toBe('http:');
+        expect(assertSocketUrl('sse', 'https://example.com/events').protocol).toBe('https:');
+        expect(() => {
+            assertSocketUrl('sse', 'ws://example.com/events');
+        }).toThrow(SocketUrlError);
+    });
+
     it('keeps the path and the query of what it lets through', () => {
         const url = assertSocketUrl('websocket', 'wss://example.com/socket?token=abc');
 

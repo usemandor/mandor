@@ -4,6 +4,7 @@ import { GraphqlClient } from '../../src/graphql/graphql-client.js';
 import { SocketIoClient } from '../../src/client/socketio-client.js';
 import type { WsClientState } from '../../src/client/ws-client-state.js';
 import { WsClient } from '../../src/client/ws-client.js';
+import { SseClient } from '../../src/sse/sse-client.js';
 import { clientOf } from '../../src/manager/client-of.js';
 import { startGraphqlServer } from '../support/graphql-server.js';
 import { startSocketIoServer } from '../support/socketio-server.js';
@@ -21,6 +22,7 @@ describe('the client a connection dials with', () => {
         ['websocket', 'ws://localhost:1', WsClient],
         ['socketio', 'http://localhost:1', SocketIoClient],
         ['graphql', 'ws://localhost:1', GraphqlClient],
+        ['sse', 'http://localhost:1', SseClient],
     ] as const)('gives a %s connection the client of its transport', (transport, url, kind) => {
         const client = clientOf({ connectionId: 'c', transport, url }, EVENTS);
 

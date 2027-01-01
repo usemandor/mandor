@@ -2,6 +2,8 @@ import { ClientCertError } from './client-cert-error.js';
 import { errorChainOf, fieldOf } from './error-chain.js';
 import { KeepaliveExpiredError } from './keepalive-expired-error.js';
 import { ProxyDialError } from './proxy-dial-error.js';
+import { SseEventTooLargeError } from '../sse/sse-event-too-large-error.js';
+import { SseRefusedError } from '../sse/sse-refused-error.js';
 
 /**
  * Why a socket could not open. The list is closed: the window puts each reason in words of its
@@ -110,10 +112,21 @@ function reasonOf(value: unknown): SocketFailureReason | undefined {
         return 'keepalive';
     }
 
-    if (value instanceof ClientCertError || value instanceof ProxyDialError) {
-        return value.reason;
-    }
+    return ownReasonOf(value) ?? reasonOfOthers(value);
+}
 
+/** The reason of a failure this package raised, which carries it. */
+function ownReasonOf(value: unknown): SocketFailureReason | undefined {
+    const reasoned =
+        value instanceof ClientCertError ||
+        value instanceof ProxyDialError ||
+        value instanceof SseRefusedError ||
+        value instanceof SseEventTooLargeError;
+
+    return reasoned ? value.reason : undefined;
+}
+
+function reasonOfOthers(value: unknown): SocketFailureReason | undefined {
     // A polling request that got an answer: the server spoke HTTP and said no.
     if (typeof value === 'number') {
         return value >= 400 ? 'rejected' : undefined;
