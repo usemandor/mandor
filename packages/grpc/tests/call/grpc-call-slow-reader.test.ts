@@ -64,8 +64,8 @@ describe('a call whose reader is behind when it ends', () => {
     it('still reports its end when its deadline passes meanwhile', async () => {
         const { run, release } = await held(300);
 
-        // timing-policy: the deadline has to pass while the reader is still held.
         await new Promise((resolve) => {
+            // timing-policy: the deadline has to pass while the reader is still held.
             setTimeout(resolve, 600);
         });
         release();
