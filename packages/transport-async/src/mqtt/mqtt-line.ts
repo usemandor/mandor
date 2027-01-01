@@ -1,7 +1,7 @@
 import { Duplex } from 'node:stream';
 
+import { cutUnlessHungUp } from '../client/cut-unless-hung-up.js';
 import type { MqttError } from './mqtt-error.js';
-import { HEARD_MS } from './mqtt-goodbye.js';
 import { packetGuard } from './mqtt-packet-guard.js';
 import { firstPacketSize } from './password-only-connect.js';
 
@@ -103,12 +103,9 @@ export class MqttLine extends Duplex {
 
     private part(goodbye: Buffer): void {
         const { transport } = this;
-        const cut = setTimeout(() => {
-            transport.destroy();
-        }, HEARD_MS);
 
-        transport.once('close', () => {
-            clearTimeout(cut);
+        cutUnlessHungUp(transport, () => {
+            transport.destroy();
         });
         transport.resume();
         transport.write(goodbye);

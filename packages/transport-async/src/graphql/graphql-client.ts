@@ -138,7 +138,15 @@ export class GraphqlClient implements AsyncClient {
     }
 
     dispose(): void {
+        const { terminate } = this.speech;
+
         this.stopTimers();
+
+        // The legacy protocol has a goodbye of its own; nobody is left to be told it was said.
+        if (terminate !== undefined && this.current === 'open' && this.ws.writable) {
+            this.write(terminate);
+        }
+
         this.ws.dispose();
         this.current = 'closed';
     }

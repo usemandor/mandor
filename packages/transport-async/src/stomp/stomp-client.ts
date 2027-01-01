@@ -6,7 +6,7 @@ import { WsClientError } from '../client/ws-client-error.js';
 import type { WsClientState } from '../client/ws-client-state.js';
 import { assertSocketUrl } from '../url/assert-socket-url.js';
 import { StompChannel } from './stomp-channel.js';
-import { sayStompGoodbye } from './stomp-farewell.js';
+import { sayStompGoodbye, STOMP_LEAVING } from './stomp-farewell.js';
 import type { StompClientOptions } from './stomp-client-options.js';
 import { STOMP_CREDENTIALS_CLOSE } from './stomp-fatal-close.js';
 import type { StompFrame } from './stomp-frame.js';
@@ -117,6 +117,11 @@ export class StompClient implements AsyncClient {
 
     dispose(): void {
         this.stopClocks();
+
+        if (this.current === 'open') {
+            this.channel?.write(STOMP_LEAVING);
+        }
+
         this.channel?.dispose();
         this.current = 'closed';
         this.traffic.lost();

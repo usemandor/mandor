@@ -8,6 +8,7 @@ import type { KeepaliveSettings } from './keepalive-watchdog.js';
 import { assertSendable } from './assert-sendable.js';
 import { assertUsableCertificate } from './assert-usable-certificate.js';
 import { hearRefusal } from './hear-refusal.js';
+import { leaveSocket } from './leave-socket.js';
 import { LineWatch } from './line-watch.js';
 import { offerOf } from './offered-subprotocols.js';
 import { assertSocketUrl } from '../url/assert-socket-url.js';
@@ -172,30 +173,19 @@ export class WsClient {
         this.socket?.terminate();
     }
 
+    /** An open socket says it is going away as it leaves; any other is cut where it is. */
     dispose(): void {
+        const { socket, current: state } = this;
+        const writable = this.writable;
+
         this.watch.stop();
-        this.socket?.removeAllListeners();
-
-        const socket = this.socket;
-        const connecting = this.current === 'connecting';
-
+        socket?.removeAllListeners();
         this.socket = undefined;
+        this.current = 'closed';
 
         if (socket !== undefined) {
-            // Terminating an attempt in flight answers with an error event; without a
-            // listener that error would crash the process during teardown.
-            socket.on('error', () => undefined);
-
-            if (connecting) {
-                this.attempt?.abort();
-            }
-
-            if (connecting || this.current === 'open' || this.current === 'closing') {
-                socket.terminate();
-            }
+            leaveSocket(socket, { state, writable, attempt: this.attempt });
         }
-
-        this.current = 'closed';
     }
 
     /**

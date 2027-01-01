@@ -248,6 +248,10 @@ gastar uno de los que quedan. A una conexión sana no le aparece ninguna fila ni
 Server-Sent Events y Socket.IO 4 por long-polling no tienen con qué preguntar: se enteran como
 antes.
 
+Al cerrar la app (o soltar una conexión sin pasar por «Desconectar») cada conexión abierta se
+despide antes de cortar, sin demorar el cierre: marco 1001 en WebSocket, `connection_terminate`
+en el protocolo GraphQL antiguo, `DISCONNECT` en STOMP y en MQTT, `disconnect` en Socket.IO.
+
 En Realtime, un payload escrito como JSON sale por Socket.IO como el valor que escribe (objeto,
 lista, número o `null`), igual que lo manda cualquier cliente de Socket.IO; uno de tipo texto sale
 como texto, y uno de JSON que no se lee como JSON sale como el texto que es. La actividad guarda lo

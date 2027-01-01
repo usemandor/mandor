@@ -1,8 +1,9 @@
+import { HEARD_MS } from '../client/cut-unless-hung-up.js';
 import { KeepaliveExpiredError } from '../client/keepalive-expired-error.js';
 import { LineCheck } from '../client/line-check.js';
 import { mqttAskedLine } from './mqtt-asked-line.js';
 import { MqttError } from './mqtt-error.js';
-import { DISCONNECT_TOO_LARGE, FAREWELL_MS, HEARD_MS, TOO_LARGE } from './mqtt-goodbye.js';
+import { DISCONNECT_TOO_LARGE, FAREWELL_MS, TOO_LARGE } from './mqtt-goodbye.js';
 import type { MqttSession } from './mqtt-session.js';
 
 /**
