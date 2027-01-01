@@ -3,14 +3,10 @@ import { PassThrough } from 'node:stream';
 import { MqttClient } from 'mqtt';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { HEARD_MS } from '../../src/client/cut-unless-hung-up.js';
 import { MqttEnding } from '../../src/mqtt/mqtt-ending.js';
 import { MqttError } from '../../src/mqtt/mqtt-error.js';
-import {
-    DISCONNECT,
-    DISCONNECT_TOO_LARGE,
-    HEARD_MS,
-    TOO_LARGE,
-} from '../../src/mqtt/mqtt-goodbye.js';
+import { DISCONNECT, DISCONNECT_TOO_LARGE, TOO_LARGE } from '../../src/mqtt/mqtt-goodbye.js';
 import { MqttLine } from '../../src/mqtt/mqtt-line.js';
 import type { MqttSession } from '../../src/mqtt/mqtt-session.js';
 

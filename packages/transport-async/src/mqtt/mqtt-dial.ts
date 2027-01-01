@@ -4,6 +4,7 @@ import { createWebSocketStream, WebSocket } from 'ws';
 
 import { assertSendable } from '../client/assert-sendable.js';
 import { dialOptionsOf, type WsClientOptions } from '../client/dial-options-of.js';
+import { hearHandshake } from '../client/hear-handshake.js';
 import { hearRefusal } from '../client/hear-refusal.js';
 import { offerOf } from '../client/offered-subprotocols.js';
 import { dialTcp, handshakeNames, hostOf, type TcpScheme } from '../client/tcp-dial.js';
@@ -59,6 +60,7 @@ function dialWebSocket(url: URL, options: MqttDialOptions, signal: AbortSignal):
     });
 
     hearRefusal(socket);
+    hearHandshake(socket, offered);
     signal.addEventListener(
         'abort',
         () => {

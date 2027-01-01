@@ -173,6 +173,7 @@ export function defaultWs(
         send: () => Promise.resolve(success({})),
         close: () => Promise.resolve(success({})),
         retryNow: () => Promise.resolve(success({})),
+        checkLines: () => Promise.resolve(success({})),
         configureActivity: () => Promise.resolve(success({})),
         operationStart: () => Promise.resolve(success({})),
         operationStop: () => Promise.resolve(success({})),

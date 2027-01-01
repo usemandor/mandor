@@ -66,6 +66,8 @@
     "ws-payload-unreadable": "बाइनरी payload को Base64 या Hex के रूप में नहीं पढ़ा जा सकता, इसलिए उसे नहीं भेजा गया।",
     "ws-url-scheme": "यह पता कनेक्शन के प्रकार से मेल नहीं खाता: WebSocket और GraphQL ws या wss पते लेते हैं; Socket.IO और Server-Sent Events http या https लेते हैं।",
     "ws-open-not-socketio": "जवाब Socket.IO का नहीं है। कनेक्शन का URL, path और वर्शन जाँचें।",
+    "ws-open-not-websocket": "जवाब WebSocket का नहीं है। URL जाँचें।",
+    "ws-open-subprotocol": "सर्वर का भेजा सबप्रोटोकॉल कनेक्शन के माँगे हुए से मेल नहीं खाता।",
     "ws-open-no-content": "सर्वर ने 204 जवाब दिया: अब और कुछ नहीं आएगा और वह दोबारा कनेक्ट न करने को कहता है।",
     "ws-open-not-stream": "जवाब event stream (text/event-stream) नहीं है। URL जाँचें।",
     "ws-open-redirected": "सर्वर दूसरे पते पर भेज रहा है। URL में आख़िरी पता लिखें।",

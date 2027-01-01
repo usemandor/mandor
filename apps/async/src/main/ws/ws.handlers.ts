@@ -1,6 +1,7 @@
 import {
     CHANNELS,
     failure,
+    success,
     wsCloseRequestSchema,
     type Empty,
     type Result,
@@ -57,6 +58,8 @@ export type WsHandlerDeps = {
     onScriptNote?: ((note: EventNote) => void) | undefined;
     /** The caps of the scripts that run while a socket lives. Absent: those of `SCRIPT_LIMITS`. */
     scriptLimits?: ScriptEventsDeps['limits'];
+    /** Tells when the machine wakes from sleep; returns how to stop hearing it. */
+    onResume?: ((listener: () => void) => () => void) | undefined;
 };
 
 /** What the state of a socket starts or ends among its scripts. */
@@ -165,6 +168,16 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
         closeSocket({ manager, opened, opening, events }, raw),
     );
     ipc.handle(CHANNELS.wsRetryNow, (_event, raw) => retryNowSocket(manager, raw));
+    // The window asks when the network returns, main when the machine wakes: the same check.
+    ipc.handle(CHANNELS.wsCheckLines, () => {
+        manager.checkLines();
+
+        return Promise.resolve(success({}));
+    });
+
+    const stopHearing = deps.onResume?.(() => {
+        manager.checkLines();
+    });
 
     const removeGraphql = registerWsGraphqlHandlers(ipc, {
         manager,
@@ -179,6 +192,7 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
         }
 
         opening.clear();
+        stopHearing?.();
         events.dispose();
         manager.disposeAll();
         opened.clear();
@@ -186,6 +200,7 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
         ipc.removeHandler(CHANNELS.wsSend);
         ipc.removeHandler(CHANNELS.wsClose);
         ipc.removeHandler(CHANNELS.wsRetryNow);
+        ipc.removeHandler(CHANNELS.wsCheckLines);
         removeGraphql();
         activity.remove();
     };

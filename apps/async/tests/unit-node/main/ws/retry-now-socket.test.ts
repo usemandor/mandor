@@ -9,6 +9,7 @@ function manager(retryNow: SocketManager['retryNow']): SocketManager {
         disposeAll: () => undefined,
         open: () => Promise.resolve(),
         retryNow,
+        checkLines: () => undefined,
         send: () => Promise.resolve(),
         startOperation: () => Promise.resolve(undefined),
         stopOperation: () => Promise.resolve(),

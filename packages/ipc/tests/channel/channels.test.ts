@@ -147,6 +147,7 @@ const BRIDGE_METHODS: Record<ChannelKey, (bridge: WholeBridge) => unknown> = {
     wsSend: (bridge) => bridge.ws.send,
     wsClose: (bridge) => bridge.ws.close,
     wsRetryNow: (bridge) => bridge.ws.retryNow,
+    wsCheckLines: (bridge) => bridge.ws.checkLines,
     wsActivityConfigure: (bridge) => bridge.ws.configureActivity,
     wsOperationStart: (bridge) => bridge.ws.operationStart,
     wsOperationStop: (bridge) => bridge.ws.operationStop,

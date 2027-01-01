@@ -9,7 +9,7 @@ const MAX_TIMER_MS = 2 ** 31 - 1;
 /** How many intervals may pass with nothing arriving before the line is taken as lost. */
 const SILENT_INTERVALS = 2;
 
-const BEAT = new Uint8Array([0x0a]);
+export const BEAT = new Uint8Array([0x0a]);
 
 /** What of a line the beats need. */
 export type BeatenStompLine = { write: (bytes: Uint8Array) => void; received: () => number };

@@ -65,6 +65,7 @@ beforeEach(async () => {
                     disposeAll: () => undefined,
                     open: (request) => Promise.reject(new Error(JSON.stringify(request.headers))),
                     retryNow: () => Promise.resolve(),
+                    checkLines: () => undefined,
                     startOperation: () => Promise.resolve(undefined),
                     stopOperation: () => Promise.resolve(),
                     send: () => Promise.resolve(),

@@ -9,6 +9,7 @@ function deps(sent: unknown[]) {
         disposeAll: () => undefined,
         open: () => Promise.resolve(),
         retryNow: () => Promise.resolve(),
+        checkLines: () => undefined,
         send: (request) => {
             sent.push(request);
 

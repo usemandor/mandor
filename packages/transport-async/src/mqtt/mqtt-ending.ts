@@ -1,5 +1,9 @@
+import { HEARD_MS } from '../client/cut-unless-hung-up.js';
+import { KeepaliveExpiredError } from '../client/keepalive-expired-error.js';
+import { LineCheck } from '../client/line-check.js';
+import { mqttAskedLine } from './mqtt-asked-line.js';
 import { MqttError } from './mqtt-error.js';
-import { DISCONNECT_TOO_LARGE, FAREWELL_MS, HEARD_MS, TOO_LARGE } from './mqtt-goodbye.js';
+import { DISCONNECT_TOO_LARGE, FAREWELL_MS, TOO_LARGE } from './mqtt-goodbye.js';
 import type { MqttSession } from './mqtt-session.js';
 
 /**
@@ -13,6 +17,7 @@ export class MqttEnding {
     private deadline: ReturnType<typeof setTimeout> | undefined;
     private farewell: ReturnType<typeof setTimeout> | undefined;
     private heard: ReturnType<typeof setTimeout> | undefined;
+    private readonly lineCheck = new LineCheck();
 
     constructor(private readonly finish: () => void) {}
 
@@ -48,6 +53,18 @@ export class MqttEnding {
 
     greeted(): void {
         clearTimeout(this.deadline);
+    }
+
+    /** Asks the broker with a PINGREQ whether it is still there; silence ends the connection. */
+    check(session: MqttSession | undefined): void {
+        if (session === undefined) {
+            return;
+        }
+
+        this.lineCheck.ask(mqttAskedLine(session), undefined, () => {
+            this.because(new KeepaliveExpiredError());
+            this.finish();
+        });
     }
 
     within(ms: number): void {
@@ -90,6 +107,7 @@ export class MqttEnding {
     }
 
     stop(): void {
+        this.lineCheck.cancel();
         clearTimeout(this.deadline);
         clearTimeout(this.farewell);
         clearTimeout(this.heard);

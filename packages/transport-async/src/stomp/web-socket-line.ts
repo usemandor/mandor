@@ -50,6 +50,9 @@ export function webSocketLine(
         },
         writable: () => socket.writable,
         received: () => socket.received(),
+        check: () => {
+            socket.check();
+        },
         close: () => {
             socket.close();
         },

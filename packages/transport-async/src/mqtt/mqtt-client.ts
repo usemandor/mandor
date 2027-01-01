@@ -73,6 +73,11 @@ export class MqttClient implements AsyncClient {
         this.traffic.publisher.publish(this.session, data, send);
     }
 
+    /** Asks the broker with a PINGREQ; silence drops the connection as the keepalive would. */
+    check(): void {
+        this.ending.check(this.openSession());
+    }
+
     /** Says goodbye, so the broker drops the will, and lets go once it hangs up. */
     close(): void {
         if (this.current !== 'open' && this.current !== 'connecting') {
@@ -99,15 +104,12 @@ export class MqttClient implements AsyncClient {
      * dropped on purpose — the app quit, another took its id — and its will is not for that.
      */
     dispose(): void {
-        if (this.ended) {
-            this.current = 'closed';
-
-            return;
+        if (!this.ended) {
+            this.session?.line.leave(DISCONNECT);
+            this.release();
+            this.traffic.discard();
         }
 
-        this.session?.line.leave(DISCONNECT);
-        this.release();
-        this.traffic.discard();
         this.current = 'closed';
     }
 

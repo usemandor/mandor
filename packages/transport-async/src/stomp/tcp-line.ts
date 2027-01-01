@@ -1,6 +1,7 @@
 import type { Socket } from 'node:net';
 
 import { assertUsableCertificate } from '../client/assert-usable-certificate.js';
+import { cutUnlessHungUp } from '../client/cut-unless-hung-up.js';
 import { CLOSE_ANSWER_MS, type WsClientOptions } from '../client/dial-options-of.js';
 import { dialTcp, type TcpScheme } from '../client/tcp-dial.js';
 import type { StompLine, StompLineEvents } from './stomp-line.js';
@@ -94,17 +95,33 @@ class TcpLine implements StompLine {
         }
     }
 
+    /** What was last written leaves before the socket goes: ending it sends it first. */
     dispose(): void {
+        const { socket } = this;
+
         this.done = true;
         clearTimeout(this.cut);
-        this.attempt.abort();
+
+        if (socket?.writable !== true) {
+            this.attempt.abort();
+
+            return;
+        }
+
+        socket.end();
+        cutUnlessHungUp(socket, () => {
+            this.attempt.abort();
+        });
     }
 
     private adopt(socket: Socket): void {
         this.socket = socket;
         socket.setNoDelay(true);
         socket.on('data', (chunk: Buffer) => {
-            this.events.onBytes(chunk);
+            // A line that was disposed is still read until it goes, and tells nobody.
+            if (!this.done) {
+                this.events.onBytes(chunk);
+            }
         });
         socket.on('error', (error) => {
             this.tell(error);

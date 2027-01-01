@@ -36,6 +36,7 @@ function portOf(sent: SocketOpenRequest[], refuse?: Error): SocketManager {
             return refuse === undefined ? Promise.resolve() : Promise.reject(refuse);
         },
         retryNow: () => Promise.resolve(),
+        checkLines: () => undefined,
         startOperation: () => Promise.resolve(undefined),
         stopOperation: () => Promise.resolve(),
         send: () => Promise.resolve(),
