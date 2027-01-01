@@ -106,6 +106,7 @@ describe('which environment a socket resolves against', () => {
                 connectionId: 'echo',
                 url: 'wss://{{host}}/socket',
                 headers: { 'x-target': '{{host}}' },
+                renew: expect.any(Function) as unknown,
             },
         ]);
     });

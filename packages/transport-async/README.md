@@ -74,9 +74,9 @@ Comienza en [`connection-manager.ts`](src/manager/connection-manager.ts), sigue 
 
 El constructor recibe `onState` y `onActivity`, y permite cambiar tamaño de lote (100), ventana de emisión (50 ms) y buffer máximo (1 000). `open` reemplaza una conexión con el mismo ID y espera el estado `open`; si el socket se cierra antes, su promesa falla. `send` requiere una conexión conocida y abierta: usa `ConnectionManagerError` para ID desconocido y `WsClientError` para estado incorrecto.
 
-`close` marca cierre solicitado, cancela reintento y acuses pendientes, vacía actividad, quita la conexión del mapa y cierra el cliente. Cerrar un ID ausente termina sin error. `disposeAll` libera todos los clientes, lotes y temporizadores. Estos métodos delimitan el ciclo; no hace falta manipular `WsClient` desde el consumidor del gestor.
+`close` marca cierre solicitado, cancela reintento, dice perdidos los acuses pendientes, vacía actividad, quita la conexión del mapa y cierra el cliente. Cerrar un ID ausente termina sin error. `disposeAll` libera todos los clientes, lotes y temporizadores. Estos métodos delimitan el ciclo; no hace falta manipular `WsClient` desde el consumidor del gestor.
 
-Los reintentos se programan solo si la conexión llegó a abrirse y luego se cortó sin petición de cierre. `reconnectDelay` duplica la espera por intento, la limita al techo y aplica una variación configurable. `retryNow` adelanta únicamente un reintento ya pendiente.
+Los reintentos se programan solo si la conexión llegó a abrirse y luego se cortó sin petición de cierre. `reconnectDelay` duplica la espera por intento, la limita al techo y aplica una variación configurable. `retryNow` adelanta únicamente un reintento ya pendiente. Con `renew` en la petición, cada intento pide antes la petición nueva y marca con ella.
 
 ## API pública
 
@@ -137,4 +137,6 @@ sequenceDiagram
 
 **Corte y reintento.** Un corte involuntario se reintenta solo si la conexión ya se abrió una vez. `DEFAULT_RECONNECT_POLICY` empieza en 500 ms, duplica la espera hasta 8 000 ms, permite cinco intentos y aplica variación aleatoria de 20 %. La solicitud puede sustituir esa política; con `maxAttempts: 0` no reintenta. `retryNow` adelanta un reintento que ya estaba programado.
 
-**Cierre.** `close` marca cierre solicitado, cancela reintentos y acuses pendientes, vacía el lote y quita la conexión del gestor. `disposeAll` libera todos los clientes y temporizadores; úsalo al apagar el proceso. Pruebas: [`connection-manager-acks.test.ts`](tests/manager/connection-manager-acks.test.ts) y [`connection-manager-reconnect.test.ts`](tests/manager/connection-manager-reconnect.test.ts).
+**Renovar antes de marcar.** `OpenConnectionRequest.renew(signal)` es opcional y devuelve la petición del siguiente intento; sin ella se marca con la de la apertura. El gestor espera la respuesta con el plazo del saludo (`handshakeTimeoutMs`), sin dejar el estado `reconnecting`; `close`, otra apertura con el mismo id, `disposeAll` y `retryNow` abortan la señal. Un rechazo cuenta como intento fallido: un `RenewalError` lleva su motivo. Lo que el cliente anterior sabe retomar (`Last-Event-ID`, espera mínima) pasa al nuevo.
+
+**Cierre.** `close` marca cierre solicitado, cancela reintentos, dice perdidos los acuses pendientes (`lost: true`), vacía el lote y quita la conexión del gestor. `disposeAll` libera todos los clientes y temporizadores; úsalo al apagar el proceso. Pruebas: [`connection-manager-acks.test.ts`](tests/manager/connection-manager-acks.test.ts) y [`connection-manager-reconnect.test.ts`](tests/manager/connection-manager-reconnect.test.ts).

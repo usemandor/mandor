@@ -230,6 +230,16 @@ variables, así que un secreto no se pinta. Editar no reconecta y el envío no s
 el socket que está abierto. Con el socket conectando o reconectando el botón de reconectar se
 ofrece igual: la píldora dice el estado real del socket y el botón, el cambio.
 
+Cada intento de reconexión abre como la primera vez: antes de marcar, main vuelve a resolver
+variables, auth, proxy y certificados a partir de lo que la ventana envió al conectar (nunca de lo
+que haya a medio editar), con las mismas reglas de secretos, renueva un token vencido y ejecuta
+otra vez `onBeforeConnect`, cuyo relato sale en la actividad. El estado sigue en «reconectando»
+mientras tanto, con el plazo del saludo; cerrar, abrir otra vez o soltar el gestor corta la
+resolución, y «Reintentar ahora» la corta y empieza otra. Un token que no se puede renovar, un
+script que falla o un plazo vencido cuentan como intento fallido con su motivo. Una reconexión
+nunca abre el navegador: iniciar sesión solo lo hace una persona al conectar. Server-Sent Events
+conserva `Last-Event-ID` y su espera mínima.
+
 En Realtime, un payload escrito como JSON sale por Socket.IO como el valor que escribe (objeto,
 lista, número o `null`), igual que lo manda cualquier cliente de Socket.IO; uno de tipo texto sale
 como texto, y uno de JSON que no se lee como JSON sale como el texto que es. La actividad guarda lo
@@ -257,13 +267,16 @@ respuestas; los scripts y el schema leen su valor. Un ACK que el servidor llama
 sin datos confirma la espera. Si lo llama después de que venciera, la respuesta se enlaza con su
 envío por los últimos 64 plazos vencidos que la conexión recuerda, lleva el tiempo real y se marca
 «tardía»; la fila de «sin respuesta» no se toca, porque la actividad es un registro y no un
-estado. Si la conexión se corta antes, la espera se cierra como «Resultado desconocido», nunca como
+estado. Si la conexión se corta antes, o se cierra o se abre otra vez con la espera en curso, se
+cierra como «Resultado desconocido», nunca como
 vencida. Un mensaje que no llegó a salir antes del corte lo dice en su propia línea («No se envió»)
 y conserva su contenido en el detalle; vale en WebSocket, Socket.IO y marcos escritos a mano de
 GraphQL. El límite es el sistema operativo: lo que ya aceptó, aunque el servidor no llegue a leerlo,
 cuenta como enviado, y por polling cuenta desde que la petición sale. Ninguna de esas líneas suma en
 el conteo ni corre `onMessage`. Socket.IO no tiene latido propio que ajustar: el protocolo lo negocia con el servidor, y
-el diálogo de ajustes no ofrece keepalive para esa conexión (lo que ya había guardado se conserva).
+el diálogo de ajustes no ofrece keepalive para esa conexión (lo que ya había guardado se conserva). Sí
+ofrece verificar el certificado del servidor (`socketio.verifyCertificate`), como WebSocket, con su
+valor por defecto en los ajustes de la app.
 El límite de tamaño de mensaje es por evento y corta también por polling.
 Todo nombre que escriba el servidor llega, también un número o uno vacío. Los que Socket.IO se
 reserva (`connect`, `disconnect` y los demás de cada versión) no se envían, y el error lo dice.

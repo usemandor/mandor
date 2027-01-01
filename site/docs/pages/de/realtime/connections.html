@@ -95,6 +95,12 @@ description: Mit WebSocket, Socket.IO, GraphQL und Server-Sent Events verbinden,
     Wartezeit. Statt eines Pings prüft es alle 30 s die Leitung, und ein stiller Stream bleibt
     offen.
 </p>
+<p>
+    Jeder Versuch öffnet wie der erste: Variablen, Auth, Proxy und Zertifikate werden neu gelesen,
+    ein abgelaufenes Token wird erneuert und <code>onBeforeConnect</code> läuft erneut, auf dem
+    Stand, mit dem du verbunden hast. Kein Versuch öffnet den Browser: Braucht das Token eine
+    Anmeldung, schlägt er fehl und sagt es.
+</p>
 
 <h2 id="next">Nächster Schritt</h2>
 <p>

@@ -189,7 +189,7 @@ export {
     type ScriptEvents,
     type ScriptEventsDeps,
 } from './socket/script-events.js';
-export { NO_RECONNECT, networkFieldsOf } from './socket/socket-network.js';
+export { networkFieldsOf } from './socket/socket-network.js';
 export type {
     SocketOpenRequest,
     SocketSendRequest,

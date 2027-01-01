@@ -86,6 +86,12 @@ description: WebSocket, Socket.IO, WebSocket पर GraphQL और Server-Sent E
     किस event के बाद से जारी है, और server का <code>retry:</code> सबसे कम प्रतीक्षा है। ping की जगह वह हर
     30 s में line जाँचता है, और शांत stream खुला रहता है।
 </p>
+<p>
+    हर कोशिश पहली बार की तरह खुलती है: variables, auth, proxy और certificates फिर पढ़े जाते हैं, पुराना पड़ा
+    token नया लिया जाता है और <code>onBeforeConnect</code> फिर चलता है, उसी पर जिसके साथ आपने कनेक्ट किया
+    था। कोई कोशिश browser नहीं खोलती: अगर token के लिए साइन इन चाहिए, तो कोशिश विफल होती है और यह बताती
+    है।
+</p>
 
 <h2 id="next">अगला कदम</h2>
 <p><a href="{{docs}}realtime/messages.html">संदेश सेव करें, ack माँगें और उन्हें जाँचें</a>।</p>

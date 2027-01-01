@@ -13,6 +13,6 @@ export const BESIDE_SCHEMA = z.object({
     variables: z.record(z.string(), z.string().nullable()).optional(),
     headers: z.array(requestLineSchema).optional(),
     params: z.array(requestLineSchema).optional(),
-    socketio: socketIoOptionsSchema.optional(),
+    socketio: socketIoOptionsSchema.omit({ verifyCertificate: true }).optional(),
     websocket: websocketOptionsSchema.omit({ verifyCertificate: true }).optional(),
 });

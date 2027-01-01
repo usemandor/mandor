@@ -141,10 +141,7 @@ describe('the script that runs before a connection opens', () => {
         expect(saidBefore()).toEqual([
             expect.objectContaining({
                 connectionId: 'echo',
-                logs: [
-                    { level: 'log', text: 'hi' },
-                    { level: 'warn', notice: 'no-reconnect' },
-                ],
+                logs: [{ level: 'log', text: 'hi' }],
                 tests: [{ name: 'ok', passed: true }],
                 variables: [{ name: 'a', preview: '1' }],
                 withheld: [],
@@ -174,22 +171,6 @@ describe('the script that runs before a connection opens', () => {
 
         expect(answer).toEqual({ ok: true, value: {} });
         expect(echo.clientCount()).toBe(1);
-    });
-
-    /** A retry would reuse the ticket the script fetched once: the drop ends it for good. */
-    it('does not reconnect on its own once a script ran', async () => {
-        await sockets.open({
-            transport: 'websocket',
-            template: { url: echo.url },
-            ...before('mandor.variables.set("ran", "1");'),
-        });
-        echo.closeClients(1011);
-
-        await waitFor(() => {
-            expect(sockets.states().at(-1)).toBe('error');
-        });
-        expect(sockets.states()).not.toContain('reconnecting');
-        expect(echo.clientCount()).toBe(0);
     });
 });
 

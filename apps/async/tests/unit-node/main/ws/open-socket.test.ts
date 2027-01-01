@@ -95,6 +95,7 @@ describe('the network a socket opens through', () => {
                 connectionId: 'echo',
                 url: 'wss://echo.example/socket',
                 headers: {},
+                renew: expect.any(Function) as unknown,
             },
         ]);
     });

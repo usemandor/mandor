@@ -459,6 +459,7 @@ connections:
       ackTimeoutMs: 5000
       version: v4
       maximumMessageSizeKiB: 512
+      verifyCertificate: false
     auth:
       type: none
   - id: gql-transport
@@ -511,6 +512,7 @@ connections:
       ackTimeoutMs: 5000
       version: v2
       maximumMessageSizeKiB: 512
+      verifyCertificate: false
     auth:
       type: apikey
       name: X-Api-Key
@@ -561,6 +563,7 @@ connections:
       ackTimeoutMs: 5000
       version: v4
       maximumMessageSizeKiB: 512
+      verifyCertificate: false
     auth:
       type: apikey
       name: clave

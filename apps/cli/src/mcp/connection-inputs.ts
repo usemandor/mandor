@@ -74,7 +74,7 @@ const CONNECTION_FIELDS = {
         .nullable()
         .optional()
         .describe(
-            'Of a socketio connection: namespace, enginePath, engineTransport, auth (the auth of the handshake), disabledAuth, ackTimeoutMs, version, maximumMessageSizeKiB.',
+            'Of a socketio connection: namespace, enginePath, engineTransport, auth (the auth of the handshake), disabledAuth, ackTimeoutMs, version, maximumMessageSizeKiB, verifyCertificate.',
         ),
     sse: sseOptionsSchema
         .strict()

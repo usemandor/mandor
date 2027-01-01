@@ -27,8 +27,8 @@ describe('useScriptWords', () => {
         expect(words.line({ level: 'warn', notice: 'note-cut' })).toBe(
             'La salida de los scripts era demasiado larga: se cortó el resto.',
         );
-        expect(wordsIn('en').line({ level: 'warn', notice: 'no-reconnect' })).toBe(
-            'A script ran before this connection opened: it does not reconnect on its own.',
+        expect(wordsIn('en').line({ level: 'warn', notice: 'note-cut' })).toBe(
+            'The scripts’ output was too long: the rest was cut.',
         );
     });
 

@@ -29,7 +29,6 @@
     "notice-lines-cut": "单条记录中超过 {{limit}} 的行已截断。",
     "notice-message-field-readonly": "{{field}} 为只读。",
     "notice-message-too-large": "某条消息超过 {{limit, size}}：onMessage 运行时未带其文本。可在设置 → 脚本中调整大小。",
-    "notice-no-reconnect": "此连接打开前运行过脚本：它不会自动重新连接。",
     "notice-note-cut": "脚本输出的内容过长：超出部分已截断。",
     "notice-output-cut": "输出已截断。丢弃的控制台行数：{{lines}}。丢弃的测试用例数：{{cases}}。",
     "notice-queue-full_other": "队列已满时到达了 {{count, number}} 条消息：未对其运行脚本。",

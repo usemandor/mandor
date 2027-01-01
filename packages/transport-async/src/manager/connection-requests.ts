@@ -54,6 +54,11 @@ export type OpenConnectionRequest = {
     mqtt?: MqttSettings | undefined;
     /** What the CONNECT frame of a STOMP connection says, already resolved. */
     stomp?: StompGreeting | undefined;
+    /**
+     * This request as it would be made now, asked before each attempt to come back: a token may
+     * have run out since. Absent: every attempt dials what the connection opened with.
+     */
+    renew?: ((signal: AbortSignal) => Promise<OpenConnectionRequest>) | undefined;
 };
 
 /** What a broker is asked to deliver on a connection. */

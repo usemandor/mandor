@@ -97,6 +97,12 @@ description: Se connecter à WebSocket, Socket.IO, GraphQL sur WebSocket et Serv
     <code>retry:</code> du serveur est l’attente minimale. Au lieu d’un ping, il sonde la ligne
     toutes les 30 s, et un flux silencieux reste ouvert.
 </p>
+<p>
+    Chaque tentative ouvre comme la première : variables, auth, proxy et certificats sont relus, un
+    token expiré est renouvelé et <code>onBeforeConnect</code> s’exécute à nouveau, sur ce avec quoi
+    vous vous êtes connecté. Aucune tentative n’ouvre le navigateur : si le token demande de se
+    connecter, elle échoue et le dit.
+</p>
 
 <h2 id="next">Étape suivante</h2>
 <p>

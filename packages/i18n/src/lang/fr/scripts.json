@@ -31,7 +31,6 @@
     "notice-lines-cut": "Les lignes au-delà de {{limit}} dans une même note ont été coupées.",
     "notice-message-field-readonly": "{{field}} est en lecture seule.",
     "notice-message-too-large": "Un message dépasse {{limit, size}} : onMessage s’est exécuté sans son texte. Changez la taille dans Réglages → Scripts.",
-    "notice-no-reconnect": "Un script s’est exécuté avant l’ouverture de cette connexion : elle ne se reconnecte pas toute seule.",
     "notice-note-cut": "La sortie des scripts était trop longue : le reste a été coupé.",
     "notice-output-cut": "Sortie coupée. Lignes de console perdues : {{lines}}. Cas de test perdus : {{cases}}.",
     "notice-queue-full_one": "{{count, number}} message est arrivé alors que la file était pleine : aucun script ne s’est exécuté dessus.",
