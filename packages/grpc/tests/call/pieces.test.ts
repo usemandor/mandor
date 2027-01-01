@@ -5,10 +5,11 @@ import type { CallReport } from '../../src/call/call-report.js';
 import { detailsOf } from '../../src/call/details-of.js';
 import { callEndOf } from '../../src/call/call-end-of.js';
 import { connectFailureOf } from '../../src/call/connect-failure-of.js';
-import { openStream } from '../../src/call/open-stream.js';
 import { Outbox } from '../../src/call/outbox.js';
 import { readDroppedFrame, readMessage } from '../../src/call/read-message.js';
 import { ReportQueue } from '../../src/call/report-queue.js';
+import { GrpcLink } from '../../src/network/grpc-link.js';
+import { DialRecord } from '../../src/wire/dial-record.js';
 import { stopWatching } from '../../src/wire/watch-wire.js';
 import { WireRecord } from '../../src/wire/wire-record.js';
 import { ECHO, echoMethod } from '../support/echo-contract.js';
@@ -16,6 +17,11 @@ import { ECHO, echoMethod } from '../support/echo-contract.js';
 /** A record that never had a connection, or one that did. */
 function record(changes: Partial<WireRecord> = {}): WireRecord {
     return Object.assign(new WireRecord(100), changes);
+}
+
+/** The same, by what was seen of the way to the server. */
+function dialled(changes: Partial<DialRecord>): WireRecord {
+    return record({ dial: Object.assign(new DialRecord(), changes) });
 }
 
 describe('connectFailureOf', () => {
@@ -32,17 +38,17 @@ describe('connectFailureOf', () => {
     });
 
     it('tells a connection that closed before HTTP/2 from none at all', () => {
-        expect(connectFailureOf(record({ connected: true }), 14, 'Failed to connect', false)).toBe(
+        expect(connectFailureOf(dialled({ connected: true }), 14, 'Failed to connect', false)).toBe(
             'no-http2',
         );
-        expect(connectFailureOf(record({ connected: true }), 14, 'broke', false)).toBe(
+        expect(connectFailureOf(dialled({ connected: true }), 14, 'broke', false)).toBe(
             'unreachable',
         );
     });
 
     it('blames the proxy unless it let the call through', () => {
         expect(connectFailureOf(record(), 14, 'ECONNREFUSED', true)).toBe('proxy');
-        expect(connectFailureOf(record({ proxyStatus: 200 }), 14, 'ECONNREFUSED', true)).toBe(
+        expect(connectFailureOf(dialled({ proxyStatus: 200 }), 14, 'ECONNREFUSED', true)).toBe(
             'refused',
         );
     });
@@ -163,23 +169,20 @@ describe('ReportQueue', () => {
     });
 });
 
-describe('openStream', () => {
-    it('sends the call under the prefix of the URL', () => {
-        const opened = openStream(
-            {
-                url: 'grpc://127.0.0.1:1/pre',
-                contract: ECHO,
-                method: echoMethod('Unary'),
-                onReport: () => undefined,
-            },
-            record(),
-        );
+describe('GrpcLink', () => {
+    it('sends a stream under the prefix of the URL', () => {
+        const link = new GrpcLink({ url: 'grpc://127.0.0.1:1/pre' });
+        const stream = link.stream(record(), {
+            path: echoMethod('Unary').path,
+            metadata: new Metadata(),
+            deadline: undefined,
+        });
 
-        opened.stream.on('error', () => undefined);
+        stream.on('error', () => undefined);
 
-        expect(opened.stream.writable).toBe(true);
-        opened.stream.cancel();
-        opened.client.close();
+        expect(stream.writable).toBe(true);
+        stream.cancel();
+        link.close();
         stopWatching();
     });
 });

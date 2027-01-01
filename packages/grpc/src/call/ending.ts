@@ -10,7 +10,8 @@ export type FinalStatus = { code: number; message: string };
 export type Ending = {
     status: StatusObject;
     record: WireRecord;
-    contract: Contract;
+    /** To open the details of a status; a connection that never carried a call has none. */
+    contract: Contract | undefined;
     /** Host and port of the proxy the call went through. */
     proxy: string | undefined;
     /** The person cancelled. */

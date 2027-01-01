@@ -16,7 +16,7 @@ let standard: Root | undefined;
  * standard ones, or as its bytes. Bytes that are no `google.rpc.Status` give none.
  */
 export function detailsOf(
-    contract: Contract,
+    contract: Contract | undefined,
     trailers: readonly MetadataEntry[],
 ): readonly unknown[] {
     const carried = trailers.find(({ key }) => key === 'grpc-status-details-bin');
@@ -46,13 +46,13 @@ function entriesOfStatus(root: Root, bytes: Buffer): readonly Detail[] {
 }
 
 /** A detail that does not open, whatever the reason, is shown as it came. */
-function open(contract: Contract, root: Root, detail: Detail): unknown {
+function open(contract: Contract | undefined, root: Root, detail: Detail): unknown {
     const url = detail.type_url;
     const bytes = Buffer.from(detail.value);
     const raw = { '@type': url, value: bytes.toString('base64') };
 
     try {
-        return contract.openAny(url, bytes) ?? openAny(root, url, bytes) ?? raw;
+        return contract?.openAny(url, bytes) ?? openAny(root, url, bytes) ?? raw;
     } catch {
         return raw;
     }

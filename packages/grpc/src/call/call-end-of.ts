@@ -3,7 +3,7 @@ import { status as Status } from '@grpc/grpc-js';
 import { fromRawHeaders } from '../metadata/from-raw-headers.js';
 import type { WireRecord } from '../wire/wire-record.js';
 
-import type { CallEnd } from './call-report.js';
+import type { CallEnd, ConnectFailure } from './call-report.js';
 import type { Ending } from './ending.js';
 import { proxyWordsOf } from './proxy-words.js';
 import { finalStatusOf } from './final-status.js';
@@ -31,13 +31,25 @@ export function callEndOf(ending: Ending): CallEnd {
     return {
         kind: 'end',
         code,
-        name: NAMES[code] ?? String(code),
+        name: nameOf(code),
         message,
         trailers,
         details: detailsOf(contract, trailers),
         source,
         ...CAUSE[source](ending),
     };
+}
+
+/** A server can send a number no status has. */
+function nameOf(code: number): string {
+    return NAMES[code] ?? String(code);
+}
+
+/** An end this side makes up by itself, of a call that never reached the wire. */
+export function clientEndOf(code: number, message: string, failure?: ConnectFailure): CallEnd {
+    const said = { trailers: [], details: [], source: 'client' as const };
+
+    return { kind: 'end', code, name: nameOf(code), message, ...said, ...(failure && { failure }) };
 }
 
 /**

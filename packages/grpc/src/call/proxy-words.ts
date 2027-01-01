@@ -20,7 +20,7 @@ export function proxyWordsOf(
         return {};
     }
 
-    const { proxyStatus, proxyError } = record;
+    const { proxyStatus, proxyError } = record.dial;
 
     if (proxyStatus !== undefined) {
         return { message: `the proxy ${proxy} answered ${String(proxyStatus)}` };

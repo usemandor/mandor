@@ -1,5 +1,6 @@
 import type { CallReport } from '../call/call-report.js';
-import { GrpcCall } from '../call/grpc-call.js';
+import type { GrpcCall } from '../call/grpc-call.js';
+import { singleCall } from '../call/single-call.js';
 import { contractFromProto } from '../contract/contract-from-proto.js';
 import type { GrpcConnection } from '../network/grpc-connection.js';
 
@@ -37,15 +38,18 @@ export class ReflectionStream {
     constructor(options: ReflectionOptions, version: ReflectionVersion) {
         this.signal = options.signal;
         this.deadlineMs = options.deadlineMs ?? DEFAULT_REFLECTION_DEADLINE_MS;
-        this.call = new GrpcCall({
-            ...options,
+
+        const asked = {
+            metadata: options.metadata,
             deadlineMs: this.deadlineMs,
             contract: contractFromProto([reflectionProto(version)]),
             method: reflectionMethod(version),
-            onReport: (report) => {
+            onReport: (report: CallReport) => {
                 this.take(report);
             },
-        });
+        };
+
+        this.call = singleCall({ ...options, ...asked });
         this.signal?.addEventListener('abort', this.abort, { once: true });
     }
 
