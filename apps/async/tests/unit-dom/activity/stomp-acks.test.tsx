@@ -75,7 +75,7 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-describe('a message that waits for the word of the person (AckActions)', () => {
+describe('a message that waits for the word of the person (AckActions, useAnswerOffered, acknowledge-message, broker-words)', () => {
     it('tells the broker to take it, naming the message and its subscription', async () => {
         const acknowledge = vi
             .spyOn(asyncBridge.ws, 'acknowledge')

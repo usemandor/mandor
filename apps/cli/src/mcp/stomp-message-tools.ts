@@ -1,3 +1,4 @@
+// jscpd:ignore-start — the tools of each kind of message are built from the same pieces
 import {
     parseStompMessageItem,
     STOMP_MESSAGE_ITEM_KIND,
@@ -14,6 +15,7 @@ import type { McpContext } from './mcp-context.js';
 import { directed, messageInputs } from './message-inputs.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
+// jscpd:ignore-end
 
 /** A STOMP message says the destination it is sent to, and what travels in its frame. */
 const INPUT = messageInputs({

@@ -32,7 +32,7 @@ export type SocketMqtt = {
 };
 
 /** What the CONNECT frame of a STOMP connection says, every value resolved. */
-export type SocketStomp = {
+type SocketStomp = {
     host?: string | undefined;
     login?: string | undefined;
     passcode?: string | undefined;

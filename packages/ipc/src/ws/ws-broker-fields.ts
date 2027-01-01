@@ -73,7 +73,7 @@ export type BrokerFields = {
 };
 
 /** `client` covers every earlier message of its subscription; STOMP 1.0 turns none down. */
-export type RecordedAckDue = { mode: 'client' | 'client-individual'; refusable: boolean };
+type RecordedAckDue = { mode: 'client' | 'client-individual'; refusable: boolean };
 
 export const wsQosSchema = z.union([z.literal(0), z.literal(1), z.literal(2)]);
 
