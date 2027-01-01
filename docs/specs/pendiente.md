@@ -106,7 +106,7 @@ Cada uno entra solo cuando cumple su criterio.
 | Idea                 | Entra cuando                                                                         |
 | -------------------- | ------------------------------------------------------------------------------------ |
 | Temas de interfaz    | Uso diario de las dos apps. Uno por PR sobre los tokens de `packages/ui/src/styles/` |
-| gRPC                 | El puerto de transporte aguantó dos añadidos. Entra en Realtime                      |
+| gRPC en Realtime     | Client streaming y bidireccional; unary y streaming del servidor ya están en Request |
 | STOMP                | Igual. Uno por PR                                                                    |
 | Importar un `.env`   | Se decide dónde vive su vista previa; el alcance está debajo                         |
 | Plugins de terceros  | Existe una segunda implementación real de un transporte                              |

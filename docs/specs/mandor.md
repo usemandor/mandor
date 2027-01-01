@@ -73,6 +73,7 @@ sola app cita su fila en el PR. Fila nueva = decisión nueva, con motivo.
 | Reintento                 | reconexión con backoff, política de sesión. Al volver, solo se reanuda una suscripción; una query o una mutación en curso se da por perdida y se dice                                           | reintento de petición                                                                                                               |
 | Documento estándar        | AsyncAPI                                                                                                                                                                                        | OpenAPI                                                                                                                             |
 | GraphQL                   | conexión GraphQL sobre WebSocket (`graphql-transport-ws`; `graphql-ws` con `auto`); la operación es un item sin destino que sale por la conexión activa, y su actividad se agrupa por operación | request de tipo propio sobre HTTP, con su pestaña, destino y respuesta                                                              |
+| gRPC                      | client streaming y bidireccional: pendiente                                                                                                                                                     | unary y streaming del servidor, request de tipo propio (§gRPC en Request)                                                           |
 | MQTT                      | transporte de conexión con suscripciones guardadas; el mensaje es un item con topic, QoS y retain, y sale por la conexión activa                                                                | no es un transporte                                                                                                                 |
 | Server-Sent Events        | transporte de conexión que solo recibe, sin items que montar                                                                                                                                    | no es un transporte: la respuesta es de su request                                                                                  |
 | GraphQL mal escrito       | no sale: una query que no parsea o variables que no son objeto hacen que el servidor cierre la conexión entera                                                                                  | sale como está escrito; el servidor contesta el error                                                                               |
@@ -187,8 +188,8 @@ de un form-data así lo escrito y las cabeceras de cada parte, no esos archivos;
 binario, `send_request` dice solo su tamaño.
 
 Tres trampas que no se unifican: el ack de Socket.IO es un par enlazado en la actividad, no un
-request; la suscripción GraphQL es transporte de Realtime; gRPC, cuando entre, entra en Realtime
-aunque sea unary.
+request; la suscripción GraphQL es transporte de Realtime; gRPC se reparte por lo que queda abierto:
+unary y streaming del servidor en Request, client y bidireccional en Realtime.
 
 En Realtime toda conexión abre vacía y vuelve a quedar vacía al cerrar lo montado. El transporte
 decide qué monta: cada tipo de item lo sirve uno solo. `message` sale por WebSocket, `socketio` por
@@ -363,6 +364,38 @@ antiguo que contesta `connection_error` acaba el intento con sus palabras, y un 
 cuelga sin contestar al `CONNECT` lo dice así. Un header o un subprotocolo con caracteres que no
 caben se nombra antes de marcar, y el `#fragmento` de la URL se escribe y no viaja.
 `test_connection` responde lo mismo en el `message` de su error.
+
+## gRPC en Request
+
+Unary y streaming del servidor son un request de Request, de tipo propio (`kind: grpc`). Client
+streaming y bidireccional no se envían desde Request: el selector los enseña, dice que se abren en
+Mandor Realtime y enviarlos no finge nada. El reparto entre las apps es por lo que queda abierto.
+
+- La dirección admite `host:puerto` a secas; va sin TLS salvo que diga `grpcs://` o `https://`.
+- La barra: dirección, selector de método con búsqueda (por servicio, con su tipo; pinta hasta 100 y
+  dice cuántos faltan) y Enviar. Secciones: Mensaje (JSON con ejemplo desde el tipo, sugerencias y
+  errores en su sitio), Metadata, Auth, Scripts y Ajustes (certificado, authority, deadline, espera
+  de conexión, tope de recepción, valores por defecto, keepalive).
+- El contrato es una definición del workspace (`grpc-definitions/`): los textos de los `.proto`,
+  nunca una ruta. Se añade con archivos o una carpeta; varios requests la comparten y se administra
+  desde el selector. Sin definición, o al elegir el servidor, se pregunta por reflection en cada
+  envío; lo que dice la reflection no se guarda como definición.
+- Reemplazar una definición no destruye: si falla queda la última buena, y un método que ya no está
+  se conserva en el request y se dice en el selector.
+- La respuesta usa el panel de siempre: el mensaje en el visor (varios en un unary mal hecho, como
+  lista), estado con código y nombre (`5 NOT_FOUND`), metadata y trailers donde van los headers, y
+  el streaming en la lista en vivo de Server-Sent Events, con Cancelar. El estado que puso el
+  servidor se distingue del que pone Mandor (sin conexión, deadline, cancelado, respuesta que no es
+  gRPC). Un int64 llega como texto.
+- Variables en dirección, metadata y mensaje; secretos, proxy y certificados como en HTTP. La firma
+  de un request (AWS, Digest…) no se aplica a gRPC.
+- CLI y MCP: `run` y `send_request` lo ejecutan, un estado distinto de OK falla una corrida
+  estricta, y un agente crea, edita y lee el request y su definición.
+- `grpcurl`: pegarlo en la dirección o en el importador abre un request gRPC, y «Código» lo copia
+  como `grpcurl`, que pregunta los mensajes al servidor por reflection.
+- Intercambio: entra y sale por OpenCollection e Insomnia v5, entra por `.bru` e Insomnia v4, y
+  viaja en el archivo de Mandor con sus definiciones. Postman v2.1 y OpenAPI no lo escriben y lo
+  dicen.
 
 ## Historial de Request
 
