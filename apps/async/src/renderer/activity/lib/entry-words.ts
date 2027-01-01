@@ -151,15 +151,16 @@ function endedWords({ labels, name }: SaidOfRecord): EntryWords {
 
 /** What the app says of a call: it has no message to stand for it. */
 function callWords({ labels, name, record }: SaidOfRecord): EntryWords {
-    const said = isCallNote(record)
+    const { outcome, title, who } = isCallNote(record)
         ? callNoteWords(record.grpc, labels)
-        : { facts: [], title: labels('directionIn') };
+        : { outcome: [], title: labels('directionIn'), who: [] };
 
+    // The line is cut at its end: how it ended goes before the method, which the band also names.
     return {
-        facts: said.facts,
-        hint: joined([said.title, name, ...said.facts]),
+        facts: [...outcome, ...who],
+        hint: joined([title, ...outcome, name, ...who]),
         name,
-        title: said.title,
+        title,
     };
 }
 

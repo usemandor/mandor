@@ -28,7 +28,7 @@ export function EmptyState({ children, description, icon, title }: EmptyStatePro
         <EmptyArea>
             <div
                 aria-labelledby={titleId}
-                className="flex min-w-0 items-start gap-gap-icon-text px-pad-control text-sm text-text-secondary"
+                className="flex min-w-0 items-start gap-gap-icon-text border-x border-transparent px-pad-control text-sm text-text-secondary"
                 data-part="empty-state"
                 role="status"
             >

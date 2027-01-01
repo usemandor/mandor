@@ -1,6 +1,6 @@
 import { useMessages } from '@mandor/i18n';
 import { ChevronDownIcon, WarningIcon } from '@mandor/icons';
-import { Button, Menu, MenuContent, MenuTrigger } from '@mandor/ui';
+import { Button, cn, Menu, MenuContent, MenuTrigger } from '@mandor/ui';
 import { useLayoutEffect, useRef, useState } from 'react';
 
 import type { GrpcContractAsk } from '../../hooks/useGrpcContract.js';
@@ -12,9 +12,19 @@ import { GrpcDefinitionDelete } from '../definition/GrpcDefinitionDelete.js';
 import { GrpcDefinitionName } from '../definition/GrpcDefinitionName.js';
 import { GrpcMethodMenu } from './GrpcMethodMenu.js';
 
+/**
+ * How much of its line the method takes. In a bar of address it stops at a measure of the window;
+ * in a band that shares its width it takes what its name asks and is cut only when there is none.
+ */
+const ROOM = {
+    capped: { button: 'max-w-menu-name', root: 'shrink-0' },
+    shared: { button: 'min-w-0', root: 'min-w-0' },
+} as const;
+
 type GrpcMethodPickerProps = {
     block: GrpcPick;
     contract: GrpcContractAsk;
+    room?: keyof typeof ROOM | undefined;
     workspaceId: string;
     /** What changed, and only that: the owner decides how and when it is written. */
     onChange: (changes: Partial<GrpcPick>) => void;
@@ -32,6 +42,7 @@ export function GrpcMethodPicker({
     block,
     contract,
     onChange,
+    room = 'capped',
     workspaceId,
 }: GrpcMethodPickerProps) {
     const labels = useMessages('grpc');
@@ -63,7 +74,7 @@ export function GrpcMethodPicker({
     }
 
     return (
-        <div className="flex shrink-0 items-center" data-part="grpc-method">
+        <div className={cn('flex items-center', ROOM[room].root)} data-part="grpc-method">
             <GrpcDefinitionName
                 chosen={renaming ? chosen : undefined}
                 onDone={done}
@@ -72,7 +83,10 @@ export function GrpcMethodPicker({
             <Menu checkable>
                 <MenuTrigger tooltip={wholeNameOf(method)}>
                     <Button
-                        className="h-field max-w-menu-name rounded-e-none border-0 px-pad-control font-semibold"
+                        className={cn(
+                            'h-field rounded-e-none border-0 px-pad-control font-semibold',
+                            ROOM[room].button,
+                        )}
                         variant="ghost"
                     >
                         <GoneMark gone={gone} label={labels('methodGone', { method })} />

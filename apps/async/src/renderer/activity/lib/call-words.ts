@@ -50,24 +50,24 @@ export function isCallFailed({ frame, status }: WsGrpcFrame): boolean {
 }
 
 /**
- * What the end of a call brought: its status, who set it and what it said. Of a call that was
- * lost nobody set it, so no side is named.
+ * What the end of a call brought: its status with what was said of it, and who set it. Of a call
+ * that was lost nobody set it, so no side is named.
  */
-function statusFacts({ frame, status }: WsGrpcFrame, labels: Labels): string[] {
+function statusFacts({ frame, status }: WsGrpcFrame, labels: Labels) {
     if (status === undefined) {
-        return [];
+        return { outcome: [], who: [] };
     }
 
     const code = `${status.name} (${String(status.code)})`;
     const said = status.message === '' ? [] : [status.message];
     const who = NAMES_ITS_SIDE.has(frame) ? [labels(WORD_OF_SOURCE[status.source])] : [];
 
-    return [code, ...who, ...said];
+    return { outcome: [code, ...said], who };
 }
 
-/** The title of what the app says of a call, and what it adds to it. */
+/** The title of what the app says of a call, how it ended and who ended it. */
 export function callNoteWords(grpc: WsGrpcFrame, labels: Labels) {
-    return { facts: statusFacts(grpc, labels), title: labels(TITLE_OF_FRAME[grpc.frame]) };
+    return { ...statusFacts(grpc, labels), title: labels(TITLE_OF_FRAME[grpc.frame]) };
 }
 
 /** What a message of a call adds of itself: that it could not be read, and why. */

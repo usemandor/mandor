@@ -49,6 +49,22 @@ describe('the rows of a gRPC call', () => {
         expect(screen.getByRole('img', { name: /Orders\/Talk/ })).toBeVisible();
     });
 
+    /** A line is cut at its end: how the call ended comes before the method and who set it. */
+    it('says the status and what the server said before the method', () => {
+        const status = {
+            code: 5,
+            name: 'NOT_FOUND',
+            message: 'no such order',
+            source: 'server' as const,
+        };
+
+        draw(messageEntryOf({ data: '', direction: 'in', grpc: grpc('end', status) }));
+
+        expect(byPart('activity-preview')).toHaveTextContent(
+            /^Call ended · NOT_FOUND \(5\) · no such order · .*Orders\/Talk · Set by the server$/,
+        );
+    });
+
     it('names no side for a call that was lost', () => {
         const status = {
             code: 14,
@@ -61,7 +77,7 @@ describe('the rows of a gRPC call', () => {
 
         const row = byPart('activity-row');
 
-        expect(row).toHaveTextContent('UNAVAILABLE (14) · read ECONNRESET');
+        expect(row).toHaveTextContent(/UNAVAILABLE \(14\) · read ECONNRESET · .*Orders\/Talk/);
         expect(row).not.toHaveTextContent('Set by');
         expect(row).not.toHaveTextContent('Set on this side');
     });

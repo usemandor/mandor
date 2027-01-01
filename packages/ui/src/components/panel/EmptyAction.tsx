@@ -18,7 +18,7 @@ export function EmptyAction({ children, icon, shortcut, ...button }: EmptyAction
     return (
         <Button
             {...button}
-            className="justify-start text-text-secondary enabled:hover:text-text-primary"
+            className="justify-start px-pad-control text-text-secondary enabled:hover:text-text-primary"
             variant="ghost"
         >
             <Icon name={icon} size="sm" />

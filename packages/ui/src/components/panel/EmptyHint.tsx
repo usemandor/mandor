@@ -16,7 +16,7 @@ type EmptyHintProps = PropsWithChildren<{
 export function EmptyHint({ children, icon, shortcut }: EmptyHintProps) {
     return (
         <p
-            className="flex h-control min-w-0 items-center gap-gap-icon-text px-pad-control text-sm text-text-secondary"
+            className="flex h-control min-w-0 items-center gap-gap-icon-text border border-transparent px-pad-control text-sm text-text-secondary"
             data-part="empty-hint"
         >
             <Icon name={icon} size="sm" />

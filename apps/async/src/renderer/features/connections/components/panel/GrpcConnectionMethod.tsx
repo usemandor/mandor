@@ -59,6 +59,7 @@ export function GrpcConnectionMethod({ connectionId }: GrpcConnectionMethodProps
             }}
             contract={contract}
             onChange={change}
+            room="shared"
             workspaceId={workspaceId}
         />
     );
