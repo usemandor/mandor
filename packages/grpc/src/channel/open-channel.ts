@@ -11,7 +11,9 @@ export async function openChannel(
     onState: ChannelStateHandler,
 ): Promise<GrpcChannel> {
     const { signal, ...connection } = options;
-    const link = new GrpcLink(connection);
+    // The channel pings by itself: the library does so only while a call is running, and when it
+    // gets no answer it says no more than that the connection closed.
+    const link = new GrpcLink({ ...connection, keepaliveMs: undefined });
     const timeoutMs = connection.connectTimeoutMs ?? DEFAULT_CONNECT_TIMEOUT_MS;
     const transport = await connectLink(link, { timeoutMs, signal });
     const channel = new GrpcChannel({ connection, link, transport, onState });

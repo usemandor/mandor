@@ -17,10 +17,14 @@ import {
     type ChannelStateHandler,
     tellState,
 } from './channel-state.js';
+import { keepPinging } from './keep-pinging.js';
 import { StreamSlots } from './stream-slots.js';
 
 /** How long `check` waits for its answer unless told. */
 const CHECK_TIMEOUT_MS = 5000;
+
+/** The same for the pings of `keepaliveMs`, which may be behind a large message. */
+const KEEPALIVE_TIMEOUT_MS = 20_000;
 
 type Parts = {
     connection: GrpcConnection;
@@ -36,6 +40,7 @@ export class GrpcChannel {
     private readonly slots: StreamSlots;
     private readonly calls = new Set<GrpcCall>();
     private state: ChannelState = { kind: 'open' };
+    private readonly stopPinging: () => void;
     private checking: Promise<boolean> | undefined;
     private closing: Promise<void> | undefined;
 
@@ -48,6 +53,9 @@ export class GrpcChannel {
         watchSession(session, ({ reason, message }) => {
             this.fall(reason, message);
         });
+        this.stopPinging = keepPinging(parts.connection.keepaliveMs, () =>
+            this.ping(KEEPALIVE_TIMEOUT_MS),
+        );
     }
 
     /**
@@ -121,6 +129,7 @@ export class GrpcChannel {
 
         this.state = { kind: 'down', reason, message };
         this.slots.stop();
+        this.stopPinging();
 
         // Those on the wire end by what happens to them; those that wait are told here.
         for (const call of [...this.calls]) {
@@ -144,6 +153,7 @@ export class GrpcChannel {
     private async shut(): Promise<void> {
         this.state = { kind: 'closed' };
         this.slots.stop();
+        this.stopPinging();
 
         for (const call of [...this.calls]) {
             call.cancel();

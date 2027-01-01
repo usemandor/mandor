@@ -116,6 +116,19 @@ describe('asking whether a channel is alive', () => {
         expect(states).toEqual([{ kind: 'open' }]);
     });
 
+    it('pings by itself when asked to, with no call in flight', async () => {
+        const server = await started(startRawServer(() => undefined));
+
+        await openTestChannel({ url: server.url, keepaliveMs: 20 });
+
+        const pings = vi.fn();
+
+        server.sessions[0]?.on('ping', pings);
+        await vi.waitFor(() => {
+            expect(pings.mock.calls.length).toBeGreaterThan(1);
+        });
+    });
+
     it('falls with keepalive when no answer comes in time, and leaves no socket', async () => {
         const opened = await relayed();
         const chat = opened.run('Chat');

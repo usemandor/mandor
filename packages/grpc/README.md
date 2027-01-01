@@ -29,7 +29,7 @@ flowchart LR
 - Abre cuando HTTP/2 y TLS están negociados con el servidor, no cuando hay un socket. Si no llega, rechaza con un `ChannelOpenError` cuyo `end` trae el `failure` y las palabras que daría una llamada. `signal` abandona la apertura.
 - `onState` dice `open`, `down` (con `goaway`, `lost` o `keepalive` y sus palabras) o `closed`. Un canal caído no vuelve: quién y cuándo reintenta lo decide quien lo usa. Las llamadas que estaban en la red acaban por lo que les pase; las nuevas, al instante.
 - Con todos los streams del servidor ocupados, la llamada espera y lo dice con `onWaiting`; nada suyo consta como enviado hasta que sale, y su deadline corre.
-- `check()` manda un PING; sin respuesta en el plazo (5 s) el canal cae con `keepalive`.
+- `check()` manda un PING; sin respuesta en el plazo (5 s) el canal cae con `keepalive`. Con `keepaliveMs`, el canal los manda solo, también sin llamadas, y espera 20 s.
 - `close()` cancela las llamadas, se despide y resuelve cuando no queda socket.
 - La reflection acepta `channel` y pregunta por él, sin marcar otra vez.
 
