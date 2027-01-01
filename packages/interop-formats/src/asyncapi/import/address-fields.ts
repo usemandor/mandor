@@ -1,5 +1,10 @@
 import type { InteropChannel, InteropDocument, InteropOperation } from '@mandor/interop-core';
-import { MQTT_MESSAGE_ITEM_KIND, ownEventOf, SOCKETIO_MESSAGE_ITEM_KIND } from '@mandor/schema';
+import {
+    MQTT_MESSAGE_ITEM_KIND,
+    ownEventOf,
+    SOCKETIO_MESSAGE_ITEM_KIND,
+    STOMP_MESSAGE_ITEM_KIND,
+} from '@mandor/schema';
 
 import type { SendableItemKind } from './item-kind-of-operation.js';
 
@@ -11,6 +16,7 @@ const ADDRESS_FIELDS: Record<
     message: channelFields,
     [MQTT_MESSAGE_ITEM_KIND]: topicFields,
     [SOCKETIO_MESSAGE_ITEM_KIND]: eventFields,
+    [STOMP_MESSAGE_ITEM_KIND]: destinationFields,
 };
 
 /** The fields an item of this kind holds of where its message goes. */
@@ -49,6 +55,17 @@ function topicFields(
     const { isTopicless, ...publish } = mqtt;
 
     return { ...(isTopicless === true ? {} : { topic: address }), ...publish };
+}
+
+/** The destination, and how the message is sent to it. */
+function destinationFields(
+    address: string,
+    _name: string,
+    { stomp = {} }: InteropOperation,
+): Record<string, unknown> {
+    const { isDestinationless, ...send } = stomp;
+
+    return { ...(isDestinationless === true ? {} : { destination: address }), ...send };
 }
 
 function eventFields(address: string, name: string): Record<string, unknown> {

@@ -17,6 +17,7 @@ const SPOKEN: Record<ConnectionTransport, boolean> = {
     mqtt: true,
     socketio: true,
     sse: false,
+    stomp: true,
     websocket: true,
 };
 

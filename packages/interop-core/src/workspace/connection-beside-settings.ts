@@ -7,6 +7,7 @@ type SocketIo = Connection['socketio'];
 type SocketIoBeside = Omit<NonNullable<SocketIo>, 'verifyCertificate'>;
 type Websocket = NonNullable<Connection['websocket']>;
 type Mqtt = NonNullable<Connection['mqtt']>;
+type Stomp = NonNullable<Connection['stomp']>;
 
 /** The settings of a connection a server of a document has no field for. */
 export type BesideSettings = {
@@ -16,12 +17,14 @@ export type BesideSettings = {
     socketio?: SocketIoBeside | undefined;
     websocket?: Omit<Websocket, 'verifyCertificate'> | undefined;
     mqtt?: Omit<Mqtt, 'verifyCertificate'> | undefined;
+    stomp?: Omit<Stomp, 'verifyCertificate'> | undefined;
     subscriptions?: SubscriptionEntry[] | undefined;
 };
 
 export function settingsBesideOf(connection: Connection): BesideSettings {
     const { headers, params = [], subscriptions = [] } = connection;
-    const mqtt = mqttBesideOf(connection.mqtt);
+    const mqtt = trustlessOf(connection.mqtt);
+    const stomp = trustlessOf(connection.stomp);
     const socketio = socketioBesideOf(connection.socketio);
     const websocket = websocketBesideOf(connection.websocket);
 
@@ -31,11 +34,19 @@ export function settingsBesideOf(connection: Connection): BesideSettings {
         ...(socketio === undefined ? {} : { socketio }),
         ...(websocket === undefined ? {} : { websocket }),
         ...(mqtt === undefined ? {} : { mqtt }),
+        ...(stomp === undefined ? {} : { stomp }),
         ...(subscriptions.length === 0 ? {} : { subscriptions }),
     };
 }
 
-function mqttBesideOf(options: Connection['mqtt']): BesideSettings['mqtt'] {
+/** The options of a broker without their certificate check, and none when that was all. */
+function trustlessOf<Options extends Mqtt | Stomp>(
+    options: Options | undefined,
+): Omit<Options, 'verifyCertificate'> | undefined {
+    if (options === undefined) {
+        return undefined;
+    }
+
     const written = { ...options };
 
     delete written.verifyCertificate;

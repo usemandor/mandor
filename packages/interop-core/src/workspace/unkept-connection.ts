@@ -46,11 +46,11 @@ const HOLDS: Readonly<Record<ConnectionDetail, (dialed: Dialed) => boolean>> = {
         (auth !== undefined && !isUnsaidAuth(auth) && holdsCredential(auth)) ||
         holdsHandshakeValue(connection.socketio),
     dialing: ({ connection }) => {
-        const { autoConnect, handshake, keepalive, retry, socketio, websocket } = connection;
+        const { autoConnect, handshake, keepalive, retry, socketio, stomp, websocket } = connection;
         const written = [handshake, keepalive, retry].some(
             (options) => Object.keys(options ?? {}).length > 0,
         );
-        const trust = [socketio, websocket].some(
+        const trust = [socketio, stomp, websocket].some(
             (options) => options?.verifyCertificate !== undefined,
         );
 
@@ -74,7 +74,7 @@ function connectionScriptsLossOf(
 
 /** Whether the connection holds a setting beside its address, rows and auth. */
 function holdsSettings(connection: Connection): boolean {
-    const { autoConnect, handshake, keepalive, retry, socketio, websocket } = connection;
+    const { autoConnect, handshake, keepalive, retry, socketio, stomp, websocket } = connection;
 
     return [
         autoConnect,
@@ -84,6 +84,8 @@ function holdsSettings(connection: Connection): boolean {
         websocket?.maximumMessageSizeKiB,
         websocket?.verifyCertificate,
         socketio?.verifyCertificate,
+        stomp?.verifyCertificate,
+        stomp?.maximumMessageSizeKiB,
         connection.environmentId,
     ].some((setting) => setting !== undefined && setting !== null);
 }

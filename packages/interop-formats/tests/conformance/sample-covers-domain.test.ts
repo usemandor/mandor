@@ -6,6 +6,7 @@ import {
     operationItemSchema,
     requestItemSchema,
     socketIoMessageItemSchema,
+    stompMessageItemSchema,
     type WorkspaceKind,
     workspaceBundleSchema,
 } from '@mandor/schema';
@@ -25,6 +26,9 @@ const ROWS = [
     'body<type=urlencoded>.fields[]',
 ];
 
+/** The headers of STOMP, which are rows too and are no query. */
+const STOMP_ROWS = ['bundle.connections[].subscriptions[].stomp.headers[]', 'stomp.headers[]'];
+
 /**
  * How a list of the query repeats its name is a mark of a row of any table, as every row has one
  * shape; only a query row means something with it, and the sample holds it there.
@@ -41,6 +45,7 @@ const EXPLODE_ELSEWHERE = [
     'bundle.collections[].headers[]',
     'bundle.connections[].headers[]',
     'bundle.connections[].params[]',
+    ...STOMP_ROWS,
 ].map((rows) => `${rows}.explode`);
 
 /**
@@ -55,6 +60,7 @@ const BARE_ELSEWHERE = [
     ]),
     'bundle.collections[].headers[]',
     'bundle.connections[].headers[]',
+    ...STOMP_ROWS,
 ].map((rows) => `${rows}.bare`);
 
 /**
@@ -115,6 +121,7 @@ const SAMPLES: readonly AppSample[] = [
         itemSchemas: {
             message: messageItemSchema,
             socketio: socketIoMessageItemSchema,
+            stomp: stompMessageItemSchema,
             operation: operationItemSchema,
         },
         exempt: [
