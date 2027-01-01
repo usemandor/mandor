@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { loadReflectionContract } from '../../src/reflection/load-reflection-contract.js';
+import { DEFAULT_REFLECTION_DEADLINE_MS } from '../../src/reflection/reflection-deadline.js';
 import { reply, startRawServer } from '../support/raw-server.js';
 import { started } from '../support/started.js';
 
@@ -29,8 +30,9 @@ describe('how long a reading waits', () => {
     it('has a deadline of its own', async () => {
         const announced = await announcedBy(undefined);
 
-        expect(announced).toBeGreaterThan(20_000);
-        expect(announced).toBeLessThanOrEqual(30_000);
+        expect(DEFAULT_REFLECTION_DEADLINE_MS).toBe(30_000);
+        expect(announced).toBeGreaterThan(DEFAULT_REFLECTION_DEADLINE_MS - 10_000);
+        expect(announced).toBeLessThanOrEqual(DEFAULT_REFLECTION_DEADLINE_MS);
     });
 
     it('has none when asked for none', async () => {

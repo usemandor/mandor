@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
+import { ClientCertificateError } from '../../src/network/client-certificate-error.js';
 import type { GrpcTls } from '../../src/network/grpc-connection.js';
 import { loadReflectionContract } from '../../src/reflection/load-reflection-contract.js';
 import { runCall } from '../support/run-call.js';
@@ -68,6 +69,6 @@ describe('a client certificate that cannot be used', () => {
             tls: { cert: 'hello', key: KEY },
         });
 
-        await expect(reading).rejects.toMatchObject({ name: 'ClientCertificateError' });
+        await expect(reading).rejects.toBeInstanceOf(ClientCertificateError);
     });
 });

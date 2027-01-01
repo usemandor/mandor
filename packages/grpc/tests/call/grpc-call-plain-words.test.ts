@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { connectionWords } from '../../src/call/connection-words.js';
+import { opensslWords } from '../../src/network/openssl-words.js';
 import { proxyOf } from '../../src/network/proxy-of.js';
 import { reply, startRawServer } from '../support/raw-server.js';
 import { runCall } from '../support/run-call.js';
@@ -31,6 +32,15 @@ describe('the words of a failure', () => {
 
         expect(connectionWords(said)).toBe('wrong version number');
         expect(connectionWords(alert)).toBe('tlsv13 alert certificate required');
+    });
+
+    it('finds what OpenSSL says inside other words, and in its short form', () => {
+        const short = 'error:0480006C:PEM routines::no start line';
+
+        expect(opensslWords(`write EPROTO ${short}`)).toBe('write EPROTO no start line');
+        expect(opensslWords('a server said: error: no such thing')).toBe(
+            'a server said: error: no such thing',
+        );
     });
 
     it('says so of a port without TLS', async () => {
