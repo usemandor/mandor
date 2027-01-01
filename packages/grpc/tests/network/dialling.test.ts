@@ -1,0 +1,152 @@
+import { ChannelCredentials, Client } from '@grpc/grpc-js';
+import { describe, expect, it } from 'vitest';
+
+import { channelOf } from '../../src/network/channel-of.js';
+import { closeForGood } from '../../src/network/close-for-good.js';
+import { credentialsOf } from '../../src/network/credentials-of.js';
+import { DEFAULT_MAX_RECEIVE_BYTES } from '../../src/network/grpc-connection.js';
+import { GrpcUrlError } from '../../src/network/grpc-url-error.js';
+import { parseGrpcUrl } from '../../src/network/parse-grpc-url.js';
+import { proxyOf } from '../../src/network/proxy-of.js';
+import { WithoutIpServername } from '../../src/network/without-ip-servername.js';
+
+describe('parseGrpcUrl', () => {
+    it.each([
+        ['grpc://a.test', { host: 'a.test', port: 80, secure: false, prefix: '' }],
+        ['http://a.test:8080/', { host: 'a.test', port: 8080, secure: false, prefix: '' }],
+        [' grpcs://[::1]/x/y/ ', { host: '[::1]', port: 443, secure: true, prefix: '/x/y' }],
+        ['https://a.test/api', { host: 'a.test', port: 443, secure: true, prefix: '/api' }],
+    ])('reads %s', (url, address) => {
+        expect(parseGrpcUrl(url)).toEqual(address);
+    });
+
+    it.each(['a.test:80', 'ws://a.test', 'grpc://', 'not a url'])('refuses %s', (url) => {
+        expect(() => parseGrpcUrl(url)).toThrow(GrpcUrlError);
+    });
+
+    it('refuses what the call could not carry, without repeating the password', () => {
+        for (const url of ['grpc://u:hush@a.test', 'grpc://a.test?q=1', 'grpc://a.test#f']) {
+            expect(() => parseGrpcUrl(url)).toThrow('takes no user, query or fragment');
+        }
+    });
+});
+
+describe('proxyOf', () => {
+    it('takes the port of HTTP and no credentials when none are written', () => {
+        expect(proxyOf('http://p.test')).toEqual({
+            target: 'dns:p.test:80',
+            credentials: undefined,
+        });
+        expect(proxyOf('http://u@p.test:3128')).toEqual({
+            target: 'dns:p.test:3128',
+            credentials: 'u:',
+        });
+    });
+
+    it.each(['https://p.test', 'nonsense'])('refuses %s', (url) => {
+        expect(() => proxyOf(url)).toThrow('crosses only an http:// proxy');
+    });
+});
+
+describe('channelOf', () => {
+    const address = parseGrpcUrl('grpc://a.test:5');
+
+    it('dials the server with nothing retried and nothing from the environment', () => {
+        const { target, options } = channelOf(address, { url: 'x' }, undefined);
+
+        expect(target).toBe('dns:a.test:5');
+        expect(options).toMatchObject({
+            'grpc.enable_retries': 0,
+            'grpc.enable_http_proxy': 0,
+            'grpc.max_receive_message_length': DEFAULT_MAX_RECEIVE_BYTES,
+        });
+        expect(Object.keys(options).join(' ')).not.toMatch(/keepalive|authority|user_agent/);
+    });
+
+    it('adds what the request asks for', () => {
+        const connection = {
+            url: 'x',
+            authority: '[::1]:9',
+            keepaliveMs: 30_000,
+            maxReceiveBytes: 7,
+            proxy: { url: 'http://u:p@p.test:1' },
+        };
+
+        expect(channelOf(address, connection, 'me/1')).toMatchObject({
+            target: 'dns:p.test:1',
+            options: {
+                'grpc.default_authority': '[::1]:9',
+                'grpc.ssl_target_name_override': '::1',
+                'grpc.keepalive_time_ms': 30_000,
+                'grpc.max_receive_message_length': 7,
+                'grpc.primary_user_agent': 'me/1',
+                'grpc.http_connect_target': 'dns:a.test:5',
+                'grpc.http_connect_creds': 'u:p',
+            },
+        });
+    });
+
+    it('leaves out an empty authority, no keepalive and a proxy without credentials', () => {
+        const connection = {
+            url: 'x',
+            authority: '',
+            keepaliveMs: 0,
+            proxy: { url: 'http://p.test:1' },
+        };
+        const { options } = channelOf(address, connection, undefined);
+
+        expect(Object.keys(options).join(' ')).not.toMatch(/keepalive|authority|creds/);
+    });
+});
+
+describe('credentialsOf', () => {
+    it('is plain without TLS and secure with it, even with no settings', () => {
+        expect(credentialsOf(false)._isSecure()).toBe(false);
+        expect(credentialsOf(true)._isSecure()).toBe(true);
+        expect(credentialsOf(true)).toBeInstanceOf(WithoutIpServername);
+    });
+
+    it('equals only itself', () => {
+        const credentials = credentialsOf(true);
+
+        expect(credentials._equals(credentials)).toBe(true);
+        expect(credentials._equals(credentialsOf(true))).toBe(false);
+    });
+});
+
+describe('WithoutIpServername', () => {
+    const inner = ChannelCredentials.createSsl();
+
+    function serverNameFor(path: string): unknown {
+        const connector = new WithoutIpServername(inner)._createSecureConnector(
+            { scheme: 'dns', path },
+            {},
+        );
+        const settings: unknown = Reflect.get(connector, 'connectionOptions');
+
+        return Reflect.get(settings as object, 'servername');
+    }
+
+    it('asks for a name by name and for an address by none', () => {
+        expect(serverNameFor('a.test:1')).toBe('a.test');
+        expect(serverNameFor('10.0.0.1:1')).toBeUndefined();
+        expect(serverNameFor('[::1]:1')).toBeUndefined();
+    });
+
+    it('leaves alone a connector that has no settings of that shape', () => {
+        const credentials = new WithoutIpServername(ChannelCredentials.createInsecure());
+        const connector = credentials._createSecureConnector({ scheme: 'dns', path: 'a:1' }, {});
+
+        expect(connector.getCallCredentials()).toBeDefined();
+    });
+});
+
+describe('closeForGood', () => {
+    it('closes a client that never connected', () => {
+        const client = new Client('dns:a.invalid:1', ChannelCredentials.createInsecure());
+
+        closeForGood(client);
+
+        expect(client.getChannel().getConnectivityState(false)).toBe(4);
+    });
+});
