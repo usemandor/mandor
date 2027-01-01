@@ -188,7 +188,7 @@ export class GrpcCall {
             status,
             record: this.record,
             contract: this.options.contract,
-            proxied: this.options.proxy !== undefined,
+            proxy: this.open.proxy,
             cancelled: this.cancelled,
             timedOutAfter: this.timedOutAfter,
             deadline: this.open.deadline,

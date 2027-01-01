@@ -17,6 +17,8 @@ export type OpenStream = {
     dialling: DialWhileWanted;
     /** As the library was told it. */
     deadline: number | undefined;
+    /** Host and port of the proxy it goes through. */
+    proxy: string | undefined;
 };
 
 // The library writes to the console on its own, of a proxy that fails for one. Nothing here may:
@@ -57,6 +59,6 @@ export function openStream(options: GrpcCallOptions, record: WireRecord): OpenSt
             deadline === undefined ? {} : { deadline },
         );
 
-        return { client, stream, dialling, deadline };
+        return { client, stream, dialling, deadline, proxy: channel.proxy };
     });
 }

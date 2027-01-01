@@ -3,6 +3,8 @@ import { GrpcUrlError } from './grpc-url-error.js';
 export type ProxyRoute = {
     /** What the channel dials instead of the server. */
     target: string;
+    /** Host and port, as a failure names the proxy: never who it is for. */
+    address: string;
     credentials: string | undefined;
 };
 
@@ -19,8 +21,11 @@ export function proxyOf(url: string): ProxyRoute {
     const user = decoded(parsed.username);
     const password = decoded(parsed.password);
 
+    const address = `${parsed.hostname}:${parsed.port === '' ? '80' : parsed.port}`;
+
     return {
-        target: `dns:${parsed.hostname}:${parsed.port === '' ? '80' : parsed.port}`,
+        target: `dns:${address}`,
+        address,
         credentials: user === '' && password === '' ? undefined : `${user}:${password}`,
     };
 }

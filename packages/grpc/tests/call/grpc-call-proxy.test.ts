@@ -44,7 +44,7 @@ describe('a call through a proxy', () => {
         try {
             expect(await callThrough(url, address)).toMatchObject({
                 source: 'client',
-                failure: 'proxy',
+                failure: 'proxy-auth',
             });
             expect(await callThrough(url, 'http://127.0.0.1:1')).toMatchObject({
                 failure: 'proxy',

@@ -63,7 +63,7 @@ describe('callEndOf', () => {
 
     it('is the server word only when the server sent that very code', () => {
         const heard = record({ trailers: ['grpc-status', '0', 'x', '1'] });
-        const base = { status, record: heard, contract: ECHO, proxied: false };
+        const base = { status, record: heard, contract: ECHO, proxy: undefined };
         const whole = {
             ...base,
             cancelled: false,
@@ -189,7 +189,7 @@ describe('the sides of a call ending', () => {
         const status = { code: Status.NOT_FOUND, details: '', metadata: new Metadata() };
         const heard = record({ trailers: ['grpc-status', '5'] });
         const times = { deadline: undefined, endedAt: 0, timedOutAfter: undefined };
-        const ending = { status, record: heard, contract: ECHO, proxied: false, ...times };
+        const ending = { status, record: heard, contract: ECHO, proxy: undefined, ...times };
 
         expect(callEndOf({ ...ending, cancelled: true, timedOutAfter: undefined })).toMatchObject({
             source: 'server',
