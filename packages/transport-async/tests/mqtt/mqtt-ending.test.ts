@@ -1,11 +1,16 @@
 import { PassThrough } from 'node:stream';
 
 import { MqttClient } from 'mqtt';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { MqttEnding } from '../../src/mqtt/mqtt-ending.js';
 import { MqttError } from '../../src/mqtt/mqtt-error.js';
-import { DISCONNECT_TOO_LARGE, TOO_LARGE } from '../../src/mqtt/mqtt-goodbye.js';
+import {
+    DISCONNECT,
+    DISCONNECT_TOO_LARGE,
+    HEARD_MS,
+    TOO_LARGE,
+} from '../../src/mqtt/mqtt-goodbye.js';
 import { MqttLine } from '../../src/mqtt/mqtt-line.js';
 import type { MqttSession } from '../../src/mqtt/mqtt-session.js';
 
@@ -31,10 +36,12 @@ function sessionOver(version5: boolean) {
 
     wire.on('data', (chunk: Buffer) => written.push(chunk));
 
-    return { session, written };
+    return { session, wire, written };
 }
 
 afterEach(() => {
+    vi.useRealTimers();
+
     for (const made of endings.splice(0)) {
         made.stop();
     }
@@ -89,4 +96,24 @@ describe('how a connection comes to its end', () => {
             session.line.destroy();
         },
     );
+
+    /** EMQX misses a goodbye it reads together with the close of the websocket. */
+    it('leaves the line whole after the goodbye, for the broker to hang up first', () => {
+        vi.useFakeTimers();
+
+        const { made } = ending();
+        const { session, wire } = sessionOver(true);
+
+        made.hangUp(session, DISCONNECT);
+
+        expect(wire.read()).toEqual(DISCONNECT);
+
+        vi.advanceTimersByTime(HEARD_MS - 1);
+
+        expect(session.line.writableEnded).toBe(false);
+
+        vi.advanceTimersByTime(1);
+
+        expect(session.line.writableEnded).toBe(true);
+    });
 });

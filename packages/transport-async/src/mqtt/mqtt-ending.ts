@@ -1,5 +1,5 @@
 import { MqttError } from './mqtt-error.js';
-import { DISCONNECT_TOO_LARGE, FAREWELL_MS, TOO_LARGE } from './mqtt-goodbye.js';
+import { DISCONNECT_TOO_LARGE, FAREWELL_MS, HEARD_MS, TOO_LARGE } from './mqtt-goodbye.js';
 import type { MqttSession } from './mqtt-session.js';
 
 /**
@@ -12,6 +12,7 @@ export class MqttEnding {
     private failure: Error | undefined;
     private deadline: ReturnType<typeof setTimeout> | undefined;
     private farewell: ReturnType<typeof setTimeout> | undefined;
+    private heard: ReturnType<typeof setTimeout> | undefined;
 
     constructor(private readonly finish: () => void) {}
 
@@ -53,9 +54,12 @@ export class MqttEnding {
         this.farewell = setTimeout(this.finish, ms);
     }
 
-    /** Writes the goodbye and gives the broker a moment to hang up. */
+    /** Writes the goodbye and gives the broker a moment to hang up before this side does. */
     hangUp(session: MqttSession | undefined, goodbye: Buffer): void {
-        session?.line.end(goodbye);
+        session?.line.write(goodbye);
+        this.heard = setTimeout(() => {
+            session?.line.end();
+        }, HEARD_MS);
         this.within(FAREWELL_MS);
     }
 
@@ -88,5 +92,6 @@ export class MqttEnding {
     stop(): void {
         clearTimeout(this.deadline);
         clearTimeout(this.farewell);
+        clearTimeout(this.heard);
     }
 }
