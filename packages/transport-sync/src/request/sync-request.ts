@@ -1,4 +1,5 @@
 import type { CookiePort } from '../cookie/cookie-port.js';
+import type { LivePort } from '../live/live-port.js';
 import type { BodySpill } from '../response/body-spill.js';
 import type { SendBody } from './streamed-body.js';
 
@@ -101,6 +102,8 @@ export type SyncRequest = {
     cookies?: CookiePort | undefined;
     /** The app's port for bodies over the threshold; the transport calls it, never asks for more. */
     spill: SpillPort;
+    /** Watches an answer of `text/event-stream` while it arrives. Absent, nothing is done for it. */
+    live?: LivePort | undefined;
 };
 
 /**

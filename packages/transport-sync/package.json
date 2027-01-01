@@ -11,6 +11,7 @@
         "typecheck": "tsc --noEmit -p tsconfig.json"
     },
     "dependencies": {
+        "@mandor/event-stream": "0.0.0",
         "undici": "8.14.1"
     },
     "devDependencies": {

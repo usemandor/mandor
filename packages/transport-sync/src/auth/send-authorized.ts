@@ -1,5 +1,7 @@
 import { randomBytes } from 'node:crypto';
 
+import type { LiveHead } from '../live/live-port.js';
+import { liveUnless } from '../live/live-unless.js';
 import type { SyncAuth, SyncDigestAuth, SyncRequest } from '../request/sync-request.js';
 import type { SyncResponse } from '../response/sync-response.js';
 import { hashOfBody } from '../request/streamed-body.js';
@@ -51,6 +53,14 @@ async function answerToOne(
     return undefined;
 }
 
+/** The challenges of a 401, which are what has the request asked again. */
+function challengesIn({
+    status,
+    headers,
+}: Pick<LiveHead, 'headers' | 'status'>): DigestChallenge[] {
+    return status === 401 ? digestChallengesOf(headerBytesOf(headers)) : [];
+}
+
 /**
  * The request goes bare; a 401 with a Digest challenge it can answer sends it once more. Of
  * several, the first whose algorithm is known is answered, as RFC 7616 §3.7 asks.
@@ -61,8 +71,9 @@ async function sendWithDigest(
     send: Send,
     clock: AuthClock,
 ): Promise<SyncResponse> {
-    const first = await send(request);
-    const challenges = first.status === 401 ? digestChallengesOf(headerBytesOf(first.headers)) : [];
+    const isAskedAgain = (head: LiveHead): boolean => challengesIn(head).length > 0;
+    const first = await send({ ...request, live: liveUnless(request.live, isAskedAgain) });
+    const challenges = challengesIn(first);
 
     if (challenges.length === 0) {
         return first;

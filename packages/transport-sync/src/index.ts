@@ -6,6 +6,7 @@ export type { SyncSendReason } from './send/sync-send-reason.js';
 export type { CookiePort } from './cookie/cookie-port.js';
 export { withCookieHeader } from './cookie/with-cookie-header.js';
 export { headersOnWire } from './request/wire-headers.js';
+export type { LiveHead, LivePiece, LivePort, LiveReader } from './live/live-port.js';
 export type { CrossOriginGuard, SyncTlsVersion, SyncRequest } from './request/sync-request.js';
 export type { SyncResponse } from './response/sync-response.js';
 export type { SendBody, StreamedBody } from './request/streamed-body.js';
