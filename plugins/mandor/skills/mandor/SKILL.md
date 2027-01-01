@@ -192,7 +192,8 @@ timed out, cancelled, too large), `send_request` still answers `response` with w
 - `request` of `send_request`: what really left, secrets hidden. A 401 or 400 you do not understand: read
   it before touching the request.
 - `test_connection` gives the same verdict: `passed`, `verified`, `failure`, `tests`. Its `failure`:
-  `error`, `send`, `ack`, `tests`, `graphql-errors`, `contract`, `contract-unchecked` or `wait`.
+  `error`, `send`, `subscribe`, `publish`, `ack`, `tests`, `graphql-errors`, `contract`,
+  `contract-unchecked`, `wait` or `closed`.
   `ended` is no verdict.
   [references/realtime.md](references/realtime.md).
 - `totals.unverified` counts requests no test looked at; `totals.differs`, contracts that differ.

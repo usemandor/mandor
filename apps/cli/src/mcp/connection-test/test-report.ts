@@ -8,6 +8,7 @@ import type { Opening } from './socket-opening.js';
 import type { SentView } from './socket-sends.js';
 import { scriptsOn, type Session } from './test-session.js';
 import { saidBy, verdictOf } from './verdict.js';
+import type { Closure } from './watched-socket.js';
 
 /** Why the test stopped listening once the socket was open, and what it lacked then. */
 export type Heard<Ended> = {
@@ -64,6 +65,17 @@ function heldAgainst(
     };
 }
 
+/**
+ * The closes of a server that is done: a normal one, one that gives no code, the 0 of MQTT, and the
+ * status of a stream that only ended.
+ */
+const DONE: ReadonlySet<number> = new Set([0, 200, 204, 1000, 1005]);
+
+/** Whether the server hung up on an error, which ended the test. */
+function hungUp(ended: string | undefined, closure: Closure | undefined): boolean {
+    return ended === 'closed' && closure !== undefined && !DONE.has(closure.code);
+}
+
 /** What a broker did not take: a publish, or a filter the connection asks for. */
 function brokerAnswers(frames: Session['socket']['frames'], asked = 0) {
     return {
@@ -82,7 +94,7 @@ function judgedFrames({ socket }: Session, received: ReadonlyMap<number, Receive
 }
 
 /** The answer of a test, taken before its own close, which is no close of the server. */
-export function reportOf<Ended>(
+export function reportOf<Ended extends string>(
     state: Session,
     opening: Opening & Partial<Heard<Ended>>,
     received: ReadonlyMap<number, ReceivedContract>,
@@ -101,6 +113,7 @@ export function reportOf<Ended>(
     } = opening;
     const opened = entry !== undefined;
     const closure = opened ? socket.closure() : undefined;
+    const dropped = hungUp(rest.ended, closure);
     const held = heldAgainst(input.strict === true, sent, received);
     const unacked = socket.unacked();
     const unsent = socket.unsent();
@@ -115,6 +128,7 @@ export function reportOf<Ended>(
             unsent,
             unfinished,
             missed,
+            dropped,
             refused,
             ...brokerAnswers(socket.frames, asked),
             ...held,

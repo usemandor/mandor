@@ -25,6 +25,8 @@ export type Happened = {
     unfinished: boolean;
     /** `waitFor` was given and never came. */
     missed: boolean;
+    /** The server hung up, and not as one that is done, before the answer to what was sent. */
+    dropped: boolean;
     /** `strict` was asked and the server refused a GraphQL operation. */
     refused: boolean;
     /** `strict` was asked and something sent or received differs from its schema. */
@@ -61,6 +63,7 @@ const FAILURES = [
     ['contract', (judged: Judged) => judged.broken],
     ['contract-unchecked', (judged: Judged) => judged.unjudged],
     ['wait', (judged: Judged) => judged.missed],
+    ['closed', (judged: Judged) => judged.dropped && judged.tests.length === 0],
 ] as const;
 
 /** The notes of each event that ran, in the order a connection runs them. */

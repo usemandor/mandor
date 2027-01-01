@@ -106,7 +106,10 @@ describe('a managed STOMP subscription', () => {
         expect(records).toContainEqual(
             expect.objectContaining({ subscription: 'refused', reason: 'not allowed' }),
         );
-        expect(records.some(({ refused }) => refused === true)).toBe(false);
+        // The ERROR itself, and no send: nobody knows what became of that one.
+        expect(records.filter(({ refused }) => refused === true)).toMatchObject([
+            { event: 'ERROR' },
+        ]);
     });
 });
 
