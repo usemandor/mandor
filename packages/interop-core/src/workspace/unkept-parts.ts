@@ -86,7 +86,13 @@ export type UnkeptOfRequest = {
     /** The examples of a GraphQL request, for a format that keeps them only on HTTP ones. */
     graphqlExamples?: OutlineLoss;
     /** What a format that writes gRPC calls has no field for: their contract and settings. */
-    grpc?: { definition: OutlineLoss; settings: OutlineLoss; examples: OutlineLoss };
+    grpc?: {
+        definition: OutlineLoss;
+        settings: OutlineLoss;
+        examples: OutlineLoss;
+        auth?: OutlineLoss;
+        scripts?: OutlineLoss;
+    };
     /** The JSON Schemas of its body and of its answers. */
     schemas?: OutlineLoss;
     settingsKept?: readonly (keyof RequestSettings)[];

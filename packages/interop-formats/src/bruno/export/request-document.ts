@@ -8,10 +8,18 @@ import { grpcPartOf, requestPartOf } from './request-part.js';
 import { scriptBlocksOf } from './script-blocks.js';
 import { settingsDocumentOf } from './settings-document.js';
 
-/** OpenCollection keeps examples only on an HTTP request. */
-const EXAMPLES_OF: Record<string, typeof examplesDocumentOf> = {
-    http: examplesDocumentOf,
-    graphql: () => ({}),
+/** The settings of a request as OpenCollection writes them. */
+function tunedOf(request: HttpSend): FormatDocument {
+    return settingsDocumentOf(request.settings);
+}
+
+/**
+ * What goes beside the block of each kind: OpenCollection keeps examples only on an HTTP request,
+ * and has no settings on a gRPC one.
+ */
+const EXTRAS_OF: Record<string, (request: HttpSend) => FormatDocument> = {
+    http: (request) => ({ ...tunedOf(request), ...examplesDocumentOf(request) }),
+    graphql: tunedOf,
     grpc: () => ({}),
 };
 
@@ -51,7 +59,6 @@ export function requestDocumentOf(item: CollectionItem, seq: number): FormatDocu
         },
         ...(request.description === undefined ? {} : { docs: request.description }),
         ...(scripts.length === 0 ? {} : { runtime: { scripts } }),
-        ...settingsDocumentOf(request.settings),
-        ...EXAMPLES_OF[kind]?.(request),
+        ...EXTRAS_OF[kind]?.(request),
     };
 }

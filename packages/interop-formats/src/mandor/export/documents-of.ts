@@ -14,6 +14,7 @@ import {
     type CollectionItem,
     type Connection,
     type Environment,
+    type GrpcDefinition,
     type SavedGraphqlSchema,
     type Variable,
     type WorkspaceKind,
@@ -58,6 +59,11 @@ function connectionOf(connection: Connection): Document {
 /** The SDL leaves whole; the import that wrote the schema stays behind, like a connection's. */
 function graphqlSchemaOf(schema: SavedGraphqlSchema): Document {
     return { id: schema.id, name: schema.name, sdl: schema.sdl };
+}
+
+/** The `.proto` texts leave whole; the import that wrote the definition stays behind. */
+function grpcDefinitionOf({ id, name, files }: GrpcDefinition): Document {
+    return { id, name, files };
 }
 
 function itemOf(item: CollectionItem): Document {
@@ -125,6 +131,7 @@ function bundleOf(data: WorkspaceData, app: WorkspaceKind): Document {
             connections: data.connections.map(connectionOf),
             globals: data.globals.map(variableOf),
             graphqlSchemas: data.graphqlSchemas?.map(graphqlSchemaOf),
+            grpcDefinitions: data.grpcDefinitions?.map(grpcDefinitionOf),
         }),
     };
 }

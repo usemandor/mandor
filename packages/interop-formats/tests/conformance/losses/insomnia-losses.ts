@@ -21,6 +21,12 @@ export const INSOMNIA_SYNC_LOSSES: readonly LossRow[] = [
     ]),
     row(`${REQUEST}.query[].explode`, { note: 'lineDetailsDropped' }),
     row(`${REQUEST}.bodyRequired`, { note: 'bodyOptionalDropped' }),
+    ...['authority', 'connectTimeoutMs', 'deadlineMs', 'includeDefaults', 'keepaliveMs'].map(
+        (key) => row(`${REQUEST}.grpc.${key}`, { note: 'settingsDropped' }),
+    ),
+    row(`${REQUEST}.grpc.definition`, { note: 'protoDropped' }),
+    row('grpcDefinitions', { note: 'protoDropped' }),
+    row(`${REQUEST}.scripts`, { note: 'scriptsNotCarried' }),
     row(`${REQUEST}.summary`, { note: 'summaryDropped' }),
     row(`${REQUEST}.operationId`, { note: 'operationIdDropped' }),
     row(`${REQUEST}.pathParams[].description`, { note: 'pathParamDetailsDropped' }),

@@ -100,6 +100,7 @@ const ORDER: Record<ResourcePlace, number> = {
     connection: 4,
     doc: 5,
     'graphql-schema': 5,
+    'grpc-definition': 5,
 };
 
 /** The last turn of what hangs in the tree, whose holders are arranged once it is written. */

@@ -30,21 +30,14 @@ function pathParametersOf(request: HttpSend): FormatDocument[] {
         .map((line) => ({ name: line.key, value: outsideCode(line.value, decodedEscapes) }));
 }
 
+/** The body a gRPC request leaves with: its call. */
+type GrpcSendBody = Extract<HttpSend['body'], { type: 'grpc' }>;
+
 /** Insomnia tells a gRPC request by how its id starts. */
 const PREFIX_OF: Partial<Record<string, 'greq'>> = { grpc: 'greq' };
 
-/** What a request says it sends: its method, body and rows, or the call of a gRPC one. */
+/** What an HTTP request says it sends: its method, body and rows. */
 function sentDocumentOf(request: HttpSend, headers: FormatDocument[]): FormatDocument {
-    if (request.body.type === 'grpc') {
-        const { method, message } = request.body;
-
-        return {
-            ...(method === '' ? {} : { protoMethodName: `/${method}` }),
-            body: { text: message },
-            ...listedRows('metadata', headers),
-        };
-    }
-
     const body = bodyDocumentOf(request.body);
 
     return {
@@ -53,6 +46,22 @@ function sentDocumentOf(request: HttpSend, headers: FormatDocument[]): FormatDoc
         ...listedRows('parameters', queryRowsOf(request.query)),
         ...listedRows('headers', headers),
         ...listedRows('pathParameters', pathParametersOf(request)),
+    };
+}
+
+/**
+ * The call of a gRPC request: Insomnia keeps no auth, no scripts and no settings on one, and
+ * reads none without what says whether its schema comes from a registry.
+ */
+function callDocumentOf(
+    { method, message }: GrpcSendBody,
+    headers: FormatDocument[],
+): FormatDocument {
+    return {
+        ...(method === '' ? {} : { protoMethodName: `/${method}` }),
+        body: { text: message },
+        ...listedRows('metadata', headers),
+        reflectionApi: { enabled: false },
     };
 }
 
@@ -72,13 +81,21 @@ export function requestDocumentOf(
     const request = parseHttpSend(item);
     const auth = concreteAuthOf(request.auth) ?? inherited;
     const headers = describedRowsOf(inheritedHeaders(above, request.headers).sent);
-    const content: FormatDocument = {
+    const named: FormatDocument = {
         url: request.url,
         name: item.name,
         meta: {
             id: insomniaIdOf(PREFIX_OF[request.body.type] ?? 'req', ...where, item.name),
             ...(request.description === undefined ? {} : { description: request.description }),
         },
+    };
+
+    if (request.body.type === 'grpc') {
+        return withInsomniaVariables({ ...named, ...callDocumentOf(request.body, headers) });
+    }
+
+    const content: FormatDocument = {
+        ...named,
         ...sentDocumentOf(request, headers),
         ...(auth === undefined ? {} : { authentication: authDocumentOf(auth) }),
     };

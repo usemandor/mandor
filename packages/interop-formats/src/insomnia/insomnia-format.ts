@@ -49,6 +49,8 @@ export const insomniaFormat: InteropFormat = {
                 definition: 'protoDropped',
                 settings: 'settingsDropped',
                 examples: 'examplesDropped',
+                auth: 'authNotWritten',
+                scripts: 'scriptsNotCarried',
             },
             settingsKept: ['followRedirects', 'useCookieJar', 'encodeUrl'],
             lost: {

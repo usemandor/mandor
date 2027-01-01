@@ -72,6 +72,11 @@ export const BRUNO_SYNC_LOSSES: readonly LossRow[] = [
         headerCame('set-cookie'),
     ),
     row(`${REQUEST}.schema`, { note: 'graphqlSchemaDropped' }),
+    ...['authority', 'connectTimeoutMs', 'deadlineMs', 'includeDefaults', 'keepaliveMs'].map(
+        (key) => row(`${REQUEST}.grpc.${key}`, { note: 'settingsDropped' }),
+    ),
+    row(`${REQUEST}.grpc.definition`, { note: 'protoDropped' }),
+    row('grpcDefinitions', { note: 'protoDropped' }),
     row(`${REQUEST}.graphql.operationName`, { note: 'operationNameDropped' }),
     row(`${REQUEST}.examples`, { note: 'examplesDropped' }),
     row(`${REQUEST}.examples[].headers[].description`, { note: 'exampleDetailsDropped' }),

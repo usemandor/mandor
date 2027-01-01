@@ -10,6 +10,8 @@ file said.
 - A connection of `transport: socketio` may carry `verifyCertificate` in `socketio`. Without it the
   certificate is checked, as before, unless the app says otherwise.
 - A reader of 1.4.0 refuses a file that holds such a connection, and reads every other one.
+- A workspace of Request may hold requests of `kind: grpc`, with their call under `grpc`, and
+  `grpcDefinitions`: the texts of the `.proto` files those calls are written against.
 
 ## What it covers
 

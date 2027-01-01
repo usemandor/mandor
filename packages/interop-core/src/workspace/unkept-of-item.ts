@@ -3,6 +3,7 @@ import {
     currentItemOf,
     GRAPHQL_REQUEST_ITEM_KIND,
     GRPC_REQUEST_ITEM_KIND,
+    hasOwnScripts,
     httpSendOf,
     MESSAGE_ITEM_KIND,
     REQUEST_ITEM_KIND,
@@ -38,6 +39,7 @@ const requestPartsSchema = z.object({
         .catch([]),
     settings: z.record(z.string(), z.unknown()).default({}).catch({}),
     scripts: z.record(z.string(), z.unknown()).default({}).catch({}),
+    auth: z.record(z.string(), z.unknown()).default({}).catch({}),
 });
 
 function settingsLossOf(settings: Record<string, unknown>, unkept: UnkeptLevels): OutlineLoss[] {
@@ -82,9 +84,14 @@ const grpcCallSchema = z.object({
     keepaliveMs: z.number().optional(),
 });
 
-/** What a gRPC request loses of its own: its contract, its settings and its examples. */
+/** Whether the request says an auth of its own. */
+function hasOwnAuth(auth: Record<string, unknown>): boolean {
+    return typeof auth['type'] === 'string' && auth['type'] !== 'none';
+}
+
+/** What a gRPC request loses of its own: contract, settings, examples, auth and scripts. */
 function grpcLossesOf(
-    { body, examples }: z.output<typeof requestPartsSchema>,
+    { body, examples, auth, scripts }: z.output<typeof requestPartsSchema>,
     unkept: UnkeptLevels,
 ): (OutlineLoss | undefined)[] {
     const lost = unkept.request?.grpc;
@@ -99,6 +106,8 @@ function grpcLossesOf(
         ...(examples.length === 0 ? [] : [lost.examples]),
         ...(definition === undefined ? [] : [lost.definition]),
         ...(Object.keys(settings).length === 0 ? [] : [lost.settings]),
+        ...(hasOwnAuth(auth) ? [lost.auth] : []),
+        ...(hasOwnScripts(scripts) ? [lost.scripts] : []),
     ];
 }
 

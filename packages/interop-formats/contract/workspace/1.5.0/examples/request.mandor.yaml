@@ -1646,6 +1646,177 @@ collections:
           url: "{{baseUrl}}/salud"
           summary: Si el servicio responde
           operationId: salud
+      - kind: grpc
+        name: llamar-pedidos
+        tags:
+          - grpc
+        body:
+          url: grpcs://pedidos.tienda.test:443
+          headers:
+            - key: rh-simple
+              value: uno
+              enabled: true
+            - key: rh-apagada
+              value: dos
+              enabled: false
+            - key: rh-texto
+              value: "{{valor}}"
+              enabled: false
+              schema: '{"type":"string"}'
+              required: true
+              description: "Lo que dice rh-texto, con ñ y acentos: ¿qué más?"
+              meta:
+                default: "1"
+                deprecated: true
+                enumValues: 1,2,3
+                max: "9"
+                min: "0"
+                required: false
+                type: string
+            - key: rh-entero
+              value: "{{valor}}"
+              enabled: true
+              schema: '{"type":"integer"}'
+              required: true
+              description: "Lo que dice rh-entero, con ñ y acentos: ¿qué más?"
+              meta:
+                default: "1"
+                deprecated: true
+                enumValues: 1,2,3
+                max: "9"
+                min: "0"
+                required: false
+                type: integer
+            - key: rh-numero
+              value: "{{valor}}"
+              enabled: false
+              schema: '{"type":"number"}'
+              required: true
+              description: "Lo que dice rh-numero, con ñ y acentos: ¿qué más?"
+              meta:
+                default: "1"
+                deprecated: true
+                enumValues: 1,2,3
+                max: "9"
+                min: "0"
+                required: false
+                type: number
+            - key: rh-booleano
+              value: "{{valor}}"
+              enabled: false
+              schema: '{"type":"boolean"}'
+              required: false
+              description: "Lo que dice rh-booleano, con ñ y acentos: ¿qué más?"
+              meta:
+                default: "1"
+                deprecated: true
+                enumValues: 1,2,3
+                max: "9"
+                min: "0"
+                required: false
+                type: boolean
+          scripts:
+            onBeforeRequest:
+              source: mandor.variables.set("r", 1);
+              enabled: false
+            onResponse:
+              source: // después de la llamada
+              enabled: true
+          grpc:
+            method: tienda.v1.Pedidos/Crear
+            message: |-
+              {
+                "cliente": "Ana"
+              }
+            definition: pedidos
+            authority: pedidos.tienda.test
+            deadlineMs: 5000
+            connectTimeoutMs: 2000
+            includeDefaults: false
+            keepaliveMs: 30000
+          examples:
+            - name: creado
+              status: "0"
+              contentType: application/json
+              body: |-
+                {
+                  "id": "42"
+                }
+            - name: Pedido creado
+              description: El pedido queda en estado nuevo.
+              responseDescription: Pedido creado y pendiente de pago
+              status: "201"
+              contentType: application/json
+              body: |-
+                {
+                  "id": 42,
+                  "estado": "nuevo"
+                }
+              headers:
+                - name: X-Request-Id
+                  value: abc
+                - name: Location
+                  value: /pedidos/42
+                  description: Dónde queda.
+                  schema: |-
+                    {
+                      "type": "string"
+                    }
+              cookies:
+                - name: sesion
+                  value: abc123
+                  domain: tienda.test
+                  path: /
+                  expires: 2030-01-01T00:00:00.000Z
+                  httpOnly: true
+                  secure: true
+                  sameSite: strict
+                - name: idioma
+                  value: abc123
+                  domain: tienda.test
+                  path: /
+                  expires: 2030-01-01T00:00:00.000Z
+                  httpOnly: false
+                  secure: false
+                  sameSite: lax
+                - name: tema
+                  value: abc123
+                  domain: tienda.test
+                  path: /
+                  expires: 2030-01-01T00:00:00.000Z
+                  httpOnly: true
+                  secure: true
+                  sameSite: none
+              request:
+                query: *a8
+                headers: *a9
+                auth: *a5
+                settings: *a1
+                description: El pedido que produjo esta respuesta.
+                pathParams: []
+                grpc:
+                  method: tienda.v1.Pedidos/Crear
+                  message: |-
+                    {
+                      "cliente": "Eva"
+                    }
+                  definition: pedidos
+                  authority: otra.tienda.test
+                  deadlineMs: 100
+                  connectTimeoutMs: 200
+                  includeDefaults: false
+                  keepaliveMs: 10000
+              schema: |-
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    }
+                  }
+                }
+          description: Crea un pedido por gRPC.
+          auth: *a2
 docs:
   - name: leeme.md
     title: Léeme de la tienda
@@ -1704,3 +1875,20 @@ graphqlSchemas:
         id: ID!
         estado: String
       }
+grpcDefinitions:
+  - id: pedidos
+    name: tienda.v1
+    files:
+      - path: tienda/v1/pedidos.proto
+        text: |
+          syntax = "proto3";
+          package tienda.v1;
+
+          service Pedidos {
+            rpc Crear(Pedido) returns (Pedido);
+          }
+
+          message Pedido {
+            string id = 1;
+            string cliente = 2;
+          }

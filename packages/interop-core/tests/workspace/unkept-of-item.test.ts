@@ -251,3 +251,40 @@ describe('what a format loses of a gRPC request', () => {
         ]);
     });
 });
+
+describe('what a format with no auth or scripts on a call loses', () => {
+    const rules: UnkeptLevels = {
+        collection: {},
+        folder: {},
+        writesScripts: true,
+        request: {
+            grpc: {
+                definition: 'protoDropped',
+                settings: 'settingsDropped',
+                examples: 'examplesDropped',
+                auth: 'authNotWritten',
+                scripts: 'scriptsNotCarried',
+            },
+        },
+    };
+    const called = (body: Record<string, unknown>): CollectionItem => ({
+        kind: 'grpc',
+        name: 'call',
+        tags: [],
+        body: { url: 'h:1', grpc: { method: 'a.B/C', message: '{}' }, ...body },
+    });
+
+    it('names an auth and a script of its own', () => {
+        const item = called({
+            auth: { type: 'bearer', token: 't' },
+            scripts: { onResponse: { source: 'x()', enabled: true } },
+        });
+
+        expect(itemNoteOf(item, rules).unkept).toEqual(['authNotWritten', 'scriptsNotCarried']);
+    });
+
+    it('says nothing of an auth that is inherited or none, or of an empty script', () => {
+        expect(itemNoteOf(called({}), rules)).toEqual({});
+        expect(itemNoteOf(called({ auth: { type: 'none' } }), rules)).toEqual({});
+    });
+});

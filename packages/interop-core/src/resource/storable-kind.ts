@@ -35,6 +35,7 @@ const NAMED_BY_PLACE: Record<ResourcePlace, (itemKind: string | null) => string 
     folder: nothing,
     globals: nothing,
     'graphql-schema': nothing,
+    'grpc-definition': nothing,
     item: (itemKind) => (itemKind === null ? null : (ITEM_KEPT_AS.get(itemKind) ?? itemKind)),
     model: nothing,
     response: nothing,

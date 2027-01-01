@@ -7,6 +7,7 @@ import { collectionsFile, folderDir } from '../collection/collection-path.js';
 import { connectionFile } from '../connection/connection-path.js';
 import { docsDir } from '../doc/doc-path.js';
 import { environmentFile } from '../environment/environment-path.js';
+import { grpcDefinitionFile } from '../grpc-definition/grpc-definition-path.js';
 import { modelsSpace } from '../named-model/models-space.js';
 import { globalsFile } from '../repo/repo-path.js';
 import { savedGraphqlSchemaFiles } from '../saved-graphql-schema/saved-graphql-schema-path.js';
@@ -33,6 +34,7 @@ const WRITTEN: Record<ResourcePlace, PathsOf> = {
     folder: inCollection,
     globals: (root) => [globalsFile(root)],
     'graphql-schema': (root, ws, route) => Object.values(savedGraphqlSchemaFiles(root, ws, route)),
+    'grpc-definition': (root, ws, route) => [grpcDefinitionFile(root, ws, route)],
     item: inCollection,
     // The whole tree of models, as with the docs; the shared responses are filed in it.
     model: (root, ws) => [treeDir(modelsSpace(root, ws))],

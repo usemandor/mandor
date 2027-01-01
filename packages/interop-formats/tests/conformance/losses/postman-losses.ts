@@ -1,4 +1,4 @@
-import { headerCame } from '../support/change-tests.js';
+import { headerCame, wentWith } from '../support/change-tests.js';
 import { at, row, type Answer, type LossRow } from '../support/loss-path.js';
 
 const REQUEST = 'collections[].…items[].body';
@@ -71,5 +71,7 @@ export const POSTMAN_LOSSES: readonly LossRow[] = [
     row('collections[].settings.auth', { note: 'authMovedDown' }),
     row('docs', { note: 'noWorkspaceNotes' }),
     row('graphqlSchemas', { note: 'graphqlSchemaDropped' }),
+    row('collections[].…items[]', { note: 'noGrpc' }, wentWith('kind', 'grpc')),
+    row('grpcDefinitions', { note: 'noGrpc' }),
     row('name', { note: 'workspaceNameDropped' }),
 ];

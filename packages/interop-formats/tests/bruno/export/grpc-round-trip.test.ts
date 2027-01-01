@@ -23,6 +23,18 @@ const WORKSPACE: WorkspaceData = {
 };
 
 describe('a gRPC request through the files of Bruno', () => {
+    it('writes no settings of HTTP: OpenCollection has no place for them on a call', () => {
+        const tuned = { ...HELLO, body: { ...HELLO.body, settings: { timeoutMs: 100 } } };
+        const documents = brunoCodec.documentsOf({
+            ...WORKSPACE,
+            collections: [{ ...MASCOTAS, folders: [], items: [tuned] }],
+        });
+        const call = documents.find(({ path }) => path.endsWith('saludar.yml'));
+
+        expect(call?.document).toHaveProperty('grpc');
+        expect(call?.document).not.toHaveProperty('settings');
+    });
+
     it('comes back with its address, method, message and metadata', async () => {
         const files = brunoCodec
             .documentsOf(WORKSPACE)

@@ -11,7 +11,7 @@ import { alignedByKey } from './aligned-by-key.js';
 import { claimedByParts, followedByParts, type FollowedResource } from './follow-by-parts.js';
 import { withVariablesKept } from './keep-variables.js';
 import { isUnchanged } from './is-unchanged.js';
-import { placeGraphqlSchemas } from './place-graphql-schemas.js';
+import { placeNamedFiles } from './place-named-files.js';
 import { sourceKey } from './source-key.js';
 import { spotOf } from './spot-of.js';
 import { withoutEmptiedFolders } from './without-emptied-folders.js';
@@ -94,7 +94,7 @@ export function importPlan(
 ): ImportPlan {
     const identity = resources[0]?.origin ?? null;
     const current = resources.map(currentItemResource);
-    const placed = placeGraphqlSchemas(placeCollection(current, existing, mint), existing);
+    const placed = placeNamedFiles(placeCollection(current, existing, mint), existing);
     const aligned = withoutEmptiedFolders(placed, alignedByKey(placed, existing), existing);
     const standing = bySpot(existing);
     const spoken = withVariablesKept(aligned, standing);
