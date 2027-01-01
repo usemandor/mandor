@@ -48,8 +48,35 @@ describe('how a connection writes the filters its broker knows', () => {
 
         names.asked('broker', { written: '{{all}}', destination: '#' });
 
-        expect(names.filterOf('broker', '{{all}}')).toBe('#');
-        expect(names.filterOf('broker', 'unknown/x')).toBe('unknown/x');
+        expect(names.dropped('broker', '{{all}}')).toBe('#');
+        expect(names.dropped('broker', 'unknown/x')).toBe('unknown/x');
+    });
+
+    it('tells each line that writes a filter what the broker says of it', () => {
+        const names = opened();
+
+        names.asked('broker', { written: 'home/kitchen', destination: 'home/kitchen' });
+
+        const told = names.statesOf('broker', [
+            frame('home/kitchen', { subscription: 'subscribed', qos: 1 }),
+        ]);
+
+        expect(told.subscriptions?.map((state) => state.destination)).toEqual([
+            'home/{{room}}',
+            'home/kitchen',
+        ]);
+    });
+
+    it('still names a filter by its line after that line was switched off', () => {
+        const names = opened();
+
+        expect(names.dropped('broker', 'home/{{room}}')).toBe('home/kitchen');
+
+        const told = names.statesOf('broker', [
+            frame('home/kitchen', { subscription: 'unsubscribe-refused' }),
+        ]);
+
+        expect(told.subscriptions?.[0]?.destination).toBe('home/{{room}}');
     });
 
     it('says nothing of a batch with no subscription, and forgets on clear', () => {
@@ -59,6 +86,6 @@ describe('how a connection writes the filters its broker knows', () => {
 
         names.clear();
 
-        expect(names.filterOf('broker', 'home/{{room}}')).toBe('home/{{room}}');
+        expect(names.dropped('broker', 'home/{{room}}')).toBe('home/{{room}}');
     });
 });

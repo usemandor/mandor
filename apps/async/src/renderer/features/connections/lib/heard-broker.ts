@@ -23,8 +23,11 @@ export function heardOf(
         return held;
     }
 
+    const filters = states.map((state): [string, string] => [state.destination, state.filter]);
+
     return {
         clientId: clientId ?? held?.clientId,
+        filters: { ...held?.filters, ...Object.fromEntries(filters) },
         subscriptions: states.reduce(withState, (held ?? NOTHING).subscriptions),
     };
 }

@@ -9,6 +9,7 @@ import { ConnectionMessageRow } from '../../../src/renderer/activity/components/
 import { TimelineConnectionContext } from '../../../src/renderer/activity/connection-of-timeline.js';
 import { asyncBridge } from '../../../src/renderer/app/async-bridge.js';
 import { connectionsStore } from '../../../src/renderer/features/connections/connections-store.js';
+import { liveBrokerStore } from '../../../src/renderer/features/connections/live-broker-store.js';
 import { messageEntryOf } from '../support/activity-entries.js';
 import { AppProviders } from '../support/app-providers.js';
 
@@ -22,14 +23,16 @@ function draw(record: Partial<ConnectionMessage>): void {
     );
 }
 
+const PLANT = createConnection({
+    id: 'plant',
+    name: 'Plant',
+    transport: 'mqtt',
+    url: 'mqtt://127.0.0.1:1883',
+});
+
 beforeEach(() => {
     const store = connectionsStore.getState();
-    const connection = createConnection({
-        id: 'plant',
-        name: 'Plant',
-        transport: 'mqtt',
-        url: 'mqtt://127.0.0.1:1883',
-    });
+    const connection = PLANT;
 
     store.reset();
     store.upsertConnection({
@@ -61,6 +64,41 @@ describe('a message of a broker on the timeline', () => {
 
     it('draws the topic in the color of the subscription it came through (useTopicInk)', () => {
         draw({ event: 'a/b', namedInRow: true });
+
+        expect(byPart('activity-event-name')).toHaveClass('text-text-method-get');
+    });
+});
+
+describe('the color of a subscription written with a variable (coloredSubscriptionOf)', () => {
+    const WRITTEN = 'sensors/{{site}}/#';
+
+    function grant(): void {
+        connectionsStore.getState().upsertConnection({
+            ...PLANT,
+            subscriptions: [{ destination: WRITTEN, enabled: true, color: 'green' }],
+        });
+        liveBrokerStore.getState().reset();
+        liveBrokerStore.getState().hear({
+            connectionId: 'plant',
+            environmentId: null,
+            records: [],
+            subscriptions: [
+                { destination: WRITTEN, filter: 'sensors/north/#', outcome: 'subscribed' },
+            ],
+        });
+    }
+
+    it('paints what arrived through the filter as it was resolved', () => {
+        grant();
+        draw({ event: 'sensors/north/t', namedInRow: true });
+
+        expect(byPart('activity-event-name')).toHaveClass('text-text-method-get');
+    });
+
+    it('still paints it once the socket is gone', () => {
+        grant();
+        liveBrokerStore.getState().forgetSubscriptions('plant');
+        draw({ event: 'sensors/north/t', namedInRow: true });
 
         expect(byPart('activity-event-name')).toHaveClass('text-text-method-get');
     });

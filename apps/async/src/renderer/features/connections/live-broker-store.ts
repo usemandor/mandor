@@ -10,6 +10,11 @@ export type LiveBroker = {
     clientId?: string | undefined;
     /** What became of each subscription, by the filter as the connection writes it. */
     subscriptions: Readonly<Record<string, WsSubscriptionState>>;
+    /**
+     * Each filter as it was resolved, by how it is written. Kept once the socket is gone: what
+     * arrived through one is still on the timeline.
+     */
+    filters?: Readonly<Record<string, string>> | undefined;
 };
 
 type LiveBrokerStore = {

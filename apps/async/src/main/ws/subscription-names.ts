@@ -1,17 +1,22 @@
 import type { ActivityRecord, WsSubscriptionState } from '@mandor/ipc';
 import type { SocketSubscription } from '@mandor/runner';
 
-/** The state of one subscription, when a frame of the timeline says one. */
-function stateOf(
-    { event, subscription, qos, reason, reasonCode }: ActivityRecord,
-    written: ReadonlyMap<string, string> | undefined,
-): WsSubscriptionState | undefined {
+/** What one line of a connection asks its broker for, and whether it still does. */
+type Line = { filter: string; on: boolean };
+
+/** What a frame of the timeline says of a subscription, if it says anything. */
+function saidOf({
+    event,
+    subscription,
+    qos,
+    reason,
+    reasonCode,
+}: ActivityRecord): Omit<WsSubscriptionState, 'destination'> | undefined {
     if (subscription === undefined || event === undefined) {
         return undefined;
     }
 
     return {
-        destination: written?.get(event) ?? event,
         filter: event,
         outcome: subscription,
         ...(qos === undefined ? {} : { qos }),
@@ -21,31 +26,58 @@ function stateOf(
 }
 
 /**
- * How each connection writes the filters its broker was asked for resolved: what the broker says
- * of one is told to the window by the words the connection has.
+ * The lines a broker's word about a filter is for: the ones that ask for it, or the ones that did
+ * when none does. A filter no line writes goes by itself.
+ */
+function linesOf(lines: ReadonlyMap<string, Line> | undefined, filter: string): string[] {
+    const held = [...(lines ?? [])].filter(([, line]) => line.filter === filter);
+    const on = held.filter(([, line]) => line.on);
+    const told = on.length > 0 ? on : held;
+
+    return told.length === 0 ? [filter] : told.map(([written]) => written);
+}
+
+/**
+ * How each connection writes the filters its broker was asked for resolved. A broker holds one
+ * subscription to a filter, however many lines write it or resolve to it: it ends with the last.
  */
 export class SubscriptionNames {
-    private readonly written = new Map<string, Map<string, string>>();
+    private readonly lines = new Map<string, Map<string, Line>>();
 
     /** A new socket starts from what it opens with. */
     opened(connectionId: string, subscriptions: readonly SocketSubscription[] = []): void {
-        this.written.set(
+        this.lines.set(
             connectionId,
-            new Map(subscriptions.map((each) => [each.destination, each.written])),
+            new Map(
+                subscriptions.map((each) => [each.written, { filter: each.destination, on: true }]),
+            ),
         );
     }
 
-    asked(connectionId: string, { destination, written }: SocketSubscription): void {
-        this.written.get(connectionId)?.set(destination, written);
+    /** What a line asks for now; answers the filter it held before that no line asks for. */
+    asked(connectionId: string, { destination, written }: SocketSubscription): string | undefined {
+        const lines = this.lines.get(connectionId);
+        const before = lines?.get(written);
+
+        lines?.set(written, { filter: destination, on: true });
+
+        if (before?.on !== true || this.wanted(connectionId, before.filter)) {
+            return undefined;
+        }
+
+        return before.filter;
     }
 
-    /** The filter a connection writes as `written`, the way the broker knows it. */
-    filterOf(connectionId: string, written: string): string {
-        const found = [...(this.written.get(connectionId) ?? [])].find(
-            ([, each]) => each === written,
-        );
+    /** A line is switched off; answers the filter to end, none while another line asks for it. */
+    dropped(connectionId: string, written: string): string | undefined {
+        const line = this.lines.get(connectionId)?.get(written);
+        const filter = line?.filter ?? written;
 
-        return found?.[0] ?? written;
+        if (line !== undefined) {
+            line.on = false;
+        }
+
+        return this.wanted(connectionId, filter) ? undefined : filter;
     }
 
     /** What the frames of a batch say of the subscriptions; no key when they say nothing. */
@@ -53,13 +85,27 @@ export class SubscriptionNames {
         connectionId: string,
         records: readonly ActivityRecord[],
     ): { subscriptions?: WsSubscriptionState[] } {
-        const names = this.written.get(connectionId);
-        const subscriptions = records.flatMap((record) => stateOf(record, names) ?? []);
+        const lines = this.lines.get(connectionId);
+        const subscriptions = records.flatMap((record) => {
+            const said = saidOf(record);
+
+            if (said === undefined) {
+                return [];
+            }
+
+            return linesOf(lines, said.filter).map((destination) => ({ destination, ...said }));
+        });
 
         return subscriptions.length === 0 ? {} : { subscriptions };
     }
 
     clear(): void {
-        this.written.clear();
+        this.lines.clear();
+    }
+
+    private wanted(connectionId: string, filter: string): boolean {
+        const lines = [...(this.lines.get(connectionId)?.values() ?? [])];
+
+        return lines.some((line) => line.on && line.filter === filter);
     }
 }

@@ -95,6 +95,23 @@ describe('the subscriptions of a broker connection over its timeline (LiveSubscr
         ]);
     });
 
+    it('switches only the line pressed of two with one filter (switchSubscription)', () => {
+        const twice = { destination: 'a/#', enabled: true };
+
+        plant({ subscriptions: [twice, { ...twice }] });
+        draw();
+
+        for (const second of screen.getAllByRole('switch', { name: 'Subscribe to a/#' }).slice(1)) {
+            fireEvent.click(second);
+        }
+
+        expect(connectionsStore.getState().connections[0]?.subscriptions).toEqual([
+            twice,
+            { destination: 'a/#', enabled: false },
+        ]);
+        expect(rows()).toEqual(['a/#', 'a/#']);
+    });
+
     it('says there are none and asks for the table to add one', () => {
         plant();
         draw();

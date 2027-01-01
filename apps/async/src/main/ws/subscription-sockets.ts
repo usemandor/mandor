@@ -61,6 +61,19 @@ async function changed(ask: () => Promise<unknown>, owe: () => void): Promise<vo
     }
 }
 
+/** Ends a filter at the broker, or has the next line not ask for it. */
+async function ended(
+    deps: SubscriptionDeps,
+    ask: { connectionId: string; destination: string },
+): Promise<void> {
+    await changed(
+        () => deps.manager.unsubscribe(ask),
+        () => {
+            deps.manager.rememberSubscription(ask);
+        },
+    );
+}
+
 /** Asks the broker of an open connection for a filter, resolved against what it opened with. */
 export async function subscribeOverSocket(
     deps: SubscriptionDeps,
@@ -84,7 +97,12 @@ export async function subscribeOverSocket(
         const subscription = await resolveWsSubscription(place, data, socket, deps.scriptVariables);
         const ask = { connectionId: id, ...subscription };
 
-        deps.names.asked(id, subscription);
+        const stale = deps.names.asked(id, subscription);
+
+        if (stale !== undefined) {
+            await ended(deps, { connectionId: id, destination: stale });
+        }
+
         await changed(
             () => deps.manager.subscribe(ask),
             () => {
@@ -111,14 +129,13 @@ export async function unsubscribeOverSocket(
         return success({});
     }
 
-    const ask = { connectionId, destination: deps.names.filterOf(connectionId, destination) };
+    const filter = deps.names.dropped(connectionId, destination);
+
+    if (filter === undefined) {
+        return success({});
+    }
 
     return socketAttempt('ws-send-failed', () =>
-        changed(
-            () => deps.manager.unsubscribe(ask),
-            () => {
-                deps.manager.rememberSubscription(ask);
-            },
-        ),
+        ended(deps, { connectionId, destination: filter }),
     );
 }

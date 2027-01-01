@@ -53,7 +53,7 @@ describe('what a broker has said of a connection (liveBrokerStore, heardOf)', ()
         );
         liveBrokerStore.getState().forgetSubscriptions('plant');
 
-        expect(held()).toEqual({ clientId: 'auto-1', subscriptions: {} });
+        expect(held()).toEqual({ clientId: 'auto-1', filters: { a: 'a' }, subscriptions: {} });
     });
 
     it('answers the same value for a batch that says nothing of a broker', () => {

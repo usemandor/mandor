@@ -4,6 +4,7 @@ import { IconButton } from '@mandor/ui';
 import { useStore } from 'zustand';
 
 import { connectionsStore } from '../../../features/connections/connections-store.js';
+import { keyedSubscriptions } from '../../../features/connections/lib/subscription-lines.js';
 import { LiveSubscription } from './LiveSubscription.js';
 
 type LiveSubscriptionsProps = {
@@ -49,11 +50,11 @@ export function LiveSubscriptions({ connectionId, resource }: LiveSubscriptionsP
                 className="flex min-w-0 items-center gap-gap-control overflow-x-auto"
                 data-part="live-subscription-list"
             >
-                {subscriptions.map((entry) => (
+                {keyedSubscriptions(subscriptions).map(({ entry, key }) => (
                     <LiveSubscription
                         connection={connection}
                         entry={entry}
-                        key={entry.destination}
+                        key={key}
                         resource={resource}
                     />
                 ))}

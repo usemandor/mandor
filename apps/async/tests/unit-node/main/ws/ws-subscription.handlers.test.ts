@@ -126,6 +126,72 @@ describe('subscribing over a broker connection', () => {
     );
 });
 
+describe('a filter written with a variable that changes (SubscriptionNames)', () => {
+    const LINE = { destination: 'home/{{room}}', enabled: true };
+    const ON = { connectionId: 'broker', workspaceId: 'payments', subscription: LINE };
+    const OFF = { connectionId: 'broker', workspaceId: 'payments', destination: LINE.destination };
+
+    function varying(): { wired: SubscriptionDeps; set: Record<string, string> } {
+        const set: Record<string, string> = { room: 'a' };
+        const wired = { ...deps(), scriptVariables: { values: () => set } };
+
+        wired.names.opened('broker');
+
+        return { wired, set };
+    }
+
+    it('ends the filter that is held now, not the one the line had before', async () => {
+        const { wired, set } = varying();
+
+        await subscribeOverSocket(wired, ON);
+        await unsubscribeOverSocket(wired, OFF);
+        set['room'] = 'b';
+        await subscribeOverSocket(wired, ON);
+        await unsubscribeOverSocket(wired, OFF);
+
+        expect(asked).toEqual(['+home/a', '-home/a', '+home/b', '-home/b']);
+    });
+
+    it('releases the filter a line no longer writes when it is asked again', async () => {
+        const { wired, set } = varying();
+
+        await subscribeOverSocket(wired, ON);
+        set['room'] = 'b';
+        await subscribeOverSocket(wired, ON);
+
+        expect(asked).toEqual(['+home/a', '-home/a', '+home/b']);
+    });
+
+    it('forgets it on the next line when this one is away', async () => {
+        const { wired, set } = varying();
+
+        await subscribeOverSocket(wired, ON);
+        set['room'] = 'b';
+        refuse = new WsClientError('send', 'connecting');
+        await subscribeOverSocket(wired, ON);
+
+        expect(owed).toMatchObject([
+            { destination: 'home/a' },
+            { destination: 'home/b', subscription: { written: LINE.destination } },
+        ]);
+    });
+
+    it('keeps a filter that another line still asks for, until the last one goes', async () => {
+        const { wired } = varying();
+        const plain = { destination: 'home/a', enabled: true };
+
+        await subscribeOverSocket(wired, ON);
+        await subscribeOverSocket(wired, { ...ON, subscription: plain });
+        await unsubscribeOverSocket(wired, { ...OFF, destination: 'home/a' });
+
+        expect(asked).toEqual(['+home/a', '+home/a']);
+
+        await unsubscribeOverSocket(wired, OFF);
+
+        expect(asked).toEqual(['+home/a', '+home/a', '-home/a']);
+    });
+});
+
 describe('the channels of a broker connection', () => {
     let ipc: IpcSpy;
 

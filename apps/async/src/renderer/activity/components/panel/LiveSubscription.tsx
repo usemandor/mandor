@@ -28,7 +28,11 @@ export function LiveSubscription({ connection, entry, resource }: LiveSubscripti
         liveBrokerStore,
         (kept) => kept.byConnection[connection.id]?.subscriptions[entry.destination],
     );
-    const filter = state?.filter ?? entry.destination;
+    const resolved = useStore(
+        liveBrokerStore,
+        (kept) => kept.byConnection[connection.id]?.filters?.[entry.destination],
+    );
+    const filter = resolved ?? entry.destination;
     const held = narrowing.topicFilter === filter;
     const words = subscriptionStateWords(entry, state, socket, messages);
 
@@ -54,7 +58,7 @@ export function LiveSubscription({ connection, entry, resource }: LiveSubscripti
                 checked={entry.enabled}
                 label={messages('subscriptionSwitch', { filter: entry.destination })}
                 onCheckedChange={(enabled) => {
-                    switchSubscription(connection, entry.destination, enabled);
+                    switchSubscription(connection, entry, enabled);
                 }}
             />
         </li>
