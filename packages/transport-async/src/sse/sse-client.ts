@@ -88,7 +88,7 @@ export class SseClient implements AsyncClient {
         void this.listen(this.dial);
     }
 
-    send(): void {
+    send(): never {
         throw new SseSendError();
     }
 
