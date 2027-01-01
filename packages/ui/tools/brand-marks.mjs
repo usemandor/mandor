@@ -15,6 +15,7 @@ export const BRAND_MARKS = {
     'transport-grpc-dark': '#00b0ad',
     'transport-mqtt-light': '#660066',
     'transport-mqtt-dark': '#d383d3',
-    'transport-stomp-light': '#010101',
-    'transport-stomp-dark': '#ffffff',
+    // STOMP has no colour of its own: the brown of its boot, apart from the orange of SSE.
+    'transport-stomp-light': '#7d4e2d',
+    'transport-stomp-dark': '#c99e7e',
 };

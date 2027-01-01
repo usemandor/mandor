@@ -16,7 +16,7 @@ const TRANSPORTS = {
     websocket: { light: 'text-iris', dark: 'text-iris' },
     grpc: { light: '#244b5a', dark: '#00b0ad' },
     mqtt: { light: '#660066', dark: '#d383d3' },
-    stomp: { light: '#010101', dark: '#ffffff' },
+    stomp: { light: '#7d4e2d', dark: '#c99e7e' },
     sse: { light: 'primitive-orange-light-9', dark: 'primitive-orange-dark-11' },
 };
 

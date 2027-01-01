@@ -57,7 +57,8 @@ web:
 Las marcas de proveedor y de transporte llevan su trazo oficial, también relleno, escalado hasta
 14 y centrado; nunca una aproximación dibujada aquí. Declaran `"ownWeight": true` y solo deben
 margen, centro y archivo. gRPC, SSE, MQTT y STOMP ya tienen la suya: el transporte que llegue
-solo añade su fila en la tabla de `TransportLogo`.
+solo añade su fila en la tabla de `TransportLogo`. La bota de STOMP va en línea de 1 px,
+sin peso propio: rellena pesaba más que las demás.
 
 Cada fuente que no es de Codicons declara además `considered`, los Codicons que se miraron, y
 `reason`, por qué ninguno sirve; ese motivo es el de [`NOTICE.md`](NOTICE.md). `npm run icons`
