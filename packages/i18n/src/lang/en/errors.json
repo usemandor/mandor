@@ -44,6 +44,7 @@
     "grpc-no-proto": "No .proto files there.",
     "grpc-reflection": "The server does not describe its services. Add its .proto files.",
     "grpc-signing": "This kind of auth signs HTTP requests, not gRPC calls.",
+    "grpc-call-ended": "That call is over: nothing else goes on it.",
     "grpc-request-invalid": "The request has something gRPC does not allow. See the details.",
     "request-not-grpc": "What is at that address does not speak gRPC. Check the address and the port; a server with TLS needs grpcs://.",
     "conflict-open": "Some conflicts are still unresolved, so nothing was changed.",

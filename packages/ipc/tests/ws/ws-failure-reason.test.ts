@@ -35,6 +35,7 @@ describe('why a socket could not open', () => {
         ['sse', 'ws-open-not-stream'],
         ['mqtt', 'mqtt-open-foreign'],
         ['stomp', 'stomp-open-foreign'],
+        ['grpc', 'request-not-grpc'],
     ] as const)(
         'names what a %s connection expected when another thing answers',
         (transport, code) => {

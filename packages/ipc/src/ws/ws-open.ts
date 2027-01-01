@@ -5,6 +5,7 @@ import {
     connectionTransportSchema,
     connectionUrlSchema,
     graphqlOptionsSchema,
+    grpcOptionsSchema,
     mqttOptionsSchema,
     socketIoOptionsSchema,
     slugSchema,
@@ -19,7 +20,7 @@ const MAXIMUM_MESSAGE_BYTES = CONNECTION_MAXIMA.websocket.maximumMessageSizeKiB 
 // The url travels as the template the file stores, `{{vars}}` included: what it resolves to is
 // checked once the environment has filled it in, right before the socket dials. The scheme the
 // template speaks is checked here as a pair with the transport — a websocket dials ws(s),
-// Socket.IO dials http(s) — because the renderer is the part of Mandor a stranger can reach.
+// Socket.IO dials http(s), gRPC dials grpc(s) — because the renderer is the part of Mandor a stranger can reach.
 // The graphql group travels as the person wrote it: its `connectionParams` is a template main
 // resolves against the environment, like the url. The rest of what the connection dials with — the
 // socketio group, subprotocols, frame ceiling,
@@ -48,6 +49,7 @@ export const wsOpenRequestSchema = z
         }),
         socketio: socketIoOptionsSchema.optional(),
         graphql: graphqlOptionsSchema.optional(),
+        grpc: grpcOptionsSchema.optional(),
         // Like the graphql group: what of it is a template main resolves. The subscriptions that
         // are on are asked for as soon as the broker takes the connection.
         mqtt: mqttOptionsSchema.optional(),

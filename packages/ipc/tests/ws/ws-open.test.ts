@@ -39,6 +39,23 @@ describe('ws:open payload', () => {
         ).toBe(false);
     });
 
+    it('takes what only a gRPC connection dials with, over its own schemes alone', () => {
+        const request = {
+            connectionId: 'service',
+            workspaceId: 'payments',
+            environmentId: null,
+            template: { url: 'grpcs://{{host}}:443' },
+            transport: 'grpc',
+            grpc: { definition: 'shop', authority: 'api.test', deadlineMs: 5000 },
+        };
+
+        expect(wsOpenRequestSchema.parse(request)).toMatchObject({ grpc: request.grpc });
+        expect(
+            wsOpenRequestSchema.safeParse({ ...request, template: { url: 'https://api.test' } })
+                .success,
+        ).toBe(false);
+    });
+
     it('keeps the mark of a param written with no equals sign', () => {
         const param = { bare: true, enabled: true, key: 'wsdl', value: '' };
         const parsed = wsOpenRequestSchema.parse({

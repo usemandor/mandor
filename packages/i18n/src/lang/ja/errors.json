@@ -44,6 +44,7 @@
     "grpc-no-proto": "そこに .proto ファイルはありません。",
     "grpc-reflection": "サーバーはサービスを公開していません。.proto ファイルを追加してください。",
     "grpc-signing": "この種類の認証は HTTP リクエストに署名するもので、gRPC 呼び出しには使えません。",
+    "grpc-call-ended": "その呼び出しは終了しています。これ以上は何も送れません。",
     "grpc-request-invalid": "リクエストに gRPC が許可しないものがあります。詳細を確認してください。",
     "request-not-grpc": "このアドレスは gRPC に対応していません。アドレスとポートを確認してください。TLS を使うサーバーには grpcs:// が必要です。",
     "conflict-open": "未選択の箇所があるため、何も変更していません。",
