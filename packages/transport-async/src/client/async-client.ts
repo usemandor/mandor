@@ -16,6 +16,16 @@ export type AsyncClient = {
     dispose(): void;
     /** What only a GraphQL socket has: the way to open and stop the operations it carries. */
     readonly operations?: OperationsChannel | undefined;
+    /** What only an event stream has: where a new one takes over from this one. */
+    readonly resumption?: Resumption | undefined;
+};
+
+/** What a stream said about coming back, carried from one attempt to the next. */
+export type Resumption = {
+    /** The id of the last event; empty when the server reset it. */
+    lastEventId?: string | undefined;
+    /** The least the server asks to be waited before dialing again. */
+    retryMs?: number | undefined;
 };
 
 /**
