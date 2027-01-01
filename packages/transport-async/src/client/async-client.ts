@@ -1,6 +1,7 @@
 import type { Resumption } from '@mandor/event-stream';
 
 import type { GraphqlEvent, GraphqlPayload } from '../graphql/graphql-protocol.js';
+import type { StompOperations } from '../stomp/stomp-operations.js';
 import type { BrokerNotice, MessageDelivery } from './message-delivery.js';
 import type { SubscriptionsChannel } from './subscriptions-channel.js';
 import type { WsClientState } from './ws-client-state.js';
@@ -24,6 +25,8 @@ export type AsyncClient = {
     readonly resumption?: Resumption | undefined;
     /** What only a connection to a broker has: what it is asked to deliver. */
     readonly subscriptions?: SubscriptionsChannel | undefined;
+    /** What only a STOMP connection has: answers to messages and transactions. */
+    readonly stomp?: StompOperations | undefined;
     /** The id its request asked to go on from; only an event stream that took over has one. */
     readonly resumedAfter?: string | undefined;
 };

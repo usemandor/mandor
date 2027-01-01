@@ -1,3 +1,5 @@
+import type { StompDelivery } from '../stomp/stomp-options.js';
+
 /** How hard a broker tries to deliver: at most once, at least once, exactly once. */
 export type MessageQos = 0 | 1 | 2;
 
@@ -20,6 +22,7 @@ export type MessageDelivery = {
     qos?: MessageQos | undefined;
     retain?: boolean | undefined;
     properties?: MessageProperties | undefined;
+    stomp?: StompDelivery | undefined;
 };
 
 /** What a frame of a broker says besides its payload and its name. */

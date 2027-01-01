@@ -129,12 +129,12 @@ describe('an open connection', () => {
         expect(errors).toEqual([]);
     });
 
-    it('takes no message yet', async () => {
+    it('refuses a message with no destination', async () => {
         const server = await broker();
         const { client } = await opened(server.url);
 
         expect(() => {
-            client.send();
+            client.send('hello');
         }).toThrow(StompProtocolError);
     });
 });
@@ -142,7 +142,7 @@ describe('an open connection', () => {
 describe('closing', () => {
     it('does not wait for ever on a receipt that never comes, nor hear what follows', async () => {
         const server = await broker((frame, peer) => {
-            peer.write(frame.startsWith('CONNECT\n') ? connectedFrame() : 'MESSAGE\n\n\0');
+            peer.write(frame.startsWith('CONNECT\n') ? connectedFrame() : 'CONNECTED\n\n\0');
         });
         const { client, errors, messages, closes, closed } = await opened(server.url);
 

@@ -48,10 +48,20 @@ class TcpLine implements StompLine {
         );
     }
 
-    write(bytes: Uint8Array): void {
-        if (this.socket?.writable === true) {
-            this.socket.write(bytes);
+    write(bytes: Uint8Array, unsent?: () => void): void {
+        if (this.socket?.writable !== true) {
+            return;
         }
+
+        this.socket.write(bytes, (error) => {
+            if (error && !this.done) {
+                unsent?.();
+            }
+        });
+    }
+
+    writable(): boolean {
+        return this.socket?.writable === true;
     }
 
     received(): number {

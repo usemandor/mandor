@@ -42,11 +42,12 @@ export function webSocketLine(
     socket.open();
 
     return {
-        write: (bytes) => {
+        write: (bytes, unsent) => {
             if (socket.writable) {
-                socket.send(utf8Of(bytes) ?? bytes);
+                socket.send(utf8Of(bytes) ?? bytes, { unsent });
             }
         },
+        writable: () => socket.writable,
         received: () => socket.received(),
         close: () => {
             socket.close();
