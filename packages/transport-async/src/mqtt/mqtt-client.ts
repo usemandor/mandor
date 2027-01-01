@@ -94,7 +94,10 @@ export class MqttClient implements AsyncClient {
         this.ending.within(0);
     }
 
-    /** Cuts the line at once and says nothing more. */
+    /**
+     * Says nothing more from this moment. The broker still hears the goodbye: the connection was
+     * dropped on purpose — the app quit, another took its id — and its will is not for that.
+     */
     dispose(): void {
         if (this.ended) {
             this.current = 'closed';
@@ -102,6 +105,7 @@ export class MqttClient implements AsyncClient {
             return;
         }
 
+        this.session?.line.leave(DISCONNECT);
         this.release();
         this.traffic.discard();
         this.current = 'closed';

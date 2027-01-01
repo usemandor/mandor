@@ -87,8 +87,8 @@ describe.each(VERSIONS)('leaving an MQTT %s connection', (version) => {
         });
     });
 
-    it('is cut at once by dispose, with no goodbye and nothing more said', async () => {
-        const server = await broker();
+    it.each(SOCKETS)('goes quiet at once over %s by dispose, goodbye said', async (transport) => {
+        const server = await broker({ transport });
         const watch = watchMqtt(server.url, { mqtt: { version } });
 
         watch.client.open();
@@ -100,7 +100,7 @@ describe.each(VERSIONS)('leaving an MQTT %s connection', (version) => {
         await waitFor(() => {
             expect(server.peers[0]?.gone()).toBe(true);
         });
-        expect(server.peers[0]?.received.map(({ cmd }) => cmd)).toEqual(['connect']);
+        expect(server.peers[0]?.received.map(({ cmd }) => cmd)).toEqual(['connect', 'disconnect']);
         expect(watch.client.state).toBe('closed');
         expect(watch.states).toEqual(['connecting', 'open']);
         expect(watch.errors).toEqual([]);
