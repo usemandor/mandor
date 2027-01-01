@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import type { HistoryEntry } from './history-entry.js';
-import { historyGraphqlSchema } from './history-entry-schema.js';
+import { historyGraphqlSchema, historyGrpcSchema } from './history-entry-schema.js';
 
 /** What one row of the list needs. A failure keeps its code and never its message. */
 export const historySummarySchema = z
@@ -13,6 +13,8 @@ export const historySummarySchema = z
         url: z.string(),
         /** Present for a send of GraphQL: its row wears the glyph and names the operation. */
         graphql: historyGraphqlSchema.optional(),
+        /** Present for a send of gRPC: its row names the method it called. */
+        grpc: historyGrpcSchema.optional(),
         outcome: z.discriminatedUnion('kind', [
             z
                 .object({
@@ -41,6 +43,7 @@ export function historySummaryOf(entry: HistoryEntry): HistorySummary {
         method: entry.request.method,
         url: entry.request.url,
         ...(entry.request.graphql === undefined ? {} : { graphql: entry.request.graphql }),
+        ...(entry.request.grpc === undefined ? {} : { grpc: entry.request.grpc }),
     };
 
     if (outcome.kind === 'failure') {

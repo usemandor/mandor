@@ -8,6 +8,7 @@ import {
 } from '../collection/item-bodies.js';
 import { writtenEntrySchema } from '../named-response/shared-entry.js';
 import { connectionAsWrittenSchema } from '../connection/connection-schema.js';
+import { grpcDefinitionSchema } from '../grpc/grpc-definition.js';
 import { docNameSchema } from '../doc/doc-name-schema.js';
 import { environmentSchema } from '../environment/environment-schema.js';
 import { plainVariableSchema } from '../environment/plain-variable-schema.js';
@@ -18,6 +19,7 @@ import { MESSAGE_ITEM_KIND } from '../message/message-item-kind.js';
 import { SOCKETIO_MESSAGE_ITEM_KIND } from '../message/socketio-message-item-kind.js';
 import { OPERATION_ITEM_KIND } from '../operation/operation-item-kind.js';
 import { GRAPHQL_REQUEST_ITEM_KIND } from '../request/graphql-request-item-kind.js';
+import { GRPC_REQUEST_ITEM_KIND } from '../request/grpc-request-item-kind.js';
 import { oldGraphqlBodySchema } from '../request/legacy-graphql-body.js';
 import { REQUEST_ITEM_KIND } from '../request/request-item-kind.js';
 import { requestBodySchema, requestLineSchema } from '../request/request-item-schema.js';
@@ -88,6 +90,13 @@ const syncItemSchema = z.discriminatedUnion('kind', [
     itemOf(
         GRAPHQL_REQUEST_ITEM_KIND,
         itemBodySchemas[GRAPHQL_REQUEST_ITEM_KIND].extend({
+            ...writtenSettings,
+            ...operationFields,
+        }),
+    ),
+    itemOf(
+        GRPC_REQUEST_ITEM_KIND,
+        itemBodySchemas[GRPC_REQUEST_ITEM_KIND].extend({
             ...writtenSettings,
             ...operationFields,
         }),
@@ -169,6 +178,7 @@ const syncDocumentSchema = z
         app: z.literal('sync'),
         // Only a request has answers to share.
         responses: z.array(writtenResponseSchema).default([]),
+        grpcDefinitions: z.array(grpcDefinitionSchema).default([]),
         collections: z.array(folderSchemaOf(syncItemSchema)).default([]),
     })
     .superRefine(refuseRepeatedIds);

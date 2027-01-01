@@ -17,6 +17,9 @@ const FAILURE_CODE = /^(?:request|network)-[a-z-]+$/;
  */
 export const historyGraphqlSchema = z.object({ operationName: z.string().optional() }).strict();
 
+/** What a send of gRPC adds to its entry: that it was one, and the method it called. */
+export const historyGrpcSchema = z.object({ method: z.string() }).strict();
+
 const requestSchema = z
     .object({
         method: z.string(),
@@ -24,6 +27,7 @@ const requestSchema = z
         headers: z.array(z.tuple([z.string(), z.string()])),
         body: responseBodySchema.nullable(),
         graphql: historyGraphqlSchema.optional(),
+        grpc: historyGrpcSchema.optional(),
     })
     .strict();
 

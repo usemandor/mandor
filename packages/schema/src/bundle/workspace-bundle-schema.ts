@@ -6,6 +6,7 @@ import { docNameSchema } from '../doc/doc-name-schema.js';
 import { environmentSchema } from '../environment/environment-schema.js';
 import { entityNameSchema } from '../fields/entity-name-schema.js';
 import { slugSchema } from '../fields/slug-schema.js';
+import { grpcDefinitionSchema } from '../grpc/grpc-definition.js';
 import { savedGraphqlSchemaSchema } from '../saved-graphql-schema/saved-graphql-schema.js';
 import { WORKSPACE_KINDS } from '../workspace/workspace-kinds.js';
 import { plainVariableSchema } from '../environment/plain-variable-schema.js';
@@ -80,7 +81,7 @@ const bundleWorkspaceSchema = z.object({
 
 /**
  * A whole workspace as one file: its settings, environments, collections with their folders and
- * items, notes, models, GraphQL schemas and, in Realtime, connections. It is the native format of the exchange, so it
+ * items, notes, models, GraphQL schemas, gRPC definitions and, in Realtime, connections. It is the native format of the exchange, so it
  * carries what the domain does and nothing of how a disk lays it out. `formatVersion` is the
  * one of the repo: a bundle of another version is refused whole instead of read in part.
  */
@@ -99,6 +100,7 @@ export const workspaceBundleSchema = z.object({
     responses: z.array(bundleResponseSchema).default([]),
     connections: z.array(connectionSchema).default([]),
     graphqlSchemas: z.array(savedGraphqlSchemaSchema).default([]),
+    grpcDefinitions: z.array(grpcDefinitionSchema).default([]),
 });
 
 export type WorkspaceBundle = z.infer<typeof workspaceBundleSchema>;

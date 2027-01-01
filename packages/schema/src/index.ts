@@ -296,6 +296,20 @@ export { createSendableItem } from './request/create-sendable-item.js';
 export { requestItemBody } from './request/request-item-body.js';
 export { REQUEST_ITEM_KIND } from './request/request-item-kind.js';
 export { GRAPHQL_REQUEST_ITEM_KIND } from './request/graphql-request-item-kind.js';
+export { GRPC_REQUEST_ITEM_KIND } from './request/grpc-request-item-kind.js';
+export type { GrpcRequestItem } from './request/grpc-request-item.js';
+export { grpcRequestItemSchema } from './request/grpc-request-item-schema.js';
+export { parseGrpcRequestItem } from './request/parse-grpc-request-item.js';
+export { grpcBlockSchema, type GrpcBlock } from './grpc/grpc-block.js';
+export {
+    grpcDefinitionEntrySchema,
+    grpcDefinitionFileSchema,
+    grpcDefinitionSchema,
+    type GrpcDefinition,
+    type GrpcDefinitionEntry,
+    type GrpcDefinitionFile,
+    type GrpcProtoFile,
+} from './grpc/grpc-definition.js';
 export type { GraphqlRequestItem } from './request/graphql-request-item.js';
 export { graphqlRequestItemSchema } from './request/graphql-request-item-schema.js';
 export {
@@ -316,7 +330,8 @@ export {
 } from './request/legacy-graphql-body.js';
 export type { SendableBody, SendableBodyOf } from './request/sendable-body.js';
 export { httpSendOf, isSentOverHttp, parseHttpSend, type HttpSend } from './request/http-send.js';
-export { GRAPHQL_MARK, sendableItemMark } from './request/sendable-item-mark.js';
+export { GRAPHQL_MARK, GRPC_MARK, sendableItemMark } from './request/sendable-item-mark.js';
+
 export { curlCommandFrom } from './request/curl-command.js';
 export { type CurlInvalidReason, type CurlNotice } from './request/curl-notice.js';
 export {

@@ -2,6 +2,7 @@ import type { ResponseCookie } from '../response/http-response.js';
 import type { ResponseHeader } from '../response/response-header.js';
 import type { AuthConfig } from '../auth/auth-config.js';
 import type { GraphqlBlock } from '../graphql/graphql-block.js';
+import type { GrpcBlock } from '../grpc/grpc-block.js';
 import type { RequestBody } from './request-body.js';
 import type { RequestLine } from './request-line.js';
 import type { RequestSettingsOverrides } from './request-settings.js';
@@ -18,6 +19,8 @@ export type RequestExampleOverrides<B = RequestBody> = {
     body?: B | undefined;
     /** The query and variables of an example of a GraphQL request, which has no body of its own. */
     graphql?: GraphqlBlock | undefined;
+    /** The call of an example of a gRPC request. */
+    grpc?: GrpcBlock | undefined;
     auth?: AuthConfig | undefined;
     settings?: RequestSettingsOverrides | undefined;
     description?: string | undefined;

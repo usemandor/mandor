@@ -3,6 +3,8 @@ import type { SendableBody } from './sendable-body.js';
 const TYPE_OF_BODY = {
     json: 'application/json',
     graphql: 'application/json',
+    // gRPC names its own content type on the wire: nothing of the request says it.
+    grpc: null,
     xml: 'application/xml',
     text: 'text/plain; charset=utf-8',
     urlencoded: 'application/x-www-form-urlencoded',

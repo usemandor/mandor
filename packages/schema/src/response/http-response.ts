@@ -50,6 +50,11 @@ export const httpResponseSchema = z
         httpVersion: z.enum(['1.1', '2']),
         headers: z.array(z.tuple([z.string(), z.string()])),
         body: responseBodySchema.nullable(),
+        /**
+         * The media type of a body the app wrote itself, as the JSON of a gRPC message: it reads
+         * the body in place of a header no server sent.
+         */
+        bodyType: z.string().optional(),
         sizes: z
             .object({
                 transferredBytes: countSchema,
