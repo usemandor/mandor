@@ -64,6 +64,21 @@ export function refusing(command: string, message: string, version = '1.2'): Sto
     };
 }
 
+/** An ERROR with no `message` header: what it says is its body. */
+export function refusingByBody(command: string, body: string): StompScript {
+    const accept = accepting();
+
+    return (frame, peer) => {
+        accept(frame, peer);
+
+        if (frame.startsWith(`${command}\n`)) {
+            const receipt = headerIn(frame, 'receipt') ?? '';
+
+            peer.write(`ERROR\nreceipt-id:${receipt}\n\n${body}\0`);
+        }
+    };
+}
+
 /** A MESSAGE as a broker writes it; `headers` are whole lines. */
 export function messageFrame(headers: string[], body = 'hi'): string {
     return `MESSAGE\n${headers.join('\n')}\n\n${body}\0`;

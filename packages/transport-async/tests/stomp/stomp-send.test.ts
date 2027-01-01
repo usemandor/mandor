@@ -7,7 +7,14 @@ import { StompOutbound } from '../../src/stomp/stomp-outbound.js';
 import { StompPublisher } from '../../src/stomp/stomp-publisher.js';
 import { StompSettling } from '../../src/stomp/stomp-settling.js';
 import { StompUnacked } from '../../src/stomp/stomp-unacked.js';
-import { accepting, confirming, headerIn, refusing, stompBench } from '../support/stomp-bench.js';
+import {
+    accepting,
+    confirming,
+    headerIn,
+    refusing,
+    refusingByBody,
+    stompBench,
+} from '../support/stomp-bench.js';
 import type { StompCarrier } from '../support/stomp-server.js';
 import { waitFor } from '../support/wait-for.js';
 
@@ -105,6 +112,21 @@ describe('sending', () => {
             replyTo: 'a-1',
             refused: true,
             reason: 'not allowed',
+        });
+    });
+
+    it('gives the body of an ERROR with no message header as its reason', async () => {
+        const server = await broker(refusingByBody('SEND', 'no such queue'));
+        const { client, messages } = await opened(server.url);
+
+        client.send('x', {
+            event: '/queue/a',
+            ack: { id: 'a-1', timeoutMs: 1_000 },
+            delivery: RECEIPT,
+        });
+
+        await waitFor(() => {
+            expect(messages[1]).toMatchObject({ refused: true, reason: 'no such queue' });
         });
     });
 

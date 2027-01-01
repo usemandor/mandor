@@ -101,11 +101,6 @@ class TcpLine implements StompLine {
     }
 
     private adopt(socket: Socket): void {
-        // A SOCKS tunnel hears no signal, so one given up on can still arrive.
-        if (this.attempt.signal.aborted) {
-            return;
-        }
-
         this.socket = socket;
         socket.setNoDelay(true);
         socket.on('data', (chunk: Buffer) => {

@@ -7,6 +7,7 @@ import {
     headerIn,
     messageFrame,
     refusing,
+    refusingByBody,
     stompBench,
 } from '../support/stomp-bench.js';
 import type { StompScript, StompTestServer } from '../support/stomp-server.js';
@@ -118,6 +119,20 @@ describe('answering a message', () => {
     it('is refused by the ERROR that names it', async () => {
         const { client, subscription, delivered } = await subscribed(
             refusing('ACK', 'unknown ack'),
+            'client',
+            { answerTimeoutMs: 20 },
+        );
+
+        await delivered('m');
+
+        await expect(
+            client.stomp.acknowledge({ messageId: 'm', subscription }),
+        ).rejects.toMatchObject({ reason: 'refused', message: 'unknown ack' });
+    });
+
+    it('is refused with the body of an ERROR that has no message header', async () => {
+        const { client, subscription, delivered } = await subscribed(
+            refusingByBody('ACK', 'unknown ack'),
             'client',
             { answerTimeoutMs: 20 },
         );
