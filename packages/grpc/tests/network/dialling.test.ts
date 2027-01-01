@@ -1,14 +1,18 @@
+import { Socket } from 'node:net';
+
 import { ChannelCredentials, Client } from '@grpc/grpc-js';
 import { describe, expect, it, vi } from 'vitest';
 
 import { channelOf } from '../../src/network/channel-of.js';
 import { closeForGood } from '../../src/network/close-for-good.js';
 import { credentialsOf } from '../../src/network/credentials-of.js';
+import { DialWhileWanted } from '../../src/network/dial-while-wanted.js';
 import { DEFAULT_MAX_RECEIVE_BYTES } from '../../src/network/grpc-connection.js';
 import { GrpcUrlError } from '../../src/network/grpc-url-error.js';
 import { parseGrpcUrl } from '../../src/network/parse-grpc-url.js';
 import { proxyOf } from '../../src/network/proxy-of.js';
 import { WithoutIpServername } from '../../src/network/without-ip-servername.js';
+import { type Connector, WrappedCredentials } from '../../src/network/wrapped-credentials.js';
 
 describe('parseGrpcUrl', () => {
     it.each([
@@ -138,6 +142,73 @@ describe('WithoutIpServername', () => {
         const connector = credentials._createSecureConnector({ scheme: 'dns', path: 'a:1' }, {});
 
         expect(connector.getCallCredentials()).toBeDefined();
+    });
+});
+
+describe('WrappedCredentials', () => {
+    it('is what it wraps, with a say on each connector it makes', () => {
+        const made: Connector[] = [];
+
+        class Noted extends WrappedCredentials {
+            protected override wrap(connector: Connector): Connector {
+                made.push(connector);
+
+                return connector;
+            }
+        }
+
+        const credentials = new Noted(ChannelCredentials.createInsecure());
+        const connector = credentials._createSecureConnector(
+            { scheme: 'dns', path: 'a.test:1' },
+            {},
+        );
+
+        expect(made).toEqual([connector]);
+        expect(credentials._isSecure()).toBe(false);
+        expect(credentials._equals(ChannelCredentials.createInsecure())).toBe(false);
+    });
+});
+
+describe('DialWhileWanted', () => {
+    function connectorOf(credentials: DialWhileWanted) {
+        return credentials._createSecureConnector({ scheme: 'dns', path: 'a.test:1' }, {});
+    }
+
+    it('connects while its call is wanted', async () => {
+        const credentials = new DialWhileWanted(ChannelCredentials.createInsecure());
+        const connector = connectorOf(credentials);
+        const socket = new Socket();
+
+        await connector.waitForReady();
+
+        await expect(connector.connect(socket)).resolves.toMatchObject({ socket });
+        expect(credentials._isSecure()).toBe(false);
+        expect(connector.getCallCredentials()).toBeDefined();
+        connector.destroy();
+    });
+
+    /** Settling would have the library try again; a marker behind it says it did not. */
+    it('lets no attempt go on once stopped, and hangs up the one on its way', async () => {
+        const credentials = new DialWhileWanted(ChannelCredentials.createInsecure());
+        const connector = connectorOf(credentials);
+        const socket = new Socket();
+        const settled = vi.fn();
+
+        credentials.stop();
+        void connector.waitForReady().finally(settled);
+        void connector.connect(socket).finally(settled);
+        await new Promise(setImmediate);
+
+        expect(socket.destroyed).toBe(true);
+        expect(settled).not.toHaveBeenCalled();
+    });
+
+    it('equals only itself', () => {
+        const credentials = new DialWhileWanted(credentialsOf(true));
+
+        expect(credentials._isSecure()).toBe(true);
+        expect(credentials._equals(credentials)).toBe(true);
+        expect(credentials._equals(new DialWhileWanted(credentialsOf(true)))).toBe(false);
     });
 });
 

@@ -34,6 +34,11 @@ export class FrameQueue {
         return this.frames.shift();
     }
 
+    /** What arrived of a message still not whole, without its prefix. */
+    unfinished(): Buffer | undefined {
+        return this.held === 0 ? undefined : Buffer.concat(this.chunks).subarray(PREFIX);
+    }
+
     /** Walks from one message to the next without copying, and keeps what is left unfinished. */
     private cut(buffer: Buffer): void {
         let at = 0;

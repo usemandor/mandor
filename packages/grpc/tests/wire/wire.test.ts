@@ -51,6 +51,17 @@ describe('FrameQueue', () => {
         ]);
     });
 
+    it('hands over what arrived of a message still not whole', () => {
+        const queue = new FrameQueue(100);
+
+        expect(queue.unfinished()).toBeUndefined();
+
+        queue.write(frameOf(Buffer.from('abc')).subarray(0, 6));
+        queue.write(Buffer.from('b'));
+
+        expect(queue.unfinished()).toEqual(Buffer.from('ab'));
+    });
+
     it('reads nothing more after a message over the limit', () => {
         const queue = new FrameQueue(1);
 
@@ -124,6 +135,34 @@ describe('WireRecord', () => {
         await record.settled();
 
         expect(record.serverStatus()).toBe(7);
+    });
+
+    it('reads a grpc-status that is not a number as none it knows', () => {
+        const record = new WireRecord(100);
+
+        expect(record.statusText()).toBeUndefined();
+
+        record.trailers = ['grpc-status', '1.5'];
+
+        expect(record.statusText()).toBe('1.5');
+        expect(record.serverStatus()).toBeNaN();
+    });
+
+    it.each([
+        [200, 'application/grpc', false],
+        [200, 'application/grpc+json', false],
+        [200, 'Application/GRPC;charset=utf-8', false],
+        [200, 'application/grpc-web', true],
+        [200, undefined, true],
+        [503, 'application/grpc', true],
+        [undefined, undefined, false],
+    ])('tells a %s with %s from gRPC', (httpStatus, contentType, foreign) => {
+        const record = new WireRecord(100);
+
+        record.httpStatus = httpStatus;
+        record.contentType = contentType;
+
+        expect(record.foreign).toBe(foreign);
     });
 
     it('takes headers that end the response as the trailers', () => {
