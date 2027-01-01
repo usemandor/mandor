@@ -33,6 +33,19 @@ describe('mandor curl', () => {
         expect(fixture.received).toEqual([]);
     });
 
+    it('prints a saved gRPC request as grpcurl', async () => {
+        await fixture.file(
+            'orders/greet.yaml',
+            'kind: grpc\nname: Greet\nurl: localhost:50051\ngrpc:\n  method: a.B/C\n',
+        );
+
+        const run = curl(['--id', `${WORKSPACE}/orders/greet`]);
+
+        await expect(runMandor(run.io)).resolves.toBe(0);
+        expect(run.out.text()).toContain('grpcurl');
+        expect(run.out.text()).toContain("'localhost:50051' 'a.B/C'");
+    });
+
     it('never prints the value of a secret, even one the environment of the shell has', async () => {
         await fixture.request('orders/authed', {
             name: 'Authed',

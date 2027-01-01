@@ -38,6 +38,7 @@ export const bruBodySchema = z.object({
     multipartForm: z.array(rowSchema).nullish(),
     file: z.array(z.object({ filePath: text, selected: flag })).nullish(),
     ws: z.array(z.object({ name: text, type: text, content: text, selected: flag })).nullish(),
+    grpc: z.array(z.object({ name: text, content: text })).nullish(),
 });
 
 /** The `script:pre-request` and `script:post-response` blocks, by the parser's names. */
@@ -52,6 +53,8 @@ export const bruRequestSchema = z.object({
     meta: metaSchema.nullish(),
     http: z.object({ method: text, url: text, body: text, auth: text }).nullish(),
     ws: z.object({ url: text, body: text, auth: text }).nullish(),
+    grpc: z.object({ url: text, method: text, body: text, auth: text }).nullish(),
+    metadata: z.array(rowSchema).nullish(),
     params: z.array(rowSchema).nullish(),
     headers: z.array(rowSchema).nullish(),
     auth: authBlocksSchema,

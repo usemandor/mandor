@@ -1,4 +1,9 @@
-import { graphqlBlockSchema, responseCookieSchema, responseHeaderRowSchema } from '@mandor/schema';
+import {
+    graphqlBlockSchema,
+    grpcBlockSchema,
+    responseCookieSchema,
+    responseHeaderRowSchema,
+} from '@mandor/schema';
 import { z } from 'zod';
 
 import { AUTH } from './auth-input.js';
@@ -16,6 +21,7 @@ const OVERRIDES = z.strictObject({
     pathParams: LINES.describe('Lines, as query takes them.'),
     body: BODY.optional().describe('Of a request of HTTP only, as update_request takes it.'),
     graphql: graphqlBlockSchema.strict().optional().describe('Of a GraphQL request only.'),
+    grpc: grpcBlockSchema.strict().optional().describe('Of a gRPC request only.'),
     auth: AUTH.optional(),
     settings: SETTINGS.optional(),
     description: z.string().optional(),

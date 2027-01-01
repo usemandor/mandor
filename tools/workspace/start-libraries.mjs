@@ -1,7 +1,9 @@
 /** What no main has a use for as it starts: the window's libraries. */
 const NEITHER_MAIN = [
+    '@grpc/grpc-js',
     'acorn',
     'graphql-language-service',
+    'protobufjs',
     'react',
     'react-i18next',
     'vscode-languageserver-types',

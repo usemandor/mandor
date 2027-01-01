@@ -8,6 +8,7 @@ type UniqueIdsDocument = {
     environments?: readonly { id: string }[] | undefined;
     connections?: readonly { id: string }[] | undefined;
     graphqlSchemas?: readonly { id: string }[] | undefined;
+    grpcDefinitions?: readonly { id: string }[] | undefined;
     docs?: readonly { name: string }[] | undefined;
     models?: readonly { name: string }[] | undefined;
     responses?: readonly { name: string }[] | undefined;
@@ -21,7 +22,7 @@ type UniqueList = {
 };
 
 /**
- * What names a file on disk: the id of an environment, a connection or a GraphQL schema, and the
+ * What names a file on disk: the id of an environment, a connection, a GraphQL schema or a gRPC definition, and the
  * name of a doc, a model or a shared response. Two entries with one value are one file, and the second would fall on the first.
  */
 const UNIQUE_LISTS: readonly UniqueList[] = [
@@ -39,6 +40,11 @@ const UNIQUE_LISTS: readonly UniqueList[] = [
         list: 'graphqlSchemas',
         field: 'id',
         values: ({ graphqlSchemas = [] }) => graphqlSchemas.map(({ id }) => id),
+    },
+    {
+        list: 'grpcDefinitions',
+        field: 'id',
+        values: ({ grpcDefinitions = [] }) => grpcDefinitions.map(({ id }) => id),
     },
     { list: 'docs', field: 'name', values: ({ docs = [] }) => docs.map(({ name }) => name) },
     { list: 'models', field: 'name', values: ({ models = [] }) => models.map(({ name }) => name) },

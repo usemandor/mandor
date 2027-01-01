@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
 import { GRAPHQL_REQUEST_ITEM_KIND } from './graphql-request-item-kind.js';
+import { grpcFieldsOf } from './grpc-as-body.js';
+import { GRPC_REQUEST_ITEM_KIND } from './grpc-request-item-kind.js';
 import { REQUEST_ITEM_KIND } from './request-item-kind.js';
 import { type SendableItem, sendableItemSchema } from './sendable-item.js';
 
@@ -18,10 +20,11 @@ type Operation = { query: string; variables: string; operationName?: string };
 type Holding = (operation: Operation, holder: Fields) => Record<string, unknown>;
 
 /**
- * The keys a request read as GraphQL no longer has: it leaves by POST and sends its operation. A
- * request of then kept no saved schema, so a key by that name was never one of a GraphQL request.
+ * The keys a request read as another kind no longer has: it leaves by POST and sends its operation
+ * or its call. A request of then kept no saved schema, so a key by that name was never one of a
+ * GraphQL request.
  */
-const DROPPED_BY_GRAPHQL = ['method', 'body', 'schema'] as const;
+const DROPPED_BY_CONVERSION = ['method', 'body', 'schema'] as const;
 
 /**
  * A body of type `graphql`, as releases before the GraphQL request wrote one in a request of HTTP
@@ -157,11 +160,17 @@ function oldOperationOf(kind: string, fields: Fields): Operation | undefined {
  * GraphQL request wrote one: by POST it is a GraphQL request; by any other method it stays HTTP
  * with the JSON it sent as its body. An example of then in a request of today reads the same
  * way, as the request holds an operation now. Every other key stays as the file has it, and
- * anything else reads as it is. This is the one place that converts: the disk, the imports and the session all
- * read through here, and reading never writes.
+ * anything else reads as it is. A request with a gRPC body, which is how other clients' files are
+ * read, is the gRPC request it stands for. This is the one place that converts: the disk, the
+ * imports and the session all read through here, and reading never writes.
  */
 export function currentItemOf(kind: string, fields: Fields): CurrentItem {
     const operation = oldOperationOf(kind, fields);
+    const call = kind === REQUEST_ITEM_KIND ? grpcFieldsOf(fields) : undefined;
+
+    if (call !== undefined) {
+        return { kind: GRPC_REQUEST_ITEM_KIND, fields: call, converted: true };
+    }
 
     if (operation === undefined) {
         return examplesAsToday(kind, fields);
@@ -185,7 +194,7 @@ export function effectiveItemKind(kind: string, fields: Fields): string {
 
 /** The keys of the file the current form of the item drops: the first write takes them out. */
 export function droppedKeysOf(kind: string, fields: Fields): readonly string[] {
-    return effectiveItemKind(kind, fields) === kind ? [] : DROPPED_BY_GRAPHQL;
+    return effectiveItemKind(kind, fields) === kind ? [] : DROPPED_BY_CONVERSION;
 }
 
 /**

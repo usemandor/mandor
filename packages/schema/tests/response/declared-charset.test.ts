@@ -21,6 +21,9 @@ describe('declaredTypeOf', () => {
     it('reads the type off the headers, parameters included, or nothing', () => {
         expect(declaredTypeOf({ body: null, headers })).toBe('text/plain; charset=latin1');
         expect(declaredTypeOf({ body: null, headers: [] })).toBe('');
+        expect(declaredTypeOf({ body: null, headers, bodyType: 'application/json' })).toBe(
+            'application/json',
+        );
     });
 
     it('takes the type kept with a body written to disk', () => {

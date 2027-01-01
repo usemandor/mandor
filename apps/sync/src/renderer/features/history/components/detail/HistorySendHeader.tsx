@@ -1,11 +1,12 @@
 import { useLanguage, useMessages } from '@mandor/i18n';
 import { envStore } from '@mandor/env';
-import { GRAPHQL_MARK, type HistoryEntry } from '@mandor/schema';
+import type { HistoryEntry } from '@mandor/schema';
 import { Card, MethodMark, Tooltip } from '@mandor/ui';
 import { useStore } from 'zustand';
 
 import { ResponseSummary } from '../../../../response/ResponseSummary.js';
 import { sendMomentOf } from '../../lib/send-moment.js';
+import { sendAddressOf, sendMarkOf } from '../../lib/send-said.js';
 import { HistoryOpenButton } from './HistoryOpenButton.js';
 
 type HistorySendHeaderProps = {
@@ -15,7 +16,7 @@ type HistorySendHeaderProps = {
 /** What the send was and how it ended, at a glance: its address whole, and the facts of it. */
 export function HistorySendHeader({ entry }: HistorySendHeaderProps) {
     const labels = useMessages('history');
-    const { method, url, graphql } = entry.request;
+    const address = sendAddressOf(entry.request.url, entry.request);
 
     return (
         <Card aria-label={labels('sentCard')} size="content">
@@ -25,9 +26,9 @@ export function HistorySendHeader({ entry }: HistorySendHeaderProps) {
             >
                 <div className="flex min-w-0 flex-1 flex-col gap-gap-tight">
                     <div className="flex min-w-0 items-center gap-gap-control text-sm">
-                        <MethodMark method={graphql === undefined ? method : GRAPHQL_MARK} />
-                        <Tooltip content={url} whenCut>
-                            <span className="min-w-0 truncate text-text-primary">{url}</span>
+                        <MethodMark method={sendMarkOf(entry.request)} />
+                        <Tooltip content={address} whenCut>
+                            <span className="min-w-0 truncate text-text-primary">{address}</span>
                         </Tooltip>
                     </div>
                     <HistorySendFacts entry={entry} />

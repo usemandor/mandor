@@ -2,6 +2,7 @@ import {
     type CollectionItem,
     effectiveItemKind,
     GRAPHQL_REQUEST_ITEM_KIND,
+    GRPC_REQUEST_ITEM_KIND,
     namedResponses,
     parseCollectionItem,
     REQUEST_ITEM_KIND,
@@ -17,7 +18,11 @@ import { type FileText, landTexts } from '../import/land-texts.js';
 import { LANDING_DISK, type LandingDisk } from '../import/landing-disk.js';
 
 /** The kinds of item that answer with examples. */
-const ANSWERING: ReadonlySet<string> = new Set([REQUEST_ITEM_KIND, GRAPHQL_REQUEST_ITEM_KIND]);
+const ANSWERING: ReadonlySet<string> = new Set([
+    REQUEST_ITEM_KIND,
+    GRAPHQL_REQUEST_ITEM_KIND,
+    GRPC_REQUEST_ITEM_KIND,
+]);
 
 /** The requests that call the response since, and how many already did. */
 export type ResponseAdded = { paths: string[]; had: number };

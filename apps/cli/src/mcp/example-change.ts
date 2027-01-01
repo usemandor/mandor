@@ -4,6 +4,7 @@ import {
     exampleKeys,
     examplesApart,
     GRAPHQL_REQUEST_ITEM_KIND,
+    GRPC_REQUEST_ITEM_KIND,
     REQUEST_ITEM_KIND,
     type RequestExample,
     requestExampleSchema,
@@ -22,10 +23,11 @@ import { validated } from './validated.js';
 /** The examples of a request as they are left, and the name of the one that was written. */
 export type ExampleChange = { examples: RequestExample[]; name: string };
 
-/** The override an example of each kind does not have, and what it has instead. */
+/** The overrides an example of each kind does not have, and what it has instead. */
 const FOREIGN_OVERRIDE = new Map([
-    [REQUEST_ITEM_KIND, { foreign: 'graphql', own: 'body' }],
-    [GRAPHQL_REQUEST_ITEM_KIND, { foreign: 'body', own: 'graphql' }],
+    [REQUEST_ITEM_KIND, { foreign: ['graphql', 'grpc'], own: 'body' }],
+    [GRAPHQL_REQUEST_ITEM_KIND, { foreign: ['body', 'grpc'], own: 'graphql' }],
+    [GRPC_REQUEST_ITEM_KIND, { foreign: ['body', 'graphql'], own: 'grpc' }],
 ]);
 
 /** Whether an item of a kind keeps examples: only a request does. */
@@ -37,9 +39,11 @@ export function keepsExamples(kind: string): boolean {
 export function assertOwnOverride(sent: ExampleSent, kind: string): void {
     const rule = FOREIGN_OVERRIDE.get(kind);
 
-    if (rule !== undefined && Object.hasOwn(sent.request ?? {}, rule.foreign)) {
+    const refused = rule?.foreign.find((field) => Object.hasOwn(sent.request ?? {}, field));
+
+    if (rule !== undefined && refused !== undefined) {
         throw new Error(
-            `An example of a ${kind} request has no ${rule.foreign}: it changes ${rule.own}.`,
+            `An example of a ${kind} request has no ${refused}: it changes ${rule.own}.`,
         );
     }
 }

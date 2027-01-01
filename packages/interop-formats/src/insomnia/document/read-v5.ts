@@ -4,7 +4,7 @@ import { documentSourceId } from './document-source-id.js';
 import { InsomniaParseError } from './insomnia-parse-error.js';
 import type { InsomniaDocument, InsomniaNode, InsomniaSkipped } from './insomnia-tree.js';
 import { insomniaV5NodeSchema, insomniaV5Schema } from './insomnia-v5-schema.js';
-import { environmentOf, folderOf, requestOf, websocketOf } from './node-of.js';
+import { environmentOf, folderOf, grpcOf, requestOf, websocketOf } from './node-of.js';
 
 type Issues = { issues: readonly { path: readonly PropertyKey[]; message: string }[] };
 
@@ -15,9 +15,16 @@ function problemsOf(error: Issues): string[] {
 /** What Insomnia calls the ids of its WebSocket requests; they are the only mark such an item has. */
 const WEBSOCKET_PREFIX = 'ws-req';
 
+/** What Insomnia calls the ids of its gRPC requests; one without a method is told by this. */
+const GRPC_PREFIX = 'greq';
+
 type V5Node = z.infer<typeof insomniaV5NodeSchema>;
-type ItemKind = 'folder' | 'request' | 'websocket' | 'other';
+type ItemKind = 'folder' | 'grpc' | 'request' | 'websocket' | 'other';
 type Reader = (node: V5Node, skipped: InsomniaSkipped[]) => InsomniaNode[];
+
+function isGrpc({ protoMethodName, meta }: V5Node): boolean {
+    return typeof protoMethodName === 'string' || meta?.id?.startsWith(GRPC_PREFIX) === true;
+}
 
 /** What an item of the tree is, told apart by what it holds: `children`, a `method`, an id. */
 function itemKindOf(node: V5Node): ItemKind {
@@ -27,6 +34,10 @@ function itemKindOf(node: V5Node): ItemKind {
 
     if (node.method !== null && node.method !== undefined) {
         return 'request';
+    }
+
+    if (isGrpc(node)) {
+        return 'grpc';
     }
 
     return node.meta?.id?.startsWith(WEBSOCKET_PREFIX) === true ? 'websocket' : 'other';
@@ -39,6 +50,7 @@ const READERS: Record<ItemKind, Reader> = {
     ],
     request: (node) => [requestOf(node, descriptionOf(node))],
     websocket: (node) => [websocketOf(node, descriptionOf(node))],
+    grpc: (node) => [grpcOf(node, descriptionOf(node))],
     other: (node, skipped) => {
         skipped.push({ kind: 'item', name: node.name ?? '' });
 
@@ -50,7 +62,7 @@ function descriptionOf(node: V5Node): string {
     return node.meta?.description ?? '';
 }
 
-/** The items of the tree as nodes: folders, HTTP requests and WebSocket requests. */
+/** The items of the tree as nodes: folders, HTTP, gRPC and WebSocket requests. */
 function nodesOf(
     items: readonly unknown[] | null | undefined,
     skipped: InsomniaSkipped[],

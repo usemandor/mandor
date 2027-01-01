@@ -1,5 +1,6 @@
 import {
     GRAPHQL_REQUEST_ITEM_KIND,
+    GRPC_REQUEST_ITEM_KIND,
     REQUEST_ITEM_KIND,
     type Environment,
     type SendableItem,
@@ -27,12 +28,18 @@ const GraphqlSectionsLoaded = lazy(async () => ({
     default: (await import('./GraphqlSections.js')).GraphqlSections,
 }));
 
+/** Loaded the first time a gRPC request is drawn: its editor weighs nothing on the other kinds. */
+const GrpcSectionsLoaded = lazy(async () => ({
+    default: (await import('./GrpcSections.js')).GrpcSections,
+}));
+
 /** The halves of the request a person edits, the ones of its kind. */
 export function RequestSections(props: RequestSectionsProps) {
     return (
         <>
             <HttpSectionsOf {...props} />
             <GraphqlSectionsOf {...props} />
+            <GrpcSectionsOf {...props} />
         </>
     );
 }
@@ -59,6 +66,21 @@ function GraphqlSectionsOf(props: RequestSectionsProps) {
     return (
         <Suspense fallback={null}>
             <GraphqlSectionsLoaded {...props} request={request} />
+        </Suspense>
+    );
+}
+
+/** The sections of a gRPC request, drawn once they have loaded; nothing for another kind. */
+function GrpcSectionsOf(props: RequestSectionsProps) {
+    const { request } = props;
+
+    if (request.kind !== GRPC_REQUEST_ITEM_KIND) {
+        return null;
+    }
+
+    return (
+        <Suspense fallback={null}>
+            <GrpcSectionsLoaded {...props} request={request} />
         </Suspense>
     );
 }

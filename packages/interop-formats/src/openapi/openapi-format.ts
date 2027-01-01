@@ -68,7 +68,7 @@ export const openapiFormat: InteropFormat = {
     scopes: ['collection'],
     beside: ['environment', 'doc'],
     input: 'file',
-    unwritten: { message: 'messagesNotHttp' },
+    unwritten: { grpc: 'noGrpc', message: 'messagesNotHttp' },
     unkept: {
         collection: { ...LEVEL_SETTINGS, items: 'collectionNameAsFolder' },
         folder: LEVEL_SETTINGS,

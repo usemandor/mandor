@@ -23,6 +23,7 @@
         "models": "模型",
         "origin": "存储位置",
         "schemas": "Schema",
+        "definitions": "gRPC 定义",
         "workspace": "工作区"
     },
     "incoming": "传入",

@@ -1,6 +1,7 @@
 import {
     formatResourceUri,
     GRAPHQL_REQUEST_ITEM_KIND,
+    GRPC_REQUEST_ITEM_KIND,
     parseResourceUri,
     REQUEST_ITEM_KIND,
     originSegment,
@@ -12,8 +13,12 @@ import {
 export const LOOSE_REQUEST_TAB_KIND = 'loose-request';
 
 /** The word of each kind of request: its line in a menu, and what a new one is called. */
-export const REQUEST_KIND_WORD: Record<SendableKind, 'graphqlRequest' | 'httpRequest'> = {
+export const REQUEST_KIND_WORD: Record<
+    SendableKind,
+    'graphqlRequest' | 'grpcRequest' | 'httpRequest'
+> = {
     [GRAPHQL_REQUEST_ITEM_KIND]: 'graphqlRequest',
+    [GRPC_REQUEST_ITEM_KIND]: 'grpcRequest',
     [REQUEST_ITEM_KIND]: 'httpRequest',
 };
 

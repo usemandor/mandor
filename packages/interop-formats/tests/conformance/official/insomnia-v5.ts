@@ -75,6 +75,25 @@ const requestSchema = z.object({
     children: z.undefined().optional(),
 });
 
+/** The schema of a call comes from a registry or not, and Insomnia asks the file to say which. */
+const grpcSchema = z.object({
+    url: z.string(),
+    name: z.string(),
+    meta: metaSchema.optional(),
+    protoFileId: z.string().optional(),
+    protoMethodName: z.string().optional(),
+    body: z.object({ text: z.string().optional() }).optional(),
+    metadata: headersSchema.optional(),
+    reflectionApi: z.object({
+        enabled: z.boolean().optional(),
+        url: z.string().optional(),
+        apiKey: z.string().optional(),
+        module: z.string().optional(),
+    }),
+    children: z.undefined().optional(),
+    method: z.undefined().optional(),
+});
+
 const websocketSchema = z.object({
     url: z.string(),
     name: z.string(),
@@ -148,6 +167,7 @@ const groupSchema: z.ZodType = z.object({
 });
 
 const itemSchema: z.ZodType = z.union([
+    grpcSchema,
     requestSchema,
     websocketSchema,
     socketIoSchema,

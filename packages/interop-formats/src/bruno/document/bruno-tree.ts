@@ -14,9 +14,11 @@ export type BrunoRow = {
 export type BrunoFormRow = BrunoRow & { file?: string; contentType?: string | undefined };
 
 export type BrunoBody = {
-    /** The kind Bruno names: json, text, xml, sparql, form-urlencoded, multipart-form, file or graphql. */
+    /** The kind Bruno names: json, text, xml, sparql, form-urlencoded, multipart-form, file, graphql or grpc. */
     type: string;
-    /** The text of a raw body, or the query of a GraphQL one. */
+    /** The method of a gRPC call, named from the root. */
+    method?: string;
+    /** The text of a raw body, the query of a GraphQL one or the message of a gRPC one. */
     text: string;
     /** The variables of a GraphQL body. */
     variables: string;

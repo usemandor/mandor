@@ -1,6 +1,13 @@
 import { failure, type Err, type ErrorCode } from '@mandor/ipc';
 import { FormatError, FormatVersionError, IdError } from '@mandor/schema';
-import { FileReadError } from '@mandor/store-fs';
+import {
+    ClientCertificateError,
+    ContractError,
+    GrpcUrlError,
+    MessageError,
+    MetadataError,
+} from '@mandor/grpc';
+import { FileReadError, GrpcDefinitionMissingError } from '@mandor/store-fs';
 import { UnsafeAuthorityError } from '@mandor/vars';
 
 import { AuthTokenError } from '../auth/auth-token-error.js';
@@ -26,7 +33,18 @@ const CODE_OF_CLASS: readonly CodedBy[] = [
     { error: IdError, code: 'bad-request' },
     { error: FormatError, code: 'bad-request' },
     { error: UnsafeAuthorityError, code: 'bad-request' },
+    { error: ContractError, code: 'grpc-contract' },
+    { error: MessageError, code: 'grpc-message' },
+    { error: MetadataError, code: 'grpc-request-invalid' },
+    { error: GrpcUrlError, code: 'grpc-request-invalid' },
+    { error: GrpcDefinitionMissingError, code: 'grpc-definition-missing' },
 ];
+
+/** A certificate or a key nothing can be dialled with reads as it does on an HTTP send. */
+const CODE_OF_CERTIFICATE: Record<ClientCertificateError['reason'], ErrorCode> = {
+    'client-certificate': 'network-tls-client-cert',
+    'tls-passphrase': 'network-tls-passphrase',
+};
 
 /**
  * The refusal an error of a run becomes, wherever the run was asked from: a window, a terminal or
@@ -38,6 +56,10 @@ export function failureOfRun(error: unknown): Err {
     // The token did not come: refused by the server, an endpoint not to be trusted, or stopped.
     if (error instanceof AuthTokenError) {
         return failure(error.code, error.message);
+    }
+
+    if (error instanceof ClientCertificateError) {
+        return failure(CODE_OF_CERTIFICATE[error.reason], error.message);
     }
 
     if (coded !== undefined && error instanceof Error) {

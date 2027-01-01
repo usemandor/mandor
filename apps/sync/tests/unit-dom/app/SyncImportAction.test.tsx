@@ -27,6 +27,8 @@ describe('the import action of Sync (the icon of the collections)', () => {
         expect(screen.getByRole('region', { name: 'Drop files or a folder' })).toHaveTextContent(
             'OpenAPI · Postman · Insomnia · Bruno · HAR',
         );
-        expect(screen.getByRole('textbox', { name: 'Paste a curl command' })).toBeVisible();
+        expect(
+            screen.getByRole('textbox', { name: 'Paste a curl or grpcurl command' }),
+        ).toBeVisible();
     });
 });

@@ -29,13 +29,19 @@ function workspace(collections: WorkspaceFolderNode[]): WorkspaceData {
 }
 
 describe('withoutOperations', () => {
-    it('takes the GraphQL operations out of every level and leaves what is not one', () => {
+    it('takes the GraphQL operations and gRPC calls out of every level and leaves the rest', () => {
         const kept = withoutOperations(
             workspace([
                 level(
                     'Pedidos',
                     [item('message', 'saludo'), item('operation', 'contar')],
-                    [level('Entrantes', [item('operation', 'estado'), item('request', 'listar')])],
+                    [
+                        level('Entrantes', [
+                            item('operation', 'estado'),
+                            item('grpc', 'saludar'),
+                            item('request', 'listar'),
+                        ]),
+                    ],
                 ),
             ]),
         );

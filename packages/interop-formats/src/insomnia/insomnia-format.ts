@@ -49,6 +49,13 @@ export const insomniaFormat: InteropFormat = {
             tags: 'tagsDropped',
             examples: 'examplesDropped',
             schemas: 'schemasDropped',
+            grpc: {
+                definition: 'protoDropped',
+                settings: 'settingsDropped',
+                examples: 'examplesDropped',
+                auth: 'authNotWritten',
+                scripts: 'scriptsNotCarried',
+            },
             settingsKept: ['followRedirects', 'useCookieJar', 'encodeUrl'],
             lost: {
                 authPlace: 'authDetailsDropped',

@@ -1,0 +1,69 @@
+<!--
+title: gRPC client: unary और सर्वर स्ट्रीमिंग · Mandor
+description: .proto फ़ाइल या सर्वर रिफ्लेक्शन से gRPC कॉल भेजें, उसका status, metadata और stream पढ़ें और उसे grpcurl के रूप में कॉपी करें।
+-->
+<h1>gRPC</h1>
+<p class="lead">
+    gRPC रिक्वेस्ट एक unary या सर्वर स्ट्रीमिंग कॉल भेजता है, किसी भी request जैसे ही variables, auth, scripts
+    और history के साथ।
+</p>
+
+<h2 id="write">लिखें और भेजें</h2>
+<ol>
+    <li>
+        किसी collection या फ़ोल्डर पर <strong>जोड़ें</strong> (<strong>+</strong>) से
+        <strong>gRPC रिक्वेस्ट</strong> बनाएँ।
+    </li>
+    <li>
+        सर्वर का पता लिखें। <code>grpcs://</code> या <code>https://</code> के बिना कॉल TLS के बिना जाती
+        है।
+    </li>
+    <li>
+        <strong>मेथड चुनें</strong> और संदेश JSON में लिखें; <strong>टाइप से उदाहरण</strong> पहला लिख देता है।
+    </li>
+    <li>भेजें।</li>
+</ol>
+<pre><code class="language-bash">grpcurl -plaintext localhost:50051 list</code></pre>
+<pre><code class="language-json">{ "name": "{{user}}" }</code></pre>
+<p>
+    Headers <strong>मेटाडेटा</strong> में लिखे जाते हैं। <strong>सेटिंग</strong> में certificate की जाँच,
+    authority, deadline, कनेक्शन की प्रतीक्षा, प्राप्ति की सीमा, default values और keepalive हैं। Client और
+    दोतरफ़ा स्ट्रीमिंग वाले मेथड सूची में दिखते हैं और Mandor Realtime में खुलते हैं।
+</p>
+
+<h2 id="contract">Contract कहाँ से आता है</h2>
+<p>
+    मेथड selector में <strong>.proto फ़ाइलें जोड़ें</strong> या <strong>फ़ोल्डर जोड़ें</strong> उनका text
+    workspace में एक definition के रूप में रखता है, जो उसके साथ जाती है और कई requests उसे साझा करते हैं। बदलते
+    समय नई फ़ाइलें विफल हों तो पिछली अच्छी definition बनी रहती है, और हट चुका मेथड request पर बना रहता है और
+    selector यह बताता है।
+</p>
+<p>
+    Definition के बिना <strong>सर्वर से पूछें</strong> हर भेजने पर रिफ्लेक्शन से services पढ़ता है। रिफ्लेक्शन जो
+    बताता है वह सहेजा नहीं जाता। TLS के बिना HTTP/1.1 वाला सर्वर पहुँच से बाहर दिखता है।
+</p>
+
+<h2 id="answer">Response</h2>
+<p>
+    Status gRPC का code और नाम होता है, जैसे <code>5 NOT_FOUND</code>, और metadata व trailers वहीं होते हैं
+    जहाँ headers होते हैं। जो status सर्वर ने नहीं भेजा, जैसे deadline या टूटा कनेक्शन, वह यही बताता है। सर्वर
+    stream के संदेश आते ही सूची में जुड़ते हैं और <strong>रोकें</strong> उसे रोकता है। <code>int64</code> सभी अंकों के
+    साथ text के रूप में पढ़ा जाता है।
+</p>
+
+<h2 id="tools">grpcurl, command line और फ़ाइलें</h2>
+<p>
+    कोई <code>grpcurl</code> command पते में या import में चिपकाएँ और वह gRPC रिक्वेस्ट के रूप में खुलता है।
+    <strong>कोड</strong> request को <code>grpcurl</code> के रूप में लिखता है, जो रिफ्लेक्शन से सर्वर से types
+    पूछता है। <code>mandor run</code> उसे किसी भी request की तरह भेजता है।
+</p>
+<p>
+    gRPC requests OpenCollection और Insomnia v5 से आते-जाते हैं, और Bruno व Insomnia v4 से आते हैं। Postman
+    v2.1 और OpenAPI में gRPC अनुरोध नहीं होते, और export बताता है कि कौन से छूटे।
+</p>
+
+<h2 id="next">अगला कदम</h2>
+<p>
+    <a href="{{docs}}request/network.html">सर्टिफ़िकेट, proxy और cookie</a>, जब सर्वर को पते से ज़्यादा
+    चाहिए।
+</p>

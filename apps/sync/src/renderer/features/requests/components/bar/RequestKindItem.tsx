@@ -1,6 +1,11 @@
 import { useMessages } from '@mandor/i18n';
 import { Icon, type IconName } from '@mandor/icons';
-import { GRAPHQL_REQUEST_ITEM_KIND, REQUEST_ITEM_KIND, type SendableKind } from '@mandor/schema';
+import {
+    GRAPHQL_REQUEST_ITEM_KIND,
+    GRPC_REQUEST_ITEM_KIND,
+    REQUEST_ITEM_KIND,
+    type SendableKind,
+} from '@mandor/schema';
 import { MenuItem } from '@mandor/ui';
 
 import { REQUEST_KIND_WORD } from '../../lib/loose-resource.js';
@@ -8,6 +13,7 @@ import { REQUEST_KIND_WORD } from '../../lib/loose-resource.js';
 /** The glyph of each kind: the protocol it speaks, as the trail of the request shows it. */
 const KIND_ICON: Record<SendableKind, IconName> = {
     [GRAPHQL_REQUEST_ITEM_KIND]: 'graphql',
+    [GRPC_REQUEST_ITEM_KIND]: 'transport-grpc',
     [REQUEST_ITEM_KIND]: 'http',
 };
 

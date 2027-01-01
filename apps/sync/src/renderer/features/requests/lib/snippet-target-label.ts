@@ -12,4 +12,5 @@ export const SNIPPET_TARGET_LABELS: Record<SnippetTarget, string> = {
     'csharp-httpclient': 'C# HttpClient',
     'php-curl': 'PHP cURL',
     'powershell-webrequest': 'PowerShell Invoke-WebRequest',
+    grpcurl: 'grpcurl',
 };

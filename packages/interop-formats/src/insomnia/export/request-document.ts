@@ -30,6 +30,41 @@ function pathParametersOf(request: HttpSend): FormatDocument[] {
         .map((line) => ({ name: line.key, value: outsideCode(line.value, decodedEscapes) }));
 }
 
+/** The body a gRPC request leaves with: its call. */
+type GrpcSendBody = Extract<HttpSend['body'], { type: 'grpc' }>;
+
+/** Insomnia tells a gRPC request by how its id starts. */
+const PREFIX_OF: Partial<Record<string, 'greq'>> = { grpc: 'greq' };
+
+/** What an HTTP request says it sends: its method, body and rows. */
+function sentDocumentOf(request: HttpSend, headers: FormatDocument[]): FormatDocument {
+    const body = bodyDocumentOf(request.body);
+
+    return {
+        method: request.method,
+        ...(body === undefined ? {} : { body }),
+        ...listedRows('parameters', queryRowsOf(request.query)),
+        ...listedRows('headers', headers),
+        ...listedRows('pathParameters', pathParametersOf(request)),
+    };
+}
+
+/**
+ * The call of a gRPC request: Insomnia keeps no auth, no scripts and no settings on one, and
+ * reads none without what says whether its schema comes from a registry.
+ */
+function callDocumentOf(
+    { method, message }: GrpcSendBody,
+    headers: FormatDocument[],
+): FormatDocument {
+    return {
+        ...(method === '' ? {} : { protoMethodName: `/${method}` }),
+        body: { text: message },
+        ...listedRows('metadata', headers),
+        reflectionApi: { enabled: false },
+    };
+}
+
 /**
  * One request of the collection as the item Insomnia lists. `where` is the path of names that
  * leads to it, which gives it an id that survives the next export. `inherited` is the auth the
@@ -45,19 +80,23 @@ export function requestDocumentOf(
 ): FormatDocument {
     const request = parseHttpSend(item);
     const auth = concreteAuthOf(request.auth) ?? inherited;
-    const body = bodyDocumentOf(request.body);
-    const content: FormatDocument = {
+    const headers = describedRowsOf(inheritedHeaders(above, request.headers).sent);
+    const named: FormatDocument = {
         url: request.url,
         name: item.name,
         meta: {
-            id: insomniaIdOf('req', ...where, item.name),
+            id: insomniaIdOf(PREFIX_OF[request.body.type] ?? 'req', ...where, item.name),
             ...(request.description === undefined ? {} : { description: request.description }),
         },
-        method: request.method,
-        ...(body === undefined ? {} : { body }),
-        ...listedRows('parameters', queryRowsOf(request.query)),
-        ...listedRows('headers', describedRowsOf(inheritedHeaders(above, request.headers).sent)),
-        ...listedRows('pathParameters', pathParametersOf(request)),
+    };
+
+    if (request.body.type === 'grpc') {
+        return withInsomniaVariables({ ...named, ...callDocumentOf(request.body, headers) });
+    }
+
+    const content: FormatDocument = {
+        ...named,
+        ...sentDocumentOf(request, headers),
         ...(auth === undefined ? {} : { authentication: authDocumentOf(auth) }),
     };
 

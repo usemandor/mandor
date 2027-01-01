@@ -605,6 +605,49 @@
                         ]
                     }
                 },
+                "grpcDefinitions": {
+                    "default": [],
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "maxLength": 255,
+                                "pattern": "^(?=.{1,255}$)(?!(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$)[\\p{Ll}\\p{Lm}\\p{Lo}\\p{Nd}][\\p{Ll}\\p{Lm}\\p{Lo}\\p{M}\\p{Nd}-]*$"
+                            },
+                            "name": {
+                                "type": "string",
+                                "pattern": "\\S"
+                            },
+                            "files": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "path": {
+                                            "type": "string",
+                                            "minLength": 1
+                                        },
+                                        "text": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "path",
+                                        "text"
+                                    ]
+                                }
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "files"
+                        ]
+                    }
+                },
                 "collections": {
                     "default": [],
                     "type": "array",
@@ -3708,6 +3751,45 @@
                                                                                 }
                                                                             }
                                                                         },
+                                                                        "grpc": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "method": {
+                                                                                    "default": "",
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "message": {
+                                                                                    "default": "",
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "definition": {
+                                                                                    "type": "string",
+                                                                                    "maxLength": 255,
+                                                                                    "pattern": "^(?=.{1,255}$)(?!(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$)[\\p{Ll}\\p{Lm}\\p{Lo}\\p{Nd}][\\p{Ll}\\p{Lm}\\p{Lo}\\p{M}\\p{Nd}-]*$"
+                                                                                },
+                                                                                "authority": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "deadlineMs": {
+                                                                                    "type": "integer",
+                                                                                    "exclusiveMinimum": 0,
+                                                                                    "maximum": 9007199254740991
+                                                                                },
+                                                                                "connectTimeoutMs": {
+                                                                                    "type": "integer",
+                                                                                    "exclusiveMinimum": 0,
+                                                                                    "maximum": 9007199254740991
+                                                                                },
+                                                                                "includeDefaults": {
+                                                                                    "type": "boolean"
+                                                                                },
+                                                                                "keepaliveMs": {
+                                                                                    "type": "integer",
+                                                                                    "exclusiveMinimum": 0,
+                                                                                    "maximum": 9007199254740991
+                                                                                }
+                                                                            }
+                                                                        },
                                                                         "auth": {
                                                                             "anyOf": [
                                                                                 {
@@ -5264,6 +5346,45 @@
                                                                                 }
                                                                             }
                                                                         },
+                                                                        "grpc": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "method": {
+                                                                                    "default": "",
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "message": {
+                                                                                    "default": "",
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "definition": {
+                                                                                    "type": "string",
+                                                                                    "maxLength": 255,
+                                                                                    "pattern": "^(?=.{1,255}$)(?!(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$)[\\p{Ll}\\p{Lm}\\p{Lo}\\p{Nd}][\\p{Ll}\\p{Lm}\\p{Lo}\\p{M}\\p{Nd}-]*$"
+                                                                                },
+                                                                                "authority": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "deadlineMs": {
+                                                                                    "type": "integer",
+                                                                                    "exclusiveMinimum": 0,
+                                                                                    "maximum": 9007199254740991
+                                                                                },
+                                                                                "connectTimeoutMs": {
+                                                                                    "type": "integer",
+                                                                                    "exclusiveMinimum": 0,
+                                                                                    "maximum": 9007199254740991
+                                                                                },
+                                                                                "includeDefaults": {
+                                                                                    "type": "boolean"
+                                                                                },
+                                                                                "keepaliveMs": {
+                                                                                    "type": "integer",
+                                                                                    "exclusiveMinimum": 0,
+                                                                                    "maximum": 9007199254740991
+                                                                                }
+                                                                            }
+                                                                        },
                                                                         "auth": {
                                                                             "anyOf": [
                                                                                 {
@@ -5942,6 +6063,1644 @@
                                                 "type": "string",
                                                 "maxLength": 255,
                                                 "pattern": "^(?=.{1,255}$)(?!(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$)[\\p{Ll}\\p{Lm}\\p{Lo}\\p{Nd}][\\p{Ll}\\p{Lm}\\p{Lo}\\p{M}\\p{Nd}-]*$"
+                                            },
+                                            "summary": {
+                                                "description": "The one line an API document says of this operation. Without it the document says the name of the request.",
+                                                "type": "string"
+                                            },
+                                            "operationId": {
+                                                "description": "What an API document calls this operation, one of a kind in it. Without it an export spells one from the method and the path.",
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "kind",
+                                    "name",
+                                    "body"
+                                ]
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "kind": {
+                                        "type": "string",
+                                        "const": "grpc"
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "pattern": "\\S"
+                                    },
+                                    "tags": {
+                                        "default": [],
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "pattern": "\\S"
+                                        }
+                                    },
+                                    "body": {
+                                        "type": "object",
+                                        "properties": {
+                                            "url": {
+                                                "default": "",
+                                                "type": "string"
+                                            },
+                                            "query": {
+                                                "default": [],
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "key": {
+                                                            "type": "string"
+                                                        },
+                                                        "value": {
+                                                            "type": "string"
+                                                        },
+                                                        "enabled": {
+                                                            "default": true,
+                                                            "type": "boolean"
+                                                        },
+                                                        "bare": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "schema": {
+                                                            "type": "string"
+                                                        },
+                                                        "required": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "description": {
+                                                            "type": "string"
+                                                        },
+                                                        "meta": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "default": {
+                                                                    "type": "string"
+                                                                },
+                                                                "deprecated": {
+                                                                    "type": "boolean"
+                                                                },
+                                                                "enumValues": {
+                                                                    "type": "string"
+                                                                },
+                                                                "max": {
+                                                                    "type": "string"
+                                                                },
+                                                                "min": {
+                                                                    "type": "string"
+                                                                },
+                                                                "required": {
+                                                                    "type": "boolean"
+                                                                },
+                                                                "type": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "boolean",
+                                                                        "integer",
+                                                                        "number",
+                                                                        "string"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "explode": {
+                                                            "type": "boolean"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "key",
+                                                        "value"
+                                                    ]
+                                                }
+                                            },
+                                            "headers": {
+                                                "default": [],
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "key": {
+                                                            "type": "string"
+                                                        },
+                                                        "value": {
+                                                            "type": "string"
+                                                        },
+                                                        "enabled": {
+                                                            "default": true,
+                                                            "type": "boolean"
+                                                        },
+                                                        "bare": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "schema": {
+                                                            "type": "string"
+                                                        },
+                                                        "required": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "description": {
+                                                            "type": "string"
+                                                        },
+                                                        "meta": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "default": {
+                                                                    "type": "string"
+                                                                },
+                                                                "deprecated": {
+                                                                    "type": "boolean"
+                                                                },
+                                                                "enumValues": {
+                                                                    "type": "string"
+                                                                },
+                                                                "max": {
+                                                                    "type": "string"
+                                                                },
+                                                                "min": {
+                                                                    "type": "string"
+                                                                },
+                                                                "required": {
+                                                                    "type": "boolean"
+                                                                },
+                                                                "type": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "boolean",
+                                                                        "integer",
+                                                                        "number",
+                                                                        "string"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "explode": {
+                                                            "type": "boolean"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "key",
+                                                        "value"
+                                                    ]
+                                                }
+                                            },
+                                            "pathParams": {
+                                                "default": [],
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "key": {
+                                                            "type": "string"
+                                                        },
+                                                        "value": {
+                                                            "type": "string"
+                                                        },
+                                                        "enabled": {
+                                                            "default": true,
+                                                            "type": "boolean"
+                                                        },
+                                                        "bare": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "schema": {
+                                                            "type": "string"
+                                                        },
+                                                        "required": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "description": {
+                                                            "type": "string"
+                                                        },
+                                                        "meta": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "default": {
+                                                                    "type": "string"
+                                                                },
+                                                                "deprecated": {
+                                                                    "type": "boolean"
+                                                                },
+                                                                "enumValues": {
+                                                                    "type": "string"
+                                                                },
+                                                                "max": {
+                                                                    "type": "string"
+                                                                },
+                                                                "min": {
+                                                                    "type": "string"
+                                                                },
+                                                                "required": {
+                                                                    "type": "boolean"
+                                                                },
+                                                                "type": {
+                                                                    "type": "string",
+                                                                    "enum": [
+                                                                        "boolean",
+                                                                        "integer",
+                                                                        "number",
+                                                                        "string"
+                                                                    ]
+                                                                }
+                                                            }
+                                                        },
+                                                        "explode": {
+                                                            "type": "boolean"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "key",
+                                                        "value"
+                                                    ]
+                                                }
+                                            },
+                                            "examples": {
+                                                "default": [],
+                                                "type": "array",
+                                                "items": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "$ref": {
+                                                                    "type": "string",
+                                                                    "pattern": "^[\\w-][\\w.-]*$"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "$ref"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "status": {
+                                                                    "type": "string"
+                                                                },
+                                                                "contentType": {
+                                                                    "type": "string"
+                                                                },
+                                                                "body": {
+                                                                    "type": "string"
+                                                                },
+                                                                "description": {
+                                                                    "type": "string"
+                                                                },
+                                                                "responseDescription": {
+                                                                    "type": "string"
+                                                                },
+                                                                "headers": {
+                                                                    "type": "array",
+                                                                    "items": {
+                                                                        "anyOf": [
+                                                                            {
+                                                                                "type": "object",
+                                                                                "properties": {
+                                                                                    "name": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "value": {
+                                                                                        "default": "",
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "description": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "schema": {
+                                                                                        "type": "string"
+                                                                                    }
+                                                                                },
+                                                                                "required": [
+                                                                                    "name"
+                                                                                ]
+                                                                            },
+                                                                            {
+                                                                                "type": "array",
+                                                                                "items": [
+                                                                                    {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    {
+                                                                                        "type": "string"
+                                                                                    }
+                                                                                ],
+                                                                                "additionalItems": false,
+                                                                                "minItems": 2,
+                                                                                "maxItems": 2
+                                                                            }
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "cookies": {
+                                                                    "type": "array",
+                                                                    "items": {
+                                                                        "type": "object",
+                                                                        "properties": {
+                                                                            "name": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "value": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "domain": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "path": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "expires": {
+                                                                                "type": "string"
+                                                                            },
+                                                                            "httpOnly": {
+                                                                                "type": "boolean"
+                                                                            },
+                                                                            "secure": {
+                                                                                "type": "boolean"
+                                                                            },
+                                                                            "sameSite": {
+                                                                                "type": "string",
+                                                                                "enum": [
+                                                                                    "strict",
+                                                                                    "lax",
+                                                                                    "none"
+                                                                                ]
+                                                                            }
+                                                                        },
+                                                                        "required": [
+                                                                            "name",
+                                                                            "value",
+                                                                            "httpOnly",
+                                                                            "secure"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "$ref": {
+                                                                    "type": "string",
+                                                                    "pattern": "^[\\w-][\\w.-]*$"
+                                                                },
+                                                                "request": {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "query": {
+                                                                            "type": "array",
+                                                                            "items": {
+                                                                                "type": "object",
+                                                                                "properties": {
+                                                                                    "key": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "value": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "enabled": {
+                                                                                        "default": true,
+                                                                                        "type": "boolean"
+                                                                                    },
+                                                                                    "bare": {
+                                                                                        "type": "boolean"
+                                                                                    },
+                                                                                    "schema": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "required": {
+                                                                                        "type": "boolean"
+                                                                                    },
+                                                                                    "description": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "meta": {
+                                                                                        "type": "object",
+                                                                                        "properties": {
+                                                                                            "default": {
+                                                                                                "type": "string"
+                                                                                            },
+                                                                                            "deprecated": {
+                                                                                                "type": "boolean"
+                                                                                            },
+                                                                                            "enumValues": {
+                                                                                                "type": "string"
+                                                                                            },
+                                                                                            "max": {
+                                                                                                "type": "string"
+                                                                                            },
+                                                                                            "min": {
+                                                                                                "type": "string"
+                                                                                            },
+                                                                                            "required": {
+                                                                                                "type": "boolean"
+                                                                                            },
+                                                                                            "type": {
+                                                                                                "type": "string",
+                                                                                                "enum": [
+                                                                                                    "boolean",
+                                                                                                    "integer",
+                                                                                                    "number",
+                                                                                                    "string"
+                                                                                                ]
+                                                                                            }
+                                                                                        }
+                                                                                    },
+                                                                                    "explode": {
+                                                                                        "type": "boolean"
+                                                                                    }
+                                                                                },
+                                                                                "required": [
+                                                                                    "key",
+                                                                                    "value"
+                                                                                ]
+                                                                            }
+                                                                        },
+                                                                        "headers": {
+                                                                            "type": "array",
+                                                                            "items": {
+                                                                                "type": "object",
+                                                                                "properties": {
+                                                                                    "key": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "value": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "enabled": {
+                                                                                        "default": true,
+                                                                                        "type": "boolean"
+                                                                                    },
+                                                                                    "bare": {
+                                                                                        "type": "boolean"
+                                                                                    },
+                                                                                    "schema": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "required": {
+                                                                                        "type": "boolean"
+                                                                                    },
+                                                                                    "description": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "meta": {
+                                                                                        "type": "object",
+                                                                                        "properties": {
+                                                                                            "default": {
+                                                                                                "type": "string"
+                                                                                            },
+                                                                                            "deprecated": {
+                                                                                                "type": "boolean"
+                                                                                            },
+                                                                                            "enumValues": {
+                                                                                                "type": "string"
+                                                                                            },
+                                                                                            "max": {
+                                                                                                "type": "string"
+                                                                                            },
+                                                                                            "min": {
+                                                                                                "type": "string"
+                                                                                            },
+                                                                                            "required": {
+                                                                                                "type": "boolean"
+                                                                                            },
+                                                                                            "type": {
+                                                                                                "type": "string",
+                                                                                                "enum": [
+                                                                                                    "boolean",
+                                                                                                    "integer",
+                                                                                                    "number",
+                                                                                                    "string"
+                                                                                                ]
+                                                                                            }
+                                                                                        }
+                                                                                    },
+                                                                                    "explode": {
+                                                                                        "type": "boolean"
+                                                                                    }
+                                                                                },
+                                                                                "required": [
+                                                                                    "key",
+                                                                                    "value"
+                                                                                ]
+                                                                            }
+                                                                        },
+                                                                        "pathParams": {
+                                                                            "type": "array",
+                                                                            "items": {
+                                                                                "type": "object",
+                                                                                "properties": {
+                                                                                    "key": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "value": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "enabled": {
+                                                                                        "default": true,
+                                                                                        "type": "boolean"
+                                                                                    },
+                                                                                    "bare": {
+                                                                                        "type": "boolean"
+                                                                                    },
+                                                                                    "schema": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "required": {
+                                                                                        "type": "boolean"
+                                                                                    },
+                                                                                    "description": {
+                                                                                        "type": "string"
+                                                                                    },
+                                                                                    "meta": {
+                                                                                        "type": "object",
+                                                                                        "properties": {
+                                                                                            "default": {
+                                                                                                "type": "string"
+                                                                                            },
+                                                                                            "deprecated": {
+                                                                                                "type": "boolean"
+                                                                                            },
+                                                                                            "enumValues": {
+                                                                                                "type": "string"
+                                                                                            },
+                                                                                            "max": {
+                                                                                                "type": "string"
+                                                                                            },
+                                                                                            "min": {
+                                                                                                "type": "string"
+                                                                                            },
+                                                                                            "required": {
+                                                                                                "type": "boolean"
+                                                                                            },
+                                                                                            "type": {
+                                                                                                "type": "string",
+                                                                                                "enum": [
+                                                                                                    "boolean",
+                                                                                                    "integer",
+                                                                                                    "number",
+                                                                                                    "string"
+                                                                                                ]
+                                                                                            }
+                                                                                        }
+                                                                                    },
+                                                                                    "explode": {
+                                                                                        "type": "boolean"
+                                                                                    }
+                                                                                },
+                                                                                "required": [
+                                                                                    "key",
+                                                                                    "value"
+                                                                                ]
+                                                                            }
+                                                                        },
+                                                                        "body": {
+                                                                            "oneOf": [
+                                                                                {
+                                                                                    "type": "object",
+                                                                                    "properties": {
+                                                                                        "type": {
+                                                                                            "type": "string",
+                                                                                            "const": "none"
+                                                                                        }
+                                                                                    },
+                                                                                    "required": [
+                                                                                        "type"
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "type": "object",
+                                                                                    "properties": {
+                                                                                        "type": {
+                                                                                            "type": "string",
+                                                                                            "enum": [
+                                                                                                "json",
+                                                                                                "text",
+                                                                                                "xml"
+                                                                                            ]
+                                                                                        },
+                                                                                        "content": {
+                                                                                            "default": "",
+                                                                                            "type": "string"
+                                                                                        }
+                                                                                    },
+                                                                                    "required": [
+                                                                                        "type"
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "type": "object",
+                                                                                    "properties": {
+                                                                                        "type": {
+                                                                                            "type": "string",
+                                                                                            "const": "urlencoded"
+                                                                                        },
+                                                                                        "fields": {
+                                                                                            "default": [],
+                                                                                            "type": "array",
+                                                                                            "items": {
+                                                                                                "type": "object",
+                                                                                                "properties": {
+                                                                                                    "key": {
+                                                                                                        "type": "string"
+                                                                                                    },
+                                                                                                    "value": {
+                                                                                                        "type": "string"
+                                                                                                    },
+                                                                                                    "enabled": {
+                                                                                                        "default": true,
+                                                                                                        "type": "boolean"
+                                                                                                    },
+                                                                                                    "bare": {
+                                                                                                        "type": "boolean"
+                                                                                                    },
+                                                                                                    "schema": {
+                                                                                                        "type": "string"
+                                                                                                    },
+                                                                                                    "required": {
+                                                                                                        "type": "boolean"
+                                                                                                    },
+                                                                                                    "description": {
+                                                                                                        "type": "string"
+                                                                                                    },
+                                                                                                    "meta": {
+                                                                                                        "type": "object",
+                                                                                                        "properties": {
+                                                                                                            "default": {
+                                                                                                                "type": "string"
+                                                                                                            },
+                                                                                                            "deprecated": {
+                                                                                                                "type": "boolean"
+                                                                                                            },
+                                                                                                            "enumValues": {
+                                                                                                                "type": "string"
+                                                                                                            },
+                                                                                                            "max": {
+                                                                                                                "type": "string"
+                                                                                                            },
+                                                                                                            "min": {
+                                                                                                                "type": "string"
+                                                                                                            },
+                                                                                                            "required": {
+                                                                                                                "type": "boolean"
+                                                                                                            },
+                                                                                                            "type": {
+                                                                                                                "type": "string",
+                                                                                                                "enum": [
+                                                                                                                    "boolean",
+                                                                                                                    "integer",
+                                                                                                                    "number",
+                                                                                                                    "string"
+                                                                                                                ]
+                                                                                                            }
+                                                                                                        }
+                                                                                                    },
+                                                                                                    "explode": {
+                                                                                                        "type": "boolean"
+                                                                                                    }
+                                                                                                },
+                                                                                                "required": [
+                                                                                                    "key",
+                                                                                                    "value"
+                                                                                                ]
+                                                                                            }
+                                                                                        }
+                                                                                    },
+                                                                                    "required": [
+                                                                                        "type"
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "type": "object",
+                                                                                    "properties": {
+                                                                                        "type": {
+                                                                                            "type": "string",
+                                                                                            "const": "form"
+                                                                                        },
+                                                                                        "fields": {
+                                                                                            "type": "array",
+                                                                                            "items": {
+                                                                                                "type": "object",
+                                                                                                "properties": {
+                                                                                                    "key": {
+                                                                                                        "type": "string"
+                                                                                                    },
+                                                                                                    "value": {
+                                                                                                        "type": "string"
+                                                                                                    },
+                                                                                                    "enabled": {
+                                                                                                        "default": true,
+                                                                                                        "type": "boolean"
+                                                                                                    },
+                                                                                                    "bare": {
+                                                                                                        "type": "boolean"
+                                                                                                    },
+                                                                                                    "schema": {
+                                                                                                        "type": "string"
+                                                                                                    },
+                                                                                                    "required": {
+                                                                                                        "type": "boolean"
+                                                                                                    },
+                                                                                                    "description": {
+                                                                                                        "type": "string"
+                                                                                                    },
+                                                                                                    "meta": {
+                                                                                                        "type": "object",
+                                                                                                        "properties": {
+                                                                                                            "default": {
+                                                                                                                "type": "string"
+                                                                                                            },
+                                                                                                            "deprecated": {
+                                                                                                                "type": "boolean"
+                                                                                                            },
+                                                                                                            "enumValues": {
+                                                                                                                "type": "string"
+                                                                                                            },
+                                                                                                            "max": {
+                                                                                                                "type": "string"
+                                                                                                            },
+                                                                                                            "min": {
+                                                                                                                "type": "string"
+                                                                                                            },
+                                                                                                            "required": {
+                                                                                                                "type": "boolean"
+                                                                                                            },
+                                                                                                            "type": {
+                                                                                                                "type": "string",
+                                                                                                                "enum": [
+                                                                                                                    "boolean",
+                                                                                                                    "integer",
+                                                                                                                    "number",
+                                                                                                                    "string"
+                                                                                                                ]
+                                                                                                            }
+                                                                                                        }
+                                                                                                    },
+                                                                                                    "explode": {
+                                                                                                        "type": "boolean"
+                                                                                                    },
+                                                                                                    "kind": {
+                                                                                                        "default": "text",
+                                                                                                        "type": "string",
+                                                                                                        "enum": [
+                                                                                                            "text",
+                                                                                                            "file"
+                                                                                                        ]
+                                                                                                    },
+                                                                                                    "contentType": {
+                                                                                                        "type": "string"
+                                                                                                    },
+                                                                                                    "local": {
+                                                                                                        "type": "object",
+                                                                                                        "properties": {
+                                                                                                            "id": {
+                                                                                                                "type": "string",
+                                                                                                                "minLength": 1
+                                                                                                            }
+                                                                                                        },
+                                                                                                        "required": [
+                                                                                                            "id"
+                                                                                                        ]
+                                                                                                    }
+                                                                                                },
+                                                                                                "required": [
+                                                                                                    "key",
+                                                                                                    "value"
+                                                                                                ]
+                                                                                            }
+                                                                                        }
+                                                                                    },
+                                                                                    "required": [
+                                                                                        "type",
+                                                                                        "fields"
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "type": "object",
+                                                                                    "properties": {
+                                                                                        "type": {
+                                                                                            "type": "string",
+                                                                                            "const": "binary"
+                                                                                        },
+                                                                                        "file": {
+                                                                                            "default": "",
+                                                                                            "anyOf": [
+                                                                                                {
+                                                                                                    "type": "string",
+                                                                                                    "minLength": 1,
+                                                                                                    "allOf": [
+                                                                                                        {
+                                                                                                            "type": "string",
+                                                                                                            "pattern": "^(?!\\/|[A-Za-z]:)"
+                                                                                                        },
+                                                                                                        {
+                                                                                                            "type": "string",
+                                                                                                            "pattern": "^[^\\\\]*$"
+                                                                                                        },
+                                                                                                        {
+                                                                                                            "type": "string",
+                                                                                                            "pattern": "^(?!(?:.*\\/)?\\.\\.(?:\\/|$))"
+                                                                                                        }
+                                                                                                    ]
+                                                                                                },
+                                                                                                {
+                                                                                                    "type": "string",
+                                                                                                    "const": ""
+                                                                                                }
+                                                                                            ]
+                                                                                        },
+                                                                                        "local": {
+                                                                                            "type": "object",
+                                                                                            "properties": {
+                                                                                                "id": {
+                                                                                                    "type": "string",
+                                                                                                    "minLength": 1
+                                                                                                }
+                                                                                            },
+                                                                                            "required": [
+                                                                                                "id"
+                                                                                            ]
+                                                                                        }
+                                                                                    },
+                                                                                    "required": [
+                                                                                        "type"
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "type": "object",
+                                                                                    "properties": {
+                                                                                        "type": {
+                                                                                            "type": "string",
+                                                                                            "const": "graphql"
+                                                                                        },
+                                                                                        "query": {
+                                                                                            "type": "string"
+                                                                                        },
+                                                                                        "variables": {
+                                                                                            "type": "string"
+                                                                                        },
+                                                                                        "operationName": {
+                                                                                            "type": "string"
+                                                                                        }
+                                                                                    },
+                                                                                    "required": [
+                                                                                        "type"
+                                                                                    ],
+                                                                                    "description": "Deprecated: the GraphQL body of releases before the request of kind graphql. Read and converted, never written: by POST its request becomes one of kind graphql, by any other method a request of HTTP with the JSON it sent."
+                                                                                }
+                                                                            ]
+                                                                        },
+                                                                        "graphql": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "query": {
+                                                                                    "default": "",
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "variables": {
+                                                                                    "default": "",
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "operationName": {
+                                                                                    "type": "string"
+                                                                                }
+                                                                            }
+                                                                        },
+                                                                        "grpc": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "method": {
+                                                                                    "default": "",
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "message": {
+                                                                                    "default": "",
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "definition": {
+                                                                                    "type": "string",
+                                                                                    "maxLength": 255,
+                                                                                    "pattern": "^(?=.{1,255}$)(?!(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$)[\\p{Ll}\\p{Lm}\\p{Lo}\\p{Nd}][\\p{Ll}\\p{Lm}\\p{Lo}\\p{M}\\p{Nd}-]*$"
+                                                                                },
+                                                                                "authority": {
+                                                                                    "type": "string"
+                                                                                },
+                                                                                "deadlineMs": {
+                                                                                    "type": "integer",
+                                                                                    "exclusiveMinimum": 0,
+                                                                                    "maximum": 9007199254740991
+                                                                                },
+                                                                                "connectTimeoutMs": {
+                                                                                    "type": "integer",
+                                                                                    "exclusiveMinimum": 0,
+                                                                                    "maximum": 9007199254740991
+                                                                                },
+                                                                                "includeDefaults": {
+                                                                                    "type": "boolean"
+                                                                                },
+                                                                                "keepaliveMs": {
+                                                                                    "type": "integer",
+                                                                                    "exclusiveMinimum": 0,
+                                                                                    "maximum": 9007199254740991
+                                                                                }
+                                                                            }
+                                                                        },
+                                                                        "auth": {
+                                                                            "anyOf": [
+                                                                                {
+                                                                                    "type": "object",
+                                                                                    "properties": {
+                                                                                        "inherit": {
+                                                                                            "type": "boolean",
+                                                                                            "const": true
+                                                                                        }
+                                                                                    },
+                                                                                    "required": [
+                                                                                        "inherit"
+                                                                                    ]
+                                                                                },
+                                                                                {
+                                                                                    "oneOf": [
+                                                                                        {
+                                                                                            "type": "object",
+                                                                                            "properties": {
+                                                                                                "type": {
+                                                                                                    "type": "string",
+                                                                                                    "const": "none"
+                                                                                                }
+                                                                                            },
+                                                                                            "required": [
+                                                                                                "type"
+                                                                                            ]
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "object",
+                                                                                            "properties": {
+                                                                                                "type": {
+                                                                                                    "type": "string",
+                                                                                                    "const": "basic"
+                                                                                                },
+                                                                                                "username": {
+                                                                                                    "type": "string"
+                                                                                                },
+                                                                                                "password": {
+                                                                                                    "type": "string"
+                                                                                                }
+                                                                                            },
+                                                                                            "required": [
+                                                                                                "type",
+                                                                                                "username",
+                                                                                                "password"
+                                                                                            ]
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "object",
+                                                                                            "properties": {
+                                                                                                "type": {
+                                                                                                    "type": "string",
+                                                                                                    "const": "bearer"
+                                                                                                },
+                                                                                                "token": {
+                                                                                                    "type": "string"
+                                                                                                },
+                                                                                                "prefix": {
+                                                                                                    "type": "string"
+                                                                                                }
+                                                                                            },
+                                                                                            "required": [
+                                                                                                "type",
+                                                                                                "token"
+                                                                                            ]
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "object",
+                                                                                            "properties": {
+                                                                                                "type": {
+                                                                                                    "type": "string",
+                                                                                                    "const": "apikey"
+                                                                                                },
+                                                                                                "name": {
+                                                                                                    "type": "string",
+                                                                                                    "pattern": "^[^\\s:]+$"
+                                                                                                },
+                                                                                                "value": {
+                                                                                                    "type": "string"
+                                                                                                },
+                                                                                                "in": {
+                                                                                                    "type": "string",
+                                                                                                    "enum": [
+                                                                                                        "header",
+                                                                                                        "query",
+                                                                                                        "cookie",
+                                                                                                        "subprotocol"
+                                                                                                    ]
+                                                                                                }
+                                                                                            },
+                                                                                            "required": [
+                                                                                                "type",
+                                                                                                "name",
+                                                                                                "value",
+                                                                                                "in"
+                                                                                            ]
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "object",
+                                                                                            "properties": {
+                                                                                                "type": {
+                                                                                                    "type": "string",
+                                                                                                    "const": "digest"
+                                                                                                },
+                                                                                                "username": {
+                                                                                                    "type": "string"
+                                                                                                },
+                                                                                                "password": {
+                                                                                                    "type": "string"
+                                                                                                }
+                                                                                            },
+                                                                                            "required": [
+                                                                                                "type",
+                                                                                                "username",
+                                                                                                "password"
+                                                                                            ]
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "object",
+                                                                                            "properties": {
+                                                                                                "type": {
+                                                                                                    "type": "string",
+                                                                                                    "const": "awsv4"
+                                                                                                },
+                                                                                                "accessKeyId": {
+                                                                                                    "type": "string"
+                                                                                                },
+                                                                                                "secretAccessKey": {
+                                                                                                    "type": "string"
+                                                                                                },
+                                                                                                "region": {
+                                                                                                    "type": "string"
+                                                                                                },
+                                                                                                "service": {
+                                                                                                    "type": "string"
+                                                                                                },
+                                                                                                "sessionToken": {
+                                                                                                    "type": "string"
+                                                                                                }
+                                                                                            },
+                                                                                            "required": [
+                                                                                                "type",
+                                                                                                "accessKeyId",
+                                                                                                "secretAccessKey"
+                                                                                            ]
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "object",
+                                                                                            "properties": {
+                                                                                                "type": {
+                                                                                                    "type": "string",
+                                                                                                    "const": "oauth2-client-credentials"
+                                                                                                },
+                                                                                                "tokenUrl": {
+                                                                                                    "type": "string"
+                                                                                                },
+                                                                                                "clientId": {
+                                                                                                    "type": "string"
+                                                                                                },
+                                                                                                "clientSecret": {
+                                                                                                    "type": "string"
+                                                                                                },
+                                                                                                "clientAuth": {
+                                                                                                    "type": "string",
+                                                                                                    "enum": [
+                                                                                                        "basic",
+                                                                                                        "body"
+                                                                                                    ]
+                                                                                                },
+                                                                                                "scope": {
+                                                                                                    "type": "string"
+                                                                                                },
+                                                                                                "audience": {
+                                                                                                    "type": "string"
+                                                                                                }
+                                                                                            },
+                                                                                            "required": [
+                                                                                                "type",
+                                                                                                "tokenUrl",
+                                                                                                "clientId",
+                                                                                                "clientSecret",
+                                                                                                "clientAuth"
+                                                                                            ]
+                                                                                        },
+                                                                                        {
+                                                                                            "type": "object",
+                                                                                            "properties": {
+                                                                                                "type": {
+                                                                                                    "type": "string",
+                                                                                                    "const": "oauth2-code-pkce"
+                                                                                                },
+                                                                                                "authorizationUrl": {
+                                                                                                    "type": "string"
+                                                                                                },
+                                                                                                "tokenUrl": {
+                                                                                                    "type": "string"
+                                                                                                },
+                                                                                                "clientId": {
+                                                                                                    "type": "string"
+                                                                                                },
+                                                                                                "clientSecret": {
+                                                                                                    "type": "string"
+                                                                                                },
+                                                                                                "scope": {
+                                                                                                    "type": "string"
+                                                                                                },
+                                                                                                "redirectPort": {
+                                                                                                    "type": "integer",
+                                                                                                    "minimum": 1024,
+                                                                                                    "maximum": 65535
+                                                                                                }
+                                                                                            },
+                                                                                            "required": [
+                                                                                                "type",
+                                                                                                "authorizationUrl",
+                                                                                                "tokenUrl",
+                                                                                                "clientId"
+                                                                                            ]
+                                                                                        }
+                                                                                    ]
+                                                                                }
+                                                                            ]
+                                                                        },
+                                                                        "settings": {
+                                                                            "type": "object",
+                                                                            "properties": {
+                                                                                "timeoutMs": {
+                                                                                    "type": "integer",
+                                                                                    "exclusiveMinimum": 0,
+                                                                                    "maximum": 9007199254740991
+                                                                                },
+                                                                                "followRedirects": {
+                                                                                    "type": "boolean"
+                                                                                },
+                                                                                "maxRedirects": {
+                                                                                    "type": "integer",
+                                                                                    "minimum": 0,
+                                                                                    "maximum": 9007199254740991
+                                                                                },
+                                                                                "keepMethodOnRedirect": {
+                                                                                    "type": "boolean"
+                                                                                },
+                                                                                "encodeUrl": {
+                                                                                    "type": "boolean"
+                                                                                },
+                                                                                "validateTls": {
+                                                                                    "type": "boolean"
+                                                                                },
+                                                                                "httpVersion": {
+                                                                                    "type": "string",
+                                                                                    "enum": [
+                                                                                        "auto",
+                                                                                        "http1",
+                                                                                        "http2"
+                                                                                    ]
+                                                                                },
+                                                                                "useCookieJar": {
+                                                                                    "type": "boolean"
+                                                                                },
+                                                                                "followAuthorizationOnRedirect": {
+                                                                                    "type": "boolean"
+                                                                                },
+                                                                                "maxResponseSizeMiB": {
+                                                                                    "type": "integer",
+                                                                                    "minimum": 0,
+                                                                                    "maximum": 1048576
+                                                                                },
+                                                                                "tlsMinVersion": {
+                                                                                    "type": "string",
+                                                                                    "enum": [
+                                                                                        "auto",
+                                                                                        "TLSv1",
+                                                                                        "TLSv1.1",
+                                                                                        "TLSv1.2",
+                                                                                        "TLSv1.3"
+                                                                                    ]
+                                                                                },
+                                                                                "tlsMaxVersion": {
+                                                                                    "type": "string",
+                                                                                    "enum": [
+                                                                                        "auto",
+                                                                                        "TLSv1",
+                                                                                        "TLSv1.1",
+                                                                                        "TLSv1.2",
+                                                                                        "TLSv1.3"
+                                                                                    ]
+                                                                                },
+                                                                                "tlsCiphers": {
+                                                                                    "type": "string",
+                                                                                    "maxLength": 4096
+                                                                                }
+                                                                            }
+                                                                        },
+                                                                        "description": {
+                                                                            "type": "string"
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "schema": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "name",
+                                                                "status",
+                                                                "contentType",
+                                                                "body"
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            },
+                                            "responseSchemas": {
+                                                "type": "object",
+                                                "propertyNames": {
+                                                    "type": "string"
+                                                },
+                                                "additionalProperties": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "settings": {
+                                                "default": {},
+                                                "type": "object",
+                                                "properties": {
+                                                    "timeoutMs": {
+                                                        "type": "integer",
+                                                        "exclusiveMinimum": 0,
+                                                        "maximum": 9007199254740991
+                                                    },
+                                                    "followRedirects": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "maxRedirects": {
+                                                        "type": "integer",
+                                                        "minimum": 0,
+                                                        "maximum": 9007199254740991
+                                                    },
+                                                    "keepMethodOnRedirect": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "encodeUrl": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "validateTls": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "httpVersion": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "auto",
+                                                            "http1",
+                                                            "http2"
+                                                        ]
+                                                    },
+                                                    "useCookieJar": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "followAuthorizationOnRedirect": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "maxResponseSizeMiB": {
+                                                        "type": "integer",
+                                                        "minimum": 0,
+                                                        "maximum": 1048576
+                                                    },
+                                                    "tlsMinVersion": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "auto",
+                                                            "TLSv1",
+                                                            "TLSv1.1",
+                                                            "TLSv1.2",
+                                                            "TLSv1.3"
+                                                        ]
+                                                    },
+                                                    "tlsMaxVersion": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "auto",
+                                                            "TLSv1",
+                                                            "TLSv1.1",
+                                                            "TLSv1.2",
+                                                            "TLSv1.3"
+                                                        ]
+                                                    },
+                                                    "tlsCiphers": {
+                                                        "type": "string",
+                                                        "maxLength": 4096
+                                                    }
+                                                }
+                                            },
+                                            "description": {
+                                                "type": "string"
+                                            },
+                                            "auth": {
+                                                "anyOf": [
+                                                    {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "inherit": {
+                                                                "type": "boolean",
+                                                                "const": true
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "inherit"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "oneOf": [
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "type": {
+                                                                        "type": "string",
+                                                                        "const": "none"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "type"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "type": {
+                                                                        "type": "string",
+                                                                        "const": "basic"
+                                                                    },
+                                                                    "username": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "password": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "type",
+                                                                    "username",
+                                                                    "password"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "type": {
+                                                                        "type": "string",
+                                                                        "const": "bearer"
+                                                                    },
+                                                                    "token": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "prefix": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "type",
+                                                                    "token"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "type": {
+                                                                        "type": "string",
+                                                                        "const": "apikey"
+                                                                    },
+                                                                    "name": {
+                                                                        "type": "string",
+                                                                        "pattern": "^[^\\s:]+$"
+                                                                    },
+                                                                    "value": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "in": {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "header",
+                                                                            "query",
+                                                                            "cookie",
+                                                                            "subprotocol"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "type",
+                                                                    "name",
+                                                                    "value",
+                                                                    "in"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "type": {
+                                                                        "type": "string",
+                                                                        "const": "digest"
+                                                                    },
+                                                                    "username": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "password": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "type",
+                                                                    "username",
+                                                                    "password"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "type": {
+                                                                        "type": "string",
+                                                                        "const": "awsv4"
+                                                                    },
+                                                                    "accessKeyId": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "secretAccessKey": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "region": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "service": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "sessionToken": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "type",
+                                                                    "accessKeyId",
+                                                                    "secretAccessKey"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "type": {
+                                                                        "type": "string",
+                                                                        "const": "oauth2-client-credentials"
+                                                                    },
+                                                                    "tokenUrl": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "clientId": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "clientSecret": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "clientAuth": {
+                                                                        "type": "string",
+                                                                        "enum": [
+                                                                            "basic",
+                                                                            "body"
+                                                                        ]
+                                                                    },
+                                                                    "scope": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "audience": {
+                                                                        "type": "string"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "type",
+                                                                    "tokenUrl",
+                                                                    "clientId",
+                                                                    "clientSecret",
+                                                                    "clientAuth"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "type": {
+                                                                        "type": "string",
+                                                                        "const": "oauth2-code-pkce"
+                                                                    },
+                                                                    "authorizationUrl": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "tokenUrl": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "clientId": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "clientSecret": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "scope": {
+                                                                        "type": "string"
+                                                                    },
+                                                                    "redirectPort": {
+                                                                        "type": "integer",
+                                                                        "minimum": 1024,
+                                                                        "maximum": 65535
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "type",
+                                                                    "authorizationUrl",
+                                                                    "tokenUrl",
+                                                                    "clientId"
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            },
+                                            "scripts": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "onBeforeRequest": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "source": {
+                                                                "type": "string"
+                                                            },
+                                                            "enabled": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "source"
+                                                        ]
+                                                    },
+                                                    "onResponse": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "source": {
+                                                                "type": "string"
+                                                            },
+                                                            "enabled": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "source"
+                                                        ]
+                                                    }
+                                                },
+                                                "additionalProperties": {}
+                                            },
+                                            "grpc": {
+                                                "default": {
+                                                    "method": "",
+                                                    "message": ""
+                                                },
+                                                "type": "object",
+                                                "properties": {
+                                                    "method": {
+                                                        "default": "",
+                                                        "type": "string"
+                                                    },
+                                                    "message": {
+                                                        "default": "",
+                                                        "type": "string"
+                                                    },
+                                                    "definition": {
+                                                        "type": "string",
+                                                        "maxLength": 255,
+                                                        "pattern": "^(?=.{1,255}$)(?!(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$)[\\p{Ll}\\p{Lm}\\p{Lo}\\p{Nd}][\\p{Ll}\\p{Lm}\\p{Lo}\\p{M}\\p{Nd}-]*$"
+                                                    },
+                                                    "authority": {
+                                                        "type": "string"
+                                                    },
+                                                    "deadlineMs": {
+                                                        "type": "integer",
+                                                        "exclusiveMinimum": 0,
+                                                        "maximum": 9007199254740991
+                                                    },
+                                                    "connectTimeoutMs": {
+                                                        "type": "integer",
+                                                        "exclusiveMinimum": 0,
+                                                        "maximum": 9007199254740991
+                                                    },
+                                                    "includeDefaults": {
+                                                        "type": "boolean"
+                                                    },
+                                                    "keepaliveMs": {
+                                                        "type": "integer",
+                                                        "exclusiveMinimum": 0,
+                                                        "maximum": 9007199254740991
+                                                    }
+                                                }
                                             },
                                             "summary": {
                                                 "description": "The one line an API document says of this operation. Without it the document says the name of the request.",

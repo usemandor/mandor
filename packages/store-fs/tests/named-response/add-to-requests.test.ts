@@ -15,6 +15,16 @@ const LIST = [
 
 const NOTE = 'kind: note\nname: A note\n';
 
+const GRPC = [
+    'kind: grpc',
+    'name: Get order',
+    'url: localhost:50051',
+    'grpc:',
+    '  method: shop.Orders/Get',
+    "  message: '{}'",
+    '',
+].join('\n');
+
 const FILES = {
     ...RESPONSES,
     'collections/shop/admin/folder.yaml': 'name: Admin\n',
@@ -22,6 +32,8 @@ const FILES = {
     'collections/shop/admin/note.yaml': NOTE,
     'collections/other/collection.yaml': 'name: Other\n',
     'collections/other/list.yaml': LIST,
+    'collections/rpc/collection.yaml': 'name: Rpc\n',
+    'collections/rpc/get.yaml': GRPC,
 };
 
 let workspace: Awaited<ReturnType<typeof modelsWorkspace>>;
@@ -49,6 +61,17 @@ describe('a shared response put on many requests', () => {
         );
         expect(await read('collections/shop/admin/note.yaml')).toBe(NOTE);
         expect(await read('collections/other/list.yaml')).toBe(LIST);
+    });
+
+    it('is called by a gRPC request too, which answers like any other', async () => {
+        const { root, read } = workspace;
+
+        await expect(
+            addResponseToRequests(root, 'w1', { name: 'NotFound', under: 'rpc' }),
+        ).resolves.toEqual({ paths: ['rpc/get'], had: 0 });
+        expect(await read('collections/rpc/get.yaml')).toBe(
+            `${GRPC}examples:\n  - $ref: NotFound\n`,
+        );
     });
 
     it('keeps the examples a request has, and goes after them', async () => {

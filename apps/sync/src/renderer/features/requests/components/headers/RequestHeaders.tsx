@@ -14,6 +14,7 @@ import {
     inheritedHeaders,
     itemParentOf,
     type SendableItem,
+    type SendableKind,
     type RequestLine,
     type Variable,
 } from '@mandor/schema';
@@ -39,6 +40,13 @@ type RequestHeadersProps = {
     onVariablesChange: (variables: readonly Variable[]) => void;
     request: SendableItem;
     resource: string;
+};
+
+/** What each kind calls the table: the headers of a gRPC call are its metadata. */
+const TABLE_TITLES: Readonly<Record<SendableKind, 'headers' | 'metadata'>> = {
+    graphql: 'headers',
+    grpc: 'metadata',
+    request: 'headers',
 };
 
 /** The columns the headers table opens with: what each pair carries, without its description. */
@@ -93,7 +101,7 @@ export function RequestHeaders({
                     onChange(requestLinesOf(lines, request.headers));
                 }}
                 onVariablesChange={onVariablesChange}
-                title={labels('headers')}
+                title={labels(TABLE_TITLES[request.kind])}
                 typed
             />
             <InheritedHeaders headers={inherited} />

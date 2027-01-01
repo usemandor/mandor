@@ -13,6 +13,8 @@ import { OPERATION_ITEM_KIND } from '../operation/operation-item-kind.js';
 import { operationItemSchema } from '../operation/operation-item-schema.js';
 import { GRAPHQL_REQUEST_ITEM_KIND } from '../request/graphql-request-item-kind.js';
 import { graphqlRequestItemFields } from '../request/graphql-request-item-schema.js';
+import { GRPC_REQUEST_ITEM_KIND } from '../request/grpc-request-item-kind.js';
+import { grpcRequestItemFields } from '../request/grpc-request-item-schema.js';
 import { currentItemOf } from '../request/legacy-graphql-body.js';
 import { REQUEST_ITEM_KIND } from '../request/request-item-kind.js';
 import {
@@ -62,6 +64,7 @@ export const itemBodySchemas = {
     [GRAPHQL_REQUEST_ITEM_KIND]: graphqlRequestItemFields
         .omit({ name: true })
         .extend(writtenSettings),
+    [GRPC_REQUEST_ITEM_KIND]: grpcRequestItemFields.omit({ name: true }).extend(writtenSettings),
     [MESSAGE_ITEM_KIND]: messageItemSchema.omit({ name: true }),
     [SOCKETIO_MESSAGE_ITEM_KIND]: socketIoMessageItemSchema.omit({ name: true }),
     [OPERATION_ITEM_KIND]: operationItemSchema.omit({ name: true }),

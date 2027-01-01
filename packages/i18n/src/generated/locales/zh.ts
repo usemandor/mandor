@@ -18,6 +18,7 @@ import zhErrors from '../../lang/zh/errors.json?raw';
 import zhExport from '../../lang/zh/export.json?raw';
 import zhFaults from '../../lang/zh/faults.json?raw';
 import zhGraphql from '../../lang/zh/graphql.json?raw';
+import zhGrpc from '../../lang/zh/grpc.json?raw';
 import zhHistory from '../../lang/zh/history.json?raw';
 import zhImport from '../../lang/zh/import.json?raw';
 import zhMenu from '../../lang/zh/menu.json?raw';
@@ -54,6 +55,7 @@ export function readMessages(): object {
         export: JSON.parse(zhExport) as object,
         faults: JSON.parse(zhFaults) as object,
         graphql: JSON.parse(zhGraphql) as object,
+        grpc: JSON.parse(zhGrpc) as object,
         history: JSON.parse(zhHistory) as object,
         import: JSON.parse(zhImport) as object,
         menu: JSON.parse(zhMenu) as object,

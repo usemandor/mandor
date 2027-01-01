@@ -11,6 +11,7 @@ const INVALID: Record<CurlInvalidReason, Named> = {
     noUrl: () => 'The command has no url to send to.',
     syntax: () => 'The command cannot be read as shell text: check its quotes.',
     missingArgument: (option) => `The option ${option} takes a value and has none.`,
+    notACall: () => 'The command calls nothing.',
 };
 
 /** What a command said that is not followed, by what it names. Never the value of a credential. */

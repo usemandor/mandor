@@ -59,9 +59,35 @@ function requestFrom({ item, name, details, body, method }: Parts): BrunoRequest
     };
 }
 
-/** The request an item is, over HTTP or GraphQL; nothing when it is neither (a socket, a script…). */
+type OcGrpc = NonNullable<OcItem['grpc']>;
+
+/** The message a gRPC item sends: the one marked, or the first of those it saves. */
+function grpcMessageOf({ message }: OcGrpc): string {
+    if (typeof message === 'string') {
+        return message;
+    }
+
+    const saved = message ?? [];
+
+    return (saved.find((each) => each.selected === true) ?? saved[0])?.message ?? '';
+}
+
+function grpcRequestOf(item: OcItem, name: string, grpc: OcGrpc): BrunoRequest {
+    const { url, metadata, auth } = grpc;
+    const call = { type: 'grpc', method: grpc.method ?? '', text: grpcMessageOf(grpc) };
+
+    return requestFrom({
+        item,
+        name,
+        details: { url, headers: metadata, auth },
+        body: { ...call, variables: '', rows: [], file: '' },
+        method: 'POST',
+    });
+}
+
+/** The request an item is, over HTTP, GraphQL or gRPC; nothing when it is none of them. */
 export function requestOf(item: OcItem, name: string): BrunoRequest | undefined {
-    const { http, graphql } = item;
+    const { http, graphql, grpc } = item;
 
     if (http !== null && http !== undefined) {
         return requestFrom({
@@ -77,6 +103,10 @@ export function requestOf(item: OcItem, name: string): BrunoRequest | undefined 
         const body = graphqlBodyOf(graphql.body);
 
         return requestFrom({ item, name, details: graphql, body, method: 'POST' });
+    }
+
+    if (grpc !== null && grpc !== undefined) {
+        return grpcRequestOf(item, name, grpc);
     }
 
     return undefined;

@@ -1,6 +1,7 @@
 import { nodeAt } from '@mandor/collections';
 import {
     GRAPHQL_REQUEST_ITEM_KIND,
+    GRPC_REQUEST_ITEM_KIND,
     REQUEST_ITEM_KIND,
     exampleKey,
     type CollectionItemExample,
@@ -9,7 +10,11 @@ import {
 } from '@mandor/schema';
 
 /** The kinds of item that answer with examples, as the disk takes a shared response on them. */
-const ANSWERING: ReadonlySet<string> = new Set([REQUEST_ITEM_KIND, GRAPHQL_REQUEST_ITEM_KIND]);
+const ANSWERING: ReadonlySet<string> = new Set([
+    REQUEST_ITEM_KIND,
+    GRAPHQL_REQUEST_ITEM_KIND,
+    GRPC_REQUEST_ITEM_KIND,
+]);
 
 /** A shared response as a row of the tree shows it under a request that calls it. */
 export type CalledResponse = { name: string; status: string };

@@ -16,6 +16,8 @@ export type InsomniaRow = {
 
 export type InsomniaBody = {
     mimeType: string;
+    /** The method of a gRPC call, named from the root. */
+    method?: string;
     text: string;
     fileName: string;
     params: InsomniaRow[];

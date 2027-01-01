@@ -55,12 +55,12 @@ describe('what an API document says of the operation a request is', () => {
         ]);
     });
 
-    it('is declared by the schema of HTTP and of GraphQL, each key with what it is', () => {
+    it('is declared by the schema of HTTP, of GraphQL and of gRPC, each key with what it is', () => {
         const text = workspaceJsonSchemaText();
 
         expect(text.match(/"The one line an API document says of this operation/gu)).toHaveLength(
-            2,
+            3,
         );
-        expect(text.match(/"What an API document calls this operation/gu)).toHaveLength(2);
+        expect(text.match(/"What an API document calls this operation/gu)).toHaveLength(3);
     });
 });

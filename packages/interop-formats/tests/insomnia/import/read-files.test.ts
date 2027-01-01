@@ -18,6 +18,7 @@ describe('readFiles: a collection of v4', () => {
             'folder:tienda-de-mascotas/mascotas',
             'item:tienda-de-mascotas/mascotas/lista-de-mascotas',
             'item:tienda-de-mascotas/mascotas/alta-de-mascota',
+            'item:tienda-de-mascotas/catalogo',
         ]);
         expect(resources.every((each) => importResourceSchema.safeParse(each).success)).toBe(true);
         expect(new Set(resources.map((each) => each.origin.kind))).toEqual(new Set(['insomnia']));
@@ -74,7 +75,7 @@ describe('readFiles: a collection of v4', () => {
         });
     });
 
-    it('says on the collection that it left a gRPC request out', async () => {
+    it('says on the collection only what of it did not fit', async () => {
         const collection = resourceAt(
             await resourcesOfFixture('collection-v4.json'),
             'collection',
@@ -83,7 +84,6 @@ describe('readFiles: a collection of v4', () => {
 
         expect(collection.degradations).toEqual([
             degradation('variableNameUnusable', { name: 'bad name' }),
-            degradation('kindLeftOut', { kind: 'grpc request', name: 'Catálogo' }),
         ]);
     });
 });

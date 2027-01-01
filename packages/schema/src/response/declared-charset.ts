@@ -4,10 +4,16 @@ import type { HttpResponse } from './http-response.js';
 const DECLARED_CHARSET = /;\s*charset\s*=\s*"?([^";\s]+)/iu;
 
 /**
- * The type of a response as given, parameters included: kept with a body written to disk, read off
- * the headers otherwise, and empty when it names none.
+ * The type of a response as given, parameters included: the one of a body the app wrote, else the
+ * one kept with a body written to disk, else read off the headers; empty when it names none.
  */
-export function declaredTypeOf(response: Pick<HttpResponse, 'body' | 'headers'>): string {
+export function declaredTypeOf(
+    response: Pick<HttpResponse, 'body' | 'headers' | 'bodyType'>,
+): string {
+    if (response.bodyType !== undefined) {
+        return response.bodyType;
+    }
+
     if (response.body?.kind === 'stored') {
         return response.body.contentType;
     }

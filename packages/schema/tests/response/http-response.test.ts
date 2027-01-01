@@ -86,8 +86,9 @@ describe('httpResponseSchema', () => {
         expect(httpResponseSchema.safeParse({ ...response, httpVersion: '3' }).success).toBe(false);
     });
 
-    it('refuses a status that is not an http status', () => {
-        expect(httpResponseSchema.safeParse({ ...response, status: 99 }).success).toBe(false);
+    it('takes the status of HTTP and of gRPC, and refuses a number neither sends', () => {
+        expect(httpResponseSchema.safeParse({ ...response, status: 0 }).success).toBe(true);
+        expect(httpResponseSchema.safeParse({ ...response, status: -1 }).success).toBe(false);
         expect(httpResponseSchema.safeParse({ ...response, status: 1000 }).success).toBe(false);
     });
 

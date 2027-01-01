@@ -91,6 +91,8 @@ export type SendFixture = {
         request: Partial<GraphqlRequestItem>,
         options?: SendOptions,
     ) => ReturnType<typeof sendItem>;
+    /** Sends any item of the collection as it is, in the same environment. */
+    sendSaved: (item: SendableItem, options?: SendOptions) => ReturnType<typeof sendItem>;
     stop: () => Promise<void>;
 };
 
@@ -259,6 +261,7 @@ export async function startSendFixture(
         proxied,
         lines,
         told,
+        sendSaved: sendOf,
         whileWatched: (next) => {
             watch = next;
         },

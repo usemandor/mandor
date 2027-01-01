@@ -14,6 +14,7 @@ const KIND_ICONS: Record<OutlineKind, IconName> = {
     eventStream: 'transport-sse',
     folder: 'folder',
     graphql: 'graphql',
+    grpc: 'transport-grpc',
     message: 'transport-websocket',
     mqtt: 'transport-mqtt',
     mqttMessage: 'transport-mqtt',

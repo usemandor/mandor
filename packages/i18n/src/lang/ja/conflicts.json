@@ -23,6 +23,7 @@
         "models": "モデル",
         "origin": "保存場所",
         "schemas": "Schema",
+        "definitions": "gRPC 定義",
         "workspace": "ワークスペース"
     },
     "incoming": "受信した内容",

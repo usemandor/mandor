@@ -61,6 +61,15 @@ describe('the bridge the window of Sync reaches', () => {
         expect(ipc.calls.map(([channel]) => channel)).toEqual([CHANNELS.codegenFromCurl]);
     });
 
+    it('adds the grpc area, on its own channels', async () => {
+        const ipc = spyBridgeIpc();
+        const bridge = syncBridgeOf(createFakeBridge(), bridgeKitOf(ipc));
+
+        await bridge.grpc.definitions({ workspaceId: 'demo' }).catch(() => undefined);
+
+        expect(ipc.calls.map(([channel]) => channel)).toEqual([CHANNELS.grpcDefinitionList]);
+    });
+
     it('adds the graphql area, on its own channels', async () => {
         const ipc = spyBridgeIpc();
         const bridge = syncBridgeOf(createFakeBridge(), bridgeKitOf(ipc));

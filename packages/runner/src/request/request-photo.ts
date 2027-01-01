@@ -27,6 +27,7 @@ const TEXT_OF_BODY: { [T in SendableBody['type']]: (body: SendableBodyOf<T>) => 
     form: () => '',
     binary: () => '',
     graphql: () => '',
+    grpc: (body) => wireJson(body.message),
 };
 
 function textOf<T extends SendableBody['type']>(type: T, body: SendableBodyOf<T>): string {

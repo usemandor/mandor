@@ -23,6 +23,7 @@
         "models": "모델",
         "origin": "저장 위치",
         "schemas": "Schema",
+        "definitions": "gRPC 정의",
         "workspace": "워크스페이스"
     },
     "incoming": "들어온 것",

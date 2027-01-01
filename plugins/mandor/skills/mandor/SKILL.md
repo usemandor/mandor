@@ -1,6 +1,6 @@
 ---
 name: mandor
-description: Build, test and document an API in Mandor, over its MCP server (`mandor mcp`) or its CLI (`mandor`). Use whenever the person wants to design or build an API and keep its docs in Mandor; add, fix or delete requests, GraphQL operations, messages or connections; write getting started and guides; set environments and secrets; write request tests or run a collection; add a local or remote origin; see or restore its changes; export OpenAPI or AsyncAPI; import OpenAPI, Postman, Insomnia, Bruno, HAR or AsyncAPI; write a `.mandor.yaml` workspace file; or run Mandor in CI.
+description: Build, test and document an API in Mandor, over its MCP server (`mandor mcp`) or its CLI (`mandor`). Use whenever the person wants to design or build an API and keep its docs in Mandor; add, fix or delete requests, gRPC calls, GraphQL operations, messages or connections; write getting started and guides; set environments and secrets; write request tests or run a collection; add a local or remote origin; see or restore its changes; export OpenAPI or AsyncAPI; import OpenAPI, Postman, Insomnia, Bruno, HAR or AsyncAPI; write a `.mandor.yaml` workspace file; or run Mandor in CI.
 ---
 
 # Mandor
@@ -10,7 +10,7 @@ appears on screen while you work. One workspace belongs to one app.
 
 | App      | `app`      | Holds                                                                    |
 | -------- | ---------- | ------------------------------------------------------------------------ |
-| Request  | `request`  | HTTP and GraphQL requests                                                |
+| Request  | `request`  | HTTP, GraphQL and gRPC requests                                          |
 | Realtime | `realtime` | WebSocket, Socket.IO, GraphQL, SSE, MQTT and STOMP connections, messages |
 
 Tree: origin → workspace → collection → folder → item. A workspace also holds environments, docs,
@@ -114,6 +114,8 @@ No permission to send: register all, read back with `get_item`, say **nothing wa
 | HTTP                | `create_request`, `update_request`                                                       |
 | GraphQL over HTTP   | `create_graphql_request`, `update_graphql_request`                                       |
 | GraphQL schemas     | `list_graphql_schemas`, `save_graphql_schema`, `delete_graphql_schema`                   |
+| gRPC                | `create_grpc_request`, `update_grpc_request`                                             |
+| gRPC definitions    | `list_grpc_definitions`, `save_grpc_definition`, `delete_grpc_definition`                |
 | Examples            | `save_example`, `delete_example`                                                         |
 | Environments        | `list_environments`, `create_environment`, `update_environment`, `delete_environment`    |
 | Globals             | `get_globals`, `update_globals`                                                          |
@@ -152,7 +154,7 @@ timed out, cancelled, too large), `send_request` still answers `response` with w
 | `passed`, not `verified`           | Sent. No test looked, even at a 500          | Read `status`, `graphqlErrors`; add a test     |
 | `failure: "tests"`                 | A test failed                                | Read `tests`; fix request or server            |
 | `failure: "error"`                 | No answer, or a script broke                 | Read `error.code`, `error.message`, `logs`     |
-| `failure: "status"`                | Strict, no test, 400 or more                 | Read the answer; fix, add a test               |
+| `failure: "status"`                | Strict, no test, 400 or more, gRPC not `0`   | Read the answer; fix, add a test               |
 | `failure: "graphql-errors"`        | Strict, no test, GraphQL errors inside a 200 | Read the answer; fix, add a test               |
 | `failure: "graphql-unread"`        | Strict, no test, GraphQL too large to read   | Read it yourself; add a test                   |
 | `failure: "contract"`              | Strict, the answer differs from its example  | Read `contract.differences`                    |

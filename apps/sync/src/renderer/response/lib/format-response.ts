@@ -12,8 +12,15 @@ export function httpVersionLabel(version: '1.1' | '2'): string {
 export type StatusFamily =
     'client-error' | 'informational' | 'redirect' | 'server-error' | 'success';
 
+/** HTTP starts at a hundred: under it is a code of gRPC, where zero alone went through. */
+const FIRST_HTTP_STATUS = 100;
+
 /** Which of the five hundreds a status belongs to; one past them reads as a server error. */
 export function statusFamilyOf(status: number): StatusFamily {
+    if (status < FIRST_HTTP_STATUS) {
+        return status === 0 ? 'success' : 'client-error';
+    }
+
     if (status >= 500) {
         return 'server-error';
     }
@@ -27,6 +34,13 @@ export function statusFamilyOf(status: number): StatusFamily {
     }
 
     return status >= 200 ? 'success' : 'informational';
+}
+
+/** Whether a status says the server refused what was asked. */
+export function statusRefused(status: number): boolean {
+    const family = statusFamilyOf(status);
+
+    return family === 'client-error' || family === 'server-error';
 }
 
 /** An end of the socket as it is written in a URL: an IPv6 address goes in brackets. */

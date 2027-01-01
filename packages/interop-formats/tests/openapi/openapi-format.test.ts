@@ -51,6 +51,7 @@ describe('OpenAPI as a format the app lists', () => {
         const [file] = codec.documentsOf(MESSAGES);
 
         expect(openapiFormat.unwritten).toEqual({
+            grpc: 'noGrpc',
             message: 'messagesNotHttp',
         });
         expect(file?.document['paths']).toEqual({});

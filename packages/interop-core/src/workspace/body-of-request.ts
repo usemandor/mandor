@@ -38,6 +38,8 @@ const BODIES: KeyHandlers<'type', SendableBody, Sample | undefined> = {
     // What the file holds is not here to speak: the document names the kind, and no content.
     binary: () => ({ contentType: 'application/octet-stream', value: '' }),
     graphql: (body) => ({ contentType: 'application/json', value: graphQlOf(body) }),
+    // A gRPC call is not a body of HTTP: a document of the workspace has no sample of it.
+    grpc: () => undefined,
 };
 
 /**

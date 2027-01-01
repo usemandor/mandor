@@ -101,7 +101,7 @@ describe('writeConnectionEntry', () => {
 
     /** What the document names wrong falls back to what the plan knows: its name, a websocket. */
     it('takes the name of the plan and the websocket when the document gives neither', async () => {
-        const fields = { url: 'wss://api.test/x', name: 7, transport: 'mqtt' };
+        const fields = { url: 'wss://api.test/x', name: 7, transport: 'carrier pigeon' };
 
         await writeConnectionEntry(root, 'pasarela', connectionEntry('add', fields));
         const { connections } = await listConnections(root, 'pasarela');

@@ -1,4 +1,4 @@
-import type { CollectionItem, RequestLine } from '@mandor/schema';
+import type { CollectionItem } from '@mandor/schema';
 
 import {
     AUTHS,
@@ -11,6 +11,8 @@ import {
     SETTINGS_AUTO,
     SETTINGS_OLD,
 } from './support/sample-parts.js';
+import { examplePathRows, exampleFull } from './support/sample-full-example.js';
+import { EXAMPLE_SAVED } from './support/sample-saved-answer.js';
 
 /** The segments of a url that its path rows stand for: a row of the sample with no segment would be an orphan. */
 function segmentsOf(prefix: string): string {
@@ -21,55 +23,6 @@ function segmentsOf(prefix: string): string {
 
 const PATH_PARAMS = segmentsOf('p');
 const PATH_PARAMS_GRAPHQL = segmentsOf('gp');
-
-const COOKIE = {
-    name: 'sesion',
-    value: 'abc123',
-    domain: 'tienda.test',
-    path: '/',
-    expires: '2030-01-01T00:00:00.000Z',
-    httpOnly: true,
-    secure: true,
-} as const;
-
-/** The path rows of an example: the ones its request has, as an example changes them. */
-function examplePathRows(prefix: string): RequestLine[] {
-    return [fullLine('id', 'integer'), ...sampleLines(prefix)];
-}
-
-/** What an example changes of every request: a body is for an HTTP request, a query for a GraphQL one. */
-const EXAMPLE_CHANGES = {
-    query: [...sampleLines('ejq'), line('ejq-sin-igual', '', { bare: true })],
-    headers: sampleLines('ejh'),
-    auth: AUTHS.digest,
-    settings: SETTINGS,
-    description: 'El pedido que produjo esta respuesta.',
-} as const;
-
-const LOCATION_SAID = { description: 'Dónde queda.', schema: jsonText({ type: 'string' }) };
-
-/** A saved response with all it can say, and the overrides of the request it answers. */
-function exampleFull(request: Record<string, unknown>): Record<string, unknown> {
-    return {
-        name: 'Pedido creado',
-        description: 'El pedido queda en estado nuevo.',
-        responseDescription: 'Pedido creado y pendiente de pago',
-        status: '201',
-        contentType: 'application/json',
-        body: jsonText({ id: 42, estado: 'nuevo' }),
-        headers: [
-            { name: 'X-Request-Id', value: 'abc' },
-            { name: 'Location', value: '/pedidos/42', ...LOCATION_SAID },
-        ],
-        cookies: [
-            { ...COOKIE, sameSite: 'strict' },
-            { ...COOKIE, name: 'idioma', httpOnly: false, secure: false, sameSite: 'lax' },
-            { ...COOKIE, name: 'tema', sameSite: 'none' },
-        ],
-        request: { ...EXAMPLE_CHANGES, ...request },
-        schema: jsonText({ type: 'object', properties: { id: { type: 'integer' } } }),
-    };
-}
 
 const EXAMPLE_HTTP = exampleFull({
     pathParams: examplePathRows('p'),
@@ -87,44 +40,6 @@ const EXAMPLE_ERROR = {
     status: '422',
     contentType: 'application/problem+json',
     body: jsonText({ title: 'cliente requerido' }),
-} as const;
-
-/**
- * A response kept as the app keeps one: every header as the server sent it, and the type and the
- * cookies read from them as the jar reads them, the host and the end of a `Max-Age` included. A
- * format that has the headers alone writes again each cookie a line does not read as, and gives
- * the same example back.
- */
-const EXAMPLE_SAVED = {
-    name: '200 OK',
-    status: '200',
-    contentType: 'application/json',
-    body: jsonText({ id: 42 }),
-    headers: [
-        { name: 'Content-Type', value: 'application/json; charset=utf-8' },
-        { name: 'Set-Cookie', value: 'carrito=7; Domain=tienda.test; Path=/; HttpOnly' },
-        { name: 'Set-Cookie', value: 'sesion=9; Path=/; Max-Age=3600; Secure' },
-        { name: 'X-Request-Id', value: 'def' },
-    ],
-    cookies: [
-        {
-            name: 'carrito',
-            value: '7',
-            domain: 'tienda.test',
-            path: '/',
-            httpOnly: true,
-            secure: false,
-        },
-        {
-            name: 'sesion',
-            value: '9',
-            domain: 'tienda.test',
-            path: '/',
-            expires: '2031-01-01T01:00:00.000Z',
-            httpOnly: false,
-            secure: true,
-        },
-    ],
 } as const;
 
 /** The overrides of an example can change the body to any kind a request has. */
@@ -280,7 +195,56 @@ const GRAPHQL_BARE: CollectionItem = {
     body: { url: '{{baseUrl}}/graphql', graphql: { query: '{ __typename }', variables: '' } },
 };
 
+/** A gRPC call with everything one can decide of it, and an answer it saved. */
+const GRPC_REQUEST: CollectionItem = {
+    kind: 'grpc',
+    name: 'llamar-pedidos',
+    tags: ['grpc'],
+    body: {
+        url: 'grpcs://pedidos.tienda.test:443',
+        headers: sampleLines('rh'),
+        scripts: {
+            onBeforeRequest: script('mandor.variables.set("r", 1);', false),
+            onResponse: script('// después de la llamada', true),
+        },
+        grpc: {
+            method: 'tienda.v1.Pedidos/Crear',
+            message: jsonText({ cliente: 'Ana' }),
+            definition: 'pedidos',
+            authority: 'pedidos.tienda.test',
+            deadlineMs: 5000,
+            connectTimeoutMs: 2000,
+            includeDefaults: false,
+            keepaliveMs: 30000,
+        },
+        examples: [
+            {
+                name: 'creado',
+                status: '0',
+                contentType: 'application/json',
+                body: jsonText({ id: '42' }),
+            },
+            exampleFull({
+                pathParams: [],
+                grpc: {
+                    method: 'tienda.v1.Pedidos/Crear',
+                    message: jsonText({ cliente: 'Eva' }),
+                    definition: 'pedidos',
+                    authority: 'otra.tienda.test',
+                    deadlineMs: 100,
+                    connectTimeoutMs: 200,
+                    includeDefaults: false,
+                    keepaliveMs: 10000,
+                },
+            }),
+        ],
+        description: 'Crea un pedido por gRPC.',
+        auth: AUTHS.bearer,
+    },
+};
+
 export const SYNC_ITEMS = {
+    grpc: [GRPC_REQUEST],
     top: [FULL_REQUEST, LIST_REQUEST],
     bodies: BODY_ITEMS,
     auths: AUTH_ITEMS,

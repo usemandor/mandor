@@ -1,5 +1,5 @@
 import { failure, leavesOf, success } from '@mandor/ipc';
-import type { CurlNotice, CurlParse } from '@mandor/schema';
+import type { CommandParse, CurlNotice, CurlParse } from '@mandor/schema';
 import { consoleStore, shellStore } from '@mandor/shell';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -23,6 +23,19 @@ const PARSED: CurlParse = {
         settings: {},
         url: 'http://api.test/orders',
     },
+};
+
+const GRPCURL = 'grpcurl -plaintext -d {} localhost:50051 a.B/C';
+
+const GRPC: CommandParse = {
+    kind: 'grpc',
+    request: {
+        url: 'localhost:50051',
+        headers: [],
+        settings: {},
+        grpc: { method: 'a.B/C', message: '{}' },
+    },
+    notices: [],
 };
 
 const notify = vi.fn();
@@ -50,7 +63,7 @@ async function openImport(): Promise<HTMLElement> {
         await Promise.resolve();
     });
 
-    return screen.getByRole('textbox', { name: 'Paste a curl command' });
+    return screen.getByRole('textbox', { name: 'Paste a curl or grpcurl command' });
 }
 
 function paste(field: HTMLElement, text: string): void {
@@ -62,7 +75,7 @@ function type(field: HTMLElement, text: string): void {
     fireEvent.input(field);
 }
 
-function answers(parse: CurlParse) {
+function answers(parse: CommandParse) {
     return vi.spyOn(syncBridge.codegen, 'fromCurl').mockResolvedValue(success(parse));
 }
 
@@ -93,7 +106,7 @@ describe('a curl command brought in by the import (CurlImportField)', () => {
         const field = await openImport();
 
         expect(document.activeElement).toBe(field);
-        expect(field.dataset['placeholder']).toBe('Paste a curl command');
+        expect(field.dataset['placeholder']).toBe('Paste a curl or grpcurl command');
     });
 
     it('opens the request as it is pasted, closes the import and says nothing', async () => {
@@ -112,6 +125,20 @@ describe('a curl command brought in by the import (CurlImportField)', () => {
         expect(importDialog()).toBeNull();
         expect(notify).not.toHaveBeenCalled();
         expect(consoleStore.getState().entries).toEqual([]);
+    });
+
+    it('opens a grpcurl as a gRPC request', async () => {
+        answers(GRPC);
+
+        paste(await openImport(), GRPCURL);
+        await opened();
+
+        expect(openRequest()).toMatchObject({
+            kind: 'grpc',
+            name: 'gRPC request',
+            url: 'localhost:50051',
+            grpc: { method: 'a.B/C', message: '{}' },
+        });
     });
 
     it('takes a command of several lines whole', async () => {
@@ -146,7 +173,7 @@ describe('a curl command brought in by the import (CurlImportField)', () => {
         paste(field, 'https://example.test');
 
         expect(screen.getByRole('status').textContent).toBe(
-            'The pasted text is not a curl command.',
+            'The pasted text is not a curl or grpcurl command.',
         );
         expect(field.textContent).toBe('https://example.test');
         expect(fromCurl).not.toHaveBeenCalled();

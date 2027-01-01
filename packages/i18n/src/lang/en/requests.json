@@ -66,12 +66,13 @@
     "cookiesEmptyTitle": "No cookies",
     "copy": "Copy",
     "copyAll": "Copy all",
-    "curlImportLabel": "Paste a curl command",
+    "curlImportLabel": "Paste a curl or grpcurl command",
     "curlInvalid": {
-        "notCurl": "The pasted text is not a curl command.",
-        "noUrl": "The curl command has no URL.",
-        "syntax": "The curl command cannot be read as shell text.",
-        "missingArgument": "The option {{subject}} needs a value."
+        "notCurl": "The pasted text is not a curl or grpcurl command.",
+        "noUrl": "The command has no URL.",
+        "syntax": "The command cannot be read as shell text.",
+        "missingArgument": "The option {{subject}} needs a value.",
+        "notACall": "The grpcurl command only asks the server: it calls no method."
     },
     "curlNotice": {
         "dataFile": "The body file {{subject}} cannot be read from here; it is left out.",
@@ -184,6 +185,9 @@
     "newRequest": "New request",
     "httpRequest": "HTTP request",
     "graphqlRequest": "GraphQL request",
+    "grpcRequest": "gRPC request",
+    "message": "Message",
+    "metadata": "Metadata",
     "requestKind": "Request type",
     "openHistory": "View in history",
     "otherMethod": "Other method",

@@ -60,6 +60,8 @@ const BODIES: KeyHandlers<'type', SendableBody, FormatDocument | undefined> = {
             })),
     }),
     binary: (body) => ({ mimeType: 'application/octet-stream', fileName: body.file }),
+    // A call is no body to Insomnia: its request says the method and its message apart.
+    grpc: () => undefined,
     graphql: (body) => ({
         mimeType: 'application/graphql',
         text: exactJsonText({

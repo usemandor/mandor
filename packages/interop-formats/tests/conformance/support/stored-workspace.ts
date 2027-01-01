@@ -21,6 +21,7 @@ import {
     type ResponseContent,
     withExamplesApart,
     withSharedResponses,
+    grpcDefinitionSchema,
 } from '@mandor/schema';
 import { z } from 'zod';
 
@@ -152,6 +153,10 @@ export function workspaceOfPlan(name: string, plan: ImportPlan): WorkspaceData {
         placed(written, 'response').map(({ fields, route }) => [route, parseResponseFile(fields)]),
     );
 
+    const grpcDefinitions = placed(written, 'grpc-definition').map(({ fields, route }) =>
+        grpcDefinitionSchema.parse({ ...fields, id: route }),
+    );
+
     return {
         name,
         connections: placed(written, 'connection').map(({ fields, route }) =>
@@ -178,6 +183,7 @@ export function workspaceOfPlan(name: string, plan: ImportPlan): WorkspaceData {
         graphqlSchemas: placed(written, 'graphql-schema').map(({ fields, route }) =>
             savedGraphqlSchemaSchema.parse({ ...fields, id: route }),
         ),
+        ...(grpcDefinitions.length > 0 && { grpcDefinitions }),
         ...(models.length > 0 && { models }),
         ...(responses.length > 0 && { responses }),
     };

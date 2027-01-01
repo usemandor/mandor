@@ -87,8 +87,12 @@ export async function aim(page: Page, method: string, path: string): Promise<voi
     await writeUrl(page, `{{baseUrl}}${path}`);
 }
 
-/** The two kinds of request the add of a strip offers, by the line each has in its menu. */
-const KIND_LINES = { graphql: 'GraphQL request', http: 'HTTP request' } as const;
+/** The kinds of request the add of a strip offers, by the line each has in its menu. */
+const KIND_LINES = {
+    graphql: 'GraphQL request',
+    grpc: 'gRPC request',
+    http: 'HTTP request',
+} as const;
 
 export type RequestWord = keyof typeof KIND_LINES;
 

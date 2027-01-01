@@ -70,12 +70,13 @@
     "cookiesEmptyTitle": "Нет cookie",
     "copy": "Копировать",
     "copyAll": "Копировать всё",
-    "curlImportLabel": "Вставьте команду curl",
+    "curlImportLabel": "Вставьте команду curl или grpcurl",
     "curlInvalid": {
-        "notCurl": "Вставленный текст не является командой curl.",
-        "noUrl": "В команде curl нет URL.",
-        "syntax": "Команда curl не читается как shell-текст.",
-        "missingArgument": "Опции {{subject}} нужно значение."
+        "notCurl": "Вставленный текст не является командой curl или grpcurl.",
+        "noUrl": "В команде нет URL.",
+        "syntax": "Команда не читается как shell-текст.",
+        "missingArgument": "Опции {{subject}} нужно значение.",
+        "notACall": "Команда grpcurl только спрашивает сервер и не вызывает метод."
     },
     "curlNotice": {
         "dataFile": "Файл body {{subject}} отсюда прочитать нельзя; он пропущен.",
@@ -190,6 +191,9 @@
     "newRequest": "Новый запрос",
     "httpRequest": "HTTP-запрос",
     "graphqlRequest": "GraphQL-запрос",
+    "grpcRequest": "Запрос gRPC",
+    "message": "Сообщение",
+    "metadata": "Метаданные",
     "requestKind": "Тип запроса",
     "openHistory": "Показать в истории",
     "otherMethod": "Другой метод",

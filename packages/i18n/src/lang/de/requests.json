@@ -66,12 +66,13 @@
     "cookiesEmptyTitle": "Keine Cookies",
     "copy": "Kopieren",
     "copyAll": "Alles kopieren",
-    "curlImportLabel": "curl-Befehl einfügen",
+    "curlImportLabel": "curl- oder grpcurl-Befehl einfügen",
     "curlInvalid": {
-        "notCurl": "Der eingefügte Text ist kein curl-Befehl.",
-        "noUrl": "Der curl-Befehl hat keine URL.",
-        "syntax": "Der curl-Befehl kann nicht als Shell-Text gelesen werden.",
-        "missingArgument": "Die Option {{subject}} braucht einen Wert."
+        "notCurl": "Der eingefügte Text ist kein curl- oder grpcurl-Befehl.",
+        "noUrl": "Der Befehl hat keine URL.",
+        "syntax": "Der Befehl kann nicht als Shell-Text gelesen werden.",
+        "missingArgument": "Die Option {{subject}} braucht einen Wert.",
+        "notACall": "Der grpcurl-Befehl fragt nur den Server ab und ruft keine Methode auf."
     },
     "curlNotice": {
         "dataFile": "Die Body-Datei {{subject}} kann hier nicht gelesen werden und wird ausgelassen.",
@@ -184,6 +185,9 @@
     "newRequest": "Neuer Request",
     "httpRequest": "HTTP-Request",
     "graphqlRequest": "GraphQL-Request",
+    "grpcRequest": "gRPC-Request",
+    "message": "Nachricht",
+    "metadata": "Metadata",
     "requestKind": "Request-Typ",
     "openHistory": "Im Verlauf anzeigen",
     "otherMethod": "Andere Methode",

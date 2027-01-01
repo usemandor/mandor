@@ -9,6 +9,7 @@ type AreaLook = {
     /** What the place is called; none for a collection, which has a name of its own. */
     label?:
         | 'group.connections'
+        | 'group.definitions'
         | 'group.docs'
         | 'group.environments'
         | 'group.globals'
@@ -25,6 +26,7 @@ const AREAS: Readonly<Record<ChangedArea, AreaLook>> = {
     globals: { icon: 'globe', label: 'group.globals' },
     models: { icon: 'model', label: 'group.models' },
     schemas: { icon: 'graphql', label: 'group.schemas' },
+    definitions: { icon: 'transport-grpc', label: 'group.definitions' },
     workspace: { icon: 'folder', label: 'group.workspace' },
 };
 

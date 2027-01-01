@@ -133,6 +133,10 @@
         "schema_few": "{{count, number}} schema",
         "schema_many": "{{count, number}} schema",
         "schema_other": "{{count, number}} schema",
+        "definition_one": "{{count, number}} определение gRPC",
+        "definition_few": "{{count, number}} определения gRPC",
+        "definition_many": "{{count, number}} определений gRPC",
+        "definition_other": "{{count, number}} определения gRPC",
         "order_one": "порядок",
         "order_few": "порядок",
         "order_many": "порядок",
@@ -160,6 +164,7 @@
         "doc": "документ",
         "globals": "глобальные переменные",
         "schema": "schema",
+        "definition": "определение gRPC",
         "order": "порядок",
         "file": "файл",
         "thing": "объект"

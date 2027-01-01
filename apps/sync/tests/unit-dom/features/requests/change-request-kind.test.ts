@@ -1,5 +1,10 @@
 import { ROOT_GROUP_ID, leavesOf, success } from '@mandor/ipc';
-import { GRAPHQL_REQUEST_ITEM_KIND, REQUEST_ITEM_KIND, type SendableItem } from '@mandor/schema';
+import {
+    GRAPHQL_REQUEST_ITEM_KIND,
+    GRPC_REQUEST_ITEM_KIND,
+    REQUEST_ITEM_KIND,
+    type SendableItem,
+} from '@mandor/schema';
 import { shellStore } from '@mandor/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -12,6 +17,7 @@ import { requestsStore } from '../../../../src/renderer/features/requests/reques
 /** The words a request saved nowhere is first named after, by kind. */
 const WORDS = {
     [GRAPHQL_REQUEST_ITEM_KIND]: 'GraphQL request',
+    [GRPC_REQUEST_ITEM_KIND]: 'gRPC request',
     [REQUEST_ITEM_KIND]: 'HTTP request',
 };
 
@@ -40,7 +46,7 @@ function requestAt(resource: string): SendableItem | undefined {
 
 /** What every kind holds: the request without the kind and what says how it sends. */
 function sharedOf(request: SendableItem | undefined): Record<string, unknown> {
-    const own = new Set(['body', 'bodySchema', 'graphql', 'kind', 'method', 'schema']);
+    const own = new Set(['body', 'bodySchema', 'graphql', 'grpc', 'kind', 'method', 'schema']);
 
     return Object.fromEntries(Object.entries(request ?? {}).filter(([key]) => !own.has(key)));
 }

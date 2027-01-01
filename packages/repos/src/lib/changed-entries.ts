@@ -9,6 +9,7 @@ export type ChangedArea =
     | 'globals'
     | 'models'
     | 'schemas'
+    | 'definitions'
     | 'workspace';
 
 /** One line of what changed: the place of some files, or a file by its place in the change. */
@@ -30,6 +31,7 @@ const AREAS: Readonly<Record<ChangeFile['kind'], ChangedArea>> = {
     doc: 'docs',
     globals: 'globals',
     schema: 'schemas',
+    definition: 'definitions',
     order: 'collections',
     file: 'workspace',
 };

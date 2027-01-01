@@ -2,6 +2,7 @@ import type { WorkspaceData, WorkspaceFolderNode } from '@mandor/interop-core';
 import {
     type CollectionItem,
     graphqlRequestItemSchema,
+    grpcRequestItemSchema,
     messageItemSchema,
     mqttMessageItemSchema,
     operationItemSchema,
@@ -43,7 +44,7 @@ const EXPLODE_ELSEWHERE = [
     ...ROWS.flatMap((rows) => [`request.${rows}`, `request.examples[].request.${rows}`]),
     'request.examples[].request.query[]',
     'graphql.query[]',
-    ...['graphql', 'graphql.examples[].request'].flatMap((holder) => [
+    ...['graphql', 'graphql.examples[].request', 'grpc'].flatMap((holder) => [
         `${holder}.headers[]`,
         `${holder}.pathParams[]`,
     ]),
@@ -61,7 +62,7 @@ const EXPLODE_ELSEWHERE = [
  */
 const BARE_ELSEWHERE = [
     ...ROWS.flatMap((rows) => [`request.${rows}`, `request.examples[].request.${rows}`]),
-    ...['graphql', 'graphql.examples[].request'].flatMap((holder) => [
+    ...['graphql', 'graphql.examples[].request', 'grpc'].flatMap((holder) => [
         `${holder}.headers[]`,
         `${holder}.pathParams[]`,
     ]),
@@ -101,7 +102,11 @@ const SAMPLES: readonly AppSample[] = [
     {
         app: 'sync',
         data: FULL_SYNC_WORKSPACE,
-        itemSchemas: { request: requestItemSchema, graphql: graphqlRequestItemSchema },
+        itemSchemas: {
+            request: requestItemSchema,
+            graphql: graphqlRequestItemSchema,
+            grpc: grpcRequestItemSchema,
+        },
         exempt: [
             ...EXEMPT_EVERYWHERE,
             // Request has no connections.
@@ -109,16 +114,34 @@ const SAMPLES: readonly AppSample[] = [
             // The way files kept the schema of a response before the example owned it: read, never written.
             'request.responseSchemas',
             'graphql.responseSchemas',
+            // A call has no query, no path rows and no schema of its answers to write: its message
+            // and its metadata say all it sends.
+            'grpc.query',
+            'grpc.pathParams',
+            'grpc.responseSchemas',
+            'grpc.examples[].request.query',
+            'grpc.examples[].request.pathParams',
+            'grpc.examples[].request.headers',
             // A response header written as a `[name, value]` pair: read, never written.
             'request.examples[].headers[]<array>',
+            'grpc.examples[].headers[]<array>',
             // The call to a shared response, which the workspace keeps apart from its items.
             'request.examples[].$ref',
             'graphql.examples[].$ref',
+            'grpc.examples[].$ref',
+            // A gRPC example answers a call: its changes have no field for another kind's body.
+            'grpc.examples[].request.body',
+            'grpc.examples[].request.graphql',
+            // A call reads no setting of HTTP: the other two kinds take every variant of them.
+            'grpc.settings',
+            'grpc.examples[].request.settings',
             // An example answers in the shape of its item: a form body on an HTTP request, a
             // GraphQL query on a GraphQL one. The schema of the example is one for both, but the
             // other kind's field is no state an item can be in.
             'request.examples[].request.graphql',
             'graphql.examples[].request.body',
+            'request.examples[].request.grpc',
+            'graphql.examples[].request.grpc',
             // The empty `file` of a binary body says that none is written: it is no data.
             'request.body<type=binary>.file<string>',
         ],
@@ -141,6 +164,8 @@ const SAMPLES: readonly AppSample[] = [
             // of its formats), so no workspace of it holds them.
             'bundle.collections[].auth',
             'bundle.collections[].headers',
+            // Realtime opens no gRPC call, so no workspace of it keeps a definition.
+            'bundle.grpcDefinitions',
         ],
     },
 ];

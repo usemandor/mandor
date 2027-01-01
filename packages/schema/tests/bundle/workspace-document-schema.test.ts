@@ -97,6 +97,7 @@ describe('workspaceDocumentSchema', () => {
             models: [],
             responses: [],
             graphqlSchemas: [],
+            grpcDefinitions: [],
         });
     });
 

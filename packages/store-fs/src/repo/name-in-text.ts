@@ -28,6 +28,7 @@ const NAME_IN_TEXT: { [A in Area]: (text: string, entity: EntityOf<A>) => string
     environment: (text) => nameOfYaml(text),
     connection: (text) => nameOfYaml(text),
     'graphql-schema': (text) => nameOfYaml(text),
+    'grpc-definition': (text) => nameOfYaml(text),
 };
 
 function nameBy<A extends Area>(area: A, entity: EntityOf<A>, text: string): string {

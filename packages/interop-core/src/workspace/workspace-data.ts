@@ -4,6 +4,7 @@ import type {
     ConcreteAuth,
     Environment,
     PlainVariable,
+    GrpcDefinition,
     SavedGraphqlSchema,
     RequestLine,
     RequestScripts,
@@ -136,4 +137,6 @@ export type WorkspaceData = {
      * absent when whoever gathered the workspace read none.
      */
     graphqlSchemas?: readonly SavedGraphqlSchema[] | undefined;
+    /** The `.proto` contracts its gRPC requests are written against. */
+    grpcDefinitions?: readonly GrpcDefinition[] | undefined;
 };

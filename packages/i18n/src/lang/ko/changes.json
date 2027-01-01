@@ -82,6 +82,7 @@
         "doc_other": "문서 {{count, number}}개",
         "globals_other": "전역 변수",
         "schema_other": "Schema {{count, number}}개",
+        "definition_other": "gRPC 정의 {{count, number}}개",
         "order_other": "순서",
         "file_other": "파일 {{count, number}}개",
         "thing_other": "항목 {{count, number}}개"
@@ -100,6 +101,7 @@
         "doc": "문서",
         "globals": "전역 변수",
         "schema": "Schema",
+        "definition": "gRPC 정의",
         "order": "순서",
         "file": "파일",
         "thing": "항목"

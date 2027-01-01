@@ -45,6 +45,11 @@ export const brunoFormat: InteropFormat = {
         request: {
             graphqlExamples: 'examplesDropped',
             schemas: 'schemasDropped',
+            grpc: {
+                definition: 'protoDropped',
+                settings: 'settingsDropped',
+                examples: 'examplesDropped',
+            },
             settingsKept: [
                 'timeoutMs',
                 'followRedirects',

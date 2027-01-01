@@ -33,7 +33,7 @@ const CONTEXT: AppHandlerContext = {
 };
 
 describe('the handlers only Sync has', () => {
-    it('answers the five channels of a request, the three of the history, the two of a schema, the four of the cookies, the four of the files of a body and the two of codegen', () => {
+    it('answers the five channels of a request, the three of the history, the two of a schema, the five of gRPC, the four of the cookies, the four of the files of a body and the two of codegen', () => {
         const ipc = spyIpc();
 
         SYNC_HANDLERS.flatMap((register) => register(ipc, CONTEXT));
@@ -51,6 +51,11 @@ describe('the handlers only Sync has', () => {
             CHANNELS.historyConfigure,
             CHANNELS.graphqlSchemaRead,
             CHANNELS.graphqlIntrospect,
+            CHANNELS.grpcDefinitionList,
+            CHANNELS.grpcDefinitionAdd,
+            CHANNELS.grpcDefinitionRename,
+            CHANNELS.grpcDefinitionDelete,
+            CHANNELS.grpcContract,
             CHANNELS.cookiesList,
             CHANNELS.cookiesSet,
             CHANNELS.cookiesDelete,

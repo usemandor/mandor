@@ -44,8 +44,9 @@ const WEIGHT: Record<SubjectKind, number> = {
     doc: 10,
     globals: 11,
     schema: 12,
-    file: 13,
-    order: 14,
+    definition: 13,
+    file: 14,
+    order: 15,
 };
 
 /** A workspace, collection or folder that arrived or left speaks for all it held. */

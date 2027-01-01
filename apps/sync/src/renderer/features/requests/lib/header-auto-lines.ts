@@ -33,21 +33,47 @@ type SentBody = {
     type: SendableBody['type'];
 };
 
+/** What one kind of request adds after its auth, given the names the person wrote. */
+type AddedLines<K extends SendableKind> = (
+    item: SendableOf<K>,
+    written: readonly RequestLine[],
+) => HeaderAutoLine[];
+
 /**
- * What decides the body of each kind: the Body tab of a request of HTTP; the operation of a
- * GraphQL request, which always leaves as json and asks for a GraphQL response back.
+ * The Body tab decides the body of a request of HTTP; the operation decides that of a GraphQL
+ * request, which always leaves as json and asks for a GraphQL response back. A gRPC call adds
+ * nothing: what frames it is the protocol's, and no row of the person takes it over.
  */
-const SENT_BODY: { [K in SendableKind]: (item: SendableOf<K>) => SentBody } = {
-    graphql: () => ({ acceptBy: 'operation', contentTypeBy: 'operation', type: 'graphql' }),
-    request: (item) => ({
-        acceptBy: 'bodyAccept',
-        contentTypeBy: 'contentType',
-        type: item.body.type,
-    }),
+const ADDED_LINES: { [K in SendableKind]: AddedLines<K> } = {
+    graphql: (_item, written) =>
+        httpLinesOf(
+            { acceptBy: 'operation', contentTypeBy: 'operation', type: 'graphql' },
+            written,
+        ),
+    grpc: () => [],
+    request: (item, written) =>
+        httpLinesOf(
+            { acceptBy: 'bodyAccept', contentTypeBy: 'contentType', type: item.body.type },
+            written,
+        ),
 };
 
-function sentBodyOf<K extends SendableKind>(item: SendableOf<K>): SentBody {
-    return SENT_BODY[item.kind](item);
+function addedLinesOf<K extends SendableKind>(
+    item: SendableOf<K>,
+    written: readonly RequestLine[],
+): HeaderAutoLine[] {
+    const added: AddedLines<K> = ADDED_LINES[item.kind];
+
+    return added(item, written);
+}
+
+/** What a send over HTTP lays by itself: what its body implies, the defaults and the wire. */
+function httpLinesOf(sent: SentBody, written: readonly RequestLine[]): HeaderAutoLine[] {
+    return [
+        ...bodyLinesOf(sent, written),
+        ...defaultLinesOf(sent, written),
+        ...wireLinesOf(sent, written),
+    ];
 }
 
 /** The key the user wrote for a header, matched without case: what they typed is what shows. */
@@ -148,16 +174,10 @@ export function headerAutoLinesOf(
     chain: readonly AuthChainLevel[],
     inherited: readonly InheritedHeader[] = [],
 ): HeaderAutoLine[] {
-    const sent = sentBodyOf(request);
     const written = [
         ...request.headers,
         ...inherited.filter((header) => header.overriddenBy === undefined).map(({ line }) => line),
     ];
 
-    return [
-        ...authLinesOf(request, chain, written),
-        ...bodyLinesOf(sent, written),
-        ...defaultLinesOf(sent, written),
-        ...wireLinesOf(sent, written),
-    ];
+    return [...authLinesOf(request, chain, written), ...addedLinesOf(request, written)];
 }

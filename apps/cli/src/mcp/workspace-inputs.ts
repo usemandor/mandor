@@ -2,7 +2,8 @@ import { z } from 'zod';
 
 import { AUTH } from './auth-input.js';
 import { toolArguments } from './input-schema.js';
-const WORKSPACE = z.string().describe('The workspace, by its name or its id.');
+/** How a tool names the workspace it works on. */
+export const WORKSPACE = z.string().describe('The workspace, by its name or its id.');
 
 /** How a tool names an origin: by the name the app shows, and which app it is of. */
 export const ORIGIN_OF_APP = {

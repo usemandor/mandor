@@ -7,6 +7,7 @@ import { writeItem } from '../collection/write-item.js';
 import { deleteConnection } from '../connection/delete-connection.js';
 import { deleteComponent } from '../named-model/delete-component.js';
 import { RootItemError } from '../collection/root-item-error.js';
+import { deleteGrpcDefinition } from '../grpc-definition/delete-grpc-definition.js';
 import { deleteSavedGraphqlSchema } from '../saved-graphql-schema/delete-saved-graphql-schema.js';
 import { writeImportedWorkspace } from '../workspace/write-imported-workspace.js';
 import { writeCollectionEntry } from './write-collection-entry.js';
@@ -17,6 +18,7 @@ import { writeFolderEntry } from './write-folder-entry.js';
 import { writeModelEntry } from './write-model-entry.js';
 import { writeResponseEntry } from './write-response-entry.js';
 import { writeGraphqlSchemaEntry } from './write-graphql-schema-entry.js';
+import { writeGrpcDefinitionEntry } from './write-grpc-definition-entry.js';
 import { writeWorkspaceEntry } from './write-workspace-entry.js';
 import { writeGlobalsEntry } from './write-globals-entry.js';
 import { type ImportedTrees, importedTrees } from './imported-trees.js';
@@ -130,6 +132,7 @@ const WRITERS: Record<ResourcePlace, EntryWriter> = {
     folder: (root, ws, entry, { overEdits }) => writeFolderEntry(root, ws, entry, overEdits),
     globals: writeGlobalsEntry,
     'graphql-schema': writeGraphqlSchemaEntry,
+    'grpc-definition': writeGrpcDefinitionEntry,
     item: writeItemOf,
     model: (root, ws, entry, { trees }) => writeModelEntry(root, ws, entry, trees),
     response: (root, ws, entry, { trees }) => writeResponseEntry(root, ws, entry, trees),
@@ -148,6 +151,7 @@ const REMOVERS: Record<
     folder: removeCollectionNode,
     globals: neverRemoved,
     'graphql-schema': deleteSavedGraphqlSchema,
+    'grpc-definition': deleteGrpcDefinition,
     item: removeCollectionNode,
     model: (root, ws, name) => deleteComponent(root, ws, { kind: 'model', name }),
     response: (root, ws, name) => deleteComponent(root, ws, { kind: 'response', name }),

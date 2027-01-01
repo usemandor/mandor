@@ -52,6 +52,8 @@ const BODIES: KeyHandlers<'type', SendableBody, FormatDocument | undefined> = {
         mode: 'graphql',
         graphql: { query: body.query, variables: body.variables },
     }),
+    // A gRPC request never reaches a v2.1 collection, which has no place for one.
+    grpc: () => undefined,
 };
 
 /** The `body` of a request of Postman, or nothing when the request sends none. */

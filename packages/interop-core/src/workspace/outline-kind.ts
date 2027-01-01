@@ -2,6 +2,7 @@ import {
     type CollectionItem,
     type ConnectionTransport,
     GRAPHQL_REQUEST_ITEM_KIND,
+    GRPC_REQUEST_ITEM_KIND,
     MESSAGE_ITEM_KIND,
     MQTT_MESSAGE_ITEM_KIND,
     OPERATION_ITEM_KIND,
@@ -21,6 +22,7 @@ export const OUTLINE_KINDS = [
     'eventStream',
     'folder',
     'graphql',
+    'grpc',
     'message',
     'mqtt',
     'mqttMessage',
@@ -91,6 +93,7 @@ export const OUTLINE_LOSSES = [
     'noEventStreams',
     'noGraphqlOperations',
     'noGraphqlSockets',
+    'noGrpc',
     'noMqtt',
     'noServerAddress',
     'noSocketio',
@@ -102,6 +105,7 @@ export const OUTLINE_LOSSES = [
     'operationIdRepeated',
     'operationNameDropped',
     'pathParamDetailsDropped',
+    'protoDropped',
     'repeatedNamesGrouped',
     'routeNotWritten',
     'rowsOnWhenRequired',
@@ -161,6 +165,7 @@ const ITEM_KINDS = new Map<string, OutlineKind>([
     [STOMP_MESSAGE_ITEM_KIND, 'stompMessage'],
     [REQUEST_ITEM_KIND, 'request'],
     [GRAPHQL_REQUEST_ITEM_KIND, 'request'],
+    [GRPC_REQUEST_ITEM_KIND, 'grpc'],
 ]);
 
 /** The kind a connection of this transport is outlined as. */

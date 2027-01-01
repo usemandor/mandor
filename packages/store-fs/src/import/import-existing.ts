@@ -18,6 +18,8 @@ import { readDocTree } from '../doc/read-doc-tree.js';
 import { listEnvironments } from '../environment/list-environments.js';
 import { readModelContents } from '../named-model/read-model.js';
 import { readResponseContents } from '../named-response/read-response.js';
+import { listGrpcDefinitions } from '../grpc-definition/list-grpc-definitions.js';
+import { readGrpcDefinition } from '../grpc-definition/read-grpc-definition.js';
 import { listSavedGraphqlSchemas } from '../saved-graphql-schema/list-saved-graphql-schemas.js';
 import { readSavedGraphqlSchema } from '../saved-graphql-schema/read-saved-graphql-schema.js';
 import { readWorkspace } from '../workspace/read-workspace.js';
@@ -40,6 +42,7 @@ const BESIDE: readonly (readonly [ResourcePlace, Reader])[] = [
     ['connection', connectionsOf],
     ['doc', docsOf],
     ['graphql-schema', graphqlSchemasOf],
+    ['grpc-definition', grpcDefinitionsOf],
     ['model', existingModelsOf],
     ['response', existingResponsesOf],
 ];
@@ -206,6 +209,38 @@ async function sdlFingerprint(
         const schema = await readSavedGraphqlSchema(root, workspaceId, id, MAX_FILE_BYTES);
 
         return fingerprintOf({ name: schema.name, sdl: schema.sdl });
+    } catch {
+        return undefined;
+    }
+}
+
+/** Every gRPC definition with the import that wrote it, read only for one an import wrote. */
+async function grpcDefinitionsOf(root: string, workspaceId: string): Promise<ExistingResource[]> {
+    const { definitions } = await listGrpcDefinitions(root, workspaceId);
+
+    return Promise.all(
+        definitions.map(async ({ id, name, origin }) => ({
+            place: 'grpc-definition' as const,
+            route: id,
+            name,
+            origin,
+            fingerprint:
+                origin === undefined
+                    ? undefined
+                    : await definitionFingerprint(root, workspaceId, id),
+        })),
+    );
+}
+
+async function definitionFingerprint(
+    root: string,
+    workspaceId: string,
+    id: string,
+): Promise<string | undefined> {
+    try {
+        const { name, files } = await readGrpcDefinition(root, workspaceId, id);
+
+        return fingerprintOf({ name, files });
     } catch {
         return undefined;
     }

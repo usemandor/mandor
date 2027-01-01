@@ -16,6 +16,7 @@ describe('the names of the languages a request is copied as', () => {
             'C# HttpClient',
             'PHP cURL',
             'PowerShell Invoke-WebRequest',
+            'grpcurl',
         ]);
     });
 });

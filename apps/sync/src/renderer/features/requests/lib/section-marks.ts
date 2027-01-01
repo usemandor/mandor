@@ -53,6 +53,7 @@ const FILLED: Fills<SendableBase> = {
  */
 const KIND_FILLED: { [K in SendableKind]: Fills<SendableOf<K>> } = {
     graphql: { schema: (request) => request.schema !== undefined },
+    grpc: { message: (request) => request.grpc.message.trim() !== '' },
     request: {
         body: (request) => request.body.type !== 'none',
         schema: (request) => (request.bodySchema ?? '').trim() !== '',

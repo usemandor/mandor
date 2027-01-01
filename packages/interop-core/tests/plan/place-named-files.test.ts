@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { fingerprintOf } from '../../src/plan/fingerprint-of.js';
 import { importPlan } from '../../src/plan/import-plan.js';
-import { placeGraphqlSchemas } from '../../src/plan/place-graphql-schemas.js';
+import { placeNamedFiles } from '../../src/plan/place-named-files.js';
 import type { ExistingResource } from '../../src/resource/existing-resource.js';
 import type { ImportResource } from '../../src/resource/import-resource.js';
 
@@ -31,14 +31,14 @@ function mint(): string {
 
 /** The id the schema takes when a stranger holds its own. */
 function drawnFor(route: string): string {
-    const [placed] = placeGraphqlSchemas([schema(route)], [held(route)]);
+    const [placed] = placeNamedFiles([schema(route)], [held(route)]);
 
     return placed?.route ?? '';
 }
 
 describe('where the GraphQL schemas of an import land', () => {
     it('keeps the id a schema arrives with while nobody holds it', () => {
-        expect(placeGraphqlSchemas([schema('saga')], [])).toEqual([schema('saga')]);
+        expect(placeNamedFiles([schema('saga')], [])).toEqual([schema('saga')]);
     });
 
     it('keeps the id the same source wrote before, as an update', () => {
@@ -61,7 +61,7 @@ describe('where the GraphQL schemas of an import land', () => {
     it('moves off an id another source holds', () => {
         const other = { kind: 'mandor', sourceId: 'otra' } as const;
 
-        expect(placeGraphqlSchemas([schema('saga')], [held('saga', other)])[0]?.route).toBe(
+        expect(placeNamedFiles([schema('saga')], [held('saga', other)])[0]?.route).toBe(
             drawnFor('saga'),
         );
     });
@@ -78,11 +78,11 @@ describe('where the GraphQL schemas of an import land', () => {
     it('stays on the id it moved to once the id it arrived with is free again', () => {
         const drawn = drawnFor('saga');
 
-        expect(placeGraphqlSchemas([schema('saga')], [held(drawn, origin)])[0]?.route).toBe(drawn);
+        expect(placeNamedFiles([schema('saga')], [held(drawn, origin)])[0]?.route).toBe(drawn);
     });
 
     it('draws a different id for each schema and each source', () => {
-        const fromOther = placeGraphqlSchemas(
+        const fromOther = placeNamedFiles(
             [{ ...schema('saga'), origin: { kind: 'mandor', sourceId: 'otra' } }],
             [held('saga')],
         );
@@ -107,7 +107,7 @@ describe('where the GraphQL schemas of an import land', () => {
             route: 'tienda/otro',
             origin: { kind: 'mandor', sourceId: 'otra' },
         };
-        const [, moved, untouched] = placeGraphqlSchemas(
+        const [, moved, untouched] = placeNamedFiles(
             [schema('saga'), item, stranger],
             [held('saga')],
         );
@@ -116,7 +116,7 @@ describe('where the GraphQL schemas of an import land', () => {
         expect(moved?.fields).toEqual(written);
         expect(moved?.origin.fingerprint).toBe(fingerprintOf({ name: 'Heroe', ...written }));
         expect(untouched).toBe(stranger);
-        expect(placeGraphqlSchemas([schema('saga'), item], [])[1]).toBe(item);
+        expect(placeNamedFiles([schema('saga'), item], [])[1]).toBe(item);
     });
 
     /** Its SDL is a `.graphql`, three bytes longer than `.yaml`: the longest ids do not fit it. */
@@ -131,20 +131,46 @@ describe('where the GraphQL schemas of an import land', () => {
             origin,
             degradations: [],
         };
-        const [placed, following] = placeGraphqlSchemas([schema(long), item], []);
+        const [placed, following] = placeNamedFiles([schema(long), item], []);
 
         expect(placed?.route).toBe(fingerprintOf({ source: 'tienda', id: long }));
         expect(following?.fields).toEqual({ schema: placed?.route });
-        expect(placeGraphqlSchemas([schema('a'.repeat(247))], [])[0]?.route).toBe('a'.repeat(247));
+        expect(placeNamedFiles([schema('a'.repeat(247))], [])[0]?.route).toBe('a'.repeat(247));
     });
 
     it('reads only schemas in the way, and leaves every other resource alone', () => {
         const environment: ImportResource = { ...schema('saga'), place: 'environment' };
         const inTheWay: ExistingResource = { ...held('saga'), place: 'environment' };
 
-        expect(placeGraphqlSchemas([environment, schema('saga')], [inTheWay])).toEqual([
+        expect(placeNamedFiles([environment, schema('saga')], [inTheWay])).toEqual([
             environment,
             schema('saga'),
         ]);
+    });
+});
+
+describe('where the gRPC definitions of an import land', () => {
+    it('moves the calls that name a definition that had to move', () => {
+        const definition: ImportResource = {
+            ...schema('orders'),
+            place: 'grpc-definition',
+            fields: { name: 'Orders', files: [] },
+        };
+        const fields = { url: 'h', grpc: { method: 'a.B/C', definition: 'orders' } };
+        const call: ImportResource = {
+            place: 'item',
+            itemKind: 'grpc',
+            route: 'shop/create',
+            name: 'Create',
+            fields,
+            origin: { ...origin, fingerprint: fingerprintOf({ name: 'Create', ...fields }) },
+            degradations: [],
+        };
+        const stranger: ExistingResource = { ...held('orders'), place: 'grpc-definition' };
+        const [moved, follower] = placeNamedFiles([definition, call], [stranger]);
+
+        expect(moved?.route).not.toBe('orders');
+        expect(follower?.fields['grpc']).toEqual({ method: 'a.B/C', definition: moved?.route });
+        expect(placeNamedFiles([definition, call], [held('orders')])[1]).toBe(call);
     });
 });

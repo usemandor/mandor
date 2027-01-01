@@ -17,7 +17,8 @@ What to run:
   --exclude-tags <list>    Leave out the requests with one of these tags
   --bail                   Stop at the first request that does not pass
   --strict                 Fail a request no test checked when it answers 400 or more, with
-                           errors of GraphQL, or with a GraphQL answer too large to check.
+                           a gRPC status other than OK, with errors of GraphQL, or with a
+                           GraphQL answer too large to check.
                            And any request whose answer differs from its example, in body
                            or Content-Type ("contract"); has a schema it could not be
                            judged against ("contract-unchecked"); has a status with no
@@ -83,9 +84,9 @@ Exit codes:
   0    every request answered and every test passed; a request no test checked passes,
        and the report counts it as not verified
   1    a request or a test failed, or a file under the address could not be read; with
-       --strict, also a request no test checked that answered 400 or more, with errors
-       of GraphQL, or with a GraphQL answer too large to check for errors, and a request
-       that fails its contract (see --strict)
+       --strict, also a request no test checked that answered 400 or more, a gRPC status
+       other than OK, errors of GraphQL or a GraphQL answer too large to check for errors,
+       and a request that fails its contract (see --strict)
   2    the command is written wrong, or the address matches nothing, more than one thing, or
        nothing a run sends
   130  the run was cut with Ctrl+C, a SIGTERM or a closed terminal

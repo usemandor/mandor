@@ -66,12 +66,13 @@
     "cookiesEmptyTitle": "Aucun cookie",
     "copy": "Copier",
     "copyAll": "Tout copier",
-    "curlImportLabel": "Collez une commande curl",
+    "curlImportLabel": "Collez une commande curl ou grpcurl",
     "curlInvalid": {
-        "notCurl": "Le texte collé n’est pas une commande curl.",
-        "noUrl": "La commande curl n’a pas d’URL.",
-        "syntax": "Impossible de lire la commande curl comme du texte shell.",
-        "missingArgument": "L’option {{subject}} exige une valeur."
+        "notCurl": "Le texte collé n’est pas une commande curl ou grpcurl.",
+        "noUrl": "La commande n’a pas d’URL.",
+        "syntax": "Impossible de lire la commande comme du texte shell.",
+        "missingArgument": "L’option {{subject}} exige une valeur.",
+        "notACall": "La commande grpcurl interroge seulement le serveur : elle n’appelle aucune méthode."
     },
     "curlNotice": {
         "dataFile": "Impossible de lire d’ici le fichier de body {{subject}} ; il est écarté.",
@@ -184,6 +185,9 @@
     "newRequest": "Nouvelle requête",
     "httpRequest": "Requête HTTP",
     "graphqlRequest": "Requête GraphQL",
+    "grpcRequest": "Requête gRPC",
+    "message": "Message",
+    "metadata": "Métadonnées",
     "requestKind": "Type de requête",
     "openHistory": "Voir dans l’historique",
     "otherMethod": "Autre méthode",

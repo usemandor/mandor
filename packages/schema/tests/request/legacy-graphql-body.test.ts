@@ -229,3 +229,38 @@ describe('an example from before in an item of today (legacy-graphql-body)', () 
         });
     });
 });
+
+describe('a request read with a gRPC body', () => {
+    const call = { method: 'helloworld.Greeter/SayHello', message: '{"name":"a"}' };
+
+    it('is the gRPC request it stands for, its examples too', () => {
+        const fields = {
+            name: 'saludar',
+            method: 'POST',
+            url: '{{host}}',
+            body: { type: 'grpc', ...call },
+            examples: [{ name: 'ok', request: { url: 'h', body: { type: 'grpc', ...call } } }],
+        };
+
+        expect(currentItemOf('request', fields)).toEqual({
+            kind: 'grpc',
+            converted: true,
+            fields: {
+                name: 'saludar',
+                url: '{{host}}',
+                grpc: call,
+                examples: [{ name: 'ok', request: { url: 'h', grpc: call } }],
+            },
+        });
+    });
+
+    it('is left alone when its body is of any other type', () => {
+        const fields = { method: 'POST', body: { type: 'json', content: '{}' } };
+
+        expect(currentItemOf('request', fields)).toEqual({
+            kind: 'request',
+            fields,
+            converted: false,
+        });
+    });
+});

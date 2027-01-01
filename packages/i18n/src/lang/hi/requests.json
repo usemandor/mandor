@@ -66,12 +66,13 @@
     "cookiesEmptyTitle": "कोई cookie नहीं",
     "copy": "कॉपी करें",
     "copyAll": "सब कॉपी करें",
-    "curlImportLabel": "curl कमांड पेस्ट करें",
+    "curlImportLabel": "curl या grpcurl कमांड पेस्ट करें",
     "curlInvalid": {
-        "notCurl": "पेस्ट किया गया टेक्स्ट curl कमांड नहीं है।",
-        "noUrl": "curl कमांड में URL नहीं है।",
-        "syntax": "curl कमांड को shell टेक्स्ट के रूप में नहीं पढ़ा जा सकता।",
-        "missingArgument": "विकल्प {{subject}} को वैल्यू चाहिए।"
+        "notCurl": "पेस्ट किया गया टेक्स्ट curl या grpcurl कमांड नहीं है।",
+        "noUrl": "कमांड में URL नहीं है।",
+        "syntax": "कमांड को shell टेक्स्ट के रूप में नहीं पढ़ा जा सकता।",
+        "missingArgument": "विकल्प {{subject}} को वैल्यू चाहिए।",
+        "notACall": "grpcurl कमांड केवल server से पूछती है: वह कोई method कॉल नहीं करती।"
     },
     "curlNotice": {
         "dataFile": "body की फ़ाइल {{subject}} यहाँ से पढ़ी नहीं जा सकती; उसे छोड़ दिया गया।",
@@ -184,6 +185,9 @@
     "newRequest": "नई request",
     "httpRequest": "HTTP request",
     "graphqlRequest": "GraphQL request",
+    "grpcRequest": "gRPC रिक्वेस्ट",
+    "message": "संदेश",
+    "metadata": "मेटाडेटा",
     "requestKind": "Request का प्रकार",
     "openHistory": "इतिहास में देखें",
     "otherMethod": "कोई और method",

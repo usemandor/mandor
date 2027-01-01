@@ -82,6 +82,7 @@
         "doc_other": "{{count, number}}件のドキュメント",
         "globals_other": "グローバル変数",
         "schema_other": "{{count, number}}件のSchema",
+        "definition_other": "gRPC 定義 {{count, number}} 件",
         "order_other": "並び順",
         "file_other": "{{count, number}}件のファイル",
         "thing_other": "{{count, number}}件の項目"
@@ -100,6 +101,7 @@
         "doc": "ドキュメント",
         "globals": "グローバル変数",
         "schema": "Schema",
+        "definition": "gRPC 定義",
         "order": "並び順",
         "file": "ファイル",
         "thing": "項目"

@@ -63,6 +63,7 @@ describe('itemBodyProblem', () => {
     it('has a body for each of the seven kinds the apps open, and for no other', () => {
         expect(Object.keys(itemBodySchemas).sort()).toEqual([
             'graphql',
+            'grpc',
             'message',
             'mqtt',
             'operation',

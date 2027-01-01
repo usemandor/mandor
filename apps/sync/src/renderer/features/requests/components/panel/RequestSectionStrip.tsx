@@ -1,5 +1,5 @@
 import { useMessages } from '@mandor/i18n';
-import type { SendableItem } from '@mandor/schema';
+import type { SendableItem, SendableKind } from '@mandor/schema';
 import { TabsList, TabsStrip, TabsTab } from '@mandor/ui';
 
 import { CookiesButton } from '../../../cookies/index.js';
@@ -12,6 +12,15 @@ type RequestSectionStripProps = {
     sections: readonly RequestSection[];
     /** What a check found of each section it judged: their mark says so. */
     verdicts: Partial<Record<RequestSection, SectionVerdict | undefined>>;
+};
+
+/** What a kind calls a section it shares: the headers of a gRPC call are its metadata. */
+const SECTION_WORDS: Readonly<
+    Record<SendableKind, Partial<Record<RequestSection, 'metadata' | undefined>>>
+> = {
+    graphql: {},
+    grpc: { headers: 'metadata' },
+    request: {},
 };
 
 /**
@@ -27,7 +36,7 @@ export function RequestSectionStrip({ request, sections, verdicts }: RequestSect
                 {sections.map((each) => (
                     <TabsTab
                         key={each}
-                        label={labels(each)}
+                        label={labels(SECTION_WORDS[request.kind][each] ?? each)}
                         value={each}
                         {...marksOf(request, each, verdicts[each])}
                     />

@@ -64,12 +64,13 @@
     "cookiesEmptyTitle": "没有 Cookie",
     "copy": "复制",
     "copyAll": "全部复制",
-    "curlImportLabel": "粘贴 curl 命令",
+    "curlImportLabel": "粘贴 curl 或 grpcurl 命令",
     "curlInvalid": {
-        "notCurl": "粘贴的文本不是 curl 命令。",
-        "noUrl": "该 curl 命令没有 URL。",
-        "syntax": "无法按 shell 语法读取该 curl 命令。",
-        "missingArgument": "选项 {{subject}} 缺少值。"
+        "notCurl": "粘贴的文本不是 curl 或 grpcurl 命令。",
+        "noUrl": "该命令没有 URL。",
+        "syntax": "无法按 shell 语法读取该命令。",
+        "missingArgument": "选项 {{subject}} 缺少值。",
+        "notACall": "该 grpcurl 命令只查询服务器，不调用任何方法。"
     },
     "curlNotice": {
         "dataFile": "此处无法读取 Body 文件 {{subject}}，已略过。",
@@ -181,6 +182,9 @@
     "newRequest": "新建请求",
     "httpRequest": "HTTP 请求",
     "graphqlRequest": "GraphQL 请求",
+    "grpcRequest": "gRPC 请求",
+    "message": "消息",
+    "metadata": "元数据",
     "requestKind": "请求类型",
     "openHistory": "在历史记录中查看",
     "otherMethod": "其他方法",

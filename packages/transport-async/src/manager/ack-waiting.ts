@@ -21,7 +21,10 @@ export const EXPIRED_ACKS_KEPT = 64;
  */
 export type AckBook = Pick<LiveConnection, 'acks' | 'ackSeq' | 'expiredAcks'> & {
     batcher: Pick<LiveConnection['batcher'], 'record'>;
-    request: Pick<LiveConnection['request'], 'connectionId' | 'transport' | 'ackTimeoutMs' | 'mqtt'>;
+    request: Pick<
+        LiveConnection['request'],
+        'connectionId' | 'transport' | 'ackTimeoutMs' | 'mqtt'
+    >;
 };
 
 /** The whole milliseconds gone by since a reading of `performance.now()`. */
