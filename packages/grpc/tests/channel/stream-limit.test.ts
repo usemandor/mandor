@@ -31,6 +31,8 @@ describe('a server with no stream free', () => {
 
         next.call.send('{"text":"later"}');
         next.call.end();
+        // Said at once too: the report of it comes a turn later.
+        expect([holder.call.waiting, next.call.waiting]).toEqual([false, true]);
         await vi.waitFor(() => {
             expect(next.waiting).toEqual([true]);
         });
@@ -43,6 +45,7 @@ describe('a server with no stream free', () => {
         holder.call.end();
 
         expect(await next.end).toMatchObject({ code: 0 });
+        expect(next.call.waiting).toBe(false);
         expect(next.waiting).toEqual([true, false]);
         expect(messagesOf(next.reports)).toEqual([{ text: 'later' }]);
         expect(next.reports).toContainEqual({ kind: 'sent', index: 0 });

@@ -5,6 +5,7 @@ import type {
     MessageProperties,
 } from '../client/message-delivery.js';
 import type { GraphqlEvent, GraphqlFrameKind } from '../graphql/graphql-protocol.js';
+import type { GrpcFrame } from '../grpc/grpc-frame.js';
 
 // This type mirrors the contract on purpose: the package may not import it.
 // jscpd:ignore-start
@@ -56,6 +57,8 @@ export type ActivityRecord = {
     unsent?: boolean | undefined;
     /** What a GraphQL socket made of the frame: its kind, and the operation it belongs to. */
     graphql?: { message: GraphqlFrameKind; operationId?: string | undefined } | undefined;
+    /** What a gRPC connection says of one call: its kind, its call and method. */
+    grpc?: GrpcFrame | undefined;
     /** The destination asked for by the subscription that brought the frame. */
     subscribedTo?: string | undefined;
     /** The number a broker knows a subscription by, said on the entry that grants it. */

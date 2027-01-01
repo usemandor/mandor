@@ -1,4 +1,5 @@
 import type { Resumption } from '@mandor/event-stream';
+import type { GrpcChannel } from '@mandor/grpc';
 
 import type { GraphqlEvent, GraphqlPayload } from '../graphql/graphql-protocol.js';
 import type { StompOperations } from '../stomp/stomp-operations.js';
@@ -32,6 +33,8 @@ export type AsyncClient = {
     readonly subscriptions?: SubscriptionsChannel | undefined;
     /** What only a STOMP connection has: answers to messages and transactions. */
     readonly stomp?: StompOperations | undefined;
+    /** What only a gRPC connection has: its open channel, for calls and reflection. */
+    readonly grpc?: GrpcChannel | undefined;
     /** The id its request asked to go on from; only an event stream that took over has one. */
     readonly resumedAfter?: string | undefined;
 };

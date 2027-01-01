@@ -35,6 +35,8 @@ function owedByReceipt(...[request, opened]: Parameters<Wait>): SendConnectionRe
 
 const WAITS: Record<SocketTransport, Wait> = {
     graphql: asked,
+    // Nothing is sent on the connection itself.
+    grpc: asked,
     mqtt: owedByQos,
     socketio: asked,
     sse: asked,

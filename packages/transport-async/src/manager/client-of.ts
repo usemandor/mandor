@@ -3,6 +3,7 @@ import type { Resumption } from '@mandor/event-stream';
 import type { AsyncClient, AsyncClientEvents } from '../client/async-client.js';
 import type { WsClientOptions } from '../client/dial-options-of.js';
 import { GraphqlClient, type GraphqlClientOptions } from '../graphql/graphql-client.js';
+import { GrpcClient } from '../grpc/grpc-client.js';
 import { SocketIoClient, type SocketIoClientOptions } from '../client/socketio-client.js';
 import { WsClient } from '../client/ws-client.js';
 import { MqttClient } from '../mqtt/mqtt-client.js';
@@ -31,6 +32,11 @@ const CLIENTS: Record<SocketTransport, ClientFactory> = {
             answerTimeoutMs: request.ackTimeoutMs,
         }),
     graphql: (request, events) => new GraphqlClient(request.url, events, graphqlOptionsOf(request)),
+    grpc: (request, events) =>
+        new GrpcClient(request.url, events, {
+            ...toClientOptions(request),
+            settings: request.grpc,
+        }),
     mqtt: (request, events) =>
         new MqttClient(request.url, events, {
             ...toClientOptions(request),

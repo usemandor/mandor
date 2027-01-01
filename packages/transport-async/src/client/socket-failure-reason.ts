@@ -4,6 +4,8 @@ import { ClientCertError } from './client-cert-error.js';
 import { errorChainOf, fieldOf } from './error-chain.js';
 import { handshakeBreakOf, type HandshakeBreak } from './hear-handshake.js';
 import { GraphqlRefusedError } from '../graphql/graphql-refused-error.js';
+import { GrpcDownError } from '../grpc/grpc-down-error.js';
+import { GrpcOpenError } from '../grpc/grpc-open-error.js';
 import { KeepaliveExpiredError } from './keepalive-expired-error.js';
 import { MqttError } from '../mqtt/mqtt-error.js';
 import { ProxyDialError } from './proxy-dial-error.js';
@@ -152,6 +154,8 @@ function reasonOf(value: unknown): SocketFailureReason | undefined {
 const REASONED = [
     ClientCertError,
     GraphqlRefusedError,
+    GrpcDownError,
+    GrpcOpenError,
     RenewalError,
     ProxyDialError,
     MqttError,

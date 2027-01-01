@@ -6,6 +6,7 @@ import type { Subscription } from '../client/subscriptions-channel.js';
 import type { StompGreeting } from '../stomp/stomp-greeting.js';
 import type { Acknowledgement, TransactionStep } from '../stomp/stomp-operations.js';
 import type { GraphqlPayload, GraphqlProtocol } from '../graphql/graphql-protocol.js';
+import type { GrpcSettings } from '../grpc/grpc-settings.js';
 import type { MqttSettings } from '../mqtt/mqtt-settings.js';
 import type { SocketTransport } from '../url/assert-socket-url.js';
 import type { ReconnectPolicy } from './reconnect-policy.js';
@@ -50,6 +51,8 @@ export type OpenConnectionRequest = {
      * and how long a broker may take to answer, the wait of the handshake when absent.
      */
     ackTimeoutMs?: number | undefined;
+    /** What only a gRPC connection is opened with. */
+    grpc?: GrpcSettings | undefined;
     /** What only an MQTT connection is opened with. */
     mqtt?: MqttSettings | undefined;
     /** What a broker is asked for as soon as it takes the connection. */

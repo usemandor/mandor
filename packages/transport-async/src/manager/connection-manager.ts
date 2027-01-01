@@ -4,6 +4,7 @@ import { socketFailureReasonOf } from '../client/socket-failure-reason.js';
 import { checkConnection } from './check-connection.js';
 import { clientStatePush } from './client-state-push.js';
 import { ConnectionManagerError } from './connection-manager-error.js';
+import { GrpcCalls } from './grpc-calls.js';
 import { sizingOf, type ConnectionManagerOptions } from './connection-manager-options.js';
 import type { ConnectionManagerEvents, SocketClosure } from './connection-manager-events.js';
 import { refusePendingOpen, settlePendingOpen } from './open-closure.js';
@@ -65,6 +66,7 @@ export class ConnectionManager {
     private readonly reconnect: ReconnectPolicy;
     private readonly handlers: LiveConnectionHandlers;
     private readonly attempts: AttemptPorts;
+    readonly calls = new GrpcCalls((connectionId) => this.held(connectionId, 'call a method'));
 
     constructor(
         private readonly events: ConnectionManagerEvents,
