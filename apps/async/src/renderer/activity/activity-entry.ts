@@ -8,7 +8,11 @@ import type { ActivityRecord, ErrorCode, WsScriptNote } from '@mandor/ipc';
 export type FollowedRecord = ActivityRecord & { late?: boolean | undefined };
 
 /** A recorded frame plus the environment main used when it opened the socket. */
-export type ConnectionMessage = FollowedRecord & { environmentId: string | null };
+export type ConnectionMessage = FollowedRecord & {
+    environmentId: string | null;
+    /** The row says the name of the event before its payload: the server named it, on purpose. */
+    namedInRow?: true | undefined;
+};
 
 /** A network failure with the moment it happened: the activity log needs both. */
 export type ConnectionFault = {
@@ -42,7 +46,8 @@ export type ConnectionFaultEntry = Timed & {
 };
 
 export type ConnectionStatusEntry = Timed & {
-    detail: { status: ConnectionStatus };
+    /** `resumedAfter` is the id a stream of events asked to carry on after. */
+    detail: { status: ConnectionStatus; resumedAfter?: string | undefined };
     kind: 'connection-status';
 };
 

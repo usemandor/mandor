@@ -2,23 +2,31 @@ import { useMessages } from '@mandor/i18n';
 import { CONNECTION_MAXIMA } from '@mandor/schema';
 import { NumberInput, SettingRow, type SettingsEditing } from '@mandor/ui';
 
+/** What the cap is a cap of, in the words of each: a frame of a socket or an event of a stream. */
+const WORDS = {
+    event: { help: 'maximumEventSizeHelp', label: 'maximumEventSize' },
+    message: { help: 'maximumMessageSizeHelp', label: 'maximumMessageSize' },
+} as const;
+
 type MessageSizeRowProps = {
     editing: SettingsEditing<{ maximumMessageSizeKiB: number }>;
+    of?: keyof typeof WORDS | undefined;
 };
 
-/** How big a frame a socket takes before it hangs up, whichever protocol rides on it. */
-export function MessageSizeRow({ editing }: MessageSizeRowProps) {
+/** How big a message a connection takes before it hangs up, whichever protocol carries it. */
+export function MessageSizeRow({ editing, of = 'message' }: MessageSizeRowProps) {
     const messages = useMessages('connections');
     const { change, inheritanceOf, values } = editing;
+    const { help, label } = WORDS[of];
 
     return (
         <SettingRow
-            help={messages('maximumMessageSizeHelp')}
+            help={messages(help)}
             inherits={inheritanceOf('maximumMessageSizeKiB')}
-            label={messages('maximumMessageSize')}
+            label={messages(label)}
         >
             <NumberInput
-                label={messages('maximumMessageSize')}
+                label={messages(label)}
                 max={CONNECTION_MAXIMA.websocket.maximumMessageSizeKiB}
                 min={1}
                 onNumber={(maximumMessageSizeKiB) => {

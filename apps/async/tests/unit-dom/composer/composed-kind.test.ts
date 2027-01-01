@@ -12,6 +12,7 @@ describe('what each transport takes from the collection', () => {
         ['websocket', 'message', 'message'],
         ['socketio', 'socketio', 'socketio'],
         ['graphql', 'operation', undefined],
+        ['sse', undefined, undefined],
     ] as const)('gives %s the items of kind %s', (transport, kind, message) => {
         expect(composedKindOf(transport)).toBe(kind);
         expect(messageKindOf(transport)).toBe(message);

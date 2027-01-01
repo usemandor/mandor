@@ -41,6 +41,7 @@ export function connectionStatusEntry(
     previous: WsState,
     next: WsState,
     at: number = Date.now(),
+    resumedAfter?: string,
 ): NewActivityEntry | undefined {
     const status = connectionStatusOf(previous, next);
 
@@ -48,5 +49,7 @@ export function connectionStatusEntry(
         return undefined;
     }
 
-    return { at, bytes: 0, detail: { status }, kind: 'connection-status' };
+    const detail = { status, ...(resumedAfter === undefined ? {} : { resumedAfter }) };
+
+    return { at, bytes: 0, detail, kind: 'connection-status' };
 }

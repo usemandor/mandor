@@ -218,10 +218,18 @@
     "unitPercent": "%",
     "urlLabel": "接続URL",
     "verifyCertificate": "サーバー証明書を検証",
-    "verifyCertificateHelp": "wssにのみ影響します。",
+    "verifyCertificateHelp": "{{scheme}}にのみ影響します。",
     "viewHex": "Hex",
     "viewRaw": "Raw",
     "noOperationOpen": "オペレーションが開かれていません",
     "noOperationOpenBody": "コレクションから開くと、この接続で実行できます。",
-    "writeOperation": "オペレーションを書く"
+    "writeOperation": "オペレーションを書く",
+    "transportSse": "Server-Sent Events",
+    "maximumEventSize": "イベントの最大サイズ",
+    "maximumEventSizeHelp": "これより大きいイベントは、メモリを確保せずに接続を閉じます。",
+    "keepaliveProbe": "無通信の間も回線を確認する",
+    "keepaliveProbeHelp": "TCP のプローブを使います。サーバーが応答しなければ接続は切れたと見なします。無通信だけでは切断しません。",
+    "resumedAfterEvent": "イベント {{id}} の続きから",
+    "eventIdentified": "id {{id}}",
+    "reconnectAttemptAfter": "{{attempt}} 回目の試行、{{wait}} 待機"
 }

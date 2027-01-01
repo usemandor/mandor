@@ -60,6 +60,23 @@ describe('what a connection looks like beside its name', () => {
         expect(screen.getByLabelText('Attempt 3')).toHaveTextContent('3');
     });
 
+    it('says on the attempt how long it waits, when main said it', () => {
+        connectionsStore.getState().setConnectionState('alpha', 'reconnecting', 2, 5_000);
+
+        draw();
+
+        expect(screen.getByLabelText(/^Attempt 2, after a .*5.* wait$/u)).toHaveTextContent('2');
+    });
+
+    it('forgets the wait with the attempt that said it', () => {
+        connectionsStore.getState().setConnectionState('alpha', 'reconnecting', 2, 5_000);
+        connectionsStore.getState().setConnectionState('alpha', 'reconnecting', 3);
+
+        draw();
+
+        expect(screen.getByLabelText('Attempt 3')).toHaveTextContent('3');
+    });
+
     it('offers a retry-now button only while it retries', () => {
         connectionsStore.getState().setConnectionState('alpha', 'open');
 

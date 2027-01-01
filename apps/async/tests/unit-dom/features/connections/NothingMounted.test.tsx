@@ -37,6 +37,12 @@ describe('the half of a connection with nothing mounted on it (NothingMounted)',
         },
     );
 
+    it('says nothing is missing on a connection that only listens', () => {
+        render(<NothingMounted transport="sse" />, { wrapper: AppProviders });
+
+        expect(screen.queryByText(/open/u)).toBeNull();
+    });
+
     it('wears the mark of its own transport', () => {
         const marks = (['websocket', 'socketio', 'graphql'] as const).map((transport) => {
             const { unmount } = render(<NothingMounted transport={transport} />, {

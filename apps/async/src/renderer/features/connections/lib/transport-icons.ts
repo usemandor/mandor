@@ -5,5 +5,6 @@ import type { IconName } from '@mandor/ui';
 export const TRANSPORT_ICONS: Readonly<Record<ConnectionTransport, IconName>> = {
     graphql: 'graphql',
     socketio: 'transport-socketio',
+    sse: 'transport-sse',
     websocket: 'transport-websocket',
 };

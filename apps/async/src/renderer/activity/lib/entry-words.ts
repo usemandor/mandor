@@ -6,6 +6,7 @@ import {
     type ActivityEntry,
     type ByEntryKind,
     type ConnectionMessage,
+    type ConnectionStatusEntry,
 } from '../activity-entry.js';
 import { messageSortOf, type MessageSort } from './entry-sort.js';
 
@@ -70,8 +71,10 @@ function argumentWords(args: number | undefined, labels: Labels): string[] {
 
 function frameFacts({ labels, record }: SaidOfRecord): string[] {
     const late = record.late === true ? [labels('operationLate')] : [];
+    const id =
+        record.eventId === undefined ? [] : [labels('eventIdentified', { id: record.eventId })];
 
-    return [...argumentWords(record.args, labels), ...late];
+    return [...argumentWords(record.args, labels), ...id, ...late];
 }
 
 function frameWords(title: string, said: SaidOfRecord): EntryWords {
@@ -129,6 +132,18 @@ function plainWords(title: string): EntryWords {
 
 const STATUS_WORDS = { connected: 'stateConnected', disconnected: 'stateDisconnected' } as const;
 
+/** Coming up or going down, and for a stream that carried on, after which event. */
+function statusWords(
+    { resumedAfter, status }: ConnectionStatusEntry['detail'],
+    labels: Labels,
+): EntryWords {
+    const facts =
+        resumedAfter === undefined ? [] : [labels('resumedAfterEvent', { id: resumedAfter })];
+    const title = labels(STATUS_WORDS[status]);
+
+    return { facts, hint: joined([title, ...facts]), name: undefined, title };
+}
+
 function wordsOfKind({ labels, language, written }: Said): ByEntryKind<EntryWords> {
     return {
         'connection-message': ({ detail }) =>
@@ -139,7 +154,7 @@ function wordsOfKind({ labels, language, written }: Said): ByEntryKind<EntryWord
                 record: detail,
             }),
         'connection-fault': () => plainWords(labels('stateError')),
-        'connection-status': (entry) => plainWords(labels(STATUS_WORDS[entry.detail.status])),
+        'connection-status': ({ detail }) => statusWords(detail, labels),
         'connection-script': (entry) =>
             plainWords(labels(entry.detail.error === undefined ? 'script' : 'stateError')),
     };

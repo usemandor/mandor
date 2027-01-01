@@ -1,9 +1,8 @@
 import { envStore } from '@mandor/env';
 import { useMessages } from '@mandor/i18n';
-import { type Connection, namespaceOf, type ResourceUri } from '@mandor/schema';
-import { useFailureToast, usePaneDirection, useRecalledSection, useSplit } from '@mandor/shell';
-import { Card, SplitHalf, SplitPane, useToast } from '@mandor/ui';
-import type { ComponentProps, PropsWithChildren } from 'react';
+import { namespaceOf, type ResourceUri } from '@mandor/schema';
+import { useFailureToast, useRecalledSection, useSplit } from '@mandor/shell';
+import { Card, useToast } from '@mandor/ui';
 import { useStore } from 'zustand';
 
 import { FaultActionsContext } from '../../../../activity/fault-actions.js';
@@ -18,10 +17,8 @@ import { connectionActions } from '../../lib/connection-actions.js';
 import { DEFAULT_CONNECTION_SECTION } from '../../lib/connection-section.js';
 import { isLive } from '../../lib/live-state.js';
 
-import type { ConnectionStrip } from '../strip/ConnectionStrip.js';
-import { ConnectionActivity } from './ConnectionActivity.js';
+import { ComposerArea } from './ComposerArea.js';
 import { ConnectionToolbar } from './ConnectionToolbar.js';
-import { EventHalf } from './EventHalf.js';
 import { RecordButton } from './RecordButton.js';
 
 type ConnectionPanelProps = {
@@ -30,7 +27,7 @@ type ConnectionPanelProps = {
     resource: ResourceUri;
 };
 
-/** Half each until the line is dragged, as in Request: neither side is born the small one. */
+/** The share of the message in the split before anyone drags it. */
 const MESSAGE_SHARE = 50;
 
 /** Root of the connections feature: the only component that reads the store. Children get props. */
@@ -129,6 +126,7 @@ export function ConnectionPanel({ connectionId, resource }: ConnectionPanelProps
                     description={connection.description ?? ''}
                     environment={environment}
                     event={composerEvent}
+                    initialSplit={MESSAGE_SHARE}
                     onDescriptionChange={onDescriptionChange}
                     onSectionChange={pick}
                     onSend={onSend}
@@ -144,76 +142,5 @@ export function ConnectionPanel({ connectionId, resource }: ConnectionPanelProps
                 </ComposerArea>
             </FaultActionsContext>
         </div>
-    );
-}
-
-type ComposerAreaProps = PropsWithChildren<
-    Omit<ComponentProps<typeof ConnectionStrip>, 'payloadType'> & {
-        connection: Connection;
-        crumbs: readonly string[];
-        eventName: string;
-        onClose: () => void;
-        onEventChange: (event: string) => void;
-        onSplitChange: (split: number) => void;
-        resource: ResourceUri;
-        split: number;
-        timeline: ComponentProps<typeof ConnectionActivity>['timeline'];
-    }
->;
-
-/**
- * What sits under the card of the connection: the event beside the activity, or over it under the
- * horizontal layout or when the group is too narrow for both, each on a card of its own with the gutter of the frame between
- * them. The activity belongs to the connection, so it stays whether an event is open or not; only
- * the half of the event changes.
- */
-function ComposerArea({
-    children,
-    connection,
-    crumbs,
-    eventName,
-    onClose,
-    onEventChange,
-    onSplitChange,
-    resource,
-    split,
-    timeline,
-    ...strip
-}: ComposerAreaProps) {
-    const messages = useMessages('connections');
-    const direction = usePaneDirection();
-
-    return (
-        <SplitPane
-            className="min-h-0 flex-1"
-            direction={direction}
-            gap="gutter"
-            initial={MESSAGE_SHARE}
-            label={messages('resizeSplit')}
-            onValueChange={onSplitChange}
-            value={split}
-        >
-            <SplitHalf>
-                <Card aria-label={messages('message')}>
-                    <EventHalf
-                        connection={connection}
-                        crumbs={crumbs}
-                        eventName={eventName}
-                        onClose={onClose}
-                        onEventChange={onEventChange}
-                        {...strip}
-                    />
-                </Card>
-            </SplitHalf>
-            <SplitHalf>
-                <ConnectionActivity
-                    connectionId={strip.connectionId}
-                    resource={resource}
-                    timeline={timeline}
-                >
-                    {children}
-                </ConnectionActivity>
-            </SplitHalf>
-        </SplitPane>
     );
 }

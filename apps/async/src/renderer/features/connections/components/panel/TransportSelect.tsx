@@ -13,7 +13,7 @@ type TransportSelectProps = {
 /**
  * The transport a connection speaks, as the first part of its address bar: only its mark, so the
  * address has the room. The name is on hover, to a reader of the screen and in the list that
- * offers the three. Choosing another moves the url to the scheme the new transport dials, so the
+ * offers the others. Choosing another moves the url to the scheme the new transport dials, so the
  * bar never keeps an address the transport could not mean.
  *
  * It draws no edge: it lives inside an `AddressBar`, which owns the edge and the focus.

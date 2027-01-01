@@ -248,10 +248,18 @@
     "unitPercent": "%",
     "urlLabel": "URL подключения",
     "verifyCertificate": "Проверять сертификат сервера",
-    "verifyCertificateHelp": "Действует только для wss.",
+    "verifyCertificateHelp": "Действует только для {{scheme}}.",
     "viewHex": "Hex",
     "viewRaw": "Raw",
     "noOperationOpen": "Нет открытой операции",
     "noOperationOpenBody": "Откройте операцию из коллекций, и она выполнится в этом подключении.",
-    "writeOperation": "Написать операцию"
+    "writeOperation": "Написать операцию",
+    "transportSse": "Server-Sent Events",
+    "maximumEventSize": "Максимальный размер события",
+    "maximumEventSizeHelp": "Событие большего размера закрывает соединение, а не занимает под него память.",
+    "keepaliveProbe": "Проверять линию, пока она молчит",
+    "keepaliveProbeHelp": "Проверка средствами TCP: если сервер не отвечает, соединение считается разорванным. Само по себе молчание его не разрывает.",
+    "resumedAfterEvent": "продолжает после события {{id}}",
+    "eventIdentified": "id {{id}}",
+    "reconnectAttemptAfter": "Попытка {{attempt}}, после ожидания {{wait}}"
 }

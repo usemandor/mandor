@@ -29,6 +29,17 @@ describe('the line of the socket coming up or going down', () => {
         );
     });
 
+    it('says after which event a stream carried on, in the row and in the dock', () => {
+        const entry = statusEntryOf('connected');
+        const resumed = { ...entry, detail: { ...entry.detail, resumedAfter: '42' } };
+
+        render(<ConnectionStatusRow entry={resumed} />, { wrapper: Wrapper });
+
+        expect(byPart('activity-status-row')).toHaveTextContent(
+            'Conectada · sigue después del evento 42',
+        );
+    });
+
     it('says the socket went down', () => {
         render(<ConnectionStatusRow entry={statusEntryOf('disconnected')} />, {
             wrapper: Wrapper,

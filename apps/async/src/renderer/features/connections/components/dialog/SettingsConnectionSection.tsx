@@ -7,6 +7,7 @@ import { EncodeUrlRow } from './EncodeUrlRow.js';
 import { GraphqlSettingsRows } from './GraphqlSettingsRows.js';
 import { HandshakeTimeoutRow } from './HandshakeTimeoutRow.js';
 import { SocketIoSettingsRows } from './SocketIoSettingsRows.js';
+import { SseSettingsRows } from './SseSettingsRows.js';
 import { WebsocketSettingsRows } from './WebsocketSettingsRows.js';
 
 type SettingsConnectionSectionProps = {
@@ -26,6 +27,7 @@ type TransportSettingsRowsProps = SettingsConnectionSectionProps;
 const TRANSPORT_SETTINGS: Record<ConnectionTransport, ComponentType<TransportSettingsRowsProps>> = {
     graphql: GraphqlSettingsRows,
     socketio: SocketIoSettingsRows,
+    sse: SseSettingsRows,
     websocket: WebsocketSettingsRows,
 };
 

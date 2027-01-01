@@ -228,10 +228,18 @@
     "unitPercent": "%",
     "urlLabel": "URL de connexion",
     "verifyCertificate": "Vérifier le certificat du serveur",
-    "verifyCertificateHelp": "Concerne uniquement wss.",
+    "verifyCertificateHelp": "Concerne uniquement {{scheme}}.",
     "viewHex": "Hex",
     "viewRaw": "Brut",
     "noOperationOpen": "Aucune opération ouverte",
     "noOperationOpenBody": "Ouvrez une opération des collections pour l’exécuter sur cette connexion.",
-    "writeOperation": "Écrire une opération"
+    "writeOperation": "Écrire une opération",
+    "transportSse": "Server-Sent Events",
+    "maximumEventSize": "Taille maximale d’un événement",
+    "maximumEventSizeHelp": "Un événement plus grand ferme la connexion au lieu de réserver de la mémoire pour lui.",
+    "keepaliveProbe": "Sonder la ligne pendant qu’elle se tait",
+    "keepaliveProbeHelp": "Avec des sondes TCP : si le serveur ne répond pas, la connexion est considérée comme perdue. Le silence ne la coupe pas.",
+    "resumedAfterEvent": "reprend après l’événement {{id}}",
+    "eventIdentified": "id {{id}}",
+    "reconnectAttemptAfter": "Tentative {{attempt}}, après {{wait}} d’attente"
 }

@@ -8,39 +8,50 @@ import {
     type SettingsEditing,
 } from '@mandor/ui';
 
+/**
+ * How each way of proving a line alive reads. A ping is answered by a pong that can be late; a
+ * probe of the line has no answer of its own, so it has no timeout to set.
+ */
+const BEATS = {
+    ping: { answered: true, help: 'keepaliveHelp', label: 'keepaliveSetting' },
+    probe: { answered: false, help: 'keepaliveProbeHelp', label: 'keepaliveProbe' },
+} as const;
+
 type KeepaliveRowsProps = {
     editing: SettingsEditing<ResolvedKeepalive>;
+    beat?: keyof typeof BEATS | undefined;
 };
 
 /**
- * Whether a connection proves it is alive while nothing is being said: a ping every interval,
- * and a pong that has to answer within the timeout. Both hang from the switch.
+ * Whether a connection proves it is alive while nothing is being said, and how often. What is
+ * answered also says how long the answer may take. Both hang from the switch.
  */
-export function KeepaliveRows({ editing }: KeepaliveRowsProps) {
+export function KeepaliveRows({ editing, beat = 'ping' }: KeepaliveRowsProps) {
     const messages = useMessages('connections');
     const { change, inheritanceOf, values } = editing;
+    const { help, label } = BEATS[beat];
 
     return (
         <>
             <SettingRow
-                help={messages('keepaliveHelp')}
+                help={messages(help)}
                 inherits={inheritanceOf('enabled')}
-                label={messages('keepaliveSetting')}
+                label={messages(label)}
             >
                 <Switch
                     checked={values.enabled}
-                    label={messages('keepaliveSetting')}
+                    label={messages(label)}
                     onCheckedChange={(enabled) => {
                         change({ enabled });
                     }}
                 />
             </SettingRow>
-            <KeepaliveDependents editing={editing} />
+            <KeepaliveDependents beat={beat} editing={editing} />
         </>
     );
 }
 
-function KeepaliveDependents({ editing }: KeepaliveRowsProps) {
+function KeepaliveDependents({ editing, beat = 'ping' }: KeepaliveRowsProps) {
     const messages = useMessages('connections');
     const { change, inheritanceOf, values } = editing;
 
@@ -62,18 +73,31 @@ function KeepaliveDependents({ editing }: KeepaliveRowsProps) {
                     value={values.intervalMs}
                 />
             </SettingRow>
-            <SettingRow inherits={inheritanceOf('pongTimeoutMs')} label={messages('pongTimeout')}>
-                <NumberInput
-                    label={messages('pongTimeout')}
-                    max={CONNECTION_MAXIMA.keepalive.pongTimeoutMs}
-                    min={1}
-                    onNumber={(pongTimeoutMs) => {
-                        change({ pongTimeoutMs });
-                    }}
-                    unit={messages('unitMs')}
-                    value={values.pongTimeoutMs}
-                />
-            </SettingRow>
+            <PongTimeoutRow beat={beat} editing={editing} />
         </SettingDependents>
+    );
+}
+
+function PongTimeoutRow({ editing, beat = 'ping' }: KeepaliveRowsProps) {
+    const messages = useMessages('connections');
+    const { change, inheritanceOf, values } = editing;
+
+    if (!BEATS[beat].answered) {
+        return null;
+    }
+
+    return (
+        <SettingRow inherits={inheritanceOf('pongTimeoutMs')} label={messages('pongTimeout')}>
+            <NumberInput
+                label={messages('pongTimeout')}
+                max={CONNECTION_MAXIMA.keepalive.pongTimeoutMs}
+                min={1}
+                onNumber={(pongTimeoutMs) => {
+                    change({ pongTimeoutMs });
+                }}
+                unit={messages('unitMs')}
+                value={values.pongTimeoutMs}
+            />
+        </SettingRow>
     );
 }

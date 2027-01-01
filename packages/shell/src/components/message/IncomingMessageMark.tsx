@@ -7,6 +7,7 @@ import { Tooltip } from '@mandor/ui';
 const TRANSPORT_NAMES: Record<ConnectionTransport, string> = {
     graphql: 'GraphQL',
     socketio: 'Socket.IO',
+    sse: 'Server-Sent Events',
     websocket: 'WebSocket',
 };
 

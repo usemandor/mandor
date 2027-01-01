@@ -11,8 +11,9 @@ import { selectTransportFor } from '../selectors.js';
 /** The composer the transport of a connection puts on screen; none while nobody holds it. */
 function mountedOf(connectionId: string) {
     const transport = selectTransportFor(connectionId)(connectionsStore.getState());
+    const kind = transport === undefined ? undefined : composedKindOf(transport);
 
-    return transport === undefined ? undefined : COMPOSERS[composedKindOf(transport)];
+    return kind === undefined ? undefined : COMPOSERS[kind];
 }
 
 /**

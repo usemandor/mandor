@@ -32,6 +32,12 @@ export function selectAttemptFor(
     return (state) => state.attempts[connectionId];
 }
 
+export function selectWaitFor(
+    connectionId: string,
+): (state: ConnectionsStore) => number | undefined {
+    return (state) => state.waits[connectionId];
+}
+
 export function selectFaultFor(
     connectionId: string,
 ): (state: ConnectionsStore) => ConnectionFault | undefined {

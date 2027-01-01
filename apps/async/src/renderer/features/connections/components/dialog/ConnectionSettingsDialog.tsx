@@ -95,7 +95,7 @@ const CONNECTION_AUTH: SettingsSectionSpec = {
     labelKey: 'sectionConnectionAuth',
 };
 
-/** A GraphQL socket is dialed like a WebSocket one: it asks for the same sections. */
+/** A GraphQL socket and an event stream are dialed like a WebSocket: the same sections. */
 const WEBSOCKET_SECTIONS: readonly SettingsSectionSpec[] = [
     { icon: 'connection', id: 'connection', labelKey: 'sectionConnection' },
     CONNECTION_AUTH,
@@ -111,6 +111,7 @@ const SECTIONS: Record<ConnectionTransport, readonly SettingsSectionSpec[]> = {
         CONNECTION_AUTH,
         ...SOCKETIO_SECTIONS,
     ],
+    sse: WEBSOCKET_SECTIONS,
     websocket: WEBSOCKET_SECTIONS,
 };
 
