@@ -12,12 +12,13 @@ import type { TemplateIssue } from '@mandor/validate';
 import { Tabs, TabsList, TabsPanel, TabsStrip, TabsTab } from '@mandor/ui';
 
 import { useEventBreaks } from '../../hooks/useEventBreaks.js';
-import { DEFAULT_CONNECTION_SECTION } from '../../lib/connection-section.js';
-import type { ComposerEvent } from '../../../../events/composer-events-store.js';
+import { openSectionOf, OWN_SECTIONS } from '../../lib/open-section.js';
+import type { ComposerEvent, ComposerPublish } from '../../../../events/composer-events-store.js';
 import { itemPathOfResource } from '../../../../events/item-path-of-resource.js';
 
 import { ConnectionComposer } from './ConnectionComposer.js';
 import { ConnectionDescription } from './ConnectionDescription.js';
+import { ConnectionPublishSettings } from './ConnectionPublishSettings.js';
 import { ConnectionRailLead } from './ConnectionRailLead.js';
 import { ConnectionSchema } from './ConnectionSchema.js';
 
@@ -34,6 +35,7 @@ type ConnectionStripProps = {
     onPayloadChange: (payload: string) => void;
     onSchemaChange: (schema: string) => void;
     onPayloadTypeChange: (payloadType: MessagePayloadType) => void;
+    onPublishChange: (publish: ComposerPublish) => void;
     onSectionChange: (section: string) => void;
     onSend: (data: string) => void;
     onVariablesChange: (variables: readonly Variable[]) => void;
@@ -60,6 +62,7 @@ export function ConnectionStrip({
     onPayloadChange,
     onSchemaChange,
     onPayloadTypeChange,
+    onPublishChange,
     onSectionChange,
     onSend,
     onVariablesChange,
@@ -69,12 +72,7 @@ export function ConnectionStrip({
 }: ConnectionStripProps) {
     const messages = useMessages('connections');
     const eventResource = event?.eventResource ?? '';
-    // A window that last saw this resource on a section the strip no longer carries answers
-    // with the one it is for.
-    const open =
-        section === 'description' || section === 'payload' || section === 'schema'
-            ? section
-            : DEFAULT_CONNECTION_SECTION;
+    const open = openSectionOf(section, transport);
     const breaks = useEventBreaks(event, payloadType);
 
     function send(): void {
@@ -86,7 +84,9 @@ export function ConnectionStrip({
         <ConnectionRailLead
             expectAckEnabled={event?.expectAck?.enabled ?? false}
             onExpectAckChange={onExpectAckChange}
+            onPublishChange={onPublishChange}
             onSend={send}
+            publish={event?.publish}
             transport={transport}
         />
     );
@@ -108,6 +108,7 @@ export function ConnectionStrip({
                             label={messages('payload')}
                             value="payload"
                         />
+                        <SettingsTab label={messages('publishSettings')} transport={transport} />
                     </TabsList>
                 </TabsStrip>
                 <TabsPanel value="description">
@@ -136,6 +137,19 @@ export function ConnectionStrip({
                         </ConnectionComposer>
                     </ItemPlaceContext>
                 </TabsPanel>
+                <TabsPanel value="settings">
+                    <ConnectionPublishSettings
+                        connectionId={connectionId}
+                        environment={environment}
+                        onChange={(properties) => {
+                            onPublishChange({ properties });
+                        }}
+                        onVariablesChange={onVariablesChange}
+                        properties={event?.publish?.properties}
+                    >
+                        {lead}
+                    </ConnectionPublishSettings>
+                </TabsPanel>
                 <TabsPanel value="schema">
                     <ConnectionSchema
                         broken={breaks.broken}
@@ -150,6 +164,15 @@ export function ConnectionStrip({
             </Tabs>
         </div>
     );
+}
+
+/** Only a message a broker carries has settings of its own. */
+function SettingsTab({ label, transport }: { label: string; transport: ConnectionTransport }) {
+    if (OWN_SECTIONS[transport] === undefined) {
+        return null;
+    }
+
+    return <TabsTab label={label} value="settings" />;
 }
 
 type SchemaTabProps = {

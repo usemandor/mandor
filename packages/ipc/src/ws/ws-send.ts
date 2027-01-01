@@ -37,6 +37,11 @@ export const wsSendRequestSchema = z
         /** The event of an emission, or the topic of a publish, which may be long. */
         event: z.string().min(1).max(65_535).optional(),
         /**
+         * The topic travels as written: it is one a broker named, and filling a variable into
+         * what came from outside would send a value to wherever its sender chose.
+         */
+        literalEvent: z.boolean().optional(),
+        /**
          * The payload was written as JSON. The wire carries text, and a transport that sends
          * typed arguments (Socket.IO) needs to be told that this text spells a value, not a
          * string; main reads it only after the variables are in.

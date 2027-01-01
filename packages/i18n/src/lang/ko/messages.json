@@ -15,5 +15,6 @@
     "binaryEncodingLabel": "바이너리 인코딩",
     "binaryEncodingText": "텍스트 (UTF-8)",
     "binaryUnreadableBase64": "Base64가 아니어서 전송하지 않습니다.",
-    "binaryUnreadableHex": "Hex가 아니어서 전송하지 않습니다."
+    "binaryUnreadableHex": "Hex가 아니어서 전송하지 않습니다.",
+    "mqttMessage": "MQTT 메시지"
 }

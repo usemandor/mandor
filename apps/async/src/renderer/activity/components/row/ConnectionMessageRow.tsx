@@ -1,15 +1,20 @@
 import { localEndOf } from '@mandor/ipc';
+import { cn } from '@mandor/ui';
 import { memo } from 'react';
 
 import type { ConnectionMessageEntry } from '../../activity-entry.js';
 import { useEntryWords } from '../../hooks/useEntryWords.js';
+import { useTopicInk } from '../../hooks/useTopicInk.js';
 import { useUnmetReason } from '../../hooks/useUnmetReason.js';
 import { messagePreview } from '../../lib/message-preview.js';
 import { ActivityDetailText } from './ActivityDetailText.js';
 import { ActivityLine } from './ActivityLine.js';
+import { BrokerFacts } from './BrokerFacts.js';
+import { BrokerNoteRow } from './BrokerNoteRow.js';
 import { CutShortRow } from './CutShortRow.js';
 import { EntryMark } from './EntryMark.js';
 import { LostOperationRow } from './LostOperationRow.js';
+import { RetainedMenu } from './RetainedMenu.js';
 import { UnansweredAckRow } from './UnansweredAckRow.js';
 
 type ConnectionMessageRowProps = {
@@ -35,6 +40,10 @@ export const ConnectionMessageRow = memo(function ConnectionMessageRow({
         return <UnansweredAckRow entry={entry} />;
     }
 
+    if (entry.detail.broker !== undefined || entry.detail.subscription !== undefined) {
+        return <BrokerNoteRow entry={entry} />;
+    }
+
     return <FrameRow entry={entry} />;
 });
 
@@ -47,24 +56,27 @@ function FrameRow({ entry }: ConnectionMessageRowProps) {
     const bare = preview === '';
 
     return (
-        <ActivityLine
-            at={entry.at}
-            bytes={entry.bytes}
-            marks={{
-                direction: record.direction,
-                reply: record.replyTo === undefined ? undefined : true,
-            }}
-            part="activity-row"
-        >
-            <EntryMark entry={entry} label={hint} />
-            <ActivityDetailText
-                ink={bare ? 'note' : 'message'}
-                part="activity-preview"
-                unmet={unmet}
+        <RetainedMenu record={record}>
+            <ActivityLine
+                at={entry.at}
+                bytes={entry.bytes}
+                marks={{
+                    direction: record.direction,
+                    reply: record.replyTo === undefined ? undefined : true,
+                }}
+                part="activity-row"
             >
-                <FrameText name={name} preview={preview} record={record} />
-            </ActivityDetailText>
-        </ActivityLine>
+                <EntryMark entry={entry} label={hint} />
+                <ActivityDetailText
+                    ink={bare ? 'note' : 'message'}
+                    part="activity-preview"
+                    unmet={unmet}
+                >
+                    <FrameText name={name} preview={preview} record={record} />
+                </ActivityDetailText>
+                <BrokerFacts record={record} />
+            </ActivityLine>
+        </RetainedMenu>
     );
 }
 
@@ -79,6 +91,8 @@ type FrameTextProps = {
  * carried nothing reads as its event.
  */
 function FrameText({ name, preview, record }: FrameTextProps) {
+    const ink = useTopicInk(record);
+
     if (preview === '') {
         return record.event ?? name;
     }
@@ -89,7 +103,10 @@ function FrameText({ name, preview, record }: FrameTextProps) {
 
     return (
         <>
-            <span className="me-gap-control text-text-secondary" data-part="activity-event-name">
+            <span
+                className={cn('me-gap-control', ink ?? 'text-text-secondary')}
+                data-part="activity-event-name"
+            >
                 {record.event}
             </span>
             {preview}

@@ -5,6 +5,8 @@ import { TabsList, TabsPanel, TabsTab, type CodeEditorHandle } from '@mandor/ui'
 import { schemaFields } from '@mandor/validate';
 import { useRef } from 'react';
 
+import { PublishProperties } from '../../../../editor/PublishProperties.js';
+
 import { SheetConnections } from '../../../../sheet/components/connections/SheetConnections.js';
 import { Sheet } from '../../../../sheet/components/page/Sheet.js';
 import { SheetLead } from '../../../../sheet/components/page/SheetLead.js';
@@ -18,6 +20,7 @@ import { useHeldRoom } from '../../../../sheet/hooks/useHeldRoom.js';
 import { useSheetMode } from '../../../../sheet/hooks/useSheetMode.js';
 import { linesOf } from '../../../../sheet/lib/lines-of.js';
 import { splitDescription } from '../../../../sheet/lib/split-description.js';
+import { SHEET_KINDS } from '../../../../sheet/sheet-kinds.js';
 import { useMessage } from '../../hooks/useMessage.js';
 import { useMessageEdit } from '../../hooks/useMessageEdit.js';
 import { useMessageRetype } from '../../hooks/useMessageRetype.js';
@@ -55,10 +58,13 @@ function Page({ message, resource }: { message: HeldMessage; resource: string })
     const fields = schemaFields(schema);
     const described = writing || rest !== '';
     const typed = writing || schema.trim() !== '';
+    // Only a message a broker carries has settings, and they are fields to write.
+    const publishable = writing && SHEET_KINDS[message.kind].transport === 'mqtt';
     const shown: Readonly<Record<string, boolean>> = {
         description: described,
         payload: true,
         schema: typed,
+        settings: publishable,
     };
     const { section, pick } = useRecalledSection(
         { resource, kind: 'message', strip: 'sheet' },
@@ -85,6 +91,7 @@ function Page({ message, resource }: { message: HeldMessage; resource: string })
                             broken={breaks.broken.length > 0}
                             described={described}
                             filled={schema.trim() !== ''}
+                            publishable={publishable}
                             typed={typed}
                         />
                         <MessageStripEnd
@@ -103,6 +110,14 @@ function Page({ message, resource }: { message: HeldMessage; resource: string })
                             rest={rest}
                             value={description}
                             writing={writing}
+                        />
+                    </TabsPanel>
+                    <TabsPanel value="settings">
+                        <PublishProperties
+                            onChange={(properties) => {
+                                edit({ properties });
+                            }}
+                            properties={message.properties}
                         />
                     </TabsPanel>
                     <TabsPanel value="schema">
@@ -152,10 +167,11 @@ type SectionsProps = {
     described: boolean;
     /** A schema is written. */
     filled: boolean;
+    publishable: boolean;
     typed: boolean;
 };
 
-function Sections({ broken, described, filled, typed }: SectionsProps) {
+function Sections({ broken, described, filled, publishable, typed }: SectionsProps) {
     const sheet = useMessages('sheet');
 
     return (
@@ -163,6 +179,7 @@ function Sections({ broken, described, filled, typed }: SectionsProps) {
             <DescriptionTab shown={described} />
             <SchemaTab broken={broken} filled={filled} shown={typed} />
             <TabsTab label={sheet('message')} value="payload" />
+            <SettingsTab shown={publishable} />
         </TabsList>
     );
 }
@@ -178,4 +195,14 @@ function SchemaTab({ broken, filled, shown }: SchemaTabProps) {
     }
 
     return <TabsTab broken={broken} filled={filled} label={sheet('schema')} value="schema" />;
+}
+
+function SettingsTab({ shown }: { shown: boolean }) {
+    const connections = useMessages('connections');
+
+    if (!shown) {
+        return null;
+    }
+
+    return <TabsTab label={connections('publishSettings')} value="settings" />;
 }

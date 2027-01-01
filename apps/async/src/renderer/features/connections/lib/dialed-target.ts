@@ -13,7 +13,7 @@ export type DialedTarget = {
     /** The headers that are on, in their order. */
     headers: string;
     namespace: string;
-    /** What picks the protocol or the handshake: GraphQL, Socket.IO engine and version, subprotocols. */
+    /** What picks the protocol or the handshake: MQTT, GraphQL, Socket.IO engine and version, subprotocols. */
     options: string;
     params: string;
     path: string;
@@ -53,7 +53,7 @@ function sentHeaders(connection: Connection): { key: string; value: string }[] {
 }
 
 function optionsOf(connection: Connection): string {
-    const { graphql, socketio, websocket } = connection;
+    const { graphql, mqtt, socketio, websocket } = connection;
 
     return canonical({
         graphql: {
@@ -61,6 +61,8 @@ function optionsOf(connection: Connection): string {
             connectionParams: graphql?.connectionParams,
             protocol: graphql?.protocol,
         },
+        // Every setting of a broker connection travels in its CONNECT.
+        mqtt,
         socketio: { engineTransport: socketio?.engineTransport, version: socketio?.version },
         subprotocols: websocket?.subprotocols,
     });

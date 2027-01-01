@@ -1,5 +1,5 @@
 import type { MessageKind } from '../composer/composed-kind.js';
-import { composerEventsStore, socketIoComposerStore } from './composer-events-store.js';
+import { MESSAGE_STORES } from './composer-events-store.js';
 import { EVENT_KINDS } from './event-kinds.js';
 
 /**
@@ -16,10 +16,7 @@ export function composedEvent(kind: MessageKind, connectionId: string): string |
 
 /** Says when a composer took, moved or let go of what it holds, so the lateral asks again. */
 export function subscribeComposedEvents(onChange: () => void): () => void {
-    const stops = [
-        composerEventsStore.subscribe(onChange),
-        socketIoComposerStore.subscribe(onChange),
-    ];
+    const stops = MESSAGE_STORES.map((store) => store.subscribe(onChange));
 
     return () => {
         for (const stop of stops) {

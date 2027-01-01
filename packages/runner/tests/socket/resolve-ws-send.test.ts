@@ -270,6 +270,16 @@ describe('resolveWsSend of a publish', () => {
         });
     });
 
+    it('fills nothing into a topic a broker named', async () => {
+        const request = await resolveWsSend(
+            place(),
+            sendOf({ event: 'a/{{id}}', literalEvent: true, delivery: { qos: 1 } }),
+            LOCAL,
+        );
+
+        expect(request.event).toBe('a/{{id}}');
+    });
+
     it('waits for no confirmation of a publish at QoS 0', async () => {
         const request = await resolveWsSend(
             place(),

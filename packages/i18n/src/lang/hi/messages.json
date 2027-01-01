@@ -15,5 +15,6 @@
     "binaryEncodingLabel": "बाइनरी एन्कोडिंग",
     "binaryEncodingText": "टेक्स्ट (UTF-8)",
     "binaryUnreadableBase64": "यह Base64 नहीं है, इसलिए नहीं भेजा जाएगा।",
-    "binaryUnreadableHex": "यह hex नहीं है, इसलिए नहीं भेजा जाएगा।"
+    "binaryUnreadableHex": "यह hex नहीं है, इसलिए नहीं भेजा जाएगा।",
+    "mqttMessage": "MQTT संदेश"
 }

@@ -1,0 +1,45 @@
+import type { WsState } from '@mandor/ipc';
+import type { Connection } from '@mandor/schema';
+import { fireAndForget } from '@mandor/shell';
+
+import { asyncBridge } from '../../../app/async-bridge.js';
+import { connectionsStore, type ConnectionsStore } from '../connections-store.js';
+import { subscriptionEditsOf } from './subscription-edits.js';
+
+/** The states of a socket that takes a subscription now, or owes it to its next line. */
+const LIVE: ReadonlySet<WsState> = new Set<WsState>(['connecting', 'open', 'reconnecting']);
+
+/** Asks the open socket of a connection for what an edit switched on, and drops what it took off. */
+function askEdits(before: Connection, after: Connection, workspaceId: string): void {
+    const { asked, dropped } = subscriptionEditsOf(before, after);
+    const connectionId = after.id;
+
+    for (const destination of dropped) {
+        fireAndForget(asyncBridge.ws.unsubscribe({ connectionId, destination, workspaceId }));
+    }
+
+    for (const subscription of asked) {
+        fireAndForget(asyncBridge.ws.subscribe({ connectionId, subscription, workspaceId }));
+    }
+}
+
+function follow(state: ConnectionsStore, previous: ConnectionsStore): void {
+    if (state.connections === previous.connections) {
+        return;
+    }
+
+    for (const after of state.connections) {
+        const before = previous.connections.find(({ id }) => id === after.id);
+        const workspaceId = state.homes[after.id];
+        const live = LIVE.has(state.states[after.id] ?? 'closed');
+
+        if (live && before !== undefined && before !== after && workspaceId !== undefined) {
+            askEdits(before, after, workspaceId);
+        }
+    }
+}
+
+/** What is switched on a connection while it is open reaches its broker at once. */
+export function followSubscriptionEdits(): () => void {
+    return connectionsStore.subscribe(follow);
+}

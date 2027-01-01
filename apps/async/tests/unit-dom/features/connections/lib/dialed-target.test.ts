@@ -162,4 +162,10 @@ describe('what a socket was dialed with', () => {
         expect(elsewhereOf(dialed, BASE, null)?.changes).toEqual(['address']);
         expect(elsewhereOf(dialed, BASE, 'dev')).toBeUndefined();
     });
+
+    it('says the options are others when a broker setting changed', () => {
+        const other = changed({ mqtt: { clientId: 'plant-1' } });
+
+        expect(elsewhere(other)?.changes).toEqual(['options']);
+    });
 });

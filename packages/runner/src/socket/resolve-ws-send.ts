@@ -89,7 +89,7 @@ export async function resolveWsSend(
  * event of another transport travels as written.
  */
 function addressedOf(
-    { delivery, event }: WsSendRequest,
+    { delivery, event, literalEvent }: WsSendRequest,
     resolve: Resolve,
 ): Pick<SocketSendRequest, 'delivery' | 'event'> {
     if (delivery === undefined) {
@@ -97,7 +97,7 @@ function addressedOf(
     }
 
     return {
-        event: event === undefined ? undefined : resolve(event),
+        event: event === undefined || literalEvent === true ? event : resolve(event),
         delivery: socketDeliveryOf(delivery, resolve),
     };
 }

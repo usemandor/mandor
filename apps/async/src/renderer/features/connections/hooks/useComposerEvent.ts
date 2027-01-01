@@ -4,6 +4,7 @@ import { useStore } from 'zustand';
 
 import { closeComposed } from '../../../composer/close-composed.js';
 import { messageKindOf } from '../../../composer/composed-kind.js';
+import type { ComposerPublish } from '../../../events/composer-events-store.js';
 import { EVENT_KINDS } from '../../../events/event-kinds.js';
 import { composerEventName } from '../lib/composer-event-name.js';
 import { composerTrail } from '../lib/composer-trail.js';
@@ -59,6 +60,9 @@ export function useComposerEvent(connectionId: string) {
         },
         onExpectAckChange: (enabled: boolean): void => {
             store.getState().setExpectAck(connectionId, enabled);
+        },
+        onPublishChange: (publish: ComposerPublish): void => {
+            store.getState().setPublish(connectionId, publish);
         },
     };
 }

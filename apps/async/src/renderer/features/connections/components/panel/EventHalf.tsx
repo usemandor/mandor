@@ -18,6 +18,18 @@ const NAMES_ITS_EVENT: Record<ConnectionTransport, boolean> = {
     websocket: false,
 };
 
+/** What the field of the trail is called, where there is one. */
+const FIELD_LABELS: Readonly<Record<ConnectionTransport, 'eventName' | 'topic'>> = {
+    graphql: 'eventName',
+    mqtt: 'topic',
+    socketio: 'eventName',
+    sse: 'eventName',
+    websocket: 'eventName',
+};
+
+/** An MQTT message takes no topic from its name: the empty field asks for one. */
+const NAMELESS: Partial<Record<ConnectionTransport, 'topic'>> = { mqtt: 'topic' };
+
 /** What the strip takes from here: everything but what the event itself answers. */
 type StripProps = Omit<ComponentProps<typeof ConnectionStrip>, 'payloadType'>;
 
@@ -34,6 +46,7 @@ type EventHalfProps = StripProps & {
 const HALVES: Readonly<Record<ComposedKind, ComponentType<EventHalfProps>>> = {
     message: MessageHalf,
     socketio: MessageHalf,
+    mqtt: MessageHalf,
     operation: ConnectionOperationHalf,
 };
 
@@ -105,6 +118,7 @@ type EventOpenProps = {
  */
 function EventOpen({ crumbs, event, eventName, onClose, onEventChange, strip }: EventOpenProps) {
     const messages = useMessages('connections');
+    const asked = NAMELESS[strip.transport];
 
     function onKeyDown(keyEvent: KeyboardEvent<HTMLDivElement>): void {
         if (keyEvent.key !== 'Enter' || (!keyEvent.ctrlKey && !keyEvent.metaKey)) {
@@ -128,9 +142,9 @@ function EventOpen({ crumbs, event, eventName, onClose, onEventChange, strip }: 
                 field={
                     NAMES_ITS_EVENT[strip.transport]
                         ? {
-                              label: messages('eventName'),
+                              label: messages(FIELD_LABELS[strip.transport]),
                               onValueChange: onEventChange,
-                              placeholder: eventName,
+                              placeholder: asked === undefined ? eventName : messages(asked),
                               value: event.event,
                           }
                         : undefined

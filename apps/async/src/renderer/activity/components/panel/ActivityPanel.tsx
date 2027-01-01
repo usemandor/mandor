@@ -7,6 +7,7 @@ import { useStore } from 'zustand';
 
 import type { ActivityEntry } from '../../activity-entry.js';
 import { activityStore } from '../../activity-store.js';
+import { TimelineConnectionContext } from '../../connection-of-timeline.js';
 import { DockCloseContext } from '../../dock-close.js';
 import { useActivityStore } from '../../hooks/useActivityStore.js';
 import { useChosenEntry } from '../../hooks/useChosenEntry.js';
@@ -30,6 +31,7 @@ import { ActivityFoot } from './ActivityFoot.js';
 import { ActivityHead } from './ActivityHead.js';
 import { ActivityLog } from './ActivityLog.js';
 import { LiveOperations } from './LiveOperations.js';
+import { LiveSubscriptions } from './LiveSubscriptions.js';
 
 /**
  * The dock is 208px of a panel that stands some six hundred tall, so the timeline keeps the
@@ -148,14 +150,17 @@ export function ActivityPanel({
                             {children}
                         </ActivityHead>
                         <LiveOperations connectionId={connectionId} />
+                        <LiveSubscriptions connectionId={connectionId} resource={resource} />
                         <ActivityDropped count={dropped} />
                         <div className="relative min-h-0 flex-1" data-part="activity-body">
-                            <ActivityLog
-                                entries={visible}
-                                label={label}
-                                onSelect={select}
-                                selectedId={selected?.id ?? null}
-                            />
+                            <TimelineConnectionContext value={connectionId}>
+                                <ActivityLog
+                                    entries={visible}
+                                    label={label}
+                                    onSelect={select}
+                                    selectedId={selected?.id ?? null}
+                                />
+                            </TimelineConnectionContext>
                             <ActivityEmpty count={entries.length} />
                         </div>
                         <ActivityFoot hidden={hidden} onShowAll={onShowAll} />

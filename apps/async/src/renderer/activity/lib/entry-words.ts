@@ -8,6 +8,7 @@ import {
     type ConnectionMessage,
     type ConnectionStatusEntry,
 } from '../activity-entry.js';
+import { brokerFactsOf, noteWordsOf } from './broker-words.js';
 import { messageSortOf, type MessageSort } from './entry-sort.js';
 
 type Labels = ReturnType<typeof useMessages<'connections'>>;
@@ -69,12 +70,29 @@ function argumentWords(args: number | undefined, labels: Labels): string[] {
     ];
 }
 
+/** A note is said by what the broker told: it has no payload to stand for it. */
+function noteWords({ labels, name, record }: SaidOfRecord): EntryWords {
+    const said = noteWordsOf(record, labels) ?? { facts: [], title: labels('directionIn') };
+
+    return {
+        facts: said.facts,
+        hint: joined([said.title, name, ...said.facts]),
+        name,
+        title: said.title,
+    };
+}
+
 function frameFacts({ labels, record }: SaidOfRecord): string[] {
     const late = record.late === true ? [labels('operationLate')] : [];
     const id =
         record.eventId === undefined ? [] : [labels('eventIdentified', { id: record.eventId })];
 
-    return [...argumentWords(record.args, labels), ...id, ...late];
+    return [
+        ...argumentWords(record.args, labels),
+        ...id,
+        ...late,
+        ...brokerFactsOf(record, labels),
+    ];
 }
 
 function frameWords(title: string, said: SaidOfRecord): EntryWords {
@@ -117,11 +135,13 @@ function endedWords({ labels, name }: SaidOfRecord): EntryWords {
 }
 
 const WORDS_OF_MESSAGE: Record<MessageSort, (said: SaidOfRecord) => EntryWords> = {
+    broker: noteWords,
     ended: endedWords,
     'lost-reply': (said) => cutWords(said.labels('unanswered'), said),
     received: (said) => frameWords(said.labels('directionIn'), said),
     reply: replyWords,
     sent: (said) => frameWords(said.labels('directionOut'), said),
+    subscription: noteWords,
     unanswered: unansweredWords,
     unsent: (said) => cutWords(said.labels('notSent'), said),
 };

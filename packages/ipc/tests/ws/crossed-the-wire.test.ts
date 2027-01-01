@@ -17,6 +17,8 @@ describe('a record of the timeline', () => {
         { replyTo: 'ack-1', lost: true },
         { direction: 'out', sendId: 3, unsent: true },
         { direction: 'out', graphql: { message: 'lost', operationId: 'op-1' } },
+        { broker: { kind: 'disconnected', reason: 'Server busy', reasonCode: 137 } },
+        { event: 'plant/#', subscription: 'subscribed' },
     ])('did not when the app wrote it itself: %o', (said) => {
         expect(crossedTheWire({ ...FRAME, ...said })).toBe(false);
     });

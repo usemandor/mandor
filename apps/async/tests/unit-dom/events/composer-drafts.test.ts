@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { asyncBridge } from '../../../src/renderer/app/async-bridge.js';
 import {
     composerEventsStore,
+    mqttComposerStore,
     socketIoComposerStore,
 } from '../../../src/renderer/events/composer-events-store.js';
 import { registerComposerDrafts } from '../../../src/renderer/events/composer-drafts.js';
@@ -275,5 +276,20 @@ describe('the draft of a Socket.IO connection', () => {
 
         stop();
         socketIoComposerStore.getState().reset();
+    });
+});
+
+describe('the draft of an MQTT connection', () => {
+    it('comes back with how it is to be published', () => {
+        mqttComposerStore.getState().reset();
+        const stop = registerComposerDrafts();
+        const publish = { qos: 1 as const, retain: true };
+
+        shellStore.getState().setTabState({ alpha: { ...DRAFT, mqtt: { ...DRAFT, publish } } });
+
+        expect(mqttComposerStore.getState().byConnection['alpha']?.publish).toEqual(publish);
+
+        stop();
+        mqttComposerStore.getState().reset();
     });
 });
