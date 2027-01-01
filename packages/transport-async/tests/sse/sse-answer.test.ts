@@ -1,3 +1,5 @@
+import { brotliCompressSync, gzipSync, zstdCompressSync } from 'node:zlib';
+
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { serverAnswerOf } from '../../src/client/server-answer.js';
@@ -105,15 +107,6 @@ describe('what an answer has to be to open a stream', () => {
                 said: '201, with content-type',
             },
         ],
-        [
-            'a coding nobody undoes',
-            {
-                status: 200,
-                headers: { 'content-type': 'text/event-stream', 'content-encoding': 'compress' },
-                reason: 'not-stream',
-                said: '200 with content-encoding compress',
-            },
-        ],
     ])('refuses %s, saying what came', async (_, { status, headers, reason, said }) => {
         const watched = await dialed((response) => {
             response.writeHead(status, headers);
@@ -132,6 +125,46 @@ describe('what an answer has to be to open a stream', () => {
         expect(socketFailureReasonOf(error)).toBe(reason);
         expect(serverAnswerOf(error)).toContain(`HTTP ${String(status)}`);
         expect(serverAnswerOf(error)).toContain('the reason why');
+        expect(watched.messages).toEqual([]);
+    });
+
+    it.each<[number, string, (text: string) => Buffer]>([
+        [404, 'gzip', gzipSync],
+        [200, 'br', brotliCompressSync],
+        [401, 'zstd', zstdCompressSync],
+    ])('reads what a %d packed with %s says', async (status, coding, pack) => {
+        const watched = await dialed((response) => {
+            response.writeHead(status, {
+                'content-type': 'text/plain',
+                'content-encoding': coding,
+            });
+            response.end(pack('the reason why'));
+        });
+
+        await waitFor(() => {
+            expect(watched.closes).toEqual([status]);
+        });
+        expect(serverAnswerOf(watched.errors[0])).toContain('the reason why');
+    });
+
+    /** Bytes nothing here decodes are no words, and an answer that never ends is not waited for. */
+    it('says a stream in a coding nothing undoes cannot be read, without its bytes', async () => {
+        const watched = await dialed((response) => {
+            openStream(response, { 'content-encoding': 'compress' });
+            response.write('packed bytes');
+        });
+
+        await waitFor(() => {
+            expect(watched.closes).toEqual([200]);
+        });
+
+        const [error] = watched.errors;
+
+        expect(watched.states).toEqual(['connecting', 'error', 'closed']);
+        expect(socketFailureReasonOf(error)).toBe('unreadable');
+        expect(error?.message).toContain('200 with content-encoding compress');
+        expect(serverAnswerOf(error)).toContain('content-encoding: compress');
+        expect(serverAnswerOf(error)).not.toContain('packed bytes');
         expect(watched.messages).toEqual([]);
     });
 

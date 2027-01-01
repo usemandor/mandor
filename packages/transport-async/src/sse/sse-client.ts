@@ -1,5 +1,5 @@
 import { EventStreamParser, type Resumption } from '@mandor/event-stream';
-import type { Readable } from 'node:stream';
+import type { Readable, Transform } from 'node:stream';
 
 import type { Dispatcher } from 'undici';
 
@@ -9,9 +9,10 @@ import type { WsClientOptions } from '../client/dial-options-of.js';
 import { WsClientError } from '../client/ws-client-error.js';
 import type { WsClientState } from '../client/ws-client-state.js';
 import { assertSocketUrl } from '../url/assert-socket-url.js';
-import { sseRefusalOf } from './sse-answer.js';
+import { readArrived } from './read-arrived.js';
+import { sseAnswerOf } from './sse-answer.js';
 import { dialSse, type SseDial } from './sse-dial.js';
-import { sseLineErrorOf } from './sse-line-error.js';
+import { sseEndErrorOf } from './sse-line-error.js';
 import type { SseRefusedError } from './sse-refused-error.js';
 import { SseSendError } from './sse-send-error.js';
 
@@ -126,20 +127,20 @@ export class SseClient implements AsyncClient {
         response.body.on('error', () => undefined);
         this.status = statusCode;
 
-        const refusal = await sseRefusalOf({ statusCode, ...response });
+        const answer = await sseAnswerOf({ statusCode, ...response });
 
         // Closed or given up on while the answer was read.
         if (this.ended) {
             return;
         }
 
-        if (refusal === undefined) {
-            this.stream(response.body);
+        if ('decoders' in answer) {
+            this.stream(response.body, answer.decoders);
 
             return;
         }
 
-        this.refuse(refusal);
+        this.refuse(answer.refusal);
     }
 
     private refuse(refusal: SseRefusedError): void {
@@ -154,17 +155,27 @@ export class SseClient implements AsyncClient {
         this.finish();
     }
 
-    private stream(body: Readable): void {
-        body.on('data', (chunk: Buffer) => {
-            this.take(chunk);
-        });
-        body.on('end', () => {
-            this.finish();
-        });
-        body.on('error', (error) => {
-            this.fail(sseLineErrorOf(error));
+    private stream(body: Readable, decoders: readonly Transform[]): void {
+        readArrived(body, decoders, {
+            data: (chunk) => {
+                this.take(chunk);
+            },
+            end: (line, coding) => {
+                this.stopped(sseEndErrorOf(line, coding));
+            },
         });
         this.setState('open');
+    }
+
+    /** The stream is over: said as a failure when something ended it before its time. */
+    private stopped(error: Error | undefined): void {
+        if (error === undefined) {
+            this.finish();
+
+            return;
+        }
+
+        this.fail(error);
     }
 
     private take(chunk: Buffer): void {

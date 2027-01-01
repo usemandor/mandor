@@ -14,6 +14,8 @@ import {
 import { watchSse } from '../support/sse-watch.js';
 import { waitFor } from '../support/wait-for.js';
 
+type Packer = zlib.Gzip | zlib.Deflate | zlib.BrotliCompress | zlib.ZstdCompress;
+
 const servers: SseServer[] = [];
 
 afterEach(async () => {
@@ -93,10 +95,11 @@ describe('the request for a stream', () => {
         expect(elsewhere.requests).toEqual([]);
     });
 
-    it.each<[string, () => zlib.Gzip | zlib.Deflate | zlib.BrotliCompress, number]>([
+    it.each<[string, () => Packer, number]>([
         ['gzip', () => zlib.createGzip(), constants.Z_SYNC_FLUSH],
         ['deflate', () => zlib.createDeflate(), constants.Z_SYNC_FLUSH],
         ['br', () => zlib.createBrotliCompress(), constants.BROTLI_OPERATION_FLUSH],
+        ['zstd', () => zlib.createZstdCompress(), constants.ZSTD_e_flush],
     ])('hands over an event packed with %s as it arrives', async (coding, packer, flush) => {
         const packed = packer();
 

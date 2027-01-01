@@ -1,4 +1,4 @@
-import { Client, interceptors, type Dispatcher } from 'undici';
+import { Client, type Dispatcher } from 'undici';
 
 import type { WsClientOptions } from '../client/dial-options-of.js';
 import { MAX_HEADER_BYTES } from '../client/prepared-agent-of.js';
@@ -27,7 +27,7 @@ export function requestSse(
         maxHeaderSize: MAX_HEADER_BYTES,
         connect: sseConnectorOf(options, cut),
     });
-    const response = client.compose(interceptors.decompress()).request({
+    const response = client.request({
         method: 'GET',
         path: `${target.pathname}${target.search}`,
         headers,

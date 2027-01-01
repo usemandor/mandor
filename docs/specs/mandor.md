@@ -320,9 +320,10 @@ esperar y el silencio no corta) y Scripts. Un 204, una respuesta que no es `text
 401, una redirección y un corte dicen cada uno su frase. En la CLI, `test_connection` espera
 eventos por nombre (`waitFor.event`) o por número y juzga cada uno: el de nombre contra el
 mensaje de Socket.IO de ese evento, como en la app; el que no lo tiene, contra los mensajes que
-manda el servidor. Pedirle que envíe se rechaza antes de marcar. Un stream que no viene en la
-compresión que nombra dice que la respuesta no se puede leer; uno cortado antes del final de su
-compresión es un corte como otro.
+manda el servidor. Pedirle que envíe se rechaza antes de marcar. Comprimido o no, lo que llegó se
+enseña antes de decir el corte, también los eventos que venían junto con él. Un stream que no viene
+en la compresión que nombra, o que nombra una que Mandor no deshace, dice que la respuesta no se
+puede leer; uno cortado antes del final de su compresión es un corte como otro.
 
 Cada fallo tiene un código, y el código elige la frase traducida; el detalle (la línea y la
 columna de un error de sintaxis) viaja como mensaje. Un GraphQL que no sale dice si fue por las

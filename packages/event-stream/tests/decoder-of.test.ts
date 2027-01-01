@@ -8,7 +8,7 @@ import {
 } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 
-import { decoderOf } from '../../src/body/decoder-of.js';
+import { decoderOf } from '../src/decoder-of.js';
 
 /** The transforms a decoding must produce: the test stops here if the encoding was refused. */
 function known(transforms: Transform[] | null): Transform[] {
