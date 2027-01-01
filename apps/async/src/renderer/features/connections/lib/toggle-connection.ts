@@ -5,12 +5,12 @@ import type { Connection, ConnectionTransport } from '@mandor/schema';
 import type { ToastRequest } from '@mandor/ui';
 
 import { asyncBridge } from '../../../app/async-bridge.js';
-import { connectionsStore } from '../connections-store.js';
 
 import { openSocket } from './open-socket.js';
+import { reportFailure } from './report-failure.js';
 import type { WorkspaceScope } from './workspace-scope.js';
 
-/** Turns the switch of one connection. A refusal lands on it as a code the interface translates. */
+/** Turns the switch of one connection. A refusal is told with a code the interface translates. */
 export async function toggleConnection(
     connection: Connection,
     live: boolean,
@@ -25,7 +25,7 @@ export async function toggleConnection(
     const closed = await asyncBridge.ws.close({ connectionId: connection.id });
 
     if (!closed.ok) {
-        connectionsStore.getState().setConnectionError(connection.id, closed.error.code);
+        reportFailure(connection.id, closed.error);
     }
 }
 

@@ -33,6 +33,7 @@ type ConnectionsActions = {
         answer?: string,
     ) => void;
     setConnections: (connections: Connection[]) => void;
+    tellFailure: (connectionId: string, fault: ConnectionFault) => void;
     setConnectionState: (
         connectionId: string,
         state: WsState,
@@ -147,6 +148,9 @@ function actionsFor(set: ConnectionsStoreApi['setState']): ConnectionsActions {
             const said = { message, answer };
 
             set((state) => ({ faults: updatedFaults(state.faults, connectionId, code, said) }));
+        },
+        tellFailure: (connectionId, fault) => {
+            set({ failure: { connectionId, fault } });
         },
         setConnections: (connections) => {
             set({ connections: [...connections] });

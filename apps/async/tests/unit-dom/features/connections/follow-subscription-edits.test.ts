@@ -1,3 +1,4 @@
+import { failure } from '@mandor/ipc';
 import { createConnection, type Connection, type SubscriptionEntry } from '@mandor/schema';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -74,6 +75,21 @@ describe('following the edits (followSubscriptionEdits)', () => {
             connectionId: 'plant',
             subscription: HELD,
             workspaceId: 'events',
+        });
+    });
+
+    it('tells a subscription main turned down', async () => {
+        vi.spyOn(asyncBridge.ws, 'subscribe').mockResolvedValue(failure('ws-send-failed', 'down'));
+        const stop = followSubscriptionEdits();
+
+        connectionsStore.getState().setConnectionState('plant', 'open');
+        connectionsStore
+            .getState()
+            .upsertConnection(plant([HELD, { destination: 'b', enabled: true }]));
+        stop();
+
+        await vi.waitFor(() => {
+            expect(connectionsStore.getState().failure?.fault.code).toBe('ws-send-failed');
         });
     });
 });

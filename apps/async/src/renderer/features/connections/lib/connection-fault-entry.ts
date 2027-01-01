@@ -21,6 +21,11 @@ function faultOf(
     return { code: reason === undefined ? 'ws-connection-lost' : WS_FAILURE_CODE[reason] };
 }
 
+/** The line of the timeline that says a fault, at the moment it happened. */
+export function connectionFaultOf(fault: ConnectionFault): NewActivityEntry {
+    return { at: fault.at, bytes: 0, detail: fault, kind: 'connection-fault' };
+}
+
 /**
  * The entry a retry push writes on the timeline: why the attempt before it could not open, or,
  * with no reason, that a live socket dropped. A GraphQL connection brings how its socket closed,
@@ -34,5 +39,5 @@ export function connectionFaultEntry(
 ): NewActivityEntry {
     const fault: ConnectionFault = { at, ...faultOf(reason, closure), answer };
 
-    return { at, bytes: 0, detail: fault, kind: 'connection-fault' };
+    return connectionFaultOf(fault);
 }

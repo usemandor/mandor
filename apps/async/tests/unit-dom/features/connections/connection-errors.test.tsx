@@ -1,5 +1,5 @@
 import { MessagesProvider } from '@mandor/i18n';
-import { failure, success } from '@mandor/ipc';
+import { failure, ROOT_GROUP_ID, success } from '@mandor/ipc';
 import { PreferencesProvider } from '@mandor/prefs';
 import { shellStore } from '@mandor/shell';
 import { ToastProvider, TooltipProvider } from '@mandor/ui';
@@ -44,7 +44,7 @@ beforeEach(() => {
     openComposerEvent('alpha');
     activityStore.getState().reset();
     shellStore.getState().reset();
-    shellStore.setState({ activeOriginId: 'local', activeWorkspaceId: 'events' });
+    shellStore.setState({ activeOriginId: 'demo', activeWorkspaceId: 'payments' });
     connectionsStore.getState().reset();
     connectionsStore.getState().upsertConnection({
         id: 'alpha',
@@ -54,6 +54,10 @@ beforeEach(() => {
         headers: [],
         environmentId: null,
     });
+    // The panel is drawn in a tab, which is what a row of the timeline is filed under.
+    shellStore
+        .getState()
+        .openTab(ROOT_GROUP_ID, { id: 'alpha', kind: 'connection', resource: RESOURCE });
 
     render(<ConnectionPanel connectionId="alpha" resource={RESOURCE} />, {
         wrapper: Wrapper,

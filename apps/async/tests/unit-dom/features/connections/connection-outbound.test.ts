@@ -128,14 +128,15 @@ describe('the connections of this app as somewhere an item can go', () => {
         expect(connectionsStore.getState().faults['beta']?.code).toBe('ws-open-failed');
     });
 
-    it('lands the refusal of main on the connection and says the operation did not start', async () => {
+    it('tells the refusal of main apart from the connection and says it did not start', async () => {
         connectionsStore.getState().setConnectionState('alpha', 'open');
         vi.spyOn(asyncBridge.ws, 'operationStart').mockResolvedValue(
             failure('ws-send-failed', 'down'),
         );
 
         expect(await connectionOutbound().startOperation('alpha', OPERATION)).toBe(false);
-        expect(connectionsStore.getState().faults['alpha']?.code).toBe('ws-send-failed');
+        expect(connectionsStore.getState().failure?.fault.code).toBe('ws-send-failed');
+        expect(connectionsStore.getState().faults['alpha']).toBeUndefined();
     });
 
     /** A new connection is born in the transport asked for and opens its tab, like the sidebar's. */

@@ -5,6 +5,7 @@ import { createPendingWrites, fireAndForget } from '@mandor/shell';
 import { asyncBridge } from '../../../app/async-bridge.js';
 import { connectionsStore } from '../connections-store.js';
 
+import { reportFailure } from './report-failure.js';
 import type { WorkspaceScope } from './workspace-scope.js';
 
 /** What an edit of the connection may touch. The id is the file name: never an edit. */
@@ -52,7 +53,7 @@ export function connectionBeingMade(
  * moment the typing stops, so the user never has to think about saving. Edits that arrive
  * within the same pause travel together in one write.
  *
- * A refusal leaves the edit in the window and lands the code on the connection; the interface
+ * A refusal leaves the edit in the window and tells its code on the timeline; the interface
  * translates the code, never the raw message. What was refused goes out again with the next edit
  * of the connection, or when the queue is flushed.
  */
@@ -138,7 +139,7 @@ async function writeNow({ scope, connectionId, changes }: Waiting): Promise<void
     keep(scope, connectionId, await refusedOf(scope, connectionId, changes));
 }
 
-/** Whether the file took it; a refusal leaves its code on the connection. */
+/** Whether the file took it; a refusal is told with its code. */
 async function send(
     scope: WorkspaceScope,
     connectionId: string,
@@ -151,7 +152,7 @@ async function send(
     });
 
     if (!result.ok) {
-        connectionsStore.getState().setConnectionError(connectionId, result.error.code);
+        reportFailure(connectionId, result.error);
     }
 
     return result.ok;
