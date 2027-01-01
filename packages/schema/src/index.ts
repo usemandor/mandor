@@ -120,8 +120,6 @@ export {
     type ResolvedRetry,
     resolvedSocketio,
     type ResolvedSocketio,
-    resolvedMqtt,
-    type ResolvedMqtt,
     resolvedSse,
     type ResolvedSse,
     resolvedWebsocket,
@@ -129,6 +127,12 @@ export {
     type SocketioDefaults,
     type WebsocketDefaults,
 } from './connection/connection-settings.js';
+export {
+    resolvedMqtt,
+    resolvedStomp,
+    type ResolvedMqtt,
+    type ResolvedStomp,
+} from './connection/broker-settings.js';
 export { openFieldsOf, type OpenFields, openParamsOf } from './connection/open-fields.js';
 export { openOptionsOf, type OpenSocketOptions } from './connection/open-options.js';
 export {
@@ -165,9 +169,19 @@ export {
     type MqttVersionChoice,
 } from './connection/mqtt-options.js';
 export {
+    DEFAULT_STOMP_OPTIONS,
+    STOMP_VERSION_CHOICES,
+    stompOptionsSchema,
+    type StompOptions,
+    type StompVersionChoice,
+} from './connection/stomp-options.js';
+export {
     SUBSCRIPTION_COLORS,
     subscriptionEntrySchema,
     type MqttSubscriptionEntry,
+    STOMP_ACK_MODES,
+    type StompAckChoice,
+    type StompSubscriptionEntry,
     type SubscriptionColor,
     type SubscriptionEntry,
 } from './connection/subscription-entry.js';
@@ -309,6 +323,15 @@ export {
 } from './message/mqtt-message-item-schema.js';
 export type { MqttMessageItem, MqttMessageProperties } from './message/mqtt-message-item.js';
 export { parseMqttMessageItem } from './message/parse-mqtt-message-item.js';
+export {
+    createStompMessageItem,
+    type CreateStompMessageItemInput,
+} from './message/create-stomp-message-item.js';
+export { stompMessageItemBody } from './message/stomp-message-item-body.js';
+export { STOMP_MESSAGE_ITEM_KIND } from './message/stomp-message-item-kind.js';
+export { stompMessageItemSchema } from './message/stomp-message-item-schema.js';
+export type { StompMessageItem } from './message/stomp-message-item.js';
+export { parseStompMessageItem } from './message/parse-stomp-message-item.js';
 export { topicMatches } from './message/topic-matches.js';
 export { socketIoMessageItemSchema } from './message/socketio-message-item-schema.js';
 export { SOCKETIO_MESSAGE_ITEM_KIND } from './message/socketio-message-item-kind.js';

@@ -17,6 +17,7 @@ import { entityNameSchema } from '../fields/entity-name-schema.js';
 import { MESSAGE_ITEM_KIND } from '../message/message-item-kind.js';
 import { MQTT_MESSAGE_ITEM_KIND } from '../message/mqtt-message-item-kind.js';
 import { SOCKETIO_MESSAGE_ITEM_KIND } from '../message/socketio-message-item-kind.js';
+import { STOMP_MESSAGE_ITEM_KIND } from '../message/stomp-message-item-kind.js';
 import { OPERATION_ITEM_KIND } from '../operation/operation-item-kind.js';
 import { GRAPHQL_REQUEST_ITEM_KIND } from '../request/graphql-request-item-kind.js';
 import { oldGraphqlBodySchema } from '../request/legacy-graphql-body.js';
@@ -100,6 +101,7 @@ const asyncItemSchema = z.discriminatedUnion('kind', [
     itemOf(SOCKETIO_MESSAGE_ITEM_KIND, itemBodySchemas[SOCKETIO_MESSAGE_ITEM_KIND]),
     itemOf(OPERATION_ITEM_KIND, itemBodySchemas[OPERATION_ITEM_KIND]),
     itemOf(MQTT_MESSAGE_ITEM_KIND, itemBodySchemas[MQTT_MESSAGE_ITEM_KIND]),
+    itemOf(STOMP_MESSAGE_ITEM_KIND, itemBodySchemas[STOMP_MESSAGE_ITEM_KIND]),
 ]);
 
 /** What a collection or a folder declares of itself, before what hangs from it. */

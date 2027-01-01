@@ -14,6 +14,7 @@ describe('itemBodyProblem', () => {
         ['socketio', { event: 'room:join', payload: '{}', payloadType: 'json' }],
         ['operation', { graphql: { query: 'subscription { tick }', variables: '' } }],
         ['mqtt', { topic: 'sensors/temp', qos: 1, payload: '{}', payloadType: 'json' }],
+        ['stomp', { destination: '/queue/orders', payload: '{}', payloadType: 'json' }],
     ])('has nothing to say of a body of %s that is one', (kind, body) => {
         expect(itemBodyProblem(kind, body)).toBeUndefined();
     });
@@ -59,7 +60,7 @@ describe('itemBodyProblem', () => {
         expect(body).toEqual({ url: 'https://api.test', later: 'a key of a later release' });
     });
 
-    it('has a body for each of the six kinds the apps open, and for no other', () => {
+    it('has a body for each of the seven kinds the apps open, and for no other', () => {
         expect(Object.keys(itemBodySchemas).sort()).toEqual([
             'graphql',
             'message',
@@ -67,6 +68,7 @@ describe('itemBodyProblem', () => {
             'operation',
             'request',
             'socketio',
+            'stomp',
         ]);
     });
 });

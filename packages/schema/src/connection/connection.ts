@@ -10,6 +10,7 @@ import type { MqttOptions } from './mqtt-options.js';
 import type { RetryOptions } from './retry-options.js';
 import type { SocketIoOptions } from './socketio-options.js';
 import type { SseOptions } from './sse-options.js';
+import type { StompOptions } from './stomp-options.js';
 import type { SubscriptionEntry } from './subscription-entry.js';
 import type { WebsocketOptions } from './websocket-options.js';
 
@@ -57,6 +58,8 @@ export type Connection = {
     sse?: SseOptions | undefined;
     /** The settings this connection speaks to its broker with. Absent fields are the defaults. */
     mqtt?: MqttOptions | undefined;
+    /** The settings this connection speaks STOMP with. Absent fields are the defaults. */
+    stomp?: StompOptions | undefined;
     /** What the broker is asked to deliver, for the transports that subscribe. */
     subscriptions?: SubscriptionEntry[] | undefined;
     /**

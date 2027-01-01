@@ -5,6 +5,7 @@ import { graphqlOptionsSchema } from '../../src/connection/graphql-options.js';
 import { handshakeOptionsSchema } from '../../src/connection/handshake-options.js';
 import { keepaliveOptionsSchema } from '../../src/connection/keepalive-options.js';
 import { mqttOptionsSchema } from '../../src/connection/mqtt-options.js';
+import { stompOptionsSchema } from '../../src/connection/stomp-options.js';
 import { retryOptionsSchema } from '../../src/connection/retry-options.js';
 import { socketIoOptionsSchema } from '../../src/connection/socketio-options.js';
 import { sseOptionsSchema } from '../../src/connection/sse-options.js';
@@ -15,6 +16,7 @@ const SCHEMAS = {
     handshake: handshakeOptionsSchema,
     keepalive: keepaliveOptionsSchema,
     mqtt: mqttOptionsSchema,
+    stomp: stompOptionsSchema,
     retry: retryOptionsSchema,
     socketio: socketIoOptionsSchema,
     sse: sseOptionsSchema,

@@ -19,6 +19,7 @@ export type OpenFields = OpenSocketOptions & {
     graphql?: NonNullable<Connection['graphql']>;
     socketio?: NonNullable<Connection['socketio']>;
     mqtt?: NonNullable<Connection['mqtt']>;
+    stomp?: NonNullable<Connection['stomp']>;
     subscriptions?: NonNullable<Connection['subscriptions']>;
     scripts?: NonNullable<Connection['scripts']>;
 };
@@ -62,7 +63,7 @@ export function openFieldsOf(
     connection: Connection,
     defaults: ConnectionDefaults = FACTORY_CONNECTION_DEFAULTS,
 ): OpenFields {
-    const { graphql, mqtt, scripts, socketio, subscriptions, transport } = connection;
+    const { graphql, mqtt, scripts, socketio, stomp, subscriptions, transport } = connection;
 
     return {
         transport,
@@ -70,6 +71,7 @@ export function openFieldsOf(
         ...(graphql === undefined ? {} : { graphql }),
         ...(socketio === undefined ? {} : { socketio }),
         ...(mqtt === undefined ? {} : { mqtt }),
+        ...(stomp === undefined ? {} : { stomp }),
         ...(subscriptions === undefined ? {} : { subscriptions }),
         ...(scripts === undefined ? {} : { scripts }),
         ...openOptionsOf(connection, defaults),

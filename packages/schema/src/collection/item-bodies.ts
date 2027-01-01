@@ -7,6 +7,8 @@ import { mqttMessageItemSchema } from '../message/mqtt-message-item-schema.js';
 import { exampleEntrySchema } from '../named-response/shared-entry.js';
 import { SOCKETIO_MESSAGE_ITEM_KIND } from '../message/socketio-message-item-kind.js';
 import { socketIoMessageItemSchema } from '../message/socketio-message-item-schema.js';
+import { STOMP_MESSAGE_ITEM_KIND } from '../message/stomp-message-item-kind.js';
+import { stompMessageItemSchema } from '../message/stomp-message-item-schema.js';
 import { OPERATION_ITEM_KIND } from '../operation/operation-item-kind.js';
 import { operationItemSchema } from '../operation/operation-item-schema.js';
 import { GRAPHQL_REQUEST_ITEM_KIND } from '../request/graphql-request-item-kind.js';
@@ -64,6 +66,7 @@ export const itemBodySchemas = {
     [SOCKETIO_MESSAGE_ITEM_KIND]: socketIoMessageItemSchema.omit({ name: true }),
     [OPERATION_ITEM_KIND]: operationItemSchema.omit({ name: true }),
     [MQTT_MESSAGE_ITEM_KIND]: mqttMessageItemSchema.omit({ name: true }),
+    [STOMP_MESSAGE_ITEM_KIND]: stompMessageItemSchema.omit({ name: true }),
 };
 
 /** A map, so a kind named like a property of an object is a kind nobody opens. */

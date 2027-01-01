@@ -84,7 +84,7 @@ describe('the url of a connection against its transport (connectionAsWrittenSche
             expect.objectContaining({
                 path: ['url'],
                 message:
-                    'The scheme of the url is not one its transport dials: websocket and graphql dial ws: or wss:, socket.io and server-sent events dial http: or https:, and mqtt dials mqtt:, mqtts:, ws: or wss:',
+                    'The scheme of the url is not one its transport dials: websocket and graphql dial ws: or wss:, socket.io and server-sent events dial http: or https:, mqtt dials mqtt:, mqtts:, ws: or wss:, and stomp dials stomp:, stomps:, ws: or wss:',
             }),
         ]);
     });
