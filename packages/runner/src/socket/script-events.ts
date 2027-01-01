@@ -1,4 +1,4 @@
-import type { ActivityRecord } from '@mandor/ipc';
+import { crossedTheWire, type ActivityRecord } from '@mandor/ipc';
 
 import type { ConnectionScriptDeps } from './before-connect.js';
 import {
@@ -134,7 +134,8 @@ export function newScriptEvents(deps: ScriptEventsDeps): ScriptEvents {
             }
 
             for (const record of records) {
-                if (record.direction === 'in') {
+                // The close of a wait sits among what arrived, and no message came with it.
+                if (record.direction === 'in' && crossedTheWire(record)) {
                     queue.push(connectionId, record);
                 }
             }
