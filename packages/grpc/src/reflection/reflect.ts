@@ -4,10 +4,13 @@ import { rootFromDescriptors } from '../contract/root-from-descriptors.js';
 import { wordsOfThrown } from '../words-of-thrown.js';
 
 import { isUnimplemented } from './error-of-end.js';
-import { type Descriptors, type MissingService, readDescriptors } from './read-descriptors.js';
+import { type Descriptors, readDescriptors } from './read-descriptors.js';
 import { ReflectionError } from './reflection-error.js';
 import type { ReflectionVersion } from './reflection-proto.js';
 import { type ReflectionOptions, ReflectionStream } from './reflection-stream.js';
+
+/** A service the server lists and then does not describe. */
+export type MissingService = { service: string; reason: string };
 
 export type ReflectedContract = {
     contract: Contract;
@@ -41,8 +44,9 @@ async function reflectOver(
 
     try {
         const found = await readDescriptors((request) => stream.ask(request));
+        const contract = contractOf(found);
 
-        return { contract: contractOf(found), missing: found.missing, version };
+        return { contract, missing: missingOf(found, contract), version };
     } finally {
         stream.dispose();
     }
@@ -54,6 +58,18 @@ function contractOf({ files, services, withheld }: Descriptors): Contract {
     const contract = createContract(rootOf(files, withheld));
 
     return { ...contract, services: contract.services.filter(({ name }) => listed.has(name)) };
+}
+
+/** Every listed service is in the contract or here, whatever the server sent for it. */
+function missingOf({ services, refused }: Descriptors, contract: Contract): MissingService[] {
+    const described = new Set(contract.services.map(({ name }) => name));
+
+    return [...new Set(services)]
+        .filter((service) => !described.has(service))
+        .map((service) => ({
+            service,
+            reason: refused.get(service) ?? 'the server sent no file that declares it',
+        }));
 }
 
 function rootOf(files: Descriptors['files'], withheld: Descriptors['withheld']) {

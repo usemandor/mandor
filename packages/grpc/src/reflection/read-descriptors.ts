@@ -7,13 +7,11 @@ import type { ReflectionAnswer, ReflectionRequest } from './reflection-proto.js'
 /** Far above any real API: a server that never stops naming imports is cut here. */
 const MAX_FILES = 2000;
 
-/** A service the server lists and then does not describe. */
-export type MissingService = { service: string; reason: string };
-
 export type Descriptors = {
     services: readonly string[];
     files: readonly FileDescriptor[];
-    missing: readonly MissingService[];
+    /** What the server said of each service it gave no file for. */
+    refused: ReadonlyMap<string, string>;
     /** Imports the server was asked for and did not send. */
     withheld: ReadonlySet<string>;
 };
@@ -27,7 +25,7 @@ type Held = { files: Map<string, FileDescriptor>; declared: Set<string> };
 export async function readDescriptors(ask: Ask): Promise<Descriptors> {
     const held: Held = { files: new Map(), declared: new Set() };
     const { files } = held;
-    const missing: MissingService[] = [];
+    const refused = new Map<string, string>();
     const withheld = new Set<string>();
     const services = await listedServices(ask);
 
@@ -37,10 +35,10 @@ export async function readDescriptors(ask: Ask): Promise<Descriptors> {
             continue;
         }
 
-        const refused = keep(held, await ask({ fileContainingSymbol: service }));
+        const reason = keep(held, await ask({ fileContainingSymbol: service }));
 
-        if (refused !== undefined) {
-            missing.push({ service, reason: refused });
+        if (reason !== undefined) {
+            refused.set(service, reason);
         }
     }
 
@@ -49,7 +47,7 @@ export async function readDescriptors(ask: Ask): Promise<Descriptors> {
         await readImports(ask, file, held, withheld);
     }
 
-    return { services, files: [...files.values()], missing, withheld };
+    return { services, files: [...files.values()], refused, withheld };
 }
 
 /** Every service but reflection itself, which is how this is being asked. */
