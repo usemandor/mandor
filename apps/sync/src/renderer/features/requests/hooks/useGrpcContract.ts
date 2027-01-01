@@ -8,6 +8,7 @@ import {
     askGrpcContract,
     bumpGrpcDefinitions,
     grpcContractStore,
+    holdGrpcContract,
     UNREAD_CONTRACT,
     type GrpcContractFacts,
 } from '../lib/grpc-contract-store.js';
@@ -35,6 +36,11 @@ export function useGrpcContract(resource: string, request: SendableOf<'grpc'>): 
         (entity) => entity.area === 'grpc-definition' && entity.workspaceId === workspaceId,
         bumpGrpcDefinitions,
     );
+
+    // Looking at what another request of the place read holds it too.
+    useEffect(() => {
+        holdGrpcContract(resource, place);
+    }, [place, resource]);
 
     useEffect(() => {
         if (stale) {
