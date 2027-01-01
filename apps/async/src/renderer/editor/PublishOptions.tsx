@@ -2,6 +2,7 @@ import type { IconName } from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
 import type { ConnectionTransport } from '@mandor/schema';
 import { EditorRailButton, EditorRailPalette } from '@mandor/ui';
+import type { ComponentType } from 'react';
 
 import type { ComposerPublish } from '../events/composer-events-store.js';
 
@@ -13,21 +14,34 @@ const CHOICES = {
     2: { icon: 'check-all', name: 'qosExactlyOnce' },
 } as const satisfies Record<(typeof QOS_LEVELS)[number], { icon: IconName; name: string }>;
 
-type PublishOptionsProps = {
+type ChoiceProps = {
     onChange: (part: ComposerPublish) => void;
     publish: ComposerPublish | undefined;
-    transport: ConnectionTransport;
 };
+
+/** What each broker lets a person choose about the delivery; a transport without one has none. */
+const OPTIONS: Partial<Record<ConnectionTransport, ComponentType<ChoiceProps>>> = {
+    mqtt: MqttOptions,
+    stomp: StompOptions,
+};
+
+type PublishOptionsProps = ChoiceProps & { transport: ConnectionTransport };
 
 /** How a broker is to deliver the message: only a transport with a broker has the choice. */
 export function PublishOptions({ onChange, publish, transport }: PublishOptionsProps) {
+    const Options = OPTIONS[transport] ?? NoOptions;
+
+    return <Options onChange={onChange} publish={publish} />;
+}
+
+function NoOptions() {
+    return null;
+}
+
+function MqttOptions({ onChange, publish }: ChoiceProps) {
     const messages = useMessages('connections');
     const qos = publish?.qos ?? 0;
     const retain = publish?.retain === true;
-
-    if (transport !== 'mqtt') {
-        return null;
-    }
 
     return (
         <>
@@ -61,5 +75,22 @@ export function PublishOptions({ onChange, publish, transport }: PublishOptionsP
                 }}
             />
         </>
+    );
+}
+
+/** A receipt is asked for unless the person turns it off. */
+function StompOptions({ onChange, publish }: ChoiceProps) {
+    const messages = useMessages('connections');
+    const receipt = publish?.receipt !== false;
+
+    return (
+        <EditorRailButton
+            active={receipt}
+            icon="check"
+            label={messages('askReceipt')}
+            onClick={() => {
+                onChange({ receipt: !receipt });
+            }}
+        />
     );
 }

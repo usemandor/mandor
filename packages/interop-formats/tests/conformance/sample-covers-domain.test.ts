@@ -7,6 +7,7 @@ import {
     operationItemSchema,
     requestItemSchema,
     socketIoMessageItemSchema,
+    stompMessageItemSchema,
     type WorkspaceKind,
     workspaceBundleSchema,
 } from '@mandor/schema';
@@ -31,6 +32,8 @@ const MQTT_ROWS = [
     'bundle.connections[].mqtt.userProperties[]',
     'mqtt.properties.userProperties[]',
 ];
+/** The headers of STOMP, which are rows too and are no query. */
+const STOMP_ROWS = ['bundle.connections[].subscriptions[].stomp.headers[]', 'stomp.headers[]'];
 
 /**
  * How a list of the query repeats its name is a mark of a row of any table, as every row has one
@@ -49,6 +52,7 @@ const EXPLODE_ELSEWHERE = [
     'bundle.connections[].headers[]',
     'bundle.connections[].params[]',
     ...MQTT_ROWS,
+    ...STOMP_ROWS,
 ].map((rows) => `${rows}.explode`);
 
 /**
@@ -64,6 +68,7 @@ const BARE_ELSEWHERE = [
     'bundle.collections[].headers[]',
     'bundle.connections[].headers[]',
     ...MQTT_ROWS,
+    ...STOMP_ROWS,
 ].map((rows) => `${rows}.bare`);
 
 /**
@@ -124,6 +129,7 @@ const SAMPLES: readonly AppSample[] = [
         itemSchemas: {
             message: messageItemSchema,
             socketio: socketIoMessageItemSchema,
+            stomp: stompMessageItemSchema,
             operation: operationItemSchema,
             mqtt: mqttMessageItemSchema,
         },

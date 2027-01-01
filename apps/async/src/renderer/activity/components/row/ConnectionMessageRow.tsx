@@ -7,6 +7,7 @@ import { useEntryWords } from '../../hooks/useEntryWords.js';
 import { useTopicInk } from '../../hooks/useTopicInk.js';
 import { useUnmetReason } from '../../hooks/useUnmetReason.js';
 import { messagePreview } from '../../lib/message-preview.js';
+import { AckActions } from './AckActions.js';
 import { ActivityDetailText } from './ActivityDetailText.js';
 import { ActivityLine } from './ActivityLine.js';
 import { BrokerFacts } from './BrokerFacts.js';
@@ -74,6 +75,7 @@ function FrameRow({ entry }: ConnectionMessageRowProps) {
                 >
                     <FrameText name={name} preview={preview} record={record} />
                 </ActivityDetailText>
+                <AckActions entry={entry} />
                 <BrokerFacts record={record} />
             </ActivityLine>
         </RetainedMenu>

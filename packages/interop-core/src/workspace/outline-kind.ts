@@ -7,6 +7,7 @@ import {
     OPERATION_ITEM_KIND,
     REQUEST_ITEM_KIND,
     SOCKETIO_MESSAGE_ITEM_KIND,
+    STOMP_MESSAGE_ITEM_KIND,
 } from '@mandor/schema';
 
 import type { BesideKind } from './workspace-data-in-scope.js';
@@ -29,6 +30,8 @@ export const OUTLINE_KINDS = [
     'settings',
     'socketio',
     'socketioMessage',
+    'stomp',
+    'stompMessage',
 ] as const;
 
 /** What a node of the outline is: the kinds a format can have no place for are the ones named. */
@@ -91,6 +94,7 @@ export const OUTLINE_LOSSES = [
     'noMqtt',
     'noServerAddress',
     'noSocketio',
+    'noStomp',
     'noVariables',
     'noWebsocketMessages',
     'noWorkspaceNotes',
@@ -120,20 +124,21 @@ export type UnwrittenKinds = Readonly<Partial<Record<OutlineKind, OutlineLoss>>>
 
 /**
  * A connection is told by its transport: a format may write the WebSocket ones and have no place
- * for Socket.IO, Server-Sent Events, GraphQL or MQTT, which have protocols of their own.
+ * for Socket.IO, Server-Sent Events, GraphQL, MQTT or STOMP, which have protocols of their own.
  */
 const CONNECTION_KINDS: Record<ConnectionTransport, OutlineKind> = {
     graphql: 'graphql',
     mqtt: 'mqtt',
     socketio: 'socketio',
     sse: 'eventStream',
+    stomp: 'stomp',
     websocket: 'connection',
 };
 
 /**
- * The kind a format answers for when it names none for the one asked: Socket.IO, GraphQL, MQTT
- * and an event stream are connections, and an operation and a Socket.IO or MQTT message are
- * messages.
+ * The kind a format answers for when it names none for the one asked: Socket.IO, GraphQL, MQTT,
+ * STOMP and an event stream are connections, and an operation and a Socket.IO, MQTT or STOMP
+ * message are messages.
  */
 const FALLBACK_KINDS: Partial<Record<OutlineKind, OutlineKind>> = {
     eventStream: 'connection',
@@ -143,6 +148,8 @@ const FALLBACK_KINDS: Partial<Record<OutlineKind, OutlineKind>> = {
     operation: 'message',
     socketio: 'connection',
     socketioMessage: 'message',
+    stomp: 'connection',
+    stompMessage: 'message',
 };
 
 /** The kinds of item the outline tells apart; anything else is `other`. A GraphQL request is one. */
@@ -151,6 +158,7 @@ const ITEM_KINDS = new Map<string, OutlineKind>([
     [OPERATION_ITEM_KIND, 'operation'],
     [SOCKETIO_MESSAGE_ITEM_KIND, 'socketioMessage'],
     [MQTT_MESSAGE_ITEM_KIND, 'mqttMessage'],
+    [STOMP_MESSAGE_ITEM_KIND, 'stompMessage'],
     [REQUEST_ITEM_KIND, 'request'],
     [GRAPHQL_REQUEST_ITEM_KIND, 'request'],
 ]);
@@ -170,6 +178,7 @@ const BESIDE_KINDS: Partial<Record<OutlineKind, BesideKind>> = {
     graphql: 'connection',
     mqtt: 'connection',
     socketio: 'connection',
+    stomp: 'connection',
 };
 
 /** The kind a format names in its `beside` for this node; none for what a collection holds itself. */

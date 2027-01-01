@@ -94,6 +94,7 @@ const WORDS_OF_TRANSPORT: Record<ConnectionTransport, Record<WordedByTransport, 
     mqtt: { foreign: 'mqtt-open-foreign', unanswered: 'mqtt-open-unanswered' },
     socketio: { foreign: 'ws-open-not-socketio', unanswered: 'ws-open-failed' },
     sse: { foreign: 'ws-open-not-stream', unanswered: 'ws-open-failed' },
+    stomp: { foreign: 'stomp-open-foreign', unanswered: 'stomp-open-unanswered' },
     websocket: { foreign: 'ws-open-not-websocket', unanswered: 'ws-open-failed' },
 };
 

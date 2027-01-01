@@ -8,6 +8,7 @@ type Line = { filter: string; on: boolean };
 function saidOf({
     event,
     subscription,
+    subscriptionId,
     qos,
     reason,
     reasonCode,
@@ -19,6 +20,7 @@ function saidOf({
     return {
         filter: event,
         outcome: subscription,
+        ...(subscriptionId === undefined ? {} : { id: subscriptionId }),
         ...(qos === undefined ? {} : { qos }),
         ...(reason === undefined ? {} : { reason }),
         ...(reasonCode === undefined ? {} : { reasonCode }),

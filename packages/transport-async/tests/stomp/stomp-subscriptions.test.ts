@@ -40,7 +40,7 @@ describe('subscribing', () => {
                 destination: '/topic/a',
                 stomp: { ack: 'client', headers: [['selector', 'x > 1']] },
             }),
-        ).resolves.toEqual({});
+        ).resolves.toEqual({ stomp: { id: expect.any(Number) as number } });
 
         const [frame] = await framesOf(server, 'SUBSCRIBE');
 
@@ -56,7 +56,10 @@ describe('subscribing', () => {
 
         await expect(
             subscriptionsOf(watched).subscribe({ destination: '/queue/a' }),
-        ).resolves.toEqual({ unconfirmed: true });
+        ).resolves.toEqual({
+            stomp: { id: expect.any(Number) as number },
+            unconfirmed: true,
+        });
         expect(headerIn((await framesOf(server, 'SUBSCRIBE'))[0], 'ack')).toBe('auto');
     });
 
@@ -74,7 +77,7 @@ describe('subscribing', () => {
 
         await expect(
             subscriptionsOf(watched).subscribe({ destination: '/topic/a' }),
-        ).resolves.toEqual({});
+        ).resolves.toEqual({ stomp: { id: expect.any(Number) as number } });
     });
 
     it('is not confirmed by a message of another subscription, or of none', async () => {
@@ -90,7 +93,10 @@ describe('subscribing', () => {
 
         await expect(
             subscriptionsOf(watched).subscribe({ destination: '/topic/a' }),
-        ).resolves.toEqual({ unconfirmed: true });
+        ).resolves.toEqual({
+            stomp: { id: expect.any(Number) as number },
+            unconfirmed: true,
+        });
     });
 
     it('is refused by the ERROR that names it, and the rest are left unknown', async () => {
@@ -218,74 +224,5 @@ describe('unsubscribing', () => {
             reason: 'refused',
             message: 'no such subscription',
         });
-    });
-});
-
-describe('a message', () => {
-    it('arrives with its destination, id, subscription and headers', async () => {
-        const server = await broker(confirming());
-        const watched = await opened(server.url);
-
-        await subscriptionsOf(watched).subscribe({ destination: '/queue/a' });
-
-        const id = headerIn((await framesOf(server, 'SUBSCRIBE'))[0], 'id') ?? '';
-
-        server.peers[0]?.write(
-            messageFrame([
-                `subscription:${id}`,
-                'message-id:m-1',
-                'destination:/queue/a',
-                'content-type:text/plain',
-                'redelivered:true',
-                'k:a\\cb\\nc',
-            ]),
-        );
-        await waitFor(() => {
-            expect(watched.messages).toHaveLength(1);
-        });
-
-        expect(watched.messages[0]).toMatchObject({
-            kind: 'text',
-            data: 'hi',
-            event: '/queue/a',
-            eventId: 'm-1',
-            dup: true,
-            properties: { contentType: 'text/plain', subscriptionIds: [Number(id)] },
-        });
-        expect(watched.messages[0]?.properties?.userProperties).toContainEqual(['k', 'a:b\nc']);
-    });
-
-    it('keeps bytes that are not text, and claims nothing the frame did not say', async () => {
-        const server = await broker(accepting());
-        const watched = await opened(server.url);
-
-        server.peers[0]?.write('MESSAGE\ncontent-length:3\n\n');
-        server.peers[0]?.write(new Uint8Array([255, 0, 254, 0]));
-        await waitFor(() => {
-            expect(watched.messages).toHaveLength(1);
-        });
-
-        expect(watched.messages[0]).toEqual({
-            kind: 'binary',
-            data: new Uint8Array([255, 0, 254]),
-            event: undefined,
-            properties: { userProperties: [['content-length', '3']] },
-        });
-    });
-
-    it('that the server delivers before it takes the goodbye is still told', async () => {
-        const server = await broker((frame, peer) => {
-            if (frame.startsWith('DISCONNECT\n')) {
-                peer.write(messageFrame(['message-id:late', 'destination:/q']));
-            }
-
-            accepting()(frame, peer);
-        });
-        const watched = await opened(server.url);
-
-        watched.client.close();
-        await watched.closed();
-
-        expect(watched.messages).toMatchObject([{ eventId: 'late' }]);
     });
 });

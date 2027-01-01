@@ -29,6 +29,14 @@ const mqttPartsSchema = z.object({
     properties: z.unknown().optional(),
 });
 
+const stompPartsSchema = z.object({
+    destination: text,
+    description: text,
+    schema: text,
+    receipt: z.unknown().optional(),
+    headers: z.unknown().optional(),
+});
+
 /** What any message holds that a format may lose, whatever its transport. */
 type HeldByMessage = { hasDetails: boolean; schema: string };
 
@@ -84,6 +92,21 @@ export function mqttLossesOf(
     const hasDetails =
         [qos, retain, properties].some((part) => part !== undefined) ||
         [topic, description, schema].some((part) => part !== '');
+
+    return addressedLossesOf({ hasDetails, schema }, unkept);
+}
+
+/** A STOMP message is addressed by its destination, and carries headers of its own. */
+export function stompLossesOf(
+    item: CollectionItem,
+    unkept: UnkeptLevels,
+): (OutlineLoss | undefined)[] {
+    const { destination, description, schema, receipt, headers } = stompPartsSchema.parse(
+        item.body,
+    );
+    const hasDetails =
+        [receipt, headers].some((part) => part !== undefined) ||
+        [destination, description, schema].some((part) => part !== '');
 
     return addressedLossesOf({ hasDetails, schema }, unkept);
 }

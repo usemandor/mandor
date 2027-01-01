@@ -55,4 +55,16 @@ describe('the messages that wait for an answer', () => {
 
         expect(unacked.take('a', 1, undefined).messageId).toBe('a');
     });
+
+    it('says how the answer of each one it keeps counts, and nothing of the rest', () => {
+        const unacked = new StompUnacked();
+
+        unacked.subscribed('1', 'client');
+        unacked.subscribed('2', 'auto');
+
+        expect(unacked.keep(message('a', '1'))).toBe('client');
+        expect(unacked.keep(message('m'))).toBe('client-individual');
+        expect(unacked.keep(message('b', '2'))).toBeUndefined();
+        expect(unacked.keep(message(undefined, '1'))).toBeUndefined();
+    });
 });

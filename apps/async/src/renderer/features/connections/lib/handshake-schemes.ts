@@ -14,17 +14,20 @@ export const HANDSHAKE_SCHEMES: readonly ConcreteAuth['type'][] = [
 ];
 
 type HandshakeAuth = {
-    help: 'handshakeAuthHelp' | 'mqttAuthHelp';
+    help: 'brokerAuthHelp' | 'handshakeAuthHelp';
     schemes: readonly ConcreteAuth['type'][];
 };
 
 const HTTP_AUTH: HandshakeAuth = { help: 'handshakeAuthHelp', schemes: HANDSHAKE_SCHEMES };
 
+const BROKER_AUTH: HandshakeAuth = { help: 'brokerAuthHelp', schemes: ['none', 'basic'] };
+
 /** The auth each transport opens with: a broker takes a user name and a password of its own. */
 export const HANDSHAKE_AUTH: Readonly<Record<ConnectionTransport, HandshakeAuth>> = {
     graphql: HTTP_AUTH,
-    mqtt: { help: 'mqttAuthHelp', schemes: ['none', 'basic'] },
+    mqtt: BROKER_AUTH,
     socketio: HTTP_AUTH,
     sse: HTTP_AUTH,
+    stomp: BROKER_AUTH,
     websocket: HTTP_AUTH,
 };

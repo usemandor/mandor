@@ -117,6 +117,7 @@ export const BRUNO_ASYNC_LOSSES: readonly LossRow[] = [
     row('connections[]', { note: 'noGraphqlSockets' }, wentWith('transport', 'graphql')),
     row('connections[]', { note: 'noEventStreams' }, wentWith('transport', 'sse')),
     row('connections[]', { note: 'noMqtt' }, wentWith('transport', 'mqtt')),
+    row('connections[]', { note: 'noStomp' }, wentWith('transport', 'stomp')),
     row('connections[].auth', { note: 'authMovedDown' }),
     row('connections[].auth.in', { note: 'authDetailsDropped' }),
     row('connections[].auth.name', { note: 'authDetailsDropped' }),

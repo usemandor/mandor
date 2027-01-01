@@ -14,6 +14,19 @@ describe('subscriptionEntrySchema', () => {
         expect(subscriptionEntrySchema.parse(entry)).toEqual(entry);
     });
 
+    it('keeps when a STOMP broker counts a message as taken, and its headers', () => {
+        const entry = {
+            destination: '/queue/orders',
+            enabled: true,
+            stomp: {
+                ack: 'client-individual',
+                headers: [{ enabled: true, key: 'selector', value: 'kind = 1' }],
+            },
+        };
+
+        expect(subscriptionEntrySchema.parse(entry)).toEqual(entry);
+    });
+
     it('asks for a subscription nobody switched off', () => {
         expect(subscriptionEntrySchema.parse({ destination: 'a' })).toEqual({
             destination: 'a',
@@ -25,6 +38,7 @@ describe('subscriptionEntrySchema', () => {
         { destination: ' ' },
         { destination: 'a', color: 'pink' },
         { destination: 'a', mqtt: { qos: 3 } },
+        { destination: 'a', stomp: { ack: 'later' } },
     ])('refuses %j', (entry) => {
         expect(subscriptionEntrySchema.safeParse(entry).success).toBe(false);
     });

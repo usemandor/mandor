@@ -512,6 +512,13 @@ export {
     type WsOperationStopRequest,
 } from './ws/ws-operation-stop.js';
 export {
+    wsAcknowledgeRequestSchema,
+    wsAcknowledgementResultSchema,
+    wsAcknowledgementSchema,
+    type WsAcknowledgeRequest,
+    type WsAcknowledgement,
+} from './ws/ws-acknowledge.js';
+export {
     wsSubscribeRequestSchema,
     wsUnsubscribeRequestSchema,
     type WsSubscribeRequest,

@@ -1,4 +1,4 @@
-# 1.5.0 — A connection may be a stream of server-sent events, or an MQTT broker.
+# 1.5.0 — A connection may be a stream of server-sent events, or an MQTT or STOMP broker.
 
 The same file as 1.4.0, version 1. A minor: it adds optional keys and a value, and takes nothing a
 file said.
@@ -15,6 +15,12 @@ file said.
   a `color` and, under `mqtt`, the QoS and the MQTT 5 options.
 - A collection of `Mandor Realtime` may hold items of the kind `mqtt`: a message with its `topic`,
   `qos`, `retain` and MQTT 5 `properties`.
+- The `transport` of a connection may be `stomp`. Its `url` is a `stomp`, `stomps`, `ws` or `wss`
+  one. It may carry `stomp`, with the protocol version (negotiated, 1.2, 1.1 or 1.0), the virtual
+  host, the heartbeats each way, the largest frame it accepts and whether it checks the
+  certificate. A subscription of it may say, under `stomp`, its `ack` mode and `headers`.
+- A collection of `Mandor Realtime` may hold items of the kind `stomp`: a message with its
+  `destination`, `headers` and `receipt`.
 - A connection of `transport: socketio` may carry `verifyCertificate` in `socketio`. Without it the
   certificate is checked, as before, unless the app says otherwise.
 - A reader of 1.4.0 refuses a file that holds any of these, and reads every other one.

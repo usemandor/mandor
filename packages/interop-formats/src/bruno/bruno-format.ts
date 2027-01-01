@@ -23,6 +23,8 @@ export const brunoFormat: InteropFormat = {
         graphql: 'noGraphqlSockets',
         mqtt: 'noMqtt',
         mqttMessage: 'noMqtt',
+        stomp: 'noStomp',
+        stompMessage: 'noStomp',
         operation: 'noGraphqlOperations',
         socketio: 'noSocketio',
         socketioMessage: 'noSocketio',

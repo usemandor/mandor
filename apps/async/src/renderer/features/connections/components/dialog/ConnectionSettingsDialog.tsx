@@ -111,7 +111,7 @@ const WEBSOCKET_SECTIONS: readonly SettingsSectionSpec[] = [
  * A broker connection is dialed by the same sections, with what it subscribes to among them; the
  * beat is its protocol's own, and sits with the rest of its settings.
  */
-const MQTT_SECTIONS: readonly SettingsSectionSpec[] = [
+const BROKER_SECTIONS: readonly SettingsSectionSpec[] = [
     { icon: 'connection', id: 'connection', labelKey: 'sectionConnection' },
     CONNECTION_AUTH,
     { icon: 'arrow-inbound', id: 'subscriptions', labelKey: 'sectionSubscriptions' },
@@ -121,7 +121,7 @@ const MQTT_SECTIONS: readonly SettingsSectionSpec[] = [
 /** The sections of the settings dialog, keyed by the transport that asks for them. */
 const SECTIONS: Record<ConnectionTransport, readonly SettingsSectionSpec[]> = {
     graphql: WEBSOCKET_SECTIONS,
-    mqtt: MQTT_SECTIONS,
+    mqtt: BROKER_SECTIONS,
     socketio: [
         { icon: 'connection', id: 'connection', labelKey: 'sectionConnection' },
         { icon: 'key', id: 'auth', labelKey: 'sectionAuth' },
@@ -129,6 +129,7 @@ const SECTIONS: Record<ConnectionTransport, readonly SettingsSectionSpec[]> = {
         ...SOCKETIO_SECTIONS,
     ],
     sse: WEBSOCKET_SECTIONS,
+    stomp: BROKER_SECTIONS,
     websocket: WEBSOCKET_SECTIONS,
 };
 

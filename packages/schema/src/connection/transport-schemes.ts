@@ -6,6 +6,7 @@ export const TRANSPORT_SCHEMES: Record<ConnectionTransport, readonly string[]> =
     mqtt: ['mqtt', 'mqtts', 'ws', 'wss'],
     socketio: ['http', 'https'],
     sse: ['http', 'https'],
+    stomp: ['stomp', 'stomps', 'ws', 'wss'],
     websocket: ['ws', 'wss'],
 };
 

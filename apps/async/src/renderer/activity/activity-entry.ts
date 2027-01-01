@@ -15,7 +15,13 @@ export type ConnectionMessage = FollowedRecord & {
     namedInRow?: true | undefined;
     /** What the broker made of a publish it was to answer for; absent until it says. */
     confirmation?: PublishConfirmation | undefined;
+    /** What the person told the broker of a message that waited for it. */
+    answered?: AckAnswer | undefined;
+    /** Whether a receipt of the broker said it took that answer. */
+    answerConfirmed?: boolean | undefined;
 };
+
+export type AckAnswer = 'acknowledged' | 'rejected';
 
 /** What is known of a publish the broker answers for; `unknown` when no answer came. */
 export type PublishConfirmation = 'confirmed' | 'refused' | 'unknown';

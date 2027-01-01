@@ -1,3 +1,4 @@
+import { resolvedMqtt, resolvedStomp } from './broker-settings.js';
 import type { Connection } from './connection.js';
 import type { ConnectionTransport } from './connection-transport.js';
 
@@ -5,7 +6,6 @@ import {
     FACTORY_CONNECTION_DEFAULTS,
     resolvedHandshake,
     resolvedKeepalive,
-    resolvedMqtt,
     resolvedRetry,
     resolvedSocketio,
     resolvedSse,
@@ -35,6 +35,7 @@ const TRANSPORT_OPTIONS: Record<ConnectionTransport, TransportOptions> = {
     mqtt: mqttOptionsOf,
     socketio: socketioOptionsOf,
     sse: sseOptionsOf,
+    stomp: stompOptionsOf,
     websocket: websocketOptionsOf,
 };
 
@@ -111,6 +112,15 @@ function sseOptionsOf(
     defaults: ConnectionDefaults,
 ): Partial<OpenSocketOptions> {
     const { maximumMessageSizeKiB, verifyCertificate } = resolvedSse(connection, defaults);
+
+    return { maximumMessageSizeBytes: maximumMessageSizeKiB * KIB, verifyCertificate };
+}
+
+function stompOptionsOf(
+    connection: Connection,
+    defaults: ConnectionDefaults,
+): Partial<OpenSocketOptions> {
+    const { maximumMessageSizeKiB, verifyCertificate } = resolvedStomp(connection, defaults);
 
     return { maximumMessageSizeBytes: maximumMessageSizeKiB * KIB, verifyCertificate };
 }

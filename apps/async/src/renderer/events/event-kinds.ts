@@ -6,6 +6,7 @@ import {
     parseMessageItem,
     parseMqttMessageItem,
     parseSocketIoMessageItem,
+    parseStompMessageItem,
 } from '@mandor/schema';
 
 import { composedKindNamed, type MessageKind } from '../composer/composed-kind.js';
@@ -14,6 +15,7 @@ import {
     composerEventsStore,
     mqttComposerStore,
     socketIoComposerStore,
+    stompComposerStore,
 } from './composer-events-store.js';
 
 /** What a file puts in a composer, the name and the address of the file apart. */
@@ -86,6 +88,31 @@ function mqttAddress({ event, publish }: ComposerEvent): Record<string, unknown>
     };
 }
 
+function readStompMessage(item: CollectionItem): Held {
+    const message = parseStompMessageItem(item);
+    const { receipt, headers } = message;
+
+    return {
+        binaryEncoding: message.binaryEncoding,
+        event: message.destination ?? '',
+        payload: message.payload,
+        payloadType: message.payloadType,
+        publish: { receipt, headers },
+        schema: message.schema ?? '',
+    };
+}
+
+/** A receipt is asked unless the file says no, so only the no is written. */
+function stompAddress({ event, publish }: ComposerEvent): Record<string, unknown> {
+    const headers = publish?.headers ?? [];
+
+    return {
+        destination: event.trim() === '' ? undefined : event,
+        headers: headers.length === 0 ? undefined : headers,
+        receipt: publish?.receipt === false ? false : undefined,
+    };
+}
+
 /** A WebSocket message composes no address: its channel is left as the file has it. */
 export const EVENT_KINDS: Readonly<Record<MessageKind, EventKind>> = {
     message: {
@@ -102,6 +129,11 @@ export const EVENT_KINDS: Readonly<Record<MessageKind, EventKind>> = {
         address: mqttAddress,
         read: readMqttMessage,
         store: mqttComposerStore,
+    },
+    stomp: {
+        address: stompAddress,
+        read: readStompMessage,
+        store: stompComposerStore,
     },
 };
 

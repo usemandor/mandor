@@ -34,6 +34,7 @@ describe('why a socket could not open', () => {
         ['socketio', 'ws-open-not-socketio'],
         ['sse', 'ws-open-not-stream'],
         ['mqtt', 'mqtt-open-foreign'],
+        ['stomp', 'stomp-open-foreign'],
     ] as const)(
         'names what a %s connection expected when another thing answers',
         (transport, code) => {
@@ -43,6 +44,7 @@ describe('why a socket could not open', () => {
 
     it('says what to check of a broker that hangs up on the CONNECT', () => {
         expect(wsFailureCode('unanswered', 'mqtt')).toBe('mqtt-open-unanswered');
+        expect(wsFailureCode('unanswered', 'stomp')).toBe('stomp-open-unanswered');
         expect(wsFailureCode('unanswered', 'websocket')).toBe('ws-open-failed');
         expect(wsFailureReasonSchema.safeParse('unanswered').success).toBe(true);
     });

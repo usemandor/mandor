@@ -19,6 +19,7 @@ const WORDS: Readonly<Record<ConnectionTransport, Words | undefined>> = {
     mqtt: MESSAGE,
     socketio: MESSAGE,
     sse: undefined,
+    stomp: MESSAGE,
     websocket: MESSAGE,
 };
 

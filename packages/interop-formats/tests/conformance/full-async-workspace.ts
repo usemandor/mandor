@@ -3,6 +3,7 @@ import type { CollectionItem } from '@mandor/schema';
 
 import { SECRET } from './all-formats.js';
 import { ASYNC_CONNECTIONS } from './full-async-connections.js';
+import { STOMP_MESSAGES } from './full-async-stomp.js';
 import { AUTHS, jsonText, sampleLines, script } from './support/sample-parts.js';
 
 function message(name: string, tags: string[], body: Record<string, unknown>): CollectionItem {
@@ -169,6 +170,7 @@ const NOTICES: WorkspaceFolderNode = {
             payloadType: 'binary',
             binaryEncoding: 'text',
         }),
+        ...STOMP_MESSAGES,
     ],
 };
 

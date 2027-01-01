@@ -31,6 +31,8 @@ export const wsSubscriptionStateSchema = z.object({
     /** The filter as the broker was asked for it, every value resolved. */
     filter: z.string(),
     outcome: z.enum(WS_SUBSCRIPTION_OUTCOMES),
+    /** The number the broker names it by, which its messages carry. */
+    id: z.number().int().nonnegative().optional(),
     /** What the broker granted. */
     qos: wsQosSchema.optional(),
     reason: z.string().optional(),

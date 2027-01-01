@@ -314,6 +314,93 @@ collections:
           payload: hay pedidos
           payloadType: binary
           binaryEncoding: text
+      - kind: stomp
+        name: publicar-estado
+        tags:
+          - planta
+        body:
+          destination: /topic/planta.{{sala}}
+          payload: |-
+            {
+              "estado": "ok"
+            }
+          payloadType: json
+          description: Publica el estado de la planta.
+          schema: |-
+            {
+              "type": "object"
+            }
+          receipt: false
+          headers:
+            - key: m-simple
+              value: uno
+              enabled: true
+            - key: m-apagada
+              value: dos
+              enabled: false
+            - key: m-texto
+              value: "{{valor}}"
+              enabled: false
+              schema: '{"type":"string"}'
+              required: true
+              description: "Lo que dice m-texto, con ñ y acentos: ¿qué más?"
+              meta:
+                default: "1"
+                deprecated: true
+                enumValues: 1,2,3
+                max: "9"
+                min: "0"
+                required: false
+                type: string
+            - key: m-entero
+              value: "{{valor}}"
+              enabled: true
+              schema: '{"type":"integer"}'
+              required: true
+              description: "Lo que dice m-entero, con ñ y acentos: ¿qué más?"
+              meta:
+                default: "1"
+                deprecated: true
+                enumValues: 1,2,3
+                max: "9"
+                min: "0"
+                required: false
+                type: integer
+            - key: m-numero
+              value: "{{valor}}"
+              enabled: false
+              schema: '{"type":"number"}'
+              required: true
+              description: "Lo que dice m-numero, con ñ y acentos: ¿qué más?"
+              meta:
+                default: "1"
+                deprecated: true
+                enumValues: 1,2,3
+                max: "9"
+                min: "0"
+                required: false
+                type: number
+            - key: m-booleano
+              value: "{{valor}}"
+              enabled: false
+              schema: '{"type":"boolean"}'
+              required: false
+              description: "Lo que dice m-booleano, con ñ y acentos: ¿qué más?"
+              meta:
+                default: "1"
+                deprecated: true
+                enumValues: 1,2,3
+                max: "9"
+                min: "0"
+                required: false
+                type: boolean
+      - kind: stomp
+        name: sin-destino
+        body:
+          payload: de ad
+          payloadType: binary
+          binaryEncoding: hex
+          receipt: true
 docs:
   - name: leeme.md
     title: Léeme de la pasarela
@@ -918,6 +1005,131 @@ connections:
         qos: 2
         retain: false
     auth: *a9
+  - id: stomp-completa
+    name: Conexión stomp-completa
+    transport: stomp
+    url: stomps://broker.pasarela.test:61614
+    headers: *a1
+    environmentId: produccion
+    params: *a2
+    description: |-
+      Lo que hace esta conexión.
+
+      Con **markdown** y ñandúes.
+    autoConnect: true
+    retry: *a3
+    keepalive: *a4
+    handshake: *a5
+    scripts: *a6
+    stomp:
+      version: "1.2"
+      host: /pasarela
+      heartbeatOutMs: 5000
+      heartbeatInMs: 15000
+      maximumMessageSizeKiB: 512
+      verifyCertificate: false
+    subscriptions:
+      - destination: /topic/planta.{{sala}}
+        enabled: true
+        color: red
+        stomp:
+          ack: client-individual
+          headers:
+            - key: s-simple
+              value: uno
+              enabled: true
+            - key: s-apagada
+              value: dos
+              enabled: false
+            - key: s-texto
+              value: "{{valor}}"
+              enabled: false
+              schema: '{"type":"string"}'
+              required: true
+              description: "Lo que dice s-texto, con ñ y acentos: ¿qué más?"
+              meta:
+                default: "1"
+                deprecated: true
+                enumValues: 1,2,3
+                max: "9"
+                min: "0"
+                required: false
+                type: string
+            - key: s-entero
+              value: "{{valor}}"
+              enabled: true
+              schema: '{"type":"integer"}'
+              required: true
+              description: "Lo que dice s-entero, con ñ y acentos: ¿qué más?"
+              meta:
+                default: "1"
+                deprecated: true
+                enumValues: 1,2,3
+                max: "9"
+                min: "0"
+                required: false
+                type: integer
+            - key: s-numero
+              value: "{{valor}}"
+              enabled: false
+              schema: '{"type":"number"}'
+              required: true
+              description: "Lo que dice s-numero, con ñ y acentos: ¿qué más?"
+              meta:
+                default: "1"
+                deprecated: true
+                enumValues: 1,2,3
+                max: "9"
+                min: "0"
+                required: false
+                type: number
+            - key: s-booleano
+              value: "{{valor}}"
+              enabled: false
+              schema: '{"type":"boolean"}'
+              required: false
+              description: "Lo que dice s-booleano, con ñ y acentos: ¿qué más?"
+              meta:
+                default: "1"
+                deprecated: true
+                enumValues: 1,2,3
+                max: "9"
+                min: "0"
+                required: false
+                type: boolean
+      - destination: /queue/pedidos
+        enabled: false
+        stomp:
+          ack: client
+      - destination: /queue/avisos
+        enabled: true
+        stomp:
+          ack: auto
+    auth: *a8
+  - id: stomp-uno-uno
+    name: Conexión stomp-uno-uno
+    transport: stomp
+    url: stomps://broker.pasarela.test:61614
+    headers: []
+    environmentId: null
+    stomp:
+      version: "1.1"
+  - id: stomp-uno-cero
+    name: Conexión stomp-uno-cero
+    transport: stomp
+    url: stomps://broker.pasarela.test:61614
+    headers: []
+    environmentId: null
+    stomp:
+      version: "1.0"
+  - id: stomp-negociada
+    name: Conexión stomp-negociada
+    transport: stomp
+    url: stomps://broker.pasarela.test:61614
+    headers: []
+    environmentId: null
+    stomp:
+      version: negotiate
 globals:
   - name: region
     value: eu

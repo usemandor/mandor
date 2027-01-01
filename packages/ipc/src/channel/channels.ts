@@ -1,5 +1,6 @@
 import { HISTORY_CHANNELS } from '../history/history-channels.js';
 import { RESPONSE_CHANNELS } from '../named-response/response-channels.js';
+import { WS_CHANNELS } from '../ws/ws-channels.js';
 
 /**
  * Every channel of the bridge, declared once. Main registers handlers by these names and the
@@ -134,21 +135,7 @@ export const CHANNELS = {
     menuLanguage: 'menu:language',
     menuEdit: 'menu:edit',
     menuSettings: 'menu:settings',
-    wsActivityConfigure: 'ws:activity-configure',
-    wsOpen: 'ws:open',
-    wsSend: 'ws:send',
-    wsClose: 'ws:close',
-    wsRetryNow: 'ws:retry-now',
-    wsCheckLines: 'ws:check-lines',
-    wsOperationStart: 'ws:operation-start',
-    wsOperationStop: 'ws:operation-stop',
-    wsSubscribe: 'ws:subscribe',
-    wsUnsubscribe: 'ws:unsubscribe',
-    wsGraphqlSchemaRead: 'ws:graphql-schema-read',
-    wsGraphqlIntrospect: 'ws:graphql-introspect',
-    wsState: 'ws:state',
-    wsActivity: 'ws:activity',
-    wsScriptNote: 'ws:script-note',
+    ...WS_CHANNELS,
     recordPick: 'record:pick',
     recordStart: 'record:start',
     recordStop: 'record:stop',

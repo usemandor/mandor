@@ -9,6 +9,7 @@ import {
     type RequestScriptEvent,
     type ResponseCookie,
     type ResponseHeader,
+    type StompMessageItem,
 } from '@mandor/schema';
 
 /**
@@ -184,6 +185,8 @@ export type InteropOperation = {
     event?: string | undefined;
     /** How an MQTT message is published; its topic is the address of its channel. */
     mqtt?: InteropMqttPublish | undefined;
+    /** How a STOMP message is sent; its destination is the address of its channel. */
+    stomp?: InteropStompSend | undefined;
     /** Names of security schemes using this operation asks for. */
     security: string[];
     /** What a request/response operation says beyond a message: method, path, parameters. */
@@ -193,6 +196,12 @@ export type InteropOperation = {
     /** What a workspace labels the message with, beyond the folder it hangs from. */
     tags?: string[] | undefined;
     extras: Record<string, unknown>;
+};
+
+/** How a STOMP message is sent: what the protocol has a header for and AsyncAPI no word. */
+export type InteropStompSend = Pick<StompMessageItem, 'headers' | 'receipt'> & {
+    /** Nobody gave it a destination: the address of its channel is no destination. */
+    isDestinationless?: boolean | undefined;
 };
 
 /** What an MQTT publish says beside its topic and its payload. */

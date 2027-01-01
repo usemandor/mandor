@@ -19,6 +19,7 @@ const SUBSCRIBES: Readonly<Record<ConnectionTransport, boolean>> = {
     mqtt: true,
     socketio: false,
     sse: false,
+    stomp: true,
     websocket: false,
 };
 

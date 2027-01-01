@@ -13,6 +13,7 @@ export {
     type InteropMqttPublish,
     type InteropModel,
     type InteropSharedResponse,
+    type InteropStompSend,
     type InteropOperation,
     type InteropExampleRequest,
     type InteropParameter,

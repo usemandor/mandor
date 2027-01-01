@@ -45,6 +45,7 @@
         "fileFieldTypeDropped": "{{format}} не сохраняет content type поля, отправляющего файл",
         "formFieldDetailsDropped": "{{format}} сохраняет не всё о полях этого body: описание, тип, обязательность, включенность или то, что это файл",
         "noMqtt": "В {{format}} нет MQTT-подключений",
+        "noStomp": "В {{format}} нет STOMP-подключений",
         "unresolvedExamples": "{{format}} не записывает пример для значения с неподставленной переменной, нарушающего свою schema",
         "globalsMovedDown": "В {{format}} нет глобальных переменных: они переносятся на первый уровень",
         "graphqlAsPost": "{{format}} хранит этот GraphQL-запрос как отправляемый POST: он вернется как HTTP-запрос",

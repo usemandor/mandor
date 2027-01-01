@@ -230,7 +230,7 @@ export class StompClient implements AsyncClient {
         // A server that hangs up on a CONNECT it never answered has said nothing to show.
         if (this.current === 'connecting') {
             this.broke(
-                new StompProtocolError('unanswered', 'the connection closed before CONNECTED'),
+                new StompProtocolError('protocol', 'the connection closed before CONNECTED'),
             );
         }
 

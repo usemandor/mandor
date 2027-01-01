@@ -68,4 +68,18 @@ describe('ws:send payload', () => {
 
         expect(result.success).toBe(false);
     });
+
+    it('accepts asking a STOMP server for a receipt', () => {
+        const request = {
+            connectionId: 'gateway',
+            workspaceId: 'payments',
+            template: 'x',
+            origin: null,
+            itemPath: null,
+            event: '/queue/a',
+            delivery: { receipt: true },
+        };
+
+        expect(wsSendRequestSchema.parse(request)).toEqual(request);
+    });
 });

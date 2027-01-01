@@ -4,5 +4,5 @@ import { z } from 'zod';
 export const APP = z
     .enum(['request', 'realtime'])
     .describe(
-        'request: HTTP and GraphQL requests; realtime: WebSocket, Socket.IO, Server-Sent Events and MQTT.',
+        'request: HTTP and GraphQL requests; realtime: WebSocket, Socket.IO, Server-Sent Events, MQTT and STOMP.',
     );

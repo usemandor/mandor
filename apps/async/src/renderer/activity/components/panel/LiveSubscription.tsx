@@ -34,7 +34,8 @@ export function LiveSubscription({ connection, entry, resource }: LiveSubscripti
     );
     const filter = resolved ?? entry.destination;
     const held = narrowing.topicFilter === filter;
-    const words = subscriptionStateWords(entry, state, socket, messages);
+    const { transport } = connection;
+    const words = subscriptionStateWords({ entry, socket, state, transport }, messages);
 
     return (
         <li className="flex shrink-0 items-center gap-gap-tight" data-part="live-subscription">

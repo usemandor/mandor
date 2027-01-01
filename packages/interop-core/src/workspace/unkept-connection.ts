@@ -56,8 +56,8 @@ const HOLDS: Readonly<Record<ConnectionDetail, (dialed: Dialed) => boolean>> = {
 };
 
 /** Whether the connection decides if the certificate of its server is checked, whatever its transport. */
-function saysCertificate({ mqtt, socketio, sse, websocket }: Connection): boolean {
-    return [mqtt, socketio, sse, websocket].some(
+function saysCertificate({ mqtt, socketio, sse, stomp, websocket }: Connection): boolean {
+    return [mqtt, socketio, sse, stomp, websocket].some(
         (options) => options?.verifyCertificate !== undefined,
     );
 }
@@ -78,7 +78,7 @@ function connectionScriptsLossOf(
 
 /** Whether the connection holds a setting beside its address, rows and auth. */
 function holdsSettings(connection: Connection): boolean {
-    const { autoConnect, handshake, keepalive, retry, sse, websocket } = connection;
+    const { autoConnect, handshake, keepalive, retry, sse, stomp, websocket } = connection;
     const held = [
         autoConnect,
         handshake,
@@ -86,6 +86,7 @@ function holdsSettings(connection: Connection): boolean {
         retry,
         sse?.maximumMessageSizeKiB,
         websocket?.maximumMessageSizeKiB,
+        stomp?.maximumMessageSizeKiB,
         connection.environmentId,
     ].some((setting) => setting !== undefined && setting !== null);
 

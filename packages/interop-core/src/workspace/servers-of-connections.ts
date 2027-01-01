@@ -11,6 +11,7 @@ import { addressRows, type AddressValues, addressValuesOf } from './address-valu
 import { besideExtrasOf, placementsOf, type ServerPlacement } from './connection-beside.js';
 import { mqttServerOf } from './mqtt-server-binding.js';
 import { namespacedAddress } from './namespaced-address.js';
+import { stompServerOf } from './stomp-server-settings.js';
 import { templatedUrlOf } from './templated-url.js';
 import type { WorkspaceData } from './workspace-data.js';
 
@@ -102,7 +103,8 @@ export function serverOfConnection(
         ...templatedUrlOf(address, addressRows(address, values)),
         protocol: protocolOf(connection.transport, address),
         security,
-        ...mqttServerOf(connection),
+        extras: {},
+        ...SERVER_WORDS[connection.transport]?.(connection),
     };
 }
 
@@ -144,14 +146,28 @@ function mqttProtocolOf(url: string): string {
     return /^(?:mqtts|wss):/u.test(url) ? 'secure-mqtt' : 'mqtt';
 }
 
+/** STOMP is spoken over TCP and over a WebSocket; only whether the line is secured is told apart. */
+function stompProtocolOf(url: string): string {
+    return /^(?:stomps|wss):/u.test(url) ? 'stomps' : 'stomp';
+}
+
 function webSocketProtocolOf(url: string): string {
     return url.startsWith('wss:') ? 'wss' : 'ws';
 }
+
+/** What a server says of its connection beside the protocol, for the transports that have more. */
+const SERVER_WORDS: Partial<
+    Record<ConnectionTransport, (connection: Connection) => Partial<InteropServer>>
+> = {
+    mqtt: mqttServerOf,
+    stomp: stompServerOf,
+};
 
 /** The protocols said by the transport; any other says the scheme its address carries. */
 const PROTOCOL_OF: Partial<Record<ConnectionTransport, (url: string) => string>> = {
     mqtt: mqttProtocolOf,
     socketio: () => 'socket.io',
+    stomp: stompProtocolOf,
 };
 
 function protocolOf(transport: ConnectionTransport, url: string): string {

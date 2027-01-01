@@ -2,10 +2,12 @@ import type { ResourceUri } from '@mandor/schema';
 import { onOriginLeft, scopeToOrigin } from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
-import type { ActivityEntry, NewActivityEntry } from './activity-entry.js';
+import type { AckAnswer, ActivityEntry, NewActivityEntry } from './activity-entry.js';
 import { createActivityPace, type Waiting } from './activity-pace.js';
 import { initialActivitySlice, type ActivitySlice } from './activity.slice.js';
+import { answeredIn } from './lib/answered-in.js';
 import { publishesConfirmed } from './lib/publishes-confirmed.js';
+import { staleAcksDropped } from './lib/stale-acks-dropped.js';
 import type { TimelineNarrowing } from './lib/timeline-narrowing.js';
 import { unsentMarked } from './lib/unsent-marked.js';
 import { trimmedBuffer } from './trimmed-buffer.js';
@@ -39,6 +41,8 @@ type ActivityActions = {
     /** Drops from every resource what is past what is kept now, as a lower setting asks. */
     trimActivity: () => void;
     setNarrowing: (resource: ResourceUri, narrowing: TimelineNarrowing) => void;
+    /** Says on its line, whichever timeline holds it, what was told of a message. */
+    answerMessage: (entryId: string, answer: AckAnswer, confirmed: boolean) => void;
     reset: () => void;
 };
 
@@ -97,7 +101,8 @@ function arrivedIn(
     for (const [resource, arrived] of waiting) {
         const before = state.entries[resource] ?? [];
         const stood = arrived.cut ? [] : before;
-        const merged = publishesConfirmed(unsentMarked([...stood, ...arrived.entries]));
+        const taken = publishesConfirmed(unsentMarked([...stood, ...arrived.entries]));
+        const merged = staleAcksDropped(taken);
         const { dropped, kept } = trimmedBuffer(merged);
         const gone = arrived.dropped + before.length - stood.length + dropped;
 
@@ -106,6 +111,21 @@ function arrivedIn(
     }
 
     return { droppedCount, entries };
+}
+
+/** Every timeline, with the one that holds the message saying what was told of it. */
+function answeredAll(
+    entries: ActivitySlice['entries'],
+    entryId: string,
+    answer: AckAnswer,
+    confirmed: boolean,
+): ActivitySlice['entries'] {
+    return Object.fromEntries(
+        Object.entries(entries).map(([resource, buffer]) => [
+            resource,
+            answeredIn(buffer, entryId, answer, confirmed),
+        ]),
+    );
 }
 
 function actionsFor(set: ActivityStoreApi['setState'], interval: number): ActivityActions {
@@ -147,6 +167,9 @@ function actionsFor(set: ActivityStoreApi['setState'], interval: number): Activi
             set((state) => ({
                 narrowings: { ...state.narrowings, [resource]: narrowing },
             }));
+        },
+        answerMessage: (entryId, answer, confirmed) => {
+            set(({ entries }) => ({ entries: answeredAll(entries, entryId, answer, confirmed) }));
         },
         reset: () => {
             pace.clear();

@@ -4,6 +4,7 @@ import {
     isSentOverHttp,
     MQTT_MESSAGE_ITEM_KIND,
     SOCKETIO_MESSAGE_ITEM_KIND,
+    STOMP_MESSAGE_ITEM_KIND,
 } from '@mandor/schema';
 
 import { firstNameThat } from '../import/named-apart.js';
@@ -65,10 +66,15 @@ function channelOf(name: string, items: readonly CollectionItem[]): InteropChann
 const ADDRESS_OF: ReadonlyMap<string, (item: CollectionItem) => unknown> = new Map([
     [MQTT_MESSAGE_ITEM_KIND, topicOfItem],
     [SOCKETIO_MESSAGE_ITEM_KIND, eventOfItem],
+    [STOMP_MESSAGE_ITEM_KIND, destinationOfItem],
 ]);
 
 function topicOfItem({ body }: CollectionItem): unknown {
     return body['topic'];
+}
+
+function destinationOfItem({ body }: CollectionItem): unknown {
+    return body['destination'];
 }
 
 function eventOfItem({ name, body }: CollectionItem): string {

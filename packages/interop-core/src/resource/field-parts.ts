@@ -4,6 +4,7 @@ import type {
     MqttMessageItem,
     RequestItem,
     SocketIoMessageItem,
+    StompMessageItem,
 } from '@mandor/schema';
 
 import type { ConnectionWritten } from './connection-written.js';
@@ -19,6 +20,7 @@ type Field =
     | keyof MessageItem
     | keyof SocketIoMessageItem
     | keyof MqttMessageItem
+    | keyof StompMessageItem
     | keyof ConnectionWritten
     | 'tags'
     | 'responseSchemas';
@@ -33,6 +35,7 @@ const FIELD_PARTS = {
     bodySchema: 'body',
     channel: 'channel',
     description: 'description',
+    destination: 'destination',
     environmentId: 'environment',
     event: 'event',
     examples: 'response',
@@ -51,6 +54,7 @@ const FIELD_PARTS = {
     properties: 'properties',
     qos: 'qos',
     query: 'query',
+    receipt: 'receipt',
     responseSchemas: 'response',
     retain: 'retain',
     retry: 'retry',
@@ -59,6 +63,7 @@ const FIELD_PARTS = {
     settings: 'settings',
     socketio: 'socketio',
     sse: 'sse',
+    stomp: 'stomp',
     subscriptions: 'subscriptions',
     tags: 'tags',
     topic: 'topic',

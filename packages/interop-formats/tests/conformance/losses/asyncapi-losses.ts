@@ -40,6 +40,7 @@ export const ASYNCAPI_LOSSES: readonly LossRow[] = [
     row('connections[].socketio.disabledAuth.viejo', { note: 'connectionCredentialsDropped' }),
     row('connections[].mqtt.verifyCertificate', { note: 'connectionDialingDropped' }),
     row('connections[].socketio.verifyCertificate', { note: 'connectionDialingDropped' }),
+    row('connections[].stomp.verifyCertificate', { note: 'connectionDialingDropped' }),
     row('connections[].websocket.verifyCertificate', { note: 'connectionDialingDropped' }),
     row('docs', { note: 'docInDescription' }),
     // The environment a connection names comes back with what its address takes from it.

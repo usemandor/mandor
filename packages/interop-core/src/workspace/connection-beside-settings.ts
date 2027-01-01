@@ -7,6 +7,7 @@ type SocketIo = Connection['socketio'];
 type SocketIoBeside = Omit<NonNullable<SocketIo>, 'verifyCertificate'>;
 type Websocket = NonNullable<Connection['websocket']>;
 type Mqtt = NonNullable<Connection['mqtt']>;
+type Stomp = NonNullable<Connection['stomp']>;
 
 /** The settings of a connection a server of a document has no field for. */
 export type BesideSettings = {
@@ -16,6 +17,7 @@ export type BesideSettings = {
     socketio?: SocketIoBeside | undefined;
     websocket?: Omit<Websocket, 'verifyCertificate'> | undefined;
     mqtt?: Omit<Mqtt, 'verifyCertificate'> | undefined;
+    stomp?: Omit<Stomp, 'verifyCertificate'> | undefined;
     subscriptions?: SubscriptionEntry[] | undefined;
     /** That the person chose no auth: a server with none would inherit the one of its workspace. */
     auth?: { type: 'none' } | undefined;
@@ -23,18 +25,28 @@ export type BesideSettings = {
 
 export function settingsBesideOf(connection: Connection): BesideSettings {
     const { headers, params = [], subscriptions = [] } = connection;
-    const mqtt = mqttBesideOf(connection.mqtt);
-    const socketio = socketioBesideOf(connection.socketio);
-    const websocket = websocketBesideOf(connection.websocket);
 
     return {
         ...(headers.length === 0 ? {} : { headers }),
         ...(params.length === 0 ? {} : { params }),
+        ...transportBesideOf(connection),
+        ...(subscriptions.length === 0 ? {} : { subscriptions }),
+        ...(hasNoAuth(connection.auth) ? { auth: { type: 'none' } } : {}),
+    };
+}
+
+/** The options of the one transport the connection dials with, or whichever it still holds. */
+function transportBesideOf(connection: Connection): BesideSettings {
+    const mqtt = trustlessOf(connection.mqtt);
+    const stomp = trustlessOf(connection.stomp);
+    const socketio = socketioBesideOf(connection.socketio);
+    const websocket = websocketBesideOf(connection.websocket);
+
+    return {
         ...(socketio === undefined ? {} : { socketio }),
         ...(websocket === undefined ? {} : { websocket }),
         ...(mqtt === undefined ? {} : { mqtt }),
-        ...(subscriptions.length === 0 ? {} : { subscriptions }),
-        ...(hasNoAuth(connection.auth) ? { auth: { type: 'none' } } : {}),
+        ...(stomp === undefined ? {} : { stomp }),
     };
 }
 
@@ -42,7 +54,14 @@ function hasNoAuth(auth: Connection['auth']): boolean {
     return auth !== undefined && 'type' in auth && auth.type === 'none';
 }
 
-function mqttBesideOf(options: Connection['mqtt']): BesideSettings['mqtt'] {
+/** The options of a broker without their certificate check, and none when that was all. */
+function trustlessOf<Options extends Mqtt | Stomp>(
+    options: Options | undefined,
+): Omit<Options, 'verifyCertificate'> | undefined {
+    if (options === undefined) {
+        return undefined;
+    }
+
     const written = { ...options };
 
     delete written.verifyCertificate;

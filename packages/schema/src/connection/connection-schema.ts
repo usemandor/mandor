@@ -17,6 +17,7 @@ import { mqttOptionsSchema } from './mqtt-options.js';
 import { retryOptionsSchema } from './retry-options.js';
 import { socketIoOptionsSchema } from './socketio-options.js';
 import { sseOptionsSchema } from './sse-options.js';
+import { stompOptionsSchema } from './stomp-options.js';
 import { subscriptionEntrySchema } from './subscription-entry.js';
 import { websocketOptionsSchema } from './websocket-options.js';
 import { withHeaderLines } from './with-header-lines.js';
@@ -40,6 +41,7 @@ export const connectionFieldsSchema = z.object({
     graphql: graphqlOptionsSchema.optional(),
     sse: sseOptionsSchema.optional(),
     mqtt: mqttOptionsSchema.optional(),
+    stomp: stompOptionsSchema.optional(),
     subscriptions: z.array(subscriptionEntrySchema).optional(),
     retry: retryOptionsSchema.optional(),
     keepalive: keepaliveOptionsSchema.optional(),

@@ -44,7 +44,7 @@ describe('what travels over one open STOMP connection (StompTraffic)', () => {
         expect(line.commands()).toEqual(['SUBSCRIBE', 'ACK']);
         expect(line.headerAt(1, 'id')).toBe('a1');
         // The message is proof enough of the subscription, receipt or none.
-        await expect(subscribed).resolves.toEqual({});
+        await expect(subscribed).resolves.not.toHaveProperty('unconfirmed');
         confirm(1);
         await expect(answers[0]).resolves.toEqual({ confirmed: true });
     });

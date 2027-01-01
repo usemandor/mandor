@@ -6,7 +6,12 @@ import { Card } from '@mandor/ui';
 
 import type { MessageKind } from '../../composer/composed-kind.js';
 import { openEventInComposer } from '../../events/open-event-in-composer.js';
-import { MqttGlyph, SocketIoGlyph, WebSocketGlyph } from './components/mark/MessageGlyphs.js';
+import {
+    MqttGlyph,
+    SocketIoGlyph,
+    StompGlyph,
+    WebSocketGlyph,
+} from './components/mark/MessageGlyphs.js';
 import { MessageMark } from './components/mark/MessageMark.js';
 import { MessageSheet } from './components/sheet/MessageSheet.js';
 import { messagesStore } from './messages-store.js';
@@ -36,6 +41,12 @@ export function MessageItemKinds() {
                 kind="mqtt"
                 newLabel="messages:mqttMessage"
                 transport="mqtt"
+            />
+            <MessageKindDeclaration
+                glyph={StompGlyph}
+                kind="stomp"
+                newLabel="messages:stompMessage"
+                transport="stomp"
             />
         </>
     );

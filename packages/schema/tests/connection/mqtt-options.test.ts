@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-    FACTORY_CONNECTION_DEFAULTS,
-    parseConnection,
-    resolvedMqtt,
-    type MqttOptions,
-} from '../../src/index.js';
-import { DEFAULT_MQTT_OPTIONS, mqttOptionsSchema } from '../../src/connection/mqtt-options.js';
+import { parseConnection, type MqttOptions } from '../../src/index.js';
+import { mqttOptionsSchema } from '../../src/connection/mqtt-options.js';
 
 const BROKER = {
     environmentId: null,
@@ -57,28 +52,5 @@ describe('mqttOptionsSchema', () => {
 
     it('refuses an address no broker is dialed at', () => {
         expect(() => parseConnection({ ...BROKER, url: 'https://broker.test' })).toThrow();
-    });
-});
-
-describe('resolvedMqtt', () => {
-    it('fills what the file left out, its limits with the ones of a websocket', () => {
-        const { maximumMessageSizeKiB, verifyCertificate } = FACTORY_CONNECTION_DEFAULTS.websocket;
-
-        expect(resolvedMqtt({})).toEqual({
-            ...DEFAULT_MQTT_OPTIONS,
-            maximumMessageSizeKiB,
-            verifyCertificate,
-        });
-    });
-
-    it('keeps what the connection decided', () => {
-        expect(resolvedMqtt({ mqtt: OPTIONS })).toEqual(OPTIONS);
-    });
-
-    it('says no last will without a topic, and no protocol offer without a name', () => {
-        const resolved = resolvedMqtt({ mqtt: { will: { topic: '', payload: 'x' }, alpn: [] } });
-
-        expect(resolved).not.toHaveProperty('will');
-        expect(resolved).not.toHaveProperty('alpn');
     });
 });

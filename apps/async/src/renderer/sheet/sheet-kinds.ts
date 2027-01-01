@@ -30,6 +30,12 @@ export const SHEET_KINDS: Readonly<Record<ComposedKind, SheetKind>> = {
         transport: 'mqtt',
         typeName: 'messageType',
     },
+    stomp: {
+        emptyHint: 'noConnectionMessage',
+        openHeading: 'openMessage',
+        transport: 'stomp',
+        typeName: 'messageType',
+    },
     operation: {
         emptyHint: 'noConnectionOperation',
         openHeading: 'openOperation',

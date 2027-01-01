@@ -1,6 +1,6 @@
 <!--
 title: WebSocket and Socket.IO client: connections · Mandor
-description: Connect to WebSocket, Socket.IO, MQTT, GraphQL over WebSocket and Server-Sent Events, set auth and headers, and keep the connection alive and reconnecting.
+description: Connect to WebSocket, Socket.IO, MQTT, STOMP, GraphQL over WebSocket and Server-Sent Events, set auth and headers, and keep the connection alive.
 -->
 <h1>Connections</h1>
 <p class="lead">
@@ -13,7 +13,7 @@ description: Connect to WebSocket, Socket.IO, MQTT, GraphQL over WebSocket and S
     <li>
         Next to <strong>Connections</strong>, choose <strong>New connection</strong>:
         <strong>WebSocket</strong>, <strong>Socket.IO</strong>, <strong>GraphQL</strong>,
-        <strong>MQTT</strong> or <strong>Server-Sent Events</strong>.
+        <strong>MQTT</strong>, <strong>STOMP</strong> or <strong>Server-Sent Events</strong>.
     </li>
     <li>
         Write the URL: <code>ws://</code> or <code>wss://</code>; Socket.IO and Server-Sent Events
@@ -85,6 +85,22 @@ description: Connect to WebSocket, Socket.IO, MQTT, GraphQL over WebSocket and S
     <strong>Clear retained</strong> deletes what it holds for a topic. The last will is published
     only if the connection drops: disconnecting says goodbye. A rejected password, or a session
     taken over by another client, is not retried, and the line says why.
+</p>
+<h3 id="stomp">STOMP</h3>
+<p>
+    Addresses are <code>stomp://</code>, <code>stomps://</code>, <code>ws://</code> or
+    <code>wss://</code>. The version is negotiated by default, and <strong>Settings</strong> fixes
+    it at 1.2, 1.1 or 1.0. The same place holds the virtual host, the heartbeats, the certificates
+    and the <strong>Subscriptions</strong> (destination, ack, headers, optional color). The user
+    name and password go in <strong>Auth</strong>. Behind SockJS, as in Spring, the WebSocket URL
+    ends in <code>/websocket</code>.
+</p>
+<p>
+    The line of a sent message says <q>Confirmed by the broker</q> only once its
+    <code>RECEIPT</code> arrives. With ack <code>client</code> or <code>client-individual</code>,
+    each received message offers <strong>Acknowledge</strong> or <strong>Reject</strong> while its
+    subscription is alive. An <code>ERROR</code> from the broker shows its message and body, and
+    closes the connection, as STOMP requires.
 </p>
 
 <h2 id="auth">Auth and settings</h2>

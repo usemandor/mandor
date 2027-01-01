@@ -25,6 +25,8 @@ describe('brunoFormat', () => {
             'operation',
             'socketio',
             'socketioMessage',
+            'stomp',
+            'stompMessage',
         ]);
     });
 

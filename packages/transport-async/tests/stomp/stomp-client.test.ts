@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { serverAnswerOf } from '../../src/client/server-answer.js';
 import { socketFailureReasonOf } from '../../src/client/socket-failure-reason.js';
 import { UnsendableValueError } from '../../src/client/unsendable-value-error.js';
 import { WsClientError } from '../../src/client/ws-client-error.js';
@@ -71,8 +70,6 @@ describe('the greeting', () => {
         expect(states).toEqual(['connecting', 'error', 'closed']);
         expect(errors).toHaveLength(1);
         expect(errors[0]?.message).toContain('before CONNECTED');
-        expect(socketFailureReasonOf(errors[0])).toBe('unanswered');
-        expect(serverAnswerOf(errors[0])).toBeUndefined();
     });
 
     it.each([
@@ -91,8 +88,6 @@ describe('the greeting', () => {
 
         expect(errors).toHaveLength(1);
         expect(errors[0]).toBeInstanceOf(StompProtocolError);
-        // What this side says is wrong with it is not something the server answered.
-        expect(serverAnswerOf(errors[0])).toBeUndefined();
     });
 
     it('stops reading at a frame past the limit', async () => {

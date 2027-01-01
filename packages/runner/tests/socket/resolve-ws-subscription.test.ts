@@ -48,6 +48,22 @@ describe('a subscription as its broker is asked for it', () => {
         });
     });
 
+    it('asks STOMP for its ack mode and its headers, resolved', () => {
+        const headers = [{ name: 'row', key: 'selector', value: '{{room}}', enabled: true }];
+        const entry = {
+            destination: '/queue/a',
+            enabled: true,
+            stomp: { ack: 'client' as const, headers },
+        };
+
+        expect(socketSubscriptionOf(entry, (text) => text.replaceAll('{{room}}', 'hall'))).toEqual({
+            written: '/queue/a',
+            destination: '/queue/a',
+            stomp: { ack: 'client', headers: [['selector', 'hall']] },
+        });
+        expect(socketSubscriptionOf({ ...entry, stomp: {} }, (text) => text).stomp).toEqual({});
+    });
+
     it('resolves against the environment the socket opened with', async () => {
         const subscription = { destination: 'home/{{room}}/+', enabled: true };
 

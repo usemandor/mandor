@@ -100,6 +100,7 @@ export const INSOMNIA_ASYNC_LOSSES: readonly LossRow[] = [
     row('connections[]', { note: 'socketioOwnKind' }, wentWith('transport', 'socketio')),
     row('connections[]', { note: 'noGraphqlSockets' }, wentWith('transport', 'graphql')),
     row('connections[]', { note: 'noMqtt' }, wentWith('transport', 'mqtt')),
+    row('connections[]', { note: 'noStomp' }, wentWith('transport', 'stomp')),
     row('connections[].auth', { note: 'authMovedDown' }),
     row('connections[].autoConnect', { note: 'connectionSettingsDropped' }),
     row('connections[].environmentId', { note: 'connectionSettingsDropped' }),

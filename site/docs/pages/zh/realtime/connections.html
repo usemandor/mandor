@@ -1,6 +1,6 @@
 <!--
 title: WebSocket 与 Socket.IO 客户端：连接 · Mandor
-description: 连接 WebSocket、Socket.IO、MQTT、基于 WebSocket 的 GraphQL 和 Server-Sent Events，设置认证和 headers，并让连接保持活跃、自动重连。
+description: 连接 WebSocket、Socket.IO、MQTT、STOMP、基于 WebSocket 的 GraphQL 和 Server-Sent Events，设置认证和 headers，并让连接保持活跃、自动重连。
 -->
 <h1>连接</h1>
 <p class="lead">
@@ -13,7 +13,8 @@ description: 连接 WebSocket、Socket.IO、MQTT、基于 WebSocket 的 GraphQL 
         在<strong>连接</strong>旁选择<strong>新建连接</strong>：<strong>WebSocket</strong>、<strong
             >Socket.IO</strong
         >
-        、<strong>GraphQL</strong>、<strong>MQTT</strong> 或 <strong>Server-Sent Events</strong>。
+        、<strong>GraphQL</strong>、<strong>MQTT</strong>、<strong>STOMP</strong> 或
+        <strong>Server-Sent Events</strong>。
     </li>
     <li>
         填写 URL：<code>ws://</code> 或 <code>wss://</code>；Socket.IO 和 Server-Sent Events 使用
@@ -87,6 +88,21 @@ description: 连接 WebSocket、Socket.IO、MQTT、基于 WebSocket 的 GraphQL 
     已发送消息所在的行会显示 broker 确认了什么，<strong>清除保留消息</strong> 可删除它为某个 topic
     保留的消息。只有连接意外断开时才会发布 last
     will：主动断开会先道别。密码被拒绝或会话被其他客户端接管时不会重试，该行会说明原因。
+</p>
+<h3 id="stomp">STOMP</h3>
+<p>
+    地址为 <code>stomp://</code>、<code>stomps://</code>、<code>ws://</code> 或
+    <code>wss://</code>。版本默认协商，可在<strong>设置</strong>中固定为 1.2、1.1 或 1.0。virtual
+    host、heartbeat、证书和<strong>订阅</strong>（destination、ack、headers、可选颜色）也在那里。用户名和密码填在
+    <strong>Auth</strong> 中。像 Spring 那样使用 SockJS 时，WebSocket URL 以
+    <code>/websocket</code> 结尾。
+</p>
+<p>
+    只有收到对应的 <code>RECEIPT</code>，已发送消息所在的行才会显示 <q>broker 已确认</q>。ack 为
+    <code>client</code> 或
+    <code>client-individual</code>
+    时，只要订阅仍然有效，每条收到的消息都可以<strong>确认</strong>或<strong>拒绝</strong>。broker
+    的 <code>ERROR</code> 会连同其消息和正文一起显示，并按 STOMP 的规定关闭连接。
 </p>
 
 <h2 id="auth">认证与设置</h2>

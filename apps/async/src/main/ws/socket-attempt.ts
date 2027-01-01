@@ -26,7 +26,9 @@ import {
     SocketIoReservedEventError,
     SocketOpenError,
     SocketUrlError,
+    StompCommandError,
     SubscriptionError,
+    type SubscriptionFailure,
     UnsendableValueError,
     type UnsendablePart,
 } from '@mandor/transport-async';
@@ -85,6 +87,15 @@ const CODE_OF_MQTT: Record<MqttUnsendableReason, ErrorCode> = {
     'client-refused': 'mqtt-client-refused',
 };
 
+/** An answer to a message of STOMP that did not go through: who stopped it, if known. */
+const CODE_OF_STOMP: Record<SubscriptionFailure, ErrorCode> = {
+    refused: 'stomp-ack-failed',
+    'connection-lost': 'ws-connection-lost',
+    timeout: 'request-timeout',
+    invalid: 'stomp-ack-unsent',
+    unsupported: 'stomp-ack-unsent',
+};
+
 /**
  * What a socket refuses with a code of its own: parameters that are no object stop the open, an
  * address of a scheme the connection type does not take never reaches a socket, a payload that
@@ -102,7 +113,8 @@ const CODE_OF_CLASS: readonly CodeOf[] = [
     ofClass(SocketIoReservedEventError, () => 'ws-event-reserved'),
     ofClass(UnsendableValueError, ({ part }) => CODE_OF_PART[part]),
     ofClass(MqttUnsendableError, ({ reason }) => CODE_OF_MQTT[reason]),
-    ofClass(SubscriptionError, () => 'mqtt-subscription-invalid'),
+    ofClass(SubscriptionError, () => 'subscription-invalid'),
+    ofClass(StompCommandError, ({ reason }) => CODE_OF_STOMP[reason]),
 ];
 
 /** The code a failure of one of the classes above is told with, if it is one of them. */

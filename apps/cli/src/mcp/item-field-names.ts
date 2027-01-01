@@ -11,6 +11,8 @@ import {
     requestItemSchema,
     SOCKETIO_MESSAGE_ITEM_KIND,
     socketIoMessageItemSchema,
+    STOMP_MESSAGE_ITEM_KIND,
+    stompMessageItemSchema,
 } from '@mandor/schema';
 
 /** What the schema of each kind of item names, by the kind its file says. */
@@ -20,6 +22,7 @@ const SHAPES: Partial<Record<string, object>> = {
     [MESSAGE_ITEM_KIND]: { ...messageItemSchema.shape, direction: true },
     [SOCKETIO_MESSAGE_ITEM_KIND]: { ...socketIoMessageItemSchema.shape, direction: true },
     [MQTT_MESSAGE_ITEM_KIND]: { ...mqttMessageItemSchema.shape, direction: true },
+    [STOMP_MESSAGE_ITEM_KIND]: { ...stompMessageItemSchema.shape, direction: true },
     [OPERATION_ITEM_KIND]: operationItemSchema.shape,
 };
 

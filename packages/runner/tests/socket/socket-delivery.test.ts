@@ -48,4 +48,11 @@ describe('how a broker is to deliver a message', () => {
 
         expect(delivery).toEqual({ properties: {} });
     });
+
+    it('says whether a STOMP server is asked for a receipt', () => {
+        expect(socketDeliveryOf({ receipt: true }, resolve)).toEqual({ stomp: { receipt: true } });
+        expect(socketDeliveryOf({ receipt: false }, resolve)).toEqual({
+            stomp: { receipt: false },
+        });
+    });
 });

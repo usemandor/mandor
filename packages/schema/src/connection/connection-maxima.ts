@@ -14,5 +14,10 @@ export const CONNECTION_MAXIMA = {
     retry: { attempts: 100, initialWaitMs: 3_600_000, maximumWaitMs: 86_400_000, spread: 1 },
     socketio: { ackTimeoutMs: 3_600_000, maximumMessageSizeKiB: 262_144 },
     sse: { maximumMessageSizeKiB: 262_144 },
+    stomp: {
+        heartbeatInMs: 3_600_000,
+        heartbeatOutMs: 3_600_000,
+        maximumMessageSizeKiB: 262_144,
+    },
     websocket: { maximumMessageSizeKiB: 262_144 },
 } as const;

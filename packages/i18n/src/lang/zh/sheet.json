@@ -39,5 +39,7 @@
     "variables": "变量",
     "view": "查看",
     "topic": "Topic",
-    "topicOf": "topic {{address}}"
+    "destination": "Destination",
+    "topicOf": "topic {{address}}",
+    "destinationOf": "destination {{address}}"
 }

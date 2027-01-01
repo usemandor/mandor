@@ -14,7 +14,9 @@ import { type MappedOperation, repliesOf, resolvedMessageOf } from './map-replie
 import { securityNamesOf } from './map-security.js';
 import { rawNamed } from './map-servers.js';
 import { operationDirection } from './operation-direction.js';
+import { stompSendRead, withoutStompRead } from './stomp-send.js';
 import { MQTT_BESIDE } from '../document/mqtt-beside.js';
+import { STOMP_BESIDE } from '../document/stomp-beside.js';
 import { TRANSPORT_BESIDE, transportSaid } from '../document/transport-beside.js';
 import { unknownKeys } from '../document/unknown-keys.js';
 
@@ -31,6 +33,7 @@ const KNOWN = [
     'reply',
     TRANSPORT_BESIDE,
     MQTT_BESIDE,
+    STOMP_BESIDE,
 ];
 
 /**
@@ -91,7 +94,7 @@ type Carrying = {
 function carriedBy(
     { operation, name, written }: Carrying,
     payloadSchemas: Record<string, InteropPayloadSchema>,
-): Pick<InteropOperation, 'message' | 'mqtt' | 'name'>[] {
+): Pick<InteropOperation, 'message' | 'mqtt' | 'name' | 'stomp'>[] {
     const messages = operation
         .messages()
         .all()
@@ -99,11 +102,20 @@ function carriedBy(
             const raw = resolvedMessageOf(message);
             const read = messageOf(message, raw, name, payloadSchemas);
 
-            return { message: withoutMqttRead(read), ...mqttPublishRead(written, raw) };
+            return {
+                message: withoutStompRead(withoutMqttRead(read)),
+                ...mqttPublishRead(written, raw),
+                ...stompSendRead(written, raw),
+            };
         });
 
     if (messages.length < 2) {
-        return [{ name, ...(messages[0] ?? mqttPublishRead(written, undefined)) }];
+        const bare = {
+            ...mqttPublishRead(written, undefined),
+            ...stompSendRead(written, undefined),
+        };
+
+        return [{ name, ...(messages[0] ?? bare) }];
     }
 
     return messages.map((carried) => ({ name: carried.message.name ?? name, ...carried }));

@@ -23,6 +23,8 @@ const KIND_ICONS: Record<OutlineKind, IconName> = {
     settings: 'braces',
     socketio: 'transport-socketio',
     socketioMessage: 'transport-socketio',
+    stomp: 'transport-stomp',
+    stompMessage: 'transport-stomp',
 };
 
 /** The transport of the kinds that have one: a connection and the messages it sends. */
@@ -36,6 +38,8 @@ const KIND_TRANSPORTS: Partial<Record<OutlineKind, ConnectionTransport>> = {
     operation: 'graphql',
     socketio: 'socketio',
     socketioMessage: 'socketio',
+    stomp: 'stomp',
+    stompMessage: 'stomp',
 };
 
 /**

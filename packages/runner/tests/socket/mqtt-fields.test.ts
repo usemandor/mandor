@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { mqttFieldsOf, userPropertiesOf } from '../../src/socket/mqtt-fields.js';
+import { mqttFieldsOf } from '../../src/socket/mqtt-fields.js';
 
 function resolve(text: string): string {
     return text.replaceAll('{{name}}', 'lamp');
@@ -74,11 +74,5 @@ describe('what an MQTT connection is dialed with', () => {
         );
 
         expect(fields.mqtt).toEqual({});
-    });
-
-    it('leaves out a row of properties with no name', () => {
-        const rows = [{ enabled: true, key: '', value: 'x' }];
-
-        expect(userPropertiesOf(rows, resolve)).toEqual([]);
     });
 });

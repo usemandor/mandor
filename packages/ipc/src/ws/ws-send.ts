@@ -64,6 +64,8 @@ export const wsSendRequestSchema = z
                 qos: mqttMessageItemSchema.shape.qos,
                 retain: mqttMessageItemSchema.shape.retain,
                 properties: mqttMessagePropertiesSchema.optional(),
+                /** Whether a STOMP server is asked to answer that it took the message. */
+                receipt: z.boolean().optional(),
             })
             .strict()
             .optional(),

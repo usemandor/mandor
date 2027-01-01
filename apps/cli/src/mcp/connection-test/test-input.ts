@@ -19,7 +19,7 @@ const WAIT_FOR = z.strictObject({
         .min(1)
         .optional()
         .describe(
-            'socketio, sse and mqtt only: counts the incoming messages of this event, acks aside. mqtt: a topic or a filter with + or #.',
+            'socketio, sse, mqtt and stomp only: counts the incoming messages of this event, acks aside. mqtt: a topic or a filter with + or #. stomp: a destination, as the message names it or as a subscription asked for it.',
         ),
 });
 
@@ -40,7 +40,7 @@ export const TEST_INPUT = toolArguments({
         .max(MOST_SENDS)
         .optional()
         .describe(
-            'Ids of saved items of the same workspace, sent in this order once it is open: messages for websocket, Socket.IO messages for socketio, MQTT messages for mqtt, operations for graphql. An sse connection only receives: send nothing to it.',
+            'Ids of saved items of the same workspace, sent in this order once it is open: messages for websocket, Socket.IO messages for socketio, MQTT messages for mqtt, STOMP messages for stomp, operations for graphql. An sse connection only receives: send nothing to it.',
         ),
     strict: z
         .boolean()

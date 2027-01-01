@@ -1,6 +1,6 @@
 import type { WsSendRequest } from '@mandor/ipc';
 
-import { userPropertiesOf } from './mqtt-fields.js';
+import { sentLinesOf } from './sent-lines.js';
 import type { SocketDelivery } from './socket-requests.js';
 
 type Delivery = NonNullable<WsSendRequest['delivery']>;
@@ -15,7 +15,7 @@ function propertiesOf(
     const contentType = resolve(properties.contentType ?? '');
     const responseTopic = resolve(properties.responseTopic ?? '');
     const correlationData = resolve(properties.correlationData ?? '');
-    const userProperties = userPropertiesOf(properties.userProperties, resolve);
+    const userProperties = sentLinesOf(properties.userProperties, resolve);
     const { messageExpirySeconds } = properties;
 
     return {
@@ -31,12 +31,13 @@ function propertiesOf(
 
 /** How a broker is to deliver one message, its templates resolved. */
 export function socketDeliveryOf(
-    { qos, retain, properties }: Delivery,
+    { qos, retain, properties, receipt }: Delivery,
     resolve: Resolve,
 ): SocketDelivery {
     return {
         ...(qos === undefined ? {} : { qos }),
         ...(retain === undefined ? {} : { retain }),
+        ...(receipt === undefined ? {} : { stomp: { receipt } }),
         ...(properties === undefined ? {} : { properties: propertiesOf(properties, resolve) }),
     };
 }

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { MqttClient } from '../../src/mqtt/mqtt-client.js';
 import type { MqttVersion } from '../../src/mqtt/mqtt-settings.js';
+import { alive, left } from '../support/left-alive.js';
 import { startBroker, type Broker, type BrokerOptions } from '../support/mqtt-broker.js';
 import { watchManager } from '../support/manager-watch.js';
 import { packetOf, watchMqtt } from '../support/mqtt-watch.js';
@@ -20,23 +21,6 @@ async function broker(options: BrokerOptions = {}): Promise<Broker> {
     running.push(started);
 
     return started;
-}
-
-/** How many sockets and timers of this process keep it alive. */
-function alive(): string[] {
-    return process.getActiveResourcesInfo().filter((name) => /TCPSocket|Timeout/u.test(name));
-}
-
-/**
- * What is still alive once the sockets had their say. It counts turns of the loop and not a
- * clock: a timer of the test would be among the ones sought.
- */
-async function left(most: number): Promise<string[]> {
-    for (let turn = 0; turn < 100_000 && alive().length > most; turn += 1) {
-        await new Promise((resolve) => setImmediate(resolve));
-    }
-
-    return alive();
 }
 
 afterEach(async () => {
