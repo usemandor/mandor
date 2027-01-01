@@ -16,6 +16,7 @@ import { closeRepo, openRepo } from '@mandor/host/testing';
 import { openSocket } from '../../../../src/main/ws/open-socket.js';
 import type { SocketManager } from '../../../../src/main/ws/socket-manager.js';
 import { SubscriptionNames } from '../../../../src/main/ws/subscription-names.js';
+import { idleCalls } from './support/idle-calls.js';
 
 // openSocket, and the refusal socket-attempt gives when the network of the settings says no.
 
@@ -52,6 +53,7 @@ function port(refuse?: Error): SocketManager {
         unsubscribe: () => Promise.resolve(),
         rememberSubscription: () => undefined,
         acknowledge: () => Promise.resolve({ confirmed: true }),
+        calls: idleCalls(),
         stopOperation: () => Promise.resolve(),
         send: () => Promise.resolve(),
     };

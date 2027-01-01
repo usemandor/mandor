@@ -1,15 +1,5 @@
 import { loadProtoContract, ContractError } from '@mandor/grpc';
 import {
-    directlyIn,
-    failureOf,
-    type HandlerIpc,
-    reportUnreadable,
-    reshapeRepo,
-    rootedHandler,
-    schemaBytesInForce,
-    type UnreadableDeps,
-} from '@mandor/host';
-import {
     CHANNELS,
     type Empty,
     type Err,
@@ -31,6 +21,12 @@ import {
     writeGrpcDefinition,
 } from '@mandor/store-fs';
 
+import type { HandlerIpc } from '../ipc/handler-ipc.js';
+import { failureOf } from '../ipc/failure-of.js';
+import { rootedHandler } from '../ipc/rooted-handler.js';
+import { schemaBytesInForce } from '../limits/limits-in-force.js';
+import { directlyIn, reportUnreadable, type UnreadableDeps } from '../notice/unreadable-files.js';
+import { reshapeRepo } from '../repo/reshape-repo.js';
 import { ProtoFilesRefusedError } from './proto-files-refused-error.js';
 import { readProtoFiles } from './read-proto-files.js';
 

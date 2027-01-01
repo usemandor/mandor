@@ -4,6 +4,7 @@ import {
     emptyResultSchema,
     graphqlIntrospectResultSchema,
     graphqlSchemaReadResultSchema,
+    grpcContractResultSchema,
     type WsArea,
     wsAcknowledgementResultSchema,
     wsActivityPushSchema,
@@ -12,8 +13,8 @@ import {
 } from '@mandor/ipc';
 
 /**
- * The open socket of a connection: open, send, close, and for a GraphQL one its operations and
- * schema. State and activity arrive as pushes, validated at this edge; a push that does not parse
+ * The open socket of a connection: open, send, close, for a GraphQL one its operations and
+ * schema, and for a gRPC one its contract and calls. State and activity arrive as pushes, validated at this edge; a push that does not parse
  * is a bug in main, louder thrown.
  */
 export function createWsBridge({ call, subscribe }: BridgeKit): WsArea {
@@ -33,6 +34,11 @@ export function createWsBridge({ call, subscribe }: BridgeKit): WsArea {
             call(CHANNELS.wsGraphqlSchemaRead, graphqlSchemaReadResultSchema, input),
         introspectGraphqlSchema: (input) =>
             call(CHANNELS.wsGraphqlIntrospect, graphqlIntrospectResultSchema, input),
+        grpcContract: (input) => call(CHANNELS.wsGrpcContract, grpcContractResultSchema, input),
+        callStart: (input) => call(CHANNELS.wsCallStart, emptyResultSchema, input),
+        callSend: (input) => call(CHANNELS.wsCallSend, emptyResultSchema, input),
+        callEnd: (input) => call(CHANNELS.wsCallEnd, emptyResultSchema, input),
+        callCancel: (input) => call(CHANNELS.wsCallCancel, emptyResultSchema, input),
         onState: (handler) =>
             subscribe(CHANNELS.wsState, (push) => {
                 handler(wsStatePushSchema.parse(push));

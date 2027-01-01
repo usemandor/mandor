@@ -1,5 +1,13 @@
 import type { BridgeKit } from '@mandor/host/bridge-kit';
-import type { ConnectionArea, CoreBridge, JsonlExportArea, RecordArea, WsArea } from '@mandor/ipc';
+import { createGrpcDefinitionsBridge } from '@mandor/host/grpc-definitions-bridge';
+import type {
+    ConnectionArea,
+    CoreBridge,
+    GrpcDefinitionsArea,
+    JsonlExportArea,
+    RecordArea,
+    WsArea,
+} from '@mandor/ipc';
 
 import { createConnectionBridge } from './connection-bridge.js';
 import { createJsonlBridge } from './jsonl-bridge.js';
@@ -12,6 +20,7 @@ export type AsyncBridge = CoreBridge & {
     connection: ConnectionArea;
     ws: WsArea;
     record: RecordArea;
+    grpc: GrpcDefinitionsArea;
 };
 
 /**
@@ -26,5 +35,6 @@ export function asyncBridgeOf(core: CoreBridge, kit: BridgeKit): AsyncBridge {
         connection: createConnectionBridge(kit),
         ws: createWsBridge(kit),
         record: createRecordBridge(kit),
+        grpc: createGrpcDefinitionsBridge(kit),
     };
 }

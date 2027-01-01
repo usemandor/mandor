@@ -4,8 +4,8 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { ProtoFilesRefusedError } from '../../../../src/main/grpc/proto-files-refused-error.js';
-import { readProtoFiles } from '../../../../src/main/grpc/read-proto-files.js';
+import { ProtoFilesRefusedError } from '../../src/grpc/proto-files-refused-error.js';
+import { readProtoFiles } from '../../src/grpc/read-proto-files.js';
 
 const LIMIT = 10_000;
 

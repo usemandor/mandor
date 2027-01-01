@@ -1,22 +1,11 @@
 import type { BridgeKit } from '@mandor/host/bridge-kit';
-import {
-    CHANNELS,
-    emptyResultSchema,
-    grpcContractResultSchema,
-    grpcDefinitionAddResultSchema,
-    grpcDefinitionListResultSchema,
-    type GrpcArea,
-} from '@mandor/ipc';
+import { createGrpcDefinitionsBridge } from '@mandor/host/grpc-definitions-bridge';
+import { CHANNELS, grpcContractResultSchema, type GrpcArea } from '@mandor/ipc';
 
 /** The contracts of gRPC requests. Every answer is validated at this edge. */
-export function createGrpcBridge({ call }: BridgeKit): GrpcArea {
+export function createGrpcBridge(kit: BridgeKit): GrpcArea {
     return {
-        definitions: (input) =>
-            call(CHANNELS.grpcDefinitionList, grpcDefinitionListResultSchema, input),
-        addDefinition: (input) =>
-            call(CHANNELS.grpcDefinitionAdd, grpcDefinitionAddResultSchema, input),
-        renameDefinition: (input) => call(CHANNELS.grpcDefinitionRename, emptyResultSchema, input),
-        deleteDefinition: (input) => call(CHANNELS.grpcDefinitionDelete, emptyResultSchema, input),
-        contract: (input) => call(CHANNELS.grpcContract, grpcContractResultSchema, input),
+        ...createGrpcDefinitionsBridge(kit),
+        contract: (input) => kit.call(CHANNELS.grpcContract, grpcContractResultSchema, input),
     };
 }

@@ -12,6 +12,7 @@ import type {
     SocketStartOperation,
     SocketSubscription,
 } from '@mandor/runner';
+import type { GrpcCalls } from '@mandor/transport-async';
 
 type SocketStopOperation = { connectionId: string; operationId: string };
 
@@ -48,6 +49,8 @@ export type SocketManager = {
     /** Starts an operation; a silent one settles with what the server answered. */
     startOperation: (request: SocketStartOperation) => Promise<unknown>;
     stopOperation: (request: SocketStopOperation) => Promise<void>;
+    /** The calls of its gRPC connections, and the open channel of each. */
+    calls: Pick<GrpcCalls, 'channel' | 'start' | 'send' | 'end' | 'cancel'>;
     /** Asks a broker for a filter, and settles with its answer. */
     subscribe: (request: SocketSubscription & { connectionId: string }) => Promise<unknown>;
     unsubscribe: (request: SocketUnsubscribe) => Promise<void>;

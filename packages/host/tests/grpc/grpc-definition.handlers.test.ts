@@ -9,12 +9,12 @@ import {
     silentNotices,
     spyIpc,
     type IpcSpy,
-} from '@mandor/host/testing';
+} from '../../src/testing/handler-harness.js';
 import { CHANNELS } from '@mandor/ipc';
 import { createWorkspace, readGrpcDefinition, writeRepoTree } from '@mandor/store-fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { registerGrpcDefinitionHandlers } from '../../../../src/main/grpc/grpc-definition.handlers.js';
+import { registerGrpcDefinitionHandlers } from '../../src/grpc/grpc-definition.handlers.js';
 
 const ECHO = `syntax = "proto3";
 package demo.v1;

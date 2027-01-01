@@ -3,6 +3,7 @@ import {
     readSecret,
     systemNetworkFor,
     systemOAuthAccess,
+    registerGrpcDefinitionHandlers,
     systemOpenDialog,
     systemSaveDialog,
     type AppHandlerContext,
@@ -16,7 +17,6 @@ import { createCookieJarStore } from './cookies/cookie-jar-store.js';
 import { registerCookiesHandlers } from './cookies/cookies.handlers.js';
 import { registerGraphqlHandlers } from './graphql/graphql.handlers.js';
 import { registerGrpcContractHandlers } from './grpc/grpc-contract.handlers.js';
-import { registerGrpcDefinitionHandlers } from './grpc/grpc-definition.handlers.js';
 import { createHistoryRetention } from './history/history-retention.js';
 import { createHistorySweep } from './history/history-sweep.js';
 import { registerHistoryHandlers } from './history/history.handlers.js';

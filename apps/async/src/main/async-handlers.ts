@@ -1,7 +1,9 @@
 import {
     pushToWindow,
     readSecret,
+    registerGrpcDefinitionHandlers,
     systemNetworkFor,
+    systemOpenDialog,
     systemSaveDialog,
     type AppHandlers,
 } from '@mandor/host';
@@ -27,6 +29,14 @@ function jsonLines() {
 /** The connections of a workspace: the unit of work of Async, which Sync never has. */
 const connectionHandlers: AppHandlers = (ipc, { notices, logger }) => [
     registerConnectionHandlers(ipc, { notices, logger }),
+];
+
+/** The dialog `.proto` files are chosen in. */
+const chooseProtos = systemOpenDialog([{ name: 'Protocol Buffers', extensions: ['proto'] }]);
+
+/** The definitions a gRPC connection reads its methods from, kept in the workspace. */
+const definitionHandlers: AppHandlers = (ipc, { notices, logger }) => [
+    registerGrpcDefinitionHandlers(ipc, { notices, logger, choose: chooseProtos }),
 ];
 
 /**
@@ -75,4 +85,5 @@ export const ASYNC_HANDLERS: readonly AppHandlers[] = [
     connectionHandlers,
     socketHandlers,
     activityExportHandlers,
+    definitionHandlers,
 ];
