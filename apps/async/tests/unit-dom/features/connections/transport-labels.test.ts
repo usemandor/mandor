@@ -7,6 +7,7 @@ describe('how a transport names itself', () => {
         expect(TRANSPORT_LABELS).toEqual({
             graphql: 'transportGraphql',
             socketio: 'transportSocketio',
+            sse: 'transportSse',
             websocket: 'transportWebsocket',
         });
     });

@@ -21,11 +21,12 @@ describe('a group of Mandor Realtime with no tab in it', () => {
             'WebSocket',
             'Socket.IO',
             'GraphQL',
+            'Server-Sent Events',
             'Import',
             'Search workspaceCtrlShiftF',
             'Search commandsCtrlShiftP',
         ]);
-        expect(Object.keys(TRANSPORT_ICONS)).toHaveLength(3);
+        expect(Object.keys(TRANSPORT_ICONS)).toHaveLength(4);
     });
 
     it('starts the connection of the line that was pressed', () => {

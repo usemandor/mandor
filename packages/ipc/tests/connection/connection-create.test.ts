@@ -44,7 +44,7 @@ describe('connection:create payload', () => {
             workspaceId: 'eventos',
             name: 'Gateway local',
             url: 'ws://localhost:8080',
-            transport: 'sse',
+            transport: 'telepathy',
         });
 
         expect(result.success).toBe(false);
