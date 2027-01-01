@@ -105,7 +105,7 @@ describe('the table of subscriptions (SettingsSubscriptionsSection, useSubscript
 
     it('adds a line that is saved only once it names a filter', () => {
         draw([{ destination: 'a', enabled: true }]);
-        fireEvent.click(screen.getByRole('button', { name: 'Añadir suscripción' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Agregar suscripción' }));
 
         expect(allByPart('subscription-row')).toHaveLength(2);
         expect(saved()).toHaveLength(1);

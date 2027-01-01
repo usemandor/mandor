@@ -65,6 +65,12 @@ describe('the interface vocabulary', () => {
         expect(sentence).not.toMatch(INTERFACE_VOCABULARY);
     });
 
+    it('asks to add in one word of Spanish: «agregar»', () => {
+        const said = SAID.filter(([at]) => at.startsWith('es.'));
+
+        expect(said.filter(([, text]) => /añad/iu.test(text))).toEqual([]);
+    });
+
     it('never shows an absolute path of the machine', () => {
         expect(offenders(ABSOLUTE_PATH)).toEqual([]);
     });

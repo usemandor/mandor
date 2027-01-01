@@ -80,7 +80,7 @@
     "ws-event-reserved": "Socket.IO reserva ese nombre de evento. Usa otro.",
     "ws-subprotocol-invalid": "Un subprotocolo no se puede enviar: solo admite letras sin acentos, números y algunos signos como - . _ (sin espacios ni comas).",
     "ws-header-invalid": "Un header no se puede enviar: el nombre no admite espacios, y el valor no admite saltos de línea ni caracteres fuera del alfabeto latino.",
-    "mqtt-password-without-username": "MQTT 3.1.1 solo admite contraseña junto a un usuario. Añade uno o conecta con MQTT 5.",
+    "mqtt-password-without-username": "MQTT 3.1.1 solo admite contraseña junto a un usuario. Agrega uno o conecta con MQTT 5.",
     "mqtt-client-id-required": "Para conservar la sesión hace falta un client id. Escribe uno o activa clean start.",
     "mqtt-keepalive": "El keepalive es un número entero de segundos entre 0 y 65535.",
     "mqtt-will-topic": "El will necesita un topic concreto, sin + ni #.",
