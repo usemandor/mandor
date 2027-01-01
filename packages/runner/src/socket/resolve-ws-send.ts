@@ -20,6 +20,7 @@ import {
 import { PayloadUnreadableError } from './payload-unreadable-error.js';
 import type { SecretsOff } from './handshake-causes.js';
 import type { SocketSendRequest } from './socket-requests.js';
+import { socketDeliveryOf } from './socket-delivery.js';
 import { type SetByScripts, socketScope } from './socket-scope.js';
 
 /** What a frame takes of the socket it rides: the environment it opened with, and its secrets. */
@@ -60,7 +61,8 @@ export async function resolveWsSend(
     };
     const scope = await socketScope(place, at, scriptValues);
     const withheld = new Set<string>();
-    const message = resolverOf(scope, socket.secretsOff, withheld)(input.template);
+    const resolve = resolverOf(scope, socket.secretsOff, withheld);
+    const message = resolve(input.template);
     const data = wireOf(message, input.binary);
     // Only a payload that says its own text can be read against the schema of its item.
     const written = (input.binary ?? 'text') === 'text';
@@ -74,12 +76,43 @@ export async function resolveWsSend(
         connectionId: input.connectionId,
         data,
         origin: input.origin ?? undefined,
-        event: input.event,
-        expectAck: input.expectAck,
+        ...addressedOf(input, resolve),
+        expectAck: awaitedOf(input),
         ...(input.asJson === true ? { json: true } : {}),
         ...(written ? schemaMarkOf(input.schema, message, models) : {}),
         ...withheldIn(withheld, heldBy(place, scope, socket)),
     };
+}
+
+/**
+ * Where a frame goes. A publish names its topic with a template, and says how to deliver it; the
+ * event of another transport travels as written.
+ */
+function addressedOf(
+    { delivery, event }: WsSendRequest,
+    resolve: Resolve,
+): Pick<SocketSendRequest, 'delivery' | 'event'> {
+    if (delivery === undefined) {
+        return { event };
+    }
+
+    return {
+        event: event === undefined ? undefined : resolve(event),
+        delivery: socketDeliveryOf(delivery, resolve),
+    };
+}
+
+/** How long a broker is waited for when the caller named no wait. */
+const CONFIRMATION_WAIT_MS = 30_000;
+
+/**
+ * The wait for an answer. A publish above QoS 0 is always waited for: the broker confirms it, and
+ * what it says of the message is only known by waiting.
+ */
+function awaitedOf({ delivery, expectAck }: WsSendRequest): SocketSendRequest['expectAck'] {
+    const confirmed = (delivery?.qos ?? 0) > 0;
+
+    return expectAck ?? (confirmed ? { timeoutMs: CONFIRMATION_WAIT_MS } : undefined);
 }
 
 /** Why a frame of this socket left a name as written. */

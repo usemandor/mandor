@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { GraphqlPayloadError } from '@mandor/graphql';
 import type { Empty, ErrorCode, Result } from '@mandor/ipc';
 import {
+    MqttUnsendableError,
+    SubscriptionError,
     OperationError,
     SocketIoReservedEventError,
     SocketOpenError,
@@ -93,5 +95,16 @@ describe('what carries something the person has to read', () => {
             ok: false,
             error: { code, answer },
         });
+    });
+
+    it.each<[MqttUnsendableError | SubscriptionError, ErrorCode]>([
+        [
+            new MqttUnsendableError('password-without-username', 'x'),
+            'mqtt-password-without-username',
+        ],
+        [new MqttUnsendableError('packet-size', 'x'), 'mqtt-packet-size'],
+        [new SubscriptionError('invalid', 'x'), 'mqtt-subscription-invalid'],
+    ])('tells what MQTT does not take: %s', async (thrown, code) => {
+        await expect(toldOf(thrown)).resolves.toMatchObject({ ok: false, error: { code } });
     });
 });

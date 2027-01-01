@@ -247,3 +247,42 @@ describe('the subscriptions of a managed connection on a new line', () => {
         });
     });
 });
+
+describe('the subscriptions a managed connection opens with', () => {
+    it('asks for them on the first line, and again as resumed on the next', async () => {
+        const managed = await managedBroker(undefined, {
+            subscriptions: [{ destination: 'a', mqtt: { qos: 1 } }],
+        });
+
+        await waitFor(() => {
+            expect(subscriptionsOf(managed.records)).toEqual([
+                { event: 'a', subscription: 'subscribed', qos: 1 },
+            ]);
+        });
+
+        await dropAndReturn(managed);
+
+        await waitFor(() => {
+            expect(subscriptionsOf(managed.records).slice(1)).toEqual([
+                { event: 'a', subscription: 'subscribed', qos: 1, resumed: true },
+            ]);
+        });
+    });
+
+    it('asks on the next line for what was switched while it was away', async () => {
+        const managed = await managedBroker();
+
+        await managed.manager.subscribe({ connectionId: ID, destination: 'a' });
+        managed.manager.rememberSubscription({ connectionId: ID, destination: 'a' });
+        managed.manager.rememberSubscription({
+            connectionId: ID,
+            destination: 'b',
+            subscription: { destination: 'b' },
+        });
+        await dropAndReturn(managed);
+
+        await waitFor(() => {
+            expect(subscribedBy(managed.server)).toEqual([['a'], ['b']]);
+        });
+    });
+});

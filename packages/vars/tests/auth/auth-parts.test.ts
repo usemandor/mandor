@@ -45,6 +45,7 @@ describe('authParts', () => {
         const parts = authParts({ type: 'basic', username: 'aná', password: 's3cret' }, {});
 
         expect(parts.headers).toEqual([['Authorization', 'Basic YW7DoTpzM2NyZXQ=']]);
+        expect(parts.pair?.password).toBe('s3cret');
         expect(parts.query).toEqual([]);
         expect(parts.cookies).toEqual([]);
         expect(parts.subprotocols).toEqual([]);

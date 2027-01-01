@@ -1,0 +1,100 @@
+import { z } from 'zod';
+
+/** What a broker carries beside a payload of MQTT 5, the correlation data as base64. */
+export type RecordedMessageProperties = {
+    contentType?: string | undefined;
+    responseTopic?: string | undefined;
+    correlationData?: string | undefined;
+    /** Names and values in the order they travel: a name may repeat. */
+    userProperties?: readonly (readonly [string, string])[] | undefined;
+    messageExpirySeconds?: number | undefined;
+    /** The sender says the payload is UTF-8 text. */
+    utf8?: boolean | undefined;
+    /** The subscriptions a received message answers. */
+    subscriptionIds?: readonly number[] | undefined;
+};
+
+/** What a broker says of the connection itself, outside any message. */
+export type RecordedBrokerNotice =
+    | {
+          kind: 'connected';
+          /** The name the broker knows this client by, when it said it or was told it. */
+          clientId?: string | undefined;
+          /** Whether the broker kept the session, and with it the subscriptions. */
+          sessionPresent: boolean;
+          /** The keepalive in force; 0 sends none. */
+          keepaliveSeconds: number;
+      }
+    | { kind: 'disconnected'; reasonCode: number; reason: string };
+
+/** What became of a subscription, by the broker's word; `unknown` when nobody knows. */
+export const WS_SUBSCRIPTION_OUTCOMES = [
+    'subscribed',
+    'refused',
+    'unsubscribed',
+    'unsubscribe-refused',
+    'unknown',
+] as const;
+
+export type WsSubscriptionOutcome = (typeof WS_SUBSCRIPTION_OUTCOMES)[number];
+
+/** What only a frame of a broker says, besides its payload and its name. */
+export type BrokerFields = {
+    /** How hard the broker tries to deliver the message: 0, 1 or 2. */
+    qos?: 0 | 1 | 2 | undefined;
+    /** Whether the broker keeps the message for those who come later. */
+    retain?: boolean | undefined;
+    /** Whether the broker says it sent this one before. */
+    dup?: boolean | undefined;
+    properties?: RecordedMessageProperties | undefined;
+    /** The code of the broker's answer to an emission, when it says something. */
+    reasonCode?: number | undefined;
+    reason?: string | undefined;
+    /** Whether the broker answered that it did not take it. */
+    refused?: boolean | undefined;
+    /** What became of the subscription to `event`. */
+    subscription?: WsSubscriptionOutcome | undefined;
+    /** Whether the subscription was asked for again by itself, on a new line. */
+    resumed?: boolean | undefined;
+    /** What the broker said of the connection. */
+    broker?: RecordedBrokerNotice | undefined;
+};
+
+export const wsQosSchema = z.union([z.literal(0), z.literal(1), z.literal(2)]);
+
+const recordedPropertiesSchema = z.object({
+    contentType: z.string().optional(),
+    responseTopic: z.string().optional(),
+    correlationData: z.string().optional(),
+    userProperties: z.array(z.tuple([z.string(), z.string()])).optional(),
+    messageExpirySeconds: z.number().int().nonnegative().optional(),
+    utf8: z.boolean().optional(),
+    subscriptionIds: z.array(z.number().int().nonnegative()).optional(),
+}) satisfies z.ZodType<RecordedMessageProperties>;
+
+const brokerNoticeSchema = z.discriminatedUnion('kind', [
+    z.object({
+        kind: z.literal('connected'),
+        clientId: z.string().optional(),
+        sessionPresent: z.boolean(),
+        keepaliveSeconds: z.number().int().nonnegative(),
+    }),
+    z.object({
+        kind: z.literal('disconnected'),
+        reasonCode: z.number().int(),
+        reason: z.string(),
+    }),
+]) satisfies z.ZodType<RecordedBrokerNotice>;
+
+export const brokerFieldsShape = {
+    qos: wsQosSchema.optional(),
+    retain: z.boolean().optional(),
+    dup: z.boolean().optional(),
+    properties: recordedPropertiesSchema.optional(),
+    reasonCode: z.number().int().optional(),
+    reason: z.string().optional(),
+    refused: z.boolean().optional(),
+    subscription: z.enum(WS_SUBSCRIPTION_OUTCOMES).optional(),
+    resumed: z.boolean().optional(),
+    broker: brokerNoticeSchema.optional(),
+};

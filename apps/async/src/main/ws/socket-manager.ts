@@ -1,7 +1,14 @@
 import type { ActivityRecord, WsCloseRequest, WsRetryNowRequest, WsStatePush } from '@mandor/ipc';
-import type { SocketOpenRequest, SocketSendRequest, SocketStartOperation } from '@mandor/runner';
+import type {
+    SocketOpenRequest,
+    SocketSendRequest,
+    SocketStartOperation,
+    SocketSubscription,
+} from '@mandor/runner';
 
 type SocketStopOperation = { connectionId: string; operationId: string };
+
+type SocketUnsubscribe = { connectionId: string; destination: string };
 
 type SocketActivityPush = {
     connectionId: string;
@@ -32,6 +39,13 @@ export type SocketManager = {
     /** Starts an operation; a silent one settles with what the server answered. */
     startOperation: (request: SocketStartOperation) => Promise<unknown>;
     stopOperation: (request: SocketStopOperation) => Promise<void>;
+    /** Asks a broker for a filter, and settles with its answer. */
+    subscribe: (request: SocketSubscription & { connectionId: string }) => Promise<unknown>;
+    unsubscribe: (request: SocketUnsubscribe) => Promise<void>;
+    /** What the next line of a connection that is away is to ask for. */
+    rememberSubscription: (
+        request: SocketUnsubscribe & { subscription?: SocketSubscription | undefined },
+    ) => void;
     /** Teardown answers nobody, so it does not hand back a promise for nobody to await. */
     disposeAll: () => void;
 };

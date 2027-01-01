@@ -157,15 +157,19 @@ export async function unsubscribe(
     }
 }
 
-/** Asks again for one subscription on a new line. A refusal, which the timeline tells, ends it. */
+/**
+ * Asks for one subscription a line owes, said as asked again when an earlier line had it. A
+ * refusal, which the timeline tells, ends it.
+ */
 async function askAgain(
     connection: Subscriber,
     channel: SubscriptionsChannel,
     entry: HeldSubscription,
+    resumed: boolean,
 ): Promise<void> {
     const { held, pending } = connection.subscriptions;
     const { destination } = entry.subscription;
-    const asked: AskedSubscription = { destination, resumed: true };
+    const asked: AskedSubscription = resumed ? { destination, resumed } : { destination };
 
     pending.add(asked);
     entry.owed = true;
@@ -196,10 +200,11 @@ async function askAgain(
 }
 
 /**
- * A new line asks again for what was subscribed. A broker that kept the session still has all
- * but what an earlier line asked again and never heard back about.
+ * A line that opens asks for what it owes: on the first one, what the connection opened with; on
+ * a later one, what was subscribed. A broker that kept the session still has all but what an
+ * earlier line asked again and never heard back about.
  */
-export function resubscribe(connection: Subscriber): void {
+export function resubscribe(connection: Subscriber, reopened: boolean): void {
     const channel = connection.client.subscriptions;
 
     if (channel === undefined) {
@@ -208,7 +213,7 @@ export function resubscribe(connection: Subscriber): void {
 
     for (const entry of connection.subscriptions.held.values()) {
         if (entry.owed || !channel.sessionResumed) {
-            void askAgain(connection, channel, entry);
+            void askAgain(connection, channel, entry, reopened);
         }
     }
 }

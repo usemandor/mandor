@@ -34,6 +34,8 @@ export type AuthParts = {
     subprotocols: string[];
     /** Absent for a scheme whose parts are all said above. */
     signing?: AuthSigning | undefined;
+    /** The user and password of Basic, for a protocol that carries them in fields of its own. */
+    pair?: { username: string; password: string } | undefined;
 };
 
 const EMPTY_PARTS: AuthParts = { headers: [], query: [], cookies: [], subprotocols: [] };
@@ -139,6 +141,7 @@ function basicParts(auth: BasicAuth, resolved: Record<string, string>): AuthPart
     return {
         ...EMPTY_PARTS,
         headers: [['Authorization', `Basic ${encodeBasic(username, password)}`]],
+        pair: { username, password },
     };
 }
 

@@ -53,6 +53,9 @@ beforeEach(async () => {
             open: () => Promise.resolve(),
             retryNow: () => Promise.resolve(),
             startOperation: () => Promise.resolve(undefined),
+            subscribe: () => Promise.resolve(),
+            unsubscribe: () => Promise.resolve(),
+            rememberSubscription: () => undefined,
             stopOperation: () => Promise.resolve(),
             send: (_request) => {
                 sent.push(_request);

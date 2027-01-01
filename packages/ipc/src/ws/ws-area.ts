@@ -12,6 +12,7 @@ import type { WsRetryNowRequest } from './ws-retry-now.js';
 import type { WsScriptNote } from './ws-script-note.js';
 import type { WsSendRequest } from './ws-send.js';
 import type { WsStatePush } from './ws-state.js';
+import type { WsSubscribeRequest, WsUnsubscribeRequest } from './ws-subscription.js';
 
 /**
  * The sockets of one window: open, send, close and retry, and what main pushes as each one
@@ -28,6 +29,9 @@ export type WsArea = {
     operationStart: (input: WsOperationStartRequest) => Promise<Result<Empty>>;
     /** Ends it: the server stops sending its frames. */
     operationStop: (input: WsOperationStopRequest) => Promise<Result<Empty>>;
+    /** Asks the broker of an open connection to deliver a filter. */
+    subscribe: (input: WsSubscribeRequest) => Promise<Result<Empty>>;
+    unsubscribe: (input: WsUnsubscribeRequest) => Promise<Result<Empty>>;
     /** The schema kept for what the connection dials, or `null` when none was ever fetched. */
     readGraphqlSchema: (input: WsGraphqlSchemaRequest) => Promise<Result<GraphqlSchemaKept | null>>;
     /** Asks the open socket for its schema, keeps the answer and returns it. */

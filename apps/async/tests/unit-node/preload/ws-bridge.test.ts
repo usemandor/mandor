@@ -83,6 +83,20 @@ describe('the ws bridge of the preload', () => {
         expect(ipc.calls[2]?.[1]).toEqual(asked);
     });
 
+    it('asks and ends a subscription through their own channels', async () => {
+        const ipc = spyBridgeIpc();
+        const bridge = createWsBridge(bridgeKitOf(ipc));
+        const named = { connectionId: 'broker', workspaceId: 'ws' };
+
+        await bridge.subscribe({ ...named, subscription: { destination: 'a/#', enabled: true } });
+        await bridge.unsubscribe({ ...named, destination: 'a/#' });
+
+        expect(ipc.calls.map(([channel]) => channel)).toEqual([
+            CHANNELS.wsSubscribe,
+            CHANNELS.wsUnsubscribe,
+        ]);
+    });
+
     it('delivers a state push and stops at the unsubscribe', () => {
         const ipc = spyBridgeIpc();
         const seen: unknown[] = [];

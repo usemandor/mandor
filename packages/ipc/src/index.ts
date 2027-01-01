@@ -512,6 +512,18 @@ export {
     type WsOperationStopRequest,
 } from './ws/ws-operation-stop.js';
 export {
+    wsSubscribeRequestSchema,
+    wsUnsubscribeRequestSchema,
+    type WsSubscribeRequest,
+    type WsSubscriptionState,
+    type WsUnsubscribeRequest,
+} from './ws/ws-subscription.js';
+export type {
+    RecordedBrokerNotice,
+    RecordedMessageProperties,
+    WsSubscriptionOutcome,
+} from './ws/ws-broker-fields.js';
+export {
     wsGraphqlSchemaRequestSchema,
     type WsGraphqlSchemaRequest,
 } from './ws/ws-graphql-schema.js';

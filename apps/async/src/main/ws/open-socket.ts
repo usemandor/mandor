@@ -32,11 +32,13 @@ import { portSocket } from './port-socket.js';
 import { socketAttempt } from './socket-attempt.js';
 import { socketRequestOf } from './socket-request.js';
 import type { SocketManager } from './socket-manager.js';
+import type { SubscriptionNames } from './subscription-names.js';
 
 /** What one open needs: the port that carries it and the answers main alone knows. */
 type OpenDeps = {
     manager: SocketManager;
     opened: Map<string, OpenedSocket>;
+    names: SubscriptionNames;
     /** The `onBeforeConnect` running per connection, so a close or another open can stop it. */
     opening: Map<string, AbortController>;
     assertUrl: AssertSocketUrl;

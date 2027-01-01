@@ -249,3 +249,41 @@ describe('a send through a socket that lives with its secrets off', () => {
         expect(sent.withheldCauses).toEqual({ token: 'polling' });
     });
 });
+
+describe('resolveWsSend of a publish', () => {
+    it('resolves the topic and the properties with the payload', async () => {
+        const request = await resolveWsSend(
+            place(),
+            sendOf({
+                template: '{{id}}',
+                event: 'orders/{{id}}',
+                delivery: { qos: 1, properties: { responseTopic: 'reply/{{server}}' } },
+            }),
+            LOCAL,
+        );
+
+        expect(request).toMatchObject({
+            data: '99',
+            event: 'orders/99',
+            delivery: { qos: 1, properties: { responseTopic: 'reply/web' } },
+            expectAck: { timeoutMs: 30_000 },
+        });
+    });
+
+    it('waits for no confirmation of a publish at QoS 0', async () => {
+        const request = await resolveWsSend(
+            place(),
+            sendOf({ event: 'orders', delivery: { qos: 0 } }),
+            LOCAL,
+        );
+
+        expect(request.expectAck).toBeUndefined();
+    });
+
+    it('leaves the event of another transport as written', async () => {
+        const request = await resolveWsSend(place(), sendOf({ event: 'room:{{id}}' }), LOCAL);
+
+        expect(request.event).toBe('room:{{id}}');
+        expect(request.delivery).toBeUndefined();
+    });
+});

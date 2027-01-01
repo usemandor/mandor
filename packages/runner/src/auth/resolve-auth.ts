@@ -176,5 +176,6 @@ function valuesOf(parts: AuthParts): string[] {
         ...parts.cookies.map(([, value]) => value),
         ...parts.subprotocols,
         ...signingValuesOf(parts.signing),
+        ...(parts.pair === undefined ? [] : [parts.pair.password]),
     ];
 }

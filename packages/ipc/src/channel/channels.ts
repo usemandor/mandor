@@ -141,6 +141,8 @@ export const CHANNELS = {
     wsRetryNow: 'ws:retry-now',
     wsOperationStart: 'ws:operation-start',
     wsOperationStop: 'ws:operation-stop',
+    wsSubscribe: 'ws:subscribe',
+    wsUnsubscribe: 'ws:unsubscribe',
     wsGraphqlSchemaRead: 'ws:graphql-schema-read',
     wsGraphqlIntrospect: 'ws:graphql-introspect',
     wsState: 'ws:state',

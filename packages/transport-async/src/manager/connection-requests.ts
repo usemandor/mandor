@@ -51,6 +51,8 @@ export type OpenConnectionRequest = {
     ackTimeoutMs?: number | undefined;
     /** What only an MQTT connection is opened with. */
     mqtt?: MqttSettings | undefined;
+    /** What a broker is asked for as soon as it takes the connection. */
+    subscriptions?: Subscription[] | undefined;
     /** What the CONNECT frame of a STOMP connection says, already resolved. */
     stomp?: StompGreeting | undefined;
 };
@@ -59,6 +61,9 @@ export type OpenConnectionRequest = {
 export type SubscribeRequest = Subscription & { connectionId: string };
 
 export type UnsubscribeRequest = { connectionId: string; destination: string };
+
+/** What the next line of a connection is to ask for: the subscription, or none of that name. */
+export type RememberRequest = UnsubscribeRequest & { subscription?: Subscription | undefined };
 
 /**
  * Mirrors the `SocketSendRequest` of the host port field for field: the frame already

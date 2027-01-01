@@ -11,6 +11,9 @@ function manager(retryNow: SocketManager['retryNow']): SocketManager {
         retryNow,
         send: () => Promise.resolve(),
         startOperation: () => Promise.resolve(undefined),
+        subscribe: () => Promise.resolve(),
+        unsubscribe: () => Promise.resolve(),
+        rememberSubscription: () => undefined,
         stopOperation: () => Promise.resolve(),
     };
 }
