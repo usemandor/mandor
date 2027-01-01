@@ -4,6 +4,7 @@ import {
     graphqlBlockSchema,
     GRPC_REQUEST_ITEM_KIND,
     type HistoryEntry,
+    type HistoryGrpc,
     REQUEST_ITEM_KIND,
     type RequestBody,
     type RequestItem,
@@ -55,11 +56,11 @@ function httpItem({ address, body, request }: Remembered): SendableItem {
 }
 
 /**
- * The call a remembered gRPC send made: its method and its message. The entry does not say which
- * definition described it, so the request asks the server again.
+ * The call a remembered gRPC send made: its method, the definition that described it and its
+ * message. A definition gone since then is said by the request, as for any other that names it.
  */
-export function grpcDraftItem(address: Address, method: string, message: string): SendableItem {
-    return { kind: GRPC_REQUEST_ITEM_KIND, ...address, grpc: { method, message } };
+export function grpcDraftItem(address: Address, kept: HistoryGrpc, message: string): SendableItem {
+    return { kind: GRPC_REQUEST_ITEM_KIND, ...address, grpc: { ...kept, message } };
 }
 
 /** The request a send of HTTP or of GraphQL comes back as. */

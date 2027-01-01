@@ -5,6 +5,7 @@ import {
     type AuthConfig,
     bodyContentType,
     type HistoryEntry,
+    type HistoryGrpc,
     type RequestBody,
     type RequestLine,
     SEND_DEFAULT_HEADERS,
@@ -83,14 +84,14 @@ function addressOf(url: string, headers: readonly Header[], body: RequestBody): 
 async function grpcDraft(
     root: string,
     request: HistoryEntry['request'],
-    method: string,
+    kept: HistoryGrpc,
     named: Namer,
 ): Promise<HistoryDraft> {
     const headers = request.headers.map((header) => namedHeader(header, named));
     const address = addressOf(named(request.url), headers, { type: 'none' });
     const message = named(await draftTextOf(root, request));
 
-    return { item: grpcDraftItem(address, method, message), files: [] };
+    return { item: grpcDraftItem(address, kept, message), files: [] };
 }
 
 /**
@@ -106,7 +107,7 @@ export async function historyDraftOf(
     const named = secretNamer(namedSecretsOf({ scope, script: {} }));
 
     if (request.grpc !== undefined) {
-        return grpcDraft(place.root, request, request.grpc.method, named);
+        return grpcDraft(place.root, request, request.grpc, named);
     }
 
     const { body, files } = await draftBodyOf(place.root, request, named);

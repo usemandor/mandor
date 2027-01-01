@@ -16,5 +16,5 @@ export type HistoryEntry = z.infer<typeof historyEntrySchema>;
 /** What a send of GraphQL adds to its entry: the operation it ran, when it had a name. */
 export type HistoryGraphql = z.infer<typeof historyGraphqlSchema>;
 
-/** What a send of gRPC adds to its entry: the method it called. */
+/** What a send of gRPC adds to its entry: the method it called, and by which definition. */
 export type HistoryGrpc = z.infer<typeof historyGrpcSchema>;

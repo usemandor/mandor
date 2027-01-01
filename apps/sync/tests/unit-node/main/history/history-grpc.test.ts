@@ -84,6 +84,29 @@ describe('the history of a gRPC call', () => {
         expect(files).toEqual([]);
     });
 
+    it('keeps the definition its request named, and opens with it again', async () => {
+        const send = grpcSendOf('{"id":"7"}');
+        const request = {
+            ...grpcItem(),
+            grpc: { method: METHOD, message: '', definition: 'shop' },
+        };
+        const entry = await historyEntryOf(root, { ...send, input: { ...send.input, request } });
+
+        expect(entry.request.grpc).toEqual({ method: METHOD, definition: 'shop' });
+        expect(historyEntrySchema.parse(entry)).toEqual(entry);
+
+        const { item } = await historyDraftOf(place(), entry);
+
+        expect(item).toMatchObject({ grpc: { method: METHOD, definition: 'shop' } });
+    });
+
+    it('names no definition for a send its server described', async () => {
+        const entry = await historyEntryOf(root, grpcSendOf('{}'));
+        const { item } = await historyDraftOf(place(), entry);
+
+        expect(item.kind === 'grpc' && 'definition' in item.grpc).toBe(false);
+    });
+
     it('opens with no message when its body is gone', async () => {
         const entry = await historyEntryOf(root, grpcSendOf(''));
 
@@ -105,7 +128,7 @@ describe('the history of a gRPC call', () => {
         };
         const request = { method: 'PUT', url: address.url, headers: [], body: null };
 
-        expect(grpcDraftItem(address, METHOD, '{}')).toMatchObject({
+        expect(grpcDraftItem(address, { method: METHOD }, '{}')).toMatchObject({
             kind: 'grpc',
             grpc: { method: METHOD, message: '{}' },
         });
