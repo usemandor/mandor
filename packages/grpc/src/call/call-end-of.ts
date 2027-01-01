@@ -1,0 +1,77 @@
+import { status as Status } from '@grpc/grpc-js';
+
+import { fromRawHeaders } from '../metadata/from-raw-headers.js';
+import type { WireRecord } from '../wire/wire-record.js';
+
+import type { CallEnd } from './call-report.js';
+import type { Ending } from './ending.js';
+import { finalStatusOf } from './final-status.js';
+import { detailsOf } from './details-of.js';
+import { connectFailureOf } from './connect-failure-of.js';
+
+/** A server may send a code the protocol does not name. */
+const NAMES: Readonly<Record<number, string>> = Status;
+
+/** Only a status that is not the server's own needs saying how it came about. */
+const CAUSE: Readonly<Record<CallEnd['source'], (ending: Ending) => Partial<CallEnd>>> = {
+    server: () => ({}),
+    client: localCause,
+};
+
+/** Said by their own fields. */
+const STATUS_HEADERS: ReadonlySet<string> = new Set(['grpc-status', 'grpc-message']);
+
+export function callEndOf(ending: Ending): CallEnd {
+    const { record, contract } = ending;
+    const source = sourceOf(ending);
+    const { code, message } = finalStatusOf(ending);
+    const trailers = fromRawHeaders(record.trailers, STATUS_HEADERS);
+
+    return {
+        kind: 'end',
+        code,
+        name: NAMES[code] ?? String(code),
+        message,
+        trailers,
+        details: detailsOf(contract, trailers),
+        source,
+        ...CAUSE[source](ending),
+    };
+}
+
+/**
+ * The server said it only if its own `grpc-status` is the one the call ended with. A cancel that
+ * came once that status was in changes nothing.
+ */
+function sourceOf({ status, record, cancelled, timedOutAfter }: Ending): CallEnd['source'] {
+    const cancelledIt = cancelled && status.code === Status.CANCELLED;
+    const own = cancelledIt || timedOutAfter !== undefined;
+
+    return !own && record.serverStatus() === status.code ? 'server' : 'client';
+}
+
+function localCause(ending: Ending): Pick<CallEnd, 'http' | 'failure'> {
+    const { status, record, proxied, cancelled, timedOutAfter } = ending;
+
+    if (timedOutAfter !== undefined) {
+        return { failure: 'connect-timeout' };
+    }
+
+    return {
+        http: answeredInstead(record),
+        failure: cancelled
+            ? undefined
+            : connectFailureOf(record, status.code, status.details, proxied),
+    };
+}
+
+/** What answered in the place of gRPC. A gRPC answer is not one. */
+function answeredInstead({ httpStatus, contentType }: WireRecord): CallEnd['http'] {
+    const grpc = httpStatus === 200 && contentType?.startsWith('application/grpc') === true;
+
+    if (httpStatus === undefined || grpc) {
+        return undefined;
+    }
+
+    return { status: httpStatus, contentType };
+}
