@@ -22,17 +22,17 @@ flowchart LR
 
 ## Lo que dice el final de una llamada
 
-`source` distingue el estado que puso el servidor (`server`) del que puso el cliente (`client`): sin conexión, plazo local, cancelación o una respuesta que no era gRPC, con su estado HTTP. `failure` nombra por qué no se llegó a hablar: nombre que no resuelve, puerto cerrado, espera de conexión agotada, proxy, certificado no confiable, certificado de cliente, TLS contra un puerto sin él o al revés.
+`source` distingue el estado que puso el servidor (`server`) del que puso el cliente (`client`): sin conexión, plazo cumplido, cancelación, un corte del servidor sin estado o una respuesta que no era gRPC, con su estado HTTP. Un corte que nadie pidió se cuenta como plazo si este ya se cumplió, como hace grpc-go; si no, se dice que fue el servidor. `failure` nombra por qué no se llegó a hablar: nombre que no resuelve, puerto cerrado, espera de conexión agotada, proxy, certificado no confiable, certificado de cliente, TLS contra un puerto sin él o al revés.
 
 Un mensaje consta como `sent` cuando salió por la conexión; si la llamada acabó antes, como `unsent`. No hay reintentos ni `waitForReady`.
 
 ## Límites y valores por defecto
 
-- Sin deadline salvo que la petición lo pida.
+- Sin deadline salvo que la petición lo pida; cero es ninguno.
 - Espera de conexión de 10 s, con su propio motivo. Keepalive apagado salvo que se pida.
 - Recepción de hasta 100 MiB por mensaje; el límite de 4 MiB de la biblioteca nunca se aplica.
 - El proxy es el de la petición y solo `http://` (CONNECT).
 
 ## Lo que depende de dentro de `@grpc/grpc-js`
 
-La versión va fijada y los tests lo vigilan. La biblioteca no dice quién puso un estado, descarta los mensajes pendientes al acabar en error y da por escrito un mensaje que no salió: todo eso se lee aparte, observando la conexión (`wire/`). Además se tocan dos piezas internas: el nombre de servidor TLS cuando la dirección es una IP y la parada de las reconexiones al cerrar un canal.
+La versión va fijada y los tests lo vigilan. La biblioteca no dice quién puso un estado, llama cancelación al corte del servidor, descarta los mensajes pendientes al acabar en error y da por escrito un mensaje que no salió: todo eso se lee aparte, observando la conexión (`wire/`). Además se tocan dos piezas internas: el nombre de servidor TLS cuando la dirección es una IP y la parada de las reconexiones al cerrar un canal.

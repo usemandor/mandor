@@ -199,6 +199,22 @@ describe('how a call ends', () => {
         });
     });
 
+    it('says nothing answered in place of gRPC when gRPC did', async () => {
+        const server = await started(
+            startRawServer((stream) => {
+                stream.respond({ ':status': 200, 'content-type': 'application/grpc' });
+            }),
+        );
+        const run = runCall('Chat', { url: server.url, deadlineMs: 200 });
+
+        await run.first('metadata');
+
+        const end = await run.end;
+
+        expect(end).toMatchObject({ code: 4, source: 'client' });
+        expect(end.http).toBeUndefined();
+    });
+
     it('does not pass off as the server own a stream that ends without trailers', async () => {
         const server = await started(
             startRawServer((stream) => {

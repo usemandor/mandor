@@ -34,6 +34,8 @@ export function toMetadata(entries: readonly MetadataEntry[] = []): OutgoingMeta
         const name = key.trim().toLowerCase();
 
         if (name === 'user-agent') {
+            // Sent another way, and held to the same rules.
+            addEntry(new Metadata(), name, value);
             userAgent = value;
             continue;
         }

@@ -9,10 +9,22 @@ import type { WireRecord } from '../wire/wire-record.js';
 
 import type { GrpcCallOptions } from './call-options.js';
 
-export type OpenStream = { client: Client; stream: ClientDuplexStream<Buffer, Buffer> };
+export type OpenStream = {
+    client: Client;
+    stream: ClientDuplexStream<Buffer, Buffer>;
+    /** As the library was told it. */
+    deadline: number | undefined;
+};
 
 function asIs(bytes: Buffer): Buffer {
     return bytes;
+}
+
+/** Unset, or zero as settings write "no limit". */
+function deadlineOf(deadlineMs: number | undefined): number | undefined {
+    const limited = deadlineMs !== undefined && deadlineMs > 0;
+
+    return limited ? Date.now() + deadlineMs : undefined;
 }
 
 /**
@@ -25,7 +37,8 @@ export function openStream(options: GrpcCallOptions, record: WireRecord): OpenSt
     const { metadata, userAgent } = toMetadata(options.metadata);
     const channel = channelOf(address, options, userAgent);
     const credentials = credentialsOf(address.secure, options.tls);
-    const { deadlineMs, method } = options;
+    const { method } = options;
+    const deadline = deadlineOf(options.deadlineMs);
 
     return watchWire(record, () => {
         const client = new Client(channel.target, credentials, channel.options);
@@ -34,9 +47,9 @@ export function openStream(options: GrpcCallOptions, record: WireRecord): OpenSt
             asIs,
             asIs,
             metadata,
-            deadlineMs === undefined ? {} : { deadline: Date.now() + deadlineMs },
+            deadline === undefined ? {} : { deadline },
         );
 
-        return { client, stream };
+        return { client, stream, deadline };
     });
 }
