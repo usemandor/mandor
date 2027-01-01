@@ -108,6 +108,8 @@ const BYTES_OF_TYPE: {
     binary: binaryOf,
     form: formOf,
     graphql: (_place, body) => textOf(body, graphqlPayload(body)),
+    grpc: (_place, body) => textOf(body, body.message),
+
     json: contentOf,
     none: () => ({ bytes: undefined }),
     text: contentOf,

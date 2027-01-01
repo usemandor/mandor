@@ -12,14 +12,14 @@ import type { EnvironmentPlace } from '../environment/environment-scope.js';
 import { modelsReadOnce } from '../named-model/run-models.js';
 import { bodyHold, type BodyHold } from './body-holds.js';
 import { dispatchItem } from './dispatch-item.js';
-import { failureOfSend, withCutResponse } from './failure-of-send.js';
+import { cutAnswerOf, failureOfSend, withCutResponse } from './failure-of-send.js';
 import { graphqlVerdictOf } from './graphql-verdict.js';
 import type { HttpSendRequest } from './http-send.js';
 import type { LiveAnswer } from './live-answer.js';
 import type { SendGuard } from './guarded-resolution.js';
 import { scriptsBeforeSend, type SendScripts } from './request-scripts.js';
 import { namedSecretsOf, type NamedSecret } from './named-secrets.js';
-import { httpResponseOf } from './response-of.js';
+import { typedResponseOf } from './response-of.js';
 import { responseBody, scriptsOnResponse } from './response-scripts.js';
 import { tellScriptOutput, type SendMarks } from './script-output-push.js';
 import type { SendRun } from './send-chain.js';
@@ -124,8 +124,8 @@ async function dispatch(
         trace.heldAt = dispatched.value.response.heldAt;
         trace.redirectNotFollowed = dispatched.value.response.redirectNotFollowed;
 
-        const { bodyType, response, url } = dispatched.value;
-        const answer = httpResponseOf(response, new Date(), url);
+        const { bodyType, response, url, answerType } = dispatched.value;
+        const answer = typedResponseOf(response, url, answerType);
 
         // Read here, while the send still holds the file of a body it spilled.
         return success({
@@ -247,7 +247,7 @@ export async function sendItem(
         const { sendReasonOf, cutResponseOf } = deps.transport;
         const refused = failureOfSend(error, sendReasonOf, { writes: trace.writes });
 
-        outcome = withCutResponse(refused, cutResponseOf(error), trace.sent?.url);
+        outcome = withCutResponse(refused, cutAnswerOf(error, cutResponseOf), trace.sent?.url);
     }
 
     try {

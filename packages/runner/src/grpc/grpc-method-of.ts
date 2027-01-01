@@ -1,0 +1,28 @@
+import type { Contract, MethodSummary } from '@mandor/grpc';
+
+import { GrpcSendError } from './grpc-send-error.js';
+import { type GrpcShape, SHAPE_OF_KIND } from './grpc-shape.js';
+
+/** The method a request names as `package.Service/Method`, and how its answer reads. */
+export function grpcMethodOf(
+    contract: Contract,
+    name: string,
+): { method: MethodSummary; shape: GrpcShape } {
+    const methods = contract.services.flatMap((service) => service.methods);
+    const method = methods.find((candidate) => candidate.path === `/${name}`);
+
+    if (method === undefined) {
+        throw new GrpcSendError(
+            'grpc-method',
+            name === '' ? 'no method is chosen' : `no method ${name}`,
+        );
+    }
+
+    const shape = SHAPE_OF_KIND[method.kind];
+
+    if (shape === undefined) {
+        throw new GrpcSendError('grpc-streaming-method', `${name} streams from the client`);
+    }
+
+    return { method, shape };
+}

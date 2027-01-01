@@ -1,6 +1,7 @@
 import { failure, type Err, type ErrorCode } from '@mandor/ipc';
 import { FormatError, FormatVersionError, IdError } from '@mandor/schema';
-import { FileReadError } from '@mandor/store-fs';
+import { ContractError, GrpcUrlError, MessageError, MetadataError } from '@mandor/grpc';
+import { FileReadError, GrpcDefinitionMissingError } from '@mandor/store-fs';
 import { UnsafeAuthorityError } from '@mandor/vars';
 
 import { AuthTokenError } from '../auth/auth-token-error.js';
@@ -26,6 +27,11 @@ const CODE_OF_CLASS: readonly CodedBy[] = [
     { error: IdError, code: 'bad-request' },
     { error: FormatError, code: 'bad-request' },
     { error: UnsafeAuthorityError, code: 'bad-request' },
+    { error: ContractError, code: 'grpc-contract' },
+    { error: MessageError, code: 'grpc-message' },
+    { error: MetadataError, code: 'grpc-request-invalid' },
+    { error: GrpcUrlError, code: 'grpc-request-invalid' },
+    { error: GrpcDefinitionMissingError, code: 'grpc-definition-missing' },
 ];
 
 /**

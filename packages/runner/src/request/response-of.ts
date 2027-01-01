@@ -103,6 +103,27 @@ function cookieOf(line: string, now: Date, at: AnsweredAt | null): ResponseCooki
     };
 }
 
+/** A response whose body reads as the type named, when the wire does not say it. */
+export function typedResponseOf(
+    response: SyncResponse,
+    url: string,
+    bodyType: string | undefined,
+): HttpResponse {
+    const answer = httpResponseOf(response, new Date(), url);
+
+    if (bodyType === undefined) {
+        return answer;
+    }
+
+    const { body } = answer;
+
+    return {
+        ...answer,
+        bodyType,
+        ...(body?.kind === 'stored' && { body: { ...body, contentType: bodyType } }),
+    };
+}
+
 /**
  * The response of the transport as it crosses the bridge: bytes never travel raw, because the
  * bridge redacts an answer by walking it. `now` anchors a cookie that expires in so many seconds;

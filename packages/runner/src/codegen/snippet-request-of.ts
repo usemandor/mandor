@@ -82,6 +82,9 @@ const SNIPPET_BODY_OF_TYPE: {
         fields: body.fields.map((field) => snippetField(field, names)),
     }),
     graphql: graphqlSnippet,
+    // A gRPC call is not written as an HTTP request.
+    grpc: noSnippetBody,
+
     json: jsonSnippet,
     none: noSnippetBody,
     text: contentSnippet,

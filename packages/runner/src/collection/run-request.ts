@@ -3,6 +3,7 @@ import type { RequestScriptOutput, Result, SendResult } from '@mandor/ipc';
 import {
     type FolderChainLevel,
     GRAPHQL_REQUEST_ITEM_KIND,
+    GRPC_REQUEST_ITEM_KIND,
     type HttpResponse,
     REQUEST_ITEM_KIND,
     type SendableItem,
@@ -118,13 +119,14 @@ async function sentOf(run: RequestRun, source: RequestSource, sendId: string): P
     return { answer, item: read.value, request, unfilled, withheldCauses, chain };
 }
 
-/** The operation each kind of request runs: a request of HTTP none, GraphQL the one its query names. */
+/** The operation each kind of request runs: GraphQL the one its query names, the rest none. */
 const OPERATION_OF_KIND: {
     [K in SendableKind]: (item: SendableOf<K>) => string | undefined;
 } = {
     [REQUEST_ITEM_KIND]: () => undefined,
     [GRAPHQL_REQUEST_ITEM_KIND]: ({ graphql }) =>
         runOperationName(graphql.query, graphql.operationName),
+    [GRPC_REQUEST_ITEM_KIND]: () => undefined,
 };
 
 function operationOfKind<K extends SendableKind>(item: SendableOf<K>): string | undefined {

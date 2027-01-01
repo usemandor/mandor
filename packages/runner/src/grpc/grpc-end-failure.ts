@@ -1,0 +1,52 @@
+import type { CallEnd, ConnectFailure } from '@mandor/grpc';
+import type { ErrorCode } from '@mandor/ipc';
+
+const CODE_OF_CONNECT: Record<ConnectFailure, ErrorCode> = {
+    unresolved: 'request-unreachable',
+    refused: 'request-unreachable',
+    unreachable: 'request-unreachable',
+    'connect-timeout': 'request-timeout',
+    proxy: 'network-proxy-failed',
+    'untrusted-certificate': 'network-tls-authority',
+    'client-certificate': 'network-tls-client-cert',
+    'server-without-tls': 'network-tls-plain',
+    'no-http2': 'request-not-grpc',
+};
+
+/** The statuses this end makes up: cancelled, out of time, too big. */
+const CODE_OF_STATUS: Readonly<Record<number, ErrorCode>> = {
+    1: 'request-aborted',
+    4: 'request-timeout',
+    8: 'request-too-large',
+};
+
+/** A refusal and what says it. */
+export type EndFailure = { code: ErrorCode; message: string };
+
+function codeOf({ code, failure }: CallEnd, arrived: boolean): ErrorCode {
+    if (failure !== undefined) {
+        return CODE_OF_CONNECT[failure];
+    }
+
+    return CODE_OF_STATUS[code] ?? (arrived ? 'request-closed' : 'request-failed');
+}
+
+/**
+ * The refusal a call that ended without the server's own status comes to; none when the server
+ * said it, which is an answer whatever the status.
+ */
+export function endFailureOf(end: CallEnd, arrived: boolean): EndFailure | undefined {
+    if (end.source === 'server') {
+        return undefined;
+    }
+
+    const { http, name, message } = end;
+
+    if (http !== undefined) {
+        const type = http.contentType ?? '';
+
+        return { code: 'request-not-grpc', message: `HTTP ${String(http.status)} ${type}`.trim() };
+    }
+
+    return { code: codeOf(end, arrived), message: `${name}: ${message}` };
+}
