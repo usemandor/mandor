@@ -1,4 +1,4 @@
-import { armAck, emissionOf } from './ack-waiting.js';
+import { loseAcks } from './ack-waiting.js';
 import type { WsClientState } from '../client/ws-client-state.js';
 import { WsClientError } from '../client/ws-client-error.js';
 import { socketFailureReasonOf } from '../client/socket-failure-reason.js';
@@ -35,6 +35,7 @@ import {
     retryStatePush,
 } from './reconnect-policy.js';
 import { retryAfter } from './retry-after.js';
+import { sendEmission } from './send-emission.js';
 
 export type ConnectionManagerOptions = {
     /** Hard ceiling of buffered records per connection. The oldest are dropped past it. */
@@ -113,13 +114,7 @@ export class ConnectionManager {
                 throw new WsClientError('send', connection.client.state);
             }
 
-            // An emission that waits for an answer carries its own name: the reply links back to
-            // it, and a wait past its time closes as one more frame of the timeline.
-            const { record, send } = emissionOf(connection, request);
-
-            connection.client.send(request.data, send);
-            armAck(connection, send);
-            connection.batcher.record(record);
+            sendEmission(connection, request);
             resolve();
         });
     }
@@ -223,6 +218,7 @@ export class ConnectionManager {
 
         rejectAnswers(connection.operations);
         loseOperations(connection);
+        loseAcks(connection);
 
         refusePendingOpen(connection, reason, closure);
 

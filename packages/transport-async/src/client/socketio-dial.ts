@@ -16,6 +16,7 @@ import {
 import { credentialsAsHeader } from '../url/url-credentials.js';
 import { cutAfterGoodbye } from './cut-after-goodbye.js';
 import { hearEngineRefusals } from './engine-refusals.js';
+import { PacketTrail } from './packet-trail.js';
 import { pollingAgentOf } from './polling-agent-of.js';
 import { baseAgentOf } from './prepared-agent-of.js';
 import { proxyAgentOf } from './proxy-agent-of.js';
@@ -70,6 +71,8 @@ export type DialedSocket = {
     /** A server may name an event with a number, which arrives as one. */
     onAny: (listener: AnyListener) => unknown;
     emit: (event: string, ...args: unknown[]) => unknown;
+    /** Runs an emission; `unsent` is called if the line goes before it leaves. */
+    follow: PacketTrail['follow'];
     connect: () => unknown;
     disconnect: () => unknown;
     removeAllListeners: () => unknown;
@@ -105,6 +108,7 @@ const DIALS: Record<SocketIoVersion, Dial> = {
         });
 
         const connect = socket.connect.bind(socket);
+        const trail = new PacketTrail();
 
         dropStalledUpgrade(socket.io);
         keepWrittenNumbers(socket.io);
@@ -116,7 +120,9 @@ const DIALS: Record<SocketIoVersion, Dial> = {
                 connect();
                 refuseForeignPackets(socket.io.engine);
                 hearEngineRefusals(socket.io.engine);
+                trail.watch(socket.io.engine);
             },
+            follow: trail.follow.bind(trail),
         });
     },
 };
@@ -194,7 +200,7 @@ function sharedOptionsOf(
  */
 type V2Packet = { data: [string | number, ...unknown[]] };
 
-type V2Socket = Omit<DialedSocket, 'abort' | 'onAny'> & {
+type V2Socket = Omit<DialedSocket, 'abort' | 'follow' | 'onAny'> & {
     readonly connected: boolean;
     readonly io: EngineHolder;
     onevent: (packet: V2Packet) => void;
@@ -215,6 +221,7 @@ function dialV2(uri: string, options: SocketIoDialOptions): DialedSocket {
         ...(options.auth === undefined ? {} : { query: options.auth }),
     }) as V2Socket;
     const anyListeners: AnyListener[] = [];
+    const trail = new PacketTrail();
     const deliver = socket.onevent.bind(socket);
 
     dropStalledUpgrade(socket.io);
@@ -249,7 +256,9 @@ function dialV2(uri: string, options: SocketIoDialOptions): DialedSocket {
             socket.connect();
             refuseForeignPackets(socket.io.engine);
             hearEngineRefusals(socket.io.engine);
+            trail.watch(socket.io.engine);
         },
+        follow: trail.follow.bind(trail),
         disconnect: () => socket.disconnect(),
         removeAllListeners: () => {
             anyListeners.length = 0;

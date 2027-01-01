@@ -88,7 +88,9 @@ export class SocketIoClient {
     }
 
     send(data: string | Uint8Array, send?: AsyncClientSend): void {
-        if (this.current !== 'open' || this.socket === undefined) {
+        const { socket } = this;
+
+        if (this.current !== 'open' || socket === undefined) {
             throw new WsClientError('send', this.current);
         }
 
@@ -100,19 +102,23 @@ export class SocketIoClient {
 
         assertEventFree(this.options.version ?? 'v4', send.event);
 
+        const { ack, event } = send;
         const args = emittedArguments(data, send);
 
-        if (send.ack === undefined) {
-            this.socket.emit(send.event, ...args);
-
-            return;
+        if (ack !== undefined) {
+            args.push((...reply: unknown[]) => {
+                this.report({ ...messageOf(reply), event, replyTo: ack.id }, reply);
+            });
         }
 
-        const { id } = send.ack;
-
-        this.socket.emit(send.event, ...args, (...reply: unknown[]) => {
-            this.report({ ...messageOf(reply), event: send.event, replyTo: id }, reply);
-        });
+        socket.follow(
+            () => socket.emit(event, ...args),
+            () => {
+                if (this.socket === socket) {
+                    send.unsent?.();
+                }
+            },
+        );
     }
 
     /** A header or a certificate that cannot be used ends the attempt here, before any dial. */

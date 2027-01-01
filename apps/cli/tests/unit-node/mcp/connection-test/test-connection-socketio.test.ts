@@ -71,6 +71,23 @@ describe('a test of a Socket.IO connection', () => {
         expect(report.ended).toBe('settled');
     });
 
+    it('fails a test whose connection dropped with an ack still to come', async () => {
+        server.ignore('join');
+
+        const join = await fixture.saved('join', 'socketio', message('join', '1', ACKED));
+        const running = fixture.test({ id: 'chat/io', send: [join] });
+
+        await waitFor(() => {
+            expect(server.receivedArgs()).toHaveLength(1);
+        });
+        server.cutClients();
+
+        const report = await running;
+
+        expect(report).toMatchObject({ ended: 'closed', failure: 'ack', passed: false });
+        expect(report.frames.at(-1)).toMatchObject({ direction: 'in', lost: true });
+    });
+
     it('waits for the event it was asked to wait for', async () => {
         const ping = await fixture.saved('ping', 'socketio', message('ping', '1'));
         const run = fixture.session.json(

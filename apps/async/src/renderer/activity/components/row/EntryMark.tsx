@@ -21,11 +21,13 @@ const MARK_OF_SORT: Record<EntrySort, { Glyph: IconComponent; tone: ActivityTone
     disconnected: { Glyph: DisconnectIcon, tone: 'quiet' },
     ended: { Glyph: DisconnectIcon, tone: 'quiet' },
     fault: { Glyph: ErrorIcon, tone: 'failed' },
+    'lost-reply': { Glyph: DisconnectIcon, tone: 'quiet' },
     received: { Glyph: ArrowInboundIcon, tone: 'inbound' },
     reply: { Glyph: CheckAllIcon, tone: 'outbound' },
     script: { Glyph: CodeIcon, tone: 'quiet' },
     sent: { Glyph: ArrowOutboundIcon, tone: 'outbound' },
     unanswered: { Glyph: WarningIcon, tone: 'failed' },
+    unsent: { Glyph: DisconnectIcon, tone: 'quiet' },
 };
 
 type EntryMarkProps = {

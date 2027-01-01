@@ -12,7 +12,8 @@ import { offerOf } from './offered-subprotocols.js';
 import { assertSocketUrl } from '../url/assert-socket-url.js';
 import { KeepaliveExpiredError } from './keepalive-expired-error.js';
 import { WsClientError } from './ws-client-error.js';
-import type { AsyncClientEvents } from './async-client.js';
+import type { AsyncClientEvents, AsyncClientSend } from './async-client.js';
+import { writeFrame } from './write-frame.js';
 import type { WsClientState } from './ws-client-state.js';
 
 /**
@@ -116,18 +117,24 @@ export class WsClient {
         return this.current === 'open' && this.socket?.readyState === WebSocket.OPEN;
     }
 
-    send(data: string | Uint8Array): void {
-        if (this.current !== 'open' || this.socket === undefined) {
-            throw new WsClientError('send', this.current);
+    send(data: string | Uint8Array, send?: AsyncClientSend): void {
+        const { current, socket } = this;
+
+        if (current !== 'open' || socket === undefined) {
+            throw new WsClientError('send', current);
         }
 
         // The closing frame of the server moves the socket to closing a turn before this client
         // says so, and `ws` drops without a word what is written to a socket in that state.
-        if (this.socket.readyState !== WebSocket.OPEN) {
+        if (socket.readyState !== WebSocket.OPEN) {
             throw new WsClientError('send', 'closing');
         }
 
-        this.socket.send(data);
+        writeFrame(socket, data, () => {
+            if (this.socket === socket) {
+                send?.unsent?.();
+            }
+        });
     }
 
     close(code = 1000, reason = ''): void {
@@ -241,11 +248,9 @@ export class WsClient {
     }
 
     private startKeepalive(socket: WebSocket): void {
-        if (this.options.keepalive === undefined) {
-            return;
+        if (this.options.keepalive !== undefined) {
+            this.watch(socket, this.options.keepalive);
         }
-
-        this.watch(socket, this.options.keepalive);
     }
 
     private watch(socket: WebSocket, settings: KeepaliveSettings): void {

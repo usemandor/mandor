@@ -23,7 +23,7 @@ export function fullOf(frames: number, bytes: number): Full | undefined {
 
 /** Whether a frame is one of those `waitFor` counts. */
 function counted(frame: FrameView, event: string | undefined): boolean {
-    if (frame.direction !== 'in' || frame.timedOut === true) {
+    if (frame.direction !== 'in' || frame.timedOut === true || frame.lost === true) {
         return false;
     }
 
@@ -56,7 +56,7 @@ export function answered(frames: readonly FrameView[], from: number | null): boo
     }
 
     return (
-        acks.every((id) => frames.some((frame) => frame.replyTo === id)) &&
+        acks.every((id) => frames.some((frame) => frame.replyTo === id && frame.lost !== true)) &&
         operations.every(({ operationId }) =>
             frames.some(
                 (frame) => frame.operationId === operationId && ENDINGS.has(frame.message ?? ''),

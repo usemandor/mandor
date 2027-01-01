@@ -46,6 +46,8 @@ export type AsyncClientSend = {
     ack?: { id: string; timeoutMs: number } | undefined;
     /** The payload is JSON text: a transport of typed arguments sends the value it spells. */
     json?: boolean | undefined;
+    /** Called at most once, when the line went before the frame left; never after `dispose`. */
+    unsent?: (() => void) | undefined;
 };
 
 /** The four reports a client makes, by whatever name its protocol calls them. */

@@ -6,7 +6,7 @@ export const SHOWN_FRAME_BYTES = 8 * 1024;
 const HIDDEN = '[redacted]';
 
 /** One frame as the agent reads it: when it was seen, counted from the start of the test. */
-export type FrameView = Omit<ActivityRecord, 'at' | 'graphql'> & {
+export type FrameView = Omit<ActivityRecord, 'at' | 'graphql' | 'sendId'> & {
     ms: number;
     /** `data` is only its start. */
     cut?: true;
@@ -33,7 +33,8 @@ function hiddenData({ data, binary }: ActivityRecord, hide: Hide): string {
  * characters of a secret behind. Whole characters only, never half of one.
  */
 export function frameView(record: ActivityRecord, startedAt: number, hide: Hide): FrameView {
-    const { at, graphql, ...rest } = record;
+    // The number of a send is between the line and this test: an agent reads `unsent`.
+    const { at, graphql, ...rest } = { ...record, sendId: undefined };
     const hidden = hiddenData(record, hide);
     const { read } = new TextEncoder().encodeInto(hidden, new Uint8Array(SHOWN_FRAME_BYTES));
 

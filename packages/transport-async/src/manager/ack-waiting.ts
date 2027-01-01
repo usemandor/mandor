@@ -158,6 +158,24 @@ export function settleAck(connection: Pick<AckBook, 'acks'>, replyTo: string): n
     return since(waiting.at);
 }
 
+/**
+ * Closes the waits of a socket that dropped, each as one more frame of the timeline: the answer
+ * was to come by that line, and nobody knows whether the server did what it was asked.
+ */
+export function loseAcks(connection: Pick<AckBook, 'acks' | 'batcher'>): void {
+    for (const [id, { at, event, timer }] of connection.acks) {
+        clearTimeout(timer);
+        connection.batcher.record({
+            ...recordOf('in', '', undefined, event),
+            elapsedMs: since(at),
+            lost: true,
+            replyTo: id,
+        });
+    }
+
+    connection.acks.clear();
+}
+
 /** Forgets every wait of a connection that is going away or being replaced, and the late ones too. */
 export function cancelAcks(connection: Pick<AckBook, 'acks' | 'expiredAcks'>): void {
     for (const waiting of connection.acks.values()) {

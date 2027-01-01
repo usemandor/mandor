@@ -93,10 +93,21 @@ export function reportOf<Ended>(
     const closure = opened ? socket.closure() : undefined;
     const held = heldAgainst(input.strict === true, sent, received);
     const unacked = socket.unacked();
+    const unsent = socket.unsent();
     const refused = input.strict === true && socket.refused();
 
     return {
-        ...verdictOf({ opened, sent, notes, unacked, unfinished, missed, refused, ...held }),
+        ...verdictOf({
+            opened,
+            sent,
+            notes,
+            unacked,
+            unsent,
+            unfinished,
+            missed,
+            refused,
+            ...held,
+        }),
         opened,
         ...rest,
         environment: target.environment,

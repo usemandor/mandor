@@ -62,6 +62,12 @@ export type ActivityRecord = {
     asString?: boolean | undefined;
     /** Whether this answer came after the wait for it had run out. */
     lateReply?: boolean | undefined;
+    /** Whether this closes a wait whose connection dropped: nobody knows what the server did. */
+    lost?: boolean | undefined;
+    /** The number of a frame this side sent: what is learned of it later comes under it. */
+    sendId?: number | undefined;
+    /** Whether the frame of that number never left: its line went first. */
+    unsent?: boolean | undefined;
     /**
      * What a GraphQL socket made of the frame: its kind, and the operation it belongs to. The
      * frames of the socket itself — the greeting, a ping — belong to none.
@@ -86,6 +92,9 @@ const activityRecordSchema = z.object({
     args: z.number().int().nonnegative().optional(),
     asString: z.boolean().optional(),
     lateReply: z.boolean().optional(),
+    lost: z.boolean().optional(),
+    sendId: z.number().int().positive().optional(),
+    unsent: z.boolean().optional(),
     graphql: z
         .object({
             message: z.enum(GRAPHQL_FRAME_KINDS),

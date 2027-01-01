@@ -42,6 +42,12 @@ export type ActivityRecord = {
     asString?: boolean | undefined;
     /** Whether this answer came after the wait for it had run out. */
     lateReply?: boolean | undefined;
+    /** Whether this closes a wait whose connection dropped: nobody knows what the server did. */
+    lost?: boolean | undefined;
+    /** The number of a frame this side sent: what is learned of it later comes under it. */
+    sendId?: number | undefined;
+    /** Whether the frame of that number never left: its line went first. */
+    unsent?: boolean | undefined;
     /** What a GraphQL socket made of the frame: its kind, and the operation it belongs to. */
     graphql?: { message: GraphqlFrameKind; operationId?: string | undefined } | undefined;
 };

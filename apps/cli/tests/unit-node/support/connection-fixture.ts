@@ -62,6 +62,8 @@ export const REPORT = z.object({
             id: z.string().optional(),
             replyTo: z.string().optional(),
             timedOut: z.boolean().optional(),
+            lost: z.boolean().optional(),
+            unsent: z.boolean().optional(),
             message: z.string().optional(),
             operationId: z.string().optional(),
             contract: z

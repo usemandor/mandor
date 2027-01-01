@@ -26,6 +26,8 @@ export type LiveConnection = {
     attempts: number;
     /** The last error the socket raised: why its attempt ended. A new attempt starts without one. */
     lastError: unknown;
+    /** The sequence that numbers what is sent. */
+    sendSeq: number;
     /** The sequence that names emissions asking for an answer, and the waits still open. */
     ackSeq: number;
     /** The waits still open: when the emission left, its name, and the close of the wait. */
@@ -84,6 +86,7 @@ export function buildLiveConnection(
         openedAt: undefined,
         attempts: 0,
         lastError: undefined,
+        sendSeq: 0,
         ackSeq: 0,
         acks: new Map(),
         expiredAcks: new Map(),

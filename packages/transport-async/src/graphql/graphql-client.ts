@@ -110,8 +110,8 @@ export class GraphqlClient implements AsyncClient {
     }
 
     /** A frame written as it is: the caller wrote it whole, in the protocol it chose. */
-    send(data: string): void {
-        this.ws.send(data);
+    send(...frame: Parameters<WsClient['send']>): void {
+        this.ws.send(...frame);
     }
 
     close(): void {

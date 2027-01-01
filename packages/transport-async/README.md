@@ -133,7 +133,7 @@ sequenceDiagram
 
 **Apertura.** `open` crea una conexión identificada por `connectionId`. La promesa se resuelve cuando el cliente informa `open`; si se cierra antes, falla. Abrir otra conexión con el mismo identificador reemplaza la anterior.
 
-**Envío.** `send` exige una conexión abierta. En Socket.IO el mensaje necesita `event`. Si `expectAck` está presente, el gestor crea un identificador y un temporizador. Una respuesta genera un registro con `replyTo` y `elapsedMs`; si vence, genera uno con `timedOut: true`. Los registros entran en lotes y llegan al consumidor por `onActivity`.
+**Envío.** `send` exige una conexión abierta. En Socket.IO el mensaje necesita `event`. Si `expectAck` está presente, el gestor crea un identificador y un temporizador. Una respuesta genera un registro con `replyTo` y `elapsedMs`; si vence, genera uno con `timedOut: true`, y si la conexión se corta antes, uno con `lost: true`. Todo envío lleva su `sendId`; si la línea se corta antes de que salga, un segundo registro lo dice: mismo `sendId` y `unsent: true`. Los registros entran en lotes y llegan al consumidor por `onActivity`.
 
 **Corte y reintento.** Un corte involuntario se reintenta solo si la conexión ya se abrió una vez. `DEFAULT_RECONNECT_POLICY` empieza en 500 ms, duplica la espera hasta 8 000 ms, permite cinco intentos y aplica variación aleatoria de 20 %. La solicitud puede sustituir esa política; con `maxAttempts: 0` no reintenta. `retryNow` adelanta un reintento que ya estaba programado.
 

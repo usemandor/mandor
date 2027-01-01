@@ -15,6 +15,8 @@ export type Happened = {
     notes: readonly EventNote[];
     /** An emission asked for an ack and got none. */
     unacked: boolean;
+    /** The connection dropped before something that was sent had left. */
+    unsent: boolean;
     /** The scripts were still running when their time was over. */
     unfinished: boolean;
     /** `waitFor` was given and never came. */
@@ -41,6 +43,7 @@ const FAILURES = [
     [
         'send',
         (judged: Judged) =>
+            judged.unsent ||
             judged.sent.some((each) => each.error !== undefined) ||
             judged.notes.some((note) => note.dropped > 0),
     ],

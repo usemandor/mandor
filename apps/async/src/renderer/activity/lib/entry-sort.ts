@@ -3,25 +3,35 @@ import { localEndOf, type ActivityRecord } from '@mandor/ipc';
 import { pickByKind, type ActivityEntry, type ByEntryKind } from '../activity-entry.js';
 
 /** What a message of the activity is, read from its record. */
-export type MessageSort = 'ended' | 'unanswered' | 'reply' | 'received' | 'sent';
+export type MessageSort =
+    'ended' | 'lost-reply' | 'received' | 'reply' | 'sent' | 'unanswered' | 'unsent';
 
 /** What an entry of the activity is, which decides its mark and its words. */
 export type EntrySort =
     MessageSort | 'connected' | 'disconnected' | 'fault' | 'script' | 'broken-script';
 
+/** What the app says instead of a frame, by the mark main puts on it. */
+const CUTS = [
+    ['unsent', 'unsent'],
+    ['lost', 'lost-reply'],
+    ['timedOut', 'unanswered'],
+] as const;
+
 const SORT_OF_DIRECTION = { in: 'received', out: 'sent' } as const;
 
 /**
- * The frame the app writes for an operation it lost is none that crossed, and neither is the
- * close of a wait that ran out; what answers to something sent is its reply.
+ * The frame the app writes for an operation it lost is none that crossed, and neither is a send
+ * that never left or the close of a wait; what answers to something sent is its reply.
  */
 export function messageSortOf(record: ActivityRecord): MessageSort {
     if (localEndOf(record) !== undefined) {
         return 'ended';
     }
 
-    if (record.timedOut === true) {
-        return 'unanswered';
+    const cut = CUTS.find(([mark]) => record[mark] === true);
+
+    if (cut !== undefined) {
+        return cut[1];
     }
 
     if (record.replyTo !== undefined) {

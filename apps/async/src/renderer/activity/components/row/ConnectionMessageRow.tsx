@@ -7,6 +7,7 @@ import { useUnmetReason } from '../../hooks/useUnmetReason.js';
 import { messagePreview } from '../../lib/message-preview.js';
 import { ActivityDetailText } from './ActivityDetailText.js';
 import { ActivityLine } from './ActivityLine.js';
+import { CutShortRow } from './CutShortRow.js';
 import { EntryMark } from './EntryMark.js';
 import { LostOperationRow } from './LostOperationRow.js';
 import { UnansweredAckRow } from './UnansweredAckRow.js';
@@ -15,21 +16,22 @@ type ConnectionMessageRowProps = {
     entry: ConnectionMessageEntry;
 };
 
-/**
- * One message of the timeline. The frame the app writes for an operation it lost or saw
- * interrupted, and the close of a wait that ran out, have no payload to show and a line of
- * their own.
- */
+/** One message of the timeline, drawn by what it is: what the app says of a frame has no payload. */
 export const ConnectionMessageRow = memo(function ConnectionMessageRow({
     entry,
 }: ConnectionMessageRowProps) {
     const end = localEndOf(entry.detail);
+    const { lost, timedOut, unsent } = entry.detail;
 
     if (end !== undefined) {
         return <LostOperationRow end={end} entry={entry} />;
     }
 
-    if (entry.detail.timedOut === true) {
+    if (unsent === true || lost === true) {
+        return <CutShortRow entry={entry} />;
+    }
+
+    if (timedOut === true) {
         return <UnansweredAckRow entry={entry} />;
     }
 

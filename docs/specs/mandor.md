@@ -246,7 +246,12 @@ respuestas; los scripts y el schema leen su valor. Un ACK que el servidor llama
 sin datos confirma la espera. Si lo llama después de que venciera, la respuesta se enlaza con su
 envío por los últimos 64 plazos vencidos que la conexión recuerda, lleva el tiempo real y se marca
 «tardía»; la fila de «sin respuesta» no se toca, porque la actividad es un registro y no un
-estado. Socket.IO no tiene latido propio que ajustar: el protocolo lo negocia con el servidor, y
+estado. Si la conexión se corta antes, la espera se cierra como «Resultado desconocido», nunca como
+vencida. Un mensaje que no llegó a salir antes del corte lo dice en su propia línea («No se envió»)
+y conserva su contenido en el detalle; vale en WebSocket, Socket.IO y marcos escritos a mano de
+GraphQL. El límite es el sistema operativo: lo que ya aceptó, aunque el servidor no llegue a leerlo,
+cuenta como enviado, y por polling cuenta desde que la petición sale. Ninguna de esas líneas suma en
+el conteo ni corre `onMessage`. Socket.IO no tiene latido propio que ajustar: el protocolo lo negocia con el servidor, y
 el diálogo de ajustes no ofrece keepalive para esa conexión (lo que ya había guardado se conserva).
 El límite de tamaño de mensaje es por evento y corta también por polling.
 Todo nombre que escriba el servidor llega, también un número o uno vacío. Los que Socket.IO se

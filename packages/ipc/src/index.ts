@@ -486,6 +486,7 @@ export {
     type ActivityRecord,
     type WsActivityPush,
 } from './ws/ws-activity.js';
+export { crossedTheWire } from './ws/crossed-the-wire.js';
 export { localEndOf, operationEndOf, type LocalEnd } from './ws/operation-end.js';
 export type { WsArea } from './ws/ws-area.js';
 export {

@@ -11,6 +11,7 @@ import { SHOW_ALL_NARROWING } from '../../../src/renderer/activity/lib/timeline-
 import { selectNarrowingFor } from '../../../src/renderer/activity/select-narrowing-for.js';
 import { selectActivityFor } from '../../../src/renderer/activity/select-activity-for.js';
 import { selectDroppedFor } from '../../../src/renderer/activity/select-dropped-for.js';
+import { messageEntryOf } from '../support/activity-entries.js';
 
 const ALPHA = 'mandor://demo/payments/connection/alpha';
 const BETA = 'mandor://demo/payments/connection/beta';
@@ -37,6 +38,26 @@ describe('the activity buffer', () => {
 
         expect(selectActivityFor(ALPHA)(store.getState())).toHaveLength(2);
         expect(selectActivityFor(BETA)(store.getState())).toHaveLength(1);
+    });
+
+    /** Main tells a send when it is handed over, and that it never left once the line drops. */
+    it('turns the line of a send into one that never left, and adds none for it', () => {
+        const store = createActivityStore();
+        const sent = messageEntryOf({ direction: 'out', sendId: 1 });
+        const word = messageEntryOf({
+            data: '',
+            direction: 'out',
+            sendId: 1,
+            unsent: true,
+        });
+
+        store.getState().appendActivity(ALPHA, [sent]);
+        store.getState().appendActivity(ALPHA, [word]);
+
+        const kept = selectActivityFor(ALPHA)(store.getState());
+
+        expect(kept).toHaveLength(1);
+        expect(kept[0]?.detail).toMatchObject({ data: 'hola', unsent: true });
     });
 
     /** Two identical frames are two rows, so the list needs a name the buffer gives out. */

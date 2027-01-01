@@ -6,6 +6,7 @@ import { type FrameView, frameView } from './frame-view.js';
 import { refusesOperation } from './graphql-refusal.js';
 import type { ArrivedFrame } from './received-contracts.js';
 import { type Full, fullOf } from './stop-rule.js';
+import { newUnsentFrames } from './unsent-frames.js';
 
 /** How a server closed, as it said it. */
 export type Closure = { code: number; reason: string };
@@ -30,6 +31,8 @@ export type WatchedSocket = {
     unacked: () => boolean;
     /** The server refused a GraphQL operation. */
     refused: () => boolean;
+    /** The connection dropped before something that was sent had left. */
+    unsent: () => boolean;
     /** Stops telling what arrives, which is still kept. */
     hush(): void;
     /** Opens it; an abort of `signal` drops the dial. */
@@ -54,6 +57,7 @@ export function watchedSocket(
     let heeded = true;
     const unanswered = new Set<string>();
     let expired = false;
+    const unsent = newUnsentFrames();
     let refused = false;
 
     function full(): Full | undefined {
@@ -61,18 +65,25 @@ export function watchedSocket(
     }
 
     // Read from every record, one past the room of the frames included.
-    function trackAck({ direction, id, replyTo, timedOut }: ActivityRecord): void {
+    function trackAck({ direction, id, lost, replyTo, timedOut }: ActivityRecord): void {
         if (direction === 'out' && id !== undefined) {
             unanswered.add(id);
         }
 
-        if (replyTo !== undefined) {
+        // A wait whose connection dropped stays open: no answer came, and none will.
+        if (replyTo !== undefined && lost !== true) {
             unanswered.delete(replyTo);
             expired ||= timedOut === true;
         }
     }
 
     function keep(record: ActivityRecord): void {
+        if (record.unsent === true) {
+            unsent.takeBack(record);
+
+            return;
+        }
+
         trackAck(record);
         refused ||= refusesOperation(record);
 
@@ -89,6 +100,7 @@ export function watchedSocket(
             arrived.push({ at: frames.length, direction, data, ...shape });
         }
 
+        unsent.follow(record, frame);
         frames.push(frame);
         bytes += Buffer.byteLength(frame.data);
     }
@@ -166,6 +178,7 @@ export function watchedSocket(
         awaiting: () => unanswered.size > 0,
         unacked: () => expired || unanswered.size > 0,
         refused: () => refused,
+        unsent: unsent.any,
         hush: () => {
             heeded = false;
         },

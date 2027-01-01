@@ -31,6 +31,21 @@ describe('ws:activity push', () => {
         expect(wsActivityPushSchema.parse(push)).toEqual(push);
     });
 
+    /** What main learns of a send after it was told: the window has to hear it whole. */
+    it('carries what the drop of a connection left undone', () => {
+        const push = {
+            connectionId: 'gateway',
+            environmentId: null,
+            records: [
+                { direction: 'out', data: 'hola', at: 1_700_000_000_000, sendId: 2 },
+                { direction: 'out', data: '', at: 1_700_000_000_010, sendId: 2, unsent: true },
+                { direction: 'in', data: '', at: 1_700_000_000_010, replyTo: 'a', lost: true },
+            ],
+        };
+
+        expect(wsActivityPushSchema.parse(push)).toEqual(push);
+    });
+
     /** The name is the server's to choose: one that did not fit would take its whole batch with it. */
     it('takes a frame that travelled under an empty event name', () => {
         const push = {

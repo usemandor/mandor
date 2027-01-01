@@ -101,6 +101,11 @@ function unansweredWords({ labels, language, name, record }: SaidOfRecord): Entr
     return { facts, hint: joined([title, name]), name, title };
 }
 
+/** What the drop cut short says what it is and what it was about: the line says the rest. */
+function cutWords(title: string, { name }: SaidOfRecord): EntryWords {
+    return { facts: [], hint: joined([title, name]), name, title };
+}
+
 /** An operation the socket dropped under is named by itself: it is no frame of either side. */
 function endedWords({ labels, name }: SaidOfRecord): EntryWords {
     const operation = name ?? labels('operationAnonymous');
@@ -110,10 +115,12 @@ function endedWords({ labels, name }: SaidOfRecord): EntryWords {
 
 const WORDS_OF_MESSAGE: Record<MessageSort, (said: SaidOfRecord) => EntryWords> = {
     ended: endedWords,
+    'lost-reply': (said) => cutWords(said.labels('unanswered'), said),
     received: (said) => frameWords(said.labels('directionIn'), said),
     reply: replyWords,
     sent: (said) => frameWords(said.labels('directionOut'), said),
     unanswered: unansweredWords,
+    unsent: (said) => cutWords(said.labels('notSent'), said),
 };
 
 function plainWords(title: string): EntryWords {
