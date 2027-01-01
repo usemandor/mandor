@@ -13,6 +13,7 @@ const TOLD: ReadonlySet<SocketFailureReason> = new Set([
 /**
  * What the retry push says of why the attempt before it ended, and what the server said of it
  * when it said anything. A live socket that only dropped says nothing: there is nothing to know.
+ * One the server said something about before hanging up did not only drop.
  */
 export function closedBecause(
     dropped: boolean,
@@ -21,7 +22,7 @@ export function closedBecause(
 ): Pick<ConnectionStatePush, 'answer' | 'reason'> {
     const answer = serverAnswerOf(error);
 
-    if (dropped && !TOLD.has(reason)) {
+    if (dropped && !TOLD.has(reason) && answer === undefined) {
         return {};
     }
 

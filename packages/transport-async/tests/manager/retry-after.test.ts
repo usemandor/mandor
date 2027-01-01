@@ -8,6 +8,7 @@ const HANDLERS = {
     onMessage: () => undefined,
     onClosed: () => undefined,
     onSent: () => undefined,
+    onNotice: () => undefined,
 };
 
 const SIZING = { batchSize: 10, batchWindowMs: 10, bufferMax: 10 };
