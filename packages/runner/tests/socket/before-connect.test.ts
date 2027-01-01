@@ -67,7 +67,6 @@ describe('the guard an open resolves with', () => {
     it('carries the handshake as the script left it, and as the window sent it', async () => {
         const before = await run(input('mandor.request.headers.set("X-Run", "1");'));
 
-        expect(before.ran).toBe(true);
         expect(before.result).toMatchObject({
             ok: true,
             value: {
@@ -115,27 +114,20 @@ describe('the guard an open resolves with', () => {
         expect(before.result).toMatchObject({ ok: true, value: { script: { sig } } });
     });
 
-    it('says in the console that the socket will not reconnect on its own', async () => {
-        const before = await run(input('mandor.variables.set("a", "1");'));
-
-        expect(before.output?.logs.at(-1)).toEqual({ level: 'warn', notice: 'no-reconnect' });
-    });
-
     it('lets an open with nothing to run go untouched, and adds no line', async () => {
         const before = await run(input());
 
-        expect(before).toMatchObject({ output: undefined, ran: false });
+        expect(before.output).toBeUndefined();
         expect(before.result).toMatchObject({ ok: true, value: { applied: { wroteHost: false } } });
     });
 
-    it('runs nothing for a script switched off, and says nothing of reconnecting', async () => {
+    it('runs nothing for a script switched off', async () => {
         const before = await run(
             input(undefined, {
                 scripts: { onBeforeConnect: { source: 'throw 1;', enabled: false } },
             }),
         );
 
-        expect(before.ran).toBe(false);
         expect(before.result.ok).toBe(true);
         expect(before.output?.logs ?? []).toEqual([]);
     });

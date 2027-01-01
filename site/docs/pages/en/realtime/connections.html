@@ -88,6 +88,11 @@ description: Connect to WebSocket, Socket.IO, GraphQL over WebSocket and Server-
     after which event it carries on, and the <code>retry:</code> of the server is the shortest wait.
     Instead of pinging, it probes the line every 30 s, and a quiet stream stays open.
 </p>
+<p>
+    Each attempt opens like the first one: variables, auth, proxy and certificates are read again,
+    an expired token is renewed and <code>onBeforeConnect</code> runs again, over what you connected
+    with. No attempt opens the browser: if the token needs you to sign in, it fails and says so.
+</p>
 
 <h2 id="next">Next step</h2>
 <p><a href="{{docs}}realtime/messages.html">Save messages, ask for acks and check them</a>.</p>

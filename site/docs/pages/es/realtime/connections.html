@@ -91,6 +91,12 @@ description: Conéctate por WebSocket, Socket.IO, GraphQL sobre WebSocket y Serv
     dice después de qué evento sigue y el <code>retry:</code> del servidor es la espera mínima. En
     vez de ping, sondea la línea cada 30 s, y un stream callado sigue abierto.
 </p>
+<p>
+    Cada intento abre como el primero: variables, auth, proxy y certificados se vuelven a leer, un
+    token vencido se renueva y <code>onBeforeConnect</code> se ejecuta otra vez, sobre lo que tenías
+    al conectar. Ningún intento abre el navegador: si el token pide iniciar sesión, el intento falla
+    y lo dice.
+</p>
 
 <h2 id="next">Siguiente paso</h2>
 <p><a href="{{docs}}realtime/messages.html">Guarda mensajes, pide acks y revísalos</a>.</p>

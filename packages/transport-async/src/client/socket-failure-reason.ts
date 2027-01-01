@@ -5,6 +5,7 @@ import { errorChainOf, fieldOf } from './error-chain.js';
 import { KeepaliveExpiredError } from './keepalive-expired-error.js';
 import { MqttError } from '../mqtt/mqtt-error.js';
 import { ProxyDialError } from './proxy-dial-error.js';
+import { RenewalError } from './renewal-error.js';
 import { SseRefusedError } from '../sse/sse-refused-error.js';
 import { StompProtocolError } from '../stomp/stomp-protocol-error.js';
 import { StompRefusedError } from '../stomp/stomp-refused-error.js';
@@ -14,9 +15,9 @@ import { StompRefusedError } from '../stomp/stomp-refused-error.js';
  * own, and what the libraries raised stays behind for the log.
  */
 export type SocketFailureReason =
+    // What renewing a request can fail for: the token, the script, or the way there.
+    | RenewalError['reason']
     | 'dns'
-    | 'refused'
-    | 'tls'
     | 'tls-plain'
     | 'tls-client-required'
     | 'tls-versions'
@@ -24,11 +25,9 @@ export type SocketFailureReason =
     | 'tls-authority'
     | 'tls-client-cert'
     | 'tls-passphrase'
-    | 'proxy-url'
     | 'proxy-auth'
     | 'proxy-refused'
     | 'proxy-failed'
-    | 'timeout'
     | 'rejected'
     | 'keepalive'
     | 'too-large'
@@ -37,8 +36,7 @@ export type SocketFailureReason =
     | 'no-content'
     | 'not-stream'
     | 'redirected'
-    | 'unauthorized'
-    | 'unknown';
+    | 'unauthorized';
 
 /** The system codes the network layer raises, each with its reason. A map: the key is not ours. */
 const REASON_OF_CODE = new Map<string, SocketFailureReason>([
@@ -127,6 +125,7 @@ function reasonOf(value: unknown): SocketFailureReason | undefined {
 function ownReasonOf(value: unknown): SocketFailureReason | undefined {
     const reasoned =
         value instanceof ClientCertError ||
+        value instanceof RenewalError ||
         value instanceof ProxyDialError ||
         value instanceof MqttError ||
         value instanceof SseRefusedError ||
