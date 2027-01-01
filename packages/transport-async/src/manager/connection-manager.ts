@@ -4,9 +4,11 @@ import { socketFailureReasonOf } from '../client/socket-failure-reason.js';
 import { clientStatePush } from './client-state-push.js';
 import { closedBecause } from './closed-because.js';
 import { ConnectionManagerError } from './connection-manager-error.js';
+import { sizingOf, type ConnectionManagerOptions } from './connection-manager-options.js';
 import type { ConnectionManagerEvents, SocketClosure } from './connection-manager-events.js';
 import { refusePendingOpen, settlePendingOpen } from './open-closure.js';
 import type {
+    AcknowledgeRequest,
     CloseConnectionRequest,
     OpenConnectionRequest,
     RetryNowConnectionRequest,
@@ -14,6 +16,7 @@ import type {
     StartOperationRequest,
     StopOperationRequest,
     SubscribeRequest,
+    TransactionRequest,
     UnsubscribeRequest,
 } from './connection-requests.js';
 import {
@@ -43,18 +46,9 @@ import {
 } from './reconnect-policy.js';
 import { retryAfter } from './retry-after.js';
 import { sendEmission } from './send-emission.js';
+import { stompOf } from './stomp-of.js';
 import { resubscribe, subscribe, unsubscribe } from './subscriptions.js';
 import type { Subscribed } from '../client/subscriptions-channel.js';
-
-export type ConnectionManagerOptions = {
-    /** Hard ceiling of buffered records per connection. The oldest are dropped past it. */
-    bufferMax?: number;
-    /** Records that trigger an immediate flush. */
-    batchSize?: number;
-    /** How long a partial batch waits before flushing. */
-    batchWindowMs?: number;
-    reconnect?: ReconnectPolicy;
-};
 
 /**
  * Many sockets alive at once, without one IPC per frame. One client per connection id,
@@ -74,11 +68,7 @@ export class ConnectionManager {
         private readonly events: ConnectionManagerEvents,
         options: ConnectionManagerOptions = {},
     ) {
-        this.sizing = {
-            batchSize: options.batchSize ?? 100,
-            batchWindowMs: options.batchWindowMs ?? 50,
-            bufferMax: options.bufferMax ?? 1_000,
-        };
+        this.sizing = sizingOf(options);
         this.reconnect = options.reconnect ?? DEFAULT_RECONNECT_POLICY;
         this.handlers = {
             onState: this.handleState.bind(this),
@@ -159,6 +149,15 @@ export class ConnectionManager {
 
     async unsubscribe({ connectionId, ...request }: UnsubscribeRequest): Promise<void> {
         return unsubscribe(this.held(connectionId, 'unsubscribe'), request);
+    }
+
+    /** Answers a message with ACK or NACK, and settles with whether the server confirmed it. */
+    async acknowledge({ connectionId, ...request }: AcknowledgeRequest) {
+        return stompOf(this.held(connectionId, 'acknowledge')).acknowledge(request);
+    }
+
+    async transaction({ connectionId, ...request }: TransactionRequest) {
+        return stompOf(this.held(connectionId, 'run a transaction')).transaction(request);
     }
 
     close(request: CloseConnectionRequest): Promise<void> {

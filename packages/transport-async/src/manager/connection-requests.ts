@@ -4,6 +4,7 @@ import type { EngineTransport, SocketIoVersion } from '../client/socketio-dial.j
 import type { MessageDelivery } from '../client/message-delivery.js';
 import type { Subscription } from '../client/subscriptions-channel.js';
 import type { StompGreeting } from '../stomp/stomp-greeting.js';
+import type { Acknowledgement, TransactionStep } from '../stomp/stomp-operations.js';
 import type { GraphqlPayload, GraphqlProtocol } from '../graphql/graphql-protocol.js';
 import type { MqttSettings } from '../mqtt/mqtt-settings.js';
 import type { SocketTransport } from '../url/assert-socket-url.js';
@@ -59,6 +60,11 @@ export type OpenConnectionRequest = {
 export type SubscribeRequest = Subscription & { connectionId: string };
 
 export type UnsubscribeRequest = { connectionId: string; destination: string };
+
+/** The answer to a message a connection delivered. */
+export type AcknowledgeRequest = Acknowledgement & { connectionId: string };
+
+export type TransactionRequest = TransactionStep & { connectionId: string };
 
 /**
  * Mirrors the `SocketSendRequest` of the host port field for field: the frame already

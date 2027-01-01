@@ -81,9 +81,12 @@ export type RecordedProperties = Omit<MessageProperties, 'correlationData'> & {
     correlationData?: string | undefined;
 };
 
-/** `unknown`: the line went, or nothing answered, and nobody knows what the broker did. */
+/**
+ * `unknown`: the line went, or nothing answered, and nobody knows what the broker did.
+ * `unconfirmed`: asked for, and the server confirms nothing, so it may or may not stand.
+ */
 export type SubscriptionOutcome =
-    'subscribed' | 'refused' | 'unsubscribed' | 'unsubscribe-refused' | 'unknown';
+    'subscribed' | 'unconfirmed' | 'refused' | 'unsubscribed' | 'unsubscribe-refused' | 'unknown';
 
 function recordedProperties({
     correlationData,

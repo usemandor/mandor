@@ -28,6 +28,7 @@ const CLIENTS: Record<SocketTransport, ClientFactory> = {
         new StompClient(request.url, events, {
             ...toClientOptions(request),
             greeting: request.stomp,
+            answerTimeoutMs: request.ackTimeoutMs,
         }),
     graphql: (request, events) => new GraphqlClient(request.url, events, graphqlOptionsOf(request)),
     mqtt: (request, events) =>

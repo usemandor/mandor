@@ -20,10 +20,10 @@ function note(connection: Timeline, { destination, resumed }: AskedSubscription,
 export function noteGranted(
     connection: Timeline,
     asked: AskedSubscription,
-    { mqtt }: Subscribed,
+    { mqtt, unconfirmed }: Subscribed,
 ): void {
     note(connection, asked, {
-        subscription: 'subscribed',
+        subscription: unconfirmed === true ? 'unconfirmed' : 'subscribed',
         ...(mqtt === undefined ? {} : { qos: mqtt.qos }),
     });
 }
