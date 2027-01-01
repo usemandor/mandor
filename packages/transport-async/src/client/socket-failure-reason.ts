@@ -32,6 +32,10 @@ export type SocketFailureReason =
     | 'too-large'
     | 'protocol'
     | 'foreign'
+    | 'no-content'
+    | 'not-stream'
+    | 'redirected'
+    | 'unauthorized'
     | 'unknown';
 
 /** The system codes the network layer raises, each with its reason. A map: the key is not ours. */

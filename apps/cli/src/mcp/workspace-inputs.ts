@@ -9,7 +9,9 @@ export const ORIGIN_OF_APP = {
     origin: z.string().describe('The origin, by the name the app shows: "Local" is always there.'),
     app: z
         .enum(['request', 'realtime'])
-        .describe('request: HTTP and GraphQL. realtime: WebSocket and Socket.IO.'),
+        .describe(
+            'request: HTTP and GraphQL. realtime: WebSocket, Socket.IO and Server-Sent Events.',
+        ),
 };
 
 export const CREATE_INPUT = toolArguments({

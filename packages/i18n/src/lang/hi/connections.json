@@ -228,10 +228,18 @@
     "unitPercent": "%",
     "urlLabel": "कनेक्शन URL",
     "verifyCertificate": "सर्वर सर्टिफ़िकेट की पुष्टि करें",
-    "verifyCertificateHelp": "सिर्फ़ wss पर असर होता है।",
+    "verifyCertificateHelp": "सिर्फ़ {{scheme}} पर असर होता है।",
     "viewHex": "Hex",
     "viewRaw": "Raw",
     "noOperationOpen": "कोई ऑपरेशन खुला नहीं",
     "noOperationOpenBody": "कलेक्शन से कोई खोलें, वह इसी कनेक्शन पर चलेगा।",
-    "writeOperation": "ऑपरेशन लिखें"
+    "writeOperation": "ऑपरेशन लिखें",
+    "transportSse": "Server-Sent Events",
+    "maximumEventSize": "किसी इवेंट का अधिकतम आकार",
+    "maximumEventSizeHelp": "इससे बड़ा इवेंट मेमोरी आरक्षित करने के बजाय कनेक्शन बंद कर देता है।",
+    "keepaliveProbe": "शांत रहते समय लाइन जाँचें",
+    "keepaliveProbeHelp": "TCP प्रोब से: सर्वर उत्तर न दे तो कनेक्शन टूटा हुआ माना जाता है। चुप्पी से कनेक्शन नहीं कटता।",
+    "resumedAfterEvent": "इवेंट {{id}} के बाद से जारी",
+    "eventIdentified": "id {{id}}",
+    "reconnectAttemptAfter": "प्रयास {{attempt}}, {{wait}} प्रतीक्षा के बाद"
 }

@@ -1,34 +1,21 @@
-import { useMessages } from '@mandor/i18n';
-import { SettingRow, Switch, type SettingsEditing } from '@mandor/ui';
+import type { SettingsEditing } from '@mandor/ui';
 
 import type { WebsocketDefaults } from '@mandor/schema';
 import { MessageSizeRow } from './MessageSizeRow.js';
+import { VerifyCertificateRow } from './VerifyCertificateRow.js';
 
 type WebsocketLimitRowsProps = {
     editing: SettingsEditing<WebsocketDefaults>;
+    /** The encrypted schemes these limits are read on. */
+    scheme?: string;
 };
 
 /** How big a frame a websocket takes before it hangs up, and whether it checks who answers. */
-export function WebsocketLimitRows({ editing }: WebsocketLimitRowsProps) {
-    const messages = useMessages('connections');
-    const { change, inheritanceOf, values } = editing;
-
+export function WebsocketLimitRows({ editing, scheme = 'wss' }: WebsocketLimitRowsProps) {
     return (
         <>
             <MessageSizeRow editing={editing} />
-            <SettingRow
-                help={messages('verifyCertificateHelp')}
-                inherits={inheritanceOf('verifyCertificate')}
-                label={messages('verifyCertificate')}
-            >
-                <Switch
-                    checked={values.verifyCertificate}
-                    label={messages('verifyCertificate')}
-                    onCheckedChange={(verifyCertificate) => {
-                        change({ verifyCertificate });
-                    }}
-                />
-            </SettingRow>
+            <VerifyCertificateRow editing={editing} scheme={scheme} />
         </>
     );
 }

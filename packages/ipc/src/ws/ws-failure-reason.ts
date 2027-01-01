@@ -24,6 +24,10 @@ export const wsFailureReasonSchema = z.enum([
     'too-large',
     'protocol',
     'foreign',
+    'no-content',
+    'not-stream',
+    'redirected',
+    'unauthorized',
     'unknown',
 ]);
 
@@ -54,5 +58,9 @@ export const WS_FAILURE_CODE: Record<WsFailureReason, ErrorCode> = {
     'too-large': 'ws-message-too-large',
     protocol: 'ws-protocol-error',
     foreign: 'ws-open-not-socketio',
+    'no-content': 'ws-open-no-content',
+    'not-stream': 'ws-open-not-stream',
+    redirected: 'ws-open-redirected',
+    unauthorized: 'ws-open-unauthorized',
     unknown: 'ws-open-failed',
 };

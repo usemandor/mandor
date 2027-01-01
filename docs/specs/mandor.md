@@ -73,6 +73,7 @@ sola app cita su fila en el PR. Fila nueva = decisión nueva, con motivo.
 | Reintento                 | reconexión con backoff, política de sesión. Al volver, solo se reanuda una suscripción; una query o una mutación en curso se da por perdida y se dice                                           | reintento de petición                                                                                                               |
 | Documento estándar        | AsyncAPI                                                                                                                                                                                        | OpenAPI                                                                                                                             |
 | GraphQL                   | conexión GraphQL sobre WebSocket (`graphql-transport-ws`; `graphql-ws` con `auto`); la operación es un item sin destino que sale por la conexión activa, y su actividad se agrupa por operación | request de tipo propio sobre HTTP, con su pestaña, destino y respuesta                                                              |
+| Server-Sent Events        | transporte de conexión que solo recibe, sin items que montar                                                                                                                                    | no es un transporte: la respuesta es de su request                                                                                  |
 | GraphQL mal escrito       | no sale: una query que no parsea o variables que no son objeto hacen que el servidor cierre la conexión entera                                                                                  | sale como está escrito; el servidor contesta el error                                                                               |
 | Panel al lado del item    | actividad: lista, filtros y detalle del marco                                                                                                                                                   | respuesta: body, cabeceras, cookies, tiempos; el historial es superficie aparte                                                     |
 | Vista previa de pestaña   | nunca: abre mantenida                                                                                                                                                                           | un clic abre en vista previa                                                                                                        |
@@ -268,6 +269,21 @@ Todo nombre que escriba el servidor llega, también un número o uno vacío. Los
 reserva (`connect`, `disconnect` y los demás de cada versión) no se envían, y el error lo dice.
 Cancelar un intento de conexión con el motor ya abierto se despide del servidor antes de cortar
 sus líneas (hasta 2 s); sin motor abierto se cortan al momento.
+
+Una conexión Server-Sent Events (`sse`, direcciones `http`/`https`) solo recibe: no monta ningún
+item, y su panel no tiene mitad de mensaje, la actividad ocupa todo el ancho. Lo montado en otro
+transporte se conserva. La línea de un evento dice delante su nombre solo si el servidor le puso
+uno; el detalle dice nombre, `id` y peso, y buscar encuentra por los dos. Al volver, la conexión
+manda `Last-Event-ID` y la línea «Conectada» dice después de qué evento sigue, solo cuando se
+envió. El `retry:` del servidor es la espera mínima, y el número del intento dice la espera real.
+Sus ajustes son los que el motor usa: tamaño máximo de un evento y certificado (grupo `sse`; sin
+valor propio, los de WebSocket de la app), espera del saludo, codificar URL, Auth, Params,
+Headers, Reintento, Keepalive (solo el intervalo del sondeo de la línea: no hay respuesta que
+esperar y el silencio no corta) y Scripts. Un 204, una respuesta que no es `text/event-stream`, un
+401, una redirección y un corte dicen cada uno su frase. En la CLI, `test_connection` espera
+eventos por nombre (`waitFor.event`) o por número y juzga cada uno: el de nombre contra el
+mensaje de Socket.IO de ese evento, como en la app; el que no lo tiene, contra los mensajes que
+manda el servidor. Pedirle que envíe se rechaza antes de marcar.
 
 Cada fallo tiene un código, y el código elige la frase traducida; el detalle (la línea y la
 columna de un error de sintaxis) viaja como mensaje. Un GraphQL que no sale dice si fue por las
@@ -729,7 +745,8 @@ test falla si pierde algo sin declararlo.
   que dice de cada uno si es válido y dónde empieza su primer problema). Un test corre el corpus
   por `parseMandorDocument` y por Ajv sobre el JSON Schema: si no dan el mismo veredicto, se
   arregla el esquema zod, no el caso. La 1.4.0 añade los modelos, con sus carpetas y su orden, y las
-  respuestas compartidas; un archivo 1.3.0 se lee igual. Una selección lleva los que alcanza, y los
+  respuestas compartidas; un archivo 1.3.0 se lee igual. La 1.5.0 añade el transporte `sse` y su
+  grupo de ajustes. Una selección lleva los que alcanza, y los
   fijados, que son de cada persona, no viajan.
 - Cada app tiene su e2e `mandor-round-trip`: siembra la muestra completa, la exporta desde el
   diálogo, la importa en un workspace nuevo y compara las carpetas de los dos en disco, archivo a

@@ -44,6 +44,7 @@
         "postman": "Postman",
         "request": "Request",
         "socketio": "Socket.IO",
+        "sse": "Server-Sent Events",
         "sync": "Request",
         "websocket": "WebSocket"
     },
@@ -106,6 +107,7 @@
         "scripts": "Scripts",
         "settings": "Configurações",
         "socketio": "Socket.IO",
+        "sse": "Server-Sent Events",
         "status": "Status",
         "tags": "Tags",
         "transport": "Transporte",

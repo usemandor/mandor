@@ -29,6 +29,13 @@ async function dialed(answer: SseAnswer) {
     return watched;
 }
 
+type Refused = {
+    status: number;
+    headers: Record<string, string>;
+    reason: string;
+    said: string;
+};
+
 describe('what an answer has to be to open a stream', () => {
     it.each(['text/event-stream', 'Text/Event-Stream; charset=utf-8'])(
         'opens on a 200 of %s',
@@ -44,19 +51,70 @@ describe('what an answer has to be to open a stream', () => {
         },
     );
 
-    it.each<[string, number, Record<string, string>, string]>([
-        ['a page', 200, { 'content-type': 'text/html' }, '200 with content-type text/html'],
-        ['no type', 200, {}, '200 with content-type none'],
-        ['a 404', 404, { 'content-type': 'text/plain' }, '404, with content-type text/plain'],
-        ['a 500', 500, {}, '500, with content-type none'],
-        ['a 201', 201, { 'content-type': 'text/event-stream' }, '201, with content-type'],
+    it.each<[string, Refused]>([
+        [
+            'a page',
+            {
+                status: 200,
+                headers: { 'content-type': 'text/html' },
+                reason: 'not-stream',
+                said: '200 with content-type text',
+            },
+        ],
+        [
+            'no type',
+            { status: 200, headers: {}, reason: 'not-stream', said: '200 with content-type none' },
+        ],
+        [
+            'a 401',
+            {
+                status: 401,
+                headers: {},
+                reason: 'unauthorized',
+                said: '401, with content-type none',
+            },
+        ],
+        [
+            'a redirect',
+            {
+                status: 307,
+                headers: { location: '/there' },
+                reason: 'redirected',
+                said: '307, with content-type none',
+            },
+        ],
+        [
+            'a 404',
+            {
+                status: 404,
+                headers: { 'content-type': 'text/plain' },
+                reason: 'rejected',
+                said: '404, with content-type text',
+            },
+        ],
+        [
+            'a 500',
+            { status: 500, headers: {}, reason: 'rejected', said: '500, with content-type none' },
+        ],
+        [
+            'a 201',
+            {
+                status: 201,
+                headers: { 'content-type': 'text/event-stream' },
+                reason: 'rejected',
+                said: '201, with content-type',
+            },
+        ],
         [
             'a coding nobody undoes',
-            200,
-            { 'content-type': 'text/event-stream', 'content-encoding': 'compress' },
-            '200 with content-encoding compress',
+            {
+                status: 200,
+                headers: { 'content-type': 'text/event-stream', 'content-encoding': 'compress' },
+                reason: 'not-stream',
+                said: '200 with content-encoding compress',
+            },
         ],
-    ])('refuses %s, saying what came', async (_, status, headers, said) => {
+    ])('refuses %s, saying what came', async (_, { status, headers, reason, said }) => {
         const watched = await dialed((response) => {
             response.writeHead(status, headers);
             response.end('the reason why');
@@ -71,7 +129,7 @@ describe('what an answer has to be to open a stream', () => {
         expect(watched.states).toEqual(['connecting', 'error', 'closed']);
         expect(error).toBeInstanceOf(SseRefusedError);
         expect(error?.message).toContain(said);
-        expect(socketFailureReasonOf(error)).toBe('rejected');
+        expect(socketFailureReasonOf(error)).toBe(reason);
         expect(serverAnswerOf(error)).toContain(`HTTP ${String(status)}`);
         expect(serverAnswerOf(error)).toContain('the reason why');
         expect(watched.messages).toEqual([]);
@@ -101,6 +159,7 @@ describe('what an answer has to be to open a stream', () => {
         expect(watched.errors.map((error) => error.message)).toEqual([
             expect.stringContaining('204'),
         ]);
+        expect(socketFailureReasonOf(watched.errors[0])).toBe('no-content');
     });
 
     it('says nothing more of a refusal closed while it was being read', async () => {

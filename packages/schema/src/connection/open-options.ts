@@ -7,6 +7,7 @@ import {
     resolvedKeepalive,
     resolvedRetry,
     resolvedSocketio,
+    resolvedSse,
     resolvedWebsocket,
     type ConnectionDefaults,
 } from './connection-settings.js';
@@ -31,6 +32,7 @@ type TransportOptions = (
 const TRANSPORT_OPTIONS: Record<ConnectionTransport, TransportOptions> = {
     graphql: websocketOptionsOf,
     socketio: socketioOptionsOf,
+    sse: sseOptionsOf,
     websocket: websocketOptionsOf,
 };
 
@@ -91,6 +93,15 @@ function socketioOptionsOf(
     const { maximumMessageSizeKiB } = resolvedSocketio(connection, defaults);
 
     return { maximumMessageSizeBytes: maximumMessageSizeKiB * KIB };
+}
+
+function sseOptionsOf(
+    connection: Connection,
+    defaults: ConnectionDefaults,
+): Partial<OpenSocketOptions> {
+    const { maximumMessageSizeKiB, verifyCertificate } = resolvedSse(connection, defaults);
+
+    return { maximumMessageSizeBytes: maximumMessageSizeKiB * KIB, verifyCertificate };
 }
 
 function websocketOptionsOf(

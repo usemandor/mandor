@@ -13,6 +13,7 @@ import { OperationHalf } from './OperationHalf.js';
 const NAMES_ITS_EVENT: Record<ConnectionTransport, boolean> = {
     graphql: false,
     socketio: true,
+    sse: false,
     websocket: false,
 };
 
@@ -37,7 +38,13 @@ const HALVES: Readonly<Record<ComposedKind, ComponentType<EventHalfProps>>> = {
 
 /** The half of what is mounted on a connection, decided by what its transport sends. */
 export function EventHalf(props: EventHalfProps) {
-    const Half = HALVES[composedKindOf(props.connection.transport)];
+    const kind = composedKindOf(props.connection.transport);
+
+    if (kind === undefined) {
+        return null;
+    }
+
+    const Half = HALVES[kind];
 
     return <Half {...props} />;
 }

@@ -28,6 +28,7 @@ const PART_WORDS: Record<PartCode, string> = {
     scripts: 'scripts',
     settings: 'settings',
     socketio: 'Socket.IO',
+    sse: 'Server-Sent Events',
     tags: 'tags',
     transport: 'transport',
     url: 'URL',

@@ -48,6 +48,8 @@ export type ConnectionsSlice = {
      */
     revivable: Record<string, true>;
     states: Record<string, WsState>;
+    /** How long the attempt under way waits before it dials, when main said it. */
+    waits: Record<string, number>;
 };
 
 export function initialConnectionsSlice(): ConnectionsSlice {
@@ -66,5 +68,6 @@ export function initialConnectionsSlice(): ConnectionsSlice {
         renaming: null,
         revivable: {},
         states: {},
+        waits: {},
     };
 }

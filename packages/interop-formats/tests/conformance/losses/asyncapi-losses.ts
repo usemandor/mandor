@@ -21,6 +21,7 @@ const AUTH_DETAILS = [
  */
 export const ASYNCAPI_LOSSES: readonly LossRow[] = [
     row('connections[]', { note: 'noGraphqlSockets' }, wentWith('transport', 'graphql')),
+    row('connections[]', { note: 'noEventStreams' }, wentWith('transport', 'sse')),
     row('connections[].auth', { note: 'connectionCredentialsDropped' }),
     // An AWS signature has no scheme: not even its kind leaves.
     row('connections[].auth', { note: 'connectionAuthDropped' }, wentWith('type', 'awsv4')),

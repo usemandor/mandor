@@ -24,6 +24,8 @@ export type AsyncClient = {
     readonly resumption?: Resumption | undefined;
     /** What only a connection to a broker has: what it is asked to deliver. */
     readonly subscriptions?: SubscriptionsChannel | undefined;
+    /** The id its request asked to go on from; only an event stream that took over has one. */
+    readonly resumedAfter?: string | undefined;
 };
 
 /**

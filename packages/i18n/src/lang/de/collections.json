@@ -103,7 +103,8 @@
                 "text": "Der Text der Nachricht.",
                 "direction": "Ob die Nachricht empfangen oder gesendet wurde.",
                 "binary": "Ob die Nachricht binär ist.",
-                "event": "Der Socket.IO-Event-Name der Nachricht.",
+                "event": "Name des Ereignisses der Nachricht bei Socket.IO und Server-Sent Events.",
+                "eventId": "ID, die der Server dem Server-Sent Event gegeben hat.",
                 "json": "Der Text der Nachricht, als JSON gelesen."
             },
             "socket": {

@@ -42,6 +42,7 @@
         "postman": "Postman",
         "request": "リクエスト",
         "socketio": "Socket.IO",
+        "sse": "Server-Sent Events",
         "sync": "Request",
         "websocket": "WebSocket"
     },
@@ -103,6 +104,7 @@
         "scripts": "スクリプト",
         "settings": "設定",
         "socketio": "Socket.IO",
+        "sse": "Server-Sent Events",
         "status": "ステータス",
         "tags": "タグ",
         "transport": "トランスポート",

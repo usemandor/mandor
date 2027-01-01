@@ -40,12 +40,14 @@ export function messageKindNamed(itemKind: string): MessageKind | undefined {
     return Object.values(MESSAGE_KINDS).find((kind) => kind === itemKind);
 }
 
-/** What a connection of this transport has mounted and sends. */
-export function composedKindOf(transport: ConnectionTransport): ComposedKind {
-    return KINDS.find((kind) => serves(transport, kind)) ?? 'message';
+/** What a connection of this transport has mounted and sends; none for one that only listens. */
+export function composedKindOf(transport: ConnectionTransport): ComposedKind | undefined {
+    return KINDS.find((kind) => serves(transport, kind));
 }
 
 /** The message a connection of this transport composes; none when it sends something else. */
 export function messageKindOf(transport: ConnectionTransport): MessageKind | undefined {
-    return MESSAGE_KINDS[composedKindOf(transport)];
+    const kind = composedKindOf(transport);
+
+    return kind === undefined ? undefined : MESSAGE_KINDS[kind];
 }

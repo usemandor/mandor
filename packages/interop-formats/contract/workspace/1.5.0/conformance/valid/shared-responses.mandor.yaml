@@ -1,0 +1,34 @@
+mandor: workspace
+formatVersion: 1
+app: sync
+workspace:
+    name: Answers said once
+collections:
+    - name: Orders
+      items:
+          - kind: request
+            name: List orders
+            body:
+                method: GET
+                url: https://api.example.com/orders
+                examples:
+                    - $ref: Unauthorized # the shared answer of that name
+                    - name: Two orders
+                      status: '200'
+                      contentType: application/json
+                      body: '[{"id":1},{"id":2}]'
+models:
+    - name: Problem
+      schema: '{"type":"object","properties":{"code":{"type":"string"}}}'
+responses:
+    - name: Unauthorized
+      folder: [Errors]
+      description: Without a session.
+      status: '401'
+      contentType: application/json
+      headers:
+          - name: WWW-Authenticate
+            value: Bearer
+            description: How to ask again
+      body: '{"code":"unauthorized"}'
+      schema: '{"$ref":"Problem"}'

@@ -13,12 +13,12 @@ type ConnectionStatusRowProps = {
  * and sits there among the frames, so what the connection moved reads between its two ends.
  */
 export function ConnectionStatusRow({ entry }: ConnectionStatusRowProps) {
-    const { hint, title } = useEntryWords(entry);
+    const { facts, hint, title } = useEntryWords(entry);
 
     return (
         <ActivityLine at={entry.at} part="activity-status-row">
             <EntryMark entry={entry} label={hint} />
-            <ActivityDetailText ink="note">{title}</ActivityDetailText>
+            <ActivityDetailText ink="note">{[title, ...facts].join(' · ')}</ActivityDetailText>
         </ActivityLine>
     );
 }

@@ -62,8 +62,37 @@ function FrameRow({ entry }: ConnectionMessageRowProps) {
                 part="activity-preview"
                 unmet={unmet}
             >
-                {bare ? (record.event ?? name) : preview}
+                <FrameText name={name} preview={preview} record={record} />
             </ActivityDetailText>
         </ActivityLine>
+    );
+}
+
+type FrameTextProps = {
+    name: string | undefined;
+    preview: string;
+    record: ConnectionMessageEntry['detail'];
+};
+
+/**
+ * The payload, after the name the server gave its event where the row says it; a frame that
+ * carried nothing reads as its event.
+ */
+function FrameText({ name, preview, record }: FrameTextProps) {
+    if (preview === '') {
+        return record.event ?? name;
+    }
+
+    if (record.namedInRow !== true || record.event === undefined) {
+        return preview;
+    }
+
+    return (
+        <>
+            <span className="me-gap-control text-text-secondary" data-part="activity-event-name">
+                {record.event}
+            </span>
+            {preview}
+        </>
     );
 }

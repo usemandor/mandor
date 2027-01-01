@@ -27,8 +27,9 @@ describe('AsyncAPI as a format the app lists', () => {
         expect(asyncapiFormat.input).toBe('file');
     });
 
-    it('leaves out of the tree an export offers only what AsyncAPI has no place for: GraphQL', () => {
+    it('leaves out of the tree an export offers only what AsyncAPI has no place for: GraphQL and event streams', () => {
         expect(asyncapiFormat.unwritten).toEqual({
+            eventStream: 'noEventStreams',
             graphql: 'noGraphqlSockets',
             operation: 'noGraphqlOperations',
         });

@@ -1,6 +1,7 @@
 import { calledModels, textContract } from '@mandor/runner';
 import {
     type CollectionItem,
+    type ConnectionTransport,
     INBOUND_ADDRESS,
     inboundAddressOf,
     inboundCandidates,
@@ -85,9 +86,17 @@ function readsAsJson(data: string): boolean {
     }
 }
 
-/** Only a WebSocket has messages with no channel, and only a JSON object is judged by one. */
+/** The transports whose server may send a message that no channel or event names. */
+const TAKES_UNNAMED: Record<ConnectionTransport, boolean> = {
+    websocket: true,
+    socketio: false,
+    graphql: false,
+    sse: true,
+};
+
+/** Only some have messages with no channel, and only a JSON object is judged by one. */
 function judgedWithoutChannel({ open }: Target, frame: ArrivedFrame): boolean {
-    return open.transport === 'websocket' && judgeableFrame(frame) && readsAsJson(frame.data);
+    return TAKES_UNNAMED[open.transport] && judgeableFrame(frame) && readsAsJson(frame.data);
 }
 
 /** A message the server sends on no channel of its own: any frame that names none may be it. */
@@ -143,7 +152,7 @@ async function contractOf(
 
 /**
  * Each frame that came in against the schema of the message that judges it, by the rule the
- * timeline of the app follows; a WebSocket frame that names no channel is read against every
+ * timeline of the app follows; a WebSocket or stream frame that names no channel is read against every
  * message of the server that has none. A frame nothing documents is left without a verdict.
  */
 export async function receivedContracts(

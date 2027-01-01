@@ -72,6 +72,7 @@ const SPOKEN: Readonly<Record<OutlineLoss, string | null>> = {
     messagesNotHttp: BARRED,
     noConnections: BARRED,
     noGraphqlOperations: BARRED,
+    noEventStreams: BARRED,
     noGraphqlSockets: BARRED,
     noServerAddress: BARRED,
     noSocketio: BARRED,

@@ -16,6 +16,7 @@ const extrasSchema = z.object({
     websocket: shape.websocket,
     socketio: shape.socketio,
     graphql: shape.graphql,
+    sse: shape.sse,
     retry: shape.retry,
     keepalive: shape.keepalive,
     handshake: shape.handshake,

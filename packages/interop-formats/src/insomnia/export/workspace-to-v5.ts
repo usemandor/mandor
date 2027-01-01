@@ -6,9 +6,10 @@ import {
     type WorkspaceData,
     type WorkspaceFolderNode,
 } from '@mandor/interop-core';
-import { inheritedHeaders, isSentOverHttp } from '@mandor/schema';
+import { type ConnectionTransport, inheritedHeaders, isSentOverHttp } from '@mandor/schema';
 
 import { environmentsDocumentOf } from './environment-document.js';
+import { eventStreamDocumentOf } from './event-stream-document.js';
 import { folderDocumentsOf } from './folder-documents.js';
 import { insomniaIdOf } from './insomnia-id.js';
 import { requestDocumentOf } from './request-document.js';
@@ -27,13 +28,30 @@ function withHeadersOf(
     return { ...folder, settings: { ...folder.settings, headers } };
 }
 
+/** How Insomnia keeps a connection of each transport; none where it has no place for one. */
+const CONNECTION_DOCUMENTS: Partial<Record<ConnectionTransport, typeof websocketDocumentOf>> = {
+    sse: eventStreamDocumentOf,
+    websocket: websocketDocumentOf,
+};
+
+function connectionDocumentsOf({
+    auth,
+    connections,
+}: Pick<WorkspaceData, 'auth' | 'connections'>): FormatDocument[] {
+    return connections.flatMap((connection) => {
+        const documentOf = CONNECTION_DOCUMENTS[connection.transport];
+
+        return documentOf === undefined ? [] : [documentOf(connection, auth)];
+    });
+}
+
 /**
  * One collection of the workspace as a collection of Insomnia 5: a tree of folders and requests
  * under `collection`. Insomnia has no file for the workspace and no settings for a collection, so
  * what they say rides where it can: the variables of the collection over the globals are the base
  * environment and the environments the sub ones, and the auth and the headers go down to the first
  * level and to the loose requests. The notes of the collection are its description. The WebSocket
- * connections of the workspace sit at the top, after the requests, in the file that has them.
+ * and Server-Sent Events connections of the workspace sit at the top, after the requests, in the file that has them.
  * Messages have no place in Insomnia and stay out.
  */
 export function collectionDocumentOf(
@@ -52,9 +70,7 @@ export function collectionDocumentOf(
                     requestDocumentOf(request, [collection.name], above, [collection]),
                 ),
     });
-    const sockets = workspace.connections
-        .filter((connection) => connection.transport === 'websocket')
-        .map((connection) => websocketDocumentOf(connection, workspace.auth));
+    const connections = connectionDocumentsOf(workspace);
     const environments = environmentsDocumentOf(
         collection.name,
         // Insomnia has no globals in a collection: they go at its lowest level, the base.
@@ -70,7 +86,7 @@ export function collectionDocumentOf(
             id: insomniaIdOf('wrk', collection.name),
             ...(description === undefined ? {} : { description }),
         },
-        collection: [...children, ...sockets],
+        collection: [...children, ...connections],
         ...(environments === undefined ? {} : { environments }),
     };
 }

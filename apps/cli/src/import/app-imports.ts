@@ -4,6 +4,7 @@ import {
     brunoFormat,
     harFormat,
     insomniaFormat,
+    insomniaStreamsFormat,
     mandorFormatFor,
     openapiFormat,
     postmanFormat,
@@ -36,7 +37,7 @@ export const APP_IMPORTS: Record<AppName, AppImport> = {
     realtime: {
         formats: [
             asyncapiFormat,
-            { ...insomniaFormat, scopes: ['workspace'] },
+            { ...insomniaStreamsFormat, scopes: ['workspace'] },
             { ...brunoFormat, scopes: ['workspace'] },
             mandorFormatFor('async'),
         ],

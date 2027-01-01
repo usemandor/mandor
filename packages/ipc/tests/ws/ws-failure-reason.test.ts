@@ -29,6 +29,13 @@ describe('why a socket could not open', () => {
         expect(WS_FAILURE_CODE.protocol).toBe('ws-protocol-error');
     });
 
+    it('asks something of its own for each answer that turns an event stream down', () => {
+        expect(WS_FAILURE_CODE['no-content']).toBe('ws-open-no-content');
+        expect(WS_FAILURE_CODE['not-stream']).toBe('ws-open-not-stream');
+        expect(WS_FAILURE_CODE.redirected).toBe('ws-open-redirected');
+        expect(WS_FAILURE_CODE.unauthorized).toBe('ws-open-unauthorized');
+    });
+
     it('names an unusable client certificate and its passphrase as a send does', () => {
         expect(WS_FAILURE_CODE['tls-client-cert']).toBe('network-tls-client-cert');
         expect(WS_FAILURE_CODE['tls-passphrase']).toBe('network-tls-passphrase');

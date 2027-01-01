@@ -52,6 +52,7 @@ const FIELD_PARTS = {
     scripts: 'scripts',
     settings: 'settings',
     socketio: 'socketio',
+    sse: 'sse',
     tags: 'tags',
     transport: 'transport',
     url: 'url',

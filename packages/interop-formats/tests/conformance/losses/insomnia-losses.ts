@@ -107,6 +107,7 @@ export const INSOMNIA_ASYNC_LOSSES: readonly LossRow[] = [
     row('connections[].retry', { note: 'connectionSettingsDropped' }),
     row('connections[].websocket.maximumMessageSizeKiB', { note: 'connectionSettingsDropped' }),
     row('connections[].websocket.verifyCertificate', { note: 'connectionSettingsDropped' }),
+    row('connections[].sse', { note: 'connectionSettingsDropped' }),
     row('connections[].scripts', { note: 'scriptsNotCarried' }),
     row('collections[].…items', { note: 'noWebsocketMessages' }),
     row('collections[].…sequence', { note: 'noWebsocketMessages' }),

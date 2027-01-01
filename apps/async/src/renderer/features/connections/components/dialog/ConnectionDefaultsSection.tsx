@@ -46,8 +46,11 @@ export function ConnectionDefaultsSection() {
             <SettingsGroup title={messages('sectionKeepalive')}>
                 <KeepaliveRows editing={groupEditing('keepalive')} />
             </SettingsGroup>
-            <SettingsGroup title={messages('transportWebsocket')}>
-                <WebsocketLimitRows editing={groupEditing('websocket')} />
+            {/* An event stream that says nothing of its own takes these two as well. */}
+            <SettingsGroup
+                title={`${messages('transportWebsocket')} · ${messages('transportSse')}`}
+            >
+                <WebsocketLimitRows editing={groupEditing('websocket')} scheme="wss / https" />
             </SettingsGroup>
             <SettingsGroup title={messages('transportSocketio')}>
                 <AckTimeoutRow editing={groupEditing('socketio')} />

@@ -204,7 +204,11 @@ export class ConnectionManager {
     }
 
     private handleState(connection: LiveConnection, state: WsClientState): void {
-        this.events.onState({ connectionId: connection.request.connectionId, state });
+        const { connectionId } = connection.request;
+        const { resumedAfter } = connection.client;
+        const resumed = state === 'open' && resumedAfter !== undefined ? { resumedAfter } : {};
+
+        this.events.onState({ connectionId, state, ...resumed });
 
         if (state === 'open') {
             const reopened = beginOpen(connection, performance.now());
@@ -244,7 +248,7 @@ export class ConnectionManager {
 
         connection.batcher.flush();
 
-        const { outcome, gaveUp } = retryAfter(connection, closure, () => {
+        const { outcome, gaveUp, farewell } = retryAfter(connection, closure, () => {
             this.retry(connection);
         });
         const push = retryStatePush(connection.request.connectionId, connection, outcome);
@@ -256,6 +260,13 @@ export class ConnectionManager {
                 ...closedBecause(dropped, reason, connection.lastError),
                 ...gaveUp,
             });
+        }
+
+        // No retry follows to say why: the server asked, on a return, to be left alone.
+        if (farewell) {
+            const { connectionId } = connection.request;
+
+            this.events.onState({ connectionId, reason, state: 'closed' });
         }
 
         if (outcome !== 'scheduled') {

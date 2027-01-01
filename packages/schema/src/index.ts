@@ -120,6 +120,8 @@ export {
     type ResolvedRetry,
     resolvedSocketio,
     type ResolvedSocketio,
+    resolvedSse,
+    type ResolvedSse,
     resolvedWebsocket,
     type ResolvedWebsocket,
     type SocketioDefaults,
@@ -151,6 +153,7 @@ export {
     type SocketIoEngineTransport,
     type SocketIoVersion,
 } from './connection/socketio-options.js';
+export { sseOptionsSchema } from './connection/sse-options.js';
 export {
     DEFAULT_WEBSOCKET_OPTIONS,
     SUBPROTOCOL_PATTERN,

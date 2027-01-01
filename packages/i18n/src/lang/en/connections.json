@@ -228,10 +228,18 @@
     "unitPercent": "%",
     "urlLabel": "Connection URL",
     "verifyCertificate": "Verify the server certificate",
-    "verifyCertificateHelp": "Only affects wss.",
+    "verifyCertificateHelp": "Only affects {{scheme}}.",
     "viewHex": "Hex",
     "viewRaw": "Raw",
     "noOperationOpen": "No operation open",
     "noOperationOpenBody": "Open one from Collections to run it on this connection.",
-    "writeOperation": "Write an operation"
+    "writeOperation": "Write an operation",
+    "transportSse": "Server-Sent Events",
+    "maximumEventSize": "Maximum event size",
+    "maximumEventSizeHelp": "A larger event closes the connection instead of reserving memory for it.",
+    "keepaliveProbe": "Probe the line while it is quiet",
+    "keepaliveProbeHelp": "With TCP probes: if the server does not answer, the connection is considered dropped. Silence does not cut it.",
+    "resumedAfterEvent": "resumes after event {{id}}",
+    "eventIdentified": "id {{id}}",
+    "reconnectAttemptAfter": "Attempt {{attempt}}, after a {{wait}} wait"
 }

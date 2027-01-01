@@ -85,6 +85,7 @@ describe('what the tools of the settings are sent is what the file keeps', () =>
             websocket: { subprotocols: ['chat.v1'], verifyCertificate: false },
             socketio: { namespace: '/chat', version: 'v4' },
             graphql: { ackTimeoutMs: 500 },
+            sse: { maximumMessageSizeKiB: 64, verifyCertificate: false },
             retry: { attempts: 3, initialWaitMs: 100, maximumWaitMs: 1000, spread: 0 },
             keepalive: { enabled: false },
             handshake: { timeoutMs: 1000, encodeUrl: false },

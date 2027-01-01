@@ -16,6 +16,18 @@ describe('the text a frame carries to the search', () => {
         expect(messageSearchText(record)).toBe('order.created {"orderId":"a-1"}');
     });
 
+    it('carries the id of an event of a stream, so it can be looked up', () => {
+        const record: ActivityRecord = {
+            at: 1,
+            data: 'tick',
+            direction: 'in',
+            event: 'price',
+            eventId: '42',
+        };
+
+        expect(messageSearchText(record)).toBe('price 42 tick');
+    });
+
     it('says the payload alone when the frame came over a transport with no names', () => {
         const record: ActivityRecord = { at: 1, data: 'plain frame', direction: 'in' };
 

@@ -100,6 +100,7 @@
         "templateUnsupported": "Insomnia의 “{{template}}” 템플릿은 지원하지 않아 텍스트로 남습니다",
         "urlFragmentNotKept": "URL fragment “#{{fragment}}” 부분은 저장하지 않습니다",
         "urlNotWebsocket": "URL “{{url}}” 값은 WebSocket 주소가 아닙니다",
+        "urlNotEventStream": "URL “{{url}}”은(는) http 또는 https 주소가 아닙니다",
         "variableIsObject": "“{{name}}” 변수는 객체나 목록을 담고 있어 제외합니다",
         "variableNameUnusable": "“{{name}}” 변수는 Mandor에서 쓸 수 없는 이름이어서 제외합니다",
         "scriptsNotApproved_other": "다른 앱의 스크립트 {{count, number}}개를 승인되지 않은 상태로 가져옵니다"
@@ -131,6 +132,7 @@
         "scripts": "스크립트",
         "settings": "설정",
         "socketio": "Socket.IO",
+        "sse": "Server-Sent Events",
         "tags": "태그",
         "transport": "전송 방식",
         "url": "URL",

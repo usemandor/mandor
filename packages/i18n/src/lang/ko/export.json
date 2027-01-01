@@ -62,6 +62,7 @@
         "noConnections": "{{format}}에는 연결이 없습니다",
         "noGraphqlOperations": "{{format}}에는 GraphQL 오퍼레이션을 담을 곳이 없습니다",
         "noGraphqlSockets": "{{format}}에는 GraphQL 연결이 없습니다",
+        "noEventStreams": "{{format}}에는 Server-Sent Events 연결이 없습니다",
         "noServerAddress": "{{format}}에서는 환경에 요청의 Path 앞부분에 해당하는 값이 있을 때 서버로 기록하는데, 이 환경에는 없습니다",
         "noSocketio": "{{format}}에는 Socket.IO 요청이 없습니다",
         "noVariables": "{{format}}에는 이 변수를 담을 곳이 없습니다",

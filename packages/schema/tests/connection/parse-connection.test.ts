@@ -19,7 +19,7 @@ describe('parseConnection', () => {
 
     it('rejects a transport outside the union', () => {
         expect(() => {
-            parseConnection({ ...validConnection, transport: 'sse' });
+            parseConnection({ ...validConnection, transport: 'carrier-pigeon' });
         }).toThrow(/transport/);
     });
 

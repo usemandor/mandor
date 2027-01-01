@@ -5,7 +5,7 @@ const TO_WEBSOCKET: Record<string, string> = {
     'https://': 'wss://',
 };
 
-const TO_SOCKET_IO: Record<string, string> = {
+const TO_HTTP: Record<string, string> = {
     'ws://': 'http://',
     'wss://': 'https://',
 };
@@ -15,7 +15,8 @@ const SCHEMES_OF_TRANSPORT: Record<ConnectionTransport, Record<string, string>> 
     // A GraphQL socket is a websocket underneath: it dials the same schemes.
     graphql: TO_WEBSOCKET,
     websocket: TO_WEBSOCKET,
-    socketio: TO_SOCKET_IO,
+    socketio: TO_HTTP,
+    sse: TO_HTTP,
 };
 
 /**

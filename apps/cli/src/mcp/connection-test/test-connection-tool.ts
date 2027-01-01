@@ -8,9 +8,10 @@ import { MOST_FRAMES, MOST_SHOWN_BYTES } from './stop-rule.js';
 import { TEST_INPUT } from './test-input.js';
 
 const DESCRIPTION = [
-    'Opens a saved WebSocket, Socket.IO or GraphQL connection of Realtime to the url written in it,',
-    'sends the saved items in "send", listens and closes. To read what a server says on its own, or a',
-    'subscription, give "waitFor".',
+    'Opens a saved WebSocket, Socket.IO, GraphQL or Server-Sent Events (sse) connection of Realtime',
+    'to the url written in it,',
+    'sends the saved items in "send", listens and closes. To read what a server says on its own, a',
+    'subscription or an sse stream (which takes no "send"), give "waitFor".',
     'Answers its verdict as send_request does: `tests` (each with its `event`), `verified` (a test ran;',
     'when false, judge the frames yourself), `passed` and `failure`: `error` (not opened, or a script',
     'broke), `send` (a message did not leave), `ack` (one asked for never came), `tests`,',
@@ -24,7 +25,8 @@ const DESCRIPTION = [
     `\`timeout\`, \`cancelled\`, \`max-messages\` (${String(MOST_FRAMES)} frames) or \`max-bytes\``,
     `(${String(MOST_SHOWN_BYTES / 1024)} KB; a frame is cut at ${String(SHOWN_FRAME_BYTES / 1024)} KB).`,
     '`contract` of a frame says whether it meets the schema of its message: what left, its own; what',
-    'arrived, the saved message of its event (Socket.IO) or of the `event` its JSON names (WebSocket),',
+    'arrived, the saved Socket.IO message of its event (Socket.IO, sse) or the message of the `event`',
+    'its JSON names (WebSocket, sse),',
     'one with `direction: "incoming"` first, named in `contract.message`. A frame is judged whole,',
     'and the payload of a Socket.IO event whatever its form. A JSON object with no',
     '`event` is read against every `incoming` message with no `channel`: `unmatched` says it met none',

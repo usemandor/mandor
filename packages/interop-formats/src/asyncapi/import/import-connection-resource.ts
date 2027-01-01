@@ -28,6 +28,9 @@ export type ServerContext = {
     bound?: Pick<ConnectionBeside, 'headers' | 'params'> | undefined;
 };
 
+/** The transports a server of the format can name. */
+type SpokenTransport = Extract<ConnectionTransport, 'socketio' | 'websocket'>;
+
 /**
  * The connection one server becomes. The protocol chooses the transport — and the url has to
  * speak that transport's scheme, because Socket.IO dials http(s) while a websocket dials
@@ -38,7 +41,7 @@ export function connectionResourceOf(
     server: InteropServer,
     { sourceId, route, security, beside, environmentId, bound = {} }: ServerContext,
 ): ImportResource {
-    const transport: ConnectionTransport = speaksSocketIo(server) ? 'socketio' : 'websocket';
+    const transport: SpokenTransport = speaksSocketIo(server) ? 'socketio' : 'websocket';
     const { auth, degradations } = authOf(server.security, security);
     const named = withVariablesNamed(server);
     const extras = Object.fromEntries(
@@ -79,10 +82,7 @@ export function connectionResourceOf(
     };
 }
 
-function protocolNotesOf(
-    { protocol }: InteropServer,
-    transport: ConnectionTransport,
-): Degradation[] {
+function protocolNotesOf({ protocol }: InteropServer, transport: SpokenTransport): Degradation[] {
     const isDialed = transport === 'socketio' || protocol === 'ws' || protocol === 'wss';
 
     return isDialed ? [] : [degradation('protocolAsWebsocket', { protocol })];
@@ -145,8 +145,7 @@ const DIALED: ReadonlyMap<string, string> = new Map([
 ]);
 
 /** The address each transport dials. */
-const ADDRESSES: Readonly<Record<ConnectionTransport, (address: string) => string>> = {
-    graphql: asWritten,
+const ADDRESSES: Readonly<Record<SpokenTransport, (address: string) => string>> = {
     socketio: httpUrlOf,
     websocket: asWritten,
 };

@@ -33,7 +33,12 @@ type ConnectionsActions = {
         answer?: string,
     ) => void;
     setConnections: (connections: Connection[]) => void;
-    setConnectionState: (connectionId: string, state: WsState, attempt?: number) => void;
+    setConnectionState: (
+        connectionId: string,
+        state: WsState,
+        attempt?: number,
+        waitMs?: number,
+    ) => void;
     setDialed: (connectionId: string, target: DialedTarget | undefined) => void;
     setHomes: (workspaceId: string, connections: readonly Connection[]) => void;
     setRecording: (connectionId: string, recording: RecordStatus) => void;
@@ -91,6 +96,7 @@ function withoutLive(state: ConnectionsSlice, connectionId: string) {
         recordings: without(state.recordings, connectionId),
         revivable: without(state.revivable, connectionId),
         states: without(state.states, connectionId),
+        waits: without(state.waits, connectionId),
     };
 }
 
@@ -179,8 +185,12 @@ function actionsFor(set: ConnectionsStoreApi['setState']): ConnectionsActions {
                 };
             });
         },
-        setConnectionState: (connectionId, wsState, attempt) => {
+        setConnectionState: (connectionId, wsState, attempt, waitMs) => {
             set((state) => ({
+                waits:
+                    waitMs === undefined
+                        ? without(state.waits, connectionId)
+                        : { ...state.waits, [connectionId]: waitMs },
                 states: { ...state.states, [connectionId]: wsState },
                 dialed: updatedDialed(state.dialed, connectionId, wsState),
                 openedAt: updatedOpenings(state.openedAt, connectionId, wsState),

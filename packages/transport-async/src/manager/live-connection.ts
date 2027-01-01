@@ -26,6 +26,8 @@ export type LiveConnection = {
     /** When the socket of this attempt opened; none while the attempt has not opened. */
     openedAt: number | undefined;
     attempts: number;
+    /** The wait of the attempt now armed, kept only when a server asked for one. */
+    waitMs?: number | undefined;
     /** The last error the socket raised: why its attempt ended. A new attempt starts without one. */
     lastError: unknown;
     /** The sequence that numbers what is sent. */

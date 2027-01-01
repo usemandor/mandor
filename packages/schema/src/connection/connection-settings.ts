@@ -58,6 +58,15 @@ export type ResolvedGraphql = {
     protocol: GraphqlProtocolChoice;
 };
 
+/**
+ * What a stream of server-sent events is read with. Both are the app's to default, and it sets
+ * them where it sets the ones of a websocket: there is one pair of limits for a socket.
+ */
+export type ResolvedSse = {
+    maximumMessageSizeKiB: number;
+    verifyCertificate: boolean;
+};
+
 /** The websocket settings that are the app's to default: how big a frame, how much trust. */
 export type WebsocketDefaults = Pick<
     ResolvedWebsocket,
@@ -108,6 +117,17 @@ export function resolvedWebsocket(
         subprotocols: saved?.subprotocols ?? DEFAULT_WEBSOCKET_OPTIONS.subprotocols,
         verifyCertificate: saved?.verifyCertificate ?? defaults.websocket.verifyCertificate,
     };
+}
+
+/** The SSE settings this connection dials with, defaults included. */
+export function resolvedSse(
+    connection: Pick<Connection, 'sse'>,
+    defaults: ConnectionDefaults = FACTORY_CONNECTION_DEFAULTS,
+): ResolvedSse {
+    return fieldsOver<ResolvedSse>(connection.sse, {
+        maximumMessageSizeKiB: defaults.websocket.maximumMessageSizeKiB,
+        verifyCertificate: defaults.websocket.verifyCertificate,
+    });
 }
 
 /**

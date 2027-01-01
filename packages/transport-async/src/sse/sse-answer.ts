@@ -2,6 +2,7 @@ import type { Dispatcher } from 'undici';
 
 import { headerLinesOf, startOfBody } from '../client/hear-refusal.js';
 import { httpAnswerText } from '../client/http-answer-text.js';
+import type { SseRefusal } from './sse-refusal.js';
 import { SseRefusedError } from './sse-refused-error.js';
 
 const STREAM_TYPE = 'text/event-stream';
@@ -27,6 +28,18 @@ function complaintOf(status: number, headers: readonly string[]): string | undef
 
     return undefined;
 }
+
+/** The statuses that ask something of their own; any other refusal is just that. */
+const REFUSAL_OF_STATUS: Partial<Record<number, SseRefusal>> = {
+    200: 'not-stream',
+    204: 'no-content',
+    301: 'redirected',
+    302: 'redirected',
+    303: 'redirected',
+    307: 'redirected',
+    308: 'redirected',
+    401: 'unauthorized',
+};
 
 /** The value of a header in a list of names and values, in the order they came. */
 function headerOf(headers: readonly string[], name: string): string | undefined {
@@ -55,5 +68,5 @@ export async function sseRefusalOf(
         body: await startOfBody(response.body),
     });
 
-    return new SseRefusedError(detail, answer);
+    return new SseRefusedError(detail, answer, REFUSAL_OF_STATUS[response.statusCode]);
 }

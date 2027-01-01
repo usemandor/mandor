@@ -40,7 +40,7 @@ describe('what a close leads to (retryAfter)', () => {
 
         const after = retryAfter(lost('sse'), { code: 204, reason: '' }, () => undefined);
 
-        expect(after).toEqual({ outcome: 'skipped', gaveUp: {} });
+        expect(after).toEqual({ outcome: 'skipped', gaveUp: {}, farewell: true });
         expect(vi.getTimerCount()).toBe(0);
     });
 
@@ -52,25 +52,29 @@ describe('what a close leads to (retryAfter)', () => {
 
         vi.advanceTimersByTime(5);
 
-        expect(after).toEqual({ outcome: 'scheduled', gaveUp: {} });
+        expect(after).toEqual({ outcome: 'scheduled', gaveUp: {}, farewell: false });
         expect(retry).toHaveBeenCalledOnce();
     });
 
     it('says the tries ran out', () => {
         const after = retryAfter(lost('websocket', 3, 3), { code: 1006, reason: '' }, vi.fn());
 
-        expect(after).toEqual({ outcome: 'exhausted', gaveUp: { exhausted: true } });
+        expect(after).toEqual({
+            outcome: 'exhausted',
+            gaveUp: { exhausted: true },
+            farewell: false,
+        });
     });
 
     it('ran out of nothing when there were never any tries', () => {
         const after = retryAfter(lost('websocket', 0), { code: 1006, reason: '' }, vi.fn());
 
-        expect(after).toEqual({ outcome: 'exhausted', gaveUp: {} });
+        expect(after).toEqual({ outcome: 'exhausted', gaveUp: {}, farewell: false });
     });
 
     it('ends the tries on a fatal close, and leaves the window free to open again', () => {
         const after = retryAfter(lost('graphql'), { code: 4401, reason: '' }, vi.fn());
 
-        expect(after).toEqual({ outcome: 'exhausted', gaveUp: {} });
+        expect(after).toEqual({ outcome: 'exhausted', gaveUp: {}, farewell: false });
     });
 });

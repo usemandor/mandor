@@ -4,13 +4,15 @@ import { assertSendable } from '../client/assert-sendable.js';
 import { assertUsableCertificate } from '../client/assert-usable-certificate.js';
 import type { WsClientOptions } from '../client/dial-options-of.js';
 import { credentialsAsHeader } from '../url/url-credentials.js';
-import { sseHeadersOf } from './sse-headers.js';
+import { resumedAfterOf, sseHeadersOf } from './sse-headers.js';
 
 /** One request for a stream: its answer, and the way to cut it at whatever step it is on. */
 export type SseDial = {
     response: Promise<Dispatcher.ResponseData>;
     /** Settles once the socket is down. */
     hangUp: () => Promise<void>;
+    /** The id the request asked to go on from, when it asked. */
+    resumedAfter: string | undefined;
 };
 
 /**
@@ -36,6 +38,7 @@ export function dialSse(
     );
 
     return {
+        resumedAfter: resumedAfterOf(lastEventId),
         response: asked.then(({ response }) => response),
         hangUp: async () => {
             cancel.abort();

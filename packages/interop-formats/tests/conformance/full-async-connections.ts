@@ -6,6 +6,7 @@ const URLS = {
     websocket: 'wss://api.pasarela.test/ws',
     socketio: 'https://api.pasarela.test',
     graphql: 'wss://api.pasarela.test/graphql',
+    sse: 'https://api.pasarela.test/eventos',
 } as const;
 
 function connection(
@@ -118,4 +119,9 @@ export const ASYNC_CONNECTIONS: readonly Connection[] = [
     connection('ws-oauth-basic', 'websocket', { auth: AUTHS.oauthClientBasic }),
     connection('ws-oauth-body', 'websocket', { auth: AUTHS.oauthClientBody }),
     connection('ws-oauth-pkce', 'websocket', { auth: AUTHS.oauthPkce }),
+    connection('sse-completa', 'sse', {
+        ...COMMON,
+        sse: { maximumMessageSizeKiB: 512, verifyCertificate: false },
+        auth: AUTHS.bearer,
+    }),
 ];

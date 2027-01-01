@@ -1,4 +1,4 @@
-# Realtime: WebSocket, Socket.IO, GraphQL
+# Realtime: WebSocket, Socket.IO, GraphQL, Server-Sent Events
 
 A Realtime workspace holds **connections** (where to dial) and, in collections, **saved items** (what
 to send). One open connection sends the items of its kind.
@@ -8,8 +8,13 @@ to send). One open connection sends the items of its kind.
 | `websocket` | `ws://`, `wss://`     | messages: text, JSON, binary      | `create_message`           |
 | `socketio`  | `http://`, `https://` | events, with ack                  | `create_socketio_message`  |
 | `graphql`   | `ws://`, `wss://`     | queries, mutations, subscriptions | `create_graphql_operation` |
+| `sse`       | `http://`, `https://` | nothing: it only receives         |                            |
 
 Same cycle as Request: create, `test_connection`, read, fix.
+
+An `sse` connection takes no `send`: give `waitFor` a number of `messages`, or the `event` name the
+server gives. A named event is judged by the `incoming` Socket.IO message of that `event`; one with
+no name, as a WebSocket frame that names no channel.
 
 ## Set up
 
@@ -175,6 +180,16 @@ Change them with `update_message`, `update_socketio_message`, `update_graphql_op
         "protocol": "graphql-transport-ws",
         "connectionParams": "{ \"token\": \"{{token}}\" }"
     }
+}
+```
+
+```json create_connection
+{
+    "workspace": "Shop live",
+    "name": "Order news",
+    "url": "http://localhost:3000/events",
+    "transport": "sse",
+    "sse": { "maximumMessageSizeKiB": 512 }
 }
 ```
 

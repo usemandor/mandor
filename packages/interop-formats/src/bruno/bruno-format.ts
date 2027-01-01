@@ -19,6 +19,7 @@ export const brunoFormat: InteropFormat = {
     input: 'folder',
     unwritten: {
         doc: 'noWorkspaceNotes',
+        eventStream: 'noEventStreams',
         graphql: 'noGraphqlSockets',
         operation: 'noGraphqlOperations',
         socketio: 'noSocketio',

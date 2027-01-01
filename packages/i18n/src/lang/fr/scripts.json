@@ -42,6 +42,8 @@
     "notice-secret-unreadable": "La variable « {{name}} » est un secret : un script ne peut pas la lire.",
     "notice-sends-dropped_one": "{{count, number}} socket.send n’est pas parti : la connexion n’existait plus, ou la limite de {{limit}} par seconde était dépassée.",
     "notice-sends-dropped_other": "{{count, number}} appels socket.send n’ont pas été envoyés : la connexion n’existait plus, ou la limite de {{limit}} par seconde était dépassée.",
+    "notice-sends-one-way_one": "{{count, number}} socket.send n’est pas parti : Server-Sent Events ne vient que du serveur.",
+    "notice-sends-one-way_other": "{{count, number}} appels socket.send n’ont pas été envoyés : Server-Sent Events ne vient que du serveur.",
     "notice-signed-dynamic-value": "{{name}} est recréé à chaque envoi : la signature ne correspondra pas. Lisez-le d’abord avec mandor.variables.replaceIn, enregistrez-le avec mandor.variables.set et utilisez cette variable à la place.",
     "notice-socket-sends-cap": "socket.send : {{limit}} envois au plus par exécution.",
     "notice-unhandled-rejection": "Erreur non interceptée dans {{name}}, ligne {{line}} : {{message}}",

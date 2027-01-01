@@ -1,4 +1,5 @@
 import { redactAnswer } from '@mandor/runner';
+import type { ConnectionTransport } from '@mandor/schema';
 
 import type { ExecuteContext } from '../agent-run.js';
 import { connectionTarget, type Target } from './connection-target.js';
@@ -157,13 +158,21 @@ function deadlineOf(timeoutMs: number, cancelled: AbortSignal) {
     };
 }
 
+/** The transports whose server says what each message is by a name of its own. */
+const NAMES_EVENTS: Record<ConnectionTransport, boolean> = {
+    websocket: false,
+    socketio: true,
+    graphql: false,
+    sse: true,
+};
+
 /** What will be sent, checked before anything dials: what cannot go refuses the whole test. */
 async function plannedFor({ found, open }: Target, input: TestInput): Promise<PlannedSend[]> {
     const { transport } = open;
 
-    if (input.waitFor?.event !== undefined && transport !== 'socketio') {
+    if (input.waitFor?.event !== undefined && !NAMES_EVENTS[transport]) {
         throw new Error(
-            `"waitFor.event" counts the events of Socket.IO, and this connection is ${transport}: wait for a number of "messages".`,
+            `"waitFor.event" counts named events, of Socket.IO or Server-Sent Events, and this connection is ${transport}: wait for a number of "messages".`,
         );
     }
 

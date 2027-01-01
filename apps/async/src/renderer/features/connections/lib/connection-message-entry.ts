@@ -13,8 +13,13 @@ import { frameByteLength } from '../../../activity/lib/frame-payload.js';
 export function messageEntry(
     record: FollowedRecord,
     environmentId: string | null = null,
+    namedInRow = false,
 ): NewActivityEntry {
-    const message: ConnectionMessage = { ...record, environmentId };
+    const message: ConnectionMessage = {
+        ...record,
+        environmentId,
+        ...(namedInRow ? { namedInRow } : {}),
+    };
 
     return {
         at: record.at,

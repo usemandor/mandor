@@ -1,6 +1,6 @@
 <!--
 title: WebSocket과 Socket.IO 클라이언트: 연결 · Mandor
-description: WebSocket, Socket.IO, GraphQL over WebSocket에 연결하고, Auth와 Header를 설정하고, 연결 유지와 재연결을 관리합니다.
+description: WebSocket, Socket.IO, GraphQL over WebSocket, Server-Sent Events에 연결하고, Auth와 Header를 설정하고, 연결 유지와 재연결을 관리합니다.
 -->
 <h1>연결</h1>
 <p class="lead">
@@ -12,13 +12,13 @@ description: WebSocket, Socket.IO, GraphQL over WebSocket에 연결하고, Auth�
 <ol>
     <li>
         <strong>연결</strong> 옆에서 <strong>새 연결</strong>을 선택합니다.
-        <strong>WebSocket</strong>, <strong>Socket.IO</strong>, <strong>GraphQL</strong> 중에서
-        고릅니다.
+        <strong>WebSocket</strong>, <strong>Socket.IO</strong>, <strong>GraphQL</strong>,
+        <strong>Server-Sent Events</strong> 중에서 고릅니다.
     </li>
     <li>
-        URL을 작성합니다. <code>ws://</code> 또는 <code>wss://</code>이며, Socket.IO는
-        <code>http://</code>나 <code>https://</code>를 씁니다. <code>{{variables}}</code> 형식의
-        변수도 쓸 수 있습니다.
+        URL을 작성합니다. <code>ws://</code> 또는 <code>wss://</code>이며, Socket.IO와 Server-Sent
+        Events는 <code>http://</code>나 <code>https://</code>를 씁니다.
+        <code>{{variables}}</code> 형식의 변수도 쓸 수 있습니다.
     </li>
     <li><strong>연결</strong>을 클릭합니다.</li>
 </ol>
@@ -67,6 +67,13 @@ description: WebSocket, Socket.IO, GraphQL over WebSocket에 연결하고, Auth�
     <strong>Schema 불러오기</strong>에는 실제 연결이 필요합니다. 파싱되지 않는 query는 서버가 소켓을
     닫기 때문에 보내지 않습니다.
 </p>
+<h3 id="sse">Server-Sent Events</h3>
+<p>
+    이 연결은 받기만 합니다. 보낼 것이 없으며 활동이 전체 너비를 씁니다. 서버가 이벤트에 이름을
+    붙이면 줄이 그 이름으로 시작하고, 상세에는 <code>id</code>도 나옵니다. 검색은 둘 다 찾습니다.
+    <strong>설정</strong>에서 이벤트 최대 크기와 인증서 확인을 정합니다.
+    <code>onMessage</code> 스크립트는 이름과 <code>id</code>를 받습니다.
+</p>
 
 <h2 id="auth">Auth와 설정</h2>
 <p>
@@ -80,7 +87,9 @@ description: WebSocket, Socket.IO, GraphQL over WebSocket에 연결하고, Auth�
     Mandor는 기본적으로 다시 연결합니다. 최대 5회 시도하며 500 ms부터 두 배씩 늘려 최대 8초까지
     기다립니다. 다시 연결되면 구독을 새로 시작하지만, 처리 중이던 query나 mutation은 유실로 알리며
     두 번 보내지 않습니다. WebSocket과 GraphQL은 30초마다 ping을 보내고 10초 안에 pong이 없으면
-    연결을 끊습니다.
+    연결을 끊습니다. Server-Sent Events는 <code>Last-Event-ID</code>를 보내며 다시 연결하고, 줄에는
+    어느 이벤트 다음부터 이어지는지 표시되며, 서버의 <code>retry:</code>가 최소 대기 시간입니다.
+    ping 대신 30초마다 회선을 확인하며, 조용한 stream은 열린 채로 남습니다.
 </p>
 
 <h2 id="next">다음 단계</h2>

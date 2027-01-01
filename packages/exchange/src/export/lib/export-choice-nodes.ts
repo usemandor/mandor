@@ -11,6 +11,7 @@ const KIND_ICONS: Record<OutlineKind, IconName> = {
     doc: 'doc',
     docFolder: 'folder',
     environment: 'environment',
+    eventStream: 'transport-sse',
     folder: 'folder',
     graphql: 'graphql',
     message: 'transport-websocket',
@@ -25,6 +26,7 @@ const KIND_ICONS: Record<OutlineKind, IconName> = {
 /** The transport of the kinds that have one: a connection and the messages it sends. */
 const KIND_TRANSPORTS: Partial<Record<OutlineKind, ConnectionTransport>> = {
     connection: 'websocket',
+    eventStream: 'sse',
     graphql: 'graphql',
     message: 'websocket',
     operation: 'graphql',

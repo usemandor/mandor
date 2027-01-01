@@ -14,6 +14,7 @@ import { handshakeOptionsSchema } from './handshake-options.js';
 import { keepaliveOptionsSchema } from './keepalive-options.js';
 import { retryOptionsSchema } from './retry-options.js';
 import { socketIoOptionsSchema } from './socketio-options.js';
+import { sseOptionsSchema } from './sse-options.js';
 import { websocketOptionsSchema } from './websocket-options.js';
 import { withHeaderLines } from './with-header-lines.js';
 
@@ -34,6 +35,7 @@ export const connectionFieldsSchema = z.object({
     websocket: websocketOptionsSchema.optional(),
     socketio: socketIoOptionsSchema.optional(),
     graphql: graphqlOptionsSchema.optional(),
+    sse: sseOptionsSchema.optional(),
     retry: retryOptionsSchema.optional(),
     keepalive: keepaliveOptionsSchema.optional(),
     handshake: handshakeOptionsSchema.optional(),
@@ -43,13 +45,14 @@ export const connectionFieldsSchema = z.object({
 
 const URL_OF_OTHER_TRANSPORT =
     'The scheme of the url is not one its transport dials: websocket and graphql dial ws: or ' +
-    'wss:, socket.io dials http: or https:';
+    'wss:, socket.io and server-sent events dial http: or https:';
 
 /**
  * A connection as this version writes it, headers as lines. The pair of transport and url is the
- * rule the file is read by: a websocket dialls ws(s), socket.io dials http(s), and a GraphQL one
- * dials ws(s) too. One transport per connection is what makes the url mean one thing. An empty
- * url says no scheme at all, so it disagrees with neither.
+ * rule the file is read by: a websocket dialls ws(s), socket.io dials http(s), as a stream of
+ * server-sent events does, and a GraphQL one dials ws(s) too. One transport per connection is
+ * what makes the url mean one thing. An empty url says no scheme at all, so it disagrees with
+ * neither.
  */
 export const connectionAsWrittenSchema = connectionFieldsSchema.superRefine(
     (connection, context) => {

@@ -14,7 +14,7 @@ import { followOperationMoves } from '../../../operation-composer/follow-operati
 import { trackOperationFrames } from '../../../operation-composer/track-operation-frames.js';
 import { registerOutboundPort } from '../../../outbound/outbound-registry.js';
 import { connectionsStore } from '../connections-store.js';
-import { selectConnections, selectConnectionStateFor } from '../selectors.js';
+import { selectConnections, selectConnectionStateFor, selectTransportFor } from '../selectors.js';
 import { connectionOutbound } from '../lib/connection-outbound.js';
 import { connectionFaultEntry } from '../lib/connection-fault-entry.js';
 import { connectionStatusEntry } from '../lib/connection-status-entry.js';
@@ -33,7 +33,7 @@ function lineOfPush(push: WsStatePush, previous: WsState): NewActivityEntry | un
         return connectionFaultEntry(push.reason, Date.now(), closureOf(push), push.answer);
     }
 
-    return connectionStatusEntry(previous, push.state);
+    return connectionStatusEntry(previous, push.state, Date.now(), push.resumedAfter);
 }
 
 /**
@@ -46,6 +46,15 @@ const FALLEN: ReadonlySet<WsState> = new Set<WsState>(['closed', 'error', 'recon
 const CLOSE_CODE_TELLS_WHY: Readonly<Record<ConnectionTransport, boolean>> = {
     graphql: true,
     socketio: false,
+    sse: false,
+    websocket: false,
+};
+
+/** Whether a row of the timeline says, before the payload, the name the server gave the event. */
+const ROWS_NAME_THEIR_EVENT: Readonly<Record<ConnectionTransport, boolean>> = {
+    graphql: false,
+    socketio: false,
+    sse: true,
     websocket: false,
 };
 
@@ -55,12 +64,14 @@ const CLOSE_CODE_TELLS_WHY: Readonly<Record<ConnectionTransport, boolean>> = {
  */
 const ENDS_OPERATIONS: ReadonlySet<WsState> = new Set<WsState>(['closing', 'error']);
 
-function closureOf(push: WsStatePush): WsStatePush['closure'] {
-    const connection = selectConnections(connectionsStore.getState()).find(
-        (each) => each.id === push.connectionId,
-    );
+function transportOf(connectionId: string): ConnectionTransport | undefined {
+    return selectTransportFor(connectionId)(connectionsStore.getState());
+}
 
-    if (connection === undefined || !CLOSE_CODE_TELLS_WHY[connection.transport]) {
+function closureOf(push: WsStatePush): WsStatePush['closure'] {
+    const transport = transportOf(push.connectionId);
+
+    if (transport === undefined || !CLOSE_CODE_TELLS_WHY[transport]) {
         return undefined;
     }
 
@@ -81,7 +92,9 @@ function followSocketStates(onFallen: (connectionId: string) => void): () => voi
 
         const previous = selectConnectionStateFor(push.connectionId)(connectionsStore.getState());
 
-        connectionsStore.getState().setConnectionState(push.connectionId, push.state, push.attempt);
+        connectionsStore
+            .getState()
+            .setConnectionState(push.connectionId, push.state, push.attempt, push.waitMs);
         // Every push says again whether the tries ran out: the next one that does not, takes it.
         connectionsStore.getState().setRevivable(push.connectionId, push.exhausted === true);
 
@@ -120,10 +133,13 @@ function followActivity(): () => void {
             return;
         }
 
+        const transport = transportOf(push.connectionId);
+        const named = transport !== undefined && ROWS_NAME_THEIR_EVENT[transport];
+
         activityStore.getState().appendActivity(
             resource,
             trackOperationFrames(push.connectionId, push.records, push.ended).map((record) =>
-                messageEntry(record, push.environmentId),
+                messageEntry(record, push.environmentId, named),
             ),
             push.dropped,
         );

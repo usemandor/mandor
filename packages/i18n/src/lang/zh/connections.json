@@ -218,10 +218,18 @@
     "unitPercent": "%",
     "urlLabel": "连接 URL",
     "verifyCertificate": "验证服务器证书",
-    "verifyCertificateHelp": "仅对 wss 生效。",
+    "verifyCertificateHelp": "仅对 {{scheme}} 生效。",
     "viewHex": "Hex",
     "viewRaw": "原始",
     "noOperationOpen": "没有打开的操作",
     "noOperationOpenBody": "从集合中打开一个操作，即可在此连接上运行。",
-    "writeOperation": "编写操作"
+    "writeOperation": "编写操作",
+    "transportSse": "Server-Sent Events",
+    "maximumEventSize": "单个事件的最大大小",
+    "maximumEventSizeHelp": "更大的事件会关闭连接，而不是为它预留内存。",
+    "keepaliveProbe": "静默时探测线路",
+    "keepaliveProbeHelp": "使用 TCP 探测：如果服务器没有应答，就认为连接已断开。静默本身不会断开连接。",
+    "resumedAfterEvent": "从事件 {{id}} 之后继续",
+    "eventIdentified": "id {{id}}",
+    "reconnectAttemptAfter": "第 {{attempt}} 次尝试，等待 {{wait}}"
 }
