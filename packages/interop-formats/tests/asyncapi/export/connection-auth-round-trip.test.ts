@@ -42,4 +42,22 @@ describe('the auth of a connection that leaves and comes back', () => {
 
         expect(connection?.fields['auth']).toMatchObject({ type: 'bearer' });
     });
+
+    /** With nothing said, the connection would send the auth of whatever workspace it enters. */
+    it('comes back with no auth when the person chose none, and inherits when nobody chose', async () => {
+        const chosen = { open: { type: 'none' as const }, plain: undefined };
+        const connections = DATA.connections.flatMap((live) =>
+            Object.entries(chosen).map(([name, auth]) => ({ ...live, id: name, name, auth })),
+        );
+        const written = JSON.stringify(irToDocument(workspaceToIr({ ...DATA, connections })));
+        const resources = importResourcesOf(await documentToInterop(written));
+        const auths = resources
+            .filter(({ place }) => place === 'connection')
+            .map(({ name, fields }) => [name, fields['auth']]);
+
+        expect(auths).toEqual([
+            ['open', { type: 'none' }],
+            ['plain', undefined],
+        ]);
+    });
 });

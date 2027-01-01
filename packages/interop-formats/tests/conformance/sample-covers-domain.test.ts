@@ -3,6 +3,7 @@ import {
     type CollectionItem,
     graphqlRequestItemSchema,
     messageItemSchema,
+    mqttMessageItemSchema,
     operationItemSchema,
     requestItemSchema,
     socketIoMessageItemSchema,
@@ -25,6 +26,12 @@ const ROWS = [
     'body<type=urlencoded>.fields[]',
 ];
 
+/** The user properties of MQTT, which are rows too and are no query. */
+const MQTT_ROWS = [
+    'bundle.connections[].mqtt.userProperties[]',
+    'mqtt.properties.userProperties[]',
+];
+
 /**
  * How a list of the query repeats its name is a mark of a row of any table, as every row has one
  * shape; only a query row means something with it, and the sample holds it there.
@@ -41,6 +48,7 @@ const EXPLODE_ELSEWHERE = [
     'bundle.collections[].headers[]',
     'bundle.connections[].headers[]',
     'bundle.connections[].params[]',
+    ...MQTT_ROWS,
 ].map((rows) => `${rows}.explode`);
 
 /**
@@ -55,6 +63,7 @@ const BARE_ELSEWHERE = [
     ]),
     'bundle.collections[].headers[]',
     'bundle.connections[].headers[]',
+    ...MQTT_ROWS,
 ].map((rows) => `${rows}.bare`);
 
 /**
@@ -116,6 +125,7 @@ const SAMPLES: readonly AppSample[] = [
             message: messageItemSchema,
             socketio: socketIoMessageItemSchema,
             operation: operationItemSchema,
+            mqtt: mqttMessageItemSchema,
         },
         exempt: [
             ...EXEMPT_EVERYWHERE,

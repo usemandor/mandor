@@ -29,7 +29,7 @@ describe('what an import writes of a connection', () => {
     });
 
     it('reads a transport it does not know as the websocket', () => {
-        expect(connectionWrittenOf('x', { transport: 'mqtt' })).toMatchObject({
+        expect(connectionWrittenOf('x', { transport: 'amqp' })).toMatchObject({
             transport: 'websocket',
         });
         expect(connectionWrittenOf('x', {})).toMatchObject({ transport: 'websocket' });
