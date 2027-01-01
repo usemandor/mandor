@@ -5,6 +5,7 @@ import { startKeepalive, type KeepaliveSocket } from '../../src/client/keepalive
 type FakeSocket = KeepaliveSocket & {
     pings: number;
     pongListeners: (() => void)[];
+    bytes: number;
 };
 
 /** A line that never answers: pings are counted and nothing comes back. */
@@ -12,6 +13,10 @@ function muteSocket(): FakeSocket {
     return {
         pings: 0,
         pongListeners: [],
+        bytes: 0,
+        received() {
+            return this.bytes;
+        },
         ping() {
             this.pings += 1;
         },
@@ -109,6 +114,30 @@ describe('startKeepalive', () => {
 
         expect(drops).toBe(1);
         expect(socket.pings).toBe(1);
+        stop();
+    });
+
+    /** Behind a large message the pong waits its turn: the bytes of the message are the answer. */
+    it('keeps a line that is still bringing bytes, and drops it once they stop', () => {
+        vi.useFakeTimers();
+        const socket = muteSocket();
+        const arriving = setInterval(() => {
+            socket.bytes += 1_000;
+        }, 2_000);
+        let drops = 0;
+        const stop = startKeepalive(socket, KEEPALIVE, () => {
+            drops += 1;
+        });
+
+        vi.advanceTimersByTime(60_000);
+
+        expect(drops).toBe(0);
+        expect(socket.pings).toBe(1);
+
+        clearInterval(arriving);
+        vi.advanceTimersByTime(10_000);
+
+        expect(drops).toBe(1);
         stop();
     });
 

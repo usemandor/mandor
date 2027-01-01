@@ -1,8 +1,10 @@
+import type { Socket } from 'node:net';
+
 import { WebSocket, type RawData } from 'ws';
 
 import { DEFAULT_HANDSHAKE_TIMEOUT_MS } from './client-network.js';
 import { dialOptionsOf, type WsClientOptions } from './dial-options-of.js';
-import { startKeepalive, type KeepaliveSettings } from './keepalive-watchdog.js';
+import { beatenLine, startKeepalive, type KeepaliveSettings } from './keepalive-watchdog.js';
 import { assertSendable } from './assert-sendable.js';
 import { assertUsableCertificate } from './assert-usable-certificate.js';
 import { hearRefusal } from './hear-refusal.js';
@@ -20,6 +22,8 @@ import type { WsClientState } from './ws-client-state.js';
  */
 export class WsClient {
     private socket: WebSocket | undefined;
+    /** The line under the socket, which counts what arrives before a message is whole. */
+    private line: Socket | undefined;
     private current: WsClientState = 'idle';
     private stopKeepalive: (() => void) | undefined;
     /** Ends the tunnel to a proxy of the attempt in flight, which waits on it with no clock. */
@@ -60,6 +64,9 @@ export class WsClient {
         this.socket = socket;
         this.armDeadline(socket, attempt);
 
+        socket.on('upgrade', (response) => {
+            this.line = response.socket;
+        });
         socket.on('open', () => {
             this.setState('open');
             this.startKeepalive(socket);
@@ -228,6 +235,11 @@ export class WsClient {
         this.watch(this.socket, settings);
     }
 
+    /** How many bytes the line has brought, those of a message still arriving included. */
+    received(): number {
+        return this.line?.bytesRead ?? 0;
+    }
+
     private startKeepalive(socket: WebSocket): void {
         if (this.options.keepalive === undefined) {
             return;
@@ -237,8 +249,10 @@ export class WsClient {
     }
 
     private watch(socket: WebSocket, settings: KeepaliveSettings): void {
+        const line = beatenLine(socket, () => this.received());
+
         // A pong that overstayed its timeout is a dead line.
-        this.stopKeepalive = startKeepalive(socket, settings, () => {
+        this.stopKeepalive = startKeepalive(line, settings, () => {
             // The cause first: the close that follows is ours, and the manager reads it from here.
             this.events.onError(new KeepaliveExpiredError());
             this.drop();

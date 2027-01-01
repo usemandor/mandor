@@ -11,9 +11,11 @@ import type { WsClientState } from '../../src/client/ws-client-state.js';
 /**
  * A server that completes the websocket handshake and then goes mute: the upgrade is answered,
  * every ping is swallowed, and no pong ever comes back — the line a keepalive has to take for
- * dropped.
+ * dropped. `greet` writes on the line once it is open.
  */
-async function startMuteServer(): Promise<{ url: string; close: () => Promise<void> }> {
+async function startMuteServer(
+    greet: (line: Duplex) => void = () => undefined,
+): Promise<{ url: string; close: () => Promise<void> }> {
     const server = createServer();
     const lines = new Set<Duplex>();
 
@@ -28,6 +30,7 @@ async function startMuteServer(): Promise<{ url: string; close: () => Promise<vo
             `HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`,
         );
         socket.on('data', () => undefined);
+        greet(socket);
         socket.on('close', () => {
             lines.delete(socket);
         });
@@ -94,6 +97,53 @@ test('takes a mute line for dropped, says why, and the socket reports the close'
     ]);
     client.dispose();
     await mute.close();
+});
+
+/** A text frame of this many bytes, its header first and then a piece at a time. */
+async function drip(line: Duplex, size: number, pieces: number): Promise<void> {
+    line.write(Buffer.from([0x81, 126, size >> 8, size & 0xff]));
+
+    for (let sent = 0; sent < pieces; sent += 1) {
+        // timing-policy: the slowness of the line is the subject.
+        await new Promise((resolve) => setTimeout(resolve, 40));
+        line.write('x'.repeat(size / pieces));
+    }
+}
+
+/** The pong waits behind the message: dropping the line then would lose it, and every retry too. */
+test('keeps a line whose message takes longer to arrive than a pong may', async () => {
+    const slow = await startMuteServer((line) => {
+        void drip(line, 1_000, 20);
+    });
+    const messages: number[] = [];
+    const errors: unknown[] = [];
+    const client = new WsClient(
+        slow.url,
+        {
+            onState: () => undefined,
+            onMessage: ({ data }) => {
+                messages.push(data.length);
+            },
+            onClose: () => undefined,
+            onError: (error) => {
+                errors.push(error);
+            },
+        },
+        { keepalive: { intervalMs: 50, pongTimeoutMs: 250 } },
+    );
+
+    client.open();
+
+    await vi.waitFor(
+        () => {
+            expect(messages).toEqual([1_000]);
+        },
+        { timeout: 5_000 },
+    );
+
+    expect(errors).toEqual([]);
+    client.dispose();
+    await slow.close();
 });
 
 /** A client that learns its pace after the socket opened has nothing to watch before there is one. */

@@ -230,6 +230,7 @@ export class GraphqlClient implements AsyncClient {
             off: () => {
                 this.pongListener = undefined;
             },
+            received: () => this.ws.received(),
         };
     }
 
