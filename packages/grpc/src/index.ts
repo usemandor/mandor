@@ -27,6 +27,7 @@ export {
 } from './network/grpc-connection.js';
 export { GrpcUrlError } from './network/grpc-url-error.js';
 export { loadReflectionContract } from './reflection/load-reflection-contract.js';
+export { DEFAULT_REFLECTION_DEADLINE_MS } from './reflection/reflection-deadline.js';
 export type { MissingService } from './reflection/read-descriptors.js';
 export type { ReflectedContract } from './reflection/reflect.js';
 export { ReflectionError } from './reflection/reflection-error.js';

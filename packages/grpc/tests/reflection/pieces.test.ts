@@ -25,12 +25,12 @@ describe('errorOfEnd', () => {
         [end({ code: 12, source: 'client' }), 'failed'],
         [end({}), 'failed'],
     ])('tells what %o means', (call, kind) => {
-        expect(errorOfEnd(call)).toMatchObject({ kind, end: call });
+        expect(errorOfEnd(call, 50)).toMatchObject({ kind, end: call });
     });
 
     it('lets only a missing method send the reading to the older version', () => {
-        expect(isUnimplemented(errorOfEnd(end({ code: 12 })))).toBe(true);
-        expect(isUnimplemented(errorOfEnd(end({})))).toBe(false);
+        expect(isUnimplemented(errorOfEnd(end({ code: 12 }), 50))).toBe(true);
+        expect(isUnimplemented(errorOfEnd(end({}), 50))).toBe(false);
         expect(isUnimplemented(new Error('m'))).toBe(false);
         expect(isUnimplemented(new ReflectionError('cancelled', 'm'))).toBe(false);
     });

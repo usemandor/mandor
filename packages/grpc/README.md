@@ -31,6 +31,7 @@ Un mensaje consta como `sent` cuando salió por la conexión; si la llamada acab
 ## Límites y valores por defecto
 
 - Sin deadline salvo que la petición lo pida; cero es ninguno.
+- La lectura por reflection sí lo tiene: 30 s por defecto, cero es ninguno. Al vencer dice que el servidor no contestó.
 - Espera de conexión de 10 s, con su propio motivo. Keepalive apagado salvo que se pida.
 - Recepción de hasta 100 MiB por mensaje; el límite de 4 MiB de la biblioteca nunca se aplica.
 - El proxy es el de la petición y solo `http://` (CONNECT).
