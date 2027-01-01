@@ -11,6 +11,9 @@ describe('a record of the timeline', () => {
         expect(crossedTheWire({ ...FRAME, lateReply: true, replyTo: 'ack-1' })).toBe(true);
         expect(crossedTheWire({ ...FRAME, refused: true, replyTo: 'ack-1' })).toBe(true);
         expect(crossedTheWire({ ...FRAME, direction: 'out', sendId: 3 })).toBe(true);
+        expect(
+            crossedTheWire({ ...FRAME, grpc: { frame: 'message', callId: 'c1', method: 's.S/M' } }),
+        ).toBe(true);
     });
 
     it.each<Partial<ActivityRecord>>([
@@ -21,6 +24,8 @@ describe('a record of the timeline', () => {
         { broker: { kind: 'disconnected', reason: 'Server busy', reasonCode: 137 } },
         { event: 'plant/#', subscription: 'subscribed' },
         { event: 'ERROR', refused: true },
+        { grpc: { frame: 'start', callId: 'c1', method: 's.S/M' } },
+        { grpc: { frame: 'end', callId: 'c1', method: 's.S/M' } },
     ])('did not when it is no message of either side: %o', (said) => {
         expect(crossedTheWire({ ...FRAME, ...said })).toBe(false);
     });
