@@ -35,7 +35,7 @@ import { type ContractFailure, contractFailureOf } from './contract-failure.js';
 import { exchangeOf } from './exchange-of.js';
 import { type RequestSource, storedSource } from './request-source.js';
 import type { RunTarget } from './run-targets.js';
-import { stepVerdict } from './step-verdict.js';
+import { answeredOf, stepVerdict } from './step-verdict.js';
 import { withoutRoot } from './without-root.js';
 
 /** The answer with its body searched for secrets in the text it reads as, whatever its charset. */
@@ -217,9 +217,7 @@ export async function runRequest(
     const verdict = stepVerdict({
         errored: error !== null,
         tests,
-        status: answer.ok ? answer.value.status : null,
-        graphqlErrors: answer.ok ? answer.value.graphqlErrors : undefined,
-        graphqlUninspected: answer.ok && answer.value.graphqlUninspected === true,
+        ...answeredOf(item, answer),
         contract: checked.failure,
         strict: run.strict,
     });
