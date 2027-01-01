@@ -98,7 +98,7 @@ describe('updating a connection from the renderer', () => {
     it('refuses a change of transport that leaves the url behind', async () => {
         await expect(
             update({ ...WORKSPACE, connectionId: ecoId, changes: { transport: 'socketio' } }),
-        ).resolves.toMatchObject({ ok: false, error: { code: 'bad-request' } });
+        ).resolves.toMatchObject({ ok: false, error: { code: 'ws-url-scheme' } });
     });
 
     it('leaves nothing pending behind it', async () => {
@@ -227,6 +227,8 @@ describe('updating a connection from the renderer', () => {
         ['ws://', 'ws-url-invalid'],
         ['ws://echo example', 'ws-url-invalid'],
         ['echo.example/socket', 'ws-url-scheme'],
+        // A scheme another type of connection dials: only the file can tell.
+        ['https://echo.example/socket', 'ws-url-scheme'],
     ])('refuses the url %s with the code that says what is wrong with it', async (url, code) => {
         await expect(
             update({ ...WORKSPACE, connectionId: ecoId, changes: { url } }),

@@ -9,7 +9,7 @@ import { connectionFaultOf } from './connection-fault-entry.js';
 import { openConnectionResource } from './open-connection-resource.js';
 
 /** What a request main refused says of why. */
-type Refusal = { code: ErrorCode; answer?: string | undefined };
+export type Refusal = { code: ErrorCode; answer?: string | undefined };
 
 /**
  * A send or a request on a connection that did not go through: something that happened, so it
