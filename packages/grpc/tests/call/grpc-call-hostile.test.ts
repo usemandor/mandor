@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { CallReport } from '../../src/call/call-report.js';
 import { ECHO } from '../support/echo-contract.js';
 import { frameOf, reply, startRawServer, startTcpServer } from '../support/raw-server.js';
-import { runCall } from '../support/run-call.js';
+import { messagesOf, runCall } from '../support/run-call.js';
 import { started } from '../support/started.js';
 
 function textFrame(text: string, compressed = false): Buffer {
@@ -140,6 +140,41 @@ describe('an answer that is not gRPC', () => {
             expect(end.http).toBeUndefined();
         },
     );
+});
+
+describe('a last message cut in half', () => {
+    const halved = textFrame('halved').subarray(0, 9);
+    const body = Buffer.concat([textFrame('whole'), halved]);
+    const cut = {
+        kind: 'unreadable',
+        size: 4,
+        base64: halved.subarray(5).toString('base64'),
+        reason: 'the response ended in the middle of a message',
+    };
+
+    it('is not an OK, and what came of it is told', async () => {
+        const { end, reports } = await answeredBy((stream) => {
+            reply(stream, { body });
+        });
+
+        expect(end).toMatchObject({
+            code: 13,
+            name: 'INTERNAL',
+            message: 'The response ended in the middle of a message',
+            source: 'client',
+        });
+        expect(messagesOf(reports)).toEqual([{ text: 'whole' }]);
+        expect(unreadableOf(reports)).toEqual([cut]);
+    });
+
+    it('leaves the error of the server as it is, and still tells what came', async () => {
+        const { end, reports } = await answeredBy((stream) => {
+            reply(stream, { body, trailers: { 'grpc-status': '8' } });
+        });
+
+        expect(end).toMatchObject({ code: 8, source: 'server' });
+        expect(unreadableOf(reports)).toEqual([cut]);
+    });
 });
 
 describe('a port that does not speak HTTP/2', () => {

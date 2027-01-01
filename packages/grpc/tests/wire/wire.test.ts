@@ -51,6 +51,17 @@ describe('FrameQueue', () => {
         ]);
     });
 
+    it('hands over what arrived of a message still not whole', () => {
+        const queue = new FrameQueue(100);
+
+        expect(queue.unfinished()).toBeUndefined();
+
+        queue.write(frameOf(Buffer.from('abc')).subarray(0, 6));
+        queue.write(Buffer.from('b'));
+
+        expect(queue.unfinished()).toEqual(Buffer.from('ab'));
+    });
+
     it('reads nothing more after a message over the limit', () => {
         const queue = new FrameQueue(1);
 
