@@ -72,12 +72,17 @@ const REASON_OF_CODE = new Map<string, SocketFailureReason>([
     ['EPROTO', 'tls'],
     ['ETIMEDOUT', 'timeout'],
     // The handshake failed for a cause the person can act on. The same table as a send's: a
-    // transport imports no other package, so each names the codes for itself.
+    // transport imports no other package, so each names the codes for itself. Node carries OpenSSL
+    // and Electron carries BoringSSL, which names some of them its own way.
     // jscpd:ignore-start
     ['ERR_SSL_WRONG_VERSION_NUMBER', 'tls-plain'],
     ['ERR_SSL_PACKET_LENGTH_TOO_LONG', 'tls-plain'],
+    ['ERR_SSL_DATA_LENGTH_TOO_LONG', 'tls-plain'],
+    ['ERR_SSL_ENCRYPTED_LENGTH_TOO_LONG', 'tls-plain'],
     ['ERR_SSL_TLSV13_ALERT_CERTIFICATE_REQUIRED', 'tls-client-required'],
+    ['ERR_SSL_TLSV1_ALERT_CERTIFICATE_REQUIRED', 'tls-client-required'],
     ['ERR_SSL_NO_PROTOCOLS_AVAILABLE', 'tls-versions'],
+    ['ERR_SSL_NO_SUPPORTED_VERSIONS_ENABLED', 'tls-versions'],
     ['ERR_SSL_TLSV1_ALERT_PROTOCOL_VERSION', 'tls-mismatch'],
     ['ERR_SSL_SSL/TLS_ALERT_HANDSHAKE_FAILURE', 'tls-mismatch'],
     ['ERR_SSL_SSLV3_ALERT_HANDSHAKE_FAILURE', 'tls-mismatch'],
@@ -221,8 +226,9 @@ function reasonOfParser(value: unknown): SocketFailureReason | undefined {
 
 /** Words that say more than the code they come with: they are asked first. */
 const TELLING_WORDS: readonly (readonly [RegExp, SocketFailureReason])[] = [
-    // A plain answer to a TLS handshake reaches the write as `EPROTO`, with OpenSSL's words.
-    [/wrong version number|packet length too long/u, 'tls-plain'],
+    // A plain answer to a TLS handshake reaches the write as `EPROTO`, with the words of OpenSSL
+    // or, in Electron, with the constants of BoringSSL.
+    [/wrong.version.number|(?:packet|data|encrypted).length.too.long/iu, 'tls-plain'],
     // Node's `ECONNRESET` of a line cut before TLS was up.
     [
         /^Client network socket disconnected before secure TLS connection was established$/u,

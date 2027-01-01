@@ -3,8 +3,11 @@ import { createSecureContext, type SecureContextOptions } from 'node:tls';
 import { SyncSendError } from '../send/sync-send-error.js';
 import type { RequestTlsOptions } from './tls-options-of.js';
 
-/** What OpenSSL says of a key its passphrase does not open: of a PEM one, or of a PKCS#12 bundle. */
-const LOCKED = /bad decrypt|mac verify failure/u;
+/**
+ * What is said of a key its passphrase does not open, a PEM one or a PKCS#12 bundle: by OpenSSL,
+ * which Node carries, and by BoringSSL, which Electron does.
+ */
+const LOCKED = /bad.decrypt|mac verify failure|incorrect.password/iu;
 
 /** What node refuses these settings with, when it does: it reads them without dialing anything. */
 function refusalOf(options: SecureContextOptions): string | undefined {

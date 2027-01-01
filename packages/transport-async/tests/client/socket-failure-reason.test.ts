@@ -59,6 +59,17 @@ describe('why a socket could not open', () => {
         ['tls-versions', systemError('no protocols', 'ERR_SSL_NO_PROTOCOLS_AVAILABLE')],
         ['tls-mismatch', systemError('alert', 'ERR_SSL_TLSV1_ALERT_PROTOCOL_VERSION')],
         ['tls-mismatch', systemError('alert', 'ERR_SSL_SSL/TLS_ALERT_HANDSHAKE_FAILURE')],
+        // The same failures as Electron tells them, which carries BoringSSL.
+        [
+            'tls-plain',
+            systemError(
+                'write EPROTO: OPENSSL_internal:WRONG_VERSION_NUMBER:tls_record.cc',
+                'EPROTO',
+            ),
+        ],
+        ['tls-plain', systemError('length', 'ERR_SSL_ENCRYPTED_LENGTH_TOO_LONG')],
+        ['tls-client-required', systemError('alert', 'ERR_SSL_TLSV1_ALERT_CERTIFICATE_REQUIRED')],
+        ['tls-versions', systemError('versions', 'ERR_SSL_NO_SUPPORTED_VERSIONS_ENABLED')],
         ['tls', systemError('write EPROTO', 'EPROTO')],
         ['refused', systemError('connect ENETUNREACH 10.0.0.1:443', 'ENETUNREACH')],
         ['refused', systemError('connect EHOSTUNREACH 10.0.0.1:443', 'EHOSTUNREACH')],
