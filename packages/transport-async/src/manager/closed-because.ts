@@ -1,3 +1,4 @@
+import { failureAnswerOf } from '../client/failure-answer.js';
 import { serverAnswerOf } from '../client/server-answer.js';
 import type { SocketFailureReason } from '../client/socket-failure-reason.js';
 import type { ConnectionStatePush } from './connection-manager-events.js';
@@ -20,7 +21,8 @@ export function closedBecause(
     reason: SocketFailureReason,
     error: unknown,
 ): Pick<ConnectionStatePush, 'answer' | 'reason'> {
-    const answer = serverAnswerOf(error);
+    // A drop with nothing to say stays quiet; an attempt that failed is never left without words.
+    const answer = dropped ? serverAnswerOf(error) : failureAnswerOf(reason, error);
 
     if (dropped && !TOLD.has(reason) && answer === undefined) {
         return {};

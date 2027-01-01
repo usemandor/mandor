@@ -66,6 +66,8 @@
     "ws-payload-unreadable": "Não é possível ler o payload binário como Base64 ou Hex, então ele não foi enviado.",
     "ws-url-scheme": "Este endereço não combina com o tipo de conexão: WebSocket e GraphQL usam endereços ws ou wss; Socket.IO e Server-Sent Events usam http ou https.",
     "ws-open-not-socketio": "A resposta não é Socket.IO. Verifique a URL, o path e a versão da conexão.",
+    "ws-open-not-websocket": "A resposta não é WebSocket. Verifique a URL.",
+    "ws-open-subprotocol": "O subprotocolo que o servidor respondeu não corresponde ao que a conexão pede.",
     "ws-open-no-content": "O servidor respondeu 204: não há mais nada para receber e ele pede para não reconectar.",
     "ws-open-not-stream": "A resposta não é um stream de eventos (text/event-stream). Verifique a URL.",
     "ws-open-redirected": "O servidor redireciona para outro endereço. Escreva na URL o endereço final.",

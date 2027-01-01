@@ -2,6 +2,7 @@ import { EventTooLargeError } from '@mandor/event-stream';
 
 import { ClientCertError } from './client-cert-error.js';
 import { errorChainOf, fieldOf } from './error-chain.js';
+import { handshakeBreakOf, type HandshakeBreak } from './hear-handshake.js';
 import { KeepaliveExpiredError } from './keepalive-expired-error.js';
 import { MqttError } from '../mqtt/mqtt-error.js';
 import { ProxyDialError } from './proxy-dial-error.js';
@@ -17,6 +18,7 @@ import { StompRefusedError } from '../stomp/stomp-refused-error.js';
 export type SocketFailureReason =
     // What renewing a request can fail for: the token, the script, or the way there.
     | RenewalError['reason']
+    | HandshakeBreak
     | 'dns'
     | 'tls-plain'
     | 'tls-client-required'
@@ -97,6 +99,8 @@ const REASON_OF_MESSAGE: readonly (readonly [RegExp, SocketFailureReason])[] = [
     [/^Proxy connection timed out$/u, 'timeout'],
     [/^Socks[45] [Pp]roxy rejected connection/u, 'refused'],
     [/^Socks5 Authentication failed$/u, 'rejected'],
+    // A server that negotiates an extension its own way breaks the handshake of the protocol.
+    [/Sec-WebSocket-Extensions header|an extension that was not requested$/u, 'protocol'],
     [/^It seems you are trying to reach a Socket\.IO server in v2\.x/u, 'foreign'],
 ];
 
@@ -118,7 +122,7 @@ function reasonOf(value: unknown): SocketFailureReason | undefined {
         return 'keepalive';
     }
 
-    return ownReasonOf(value) ?? reasonOfOthers(value);
+    return handshakeBreakOf(value) ?? ownReasonOf(value) ?? reasonOfOthers(value);
 }
 
 /** The reason of a failure this package raised, which carries it. */

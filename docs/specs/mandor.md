@@ -252,6 +252,10 @@ Al cerrar la app (o soltar una conexión sin pasar por «Desconectar») cada con
 despide antes de cortar, sin demorar el cierre: marco 1001 en WebSocket, `connection_terminate`
 en el protocolo GraphQL antiguo, `DISCONNECT` en STOMP y en MQTT, `disconnect` en Socket.IO.
 
+Un saludo de WebSocket que falla sin rechazo HTTP dice por qué, también en GraphQL, STOMP, MQTT y
+`test_connection`: el subprotocolo no coincide (con lo pedido y lo respondido) o la respuesta no es
+de WebSocket. Un fallo sin nombre propio muestra las palabras de la librería.
+
 En Realtime, un payload escrito como JSON sale por Socket.IO como el valor que escribe (objeto,
 lista, número o `null`), igual que lo manda cualquier cliente de Socket.IO; uno de tipo texto sale
 como texto, y uno de JSON que no se lee como JSON sale como el texto que es. La actividad guarda lo

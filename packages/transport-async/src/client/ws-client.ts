@@ -7,6 +7,7 @@ import { dialOptionsOf, type WsClientOptions } from './dial-options-of.js';
 import type { KeepaliveSettings } from './keepalive-watchdog.js';
 import { assertSendable } from './assert-sendable.js';
 import { assertUsableCertificate } from './assert-usable-certificate.js';
+import { hearHandshake } from './hear-handshake.js';
 import { hearRefusal } from './hear-refusal.js';
 import { leaveSocket } from './leave-socket.js';
 import { LineWatch } from './line-watch.js';
@@ -110,6 +111,7 @@ export class WsClient {
             );
 
             hearRefusal(socket);
+            hearHandshake(socket, subprotocols);
 
             return socket;
         } catch (error) {
