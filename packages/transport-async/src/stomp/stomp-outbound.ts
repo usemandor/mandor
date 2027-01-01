@@ -5,16 +5,19 @@ import type { StompHeader } from './stomp-frame.js';
 import type { Confirmation } from './stomp-operations.js';
 import { StompReceipts } from './stomp-receipts.js';
 
+/** What of the line is written on once the connection is open. */
+export type OpenLine = Pick<StompChannel, 'agreed' | 'writable' | 'write'>;
+
 /** The way to the server while the connection is open, and the receipts it owes. */
 export class StompOutbound {
     readonly receipts = new StompReceipts();
 
     constructor(
-        private readonly open: () => StompChannel | undefined,
+        private readonly open: () => OpenLine | undefined,
         private readonly timeoutMs: number,
     ) {}
 
-    channel(): StompChannel {
+    channel(): OpenLine {
         const channel = this.open();
 
         if (channel === undefined) {

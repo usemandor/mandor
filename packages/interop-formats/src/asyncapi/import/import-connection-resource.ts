@@ -41,7 +41,7 @@ export function connectionResourceOf(
     { sourceId, route, security, beside, environmentId, bound = {} }: ServerContext,
 ): ImportResource {
     const transport = transportOfServer(server);
-    const { auth, degradations } = authOf(server.security, security);
+    const { auth = beside?.auth, degradations } = authOf(server.security, security);
     const named = withVariablesNamed(server);
     const { extras, said } = SAID_BY_SERVER[transport](server);
     const fields = {

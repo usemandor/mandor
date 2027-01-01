@@ -31,7 +31,7 @@ function draw(writing: boolean): (kind: MessageKind) => void {
 }
 
 describe('the head of the sheet of a message', () => {
-    it('offers the two types of message while it is written', async () => {
+    it('offers every type of message while it is written', async () => {
         const onRetype = draw(true);
 
         fireEvent.keyDown(screen.getByRole('combobox', { name: 'Message type' }), {
@@ -41,7 +41,11 @@ describe('the head of the sheet of a message', () => {
         const listbox = await screen.findByRole('listbox');
         const options = within(listbox).getAllByRole('option');
 
-        expect(options.map((option) => option.textContent)).toEqual(['WebSocket', 'Socket.IO']);
+        expect(options.map((option) => option.textContent)).toEqual([
+            'WebSocket',
+            'Socket.IO',
+            'MQTT',
+        ]);
         fireEvent.click(within(listbox).getByRole('option', { name: 'WebSocket' }));
         expect(onRetype).toHaveBeenCalledWith('message');
     });

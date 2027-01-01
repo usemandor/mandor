@@ -1,5 +1,5 @@
 import type { HttpResponse } from '@mandor/schema';
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { useStore } from 'zustand';
 
 import { liveStore } from '../lib/live-store.js';
@@ -16,14 +16,19 @@ export function useArrivingResponse(sendId: string): HttpResponse | undefined {
     const [now, setNow] = useState(() => performance.now());
     const heard = run?.head !== undefined;
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (!heard) {
             return undefined;
         }
 
-        const clock = setInterval(() => {
+        const read = (): void => {
             setNow(performance.now());
-        }, TICK_MS);
+        };
+
+        const clock = setInterval(read, TICK_MS);
+
+        // The head may come long after this view did: what has gone by is read before it paints.
+        read();
 
         return () => {
             clearInterval(clock);

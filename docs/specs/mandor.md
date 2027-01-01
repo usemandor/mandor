@@ -761,7 +761,7 @@ test falla si pierde algo sin declararlo.
   como cualquier otro.
 - **Conexiones en AsyncAPI.** Cada una sale como server, con el protocolo de su dirección ya resuelta
   y, sin entorno propio, uno por cada entorno que le dé valor. `x-mandor-connection` guarda la url
-  escrita, su entorno, sus variables (de una secreta, solo el nombre) y sus ajustes; headers y query
+  escrita, su entorno, sus variables (de una secreta, solo el nombre), sus ajustes y que se eligió «Sin auth», que de otro modo volvería heredando la del workspace; headers y query
   van además en el binding `ws`, y el namespace de Socket.IO en `pathname`. Cada operación lleva
   `x-mandor-name`. Importar un documento de Mandor devuelve conexiones, entornos y mensajes, los que
   llegan incluidos, y exportarlo otra vez da el mismo documento. MQTT usa además los bindings 0.2.0

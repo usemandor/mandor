@@ -35,8 +35,8 @@ export function connectFailureOf(
         return undefined;
     }
 
-    if (proxied && record.proxyStatus !== 200) {
-        return record.proxyStatus === AUTHENTICATION_REQUIRED ? 'proxy-auth' : 'proxy';
+    if (proxied && record.dial.proxyStatus !== 200) {
+        return record.dial.proxyStatus === AUTHENTICATION_REQUIRED ? 'proxy-auth' : 'proxy';
     }
 
     if (cause !== undefined) {
@@ -45,7 +45,7 @@ export function connectFailureOf(
 
     // Connected, and then closed before any HTTP/2, which is what a TLS port does to a plain
     // connection, or answered by something that does not speak it.
-    const noHttp2 = record.connected && /Failed to connect|Protocol error/.test(details);
+    const noHttp2 = record.dial.connected && /Failed to connect|Protocol error/.test(details);
 
     return noHttp2 ? 'no-http2' : 'unreachable';
 }

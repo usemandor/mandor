@@ -116,6 +116,7 @@ export const BRUNO_ASYNC_LOSSES: readonly LossRow[] = [
     row('connections[]', { note: 'noSocketio' }, wentWith('transport', 'socketio')),
     row('connections[]', { note: 'noGraphqlSockets' }, wentWith('transport', 'graphql')),
     row('connections[]', { note: 'noEventStreams' }, wentWith('transport', 'sse')),
+    row('connections[]', { note: 'noMqtt' }, wentWith('transport', 'mqtt')),
     row('connections[].auth', { note: 'authMovedDown' }),
     row('connections[].auth.in', { note: 'authDetailsDropped' }),
     row('connections[].auth.name', { note: 'authDetailsDropped' }),
@@ -140,6 +141,7 @@ export const BRUNO_ASYNC_LOSSES: readonly LossRow[] = [
         wentWith('kind', 'message'),
     ),
     row('collections[].…items[]', { note: 'noSocketio' }, wentWith('kind', 'socketio')),
+    row('collections[].…items[]', { note: 'noMqtt' }, wentWith('kind', 'mqtt')),
     row(
         'collections[].…items[+]',
         { note: 'messagesInConnectionOfName' },

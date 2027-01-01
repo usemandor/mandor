@@ -115,11 +115,7 @@ export class ConnectionManager {
      */
     send(request: SendConnectionRequest): Promise<void> {
         return new Promise((resolve) => {
-            const connection = this.connections.get(request.connectionId);
-
-            if (connection === undefined) {
-                throw new ConnectionManagerError('send', request.connectionId);
-            }
+            const connection = this.held(request.connectionId, 'send');
 
             if (connection.client.state !== 'open') {
                 throw new WsClientError('send', connection.client.state);

@@ -10,15 +10,28 @@ flowchart LR
     Server["Servidor"] --> Reflection["loadReflectionContract"] --> Contract
     Contract --> Call["startGrpcCall"]
     Request["URL, metadata, TLS, proxy"] --> Call --> Reports["metadata, sent, message, end"]
+    Request --> Channel["openGrpcChannel"] --> Call
 ```
 
 - `contract/` — un contrato desde textos `.proto` o desde los descriptores de un servidor: servicios, métodos, campos y un ejemplo vacío de cada entrada. Los ficheros de Google que un contrato suele importar (`google/protobuf`, `google/api`, `google/rpc`, `google/type`) ya vienen.
 - `json/` — la traducción entre JSON y protobuf según el mapeo de proto3. Un campo que no existe o un valor que no cabe es un `MessageError` con su ruta; nada se descarta en silencio.
 - `reflection/` — el contrato que publica el propio servidor, por `v1` o, solo si no existe, `v1alpha`. Con `services` lee solo esos, sin pedir la lista. Todo servicio listado o nombrado acaba en el contrato o en `missing`, y no se pregunta por lo que un archivo ya trajo.
 - `call/` — una interfaz para unary, streaming de servidor, de cliente y bidireccional: `send`, `end`, `cancel`, `dispose` y los informes.
+- `channel/` — una conexión que se abre, se mira y lleva varias llamadas.
 - `network/`, `wire/`, `metadata/` — cómo se marca la llamada a la red, qué se observa de lo que contestó y la metadata en los dos sentidos.
 
 `@grpc/grpc-js` y `protobufjs` se cargan con `import()` al primer uso.
+
+## El canal
+
+`openGrpcChannel(conexión, onState)` abre una conexión que se queda, y `channel.call(…)` hace sobre ella las mismas llamadas, con los mismos informes y errores. `startGrpcCall` es un canal de una sola llamada: hay un solo camino.
+
+- Abre cuando HTTP/2 y TLS están negociados con el servidor, no cuando hay un socket. Si no llega, rechaza con un `ChannelOpenError` cuyo `end` trae el `failure` y las palabras que daría una llamada. `signal` abandona la apertura.
+- `onState` dice `open`, `down` (con `goaway`, `lost` o `keepalive` y sus palabras) o `closed`. Un canal caído no vuelve: quién y cuándo reintenta lo decide quien lo usa. Las llamadas que estaban en la red acaban por lo que les pase; las nuevas, al instante.
+- Con todos los streams del servidor ocupados, la llamada espera y lo dice con `onWaiting`; nada suyo consta como enviado hasta que sale, y su deadline corre.
+- `check()` manda un PING; sin respuesta en el plazo (5 s) el canal cae con `keepalive`. Con `keepaliveMs`, el canal los manda solo, también sin llamadas, y espera 20 s.
+- `close()` cancela las llamadas, se despide y resuelve cuando no queda socket.
+- La reflection acepta `channel` y pregunta por él, sin marcar otra vez.
 
 ## Lo que dice el final de una llamada
 
@@ -40,4 +53,4 @@ Un mensaje consta como `sent` cuando salió por la conexión; si la llamada acab
 
 ## Lo que depende de dentro de `@grpc/grpc-js`
 
-La versión va fijada y los tests lo vigilan. La biblioteca no dice quién puso un estado, llama cancelación al corte del servidor, descarta los mensajes pendientes al acabar en error y da por escrito un mensaje que no salió: todo eso se lee aparte, observando la conexión (`wire/`). Además se tocan dos piezas internas: el nombre de servidor TLS cuando la dirección es una IP y la parada de las reconexiones al cerrar un canal. Cerrar un canal antes de que haya conectado no basta: la biblioteca conecta igual, así que las credenciales dejan de marcar en cuanto la llamada se suelta (`network/dial-while-wanted.ts`).
+La versión va fijada y los tests lo vigilan. La biblioteca no dice quién puso un estado, llama cancelación al corte del servidor, descarta los mensajes pendientes al acabar en error y da por escrito un mensaje que no salió: todo eso se lee aparte, observando la conexión (`wire/`). Además se tocan piezas internas: el nombre de servidor TLS cuando la dirección es una IP, la parada de las reconexiones al cerrar y, en un canal, su sesión HTTP/2 (GOAWAY, PING y límite de streams) y las palabras de una conexión que no llegó (`network/library-internals.ts`). La biblioteca reconecta por su cuenta y cuelga un canal ocioso: lo primero lo impiden las credenciales, que dejan de marcar en cuanto el canal está abierto, y lo segundo su plazo de inactividad puesto al máximo. Cerrar un canal antes de que haya conectado no basta: la biblioteca conecta igual, así que las credenciales dejan de marcar en cuanto la conexión se suelta (`network/dial-while-wanted.ts`).

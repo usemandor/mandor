@@ -23,4 +23,5 @@ export const BESIDE_SCHEMA = z.object({
     websocket: websocketOptionsSchema.omit({ verifyCertificate: true }).optional(),
     mqtt: mqttOptionsSchema.omit({ verifyCertificate: true }).optional(),
     subscriptions: z.array(subscriptionEntrySchema).optional(),
+    auth: z.object({ type: z.literal('none') }).optional(),
 });

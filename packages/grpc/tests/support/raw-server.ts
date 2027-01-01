@@ -3,6 +3,7 @@ import {
     type IncomingHttpHeaders,
     type ServerHttp2Session,
     type ServerHttp2Stream,
+    type Settings,
 } from 'node:http2';
 import {
     type AddressInfo,
@@ -15,24 +16,34 @@ import type { TestServer } from './echo-server.js';
 
 export type RawHandler = (stream: ServerHttp2Stream, headers: IncomingHttpHeaders) => void;
 
+export type RawServer = TestServer & {
+    /** One per connection it accepted. */
+    sessions: ServerHttp2Session[];
+};
+
 /** An HTTP/2 server written by hand, to do what a correct gRPC server does not. */
-export function startRawServer(handle: RawHandler): Promise<TestServer> {
-    const server = createServer();
-    const sessions = new Set<ServerHttp2Session>();
+export async function startRawServer(
+    handle: RawHandler,
+    settings: Settings = {},
+): Promise<RawServer> {
+    const server = createServer({ settings });
+    const sessions: ServerHttp2Session[] = [];
 
     server.on('session', (session) => {
-        sessions.add(session);
+        sessions.push(session);
     });
     server.on('stream', (stream: ServerHttp2Stream, headers: IncomingHttpHeaders) => {
         stream.on('error', () => undefined);
         handle(stream, headers);
     });
 
-    return listen(server, () => {
+    const listening = await listen(server, () => {
         for (const session of sessions) {
             session.destroy();
         }
     });
+
+    return { ...listening, sessions };
 }
 
 export type SilentServer = TestServer & {

@@ -187,16 +187,16 @@ describe('WireRecord', () => {
         const socket = new Socket();
         const destroyed = vi.spyOn(socket, 'destroy');
 
-        record.addProxyRequest(Object.assign(request, { method: 'CONNECT' }));
-        record.addProxyRequest(Object.assign(other, { method: 'GET' }));
+        record.dial.addProxyRequest(Object.assign(request, { method: 'CONNECT' }));
+        record.dial.addProxyRequest(Object.assign(other, { method: 'GET' }));
         request.emit('connect', { statusCode: 407 });
-        record.addSocket(socket);
+        record.dial.addSocket(socket);
         socket.emit('connect');
-        record.destroy();
+        record.dial.destroy();
 
-        expect(record.proxyStatus).toBe(407);
+        expect(record.dial.proxyStatus).toBe(407);
         expect(other.listenerCount('connect')).toBe(0);
-        expect(record.connected).toBe(true);
+        expect(record.dial.connected).toBe(true);
         expect(destroyed).toHaveBeenCalledOnce();
     });
 });
@@ -205,8 +205,8 @@ describe('watchWire', () => {
     it('writes into the record of the call only what that call causes', () => {
         const first = new WireRecord(1);
         const second = new WireRecord(1);
-        const added = vi.spyOn(first, 'addSocket');
-        const other = vi.spyOn(second, 'addSocket');
+        const added = vi.spyOn(first.dial, 'addSocket');
+        const other = vi.spyOn(second.dial, 'addSocket');
         const publish = () => {
             channel('net.client.socket').publish({ socket: new Socket() });
         };

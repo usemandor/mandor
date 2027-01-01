@@ -10,6 +10,7 @@ import {
 } from '../activity/activity-record.js';
 
 import type { LiveConnection } from './live-connection.js';
+import { travelledDelivery } from './travelled-delivery.js';
 
 /** How many waits that ran out are remembered, so a late answer still finds its emission. */
 export const EXPIRED_ACKS_KEPT = 64;
@@ -20,7 +21,7 @@ export const EXPIRED_ACKS_KEPT = 64;
  */
 export type AckBook = Pick<LiveConnection, 'acks' | 'ackSeq' | 'expiredAcks'> & {
     batcher: Pick<LiveConnection['batcher'], 'record'>;
-    request: Pick<LiveConnection['request'], 'connectionId' | 'transport' | 'ackTimeoutMs'>;
+    request: Pick<LiveConnection['request'], 'connectionId' | 'transport' | 'ackTimeoutMs' | 'mqtt'>;
 };
 
 /** The whole milliseconds gone by since a reading of `performance.now()`. */
@@ -47,7 +48,7 @@ export function emissionOf(
                 recordOf('out', request.data, request.origin, request.event),
                 bare ? 0 : undefined,
             ),
-            request.delivery ?? {},
+            travelledDelivery(connection.request, request.delivery),
         ),
         ...(request.schemaUnmet === true ? { schemaUnmet: true } : {}),
         ...(request.schemaUnchecked === true ? { schemaUnchecked: true } : {}),

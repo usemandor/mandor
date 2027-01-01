@@ -22,7 +22,10 @@ export type GrpcConnection = {
     authority?: string | undefined;
     /** Time to get a connection, apart from the deadline of the call. */
     connectTimeoutMs?: number | undefined;
-    /** Pings the connection this often. Off unless asked: servers punish frequent pings. */
+    /**
+     * Pings the connection this often, on an open channel also between calls. Off unless asked:
+     * servers punish frequent pings.
+     */
     keepaliveMs?: number | undefined;
     maxReceiveBytes?: number | undefined;
 };

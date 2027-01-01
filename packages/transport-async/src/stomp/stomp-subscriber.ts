@@ -111,11 +111,17 @@ export class StompSubscriber implements SubscriptionsChannel {
             return;
         }
 
-        this.outbound.channel().write({
-            command: 'UNSUBSCRIBE',
-            headers: [['id', previous]],
-            body: new Uint8Array(),
-        });
+        // A line already gone is said as any other failure of a subscription.
+        try {
+            this.outbound.channel().write({
+                command: 'UNSUBSCRIBE',
+                headers: [['id', previous]],
+                body: new Uint8Array(),
+            });
+        } catch (error) {
+            failed(error);
+        }
+
         this.forget(destination, previous);
     }
 

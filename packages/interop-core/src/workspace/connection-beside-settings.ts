@@ -17,6 +17,8 @@ export type BesideSettings = {
     websocket?: Omit<Websocket, 'verifyCertificate'> | undefined;
     mqtt?: Omit<Mqtt, 'verifyCertificate'> | undefined;
     subscriptions?: SubscriptionEntry[] | undefined;
+    /** That the person chose no auth: a server with none would inherit the one of its workspace. */
+    auth?: { type: 'none' } | undefined;
 };
 
 export function settingsBesideOf(connection: Connection): BesideSettings {
@@ -32,7 +34,12 @@ export function settingsBesideOf(connection: Connection): BesideSettings {
         ...(websocket === undefined ? {} : { websocket }),
         ...(mqtt === undefined ? {} : { mqtt }),
         ...(subscriptions.length === 0 ? {} : { subscriptions }),
+        ...(hasNoAuth(connection.auth) ? { auth: { type: 'none' } } : {}),
     };
+}
+
+function hasNoAuth(auth: Connection['auth']): boolean {
+    return auth !== undefined && 'type' in auth && auth.type === 'none';
 }
 
 function mqttBesideOf(options: Connection['mqtt']): BesideSettings['mqtt'] {

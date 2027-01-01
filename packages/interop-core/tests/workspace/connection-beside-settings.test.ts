@@ -34,6 +34,16 @@ describe('what goes beside the server of a connection', () => {
         });
     });
 
+    it('says that the person chose no auth, and nothing of any other', () => {
+        expect(settingsBesideOf({ ...CONNECTION, auth: { type: 'none' } })).toEqual({
+            auth: { type: 'none' },
+        });
+        expect(settingsBesideOf({ ...CONNECTION, auth: { inherit: true } })).toEqual({});
+        expect(
+            settingsBesideOf({ ...CONNECTION, auth: { type: 'bearer', token: 'literal' } }),
+        ).toEqual({});
+    });
+
     it('never says that a certificate goes unchecked', () => {
         expect(
             settingsBesideOf({ ...CONNECTION, websocket: { verifyCertificate: false } }),

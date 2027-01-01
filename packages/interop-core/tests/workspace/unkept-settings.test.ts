@@ -141,6 +141,9 @@ describe('what a format says of the settings of a connection', () => {
         ['retry', { retry: { enabled: true } }],
         ['maximum size', { websocket: { maximumMessageSizeKiB: 8 } }],
         ['certificate', { websocket: { verifyCertificate: false } }],
+        ['certificate over MQTT', { mqtt: { verifyCertificate: false } }],
+        ['certificate over SSE', { sse: { verifyCertificate: false } }],
+        ['maximum size over SSE', { sse: { maximumMessageSizeKiB: 8 } }],
         ['environment', { environmentId: 'prod' }],
     ])('tells a connection that holds its %s', (_name, held) => {
         expect(connectionNote(held, rules)).toEqual(['connectionSettingsDropped']);
