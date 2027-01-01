@@ -334,6 +334,17 @@ export { stompMessageItemSchema } from './message/stomp-message-item-schema.js';
 export type { StompMessageItem } from './message/stomp-message-item.js';
 export { parseStompMessageItem } from './message/parse-stomp-message-item.js';
 export { stompDeliveryOf } from './message/stomp-delivery.js';
+export {
+    createGrpcMessageItem,
+    type CreateGrpcMessageItemInput,
+} from './message/create-grpc-message-item.js';
+export { grpcMessageItemBody } from './message/grpc-message-item-body.js';
+export { GRPC_MESSAGE_ITEM_KIND } from './message/grpc-message-item-kind.js';
+export { grpcMessageItemSchema } from './message/grpc-message-item-schema.js';
+export type { GrpcMessageItem } from './message/grpc-message-item.js';
+export { parseGrpcMessageItem } from './message/parse-grpc-message-item.js';
+export { grpcOptionsSchema, type GrpcOptions } from './connection/grpc-options.js';
+export { resolvedGrpc, type ResolvedGrpc } from './connection/grpc-settings.js';
 export { topicMatches } from './message/topic-matches.js';
 export { socketIoMessageItemSchema } from './message/socketio-message-item-schema.js';
 export { SOCKETIO_MESSAGE_ITEM_KIND } from './message/socketio-message-item-kind.js';

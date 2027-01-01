@@ -11,6 +11,10 @@ describe('the keys a change of message type leaves behind', () => {
         expect(keysLeftByRetype('socketio', 'message')).toEqual(['event', 'expectAck']);
     });
 
+    it('drops the method of one that stops being gRPC', () => {
+        expect(keysLeftByRetype('grpc-message', 'message')).toEqual(['method']);
+    });
+
     it('drops nothing when the type is the same, or is no type of message', () => {
         expect(keysLeftByRetype('message', 'message')).toEqual([]);
         expect(keysLeftByRetype('message', 'request')).toEqual([]);

@@ -19,6 +19,7 @@ const extrasSchema = z.object({
     sse: shape.sse,
     mqtt: shape.mqtt,
     stomp: shape.stomp,
+    grpc: shape.grpc,
     subscriptions: shape.subscriptions,
     retry: shape.retry,
     keepalive: shape.keepalive,

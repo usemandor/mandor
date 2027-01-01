@@ -4,6 +4,7 @@ import type { RequestLine } from '../request/request-line.js';
 import type { ConnectionScripts } from '../script/own-scripts.js';
 import type { ConnectionTransport } from './connection-transport.js';
 import type { GraphqlOptions } from './graphql-options.js';
+import type { GrpcOptions } from './grpc-options.js';
 import type { HandshakeOptions } from './handshake-options.js';
 import type { KeepaliveOptions } from './keepalive-options.js';
 import type { MqttOptions } from './mqtt-options.js';
@@ -60,6 +61,8 @@ export type Connection = {
     mqtt?: MqttOptions | undefined;
     /** The settings this connection speaks STOMP with. Absent fields are the defaults. */
     stomp?: StompOptions | undefined;
+    /** The settings this connection calls its gRPC server with. Absent fields are the defaults. */
+    grpc?: GrpcOptions | undefined;
     /** What the broker is asked to deliver, for the transports that subscribe. */
     subscriptions?: SubscriptionEntry[] | undefined;
     /**

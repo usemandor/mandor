@@ -1,4 +1,5 @@
 import { resolvedMqtt, resolvedStomp } from './broker-settings.js';
+import { resolvedGrpc } from './grpc-settings.js';
 import type { Connection } from './connection.js';
 import type { ConnectionTransport } from './connection-transport.js';
 
@@ -32,6 +33,7 @@ type TransportOptions = (
 /** The dial options each transport adds, keyed by the transport that owns them. */
 const TRANSPORT_OPTIONS: Record<ConnectionTransport, TransportOptions> = {
     graphql: websocketOptionsOf,
+    grpc: grpcOptionsOf,
     mqtt: mqttOptionsOf,
     socketio: socketioOptionsOf,
     sse: sseOptionsOf,
@@ -94,6 +96,15 @@ function socketioOptionsOf(
     defaults: ConnectionDefaults,
 ): Partial<OpenSocketOptions> {
     const { maximumMessageSizeKiB, verifyCertificate } = resolvedSocketio(connection, defaults);
+
+    return { maximumMessageSizeBytes: maximumMessageSizeKiB * KIB, verifyCertificate };
+}
+
+function grpcOptionsOf(
+    connection: Connection,
+    defaults: ConnectionDefaults,
+): Partial<OpenSocketOptions> {
+    const { maximumMessageSizeKiB, verifyCertificate } = resolvedGrpc(connection, defaults);
 
     return { maximumMessageSizeBytes: maximumMessageSizeKiB * KIB, verifyCertificate };
 }

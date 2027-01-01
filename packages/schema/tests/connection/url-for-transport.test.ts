@@ -30,6 +30,13 @@ describe('urlForTransport', () => {
         );
     });
 
+    it('moves a url to grpc, plain or secure as it was', () => {
+        expect(urlForTransport('http://api.test', 'grpc')).toBe('grpc://api.test');
+        expect(urlForTransport('wss://api.test', 'grpc')).toBe('grpcs://api.test');
+        expect(urlForTransport('grpcs://api.test', 'websocket')).toBe('wss://api.test');
+        expect(urlForTransport('grpc://api.test', 'socketio')).toBe('http://api.test');
+    });
+
     it('moves a web url to stomp for a broker, which is also dialed over a websocket', () => {
         expect(urlForTransport('http://broker.test', 'stomp')).toBe('stomp://broker.test');
         expect(urlForTransport('mqtts://broker.test', 'stomp')).toBe('stomps://broker.test');

@@ -1,4 +1,4 @@
-# 1.5.0 — A connection may be a stream of server-sent events, or an MQTT or STOMP broker.
+# 1.5.0 — A connection may be a stream of server-sent events, an MQTT or STOMP broker, or a gRPC server.
 
 The same file as 1.4.0, version 1. A minor: it adds optional keys and a value, and takes nothing a
 file said.
@@ -21,6 +21,12 @@ file said.
   certificate. A subscription of it may say, under `stomp`, its `ack` mode and `headers`.
 - A collection of `Mandor Realtime` may hold items of the kind `stomp`: a message with its
   `destination`, `headers` and `receipt`.
+- The `transport` of a connection may be `grpc`. Its `url` is a `grpc` or `grpcs` one. It may
+  carry `grpc`, with the id of a definition of the workspace, the authority, the deadline of a
+  call, whether a message writes its default values, how often the channel is pinged, the largest
+  message it accepts and whether it checks the certificate.
+- A collection of `Mandor Realtime` may hold items of the kind `grpc-message`: a message with the
+  `method` it is sent to, as `package.Service/Method`.
 - A connection of `transport: socketio` may carry `verifyCertificate` in `socketio`. Without it the
   certificate is checked, as before, unless the app says otherwise.
 - A workspace of Request may hold requests of `kind: grpc`, with their call under `grpc`, and

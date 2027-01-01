@@ -167,7 +167,7 @@ describe('workspaceJsonSchema', () => {
 
         expect(new Set(sync)).toEqual(new Set(['request', 'graphql', 'grpc']));
         expect(new Set(async)).toEqual(
-            new Set(['message', 'socketio', 'operation', 'mqtt', 'stomp']),
+            new Set(['message', 'socketio', 'operation', 'mqtt', 'stomp', 'grpc-message']),
         );
     });
 

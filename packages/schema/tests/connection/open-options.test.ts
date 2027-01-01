@@ -195,6 +195,19 @@ describe('openOptionsOf', () => {
         });
     });
 
+    it('caps a gRPC message and checks its certificate as the connection says', () => {
+        const server = {
+            transport: 'grpc',
+            url: 'grpcs://localhost:50051',
+            grpc: { maximumMessageSizeKiB: 2, verifyCertificate: false },
+        };
+
+        expect(openOptionsOf(connectionOf(server))).toMatchObject({
+            maximumMessageSizeBytes: 2_048,
+            verifyCertificate: false,
+        });
+    });
+
     it('caps a STOMP frame and checks its certificate as the connection says', () => {
         const broker = {
             transport: 'stomp',

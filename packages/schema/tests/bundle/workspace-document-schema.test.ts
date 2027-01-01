@@ -22,6 +22,7 @@ const MESSAGE = { kind: 'message', name: 'Hello', body: { channel: 'chat', paylo
 const SOCKETIO = { kind: 'socketio', name: 'Join', body: { event: 'room:join' } };
 const MQTT = { kind: 'mqtt', name: 'Reading', body: { topic: 'sensors/temp' } };
 const STOMP = { kind: 'stomp', name: 'Order', body: { destination: '/queue/orders' } };
+const GRPC_MESSAGE = { kind: 'grpc-message', name: 'Hello', body: { method: 'e.Echo/Chat' } };
 const OPERATION = {
     kind: 'operation',
     name: 'Ticks',
@@ -123,9 +124,9 @@ describe('workspaceDocumentSchema', () => {
         expect(collection?.items[0]).toMatchObject({ tags: [], body: { method: 'GET' } });
     });
 
-    it('opens the five kinds of item of Realtime and its connections', () => {
+    it('opens the six kinds of item of Realtime and its connections', () => {
         const read = workspaceDocumentSchema.parse({
-            ...withItems('async', [MESSAGE, SOCKETIO, OPERATION, MQTT, STOMP]),
+            ...withItems('async', [MESSAGE, SOCKETIO, OPERATION, MQTT, STOMP, GRPC_MESSAGE]),
             connections: [CONNECTION],
         });
 
@@ -135,6 +136,7 @@ describe('workspaceDocumentSchema', () => {
             'operation',
             'mqtt',
             'stomp',
+            'grpc-message',
         ]);
         expect('connections' in read && read.connections.map(({ id }) => id)).toEqual(['chat']);
     });
