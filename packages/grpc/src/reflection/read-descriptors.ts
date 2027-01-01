@@ -7,40 +7,50 @@ import type { ReflectionAnswer, ReflectionRequest } from './reflection-proto.js'
 /** Far above any real API: a server that never stops naming imports is cut here. */
 const MAX_FILES = 2000;
 
-/** A service the server lists and then does not describe. */
-export type MissingService = { service: string; reason: string };
-
 export type Descriptors = {
     services: readonly string[];
     files: readonly FileDescriptor[];
-    missing: readonly MissingService[];
+    /** What the server said of each service it gave no file for. */
+    refused: ReadonlyMap<string, string>;
     /** Imports the server was asked for and did not send. */
     withheld: ReadonlySet<string>;
 };
 
 type Ask = (request: ReflectionRequest) => Promise<ReflectionAnswer>;
 
-/** Asks for the services, their files and every file those import. */
-export async function readDescriptors(ask: Ask): Promise<Descriptors> {
-    const files = new Map<string, FileDescriptor>();
-    const missing: MissingService[] = [];
+/** What has arrived: each file by its name, and the services they declare. */
+type Held = { files: Map<string, FileDescriptor>; declared: Set<string> };
+
+/**
+ * Asks for the services, their files and every file those import. With `named`, those are the
+ * services and the server is never asked for its list.
+ */
+export async function readDescriptors(ask: Ask, named?: readonly string[]): Promise<Descriptors> {
+    const held: Held = { files: new Map(), declared: new Set() };
+    const { files } = held;
+    const refused = new Map<string, string>();
     const withheld = new Set<string>();
-    const services = await listedServices(ask);
+    const services = named ?? (await listedServices(ask));
 
     for (const service of services) {
-        const refused = keep(files, await ask({ fileContainingSymbol: service }));
+        // One file declares many services: a round trip for each would add up.
+        if (held.declared.has(service)) {
+            continue;
+        }
 
-        if (refused !== undefined) {
-            missing.push({ service, reason: refused });
+        const reason = keep(held, await ask({ fileContainingSymbol: service }));
+
+        if (reason !== undefined) {
+            refused.set(service, reason);
         }
     }
 
     // A Map also visits what is added to it while it is being walked.
     for (const file of files.values()) {
-        await readImports(ask, file, files, withheld);
+        await readImports(ask, file, held, withheld);
     }
 
-    return { services, files: [...files.values()], missing, withheld };
+    return { services, files: [...files.values()], refused, withheld };
 }
 
 /** Every service but reflection itself, which is how this is being asked. */
@@ -60,14 +70,15 @@ async function listedServices(ask: Ask): Promise<string[]> {
 }
 
 /** Adds the files of an answer; returns why when it brought none. */
-function keep(files: Map<string, FileDescriptor>, answer: ReflectionAnswer): string | undefined {
+function keep(held: Held, answer: ReflectionAnswer): string | undefined {
     const sent = answer.fileDescriptorResponse?.fileDescriptorProto ?? [];
 
     for (const file of sent.map(decodeFile)) {
-        files.set(file.name, file);
+        held.files.set(file.name, file);
+        declare(held.declared, file);
     }
 
-    if (files.size > MAX_FILES) {
+    if (held.files.size > MAX_FILES) {
         throw new ReflectionError('failed', `the server sent over ${String(MAX_FILES)} files`);
     }
 
@@ -76,20 +87,29 @@ function keep(files: Map<string, FileDescriptor>, answer: ReflectionAnswer): str
         : (answer.errorResponse?.errorMessage ?? 'the server sent no descriptor');
 }
 
+/** The full names of the services of a file, as a server lists them. */
+function declare(declared: Set<string>, file: FileDescriptor): void {
+    const prefix = file.package === '' ? '' : `${file.package}.`;
+
+    for (const { name } of file.service) {
+        declared.add(`${prefix}${name}`);
+    }
+}
+
 async function readImports(
     ask: Ask,
     file: FileDescriptor,
-    files: Map<string, FileDescriptor>,
+    held: Held,
     withheld: Set<string>,
 ): Promise<void> {
     for (const name of file.dependency) {
-        if (files.has(name) || withheld.has(name)) {
+        if (held.files.has(name) || withheld.has(name)) {
             continue;
         }
 
-        keep(files, await ask({ fileByFilename: name }));
+        keep(held, await ask({ fileByFilename: name }));
 
-        if (!files.has(name)) {
+        if (!held.files.has(name)) {
             withheld.add(name);
         }
     }

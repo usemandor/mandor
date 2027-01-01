@@ -7,4 +7,5 @@ export type FileDescriptor = {
     dependency: readonly string[];
     messageType: Named[];
     enumType: Named[];
+    service: Named[];
 };

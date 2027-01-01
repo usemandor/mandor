@@ -5,6 +5,7 @@ import type { WireRecord } from '../wire/wire-record.js';
 
 import type { CallEnd } from './call-report.js';
 import type { Ending } from './ending.js';
+import { proxyWordsOf } from './proxy-words.js';
 import { finalStatusOf } from './final-status.js';
 import { detailsOf } from './details-of.js';
 import { connectFailureOf } from './connect-failure-of.js';
@@ -51,19 +52,18 @@ function sourceOf(ending: Ending, code: number): CallEnd['source'] {
     return !own && record.serverStatus() === code ? 'server' : 'client';
 }
 
-function localCause(ending: Ending): Pick<CallEnd, 'http' | 'failure'> {
-    const { status, record, proxied, cancelled, timedOutAfter } = ending;
+function localCause(ending: Ending): Partial<CallEnd> {
+    const { status, record, proxy, cancelled, timedOutAfter } = ending;
 
     if (timedOutAfter !== undefined) {
         return { failure: 'connect-timeout' };
     }
 
-    return {
-        http: answeredInstead(record),
-        failure: cancelled
-            ? undefined
-            : connectFailureOf(record, status.code, status.details, proxied),
-    };
+    const failure = cancelled
+        ? undefined
+        : connectFailureOf(record, status.code, status.details, proxy !== undefined);
+
+    return { http: answeredInstead(record), failure, ...proxyWordsOf(ending, failure) };
 }
 
 /** What answered in the place of gRPC. A gRPC answer is not one. */

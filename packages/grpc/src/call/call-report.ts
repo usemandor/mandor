@@ -6,6 +6,8 @@ export type ConnectFailure =
     | 'refused'
     | 'connect-timeout'
     | 'proxy'
+    /** The proxy answered 407: it wants to know who is asking. */
+    | 'proxy-auth'
     | 'untrusted-certificate'
     | 'client-certificate'
     | 'server-without-tls'

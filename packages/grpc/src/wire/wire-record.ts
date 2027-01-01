@@ -30,6 +30,8 @@ export class WireRecord {
     contentType: string | undefined;
     encoding = 'identity';
     proxyStatus: number | undefined;
+    /** Why no answer came from the proxy, in the words of Node. */
+    proxyError: string | undefined;
     /** Whether any socket of the call got connected. */
     connected = false;
     private stream: WiredStream | undefined;
@@ -61,6 +63,9 @@ export class WireRecord {
         if (request.method === 'CONNECT') {
             request.once('connect', (response: IncomingMessage) => {
                 this.proxyStatus = response.statusCode;
+            });
+            request.once('error', (error: Error) => {
+                this.proxyError = error.message;
             });
         }
     }

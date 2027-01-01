@@ -53,12 +53,12 @@ function keepaliveOptions(keepaliveMs: number | undefined): ChannelOptions {
     };
 }
 
-/** What the channel dials and with which options. */
+/** What the channel dials, with which options, and through which proxy. */
 export function channelOf(
     address: GrpcAddress,
     connection: GrpcConnection,
     userAgent: string | undefined,
-): { target: string; options: ChannelOptions } {
+): { target: string; options: ChannelOptions; proxy: string | undefined } {
     const server = `dns:${address.host}:${String(address.port)}`;
     const route = connection.proxy === undefined ? undefined : proxyOf(connection.proxy.url);
     const options: ChannelOptions = {
@@ -70,11 +70,12 @@ export function channelOf(
     };
 
     if (route === undefined) {
-        return { target: server, options };
+        return { target: server, options, proxy: undefined };
     }
 
     return {
         target: route.target,
+        proxy: route.address,
         options: {
             ...options,
             'grpc.http_connect_target': server,

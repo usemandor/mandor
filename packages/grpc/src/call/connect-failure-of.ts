@@ -20,6 +20,8 @@ const CAUSES: readonly [RegExp, ConnectFailure][] = [
 /** The status UNAVAILABLE: the one a call that found no way to its server ends with. */
 const UNAVAILABLE = 14;
 
+const AUTHENTICATION_REQUIRED = 407;
+
 export function connectFailureOf(
     record: WireRecord,
     code: number,
@@ -34,7 +36,7 @@ export function connectFailureOf(
     }
 
     if (proxied && record.proxyStatus !== 200) {
-        return 'proxy';
+        return record.proxyStatus === AUTHENTICATION_REQUIRED ? 'proxy-auth' : 'proxy';
     }
 
     if (cause !== undefined) {

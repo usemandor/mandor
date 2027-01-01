@@ -3,6 +3,8 @@ import { GrpcUrlError } from './grpc-url-error.js';
 export type ProxyRoute = {
     /** What the channel dials instead of the server. */
     target: string;
+    /** Host and port, as a failure names the proxy: never who it is for. */
+    address: string;
     credentials: string | undefined;
 };
 
@@ -10,17 +12,23 @@ export type ProxyRoute = {
 export function proxyOf(url: string): ProxyRoute {
     const parsed = URL.parse(url);
 
-    if (parsed?.protocol !== 'http:') {
-        const scheme = parsed?.protocol ?? 'that';
+    // `localhost:3128` is read as the scheme `localhost:`, with no host.
+    if (parsed === null || parsed.hostname === '') {
+        throw new GrpcUrlError('the proxy is not a URL: write it as http://host:port');
+    }
 
-        throw new GrpcUrlError(`gRPC crosses only an http:// proxy, not a ${scheme} one`);
+    if (parsed.protocol !== 'http:') {
+        throw new GrpcUrlError(`gRPC crosses only an http:// proxy, not a ${parsed.protocol} one`);
     }
 
     const user = decoded(parsed.username);
     const password = decoded(parsed.password);
 
+    const address = `${parsed.hostname}:${parsed.port === '' ? '80' : parsed.port}`;
+
     return {
-        target: `dns:${parsed.hostname}:${parsed.port === '' ? '80' : parsed.port}`,
+        target: `dns:${address}`,
+        address,
         credentials: user === '' && password === '' ? undefined : `${user}:${password}`,
     };
 }
