@@ -257,7 +257,23 @@ describe('whether a managed MQTT connection is dialed again', () => {
         expect(managed.server.peers).toHaveLength(1);
     });
 
-    it.each([142, 149, 135])('stops when a broker hangs up with %i', async (code) => {
+    /** The token ran out: the return greets with a new one. Turned down again, it is no token. */
+    it('comes back once when a broker hangs up with 135, and ends at the second', async () => {
+        const managed = await managedBroker();
+
+        managed.server.peers[0]?.send({ cmd: 'disconnect', reasonCode: 135 });
+        await waitFor(() => {
+            expect(managed.states.filter(({ state }) => state === 'open')).toHaveLength(2);
+        });
+
+        managed.server.peers[1]?.send({ cmd: 'disconnect', reasonCode: 135 });
+        await waitFor(() => {
+            expect(managed.states.at(-1)?.state).toBe('error');
+        });
+        expect(managed.server.peers).toHaveLength(2);
+    });
+
+    it.each([142, 149])('stops when a broker hangs up with %i', async (code) => {
         const managed = await managedBroker();
 
         managed.server.peers[0]?.send({ cmd: 'disconnect', reasonCode: code });
