@@ -67,10 +67,8 @@ function localCause(ending: Ending): Pick<CallEnd, 'http' | 'failure'> {
 }
 
 /** What answered in the place of gRPC. A gRPC answer is not one. */
-function answeredInstead({ httpStatus, contentType }: WireRecord): CallEnd['http'] {
-    const grpc = httpStatus === 200 && contentType?.startsWith('application/grpc') === true;
-
-    if (httpStatus === undefined || grpc) {
+function answeredInstead({ foreign, httpStatus, contentType }: WireRecord): CallEnd['http'] {
+    if (!foreign || httpStatus === undefined) {
         return undefined;
     }
 

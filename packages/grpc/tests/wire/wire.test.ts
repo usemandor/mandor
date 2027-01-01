@@ -137,6 +137,23 @@ describe('WireRecord', () => {
         expect(record.serverStatus()).toBeNaN();
     });
 
+    it.each([
+        [200, 'application/grpc', false],
+        [200, 'application/grpc+json', false],
+        [200, 'Application/GRPC;charset=utf-8', false],
+        [200, 'application/grpc-web', true],
+        [200, undefined, true],
+        [503, 'application/grpc', true],
+        [undefined, undefined, false],
+    ])('tells a %s with %s from gRPC', (httpStatus, contentType, foreign) => {
+        const record = new WireRecord(100);
+
+        record.httpStatus = httpStatus;
+        record.contentType = contentType;
+
+        expect(record.foreign).toBe(foreign);
+    });
+
     it('takes headers that end the response as the trailers', () => {
         const record = new WireRecord(100);
         const stream = fakeStream();

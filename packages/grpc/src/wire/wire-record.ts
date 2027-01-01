@@ -14,6 +14,9 @@ export type WiredStream = EventEmitter & {
 };
 export type WiredRequest = EventEmitter & { method: string };
 
+/** `application/grpc`, alone or with the suffix of what its messages are written in. */
+const GRPC_TYPE = /^application\/grpc($|[+;])/i;
+
 /**
  * What one call did on the network. gRPC says how a call ended, not who said so, nor what the
  * server had sent when it did: this is read from the sockets and the stream themselves.
@@ -79,6 +82,13 @@ export class WireRecord {
     /** Whether what was just written went out on a stream still standing. */
     isWritable(): boolean {
         return this.stream !== undefined && !this.stream.destroyed && !this.stream.aborted;
+    }
+
+    /** Whether what answered is not gRPC: its body is no message. */
+    get foreign(): boolean {
+        const grpc = this.httpStatus === 200 && GRPC_TYPE.test(this.contentType ?? '');
+
+        return this.httpStatus !== undefined && !grpc;
     }
 
     /** The `grpc-status` the server sent, as it wrote it. */

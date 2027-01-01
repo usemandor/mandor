@@ -7,11 +7,11 @@ import type { Ending, FinalStatus } from './ending.js';
 type Rule = (ending: Ending) => FinalStatus | undefined;
 
 /** First match wins: what the server did say goes before what can be made of the rest. */
-const RULES: readonly Rule[] = [unreadableStatus, unopened];
+const RULES: readonly Rule[] = [unreadableStatus, notGrpc, unopened];
 
 /**
- * What arrived and is not gRPC. The library ends such a call with no code, or with a code that is
- * not a number.
+ * What arrived and is not gRPC. The library ends such a call with no code, with a code that is not
+ * a number, or with that of a limit nobody reached.
  */
 export function wireFaultOf(ending: Ending): FinalStatus | undefined {
     // A call the person let go is theirs, whatever was left half way.
@@ -32,6 +32,21 @@ function unreadableStatus({ status, record }: Ending): FinalStatus | undefined {
     const message = `The server sent a grpc-status that is not a number: ${quoted}${said}`;
 
     return { code: Status.UNKNOWN, message };
+}
+
+/** Only for a 200: the library already reads the other HTTP statuses as gRPC says to. */
+function notGrpc({ status, record }: Ending): FinalStatus | undefined {
+    const { httpStatus, contentType } = record;
+
+    const answered = httpStatus === 200 && record.foreign && record.serverStatus() === undefined;
+
+    if (!answered || status.code === Status.DEADLINE_EXCEEDED) {
+        return undefined;
+    }
+
+    const type = contentType === undefined ? 'no content-type' : `content-type "${contentType}"`;
+
+    return { code: Status.UNKNOWN, message: `What answered is not gRPC: HTTP 200 with ${type}` };
 }
 
 /** A message the library cannot open ends the call with no code at all. */

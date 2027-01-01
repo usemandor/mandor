@@ -96,6 +96,52 @@ describe('a grpc-status that is not a number', () => {
     });
 });
 
+describe('an answer that is not gRPC', () => {
+    it.each([
+        ['text/html', 'content-type "text/html"'],
+        ['application/grpc-web', 'content-type "application/grpc-web"'],
+        [undefined, 'no content-type'],
+    ])('is unknown and says what answered with %s', async (contentType, said) => {
+        const { end, reports } = await answeredBy((stream) => {
+            const type = contentType === undefined ? {} : { 'content-type': contentType };
+
+            stream.respond({ ':status': 200, ...type });
+            stream.end('<h1>x</h1>');
+        });
+
+        expect(end).toMatchObject({
+            code: 2,
+            name: 'UNKNOWN',
+            message: `What answered is not gRPC: HTTP 200 with ${said}`,
+            source: 'client',
+            http: { status: 200, contentType },
+        });
+        expect(unreadableOf(reports)).toEqual([]);
+    });
+
+    it('is said of a body too short to look like a message, which is no message cut', async () => {
+        const { end, reports } = await answeredBy((stream) => {
+            stream.respond({ ':status': 200, 'content-type': 'text/plain' });
+            stream.end('ok');
+        });
+
+        expect(end).toMatchObject({ code: 2, source: 'client' });
+        expect(unreadableOf(reports)).toEqual([]);
+    });
+
+    it.each(['application/grpc+proto', 'application/grpc;charset=utf-8'])(
+        'is not said of %s',
+        async (contentType) => {
+            const { end } = await answeredBy((stream) => {
+                reply(stream, { head: { 'content-type': contentType }, body: textFrame('a') });
+            });
+
+            expect(end).toMatchObject({ code: 0, source: 'server' });
+            expect(end.http).toBeUndefined();
+        },
+    );
+});
+
 describe('a port that does not speak HTTP/2', () => {
     it.each(['HTTP/1.1 400 Bad Request\r\ncontent-length: 2\r\n\r\nno', 'SSH-2.0-x\r\n'])(
         'is told by what it answers: %o',
