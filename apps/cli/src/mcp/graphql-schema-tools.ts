@@ -17,15 +17,16 @@ import { z } from 'zod';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { unreadableField, unreadableFiles } from '../repos/unreadable-files.js';
 import { assertStillRead } from './as-read.js';
+import { deletedDocument, type HeldDocument, savedDocument } from './held-document-writes.js';
 import { toolArguments } from './input-schema.js';
 import type { McpContext } from './mcp-context.js';
 import { findWorkspace } from './served-workspace.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
 import { validated } from './validated.js';
+import { WORKSPACE } from './workspace-inputs.js';
 import { writtenInRepo } from './written-in-repo.js';
 
-const WORKSPACE = z.string().describe('The workspace, by its name or its id.');
 const HASH = z.string().describe('The hash list_graphql_schemas or the last write answered.');
 const SAVED = z.string().describe('The id of the saved schema, as list_graphql_schemas gives it.');
 
@@ -179,33 +180,14 @@ function changeKind(sdl: string | undefined) {
     return sdl === undefined ? 'rename-graphql-schema' : 'update-graphql-schema';
 }
 
-async function saved(context: McpContext, input: Saved): Promise<object> {
-    const found = await findWorkspace(context, input.workspace);
-    const { id } = input;
-
-    return id === undefined
-        ? added(context, found, input)
-        : changed(context, found, { ...input, id });
-}
-
-async function deleted(context: McpContext, input: z.infer<typeof DELETE_INPUT>): Promise<object> {
-    const found = await findWorkspace(context, input.workspace);
-    const { repo, workspace } = found;
-    const { id, name } = await entryOf(found, input.id);
-
-    return writtenInRepo({
-        repo,
-        ended: context.ended,
-        paths: pathsOf(found, id),
-        change: () => ({ kind: 'delete-graphql-schema', name }),
-        work: async () => {
-            assertStillRead(id, { now: (await held(found, id)).hash, read: input.expectedHash });
-            await deleteSavedGraphqlSchema(repo.root, workspace.id, id);
-
-            return { deleted: id, name };
-        },
-    });
-}
+/** What the delete of a saved schema asks of it. */
+const HELD: HeldDocument = {
+    change: 'delete-graphql-schema',
+    entry: entryOf,
+    paths: pathsOf,
+    hash: async (found, id) => (await held(found, id)).hash,
+    remove: deleteSavedGraphqlSchema,
+};
 
 /** The tools that keep the GraphQL schemas of a workspace of either app. */
 export function registerGraphqlSchemaTools(server: McpServer, context: McpContext): void {
@@ -229,7 +211,7 @@ export function registerGraphqlSchemaTools(server: McpServer, context: McpContex
             inputSchema: SAVE_INPUT,
             annotations: TOOL_HINTS.write,
         },
-        async (input) => jsonResult(await saved(context, input)),
+        async (input) => jsonResult(await savedDocument(context, input, { added, changed })),
     );
     server.registerTool(
         'delete_graphql_schema',
@@ -239,6 +221,6 @@ export function registerGraphqlSchemaTools(server: McpServer, context: McpContex
             inputSchema: DELETE_INPUT,
             annotations: TOOL_HINTS.remove,
         },
-        async (input) => jsonResult(await deleted(context, input)),
+        async (input) => jsonResult(await deletedDocument(context, input, HELD)),
     );
 }

@@ -113,7 +113,7 @@ export const httpSchema = z.object({ ...detailsShape, body: bodiesSchema });
 export const graphqlSchema = z.object({ ...detailsShape, body: graphqlBodiesSchema });
 
 /** A gRPC call: where it goes, its method, its headers and the message or messages it saves. */
-export const grpcSchema = z.object({
+const grpcSchema = z.object({
     url: text,
     method: text,
     metadata: z.array(headerSchema).nullish(),

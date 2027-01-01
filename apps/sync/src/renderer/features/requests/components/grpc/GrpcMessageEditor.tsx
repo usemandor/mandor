@@ -1,10 +1,10 @@
-import { useEditorVariables } from '@mandor/env';
-import { useEditorIssueMessage, useMessages } from '@mandor/i18n';
+import { useMessages } from '@mandor/i18n';
 import type { Environment, GrpcBlock, SendableOf, Variable } from '@mandor/schema';
 import { CodeEditor, EditorRailFrame, schemaLintOf, type CodeEditorHandle } from '@mandor/ui';
 import { useMemo, useRef } from 'react';
 
 import { useGrpcContract } from '../../hooks/useGrpcContract.js';
+import { useMarkedEditorOptions } from '../../hooks/useMarkedEditorOptions.js';
 import { grpcMessageSchemaOf, grpcMethodIn } from '../../lib/grpc-methods.js';
 import { GrpcMessageRail } from './GrpcMessageRail.js';
 
@@ -40,18 +40,7 @@ export function GrpcMessageEditor({
         [facts.contract, method],
     );
     const schemaLint = useMemo(() => schemaLintOf(schema), [schema]);
-    const variables = useEditorVariables({ environment, onVariablesChange });
-    const issueMessage = useEditorIssueMessage();
-    /** The editor compares these by identity: a new object each render would rebuild it. */
-    const options = useMemo(
-        () => ({
-            schemaLint,
-            translate: issueMessage,
-            variables: variables.editor,
-            wordWrap: 'on' as const,
-        }),
-        [issueMessage, schemaLint, variables.editor],
-    );
+    const { options, popover } = useMarkedEditorOptions(schemaLint, environment, onVariablesChange);
     const editor = useRef<CodeEditorHandle>(null);
 
     function write(message: string): void {
@@ -81,7 +70,7 @@ export function GrpcMessageEditor({
                     unread={facts.contract === null && request.grpc.definition === undefined}
                 />
             </EditorRailFrame>
-            {variables.popover}
+            {popover}
         </div>
     );
 }

@@ -41,7 +41,7 @@ export const GRAPHQL_REQUEST_SECTIONS = [
  * The halves of a gRPC request: the message first, where the work is; then the metadata and the
  * auth that travel with it. No params, no method and no body: the method is chosen in the bar.
  */
-export const GRPC_REQUEST_SECTIONS = [
+const GRPC_REQUEST_SECTIONS = [
     'doc',
     'auth',
     'headers',

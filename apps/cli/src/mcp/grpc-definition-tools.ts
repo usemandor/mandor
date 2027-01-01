@@ -14,6 +14,7 @@ import { z } from 'zod';
 import type { FoundWorkspace } from '../repos/repo-workspaces.js';
 import { unreadableField, unreadableFiles } from '../repos/unreadable-files.js';
 import { assertStillRead } from './as-read.js';
+import { deletedDocument, type HeldDocument, savedDocument } from './held-document-writes.js';
 import {
     grpcContractOfFiles,
     grpcDefinitionEntry,
@@ -25,9 +26,9 @@ import { findWorkspace } from './served-workspace.js';
 import { jsonResult } from './tool-result.js';
 import { TOOL_HINTS } from './tool-hints.js';
 import { validated } from './validated.js';
+import { WORKSPACE } from './workspace-inputs.js';
 import { writtenInRepo } from './written-in-repo.js';
 
-const WORKSPACE = z.string().describe('The workspace, by its name or its id.');
 const HASH = z.string().describe('The hash list_grpc_definitions or the last write answered.');
 const SAVED = z.string().describe('The id of the definition, as list_grpc_definitions gives it.');
 
@@ -155,36 +156,14 @@ async function changed(
     });
 }
 
-async function saved(context: McpContext, input: Saved): Promise<object> {
-    const found = await findWorkspace(context, input.workspace);
-    const { id } = input;
-
-    return id === undefined
-        ? added(context, found, input)
-        : changed(context, found, { ...input, id });
-}
-
-async function deleted(context: McpContext, input: z.infer<typeof DELETE_INPUT>): Promise<object> {
-    const found = await findWorkspace(context, input.workspace);
-    const { repo, workspace } = found;
-    const { id, name } = await grpcDefinitionEntry(found, input.id);
-
-    return writtenInRepo({
-        repo,
-        ended: context.ended,
-        paths: pathsOf(found, id),
-        change: () => ({ kind: 'delete-grpc-definition', name }),
-        work: async () => {
-            assertStillRead(id, {
-                now: (await heldGrpcDefinition(found, id)).hash,
-                read: input.expectedHash,
-            });
-            await deleteGrpcDefinition(repo.root, workspace.id, id);
-
-            return { deleted: id, name };
-        },
-    });
-}
+/** What the delete of a definition asks of it. */
+const HELD: HeldDocument = {
+    change: 'delete-grpc-definition',
+    entry: grpcDefinitionEntry,
+    paths: pathsOf,
+    hash: async (found, id) => (await heldGrpcDefinition(found, id)).hash,
+    remove: deleteGrpcDefinition,
+};
 
 /** The tools that keep the gRPC definitions of a workspace of Mandor Request. */
 export function registerGrpcDefinitionTools(server: McpServer, context: McpContext): void {
@@ -208,7 +187,7 @@ export function registerGrpcDefinitionTools(server: McpServer, context: McpConte
             inputSchema: SAVE_INPUT,
             annotations: TOOL_HINTS.write,
         },
-        async (input) => jsonResult(await saved(context, input)),
+        async (input) => jsonResult(await savedDocument(context, input, { added, changed })),
     );
     server.registerTool(
         'delete_grpc_definition',
@@ -218,6 +197,6 @@ export function registerGrpcDefinitionTools(server: McpServer, context: McpConte
             inputSchema: DELETE_INPUT,
             annotations: TOOL_HINTS.remove,
         },
-        async (input) => jsonResult(await deleted(context, input)),
+        async (input) => jsonResult(await deletedDocument(context, input, HELD)),
     );
 }
