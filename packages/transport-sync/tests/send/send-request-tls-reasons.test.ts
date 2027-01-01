@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
-import type { AddressInfo, Server } from 'node:net';
+import net, { type AddressInfo, type Server } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import type { SyncRequest } from '../../src/request/sync-request.js';
@@ -62,7 +62,19 @@ describe('why a TLS handshake failed', () => {
         const error = await failureOf(url, { verify: false });
 
         expect(error.reason).toBe('tls-plain');
-        expect(error.message).toContain('wrong version number');
+        expect(error.message).toMatch(/wrong.version.number/iu);
+    });
+
+    it('says a port that hangs up in the middle of the greeting may speak no TLS', async () => {
+        const url = await originOf(
+            net.createServer((socket) => {
+                socket.once('data', () => socket.end());
+            }),
+        );
+        const error = await failureOf(url, { verify: false });
+
+        expect(error.reason).toBe('tls-cut');
+        expect(error.message).toMatch(/^the port may speak no TLS: /);
     });
 
     it('says the server asks for a client certificate', async () => {
@@ -105,7 +117,7 @@ describe('why a TLS handshake failed', () => {
 
         expect(error.reason).toBe('tls-authority');
         expect(error.message).toContain('--cacert');
-        expect(error.message).toContain('self-signed certificate');
+        expect(error.message).toMatch(/self.signed certificate/u);
         expect(error.message).not.toContain('--use-system-ca');
     });
 });
