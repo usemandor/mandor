@@ -25,6 +25,7 @@ export const wsFailureReasonSchema = z.enum([
     'too-large',
     'protocol',
     'foreign',
+    'unanswered',
     'not-websocket',
     'subprotocol',
     'no-content',
@@ -66,6 +67,7 @@ export const WS_FAILURE_CODE: Record<WsFailureReason, ErrorCode> = {
     protocol: 'ws-protocol-error',
     // Who was expected is what the words are about: `wsFailureCode` knows it.
     foreign: 'ws-open-failed',
+    unanswered: 'ws-open-failed',
     'not-websocket': 'ws-open-not-websocket',
     subprotocol: 'ws-open-subprotocol',
     'no-content': 'ws-open-no-content',
@@ -80,15 +82,15 @@ export const WS_FAILURE_CODE: Record<WsFailureReason, ErrorCode> = {
 };
 
 /** The reasons whose words say who was expected to answer. */
-type WordedByTransport = 'foreign';
+type WordedByTransport = 'foreign' | 'unanswered';
 
 /** Typed by transport, so a new connection type does not compile until it has its words. */
 const WORDS_OF_TRANSPORT: Record<ConnectionTransport, Record<WordedByTransport, ErrorCode>> = {
-    graphql: { foreign: 'ws-open-not-websocket' },
-    mqtt: { foreign: 'mqtt-open-foreign' },
-    socketio: { foreign: 'ws-open-not-socketio' },
-    sse: { foreign: 'ws-open-not-stream' },
-    websocket: { foreign: 'ws-open-not-websocket' },
+    graphql: { foreign: 'ws-open-not-websocket', unanswered: 'ws-open-failed' },
+    mqtt: { foreign: 'mqtt-open-foreign', unanswered: 'mqtt-open-unanswered' },
+    socketio: { foreign: 'ws-open-not-socketio', unanswered: 'ws-open-failed' },
+    sse: { foreign: 'ws-open-not-stream', unanswered: 'ws-open-failed' },
+    websocket: { foreign: 'ws-open-not-websocket', unanswered: 'ws-open-failed' },
 };
 
 /** What the window says of a reason, on a connection of this type when it is known. */

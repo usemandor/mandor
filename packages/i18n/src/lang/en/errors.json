@@ -67,6 +67,7 @@
     "ws-url-scheme": "This address does not fit the connection type: WebSocket and GraphQL take ws or wss addresses; Socket.IO and Server-Sent Events take http or https.",
     "ws-open-not-socketio": "The answer is not Socket.IO. Check the URL, the path and the version of the connection.",
     "mqtt-open-foreign": "No MQTT broker answers at that address. Check the host and the port.",
+    "mqtt-open-unanswered": "The broker hung up without answering. Check the username and password, and that the port is an MQTT one.",
     "ws-open-not-websocket": "The answer is not WebSocket. Check the URL.",
     "ws-open-subprotocol": "The subprotocol the server answered does not match what the connection asks for.",
     "ws-open-no-content": "The server answered 204: there is nothing more to receive, and it asks not to be dialed again.",

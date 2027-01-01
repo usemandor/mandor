@@ -67,6 +67,7 @@
     "ws-url-scheme": "このアドレスは接続の種類に合いません。WebSocketとGraphQLはwsかwss、Socket.IOとServer-Sent Eventsはhttpかhttpsのアドレスを指定してください。",
     "ws-open-not-socketio": "応答がSocket.IOではありません。接続のURL、Path、バージョンを確認してください。",
     "mqtt-open-foreign": "そのアドレスでは MQTT ブローカーが応答しません。ホストとポートを確認してください。",
+    "mqtt-open-unanswered": "ブローカーが応答せずに切断しました。ユーザー名とパスワード、そしてポートが MQTT 用かを確認してください。",
     "ws-open-not-websocket": "応答がWebSocketではありません。URLを確認してください。",
     "ws-open-subprotocol": "サーバーが応答したサブプロトコルは、接続が要求したものと一致しません。",
     "ws-open-no-content": "サーバーは 204 を返しました。受信するものはもうなく、再接続しないよう求めています。",

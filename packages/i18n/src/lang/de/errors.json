@@ -67,6 +67,7 @@
     "ws-url-scheme": "Diese Adresse passt nicht zum Verbindungstyp: WebSocket und GraphQL brauchen ws- oder wss-Adressen; Socket.IO und Server-Sent Events http oder https.",
     "ws-open-not-socketio": "Die Antwort ist kein Socket.IO. Prüfen Sie URL, Path und Version der Verbindung.",
     "mqtt-open-foreign": "Unter dieser Adresse antwortet kein MQTT-Broker. Prüfe Host und Port.",
+    "mqtt-open-unanswered": "Der Broker hat ohne Antwort getrennt. Prüfe Benutzername und Passwort und ob der Port ein MQTT-Port ist.",
     "ws-open-not-websocket": "Die Antwort ist kein WebSocket. Prüfen Sie die URL.",
     "ws-open-subprotocol": "Das Subprotokoll in der Antwort des Servers passt nicht zur Anfrage der Verbindung.",
     "ws-open-no-content": "Der Server hat 204 geantwortet: Es gibt nichts mehr zu empfangen und er bittet, nicht erneut zu verbinden.",

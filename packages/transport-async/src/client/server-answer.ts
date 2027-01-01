@@ -1,6 +1,6 @@
 import { errorChainOf, fieldOf } from './error-chain.js';
 import { boundedAnswer } from './http-answer-text.js';
-import { socketFailureReasonOf } from './socket-failure-reason.js';
+import { isReasoned, socketFailureReasonOf } from './socket-failure-reason.js';
 import { shown } from './socketio-message.js';
 
 /** Set by whoever heard the server: a refused handshake, an ERROR, a value that cannot be sent. */
@@ -32,7 +32,7 @@ export function serverAnswerOf(error: unknown): string | undefined {
 
 /** Which rule of the protocol a frame broke is only in the words of `ws`. */
 function breachWords(value: unknown): string | undefined {
-    if (socketFailureReasonOf(value) !== 'protocol') {
+    if (isReasoned(value) || socketFailureReasonOf(value) !== 'protocol') {
         return undefined;
     }
 

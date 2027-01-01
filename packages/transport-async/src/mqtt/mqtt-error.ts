@@ -1,5 +1,5 @@
 /** The reasons of `SocketFailureReason` a broker line can end with, which holds them to it. */
-type MqttFailureReason = 'rejected' | 'too-large' | 'foreign' | 'protocol';
+type MqttFailureReason = 'rejected' | 'too-large' | 'foreign' | 'protocol' | 'unanswered';
 
 /** Why an MQTT connection ended. `answer` is what the broker itself said, when it said it. */
 export class MqttError extends Error {

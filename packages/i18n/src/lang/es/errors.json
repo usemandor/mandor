@@ -67,6 +67,7 @@
     "ws-url-scheme": "Esta dirección no encaja con el tipo de conexión: WebSocket y GraphQL usan direcciones ws o wss; Socket.IO y Server-Sent Events usan http o https.",
     "ws-open-not-socketio": "La respuesta no es de Socket.IO. Revisa la URL, el path y la versión de la conexión.",
     "mqtt-open-foreign": "No contesta un broker MQTT en esa dirección. Revisa el host y el puerto.",
+    "mqtt-open-unanswered": "El broker cortó sin contestar. Revisa el usuario y la contraseña, y que el puerto sea de MQTT.",
     "ws-open-not-websocket": "La respuesta no es de WebSocket. Revisa la URL.",
     "ws-open-subprotocol": "El subprotocolo que respondió el servidor no coincide con lo que pide la conexión.",
     "ws-open-no-content": "El servidor respondió 204: no hay más que recibir y pide que no se vuelva a conectar.",

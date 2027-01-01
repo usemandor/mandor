@@ -38,6 +38,8 @@ export type SocketFailureReason =
     | 'too-large'
     | 'protocol'
     | 'foreign'
+    // The line closed while the greeting of the protocol was still owed.
+    | 'unanswered'
     | 'no-content'
     | 'not-stream'
     | 'unreadable'
@@ -144,7 +146,8 @@ const REASONED = [
     EventTooLargeError,
 ] as const;
 
-function isReasoned(value: unknown): value is InstanceType<(typeof REASONED)[number]> {
+/** Whether this package raised it: its words are then ours, and no server's. */
+export function isReasoned(value: unknown): value is InstanceType<(typeof REASONED)[number]> {
     return REASONED.some((raised) => value instanceof raised);
 }
 

@@ -21,8 +21,10 @@ describe('why an open event stream broke', () => {
         expect(said).toBeInstanceOf(SseUnreadableError);
         expect(said).toMatchObject({
             reason: 'unreadable',
-            answer: 'the compressed stream cannot be read: what the decoder said',
+            message: 'the compressed stream cannot be read: what the decoder said',
         });
+        // Our words and the decoder's: the server answered none of them.
+        expect(said).not.toHaveProperty('answer');
     });
 
     it('takes a timeout for a probe nobody answered', () => {

@@ -67,6 +67,7 @@
     "ws-url-scheme": "此地址与连接类型不符：WebSocket 和 GraphQL 使用 ws 或 wss 地址；Socket.IO 和 Server-Sent Events 使用 http 或 https。",
     "ws-open-not-socketio": "返回的应答不是 Socket.IO。请检查连接的 URL、Path 和版本。",
     "mqtt-open-foreign": "该地址上没有 MQTT 代理应答。请检查主机和端口。",
+    "mqtt-open-unanswered": "代理未应答就断开了连接。请检查用户名和密码，以及该端口是否为 MQTT 端口。",
     "ws-open-not-websocket": "返回的应答不是 WebSocket。请检查 URL。",
     "ws-open-subprotocol": "服务器应答的子协议与连接请求的不一致。",
     "ws-open-no-content": "服务器返回 204：没有更多内容，并要求不要重新连接。",
