@@ -7,6 +7,7 @@ import {
     retryOptionsSchema,
     socketIoOptionsSchema,
     sseOptionsSchema,
+    stompOptionsSchema,
     subscriptionEntrySchema,
     websocketOptionsSchema,
 } from '@mandor/schema';
@@ -22,8 +23,16 @@ const MQTT = mqttOptionsSchema.extend({
     userProperties: LINES.unwrap().optional(),
 });
 
+const STOMP_SUBSCRIPTION = subscriptionEntrySchema.shape.stomp
+    .unwrap()
+    .extend({ headers: LINES.unwrap().optional() })
+    .strict();
+
 const SUBSCRIPTION = subscriptionEntrySchema
-    .extend({ mqtt: subscriptionEntrySchema.shape.mqtt.unwrap().strict().optional() })
+    .extend({
+        mqtt: subscriptionEntrySchema.shape.mqtt.unwrap().strict().optional(),
+        stomp: STOMP_SUBSCRIPTION.optional(),
+    })
     .strict();
 
 /**
@@ -36,7 +45,7 @@ const CONNECTION_FIELDS = {
         .string()
         .optional()
         .describe(
-            'ws:// or wss:// for websocket and graphql, http:// or https:// for socketio and sse, mqtt://, mqtts://, ws:// or wss:// for mqtt. May hold {{variables}}.',
+            'ws:// or wss:// for websocket and graphql, http:// or https:// for socketio and sse, mqtt://, mqtts://, ws:// or wss:// for mqtt, stomp://, stomps://, ws:// or wss:// for stomp. May hold {{variables}}.',
         ),
     transport: z
         .enum(CONNECTION_TRANSPORTS)
@@ -100,12 +109,19 @@ const CONNECTION_FIELDS = {
         .describe(
             'Of an mqtt connection: version (5 or 3.1.1), clientId, cleanStart, sessionExpirySeconds, keepaliveSeconds, will {topic, payload, qos, retain, delaySeconds}, userProperties, alpn, maximumMessageSizeKiB, verifyCertificate. Its username and password go in auth, type basic.',
         ),
+    stomp: stompOptionsSchema
+        .strict()
+        .nullable()
+        .optional()
+        .describe(
+            'Of a stomp connection: version (negotiate, 1.2, 1.1 or 1.0), host (the virtual host), heartbeatOutMs, heartbeatInMs (0 turns a beat off), maximumMessageSizeKiB, verifyCertificate. Its login and passcode go in auth, type basic.',
+        ),
     subscriptions: z
         .array(SUBSCRIPTION)
         .nullable()
         .optional()
         .describe(
-            'Of an mqtt connection, the topic filters it asks for when it opens, the whole list: {destination, enabled, color, mqtt: {qos, noLocal, retainAsPublished, retainHandling}}.',
+            'Of an mqtt or stomp connection, what it asks for when it opens, the whole list: {destination, enabled, color} and, of mqtt, mqtt: {qos, noLocal, retainAsPublished, retainHandling}; of stomp, stomp: {ack (auto, client or client-individual), headers}.',
         ),
     retry: retryOptionsSchema
         .strict()

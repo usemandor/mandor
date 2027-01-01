@@ -8,10 +8,10 @@ description: Build, test and document an API in Mandor, over its MCP server (`ma
 API collections, kept as files on the person's machine. Two apps show them live: what you write
 appears on screen while you work. One workspace belongs to one app.
 
-| App      | `app`      | Holds                                                             |
-| -------- | ---------- | ----------------------------------------------------------------- |
-| Request  | `request`  | HTTP and GraphQL requests                                         |
-| Realtime | `realtime` | WebSocket, Socket.IO, GraphQL, SSE and MQTT connections, messages |
+| App      | `app`      | Holds                                                                    |
+| -------- | ---------- | ------------------------------------------------------------------------ |
+| Request  | `request`  | HTTP and GraphQL requests                                                |
+| Realtime | `realtime` | WebSocket, Socket.IO, GraphQL, SSE, MQTT and STOMP connections, messages |
 
 Tree: origin → workspace → collection → folder → item. A workspace also holds environments, docs,
 which are read in order, models, JSON Schemas with a name, and, in Request, shared responses,
@@ -123,6 +123,7 @@ No permission to send: register all, read back with `get_item`, say **nothing wa
 | Connections         | `list_connections`, `create_connection`, `update_connection`                             |
 | Realtime messages   | `create_message`, `update_message`, `create_socketio_message`, `update_socketio_message` |
 | Realtime MQTT       | `create_mqtt_message`, `update_mqtt_message`                                             |
+| Realtime STOMP      | `create_stomp_message`, `update_stomp_message`                                           |
 | Realtime GraphQL    | `create_graphql_operation`, `update_graphql_operation`                                   |
 | Documents           | `import_document`, `export_document`                                                     |
 | Send                | `send_request`, `run_collection`, `test_connection`                                      |

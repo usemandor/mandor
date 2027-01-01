@@ -15,7 +15,9 @@ import {
     parseMessageItem,
     parseMqttMessageItem,
     parseSocketIoMessageItem,
+    parseStompMessageItem,
     type SocketIoMessageItem,
+    type StompMessageItem,
 } from '@mandor/schema';
 import { itemFile, readCollectionTree, readHashed } from '@mandor/store-fs';
 
@@ -31,8 +33,10 @@ export type ArrivedFrame = {
     binary?: boolean | undefined;
     args?: number | undefined;
     asString?: boolean | undefined;
-    /** Only a broker says it: the name of the frame is then a topic. */
+    /** Only MQTT says it: the name of the frame is then a topic. */
     qos?: number | undefined;
+    /** Only a broker carries them; with no `qos`, the name is a STOMP destination. */
+    properties?: object | undefined;
 };
 
 type Verdict = Awaited<ReturnType<typeof textContract>>;
@@ -47,12 +51,13 @@ type Saved = { name: string; address: string | undefined; incoming: boolean; sch
 
 type SavedOf = (kind: InboundKind) => Promise<Saved[]>;
 
-type Judging = MessageItem | MqttMessageItem | SocketIoMessageItem;
+type Judging = MessageItem | MqttMessageItem | SocketIoMessageItem | StompMessageItem;
 
 const READ: Record<InboundKind, (item: CollectionItem) => Judging> = {
     message: parseMessageItem,
     mqtt: parseMqttMessageItem,
     socketio: parseSocketIoMessageItem,
+    stomp: parseStompMessageItem,
 };
 
 async function savedMessages({ found }: Target, kind: InboundKind): Promise<Saved[]> {
@@ -100,6 +105,7 @@ const TAKES_UNNAMED: Record<ConnectionTransport, boolean> = {
     graphql: false,
     mqtt: false,
     sse: true,
+    stomp: false,
 };
 
 /** Only some have messages with no channel, and only a JSON object is judged by one. */

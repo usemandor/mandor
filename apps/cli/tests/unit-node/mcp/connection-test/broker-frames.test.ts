@@ -39,7 +39,9 @@ describe('what a broker puts on the frames of a test', () => {
         const sent = frame({ direction: 'out', qos: 1, id: '4' });
         const emitted = frame({ direction: 'out', id: '5' });
 
-        expect([...publishIds([sent, emitted])]).toEqual(['4']);
+        const headed = frame({ direction: 'out', properties: {}, id: '6' });
+
+        expect([...publishIds([sent, emitted, headed])]).toEqual(['4', '6']);
         expect(publishRefused([sent])).toBe(false);
         expect(publishRefused([frame({ replyTo: '4', refused: true })])).toBe(true);
     });

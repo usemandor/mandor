@@ -332,6 +332,7 @@ export { STOMP_MESSAGE_ITEM_KIND } from './message/stomp-message-item-kind.js';
 export { stompMessageItemSchema } from './message/stomp-message-item-schema.js';
 export type { StompMessageItem } from './message/stomp-message-item.js';
 export { parseStompMessageItem } from './message/parse-stomp-message-item.js';
+export { stompDeliveryOf } from './message/stomp-delivery.js';
 export { topicMatches } from './message/topic-matches.js';
 export { socketIoMessageItemSchema } from './message/socketio-message-item-schema.js';
 export { SOCKETIO_MESSAGE_ITEM_KIND } from './message/socketio-message-item-kind.js';

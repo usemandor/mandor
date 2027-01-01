@@ -91,6 +91,7 @@ const NAME_MATCH: Record<ConnectionTransport, NameMatch | undefined> = {
     graphql: undefined,
     mqtt: topicMatches,
     sse: sameName,
+    stomp: sameName,
 };
 
 /** What ends the listening of a test: what its `waitFor` asks, or else what was sent asks. */
@@ -201,7 +202,7 @@ async function plannedFor({ found, open }: Target, input: TestInput): Promise<Pl
 
     if (input.waitFor?.event !== undefined && NAME_MATCH[transport] === undefined) {
         throw new Error(
-            `"waitFor.event" counts named events, of Socket.IO, Server-Sent Events or an MQTT topic, and this connection is ${transport}: wait for a number of "messages".`,
+            `"waitFor.event" counts named events, of Socket.IO, Server-Sent Events, an MQTT topic or a STOMP destination, and this connection is ${transport}: wait for a number of "messages".`,
         );
     }
 

@@ -6,6 +6,7 @@ import {
     MQTT_MESSAGE_ITEM_KIND,
     OPERATION_ITEM_KIND,
     SOCKETIO_MESSAGE_ITEM_KIND,
+    STOMP_MESSAGE_ITEM_KIND,
     type Variable,
 } from '@mandor/schema';
 import {
@@ -29,6 +30,7 @@ const KINDS = {
     message: MESSAGE_ITEM_KIND,
     socketio: SOCKETIO_MESSAGE_ITEM_KIND,
     mqtt: MQTT_MESSAGE_ITEM_KIND,
+    stomp: STOMP_MESSAGE_ITEM_KIND,
     operation: OPERATION_ITEM_KIND,
 } as const;
 
@@ -70,6 +72,7 @@ export const REPORT = z.object({
             operationId: z.string().optional(),
             qos: z.number().optional(),
             subscription: z.string().optional(),
+            subscribedTo: z.string().optional(),
             refused: z.boolean().optional(),
             contract: z
                 .object({

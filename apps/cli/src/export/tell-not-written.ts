@@ -77,6 +77,7 @@ const SPOKEN: Readonly<Record<OutlineLoss, string | null>> = {
     noMqtt: BARRED,
     noServerAddress: BARRED,
     noSocketio: BARRED,
+    noStomp: BARRED,
     noVariables: 'Written without its variables',
     noWebsocketMessages: BARRED,
     noWorkspaceNotes: BARRED,
