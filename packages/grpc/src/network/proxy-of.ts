@@ -16,11 +16,22 @@ export function proxyOf(url: string): ProxyRoute {
         throw new GrpcUrlError(`gRPC crosses only an http:// proxy, not a ${scheme} one`);
     }
 
-    const user = decodeURIComponent(parsed.username);
-    const password = decodeURIComponent(parsed.password);
+    const user = decoded(parsed.username);
+    const password = decoded(parsed.password);
 
     return {
         target: `dns:${parsed.hostname}:${parsed.port === '' ? '80' : parsed.port}`,
-        credentials: user === '' ? undefined : `${user}:${password}`,
+        credentials: user === '' && password === '' ? undefined : `${user}:${password}`,
     };
+}
+
+/** A `%` that escapes nothing is kept by `URL` and refused here, without repeating it. */
+function decoded(part: string): string {
+    try {
+        return decodeURIComponent(part);
+    } catch {
+        throw new GrpcUrlError(
+            'the user or password of the proxy is not written as a URL writes it',
+        );
+    }
 }

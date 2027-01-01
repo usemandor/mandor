@@ -122,13 +122,17 @@ function requireFields(
     path: readonly string[],
 ): void {
     const missing = type.fieldsArray.find(
-        (field) =>
-            field.required && inputKeys(field).every((key) => (written[key] ?? null) === null),
+        (field) => field.required && inputKeys(field).every((key) => !isWritten(written, key)),
     );
 
     if (missing !== undefined) {
         throw new MessageError([...path, `.${jsonKey(missing)}`], 'is required');
     }
+}
+
+/** Own members only: a field may be called `toString`. */
+function isWritten(written: Record<string, unknown>, key: string): boolean {
+    return Object.hasOwn(written, key) && written[key] !== null;
 }
 
 function normaliseField(
