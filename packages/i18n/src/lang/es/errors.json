@@ -40,6 +40,8 @@
     "grpc-contract": "No se pueden leer los archivos .proto. Mira los detalles.",
     "grpc-message": "El mensaje no encaja con el método. Mira los detalles.",
     "grpc-definition-missing": "La definición de esta request ya no está en el workspace.",
+    "grpc-definition-too-large": "Los archivos .proto superan el límite de tamaño de esquemas de Ajustes.",
+    "grpc-no-proto": "Ahí no hay archivos .proto.",
     "grpc-reflection": "El servidor no describe sus servicios. Añade sus archivos .proto.",
     "grpc-signing": "Este tipo de auth firma requests HTTP, no llamadas gRPC.",
     "grpc-request-invalid": "La request lleva algo que gRPC no admite. Mira los detalles.",

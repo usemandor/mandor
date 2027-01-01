@@ -2,6 +2,7 @@ import {
     type Contract,
     loadProtoContract,
     loadReflectionContract,
+    type MissingService,
     ReflectionError,
     type ReflectionOptions,
 } from '@mandor/grpc';
@@ -41,11 +42,14 @@ function refusalOf(error: unknown): unknown {
     return new GrpcSendError(CODE_OF_READING[error.kind], error.message);
 }
 
-async function reflected(options: ReflectionOptions): Promise<Contract> {
-    try {
-        const { contract } = await loadReflectionContract(options);
+/** A contract, and the services of the server it says nothing about. */
+export type FoundContract = { contract: Contract; missing: readonly MissingService[] };
 
-        return contract;
+async function reflected(options: ReflectionOptions): Promise<FoundContract> {
+    try {
+        const { contract, missing } = await loadReflectionContract(options);
+
+        return { contract, missing };
     } catch (error) {
         throw refusalOf(error);
     }
@@ -58,12 +62,12 @@ async function reflected(options: ReflectionOptions): Promise<Contract> {
 export async function grpcContractOf(
     { root, workspaceId, definition }: DefinitionPlace,
     options: ReflectionOptions,
-): Promise<Contract> {
+): Promise<FoundContract> {
     if (definition === undefined) {
         return reflected(options);
     }
 
     const { files } = await readGrpcDefinition(root, workspaceId, definition);
 
-    return loadProtoContract(files);
+    return { contract: await loadProtoContract(files), missing: [] };
 }

@@ -40,6 +40,8 @@
     "grpc-contract": ".proto 파일을 읽을 수 없습니다. 세부 정보를 확인하세요.",
     "grpc-message": "메시지가 메서드에 맞지 않습니다. 세부 정보를 확인하세요.",
     "grpc-definition-missing": "이 요청의 정의가 더 이상 워크스페이스에 없습니다.",
+    "grpc-definition-too-large": ".proto 파일이 설정의 스키마 크기 제한보다 큽니다.",
+    "grpc-no-proto": "해당 위치에 .proto 파일이 없습니다.",
     "grpc-reflection": "서버가 서비스를 설명하지 않습니다. .proto 파일을 추가하세요.",
     "grpc-signing": "이 인증 방식은 HTTP 요청에 서명하며 gRPC 호출에는 쓸 수 없습니다.",
     "grpc-request-invalid": "요청에 gRPC가 허용하지 않는 내용이 있습니다. 세부 정보를 확인하세요.",

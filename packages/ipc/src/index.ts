@@ -576,6 +576,31 @@ export {
 export type { RequestArea } from './request/request-area.js';
 
 export type { GraphqlArea } from './graphql/graphql-area.js';
+export type { GrpcArea } from './grpc/grpc-area.js';
+export {
+    grpcContractRequestSchema,
+    grpcContractResultSchema,
+    type GrpcContractRequest,
+} from './grpc/grpc-contract-read.js';
+export {
+    grpcContractSummarySchema,
+    type GrpcContractSummary,
+    type GrpcMethodView,
+    type GrpcServiceView,
+} from './grpc/grpc-contract-summary.js';
+export {
+    grpcDefinitionAddRequestSchema,
+    grpcDefinitionAddResultSchema,
+    grpcDefinitionDeleteRequestSchema,
+    grpcDefinitionListRequestSchema,
+    grpcDefinitionListResultSchema,
+    grpcDefinitionRenameRequestSchema,
+    type GrpcDefinitionAddRequest,
+    type GrpcDefinitionDeleteRequest,
+    type GrpcDefinitionListRequest,
+    type GrpcDefinitionRenameRequest,
+} from './grpc/grpc-definitions.js';
+
 export {
     graphqlIntrospectResultSchema,
     type GraphqlIntrospectRequest,

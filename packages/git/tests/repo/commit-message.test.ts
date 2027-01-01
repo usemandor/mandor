@@ -116,6 +116,14 @@ describe('naming a commit after a change to what a workspace holds', () => {
         expect(commitMessage({ kind: 'delete-response', name })).toBe('delete response NotFound');
     });
 
+    it('names gRPC definition changes', () => {
+        const kinds = ['add', 'update', 'rename', 'delete'] as const;
+
+        expect(
+            kinds.map((verb) => commitMessage({ kind: `${verb}-grpc-definition`, name: 'Echo' })),
+        ).toEqual(kinds.map((verb) => `${verb} grpc definition Echo`));
+    });
+
     it('names GraphQL schema changes', () => {
         expect(commitMessage({ kind: 'import-graphql-schema', name: 'Saga' })).toBe(
             'import graphql schema Saga',

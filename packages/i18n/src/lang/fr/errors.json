@@ -40,6 +40,8 @@
     "grpc-contract": "Impossible de lire les fichiers .proto. Voir les détails.",
     "grpc-message": "Le message ne correspond pas à la méthode. Voir les détails.",
     "grpc-definition-missing": "La définition de cette requête n’est plus dans le workspace.",
+    "grpc-definition-too-large": "Les fichiers .proto dépassent la limite de taille des schémas des Paramètres.",
+    "grpc-no-proto": "Aucun fichier .proto à cet endroit.",
     "grpc-reflection": "Le serveur ne décrit pas ses services. Ajoutez ses fichiers .proto.",
     "grpc-signing": "Ce type d’auth signe des requêtes HTTP, pas des appels gRPC.",
     "grpc-request-invalid": "La requête contient quelque chose que gRPC n’admet pas. Voir les détails.",

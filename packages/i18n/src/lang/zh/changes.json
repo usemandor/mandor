@@ -82,6 +82,7 @@
         "doc_other": "{{count, number}} 篇文档",
         "globals_other": "全局变量",
         "schema_other": "{{count, number}} 个 Schema",
+        "definition_other": "{{count, number}} 个 gRPC 定义",
         "order_other": "顺序",
         "file_other": "{{count, number}} 个文件",
         "thing_other": "{{count, number}} 项内容"
@@ -100,6 +101,7 @@
         "doc": "文档",
         "globals": "全局变量",
         "schema": "Schema",
+        "definition": "gRPC 定义",
         "order": "顺序",
         "file": "文件",
         "thing": "内容"

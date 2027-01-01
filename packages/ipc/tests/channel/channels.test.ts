@@ -178,6 +178,12 @@ const BRIDGE_METHODS: Record<ChannelKey, (bridge: WholeBridge) => unknown> = {
     historyPruned: (bridge) => bridge.history.onPruned,
     graphqlSchemaRead: (bridge) => bridge.graphql.readSchema,
     graphqlIntrospect: (bridge) => bridge.graphql.introspect,
+    grpcContract: (bridge) => bridge.grpc.contract,
+    grpcDefinitionList: (bridge) => bridge.grpc.definitions,
+    grpcDefinitionAdd: (bridge) => bridge.grpc.addDefinition,
+    grpcDefinitionRename: (bridge) => bridge.grpc.renameDefinition,
+    grpcDefinitionDelete: (bridge) => bridge.grpc.deleteDefinition,
+
     savedGraphqlSchemaList: (bridge) => bridge.savedGraphqlSchemas.list,
     savedGraphqlSchemaRead: (bridge) => bridge.savedGraphqlSchemas.read,
     savedGraphqlSchemaImport: (bridge) => bridge.savedGraphqlSchemas.import,

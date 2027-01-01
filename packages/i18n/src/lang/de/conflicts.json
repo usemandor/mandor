@@ -25,6 +25,7 @@
         "models": "Modelle",
         "origin": "Speicherorte",
         "schemas": "Schemas",
+        "definitions": "gRPC-Definitionen",
         "workspace": "Workspace"
     },
     "incoming": "Eingehend",

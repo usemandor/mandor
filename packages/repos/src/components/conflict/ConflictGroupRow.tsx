@@ -15,6 +15,7 @@ type GroupLook = {
     /** What the place is called; none for a collection, which has a name of its own. */
     label?:
         | 'group.connections'
+        | 'group.definitions'
         | 'group.docs'
         | 'group.environments'
         | 'group.globals'
@@ -32,6 +33,7 @@ const GROUPS: Readonly<Record<ConflictGroupArea, GroupLook>> = {
     globals: { icon: 'globe', label: 'group.globals' },
     model: { icon: 'model', label: 'group.models' },
     'graphql-schema': { icon: 'graphql', label: 'group.schemas' },
+    'grpc-definition': { icon: 'transport-grpc', label: 'group.definitions' },
     origins: { icon: 'cloud', label: 'group.origin' },
     repo: { icon: 'cloud', label: 'group.origin' },
     workspace: { icon: 'folder', label: 'group.workspace' },

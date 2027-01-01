@@ -98,6 +98,8 @@ export const errorCodeSchema = z.enum([
     'grpc-contract',
     'grpc-message',
     'grpc-definition-missing',
+    'grpc-definition-too-large',
+    'grpc-no-proto',
     'grpc-reflection',
     'grpc-signing',
     'grpc-request-invalid',

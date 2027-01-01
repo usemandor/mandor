@@ -114,6 +114,9 @@ export { diskBodySpill } from './request/disk-body-spill.js';
 export { type DispatchContext, dispatchItem } from './request/dispatch-item.js';
 export { failureOfSend, graphqlPayloadCode } from './request/failure-of-send.js';
 export type { HttpSendRequest } from './request/http-send.js';
+export { grpcContractSummary } from './grpc/grpc-contract-summary.js';
+export { readGrpcContract } from './grpc/read-grpc-contract.js';
+
 export type { FileSupply, GivenFiles } from './request/body-file-bytes.js';
 export type { ResolvedBody, ResolvedBodyOf } from './request/request-templates.js';
 export type { SendGuard } from './request/guarded-resolution.js';

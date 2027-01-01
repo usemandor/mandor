@@ -2,6 +2,7 @@ import type { CoreBridge } from '../bridge/core-bridge.js';
 import type { ConnectionArea } from '../connection/connection-area.js';
 import type { JsonlExportArea } from '../export/export-jsonl.js';
 import type { GraphqlArea } from '../graphql/graphql-area.js';
+import type { GrpcArea } from '../grpc/grpc-area.js';
 import type { CodegenArea } from '../codegen/codegen-area.js';
 import type { ConflictChangedPush } from '../conflict/conflict-changed.js';
 import type { BodyFilesArea } from '../body-files/body-files-area.js';
@@ -54,6 +55,7 @@ import { defaultApp } from './default-app.js';
 import { defaultConnection } from './default-connection.js';
 import { defaultWorkspace } from './default-workspace.js';
 import { defaultGraphql } from './default-graphql.js';
+import { defaultGrpc } from './default-grpc.js';
 import { emitTo } from './emit-to.js';
 import { defaultConflict, type ConflictChangedHandler } from './default-conflict.js';
 import { defaultLog } from './default-log.js';
@@ -89,6 +91,7 @@ export type WholeBridge = CoreBridge & {
     request: RequestArea;
     history: HistoryArea;
     graphql: GraphqlArea;
+    grpc: GrpcArea;
     cookies: CookiesArea;
     codegen: CodegenArea;
     bodyFiles: BodyFilesArea;
@@ -175,6 +178,7 @@ export function createFakeBridge(overrides: FakeBridgeOverrides = {}): FakeBridg
         request: { ...defaultRequest(), ...overrides.request },
         history: { ...defaultHistory(), ...overrides.history },
         graphql: { ...defaultGraphql(), ...overrides.graphql },
+        grpc: { ...defaultGrpc(), ...overrides.grpc },
         cookies: { ...defaultCookies(), ...overrides.cookies },
         codegen: { ...defaultCodegen(), ...overrides.codegen },
         bodyFiles: { ...defaultBodyFiles(), ...overrides.bodyFiles },

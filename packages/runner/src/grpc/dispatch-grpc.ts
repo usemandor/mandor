@@ -58,7 +58,7 @@ async function prepared(
     const dial = { wire, call, maxReceiveBytes };
     const connection = await grpcConnectionOf(context.networkFor, dial);
     const place = { root: context.place.root, workspaceId, definition: call.definition };
-    const contract = await grpcContractOf(place, {
+    const { contract } = await grpcContractOf(place, {
         ...connection,
         deadlineMs: call.deadlineMs,
         signal,

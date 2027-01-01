@@ -21,6 +21,7 @@ const KINDS: Readonly<Record<ChangeFile['kind'], IconName>> = {
     doc: 'markdown',
     globals: 'globe',
     schema: 'graphql',
+    definition: 'transport-grpc',
     order: 'collection',
     file: 'file',
 };

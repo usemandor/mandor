@@ -99,6 +99,8 @@
         "globals_other": "ग्लोबल",
         "schema_one": "{{count, number}} schema",
         "schema_other": "{{count, number}} schema",
+        "definition_one": "{{count, number}} gRPC परिभाषा",
+        "definition_other": "{{count, number}} gRPC परिभाषाएँ",
         "order_one": "क्रम",
         "order_other": "क्रम",
         "file_one": "{{count, number}} फ़ाइल",
@@ -120,6 +122,7 @@
         "doc": "डॉक",
         "globals": "ग्लोबल",
         "schema": "schema",
+        "definition": "gRPC परिभाषा",
         "order": "क्रम",
         "file": "फ़ाइल",
         "thing": "चीज़"

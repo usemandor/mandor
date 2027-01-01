@@ -15,6 +15,7 @@ export const changedThingSchema = z.enum([
     'doc',
     'globals',
     'schema',
+    'definition',
     'order',
     'file',
 ]);

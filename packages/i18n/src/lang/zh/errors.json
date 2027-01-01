@@ -40,6 +40,8 @@
     "grpc-contract": "无法读取 .proto 文件。请查看详情。",
     "grpc-message": "消息与该方法不匹配。请查看详情。",
     "grpc-definition-missing": "此请求的定义已不在工作区中。",
+    "grpc-definition-too-large": ".proto 文件超过了设置中的架构大小上限。",
+    "grpc-no-proto": "那里没有 .proto 文件。",
     "grpc-reflection": "服务器未描述其服务。请添加它的 .proto 文件。",
     "grpc-signing": "这种认证用于签名 HTTP 请求，不能用于 gRPC 调用。",
     "grpc-request-invalid": "请求中含有 gRPC 不允许的内容。请查看详情。",

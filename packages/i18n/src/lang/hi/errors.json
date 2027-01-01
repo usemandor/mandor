@@ -40,6 +40,8 @@
     "grpc-contract": ".proto फ़ाइलें पढ़ी नहीं जा सकतीं। विवरण देखें।",
     "grpc-message": "message इस method के अनुरूप नहीं है। विवरण देखें।",
     "grpc-definition-missing": "इस request की definition अब workspace में नहीं है।",
+    "grpc-definition-too-large": ".proto फ़ाइलें सेटिंग्स की स्कीमा आकार सीमा से बड़ी हैं।",
+    "grpc-no-proto": "वहाँ कोई .proto फ़ाइल नहीं है।",
     "grpc-reflection": "server अपनी services का वर्णन नहीं करता। उसकी .proto फ़ाइलें जोड़ें।",
     "grpc-signing": "इस तरह का auth HTTP requests पर sign करता है, gRPC calls पर नहीं।",
     "grpc-request-invalid": "request में कुछ ऐसा है जिसे gRPC स्वीकार नहीं करता। विवरण देखें।",

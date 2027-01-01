@@ -29,6 +29,7 @@
         "models": "Модели",
         "origin": "Источники",
         "schemas": "Schema",
+        "definitions": "Определения gRPC",
         "workspace": "Воркспейс"
     },
     "incoming": "Входящее",

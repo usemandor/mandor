@@ -25,6 +25,7 @@
         "models": "मॉडल",
         "origin": "स्थान",
         "schemas": "Schema",
+        "definitions": "gRPC परिभाषाएँ",
         "workspace": "वर्कस्पेस"
     },
     "incoming": "आया हुआ",

@@ -30,6 +30,7 @@ describe('the things a change touched', () => {
         expect(subjectKindOf(`${WS}/docs/docs.yaml`)).toBe('order');
         expect(subjectKindOf(`${WS}/connections/c.yaml`)).toBe('connection');
         expect(subjectKindOf(`${WS}/graphql-schemas/s.yaml`)).toBe('schema');
+        expect(subjectKindOf(`${WS}/grpc-definitions/s.yaml`)).toBe('definition');
         expect(subjectKindOf('globals.yaml')).toBe('globals');
         expect(subjectKindOf('mandor.yaml')).toBe('order');
         expect(subjectKindOf('workspaces/w/other.txt')).toBe('file');

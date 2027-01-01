@@ -1,3 +1,4 @@
+import { GRPC_CHANNELS } from '../grpc/grpc-channels.js';
 import { HISTORY_CHANNELS } from '../history/history-channels.js';
 import { RESPONSE_CHANNELS } from '../named-response/response-channels.js';
 
@@ -163,6 +164,7 @@ export const CHANNELS = {
     ...HISTORY_CHANNELS,
     graphqlSchemaRead: 'graphql:schema-read',
     graphqlIntrospect: 'graphql:introspect',
+    ...GRPC_CHANNELS,
     savedGraphqlSchemaList: 'saved-graphql-schema:list',
     savedGraphqlSchemaRead: 'saved-graphql-schema:read',
     savedGraphqlSchemaImport: 'saved-graphql-schema:import',

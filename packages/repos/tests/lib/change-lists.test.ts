@@ -29,6 +29,12 @@ describe('what a change did, as it is listed', () => {
         );
     });
 
+    it('keeps the gRPC definitions together, under their own place', () => {
+        const entries = changedEntries([fileOf({ kind: 'definition', name: 'Echo' })]);
+
+        expect(entries[0]).toMatchObject({ kind: 'place', area: 'definitions', collection: '' });
+    });
+
     it('draws the parts that have lines under their names, flat', () => {
         const parts = DIFF.parts ?? [];
 
