@@ -56,6 +56,10 @@ export type ActivityRecord = {
     unsent?: boolean | undefined;
     /** What a GraphQL socket made of the frame: its kind, and the operation it belongs to. */
     graphql?: { message: GraphqlFrameKind; operationId?: string | undefined } | undefined;
+    /** The destination asked for by the subscription that brought the frame. */
+    subscribedTo?: string | undefined;
+    /** The number a broker knows a subscription by, said on the entry that grants it. */
+    subscriptionId?: number | undefined;
     /** How hard the broker tries to deliver the message: 0, 1 or 2. */
     qos?: 0 | 1 | 2 | undefined;
     /** Whether the message is kept by the broker for those who come later. */
@@ -104,12 +108,14 @@ function recordedProperties({
     return { ...properties, correlationData: Buffer.from(correlationData).toString('base64') };
 }
 
-/** What was asked of the broker about a receipt, or what one of its messages waits to be told. */
-function receiptsOf({
+/** What only STOMP says: the receipt asked for, the answer due, the subscription behind. */
+function stompOf({
     ackDue,
     stomp,
-}: BrokerMessageFields): Pick<ActivityRecord, 'ackDue' | 'receipt'> {
+    subscribedTo,
+}: BrokerMessageFields): Pick<ActivityRecord, 'ackDue' | 'receipt' | 'subscribedTo'> {
     return {
+        ...(subscribedTo === undefined ? {} : { subscribedTo }),
         ...(ackDue === undefined ? {} : { ackDue }),
         ...(stomp?.receipt === true ? { receipt: true } : {}),
     };
@@ -128,7 +134,7 @@ export function withBroker(record: ActivityRecord, said: BrokerMessageFields): A
         ...(reasonCode === undefined ? {} : { reasonCode }),
         ...(reason === undefined ? {} : { reason }),
         ...(refused === true ? { refused } : {}),
-        ...receiptsOf(said),
+        ...stompOf(said),
     };
 }
 

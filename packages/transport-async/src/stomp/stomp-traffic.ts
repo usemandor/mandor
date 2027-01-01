@@ -44,9 +44,11 @@ export class StompTraffic {
 
     arrived(frame: StompFrame): void {
         const mode = this.unacked.keep(frame);
+        const id = headerOf(frame, 'subscription') ?? '';
+        const subscribedTo = this.subscriber.destinationOf(id);
 
-        this.subscriber.heard(headerOf(frame, 'subscription') ?? '');
-        this.events.onMessage(messageOf(frame, mode && this.dueOf(mode)));
+        this.subscriber.heard(id);
+        this.events.onMessage(messageOf(frame, { ackDue: mode && this.dueOf(mode), subscribedTo }));
     }
 
     /**

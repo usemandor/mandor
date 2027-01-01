@@ -58,6 +58,10 @@ export type BrokerFields = {
     refused?: boolean | undefined;
     /** What became of the subscription to `event`. */
     subscription?: WsSubscriptionOutcome | undefined;
+    /** The number the broker names that subscription by, when it has one. */
+    subscriptionId?: number | undefined;
+    /** The destination asked for by the subscription that brought a received message. */
+    subscribedTo?: string | undefined;
     /** Whether the subscription was asked for again by itself, on a new line. */
     resumed?: boolean | undefined;
     /** What the broker said of the connection. */
@@ -106,6 +110,8 @@ export const brokerFieldsShape = {
     reason: z.string().optional(),
     refused: z.boolean().optional(),
     subscription: z.enum(WS_SUBSCRIPTION_OUTCOMES).optional(),
+    subscriptionId: z.number().int().nonnegative().optional(),
+    subscribedTo: z.string().optional(),
     resumed: z.boolean().optional(),
     broker: brokerNoticeSchema.optional(),
     receipt: z.boolean().optional(),

@@ -36,6 +36,8 @@ export type BrokerMessageFields = MessageDelivery & {
     refused?: boolean | undefined;
     /** What a received message of STOMP still waits to be told; absent when nothing. */
     ackDue?: AckDue | undefined;
+    /** The destination asked for by the subscription that brought a received message. */
+    subscribedTo?: string | undefined;
 };
 
 /**

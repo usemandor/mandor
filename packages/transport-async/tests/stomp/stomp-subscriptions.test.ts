@@ -40,7 +40,7 @@ describe('subscribing', () => {
                 destination: '/topic/a',
                 stomp: { ack: 'client', headers: [['selector', 'x > 1']] },
             }),
-        ).resolves.toEqual({});
+        ).resolves.toEqual({ stomp: { id: expect.any(Number) as number } });
 
         const [frame] = await framesOf(server, 'SUBSCRIBE');
 
@@ -56,7 +56,10 @@ describe('subscribing', () => {
 
         await expect(
             subscriptionsOf(watched).subscribe({ destination: '/queue/a' }),
-        ).resolves.toEqual({ unconfirmed: true });
+        ).resolves.toEqual({
+            stomp: { id: expect.any(Number) as number },
+            unconfirmed: true,
+        });
         expect(headerIn((await framesOf(server, 'SUBSCRIBE'))[0], 'ack')).toBe('auto');
     });
 
@@ -74,7 +77,7 @@ describe('subscribing', () => {
 
         await expect(
             subscriptionsOf(watched).subscribe({ destination: '/topic/a' }),
-        ).resolves.toEqual({});
+        ).resolves.toEqual({ stomp: { id: expect.any(Number) as number } });
     });
 
     it('is not confirmed by a message of another subscription, or of none', async () => {
@@ -90,7 +93,10 @@ describe('subscribing', () => {
 
         await expect(
             subscriptionsOf(watched).subscribe({ destination: '/topic/a' }),
-        ).resolves.toEqual({ unconfirmed: true });
+        ).resolves.toEqual({
+            stomp: { id: expect.any(Number) as number },
+            unconfirmed: true,
+        });
     });
 
     it('is refused by the ERROR that names it, and the rest are left unknown', async () => {
@@ -253,6 +259,27 @@ describe('a message', () => {
             properties: { contentType: 'text/plain', subscriptionIds: [Number(id)] },
         });
         expect(watched.messages[0]?.properties?.userProperties).toContainEqual(['k', 'a:b\nc']);
+    });
+
+    it('says what its subscription asked for, whatever destination the message names', async () => {
+        const server = await broker(accepting());
+        const watched = await opened(server.url, { answerTimeoutMs: 30 });
+
+        await subscriptionsOf(watched).subscribe({ destination: '/topic/a.*' });
+
+        const id = headerIn((await framesOf(server, 'SUBSCRIBE'))[0], 'id') ?? '';
+
+        server.peers[0]?.write(
+            messageFrame([`subscription:${id}`, 'message-id:m', 'destination:/topic/a.b']),
+        );
+        await waitFor(() => {
+            expect(watched.messages).toHaveLength(1);
+        });
+
+        expect(watched.messages[0]).toMatchObject({
+            event: '/topic/a.b',
+            subscribedTo: '/topic/a.*',
+        });
     });
 
     it('keeps bytes that are not text, and claims nothing the frame did not say', async () => {

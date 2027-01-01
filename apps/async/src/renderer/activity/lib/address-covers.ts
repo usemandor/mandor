@@ -1,17 +1,17 @@
-import { type ConnectionTransport, topicMatches } from '@mandor/schema';
+import { topicMatches } from '@mandor/schema';
 
-/** The transports whose addresses are compared whole: a STOMP destination has no wildcards. */
-export const COMPARED_WHOLE: Readonly<Partial<Record<ConnectionTransport, true>>> = { stomp: true };
+/** What a frame says of how it arrived: the address it names and what its subscription asked. */
+export type Arrival = { event?: string | undefined; subscribedTo?: string | undefined };
 
-/** Whether what arrived at an address came in through a subscription to a filter. */
-export function addressCovers(filter: string, address: string | undefined, whole = false): boolean {
-    if (address === undefined) {
-        return false;
+/**
+ * Whether a frame came in through a subscription to a filter: by what the subscription that
+ * brought it asked for, where the broker says which did, else by the address it names. A broker's
+ * own pattern, or an address it words another way, never reads as the filter.
+ */
+export function cameThrough(filter: string, { event, subscribedTo }: Arrival): boolean {
+    if (subscribedTo !== undefined) {
+        return filter === subscribedTo;
     }
 
-    if (whole) {
-        return filter === address;
-    }
-
-    return topicMatches(filter, address);
+    return event !== undefined && topicMatches(filter, event);
 }

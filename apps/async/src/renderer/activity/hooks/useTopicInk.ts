@@ -9,10 +9,11 @@ import { TimelineConnectionContext } from '../connection-of-timeline.js';
 import { coloredSubscriptionOf } from '../lib/subscription-of-topic.js';
 
 /** The ink of the name a received frame is filed under: its subscription's color, if it has one. */
-export function useTopicInk({ direction, event }: ConnectionMessage): string | undefined {
+export function useTopicInk(message: ConnectionMessage): string | undefined {
+    const { direction, event, subscribedTo } = message;
     const connectionId = use(TimelineConnectionContext);
     // Only what arrived came in through a subscription.
-    const arrived = { in: event, out: undefined }[direction];
+    const arrived = { in: { event, subscribedTo }, out: {} }[direction];
     const filters = useStore(
         liveBrokerStore,
         (kept) => kept.byConnection[connectionId ?? '']?.filters,
@@ -20,7 +21,7 @@ export function useTopicInk({ direction, event }: ConnectionMessage): string | u
     const color = useStore(connectionsStore, (state) => {
         const connection = state.connections.find(({ id }) => id === connectionId);
 
-        return coloredSubscriptionOf(connection, arrived ?? '', filters)?.color;
+        return coloredSubscriptionOf(connection, arrived, filters)?.color;
     });
 
     return color === undefined ? undefined : SUBSCRIPTION_TONES[color];
