@@ -37,7 +37,9 @@ describe('the trail of an emission', () => {
 
         trail.watch(engineOver(heldLine()));
 
-        expect(() => { trail.follow(vi.fn(), vi.fn()); }).toThrow(/send/u);
+        expect(() => {
+            trail.follow(vi.fn(), vi.fn());
+        }).toThrow(/send/u);
     });
 
     it('tells once of an emission of several packets, whichever of them was lost', () => {
