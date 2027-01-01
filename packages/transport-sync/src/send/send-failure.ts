@@ -1,3 +1,4 @@
+import { AfterRedirectError } from '../redirect/after-redirect-error.js';
 import type { HeldSpill } from '../body/held-spill.js';
 import type { SyncRequest } from '../request/sync-request.js';
 import { CutResponseError } from './cut-response-error.js';
@@ -5,6 +6,7 @@ import type { AbortSource } from './error-reason-of.js';
 import { namingUnfitHeader } from './naming-unfit-header.js';
 import { sendErrorOf } from './send-error-of.js';
 import { SyncSendError } from './sync-send-error.js';
+import type { SyncSendReason } from './sync-send-reason.js';
 import { unsentReasonOf } from './unsent-reason.js';
 
 /** Whether the request of the hop being sent reached its socket: undici hands the controller then. */
@@ -23,6 +25,27 @@ function failure(error: unknown, source: () => AbortSource, wire: Wire): SyncSen
         : new SyncSendError(reason, `request was never sent: ${failed.message}`);
 }
 
+/** The reasons a server was never reached for, whatever the step it failed on. */
+const UNREACHED: ReadonlySet<SyncSendReason> = new Set([
+    'dns',
+    'refused',
+    'timeout-connect',
+    'unreachable',
+]);
+
+/**
+ * The failure of a hop that came after a redirect. One whose address was not reached is not a send
+ * that reached nobody: the server before it took the request, and may have applied it.
+ */
+function afterRedirect(failed: SyncSendError): SyncSendError {
+    return UNREACHED.has(failed.reason)
+        ? new SyncSendError(
+              'redirect-unreached',
+              `the server redirected to an address that was not reached: ${failed.message}`,
+          )
+        : failed;
+}
+
 /**
  * The error of a send that failed: the reason it names, and what arrived of the response when its
  * head did, its body filed where the send spills.
@@ -37,8 +60,12 @@ export async function sendFailure(
     },
 ): Promise<SyncSendError> {
     const cut = error instanceof CutResponseError ? error : undefined;
-    const named = failure(cut?.why ?? error, held.source, held.wire);
-    const failed = namingUnfitHeader(named, held.headers);
+    const later = error instanceof AfterRedirectError ? error : undefined;
+    const named = failure(cut?.why ?? later?.why ?? error, held.source, held.wire);
+    const failed = namingUnfitHeader(
+        later === undefined ? named : afterRedirect(named),
+        held.headers,
+    );
 
     if (cut !== undefined) {
         // A body that cannot be filed leaves the send with its error alone.

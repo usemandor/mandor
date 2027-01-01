@@ -56,6 +56,8 @@ export const errorCodeSchema = z.enum([
     'request-http-version',
     'request-unreachable',
     'request-redirect',
+    'request-redirect-limit',
+    'request-redirect-unreached',
     'request-file',
     'request-too-large',
     'request-closed',

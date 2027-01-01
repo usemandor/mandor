@@ -46,6 +46,8 @@
     "request-file": "Eine Datei dieses Requests fehlt oder kann nicht gelesen werden. Wählen Sie sie in ihrem Feld aus.",
     "request-http-version": "Der Server spricht die HTTP-Version nicht, auf die dieser Request festgelegt ist.",
     "request-redirect": "Der Server hat den Request an ein Ziel weitergeleitet, dem Mandor nicht folgt.",
+    "request-redirect-limit": "Der Server leitete öfter weiter, als die maximale Anzahl an Weiterleitungen erlaubt.",
+    "request-redirect-unreached": "Der Server hat den Request erhalten und an eine Adresse weitergeleitet, die nicht antwortet.",
     "request-timeout": "Das Zeitlimit des Requests lief ab, bevor die vollständige Response ankam.",
     "request-tls": "Die sichere Verbindung konnte nicht verifiziert werden. Prüfen Sie das Zertifikat.",
     "request-unreachable": "Der Server war nicht erreichbar. Prüfen Sie die Adresse und Ihr Netzwerk.",

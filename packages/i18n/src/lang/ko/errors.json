@@ -46,6 +46,8 @@
     "request-file": "이 요청의 파일이 없거나 읽을 수 없습니다. 해당 필드에서 다시 선택하세요.",
     "request-http-version": "서버가 이 요청에 지정한 HTTP 버전을 지원하지 않습니다.",
     "request-redirect": "서버가 요청을 Mandor가 따라가지 않는 곳으로 리디렉션했습니다.",
+    "request-redirect-limit": "서버가 최대 리디렉션 횟수를 넘겨 계속 리디렉션했습니다.",
+    "request-redirect-unreached": "서버가 요청을 받은 뒤 응답하지 않는 주소로 리디렉션했습니다.",
     "request-timeout": "전체 응답이 오기 전에 요청 시간이 초과되었습니다.",
     "request-tls": "보안 연결을 검증하지 못했습니다. 인증서를 확인하세요.",
     "request-unreachable": "서버에 연결할 수 없습니다. 주소와 네트워크를 확인하세요.",

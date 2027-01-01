@@ -46,6 +46,8 @@
     "request-file": "Un fichier de cette requête est absent ou illisible. Choisissez-le dans son champ.",
     "request-http-version": "Le serveur ne parle pas la version HTTP imposée à cette requête.",
     "request-redirect": "Le serveur a redirigé la requête vers une destination que Mandor refuse de suivre.",
+    "request-redirect-limit": "Le serveur a dépassé le nombre maximal de redirections.",
+    "request-redirect-unreached": "Le serveur a reçu la requête et l’a redirigée vers une adresse qui ne répond pas.",
     "request-timeout": "Le délai de la requête a expiré avant la réponse complète.",
     "request-tls": "La connexion sécurisée n’a pas pu être vérifiée. Vérifiez le certificat.",
     "request-unreachable": "Impossible de joindre le serveur. Vérifiez l’adresse et votre réseau.",

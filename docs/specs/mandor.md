@@ -1801,6 +1801,10 @@ design` comprueba marcado y tokens. Estándar de interfaz e iconos: skills `ui-d
   (fin de línea sin CR, plegada, espacio antes de «:», longitud repetida) se arregla para leerla y se
   enseña como llegó; por un proxy o en HTTP/2, no. Un redirect a algo que no es HTTP no se sigue: el
   3xx es la respuesta, y la ventana, la CLI y el MCP dicen a dónde iba.
+- Un envío que falla dice hasta dónde llegó. Si un servidor lo recibió y lo redirigió a una dirección
+  que no responde, lo dice así y no como un servidor al que no se llegó. Un body `br` o `zstd`
+  cortado se enseña con lo que trajo, marcado como incompleto; lo que sobra tras el final de un
+  `deflate` se descarta.
 - Una cookie vuelve al servidor con los bytes que él escribió, aunque no sean UTF-8.
 - Crear, renombrar, mover o borrar algo de colecciones, documentos, entornos y conexiones se ve en
   el mismo gesto; el disco va detrás, en orden. Un rechazo se deshace junto con lo que dependía de

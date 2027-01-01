@@ -30,6 +30,8 @@ export type SyncSendReason =
     | 'http-version'
     | 'redirect-scheme'
     | 'redirect-limit'
+    /** The server took the request and redirected to an address nobody answers at. */
+    | 'redirect-unreached'
     /** The proxy speaks a protocol no agent of the transport dials. */
     | 'proxy-scheme'
     /** The address of the proxy is no URL. */

@@ -46,6 +46,8 @@
     "request-file": "Falta un archivo de este request, o no se puede leer. Elígelo en su campo.",
     "request-http-version": "El servidor no admite la versión de HTTP configurada en este request.",
     "request-redirect": "El servidor redirigió el request a un destino que Mandor no sigue.",
+    "request-redirect-limit": "El servidor siguió redirigiendo más allá del máximo de redirecciones.",
+    "request-redirect-unreached": "El servidor recibió el request y lo redirigió a una dirección que no responde.",
     "request-timeout": "Se agotó el tiempo antes de recibir la response completa.",
     "request-tls": "No se pudo verificar la conexión segura. Revisa el certificado.",
     "request-unreachable": "No se pudo llegar al servidor. Revisa la URL y tu red.",

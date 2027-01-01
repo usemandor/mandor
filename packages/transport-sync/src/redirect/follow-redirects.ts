@@ -1,5 +1,6 @@
 import { sendAuthorized } from '../auth/send-authorized.js';
 import { sendWithCookies } from '../cookie/send-with-cookies.js';
+import { AfterRedirectError } from './after-redirect-error.js';
 import type { RedirectHop } from './redirect-hop.js';
 import { heldByGuard, leadsToHttp, redirectedRequest } from './redirected-request.js';
 import type { SyncRequest } from '../request/sync-request.js';
@@ -34,13 +35,15 @@ function locationOf(
     return location !== '' && URL.canParse(location, base) ? location : undefined;
 }
 
-/** A response cut after a redirect still says where it came through. */
+/** A failure after a redirect says so, and a response cut there still says where it came through. */
 function redirected(error: unknown, hops: RedirectHop[]): unknown {
     if (error instanceof CutResponseError) {
         error.response = { ...error.response, redirects: hops };
+
+        return error;
     }
 
-    return error;
+    return hops.length === 0 ? error : new AfterRedirectError(error);
 }
 
 /**

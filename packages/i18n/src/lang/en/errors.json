@@ -46,6 +46,8 @@
     "request-file": "A file of this request is missing or cannot be read. Choose it in its field.",
     "request-http-version": "The server does not support the HTTP version set for this request.",
     "request-redirect": "The server redirected the request somewhere Mandor will not follow.",
+    "request-redirect-limit": "The server kept redirecting past the maximum redirects.",
+    "request-redirect-unreached": "The server received the request and redirected it to an address that does not answer.",
     "request-timeout": "The request timed out before the full response arrived.",
     "request-tls": "The secure connection could not be verified. Check the certificate.",
     "request-unreachable": "The server could not be reached. Check the address and your network.",
