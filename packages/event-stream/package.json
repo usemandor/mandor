@@ -5,7 +5,8 @@
     "type": "module",
     "sideEffects": false,
     "exports": {
-        ".": "./src/index.ts"
+        ".": "./src/index.ts",
+        "./decoder": "./src/decoder-of.ts"
     },
     "scripts": {
         "test": "vitest run tests/",

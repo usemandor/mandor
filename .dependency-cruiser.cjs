@@ -130,7 +130,7 @@ module.exports = {
         ),
         never(
             'event-stream-imports-only-itself',
-            'event-stream reads the format and sees no socket, no request and no window: all three use it.',
+            'event-stream reads what comes down a stream, its coding and its events, and sees no socket, no request and no window: all three use it.',
             '^packages/event-stream/',
             '^packages/(?!event-stream/)',
         ),

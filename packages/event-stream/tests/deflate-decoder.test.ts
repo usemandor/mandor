@@ -3,7 +3,7 @@ import { buffer } from 'node:stream/consumers';
 import { deflateRawSync, deflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 
-import { createDeflateDecoder } from '../../src/body/deflate-decoder.js';
+import { createDeflateDecoder } from '../src/deflate-decoder.js';
 
 const TEXT = Buffer.from('deflated '.repeat(100));
 

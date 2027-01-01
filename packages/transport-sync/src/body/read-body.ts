@@ -1,3 +1,4 @@
+import { decoderOf } from '@mandor/event-stream/decoder';
 import type { Transform } from 'node:stream';
 
 import type { BodyWatch } from '../live/body-watch.js';
@@ -6,7 +7,6 @@ import { SyncSendError } from '../send/sync-send-error.js';
 import type { SyncBody } from '../response/sync-body.js';
 import type { SyncSizes } from '../response/sync-sizes.js';
 import { BodyStore } from './body-store.js';
-import { decoderOf } from './decoder-of.js';
 import { endOf, wirePipe, type WirePipe } from './wire-pipe.js';
 
 export type ReadBodyOutcome = {
