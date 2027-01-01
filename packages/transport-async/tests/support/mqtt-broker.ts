@@ -20,6 +20,8 @@ export type BrokerPeer = {
     send: (packet: Packet) => void;
     /** Bytes written as they are, whatever they spell. */
     write: (bytes: Uint8Array) => void;
+    /** Ends the line the polite way of the socket, with no packet that says why. */
+    hangUp: () => void;
     /** Drops the line with no goodbye. */
     cut: () => void;
     gone: () => boolean;
@@ -109,6 +111,7 @@ function peerOf(
             wire.write(generate(packet, { protocolVersion: version }));
         },
         write: wire.write,
+        hangUp: wire.end,
         cut: wire.cut,
         gone: wire.gone,
         greeting,

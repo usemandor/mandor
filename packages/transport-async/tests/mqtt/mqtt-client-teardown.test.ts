@@ -60,6 +60,19 @@ describe.each(VERSIONS)('leaving an MQTT %s connection', (version) => {
         });
     });
 
+    /** How a broker leaves that says nothing in MQTT: a restart, a proxy, an id taken over. */
+    it.each(SOCKETS)('sees a broker that hangs up politely over %s', async (transport) => {
+        const server = await broker({ transport });
+        const watch = watchMqtt(server.url, { mqtt: { version } });
+
+        watch.client.open();
+        await watch.opened;
+        server.peers[0]?.hangUp();
+        await watch.closed;
+
+        expect(watch.states).toEqual(['connecting', 'open', 'closed']);
+    });
+
     it('cuts a broker that keeps the line after the goodbye', async () => {
         const server = await broker({ behaviour: (packet) => packet.cmd === 'disconnect' });
         const watch = watchMqtt(server.url, { mqtt: { version } });

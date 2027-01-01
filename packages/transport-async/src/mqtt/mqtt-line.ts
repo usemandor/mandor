@@ -39,9 +39,12 @@ export class MqttLine extends Duplex {
         transport.on('error', (error: Error) => {
             options.onFailure(error);
         });
+        // A websocket the broker closes politely only ends: nothing else says that it went.
+        transport.on('end', () => {
+            this.gone();
+        });
         transport.on('close', () => {
-            this.end();
-            this.push(null);
+            this.gone();
         });
         this.on('end', () => this.destroy());
     }
@@ -73,6 +76,12 @@ export class MqttLine extends Duplex {
     override _destroy(error: Error | null, done: Written): void {
         this.transport.destroy();
         done(error);
+    }
+
+    /** The far side went: nothing more arrives, and nothing more can be written. */
+    private gone(): void {
+        this.end();
+        this.push(null);
     }
 
     private gather(chunk: Buffer, rewrite: (packet: Buffer) => Buffer): Buffer {
