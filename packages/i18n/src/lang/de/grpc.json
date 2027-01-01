@@ -33,7 +33,7 @@
     "authority": "Authority",
     "authorityHelp": "Wird als :authority gesendet und ist der Name, gegen den das Zertifikat geprüft wird",
     "deadline": "Deadline",
-    "deadlineHelp": "Zeit, die der Server zum Antworten hat. 0 ist ohne Frist",
+    "deadlineHelp": "Zeit, die der Aufruf bis zum Ende hat. 0 ist ohne Frist",
     "connectWait": "Wartezeit für die Verbindung",
     "connectWaitHelp": "Zeit, die auf die Verbindung gewartet wird",
     "receiveLimit": "Empfangslimit",

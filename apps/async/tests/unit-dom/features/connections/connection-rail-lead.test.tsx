@@ -20,6 +20,7 @@ function draw(
     render(
         <EditorRail label="Editor actions">
             <ConnectionRailLead
+                connectionId="alpha"
                 expectAckEnabled={over.expectAckEnabled ?? false}
                 onExpectAckChange={over.onExpectAckChange ?? vi.fn()}
                 onPublishChange={over.onPublishChange ?? vi.fn()}

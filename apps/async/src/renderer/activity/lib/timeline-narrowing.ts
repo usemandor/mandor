@@ -1,3 +1,5 @@
+import { operationOf } from '@mandor/ipc';
+
 import { pickByKind, type ActivityEntry, type ByEntryKind } from '../activity-entry.js';
 import { activityText } from '../activity-text.js';
 import { cameThrough } from './came-through.js';
@@ -84,9 +86,7 @@ function drawnHeartbeat(entry: ActivityEntry, keepalive: boolean): boolean {
 function drawnOperation(entry: ActivityEntry, operationId: string | null): boolean {
     const frame = frameOf(entry);
 
-    return (
-        operationId === null || frame === undefined || frame.graphql?.operationId === operationId
-    );
+    return operationId === null || frame === undefined || operationOf(frame) === operationId;
 }
 
 /**
@@ -128,7 +128,11 @@ export function standingNarrowing(
     const standing =
         operationId === null ||
         alive.some((each) => each.operationId === operationId) ||
-        entries.some((entry) => frameOf(entry)?.graphql?.operationId === operationId);
+        entries.some((entry) => {
+            const frame = frameOf(entry);
+
+            return frame !== undefined && operationOf(frame) === operationId;
+        });
 
     return standing ? narrowing : { ...narrowing, operationId: null };
 }

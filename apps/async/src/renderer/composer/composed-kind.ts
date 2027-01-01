@@ -1,6 +1,6 @@
 import type { ConnectionTransport } from '@mandor/schema';
 
-const KINDS = ['message', 'socketio', 'mqtt', 'stomp', 'operation'] as const;
+const KINDS = ['message', 'socketio', 'mqtt', 'stomp', 'grpc-message', 'operation'] as const;
 
 /** What the composer of a connection takes from the collection. */
 export type ComposedKind = (typeof KINDS)[number];
@@ -17,6 +17,7 @@ const ADMITTED: Readonly<Record<ComposedKind, readonly ConnectionTransport[]>> =
     socketio: ['socketio'],
     mqtt: ['mqtt'],
     stomp: ['stomp'],
+    'grpc-message': ['grpc'],
     operation: ['graphql'],
 };
 
@@ -26,6 +27,7 @@ const MESSAGE_KINDS: Readonly<Record<ComposedKind, MessageKind | undefined>> = {
     socketio: 'socketio',
     mqtt: 'mqtt',
     stomp: 'stomp',
+    'grpc-message': 'grpc-message',
     operation: undefined,
 };
 

@@ -1,3 +1,4 @@
+import { releaseGrpcContracts } from '@mandor/grpc-editor';
 import type { Connection, ResourceUri } from '@mandor/schema';
 import { fireAndForget } from '@mandor/shell';
 
@@ -29,6 +30,7 @@ export function releaseConnection(connectionId: string, resource: ResourceUri): 
 
     operationComposerStore.getState().clear(connectionId);
     liveOperationsStore.getState().clear(connectionId);
+    releaseGrpcContracts((holder) => holder !== connectionId);
     connectionsStore.getState().setRevivable(connectionId, false);
 }
 

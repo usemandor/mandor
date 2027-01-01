@@ -20,6 +20,7 @@ import {
 import type { ComponentType, RefObject } from 'react';
 
 import { BinaryEncodingPalette } from '../../../../editor/BinaryEncodingPalette.js';
+import { OtherPayloadForms } from '../../../../editor/OtherPayloadForms.js';
 import { payloadLanguage } from '../../../../editor/payload-language.js';
 import { PayloadTypePalette } from '../../../../editor/PayloadTypePalette.js';
 import { PublishOptions } from '../../../../editor/PublishOptions.js';
@@ -79,25 +80,27 @@ function PayloadTools({ editor, message, onEdit, resource }: ToolsProps) {
                 publish={message}
                 transport={SHEET_KINDS[message.kind].transport}
             />
-            <PayloadTypePalette
-                label={messages('payloadTypeLabel')}
-                names={{
-                    binary: messages('payloadTypeBinary'),
-                    json: messages('payloadTypeJson'),
-                    text: messages('payloadTypeText'),
-                }}
-                onValueChange={(payloadType) => {
-                    onEdit({ payloadType });
-                }}
-                payloadType={message.payloadType}
-            />
-            <BinaryEncodingPalette
-                encoding={message.binaryEncoding}
-                onValueChange={(binaryEncoding) => {
-                    onEdit({ binaryEncoding });
-                }}
-                payloadType={message.payloadType}
-            />
+            <OtherPayloadForms transport={SHEET_KINDS[message.kind].transport}>
+                <PayloadTypePalette
+                    label={messages('payloadTypeLabel')}
+                    names={{
+                        binary: messages('payloadTypeBinary'),
+                        json: messages('payloadTypeJson'),
+                        text: messages('payloadTypeText'),
+                    }}
+                    onValueChange={(payloadType) => {
+                        onEdit({ payloadType });
+                    }}
+                    payloadType={message.payloadType}
+                />
+                <BinaryEncodingPalette
+                    encoding={message.binaryEncoding}
+                    onValueChange={(binaryEncoding) => {
+                        onEdit({ binaryEncoding });
+                    }}
+                    payloadType={message.payloadType}
+                />
+            </OtherPayloadForms>
             <JsonTools editor={editor} message={message} onEdit={onEdit} resource={resource} />
         </>
     );

@@ -116,7 +116,7 @@ describe('the calls of an open gRPC connection', () => {
         const starting = sockets.start(dropped);
 
         await expect(sockets.cancel(dropped)).resolves.toEqual(OK);
-        await expect(starting).resolves.toEqual(OK);
+        await expect(starting).resolves.toMatchObject({ error: { code: 'grpc-call-ended' } });
         await sockets.start(next, '{"text":"a"}', 't.Echo/Unary');
         await ended();
         expect(framesOf('start', 'out').map((record) => record.grpc?.callId)).toEqual([next]);

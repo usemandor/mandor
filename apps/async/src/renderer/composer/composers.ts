@@ -60,6 +60,7 @@ export const COMPOSERS: Readonly<Record<ComposedKind, Composer>> = {
     socketio: eventComposer('socketio'),
     mqtt: eventComposer('mqtt'),
     stomp: eventComposer('stomp'),
+    'grpc-message': eventComposer('grpc-message'),
     operation: {
         ask: operationAsk,
         clear: (connectionId) => {

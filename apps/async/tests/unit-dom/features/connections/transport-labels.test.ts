@@ -10,6 +10,7 @@ describe('how a transport names itself', () => {
             socketio: 'transportSocketio',
             sse: 'transportSse',
             stomp: 'transportStomp',
+            grpc: 'transportGrpc',
             websocket: 'transportWebsocket',
         });
     });

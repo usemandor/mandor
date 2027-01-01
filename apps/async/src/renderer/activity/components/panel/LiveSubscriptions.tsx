@@ -16,6 +16,7 @@ type LiveSubscriptionsProps = {
 /** The transports whose connections subscribe to addresses of their own choosing. */
 const SUBSCRIBES: Readonly<Record<ConnectionTransport, boolean>> = {
     graphql: false,
+    grpc: false,
     mqtt: true,
     socketio: false,
     sse: false,

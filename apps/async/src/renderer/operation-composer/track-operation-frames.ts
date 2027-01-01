@@ -1,14 +1,39 @@
-import { localEndOf, operationEndOf, type ActivityRecord } from '@mandor/ipc';
+import {
+    localEndOf,
+    operationEndOf,
+    operationOf,
+    type ActivityRecord,
+    type WsGrpcFrameKind,
+} from '@mandor/ipc';
 
 import type { FollowedRecord } from '../activity/activity-entry.js';
-import { liveOperationsStore } from './live-operations-store.js';
+import { liveOperationsStore, type CallState } from './live-operations-store.js';
+
+/** What a frame of a call changes of where it stands. */
+const CALL_CHANGES: Readonly<Partial<Record<WsGrpcFrameKind, Partial<CallState>>>> = {
+    'half-close': { sending: false },
+    start: { waiting: false },
+    waiting: { waiting: true },
+};
 
 /**
- * The frames this follows: what the server said, and the one the app writes itself for the
- * operation it lost, which goes out the other way and says nothing to the server.
+ * The frames this follows: what the server said, every frame of a gRPC call, and the one the app
+ * writes itself for the operation it lost, which goes out the other way and says nothing to the
+ * server.
  */
 function isFollowed(record: ActivityRecord): boolean {
-    return record.direction === 'in' || localEndOf(record) !== undefined;
+    return (
+        record.direction === 'in' || record.grpc !== undefined || localEndOf(record) !== undefined
+    );
+}
+
+function followCall(connectionId: string, record: ActivityRecord): void {
+    const { grpc } = record;
+    const changes = grpc === undefined ? undefined : CALL_CHANGES[grpc.frame];
+
+    if (grpc !== undefined && changes !== undefined) {
+        liveOperationsStore.getState().update(connectionId, grpc.callId, changes);
+    }
 }
 
 /** What the window knows of the operation a frame belongs to: its name, and whether it already ended. */
@@ -67,13 +92,15 @@ export function trackOperationFrames(
     }
 
     return records.map((record) => {
-        const operationId = record.graphql?.operationId;
+        const operationId = operationOf(record);
 
         if (!isFollowed(record) || operationId === undefined) {
             return record;
         }
 
         const known = knownOperation(connectionId, operationId);
+
+        followCall(connectionId, record);
 
         if (operationEndOf(record) !== undefined) {
             liveOperationsStore.getState().end(connectionId, operationId);

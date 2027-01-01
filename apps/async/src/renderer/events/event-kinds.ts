@@ -3,6 +3,7 @@ import {
     type CollectionItemFields,
     ownEventOf,
     parseCollectionItem,
+    parseGrpcMessageItem,
     parseMessageItem,
     parseMqttMessageItem,
     parseSocketIoMessageItem,
@@ -13,6 +14,7 @@ import { composedKindNamed, type MessageKind } from '../composer/composed-kind.j
 import {
     type ComposerEvent,
     composerEventsStore,
+    grpcComposerStore,
     mqttComposerStore,
     socketIoComposerStore,
     stompComposerStore,
@@ -113,6 +115,18 @@ function stompAddress({ event, publish }: ComposerEvent): Record<string, unknown
     };
 }
 
+function readGrpcMessage(item: CollectionItem): Held {
+    const message = parseGrpcMessageItem(item);
+
+    return {
+        binaryEncoding: message.binaryEncoding,
+        event: message.method ?? '',
+        payload: message.payload,
+        payloadType: message.payloadType,
+        schema: message.schema ?? '',
+    };
+}
+
 /** A WebSocket message composes no address: its channel is left as the file has it. */
 export const EVENT_KINDS: Readonly<Record<MessageKind, EventKind>> = {
     message: {
@@ -134,6 +148,11 @@ export const EVENT_KINDS: Readonly<Record<MessageKind, EventKind>> = {
         address: stompAddress,
         read: readStompMessage,
         store: stompComposerStore,
+    },
+    'grpc-message': {
+        address: ({ event }) => ({ method: event.trim() === '' ? undefined : event }),
+        read: readGrpcMessage,
+        store: grpcComposerStore,
     },
 };
 

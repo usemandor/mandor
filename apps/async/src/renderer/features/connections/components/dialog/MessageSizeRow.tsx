@@ -2,8 +2,9 @@ import { useMessages } from '@mandor/i18n';
 import { CONNECTION_MAXIMA } from '@mandor/schema';
 import { NumberInput, SettingRow, type SettingsEditing } from '@mandor/ui';
 
-/** What the cap is a cap of, in the words of each: a frame of a socket or an event of a stream. */
+/** What the cap is a cap of: a frame of a socket, a message of a call or an event of a stream. */
 const WORDS = {
+    call: { help: 'maximumCallMessageSizeHelp', label: 'maximumMessageSize' },
     event: { help: 'maximumEventSizeHelp', label: 'maximumEventSize' },
     message: { help: 'maximumMessageSizeHelp', label: 'maximumMessageSize' },
 } as const;

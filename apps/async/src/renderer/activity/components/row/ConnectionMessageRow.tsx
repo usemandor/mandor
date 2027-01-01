@@ -6,6 +6,7 @@ import type { ConnectionMessageEntry } from '../../activity-entry.js';
 import { useEntryWords } from '../../hooks/useEntryWords.js';
 import { useTopicInk } from '../../hooks/useTopicInk.js';
 import { useUnmetReason } from '../../hooks/useUnmetReason.js';
+import { isCallNote } from '../../lib/call-words.js';
 import { messagePreview } from '../../lib/message-preview.js';
 import { AckActions } from './AckActions.js';
 import { ActivityDetailText } from './ActivityDetailText.js';
@@ -41,7 +42,9 @@ export const ConnectionMessageRow = memo(function ConnectionMessageRow({
         return <UnansweredAckRow entry={entry} />;
     }
 
-    if (entry.detail.broker !== undefined || entry.detail.subscription !== undefined) {
+    const { broker, subscription } = entry.detail;
+
+    if (broker !== undefined || subscription !== undefined || isCallNote(entry.detail)) {
         return <BrokerNoteRow entry={entry} />;
     }
 

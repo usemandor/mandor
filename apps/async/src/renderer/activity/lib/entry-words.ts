@@ -1,3 +1,4 @@
+import { shortNameOf } from '@mandor/grpc-editor';
 import { formatDuration, type useMessages } from '@mandor/i18n';
 import type { ActivityRecord } from '@mandor/ipc';
 
@@ -9,6 +10,7 @@ import {
     type ConnectionStatusEntry,
 } from '../activity-entry.js';
 import { brokerFactsOf, noteWordsOf } from './broker-words.js';
+import { callFrameFacts, callNoteWords, isCallNote } from './call-words.js';
 import { messageSortOf, type MessageSort } from './entry-sort.js';
 
 type Labels = ReturnType<typeof useMessages<'connections'>>;
@@ -38,6 +40,19 @@ function joined(parts: readonly (string | undefined)[]): string {
     return parts.filter((part) => part !== undefined).join(' · ');
 }
 
+/** What a frame may be called: its item, and the method of its call or the event it travelled as. */
+function candidatesOf(record: ActivityRecord, written: string | undefined) {
+    if (record.grpc !== undefined) {
+        return [record.origin, shortNameOf(record.grpc.method, record.grpc.method)];
+    }
+
+    if (record.event === undefined) {
+        return [record.origin ?? written];
+    }
+
+    return [record.origin, record.event];
+}
+
 /**
  * The item the frame was written in and the event it travelled as, each said once. A frame that
  * travelled as none is called by its item, or by the event written inside its payload.
@@ -47,8 +62,7 @@ function nameOf(
     labels: Labels,
     written: string | undefined,
 ): string | undefined {
-    const candidates =
-        record.event === undefined ? [record.origin ?? written] : [record.origin, record.event];
+    const candidates = candidatesOf(record, written);
     // An event the server named with nothing is still an event, and has no words to show.
     const names = [...new Set(candidates)].filter((name) => name !== undefined && name !== '');
 
@@ -92,6 +106,7 @@ function frameFacts({ labels, record }: SaidOfRecord): string[] {
         ...id,
         ...late,
         ...brokerFactsOf(record, labels),
+        ...callFrameFacts(record, labels),
     ];
 }
 
@@ -134,8 +149,24 @@ function endedWords({ labels, name }: SaidOfRecord): EntryWords {
     return { facts: [], hint: operation, name: operation, title: labels('operation') };
 }
 
+/** What the app says of a call: it has no message to stand for it. */
+function callWords({ labels, name, record }: SaidOfRecord): EntryWords {
+    const said = isCallNote(record)
+        ? callNoteWords(record.grpc, labels)
+        : { facts: [], title: labels('directionIn') };
+
+    return {
+        facts: said.facts,
+        hint: joined([said.title, name, ...said.facts]),
+        name,
+        title: said.title,
+    };
+}
+
 const WORDS_OF_MESSAGE: Record<MessageSort, (said: SaidOfRecord) => EntryWords> = {
     broker: noteWords,
+    call: callWords,
+    'call-failed': callWords,
     ended: endedWords,
     'lost-reply': (said) => cutWords(said.labels('unanswered'), said),
     received: (said) => frameWords(said.labels('directionIn'), said),

@@ -17,5 +17,6 @@
     "binaryUnreadableBase64": "यह Base64 नहीं है, इसलिए नहीं भेजा जाएगा।",
     "binaryUnreadableHex": "यह hex नहीं है, इसलिए नहीं भेजा जाएगा।",
     "mqttMessage": "MQTT संदेश",
-    "stompMessage": "STOMP संदेश"
+    "stompMessage": "STOMP संदेश",
+    "grpcMessage": "gRPC संदेश"
 }

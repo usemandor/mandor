@@ -16,6 +16,7 @@ import {
     type OpenedSocket,
     resolveWsCall,
 } from '@mandor/runner';
+import { OperationError } from '@mandor/transport-async';
 
 import type { CallTurns } from './call-turns.js';
 import type { OperationDeps } from './operation-sockets.js';
@@ -51,9 +52,9 @@ async function start(
 
     assertStill(deps, connectionId, socket);
 
-    // Cancelled while it was being prepared: it never starts.
+    // Cancelled while it was being prepared: it never starts, and the window is told it ended.
     if (!deps.turns.starting.delete(callId)) {
-        return;
+        throw new OperationError('call-ended');
     }
 
     await deps.manager.calls.start({

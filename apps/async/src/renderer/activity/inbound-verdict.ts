@@ -44,7 +44,8 @@ export function inboundVerdictOf(entry: { id: string }): InboundVerdict | undefi
 async function promisedSchema(record: ActivityRecord): Promise<string | undefined> {
     const schemas = inboundSchemas();
 
-    if (schemas === undefined) {
+    // A reply of a call is typed by its method: no message of the collection promises it anything.
+    if (schemas === undefined || record.grpc !== undefined) {
         return undefined;
     }
 

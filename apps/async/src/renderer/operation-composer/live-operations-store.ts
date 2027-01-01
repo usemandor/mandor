@@ -1,12 +1,22 @@
 import { scopeToOrigin } from '@mandor/shell';
 import { createStore } from 'zustand';
 
-/** An operation the window started and the server has not finished: a subscription, mostly. */
+/** Where a gRPC call stands: whether it still takes messages, and whether the server has a stream for it. */
+export type CallState = {
+    /** `package.Service/Method`. */
+    method: string;
+    sending: boolean;
+    waiting: boolean;
+};
+
+/** An operation the window started and the server has not finished: a subscription or a call. */
 export type LiveOperation = {
     operationId: string;
     /** What the timeline calls it; none for an operation nobody named. */
     name: string | null;
     startedAt: number;
+    /** Set on a gRPC call; a GraphQL operation has none. */
+    call?: CallState | undefined;
 };
 
 /** What a connection remembers of the operations that ended: id and name, in the order they ended. */
@@ -25,6 +35,8 @@ type State = {
     clear: (connectionId: string) => void;
     end: (connectionId: string, operationId: string) => void;
     reset: () => void;
+    /** Writes what changed on a call that is alive; an operation that is none stays as it is. */
+    update: (connectionId: string, operationId: string, changes: Partial<CallState>) => void;
 };
 
 /** How many ended operations a connection remembers: the memory stays flat however long it lives. */
@@ -56,13 +68,23 @@ function without<T>(entries: Record<string, T>, connectionId: string): Record<st
     return Object.fromEntries(Object.entries(entries).filter(([each]) => each !== connectionId));
 }
 
+function changed(
+    operation: LiveOperation,
+    operationId: string,
+    changes: Partial<CallState>,
+): LiveOperation {
+    return operation.operationId === operationId && operation.call !== undefined
+        ? { ...operation, call: { ...operation.call, ...changes } }
+        : operation;
+}
+
 /** Held as a module constant so a connection with none keeps the same reference between reads. */
 export const NO_LIVE_OPERATIONS: readonly LiveOperation[] = [];
 
 /**
- * The operations alive on each GraphQL connection, in the order they started. Main holds the real
- * ones and, after a reconnection, replays only the subscriptions; this is the window's list of
- * them, the one the activity shows with its way to stop each.
+ * The operations alive on each connection, GraphQL operations and gRPC calls, in the order they
+ * started. Main holds the real ones and, after a reconnection, replays only the subscriptions;
+ * this is the window's list of them, the one the activity shows with its way to stop each.
  */
 export const liveOperationsStore = scopeToOrigin(
     createStore<State>()((set) => ({
@@ -108,6 +130,16 @@ export const liveOperationsStore = scopeToOrigin(
         recentlyEnded: {},
         reset: () => {
             set({ byConnection: {}, recentlyEnded: {} });
+        },
+        update: (connectionId, operationId, changes) => {
+            set((state) => ({
+                byConnection: {
+                    ...state.byConnection,
+                    [connectionId]: (state.byConnection[connectionId] ?? []).map((each) =>
+                        changed(each, operationId, changes),
+                    ),
+                },
+            }));
         },
     })),
 );

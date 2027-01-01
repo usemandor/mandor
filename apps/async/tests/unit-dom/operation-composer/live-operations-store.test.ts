@@ -107,3 +107,18 @@ describe('the operations that ended lately', () => {
         expect(liveOperationsStore.getState().recentlyEnded).toEqual({});
     });
 });
+
+describe('a gRPC call on the list', () => {
+    const CALL = { method: 'shop.Orders/Talk', sending: true, waiting: false };
+
+    it('changes what it says of itself, and leaves the others as they were', () => {
+        liveOperationsStore.getState().begin('alpha', { ...TICK, call: CALL });
+        liveOperationsStore.getState().begin('alpha', TOCK);
+        liveOperationsStore.getState().update('alpha', 'op-1', { waiting: true });
+
+        expect(liveOperationsStore.getState().byConnection['alpha']).toEqual([
+            { ...TICK, call: { ...CALL, waiting: true } },
+            TOCK,
+        ]);
+    });
+});

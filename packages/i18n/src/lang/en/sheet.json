@@ -41,5 +41,7 @@
     "topic": "Topic",
     "destination": "Destination",
     "topicOf": "topic {{address}}",
-    "destinationOf": "destination {{address}}"
+    "destinationOf": "destination {{address}}",
+    "method": "Method",
+    "methodOf": "method {{address}}"
 }

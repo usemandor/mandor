@@ -2,12 +2,22 @@ import { useMessages } from '@mandor/i18n';
 import type { ConnectionTransport } from '@mandor/schema';
 import { isApplePlatform, shortcutLabel } from '@mandor/shell';
 import { EditorRailRule, EditorRailSend } from '@mandor/ui';
+import type { ComponentType } from 'react';
 
 import { PublishOptions } from '../../../../editor/PublishOptions.js';
 import { WaitForAck } from '../../../../editor/WaitForAck.js';
 import type { ComposerPublish } from '../../../../events/composer-events-store.js';
+import { GrpcRailLead } from './GrpcRailLead.js';
+
+type LeadProps = { connectionId: string; onSend: () => void };
+
+/** The transports whose send is not one button: each leads the rail its own way. */
+const LEADS: Partial<Record<ConnectionTransport, ComponentType<LeadProps>>> = {
+    grpc: GrpcRailLead,
+};
 
 type ConnectionRailLeadProps = {
+    connectionId: string;
     /** Whether an emission of this event waits for the ack of the server. */
     expectAckEnabled: boolean;
     onExpectAckChange: (enabled: boolean) => void;
@@ -24,6 +34,7 @@ type ConnectionRailLeadProps = {
  * line of the address.
  */
 export function ConnectionRailLead({
+    connectionId,
     expectAckEnabled,
     onExpectAckChange,
     onPublishChange,
@@ -32,6 +43,11 @@ export function ConnectionRailLead({
     transport,
 }: ConnectionRailLeadProps) {
     const messages = useMessages('connections');
+    const Lead = LEADS[transport];
+
+    if (Lead !== undefined) {
+        return <Lead connectionId={connectionId} onSend={onSend} />;
+    }
 
     return (
         <>

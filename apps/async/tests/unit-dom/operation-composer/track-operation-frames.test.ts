@@ -141,3 +141,48 @@ describe('an operation that ended among the frames main left behind', () => {
         expect(tracked[0]).toMatchObject({ late: true, origin: 'Tick' });
     });
 });
+
+describe('tracking the frames of the calls of a connection', () => {
+    function call(
+        name: 'waiting' | 'start' | 'message' | 'half-close' | 'end',
+        direction: 'in' | 'out' = 'in',
+    ): ActivityRecord {
+        const grpc = { frame: name, callId: 'c1', method: 'shop.Orders/Talk' };
+
+        return { at: 1, data: '', direction, grpc };
+    }
+
+    function held() {
+        return liveOperationsStore.getState().byConnection['beta']?.[0]?.call;
+    }
+
+    beforeEach(() => {
+        liveOperationsStore.getState().begin('beta', {
+            name: 'Orders/Talk',
+            operationId: 'c1',
+            startedAt: 1,
+            call: { method: 'shop.Orders/Talk', sending: true, waiting: false },
+        });
+    });
+
+    it('says a call waits until it goes out', () => {
+        trackOperationFrames('beta', [call('waiting', 'out')]);
+
+        expect(held()).toMatchObject({ waiting: true });
+
+        trackOperationFrames('beta', [call('start', 'out')]);
+
+        expect(held()).toMatchObject({ waiting: false, sending: true });
+    });
+
+    it('stops sending on a call whose sending ended, and takes it off when it ends', () => {
+        const tracked = trackOperationFrames('beta', [call('half-close', 'out')]);
+
+        expect(tracked[0]?.origin).toBe('Orders/Talk');
+        expect(held()).toMatchObject({ sending: false });
+
+        trackOperationFrames('beta', [call('end')]);
+
+        expect(liveOperationsStore.getState().byConnection['beta']).toEqual([]);
+    });
+});

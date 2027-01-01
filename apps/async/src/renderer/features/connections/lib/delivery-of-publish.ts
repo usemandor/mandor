@@ -37,6 +37,7 @@ function stompDelivery(
 /** What each transport tells main about the delivery of what the composer holds. */
 export const DELIVERY_OF: Readonly<Record<ConnectionTransport, DeliveryOf>> = {
     graphql: noDelivery,
+    grpc: noDelivery,
     mqtt: mqttDelivery,
     socketio: noDelivery,
     sse: noDelivery,

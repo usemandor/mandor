@@ -52,6 +52,7 @@ const FALLEN: ReadonlySet<WsState> = new Set<WsState>(['closed', 'error', 'recon
 /** Whether the code a socket closed with says why: only the GraphQL protocols give theirs meaning. */
 const CLOSE_CODE_TELLS_WHY: Readonly<Record<ConnectionTransport, boolean>> = {
     graphql: true,
+    grpc: false,
     mqtt: false,
     socketio: false,
     sse: false,
@@ -62,6 +63,7 @@ const CLOSE_CODE_TELLS_WHY: Readonly<Record<ConnectionTransport, boolean>> = {
 /** Whether a row of the timeline says, before the payload, the name the server gave: event, topic or destination. */
 const ROWS_NAME_THEIR_EVENT: Readonly<Record<ConnectionTransport, boolean>> = {
     graphql: false,
+    grpc: false,
     mqtt: true,
     socketio: false,
     sse: true,

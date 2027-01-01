@@ -6,12 +6,17 @@ import { applyGeneratedPayload, schemaState, withSchemaToValue } from '@mandor/v
 import type { BinaryEncoding, Environment, MessagePayloadType, Variable } from '@mandor/schema';
 import { SchemaPane, schemaLintOf, useDraftState, useToast } from '@mandor/ui';
 import { useMemo, type PropsWithChildren, type ReactNode } from 'react';
+import { useStore } from 'zustand';
 
 import { BinaryEncodingPalette } from '../../../../editor/BinaryEncodingPalette.js';
 import { BinaryPayloadNote } from '../../../../editor/BinaryPayloadNote.js';
+import { OtherPayloadForms } from '../../../../editor/OtherPayloadForms.js';
 import { payloadLanguage } from '../../../../editor/payload-language.js';
 import { PayloadTypePalette } from '../../../../editor/PayloadTypePalette.js';
 import type { ComposerEvent } from '../../../../events/composer-events-store.js';
+import { connectionsStore } from '../../connections-store.js';
+import { selectTransportFor } from '../../selectors.js';
+import { useComposedSchema } from '../../hooks/useComposedSchema.js';
 
 type ConnectionComposerProps = PropsWithChildren<{
     connectionId: string;
@@ -50,6 +55,7 @@ export function ConnectionComposer({
     payloadType,
 }: ConnectionComposerProps): ReactNode {
     const messages = useMessages('connections');
+    const transport = useStore(connectionsStore, selectTransportFor(connectionId));
     const issueMessage = useEditorIssueMessage();
     // The replacement is asked in the words of the editor: every place that generates, in both
     // apps, shares the question.
@@ -61,7 +67,9 @@ export function ConnectionComposer({
     const json = payloadType === 'json';
 
     // The resolver rides the options, so a change of environment reconfigures the editor once.
-    const { eventResource = '', payload = '', schema = '' } = event ?? {};
+    const { eventResource = '', payload = '' } = event ?? {};
+    // With no schema of its own, a message of a call is judged by what its method takes.
+    const schema = useComposedSchema(connectionId, event);
     // Free text has no resource, before its first key and after it: one document for both.
     const documentKey =
         eventResource === ''
@@ -127,21 +135,23 @@ export function ConnectionComposer({
                 options={options}
             >
                 {children}
-                <PayloadTypePalette
-                    label={messages('composerLanguage')}
-                    names={{
-                        binary: messages('composerLanguageBinary'),
-                        json: messages('composerLanguageJson'),
-                        text: messages('composerLanguageText'),
-                    }}
-                    onValueChange={onPayloadTypeChange}
-                    payloadType={payloadType}
-                />
-                <BinaryEncodingPalette
-                    encoding={event?.binaryEncoding}
-                    onValueChange={onBinaryEncodingChange}
-                    payloadType={payloadType}
-                />
+                <OtherPayloadForms transport={transport}>
+                    <PayloadTypePalette
+                        label={messages('composerLanguage')}
+                        names={{
+                            binary: messages('composerLanguageBinary'),
+                            json: messages('composerLanguageJson'),
+                            text: messages('composerLanguageText'),
+                        }}
+                        onValueChange={onPayloadTypeChange}
+                        payloadType={payloadType}
+                    />
+                    <BinaryEncodingPalette
+                        encoding={event?.binaryEncoding}
+                        onValueChange={onBinaryEncodingChange}
+                        payloadType={payloadType}
+                    />
+                </OtherPayloadForms>
             </SchemaPane>
             <BinaryPayloadNote
                 encoding={event?.binaryEncoding}

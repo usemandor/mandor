@@ -17,5 +17,6 @@
     "binaryUnreadableBase64": "Das ist kein Base64 und wird deshalb nicht gesendet.",
     "binaryUnreadableHex": "Das ist kein Hex und wird deshalb nicht gesendet.",
     "mqttMessage": "MQTT-Nachricht",
-    "stompMessage": "STOMP-Nachricht"
+    "stompMessage": "STOMP-Nachricht",
+    "grpcMessage": "gRPC-Nachricht"
 }

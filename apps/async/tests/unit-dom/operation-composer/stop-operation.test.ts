@@ -33,3 +33,21 @@ describe('stopping an operation', () => {
         expect(liveOperationsStore.getState().byConnection['alpha']).toEqual([]);
     });
 });
+
+describe('stopping a gRPC call', () => {
+    /** Its end is what takes it off, and says it was cancelled. */
+    it('cancels the call, not an operation, and leaves it listed until its end', async () => {
+        const cancel = vi.spyOn(asyncBridge.ws, 'callCancel').mockResolvedValue(success({}));
+
+        liveOperationsStore.getState().begin('beta', {
+            name: 'Orders/Talk',
+            operationId: 'c1',
+            startedAt: 1,
+            call: { method: 'shop.Orders/Talk', sending: true, waiting: false },
+        });
+        await stopOperation('beta', 'c1');
+
+        expect(cancel).toHaveBeenCalledWith({ connectionId: 'beta', callId: 'c1' });
+        expect(liveOperationsStore.getState().byConnection['beta']).toHaveLength(1);
+    });
+});

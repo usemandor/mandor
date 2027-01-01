@@ -33,7 +33,7 @@
     "authority": "Authority",
     "authorityHelp": "Se envía como :authority, y es el nombre contra el que se comprueba el certificado",
     "deadline": "Deadline",
-    "deadlineHelp": "Tiempo que tiene el servidor para responder. 0 es sin plazo",
+    "deadlineHelp": "Tiempo que tiene la llamada para terminar. 0 es sin plazo",
     "connectWait": "Espera de conexión",
     "connectWaitHelp": "Tiempo de espera para conectar",
     "receiveLimit": "Tope de recepción",

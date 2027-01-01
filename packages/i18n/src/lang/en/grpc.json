@@ -33,7 +33,7 @@
     "authority": "Authority",
     "authorityHelp": "Sent as :authority, and the name the certificate is checked against",
     "deadline": "Deadline",
-    "deadlineHelp": "Time the server has to answer. 0 is no deadline",
+    "deadlineHelp": "Time the call has to end. 0 is no deadline",
     "connectWait": "Connection wait",
     "connectWaitHelp": "Time to wait for the connection",
     "receiveLimit": "Receive limit",

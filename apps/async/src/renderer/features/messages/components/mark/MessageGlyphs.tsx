@@ -1,5 +1,6 @@
 import {
     type IconComponent,
+    TransportGrpcIcon,
     TransportMqttIcon,
     TransportSocketioIcon,
     TransportStompIcon,
@@ -39,6 +40,15 @@ export function StompGlyph(appearance: ComponentProps<IconComponent>) {
     return (
         <span className="inline-flex shrink-0" data-part="message-glyph" data-transport="stomp">
             <TransportStompIcon {...appearance} />
+        </span>
+    );
+}
+
+/** The same for the message of a gRPC call. */
+export function GrpcGlyph(appearance: ComponentProps<IconComponent>) {
+    return (
+        <span className="inline-flex shrink-0" data-part="message-glyph" data-transport="grpc">
+            <TransportGrpcIcon {...appearance} />
         </span>
     );
 }

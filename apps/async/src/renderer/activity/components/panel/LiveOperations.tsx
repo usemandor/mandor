@@ -43,7 +43,7 @@ export function LiveOperations({ connectionId }: LiveOperationsProps) {
             className="flex h-section shrink-0 items-center gap-gap-control overflow-hidden border-b border-border-subtle px-pad-panel text-xs text-text-secondary"
             data-part="live-operations"
         >
-            {alive.map(({ name, operationId, startedAt }) => {
+            {alive.map(({ call, name, operationId, startedAt }) => {
                 const label = name ?? messages('operationAnonymous');
                 const time = formatActivityTime(startedAt, language);
 
@@ -60,6 +60,7 @@ export function LiveOperations({ connectionId }: LiveOperationsProps) {
                         >
                             {time}
                         </time>
+                        <WaitingWord waiting={call?.waiting === true} />
                         <IconButton
                             icon="close"
                             label={messages('stopOperation', {
@@ -75,4 +76,15 @@ export function LiveOperations({ connectionId }: LiveOperationsProps) {
             })}
         </ul>
     );
+}
+
+/** A call the server has no stream for yet says so: nothing of it has gone out. */
+function WaitingWord({ waiting }: { waiting: boolean }) {
+    const messages = useMessages('connections');
+
+    if (!waiting) {
+        return null;
+    }
+
+    return <span className="shrink-0">{messages('callWaitingShort')}</span>;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { localEndOf, operationEndOf } from '../../src/ws/operation-end.js';
+import { localEndOf, operationEndOf, operationOf } from '../../src/ws/operation-end.js';
 import type { ActivityRecord } from '../../src/ws/ws-activity.js';
 
 function frame(
@@ -50,5 +50,25 @@ describe('how the app ended an operation', () => {
         expect(localEndOf(frame('interrupted', 'out'))).toBe('interrupted');
         expect(localEndOf(frame('complete', 'in'))).toBeUndefined();
         expect(localEndOf({ at: 1, data: 'hola', direction: 'in' })).toBeUndefined();
+    });
+});
+
+describe('the call a gRPC frame belongs to', () => {
+    function of(name: 'message' | 'end' | 'lost', direction: 'in' | 'out' = 'in'): ActivityRecord {
+        const grpc = { frame: name, callId: 'c1', method: 'shop.Orders/Talk' };
+
+        return { at: 1, data: '', direction, grpc };
+    }
+
+    it('names the call of any of its frames', () => {
+        expect(operationOf(of('message'))).toBe('c1');
+        expect(operationOf({ at: 1, data: '', direction: 'in' })).toBeUndefined();
+    });
+
+    /** A lost call is written by the app, so its frame goes out and still ends it. */
+    it('ends a call with its end or when it is given up as lost, not with a message', () => {
+        expect(operationEndOf(of('end'))).toBe('c1');
+        expect(operationEndOf(of('lost', 'out'))).toBe('c1');
+        expect(operationEndOf(of('message'))).toBeUndefined();
     });
 });

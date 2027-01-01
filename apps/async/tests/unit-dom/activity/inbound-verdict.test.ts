@@ -191,3 +191,19 @@ describe('judging the frames that arrive', () => {
         });
     });
 });
+
+describe('judging the replies of a call', () => {
+    /** Its method types it: no message of the collection promises it anything. */
+    it('asks no schema for one', async () => {
+        const schemaForChannel = vi.fn().mockResolvedValue(SCHEMA);
+        const off = registerInboundSchemas({ schemaForChannel });
+        const grpc = { frame: 'message' as const, callId: 'c1', method: 'shop.Orders/Talk' };
+
+        const { issues } = await judgeInbound({ id: 'call' }, { ...recordOf(WRONG), grpc });
+
+        off();
+
+        expect(schemaForChannel).not.toHaveBeenCalled();
+        expect(issues).toEqual([]);
+    });
+});

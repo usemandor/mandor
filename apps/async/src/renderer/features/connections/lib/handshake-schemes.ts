@@ -25,6 +25,7 @@ const BROKER_AUTH: HandshakeAuth = { help: 'brokerAuthHelp', schemes: ['none', '
 /** The auth each transport opens with: a broker takes a user name and a password of its own. */
 export const HANDSHAKE_AUTH: Readonly<Record<ConnectionTransport, HandshakeAuth>> = {
     graphql: HTTP_AUTH,
+    grpc: HTTP_AUTH,
     mqtt: BROKER_AUTH,
     socketio: HTTP_AUTH,
     sse: HTTP_AUTH,

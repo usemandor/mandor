@@ -82,6 +82,7 @@ export function ConnectionStrip({
     /** Every section leads with the same send: written once, drawn at the head of each rail. */
     const lead = (
         <ConnectionRailLead
+            connectionId={connectionId}
             expectAckEnabled={event?.expectAck?.enabled ?? false}
             onExpectAckChange={onExpectAckChange}
             onPublishChange={onPublishChange}

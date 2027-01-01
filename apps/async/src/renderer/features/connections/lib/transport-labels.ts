@@ -4,6 +4,7 @@ import type { ConnectionTransport } from '@mandor/schema';
 export const TRANSPORT_LABELS: Record<
     ConnectionTransport,
     | 'transportGraphql'
+    | 'transportGrpc'
     | 'transportMqtt'
     | 'transportSocketio'
     | 'transportSse'
@@ -11,6 +12,7 @@ export const TRANSPORT_LABELS: Record<
     | 'transportWebsocket'
 > = {
     graphql: 'transportGraphql',
+    grpc: 'transportGrpc',
     mqtt: 'transportMqtt',
     socketio: 'transportSocketio',
     sse: 'transportSse',
