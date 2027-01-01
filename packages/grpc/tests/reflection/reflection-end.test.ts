@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { CallClosedError } from '../../src/call/call-closed-error.js';
 import { GrpcCall } from '../../src/call/grpc-call.js';
 import { loadReflectionContract } from '../../src/reflection/load-reflection-contract.js';
+import { ReflectionStream } from '../../src/reflection/reflection-stream.js';
 import { frameOf, reply, startRawServer, startSilentServer } from '../support/raw-server.js';
 import { answerBytes, startReflectionServer } from '../support/reflection-server.js';
 import { started } from '../support/started.js';
@@ -120,13 +120,27 @@ describe('a reading that never gets an answer', () => {
             }),
         );
 
-        vi.spyOn(GrpcCall.prototype, 'send').mockImplementation(() => {
-            throw new CallClosedError();
-        });
+        vi.spyOn(GrpcCall.prototype, 'writable', 'get').mockReturnValue(false);
         await expect(loadReflectionContract({ url: server.url })).rejects.toMatchObject({
             name: 'ReflectionError',
             message: 'enough',
         });
+    });
+
+    it('keeps the reason for a question asked after the call ended', async () => {
+        const server = await started(
+            startRawServer((stream) => {
+                reply(stream, { trailers: { 'grpc-status': '16', 'grpc-message': 'enough' } });
+            }),
+        );
+        const stream = new ReflectionStream({ url: server.url }, 'v1');
+
+        try {
+            await expect(stream.ask({ listServices: '*' })).rejects.toThrow('enough');
+            await expect(stream.ask({ listServices: '*' })).rejects.toThrow('enough');
+        } finally {
+            stream.dispose();
+        }
     });
 
     it('reads a server with no services', async () => {

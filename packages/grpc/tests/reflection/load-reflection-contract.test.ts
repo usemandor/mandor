@@ -137,6 +137,26 @@ describe('the version of reflection', () => {
 });
 
 describe('answers a server should not give', () => {
+    it('fails on a descriptor naming a type nobody declares', async () => {
+        const file = descriptor.FileDescriptorProto.encode(
+            descriptor.FileDescriptorProto.fromObject({
+                name: 'x.proto',
+                messageType: [
+                    { name: 'X', field: [{ name: 'y', number: 1, type: 11, typeName: '.no.Y' }] },
+                ],
+            }),
+        ).finish();
+        const answer: ReflectionSettings['answer'] = (asked) =>
+            asked.listServices === undefined
+                ? { fileDescriptorResponse: { fileDescriptorProto: [file] } }
+                : undefined;
+
+        await expect(read({ answer })).rejects.toMatchObject({
+            kind: 'failed',
+            message: expect.not.stringContaining('did not send') as string,
+        });
+    });
+
     it('stops a server that never stops sending files', async () => {
         const files = Array.from({ length: 2001 }, (_, index) =>
             descriptor.FileDescriptorProto.encode(

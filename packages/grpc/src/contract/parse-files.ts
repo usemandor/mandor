@@ -70,12 +70,18 @@ function resolved(root: Root, files: readonly ContractFile[]): Root {
     }
 }
 
-/** The first line that names what could not be resolved. */
+/** The first line that names what could not be resolved, if any writes it whole. */
 function placeOf(
     files: readonly ContractFile[],
     name: string | undefined,
-): { file?: string | undefined; line?: number | undefined } {
-    const file = files.find((candidate) => lineOf(candidate.text, name) !== undefined);
+): { file?: string; line?: number } {
+    for (const file of files) {
+        const line = lineOf(file.text, name);
 
-    return { file: file?.path, line: file === undefined ? undefined : lineOf(file.text, name) };
+        if (line !== undefined) {
+            return { file: file.path, line };
+        }
+    }
+
+    return {};
 }

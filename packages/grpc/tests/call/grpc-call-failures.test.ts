@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { GrpcUrlError } from '../../src/network/grpc-url-error.js';
 import { MetadataError } from '../../src/metadata/metadata-error.js';
+import { WireRecord } from '../../src/wire/wire-record.js';
 import { startRawServer, startSilentServer } from '../support/raw-server.js';
 import { runCall } from '../support/run-call.js';
 import { started } from '../support/started.js';
@@ -94,6 +95,20 @@ describe('a call that never reaches a status of the server', () => {
             { kind: 'unsent', index: 0 },
             { kind: 'unsent', index: 1 },
         ]);
+    });
+
+    /** The library confirms a write even when the stream it went to was already down. */
+    it('says a message did not leave when its write is confirmed on a stream that is down', async () => {
+        const server = await silent();
+        const down = vi.spyOn(WireRecord.prototype, 'isWritable').mockReturnValue(false);
+        const run = runCall('Chat', { url: server.url });
+
+        run.call.send('{}');
+
+        await expect(run.first('unsent')).resolves.toMatchObject({ index: 0 });
+        down.mockRestore();
+        run.call.cancel();
+        await run.end;
     });
 
     it('refuses what cannot be used before touching the network', () => {

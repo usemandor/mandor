@@ -1,4 +1,5 @@
-import type { Client } from '@grpc/grpc-js';
+/** What is closed: a client of the library, read no further than this. */
+type Closable = { close: () => void; getChannel: () => unknown };
 
 type Subchannel = { stopBackoff: () => void };
 
@@ -10,7 +11,7 @@ const PATH_TO_POOL = ['internalChannel', 'subchannelPool', 'pool'];
  * clock of a failed connection running, and about a second later it knocks once more on a server
  * or a proxy the call is done with.
  */
-export function closeForGood(client: Client): void {
+export function closeForGood(client: Closable): void {
     const connections = connectionsOf(client);
 
     client.close();
@@ -21,7 +22,7 @@ export function closeForGood(client: Client): void {
 }
 
 /** Read before closing, which forgets them. */
-function connectionsOf(client: Client): Subchannel[] {
+function connectionsOf(client: Closable): Subchannel[] {
     const pool = PATH_TO_POOL.reduce<unknown>(fieldOf, client.getChannel());
     const entries: unknown[] = Object.values(pool ?? {}).flat();
 

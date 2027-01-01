@@ -1,4 +1,3 @@
-import { CallClosedError } from '../call/call-closed-error.js';
 import type { CallReport } from '../call/call-report.js';
 import { GrpcCall } from '../call/grpc-call.js';
 import { contractFromProto } from '../contract/contract-from-proto.js';
@@ -8,6 +7,7 @@ import { errorOfEnd } from './error-of-end.js';
 import { ReflectionError } from './reflection-error.js';
 import {
     type ReflectionAnswer,
+    reflectionMethod,
     reflectionProto,
     type ReflectionRequest,
     type ReflectionVersion,
@@ -23,23 +23,15 @@ export type ReflectionOptions = GrpcConnection & {
 export class ReflectionStream {
     private readonly call: GrpcCall;
     private readonly signal: AbortSignal | undefined;
-    private readonly answers: ReflectionAnswer[] = [];
     private waiting: PromiseWithResolvers<ReflectionAnswer> | undefined;
     private failure: ReflectionError | undefined;
 
     constructor(options: ReflectionOptions, version: ReflectionVersion) {
-        const contract = contractFromProto([reflectionProto(version)]);
-        const method = contract.services[0]?.methods[0];
-
-        if (method === undefined) {
-            throw new ReflectionError('failed', 'the reflection service has no method');
-        }
-
         this.signal = options.signal;
         this.call = new GrpcCall({
             ...options,
-            contract,
-            method,
+            contract: contractFromProto([reflectionProto(version)]),
+            method: reflectionMethod(version),
             onReport: (report) => {
                 this.take(report);
             },
@@ -48,12 +40,6 @@ export class ReflectionStream {
     }
 
     ask(request: ReflectionRequest): Promise<ReflectionAnswer> {
-        const answer = this.answers.shift();
-
-        if (answer !== undefined) {
-            return Promise.resolve(answer);
-        }
-
         if (this.failure !== undefined) {
             return Promise.reject(this.failure);
         }
@@ -61,7 +47,11 @@ export class ReflectionStream {
         const waiting = Promise.withResolvers<ReflectionAnswer>();
 
         this.waiting = waiting;
-        this.send(request);
+
+        // A call already closed has the report that says why on its way.
+        if (this.call.writable) {
+            this.call.send(JSON.stringify(request));
+        }
 
         return waiting.promise;
     }
@@ -75,17 +65,6 @@ export class ReflectionStream {
         this.call.dispose();
         this.fail(new ReflectionError('cancelled', 'the reading was cancelled'));
     };
-
-    private send(request: ReflectionRequest): void {
-        try {
-            this.call.send(JSON.stringify(request));
-        } catch (error) {
-            // The status is in and its report on the way: that one says why.
-            if (!(error instanceof CallClosedError)) {
-                throw error;
-            }
-        }
-    }
 
     private take(report: CallReport): void {
         if (report.kind === 'message') {
@@ -101,14 +80,9 @@ export class ReflectionStream {
         }
     }
 
+    /** One answer per question: anything sent unasked is not waited for. */
     private deliver(answer: ReflectionAnswer): void {
-        if (this.waiting === undefined) {
-            this.answers.push(answer);
-
-            return;
-        }
-
-        this.waiting.resolve(answer);
+        this.waiting?.resolve(answer);
         this.waiting = undefined;
     }
 

@@ -103,8 +103,11 @@ describe('Outbox', () => {
         const outbox = new Outbox();
 
         expect([outbox.add(), outbox.add()]).toEqual([0, 1]);
-        expect(outbox.settle(0)).toBe(true);
-        expect(outbox.settle(0)).toBe(false);
+        const told = vi.fn();
+
+        outbox.settle(0, told);
+        outbox.settle(0, told);
+        expect(told).toHaveBeenCalledOnce();
         expect(outbox.drain()).toEqual([1]);
         expect(outbox.drain()).toEqual([]);
     });

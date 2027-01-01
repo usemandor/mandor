@@ -1,4 +1,5 @@
 import type { ContractFile } from '../contract/contract-file.js';
+import type { MethodSummary } from '../contract/contract.js';
 
 export type ReflectionVersion = 'v1' | 'v1alpha';
 
@@ -12,8 +13,22 @@ export type ReflectionAnswer = {
     errorResponse?: { errorCode: number; errorMessage: string };
 };
 
+/** The one method of the service: it answers each question as it comes. */
+export function reflectionMethod(version: ReflectionVersion): MethodSummary {
+    const service = `grpc.reflection.${version}.ServerReflection`;
+
+    return {
+        name: 'ServerReflectionInfo',
+        path: `/${service}/ServerReflectionInfo`,
+        kind: 'bidi',
+        input: `${service}Request`,
+        output: `${service}Response`,
+        comment: null,
+    };
+}
+
 /**
- * The reflection service as gRPC publishes it, alike in both versions. Fields that are never
+ * The messages of the service as gRPC publishes them, alike in both versions. Fields that are never
  * read are left out: the decoder skips them.
  */
 export function reflectionProto(version: ReflectionVersion): ContractFile {
@@ -21,9 +36,6 @@ export function reflectionProto(version: ReflectionVersion): ContractFile {
         path: 'reflection.proto',
         text: `syntax = "proto3";
 package grpc.reflection.${version};
-service ServerReflection {
-    rpc ServerReflectionInfo(stream ServerReflectionRequest) returns (stream ServerReflectionResponse);
-}
 message ServerReflectionRequest {
     oneof message_request {
         string file_by_filename = 3;

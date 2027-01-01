@@ -12,9 +12,11 @@ export class Outbox {
         return index;
     }
 
-    /** Whether the message was still waiting. */
-    settle(index: number): boolean {
-        return this.pending.delete(index);
+    /** Tells of a message once, and only if it was still waiting. */
+    settle(index: number, tell: () => void): void {
+        if (this.pending.delete(index)) {
+            tell();
+        }
     }
 
     /** Every message still waiting, which then waits no more. */

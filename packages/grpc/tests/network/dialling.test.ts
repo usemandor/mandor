@@ -1,5 +1,5 @@
 import { ChannelCredentials, Client } from '@grpc/grpc-js';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { channelOf } from '../../src/network/channel-of.js';
 import { closeForGood } from '../../src/network/close-for-good.js';
@@ -142,6 +142,14 @@ describe('WithoutIpServername', () => {
 });
 
 describe('closeForGood', () => {
+    it('still closes a client whose connections it cannot find', () => {
+        const close = vi.fn();
+
+        closeForGood({ close, getChannel: () => null });
+
+        expect(close).toHaveBeenCalledOnce();
+    });
+
     it('closes a client that never connected', () => {
         const client = new Client('dns:a.invalid:1', ChannelCredentials.createInsecure());
 

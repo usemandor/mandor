@@ -20,9 +20,9 @@ export type WiredRequest = EventEmitter & { method: string };
  */
 export class WireRecord {
     readonly frames: FrameQueue;
-    /** Raw header pairs, `undefined` until they arrive. */
-    responseHeaders: readonly string[] | undefined;
-    trailers: readonly string[] | undefined;
+    /** Raw header pairs, empty until they arrive. */
+    responseHeaders: readonly string[] = [];
+    trailers: readonly string[] = [];
     httpStatus: number | undefined;
     contentType: string | undefined;
     encoding = 'identity';
@@ -83,10 +83,9 @@ export class WireRecord {
 
     /** The `grpc-status` the server sent, if it did. */
     serverStatus(): number | undefined {
-        const raw = this.trailers ?? [];
-        const index = raw.indexOf('grpc-status');
+        const index = this.trailers.indexOf('grpc-status');
 
-        return index === -1 ? undefined : Number(raw[index + 1]);
+        return index === -1 ? undefined : Number(this.trailers[index + 1]);
     }
 
     /** Resolves when nothing more can arrive on the stream. */

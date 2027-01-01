@@ -6,7 +6,8 @@ import type { Contract } from '../contract/contract.js';
 import { openAny } from '../json/decode-message.js';
 import type { MetadataEntry } from '../metadata/metadata-entry.js';
 
-type Detail = { type_url?: string; typeUrl?: string; value?: Uint8Array };
+/** An `Any` as the standard types read it. */
+type Detail = { type_url: string; value: Uint8Array };
 
 let standard: Root | undefined;
 
@@ -35,11 +36,10 @@ export function detailsOf(
 
 function entriesOfStatus(root: Root, bytes: Buffer): readonly Detail[] {
     try {
-        const status = root.lookupType('google.rpc.Status').decode(bytes);
+        const type = root.lookupType('google.rpc.Status');
+        const status = type.toObject(type.decode(bytes), { arrays: true, defaults: true });
 
-        const details = new Map<string, unknown>(Object.entries(status)).get('details');
-
-        return (details ?? []) as Detail[];
+        return status['details'] as Detail[];
     } catch {
         return [];
     }
@@ -47,9 +47,9 @@ function entriesOfStatus(root: Root, bytes: Buffer): readonly Detail[] {
 
 /** A detail that does not open, whatever the reason, is shown as it came. */
 function open(contract: Contract, root: Root, detail: Detail): unknown {
-    const url = detail.typeUrl ?? detail.type_url ?? '';
-    const bytes = detail.value ?? new Uint8Array();
-    const raw = { '@type': url, value: Buffer.from(bytes).toString('base64') };
+    const url = detail.type_url;
+    const bytes = Buffer.from(detail.value);
+    const raw = { '@type': url, value: bytes.toString('base64') };
 
     try {
         return contract.openAny(url, bytes) ?? openAny(root, url, bytes) ?? raw;

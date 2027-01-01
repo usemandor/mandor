@@ -119,7 +119,7 @@ describe('WireRecord', () => {
             '0',
         ]);
 
-        expect(record.responseHeaders).toBeUndefined();
+        expect(record.responseHeaders).toEqual([]);
         expect(record.serverStatus()).toBe(0);
         expect(record.encoding).toBe('gzip');
     });

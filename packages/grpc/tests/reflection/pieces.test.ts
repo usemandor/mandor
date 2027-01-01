@@ -9,7 +9,7 @@ import { errorOfEnd, isUnimplemented } from '../../src/reflection/error-of-end.j
 import { readDescriptors } from '../../src/reflection/read-descriptors.js';
 import { reflect } from '../../src/reflection/reflect.js';
 import { ReflectionError } from '../../src/reflection/reflection-error.js';
-import { reflectionProto } from '../../src/reflection/reflection-proto.js';
+import { reflectionMethod, reflectionProto } from '../../src/reflection/reflection-proto.js';
 import { SHOP_FILES } from '../support/shop-descriptors.js';
 
 function end(changes: Partial<CallEnd>): CallEnd {
@@ -36,13 +36,15 @@ describe('errorOfEnd', () => {
     });
 });
 
-describe('reflectionProto', () => {
-    it.each(['v1', 'v1alpha'] as const)('describes the %s service', (version) => {
-        expect(contractFromProto([reflectionProto(version)]).services).toMatchObject([
-            {
-                name: `grpc.reflection.${version}.ServerReflection`,
-                methods: [{ name: 'ServerReflectionInfo', kind: 'bidi' }],
-            },
+describe('reflectionProto and reflectionMethod', () => {
+    it.each(['v1', 'v1alpha'] as const)('name the messages of %s', (version) => {
+        const contract = contractFromProto([reflectionProto(version)]);
+        const { input, output, path } = reflectionMethod(version);
+
+        expect(path).toBe(`/grpc.reflection.${version}.ServerReflection/ServerReflectionInfo`);
+        expect([input, output].map((name) => contract.describeMessage(name).name)).toEqual([
+            input,
+            output,
         ]);
     });
 });
@@ -67,6 +69,12 @@ describe('decodeFile and rootFromDescriptors', () => {
         ]);
 
         expect(root.lookupType('google.protobuf.Duration').fields).toHaveProperty('nanos');
+    });
+
+    it('fills in enums too', () => {
+        const root = rootFromDescriptors([], ['google/protobuf/struct.proto']);
+
+        expect(root.lookupEnum('google.protobuf.NullValue').values).toHaveProperty('NULL_VALUE');
     });
 
     it('refuses bytes that are no descriptor', () => {

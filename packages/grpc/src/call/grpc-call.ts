@@ -53,6 +53,11 @@ export class GrpcCall {
         this.listen();
     }
 
+    /** Whether `send` still takes a message. */
+    get writable(): boolean {
+        return !this.halfClosed && !this.ended;
+    }
+
     /**
      * Sends one message written as JSON and returns its number, which a later report marks as
      * sent or unsent. Throws before sending anything when the JSON does not fit.
@@ -60,15 +65,15 @@ export class GrpcCall {
     send(text: string): number {
         const { contract, method } = this.options;
 
-        if (this.halfClosed || this.ended) {
+        if (!this.writable) {
             throw new CallClosedError();
         }
 
         const bytes = contract.encode(method.input, text);
         const index = this.outbox.add();
 
-        this.open.stream.write(Buffer.from(bytes), (error?: Error | null) => {
-            this.confirm(index, error);
+        this.open.stream.write(Buffer.from(bytes), () => {
+            this.confirm(index);
         });
 
         if (TAKES_ONE[method.kind]) {
@@ -132,7 +137,7 @@ export class GrpcCall {
         // The status says the same and more.
         stream.on('error', () => undefined);
         stream.on('metadata', () => {
-            const metadata = fromRawHeaders(this.record.responseHeaders ?? []);
+            const metadata = fromRawHeaders(this.record.responseHeaders);
 
             this.queue.push({ kind: 'metadata', metadata });
         });
@@ -154,12 +159,11 @@ export class GrpcCall {
         });
     }
 
-    private confirm(index: number, error: Error | null | undefined): void {
-        if (this.outbox.settle(index)) {
-            const left = (error ?? null) === null && this.record.isWritable();
-
-            this.queue.push({ kind: left ? 'sent' : 'unsent', index });
-        }
+    /** The library says the same of a write that went out and of one that had nowhere to go. */
+    private confirm(index: number): void {
+        this.outbox.settle(index, () => {
+            this.queue.push({ kind: this.record.isWritable() ? 'sent' : 'unsent', index });
+        });
     }
 
     private async finish(status: StatusObject): Promise<void> {

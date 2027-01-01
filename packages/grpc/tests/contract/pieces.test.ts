@@ -34,6 +34,23 @@ describe('parseFiles and listServices', () => {
     });
 });
 
+describe('a name that cannot be resolved', () => {
+    it('is reported even when no line writes it whole', () => {
+        const text = 'syntax = "proto3"; message M { a . Nope x = 1; }';
+
+        expect(() => parseFiles([{ path: 'n.proto', text }])).toThrow('a.Nope');
+    });
+
+    it('lets the copy a person brought satisfy what a built-in file imports', () => {
+        const any = 'syntax = "proto3"; package google.protobuf; message Any { string mine = 1; }';
+        const own = { path: 'google/protobuf/any.proto', text: any };
+        const uses = 'syntax = "proto3"; import "google/rpc/status.proto";';
+        const root = parseFiles([own, { path: 'u.proto', text: uses }]);
+
+        expect(root.lookupType('google.protobuf.Any').fields).toHaveProperty('mine');
+    });
+});
+
 describe('createContract', () => {
     it('answers over the root it is given', () => {
         const contract = createContract(parseFiles([FILE]));

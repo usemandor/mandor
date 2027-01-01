@@ -35,7 +35,7 @@ export function endOf(ending: Ending): CallEnd {
     const { status, record, contract } = ending;
     const source = sourceOf(ending);
     const code = ending.timedOutAfter === undefined ? status.code : Status.UNAVAILABLE;
-    const trailers = fromRawHeaders(record.trailers ?? [], STATUS_HEADERS);
+    const trailers = fromRawHeaders(record.trailers, STATUS_HEADERS);
 
     return {
         kind: 'end',
