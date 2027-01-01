@@ -48,10 +48,20 @@ class TcpLine implements StompLine {
         );
     }
 
-    write(bytes: Uint8Array): void {
-        if (this.socket?.writable === true) {
-            this.socket.write(bytes);
+    write(bytes: Uint8Array, unsent?: () => void): void {
+        if (this.socket?.writable !== true) {
+            return;
         }
+
+        this.socket.write(bytes, (error) => {
+            if (error && !this.done) {
+                unsent?.();
+            }
+        });
+    }
+
+    writable(): boolean {
+        return this.socket?.writable === true;
     }
 
     received(): number {
@@ -91,11 +101,6 @@ class TcpLine implements StompLine {
     }
 
     private adopt(socket: Socket): void {
-        // A SOCKS tunnel hears no signal, so one given up on can still arrive.
-        if (this.attempt.signal.aborted) {
-            return;
-        }
-
         this.socket = socket;
         socket.setNoDelay(true);
         socket.on('data', (chunk: Buffer) => {

@@ -270,7 +270,7 @@ export class WsClient {
     }
 
     private handleMessage(data: RawData, isBinary: boolean): void {
-        if (isBinary) {
+        if (isBinary || this.options.bytesOnly === true) {
             // Copy out of the Buffer: callers get plain bytes, not a view with a Node prototype.
             this.events.onMessage({ kind: 'binary', data: new Uint8Array(asBuffer(data)) });
 

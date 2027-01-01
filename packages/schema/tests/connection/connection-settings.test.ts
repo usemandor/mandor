@@ -112,7 +112,7 @@ describe('the defaults of the app under what a connection saved', () => {
         handshake: FACTORY_CONNECTION_DEFAULTS.handshake,
         keepalive: { enabled: true, intervalMs: 10_000, pongTimeoutMs: 2_000 },
         retry: { ...FACTORY_CONNECTION_DEFAULTS.retry, attempts: 9 },
-        socketio: { ackTimeoutMs: 2_500, maximumMessageSizeKiB: 32 },
+        socketio: { ackTimeoutMs: 2_500, maximumMessageSizeKiB: 32, verifyCertificate: false },
         websocket: { maximumMessageSizeKiB: 64, verifyCertificate: false },
     };
 

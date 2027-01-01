@@ -1,7 +1,7 @@
 // `socket-network.ts`: what of the network of a url travels beside the open of a socket.
 import { describe, expect, it } from 'vitest';
 
-import { NO_RECONNECT, networkFieldsOf } from '../../src/socket/socket-network.js';
+import { networkFieldsOf } from '../../src/socket/socket-network.js';
 
 describe('the network an open carries', () => {
     it('names no proxy and no certificates when the settings have none', () => {
@@ -13,9 +13,5 @@ describe('the network an open carries', () => {
         const tls = { ca: '-----BEGIN CERTIFICATE-----' };
 
         expect(networkFieldsOf({ proxy, tls })).toEqual({ proxy, tls });
-    });
-
-    it('asks a socket that must not retry for no attempt at all', () => {
-        expect(NO_RECONNECT.maxAttempts).toBe(0);
     });
 });

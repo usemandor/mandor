@@ -1,7 +1,6 @@
 import {
     type EventNote,
     networkFieldsOf,
-    NO_RECONNECT,
     noteOfChain,
     type OpenedSocket,
     resolveWsOpen,
@@ -9,7 +8,7 @@ import {
     type SecretsOff,
     type WithheldCauses,
 } from '@mandor/runner';
-import { assertSocketUrl, SocketOpenError } from '@mandor/transport-async';
+import { assertSocketUrl, NO_RETRIES, SocketOpenError } from '@mandor/transport-async';
 
 import { assertResolvedHost } from '../../run/unresolved-host.js';
 import type { Target } from './connection-target.js';
@@ -113,7 +112,7 @@ export async function openSocket(run: OpeningRun): Promise<Opening> {
         url = to.request.url;
 
         await socket.dial(
-            { ...to.request, reconnect: NO_RECONNECT, ...networkFieldsOf(to.network) },
+            { ...to.request, reconnect: NO_RETRIES, ...networkFieldsOf(to.network) },
             signal,
         );
 

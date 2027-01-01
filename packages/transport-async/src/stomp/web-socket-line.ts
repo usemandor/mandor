@@ -1,16 +1,11 @@
 import type { WsClientOptions } from '../client/dial-options-of.js';
 import { offerOf } from '../client/offered-subprotocols.js';
-import type { WsMessage } from '../client/ws-message.js';
 import { WsClient } from '../client/ws-client.js';
 import type { StompLine, StompLineEvents } from './stomp-line.js';
 import { utf8Of } from './utf8-text.js';
 
 /** What a STOMP websocket offers, newest first. */
 const SUBPROTOCOLS = ['v12.stomp', 'v11.stomp', 'v10.stomp'];
-
-function bytesOf({ data }: WsMessage): Uint8Array {
-    return typeof data === 'string' ? Buffer.from(data) : data;
-}
 
 /**
  * STOMP over a websocket, which keeps what a websocket keeps: TLS, proxy, headers and the
@@ -29,24 +24,31 @@ export function webSocketLine(
                     events.onOpen();
                 }
             },
-            onMessage: (message) => {
-                events.onBytes(bytesOf(message));
+            onMessage: ({ data }) => {
+                // With `bytesOnly` no frame is read as text.
+                events.onBytes(data as Uint8Array);
             },
             onError: events.onError,
             onClose: events.onClose,
         },
         // The subprotocol is what STOMP offers: one written as a header stays out.
-        { ...options, headers: offerOf(options.headers).headers, subprotocols: SUBPROTOCOLS },
+        {
+            ...options,
+            headers: offerOf(options.headers).headers,
+            subprotocols: SUBPROTOCOLS,
+            bytesOnly: true,
+        },
     );
 
     socket.open();
 
     return {
-        write: (bytes) => {
+        write: (bytes, unsent) => {
             if (socket.writable) {
-                socket.send(utf8Of(bytes) ?? bytes);
+                socket.send(utf8Of(bytes) ?? bytes, { unsent });
             }
         },
+        writable: () => socket.writable,
         received: () => socket.received(),
         close: () => {
             socket.close();

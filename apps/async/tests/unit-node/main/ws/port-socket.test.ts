@@ -23,7 +23,7 @@ const REQUEST: SocketOpenRequest = {
 };
 
 function open(overrides: Partial<PortedOpen> = {}): PortedOpen {
-    return { entry: ENTRY, request: REQUEST, network: { tls: {} }, ran: false, ...overrides };
+    return { entry: ENTRY, request: REQUEST, network: { tls: {} }, ...overrides };
 }
 
 function portOf(sent: SocketOpenRequest[], refuse?: Error): SocketManager {
@@ -64,16 +64,6 @@ describe('handing a socket to the port', () => {
         });
 
         expect(sent[0]).toMatchObject({ proxy: network.proxy, tls: network.tls });
-    });
-
-    it('does not retry on its own a socket whose script ran', async () => {
-        const sent: SocketOpenRequest[] = [];
-
-        await portSocket({ manager: portOf(sent), opened: new Map() }, open({ ran: true }), {
-            ported: false,
-        });
-
-        expect(sent[0]?.reconnect).toEqual({ baseMs: 0, ceilingMs: 0, maxAttempts: 0 });
     });
 
     it('lets go of its slot when the port refuses', async () => {

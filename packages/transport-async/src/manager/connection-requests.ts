@@ -4,6 +4,7 @@ import type { EngineTransport, SocketIoVersion } from '../client/socketio-dial.j
 import type { MessageDelivery } from '../client/message-delivery.js';
 import type { Subscription } from '../client/subscriptions-channel.js';
 import type { StompGreeting } from '../stomp/stomp-greeting.js';
+import type { Acknowledgement, TransactionStep } from '../stomp/stomp-operations.js';
 import type { GraphqlPayload, GraphqlProtocol } from '../graphql/graphql-protocol.js';
 import type { MqttSettings } from '../mqtt/mqtt-settings.js';
 import type { SocketTransport } from '../url/assert-socket-url.js';
@@ -53,12 +54,22 @@ export type OpenConnectionRequest = {
     mqtt?: MqttSettings | undefined;
     /** What the CONNECT frame of a STOMP connection says, already resolved. */
     stomp?: StompGreeting | undefined;
+    /**
+     * This request as it would be made now, asked before each attempt to come back: a token may
+     * have run out since. Absent: every attempt dials what the connection opened with.
+     */
+    renew?: ((signal: AbortSignal) => Promise<OpenConnectionRequest>) | undefined;
 };
 
 /** What a broker is asked to deliver on a connection. */
 export type SubscribeRequest = Subscription & { connectionId: string };
 
 export type UnsubscribeRequest = { connectionId: string; destination: string };
+
+/** The answer to a message a connection delivered. */
+export type AcknowledgeRequest = Acknowledgement & { connectionId: string };
+
+export type TransactionRequest = TransactionStep & { connectionId: string };
 
 /**
  * Mirrors the `SocketSendRequest` of the host port field for field: the frame already

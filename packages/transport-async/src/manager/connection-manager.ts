@@ -2,11 +2,12 @@ import type { WsClientState } from '../client/ws-client-state.js';
 import { WsClientError } from '../client/ws-client-error.js';
 import { socketFailureReasonOf } from '../client/socket-failure-reason.js';
 import { clientStatePush } from './client-state-push.js';
-import { closedBecause } from './closed-because.js';
 import { ConnectionManagerError } from './connection-manager-error.js';
+import { sizingOf, type ConnectionManagerOptions } from './connection-manager-options.js';
 import type { ConnectionManagerEvents, SocketClosure } from './connection-manager-events.js';
 import { refusePendingOpen, settlePendingOpen } from './open-closure.js';
 import type {
+    AcknowledgeRequest,
     CloseConnectionRequest,
     OpenConnectionRequest,
     RetryNowConnectionRequest,
@@ -14,17 +15,19 @@ import type {
     StartOperationRequest,
     StopOperationRequest,
     SubscribeRequest,
+    TransactionRequest,
     UnsubscribeRequest,
 } from './connection-requests.js';
 import {
     buildLiveConnection,
     openLiveConnection,
-    redial,
     type LiveConnection,
     type LiveConnectionHandlers,
     type LiveConnectionSizing,
 } from './live-connection.js';
 import { recordIncoming, recordNotice, recordSent } from './frame-records.js';
+import { loseAcks } from './ack-waiting.js';
+import { afterAttempt, dialAgain, type AttemptPorts } from './after-attempt.js';
 import { resendOperations, startOperation, stopOperation } from './operations.js';
 import {
     loseUnanswered,
@@ -39,22 +42,11 @@ import {
     endOpen,
     type ReconnectPolicy,
     retryConnectionNow,
-    retryStatePush,
 } from './reconnect-policy.js';
-import { retryAfter } from './retry-after.js';
 import { sendEmission } from './send-emission.js';
+import { stompOf } from './stomp-of.js';
 import { resubscribe, subscribe, unsubscribe } from './subscriptions.js';
 import type { Subscribed } from '../client/subscriptions-channel.js';
-
-export type ConnectionManagerOptions = {
-    /** Hard ceiling of buffered records per connection. The oldest are dropped past it. */
-    bufferMax?: number;
-    /** Records that trigger an immediate flush. */
-    batchSize?: number;
-    /** How long a partial batch waits before flushing. */
-    batchWindowMs?: number;
-    reconnect?: ReconnectPolicy;
-};
 
 /**
  * Many sockets alive at once, without one IPC per frame. One client per connection id,
@@ -69,16 +61,13 @@ export class ConnectionManager {
     private readonly sizing: LiveConnectionSizing;
     private readonly reconnect: ReconnectPolicy;
     private readonly handlers: LiveConnectionHandlers;
+    private readonly attempts: AttemptPorts;
 
     constructor(
         private readonly events: ConnectionManagerEvents,
         options: ConnectionManagerOptions = {},
     ) {
-        this.sizing = {
-            batchSize: options.batchSize ?? 100,
-            batchWindowMs: options.batchWindowMs ?? 50,
-            bufferMax: options.bufferMax ?? 1_000,
-        };
+        this.sizing = sizingOf(options);
         this.reconnect = options.reconnect ?? DEFAULT_RECONNECT_POLICY;
         this.handlers = {
             onState: this.handleState.bind(this),
@@ -88,6 +77,14 @@ export class ConnectionManager {
             onClosed: this.handleClosed.bind(this),
             onActivity: (connectionId, records) => {
                 this.events.onActivity({ connectionId, records });
+            },
+        };
+        this.attempts = {
+            connections: this.connections,
+            closing: this.closing,
+            handlers: this.handlers,
+            onState: (push) => {
+                this.events.onState(push);
             },
         };
     }
@@ -161,12 +158,24 @@ export class ConnectionManager {
         return unsubscribe(this.held(connectionId, 'unsubscribe'), request);
     }
 
+    /** Answers a message with ACK or NACK, and settles with whether the server confirmed it. */
+    async acknowledge({ connectionId, ...request }: AcknowledgeRequest) {
+        return stompOf(this.held(connectionId, 'acknowledge')).acknowledge(request);
+    }
+
+    async transaction({ connectionId, ...request }: TransactionRequest) {
+        return stompOf(this.held(connectionId, 'run a transaction')).transaction(request);
+    }
+
     close(request: CloseConnectionRequest): Promise<void> {
         const connection = this.connections.get(request.connectionId);
 
         if (connection === undefined) {
             return Promise.resolve();
         }
+
+        // What still waited for an answer will get none: the timeline says so, as for a drop.
+        loseAcks(connection);
 
         const waiting = silenceConnection(connection);
 
@@ -189,7 +198,7 @@ export class ConnectionManager {
 
     retryNow(request: RetryNowConnectionRequest): Promise<void> {
         retryConnectionNow(this.connections.get(request.connectionId), (connection) => {
-            this.retry(connection);
+            dialAgain(this.attempts, connection);
         });
 
         return Promise.resolve();
@@ -230,46 +239,12 @@ export class ConnectionManager {
         return connection;
     }
 
-    /**
-     * A retry push says why the attempt before it ended, unless that attempt was a live socket
-     * dropping. Attempts go back to zero only after a socket that stayed open a while, so a
-     * server that keeps hanging up at once runs out of them.
-     */
     private handleClosed(connection: LiveConnection, closure: SocketClosure): void {
         const dropped = endOpen(connection, performance.now());
-        const reason = socketFailureReasonOf(connection.lastError);
 
         loseUnanswered(connection);
-
-        refusePendingOpen(connection, reason, closure);
-
+        refusePendingOpen(connection, socketFailureReasonOf(connection.lastError), closure);
         connection.batcher.flush();
-
-        const { outcome, gaveUp, farewell } = retryAfter(connection, closure, () => {
-            this.retry(connection);
-        });
-        const push = retryStatePush(connection.request.connectionId, connection, outcome);
-
-        if (push !== undefined) {
-            this.events.onState({
-                ...push,
-                closure,
-                ...closedBecause(dropped, reason, connection.lastError),
-                ...gaveUp,
-            });
-        }
-
-        // No retry follows to say why: the server asked, on a return, to be left alone.
-        if (farewell) {
-            this.events.onState({ ...clientStatePush(connection, 'closed'), reason });
-        }
-
-        if (outcome !== 'scheduled') {
-            releaseConnection(this.connections, this.closing, connection);
-        }
-    }
-
-    private retry(connection: LiveConnection): void {
-        redial(connection, this.handlers);
+        afterAttempt(this.attempts, connection, { dropped, closure });
     }
 }

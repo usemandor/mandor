@@ -31,7 +31,6 @@
     "notice-lines-cut": "Zeilen über {{limit}} in einer Meldung wurden abgeschnitten.",
     "notice-message-field-readonly": "{{field}} ist schreibgeschützt.",
     "notice-message-too-large": "Eine Nachricht ist größer als {{limit, size}}: onMessage lief ohne ihren Text. Die Größe ändern Sie in Einstellungen → Skripte.",
-    "notice-no-reconnect": "Vor dem Öffnen dieser Verbindung lief ein Skript: Sie verbindet sich nicht selbst neu.",
     "notice-note-cut": "Die Ausgabe der Skripte war zu lang: Der Rest wurde abgeschnitten.",
     "notice-output-cut": "Ausgabe gekürzt. Verworfene Konsolenzeilen: {{lines}}. Verworfene Testfälle: {{cases}}.",
     "notice-queue-full_one": "{{count, number}} Nachricht kam bei voller Warteschlange an: Darauf lief kein Skript.",

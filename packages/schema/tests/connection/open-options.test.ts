@@ -149,7 +149,19 @@ describe('openOptionsOf', () => {
         );
 
         expect(options.subprotocols).toBeUndefined();
-        expect(options.verifyCertificate).toBeUndefined();
+    });
+
+    it('gives Socket.IO the certificate check it saved, or the one the app says', () => {
+        const defaults = {
+            ...FACTORY_CONNECTION_DEFAULTS,
+            socketio: { ...FACTORY_CONNECTION_DEFAULTS.socketio, verifyCertificate: false },
+        };
+        const socketio = { transport: 'socketio', url: 'https://localhost:3000' };
+        const decided = { ...socketio, socketio: { verifyCertificate: true } };
+
+        expect(openOptionsOf(connectionOf(socketio)).verifyCertificate).toBe(true);
+        expect(openOptionsOf(connectionOf(socketio), defaults).verifyCertificate).toBe(false);
+        expect(openOptionsOf(connectionOf(decided), defaults).verifyCertificate).toBe(true);
     });
 
     /** A Socket.IO frame is a websocket frame underneath, and takes the same ceiling. */

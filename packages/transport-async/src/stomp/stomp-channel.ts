@@ -29,6 +29,8 @@ export class StompChannel {
     private readonly line: StompLine;
     private readonly decoder: StompDecoder;
     private version: StompVersion | undefined;
+    /** The version agreed, for what is asked of a connection the server has answered. */
+    agreed: StompVersion = '1.0';
     private stopBeats: (() => void) | undefined;
 
     constructor(
@@ -57,8 +59,13 @@ export class StompChannel {
         );
     }
 
-    write(frame: OutgoingStompFrame): void {
-        this.line.write(encodeStompFrame(frame, this.version));
+    writable(): boolean {
+        return this.line.writable();
+    }
+
+    /** `unsent` is called when the line goes without having taken the frame. */
+    write(frame: OutgoingStompFrame, unsent?: () => void): void {
+        this.line.write(encodeStompFrame(frame, this.version), unsent);
     }
 
     /** Takes what a CONNECTED frame agreed to: how frames are written from here, and the beats. */
@@ -66,6 +73,7 @@ export class StompChannel {
         const { version, beats } = readConnected(this.connect, connected);
 
         this.version = version;
+        this.agreed = version;
         this.stopBeats = startStompBeats(this.line, beats, () => {
             this.events.onFault(new KeepaliveExpiredError());
         });

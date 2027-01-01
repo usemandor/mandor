@@ -9,6 +9,8 @@ export type {
     MessageProperties,
     MessageQos,
 } from './client/message-delivery.js';
+export { RenewalError } from './client/renewal-error.js';
+export type { SocketFailureReason } from './client/socket-failure-reason.js';
 export { SubscriptionError } from './client/subscription-error.js';
 export type { SubscriptionFailure } from './client/subscription-failure.js';
 export type { Subscribed, Subscription } from './client/subscriptions-channel.js';
@@ -18,6 +20,13 @@ export type {
     MqttVersion,
     MqttWill,
 } from './mqtt/mqtt-settings.js';
+export type {
+    StompAckMode,
+    StompDelivery,
+    StompSubscriptionOptions,
+} from './stomp/stomp-options.js';
+export type { Acknowledgement, Confirmation, TransactionStep } from './stomp/stomp-operations.js';
+export { StompCommandError } from './stomp/stomp-command-error.js';
 export { MqttUnsendableError } from './mqtt/mqtt-unsendable-error.js';
 export type { MqttUnsendableReason } from './mqtt/mqtt-unsendable-reason.js';
 
@@ -31,6 +40,7 @@ export { ConnectionManagerError } from './manager/connection-manager-error.js';
 export { SocketOpenCancelledError } from './manager/socket-open-cancelled-error.js';
 export { SocketOpenError } from './manager/socket-open-error.js';
 export { OperationError } from './manager/operation-error.js';
+export { NO_RETRIES } from './manager/reconnect-policy.js';
 export type {
     GraphqlFrameKind,
     GraphqlPayload,

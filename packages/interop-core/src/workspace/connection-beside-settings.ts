@@ -4,14 +4,15 @@ import type { Connection, RequestLine } from '@mandor/schema';
 const REFERENCE = /^\{\{[^{}]+\}\}$/u;
 
 type SocketIo = Connection['socketio'];
+type SocketIoBeside = Omit<NonNullable<SocketIo>, 'verifyCertificate'>;
 type Websocket = NonNullable<Connection['websocket']>;
 
 /** The settings of a connection a server of a document has no field for. */
 export type BesideSettings = {
     headers?: RequestLine[] | undefined;
     params?: RequestLine[] | undefined;
-    socketio?: SocketIo;
-    /** Without its certificate check: a document never turns it off for whoever imports it. */
+    /** Without their certificate check: a document never turns it off for whoever imports it. */
+    socketio?: SocketIoBeside | undefined;
     websocket?: Omit<Websocket, 'verifyCertificate'> | undefined;
 };
 
@@ -38,12 +39,16 @@ export function holdsHandshakeValue(options: SocketIo): boolean {
 }
 
 /** The handshake auth goes by the names of its entries: of a value, only the variable it names. */
-function socketioBesideOf(options: SocketIo): SocketIo {
-    if (options === undefined || Object.keys(options).length === 0) {
+function socketioBesideOf(options: SocketIo): SocketIoBeside | undefined {
+    const written = { ...options };
+
+    delete written.verifyCertificate;
+
+    if (Object.keys(written).length === 0) {
         return undefined;
     }
 
-    const { auth, disabledAuth, ...rest } = options;
+    const { auth, disabledAuth, ...rest } = written;
 
     return {
         ...rest,

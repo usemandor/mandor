@@ -230,6 +230,39 @@ describe('a send that waits for an ack', () => {
         await watched.manager.close({ connectionId: 'gateway' });
     });
 
+    /** The person ended the line, and nobody knows whether the server did what it was asked. */
+    it.each(['close', 'open again'] as const)(
+        'says the outcome of a pending answer is unknown on a %s',
+        { timeout: 45_000 },
+        async (ending) => {
+            server = await startSocketIoServer();
+
+            const watched = watchManager();
+            const target = { connectionId: 'gateway', transport: 'socketio', url: server.url };
+            const endings = {
+                close: () => watched.manager.close({ connectionId: 'gateway' }),
+                'open again': () => watched.manager.open({ ...target, transport: 'socketio' }),
+            };
+
+            await watched.manager.open({ ...target, transport: 'socketio' });
+            server.ignore('silent:event');
+            await watched.manager.send({
+                connectionId: 'gateway',
+                data: 'hola',
+                event: 'silent:event',
+                expectAck: { timeoutMs: 30_000 },
+            });
+            await endings[ending]();
+
+            const emission = watched.records.find((record) => record.id !== undefined);
+
+            expect(watched.records.filter((record) => record.lost === true)).toMatchObject([
+                { direction: 'in', replyTo: emission?.id },
+            ]);
+            watched.manager.disposeAll();
+        },
+    );
+
     it('leaves no wait behind for an emission that never left', { timeout: 45_000 }, async () => {
         server = await startSocketIoServer();
         const watched = watchManager();

@@ -1,6 +1,7 @@
 import type { WsClientState } from '../../src/client/ws-client-state.js';
 import type { WsMessage } from '../../src/client/ws-message.js';
-import { StompClient, type StompClientOptions } from '../../src/stomp/stomp-client.js';
+import { StompClient } from '../../src/stomp/stomp-client.js';
+import type { StompClientOptions } from '../../src/stomp/stomp-client-options.js';
 import { waitFor } from './wait-for.js';
 
 /** A client and everything it reported, in the order it did. */

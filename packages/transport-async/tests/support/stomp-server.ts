@@ -16,6 +16,8 @@ type StompPeer = {
     hangUp: () => void;
     /** Cuts without a word. */
     cut: () => void;
+    /** Reads nothing more of what the client writes. */
+    stall: () => void;
 };
 
 export type StompTestServer = Closable & {
@@ -73,6 +75,7 @@ function socketServer(secure: boolean, record: Record_, script: StompScript): ne
             write: (bytes) => socket.write(bytes),
             hangUp: () => socket.end(),
             cut: () => socket.destroy(),
+            stall: () => socket.pause(),
         });
 
         socket.on('error', () => undefined);
@@ -103,6 +106,9 @@ function webSocketServer(secure: boolean, record: Record_, script: StompScript):
             },
             cut: () => {
                 socket.terminate();
+            },
+            stall: () => {
+                socket.pause();
             },
         });
 

@@ -41,6 +41,8 @@ type RetryableConnection = {
     openedOnce: boolean;
     openedAt: number | undefined;
     reconnectTimer: Timer | undefined;
+    /** The attempt that is still renewing its request, which has no timer left. */
+    renewing?: AbortController | undefined;
     userClosed: boolean;
     /** The wait of the attempt now armed, kept only when a server asked for one. */
     waitMs?: number | undefined;
@@ -160,8 +162,20 @@ export function retryStatePush(
     };
 }
 
-/** Forgets the wait of a connection that is going away or being replaced. */
-export function cancelRetry(connection: Pick<RetryableConnection, 'reconnectTimer'>): void {
+/** Whether the next attempt is still to be dialed: waiting its turn, or renewing its request. */
+export function isWaitingToDial(
+    connection: Pick<RetryableConnection, 'reconnectTimer' | 'renewing'>,
+): boolean {
+    return connection.reconnectTimer !== undefined || connection.renewing !== undefined;
+}
+
+/** Forgets the attempt to come of a connection that is going away or being replaced. */
+export function cancelRetry(
+    connection: Pick<RetryableConnection, 'reconnectTimer' | 'renewing'>,
+): void {
+    connection.renewing?.abort();
+    connection.renewing = undefined;
+
     if (connection.reconnectTimer === undefined) {
         return;
     }
@@ -170,12 +184,11 @@ export function cancelRetry(connection: Pick<RetryableConnection, 'reconnectTime
     connection.reconnectTimer = undefined;
 }
 
-/** Cancels a pending reconnect and retries right away. Does nothing with none pending. */
-export function retryConnectionNow<C extends Pick<RetryableConnection, 'reconnectTimer'>>(
-    connection: C | undefined,
-    retry: (connection: C) => void,
-): void {
-    if (connection?.reconnectTimer === undefined) {
+/** Drops the attempt to come and dials right away. Does nothing with none to come. */
+export function retryConnectionNow<
+    C extends Pick<RetryableConnection, 'reconnectTimer' | 'renewing'>,
+>(connection: C | undefined, retry: (connection: C) => void): void {
+    if (connection === undefined || !isWaitingToDial(connection)) {
         return;
     }
 

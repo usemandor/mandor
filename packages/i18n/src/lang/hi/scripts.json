@@ -31,7 +31,6 @@
     "notice-lines-cut": "एक नोट में {{limit}} के बाद की पंक्तियाँ काट दी गईं।",
     "notice-message-field-readonly": "{{field}} में लिखा नहीं जा सकता।",
     "notice-message-too-large": "एक संदेश {{limit, size}} से बड़ा है: onMessage उसके टेक्स्ट के बिना चला। “सेटिंग → Scripts” में आकार बदलें।",
-    "notice-no-reconnect": "यह कनेक्शन खुलने से पहले एक script चली थी: यह अपने आप दोबारा कनेक्ट नहीं होता।",
     "notice-note-cut": "script का आउटपुट बहुत लंबा था: बाकी काट दिया गया।",
     "notice-output-cut": "आउटपुट काटा गया। कंसोल की हटाई गई पंक्तियाँ: {{lines}}। हटाए गए टेस्ट केस: {{cases}}।",
     "notice-queue-full_one": "कतार भरी होने पर {{count, number}} संदेश आया: उस पर कोई script नहीं चली।",

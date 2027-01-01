@@ -36,6 +36,7 @@ export const ASYNCAPI_LOSSES: readonly LossRow[] = [
     // The settings travel beside the server: of the handshake auth, a literal value does not.
     row('connections[].socketio.auth.usuario', { note: 'connectionCredentialsDropped' }),
     row('connections[].socketio.disabledAuth.viejo', { note: 'connectionCredentialsDropped' }),
+    row('connections[].socketio.verifyCertificate', { note: 'connectionDialingDropped' }),
     row('connections[].websocket.verifyCertificate', { note: 'connectionDialingDropped' }),
     row('docs', { note: 'docInDescription' }),
     // The environment a connection names comes back with what its address takes from it.
