@@ -39,7 +39,7 @@
     "directionIn": "受信",
     "directionOut": "送信",
     "reply": "返信",
-    "replyTo": "{{name}}に返信",
+    "replyTo": "{{name}}への返信",
     "unanswered": "返信なし",
     "noReplyAfter": "{{time}}経過しても返信なし",
     "replyLost": "結果は不明です：サーバーが応答する前に接続が切れました",
