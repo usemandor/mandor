@@ -1,4 +1,4 @@
-import { Client, type ClientDuplexStream } from '@grpc/grpc-js';
+import { Client, type ClientDuplexStream, logVerbosity, setLogVerbosity } from '@grpc/grpc-js';
 
 import { toMetadata } from '../metadata/to-metadata.js';
 import { channelOf } from '../network/channel-of.js';
@@ -18,6 +18,10 @@ export type OpenStream = {
     /** As the library was told it. */
     deadline: number | undefined;
 };
+
+// The library writes to the console on its own, of a proxy that fails for one. Nothing here may:
+// what failed is told by the call, and the console belongs to the app or the CLI.
+setLogVerbosity(logVerbosity.NONE);
 
 function asIs(bytes: Buffer): Buffer {
     return bytes;

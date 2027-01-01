@@ -34,6 +34,7 @@ Un mensaje consta como `sent` cuando salió por la conexión; si la llamada acab
 - Espera de conexión de 10 s, con su propio motivo. Keepalive apagado salvo que se pida.
 - Recepción de hasta 100 MiB por mensaje; el límite de 4 MiB de la biblioteca nunca se aplica.
 - El proxy es el de la petición y solo `http://` (CONNECT).
+- Nada sale por la consola: el registro de `@grpc/grpc-js` va apagado y lo que falla lo dice la llamada.
 
 ## Lo que depende de dentro de `@grpc/grpc-js`
 
