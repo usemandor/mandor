@@ -41,6 +41,9 @@ export function connectFailureOf(
         return cause[1];
     }
 
-    // Connected and closed before any HTTP/2: what a TLS port does to a plain connection.
-    return record.connected && details.includes('Failed to connect') ? 'no-http2' : 'unreachable';
+    // Connected, and then closed before any HTTP/2, which is what a TLS port does to a plain
+    // connection, or answered by something that does not speak it.
+    const noHttp2 = record.connected && /Failed to connect|Protocol error/.test(details);
+
+    return noHttp2 ? 'no-http2' : 'unreachable';
 }
