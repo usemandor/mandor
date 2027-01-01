@@ -81,6 +81,10 @@ describe('the settings of a broker connection (MqttSettingsRows)', () => {
         ]);
     });
 
+    it('says the certificate check reaches both of its TLS schemes', () => {
+        expect(screen.getByText('Solo afecta a mqtts / wss.')).toBeVisible();
+    });
+
     it('writes the session it keeps with the broker (MqttSessionRows)', () => {
         type('Client id', 'plant-1');
         type('Keepalive', '30');
