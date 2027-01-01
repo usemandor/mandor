@@ -7,6 +7,9 @@ export const LIVE_EVENTS_KEPT = 5_000;
 /** The most those events may weigh together, in bytes of the window's strings. */
 export const LIVE_BYTES_KEPT = 8 * 1024 * 1024;
 
+/** The most one event may weigh and still be listed. */
+export const LIVE_EVENT_BYTES = 1024 * 1024;
+
 const countSchema = z.number().int().nonnegative();
 
 const liveEventSchema = z

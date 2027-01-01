@@ -1,7 +1,8 @@
+import { LIVE_EVENT_BYTES } from '@mandor/ipc';
 import type { LiveHead } from '@mandor/transport-sync';
 import { describe, expect, it } from 'vitest';
 
-import { LIVE_EVENT_BYTES, livePortOf } from '../../src/request/live-answer.js';
+import { livePortOf } from '../../src/request/live-answer.js';
 
 const head: LiveHead = {
     status: 200,

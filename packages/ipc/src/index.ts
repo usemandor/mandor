@@ -562,6 +562,7 @@ export {
 } from './request/request-script-output.js';
 export {
     LIVE_BYTES_KEPT,
+    LIVE_EVENT_BYTES,
     LIVE_EVENTS_KEPT,
     requestLiveSchema,
     type LiveEvent,

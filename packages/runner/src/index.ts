@@ -121,7 +121,7 @@ export { questionGuard } from './request/question-guard.js';
 export { resolvedRequestOf, resolveRequest } from './request/resolve-request.js';
 export type { ResolvedRequest } from './request/resolved-request.js';
 export { decodedBytes, encodingOf } from './request/response-of.js';
-export { LIVE_EVENT_BYTES, type LiveAnswer } from './request/live-answer.js';
+export type { LiveAnswer } from './request/live-answer.js';
 export { textContract } from './request/schema-verdict.js';
 export { callsModel, exampleMismatch } from './request/example-mismatch.js';
 export type { ContractDifferences } from './request/contract-differences.js';

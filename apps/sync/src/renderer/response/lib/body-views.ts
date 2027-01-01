@@ -3,7 +3,7 @@ import { detectedFormat } from '@mandor/ui';
 
 /** What the body is, read off the `content-type` the server gave and, failing that, the bytes. */
 export type BodyKind =
-    'binary' | 'html' | 'image' | 'javascript' | 'json' | 'markdown' | 'text' | 'xml';
+    'binary' | 'events' | 'html' | 'image' | 'javascript' | 'json' | 'markdown' | 'text' | 'xml';
 
 /** Types that say nothing about the body: the bytes decide. */
 const SAYS_NOTHING = new Set(['', 'application/octet-stream']);
@@ -19,6 +19,7 @@ export function contentTypeOf(response: HttpResponse): string {
  * `text/markdown` say more than that they are text.
  */
 const KIND_OF_TYPE: readonly (readonly [(type: string) => boolean, BodyKind])[] = [
+    [(type) => type === 'text/event-stream', 'events'],
     [(type) => type.startsWith('image/'), 'image'],
     [(type) => type.includes('json'), 'json'],
     [(type) => type.includes('html'), 'html'],
@@ -50,6 +51,7 @@ export function bodyKindOf(type: string, sample: string | null): BodyKind {
 
 const EXTENSION_OF_KIND: Readonly<Record<Exclude<BodyKind, 'image'>, string>> = {
     binary: 'bin',
+    events: 'txt',
     html: 'html',
     javascript: 'js',
     json: 'json',

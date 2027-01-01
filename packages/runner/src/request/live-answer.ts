@@ -1,10 +1,8 @@
+import { LIVE_EVENT_BYTES } from '@mandor/ipc';
 import type { HttpResponse } from '@mandor/schema';
 import type { LiveHead, LivePiece, LivePort } from '@mandor/transport-sync';
 
 import { httpResponseOf } from './response-of.js';
-
-/** The most one event may weigh to be listed as it arrives; past it, it is only in the body. */
-export const LIVE_EVENT_BYTES = 1024 * 1024;
 
 /** What whoever sends hears of an answer of events while it arrives. */
 export type LiveAnswer = {

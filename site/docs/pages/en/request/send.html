@@ -107,6 +107,15 @@ description: Write a request with query and path params, headers and body, send 
     </p>
 </aside>
 
+<h2 id="events">Event streams</h2>
+<p>
+    A <code>text/event-stream</code> response shows while it arrives: one line per event, with its
+    name and the time it came; open one to read it. <strong>Abort</strong> stops it and keeps what
+    came. Once it ends it is a response like any other, kept in history, and
+    <strong>Preview</strong> switches between the list and the text as it arrived. The timeout still
+    cuts it: raise it in <strong>Settings</strong> for a long stream.
+</p>
+
 <h2 id="code">Copy as code</h2>
 <p>
     The <strong>Code</strong> button (<code>&lt;/&gt;</code>) writes the request as cURL,

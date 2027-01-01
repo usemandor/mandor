@@ -111,6 +111,16 @@ description: Einen Request mit Query- und Path-Parametern, Headern und Body schr
     </p>
 </aside>
 
+<h2 id="events">Ereignisströme</h2>
+<p>
+    Eine Antwort vom Typ <code>text/event-stream</code> erscheint schon beim Eintreffen: eine Zeile
+    je Ereignis, mit Name und Uhrzeit; öffne eine, um sie zu lesen.
+    <strong>Abbrechen</strong> stoppt den Strom und behält, was angekommen ist. Danach ist es eine
+    Antwort wie jede andere, auch im Verlauf, und <strong>Vorschau</strong> wechselt zwischen der
+    Liste und dem Text, wie er kam. Das Zeitlimit gilt weiterhin: erhöhe es für lange Ströme in den
+    <strong>Einstellungen</strong>.
+</p>
+
 <h2 id="code">Als Code kopieren</h2>
 <p>
     Die Schaltfläche <strong>Code</strong> (<code>&lt;/&gt;</code>) schreibt den Request als cURL,

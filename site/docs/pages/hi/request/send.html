@@ -106,6 +106,15 @@ description: query और path params, headers और body वाली request 
     </p>
 </aside>
 
+<h2 id="events">इवेंट स्ट्रीम</h2>
+<p>
+    <code>text/event-stream</code> वाला response आते-आते दिखता है: हर इवेंट की एक पंक्ति, उसके नाम और आने के
+    समय के साथ; पढ़ने के लिए उसे खोलें। <strong>रोकें</strong> उसे रोक देता है और जो आ चुका है वह बना रहता है। खत्म
+    होने पर यह बाकी response जैसा ही है, इतिहास में सेव होता है, और <strong>प्रीव्यू</strong> सूची और जैसा आया
+    वैसे टेक्स्ट के बीच बदलता है। टाइमआउट फिर भी लागू रहता है: लंबी स्ट्रीम के लिए उसे <strong>सेटिंग्स</strong> में
+    बढ़ाएँ।
+</p>
+
 <h2 id="code">कोड के रूप में कॉपी करें</h2>
 <p>
     <strong>कोड</strong> बटन (<code>&lt;/&gt;</code>) request को cURL, JavaScript, Node.js, Python,
