@@ -6,10 +6,10 @@ import {
     type GrpcDefinitionsArea,
 } from '@mandor/ipc';
 
-import type { BridgeKit } from './bridge-kit.js';
+import type { BridgeCall } from '../bridge-call.js';
 
 /** The definitions a workspace keeps, which both windows list and change. */
-export function createGrpcDefinitionsBridge({ call }: BridgeKit): GrpcDefinitionsArea {
+export function createGrpcDefinitionsBridge(call: BridgeCall): GrpcDefinitionsArea {
     return {
         definitions: (input) =>
             call(CHANNELS.grpcDefinitionList, grpcDefinitionListResultSchema, input),

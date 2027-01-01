@@ -1,8 +1,7 @@
 import { useMessages } from '@mandor/i18n';
-import { useFailureToast } from '@mandor/shell';
+import { bridge, useFailureToast } from '@mandor/shell';
 import { MenuItem } from '@mandor/ui';
 
-import { syncBridge } from '../../../../app/sync-bridge.js';
 import { changeGrpcDefinitions } from '../../lib/change-grpc-definitions.js';
 
 type GrpcDefinitionAddProps = {
@@ -27,7 +26,7 @@ export function GrpcDefinitionAdd({ onAdded, workspaceId }: GrpcDefinitionAddPro
                     key={from}
                     onSelect={() => {
                         changeGrpcDefinitions(
-                            syncBridge.grpc.addDefinition({ from, workspaceId }),
+                            bridge.grpc.addDefinition({ from, workspaceId }),
                             fail,
                             (entry) => {
                                 if (entry !== null) {

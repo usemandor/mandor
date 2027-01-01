@@ -1,14 +1,10 @@
-import { failure, success } from '@mandor/ipc';
+import { bumpGrpcDefinitions, grpcContractStore } from '@mandor/grpc-editor';
+import { success } from '@mandor/ipc';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { syncBridge } from '../../../../src/renderer/app/sync-bridge.js';
-import { useGrpcContract } from '../../../../src/renderer/features/requests/hooks/useGrpcContract.js';
-import { useGrpcDefinitions } from '../../../../src/renderer/features/requests/hooks/useGrpcDefinitions.js';
-import {
-    bumpGrpcDefinitions,
-    grpcContractStore,
-} from '../../../../src/renderer/features/requests/lib/grpc-contract-store.js';
+import { useRequestGrpcContract } from '../../../../src/renderer/features/requests/hooks/useRequestGrpcContract.js';
 import { requestsStore } from '../../../../src/renderer/features/requests/requests-store.js';
 import { AppProviders } from '../../support/app-providers.js';
 import { CONTRACT, GRPC_RESOURCE, grpcRequest } from '../../support/grpc-fixtures.js';
@@ -27,12 +23,15 @@ afterEach(() => {
     requestsStore.getState().reset();
 });
 
-describe('the contract of a gRPC request (useGrpcContract)', () => {
+describe('the contract of a gRPC request (useRequestGrpcContract)', () => {
     it('reads a definition as soon as it is looked at, and again when definitions change', async () => {
         const ask = vi.spyOn(syncBridge.grpc, 'contract').mockResolvedValue(success(CONTRACT));
-        const { result } = renderHook(() => useGrpcContract(GRPC_RESOURCE, FROM_DEFINITION), {
-            wrapper: AppProviders,
-        });
+        const { result } = renderHook(
+            () => useRequestGrpcContract(GRPC_RESOURCE, FROM_DEFINITION),
+            {
+                wrapper: AppProviders,
+            },
+        );
 
         await waitFor(() => {
             expect(result.current.facts.contract).toEqual(CONTRACT);
@@ -53,7 +52,7 @@ describe('the contract of a gRPC request (useGrpcContract)', () => {
 
         requestsStore.setState({ requests: { [GRPC_RESOURCE]: FROM_SERVER } });
 
-        const { result } = renderHook(() => useGrpcContract(GRPC_RESOURCE, FROM_SERVER), {
+        const { result } = renderHook(() => useRequestGrpcContract(GRPC_RESOURCE, FROM_SERVER), {
             wrapper: AppProviders,
         });
 
@@ -65,43 +64,34 @@ describe('the contract of a gRPC request (useGrpcContract)', () => {
         });
         expect(result.current.facts.contract).toEqual(CONTRACT);
     });
-});
 
-describe('the definitions of a workspace (useGrpcDefinitions)', () => {
-    it('lists them, and lists them again when they change', async () => {
-        const list = vi
-            .spyOn(syncBridge.grpc, 'definitions')
-            .mockResolvedValue(success([{ id: 'orders', name: 'Orders' }]));
-        const { result } = renderHook(() => useGrpcDefinitions('local'), {
+    it('asks nothing for a request that is not loaded', async () => {
+        const ask = vi.spyOn(syncBridge.grpc, 'contract');
+
+        requestsStore.getState().reset();
+
+        const { result } = renderHook(() => useRequestGrpcContract(GRPC_RESOURCE, FROM_SERVER), {
             wrapper: AppProviders,
         });
 
-        await waitFor(() => {
-            expect(result.current).toEqual([{ id: 'orders', name: 'Orders' }]);
-        });
-
-        list.mockResolvedValue(success([]));
         await act(() => {
-            bumpGrpcDefinitions();
+            result.current.ask();
 
             return Promise.resolve();
         });
 
-        expect(result.current).toEqual([]);
+        expect(ask).not.toHaveBeenCalled();
     });
 
-    it('keeps the list it had and says why when listing fails', async () => {
-        const notify = vi.fn();
-
-        vi.spyOn(syncBridge.grpc, 'definitions').mockResolvedValue(failure('unknown', 'boom'));
-
-        const { result } = renderHook(() => useGrpcDefinitions('local'), {
-            wrapper: ({ children }) => <AppProviders onNotify={notify}>{children}</AppProviders>,
+    it('forgets what a closed tab was reading', () => {
+        renderHook(() => useRequestGrpcContract(GRPC_RESOURCE, FROM_SERVER), {
+            wrapper: AppProviders,
         });
 
-        await waitFor(() => {
-            expect(notify).toHaveBeenCalledTimes(1);
-        });
-        expect(result.current).toEqual([]);
+        expect(Object.keys(grpcContractStore.getState().held)).toEqual([GRPC_RESOURCE]);
+        cleanup();
+        requestsStore.getState().forget(GRPC_RESOURCE);
+
+        expect(grpcContractStore.getState().held).toEqual({});
     });
 });

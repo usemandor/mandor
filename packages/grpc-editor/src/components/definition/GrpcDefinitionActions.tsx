@@ -1,15 +1,14 @@
 import { useMessages } from '@mandor/i18n';
 import type { GrpcDefinitionEntry } from '@mandor/schema';
-import { useFailureToast } from '@mandor/shell';
+import { bridge, useFailureToast } from '@mandor/shell';
 import { MenuItem } from '@mandor/ui';
 
-import { syncBridge } from '../../../../app/sync-bridge.js';
 import { changeGrpcDefinitions } from '../../lib/change-grpc-definitions.js';
 
 type GrpcDefinitionActionsProps = {
-    /** The definition of the workspace the request reads, when it is still there. */
+    /** The definition of the workspace that is read, when it is still there. */
     chosen: GrpcDefinitionEntry | undefined;
-    /** Whether the request asks its server instead. */
+    /** Whether the server is asked instead. */
     server: boolean;
     workspaceId: string;
     onAsk: (asked: 'delete' | 'rename') => void;
@@ -47,7 +46,7 @@ export function GrpcDefinitionActions({
                     key={from}
                     onSelect={() => {
                         changeGrpcDefinitions(
-                            syncBridge.grpc.addDefinition({
+                            bridge.grpc.addDefinition({
                                 from,
                                 replaceId: chosen.id,
                                 workspaceId,

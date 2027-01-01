@@ -1,9 +1,8 @@
 import { useMessages } from '@mandor/i18n';
 import type { GrpcDefinitionEntry } from '@mandor/schema';
-import { useFailureToast } from '@mandor/shell';
+import { bridge, useFailureToast } from '@mandor/shell';
 import { InlineNameInput } from '@mandor/ui';
 
-import { syncBridge } from '../../../../app/sync-bridge.js';
 import { changeGrpcDefinitions } from '../../lib/change-grpc-definitions.js';
 
 type GrpcDefinitionNameProps = {
@@ -13,7 +12,7 @@ type GrpcDefinitionNameProps = {
     onDone: () => void;
 };
 
-/** The field a definition is renamed in, beside the method of the request that reads it. */
+/** The field a definition is renamed in, beside the method that reads it. */
 export function GrpcDefinitionName({ chosen, onDone, workspaceId }: GrpcDefinitionNameProps) {
     const labels = useMessages('grpc');
     const fail = useFailureToast();
@@ -39,7 +38,7 @@ export function GrpcDefinitionName({ chosen, onDone, workspaceId }: GrpcDefiniti
 
                     onDone();
                     changeGrpcDefinitions(
-                        syncBridge.grpc.renameDefinition({
+                        bridge.grpc.renameDefinition({
                             id: chosen.id,
                             name: wanted,
                             workspaceId,

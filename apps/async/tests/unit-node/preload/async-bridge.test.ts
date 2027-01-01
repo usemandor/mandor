@@ -24,14 +24,12 @@ describe('the bridge the window of Async reaches', () => {
         await bridge.connection.list({ workspaceId: 'ws' });
         await bridge.record.status({ connectionId: 'echo' });
         await bridge.export.jsonl({ suggestedName: 'echo.jsonl', records: [] });
-        await bridge.grpc.definitions({ workspaceId: 'ws' });
 
         expect(ipc.calls.map(([channel]) => channel)).toEqual([
             CHANNELS.wsClose,
             CHANNELS.connectionList,
             CHANNELS.recordStatus,
             CHANNELS.exportJsonl,
-            CHANNELS.grpcDefinitionList,
         ]);
     });
 });

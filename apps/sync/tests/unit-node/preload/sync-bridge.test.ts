@@ -65,9 +65,11 @@ describe('the bridge the window of Sync reaches', () => {
         const ipc = spyBridgeIpc();
         const bridge = syncBridgeOf(createFakeBridge(), bridgeKitOf(ipc));
 
-        await bridge.grpc.definitions({ workspaceId: 'demo' }).catch(() => undefined);
+        await bridge.grpc.definitions({ workspaceId: 'demo' });
+        await bridge.grpc.contract({ workspaceId: 'demo' } as never).catch(() => undefined);
 
-        expect(ipc.calls.map(([channel]) => channel)).toEqual([CHANNELS.grpcDefinitionList]);
+        // The definitions are the core's; the contract is what Request adds.
+        expect(ipc.calls.map(([channel]) => channel)).toEqual([CHANNELS.grpcContract]);
     });
 
     it('adds the graphql area, on its own channels', async () => {

@@ -1,40 +1,43 @@
 import { useMessages } from '@mandor/i18n';
 import { ChevronDownIcon, WarningIcon } from '@mandor/icons';
-import type { GrpcBlock, SendableOf } from '@mandor/schema';
 import { Button, Menu, MenuContent, MenuTrigger } from '@mandor/ui';
 import { useLayoutEffect, useRef, useState } from 'react';
 
-import { useGrpcContract } from '../../hooks/useGrpcContract.js';
+import type { GrpcContractAsk } from '../../hooks/useGrpcContract.js';
 import { useGrpcDefinitions } from '../../hooks/useGrpcDefinitions.js';
 import { shortNameOf, wholeNameOf } from '../../lib/grpc-method-said.js';
 import { grpcMethodIn } from '../../lib/grpc-methods.js';
-import { requestPartsOf } from '../../lib/request-parts.js';
-import { GrpcDefinitionDelete } from './GrpcDefinitionDelete.js';
-import { GrpcDefinitionName } from './GrpcDefinitionName.js';
+import type { GrpcPick } from '../../lib/grpc-pick.js';
+import { GrpcDefinitionDelete } from '../definition/GrpcDefinitionDelete.js';
+import { GrpcDefinitionName } from '../definition/GrpcDefinitionName.js';
 import { GrpcMethodMenu } from './GrpcMethodMenu.js';
 
-export type GrpcMethodPickerProps = {
-    request: SendableOf<'grpc'>;
-    resource: string;
-    /** What changed in the gRPC block, whole: the owner decides how and when it is written. */
-    onChange: (changes: { grpc: GrpcBlock }) => void;
+type GrpcMethodPickerProps = {
+    block: GrpcPick;
+    contract: GrpcContractAsk;
+    workspaceId: string;
+    /** What changed, and only that: the owner decides how and when it is written. */
+    onChange: (changes: Partial<GrpcPick>) => void;
 };
 
-/** What is asked about the definition the request reads, over the bar. */
+/** What is asked about the definition in use, over the bar. */
 type Asked = 'delete' | 'rename' | null;
 
 /**
- * The method a gRPC request calls: a button in the bar that says it, and a menu with the methods
- * of the contract by service, searched by typing, and where the contract comes from. A method the
- * contract no longer has is kept as written and told with a mark: nothing is blocked.
+ * The method a call goes to: a button that says it, and a menu with the methods of the contract
+ * by service, searched by typing, and where the contract comes from. A method the contract no
+ * longer has is kept as written and told with a mark: nothing is blocked.
  */
-export function GrpcMethodPicker({ onChange, request, resource }: GrpcMethodPickerProps) {
+export function GrpcMethodPicker({
+    block,
+    contract,
+    onChange,
+    workspaceId,
+}: GrpcMethodPickerProps) {
     const labels = useMessages('grpc');
-    const workspaceId = requestPartsOf(resource)?.workspaceId ?? '';
-    const contract = useGrpcContract(resource, request);
     const definitions = useGrpcDefinitions(workspaceId);
     const [asked, setAsked] = useState<Asked>(null);
-    const { definition, method } = request.grpc;
+    const { definition, method } = block;
     const chosen = definitions.find((entry) => entry.id === definition);
     const renaming = asked === 'rename';
     const deleting = asked === 'delete';
@@ -43,18 +46,16 @@ export function GrpcMethodPicker({ onChange, request, resource }: GrpcMethodPick
         contract.facts.contract !== null &&
         grpcMethodIn(contract.facts.contract, method) === undefined;
 
-    // Adding and deleting a definition answer late: what they choose goes over the request as it
-    // is by then, never over the one whose menu was opened.
-    const latest = useRef({ onChange, request });
+    // Adding and deleting a definition answer late: what they choose goes over the block as it is
+    // by then, never over the one whose menu was opened.
+    const latest = useRef(onChange);
 
     useLayoutEffect(() => {
-        latest.current = { onChange, request };
+        latest.current = onChange;
     });
 
-    function choose(changes: Partial<GrpcBlock>): void {
-        const now = latest.current;
-
-        now.onChange({ grpc: { ...now.request.grpc, ...changes } });
+    function choose(changes: Partial<GrpcPick>): void {
+        latest.current(changes);
     }
 
     function done(): void {
@@ -83,11 +84,11 @@ export function GrpcMethodPicker({ onChange, request, resource }: GrpcMethodPick
                 </MenuTrigger>
                 <MenuContent fitTrigger="start">
                     <GrpcMethodMenu
+                        block={block}
                         contract={contract}
                         definitions={definitions}
                         onAsk={setAsked}
                         onChoose={choose}
-                        request={request}
                         workspaceId={workspaceId}
                     />
                 </MenuContent>

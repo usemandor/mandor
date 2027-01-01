@@ -1,10 +1,6 @@
-import { failure, type ErrorCode, type GrpcContractSummary } from '@mandor/ipc';
+import { failure, type ErrorCode, type GrpcContractSummary, type Result } from '@mandor/ipc';
 import { fireAndForget, scopeToOrigin } from '@mandor/shell';
 import { createStore } from 'zustand/vanilla';
-
-import { syncBridge } from '../../../app/sync-bridge.js';
-import { requestsStore } from '../requests-store.js';
-import { sendInputOf } from './send-input.js';
 
 /** What is known of a contract: the last one that was read, and why the last read gave none. */
 export type GrpcContractFacts = {
@@ -24,12 +20,15 @@ export const UNREAD_CONTRACT: GrpcContractFacts = {
     revision: -1,
 };
 
-/** How many contracts no open request points at are still kept, for one that is opened again. */
+/** How a contract is read: each app asks with what it dials. */
+export type GrpcContractRead = () => Promise<Result<GrpcContractSummary>>;
+
+/** How many contracts no open tab points at are still kept, for one that is opened again. */
 const RECENT = 4;
 
 type Facts = Readonly<Record<string, GrpcContractFacts>>;
 
-/** The place each open request points at, by its resource. */
+/** The place each holder points at: a request by its tab, a connection by its id. */
 type Held = Readonly<Record<string, string>>;
 
 type GrpcContractState = {
@@ -50,7 +49,7 @@ export function bumpGrpcDefinitions(): void {
 }
 
 /**
- * The facts worth their memory: those an open request points at, and the last few of the others.
+ * The facts worth their memory: those something open points at, and the last few of the others.
  * A contract is megabytes for a large server, and places are without end.
  */
 function worthKeeping(facts: Facts, held: Held): Facts {
@@ -61,27 +60,23 @@ function worthKeeping(facts: Facts, held: Held): Facts {
     return Object.fromEntries(Object.entries(facts).filter(([place]) => !gone.has(place)));
 }
 
-/** Says which place a request points at: what was read for it stays while the request is open. */
-export function holdGrpcContract(resource: string, place: string): void {
+/** Says which place a holder points at: what was read for it stays while it is open. */
+export function holdGrpcContract(holder: string, place: string): void {
     grpcContractStore.setState((state) => {
-        if (state.held[resource] === place) {
+        if (state.held[holder] === place) {
             return state;
         }
 
-        const held = { ...state.held, [resource]: place };
+        const held = { ...state.held, [holder]: place };
 
         return { held, facts: worthKeeping(state.facts, held) };
     });
 }
 
-// A tab that closes forgets its request: what was read for it is no longer pointed at.
-requestsStore.subscribe(({ requests }, before) => {
-    if (requests === before.requests) {
-        return;
-    }
-
+/** Forgets the holders that closed: what was read for them is no longer pointed at. */
+export function releaseGrpcContracts(isOpen: (holder: string) => boolean): void {
     grpcContractStore.setState((state) => {
-        const open = Object.entries(state.held).filter(([resource]) => resource in requests);
+        const open = Object.entries(state.held).filter(([holder]) => isOpen(holder));
 
         if (open.length === Object.keys(state.held).length) {
             return state;
@@ -91,7 +86,7 @@ requestsStore.subscribe(({ requests }, before) => {
 
         return { held, facts: worthKeeping(state.facts, held) };
     });
-});
+}
 
 function learn(place: string, changes: Partial<GrpcContractFacts>): void {
     grpcContractStore.setState((state) => {
@@ -103,30 +98,24 @@ function learn(place: string, changes: Partial<GrpcContractFacts>): void {
 }
 
 /**
- * Reads the contract of a request, off its definition or off its server, and files it under the
- * place it was read for. A read that fails keeps the contract that was there.
+ * Reads a contract, off its definition or off its server, and files it under the place it was read
+ * for. A read that fails keeps the contract that was there.
  */
-export function askGrpcContract(place: string, resource: string): void {
-    const input = sendInputOf(resource);
+export function askGrpcContract(place: string, holder: string, read: GrpcContractRead): void {
     const { revision } = grpcContractStore.getState();
 
-    if (input === null) {
-        return;
-    }
-
-    holdGrpcContract(resource, place);
+    holdGrpcContract(holder, place);
 
     const before = grpcContractStore.getState().facts[place];
 
-    // The bar and the message of one request ask in the same commit: one question is enough.
+    // The bar and the message of one tab ask in the same commit: one question is enough.
     if (before?.loading === true && before.revision === revision) {
         return;
     }
 
     learn(place, { error: null, loading: true, revision });
     fireAndForget(
-        syncBridge.grpc
-            .contract(input)
+        read()
             .catch(() => failure('unknown', 'The contract could not be asked for'))
             .then((result) => {
                 // The definitions changed while it was read: a newer question is the one to answer.

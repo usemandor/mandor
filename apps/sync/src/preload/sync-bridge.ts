@@ -14,7 +14,7 @@ import { createBodyFilesBridge } from './body-files-bridge.js';
 import { createCodegenBridge } from './codegen-bridge.js';
 import { createCookiesBridge } from './cookies-bridge.js';
 import { createGraphqlBridge } from './graphql-bridge.js';
-import { createGrpcBridge } from './grpc-bridge.js';
+import { createGrpcContractBridge } from './grpc-bridge.js';
 import { createHistoryBridge } from './history-bridge.js';
 import { createRequestBridge } from './request-bridge.js';
 
@@ -36,8 +36,7 @@ export function syncBridgeOf(core: CoreBridge, kit: BridgeKit): SyncBridge {
         request: createRequestBridge(kit),
         history: createHistoryBridge(kit),
         graphql: createGraphqlBridge(kit),
-        grpc: createGrpcBridge(kit),
-
+        grpc: { ...core.grpc, ...createGrpcContractBridge(kit) },
         cookies: createCookiesBridge(kit),
         codegen: createCodegenBridge(kit),
         bodyFiles: createBodyFilesBridge(kit),

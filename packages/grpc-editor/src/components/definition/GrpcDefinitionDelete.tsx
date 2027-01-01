@@ -1,9 +1,8 @@
 import { useMessages } from '@mandor/i18n';
 import type { GrpcDefinitionEntry } from '@mandor/schema';
-import { useFailureToast } from '@mandor/shell';
+import { bridge, useFailureToast } from '@mandor/shell';
 import { ConfirmDialog } from '@mandor/ui';
 
-import { syncBridge } from '../../../../app/sync-bridge.js';
 import { changeGrpcDefinitions } from '../../lib/change-grpc-definitions.js';
 
 type GrpcDefinitionDeleteProps = {
@@ -14,7 +13,7 @@ type GrpcDefinitionDeleteProps = {
     onDone: () => void;
 };
 
-/** Deleting a definition asks first: every request that reads it is left without one. */
+/** Deleting a definition asks first: everything that reads it is left without one. */
 export function GrpcDefinitionDelete({
     chosen,
     onDeleted,
@@ -37,9 +36,9 @@ export function GrpcDefinitionDelete({
             onCancel={onDone}
             onConfirm={() => {
                 onDone();
-                // The request it was deleted from goes back to its server; the others say it is gone.
+                // Whoever deleted it goes back to its server; the others say it is gone.
                 changeGrpcDefinitions(
-                    syncBridge.grpc.deleteDefinition({ id: chosen.id, workspaceId }),
+                    bridge.grpc.deleteDefinition({ id: chosen.id, workspaceId }),
                     fail,
                     onDeleted,
                 );

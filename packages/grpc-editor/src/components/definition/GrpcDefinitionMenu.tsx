@@ -1,22 +1,23 @@
 import { useMessages } from '@mandor/i18n';
-import type { GrpcBlock, GrpcDefinitionEntry } from '@mandor/schema';
+import type { GrpcDefinitionEntry } from '@mandor/schema';
 import { MenuItem, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger } from '@mandor/ui';
 
+import type { GrpcPick } from '../../lib/grpc-pick.js';
 import { GrpcDefinitionActions } from './GrpcDefinitionActions.js';
 import { GrpcDefinitionAdd } from './GrpcDefinitionAdd.js';
 
 type GrpcDefinitionMenuProps = {
-    /** The definition the request reads; with none, it asks its server. */
+    /** The definition read; with none, the server is asked. */
     definition: string | undefined;
     definitions: readonly GrpcDefinitionEntry[];
     workspaceId: string;
     onAsk: (asked: 'delete' | 'rename') => void;
     onAskServer: () => void;
-    onChoose: (changes: Partial<GrpcBlock>) => void;
+    onChoose: (changes: Partial<GrpcPick>) => void;
 };
 
 /**
- * Where the contract of a request comes from: its server, or a definition of the workspace, made
+ * Where a contract comes from: the server, or a definition of the workspace, made
  * of .proto files. The one read is read again, renamed or deleted from here.
  */
 export function GrpcDefinitionMenu({

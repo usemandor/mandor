@@ -1,17 +1,17 @@
 import { useMessages } from '@mandor/i18n';
 import type { GrpcContractSummary, GrpcMethodView } from '@mandor/ipc';
-import type { GrpcBlock } from '@mandor/schema';
 import { MenuLabel } from '@mandor/ui';
 
 import { grpcMethodIn, grpcServicesShown, messageForMethod } from '../../lib/grpc-methods.js';
+import type { GrpcPick } from '../../lib/grpc-pick.js';
 import { GrpcMethodLine } from './GrpcMethodLine.js';
 
 type GrpcMethodListProps = {
-    block: GrpcBlock;
+    block: GrpcPick;
     contract: GrpcContractSummary | null;
     /** What was typed to narrow the methods. */
     query: string;
-    onChoose: (changes: Partial<GrpcBlock>) => void;
+    onChoose: (changes: Partial<GrpcPick>) => void;
 };
 
 /** The methods of the contract, each under its service. */

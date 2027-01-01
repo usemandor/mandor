@@ -1,3 +1,4 @@
+import { GrpcNumberRow } from '@mandor/grpc-editor';
 import { useMessages } from '@mandor/i18n';
 import { useSettingsInheritance } from '@mandor/prefs';
 import {
@@ -11,7 +12,6 @@ import { useStore } from 'zustand';
 
 import { REQUEST_DEFAULTS_SECTION } from '../../RequestDefaultsSettings.js';
 import { requestDefaultsStore } from '../../request-defaults-store.js';
-import { GrpcNumberRow } from './GrpcNumberRow.js';
 
 type GrpcSettingsProps = {
     request: SendableOf<'grpc'>;

@@ -1,9 +1,8 @@
 import type { GrpcDefinitionEntry } from '@mandor/schema';
-import { fireAndForget, useFailureToast } from '@mandor/shell';
+import { bridge, fireAndForget, useFailureToast } from '@mandor/shell';
 import { useEffect, useState } from 'react';
 import { useStore } from 'zustand';
 
-import { syncBridge } from '../../../app/sync-bridge.js';
 import { grpcContractStore } from '../lib/grpc-contract-store.js';
 
 /** None listed yet: the same empty list at every render, so nothing redraws for it. */
@@ -19,7 +18,7 @@ export function useGrpcDefinitions(workspaceId: string): readonly GrpcDefinition
         let live = true;
 
         fireAndForget(
-            syncBridge.grpc.definitions({ workspaceId }).then((result) => {
+            bridge.grpc.definitions({ workspaceId }).then((result) => {
                 if (!live) {
                     return;
                 }

@@ -7,7 +7,6 @@
         ".": "./src/index.ts",
         "./preload": "./src/preload/expose-bridge.ts",
         "./bridge-kit": "./src/preload/bridge-kit.ts",
-        "./grpc-definitions-bridge": "./src/preload/grpc-definitions-bridge.ts",
         "./document-worker": "./src/import/serve-document-reads.ts",
         "./testing": "./src/testing/handler-harness.ts",
         "./testing/bridge": "./src/testing/spy-bridge-ipc.ts"

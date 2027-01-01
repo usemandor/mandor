@@ -8,6 +8,7 @@ import { createConflictBridge } from './bridges/conflict-bridge.js';
 import { createCollectionsBridge } from './bridges/collections-bridge.js';
 import { createAuthBridge } from './bridges/auth-bridge.js';
 import { createGlobalsBridge } from './bridges/globals-bridge.js';
+import { createGrpcDefinitionsBridge } from './bridges/grpc-definitions-bridge.js';
 import { createDocBridge } from './bridges/doc-bridge.js';
 import { createModelBridge } from './bridges/model-bridge.js';
 import { createResponseBridge } from './bridges/response-bridge.js';
@@ -60,6 +61,7 @@ export function createCoreBridge(ipc: BridgeIpc, pathOf: PathOfFile): CoreBridge
         model: createModelBridge(call),
         response: createResponseBridge(call),
         savedGraphqlSchemas: createSavedGraphqlSchemaBridge(call),
+        grpc: createGrpcDefinitionsBridge(call),
         session: createSessionBridge(call),
         pins: createPinsBridge(call),
         menu: createMenuBridge(call, ipc),
