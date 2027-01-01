@@ -1,0 +1,109 @@
+import { KeepaliveExpiredError } from '../client/keepalive-expired-error.js';
+import type { WsClientOptions } from '../client/dial-options-of.js';
+import { encodeStompFrame, type OutgoingStompFrame } from './encode-stomp-frame.js';
+import { readConnected } from './read-connected.js';
+import { StompDecoder } from './stomp-decoder.js';
+import type { StompFrame } from './stomp-frame.js';
+import { startStompBeats } from './stomp-heartbeat.js';
+import { stompLineOf } from './stomp-line-of.js';
+import type { StompLine } from './stomp-line.js';
+import type { StompVersion } from './stomp-version.js';
+
+export type StompChannelEvents = {
+    onFrame: (frame: StompFrame) => void;
+    /** What the line raised; its close follows by itself. */
+    onError: (error: Error) => void;
+    /** What was found on this side, in what arrived or in its absence. */
+    onFault: (error: Error) => void;
+    onClose: (code: number, reason: string) => void;
+};
+
+/** The largest frame taken when the connection says none: what `ws` takes for a message. */
+const DEFAULT_MAXIMUM_BYTES = 100 * 1024 * 1024;
+
+/**
+ * The frames over a line: dialled with the CONNECT that opens it, read and written as the version
+ * agreed says, and kept alive at the pace both sides agreed.
+ */
+export class StompChannel {
+    private readonly line: StompLine;
+    private readonly decoder: StompDecoder;
+    private version: StompVersion | undefined;
+    private stopBeats: (() => void) | undefined;
+
+    constructor(
+        url: URL,
+        private readonly connect: StompFrame,
+        options: WsClientOptions,
+        private readonly events: StompChannelEvents,
+    ) {
+        // Written before anything is dialled: what cannot travel is refused here.
+        const greeting = encodeStompFrame(connect, undefined);
+
+        this.decoder = new StompDecoder(options.maximumPayloadBytes ?? DEFAULT_MAXIMUM_BYTES);
+        this.line = stompLineOf(
+            url,
+            {
+                onOpen: () => {
+                    this.line.write(greeting);
+                },
+                onBytes: (chunk) => {
+                    this.hear(chunk);
+                },
+                onError: events.onError,
+                onClose: events.onClose,
+            },
+            options,
+        );
+    }
+
+    write(frame: OutgoingStompFrame): void {
+        this.line.write(encodeStompFrame(frame, this.version));
+    }
+
+    /** Takes what a CONNECTED frame agreed to: how frames are written from here, and the beats. */
+    agree(connected: StompFrame): void {
+        const { version, beats } = readConnected(this.connect, connected);
+
+        this.version = version;
+        this.stopBeats = startStompBeats(this.line, beats, () => {
+            this.events.onFault(new KeepaliveExpiredError());
+        });
+    }
+
+    stopBeating(): void {
+        this.stopBeats?.();
+        this.stopBeats = undefined;
+    }
+
+    close(): void {
+        this.line.close();
+    }
+
+    drop(): void {
+        this.line.drop();
+    }
+
+    dispose(): void {
+        this.stopBeating();
+        this.line.dispose();
+    }
+
+    private hear(chunk: Uint8Array): void {
+        try {
+            this.decoder.push(chunk);
+            this.readFrames();
+        } catch (error) {
+            this.events.onFault(error as Error);
+        }
+    }
+
+    private readFrames(): void {
+        let frame = this.decoder.next(this.version);
+
+        while (frame !== undefined) {
+            this.events.onFrame(frame);
+            frame = this.decoder.next(this.version);
+        }
+    }
+}

@@ -7,6 +7,7 @@ import { SocketIoClient, type SocketIoClientOptions } from '../client/socketio-c
 import { WsClient } from '../client/ws-client.js';
 import { MqttClient } from '../mqtt/mqtt-client.js';
 import { SseClient } from '../sse/sse-client.js';
+import { StompClient } from '../stomp/stomp-client.js';
 import type { SocketTransport } from '../url/assert-socket-url.js';
 import type { OpenConnectionRequest } from './connection-requests.js';
 
@@ -23,6 +24,11 @@ const CLIENTS: Record<SocketTransport, ClientFactory> = {
     websocket: (request, events) => new WsClient(request.url, events, toClientOptions(request)),
     sse: (request, events, resumption) =>
         new SseClient(request.url, events, toClientOptions(request), resumption),
+    stomp: (request, events) =>
+        new StompClient(request.url, events, {
+            ...toClientOptions(request),
+            greeting: request.stomp,
+        }),
     graphql: (request, events) => new GraphqlClient(request.url, events, graphqlOptionsOf(request)),
     mqtt: (request, events) =>
         new MqttClient(request.url, events, {

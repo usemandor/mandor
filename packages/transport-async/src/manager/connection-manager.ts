@@ -1,6 +1,7 @@
 import type { WsClientState } from '../client/ws-client-state.js';
 import { WsClientError } from '../client/ws-client-error.js';
 import { socketFailureReasonOf } from '../client/socket-failure-reason.js';
+import { clientStatePush } from './client-state-push.js';
 import { closedBecause } from './closed-because.js';
 import { ConnectionManagerError } from './connection-manager-error.js';
 import type { ConnectionManagerEvents, SocketClosure } from './connection-manager-events.js';
@@ -204,11 +205,7 @@ export class ConnectionManager {
     }
 
     private handleState(connection: LiveConnection, state: WsClientState): void {
-        const { connectionId } = connection.request;
-        const { resumedAfter } = connection.client;
-        const resumed = state === 'open' && resumedAfter !== undefined ? { resumedAfter } : {};
-
-        this.events.onState({ connectionId, state, ...resumed });
+        this.events.onState(clientStatePush(connection, state));
 
         if (state === 'open') {
             const reopened = beginOpen(connection, performance.now());
@@ -264,9 +261,7 @@ export class ConnectionManager {
 
         // No retry follows to say why: the server asked, on a return, to be left alone.
         if (farewell) {
-            const { connectionId } = connection.request;
-
-            this.events.onState({ connectionId, reason, state: 'closed' });
+            this.events.onState({ ...clientStatePush(connection, 'closed'), reason });
         }
 
         if (outcome !== 'scheduled') {

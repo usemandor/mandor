@@ -34,6 +34,14 @@ describe('which closes of a broker end the tries to come back', () => {
     });
 });
 
+describe('the closes of a STOMP connection', () => {
+    it('ends the tries on refused credentials alone, and takes none for a farewell', () => {
+        expect(isFatalClosure('stomp', closing(4401))).toBe(true);
+        expect(isFatalClosure('stomp', closing(1006))).toBe(false);
+        expect(isFarewell('stomp', closing(1000))).toBe(false);
+    });
+});
+
 describe('which closes ask for no new attempt (isFarewell)', () => {
     it('takes the answer of no content of an event stream as one', () => {
         expect(isFarewell('sse', closing(204))).toBe(true);

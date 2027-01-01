@@ -73,6 +73,18 @@ describe('assertSocketUrl', () => {
         expect(reasonOf('mqtt', 'mqtt:///topic')).toBe('unparsable');
     });
 
+    it('lets a websocket or a bare socket url through when the transport speaks stomp', () => {
+        for (const scheme of ['ws', 'wss', 'stomp', 'stomps']) {
+            expect(assertSocketUrl('stomp', `${scheme}://broker:61613`).protocol).toBe(
+                `${scheme}:`,
+            );
+        }
+
+        expect(reasonOf('stomp', 'http://broker')).toBe('scheme');
+        expect(reasonOf('stomp', 'stomp:///queue/a')).toBe('unparsable');
+        expect(reasonOf('stomp', 'stomp:broker')).toBe('unparsable');
+    });
+
     it('keeps the path and the query of what it lets through', () => {
         const url = assertSocketUrl('websocket', 'wss://example.com/socket?token=abc');
 

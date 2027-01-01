@@ -36,7 +36,7 @@ function sessionOver(version5: boolean) {
 
     wire.on('data', (chunk: Buffer) => written.push(chunk));
 
-    return { session, wire, written };
+    return { session, written };
 }
 
 afterEach(() => {
@@ -98,18 +98,17 @@ describe('how a connection comes to its end', () => {
     );
 
     /** EMQX misses a goodbye it reads together with the close of the websocket. */
-    it('leaves the line whole after the goodbye, for the broker to hang up first', () => {
+    it('leaves the line whole after the goodbye, for the broker to hang up first', async () => {
         vi.useFakeTimers();
 
         const { made } = ending();
-        const { session, wire } = sessionOver(true);
+        const { session, written } = sessionOver(true);
 
         made.hangUp(session, DISCONNECT);
 
-        expect(wire.read()).toEqual(DISCONNECT);
+        await vi.advanceTimersByTimeAsync(HEARD_MS - 1);
 
-        vi.advanceTimersByTime(HEARD_MS - 1);
-
+        expect(written).toEqual([DISCONNECT]);
         expect(session.line.writableEnded).toBe(false);
 
         vi.advanceTimersByTime(1);

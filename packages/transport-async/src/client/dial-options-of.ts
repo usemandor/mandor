@@ -33,7 +33,7 @@ export type WsClientOptions = {
  * asked to close: a server on a dead link answers no closing frame, and one that sent it may
  * never hang up. `ws` waits half a minute, with the window showing the line as it was.
  */
-const CLOSE_ANSWER_MS = 2_000;
+export const CLOSE_ANSWER_MS = 2_000;
 
 /**
  * `ws` hands its options to the request of Node; its types leave the header cap out, and the

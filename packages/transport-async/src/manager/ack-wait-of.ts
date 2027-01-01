@@ -30,6 +30,7 @@ const WAITS: Record<SocketTransport, Wait> = {
     mqtt: owedByBroker,
     socketio: asked,
     sse: asked,
+    stomp: asked,
     websocket: asked,
 };
 

@@ -3,6 +3,7 @@ import type { ClientProxy, ClientTls } from '../client/client-network.js';
 import type { EngineTransport, SocketIoVersion } from '../client/socketio-dial.js';
 import type { MessageDelivery } from '../client/message-delivery.js';
 import type { Subscription } from '../client/subscriptions-channel.js';
+import type { StompGreeting } from '../stomp/stomp-greeting.js';
 import type { GraphqlPayload, GraphqlProtocol } from '../graphql/graphql-protocol.js';
 import type { MqttSettings } from '../mqtt/mqtt-settings.js';
 import type { SocketTransport } from '../url/assert-socket-url.js';
@@ -50,6 +51,8 @@ export type OpenConnectionRequest = {
     ackTimeoutMs?: number | undefined;
     /** What only an MQTT connection is opened with. */
     mqtt?: MqttSettings | undefined;
+    /** What the CONNECT frame of a STOMP connection says, already resolved. */
+    stomp?: StompGreeting | undefined;
 };
 
 /** What a broker is asked to deliver on a connection. */

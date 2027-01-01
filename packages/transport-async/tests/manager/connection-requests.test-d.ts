@@ -13,9 +13,9 @@ import type { MqttSettings } from '../../src/mqtt/mqtt-settings.js';
 import type { SocketTransport } from '../../src/url/assert-socket-url.js';
 
 describe('the requests the connection manager accepts', () => {
-    it('holds five transports, and only those', () => {
+    it('holds six transports, and only those', () => {
         expectTypeOf<SocketTransport>().toEqualTypeOf<
-            'websocket' | 'socketio' | 'graphql' | 'sse' | 'mqtt'
+            'websocket' | 'socketio' | 'graphql' | 'sse' | 'mqtt' | 'stomp'
         >();
     });
 

@@ -11,6 +11,7 @@ const CLOSE_CODE_TELLS_WHY: Record<SocketTransport, boolean> = {
     mqtt: false,
     socketio: false,
     sse: false,
+    stomp: false,
     websocket: false,
 };
 
