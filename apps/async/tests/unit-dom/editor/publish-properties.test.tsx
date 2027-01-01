@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PublishProperties } from '../../../src/renderer/editor/PublishProperties.js';
@@ -14,19 +14,17 @@ function write(name: string, text: string): void {
 }
 
 describe('the MQTT 5 properties of a message', () => {
-    it('stay folded while the message has none', () => {
+    it('are all there to write in a message that has none', () => {
         render(<PublishProperties onChange={vi.fn()} properties={undefined} />, {
             wrapper: AppProviders,
         });
 
-        expect(screen.queryByRole('textbox', { name: 'Content type' })).toBeNull();
+        const group = screen.getByRole('region', { name: 'MQTT 5 properties' });
 
-        fireEvent.click(screen.getByRole('button', { name: 'MQTT 5 properties' }));
-
-        expect(screen.getByRole('textbox', { name: 'Content type' })).toBeInTheDocument();
+        expect(within(group).getByRole('textbox', { name: 'Content type' })).toBeInTheDocument();
     });
 
-    it('open on what the message holds and drop what is emptied', () => {
+    it('show what the message holds and drop what is emptied', () => {
         const onChange = vi.fn();
 
         render(

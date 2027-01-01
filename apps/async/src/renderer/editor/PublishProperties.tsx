@@ -1,6 +1,6 @@
 import { useMessages } from '@mandor/i18n';
 import type { Environment, MqttMessageProperties, Variable } from '@mandor/schema';
-import { Disclosure, Input, NumberInput, SettingRow } from '@mandor/ui';
+import { Input, NumberInput, SettingRow, SettingsGroup } from '@mandor/ui';
 import { UserProperties } from './UserProperties.js';
 import { writtenProperties } from './written-properties.js';
 
@@ -16,10 +16,7 @@ type PublishPropertiesProps = {
 
 type TextProperty = 'contentType' | 'correlationData' | 'responseTopic';
 
-/**
- * What only MQTT 5 carries beside the payload, folded until the message has some: a message
- * without them is the common one.
- */
+/** What only MQTT 5 carries beside the payload. */
 export function PublishProperties({
     environment,
     kept,
@@ -39,11 +36,7 @@ export function PublishProperties({
             data-part="publish-properties"
         >
             <VersionNote kept={kept} />
-            <Disclosure
-                defaultOpen={properties !== undefined}
-                label={messages('mqttProperties')}
-                name="publish-properties"
-            >
+            <SettingsGroup title={messages('mqttProperties')}>
                 <TextRow of="contentType" properties={properties} write={write} />
                 <TextRow of="responseTopic" properties={properties} write={write} />
                 <TextRow of="correlationData" properties={properties} write={write} />
@@ -59,6 +52,8 @@ export function PublishProperties({
                         value={properties?.messageExpirySeconds ?? 0}
                     />
                 </SettingRow>
+            </SettingsGroup>
+            <div className="min-w-0 px-pad-control" data-part="user-properties">
                 <UserProperties
                     environment={environment}
                     onChange={(userProperties) => {
@@ -67,7 +62,7 @@ export function PublishProperties({
                     onVariablesChange={onVariablesChange}
                     properties={properties?.userProperties}
                 />
-            </Disclosure>
+            </div>
         </div>
     );
 }
