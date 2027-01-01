@@ -20,7 +20,7 @@ export type ConnectionChange = {
 export const RESTING_RECORDING: RecordStatus = Object.freeze({ active: false, entries: 0 });
 
 /** One thing asked of a connection that did not go through, and which connection it was. */
-export type ConnectionFailure = { connectionId: string; fault: ConnectionFault };
+type ConnectionFailure = { connectionId: string; fault: ConnectionFault };
 
 export type ConnectionsSlice = {
     activeConnectionId: string | null;
