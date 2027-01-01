@@ -12,6 +12,7 @@ import { GrpcUrlError } from '../../src/network/grpc-url-error.js';
 import { parseGrpcUrl } from '../../src/network/parse-grpc-url.js';
 import { proxyOf } from '../../src/network/proxy-of.js';
 import { WithoutIpServername } from '../../src/network/without-ip-servername.js';
+import { type Connector, WrappedCredentials } from '../../src/network/wrapped-credentials.js';
 
 describe('parseGrpcUrl', () => {
     it.each([
@@ -141,6 +142,30 @@ describe('WithoutIpServername', () => {
         const connector = credentials._createSecureConnector({ scheme: 'dns', path: 'a:1' }, {});
 
         expect(connector.getCallCredentials()).toBeDefined();
+    });
+});
+
+describe('WrappedCredentials', () => {
+    it('is what it wraps, with a say on each connector it makes', () => {
+        const made: Connector[] = [];
+
+        class Noted extends WrappedCredentials {
+            protected override wrap(connector: Connector): Connector {
+                made.push(connector);
+
+                return connector;
+            }
+        }
+
+        const credentials = new Noted(ChannelCredentials.createInsecure());
+        const connector = credentials._createSecureConnector(
+            { scheme: 'dns', path: 'a.test:1' },
+            {},
+        );
+
+        expect(made).toEqual([connector]);
+        expect(credentials._isSecure()).toBe(false);
+        expect(credentials._equals(ChannelCredentials.createInsecure())).toBe(false);
     });
 });
 
