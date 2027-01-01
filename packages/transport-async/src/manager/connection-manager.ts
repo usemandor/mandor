@@ -183,7 +183,11 @@ export class ConnectionManager {
     }
 
     private handleState(connection: LiveConnection, state: WsClientState): void {
-        this.events.onState({ connectionId: connection.request.connectionId, state });
+        const { connectionId } = connection.request;
+        const { resumedAfter } = connection.client;
+        const resumed = state === 'open' && resumedAfter !== undefined ? { resumedAfter } : {};
+
+        this.events.onState({ connectionId, state, ...resumed });
 
         if (state === 'open') {
             const reopened = beginOpen(connection, performance.now());

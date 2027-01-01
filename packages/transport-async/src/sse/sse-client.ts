@@ -59,6 +59,10 @@ export class SseClient implements AsyncClient {
         return this.current;
     }
 
+    get resumedAfter(): string | undefined {
+        return this.dial?.resumedAfter;
+    }
+
     get resumption(): Resumption {
         const { lastEventId, retryMs } = this.parser;
 

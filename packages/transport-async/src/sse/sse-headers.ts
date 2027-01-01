@@ -23,6 +23,13 @@ function resumeHeaderOf(lastEventId: string): Record<string, string> {
     return lastEventId === '' || !fitsHeaderValue(bytes) ? {} : { [RESUME_HEADER]: bytes };
 }
 
+/** The id a request asks to go on from: none when it is not one a header can carry. */
+export function resumedAfterOf(lastEventId: string | undefined): string | undefined {
+    const asked = lastEventId !== undefined && RESUME_HEADER in resumeHeaderOf(lastEventId);
+
+    return asked ? lastEventId : undefined;
+}
+
 /**
  * The headers of one request. Once the stream said an id, it takes the place of any the person
  * wrote: theirs was where to start, and asking for it again would repeat what already arrived.

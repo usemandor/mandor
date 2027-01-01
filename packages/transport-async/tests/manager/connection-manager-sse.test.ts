@@ -92,6 +92,40 @@ describe('server-sent events through the manager', () => {
         expect(server.requests[1]?.headers['last-event-id']).toBe('41');
     });
 
+    it('says what a stream resumed after, only on the open that asked for it', async () => {
+        const { watched } = await connected(endingFirst('id: 41\ndata: a\n\n'), {
+            'Last-Event-ID': '3',
+        });
+
+        await waitFor(() => {
+            expect(watched.states.filter((push) => push.state === 'open')).toHaveLength(2);
+        });
+
+        const [first, second] = watched.states.filter((push) => push.state === 'open');
+
+        expect(first).not.toHaveProperty('resumedAfter');
+        expect(second).toMatchObject({ resumedAfter: '41' });
+    });
+
+    it('says the wait before a new stream only when the server had a say in it', async () => {
+        const { watched } = await connected((response, _, turn) => {
+            openStream(response);
+
+            if (turn < 2) {
+                response.end(turn === 0 ? '' : 'retry: 300\n\n');
+            }
+        });
+
+        await waitFor(() => {
+            expect(watched.states.filter((push) => push.state === 'reconnecting')).toHaveLength(2);
+        });
+
+        const [unasked, asked] = watched.states.filter((push) => push.state === 'reconnecting');
+
+        expect(unasked).not.toHaveProperty('waitMs');
+        expect(asked).toMatchObject({ waitMs: 300 });
+    });
+
     it('starts from the id the person wrote, and goes on from the ones of the stream', async () => {
         const { server } = await connected(endingFirst('id: 8\n\n'), { 'Last-Event-ID': '3' });
 

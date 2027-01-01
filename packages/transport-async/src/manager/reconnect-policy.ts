@@ -42,6 +42,8 @@ type RetryableConnection = {
     openedAt: number | undefined;
     reconnectTimer: Timer | undefined;
     userClosed: boolean;
+    /** The wait of the attempt now armed, kept only when a server asked for one. */
+    waitMs?: number | undefined;
 };
 
 type Timer = ReturnType<typeof setTimeout>;
@@ -76,6 +78,7 @@ export function scheduleRetry(
     );
 
     connection.attempts += 1;
+    connection.waitMs = leastMs > 0 ? Math.round(delay) : undefined;
 
     connection.reconnectTimer = setTimeout(() => {
         connection.reconnectTimer = undefined;
@@ -130,20 +133,30 @@ const STATE_OF_OUTCOME: Record<'exhausted' | 'scheduled', 'error' | 'reconnectin
     scheduled: 'reconnecting',
 };
 
+type RetryPush = {
+    attempt: number;
+    connectionId: string;
+    state: 'error' | 'reconnecting';
+    waitMs?: number;
+};
+
 /** The state push a retry outcome reports, or none when the outcome changes nothing visible. */
 export function retryStatePush(
     connectionId: string,
-    connection: Pick<RetryableConnection, 'attempts'>,
+    connection: Pick<RetryableConnection, 'attempts' | 'waitMs'>,
     outcome: 'exhausted' | 'scheduled' | 'skipped',
-): { attempt: number; connectionId: string; state: 'error' | 'reconnecting' } | undefined {
+): RetryPush | undefined {
+    const { attempts, waitMs } = connection;
+
     if (outcome === 'skipped') {
         return undefined;
     }
 
     return {
-        attempt: connection.attempts,
+        attempt: attempts,
         connectionId,
         state: STATE_OF_OUTCOME[outcome],
+        ...(outcome === 'scheduled' && waitMs !== undefined ? { waitMs } : {}),
     };
 }
 

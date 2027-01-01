@@ -20,6 +20,8 @@ export type AsyncClient = {
     readonly operations?: OperationsChannel | undefined;
     /** What only an event stream has: where a new one takes over from this one. */
     readonly resumption?: Resumption | undefined;
+    /** The id its request asked to go on from; only an event stream that took over has one. */
+    readonly resumedAfter?: string | undefined;
 };
 
 /**

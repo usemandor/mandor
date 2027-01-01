@@ -17,7 +17,11 @@ export type ConnectionStatePush = {
     exhausted?: boolean;
     /** Why the attempt a retry push follows could not open. Absent: a live socket dropped. */
     reason?: SocketFailureReason;
+    /** The id an open stream asked to go on from. */
+    resumedAfter?: string;
     state: WsClientState;
+    /** How long a retry waits, said only when the server asked to be waited. */
+    waitMs?: number;
 };
 
 /** Mirrors the `WsActivityPush` of `@mandor/ipc` field for field. */
