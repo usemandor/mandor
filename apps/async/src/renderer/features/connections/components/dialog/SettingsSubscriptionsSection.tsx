@@ -21,9 +21,9 @@ type SettingsSubscriptionsSectionProps = {
 
 const COLUMNS: readonly TableColumn[] = [
     { id: 'check', kind: 'fixed', size: 'check' },
-    { id: 'filter', kind: 'fluid', min: 'md', weight: 2.4 },
-    { id: 'qos', kind: 'fluid', min: 'sm', weight: 1 },
-    { id: 'color', kind: 'fluid', min: 'sm', weight: 1.2 },
+    { id: 'filter', kind: 'fluid', min: 'md', weight: 2 },
+    { id: 'qos', kind: 'fluid', min: 'sm', weight: 1.4 },
+    { id: 'color', kind: 'fluid', min: 'sm', weight: 1.4 },
 ];
 
 /** What the connection asks its broker for, each one on or off. */
