@@ -1,0 +1,38 @@
+# `@mandor/grpc`
+
+El motor de gRPC de las dos apps: lee un contrato, dice qué servicios y métodos tiene y llama a uno de cualquiera de los cuatro tipos. Su vara es no afirmar nada que la red no haya confirmado. No toca disco, no lee variables de entorno y no guarda nada: todo entra por parámetro.
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    Proto["Textos .proto"] --> Load["loadProtoContract"] --> Contract["Contrato"]
+    Server["Servidor"] --> Reflection["loadReflectionContract"] --> Contract
+    Contract --> Call["startGrpcCall"]
+    Request["URL, metadata, TLS, proxy"] --> Call --> Reports["metadata, sent, message, end"]
+```
+
+- `contract/` — un contrato desde textos `.proto` o desde los descriptores de un servidor: servicios, métodos, campos y un ejemplo vacío de cada entrada. Los ficheros de Google que un contrato suele importar (`google/protobuf`, `google/api`, `google/rpc`, `google/type`) ya vienen.
+- `json/` — la traducción entre JSON y protobuf según el mapeo de proto3. Un campo que no existe o un valor que no cabe es un `MessageError` con su ruta; nada se descarta en silencio.
+- `reflection/` — el contrato que publica el propio servidor, por `v1` o, solo si no existe, `v1alpha`.
+- `call/` — una interfaz para unary, streaming de servidor, de cliente y bidireccional: `send`, `end`, `cancel`, `dispose` y los informes.
+- `network/`, `wire/`, `metadata/` — cómo se marca la llamada a la red, qué se observa de lo que contestó y la metadata en los dos sentidos.
+
+`@grpc/grpc-js` y `protobufjs` se cargan con `import()` al primer uso.
+
+## Lo que dice el final de una llamada
+
+`source` distingue el estado que puso el servidor (`server`) del que puso el cliente (`client`): sin conexión, plazo local, cancelación o una respuesta que no era gRPC, con su estado HTTP. `failure` nombra por qué no se llegó a hablar: nombre que no resuelve, puerto cerrado, espera de conexión agotada, proxy, certificado no confiable, certificado de cliente, TLS contra un puerto sin él o al revés.
+
+Un mensaje consta como `sent` cuando salió por la conexión; si la llamada acabó antes, como `unsent`. No hay reintentos ni `waitForReady`.
+
+## Límites y valores por defecto
+
+- Sin deadline salvo que la petición lo pida.
+- Espera de conexión de 10 s, con su propio motivo. Keepalive apagado salvo que se pida.
+- Recepción de hasta 100 MiB por mensaje; el límite de 4 MiB de la biblioteca nunca se aplica.
+- El proxy es el de la petición y solo `http://` (CONNECT).
+
+## Lo que depende de dentro de `@grpc/grpc-js`
+
+La versión va fijada y los tests lo vigilan. La biblioteca no dice quién puso un estado, descarta los mensajes pendientes al acabar en error y da por escrito un mensaje que no salió: todo eso se lee aparte, observando la conexión (`wire/`). Además se tocan dos piezas internas: el nombre de servidor TLS cuando la dirección es una IP y la parada de las reconexiones al cerrar un canal.
