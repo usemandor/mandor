@@ -92,6 +92,27 @@ function tunnelled(agent: Agent, trust: Trust): Dialing {
     };
 }
 
+/**
+ * Has the system ask the other side whether it is still there while nothing arrives. A stream
+ * may stay quiet for hours and be well, so its silence is never taken for a lost line: only a
+ * machine that stopped answering is.
+ */
+function keptAlive(
+    { keepalive }: WsClientOptions,
+    callback: buildConnector.Callback,
+): buildConnector.Callback {
+    return (...[error, socket]) => {
+        if (error !== null) {
+            callback(error, null);
+
+            return;
+        }
+
+        socket.setKeepAlive(keepalive !== undefined, keepalive?.intervalMs);
+        callback(null, socket);
+    };
+}
+
 /** What undici opens its socket with, cut by the signal of its attempt at any step of the way. */
 export function sseConnectorOf(
     options: WsClientOptions,
@@ -105,7 +126,7 @@ export function sseConnectorOf(
     const dial = agent === undefined ? direct(trust) : tunnelled(agent, trust);
 
     return (target, callback) => {
-        dial(target, callback, (socket) => {
+        dial(target, keptAlive(options, callback), (socket) => {
             addAbortSignal(signal, socket);
         });
     };

@@ -35,7 +35,6 @@ export class SseClient implements AsyncClient {
     /** The socket is being taken down: nothing it still says is heard. */
     private ended = false;
     private deadline: Timer | undefined;
-    private silence: Timer | undefined;
     private readonly parser: SseParser;
 
     constructor(
@@ -104,7 +103,7 @@ export class SseClient implements AsyncClient {
 
     dispose(): void {
         this.ended = true;
-        this.stopClocks();
+        clearTimeout(this.deadline);
         void this.dial?.hangUp();
         this.current = 'closed';
     }
@@ -159,36 +158,17 @@ export class SseClient implements AsyncClient {
             this.finish();
         });
         body.on('error', (error) => {
-            this.fail(error);
+            this.fail(lineErrorOf(error));
         });
-        this.watchSilence();
         this.setState('open');
     }
 
     private take(chunk: Buffer): void {
-        this.silence?.refresh();
-
         try {
             this.parser.push(chunk);
         } catch (error) {
             this.fail(error as Error);
         }
-    }
-
-    /**
-     * The stream has no ping: with a keepalive, a line that brought nothing for a beat and its
-     * answer is taken as dead. Any byte counts, a comment of the server as much as an event.
-     */
-    private watchSilence(): void {
-        const { keepalive } = this.options;
-
-        if (keepalive === undefined) {
-            return;
-        }
-
-        this.silence = setTimeout(() => {
-            this.fail(new KeepaliveExpiredError());
-        }, keepalive.intervalMs + keepalive.pongTimeoutMs);
     }
 
     /** Why the attempt or the stream ended, told once; a socket that never opened is in error. */
@@ -212,7 +192,7 @@ export class SseClient implements AsyncClient {
         }
 
         this.ended = true;
-        this.stopClocks();
+        clearTimeout(this.deadline);
         // Dialed before any of the ways here could be taken.
         void this.dial?.hangUp().then(() => {
             if (this.current === 'closed') {
@@ -224,13 +204,17 @@ export class SseClient implements AsyncClient {
         });
     }
 
-    private stopClocks(): void {
-        clearTimeout(this.deadline);
-        clearTimeout(this.silence);
-    }
-
     private setState(state: WsClientState): void {
         this.current = state;
         this.events.onState(state);
     }
+}
+
+/** An open stream writes nothing, so the only answer that can time out is the one to a probe. */
+function lineErrorOf(error: NodeJS.ErrnoException): Error {
+    if (error.code === 'ETIMEDOUT') {
+        return new KeepaliveExpiredError();
+    }
+
+    return error;
 }

@@ -1,3 +1,5 @@
+import { Socket } from 'node:net';
+
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { socketFailureReasonOf } from '../../src/client/socket-failure-reason.js';
@@ -191,31 +193,48 @@ describe('an open stream', () => {
 });
 
 describe('the silence of a stream', () => {
-    const keepalive = { intervalMs: 150, pongTimeoutMs: 150 };
+    /** A stream may have nothing to say for hours: the system asks the machine, not the stream. */
+    it('is never taken for a lost line, however short the keepalive', async () => {
+        const { server, watched } = await streaming({
+            keepalive: { intervalMs: 20, pongTimeoutMs: 20 },
+        });
 
-    /** A comment is how a server says it is still there. */
-    it('is taken as death only when not even a comment comes', async () => {
-        const { server, watched } = await streaming({ keepalive });
+        await pause(200);
+        say(server, 'data: at last\n\n');
 
-        for (let beat = 0; beat < 8; beat += 1) {
-            await pause(60);
-            say(server, ': alive\n');
-        }
+        await waitFor(() => {
+            expect(watched.messages).toEqual([{ kind: 'text', data: 'at last' }]);
+        });
+        expect(watched.states).toEqual(['connecting', 'open']);
+        watched.client.dispose();
+    });
 
-        expect(watched.client.state).toBe('open');
+    /** What the system raises when a machine answers none of its probes, which no test can cut. */
+    it('ends as a lost line when the system finds nobody at the other side', async () => {
+        const dialed = vi.spyOn(Socket.prototype, 'setKeepAlive');
+        const { watched } = await streaming({
+            keepalive: { intervalMs: 30_000, pongTimeoutMs: 10_000 },
+        });
+        const line = dialed.mock.contexts.at(-1) as Socket;
+
+        expect(dialed).toHaveBeenLastCalledWith(true, 30_000);
+
+        line.destroy(Object.assign(new Error('read ETIMEDOUT'), { code: 'ETIMEDOUT' }));
+
         await waitFor(() => {
             expect(watched.closes).toEqual([200]);
         });
         expect(watched.errors.map(socketFailureReasonOf)).toEqual(['keepalive']);
+        dialed.mockRestore();
     });
 
-    it('is left alone when the connection asks for no keepalive', async () => {
+    it('is not asked about when the connection wants no keepalive', async () => {
+        const dialed = vi.spyOn(Socket.prototype, 'setKeepAlive');
         const { watched } = await streaming();
 
-        await pause(100);
-
-        expect(watched.client.state).toBe('open');
+        expect(dialed).toHaveBeenLastCalledWith(false, undefined);
         watched.client.dispose();
+        dialed.mockRestore();
     });
 });
 

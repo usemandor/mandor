@@ -39,6 +39,8 @@ export class SseParser {
     private readonly decoder = new TextDecoder();
     private line = '';
     private lineBytes = 0;
+    /** The line still open is a comment: said once, so the line is never read while it grows. */
+    private inComment = false;
     /** The last chunk ended its line with a CR, so an LF opening the next one is part of it. */
     private endedOnCr = false;
     private block = emptyBlock();
@@ -103,9 +105,11 @@ export class SseParser {
     /** Adds to the line still open, unless the event it belongs to would pass the limit. */
     private hold(part: string): void {
         // A comment says nothing: none of it is kept, however long, and it counts for no event.
-        if ((this.line === '' ? part : this.line).startsWith(':')) {
-            this.line = ':';
+        if (this.lineBytes === 0 && part.startsWith(':')) {
+            this.inComment = true;
+        }
 
+        if (this.inComment) {
             return;
         }
 
@@ -125,6 +129,13 @@ export class SseParser {
 
         this.line = '';
         this.lineBytes = 0;
+
+        if (this.inComment) {
+            this.inComment = false;
+
+            return;
+        }
+
         this.read(line);
     }
 
@@ -139,7 +150,6 @@ export class SseParser {
         const name = colon === -1 ? line : line.slice(0, colon);
         const value = colon === -1 ? '' : line.slice(colon + 1).replace(/^ /u, '');
 
-        // A comment is a line with no name before its colon: no field is called that.
         this.fields.get(name)?.(value);
     }
 
