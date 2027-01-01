@@ -39,16 +39,21 @@ describe('proxyOf', () => {
     it('takes the port of HTTP and no credentials when none are written', () => {
         expect(proxyOf('http://p.test')).toEqual({
             target: 'dns:p.test:80',
+            address: 'p.test:80',
             credentials: undefined,
         });
         expect(proxyOf('http://u@p.test:3128')).toEqual({
             target: 'dns:p.test:3128',
+            address: 'p.test:3128',
             credentials: 'u:',
         });
     });
 
-    it.each(['https://p.test', 'nonsense'])('refuses %s', (url) => {
-        expect(() => proxyOf(url)).toThrow('crosses only an http:// proxy');
+    it.each([
+        ['https://p.test', 'crosses only an http:// proxy'],
+        ['nonsense', 'the proxy is not a URL'],
+    ])('refuses %s', (url, why) => {
+        expect(() => proxyOf(url)).toThrow(why);
     });
 });
 
