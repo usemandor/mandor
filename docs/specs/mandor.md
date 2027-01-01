@@ -128,7 +128,17 @@ el body recibido hasta ahí, lo comprimido hasta donde se pudo descomprimir, mar
 incompletos junto al error de siempre; un body grande va a disco como cualquier otro. La app los
 enseña bajo la banda del error, con sus pestañas, y el historial los guarda igual. No se juzgan
 contra el schema ni corren pruebas; se copian y se guardan como ejemplo. `send_request` responde
-`response` con `incomplete: true` y `error`. Nada se enseña a medida que llega.
+`response` con `incomplete: true` y `error`.
+
+Solo una respuesta `text/event-stream` se enseña a medida que llega; el body se lee, se guarda y se
+limita como cualquier otro. El tiempo límite del request cuenta hasta que el stream empieza; en `run`,
+con `--json`, con `--out` y con un `--max-time` escrito, cubre todo. En la app es la vista
+previa del body: una fila por evento, con su nombre y su hora, y detenerla tú no es un error. La
+ventana guarda los últimos 5000 eventos o 8 MiB y dice cuántos soltó; un evento de más de 1 MiB no
+se lista. El texto tal como llegó se ve al terminar, y desde el historial la lista sale del body,
+sin horas. Los scripts y las pruebas corren al terminar, no en una detenida o cortada. `mandor
+send` escribe los eventos según llegan; con `--json` o `--out` sale como siempre. `send_request`
+escucha hasta `maxEvents` (100) o `maxSeconds` (10) y dice en `stream` por qué paró.
 
 Las filas de Query, Path, headers y urlencoded en Request, y las de params y headers de una
 conexión en Realtime, tienen un panel de tipo: tipo, obligatorio, obsoleto, valor por defecto,

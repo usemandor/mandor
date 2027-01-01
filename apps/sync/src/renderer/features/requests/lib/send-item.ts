@@ -4,6 +4,7 @@ import { settlePendingWrites } from '@mandor/shell';
 
 import { syncBridge } from '../../../app/sync-bridge.js';
 import { requestsStore } from '../requests-store.js';
+import { liveStore } from './live-store.js';
 import { scriptOutputStore } from './script-output-store.js';
 import type { SendOutcome } from '../responses.slice.js';
 import { sendInputOf, type SendInput } from './send-input.js';
@@ -71,6 +72,7 @@ export async function sendWith(resource: string, input: SendInput | null): Promi
 
     state.beginSend(resource, sendId);
     waiting.add(sendId);
+    liveStore.getState().expect(sendId);
     // Main tells what the scripts said while the send is still on its way: it is awaited from now.
     scriptOutputStore.getState().expect(sendId, {
         workspaceId: input.workspaceId,

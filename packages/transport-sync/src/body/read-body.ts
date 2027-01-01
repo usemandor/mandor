@@ -1,5 +1,6 @@
 import type { Transform } from 'node:stream';
 
+import type { BodyWatch } from '../live/body-watch.js';
 import type { SpillPort } from '../request/sync-request.js';
 import { SyncSendError } from '../send/sync-send-error.js';
 import type { SyncBody } from '../response/sync-body.js';
@@ -26,6 +27,9 @@ export class BodyReader {
     static start(encodings: readonly string[], port: SpillPort, limitBytes?: number): BodyReader {
         return new BodyReader(decoderOf(encodings), encodings, new BodyStore(port), limitBytes);
     }
+
+    /** Told each piece as it is kept, when someone watches the body arrive. */
+    watcher: BodyWatch | undefined;
 
     private pipe: WirePipe | null = null;
     private transferredBytes = 0;
@@ -166,7 +170,14 @@ export class BodyReader {
     private onDecoded(chunk: Buffer): void {
         this.decodedBytes += chunk.length;
         // Past the limit the body is kept up to it, and not a byte more.
-        this.store.keep(chunk.subarray(0, (this.limitBytes ?? Infinity) - this.store.bytes));
+        const kept = chunk.subarray(0, (this.limitBytes ?? Infinity) - this.store.bytes);
+
+        this.store.keep(kept);
+
+        // Bytes of an encoding nothing here undoes are no text to read events out of.
+        if (this.decoded) {
+            this.watcher?.(kept, this.transferredBytes);
+        }
 
         if (this.failure !== undefined) {
             this.stop();

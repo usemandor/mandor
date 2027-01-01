@@ -3,14 +3,16 @@ import { useLimitBytes } from '@mandor/prefs';
 import { charsetOf, declaredTypeOf, type HttpResponse } from '@mandor/schema';
 import { useCopyText } from '@mandor/shell';
 import { EditorRailFrame, EmptyState } from '@mandor/ui';
-import { useEffect, useMemo } from 'react';
+import { use, useEffect, useMemo, type ComponentProps } from 'react';
 
+import { EventsView } from './EventsView.js';
 import { useBodyShow } from './hooks/useBodyShow.js';
 import { useBodyWindow, type BodyReading } from './hooks/useBodyWindow.js';
 import { useSaveBody } from './hooks/useSaveBody.js';
 import { textSampleOf } from './lib/body-bytes.js';
 import { bodyContentOf } from './lib/body-content.js';
 import { bodyKindOf, contentTypeOf } from './lib/body-views.js';
+import { HeardContext } from './lib/heard-context.js';
 import { ResponseBodyNote } from './ResponseBodyNote.js';
 import { ResponseBodyRail } from './ResponseBodyRail.js';
 import { ResponseBodyView } from './ResponseBodyView.js';
@@ -25,8 +27,24 @@ type ResponseBodyProps = {
  * comes from the type the server gave and, failing that, from the start of the bytes; the format
  * it opens on and whether it opens drawn follow from that. A body that went to disk is read a
  * window at a time as the reader gets to the end of what is in, and all of it when it is drawn.
+ * Events still arriving have no body yet: their list stands in its place.
  */
 export function ResponseBody({ resource, response }: ResponseBodyProps) {
+    const heard = use(HeardContext);
+
+    if (heard?.arriving === true) {
+        return (
+            <div className="h-full min-h-0 min-w-0" data-part="response-body">
+                <EventsView listed={heard} />
+            </div>
+        );
+    }
+
+    return <KeptBody resource={resource} response={response} />;
+}
+
+/** The body of an answer that is in, read back from wherever it was kept. */
+function KeptBody({ resource, response }: ResponseBodyProps) {
     const body = useBodyWindow(response.body);
 
     // The editor stands where it was left only over the text it was left in.
@@ -47,10 +65,8 @@ function ReadBody({ body, resource, response }: ResponseBodyProps & { body: Body
     const kind = bodyKindOf(type, sample);
     const limit = useLimitBytes('limits.formatMb');
     const laidOut = body.total <= limit;
-    const { format, preview, previewable, setFormat, setPreview, setWrap, wrap } = useBodyShow(
-        kind,
-        laidOut,
-    );
+    const show = useBodyShow(kind, laidOut);
+    const { format, listed, preview, previewable, setFormat, setPreview, setWrap, wrap } = show;
     const complete = body.bytes.length >= body.total;
     const content = useMemo(
         () =>
@@ -68,7 +84,7 @@ function ReadBody({ body, resource, response }: ResponseBodyProps & { body: Body
     );
     const save = useSaveBody(response, kind);
     const { loadMore } = body;
-    const wantsAll = preview && !complete && body.error === null;
+    const wantsAll = preview && !(listed || complete) && body.error === null;
     /** Each window that arrives asks for the next one, so it is what the effect follows. */
     const loaded = body.bytes.length;
 
@@ -125,7 +141,8 @@ function ReadBody({ body, resource, response }: ResponseBodyProps & { body: Body
                     />
                 </EditorRailFrame>
             </div>
-            <ResponseBodyNote
+            <FootNote
+                listed={listed}
                 onLoadMore={loadMore}
                 progress={{ laidOut, loaded: body.bytes.length, total: body.total }}
             />
@@ -143,4 +160,15 @@ function BodyError({ error }: Pick<BodyReading, 'error'>) {
     return (
         <span className="px-pad-panel pb-gap-tight text-xs text-text-error">{errors(error)}</span>
     );
+}
+
+type FootNoteProps = ComponentProps<typeof ResponseBodyNote> & { listed: boolean };
+
+/** The note is about the text of the body: a list of events heard says its own at its foot. */
+function FootNote({ listed, onLoadMore, progress }: FootNoteProps) {
+    if (listed) {
+        return null;
+    }
+
+    return <ResponseBodyNote onLoadMore={onLoadMore} progress={progress} />;
 }

@@ -2,17 +2,19 @@ import { fireAndForget } from '@mandor/shell';
 import type { ComponentProps } from 'react';
 import { useStore } from 'zustand';
 
+import { HeardContext } from '../../../../response/lib/heard-context.js';
 import { ResponsePanel } from '../../../../response/ResponsePanel.js';
 import type { AnswerSchema } from '../../../../response/ResponseSchema.js';
+import { useHeard } from '../../hooks/useHeard.js';
 import { type SendWithResponse, answeredOf } from '../../lib/answered.js';
 import { scriptOutputStore } from '../../lib/script-output-store.js';
 import { sendWithoutScripts } from '../../lib/send-item.js';
 import type { SendEntry } from '../../responses.slice.js';
 import { ResponseActions } from './ResponseActions.js';
 import { SendAnnouncement } from './SendAnnouncement.js';
+import { SendArriving } from './SendArriving.js';
 import { SendIdle } from './SendIdle.js';
 import { SendStatus } from './SendStatus.js';
-import { UnansweredHalf } from './UnansweredHalf.js';
 
 type SendResponseProps = {
     entry: SendEntry;
@@ -27,13 +29,17 @@ type SendResponseProps = {
  * The right half of the request: the answer of the last send once it came, and until then how
  * the send stands. The views of an answer are the same ones the history draws, so what this
  * adds is only where the answer comes from, what can be done with it here, and the schema of
- * the example it stands for.
+ * the example it stands for. An answer of events is drawn from the moment it starts to arrive.
  */
 export function SendResponse({ entry, onClear, resource, schema }: SendResponseProps) {
+    const heard = useHeard(entry);
+
     return (
         <>
             <SendAnnouncement entry={entry} />
-            <SendHalf entry={entry} onClear={onClear} resource={resource} schema={schema} />
+            <HeardContext value={heard}>
+                <SendHalf entry={entry} onClear={onClear} resource={resource} schema={schema} />
+            </HeardContext>
         </>
     );
 }
@@ -56,14 +62,10 @@ function SendHalf({ entry, onClear, resource, schema }: SendResponseProps) {
 
 type SendMadeProps = { entry: ComponentProps<typeof SendStatus>['entry']; resource: string };
 
-/** A send with no answer: on its way under the band of the half, or failed with its ways out. */
+/** A send with no answer: still on its way, or failed with its ways out. */
 function SendMade({ entry, resource }: SendMadeProps) {
     if (entry.state === 'sending') {
-        return (
-            <UnansweredHalf>
-                <SendStatus entry={entry} />
-            </UnansweredHalf>
-        );
+        return <SendArriving entry={entry} resource={resource} />;
     }
 
     return (

@@ -8,6 +8,8 @@ import type { AbortSource } from './error-reason-of.js';
 export type AbortWatch = {
     combined: AbortSignal;
     source: () => AbortSource;
+    /** Leaves only the caller to end the send: what is arriving has no time it must end by. */
+    unclock: () => void;
     /**
      * Ends the race once the send is over. A clock left running holds its signal, its listener
      * and what they close over until it fires: minutes per send, thousands of sends a day.
@@ -45,6 +47,9 @@ export function watchAborts(signal: AbortSignal, totalMs: number): AbortWatch {
     return {
         combined: AbortSignal.any([signal, total.signal]),
         source: () => fired,
+        unclock: () => {
+            clearTimeout(clock);
+        },
         stop: () => {
             clearTimeout(clock);
             signal.removeEventListener('abort', onCaller);

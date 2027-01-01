@@ -40,7 +40,9 @@ mandor tool list_items '{"workspace":"Payments"}'</code></pre>
 <ul>
     <li>
         <strong>send</strong> recibe una URL o un comando curl entero; <code>--save</code> lo guarda
-        en una colección y <code>--workspace</code> le da variables.
+        en una colección y <code>--workspace</code> le da variables. Una respuesta
+        <code>text/event-stream</code> se escribe según llega; <kbd>Ctrl</kbd>+<kbd>C</kbd> la
+        detiene.
     </li>
     <li>
         <strong>curl</strong> imprime lo que un envío mandaría y deja los secretos como

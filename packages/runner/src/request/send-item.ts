@@ -15,6 +15,7 @@ import { dispatchItem } from './dispatch-item.js';
 import { failureOfSend, withCutResponse } from './failure-of-send.js';
 import { graphqlVerdictOf } from './graphql-verdict.js';
 import type { HttpSendRequest } from './http-send.js';
+import type { LiveAnswer } from './live-answer.js';
 import type { SendGuard } from './guarded-resolution.js';
 import { scriptsBeforeSend, type SendScripts } from './request-scripts.js';
 import { namedSecretsOf, type NamedSecret } from './named-secrets.js';
@@ -49,6 +50,8 @@ export type SendItemDeps = SendScripts & {
     bodiesRoot?: string | undefined;
     /** What the models its scripts call are read once for: a run; absent, this one send. */
     modelsOwner?: object | undefined;
+    /** Hears an answer of events while it arrives: of this one send. Absent, nobody watches. */
+    live?: LiveAnswer | undefined;
 };
 
 /**
@@ -94,6 +97,7 @@ async function dispatch(
         cookies: session?.port,
         hold: trace.hold,
         bodiesRoot: trace.bodies,
+        live: deps.live,
         guard,
         onSent: (sent: SentRequest) => {
             trace.sent = sent;

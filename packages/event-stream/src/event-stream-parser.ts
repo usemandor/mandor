@@ -42,6 +42,8 @@ export class EventStreamParser {
     private lineBytes = 0;
     /** The line still open is a comment: said once, so the line is never read while it grows. */
     private inComment = false;
+    /** The open block passed the limit: nothing of it is kept, up to its blank line. */
+    private skipping = false;
     /** The last chunk ended its line with a CR, so an LF opening the next one is part of it. */
     private endedOnCr = false;
     private block = emptyBlock();
@@ -78,6 +80,8 @@ export class EventStreamParser {
         private readonly emit: (event: StreamEvent) => void,
         private readonly maximumBytes: number,
         resumption: Resumption = {},
+        /** With it, an event past the limit is dropped and told here instead of thrown. */
+        private readonly onOversize?: () => void,
     ) {
         this.lastEventId = resumption.lastEventId;
         this.idBuffer = resumption.lastEventId;
@@ -114,19 +118,34 @@ export class EventStreamParser {
             return;
         }
 
-        this.line += part;
         this.lineBytes += utf8Length(part);
+
+        if (this.skipping) {
+            return;
+        }
+
+        this.line += part;
         this.assertFits(this.block.dataBytes + this.lineBytes - FIELD_PREFIX_BYTES);
     }
 
     private assertFits(bytes: number): void {
-        if (bytes > this.maximumBytes) {
+        if (bytes <= this.maximumBytes) {
+            return;
+        }
+
+        if (this.onOversize === undefined) {
             throw new EventTooLargeError(this.maximumBytes);
         }
+
+        this.skipping = true;
+        this.line = '';
+        this.block = emptyBlock();
+        this.onOversize();
     }
 
     private endLine(): void {
         const line = this.line;
+        const blank = this.lineBytes === 0;
 
         this.line = '';
         this.lineBytes = 0;
@@ -137,6 +156,12 @@ export class EventStreamParser {
             return;
         }
 
+        if (this.skipping && !blank) {
+            return;
+        }
+
+        // The blank line of a dropped block dispatches the empty one left in its place.
+        this.skipping = false;
         this.read(line);
     }
 

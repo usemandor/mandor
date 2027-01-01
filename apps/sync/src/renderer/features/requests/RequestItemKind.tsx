@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { useExampleActions } from './hooks/useExampleActions.js';
 import { useScriptConsole } from './hooks/useScriptConsole.js';
 import { useSendConsole } from './hooks/useSendConsole.js';
+import { followLive } from './lib/live-store.js';
 import { releaseRequestItem } from './lib/release-example.js';
 import { followScriptOutput } from './lib/script-output-store.js';
 import { requestHasDraft, saveRequestAndExamples } from './lib/request-example-drafts.js';
@@ -25,6 +26,8 @@ export function RequestItemKind() {
 
     // The kind lives as long as the window: it follows the scripts from mount to unmount.
     useEffect(() => followScriptOutput(), []);
+    // And what arrives of an answer of events.
+    useEffect(() => followLive(), []);
     useScriptConsole();
     useSendConsole();
 

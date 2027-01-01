@@ -41,6 +41,7 @@ mandor tool list_items '{"workspace":"Payments"}'</code></pre>
     <li>
         <strong>send</strong> 接受一个 URL 或一整条 curl 命令；<code>--save</code>
         把它保存到某个集合，<code>--workspace</code> 为它提供变量。
+        <code>text/event-stream</code> 响应会边接收边输出，<kbd>Ctrl</kbd>+<kbd>C</kbd> 停止。
     </li>
     <li><strong>curl</strong> 打印发送时实际发出的内容，机密保留为 <code>{{name}}</code>。</li>
     <li>

@@ -1,6 +1,7 @@
 import {
     type CollectionRun,
     type CollectionRunDeps,
+    type LiveAnswer,
     type RequestAnswer,
     runCollection,
     type SendObserver,
@@ -51,7 +52,12 @@ export type RunInput = z.infer<typeof RUN_INPUT>;
 export type Keep = (answer: RequestAnswer) => void;
 
 /** Who is told as a run goes: of each request, and of what each send really put on the wire. */
-export type Watching = { tell?: TellRun | undefined; watch?: SendObserver | undefined };
+export type Watching = {
+    tell?: TellRun | undefined;
+    watch?: SendObserver | undefined;
+    /** Hears the answer of events of one send. */
+    live?: LiveAnswer | undefined;
+};
 
 /**
  * The server as its sends see it: beside what it was started with, the tokens of OAuth2 it holds
@@ -64,7 +70,7 @@ export function executeDeps(
     context: ExecuteContext,
     host: HostHint,
     keep: Keep,
-    { tell, watch }: Watching = {},
+    { tell, watch, live }: Watching = {},
 ): CollectionRunDeps {
     const allowed = context.allow.scripts;
     const deps = runDeps(context.io, {
@@ -83,6 +89,7 @@ export function executeDeps(
     return {
         ...deps,
         afterSend: watch,
+        live,
         oauth: { store: context.tokens },
         scripts: { ...deps.scripts, approvals: { isApproved: () => Promise.resolve(allowed) } },
     };

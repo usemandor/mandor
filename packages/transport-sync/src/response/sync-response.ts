@@ -1,7 +1,7 @@
 import type { RedirectHop } from '../redirect/redirect-hop.js';
 import type { SyncTimings } from '../timing/sync-timings.js';
 import type { SyncBody } from './sync-body.js';
-import type { SyncHeadSizes } from '../send/head-sizes.js';
+import type { SyncHeadSizes } from './sync-head-sizes.js';
 import type { SyncNetwork } from './sync-network.js';
 import type { SyncSizes } from './sync-sizes.js';
 

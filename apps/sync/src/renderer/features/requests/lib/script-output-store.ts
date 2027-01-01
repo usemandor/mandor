@@ -5,8 +5,7 @@ import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import { syncBridge } from '../../../app/sync-bridge.js';
 import { joinedScriptOutput, type ScriptOutput } from '../../../response/lib/script-output.js';
-import { requestsStore } from '../requests-store.js';
-import type { SendEntry } from '../responses.slice.js';
+import { followShownSends, shownRuns } from './follow-shown-sends.js';
 
 /**
  * The workspace a send left from and the environment chosen there, null when none was: where what
@@ -119,13 +118,7 @@ function actionsFor(
             });
         },
         keep: (sendIds) => {
-            set((state) => {
-                const kept = Object.entries(state.runs).filter(([sendId]) => sendIds.has(sendId));
-
-                return kept.length === Object.keys(state.runs).length
-                    ? state
-                    : { runs: Object.fromEntries(kept) };
-            });
+            set((state) => ({ runs: shownRuns(state.runs, sendIds) }));
         },
         reset: () => {
             set({ runs: {}, places: {} });
@@ -146,31 +139,16 @@ export const scriptOutputStore = scopeToOrigin(
     })),
 );
 
-function sendIdOf(entry: SendEntry): string[] {
-    const sendId = 'sendId' in entry ? entry.sendId : undefined;
-
-    return sendId === undefined ? [] : [sendId];
-}
-
 /**
  * Hears what main pushes of the scripts of every send, and lets the output of a send go once no
  * resource shows it. Mounted once by the window; gives back the way to stop.
  */
 export function followScriptOutput(): () => void {
-    const stops = [
-        syncBridge.request.onScriptOutput((push) => {
-            scriptOutputStore.getState().receive(push);
-        }),
-        requestsStore.subscribe((state) => {
-            scriptOutputStore
-                .getState()
-                .keep(new Set(Object.values(state.sends).flatMap(sendIdOf)));
-        }),
-    ];
+    const stopHearing = syncBridge.request.onScriptOutput((push) => {
+        scriptOutputStore.getState().receive(push);
+    });
 
-    return () => {
-        for (const stop of stops) {
-            stop();
-        }
-    };
+    return followShownSends(stopHearing, (sendIds) => {
+        scriptOutputStore.getState().keep(sendIds);
+    });
 }
