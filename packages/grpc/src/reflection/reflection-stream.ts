@@ -1,6 +1,7 @@
 import type { CallReport } from '../call/call-report.js';
 import type { GrpcCall } from '../call/grpc-call.js';
 import { singleCall } from '../call/single-call.js';
+import type { GrpcChannel } from '../channel/grpc-channel.js';
 import { contractFromProto } from '../contract/contract-from-proto.js';
 import type { GrpcConnection } from '../network/grpc-connection.js';
 
@@ -23,6 +24,8 @@ export type ReflectionOptions = GrpcConnection & {
      * server. An empty list asks nothing.
      */
     services?: readonly string[] | undefined;
+    /** Asks over this open channel instead of dialling: its connection stands in for the rest. */
+    channel?: GrpcChannel | undefined;
     /** Cancels the reading at any point, connecting included. */
     signal?: AbortSignal | undefined;
 };
@@ -49,7 +52,7 @@ export class ReflectionStream {
             },
         };
 
-        this.call = singleCall({ ...options, ...asked });
+        this.call = options.channel?.call(asked) ?? singleCall({ ...options, ...asked });
         this.signal?.addEventListener('abort', this.abort, { once: true });
     }
 
