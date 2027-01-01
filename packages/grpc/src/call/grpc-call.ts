@@ -1,0 +1,217 @@
+import type { StatusObject } from '@grpc/grpc-js';
+
+import type { MethodKind } from '../contract/contract.js';
+import { fromRawHeaders } from '../metadata/from-raw-headers.js';
+import { closeForGood } from '../network/close-for-good.js';
+import {
+    DEFAULT_CONNECT_TIMEOUT_MS,
+    DEFAULT_MAX_RECEIVE_BYTES,
+} from '../network/grpc-connection.js';
+import { stopWatching } from '../wire/watch-wire.js';
+import { WireRecord } from '../wire/wire-record.js';
+
+import { CallClosedError } from './call-closed-error.js';
+import type { GrpcCallOptions } from './call-options.js';
+import { endOf } from './end-of.js';
+import { type OpenStream, openStream } from './open-stream.js';
+import { Outbox } from './outbox.js';
+import { type Reading, readFrame, readMessage } from './read-message.js';
+import { ReportQueue } from './report-queue.js';
+
+/** Methods that take one message: the sending side closes behind it. */
+const TAKES_ONE: Readonly<Record<MethodKind, boolean>> = {
+    unary: true,
+    server: true,
+    client: false,
+    bidi: false,
+};
+
+/** One call over its own connection. Reports everything through `onReport`, `end` last. */
+export class GrpcCall {
+    private readonly options: GrpcCallOptions;
+    private readonly record: WireRecord;
+    private readonly queue: ReportQueue;
+    private readonly outbox = new Outbox();
+    private readonly reading: Reading;
+    private readonly open: OpenStream;
+    private connectTimer: NodeJS.Timeout | undefined;
+    private halfClosed = false;
+    private ended = false;
+    private cancelled = false;
+    private timedOutAfter: number | undefined;
+    private released = false;
+
+    constructor(options: GrpcCallOptions) {
+        const { contract, method, includeDefaults, onReport } = options;
+
+        this.options = options;
+        this.reading = { contract, type: method.output, includeDefaults };
+        this.queue = new ReportQueue(onReport);
+        this.record = new WireRecord(options.maxReceiveBytes ?? DEFAULT_MAX_RECEIVE_BYTES);
+        this.open = openStream(options, this.record);
+        this.watchConnect(options.connectTimeoutMs ?? DEFAULT_CONNECT_TIMEOUT_MS);
+        this.listen();
+    }
+
+    /**
+     * Sends one message written as JSON and returns its number, which a later report marks as
+     * sent or unsent. Throws before sending anything when the JSON does not fit.
+     */
+    send(text: string): number {
+        const { contract, method } = this.options;
+
+        if (this.halfClosed || this.ended) {
+            throw new CallClosedError();
+        }
+
+        const bytes = contract.encode(method.input, text);
+        const index = this.outbox.add();
+
+        this.open.stream.write(Buffer.from(bytes), (error?: Error | null) => {
+            this.confirm(index, error);
+        });
+
+        if (TAKES_ONE[method.kind]) {
+            this.end();
+        }
+
+        return index;
+    }
+
+    /** No more messages from this side. */
+    end(): void {
+        if (!this.halfClosed && !this.ended) {
+            this.halfClosed = true;
+            this.open.stream.end();
+        }
+    }
+
+    cancel(): void {
+        if (!this.ended) {
+            this.cancelled = true;
+            this.open.stream.cancel();
+        }
+    }
+
+    /** Drops the call, its connection and its reports. */
+    dispose(): void {
+        this.queue.silence();
+        this.cancel();
+        this.release();
+        this.record.destroy();
+    }
+
+    private watchConnect(timeoutMs: number): void {
+        if (timeoutMs <= 0) {
+            return;
+        }
+
+        this.connectTimer = setTimeout(() => {
+            this.timedOutAfter = timeoutMs;
+            this.open.stream.cancel();
+            this.record.destroy();
+        }, timeoutMs);
+        this.record.whenStreaming(() => {
+            clearTimeout(this.connectTimer);
+        });
+    }
+
+    private listen(): void {
+        const { stream } = this.open;
+        const status = new Promise<StatusObject>((resolve) => {
+            stream.on('status', (result: StatusObject) => {
+                this.ended = true;
+                clearTimeout(this.connectTimer);
+                resolve(result);
+            });
+        });
+        const drained = new Promise<void>((resolve) => {
+            stream.on('end', resolve);
+        });
+
+        // The status says the same and more.
+        stream.on('error', () => undefined);
+        stream.on('metadata', () => {
+            const metadata = fromRawHeaders(this.record.responseHeaders ?? []);
+
+            this.queue.push({ kind: 'metadata', metadata });
+        });
+        stream.on('data', (bytes: Buffer) => {
+            this.receive(bytes);
+        });
+        void Promise.all([status, drained]).then(([result]) => this.finish(result));
+    }
+
+    /** The stream stays paused while the reader works, so the server is held back too. */
+    private receive(bytes: Buffer): void {
+        const { stream } = this.open;
+
+        this.record.frames.shift();
+        stream.pause();
+        this.queue.push(readMessage(this.reading, bytes));
+        this.queue.after(() => {
+            stream.resume();
+        });
+    }
+
+    private confirm(index: number, error: Error | null | undefined): void {
+        if (this.outbox.settle(index)) {
+            const left = (error ?? null) === null && this.record.isWritable();
+
+            this.queue.push({ kind: left ? 'sent' : 'unsent', index });
+        }
+    }
+
+    private async finish(status: StatusObject): Promise<void> {
+        if (!this.cancelled) {
+            await this.record.settled();
+        }
+
+        const end = endOf({
+            status,
+            record: this.record,
+            contract: this.options.contract,
+            proxied: this.options.proxy !== undefined,
+            cancelled: this.cancelled,
+            timedOutAfter: this.timedOutAfter,
+        });
+
+        if (end.source === 'server') {
+            this.readDropped();
+        }
+
+        for (const index of this.outbox.drain()) {
+            this.queue.push({ kind: 'unsent', index });
+        }
+
+        this.queue.push(end);
+        this.release();
+    }
+
+    /**
+     * On an error status the library throws away the messages it had not handed over yet. The
+     * server did send them, so they are read from the wire.
+     */
+    private readDropped(): void {
+        const limit = this.options.maxReceiveBytes ?? DEFAULT_MAX_RECEIVE_BYTES;
+
+        for (let frame = this.record.frames.shift(); frame; frame = this.record.frames.shift()) {
+            this.queue.push(readFrame(this.reading, frame, this.record.encoding, limit));
+        }
+    }
+
+    private release(): void {
+        if (!this.released) {
+            this.released = true;
+            clearTimeout(this.connectTimer);
+            closeForGood(this.open.client);
+
+            // Closing does not stop an attempt still connecting, which could hang for good.
+            if (!this.record.streamed) {
+                this.record.destroy();
+            }
+
+            stopWatching();
+        }
+    }
+}

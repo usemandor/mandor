@@ -1,0 +1,46 @@
+import type { WireRecord } from '../wire/wire-record.js';
+
+import type { ConnectFailure } from './call-report.js';
+
+/** What the library says of a connection that failed, and what that means. First match wins. */
+const CAUSES: readonly [RegExp, ConnectFailure][] = [
+    [/ENOTFOUND|EAI_AGAIN|Name resolution failed/i, 'unresolved'],
+    [/ECONNREFUSED/, 'refused'],
+    [
+        /certificate required|alert number 116|alert bad certificate|unknown ca/i,
+        'client-certificate',
+    ],
+    [
+        /self-signed|self signed|unable to (verify|get)|certificate has|altnames|CERT_/i,
+        'untrusted-certificate',
+    ],
+    [/wrong version number|packet length too long/i, 'server-without-tls'],
+];
+
+/** The status UNAVAILABLE: the one a call that found no way to its server ends with. */
+const UNAVAILABLE = 14;
+
+export function failureOf(
+    record: WireRecord,
+    code: number,
+    details: string,
+    proxied: boolean,
+): ConnectFailure | undefined {
+    const cause = CAUSES.find(([pattern]) => pattern.test(details));
+
+    // A refused client certificate may only show once the stream is already open.
+    if (code !== UNAVAILABLE || (record.isWritable() && cause === undefined)) {
+        return undefined;
+    }
+
+    if (proxied && record.proxyStatus !== 200) {
+        return 'proxy';
+    }
+
+    if (cause !== undefined) {
+        return cause[1];
+    }
+
+    // Connected and closed before any HTTP/2: what a TLS port does to a plain connection.
+    return record.connected && details.includes('Failed to connect') ? 'no-http2' : 'unreachable';
+}
