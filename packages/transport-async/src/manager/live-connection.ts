@@ -7,6 +7,7 @@ import type { WsMessage } from '../client/ws-message.js';
 import { clientOf } from './client-of.js';
 import type { SocketClosure } from './connection-manager-events.js';
 import type { OpenConnectionRequest } from './connection-requests.js';
+import { dialRefusalOf } from './open-closure.js';
 import type { OperationBook } from './operation-book.js';
 import type { ReconnectPolicy } from './reconnect-policy.js';
 import { emptySubscriptionBook, type SubscriptionBook } from './subscription-book.js';
@@ -115,10 +116,12 @@ export function openLiveConnection(
     try {
         connection.client.open();
     } catch (error) {
+        const refusal = dialRefusalOf(error);
+
         connections.delete(connection.request.connectionId);
         connection.pendingOpen = undefined;
-        waiting?.reject(error);
-        throw error;
+        waiting?.reject(refusal);
+        throw refusal;
     }
 }
 

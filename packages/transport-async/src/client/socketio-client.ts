@@ -55,11 +55,7 @@ export class SocketIoClient {
 
         this.setState('connecting');
 
-        const { namespace, ...dial } = this.options;
-
-        this.assertDialable();
-
-        const socket = dialSocketIo(namespacedUrl(this.url, namespace), dial);
+        const socket = this.dialed();
 
         this.socket = socket;
         this.armDeadline(socket);
@@ -122,11 +118,15 @@ export class SocketIoClient {
         );
     }
 
-    /** A header or a certificate that cannot be used ends the attempt here, before any dial. */
-    private assertDialable(): void {
+    /** A header, a certificate or a proxy that cannot be used ends the attempt here. */
+    private dialed(): DialedSocket {
+        const { namespace, ...dial } = this.options;
+
         try {
-            assertSendable(this.options.headers);
-            assertUsableCertificate(this.url, this.options.tls);
+            assertSendable(dial.headers);
+            assertUsableCertificate(this.url, dial.tls);
+
+            return dialSocketIo(namespacedUrl(this.url, namespace), dial);
         } catch (error) {
             this.setState('closed');
             throw error;

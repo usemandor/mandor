@@ -1,4 +1,7 @@
-import type { SocketFailureReason } from '../client/socket-failure-reason.js';
+import {
+    socketFailureReasonOf,
+    type SocketFailureReason,
+} from '../client/socket-failure-reason.js';
 import type { SocketClosure } from './connection-manager-events.js';
 import type { SocketTransport } from '../url/assert-socket-url.js';
 import type { LiveConnection } from './live-connection.js';
@@ -25,6 +28,20 @@ export function openClosureOf(
     closure: SocketClosure,
 ): SocketClosure | undefined {
     return CLOSE_CODE_TELLS_WHY[transport] ? closure : undefined;
+}
+
+/**
+ * What a dial that threw turns its open down with: the refusal with its reason when it has one,
+ * so the window words it like any other, and the error itself when it is no dial failure.
+ */
+export function dialRefusalOf(error: unknown): unknown {
+    const reason = socketFailureReasonOf(error);
+
+    if (reason === 'unknown') {
+        return error;
+    }
+
+    return new SocketOpenError(reason, error);
 }
 
 /** The open still waiting for its socket, answered: the socket opened. */
