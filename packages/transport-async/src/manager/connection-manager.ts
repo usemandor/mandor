@@ -5,7 +5,6 @@ import { socketFailureReasonOf } from '../client/socket-failure-reason.js';
 import { closedBecause } from './closed-because.js';
 import { ConnectionManagerError } from './connection-manager-error.js';
 import type { ConnectionManagerEvents, SocketClosure } from './connection-manager-events.js';
-import { isFatalClosure } from './fatal-closure.js';
 import { refusePendingOpen, settlePendingOpen } from './open-closure.js';
 import type {
     CloseConnectionRequest,
@@ -31,12 +30,11 @@ import {
     beginOpen,
     DEFAULT_RECONNECT_POLICY,
     endOpen,
-    NO_RETRIES,
     type ReconnectPolicy,
     retryConnectionNow,
     retryStatePush,
-    scheduleRetry,
 } from './reconnect-policy.js';
+import { retryAfter } from './retry-after.js';
 
 export type ConnectionManagerOptions = {
     /** Hard ceiling of buffered records per connection. The oldest are dropped past it. */
@@ -230,16 +228,9 @@ export class ConnectionManager {
 
         connection.batcher.flush();
 
-        const fatal = isFatalClosure(connection.request.transport, closure);
-        const outcome = scheduleRetry(connection, fatal ? NO_RETRIES : connection.policy, () => {
+        const { outcome, gaveUp } = retryAfter(connection, closure, () => {
             this.retry(connection);
         });
-        // A fatal close also ends the tries, but the window must not open it again by itself. With
-        // no tries of its own (a script ran first, or retries are off) nothing was exhausted.
-        const gaveUp =
-            outcome === 'exhausted' && !fatal && connection.policy.maxAttempts > 0
-                ? { exhausted: true }
-                : {};
         const push = retryStatePush(connection.request.connectionId, connection, outcome);
 
         if (push !== undefined) {

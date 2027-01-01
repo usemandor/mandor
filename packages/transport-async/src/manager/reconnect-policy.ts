@@ -46,16 +46,21 @@ type RetryableConnection = {
 
 type Timer = ReturnType<typeof setTimeout>;
 
+/** The longest wait a timer holds: past it Node fires at once. */
+const MAX_TIMER_MS = 2 ** 31 - 1;
+
 /**
  * Schedules the next attempt with backoff, unless the user closed the connection, the socket
  * never got to open — the first attempt failing is not the server hanging up — or the policy
  * ran out of attempts. The timer lives on the connection, so canceling is one lookup. Tells the
- * caller whether it scheduled, gave up (`exhausted`), or neither applied (`skipped`).
+ * caller whether it scheduled, gave up (`exhausted`), or neither applied (`skipped`). The wait is
+ * never shorter than `leastMs`, what a server asked for.
  */
 export function scheduleRetry(
     connection: RetryableConnection,
     policy: ReconnectPolicy,
     retry: () => void,
+    leastMs = 0,
 ): 'exhausted' | 'scheduled' | 'skipped' {
     if (connection.userClosed || !connection.openedOnce) {
         return 'skipped';
@@ -65,7 +70,10 @@ export function scheduleRetry(
         return 'exhausted';
     }
 
-    const delay = reconnectDelay(connection.attempts, policy);
+    const delay = Math.min(
+        Math.max(reconnectDelay(connection.attempts, policy), leastMs),
+        MAX_TIMER_MS,
+    );
 
     connection.attempts += 1;
 

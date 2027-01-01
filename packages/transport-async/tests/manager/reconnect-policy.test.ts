@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
     beginOpen,
     DEFAULT_RECONNECT_POLICY,
     endOpen,
     reconnectDelay,
+    scheduleRetry,
 } from '../../src/manager/reconnect-policy.js';
 
 const policy = { baseMs: 100, ceilingMs: 450, maxAttempts: Number.POSITIVE_INFINITY, spread: 0 };
@@ -100,5 +101,34 @@ describe('endOpen', () => {
 
         expect(endOpen(connection, 9_000)).toBe(false);
         expect(connection.attempts).toBe(2);
+    });
+});
+
+/** When the retry armed under `policy` fires, asked to wait no less than `leastMs`. */
+function firesAfter(leastMs: number, waitMs: number): boolean {
+    const retry = vi.fn();
+    const connection = { attempts: 0, userClosed: false, openedOnce: true, openedAt: undefined };
+
+    scheduleRetry({ ...connection, reconnectTimer: undefined }, policy, retry, leastMs);
+    vi.advanceTimersByTime(waitMs);
+
+    return retry.mock.calls.length === 1;
+}
+
+describe('the least a server asks to be waited (scheduleRetry)', () => {
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it.each([
+        ['longer than the delay of the policy', 700, 699, 700],
+        ['shorter than it', 20, 99, 100],
+        ['past what a timer holds', 1e12, 2_147_483_646, 2_147_483_647],
+    ])('is honoured when %s', (_, leastMs, before, at) => {
+        vi.useFakeTimers();
+
+        expect(firesAfter(leastMs, before)).toBe(false);
+        vi.clearAllTimers();
+        expect(firesAfter(leastMs, at)).toBe(true);
     });
 });

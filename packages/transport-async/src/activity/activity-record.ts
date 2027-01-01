@@ -23,6 +23,8 @@ export type ActivityRecord = {
     id?: string | undefined;
     /** The identifier of the emission this frame answers. */
     replyTo?: string | undefined;
+    /** The id the server gave a server-sent event. */
+    eventId?: string | undefined;
     /** Whether this frame is the close of a wait that ran out of time. */
     timedOut?: boolean | undefined;
     /** Whether the frame left without meeting the schema its item promised. */
@@ -78,6 +80,11 @@ export function withArgs(record: ActivityRecord, args: number | undefined): Acti
     }
 
     return { ...record, args };
+}
+
+/** The record with the id of its server-sent event, when the server gave it one. */
+export function withEventId(record: ActivityRecord, eventId: string | undefined): ActivityRecord {
+    return eventId === undefined ? record : { ...record, eventId };
 }
 
 /** The record with what a GraphQL socket made of its frame; a frame it did not read stays as it was. */

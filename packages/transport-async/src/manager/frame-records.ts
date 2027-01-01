@@ -1,4 +1,4 @@
-import { recordOf, withArgs, withGraphql } from '../activity/activity-record.js';
+import { recordOf, withArgs, withEventId, withGraphql } from '../activity/activity-record.js';
 import type { SentFrame } from '../client/async-client.js';
 import type { WsMessage } from '../client/ws-message.js';
 import { recordReply } from './ack-waiting.js';
@@ -24,7 +24,7 @@ export function recordIncoming(connection: LiveConnection, message: WsMessage): 
     const carried = withArgs(record, message.args);
     const told = message.asString === true ? { ...carried, asString: true } : carried;
 
-    connection.batcher.record(withGraphql(told, event));
+    connection.batcher.record(withEventId(withGraphql(told, event), message.eventId));
 }
 
 /** What the client wrote on its own account — a greeting, a pong — shows on the timeline too. */
