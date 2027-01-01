@@ -10,6 +10,8 @@ import {
 
 import { loadProtoContract } from '@mandor/grpc';
 
+import { addReflection, type Reflection } from './reflection-service.js';
+
 export const PROTO = `syntax = "proto3";
 package t;
 service Echo {
@@ -97,13 +99,17 @@ const split: handleServerStreamingCall<Msg, Msg> = (call) => {
     call.end();
 };
 
-/** A real gRPC server on a port of its own, without TLS nor reflection. */
-export async function startEchoServer(): Promise<EchoServer> {
+/** A real gRPC server on a port of its own, without TLS; reflection only when it is asked for. */
+export async function startEchoServer(reflection?: Reflection): Promise<EchoServer> {
     const server = new Server();
     const heard: Heard = [];
     const credentials = ServerCredentials.createInsecure();
 
     server.addService(await definitionOf(), { Unary: unaryOf(heard), Split: split });
+
+    if (reflection !== undefined) {
+        addReflection(server, reflection);
+    }
 
     const port = await new Promise<number>((resolve, reject) => {
         server.bindAsync('127.0.0.1:0', credentials, (error, bound) => {

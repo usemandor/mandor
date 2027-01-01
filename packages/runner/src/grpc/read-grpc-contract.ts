@@ -10,9 +10,6 @@ import { type FoundContract, grpcContractOf } from './grpc-contract-of.js';
 /** What a server may answer reflection with: descriptors, which are never this large. */
 const REFLECTION_BYTES = 32 * 1024 * 1024;
 
-/** Reading a server waits no longer than this, whatever the request decided for its call. */
-const REFLECTION_DEADLINE_MS = 30_000;
-
 /** The definition a request names, read off the disk: its server is not asked for anything. */
 async function kept(
     context: DispatchContext,
@@ -66,7 +63,5 @@ export async function readGrpcContract(
     const connection = await grpcConnectionOf(context.networkFor, dial);
     const place = { root: context.place.root, workspaceId: input.workspaceId, definition };
 
-    return success(
-        await grpcContractOf(place, { ...connection, deadlineMs: REFLECTION_DEADLINE_MS, signal }),
-    );
+    return success(await grpcContractOf(place, { ...connection, signal }));
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { ClientCertificateError } from '@mandor/grpc';
 import { FormatError, FormatVersionError, IdError } from '@mandor/schema';
 import { FileReadError } from '@mandor/store-fs';
 import { UnsafeAuthorityError } from '@mandor/vars';
@@ -33,6 +34,16 @@ describe('the refusal an error of a run becomes', () => {
         ['an id the domain refuses', new IdError('..'), 'bad-request'],
         ['a shape the domain refuses', new FormatError(['broken']), 'bad-request'],
         ['a variable in the host of a url', new UnsafeAuthorityError('token'), 'bad-request'],
+        [
+            'a client certificate nothing can be dialled with',
+            new ClientCertificateError('client-certificate', 'bad pem'),
+            'network-tls-client-cert',
+        ],
+        [
+            'a passphrase that does not open the client key',
+            new ClientCertificateError('tls-passphrase', 'bad decrypt'),
+            'network-tls-passphrase',
+        ],
     ])('names %s', (_what, error, code) => {
         expect(failureOfRun(error)).toEqual({ ok: false, error: { code, message: error.message } });
     });

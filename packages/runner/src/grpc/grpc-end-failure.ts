@@ -7,6 +7,7 @@ const CODE_OF_CONNECT: Record<ConnectFailure, ErrorCode> = {
     unreachable: 'request-unreachable',
     'connect-timeout': 'request-timeout',
     proxy: 'network-proxy-failed',
+    'proxy-auth': 'network-proxy-auth',
     'untrusted-certificate': 'network-tls-authority',
     'client-certificate': 'network-tls-client-cert',
     'server-without-tls': 'network-tls-plain',

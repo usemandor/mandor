@@ -51,6 +51,12 @@ describe('how a call that ended reads', () => {
         expect(endFailureOf(endOf({}), true)?.code).toBe('request-closed');
     });
 
+    it('says a proxy asks for credentials as an HTTP send does', () => {
+        expect(endFailureOf(endOf({ failure: 'proxy-auth' }), false)?.code).toBe(
+            'network-proxy-auth',
+        );
+    });
+
     it('gives the HTTP status of what is not gRPC', () => {
         const http = { status: 404, contentType: 'text/html' };
 

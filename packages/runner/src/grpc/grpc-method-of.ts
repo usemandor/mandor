@@ -3,6 +3,16 @@ import type { Contract, MethodSummary } from '@mandor/grpc';
 import { GrpcSendError } from './grpc-send-error.js';
 import { type GrpcShape, SHAPE_OF_KIND } from './grpc-shape.js';
 
+/**
+ * The service of a method named `package.Service/Method`: all a send asks a server to describe.
+ * None for a name without one, which leaves nothing to ask.
+ */
+export function serviceNamedBy(method: string): string[] {
+    const slash = method.lastIndexOf('/');
+
+    return slash > 0 ? [method.slice(0, slash)] : [];
+}
+
 /** The method a request names as `package.Service/Method`, and how its answer reads. */
 export function grpcMethodOf(
     contract: Contract,

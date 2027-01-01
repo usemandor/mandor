@@ -17,7 +17,7 @@ import { grpcConnectionOf } from './grpc-connection-of.js';
 import { grpcContractOf } from './grpc-contract-of.js';
 import { grpcExchange } from './grpc-exchange.js';
 import { grpcLiveOf } from './grpc-live.js';
-import { grpcMethodOf } from './grpc-method-of.js';
+import { grpcMethodOf, serviceNamedBy } from './grpc-method-of.js';
 import { GrpcSendError } from './grpc-send-error.js';
 import type { GrpcShape } from './grpc-shape.js';
 
@@ -60,7 +60,7 @@ async function prepared(
     const place = { root: context.place.root, workspaceId, definition: call.definition };
     const { contract } = await grpcContractOf(place, {
         ...connection,
-        deadlineMs: call.deadlineMs,
+        services: serviceNamedBy(call.method),
         signal,
     });
 
