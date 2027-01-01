@@ -58,11 +58,7 @@ export class SocketIoClient {
 
         this.setState('connecting');
 
-        const { namespace, ...dial } = this.options;
-
-        this.assertDialable();
-
-        const socket = dialSocketIo(namespacedUrl(this.url, namespace), dial);
+        const socket = this.dialed();
 
         this.socket = socket;
         this.armDeadline(socket);
@@ -74,7 +70,8 @@ export class SocketIoClient {
             this.handleDisconnect(reason, detail);
         });
         socket.on('connect_error', (error: Error) => {
-            this.handleError(error);
+            // The engine only says its poll failed: why is what the agent of the polls kept.
+            this.handleError(socket.redirected() ?? error);
         });
         // Every named event the server sends enters the same report; the reserved ones do not
         // pass through here — they have their own listeners above.
@@ -124,11 +121,15 @@ export class SocketIoClient {
         );
     }
 
-    /** A header or a certificate that cannot be used ends the attempt here, before any dial. */
-    private assertDialable(): void {
+    /** A header, a certificate or a proxy that cannot be used ends the attempt here. */
+    private dialed(): DialedSocket {
+        const { namespace, ...dial } = this.options;
+
         try {
-            assertSendable(this.options.headers);
-            assertUsableCertificate(this.url, this.options.tls);
+            assertSendable(dial.headers);
+            assertUsableCertificate(this.url, dial.tls);
+
+            return dialSocketIo(namespacedUrl(this.url, namespace), dial);
         } catch (error) {
             this.setState('closed');
             throw error;
@@ -262,7 +263,7 @@ export class SocketIoClient {
             return;
         }
 
-        const breach = breachOf(reason, detail);
+        const breach = this.socket?.redirected() ?? breachOf(reason, detail);
 
         this.lineCheck.cancel();
 

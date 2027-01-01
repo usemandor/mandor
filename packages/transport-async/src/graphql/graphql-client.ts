@@ -18,6 +18,7 @@ import {
     type GraphqlFrameKind,
     type GraphqlProtocol,
 } from './graphql-protocol.js';
+import { GraphqlRefusedError } from './graphql-refused-error.js';
 import { GraphqlWatch } from './graphql-watch.js';
 
 /** How long the server may take to acknowledge the greeting before the socket is closed. */
@@ -51,9 +52,12 @@ export class GraphqlClient implements AsyncClient {
     private readonly watch: GraphqlWatch;
     private readonly keepalive: KeepaliveSettings | undefined;
     /** What a frame read sets going besides its answer, by its kind. */
-    private readonly reactions: Partial<Record<GraphqlFrameKind, () => void>> = {
+    private readonly reactions: Partial<Record<GraphqlFrameKind, (event: GraphqlEvent) => void>> = {
         ack: () => {
             this.acknowledge();
+        },
+        'connection-error': ({ payload }) => {
+            this.turnedDown(payload);
         },
     };
     private current: WsClientState = 'idle';
@@ -195,15 +199,30 @@ export class GraphqlClient implements AsyncClient {
         }
     }
 
-    /** A ping is answered at once, as the protocol asks; an acknowledgement opens the socket. */
+    /** A ping is answered at once, with what it carried; an acknowledgement opens the socket. */
     private react(event: GraphqlEvent): void {
         const answer = this.speech.answers[event.kind];
 
         if (answer !== undefined) {
-            this.say(answer.kind, answer.type);
+            this.say(answer.kind, answer.type, undefined, event.payload);
         }
 
-        this.reactions[event.kind]?.();
+        this.reactions[event.kind]?.(event);
+    }
+
+    /**
+     * A greeting the server turned down ends the attempt at once, with its words. A server that
+     * had already acknowledged it is past that: the frame only reaches the timeline.
+     */
+    private turnedDown(payload: unknown): void {
+        if (this.current !== 'connecting') {
+            return;
+        }
+
+        this.stopTimers();
+        this.setState('error');
+        this.events.onError(new GraphqlRefusedError(payload));
+        this.ws.drop();
     }
 
     /** An acknowledgement opens a socket that waited for it; a socket already hanging up stays so. */

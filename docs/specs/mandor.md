@@ -256,6 +256,14 @@ Un saludo de WebSocket que falla sin rechazo HTTP dice por qué, también en Gra
 `test_connection`: el subprotocolo no coincide (con lo pedido y lo respondido) o la respuesta no es
 de WebSocket. Un fallo sin nombre propio muestra las palabras de la librería.
 
+Un rechazo de credenciales sobre una conexión abierta (GraphQL 4401, `DISCONNECT` 135 de MQTT 5)
+puede ser un token vencido: vuelve una vez con el saludo renovado. Si la vuelven a rechazar antes de
+asentarse (5 s abierta), se acabó. En la primera apertura es definitivo, como los demás cierres
+definitivos de cada protocolo.
+
+Un proxy con una dirección ilegible o de un esquema que ningún proxy habla acaba el intento con su
+razón, al conectar y al volver.
+
 En Realtime, un payload escrito como JSON sale por Socket.IO como el valor que escribe (objeto,
 lista, número o `null`), igual que lo manda cualquier cliente de Socket.IO; uno de tipo texto sale
 como texto, y uno de JSON que no se lee como JSON sale como el texto que es. La actividad guarda lo
@@ -312,7 +320,9 @@ esperar y el silencio no corta) y Scripts. Un 204, una respuesta que no es `text
 401, una redirección y un corte dicen cada uno su frase. En la CLI, `test_connection` espera
 eventos por nombre (`waitFor.event`) o por número y juzga cada uno: el de nombre contra el
 mensaje de Socket.IO de ese evento, como en la app; el que no lo tiene, contra los mensajes que
-manda el servidor. Pedirle que envíe se rechaza antes de marcar.
+manda el servidor. Pedirle que envíe se rechaza antes de marcar. Un stream que no viene en la
+compresión que nombra dice que la respuesta no se puede leer; uno cortado antes del final de su
+compresión es un corte como otro.
 
 Cada fallo tiene un código, y el código elige la frase traducida; el detalle (la línea y la
 columna de un error de sintaxis) viaja como mensaje. Un GraphQL que no sale dice si fue por las
@@ -322,12 +332,15 @@ escribió y se cortó (cierre o timeout total) dice que el servidor pudo aplicar
 pudo: un método fuera de GET, HEAD, OPTIONS y QUERY, o una mutación GraphQL; uno que no llegó a salir no
 lo dice. Nada se bloquea: el error aparece al intentar.
 
-Cuando el servidor contesta algo, la línea del fallo y su detalle en Realtime lo enseñan tal
-como vino, con los secretos tapados: el estado, las cabeceras (con `Location` en un 3xx) y el
-cuerpo, hasta 8 KiB, de un handshake rechazado, también a través de un proxy o por polling; el
-mensaje y el `data` con que Socket.IO rechaza un namespace; y la regla que rompió un marco. Una
-respuesta que no es Socket.IO se dice como tal, y un paquete ilegible con la conexión ya abierta la
-cierra diciendo por qué, igual en v2 y en v4. Un header o un subprotocolo con caracteres que no
+Cuando el servidor contesta algo, la línea del fallo y su detalle en Realtime lo enseñan tal como
+vino, con los secretos tapados: el estado, las cabeceras (con `Location` en un 3xx) y el cuerpo,
+hasta 8 KiB, de un handshake rechazado, también a través de un proxy o por polling; el mensaje y el
+`data` con que Socket.IO rechaza un namespace; y la regla que rompió un marco. Una respuesta que no
+es Socket.IO se dice como tal, y un paquete ilegible con la conexión ya abierta la cierra diciendo
+por qué, igual en v2 y en v4. Por polling, una redirección no se sigue: las credenciales no van a
+otra dirección, y la conexión dice que el servidor redirige. Un servidor de GraphQL del protocolo
+antiguo que contesta `connection_error` acaba el intento con sus palabras, y un broker MQTT que
+cuelga sin contestar al `CONNECT` lo dice así. Un header o un subprotocolo con caracteres que no
 caben se nombra antes de marcar, y el `#fragmento` de la URL se escribe y no viaja.
 `test_connection` responde lo mismo en el `message` de su error.
 

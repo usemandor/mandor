@@ -1,6 +1,8 @@
 import type { Agent as HttpAgent, IncomingMessage } from 'node:http';
 
 import { baseAgentOf, preparedAgentOf } from './prepared-agent-of.js';
+import type { RedirectedError } from './redirected-error.js';
+import { stopRedirect } from './stop-redirect.js';
 
 /**
  * The most one poll may answer while the connection allows no larger message. The library
@@ -13,17 +15,20 @@ export const MAX_POLL_RESPONSE_BYTES = 16 * 1024 * 1024;
 /**
  * The agent every poll goes out by: the one given (a proxy), or a fresh one per socket, as when
  * none is given. An answer that passes the larger of `MAX_POLL_RESPONSE_BYTES` and the largest
- * message the connection allows is cut, and the poll fails as a dropped connection does. A
- * websocket keeps its own limit and never goes through here.
+ * message the connection allows is cut, and the poll fails as a dropped connection does. No
+ * redirect is followed: the poll fails, and `redirected` hears why. A websocket keeps its own
+ * limit, follows nothing, and never goes through here.
  */
 export function pollingAgentOf(
     secure: boolean,
     agent: HttpAgent | undefined,
     maximumMessageBytes = 0,
+    redirected: (refusal: RedirectedError) => void = () => undefined,
 ): HttpAgent {
     const limit = Math.max(MAX_POLL_RESPONSE_BYTES, maximumMessageBytes);
 
     return preparedAgentOf(baseAgentOf(secure, agent), (request) => {
+        stopRedirect(request, redirected);
         request.once('response', (response: IncomingMessage) => {
             limitAnswer(response, limit);
         });

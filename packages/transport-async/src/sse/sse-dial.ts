@@ -43,9 +43,10 @@ export function dialSse(
         hangUp: async () => {
             cancel.abort();
 
-            const { client } = await asked;
+            // A request that could not be made has no socket to take down.
+            const made = await asked.catch(() => undefined);
 
-            await client.destroy();
+            await made?.client.destroy();
         },
     };
 }

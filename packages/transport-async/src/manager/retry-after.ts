@@ -1,5 +1,5 @@
 import type { SocketClosure } from './connection-manager-events.js';
-import { isFarewell, isFatalClosure } from './fatal-closure.js';
+import { isFarewell, isFatalClosure, isRefusedCredentials } from './fatal-closure.js';
 import type { LiveConnection } from './live-connection.js';
 import { NO_RETRIES, scheduleRetry } from './reconnect-policy.js';
 
@@ -11,6 +11,17 @@ type AfterClose = {
     /** A socket that had opened was answered that there is nothing more to dial for. */
     farewell: boolean;
 };
+
+/**
+ * Whether the close is a token that ran out on an open socket. One that was not coming back from
+ * a retry asks once more with what is renewed; turned down again before it settled, which is
+ * when the attempts start again, it is over.
+ */
+function mayHaveExpired(connection: LiveConnection, closure: SocketClosure): boolean {
+    const { openedOnce, attempts, request } = connection;
+
+    return openedOnce && attempts === 0 && isRefusedCredentials(request.transport, closure);
+}
 
 /**
  * Arms the next attempt as the close allows: none when the server asked to be left alone, and no
@@ -31,7 +42,7 @@ export function retryAfter(
         return { outcome: 'skipped', gaveUp: {}, farewell };
     }
 
-    const fatal = isFatalClosure(transport, closure);
+    const fatal = isFatalClosure(transport, closure) && !mayHaveExpired(connection, closure);
     const policy = fatal ? NO_RETRIES : connection.policy;
     const outcome = scheduleRetry(connection, policy, retry, connection.client.resumption?.retryMs);
     const exhausted = outcome === 'exhausted' && !fatal && connection.policy.maxAttempts > 0;

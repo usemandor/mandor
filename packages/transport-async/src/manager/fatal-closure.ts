@@ -1,3 +1,5 @@
+import { CloseCode } from 'graphql-ws/client';
+
 import { isFatalGraphqlClose } from '../graphql/graphql-fatal-close.js';
 import { isFatalStompClose } from '../stomp/stomp-fatal-close.js';
 import type { SocketClosure } from './connection-manager-events.js';
@@ -25,6 +27,17 @@ const FAREWELL: Record<SocketTransport, (code: number) => boolean> = {
     websocket: neverFatal,
 };
 
+/** The closes that turn down the credentials, by transport. STOMP only says it to a CONNECT. */
+const CREDENTIALS_CODES: Record<SocketTransport, readonly number[]> = {
+    graphql: [CloseCode.Unauthorized],
+    // Not authorized: the one a broker can hang up with.
+    mqtt: [135],
+    socketio: [],
+    sse: [],
+    stomp: [],
+    websocket: [],
+};
+
 function neverFatal(): boolean {
     return false;
 }
@@ -32,6 +45,11 @@ function neverFatal(): boolean {
 /** Whether the close of a connection of this transport is one a retry cannot mend. */
 export function isFatalClosure(transport: SocketTransport, closure: SocketClosure): boolean {
     return FATAL_CLOSE[transport](closure.code);
+}
+
+/** Whether a close turns down the credentials, which a greeting renewed may mend. */
+export function isRefusedCredentials(transport: SocketTransport, closure: SocketClosure): boolean {
+    return CREDENTIALS_CODES[transport].includes(closure.code);
 }
 
 /** Whether the close of a connection of this transport asks for no new attempt at all. */

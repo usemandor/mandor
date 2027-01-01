@@ -73,7 +73,21 @@ describe('what a close leads to (retryAfter)', () => {
     });
 
     it('ends the tries on a fatal close, and leaves the window free to open again', () => {
+        const after = retryAfter(lost('graphql'), { code: 4400, reason: '' }, vi.fn());
+
+        expect(after).toEqual({ outcome: 'exhausted', gaveUp: {}, farewell: false });
+    });
+
+    it('asks once more with new credentials when an open socket is turned down', () => {
+        vi.useFakeTimers();
+
         const after = retryAfter(lost('graphql'), { code: 4401, reason: '' }, vi.fn());
+
+        expect(after.outcome).toBe('scheduled');
+    });
+
+    it('ends the tries when the return is turned down before it settled', () => {
+        const after = retryAfter(lost('graphql', 3, 1), { code: 4401, reason: '' }, vi.fn());
 
         expect(after).toEqual({ outcome: 'exhausted', gaveUp: {}, farewell: false });
     });
