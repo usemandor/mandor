@@ -25,6 +25,7 @@ import {
     type LiveConnectionSizing,
 } from './live-connection.js';
 import { recordIncoming, recordNotice, recordSent } from './frame-records.js';
+import { loseAcks } from './ack-waiting.js';
 import { resendOperations, startOperation, stopOperation } from './operations.js';
 import {
     loseUnanswered,
@@ -167,6 +168,9 @@ export class ConnectionManager {
         if (connection === undefined) {
             return Promise.resolve();
         }
+
+        // What still waited for an answer will get none: the timeline says so, as for a drop.
+        loseAcks(connection);
 
         const waiting = silenceConnection(connection);
 

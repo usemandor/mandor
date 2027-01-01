@@ -89,6 +89,7 @@ export function takeOverId(
         return undefined;
     }
 
+    loseAcks(previous);
     previous.batcher.flush();
     retireConnection(previous);
 
