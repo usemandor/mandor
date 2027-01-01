@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { MqttClient } from '../../src/mqtt/mqtt-client.js';
 import type { MqttVersion } from '../../src/mqtt/mqtt-settings.js';
 import { startBroker, type Broker, type BrokerOptions } from '../support/mqtt-broker.js';
+import { watchManager } from '../support/manager-watch.js';
 import { packetOf, watchMqtt } from '../support/mqtt-watch.js';
 import { startSilentServer, type Closable } from '../support/network-servers.js';
 import { waitFor } from '../support/wait-for.js';
@@ -279,5 +280,24 @@ describe('opening twice or with settings no CONNECT can say', () => {
         expect(() => {
             watch.client.open();
         }).toThrow(expect.objectContaining({ name: 'SocketUrlError' }));
+    });
+});
+
+describe('ten MQTT connections of a manager', () => {
+    it('leave nothing alive once they are closed', async () => {
+        const server = await broker();
+        const before = alive().length;
+        const { manager } = watchManager();
+        const ids = Array.from({ length: 10 }, (_, index) => `broker-${String(index)}`);
+        const subscriptions = [{ destination: 'a/#' }];
+        const opening = { subscriptions, transport: 'mqtt' as const, url: server.url };
+
+        await Promise.all(ids.map((connectionId) => manager.open({ connectionId, ...opening })));
+        await Promise.all(ids.map((connectionId) => manager.close({ connectionId })));
+
+        await waitFor(() => {
+            expect(server.peers.filter((peer) => peer.gone())).toHaveLength(ids.length);
+        });
+        expect((await left(before)).length).toBeLessThanOrEqual(before);
     });
 });
