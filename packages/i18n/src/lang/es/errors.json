@@ -66,7 +66,7 @@
     "ws-connection-lost": "Se perdió la conexión con el servidor.",
     "ws-send-failed": "No se pudo enviar el mensaje porque el socket no está abierto.",
     "ws-payload-unreadable": "El payload binario no se puede leer como Base64 o Hex, así que no se envió.",
-    "ws-url-scheme": "Esta dirección no encaja con el tipo de conexión, que admite direcciones que empiecen por {{schemes}}.",
+    "ws-url-scheme": "Usa una dirección {{schemes}}: este tipo de conexión no admite otras.",
     "ws-open-not-socketio": "La respuesta no es de Socket.IO. Revisa la URL, el path y la versión de la conexión.",
     "mqtt-open-foreign": "No contesta un broker MQTT en esa dirección. Revisa el host y el puerto.",
     "mqtt-open-unanswered": "El broker cortó sin contestar. Revisa el usuario y la contraseña, y que el puerto sea de MQTT.",
