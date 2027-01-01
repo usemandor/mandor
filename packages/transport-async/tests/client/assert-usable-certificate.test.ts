@@ -12,9 +12,18 @@ describe('the client certificate of a connection', () => {
         }).toThrow(ClientCertError);
     });
 
-    it.each(['ws://api.test', 'http://api.test'])('is never read for %s', (url) => {
+    it('is read for a bare STOMP socket over TLS', () => {
         expect(() => {
-            assertUsableCertificate(url, DAMAGED);
-        }).not.toThrow();
+            assertUsableCertificate('stomps://broker.test', DAMAGED);
+        }).toThrow(ClientCertError);
     });
+
+    it.each(['ws://api.test', 'http://api.test', 'stomp://broker.test'])(
+        'is never read for %s',
+        (url) => {
+            expect(() => {
+                assertUsableCertificate(url, DAMAGED);
+            }).not.toThrow();
+        },
+    );
 });

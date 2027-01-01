@@ -7,7 +7,7 @@ import { tlsOptionsOf, type ClientTls } from './client-network.js';
 const LOCKED = /bad decrypt|mac verify failure/u;
 
 /** The schemes that shake hands: on any other the certificate is never read. */
-const SECURED = new Set(['wss:', 'https:']);
+const SECURED = new Set(['wss:', 'https:', 'stomps:']);
 
 /**
  * Refuses the certificate no handshake can start with, before anything is dialed: node reads it
