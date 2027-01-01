@@ -77,6 +77,8 @@
     "ws-payload-unreadable": "The binary payload cannot be read as Base64 or Hex, so it was not sent.",
     "ws-url-scheme": "This address does not fit the connection type: WebSocket and GraphQL take ws or wss addresses; Socket.IO and Server-Sent Events take http or https.",
     "ws-open-not-socketio": "The answer is not Socket.IO. Check the URL, the path and the version of the connection.",
+    "ws-open-not-websocket": "The answer is not WebSocket. Check the URL.",
+    "ws-open-subprotocol": "The subprotocol the server answered does not match what the connection asks for.",
     "ws-open-no-content": "The server answered 204: there is nothing more to receive, and it asks not to be dialed again.",
     "ws-open-not-stream": "The answer is not an event stream (text/event-stream). Check the URL.",
     "ws-open-redirected": "The server redirects to another address. Write the final address in the URL.",

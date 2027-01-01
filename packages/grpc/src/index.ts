@@ -18,6 +18,7 @@ export type { DecodeOptions } from './json/decode-message.js';
 export { MessageError } from './json/message-error.js';
 export type { MetadataEntry } from './metadata/metadata-entry.js';
 export { MetadataError } from './metadata/metadata-error.js';
+export { ClientCertificateError } from './network/client-certificate-error.js';
 export {
     DEFAULT_CONNECT_TIMEOUT_MS,
     DEFAULT_MAX_RECEIVE_BYTES,
@@ -26,7 +27,7 @@ export {
 } from './network/grpc-connection.js';
 export { GrpcUrlError } from './network/grpc-url-error.js';
 export { loadReflectionContract } from './reflection/load-reflection-contract.js';
-export type { MissingService } from './reflection/read-descriptors.js';
-export type { ReflectedContract } from './reflection/reflect.js';
+export { DEFAULT_REFLECTION_DEADLINE_MS } from './reflection/reflection-deadline.js';
+export type { MissingService, ReflectedContract } from './reflection/reflect.js';
 export { ReflectionError } from './reflection/reflection-error.js';
 export type { ReflectionOptions } from './reflection/reflection-stream.js';

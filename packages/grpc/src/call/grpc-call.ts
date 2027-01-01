@@ -15,7 +15,12 @@ import type { GrpcCallOptions } from './call-options.js';
 import { callEndOf } from './call-end-of.js';
 import { type OpenStream, openStream } from './open-stream.js';
 import { Outbox } from './outbox.js';
-import { type MessageReading, readDroppedFrame, readMessage } from './read-message.js';
+import {
+    type MessageReading,
+    readCutMessage,
+    readDroppedFrame,
+    readMessage,
+} from './read-message.js';
 import { ReportQueue } from './report-queue.js';
 
 /** Methods that take one message: the sending side closes behind it. */
@@ -183,7 +188,7 @@ export class GrpcCall {
             status,
             record: this.record,
             contract: this.options.contract,
-            proxied: this.options.proxy !== undefined,
+            proxy: this.open.proxy,
             cancelled: this.cancelled,
             timedOutAfter: this.timedOutAfter,
             deadline: this.open.deadline,
@@ -212,12 +217,19 @@ export class GrpcCall {
         for (let frame = this.record.frames.shift(); frame; frame = this.record.frames.shift()) {
             this.queue.push(readDroppedFrame(this.reading, frame, this.record.encoding, limit));
         }
+
+        const cut = this.record.frames.unfinished();
+
+        if (cut !== undefined && !this.record.foreign) {
+            this.queue.push(readCutMessage(cut));
+        }
     }
 
     private release(): void {
         if (!this.released) {
             this.released = true;
             clearTimeout(this.connectTimer);
+            this.open.dialling.stop();
             closeForGood(this.open.client);
 
             // Closing does not stop an attempt still connecting, which could hang for good.

@@ -20,7 +20,7 @@ export function readMessage(reading: MessageReading, bytes: Uint8Array): CallRep
 
         return { kind: 'message', size: bytes.length, json };
     } catch (error) {
-        return unreadable(bytes, error);
+        return unreadable(bytes, wordsOfThrown(error));
     }
 }
 
@@ -34,15 +34,20 @@ export function readDroppedFrame(
     try {
         return readMessage(reading, inflateFrame(frame, encoding, limit));
     } catch (error) {
-        return unreadable(frame.bytes, error);
+        return unreadable(frame.bytes, wordsOfThrown(error));
     }
 }
 
-function unreadable(bytes: Uint8Array, error: unknown): CallReport {
+/** What arrived of the message the response ended in the middle of. */
+export function readCutMessage(bytes: Uint8Array): CallReport {
+    return unreadable(bytes, 'the response ended in the middle of a message');
+}
+
+function unreadable(bytes: Uint8Array, reason: string): CallReport {
     return {
         kind: 'unreadable',
         size: bytes.length,
         base64: Buffer.from(bytes).toString('base64'),
-        reason: wordsOfThrown(error),
+        reason,
     };
 }

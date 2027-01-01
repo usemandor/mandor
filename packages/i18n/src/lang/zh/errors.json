@@ -77,6 +77,8 @@
     "ws-payload-unreadable": "二进制 Payload 无法按 Base64 或 Hex 读取，因此未发送。",
     "ws-url-scheme": "此地址与连接类型不符：WebSocket 和 GraphQL 使用 ws 或 wss 地址；Socket.IO 和 Server-Sent Events 使用 http 或 https。",
     "ws-open-not-socketio": "返回的应答不是 Socket.IO。请检查连接的 URL、Path 和版本。",
+    "ws-open-not-websocket": "返回的应答不是 WebSocket。请检查 URL。",
+    "ws-open-subprotocol": "服务器应答的子协议与连接请求的不一致。",
     "ws-open-no-content": "服务器返回 204：没有更多内容，并要求不要重新连接。",
     "ws-open-not-stream": "响应不是事件流 (text/event-stream)。请检查 URL。",
     "ws-open-redirected": "服务器重定向到另一个地址。请在 URL 中填写最终地址。",

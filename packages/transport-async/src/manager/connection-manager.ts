@@ -1,6 +1,7 @@
 import type { WsClientState } from '../client/ws-client-state.js';
 import { WsClientError } from '../client/ws-client-error.js';
 import { socketFailureReasonOf } from '../client/socket-failure-reason.js';
+import { checkConnection } from './check-connection.js';
 import { clientStatePush } from './client-state-push.js';
 import { ConnectionManagerError } from './connection-manager-error.js';
 import { sizingOf, type ConnectionManagerOptions } from './connection-manager-options.js';
@@ -202,6 +203,18 @@ export class ConnectionManager {
         });
 
         return Promise.resolve();
+    }
+
+    /**
+     * For when the computer wakes or the network comes back, before any pong could say so: asks
+     * each open connection whether it is still there, and dials the ones waiting their turn.
+     */
+    checkLines(): void {
+        for (const connection of this.connections.values()) {
+            checkConnection(connection, (due) => {
+                dialAgain(this.attempts, due);
+            });
+        }
     }
 
     disposeAll(): void {

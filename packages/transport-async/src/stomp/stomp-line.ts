@@ -7,6 +7,11 @@ export type StompLine = {
     write: (bytes: Uint8Array, unsent?: () => void) => void;
     /** Whether bytes written now are taken. */
     writable: () => boolean;
+    /**
+     * Asks whether the other end is still there, and drops the line if it is not; a line whose
+     * carrier has no way to ask has none.
+     */
+    check?: () => void;
     /** How many bytes the line has brought so far. */
     received: () => number;
     /** Ends it politely; `onClose` follows. */

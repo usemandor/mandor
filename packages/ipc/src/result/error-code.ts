@@ -29,6 +29,8 @@ export const errorCodeSchema = z.enum([
     'ws-url-scheme',
     'ws-url-invalid',
     'ws-open-not-socketio',
+    'ws-open-not-websocket',
+    'ws-open-subprotocol',
     'ws-open-no-content',
     'ws-open-not-stream',
     'ws-open-redirected',

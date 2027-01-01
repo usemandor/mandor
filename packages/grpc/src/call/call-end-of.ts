@@ -5,6 +5,7 @@ import type { WireRecord } from '../wire/wire-record.js';
 
 import type { CallEnd } from './call-report.js';
 import type { Ending } from './ending.js';
+import { proxyWordsOf } from './proxy-words.js';
 import { finalStatusOf } from './final-status.js';
 import { detailsOf } from './details-of.js';
 import { connectFailureOf } from './connect-failure-of.js';
@@ -23,8 +24,8 @@ const STATUS_HEADERS: ReadonlySet<string> = new Set(['grpc-status', 'grpc-messag
 
 export function callEndOf(ending: Ending): CallEnd {
     const { record, contract } = ending;
-    const source = sourceOf(ending);
     const { code, message } = finalStatusOf(ending);
+    const source = sourceOf(ending, code);
     const trailers = fromRawHeaders(record.trailers, STATUS_HEADERS);
 
     return {
@@ -43,33 +44,31 @@ export function callEndOf(ending: Ending): CallEnd {
  * The server said it only if its own `grpc-status` is the one the call ended with. A cancel that
  * came once that status was in changes nothing.
  */
-function sourceOf({ status, record, cancelled, timedOutAfter }: Ending): CallEnd['source'] {
+function sourceOf(ending: Ending, code: number): CallEnd['source'] {
+    const { status, record, cancelled, timedOutAfter } = ending;
     const cancelledIt = cancelled && status.code === Status.CANCELLED;
     const own = cancelledIt || timedOutAfter !== undefined;
 
-    return !own && record.serverStatus() === status.code ? 'server' : 'client';
+    return !own && record.serverStatus() === code ? 'server' : 'client';
 }
 
-function localCause(ending: Ending): Pick<CallEnd, 'http' | 'failure'> {
-    const { status, record, proxied, cancelled, timedOutAfter } = ending;
+function localCause(ending: Ending): Partial<CallEnd> {
+    const { status, record, proxy, cancelled, timedOutAfter } = ending;
 
     if (timedOutAfter !== undefined) {
         return { failure: 'connect-timeout' };
     }
 
-    return {
-        http: answeredInstead(record),
-        failure: cancelled
-            ? undefined
-            : connectFailureOf(record, status.code, status.details, proxied),
-    };
+    const failure = cancelled
+        ? undefined
+        : connectFailureOf(record, status.code, status.details, proxy !== undefined);
+
+    return { http: answeredInstead(record), failure, ...proxyWordsOf(ending, failure) };
 }
 
 /** What answered in the place of gRPC. A gRPC answer is not one. */
-function answeredInstead({ httpStatus, contentType }: WireRecord): CallEnd['http'] {
-    const grpc = httpStatus === 200 && contentType?.startsWith('application/grpc') === true;
-
-    if (httpStatus === undefined || grpc) {
+function answeredInstead({ foreign, httpStatus, contentType }: WireRecord): CallEnd['http'] {
+    if (!foreign || httpStatus === undefined) {
         return undefined;
     }
 

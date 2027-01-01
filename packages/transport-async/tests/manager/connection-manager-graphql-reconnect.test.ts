@@ -7,6 +7,7 @@ import {
     openGraphqlManager,
     timelineOf,
 } from '../support/graphql-manager.js';
+import type { ManagerWatch } from '../support/manager-watch.js';
 import { waitFor } from '../support/wait-for.js';
 
 afterEach(endGraphqlSessions);
@@ -56,15 +57,20 @@ describe('how a GraphQL socket ended', () => {
     });
 });
 
+/** What the window was told of the states, in order. */
+function statesOf(watch: ManagerWatch): string[] {
+    return watch.states.map((push) => push.state);
+}
+
 describe('a close the protocol calls fatal', () => {
     /**
-     * A server that refuses the credentials again would only be asked the same five more times,
-     * and it is not a connection the window may open on its own when the network comes back.
+     * A server that answers the same way would only be asked the same five more times, and it is
+     * not a connection the window may open on its own when the network comes back.
      */
     it('ends the tries at once, with the code of the close on the error', async () => {
         const { server, watch } = await openGraphqlManager({ reconnect: FAST_RECONNECT });
 
-        server.closeClients(4401, 'Unauthorized');
+        server.closeClients(4400, 'Bad request');
         await waitFor(() => {
             expect(watch.states.some((push) => push.state === 'error')).toBe(true);
         });
@@ -73,16 +79,35 @@ describe('a close the protocol calls fatal', () => {
 
         expect(error).toEqual({
             attempt: 0,
-            closure: { code: 4401, reason: 'Unauthorized' },
+            closure: { code: 4400, reason: 'Bad request' },
             connectionId: 'api',
             state: 'error',
         });
         expect(error).not.toHaveProperty('exhausted');
-        expect(watch.states.filter((push) => push.state === 'reconnecting')).toEqual([]);
-        expect(watch.states.filter((push) => push.state === 'open')).toHaveLength(1);
+        expect(statesOf(watch)).not.toContain('reconnecting');
+        expect(statesOf(watch).filter((state) => state === 'open')).toHaveLength(1);
     });
 });
 
+describe('credentials a server stops taking on an open socket', () => {
+    /** The token ran out: the return greets with a new one. Turned down again, it is no token. */
+    it('comes back once, and ends when it is turned down before the socket settled', async () => {
+        const { server, watch } = await openGraphqlManager({ reconnect: FAST_RECONNECT });
+
+        server.closeClients(4401, 'Unauthorized');
+        await waitFor(() => {
+            expect(statesOf(watch).filter((state) => state === 'open')).toHaveLength(2);
+        });
+
+        server.closeClients(4401, 'Unauthorized');
+        await waitFor(() => {
+            expect(statesOf(watch).at(-1)).toBe('error');
+        });
+
+        expect(statesOf(watch).filter((state) => state === 'reconnecting')).toHaveLength(1);
+        expect(server.params()).toHaveLength(2);
+    });
+});
 describe('the operations a socket lost', () => {
     /** A subscription is the person's wish to keep listening: the new socket asks again, under the same name. */
     it('asks again for a live subscription, under the same name, once the socket is back', async () => {

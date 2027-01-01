@@ -57,7 +57,7 @@ export function proxyAgentOf(
     const factory = AGENTS[url.protocol];
 
     if (factory === undefined) {
-        throw new Error(`the proxy ${url.protocol} is not supported`);
+        throw new ProxyDialError('proxy-url', `the proxy ${url.protocol} is not supported`);
     }
 
     return tellingProxyFailures(factory(proxy.url, signal), url);

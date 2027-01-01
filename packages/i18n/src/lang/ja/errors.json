@@ -77,6 +77,8 @@
     "ws-payload-unreadable": "バイナリPayloadをBase64やHexとして読み取れないため、送信していません。",
     "ws-url-scheme": "このアドレスは接続の種類に合いません。WebSocketとGraphQLはwsかwss、Socket.IOとServer-Sent Eventsはhttpかhttpsのアドレスを指定してください。",
     "ws-open-not-socketio": "応答がSocket.IOではありません。接続のURL、Path、バージョンを確認してください。",
+    "ws-open-not-websocket": "応答がWebSocketではありません。URLを確認してください。",
+    "ws-open-subprotocol": "サーバーが応答したサブプロトコルは、接続が要求したものと一致しません。",
     "ws-open-no-content": "サーバーは 204 を返しました。受信するものはもうなく、再接続しないよう求めています。",
     "ws-open-not-stream": "応答はイベントストリーム (text/event-stream) ではありません。URL を確認してください。",
     "ws-open-redirected": "サーバーが別のアドレスへリダイレクトしています。URL に最終的なアドレスを入力してください。",

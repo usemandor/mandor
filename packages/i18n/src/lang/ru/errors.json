@@ -77,6 +77,8 @@
     "ws-payload-unreadable": "Бинарный payload не читается ни как Base64, ни как Hex, поэтому он не отправлен.",
     "ws-url-scheme": "Адрес не подходит к типу подключения: для WebSocket и GraphQL нужны адреса ws или wss, для Socket.IO и Server-Sent Events — http или https.",
     "ws-open-not-socketio": "Это ответ не Socket.IO. Проверьте URL, path и версию подключения.",
+    "ws-open-not-websocket": "Это ответ не WebSocket. Проверьте URL.",
+    "ws-open-subprotocol": "Подпротокол в ответе сервера не совпадает с тем, что запрашивает подключение.",
     "ws-open-no-content": "Сервер ответил 204: получать больше нечего, и он просит не подключаться снова.",
     "ws-open-not-stream": "Ответ не является потоком событий (text/event-stream). Проверьте URL.",
     "ws-open-redirected": "Сервер перенаправляет на другой адрес. Укажите в URL конечный адрес.",

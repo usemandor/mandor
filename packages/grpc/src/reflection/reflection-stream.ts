@@ -4,6 +4,7 @@ import { contractFromProto } from '../contract/contract-from-proto.js';
 import type { GrpcConnection } from '../network/grpc-connection.js';
 
 import { errorOfEnd } from './error-of-end.js';
+import { DEFAULT_REFLECTION_DEADLINE_MS } from './reflection-deadline.js';
 import { ReflectionError } from './reflection-error.js';
 import {
     type ReflectionAnswer,
@@ -14,7 +15,13 @@ import {
 } from './reflection-proto.js';
 
 export type ReflectionOptions = GrpcConnection & {
+    /** For the whole reading; `DEFAULT_REFLECTION_DEADLINE_MS` unless set, zero for none. */
     deadlineMs?: number | undefined;
+    /**
+     * Reads only these, by full name, without asking for the list: what a send needs of a large
+     * server. An empty list asks nothing.
+     */
+    services?: readonly string[] | undefined;
     /** Cancels the reading at any point, connecting included. */
     signal?: AbortSignal | undefined;
 };
@@ -23,13 +30,16 @@ export type ReflectionOptions = GrpcConnection & {
 export class ReflectionStream {
     private readonly call: GrpcCall;
     private readonly signal: AbortSignal | undefined;
+    private readonly deadlineMs: number;
     private waiting: PromiseWithResolvers<ReflectionAnswer> | undefined;
     private failure: ReflectionError | undefined;
 
     constructor(options: ReflectionOptions, version: ReflectionVersion) {
         this.signal = options.signal;
+        this.deadlineMs = options.deadlineMs ?? DEFAULT_REFLECTION_DEADLINE_MS;
         this.call = new GrpcCall({
             ...options,
+            deadlineMs: this.deadlineMs,
             contract: contractFromProto([reflectionProto(version)]),
             method: reflectionMethod(version),
             onReport: (report) => {
@@ -76,7 +86,7 @@ export class ReflectionStream {
         }
 
         if ('code' in report) {
-            this.fail(errorOfEnd(report));
+            this.fail(errorOfEnd(report, this.deadlineMs));
         }
     }
 

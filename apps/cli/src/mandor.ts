@@ -94,6 +94,9 @@ async function main(): Promise<void> {
     // Asked for before anything runs: it remembers the file as it was when the program started.
     const updated = programWatch(fileURLToPath(import.meta.url));
 
+    // What a library uses that Node will retire is ours to follow: whoever runs this cannot fix it.
+    process.noDeprecation = true;
+
     // Before any schema is read: a regex compiled earlier would not have the linear engine.
     setFlagsFromString(REGEX_FLAGS);
 

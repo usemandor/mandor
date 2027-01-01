@@ -45,6 +45,7 @@ function port(refuse?: Error): SocketManager {
             return Promise.resolve();
         },
         retryNow: () => Promise.resolve(),
+        checkLines: () => undefined,
         startOperation: () => Promise.resolve(undefined),
         stopOperation: () => Promise.resolve(),
         send: () => Promise.resolve(),

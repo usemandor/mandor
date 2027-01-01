@@ -16,6 +16,7 @@ import { type IpcSpy, spyIpc, spyWindow, type WindowSpy } from '@mandor/host/tes
 
 type ManagerSpy = SocketManager & {
     closed: WsCloseRequest[];
+    checks: number;
     disposals: number;
 };
 
@@ -24,15 +25,20 @@ let window: WindowSpy;
 let manager: ManagerSpy;
 let events: SocketManagerEvents;
 let dispose: () => void;
+let wake: (() => void) | undefined;
 
 function spyManager(): ManagerSpy {
     const closed: WsCloseRequest[] = [];
 
     return {
         closed,
+        checks: 0,
         disposals: 0,
         open: () => Promise.resolve(),
         retryNow: () => Promise.resolve(),
+        checkLines: () => {
+            manager.checks += 1;
+        },
         startOperation: () => Promise.resolve(undefined),
         stopOperation: () => Promise.resolve(),
         send: () => Promise.resolve(),
@@ -64,6 +70,13 @@ beforeEach(() => {
             events = given;
 
             return manager;
+        },
+        onResume: (listener) => {
+            wake = listener;
+
+            return () => {
+                wake = undefined;
+            };
         },
     });
 });
@@ -168,6 +181,24 @@ describe('what the port pushes to the renderer', () => {
     });
 });
 
+/** A socket that went dead while the machine slept, or on the other network, still says open. */
+describe('coming back from sleep or from another network', () => {
+    it('checks the lines when the window asks and when the machine wakes', async () => {
+        const answer = await call(CHANNELS.wsCheckLines, {});
+
+        wake?.();
+
+        expect(answer.ok).toBe(true);
+        expect(manager.checks).toBe(2);
+    });
+
+    it('stops hearing the machine once undone', () => {
+        dispose();
+
+        expect(wake).toBeUndefined();
+    });
+});
+
 describe('the disposer of the ws handlers', () => {
     it('closes what the port had open and leaves no channel registered', () => {
         expect(ipc.registered()).toEqual([
@@ -176,6 +207,7 @@ describe('the disposer of the ws handlers', () => {
             CHANNELS.wsSend,
             CHANNELS.wsClose,
             CHANNELS.wsRetryNow,
+            CHANNELS.wsCheckLines,
             CHANNELS.wsOperationStart,
             CHANNELS.wsOperationStop,
             CHANNELS.wsGraphqlSchemaRead,

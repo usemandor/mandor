@@ -29,11 +29,17 @@ describe('why a socket could not open', () => {
         expect(WS_FAILURE_CODE.protocol).toBe('ws-protocol-error');
     });
 
+    it('names a websocket handshake that failed without a refusal', () => {
+        expect(WS_FAILURE_CODE['not-websocket']).toBe('ws-open-not-websocket');
+        expect(WS_FAILURE_CODE.subprotocol).toBe('ws-open-subprotocol');
+    });
+
     it('asks something of its own for each answer that turns an event stream down', () => {
         expect(WS_FAILURE_CODE['no-content']).toBe('ws-open-no-content');
         expect(WS_FAILURE_CODE['not-stream']).toBe('ws-open-not-stream');
         expect(WS_FAILURE_CODE.redirected).toBe('ws-open-redirected');
         expect(WS_FAILURE_CODE.unauthorized).toBe('ws-open-unauthorized');
+        expect(WS_FAILURE_CODE.unreadable).toBe('request-unreadable');
     });
 
     it('names an unusable client certificate and its passphrase as a send does', () => {

@@ -29,6 +29,8 @@ export type SocketManager = {
     close: (request: WsCloseRequest) => Promise<void>;
     /** Cancels the wait of a pending reconnect and opens again now. A no-op with none waiting. */
     retryNow: (request: WsRetryNowRequest) => Promise<void>;
+    /** Asks every open socket whether it is still there, and dials the waiting ones now. */
+    checkLines: () => void;
     /** Starts an operation; a silent one settles with what the server answered. */
     startOperation: (request: SocketStartOperation) => Promise<unknown>;
     stopOperation: (request: SocketStopOperation) => Promise<void>;

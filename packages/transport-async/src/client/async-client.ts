@@ -19,6 +19,11 @@ export type AsyncClient = {
     send(data: string | Uint8Array, send?: AsyncClientSend): void;
     close(): void;
     dispose(): void;
+    /**
+     * Asks an open line whether its other end is still there, with what its protocol has; silence
+     * drops it as any other drop. A transport with nothing to ask with has none.
+     */
+    check?(): void;
     /** What only a GraphQL socket has: the way to open and stop the operations it carries. */
     readonly operations?: OperationsChannel | undefined;
     /** What only an event stream has: where a new one takes over from this one. */

@@ -259,6 +259,19 @@ describe('a connection that did not run out of tries', () => {
     });
 });
 
+/** What main holds, open or waiting its next try, is main's to check. */
+describe('a connection main still holds', () => {
+    it('is checked by main at each return of the network, workspace or not', () => {
+        const checked = vi.spyOn(asyncBridge.ws, 'checkLines');
+
+        shellStore.setState({ activeWorkspaceId: null });
+        mount();
+        networkReturns();
+
+        expect(checked).toHaveBeenCalledOnce();
+    });
+});
+
 describe('listening for the network', () => {
     it('stops with the window', () => {
         know(fakeConnection('alpha', 'alpha'));

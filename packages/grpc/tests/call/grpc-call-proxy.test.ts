@@ -38,19 +38,18 @@ describe('a call through a proxy', () => {
         const proxy = await started(startProxy(407));
         const url = 'grpc://127.0.0.1:1';
         const address = proxy.url.replace('//', '//ana:hush@');
-        // The library writes a line of its own about each proxy that fails.
+        // The library writes a line of its own about each proxy that fails, unless told not to.
         const written = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
         try {
             expect(await callThrough(url, address)).toMatchObject({
                 source: 'client',
-                failure: 'proxy',
+                failure: 'proxy-auth',
             });
             expect(await callThrough(url, 'http://127.0.0.1:1')).toMatchObject({
                 failure: 'proxy',
             });
-            expect(written).toHaveBeenCalled();
-            expect(written.mock.calls.flat().join(' ')).not.toContain('hush');
+            expect(written).not.toHaveBeenCalled();
         } finally {
             written.mockRestore();
         }

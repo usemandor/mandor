@@ -41,13 +41,20 @@ export type SilentServer = TestServer & {
 };
 
 /** A port that accepts connections and never says a word. */
-export async function startSilentServer(): Promise<SilentServer> {
+export function startSilentServer(): Promise<SilentServer> {
+    // Read, so that the end of the client is noticed.
+    return startTcpServer((socket) => {
+        socket.resume();
+    });
+}
+
+/** A bare port, for what answers something that is not HTTP/2. */
+export async function startTcpServer(take: (socket: Socket) => void): Promise<SilentServer> {
     const sockets = new Set<Socket>();
     const server = createTcpServer((socket) => {
         sockets.add(socket);
         socket.on('error', () => undefined);
-        // Read, so that the end of the client is noticed.
-        socket.resume();
+        take(socket);
     });
     const started = await listen(server, () => {
         for (const socket of sockets) {

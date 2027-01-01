@@ -1,18 +1,40 @@
-import { createSecureContext } from 'node:tls';
+import { createSecureContext, type SecureContext, type SecureContextOptions } from 'node:tls';
 
 import { ChannelCredentials } from '@grpc/grpc-js';
 
+import { wordsOfThrown } from '../words-of-thrown.js';
+
+import { ClientCertificateError } from './client-certificate-error.js';
 import type { GrpcTls } from './grpc-connection.js';
+import { opensslWords } from './openssl-words.js';
 import { WithoutIpServername } from './without-ip-servername.js';
 
-/** Throws when the certificates or their passphrase cannot be read. */
+/** What OpenSSL says of a key its passphrase does not open: of a PEM one, or of a PKCS#12 one. */
+const LOCKED = /bad decrypt|mac verify failure/;
+
+/**
+ * Only the certificate, the key and the bundle of the client can be refused here: Node takes an
+ * authority it cannot read and then trusts nothing with it.
+ */
+function contextOf(options: SecureContextOptions): SecureContext {
+    try {
+        return createSecureContext(options);
+    } catch (error) {
+        const said = wordsOfThrown(error);
+        const reason = LOCKED.test(said) ? 'tls-passphrase' : 'client-certificate';
+
+        throw new ClientCertificateError(reason, opensslWords(said));
+    }
+}
+
+/** Throws a `ClientCertificateError` when the certificate or its passphrase cannot be used. */
 export function credentialsOf(secure: boolean, tls: GrpcTls = {}): ChannelCredentials {
     if (!secure) {
         return ChannelCredentials.createInsecure();
     }
 
     const { verify = true, pfx, ...pem } = tls;
-    const context = createSecureContext({
+    const context = contextOf({
         ...pem,
         ...(pfx === undefined ? {} : { pfx: Buffer.from(pfx) }),
     });

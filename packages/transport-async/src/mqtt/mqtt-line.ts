@@ -1,7 +1,7 @@
 import { Duplex } from 'node:stream';
 
+import { cutUnlessHungUp } from '../client/cut-unless-hung-up.js';
 import type { MqttError } from './mqtt-error.js';
-import { HEARD_MS } from './mqtt-goodbye.js';
 import { packetGuard } from './mqtt-packet-guard.js';
 import { firstPacketSize } from './password-only-connect.js';
 
@@ -27,6 +27,7 @@ export class MqttLine extends Duplex {
     private held: Buffer = Buffer.alloc(0);
     private refused = false;
     private parting: Buffer | undefined;
+    private arrived = 0;
 
     constructor(
         private readonly transport: Duplex,
@@ -49,6 +50,11 @@ export class MqttLine extends Duplex {
             this.gone();
         });
         this.on('end', () => this.destroy());
+    }
+
+    /** How many bytes the socket has brought, those of a packet still arriving included. */
+    get received(): number {
+        return this.arrived;
     }
 
     override _read(): void {
@@ -97,12 +103,9 @@ export class MqttLine extends Duplex {
 
     private part(goodbye: Buffer): void {
         const { transport } = this;
-        const cut = setTimeout(() => {
-            transport.destroy();
-        }, HEARD_MS);
 
-        transport.once('close', () => {
-            clearTimeout(cut);
+        cutUnlessHungUp(transport, () => {
+            transport.destroy();
         });
         transport.resume();
         transport.write(goodbye);
@@ -129,6 +132,8 @@ export class MqttLine extends Duplex {
     }
 
     private receive(chunk: Buffer): void {
+        this.arrived += chunk.length;
+
         if (this.refused) {
             return;
         }
