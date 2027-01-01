@@ -20,15 +20,24 @@ export type Descriptors = {
 
 type Ask = (request: ReflectionRequest) => Promise<ReflectionAnswer>;
 
+/** What has arrived: each file by its name, and the services they declare. */
+type Held = { files: Map<string, FileDescriptor>; declared: Set<string> };
+
 /** Asks for the services, their files and every file those import. */
 export async function readDescriptors(ask: Ask): Promise<Descriptors> {
-    const files = new Map<string, FileDescriptor>();
+    const held: Held = { files: new Map(), declared: new Set() };
+    const { files } = held;
     const missing: MissingService[] = [];
     const withheld = new Set<string>();
     const services = await listedServices(ask);
 
     for (const service of services) {
-        const refused = keep(files, await ask({ fileContainingSymbol: service }));
+        // One file declares many services: a round trip for each would add up.
+        if (held.declared.has(service)) {
+            continue;
+        }
+
+        const refused = keep(held, await ask({ fileContainingSymbol: service }));
 
         if (refused !== undefined) {
             missing.push({ service, reason: refused });
@@ -37,7 +46,7 @@ export async function readDescriptors(ask: Ask): Promise<Descriptors> {
 
     // A Map also visits what is added to it while it is being walked.
     for (const file of files.values()) {
-        await readImports(ask, file, files, withheld);
+        await readImports(ask, file, held, withheld);
     }
 
     return { services, files: [...files.values()], missing, withheld };
@@ -60,14 +69,15 @@ async function listedServices(ask: Ask): Promise<string[]> {
 }
 
 /** Adds the files of an answer; returns why when it brought none. */
-function keep(files: Map<string, FileDescriptor>, answer: ReflectionAnswer): string | undefined {
+function keep(held: Held, answer: ReflectionAnswer): string | undefined {
     const sent = answer.fileDescriptorResponse?.fileDescriptorProto ?? [];
 
     for (const file of sent.map(decodeFile)) {
-        files.set(file.name, file);
+        held.files.set(file.name, file);
+        declare(held.declared, file);
     }
 
-    if (files.size > MAX_FILES) {
+    if (held.files.size > MAX_FILES) {
         throw new ReflectionError('failed', `the server sent over ${String(MAX_FILES)} files`);
     }
 
@@ -76,20 +86,29 @@ function keep(files: Map<string, FileDescriptor>, answer: ReflectionAnswer): str
         : (answer.errorResponse?.errorMessage ?? 'the server sent no descriptor');
 }
 
+/** The full names of the services of a file, as a server lists them. */
+function declare(declared: Set<string>, file: FileDescriptor): void {
+    const prefix = file.package === '' ? '' : `${file.package}.`;
+
+    for (const { name } of file.service) {
+        declared.add(`${prefix}${name}`);
+    }
+}
+
 async function readImports(
     ask: Ask,
     file: FileDescriptor,
-    files: Map<string, FileDescriptor>,
+    held: Held,
     withheld: Set<string>,
 ): Promise<void> {
     for (const name of file.dependency) {
-        if (files.has(name) || withheld.has(name)) {
+        if (held.files.has(name) || withheld.has(name)) {
             continue;
         }
 
-        keep(files, await ask({ fileByFilename: name }));
+        keep(held, await ask({ fileByFilename: name }));
 
-        if (!files.has(name)) {
+        if (!held.files.has(name)) {
             withheld.add(name);
         }
     }
