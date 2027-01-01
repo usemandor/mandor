@@ -67,12 +67,11 @@ function bareBroker(said: string[]): Server {
                 }
             }
         });
-        socket.on('end', () => {
-            said.push('end');
+        socket.on('close', () => {
+            said.push('gone');
         });
-        socket.on('error', (error) => {
-            said.push(error.message);
-        });
+        // Windows resets the lines of a process that ends, however politely it let go of them.
+        socket.on('error', () => undefined);
     });
 }
 

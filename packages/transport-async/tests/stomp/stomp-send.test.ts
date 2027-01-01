@@ -138,7 +138,17 @@ describe('sending', () => {
         const { client, closed } = await opened(server.url);
         const unsent = vi.fn();
 
-        client.send(new Uint8Array(32 * 1024 * 1024), { event: '/queue/a', unsent });
+        // More than the two systems between the ends keep for a line nobody reads. Windows takes the
+        // first writes whole, however big they are: some behind them are left on this side.
+        client.send(new Uint8Array(16 * 1024 * 1024), { event: '/queue/a' });
+
+        for (const text of ['one', 'two', 'three', 'last']) {
+            await new Promise((resolve) => {
+                setImmediate(resolve);
+            });
+            client.send(text, { event: '/queue/a', unsent: text === 'last' ? unsent : undefined });
+        }
+
         server.peers[0]?.cut();
         await closed();
 

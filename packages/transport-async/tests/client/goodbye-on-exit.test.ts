@@ -27,7 +27,7 @@ describe('letting go of open connections as the process ends', () => {
                     '/graphql-transport-ws': ['connection_init', 'close 1001'],
                     '/graphql-ws': ['connection_init', 'connection_terminate', 'close 1001'],
                     '/stomp': ['CONNECT', 'DISCONNECT', 'close 1001'],
-                    tcp: ['CONNECT', 'DISCONNECT', 'end'],
+                    tcp: ['CONNECT', 'DISCONNECT', 'gone'],
                     socketio: ['client namespace disconnect'],
                 });
             });
