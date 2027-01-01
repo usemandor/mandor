@@ -21,7 +21,7 @@ type PacketEngine = {
 };
 
 /** One emission: whether the engine took it, its packets yet to leave, and who hears of a loss. */
-type Emission = { packets: Set<Packet>; taken: boolean; unsent: () => void };
+type Emission = { packets: Set<Packet | undefined>; taken: boolean; unsent: () => void };
 
 /** How an engine names the end its own side asked for, which still writes what it holds. */
 const ASKED_END = 'forced close';
@@ -35,7 +35,7 @@ const ASKED_END = 'forced close';
  * that carries it: nobody on this side knows whether a request cut halfway arrived.
  */
 export class PacketTrail {
-    private readonly waiting = new Map<Packet, Emission>();
+    private readonly waiting = new Map<Packet | undefined, Emission>();
     private current: Emission | undefined;
 
     /** Follows the packets of an engine, and of the websocket it moves to. Set as it dials. */
@@ -121,9 +121,9 @@ export class PacketTrail {
     }
 
     private written(packet: Packet | undefined, error: Error | null | undefined): void {
-        const emission = packet === undefined ? undefined : this.waiting.get(packet);
+        const emission = this.waiting.get(packet);
 
-        if (packet === undefined || emission === undefined) {
+        if (emission === undefined) {
             return;
         }
 
@@ -136,7 +136,7 @@ export class PacketTrail {
         this.left(packet);
     }
 
-    private left(packet: Packet): void {
+    private left(packet: Packet | undefined): void {
         this.waiting.get(packet)?.packets.delete(packet);
         this.waiting.delete(packet);
     }
