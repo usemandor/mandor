@@ -76,7 +76,7 @@ export {
 export { parseFolderSettings } from './collection/parse-folder-settings.js';
 export { itemOriginSchema } from './collection/item-origin-schema.js';
 export { type ItemOrigin, type ItemOriginKind } from './collection/item-origin.js';
-export { itemBodyProblem } from './collection/item-bodies.js';
+export { itemBodyProblem, type ItemKind } from './collection/item-bodies.js';
 export { parseCollectionItem } from './collection/parse-collection-item.js';
 export { parseCollectionsFile } from './collection/parse-collections-file.js';
 export { reconciledOrder } from './collection/reconciled-order.js';

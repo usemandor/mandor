@@ -75,6 +75,9 @@ export const itemBodySchemas = {
     [GRPC_MESSAGE_ITEM_KIND]: grpcMessageItemSchema.omit({ name: true }),
 };
 
+/** Every kind of item some app opens. */
+export type ItemKind = keyof typeof itemBodySchemas;
+
 /** A map, so a kind named like a property of an object is a kind nobody opens. */
 const SCHEMA_OF_KIND = new Map<string, z.ZodType>(Object.entries(itemBodySchemas));
 
