@@ -9,10 +9,12 @@ import { MetadataError } from './metadata-error.js';
 /** Written by gRPC itself, or refused by HTTP/2: a value of the person would not arrive. */
 const RESERVED = new Set([
     'connection',
+    'content-length',
     'content-type',
     'grpc-accept-encoding',
     'grpc-encoding',
     'grpc-timeout',
+    'http2-settings',
     'keep-alive',
     'proxy-connection',
     'te',

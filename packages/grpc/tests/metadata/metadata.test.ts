@@ -24,6 +24,9 @@ describe('toMetadata', () => {
     it.each<[MetadataEntry, string]>([
         [{ key: 'TE', value: 'x' }, 'metadata "te" is written by gRPC itself'],
         [{ key: ':path', value: 'x' }, 'is written by gRPC itself'],
+        // The server resets the call over a length that is not the one of its frames.
+        [{ key: 'Content-Length', value: '1' }, 'metadata "content-length" is written by gRPC'],
+        [{ key: 'HTTP2-Settings', value: 'x' }, 'metadata "http2-settings" is written by gRPC'],
         [{ key: 'x-bin', value: 'no!' }, 'needs its value in base64'],
         [{ key: 'bad key', value: 'x' }, 'metadata "bad key"'],
         [{ key: 'x', value: 'línea\nrota' }, 'metadata "x"'],
