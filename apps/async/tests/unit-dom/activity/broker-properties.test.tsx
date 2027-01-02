@@ -42,6 +42,16 @@ describe('what travelled beside a payload (shownPropertiesOf)', () => {
         ]);
     });
 
+    /** `Content-Type` is a header of its own in STOMP: the one the frame declared still shows. */
+    it('shows the content type beside a header only spelled like it', () => {
+        const headers: [string, string][] = [['Content-Type', 'application/xml']];
+
+        expect(shownPropertiesOf({ contentType: 'text/plain', headers })).toEqual([
+            { name: 'contentType', values: ['text/plain'] },
+            { name: 'sectionHeaders', values: ['Content-Type: application/xml'] },
+        ]);
+    });
+
     it('takes no room for a message with none (BrokerProperties)', () => {
         render(
             <AppProviders>

@@ -35,7 +35,7 @@ export function shownPropertiesOf(properties: RecordedMessageProperties = {}): S
     const { contentType, correlationData, messageExpirySeconds, responseTopic } = properties;
     const { headers, userProperties } = properties;
     // A received STOMP frame says its content type among its headers.
-    const typed = headers?.some(([key]) => key.toLowerCase() === 'content-type') === true;
+    const typed = headers?.some(([key]) => key === 'content-type') === true;
     const singles: [PropertyName, string | undefined][] = [
         ['contentType', typed ? undefined : contentType],
         ['responseTopic', responseTopic],
