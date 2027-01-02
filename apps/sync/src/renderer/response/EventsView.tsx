@@ -4,9 +4,10 @@ import { use, useMemo } from 'react';
 
 import { EventsHead } from './EventsHead.js';
 import { EventsList } from './EventsList.js';
+import { useListedEvents } from './hooks/useListedEvents.js';
+import { callEndingOf } from './lib/call-ending.js';
 import { eventMatcherOf } from './lib/event-search.js';
 import { EventSourceContext } from './lib/event-source.js';
-import { callEndingOf } from './lib/call-ending.js';
 import type { Heard, HeardEnding } from './lib/heard-context.js';
 
 /** What the closing line says of each way an answer stops arriving. */
@@ -18,8 +19,10 @@ const ENDING_WORD = {
 
 type EventsViewProps = { listed: Heard };
 
-/** The events of an answer under how many came and what finds one, and below them
- * what was left out and how it ended. */
+/**
+ * The events of an answer under how many came and what finds one, and below them what was left out
+ * and how it ended.
+ */
 export function EventsView({ listed }: EventsViewProps) {
     return (
         <div className="flex h-full min-h-0 min-w-0 flex-col" data-part="response-events">
@@ -57,6 +60,8 @@ function FoundEvents({ listed }: EventsViewProps) {
     // The end of a call is a line of its list, and no message of it.
     const ended = last !== undefined && callEndingOf(last, source) !== undefined;
     const total = listed.dropped + listed.events.length - Number(ended);
+
+    useListedEvents();
 
     // A call refused before any message: there is nothing to count nor to find.
     if (total === 0) {

@@ -95,6 +95,19 @@ describe('the card of an answer and the one of its open event (AnswerCard)', () 
         expect(detail()).toBeVisible();
     });
 
+    it('keeps the open event while the search finds none of them (useListedEvents)', () => {
+        render(card('one'), { wrapper: AppProviders });
+        press('{"n":1}');
+
+        const field = screen.getByRole('searchbox', { name: 'Search' });
+
+        field.textContent = 'nowhere';
+        fireEvent.input(field);
+
+        expect(screen.queryByRole('option')).toBeNull();
+        expect(detail()).toBeVisible();
+    });
+
     it('starts the next answer with nothing open', () => {
         const { rerender } = render(card('one'), { wrapper: AppProviders });
 

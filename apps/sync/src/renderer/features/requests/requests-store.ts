@@ -1,5 +1,5 @@
 import type { RequestBody, SendableItem, TextMemory } from '@mandor/schema';
-import { scopeToOrigin } from '@mandor/shell';
+import { movedResource, scopeToOrigin } from '@mandor/shell';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 import { initialExamplesSlice, type ExampleDraft, type ExamplesSlice } from './examples.slice.js';
@@ -64,16 +64,9 @@ function followed<Value>(
     from: string,
     to: string,
 ): Record<string, Value> {
-    const isCarried = (resource: string): boolean =>
-        resource === from || resource.startsWith(`${from}/`);
-
-    if (!Object.keys(entries).some(isCarried)) {
-        return entries;
-    }
-
     return Object.fromEntries(
         Object.entries(entries).map(([resource, entry]) => [
-            isCarried(resource) ? `${to}${resource.slice(from.length)}` : resource,
+            movedResource(resource, from, to),
             entry,
         ]),
     );

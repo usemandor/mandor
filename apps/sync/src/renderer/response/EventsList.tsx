@@ -1,10 +1,9 @@
 import { useMessages } from '@mandor/i18n';
 import { RowList, useRowWindow } from '@mandor/ui';
-import { use, useLayoutEffect, useRef } from 'react';
+import { use, useRef } from 'react';
 
 import { EventRow } from './EventRow.js';
 import { EventChoiceContext } from './lib/event-choice.js';
-import { EventSourceContext } from './lib/event-source.js';
 import type { HeardEvent } from './lib/heard-events.js';
 
 type EventsListProps = {
@@ -21,22 +20,13 @@ type EventsListProps = {
 export function EventsList({ arriving, events }: EventsListProps) {
     const labels = useMessages('requests');
     const viewport = useRef<HTMLDivElement>(null);
-    const { chosen, choose, setListed } = use(EventChoiceContext);
-    const source = use(EventSourceContext);
+    const { chosen, choose } = use(EventChoiceContext);
     const view = useRowWindow({
         count: events.length,
         followsEnd: arriving,
         keyOf: (index) => events[index]?.seq ?? index,
         scroller: () => viewport.current,
     });
-
-    useLayoutEffect(() => {
-        setListed(source);
-
-        return () => {
-            setListed(null);
-        };
-    }, [setListed, source]);
 
     return (
         <div
