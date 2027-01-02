@@ -13,7 +13,7 @@
     "methodGone": "{{method}} no está en esta definición",
     "undescribed": "El servidor no describe: {{services}}",
     "definitionNamed": "Definición: {{name}}",
-    "fromServer": "Reflexión del servidor",
+    "fromServer": "Reflection del servidor",
     "askServer": "Preguntar al servidor",
     "addFiles": "Agregar archivos .proto",
     "addFolder": "Agregar una carpeta",

@@ -24,7 +24,7 @@ const CODE_OF_READING: Record<ReflectionError['kind'], ErrorCode> = {
     cancelled: 'request-aborted',
     failed: 'grpc-reflection',
     unreachable: 'request-unreachable',
-    unsupported: 'grpc-reflection',
+    unsupported: 'grpc-no-reflection',
 };
 
 /** A server that was not reached says so as a call would; any other reading fails as its own. */

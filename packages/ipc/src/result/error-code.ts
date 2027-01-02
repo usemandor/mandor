@@ -124,6 +124,7 @@ export const errorCodeSchema = z.enum([
     'grpc-definition-missing',
     'grpc-definition-too-large',
     'grpc-no-proto',
+    'grpc-no-reflection',
     'grpc-reflection',
     'grpc-signing',
     /** A message or a stop for a call that is over. */

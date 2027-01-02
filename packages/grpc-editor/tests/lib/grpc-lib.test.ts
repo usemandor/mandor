@@ -74,6 +74,8 @@ describe('what is said of a method and of a failure', () => {
 
         expect(grpcErrorDetail('grpc-contract', 'a.proto:3')).toBe('a.proto:3');
         expect(grpcErrorDetail('grpc-reflection', 'denied')).toBe('denied');
+        // Its own words say it all: the server was asked and has nothing to say.
+        expect(grpcErrorDetail('grpc-no-reflection', 'no reflection')).toBeUndefined();
         expect(grpcErrorDetail('unknown', 'secret stack')).toBeUndefined();
         expect(grpcFailureLines({ ...facts, error: null }, String)).toEqual([]);
         expect(grpcFailureLines({ ...facts, error: 'unknown' }, String)).toEqual(['unknown']);

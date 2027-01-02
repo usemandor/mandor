@@ -194,7 +194,7 @@ describe('refusing what cannot be sent', () => {
     });
 
     it('says a server without reflection does not describe itself', async () => {
-        expect(await codeOf({ definition: undefined })).toBe('grpc-reflection');
+        expect(await codeOf({ definition: undefined })).toBe('grpc-no-reflection');
     });
 
     it('says nothing listens at the address', async () => {

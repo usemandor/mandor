@@ -2,7 +2,7 @@ import type { ErrorCode } from '@mandor/ipc';
 
 import type { GrpcContractFacts } from './grpc-contract-store.js';
 
-/** A `.proto` that does not compile, and a server that will not describe itself. */
+/** A `.proto` that does not compile, and a server that kept its services from being read. */
 const TOLD: ReadonlySet<ErrorCode> = new Set<ErrorCode>(['grpc-contract', 'grpc-reflection']);
 
 /**
