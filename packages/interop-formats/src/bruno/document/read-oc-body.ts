@@ -14,7 +14,13 @@ type Bodies = z.output<typeof httpSchema>['body'];
 type GraphqlBodies = z.output<typeof graphqlSchema>['body'];
 type Entry = z.output<typeof formEntrySchema>;
 
-const EMPTY: Omit<BrunoBody, 'type'> = { text: '', variables: '', rows: [], file: '' };
+const EMPTY: Omit<BrunoBody, 'type'> = {
+    method: '',
+    text: '',
+    variables: '',
+    rows: [],
+    file: '',
+};
 
 /** The one a list of variants sends: the one marked, or the first. */
 function chosen<T extends { selected?: boolean | null | undefined }>(variants: readonly T[]) {

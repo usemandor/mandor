@@ -63,6 +63,22 @@ describe('requestOf', () => {
         });
     });
 
+    it.each([
+        ['the one text it writes', '{"a":1}', '{"a":1}'],
+        [
+            'the marked one of those it saves',
+            [{ message: 'first' }, { selected: true, message: 'second' }],
+            'second',
+        ],
+        ['the first of those it saves when none is marked', [{ message: 'first' }, {}], 'first'],
+        ['nothing when it saves none', undefined, ''],
+    ])('sends as the message of a gRPC call %s', (_which, message, text) => {
+        expect(requestOf({ grpc: { url: 'h', message } }, 'C')).toMatchObject({
+            method: 'POST',
+            body: bodyNode('grpc', { text }),
+        });
+    });
+
     it('takes GET for an HTTP request that names no method, and no sequence puts it last', () => {
         expect(requestOf({ http: {} }, 'A')).toMatchObject({
             method: 'GET',

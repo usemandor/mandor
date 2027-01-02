@@ -14,7 +14,7 @@ export function rowOf(name: string, value = '', extra: Partial<BrunoRow> = {}): 
 
 /** A body of the tree with what the test names; the rest is what an empty body holds. */
 export function bodyNode(type: string, overrides: Partial<BrunoBody> = {}): BrunoBody {
-    return { type, text: '', variables: '', rows: [], file: '', ...overrides };
+    return { type, method: '', text: '', variables: '', rows: [], file: '', ...overrides };
 }
 
 /** A request of the tree with what the test names; the rest is what an empty request holds. */

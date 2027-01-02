@@ -9,7 +9,13 @@ type Blocks = NonNullable<z.output<typeof bruRequestSchema>['body']>;
 type Files = NonNullable<Blocks['file']>;
 type Reading = Partial<BrunoBody> & { type: string };
 
-const EMPTY: Omit<BrunoBody, 'type'> = { text: '', variables: '', rows: [], file: '' };
+const EMPTY: Omit<BrunoBody, 'type'> = {
+    method: '',
+    text: '',
+    variables: '',
+    rows: [],
+    file: '',
+};
 
 function rowOf(row: BruRow): BrunoFormRow {
     const isFile = row.type === 'file';

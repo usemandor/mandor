@@ -50,6 +50,29 @@ describe('a stream of server-sent events that leaves in Insomnia', () => {
         expect(eventStreamDocumentOf(NEWS, undefined)['headers']).toHaveLength(2);
     });
 
+    it('says no more than a bare connection has, under the auth of its workspace', () => {
+        const bare: Connection = {
+            id: 'bare',
+            name: 'Bare',
+            transport: 'sse',
+            url: 'https://api.test/news',
+            headers: [],
+            environmentId: null,
+        };
+        const alone = eventStreamDocumentOf(bare, undefined);
+
+        expect(alone).toEqual({
+            url: 'https://api.test/news',
+            name: 'Bare',
+            meta: { id: expect.any(String) as unknown },
+            method: 'GET',
+            headers: [{ name: 'Accept', value: 'text/event-stream' }],
+        });
+        expect(eventStreamDocumentOf(bare, { type: 'bearer', token: 't' })).toMatchObject({
+            authentication: { type: 'bearer', token: 't' },
+        });
+    });
+
     it('is a connection for an app of connections and a request for one that sends them', () => {
         const node = writtenStream();
 

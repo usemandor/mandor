@@ -99,7 +99,7 @@ function graphql(body: BrunoBody): BodyMapping {
 
 /** Bruno names a method from the root; Mandor names it without. */
 function grpc(body: BrunoBody): BodyMapping {
-    const method = (body.method ?? '').replace(/^\//u, '');
+    const method = body.method.replace(/^\//u, '');
 
     return { body: { type: 'grpc', method, message: body.text }, degradations: [] };
 }
