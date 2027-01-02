@@ -8,6 +8,9 @@ import type { ResolvedBody, ResolvedBodyOf } from './request-templates.js';
 
 type Header = readonly [string, string];
 
+/** A body that leaves as the bytes of an HTTP request: a gRPC call writes its own message. */
+export type HttpBody = Exclude<ResolvedBody, { type: 'grpc' }>;
+
 type FormField = ResolvedBodyOf<'form'>['fields'][number];
 
 /** What goes on the wire for the body, and the headers once the type it implies is added. */
@@ -99,7 +102,7 @@ function contentOf(_place: BodyFilesPlace, body: ResolvedBodyOf<'json' | 'text' 
 
 /** Each type of body as bytes. A file is read as it is, with no type of its own. */
 const BYTES_OF_TYPE: {
-    [T in ResolvedBody['type']]: (
+    [T in HttpBody['type']]: (
         place: BodyFilesPlace,
         body: ResolvedBodyOf<T>,
         written: string | undefined,
@@ -108,8 +111,6 @@ const BYTES_OF_TYPE: {
     binary: binaryOf,
     form: formOf,
     graphql: (_place, body) => textOf(body, graphqlPayload(body)),
-    grpc: (_place, body) => textOf(body, body.message),
-
     json: contentOf,
     none: () => ({ bytes: undefined }),
     text: contentOf,
@@ -117,7 +118,7 @@ const BYTES_OF_TYPE: {
     xml: contentOf,
 };
 
-function bytesIn<T extends ResolvedBody['type']>(
+function bytesIn<T extends HttpBody['type']>(
     type: T,
     place: BodyFilesPlace,
     body: ResolvedBodyOf<T>,
@@ -156,7 +157,7 @@ function retyped(headers: readonly Header[], contentType: string): Header[] {
  */
 export async function requestBodyBytes(
     place: BodyFilesPlace,
-    body: ResolvedBody,
+    body: HttpBody,
     headers: readonly Header[],
 ): Promise<BodyBytes> {
     const written = headers.find(([key]) => isContentType(key))?.[1];

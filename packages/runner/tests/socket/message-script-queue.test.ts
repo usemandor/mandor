@@ -102,6 +102,7 @@ describe('the frame an onMessage reads', () => {
             bytes: 4,
             overBytes: undefined,
         });
+        expect(queuedMessageOf({ data: 'x', eventId: '7' })).toMatchObject({ eventId: '7' });
         expect(queuedMessageOf({ data: 'AAEC', binary: true })).toMatchObject({
             text: undefined,
             binary: true,

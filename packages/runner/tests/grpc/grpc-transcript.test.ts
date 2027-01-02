@@ -1,6 +1,7 @@
 import type { CallEnd } from '@mandor/grpc';
 import { describe, expect, it, vi } from 'vitest';
 
+import { grpcAnswerOf } from '../../src/grpc/grpc-answer-of.js';
 import { GrpcBody } from '../../src/grpc/grpc-body.js';
 import { SHAPE_OF_KIND } from '../../src/grpc/grpc-shape.js';
 import { GrpcTranscript, type TranscriptOptions } from '../../src/grpc/grpc-transcript.js';
@@ -62,13 +63,28 @@ describe('the body of a unary answer', () => {
         expect(await bodyOf([{ id: 1 }, { id: 2 }], DONE)).toEqual([{ id: 1 }, { id: 2 }]);
     });
 
+    it('says why a message of the server could not be read, with its bytes', async () => {
+        const { body, transcript } = unary();
+        const report = { kind: 'unreadable', size: 2, reason: 'bad tag', base64: '//8=' } as const;
+
+        await transcript.take(report);
+        await transcript.take(DONE);
+
+        const answer = await body.finish();
+        const text = answer.kind === 'inline' ? Buffer.from(answer.bytes).toString() : '';
+
+        expect(JSON.parse(text)).toEqual({ reason: 'bad tag', base64: '//8=' });
+    });
+
     it('counts what it holds against the limit of the answer', async () => {
         const { transcript } = unary({ maxBytes: 20 });
 
         await transcript.take({ kind: 'message', size: 1, json: { id: 1 } });
         await transcript.take({ kind: 'message', size: 1, json: { id: 2 } });
+        await transcript.take({ kind: 'message', size: 1, json: { id: 3 } });
 
         expect(transcript.tooLarge).toBe(true);
+        expect(transcript.transferredBytes).toBe(2);
     });
 
     it('still says how the call ended when the body cannot be written', async () => {
@@ -80,5 +96,24 @@ describe('the body of a unary answer', () => {
 
         expect(await transcript.ended).toEqual(DONE);
         expect(transcript.broken?.error).toEqual(new Error('disk full'));
+    });
+
+    it('answers with that failure, not with what the server said', async () => {
+        const body = new GrpcBody(1, () => Promise.reject(new Error('disk full')));
+        const { transcript } = unary({ body });
+
+        await transcript.take({ kind: 'message', size: 1, json: { id: 1 } });
+        await transcript.take(DONE);
+
+        const facts = {
+            startedAt: 0,
+            endedAt: 1,
+            requestHeaders: [],
+            requestBodyBytes: 0,
+            viaProxy: false,
+            answerType: 'application/json',
+        };
+
+        await expect(grpcAnswerOf(transcript, body, facts)).rejects.toThrow('disk full');
     });
 });

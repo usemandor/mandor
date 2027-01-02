@@ -121,7 +121,7 @@ describe('a request sends the headers of its folders', () => {
         });
         const wire = await requestBodyBytes(
             { itemPath: null, root, workspaceId: 'w1' },
-            request.body,
+            { type: 'json', content: '{}' },
             request.headers,
         );
 

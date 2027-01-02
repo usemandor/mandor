@@ -7,6 +7,7 @@ import { UnsafeAuthorityError } from '@mandor/vars';
 
 import { AuthTokenError } from '../../src/auth/auth-token-error.js';
 import { failureOfRun } from '../../src/failure/failure-of-run.js';
+import { GrpcSendError } from '../../src/grpc/grpc-send-error.js';
 import { NetworkFileError } from '../../src/network/network-file-error.js';
 import { UnsupportedProxyError } from '../../src/network/unsupported-proxy-error.js';
 
@@ -46,6 +47,12 @@ describe('the refusal an error of a run becomes', () => {
         ],
     ])('names %s', (_what, error, code) => {
         expect(failureOfRun(error)).toEqual({ ok: false, error: { code, message: error.message } });
+    });
+
+    it('keeps the code of a gRPC call that was refused', () => {
+        const refused = new GrpcSendError('grpc-streaming-method', 'streams from the client');
+
+        expect(failureOfRun(refused).error.code).toBe('grpc-streaming-method');
     });
 
     it('calls anything it does not recognise unknown', () => {

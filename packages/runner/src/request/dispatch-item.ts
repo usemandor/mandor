@@ -49,5 +49,5 @@ export async function dispatchItem(
         return dispatchGrpc(context, send, overrides, signal);
     }
 
-    return dispatchHttp(context, input, resolved.value, { overrides, signal });
+    return dispatchHttp(context, input, { ...resolved.value, body }, { overrides, signal });
 }

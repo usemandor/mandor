@@ -73,6 +73,12 @@ describe('how a call that ended reads', () => {
         });
     });
 
+    it('gives the status alone of an answer that names no content type', () => {
+        const http = { status: 502, contentType: undefined };
+
+        expect(endFailureOf(endOf({ http }), false)?.message).toBe('HTTP 502');
+    });
+
     it('reads a status gRPC has no name for as unknown', () => {
         expect(responseOf({ source: 'server', code: 200 }).status).toBe(2);
     });

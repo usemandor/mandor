@@ -128,6 +128,7 @@ describe('an onMessage on the frame that arrived', () => {
         ['mqtt', 'sends-unaddressed'],
         ['stomp', 'sends-unaddressed'],
         ['grpc', 'sends-no-call'],
+        ['sse', 'sends-one-way'],
     ] as const)('sends nothing over %s, and says why', async (transport, notice) => {
         const note = await run(onMessage('mandor.socket.send("pong");', transport));
 
@@ -157,12 +158,14 @@ describe('an onMessage on the frame that arrived', () => {
         expect(sent.map((one) => one.data)).toEqual([sha256('web')]);
     });
 
-    it('reads the event a frame came under', async () => {
-        await run(onMessage('mandor.socket.send(mandor.message.event);', 'socketio'), {
-            frame: frame('ping', { event: 'chat' }),
+    it('reads the event a frame came under, and its id', async () => {
+        const source = 'mandor.socket.send(mandor.message.event + mandor.message.eventId);';
+
+        await run(onMessage(source, 'socketio'), {
+            frame: frame('ping', { event: 'chat', eventId: '7' }),
         });
 
-        expect(sent.map((one) => one.data)).toEqual(['chat']);
+        expect(sent.map((one) => one.data)).toEqual(['chat7']);
     });
 
     it('counts as dropped a send the socket refused', async () => {

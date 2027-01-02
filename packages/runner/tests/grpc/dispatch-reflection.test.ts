@@ -55,6 +55,18 @@ describe('sending a request its server describes', () => {
         });
     });
 
+    it('refuses metadata gRPC writes itself before the server is asked', async () => {
+        const grpc = { method: 't.Echo/Unary', message: '{}' };
+        const headers = [{ key: 'grpc-timeout', value: '1S', enabled: true }];
+        const item = { name: 'Call', url: server.url, grpc, headers };
+        const parsed = grpcRequestItemSchema.parse(item);
+
+        await expect(fixture.sendSaved({ kind: 'grpc', ...parsed })).resolves.toMatchObject({
+            error: { code: 'grpc-request-invalid' },
+        });
+        expect(reflection.asked).toEqual([]);
+    });
+
     it('reads the contract in its own time, not in the deadline of the call', async () => {
         reflection.delayMs = 500;
 
