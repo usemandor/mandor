@@ -19,7 +19,7 @@ function ownRoute(link: GrpcLink, options: GrpcCallOptions): CallRoute {
             return false;
         },
         open: (record, request) => link.stream(record, request),
-        explain: (end) => explainReset(end, options),
+        explain: (end, patience) => explainReset(end, options, patience),
         leave: (record) => {
             link.close();
 

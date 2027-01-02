@@ -8,6 +8,11 @@ export function deadlineOf(deadlineMs: number | undefined): number | undefined {
     return limited ? Date.now() + deadlineMs : undefined;
 }
 
+/** The first of the moments that are set, in epoch milliseconds; infinite when none is. */
+export function earliestOf(...moments: readonly (number | undefined)[]): number {
+    return Math.min(...moments.map((moment) => moment ?? Number.POSITIVE_INFINITY));
+}
+
 /** Runs `passed` when the deadline comes, for a call that has one. */
 export function atDeadline(
     deadline: number | undefined,

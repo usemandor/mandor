@@ -1,3 +1,4 @@
+import { deadlineOf, earliestOf } from '../call/call-clock.js';
 import { DEFAULT_CONNECT_TIMEOUT_MS } from '../network/grpc-connection.js';
 import { GrpcLink } from '../network/grpc-link.js';
 
@@ -17,13 +18,16 @@ export async function openChannel(
     // gets no answer it says no more than that the connection closed.
     const link = new GrpcLink({ ...connection, keepaliveMs: undefined });
     const timeoutMs = connection.connectTimeoutMs ?? DEFAULT_CONNECT_TIMEOUT_MS;
+    const until = earliestOf(deadlineOf(timeoutMs));
     const transport = await connectLink(link, { timeoutMs, signal }).catch(
         async (error: unknown) => {
             if (!(error instanceof ChannelOpenError)) {
                 throw error;
             }
 
-            throw new ChannelOpenError(await explainReset(error.end, connection));
+            const end = await explainReset(error.end, connection, { until, signal });
+
+            throw new ChannelOpenError(end);
         },
     );
     const channel = new GrpcChannel({ connection, link, transport, onState });

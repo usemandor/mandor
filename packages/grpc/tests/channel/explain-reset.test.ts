@@ -2,9 +2,11 @@ import { readFileSync } from 'node:fs';
 import { type AddressInfo, createServer, type Socket } from 'node:net';
 import { createServer as createTlsServer, type TlsOptions } from 'node:tls';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
+import { clientEndOf } from '../../src/call/call-end-of.js';
 import { ChannelOpenError } from '../../src/channel/channel-open-error.js';
+import { explainReset } from '../../src/channel/explain-reset.js';
 import { openGrpcChannel } from '../../src/channel/open-grpc-channel.js';
 import { runCall } from '../support/run-call.js';
 import { started } from '../support/started.js';
@@ -109,5 +111,86 @@ describe('a secure line that is reset before any HTTP/2', () => {
         run.call.send('{}');
 
         expect(await run.end).toMatchObject({ failure: 'unanswered' });
+    });
+});
+
+/** A server that takes the line and never says a word. */
+function silent(line: Socket): void {
+    line.resume();
+}
+
+/** A unary call to a line that is reset and then keeps quiet, once it is being asked again. */
+async function askedAgain(options: { connectTimeoutMs?: number; deadlineMs?: number } = {}) {
+    const { url, dialled } = await serverOf([resets, silent]);
+    const began = Date.now();
+    const run = runCall('Unary', { url, tls, ...options });
+
+    run.call.send('{}');
+    await vi.waitFor(() => {
+        expect(dialled).toHaveLength(2);
+    });
+
+    return { run, dialled, began };
+}
+
+async function closed(line: Socket | undefined): Promise<void> {
+    await vi.waitFor(() => {
+        expect(line?.destroyed).toBe(true);
+    });
+}
+
+describe('asking a reset line again', () => {
+    it('is given up by a cancel, which is what the call then says', async () => {
+        const { run, dialled, began } = await askedAgain();
+
+        run.call.cancel();
+
+        expect(await run.end).toMatchObject({ code: 1, message: 'Cancelled on client' });
+        await closed(dialled[1]);
+        expect(Date.now() - began).toBeLessThan(2_500);
+    });
+
+    it('is dropped with a call that is disposed of, and says nothing', async () => {
+        const { run, dialled, began } = await askedAgain();
+
+        run.call.dispose();
+
+        await closed(dialled[1]);
+        expect(Date.now() - began).toBeLessThan(2_500);
+        expect(run.reports.map((report) => report.kind)).not.toContain('end');
+    });
+
+    it('is given up with the opening of a channel', async () => {
+        const { url, dialled } = await serverOf([resets, silent]);
+        const opening = new AbortController();
+        const opened = openGrpcChannel({ url, tls, signal: opening.signal }, () => undefined);
+        const refused = expect(opened).rejects.toMatchObject({ end: { code: 1 } });
+
+        await vi.waitFor(() => {
+            expect(dialled).toHaveLength(2);
+        });
+        opening.abort();
+
+        await refused;
+        await closed(dialled[1]);
+    });
+
+    it.each([{ connectTimeoutMs: 1_500 }, { deadlineMs: 1_500 }])(
+        'stays within %o, over one dial more and no other',
+        async (limit) => {
+            const { run, dialled, began } = await askedAgain(limit);
+
+            expect(dialled[0]?.destroyed).toBe(true);
+            expect(await run.end).toMatchObject({ failure: 'unanswered' });
+            expect(Date.now() - began).toBeLessThan(2_500);
+            expect(dialled).toHaveLength(2);
+        },
+    );
+
+    it('is not tried once its time is over', async () => {
+        const end = clientEndOf(14, 'gone', 'unanswered');
+        const connection = { url: 'grpcs://127.0.0.1:1', tls };
+
+        expect(await explainReset(end, connection, { until: 0, signal: undefined })).toBe(end);
     });
 });

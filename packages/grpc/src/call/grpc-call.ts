@@ -6,7 +6,7 @@ import type { StreamRequest } from '../network/grpc-link.js';
 import { stopWatching } from '../wire/watch-wire.js';
 import { WireRecord } from '../wire/wire-record.js';
 
-import { atDeadline, awaitConnection, deadlineOf } from './call-clock.js';
+import { atDeadline, awaitConnection, deadlineOf, earliestOf } from './call-clock.js';
 import { CallClosedError } from './call-closed-error.js';
 import { callEndOf, clientEndOf } from './call-end-of.js';
 import type { ChannelCallOptions } from './call-options.js';
@@ -40,6 +40,10 @@ export class GrpcCall {
     private timedOutAfter: number | undefined;
     private released = false;
     private endedAt = 0;
+    /** When the time to get a connection is over. */
+    private connectBy: number | undefined;
+    /** Aborted by a cancel, which also gives up what is still looking into an end. */
+    private readonly givenUp = new AbortController();
 
     /** Throws when the metadata cannot be sent. Nothing goes out until `dispatch`. */
     constructor(options: ChannelCallOptions, route: CallRoute) {
@@ -103,6 +107,8 @@ export class GrpcCall {
     }
 
     cancel(): void {
+        this.givenUp.abort();
+
         if (this.ended) {
             return;
         }
@@ -162,6 +168,7 @@ export class GrpcCall {
     private watchConnect(stream: Stream): void {
         const timeoutMs = this.route.connectTimeoutMs;
 
+        this.connectBy = deadlineOf(timeoutMs);
         this.timer = awaitConnection(this.record, timeoutMs, () => {
             this.timedOutAfter = timeoutMs;
             stream.cancel();
@@ -205,19 +212,23 @@ export class GrpcCall {
             await this.record.settled();
         }
 
-        const end = await this.route.explain(
-            callEndOf({
-                status,
-                record: this.record,
-                contract: this.options.contract,
-                answersOnce: MESSAGE_COUNTS[this.options.method.kind].answersOnce,
-                proxy: this.route.proxy,
-                cancelled: this.cancelled,
-                timedOutAfter: this.timedOutAfter,
-                deadline: this.request.deadline,
-                endedAt: this.endedAt,
-            }),
-        );
+        const said = callEndOf({
+            status,
+            record: this.record,
+            contract: this.options.contract,
+            answersOnce: MESSAGE_COUNTS[this.options.method.kind].answersOnce,
+            proxy: this.route.proxy,
+            cancelled: this.cancelled,
+            timedOutAfter: this.timedOutAfter,
+            deadline: this.request.deadline,
+            endedAt: this.endedAt,
+        });
+
+        // Its way is given up first: a connection left open would dial again by itself.
+        this.release();
+
+        const until = earliestOf(this.connectBy, this.request.deadline);
+        const end = await this.route.explain(said, { until, signal: this.givenUp.signal });
 
         // Whoever cancelled asked for no more messages.
         if (!this.cancelled) {

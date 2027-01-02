@@ -1,5 +1,6 @@
 import type { ClientDuplexStream } from '@grpc/grpc-js';
 
+import type { Patience } from '../channel/explain-reset.js';
 import type { StreamRequest } from '../network/grpc-link.js';
 import type { DialRecord } from '../wire/dial-record.js';
 import type { WireRecord } from '../wire/wire-record.js';
@@ -18,7 +19,7 @@ export type CallRoute = {
     enter: (go: () => void) => boolean;
     open: (record: WireRecord, request: StreamRequest) => ClientDuplexStream<Buffer, Buffer>;
     /** Looks further into an end that does not say why there was no connection. */
-    explain: (end: CallEnd) => Promise<CallEnd>;
+    explain: (end: CallEnd, patience: Patience) => Promise<CallEnd>;
     /** The call is over and needs its way no more. */
     leave: (record: WireRecord) => void;
     /** Cuts whatever connection is this call's alone. */
