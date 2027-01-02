@@ -46,7 +46,6 @@ export function LiveSubscription({ connection, entry, resource }: LiveSubscripti
                     switchSubscription(connection, entry, enabled);
                 }}
             />
-            <SubscriptionSwatch color={entry.color} />
             <Button
                 aria-pressed={held}
                 className={held ? 'max-w-45 bg-surface-selected text-xs' : 'max-w-45 text-xs'}
@@ -59,6 +58,7 @@ export function LiveSubscription({ connection, entry, resource }: LiveSubscripti
                 size="sm"
                 variant="ghost"
             >
+                <SubscriptionSwatch color={entry.color} />
                 <span className="min-w-0 truncate">{entry.destination}</span>
             </Button>
             <span className="shrink-0">{words}</span>

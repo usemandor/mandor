@@ -340,11 +340,11 @@ línea de lo enviado dice lo que el broker confirmó. La conexión guarda sus su
 QoS, color opcional, encendida o no, y las opciones de MQTT 5): las encendidas se piden al
 conectar, un cambio llega al momento a una conexión abierta, y una línea encima de la actividad
 las enseña; pulsar un filtro deja solo sus mensajes. Lo recibido dice su topic y si venía retenido
-o duplicado, se busca por topic, y desde un retenido se borra en el broker (un publish retenido
+o reentregado, se busca por topic, y desde un retenido se borra en el broker (un publish retenido
 vacío). Ajustes: versión, client id (vacío: uno nuevo cada vez), clean start, expiración de
 sesión, keepalive, ALPN, tamaño máximo de un mensaje, last will, certificado, Auth (usuario y
-contraseña), user properties, Reintento y Scripts; headers y params solo viajan por `ws`/`wss`.
-Cerrar, salir de la app o reabrir se despide del broker: el will solo se publica si la conexión
+contraseña), user properties, Reintento y Scripts; headers y params solo viajan por `ws`/`wss`, y
+sus secciones solo se ven entonces o si ya había algo escrito. Cerrar, salir de la app o reabrir se despide del broker: el will solo se publica si la conexión
 cae. Un rechazo de credenciales o una sesión tomada por otro cliente no se reintentan, y la línea
 dice por qué. En la CLI y el MCP, `test_connection` suscribe, publica, espera por topic y juzga
 cada mensaje contra el contrato del de su topic.
@@ -360,10 +360,10 @@ patrón del broker, y el color y el filtro de lo recibido van por la suscripció
 ack manual, cada fila recibida ofrece confirmar o rechazar mientras la conexión y su suscripción
 sigan vivas, y en la fila queda lo que se hizo: confirmado por el broker solo con su `RECEIPT`, o
 enviado sin respuesta. Un `ERROR` del broker se ve con su mensaje y su cuerpo y cierra la conexión.
-Ajustes: versión, virtual host, headers del `CONNECT` (el token que lee Spring, el `client-id` de
+Ajustes: versión, virtual host, «Headers», que son los del `CONNECT` (el token que lee Spring, el `client-id` de
 ActiveMQ; uno con el nombre de los nuestros ocupa su sitio), latidos de salida y de entrada, espera del saludo, certificado,
 tamaño máximo, Auth (usuario y contraseña, que viajan como `login` y `passcode`), Reintento y
-Scripts; headers y params solo viajan por `ws`/`wss`. Una URL de SockJS no se cambia: el fallo dice
+Scripts; los del handshake de WebSocket y los params solo viajan por `ws`/`wss`. Una URL de SockJS no se cambia: el fallo dice
 que la de WebSocket termina en `/websocket`. En la CLI y el MCP, `test_connection` se suscribe,
 envía, espera por destination y juzga cada mensaje contra el contrato del de su destination; no
 contesta ack ni nack. Las transacciones no se ofrecen en la ventana.
@@ -375,9 +375,9 @@ streaming del servidor: cada envío es una llamada. Client streaming y bidirecci
 llamada» la abre, cada envío va en ella, «Terminar envío» cierra el lado propio y «Cancelar
 llamada» la corta; puede haber varias vivas a la vez. Cada llamada empezada acaba en una sola
 línea, con el código, el nombre, las palabras del servidor y quién puso el estado; lo que no salió
-no se escribe como enviado y, si la conexión cae, la llamada se da por perdida y no se repite. Los
-headers de la conexión viajan como la metadata de cada llamada. Ajustes: authority, deadline,
-keepalive, valores por defecto, tope de recepción, certificado, espera del saludo, Auth, Headers,
+no se escribe como enviado y, si la conexión cae, la llamada se da por perdida y no se repite. La
+metadata de la conexión viaja en cada llamada. Ajustes: authority, deadline,
+keepalive, valores por defecto, tope de recepción, certificado, espera del saludo, Auth, Metadata,
 Reintento y Scripts; `onMessage` solo ve mensajes, y `socket.send` avisa de que no envía ninguna
 llamada. En la CLI y el MCP, `test_connection` llama una vez por mensaje en unary y streaming del
 servidor; los mensajes de un método con streaming del cliente comparten llamada y su envío termina
@@ -385,6 +385,9 @@ tras el último (bidireccional con `waitFor`: sigue abierta hasta cumplirlo o 2 
 `waitFor.messages` cuenta lo que contesta el servidor, lo que siga vivo se cancela después de juzgar
 y los fallos propios son `call` (cortada o vencida aquí), `ack` (un método que no contesta en
 stream y nunca acaba) y, con `strict`, `status`.
+
+Una conexión MQTT, STOMP o gRPC sin ningún mensaje abierto ofrece «Escribir un mensaje»: uno suelto,
+sin archivo, con su topic, destination o método, que vuelve al reabrir la app.
 
 Cada fallo tiene un código, y el código elige la frase traducida; el detalle (la línea y la
 columna de un error de sintaxis) viaja como mensaje. Un GraphQL que no sale dice si fue por las
@@ -448,7 +451,7 @@ Es una pestaña por workspace, sin título. Arriba, «Filtrar» (método, URL co
 nombre del request), un desplegable (todos, con error o los de un request, con búsqueda si pasan de
 diez) y el menú «⋯»: cuánto se guarda y vaciar. Una línea por envío bajo el rótulo de su día:
 método, ruta con su query, estado y hora; host, duración y tamaño van en el tooltip, y sin
-respuesta dice «Error». La lista es virtual y llega por tramos de 200, los nuevos primero, hasta
+respuesta dice «Error». Un stream que la persona detuvo es la respuesta que llegó, con su estado. La lista es virtual y llega por tramos de 200, los nuevos primero, hasta
 estar entera: el filtro busca en todos. Con envíos elegidos, la banda dice cuántos y ofrece
 comparar (con dos), borrar y quitar la selección, que también hace Escape.
 

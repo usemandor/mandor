@@ -13,13 +13,7 @@ import type { MessageKind } from '../composer/composed-kind.js';
 import { followItem } from '../composer/follow-item.js';
 import { operationDraftOf } from '../operation-composer/operation-composer-draft.js';
 import { operationComposerStore } from '../operation-composer/operation-composer-store.js';
-import {
-    composerEventsStore,
-    MESSAGE_STORES,
-    mqttComposerStore,
-    socketIoComposerStore,
-    stompComposerStore,
-} from './composer-events-store.js';
+import { composerEventsStore, MESSAGE_STORES } from './composer-events-store.js';
 import { EVENT_KINDS } from './event-kinds.js';
 
 const publishSchema = z.object({
@@ -48,12 +42,19 @@ const draftSchema = z.object({
     publish: publishSchema.optional().catch(undefined),
 });
 
-/** Where the drafts of Socket.IO and broker connections travel, beside the flat one. */
-const besideSchema = z.object({
-    mqtt: z.unknown().optional(),
-    socketio: z.unknown().optional(),
-    stomp: z.unknown().optional(),
-});
+type KindBeside = Exclude<MessageKind, 'message'>;
+
+/** The kinds whose draft travels beside the flat one: every one but the plain message. */
+const KINDS_BESIDE: Readonly<Record<KindBeside, true>> = {
+    'grpc-message': true,
+    mqtt: true,
+    socketio: true,
+    stomp: true,
+};
+
+const BESIDE = Object.keys(KINDS_BESIDE) as KindBeside[];
+
+const besideSchema = z.record(z.string(), z.unknown());
 
 /**
  * The composer of a connection is not written down anywhere in the work: the event it holds is
@@ -93,9 +94,10 @@ export function registerComposerDrafts(): () => void {
             restoreEvent('message', connectionId, value);
             const beside = besideSchema.safeParse(value).data;
 
-            restoreEvent('socketio', connectionId, beside?.socketio);
-            restoreEvent('mqtt', connectionId, beside?.mqtt);
-            restoreEvent('stomp', connectionId, beside?.stomp);
+            for (const kind of BESIDE) {
+                restoreEvent(kind, connectionId, beside?.[kind]);
+            }
+
             restoreOperation(connectionId, value);
         }
     });
@@ -142,16 +144,16 @@ function restoreOperation(connectionId: string, value: unknown): void {
 
 /** What one connection is holding, as one plain draft; no key at all when it holds nothing. */
 function draftOf(connectionId: string): Record<string, unknown> {
-    const socketio = socketIoComposerStore.getState().byConnection[connectionId];
-    const mqtt = mqttComposerStore.getState().byConnection[connectionId];
-    const stomp = stompComposerStore.getState().byConnection[connectionId];
+    const beside = BESIDE.flatMap((kind) => {
+        const held = EVENT_KINDS[kind].store.getState().byConnection[connectionId];
+
+        return held === undefined ? [] : [[kind, { ...held }] as const];
+    });
     const operation = operationComposerStore.getState().byConnection[connectionId];
 
     return {
         ...composerEventsStore.getState().byConnection[connectionId],
-        ...(socketio === undefined ? {} : { socketio: { ...socketio } }),
-        ...(mqtt === undefined ? {} : { mqtt: { ...mqtt } }),
-        ...(stomp === undefined ? {} : { stomp: { ...stomp } }),
+        ...Object.fromEntries(beside),
         ...(operation === undefined ? {} : { operation: { ...operation } }),
     };
 }

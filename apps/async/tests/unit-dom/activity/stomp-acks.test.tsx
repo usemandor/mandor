@@ -173,7 +173,7 @@ describe('a message that waits for the word of the person (AckActions, useAnswer
     it('says a receipt came in those words', () => {
         draw({ confirmation: 'confirmed', direction: 'out', receipt: true });
 
-        expect(byPart('broker-facts').textContent).toBe('Confirmed by the broker');
+        expect(byPart('broker-facts').textContent).toBe('Confirmed');
     });
 });
 

@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { asyncBridge } from '../../../../src/renderer/app/async-bridge.js';
 import { grpcComposerStore } from '../../../../src/renderer/events/composer-events-store.js';
 import { GrpcConnectionMethod } from '../../../../src/renderer/features/connections/components/panel/GrpcConnectionMethod.js';
-import { WriteCallMessage } from '../../../../src/renderer/features/connections/components/panel/WriteCallMessage.js';
+import { WriteMessage } from '../../../../src/renderer/features/connections/components/panel/WriteMessage.js';
 import { GrpcRailLead } from '../../../../src/renderer/features/connections/components/strip/GrpcRailLead.js';
 import { connectionsStore } from '../../../../src/renderer/features/connections/connections-store.js';
 import { useComposedSchema } from '../../../../src/renderer/features/connections/hooks/useComposedSchema.js';
@@ -136,7 +136,7 @@ describe('the method of a gRPC connection', () => {
     });
 
     it('opens a blank message to write by hand', () => {
-        render(<WriteCallMessage connectionId="alpha" />, { wrapper: AppProviders });
+        render(<WriteMessage connectionId="alpha" transport="grpc" />, { wrapper: AppProviders });
         fireEvent.click(screen.getByRole('button', { name: 'Write a message' }));
 
         expect(grpcComposerStore.getState().byConnection['alpha']).toMatchObject({

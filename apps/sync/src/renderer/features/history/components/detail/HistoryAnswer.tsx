@@ -4,7 +4,7 @@ import { Tabs, TabsList, TabsPanel, TabsStrip, TabsTab, useRemembered } from '@m
 
 import { GraphqlErrorList } from '../../../../response/GraphqlErrorList.js';
 import { CookiesTab } from '../../../../response/CookiesTab.js';
-import { carriesCookies } from '../../../../response/lib/carries-cookies.js';
+import { answeredOverHttp } from '../../../../response/lib/answered-over-http.js';
 import { ResponseBody } from '../../../../response/ResponseBody.js';
 import { ResponseCookies } from '../../../../response/ResponseCookies.js';
 import { ResponseHeaders } from '../../../../response/ResponseHeaders.js';
@@ -25,7 +25,7 @@ export function HistoryAnswer({ resource, response }: HistoryAnswerProps) {
         return null;
     }
 
-    const section = chosen === 'cookies' && !carriesCookies(response) ? 'body' : chosen;
+    const section = chosen === 'cookies' && !answeredOverHttp(response) ? 'body' : chosen;
 
     return (
         <div className="min-h-0 flex-1" data-part="history-answer">
@@ -41,7 +41,7 @@ export function HistoryAnswer({ resource, response }: HistoryAnswerProps) {
                         <CookiesTab response={response} />
                         <TabsTab
                             filled={response.headers.length > 0}
-                            label={requests('headers')}
+                            label={requests(answeredOverHttp(response) ? 'headers' : 'metadata')}
                             value="headers"
                         />
                     </TabsList>

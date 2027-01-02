@@ -43,10 +43,10 @@ beforeEach(() => {
 });
 
 describe('a message of a broker on the timeline', () => {
-    it('says its QoS, that it was retained and that it came twice (BrokerFacts)', () => {
+    it('says its QoS, that it was retained and that it is a redelivery (BrokerFacts)', () => {
         draw({ dup: true, event: 'a/b', namedInRow: true, qos: 1, retain: true });
 
-        expect(byPart('broker-facts').textContent).toBe('QoS 1 · Retained · Duplicate');
+        expect(byPart('broker-facts').textContent).toBe('QoS 1 · Retained · Redelivered');
     });
 
     it('says what the broker confirmed of a publish, never that it was delivered', () => {

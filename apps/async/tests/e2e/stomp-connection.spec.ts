@@ -85,9 +85,7 @@ async function sendAndAcknowledge(page: Page): Promise<void> {
     const received = rows.and(page.locator('[data-direction="in"]'));
 
     await page.getByRole('button', { exact: true, name: 'Send' }).click();
-    await expect(rows.and(page.locator('[data-direction="out"]'))).toContainText(
-        'Confirmed by the broker',
-    );
+    await expect(rows.and(page.locator('[data-direction="out"]'))).toContainText('Confirmed');
     await received.getByRole('button', { exact: true, name: 'Acknowledge' }).click();
     await expect(received).toContainText('ACK confirmed by the broker');
 }

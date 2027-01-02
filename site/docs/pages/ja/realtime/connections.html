@@ -76,9 +76,7 @@ description: WebSocket、Socket.IO、MQTT、STOMP、gRPC、GraphQL over WebSocke
 <h3 id="stomp">STOMP</h3>
 <p>
     アドレスは<code>stomp://</code>、<code>stomps://</code>、<code>ws://</code>、<code>wss://</code>です。バージョンは既定でネゴシエーションし、<strong>設定</strong>で1.2、1.1、1.0に固定できます。virtual
-    host、heartbeat、証明書、<strong>サブスクリプション</strong>（destination、ack、headers、任意の色）も同じ場所にあります。ユーザー名とパスワードは<strong>Auth</strong>に入れます。SpringのJWTのようにサーバーが<code>CONNECT</code>フレームから読むトークンは、<strong
-        >CONNECT の header</strong
-    >に書きます。SpringのようにSockJSを使う場合、WebSocketのURLは<code>/websocket</code>で終わります。
+    host、heartbeat、証明書、<strong>サブスクリプション</strong>（destination、ack、headers、任意の色）も同じ場所にあります。ユーザー名とパスワードは<strong>Auth</strong>に入れます。SpringのJWTのようにサーバーが<code>CONNECT</code>フレームから読むトークンは、<strong>Header</strong>に書きます。SpringのようにSockJSを使う場合、WebSocketのURLは<code>/websocket</code>で終わります。
 </p>
 <p>
     送信したメッセージの行が<q>broker が確認済み</q
@@ -87,7 +85,7 @@ description: WebSocket、Socket.IO、MQTT、STOMP、gRPC、GraphQL over WebSocke
 <h3 id="grpc">gRPC</h3>
 <p>
     <code>grpcs://</code
-    >はTLSを使い、<code>grpc://</code>は使いません。<strong>接続</strong>でチャネルを開き、開けなければ理由を示します。HeaderはすべてのRPC呼び出しのメタデータとして送られ、authority、デッドライン、Keepalive、証明書の検証、受信上限は<strong>設定</strong>にあります。
+    >はTLSを使い、<code>grpc://</code>は使いません。<strong>接続</strong>でチャネルを開き、開けなければ理由を示します。<strong>メタデータ</strong>に書いた内容はすべての呼び出しとともに送られ、authority、デッドライン、Keepalive、証明書の検証、受信上限は<strong>設定</strong>にあります。
 </p>
 <p>
     メッセージはメソッドを持ちます。メソッドは<code>.proto</code>ファイルの定義かサーバーリフレクションから、<a

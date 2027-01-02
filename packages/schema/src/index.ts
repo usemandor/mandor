@@ -498,6 +498,7 @@ export { historyEntrySchema } from './history/history-entry-schema.js';
 export type { HistoryEntry, HistoryGraphql, HistoryGrpc } from './history/history-entry.js';
 export {
     historySummaryOf,
+    stoppedByPerson,
     historySummarySchema,
     type HistorySummary,
 } from './history/history-summary.js';

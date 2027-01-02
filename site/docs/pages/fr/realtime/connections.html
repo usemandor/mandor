@@ -102,9 +102,8 @@ description: Connexions WebSocket, Socket.IO, MQTT, STOMP, gRPC, GraphQL sur Web
     la fixer à 1.2, 1.1 ou 1.0. On y trouve aussi le virtual host, les heartbeats, les certificats
     et les <strong>Abonnements</strong> (destination, ack, headers, couleur facultative). Le nom
     d’utilisateur et le mot de passe vont dans <strong>Auth</strong>. Un token que le serveur lit
-    dans la trame <code>CONNECT</code>, comme Spring avec un JWT, va dans
-    <strong>Headers de CONNECT</strong>. Derrière SockJS, comme avec Spring, l’URL WebSocket se
-    termine par <code>/websocket</code>.
+    dans la trame <code>CONNECT</code>, comme Spring avec un JWT, va dans <strong>Headers</strong>.
+    Derrière SockJS, comme avec Spring, l’URL WebSocket se termine par <code>/websocket</code>.
 </p>
 <p>
     La ligne d’un message envoyé dit <q>Confirmé par le broker</q> seulement quand son
@@ -116,9 +115,9 @@ description: Connexions WebSocket, Socket.IO, MQTT, STOMP, gRPC, GraphQL sur Web
 <h3 id="grpc">gRPC</h3>
 <p>
     <code>grpcs://</code> utilise TLS et <code>grpc://</code> s’en passe.
-    <strong>Connecter</strong> l’ouvre et, s’il ne peut pas, dit pourquoi. Les headers partent comme
-    métadonnées de chaque appel, et <strong>Réglages</strong> réunit l’authority, l’échéance, le
-    keepalive, la vérification du certificat et la limite de réception.
+    <strong>Connecter</strong> l’ouvre et, s’il ne peut pas, dit pourquoi. Ce que vous écrivez dans
+    <strong>Métadonnées</strong> part avec chaque appel, et <strong>Réglages</strong> réunit
+    l’authority, l’échéance, le keepalive, la vérification du certificat et la limite de réception.
 </p>
 <p>
     Un message nomme sa méthode, choisie dans une définition faite de fichiers

@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
     composerEventsStore,
     mqttComposerStore,
+    stompComposerStore,
     socketIoComposerStore,
 } from '../../../../src/renderer/events/composer-events-store.js';
 import { connectionsStore } from '../../../../src/renderer/features/connections/index.js';
@@ -67,6 +68,25 @@ describe('the half of a connection', () => {
         dial('graphql');
 
         expect(screen.getByRole('button', { name: 'Write an operation' })).toBeVisible();
+    });
+
+    it.each([
+        ['mqtt', mqttComposerStore, 'Topic'],
+        ['stomp', stompComposerStore, 'Destination'],
+    ] as const)('opens a blank message to write by hand on %s', (transport, store, field) => {
+        mountConnectionPanel(transport);
+        fireEvent.click(screen.getByRole('button', { name: 'Write a message' }));
+
+        expect(screen.getByRole('textbox', { name: field })).toHaveTextContent('');
+
+        cleanup();
+        store.getState().reset();
+    });
+
+    it('offers none to write where messages are only taken from the side', () => {
+        mountConnectionPanel('websocket');
+
+        expect(screen.queryByRole('button', { name: 'Write a message' })).toBeNull();
     });
 
     it('lets a message that is mounted take the half of a WebSocket connection', () => {

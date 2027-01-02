@@ -81,23 +81,14 @@ export function noteWordsOf(record: ConnectionMessage, labels: Labels): NoteWord
     return { facts, title: labels(OUTCOME_WORDS[subscription]) };
 }
 
-/** A receipt is the broker saying it took it, and the line says it in those words. */
-function confirmedWord(confirmation: PublishConfirmation, receipt: boolean | undefined) {
-    if (receipt === true && confirmation === 'confirmed') {
-        return 'receiptConfirmed';
-    }
-
-    return CONFIRMATION_WORDS[confirmation];
-}
-
 function confirmationWords(record: ConnectionMessage, labels: Labels): string[] {
-    const { confirmation, reason, receipt } = record;
+    const { confirmation, reason } = record;
 
     if (confirmation === undefined) {
         return [];
     }
 
-    const said = labels(confirmedWord(confirmation, receipt));
+    const said = labels(CONFIRMATION_WORDS[confirmation]);
 
     return [reason === undefined ? said : `${said}: ${reason}`];
 }
@@ -117,7 +108,7 @@ export function brokerFactsOf(record: ConnectionMessage, labels: Labels): string
     return [
         ...(qos === undefined ? [] : [`QoS ${String(qos)}`]),
         ...(retain === true ? [labels('factRetained')] : []),
-        ...(dup === true ? [labels('factDuplicate')] : []),
+        ...(dup === true ? [labels('factRedelivered')] : []),
         ...confirmationWords(record, labels),
         ...answerWords(record, labels),
     ];

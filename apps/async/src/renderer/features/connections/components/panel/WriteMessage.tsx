@@ -1,9 +1,14 @@
 import { useMessages } from '@mandor/i18n';
+import type { ConnectionTransport } from '@mandor/schema';
 import { EmptyAction, EmptyActions } from '@mandor/ui';
 
-import { grpcComposerStore } from '../../../../events/composer-events-store.js';
+import {
+    grpcComposerStore,
+    mqttComposerStore,
+    stompComposerStore,
+} from '../../../../events/composer-events-store.js';
 
-/** A message written in the connection: free text, with no file and no method behind it yet. */
+/** A message written in the connection: free text, with no file and no address behind it yet. */
 const BLANK = {
     event: '',
     eventName: '',
@@ -13,20 +18,36 @@ const BLANK = {
     schema: '',
 } as const;
 
-type WriteCallMessageProps = {
-    connectionId: string;
+/**
+ * Where a message written by hand is held, for the transports that offer it: a call picks its
+ * method in it, and a broker is often tried with one publish to an address.
+ */
+const WRITTEN_IN: Partial<Record<ConnectionTransport, typeof grpcComposerStore>> = {
+    grpc: grpcComposerStore,
+    mqtt: mqttComposerStore,
+    stomp: stompComposerStore,
 };
 
-/** The way to write the message of a call by hand, which is where its method is picked. */
-export function WriteCallMessage({ connectionId }: WriteCallMessageProps) {
+type WriteMessageProps = {
+    connectionId: string;
+    transport: ConnectionTransport;
+};
+
+/** The way to write a message by hand; none for a transport that only takes them from the side. */
+export function WriteMessage({ connectionId, transport }: WriteMessageProps) {
     const messages = useMessages('connections');
+    const store = WRITTEN_IN[transport];
+
+    if (store === undefined) {
+        return null;
+    }
 
     return (
         <EmptyActions>
             <EmptyAction
                 icon="edit"
                 onClick={() => {
-                    grpcComposerStore.getState().select(connectionId, BLANK);
+                    store.getState().select(connectionId, BLANK);
                 }}
             >
                 {messages('writeMessage')}

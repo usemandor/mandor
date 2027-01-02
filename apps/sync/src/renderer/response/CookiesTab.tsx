@@ -2,7 +2,7 @@ import { useMessages } from '@mandor/i18n';
 import type { HttpResponse } from '@mandor/schema';
 import { TabsTab } from '@mandor/ui';
 
-import { carriesCookies } from './lib/carries-cookies.js';
+import { answeredOverHttp } from './lib/answered-over-http.js';
 
 type CookiesTabProps = { response: HttpResponse };
 
@@ -10,7 +10,7 @@ type CookiesTabProps = { response: HttpResponse };
 export function CookiesTab({ response }: CookiesTabProps) {
     const labels = useMessages('requests');
 
-    if (!carriesCookies(response)) {
+    if (!answeredOverHttp(response)) {
         return null;
     }
 

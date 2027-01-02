@@ -16,9 +16,9 @@ const COLUMNS: readonly TableColumn[] = [
     // The room the handle takes in every table of pairs: the boxes of all of them line up.
     { id: 'edge', kind: 'fixed', size: 'handle' },
     { id: 'check', kind: 'fixed', size: 'check' },
-    { id: 'filter', kind: 'fluid', min: 'md', weight: 2 },
-    { id: 'delivery', kind: 'fluid', min: 'md', weight: 1.8 },
-    { id: 'color', kind: 'fluid', min: 'sm', weight: 1.2 },
+    { id: 'filter', kind: 'fluid', min: 'md', weight: 1.7 },
+    { id: 'delivery', kind: 'fluid', min: 'md', weight: 2.3 },
+    { id: 'color', kind: 'fluid', min: 'sm', weight: 1.1 },
 ];
 
 /** What each broker calls the address of a subscription and the way it is delivered. */

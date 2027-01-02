@@ -6,7 +6,7 @@ import type { PropsWithChildren } from 'react';
 
 import { CookiesTab } from './CookiesTab.js';
 import { GraphqlErrorList } from './GraphqlErrorList.js';
-import { carriesCookies } from './lib/carries-cookies.js';
+import { answeredOverHttp } from './lib/answered-over-http.js';
 import { ResponseBody } from './ResponseBody.js';
 import { ResponseCookies } from './ResponseCookies.js';
 import { ResponseHeaders } from './ResponseHeaders.js';
@@ -39,7 +39,7 @@ export function ResponsePanel({ children, resource, response, schema, tests }: R
     const [chosen, setSection] = useResourceSection(resource, 'body', 'response');
     // A section that is not there goes with what fills it: the panel falls back to the body.
     const gone =
-        (!carriesCookies(response) && chosen === 'cookies') ||
+        (!answeredOverHttp(response) && chosen === 'cookies') ||
         (schema === undefined && chosen === 'schema') ||
         (tests === undefined && chosen === 'tests');
     const section = gone ? 'body' : chosen;
@@ -58,7 +58,7 @@ export function ResponsePanel({ children, resource, response, schema, tests }: R
                             <CookiesTab response={response} />
                             <TabsTab
                                 filled={response.headers.length > 0}
-                                label={labels('headers')}
+                                label={labels(answeredOverHttp(response) ? 'headers' : 'metadata')}
                                 value="headers"
                             />
                             <SchemaTab schema={schema} />

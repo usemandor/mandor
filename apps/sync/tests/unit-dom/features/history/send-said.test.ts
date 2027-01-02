@@ -23,7 +23,7 @@ describe('how a remembered send is told', () => {
     });
 
     it('names a gRPC call by its method and adds it to the address of the server', () => {
-        expect(sendNameOf('/', GRPC)).toBe('shop.Orders/Get');
+        expect(sendNameOf('/', GRPC)).toBe('Orders/Get');
         expect(sendNameOf('/orders', {})).toBe('/orders');
         expect(sendAddressOf('http://localhost:50051/', GRPC)).toBe(
             'http://localhost:50051/shop.Orders/Get',

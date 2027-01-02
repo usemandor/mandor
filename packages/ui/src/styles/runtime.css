@@ -1073,7 +1073,8 @@ textarea,
 
 [data-part='setting-row'] {
     align-items: start;
-    grid-template-columns: minmax(0, 1fr) var(--mandor-width-setting-control);
+    /* In a narrow panel the control gives way too, or the words would stand one under the other. */
+    grid-template-columns: minmax(0, 1fr) min(var(--mandor-width-setting-control), 50%);
 }
 
 [data-part='setting-row'][data-stacked='true'] {

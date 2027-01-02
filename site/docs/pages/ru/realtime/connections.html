@@ -102,7 +102,7 @@ description: Подключайтесь к WebSocket, Socket.IO, MQTT, STOMP, gR
     heartbeats, сертификаты и <strong>Подписки</strong> (destination, ack, headers, цвет по
     желанию). Имя пользователя и пароль указываются в <strong>Auth</strong>. Токен, который сервер
     читает из фрейма <code>CONNECT</code>, как Spring в случае с JWT, указывается в разделе
-    <strong>Headers в CONNECT</strong>. За SockJS, как в Spring, URL WebSocket заканчивается на
+    <strong>Headers</strong>. За SockJS, как в Spring, URL WebSocket заканчивается на
     <code>/websocket</code>.
 </p>
 <p>
@@ -115,9 +115,10 @@ description: Подключайтесь к WebSocket, Socket.IO, MQTT, STOMP, gR
 <h3 id="grpc">gRPC</h3>
 <p>
     <code>grpcs://</code> использует TLS, а <code>grpc://</code> обходится без него.
-    <strong>Подключиться</strong> открывает его и, если не может, объясняет почему. Headers уходят
-    как метаданные каждого вызова, а в разделе <strong>Настройки</strong> находятся authority,
-    дедлайн, keepalive, проверка сертификата и предел приёма.
+    <strong>Подключиться</strong> открывает его и, если не может, объясняет почему. То, что указано
+    в разделе <strong>Метаданные</strong>, уходит с каждым вызовом, а в разделе
+    <strong>Настройки</strong> находятся authority, дедлайн, keepalive, проверка сертификата и
+    предел приёма.
 </p>
 <p>
     Сообщение называет свой метод: его выбирают из определения из файлов <code>.proto</code> или

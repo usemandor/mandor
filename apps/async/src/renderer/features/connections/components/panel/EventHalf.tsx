@@ -9,7 +9,7 @@ import { ConnectionCrumbs } from './ConnectionCrumbs.js';
 import { GrpcConnectionMethod } from './GrpcConnectionMethod.js';
 import { NothingMounted } from './NothingMounted.js';
 import { OperationHalf } from './OperationHalf.js';
-import { WriteCallMessage } from './WriteCallMessage.js';
+import { WriteMessage } from './WriteMessage.js';
 
 /** Which transports name the event they emit to: the name is a field of the trail only there. */
 const NAMES_ITS_EVENT: Record<ConnectionTransport, boolean> = {
@@ -43,12 +43,6 @@ const NAMELESS: Partial<Record<ConnectionTransport, 'destination' | 'topic'>> = 
 const TRAIL_PICKS: Partial<Record<ConnectionTransport, ComponentType<{ connectionId: string }>>> = {
     grpc: GrpcConnectionMethod,
 };
-
-/** What a transport offers to write while nothing is mounted: the pick needs a message. */
-const WRITE_OFFERS: Partial<Record<ConnectionTransport, ComponentType<{ connectionId: string }>>> =
-    {
-        grpc: WriteCallMessage,
-    };
 
 /** What the strip takes from here: everything but what the event itself answers. */
 type StripProps = Omit<ComponentProps<typeof ConnectionStrip>, 'payloadType'>;
@@ -109,7 +103,7 @@ function MessageHalf({
     if (event === undefined) {
         return (
             <NothingMounted transport={connection.transport}>
-                <WriteOffer connectionId={strip.connectionId} transport={connection.transport} />
+                <WriteMessage connectionId={strip.connectionId} transport={connection.transport} />
             </NothingMounted>
         );
     }
@@ -197,15 +191,4 @@ function TrailPick({ connectionId, transport }: TrailPickProps) {
     }
 
     return <Pick connectionId={connectionId} />;
-}
-
-/** The offer of the transport to write by hand; none for one that only takes from the side. */
-function WriteOffer({ connectionId, transport }: TrailPickProps) {
-    const Offer = WRITE_OFFERS[transport];
-
-    if (Offer === undefined) {
-        return null;
-    }
-
-    return <Offer connectionId={connectionId} />;
 }

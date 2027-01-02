@@ -98,7 +98,7 @@ description: 连接 WebSocket、Socket.IO、MQTT、STOMP、gRPC、基于 WebSock
     <code>wss://</code>。版本默认协商，可在<strong>设置</strong>中固定为 1.2、1.1 或 1.0。virtual
     host、heartbeat、证书和<strong>订阅</strong>（destination、ack、headers、可选颜色）也在那里。用户名和密码填在
     <strong>Auth</strong> 中。服务器从 <code>CONNECT</code> 帧读取的令牌（例如 Spring 的 JWT）填在
-    <strong>CONNECT 的 headers</strong> 中。像 Spring 那样使用 SockJS 时，WebSocket URL 以
+    <strong>Headers</strong> 中。像 Spring 那样使用 SockJS 时，WebSocket URL 以
     <code>/websocket</code> 结尾。
 </p>
 <p>
@@ -111,8 +111,7 @@ description: 连接 WebSocket、Socket.IO、MQTT、STOMP、gRPC、基于 WebSock
 <h3 id="grpc">gRPC</h3>
 <p>
     <code>grpcs://</code> 使用 TLS，<code>grpc://</code>
-    不使用。<strong>连接</strong>会打开通道，打不开时说明原因。Headers
-    作为每次调用的元数据发送，authority、截止时间、Keepalive、证书校验和接收上限在<strong>设置</strong>中。
+    不使用。<strong>连接</strong>会打开通道，打不开时说明原因。<strong>元数据</strong>中填写的内容随每次调用发送，authority、截止时间、Keepalive、证书校验和接收上限在<strong>设置</strong>中。
 </p>
 <p>
     每条消息指明它的方法，方法取自 <code>.proto</code> 文件组成的定义或服务器反射，<a

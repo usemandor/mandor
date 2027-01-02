@@ -1,3 +1,4 @@
+import { shortNameOf } from '@mandor/grpc-editor';
 import { GRAPHQL_MARK, GRPC_MARK, type HistorySummary } from '@mandor/schema';
 
 /** What the entry and its row both say of a send: its verb and what its protocol added. */
@@ -30,11 +31,11 @@ export function sendMarkOf(said: Said): string {
 }
 
 /**
- * What a row calls a send: the path it went to, and for gRPC the method, whose address says no
- * path of its own.
+ * What a row calls a send: the path it went to, and for gRPC the method without its package,
+ * whose address says no path of its own.
  */
 export function sendNameOf(path: string, { grpc }: Pick<Said, 'grpc'>): string {
-    return grpc === undefined ? path : grpc.method;
+    return grpc === undefined ? path : shortNameOf(grpc.method, grpc.method);
 }
 
 /** The address of a send as it left: a gRPC call adds its method to the one of the server. */

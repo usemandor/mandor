@@ -101,7 +101,7 @@ description: Mit WebSocket, Socket.IO, MQTT, STOMP, gRPC, GraphQL und Server-Sen
     Heartbeats, Zertifikate und die <strong>Abonnements</strong> (Destination, Ack, Header,
     optionale Farbe). Benutzername und Passwort gehören in <strong>Auth</strong>. Ein Token, das der
     Server aus dem <code>CONNECT</code>-Frame liest, wie Spring bei einem JWT, kommt in
-    <strong>CONNECT-Header</strong>. Hinter SockJS, wie bei Spring, endet die WebSocket-URL auf
+    <strong>Header</strong>. Hinter SockJS, wie bei Spring, endet die WebSocket-URL auf
     <code>/websocket</code>.
 </p>
 <p>
@@ -114,9 +114,10 @@ description: Mit WebSocket, Socket.IO, MQTT, STOMP, gRPC, GraphQL und Server-Sen
 <h3 id="grpc">gRPC</h3>
 <p>
     <code>grpcs://</code> nutzt TLS, <code>grpc://</code> läuft ohne.
-    <strong>Verbinden</strong> öffnet ihn und sagt, warum es nicht geht. Header reisen als Metadaten
-    jedes Aufrufs mit, und unter <strong>Einstellungen</strong> stehen Authority, Deadline,
-    Keepalive, Zertifikatsprüfung und Empfangsgrenze.
+    <strong>Verbinden</strong> öffnet ihn und sagt, warum es nicht geht. Was Sie unter
+    <strong>Metadaten</strong> eintragen, reist mit jedem Aufruf mit, und unter
+    <strong>Einstellungen</strong> stehen Authority, Deadline, Keepalive, Zertifikatsprüfung und
+    Empfangsgrenze.
 </p>
 <p>
     Eine Nachricht nennt ihre Methode, gewählt aus einer Definition aus <code>.proto</code>-Dateien

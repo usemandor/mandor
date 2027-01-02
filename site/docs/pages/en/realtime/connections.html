@@ -95,8 +95,8 @@ description: Connect to WebSocket, Socket.IO, MQTT, STOMP, gRPC, GraphQL over We
     it at 1.2, 1.1 or 1.0. The same place holds the virtual host, the heartbeats, the certificates
     and the <strong>Subscriptions</strong> (destination, ack, headers, optional color). The user
     name and password go in <strong>Auth</strong>. A token the server reads from the
-    <code>CONNECT</code> frame, as Spring does with a JWT, goes in <strong>CONNECT headers</strong>.
-    Behind SockJS, as in Spring, the WebSocket URL ends in <code>/websocket</code>.
+    <code>CONNECT</code> frame, as Spring does with a JWT, goes in <strong>Headers</strong>. Behind
+    SockJS, as in Spring, the WebSocket URL ends in <code>/websocket</code>.
 </p>
 <p>
     The line of a sent message says <q>Confirmed by the broker</q> only once its
@@ -108,9 +108,9 @@ description: Connect to WebSocket, Socket.IO, MQTT, STOMP, gRPC, GraphQL over We
 <h3 id="grpc">gRPC</h3>
 <p>
     <code>grpcs://</code> uses TLS and <code>grpc://</code> goes without it.
-    <strong>Connect</strong> opens it and says why when it cannot. Headers travel as the metadata of
-    every call, and <strong>Settings</strong> holds the authority, deadline, keepalive, certificate
-    check and receive limit.
+    <strong>Connect</strong> opens it and says why when it cannot. What you write in
+    <strong>Metadata</strong> travels with every call, and <strong>Settings</strong> holds the
+    authority, deadline, keepalive, certificate check and receive limit.
 </p>
 <p>
     A message names its method, picked from a definition of <code>.proto</code> files or from server

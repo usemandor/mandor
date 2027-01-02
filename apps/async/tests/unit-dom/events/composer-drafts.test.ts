@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { asyncBridge } from '../../../src/renderer/app/async-bridge.js';
 import {
     composerEventsStore,
+    grpcComposerStore,
+    MESSAGE_STORES,
     mqttComposerStore,
     socketIoComposerStore,
 } from '../../../src/renderer/events/composer-events-store.js';
@@ -291,5 +293,40 @@ describe('the draft of an MQTT connection', () => {
 
         stop();
         mqttComposerStore.getState().reset();
+    });
+
+    /** A kind left out of the bag is a message lost on the next start. */
+    it('comes back for every kind of message a connection may hold', () => {
+        const held = { ...DRAFT, eventResource: '', event: 'shop.Orders/Watch' };
+        const stop = registerComposerDrafts();
+
+        connectionTab('alpha');
+        MESSAGE_STORES.forEach((store, at) => {
+            store
+                .getState()
+                .restore('alpha', { ...held, payloadType: 'json', payload: String(at) });
+        });
+
+        const kept = shellStore.getState().tabState;
+
+        stop();
+        MESSAGE_STORES.forEach((store) => {
+            store.getState().reset();
+        });
+        shellStore.getState().setTabState({});
+
+        const again = registerComposerDrafts();
+
+        shellStore.getState().setTabState(structuredClone(kept));
+
+        expect(
+            MESSAGE_STORES.map((store) => store.getState().byConnection['alpha']?.payload),
+        ).toEqual(MESSAGE_STORES.map((_store, at) => String(at)));
+        expect(grpcComposerStore.getState().byConnection['alpha']?.event).toBe(held.event);
+
+        again();
+        MESSAGE_STORES.forEach((store) => {
+            store.getState().reset();
+        });
     });
 });

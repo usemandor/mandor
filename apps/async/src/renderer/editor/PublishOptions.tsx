@@ -9,7 +9,7 @@ import type { ComposerPublish } from '../events/composer-events-store.js';
 const QOS_LEVELS = [0, 1, 2] as const;
 
 const CHOICES = {
-    0: { icon: 'dash', name: 'qosAtMostOnce' },
+    0: { icon: 'circle', name: 'qosAtMostOnce' },
     1: { icon: 'check', name: 'qosAtLeastOnce' },
     2: { icon: 'check-all', name: 'qosExactlyOnce' },
 } as const satisfies Record<(typeof QOS_LEVELS)[number], { icon: IconName; name: string }>;

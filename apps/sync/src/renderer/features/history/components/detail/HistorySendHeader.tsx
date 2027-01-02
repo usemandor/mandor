@@ -1,6 +1,6 @@
 import { useLanguage, useMessages } from '@mandor/i18n';
 import { envStore } from '@mandor/env';
-import type { HistoryEntry } from '@mandor/schema';
+import { stoppedByPerson, type HistoryEntry } from '@mandor/schema';
 import { Card, MethodMark, Tooltip } from '@mandor/ui';
 import { useStore } from 'zustand';
 
@@ -70,7 +70,7 @@ type OutcomeProps = { outcome: HistoryEntry['outcome'] };
 function HistoryFailedMark({ outcome }: OutcomeProps) {
     const labels = useMessages('history');
 
-    if (outcome.kind !== 'failure') {
+    if (outcome.kind !== 'failure' || stoppedByPerson(outcome)) {
         return null;
     }
 

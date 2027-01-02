@@ -58,15 +58,18 @@ const FORMS: Record<SettingsSection, ComponentType<SettingsFormProps>> = {
 /** The states of a socket a change made now does not reach: it dialed with what it had. */
 const DIALED: ReadonlySet<WsState> = new Set<WsState>(['connecting', 'open', 'reconnecting']);
 
+type AppliesOnNextConnectProps = { connectionId: string; section: SettingsSection };
+
 /**
  * Tells, over the form, that what is changed here waits for the next connect. Nothing is blocked:
  * every field still edits, the connection just keeps the socket it has until it dials again.
+ * The subscriptions are the exception: the broker is asked for them as they change.
  */
-function AppliesOnNextConnect({ connectionId }: { connectionId: string }) {
+function AppliesOnNextConnect({ connectionId, section }: AppliesOnNextConnectProps) {
     const messages = useMessages('connections');
     const state = useStore(connectionsStore, selectConnectionStateFor(connectionId));
 
-    if (!DIALED.has(state)) {
+    if (!DIALED.has(state) || section === 'subscriptions') {
         return null;
     }
 
@@ -146,7 +149,7 @@ export function ConnectionSettingsDialog({
                 </DialogNavList>
             </DialogNav>
             <DialogBody>
-                <AppliesOnNextConnect connectionId={connection.id} />
+                <AppliesOnNextConnect connectionId={connection.id} section={section} />
                 <TransportNote section={section} transport={connection.transport} />
                 <Form
                     connection={connection}

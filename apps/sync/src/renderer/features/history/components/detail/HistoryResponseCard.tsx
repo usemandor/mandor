@@ -1,6 +1,6 @@
 import { useMessages } from '@mandor/i18n';
-import type { HistoryEntry } from '@mandor/schema';
-import { Card } from '@mandor/ui';
+import { stoppedByPerson, type HistoryEntry } from '@mandor/schema';
+import { Card, cn } from '@mandor/ui';
 
 import { failureDetail } from '../../../../response/lib/failure-detail.js';
 import { failureCodeOf } from '../../lib/failure-code.js';
@@ -35,12 +35,21 @@ function HistoryFailure({ outcome }: HistoryFailureProps) {
         return null;
     }
 
+    const stopped = stoppedByPerson(outcome);
+
     return (
         <div className="flex min-w-0 shrink-0 flex-col" data-part="history-entry-failure">
-            <p className="min-w-0 px-pad-panel py-pad-control text-sm text-text-error">
+            <p
+                className={cn(
+                    'min-w-0 px-pad-panel py-pad-control text-sm',
+                    stopped ? 'text-text-secondary' : 'text-text-error',
+                )}
+            >
                 {errors(failureCodeOf(outcome.code))}
             </p>
-            <HistoryFailureDetail message={failureDetail(outcome.code, outcome.message)} />
+            <HistoryFailureDetail
+                message={stopped ? '' : failureDetail(outcome.code, outcome.message)}
+            />
         </div>
     );
 }
