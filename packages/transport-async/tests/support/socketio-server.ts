@@ -181,10 +181,8 @@ export async function startSocketIoServer(port?: number): Promise<SocketIoServer
 
             closed = true;
 
-            for (const socket of clients) {
-                socket.disconnect(true);
-            }
-
+            // No goodbye per socket: a server that goes down takes its lines with it, and one
+            // that disconnects a client on purpose is `kickClients`.
             await new Promise<void>((resolve, reject) => {
                 void server.close((error: Error | undefined) => {
                     if (error === undefined) {
