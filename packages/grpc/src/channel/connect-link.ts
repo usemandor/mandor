@@ -12,8 +12,6 @@ import {
 import { stopWatching, watchWire } from '../wire/watch-wire.js';
 import { WireRecord } from '../wire/wire-record.js';
 
-import { ChannelOpenError } from './channel-open-error.js';
-
 const ON_ITS_WAY: ReadonlySet<connectivityState> = new Set([
     connectivityState.IDLE,
     connectivityState.CONNECTING,
@@ -27,6 +25,9 @@ export type Attempt = {
     /** Gives up on the way, leaving nothing behind. */
     signal: AbortSignal | undefined;
 };
+
+/** How an attempt came out: with the connection it made, or with why there is none. */
+export type Reached = { ok: true; transport: LibraryTransport } | { ok: false; end: CallEnd };
 
 /** False when the deadline comes first. */
 function changeFrom(channel: Channel, from: connectivityState, deadline: number): Promise<boolean> {
@@ -84,10 +85,10 @@ function endOf(link: GrpcLink, attempt: Attempt, timedOut: boolean): CallEnd {
 }
 
 /**
- * Connects, once. Resolves when HTTP/2 and TLS are agreed with the server, its settings received;
- * otherwise rejects with a `ChannelOpenError` and leaves the link closed.
+ * Connects, once. It is reached when HTTP/2 and TLS are agreed with the server, its settings
+ * received; otherwise the link is left closed.
  */
-export async function connectLink(link: GrpcLink, attempt: Attempt): Promise<LibraryTransport> {
+export async function connectLink(link: GrpcLink, attempt: Attempt): Promise<Reached> {
     const { timeoutMs, signal } = attempt;
     const channel = link.client.getChannel();
     const record = new WireRecord(link.maxReceiveBytes, link.dial);
@@ -98,7 +99,7 @@ export async function connectLink(link: GrpcLink, attempt: Attempt): Promise<Lib
     if (gaveUp(signal)) {
         giveUp();
 
-        throw new ChannelOpenError(endOf(link, attempt, false));
+        return { ok: false, end: endOf(link, attempt, false) };
     }
 
     signal?.addEventListener('abort', giveUp, { once: true });
@@ -116,10 +117,10 @@ export async function connectLink(link: GrpcLink, attempt: Attempt): Promise<Lib
         link.close();
         link.dial.destroy();
 
-        throw new ChannelOpenError(end);
+        return { ok: false, end };
     }
 
     link.seal();
 
-    return transport;
+    return { ok: true, transport };
 }

@@ -58,6 +58,24 @@ describe('calls on an open channel', () => {
         expect(first.waiting).toEqual([]);
     });
 
+    it('are disposed of one by one, without a word and without the connection', async () => {
+        const { relay } = await relayed();
+        const { run, states } = await openTestChannel({ url: relay.url });
+        const dropped = run('Chat');
+        const kept = run('Chat');
+
+        dropped.call.send('{"text":"one"}');
+        await dropped.first('message');
+        dropped.call.dispose();
+        kept.call.send('{"text":"two"}');
+        kept.call.end();
+
+        expect(await kept.end).toMatchObject({ code: 0 });
+        expect(dropped.reports.map((report) => report.kind)).not.toContain('end');
+        expect(states).toEqual([{ kind: 'open' }]);
+        expect(relay.closed()).toEqual([false]);
+    });
+
     it('carry the metadata of the channel unless they bring their own, and its authority', async () => {
         const server = await started(startEchoServer({ Unary: noting }));
         const { run } = await openTestChannel({

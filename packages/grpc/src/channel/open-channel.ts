@@ -19,18 +19,13 @@ export async function openChannel(
     const link = new GrpcLink({ ...connection, keepaliveMs: undefined });
     const timeoutMs = connection.connectTimeoutMs ?? DEFAULT_CONNECT_TIMEOUT_MS;
     const until = earliestOf(deadlineOf(timeoutMs));
-    const transport = await connectLink(link, { timeoutMs, signal }).catch(
-        async (error: unknown) => {
-            if (!(error instanceof ChannelOpenError)) {
-                throw error;
-            }
+    const reached = await connectLink(link, { timeoutMs, signal });
 
-            const end = await explainReset(error.end, connection, { until, signal });
+    if (!reached.ok) {
+        throw new ChannelOpenError(await explainReset(reached.end, connection, { until, signal }));
+    }
 
-            throw new ChannelOpenError(end);
-        },
-    );
-    const channel = new GrpcChannel({ connection, link, transport, onState });
+    const channel = new GrpcChannel({ connection, link, transport: reached.transport, onState });
 
     tellState(onState, { kind: 'open' });
 

@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { createSecureServer } from 'node:http2';
 import { type AddressInfo, createServer, type Socket } from 'node:net';
 import { createServer as createTlsServer, type TlsOptions } from 'node:tls';
 
@@ -36,6 +37,14 @@ function says(options: TlsOptions): (line: Socket) => void {
         server.on('tlsClientError', () => undefined);
         server.emit('connection', line);
     };
+}
+
+/** A server that answers the line as one of HTTP/2 does. */
+function serves(line: Socket): void {
+    const server = createSecureServer(PAIR);
+
+    server.on('tlsClientError', () => undefined);
+    server.emit('connection', line);
 }
 
 /** Treats each line as its turn says, the last one from then on. */
@@ -186,6 +195,16 @@ describe('asking a reset line again', () => {
             expect(dialled).toHaveLength(2);
         },
     );
+
+    it('keeps the end it had when the line connects this time, and hangs up', async () => {
+        const { url, dialled } = await serverOf([serves]);
+        const end = clientEndOf(14, 'gone', 'unanswered');
+        const patience = { until: Number.POSITIVE_INFINITY, signal: undefined };
+
+        expect(await explainReset(end, { url, tls }, patience)).toBe(end);
+        await closed(dialled[0]);
+        expect(dialled).toHaveLength(1);
+    });
 
     it('is not tried once its time is over', async () => {
         const end = clientEndOf(14, 'gone', 'unanswered');

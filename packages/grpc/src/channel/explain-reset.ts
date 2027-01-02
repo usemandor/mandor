@@ -6,7 +6,6 @@ import type { GrpcConnection } from '../network/grpc-connection.js';
 import { GrpcLink } from '../network/grpc-link.js';
 import { parseGrpcUrl } from '../network/parse-grpc-url.js';
 
-import { ChannelOpenError } from './channel-open-error.js';
 import { connectLink } from './connect-link.js';
 
 /** What a server says of a handshake it turns down, and a reset can lose. */
@@ -39,10 +38,10 @@ async function endHeardOut(
 
     const link = new GrpcLink(connection, { listensFirst: true });
 
-    try {
-        await connectLink(link, { timeoutMs, signal });
-    } catch (error) {
-        return error instanceof ChannelOpenError ? error.end : undefined;
+    const reached = await connectLink(link, { timeoutMs, signal });
+
+    if (!reached.ok) {
+        return reached.end;
     }
 
     await link.hangUp();

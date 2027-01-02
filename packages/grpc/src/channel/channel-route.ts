@@ -5,7 +5,7 @@ import type { StreamSlots } from './stream-slots.js';
 
 /** A place on the connection of an open channel for one call, which `left` is told it gave up. */
 export function channelRoute(link: GrpcLink, slots: StreamSlots, left: () => void): CallRoute {
-    let asked: () => void = () => undefined;
+    let asked: (() => void) | undefined;
     let out = false;
 
     return {
@@ -30,7 +30,10 @@ export function channelRoute(link: GrpcLink, slots: StreamSlots, left: () => voi
 
             // The server counts the stream until it closes, which may be after the call is over.
             if (!out) {
-                slots.forget(asked);
+                // One refused before it asked never stood in the queue.
+                if (asked !== undefined) {
+                    slots.forget(asked);
+                }
 
                 return;
             }
