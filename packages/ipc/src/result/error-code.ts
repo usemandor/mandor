@@ -33,6 +33,7 @@ export const errorCodeSchema = z.enum([
     'ws-open-not-socketio',
     'mqtt-open-foreign',
     'mqtt-open-unanswered',
+    'mqtt-open-version',
     'stomp-open-foreign',
     'stomp-open-unanswered',
     'ws-open-not-websocket',

@@ -50,6 +50,10 @@ describe('why a socket could not open', () => {
         expect(wsFailureReasonSchema.safeParse('unanswered').success).toBe(true);
     });
 
+    it('says to choose the other version when the broker does not speak this one', () => {
+        expect(wsFailureCode('mqtt-version', 'mqtt')).toBe('mqtt-open-version');
+    });
+
     it('keeps the general words when nobody knows what was expected', () => {
         expect(wsFailureCode('foreign', undefined)).toBe('ws-open-failed');
         expect(wsFailureCode('refused', undefined)).toBe('ws-open-unreachable');

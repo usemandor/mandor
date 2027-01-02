@@ -31,7 +31,7 @@
     "eventsNone": "Keine Events",
     "eventsOversized_one": "{{count, number}} zu großes Event wird nicht aufgeführt",
     "eventsOversized_other": "{{count, number}} zu große Events werden nicht aufgeführt",
-    "eventsStopped": "Von dir gestoppt",
+    "eventsStopped": "Von Ihnen gestoppt",
     "eventsWaiting": "Warten auf das erste Event",
     "exampleAcceptedModelDetail": "{{note}}. Mit Ctrl+S speichern",
     "redirectHeld": "Weiterleitung gestoppt: Sie hätte ein Secret an eine andere Website gesendet",

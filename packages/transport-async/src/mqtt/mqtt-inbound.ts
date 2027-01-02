@@ -10,12 +10,17 @@ import { reasonWordsOf } from './mqtt-reason.js';
 /** How a broker ended or refused a connection, in its own code and words. */
 export type BrokerEnd = { code: number; reason: string; error: MqttError };
 
+/** How a broker says it does not speak the version it was greeted with: in 3.1.1, and in 5. */
+const OTHER_VERSION: ReadonlySet<number> = new Set([1, 132]);
+
 function endOf(code: number, said: string | undefined, what: string): BrokerEnd {
     const reason = reasonWordsOf(code, said);
     const answer = `${reason} (${String(code)})`;
 
     // Which of the two it was is ours to say, for the log: the broker sent a code and its words.
-    return { code, reason, error: new MqttError('rejected', `${what}: ${answer}`, answer) };
+    const why = OTHER_VERSION.has(code) ? 'mqtt-version' : 'rejected';
+
+    return { code, reason, error: new MqttError(why, `${what}: ${answer}`, answer) };
 }
 
 /** What a CONNACK that refuses says; nothing when it accepts. */

@@ -23,6 +23,17 @@ describe('what a broker says, put in words', () => {
         });
     });
 
+    it.each([
+        ['3.1.1', { returnCode: 1 }],
+        ['5', { reasonCode: 132 }],
+    ])('tells a version the broker does not speak from any other refusal, in %s', (_in, said) => {
+        const refused = refusalOf({ cmd: 'connack', sessionPresent: false, ...said });
+        const other = refusalOf({ cmd: 'connack', sessionPresent: false, returnCode: 5 });
+
+        expect(refused?.error.reason).toBe('mqtt-version');
+        expect(other?.error.reason).toBe('rejected');
+    });
+
     it('takes a DISCONNECT without a code as a normal one', () => {
         expect(farewellOf({ cmd: 'disconnect' }).code).toBe(0);
     });

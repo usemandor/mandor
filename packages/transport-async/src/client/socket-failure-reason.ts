@@ -46,6 +46,8 @@ export type SocketFailureReason =
     | 'foreign'
     // The line closed while the greeting of the protocol was still owed.
     | 'unanswered'
+    // The broker speaks MQTT, and not the version it was greeted with.
+    | 'mqtt-version'
     | 'no-content'
     | 'not-stream'
     | 'unreadable'

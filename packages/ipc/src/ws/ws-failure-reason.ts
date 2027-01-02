@@ -28,6 +28,7 @@ export const wsFailureReasonSchema = z.enum([
     'protocol',
     'foreign',
     'unanswered',
+    'mqtt-version',
     'not-websocket',
     'subprotocol',
     'no-content',
@@ -72,6 +73,7 @@ export const WS_FAILURE_CODE: Record<WsFailureReason, ErrorCode> = {
     // Who was expected is what the words are about: `wsFailureCode` knows it.
     foreign: 'ws-open-failed',
     unanswered: 'ws-open-failed',
+    'mqtt-version': 'mqtt-open-version',
     'not-websocket': 'ws-open-not-websocket',
     subprotocol: 'ws-open-subprotocol',
     'no-content': 'ws-open-no-content',
