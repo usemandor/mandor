@@ -201,9 +201,9 @@ describe('the toolbar of a socket that holds an address other than the written o
             wsState: 'open',
         });
 
-        expect(screen.getByText('Conectado · dirección anterior')).toBeVisible();
+        expect(screen.getByText('Conectada · dirección anterior')).toBeVisible();
         expect(container.querySelector('[data-part="connection-state"]')?.textContent).toBe(
-            'Conectado · dirección anterior',
+            'Conectada · dirección anterior',
         );
         expect(container.querySelector('[data-part="badge"]')).toHaveAttribute(
             'data-tone',
@@ -233,7 +233,7 @@ describe('the toolbar of a socket that holds an address other than the written o
 
         expect(
             await screen.findByText(
-                'Conectado a wss://{{host}}/old. Lo que envíes va ahí hasta que reconectes.',
+                'Conectada a wss://{{host}}/old. Lo que envíes va ahí hasta que reconectes.',
                 { selector: '[data-part="tooltip"]' },
             ),
         ).toBeInTheDocument();
@@ -248,8 +248,8 @@ describe('the toolbar of a socket that holds an address other than the written o
             wsState: 'open',
         });
 
-        expect(screen.getByText('Conectado · configuración anterior')).toBeVisible();
-        expect(screen.queryByText('Conectado · dirección anterior')).toBeNull();
+        expect(screen.getByText('Conectada · configuración anterior')).toBeVisible();
+        expect(screen.queryByText('Conectada · dirección anterior')).toBeNull();
 
         const trigger = container.querySelector<HTMLElement>(
             '[data-part="connection-dialed-elsewhere"]',
@@ -282,7 +282,7 @@ describe('the toolbar of a socket that holds an address other than the written o
             wsState: 'open',
         });
 
-        expect(screen.getByText('Conectado · dirección anterior')).toBeVisible();
+        expect(screen.getByText('Conectada · dirección anterior')).toBeVisible();
         expect(
             screen.getByRole('button', { name: 'Reconectar a la dirección nueva' }),
         ).toBeVisible();
@@ -291,7 +291,7 @@ describe('the toolbar of a socket that holds an address other than the written o
     it('draws none of it when the address is the dialed one', () => {
         draw({ url: 'wss://x.test', wsState: 'open' });
 
-        expect(screen.queryByText('Conectado · dirección anterior')).toBeNull();
+        expect(screen.queryByText('Conectada · dirección anterior')).toBeNull();
         expect(
             screen.queryByRole('button', { name: 'Reconectar a la dirección nueva' }),
         ).toBeNull();
