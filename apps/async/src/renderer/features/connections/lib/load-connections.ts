@@ -60,7 +60,7 @@ function showNewer(
 
         // One this window is deleting is let go once main has, so a refusal brings it back live.
         if (!going.has(gone.id)) {
-            releaseDeleted(gone.id);
+            releaseDeleted(gone);
         }
     }
 

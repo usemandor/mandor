@@ -44,11 +44,13 @@ function hangUp(connectionId: string, recorded: boolean): void {
 
 /**
  * A connection whose file somebody else deleted: its tab has nothing left to send or to close it
- * with, so what is live of it ends here. What came through it stays until the tab is closed.
+ * with, so what is live of it ends here. What came through it stays until the tab is closed, and
+ * the tab keeps the name it was known by.
  */
-export function releaseDeleted(connectionId: string): void {
-    const { recordings, setRevivable } = connectionsStore.getState();
+export function releaseDeleted({ id: connectionId, name }: Connection): void {
+    const { recordings, setGoneName, setRevivable } = connectionsStore.getState();
 
+    setGoneName(connectionId, name);
     setRevivable(connectionId, false);
     hangUp(connectionId, recordings[connectionId]?.active === true);
 }

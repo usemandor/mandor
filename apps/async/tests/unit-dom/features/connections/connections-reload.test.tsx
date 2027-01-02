@@ -14,6 +14,8 @@ import {
     scheduleConnectionWrite,
     settlePendingConnectionWrites,
 } from '../../../../src/renderer/features/connections/lib/pending-connection-write.js';
+import { connectionResource } from '../../../../src/renderer/features/connections/lib/connection-resource.js';
+import { connectionTitle } from '../../../../src/renderer/features/connections/connection-tab-kind.js';
 import { createConnection } from '../../../../src/renderer/features/connections/lib/create-connection.js';
 import { deleteConnection } from '../../../../src/renderer/features/connections/lib/delete-connection.js';
 import { reloadConnections } from '../../../../src/renderer/features/connections/lib/reload-connections.js';
@@ -158,6 +160,24 @@ describe('reading the connections again because their files changed on disk', ()
 
 /** Nothing on screen could close that socket any more, and the broker would keep delivering. */
 describe('a connection somebody else deleted while it was open', () => {
+    it('leaves its tab the name it had, until the connection is back with one of its own', async () => {
+        const other = fakeConnection('other', 'Other');
+        const resource = connectionResource('local', SCOPE.workspaceId, other.id);
+
+        connectionsStore.getState().setConnections([ECHO, other]);
+        await reloadConnections(SCOPE);
+
+        expect(connectionsStore.getState().connections).toEqual([ECHO]);
+        expect(connectionTitle(resource)).toBe('Other');
+
+        vi.mocked(asyncBridge.connection.list).mockResolvedValue(
+            success([ECHO, { ...other, name: 'Back' }]),
+        );
+        await reloadConnections(SCOPE);
+
+        expect(connectionTitle(resource)).toBe('Back');
+    });
+
     const LOST = fakeConnection('lost', 'Lost');
 
     it('hangs it up and stops its recording, and leaves the others alone', async () => {
