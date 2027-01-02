@@ -8,7 +8,7 @@ import { SseUnreadableError } from './sse-unreadable-error.js';
 const BROKEN_CODING = /^(?:Z_DATA_ERROR|Z_NEED_DICT|ERR_BROTLI|ERR__|ZSTD_)/u;
 
 function isBroken(error: NodeJS.ErrnoException): boolean {
-    return BROKEN_CODING.test(error.code ?? '');
+    return BROKEN_CODING.test(String(error.code));
 }
 
 /**

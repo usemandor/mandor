@@ -199,11 +199,8 @@ export class WsClient {
      * tunnel never hands one over. Past it, the attempt fails the way `ws` fails one of its own.
      */
     private armDeadline(socket: WebSocket, attempt: AbortController): void {
+        // Opening, closing and letting go each clear it: it only fires on an attempt still waiting.
         this.deadline = setTimeout(() => {
-            if (this.socket !== socket || this.current !== 'connecting') {
-                return;
-            }
-
             // The error the abort itself raises would hide why the attempt ended.
             socket.removeAllListeners('error');
             socket.on('error', () => undefined);

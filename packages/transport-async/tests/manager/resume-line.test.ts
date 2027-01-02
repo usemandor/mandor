@@ -7,6 +7,7 @@ import type { SubscriptionsChannel } from '../../src/client/subscriptions-channe
 import { buildLiveConnection, type LiveConnection } from '../../src/manager/live-connection.js';
 import { resumeLine } from '../../src/manager/resume-line.js';
 import { oweSubscription } from '../../src/manager/subscription-book.js';
+import { loseSubscriptions } from '../../src/manager/subscription-notes.js';
 import { subscribe } from '../../src/manager/subscriptions.js';
 import { waitFor } from '../support/wait-for.js';
 
@@ -212,5 +213,23 @@ describe('what a line that opens asks for (resumeLine)', () => {
 
         expect(connection.subscriptions.pending.size).toBe(0);
         expect(records).toEqual([]);
+    });
+
+    /** The answer and the drop can be read from the same piece of the line. */
+    it('says nothing of an end whose answer was read as its line went', async () => {
+        const channel = broker(true);
+        const { connection, records } = held(channel);
+        const answer = Promise.withResolvers<undefined>();
+
+        channel.unsubscribe.mockReturnValue(answer.promise);
+        connection.subscriptions.ended.add('done');
+        resumeLine(connection, true);
+        loseSubscriptions(connection);
+        answer.resolve(undefined);
+        await waitFor(() => {
+            expect(connection.subscriptions.ended.size).toBe(0);
+        });
+
+        expect(said(records).map(({ subscription }) => subscription)).toEqual(['unknown']);
     });
 });

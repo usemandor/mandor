@@ -64,6 +64,18 @@ describe('the calls of an open connection', () => {
         expect(connection.calls.size).toBe(0);
     });
 
+    it('writes no line for headers that carry no metadata', async () => {
+        const { url } = await echoing();
+        const { connection, records } = await opened(url);
+        const start = vi.spyOn(grpcChannelOf(connection), 'call');
+
+        startCall(connection, call('Chat'));
+        await start.mock.calls[0]?.[0].onReport({ kind: 'metadata', metadata: [] });
+
+        expect(start).toHaveBeenCalledTimes(1);
+        expect(records.map(({ grpc }) => grpc?.frame)).toEqual(['start']);
+    });
+
     it('takes nothing more for a call that is over', async () => {
         const { url } = await echoing();
         const { connection } = await opened(url);

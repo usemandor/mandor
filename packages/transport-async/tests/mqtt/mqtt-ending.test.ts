@@ -111,4 +111,16 @@ describe('how a connection comes to its end', () => {
 
         expect(session.line.writableEnded).toBe(true);
     });
+
+    it('asks nothing when there is no session to ask', async () => {
+        vi.useFakeTimers();
+
+        const { made, finished } = ending();
+
+        made.check(undefined);
+        await vi.advanceTimersByTimeAsync(60_000);
+
+        expect(finished()).toBe(0);
+        expect(made.toSay()).toBeUndefined();
+    });
 });

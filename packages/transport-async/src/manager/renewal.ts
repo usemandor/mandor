@@ -41,22 +41,27 @@ async function renewThenDial(
 
     connection.renewing = cut;
 
-    try {
-        const renewed = await inTime(renew, cut, waitMs);
+    // A time that ran out aborts the switch too, and it is still this attempt that failed.
+    const outcome = await inTime(renew, cut, waitMs).then(
+        (renewed) => ({ renewed }),
+        (error: unknown) => ({ error }),
+    );
 
-        if (connection.renewing === cut) {
-            connection.renewing = undefined;
-            oweRenewed(connection.subscriptions, { held, asked }, renewed.subscriptions);
-            connection.request = { ...renewed, renew };
-            dial();
-        }
-    } catch (error) {
-        // A time that ran out aborts the switch too, and it is still this attempt that failed.
-        if (connection.renewing === cut) {
-            connection.renewing = undefined;
-            fail(error);
-        }
+    if (connection.renewing !== cut) {
+        return;
     }
+
+    connection.renewing = undefined;
+
+    if ('error' in outcome) {
+        fail(outcome.error);
+
+        return;
+    }
+
+    oweRenewed(connection.subscriptions, { held, asked }, outcome.renewed.subscriptions);
+    connection.request = { ...outcome.renewed, renew };
+    dial();
 }
 
 /** The renewal, given up on when it takes as long as a handshake may, and dropped when cut. */

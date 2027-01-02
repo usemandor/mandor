@@ -52,21 +52,6 @@ export class GrpcClient implements AsyncClient {
         },
     };
 
-    /** What a channel that opened is for, by the state it finds: closed or disposed, for nothing. */
-    private readonly arrivals: Partial<Record<WsClientState, (channel: GrpcChannel) => void>> = {
-        connecting: (channel) => {
-            this.channel = channel;
-            this.setState('open');
-        },
-        closing: (channel) => {
-            void channel.close();
-            this.ended(GOODBYE);
-        },
-        closed: (channel) => {
-            void channel.close();
-        },
-    };
-
     /** What an opening that failed is told as; a disposed client is told nothing. */
     private readonly failures: Partial<Record<WsClientState, (error: Error) => void>> = {
         connecting: (error) => {
@@ -136,14 +121,16 @@ export class GrpcClient implements AsyncClient {
     private async dial(url: string): Promise<void> {
         try {
             const options = dialledGrpcConnection(url, this.options);
-            const channel = await openGrpcChannel(
+
+            // A dial that was cut rejects, so a channel that arrives is one still wanted.
+            this.channel = await openGrpcChannel(
                 { ...options, signal: this.dialing.signal },
                 (state) => {
                     this.heard(state);
                 },
             );
 
-            this.arrivals[this.current]?.(channel);
+            this.setState('open');
         } catch (error) {
             this.failures[this.current]?.(grpcDialFailureOf(error));
         }

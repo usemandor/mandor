@@ -57,6 +57,11 @@ async function startShortServer(text: string): Promise<Closable & { url: string 
     };
 }
 
+/** The agent as the dial asks for it, where no poll is redirected. */
+function agentFor(secure: boolean, agent?: Agent, largest?: number): Agent {
+    return pollingAgentOf(secure, agent, largest, () => undefined);
+}
+
 describe('the agent every poll of Socket.IO goes out by (polling-agent-of)', () => {
     /** The library underneath keeps the whole answer of a poll, and copies it on every piece. */
     it('lets go of an answer once it passes the most a poll may carry', async () => {
@@ -64,7 +69,7 @@ describe('the agent every poll of Socket.IO goes out by (polling-agent-of)', () 
 
         opened.push(server);
 
-        const { received, error } = await fetched(server.url, pollingAgentOf(false, undefined));
+        const { received, error } = await fetched(server.url, agentFor(false));
 
         expect(error?.message).toMatch(/poll/u);
         expect(received).toBeGreaterThan(MAX_POLL_RESPONSE_BYTES - 1024 * 1024);
@@ -78,10 +83,7 @@ describe('the agent every poll of Socket.IO goes out by (polling-agent-of)', () 
 
         opened.push(server);
 
-        const { received, error } = await fetched(
-            server.url,
-            pollingAgentOf(false, undefined, largest),
-        );
+        const { received, error } = await fetched(server.url, agentFor(false, undefined, largest));
 
         expect(error?.message).toMatch(/poll/u);
         expect(received).toBeGreaterThan(largest - 1024 * 1024);
@@ -93,7 +95,7 @@ describe('the agent every poll of Socket.IO goes out by (polling-agent-of)', () 
 
         opened.push(server);
 
-        const result = await fetched(server.url, pollingAgentOf(false, undefined));
+        const result = await fetched(server.url, agentFor(false));
 
         expect(result).toEqual({ received: 12 });
     });
@@ -103,7 +105,7 @@ describe('the agent every poll of Socket.IO goes out by (polling-agent-of)', () 
         [false, 'http:'],
         [true, 'https:'],
     ] as const)('goes out, secure %s, by an agent of %s', (secure, protocol) => {
-        expect(Reflect.get(pollingAgentOf(secure, undefined), 'protocol')).toBe(protocol);
+        expect(Reflect.get(agentFor(secure), 'protocol')).toBe(protocol);
     });
 
     /** A proxy is an agent: the poll still goes out through it. */
@@ -123,7 +125,7 @@ describe('the agent every poll of Socket.IO goes out by (polling-agent-of)', () 
             }
         }
 
-        await fetched(server.url, pollingAgentOf(false, new Counted()));
+        await fetched(server.url, agentFor(false, new Counted()));
 
         expect(dialled).toEqual([new URL(server.url).port]);
     });

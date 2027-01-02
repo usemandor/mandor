@@ -97,4 +97,18 @@ describe('what a call puts on the timeline', () => {
     it('says nothing of headers that carry nothing', () => {
         expect(recordOfReport(live(), { kind: 'metadata', metadata: [] })).toBeUndefined();
     });
+
+    it('keeps the details of an end that brought no trailers', () => {
+        const record = recordOfReport(live(), {
+            kind: 'end',
+            code: 3,
+            name: 'INVALID_ARGUMENT',
+            message: 'bad name',
+            trailers: [],
+            details: [{ field: 'name' }],
+            source: 'server',
+        });
+
+        expect(record?.data).toBe('{"details":[{"field":"name"}]}');
+    });
 });

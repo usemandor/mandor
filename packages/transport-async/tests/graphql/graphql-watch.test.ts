@@ -56,4 +56,16 @@ describe('GraphqlWatch', () => {
 
         expect(onDead).not.toHaveBeenCalled();
     });
+
+    /** A socket on its way out takes no frame, and the silence still counts. */
+    it('writes no ping on a socket that takes none, and still waits for an answer', async () => {
+        const { watch, ws, write, onDead } = watched();
+
+        ws.writable = false;
+        watch.ask('ping', ANSWER_MS);
+        await vi.advanceTimersByTimeAsync(ANSWER_MS);
+
+        expect(write).not.toHaveBeenCalled();
+        expect(onDead).toHaveBeenCalledOnce();
+    });
 });

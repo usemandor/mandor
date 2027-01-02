@@ -164,3 +164,33 @@ test('watches nothing when asked to beat before it has an open socket', () => {
     }).not.toThrow();
     expect(client.state).toBe('idle');
 });
+
+/** A line may be asked about before its handshake ends, when `ws` refuses to ping. */
+test('asks nothing of a line that is not open yet', async () => {
+    const mute = await startMuteServer();
+    const errors: unknown[] = [];
+    const client = new WsClient(
+        mute.url,
+        {
+            onState: () => undefined,
+            onMessage: () => undefined,
+            onClose: () => undefined,
+            onError: (error) => {
+                errors.push(error);
+            },
+        },
+        {},
+    );
+
+    client.check();
+    client.open();
+    client.check();
+
+    await vi.waitFor(() => {
+        expect(client.state).toBe('open');
+    });
+
+    expect(errors).toEqual([]);
+    client.dispose();
+    await mute.close();
+});
