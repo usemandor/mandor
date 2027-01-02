@@ -68,6 +68,14 @@ describe('requestOfBru', () => {
         expect(skipped).toEqual([]);
     });
 
+    it('reads a gRPC request that has no call written yet as an empty one', () => {
+        const text = 'meta {\n  name: C\n  type: grpc\n}\n';
+
+        expect(requestOfBru(file('C.bru', text), [])).toMatchObject([
+            { method: 'POST', url: '', headers: [], body: bodyNode('grpc'), leftOut: [] },
+        ]);
+    });
+
     it('reads a GraphQL request as a request', () => {
         const text =
             'meta {\n  name: G\n  type: graphql\n}\n\npost {\n  url: u\n  body: graphql\n}\n';

@@ -120,6 +120,15 @@ describe('requestBodyOf: a file', () => {
     });
 });
 
+describe('requestBodyOf: a type that names gRPC', () => {
+    it('makes no call of an HTTP body a person gave that type', () => {
+        expect(requestBodyOf(bodyOf('application/grpc', { text: 'raw' })).body).toEqual({
+            type: 'text',
+            content: 'raw',
+        });
+    });
+});
+
 describe('requestBodyOf: GraphQL', () => {
     function graphql(text: string): InsomniaBody {
         return bodyOf('application/graphql', { text });

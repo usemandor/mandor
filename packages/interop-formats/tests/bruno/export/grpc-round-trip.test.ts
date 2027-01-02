@@ -35,6 +35,17 @@ describe('a gRPC request through the files of Bruno', () => {
         expect(call?.document).not.toHaveProperty('settings');
     });
 
+    it('names no method while none is chosen', () => {
+        const unchosen = { ...HELLO, body: { url: 'h', grpc: { message: '{}' } } };
+        const documents = brunoCodec.documentsOf({
+            ...WORKSPACE,
+            collections: [{ ...MASCOTAS, folders: [], items: [unchosen] }],
+        });
+        const call = documents.find(({ path }) => path.endsWith('saludar.yml'));
+
+        expect(call?.document['grpc']).toEqual({ url: 'h', message: '{}', auth: 'inherit' });
+    });
+
     it('comes back with its address, method, message and metadata', async () => {
         const files = brunoCodec
             .documentsOf(WORKSPACE)

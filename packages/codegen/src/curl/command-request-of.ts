@@ -1,7 +1,6 @@
 import type { CommandParse } from '@mandor/schema';
 
 import { grpcurlRequestOf } from '../grpcurl/grpcurl-request-of.js';
-import { CurlParseError } from './curl-parse-error.js';
 import { curlRequestOf, invalidOf } from './curl-request-of.js';
 import { pastedCommand } from './pasted-command.js';
 
@@ -19,10 +18,6 @@ export function commandRequestOf(text: string): CommandParse {
     try {
         return grpcurlRequestOf(text);
     } catch (error) {
-        if (!(error instanceof CurlParseError)) {
-            throw error;
-        }
-
         return invalidOf(error);
     }
 }

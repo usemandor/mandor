@@ -27,7 +27,6 @@ const BUILDERS = new Map<string, Builder>([
     ['multipart/form-data', form],
     ['application/octet-stream', binary],
     ['application/graphql', graphql],
-    ['application/grpc', grpc],
 ]);
 
 /** The content type without its parameters, the way the table of builders knows it. */
@@ -43,6 +42,11 @@ function mimeTypeOf(body: InsomniaBody): string {
 export function requestBodyOf(body: InsomniaBody | undefined): BodyMapping {
     if (body === undefined) {
         return { body: NONE, degradations: [] };
+    }
+
+    // Only the reader of a gRPC request gives its body a method: a type a person wrote is no call.
+    if (body.method !== undefined) {
+        return grpc(body.method, body.text);
     }
 
     const mimeType = mimeTypeOf(body);
@@ -142,8 +146,8 @@ function jsonOf(text: string): unknown {
 }
 
 /** Insomnia names a method from the root; Mandor names it without. */
-function grpc(body: InsomniaBody): BodyMapping {
-    const method = (body.method ?? '').replace(/^\//u, '');
+function grpc(named: string, message: string): BodyMapping {
+    const method = named.replace(/^\//u, '');
 
-    return { body: { type: 'grpc', method, message: body.text }, degradations: [] };
+    return { body: { type: 'grpc', method, message }, degradations: [] };
 }

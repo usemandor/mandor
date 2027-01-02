@@ -24,6 +24,13 @@ class DeflateDecoder extends Transform {
     private taking: TransformCallback | undefined;
 
     override _transform(chunk: Buffer, _encoding: BufferEncoding, done: TransformCallback): void {
+        // An empty chunk says nothing of the format, which the first byte has to.
+        if (chunk.length === 0) {
+            done();
+
+            return;
+        }
+
         const inner = (this.inner ??= this.decoderFor(chunk));
 
         if (inner.readableEnded) {
@@ -69,7 +76,7 @@ class DeflateDecoder extends Transform {
     }
 
     private decoderFor(chunk: Buffer): Inflate | InflateRaw {
-        const wrapped = ((chunk[0] ?? 0) & 0x0f) === ZLIB_METHOD;
+        const wrapped = (chunk.readUInt8(0) & 0x0f) === ZLIB_METHOD;
         const inner = wrapped ? createInflate(TOLERANT) : createInflateRaw(TOLERANT);
 
         inner.on('data', (decoded: Buffer) => {

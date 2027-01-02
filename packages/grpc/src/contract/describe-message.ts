@@ -1,6 +1,6 @@
 import { Enum, type Field, MapField, type Type } from 'protobufjs';
 
-import { inputKeys, jsonKey } from '../json/field-keys.js';
+import { jsonKey } from '../json/field-keys.js';
 import { fieldPresence } from '../json/field-presence.js';
 
 import type { FieldSummary, MessageSummary } from './contract.js';
@@ -22,7 +22,7 @@ function describeField(field: Field): FieldSummary {
     return {
         name,
         // The other spelling it is taken by; an extension has none.
-        protoName: inputKeys(field).at(-1) ?? name,
+        protoName: field.declaringField === null ? field.protoName : name,
         type: resolved === null ? field.type : resolved.fullName.slice(1),
         repeated: field.repeated,
         mapKey: field instanceof MapField ? field.keyType : null,

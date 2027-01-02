@@ -26,6 +26,10 @@ describe('the decoder of a deflate body', () => {
         ).resolves.toEqual(TEXT);
     });
 
+    it('tells the format by the first byte, not by an empty chunk before it', async () => {
+        await expect(decoded(Buffer.alloc(0), deflateSync(TEXT))).resolves.toEqual(TEXT);
+    });
+
     /** The last four bytes of the zlib form are its checksum: a body without them is all there. */
     it('gives what a stream without its end carried', async () => {
         await expect(decoded(deflateSync(TEXT).subarray(0, -4))).resolves.toEqual(TEXT);

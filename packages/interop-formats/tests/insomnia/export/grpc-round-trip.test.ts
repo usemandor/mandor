@@ -40,6 +40,25 @@ describe('a gRPC request through the file of Insomnia', () => {
         expect(resource.fields).toMatchObject(CALL);
     });
 
+    it('names no method while none is chosen', () => {
+        const unchosen = {
+            kind: 'grpc',
+            name: 'saludar',
+            tags: [],
+            body: { url: 'h', grpc: { message: '{}' } },
+        };
+        const [file] = documentsOf({
+            ...SYNC_WORKSPACE,
+            collections: [{ ...MASCOTAS, folders: [], items: [unchosen] }],
+        });
+        const [document] = readV5(file?.document);
+        const [call] = document?.children ?? [];
+        const resource = requestResourceOf(call as InsomniaRequest, 'workspace:wrk', 'saludar');
+
+        expect(JSON.stringify(file?.document)).not.toContain('protoMethodName');
+        expect(resource.fields).toMatchObject({ body: { type: 'grpc', method: '' } });
+    });
+
     it('is read from an export of version 4', () => {
         const [document] = readV4({
             _type: 'export',
