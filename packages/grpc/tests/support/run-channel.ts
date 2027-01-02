@@ -1,4 +1,4 @@
-import { afterEach } from 'vitest';
+import { onTestFinished } from 'vitest';
 
 import type { ChannelOpenOptions } from '../../src/channel/channel-open-options.js';
 import type { ChannelState } from '../../src/channel/channel-state.js';
@@ -8,12 +8,6 @@ import type { ChannelCallOptions } from '../../src/call/call-options.js';
 
 import { ECHO, echoMethod, type EchoName } from './echo-contract.js';
 import { runOn, type Run } from './run-call.js';
-
-const opened: GrpcChannel[] = [];
-
-afterEach(async () => {
-    await Promise.all(opened.splice(0).map((channel) => channel.close()));
-});
 
 export type ChannelRun = Run & {
     /** Every `onWaiting` of the call, in order. */
@@ -33,7 +27,7 @@ export async function openTestChannel(options: ChannelOpenOptions): Promise<Open
         states.push(state);
     });
 
-    opened.push(channel);
+    onTestFinished(() => channel.close());
 
     function run(name: EchoName, extra: Partial<ChannelCallOptions> = {}): ChannelRun {
         const waiting: boolean[] = [];

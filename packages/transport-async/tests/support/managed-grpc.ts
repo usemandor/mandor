@@ -1,6 +1,6 @@
 // A manager holding one gRPC connection, and what its calls put on the timeline.
 import type { UntypedServiceImplementation } from '@grpc/grpc-js';
-import { afterEach } from 'vitest';
+import { onTestFinished } from 'vitest';
 
 import { ECHO, echoMethod, type EchoName } from '../../../grpc/tests/support/echo-contract.js';
 import { ECHOING } from '../../../grpc/tests/support/echo-handlers.js';
@@ -13,13 +13,6 @@ import type { OpenConnectionRequest } from '../../src/manager/connection-request
 import { watchManager } from './manager-watch.js';
 
 export const ID = 'service';
-const closers: (() => void)[] = [];
-
-afterEach(() => {
-    closers.splice(0).forEach((close) => {
-        close();
-    });
-});
 
 export async function managed(
     url: string,
@@ -29,7 +22,7 @@ export async function managed(
     const reconnect = { baseMs: 5, ceilingMs: 5, maxAttempts, spread: 0 };
     const watched = watchManager({ reconnect });
 
-    closers.push(() => {
+    onTestFinished(() => {
         watched.manager.disposeAll();
     });
     await watched.manager.open({ connectionId: ID, transport: 'grpc', url, ...how });
@@ -59,7 +52,7 @@ export function call(name: EchoName, callId = 'one', message?: string): StartCal
 export function unheld() {
     const watched = watchManager();
 
-    closers.push(() => {
+    onTestFinished(() => {
         watched.manager.disposeAll();
     });
 
