@@ -85,7 +85,7 @@ description: WebSocket、Socket.IO、MQTT、STOMP、gRPC、GraphQL over WebSocke
 <h3 id="grpc">gRPC</h3>
 <p>
     <code>grpcs://</code
-    >か<code>https://</code>でなければ、チャネルはTLSなしになります。<strong>接続</strong>でチャネルを開き、開けなければ理由を示します。HeaderはすべてのRPC呼び出しのメタデータとして送られ、authority、デッドライン、Keepalive、証明書の検証、受信上限は<strong>設定</strong>にあります。
+    >はTLSを使い、<code>grpc://</code>は使いません。<strong>接続</strong>でチャネルを開き、開けなければ理由を示します。HeaderはすべてのRPC呼び出しのメタデータとして送られ、authority、デッドライン、Keepalive、証明書の検証、受信上限は<strong>設定</strong>にあります。
 </p>
 <p>
     メッセージはメソッドを持ちます。メソッドは<code>.proto</code>ファイルの定義かサーバーリフレクションから、<a

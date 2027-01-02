@@ -111,7 +111,7 @@ description: Mit WebSocket, Socket.IO, MQTT, STOMP, gRPC, GraphQL und Server-Sen
 </p>
 <h3 id="grpc">gRPC</h3>
 <p>
-    Ohne <code>grpcs://</code> oder <code>https://</code> läuft der Kanal ohne TLS.
+    <code>grpcs://</code> nutzt TLS, <code>grpc://</code> läuft ohne.
     <strong>Verbinden</strong> öffnet ihn und sagt, warum es nicht geht. Header reisen als Metadaten
     jedes Aufrufs mit, und unter <strong>Einstellungen</strong> stehen Authority, Deadline,
     Keepalive, Zertifikatsprüfung und Empfangsgrenze.

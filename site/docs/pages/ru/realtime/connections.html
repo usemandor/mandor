@@ -112,7 +112,7 @@ description: Подключайтесь к WebSocket, Socket.IO, MQTT, STOMP, gR
 </p>
 <h3 id="grpc">gRPC</h3>
 <p>
-    Без <code>grpcs://</code> или <code>https://</code> канал открывается без TLS.
+    <code>grpcs://</code> использует TLS, а <code>grpc://</code> обходится без него.
     <strong>Подключиться</strong> открывает его и, если не может, объясняет почему. Headers уходят
     как метаданные каждого вызова, а в разделе <strong>Настройки</strong> находятся authority,
     дедлайн, keepalive, проверка сертификата и предел приёма.

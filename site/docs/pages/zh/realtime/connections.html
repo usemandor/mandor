@@ -109,8 +109,8 @@ description: 连接 WebSocket、Socket.IO、MQTT、STOMP、gRPC、基于 WebSock
 </p>
 <h3 id="grpc">gRPC</h3>
 <p>
-    没有 <code>grpcs://</code> 或 <code>https://</code> 时，通道不使用
-    TLS。<strong>连接</strong>会打开通道，打不开时说明原因。Headers
+    <code>grpcs://</code> 使用 TLS，<code>grpc://</code>
+    不使用。<strong>连接</strong>会打开通道，打不开时说明原因。Headers
     作为每次调用的元数据发送，authority、截止时间、Keepalive、证书校验和接收上限在<strong>设置</strong>中。
 </p>
 <p>

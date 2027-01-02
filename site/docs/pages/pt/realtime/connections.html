@@ -111,10 +111,10 @@ description: Conecte-se a WebSocket, Socket.IO, MQTT, STOMP, gRPC, GraphQL sobre
 </p>
 <h3 id="grpc">gRPC</h3>
 <p>
-    Sem <code>grpcs://</code> nem <code>https://</code>, o canal vai sem TLS.
-    <strong>Conectar</strong> o abre e, se não puder, diz por quê. Os headers seguem como a metadata
-    de cada chamada, e em <strong>Configurações</strong> ficam a authority, o deadline, o keepalive,
-    a verificação do certificado e o limite de recepção.
+    <code>grpcs://</code> usa TLS e <code>grpc://</code> vai sem ele. <strong>Conectar</strong> o
+    abre e, se não puder, diz por quê. Os headers seguem como a metadata de cada chamada, e em
+    <strong>Configurações</strong> ficam a authority, o deadline, o keepalive, a verificação do
+    certificado e o limite de recepção.
 </p>
 <p>
     A mensagem diz o seu método, escolhido em uma definição de arquivos <code>.proto</code> ou por

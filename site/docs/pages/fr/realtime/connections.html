@@ -113,7 +113,7 @@ description: Connexions WebSocket, Socket.IO, MQTT, STOMP, gRPC, GraphQL sur Web
 </p>
 <h3 id="grpc">gRPC</h3>
 <p>
-    Sans <code>grpcs://</code> ni <code>https://</code>, le canal part sans TLS.
+    <code>grpcs://</code> utilise TLS et <code>grpc://</code> s’en passe.
     <strong>Connecter</strong> l’ouvre et, s’il ne peut pas, dit pourquoi. Les headers partent comme
     métadonnées de chaque appel, et <strong>Réglages</strong> réunit l’authority, l’échéance, le
     keepalive, la vérification du certificat et la limite de réception.

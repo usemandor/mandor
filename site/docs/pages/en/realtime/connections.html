@@ -106,7 +106,7 @@ description: Connect to WebSocket, Socket.IO, MQTT, STOMP, gRPC, GraphQL over We
 </p>
 <h3 id="grpc">gRPC</h3>
 <p>
-    Without <code>grpcs://</code> or <code>https://</code> the channel goes without TLS.
+    <code>grpcs://</code> uses TLS and <code>grpc://</code> goes without it.
     <strong>Connect</strong> opens it and says why when it cannot. Headers travel as the metadata of
     every call, and <strong>Settings</strong> holds the authority, deadline, keepalive, certificate
     check and receive limit.

@@ -106,10 +106,9 @@ description: WebSocket, Socket.IO, MQTT, STOMP, gRPC, GraphQL over WebSocket, Se
 </p>
 <h3 id="grpc">gRPC</h3>
 <p>
-    <code>grpcs://</code>나 <code>https://</code>가 아니면 채널은 TLS 없이 열립니다.
-    <strong>연결</strong>이 채널을 열고, 열 수 없으면 이유를 알려 줍니다. Header는 모든 호출의
-    메타데이터로 전달되며, authority, 데드라인, Keepalive, 인증서 확인, 수신 한도는
-    <strong>설정</strong>에 있습니다.
+    <code>grpcs://</code>는 TLS를 쓰고 <code>grpc://</code>는 쓰지 않습니다. <strong>연결</strong>이
+    채널을 열고, 열 수 없으면 이유를 알려 줍니다. Header는 모든 호출의 메타데이터로 전달되며,
+    authority, 데드라인, Keepalive, 인증서 확인, 수신 한도는 <strong>설정</strong>에 있습니다.
 </p>
 <p>
     메시지는 메서드를 가집니다. 메서드는 <code>.proto</code> 파일의 정의나 서버 리플렉션에서

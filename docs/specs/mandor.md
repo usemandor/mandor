@@ -366,8 +366,7 @@ que la de WebSocket termina en `/websocket`. En la CLI y el MCP, `test_connectio
 envía, espera por destination y juzga cada mensaje contra el contrato del de su destination; no
 contesta ack ni nack. Las transacciones no se ofrecen en la ventana.
 
-Una conexión gRPC (`grpc`, direcciones `host:puerto`, `grpc`/`grpcs`/`http`/`https`; sin TLS salvo
-`grpcs` o `https`) abre un canal HTTP/2 y cada llamada va por él. El contrato es la definición
+Una conexión gRPC (`grpc`, direcciones `grpc`/`grpcs`; sin TLS salvo `grpcs`) abre un canal HTTP/2 y cada llamada va por él. El contrato es la definición
 elegida (`grpc-definitions/`, la misma de Request) o, sin ninguna, lo que el servidor dice por
 reflection. El mensaje es un item `grpc-message` con su método y el payload en JSON. Unary y
 streaming del servidor: cada envío es una llamada. Client streaming y bidireccional: «Empezar
