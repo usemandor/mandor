@@ -14,11 +14,6 @@ import { dialledGrpcConnection } from './grpc-connection-of.js';
 import { grpcDialFailureOf } from './grpc-dial-failure-of.js';
 import { GrpcDownError } from './grpc-down-error.js';
 
-/**
- * A gRPC connection: one channel to a server, open once the server answered over HTTP/2, which
- * says nothing of any service. Calls go through `grpc`. A channel that falls is told as a drop,
- * and nothing is retried here.
- */
 /** gRPC closes with no code of its own: these are the ones the other transports use. */
 const GOODBYE = 1000;
 const LINE_GONE = 1006;
@@ -30,6 +25,11 @@ const CODE_OF_DOWN: Record<ChannelDownReason, number> = {
     keepalive: LINE_GONE,
 };
 
+/**
+ * A gRPC connection: one channel to a server, open once the server answered over HTTP/2, which
+ * says nothing of any service. Calls go through `grpc`. A channel that falls is told as a drop,
+ * and nothing is retried here.
+ */
 export class GrpcClient implements AsyncClient {
     private current: WsClientState = 'idle';
     private channel: GrpcChannel | undefined;

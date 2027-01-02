@@ -1,9 +1,11 @@
+import { MetadataError } from '@mandor/grpc';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { openClosureOf, settlePendingOpen } from '../../src/manager/open-closure.js';
 import { SocketOpenError } from '../../src/manager/socket-open-error.js';
 import { endGraphqlSessions, GRAPHQL } from '../support/graphql-manager.js';
 import { startGraphqlServer } from '../support/graphql-server.js';
+import { managed } from '../support/managed-grpc.js';
 import { watchManager } from '../support/manager-watch.js';
 
 const CLOSURE = { code: 4403, reason: 'Forbidden' };
@@ -37,6 +39,20 @@ describe('the close that ended a socket before it opened', () => {
             watch.manager.disposeAll();
             await server.close();
         }
+    });
+});
+
+describe('a header gRPC cannot carry', () => {
+    it.each([
+        { headers: { 'x-name': 'Ñandú' }, key: 'x-name' },
+        { headers: { 'x name': 'a' }, key: 'x name' },
+        { headers: { 'x-bytes-bin': '***' }, key: 'x-bytes-bin' },
+        { headers: { te: 'trailers' }, key: 'te' },
+    ])('turns the open down naming $key, not as a socket that closed', async ({ headers, key }) => {
+        const opened = managed('grpc://127.0.0.1:9', { headers });
+
+        await expect(opened).rejects.toBeInstanceOf(MetadataError);
+        await expect(opened).rejects.toMatchObject({ key });
     });
 });
 
