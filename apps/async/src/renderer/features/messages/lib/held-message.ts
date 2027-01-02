@@ -1,4 +1,5 @@
 import type {
+    GrpcMessageItem,
     MessageItem,
     MqttMessageItem,
     SocketIoMessageItem,
@@ -11,4 +12,5 @@ import type { MessageKind } from '../../../composer/composed-kind.js';
 export type HeldMessage = MessageItem &
     SocketIoMessageItem &
     MqttMessageItem &
-    StompMessageItem & { kind: MessageKind };
+    StompMessageItem &
+    GrpcMessageItem & { kind: MessageKind };

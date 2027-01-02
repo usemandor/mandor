@@ -4,6 +4,11 @@
  */
 export const CONNECTION_MAXIMA = {
     graphql: { ackTimeoutMs: 3_600_000 },
+    grpc: {
+        deadlineMs: 86_400_000,
+        keepaliveMs: 86_400_000,
+        maximumMessageSizeKiB: 262_144,
+    },
     handshake: { timeoutMs: 600_000 },
     keepalive: { intervalMs: 86_400_000, pongTimeoutMs: 3_600_000 },
     mqtt: {

@@ -8,7 +8,7 @@ type BrokerNoteRowProps = {
     entry: ConnectionMessageEntry;
 };
 
-/** What a broker says of a subscription or of the connection, in the gray of the chrome. */
+/** What is said of a subscription, of the connection or of a call, in the gray of the chrome. */
 export function BrokerNoteRow({ entry }: BrokerNoteRowProps) {
     const { hint } = useEntryWords(entry);
 

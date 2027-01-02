@@ -5,6 +5,7 @@
 export type { ChooseSavePath } from './export/choose-save-path.js';
 export { systemSaveDialog } from './export/system-save-dialog.js';
 export { systemOpenDialog } from './import/system-open-dialog.js';
+export { registerGrpcDefinitionHandlers } from './grpc/grpc-definition.handlers.js';
 export { failureOf } from './ipc/failure-of.js';
 export { rootedHandler } from './ipc/rooted-handler.js';
 export { checkedRequest, type ToldAt } from './ipc/checked-request.js';

@@ -1,11 +1,14 @@
 import {
     type CollectionItem,
+    type GrpcMessageItem,
+    grpcMessageItemBody,
     INBOUND_ADDRESS,
     type MessageItem,
     messageItemBody,
     type MqttMessageItem,
     mqttMessageItemBody,
     ownEventOf,
+    parseGrpcMessageItem,
     parseMessageItem,
     parseMqttMessageItem,
     parseSocketIoMessageItem,
@@ -30,12 +33,12 @@ type MessageRules = {
     changed: (value: string) => Partial<HeldMessage>;
     /** What that field says while empty; null stands for the name of the message. */
     empty: 'none' | null;
-    label: 'channel' | 'destination' | 'event' | 'topic';
+    label: 'channel' | 'destination' | 'event' | 'method' | 'topic';
     /** The line under the name that says the address. */
-    line: 'channelOf' | 'destinationOf' | 'eventOf' | 'topicOf';
+    line: 'channelOf' | 'destinationOf' | 'eventOf' | 'methodOf' | 'topicOf';
     read: (
         item: CollectionItem,
-    ) => MessageItem | MqttMessageItem | SocketIoMessageItem | StompMessageItem;
+    ) => GrpcMessageItem | MessageItem | MqttMessageItem | SocketIoMessageItem | StompMessageItem;
     /** The address the message has of its own, the one worth saying; empty when it has none. */
     said: (message: HeldMessage) => string;
     /** The address as the field holds it. */
@@ -94,5 +97,19 @@ export const MESSAGE_KINDS: Readonly<Record<MessageKind, MessageRules>> = {
         read: parseStompMessageItem,
         said: (message) => message.destination ?? '',
         written: (message) => message.destination ?? '',
+    },
+    'grpc-message': {
+        // A reply of a call is judged by what its method answers, never by a message of the
+        // collection: nothing that comes in is recognised by one.
+        address: () => undefined,
+        awaits: () => false,
+        body: grpcMessageItemBody,
+        changed: (value) => ({ method: unlessBlank(value) }),
+        empty: 'none',
+        label: 'method',
+        line: 'methodOf',
+        read: parseGrpcMessageItem,
+        said: (message) => message.method ?? '',
+        written: (message) => message.method ?? '',
     },
 };

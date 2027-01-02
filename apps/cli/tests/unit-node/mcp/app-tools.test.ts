@@ -9,6 +9,7 @@ import { testIo } from '../support/test-io.js';
 const REALTIME = [
     'create_connection',
     'create_graphql_operation',
+    'create_grpc_message',
     'create_message',
     'create_mqtt_message',
     'create_socketio_message',
@@ -17,6 +18,7 @@ const REALTIME = [
     'test_connection',
     'update_connection',
     'update_graphql_operation',
+    'update_grpc_message',
     'update_message',
     'update_mqtt_message',
     'update_socketio_message',
@@ -27,9 +29,6 @@ const REALTIME = [
 const REQUEST = [
     'create_graphql_request',
     'create_grpc_request',
-    'delete_grpc_definition',
-    'list_grpc_definitions',
-    'save_grpc_definition',
     'create_request',
     'delete_example',
     'delete_response',

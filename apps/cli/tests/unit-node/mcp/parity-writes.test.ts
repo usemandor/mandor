@@ -1,6 +1,7 @@
 import {
     folderSettingsSchema,
     graphqlRequestItemSchema,
+    grpcMessageItemSchema,
     messageItemSchema,
     operationItemSchema,
     parseCollectionItem,
@@ -196,6 +197,19 @@ const SENT: Sent[] = [
             expectAck: { enabled: true, timeoutMs: 500 },
         },
         write: (sent) => itemWritten('create_socketio_message', 'Chat', sent),
+    },
+    {
+        what: 'a gRPC message',
+        keys: Object.keys(grpcMessageItemSchema.shape),
+        // Written to a call, it is always JSON.
+        skip: ['payloadType', 'binaryEncoding'],
+        sent: {
+            ...without(MESSAGE, ['payloadType', 'direction']),
+            // Laid out as the tool keeps a payload of JSON.
+            payload: '{\n  "room": "{{room}}"\n}',
+            method: 'helloworld.Greeter/SayHello',
+        },
+        write: (sent) => itemWritten('create_grpc_message', 'Chat', sent),
     },
     {
         what: 'a GraphQL operation',

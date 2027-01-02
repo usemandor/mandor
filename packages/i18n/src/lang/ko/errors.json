@@ -44,6 +44,7 @@
     "grpc-no-proto": "해당 위치에 .proto 파일이 없습니다.",
     "grpc-reflection": "서버가 서비스를 설명하지 않습니다. .proto 파일을 추가하세요.",
     "grpc-signing": "이 인증 방식은 HTTP 요청에 서명하며 gRPC 호출에는 쓸 수 없습니다.",
+    "grpc-call-ended": "해당 호출은 끝났습니다. 더 이상 아무것도 보낼 수 없습니다.",
     "grpc-request-invalid": "요청에 gRPC가 허용하지 않는 내용이 있습니다. 세부 정보를 확인하세요.",
     "request-not-grpc": "이 주소는 gRPC를 지원하지 않습니다. 주소와 포트를 확인하세요. TLS를 쓰는 서버에는 grpcs://가 필요합니다.",
     "conflict-open": "아직 선택하지 않은 충돌이 있어 아무것도 바꾸지 않았습니다.",

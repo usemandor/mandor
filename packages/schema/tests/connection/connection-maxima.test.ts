@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { CONNECTION_MAXIMA } from '../../src/connection/connection-maxima.js';
 import { graphqlOptionsSchema } from '../../src/connection/graphql-options.js';
+import { grpcOptionsSchema } from '../../src/connection/grpc-options.js';
 import { handshakeOptionsSchema } from '../../src/connection/handshake-options.js';
 import { keepaliveOptionsSchema } from '../../src/connection/keepalive-options.js';
 import { mqttOptionsSchema } from '../../src/connection/mqtt-options.js';
@@ -13,6 +14,7 @@ import { websocketOptionsSchema } from '../../src/connection/websocket-options.j
 
 const SCHEMAS = {
     graphql: graphqlOptionsSchema,
+    grpc: grpcOptionsSchema,
     handshake: handshakeOptionsSchema,
     keepalive: keepaliveOptionsSchema,
     mqtt: mqttOptionsSchema,

@@ -2,6 +2,7 @@ import { entityNameSchema, slugSchema } from '@mandor/schema';
 import { z } from 'zod';
 
 import { brokerFieldsShape, type BrokerFields } from './ws-broker-fields.js';
+import { wsGrpcFrameSchema, type WsGrpcFrame } from './ws-grpc-frame.js';
 import { wsSubscriptionStateSchema, type WsSubscriptionState } from './ws-subscription.js';
 
 /** The frames a GraphQL socket carries, named as the timeline names them, whichever protocol. */
@@ -78,6 +79,8 @@ export type ActivityRecord = BrokerFields & {
      * frames of the socket itself — the greeting, a ping — belong to none.
      */
     graphql?: { message: GraphqlFrameKind; operationId?: string | undefined } | undefined;
+    /** What a gRPC connection says of one of its calls. */
+    grpc?: WsGrpcFrame | undefined;
 };
 
 const activityRecordSchema = z.object({
@@ -108,6 +111,7 @@ const activityRecordSchema = z.object({
             operationId: z.string().min(1).optional(),
         })
         .optional(),
+    grpc: wsGrpcFrameSchema.optional(),
 }) satisfies z.ZodType<ActivityRecord>;
 
 /**

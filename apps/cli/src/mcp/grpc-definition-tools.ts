@@ -165,7 +165,7 @@ const HELD: HeldDocument = {
     remove: deleteGrpcDefinition,
 };
 
-/** The tools that keep the gRPC definitions of a workspace of Mandor Request. */
+/** The tools that keep the gRPC definitions of a workspace, for both apps. */
 export function registerGrpcDefinitionTools(server: McpServer, context: McpContext): void {
     server.registerTool(
         'list_grpc_definitions',
@@ -183,7 +183,7 @@ export function registerGrpcDefinitionTools(server: McpServer, context: McpConte
         {
             title: 'Save a gRPC definition',
             description:
-                'Keeps the texts of .proto files in a workspace, for the definition field of a gRPC request. A new one takes name and files; a change takes id and expectedHash. Texts that read as no contract are refused.',
+                'Keeps the texts of .proto files in a workspace, for the definition field of a gRPC request or connection. A new one takes name and files; a change takes id and expectedHash. Texts that read as no contract are refused.',
             inputSchema: SAVE_INPUT,
             annotations: TOOL_HINTS.write,
         },

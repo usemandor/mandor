@@ -28,6 +28,10 @@ export type {
 } from './stomp/stomp-options.js';
 export type { Acknowledgement, Confirmation, TransactionStep } from './stomp/stomp-operations.js';
 export type { AcknowledgeRequest } from './manager/connection-requests.js';
+export type { CallRequest, SendCallRequest, StartCallRequest } from './manager/call-requests.js';
+export type { GrpcCalls } from './manager/grpc-calls.js';
+export type { GrpcCallFrame, GrpcFrameKind, GrpcStatus } from './grpc/grpc-frame.js';
+export type { GrpcDialSettings } from './grpc/grpc-settings.js';
 export type { StompGreeting } from './stomp/stomp-greeting.js';
 export type { StompHeartbeat } from './stomp/stomp-heartbeat.js';
 export { StompProtocolError } from './stomp/stomp-protocol-error.js';

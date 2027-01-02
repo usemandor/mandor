@@ -1,5 +1,6 @@
 import type {
     GraphqlRequestItem,
+    GrpcMessageItem,
     MessageItem,
     MqttMessageItem,
     RequestItem,
@@ -21,6 +22,7 @@ type Field =
     | keyof SocketIoMessageItem
     | keyof MqttMessageItem
     | keyof StompMessageItem
+    | keyof GrpcMessageItem
     | keyof ConnectionWritten
     | 'tags'
     | 'responseSchemas';
@@ -41,6 +43,7 @@ const FIELD_PARTS = {
     examples: 'response',
     expectAck: 'expectAck',
     graphql: 'graphql',
+    grpc: 'grpc',
     handshake: 'handshake',
     headers: 'header',
     keepalive: 'keepalive',

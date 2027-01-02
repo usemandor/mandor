@@ -7,6 +7,7 @@ import { Card } from '@mandor/ui';
 import type { MessageKind } from '../../composer/composed-kind.js';
 import { openEventInComposer } from '../../events/open-event-in-composer.js';
 import {
+    GrpcGlyph,
     MqttGlyph,
     SocketIoGlyph,
     StompGlyph,
@@ -47,6 +48,12 @@ export function MessageItemKinds() {
                 kind="stomp"
                 newLabel="messages:stompMessage"
                 transport="stomp"
+            />
+            <MessageKindDeclaration
+                glyph={GrpcGlyph}
+                kind="grpc-message"
+                newLabel="messages:grpcMessage"
+                transport="grpc"
             />
         </>
     );

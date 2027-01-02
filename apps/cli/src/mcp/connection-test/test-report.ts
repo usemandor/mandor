@@ -84,6 +84,18 @@ function brokerAnswers(frames: Session['socket']['frames'], asked = 0) {
     };
 }
 
+/** What the socket says of what was sent; `strict` asks for what the server refused too. */
+function socketAnswers(socket: Session['socket'], strict: boolean) {
+    return {
+        unacked: socket.unacked(),
+        // A call still waiting for a free stream never left.
+        unsent: socket.unsent() || socket.calls.held(),
+        cutShort: socket.calls.cutShort(),
+        notOk: strict && socket.calls.notOk(),
+        refused: strict && socket.refused(),
+    };
+}
+
 /** The frames as answered, each with what its schema says of it. */
 function judgedFrames({ socket }: Session, received: ReadonlyMap<number, ReceivedContract>) {
     return socket.frames.map((frame, at) => {
@@ -115,24 +127,23 @@ export function reportOf<Ended extends string>(
     const closure = opened ? socket.closure() : undefined;
     const dropped = hungUp(rest.ended, closure);
     const held = heldAgainst(input.strict === true, sent, received);
-    const unacked = socket.unacked();
-    const unsent = socket.unsent();
-    const refused = input.strict === true && socket.refused();
+    const verdict = verdictOf({
+        opened,
+        sent,
+        notes,
+        ...socketAnswers(socket, input.strict === true),
+        unfinished,
+        missed,
+        dropped,
+        ...brokerAnswers(socket.frames, asked),
+        ...held,
+    });
+
+    // The verdict is of what was heard. The calls still alive end after it, so each one says how.
+    socket.endCalls(target.open.connectionId);
 
     return {
-        ...verdictOf({
-            opened,
-            sent,
-            notes,
-            unacked,
-            unsent,
-            unfinished,
-            missed,
-            dropped,
-            refused,
-            ...brokerAnswers(socket.frames, asked),
-            ...held,
-        }),
+        ...verdict,
         opened,
         ...rest,
         environment: target.environment,

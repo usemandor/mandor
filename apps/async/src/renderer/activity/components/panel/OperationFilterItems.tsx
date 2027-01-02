@@ -1,8 +1,14 @@
-import { GraphqlIcon } from '@mandor/icons';
+import { GraphqlIcon, TransportGrpcIcon, type IconComponent } from '@mandor/icons';
 import { useMessages } from '@mandor/i18n';
 import { MenuItem, MenuSeparator } from '@mandor/ui';
 
 import type { TimelineOperation } from '../../lib/operations-in.js';
+
+/** The mark of what speaks each operation. */
+const MARKS: Readonly<Record<TimelineOperation['transport'], IconComponent>> = {
+    graphql: GraphqlIcon,
+    grpc: TransportGrpcIcon,
+};
 
 type OperationFilterItemsProps = {
     /** The operation the timeline is held to; none draws every one. */
@@ -25,7 +31,7 @@ export function OperationFilterItems({ held, onHold, operations }: OperationFilt
     return (
         <>
             <MenuSeparator />
-            {operations.map(({ name, operationId }) => (
+            {operations.map(({ name, operationId, transport }) => (
                 <MenuItem
                     checked={held === operationId}
                     key={operationId}
@@ -33,15 +39,20 @@ export function OperationFilterItems({ held, onHold, operations }: OperationFilt
                         onHold(held === operationId ? null : operationId);
                     }}
                 >
-                    <span
-                        aria-hidden="true"
-                        className="flex shrink-0 items-center text-text-secondary"
-                    >
-                        <GraphqlIcon size="sm" />
-                    </span>
+                    <OperationMark transport={transport} />
                     {name ?? messages('operationAnonymous')}
                 </MenuItem>
             ))}
         </>
+    );
+}
+
+function OperationMark({ transport }: Pick<TimelineOperation, 'transport'>) {
+    const Mark = MARKS[transport];
+
+    return (
+        <span aria-hidden="true" className="flex shrink-0 items-center text-text-secondary">
+            <Mark size="sm" />
+        </span>
     );
 }

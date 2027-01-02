@@ -148,6 +148,7 @@
         "settings": "configuración",
         "socketio": "Socket.IO",
         "sse": "Server-Sent Events",
+        "grpc": "gRPC",
         "stomp": "STOMP",
         "subscriptions": "suscripciones",
         "tags": "etiquetas",

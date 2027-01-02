@@ -44,6 +44,7 @@
     "grpc-no-proto": "वहाँ कोई .proto फ़ाइल नहीं है।",
     "grpc-reflection": "server अपनी services का वर्णन नहीं करता। उसकी .proto फ़ाइलें जोड़ें।",
     "grpc-signing": "इस तरह का auth HTTP requests पर sign करता है, gRPC calls पर नहीं।",
+    "grpc-call-ended": "वह call ख़त्म हो चुकी है: उस पर अब कुछ नहीं जाता।",
     "grpc-request-invalid": "request में कुछ ऐसा है जिसे gRPC स्वीकार नहीं करता। विवरण देखें।",
     "request-not-grpc": "इस पते पर gRPC नहीं चलता। पता और port जाँचें; TLS वाले server को grpcs:// चाहिए।",
     "conflict-open": "कुछ टकराव अभी हल नहीं हुए, इसलिए कुछ नहीं बदला गया।",

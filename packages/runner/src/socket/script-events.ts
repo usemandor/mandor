@@ -42,6 +42,11 @@ function hasScript(socket: OpenedSocket | undefined, event: ConnectionEvent): bo
     return entry !== undefined && entry.enabled !== false;
 }
 
+/** Of a gRPC call only its messages are messages: its metadata and its end are not. */
+function carriesMessage({ grpc }: ActivityRecord): boolean {
+    return grpc === undefined || grpc.frame === 'message';
+}
+
 /**
  * `onConnect` and `onMessage` of each socket main holds. Nothing here makes the socket wait: a
  * frame goes to a bounded queue, an `onConnect` runs beside the socket. `socket.send` of the
@@ -135,7 +140,7 @@ export function newScriptEvents(deps: ScriptEventsDeps): ScriptEvents {
 
             for (const record of records) {
                 // The close of a wait sits among what arrived, and no message came with it.
-                if (record.direction === 'in' && crossedTheWire(record)) {
+                if (record.direction === 'in' && crossedTheWire(record) && carriesMessage(record)) {
                     queue.push(connectionId, record);
                 }
             }

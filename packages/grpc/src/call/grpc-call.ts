@@ -66,6 +66,11 @@ export class GrpcCall {
         this.sending = new SendingSide(this.record, this.queue);
     }
 
+    /** Whether the server has had no stream free for the call, which has not gone out. */
+    get waiting(): boolean {
+        return this.waited && this.stream === undefined && !this.ended;
+    }
+
     /** Whether `send` still takes a message. */
     get writable(): boolean {
         return !this.sending.halfClosed && !this.ended && !this.cancelled;

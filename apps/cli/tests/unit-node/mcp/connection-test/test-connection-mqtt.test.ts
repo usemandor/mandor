@@ -94,6 +94,48 @@ describe('a test of an MQTT connection', () => {
         );
     });
 
+    /** What the broker says of the connection and of its filters is no message of the 100. */
+    it('has room for the 100 messages it waits for behind the notes of the broker', async () => {
+        const flooding = await startBroker({
+            behaviour: (packet, peer) => {
+                if (packet.cmd !== 'subscribe') {
+                    return false;
+                }
+
+                peer.send({ cmd: 'suback', messageId: packet.messageId ?? 0, granted: [0] });
+
+                for (let index = 0; index < 150; index += 1) {
+                    const payload = String(index);
+
+                    peer.send({
+                        cmd: 'publish',
+                        topic: 'room/attic',
+                        payload,
+                        qos: 0,
+                        retain: false,
+                        dup: false,
+                    });
+                }
+
+                return true;
+            },
+        });
+
+        await fixture.connection('busy', {
+            transport: 'mqtt',
+            url: flooding.url,
+            subscriptions: [{ destination: 'room/+', enabled: true }],
+        });
+
+        const report = await fixture.test({ id: 'chat/busy', waitFor: { messages: 100 } });
+        const messages = report.frames.filter(({ event }) => event === 'room/attic');
+
+        expect(report).toMatchObject({ ended: 'condition', passed: true });
+        expect(messages).toHaveLength(100);
+        expect(report.frames.length).toBeGreaterThan(messages.length);
+        await flooding.close();
+    });
+
     it('fails a test whose filter the broker refused', async () => {
         await connected('closed/#');
 

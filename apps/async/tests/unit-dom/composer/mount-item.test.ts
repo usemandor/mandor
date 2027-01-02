@@ -1,5 +1,6 @@
 import { failure, ROOT_GROUP_ID, success } from '@mandor/ipc';
 import {
+    GRPC_MESSAGE_ITEM_KIND,
     MESSAGE_ITEM_KIND,
     MQTT_MESSAGE_ITEM_KIND,
     STOMP_MESSAGE_ITEM_KIND,
@@ -30,6 +31,7 @@ const BODY: Record<ComposedKind, Record<string, unknown>> = {
     socketio: { kind: SOCKETIO_MESSAGE_ITEM_KIND, payload: 'hola' },
     mqtt: { kind: MQTT_MESSAGE_ITEM_KIND, payload: 'hola' },
     stomp: { kind: STOMP_MESSAGE_ITEM_KIND, payload: 'hola' },
+    'grpc-message': { kind: GRPC_MESSAGE_ITEM_KIND, method: 'echo.Echo/Say', payload: '{}' },
     operation: { graphql: { query: '{ a }', variables: '' }, kind: OPERATION_ITEM_KIND },
 };
 

@@ -43,6 +43,8 @@
     "notice-sends-dropped_other": "{{count, number}} appels socket.send n’ont pas été envoyés : la connexion n’existait plus, ou la limite de {{limit}} par seconde était dépassée.",
     "notice-sends-one-way_one": "{{count, number}} socket.send n’est pas parti : Server-Sent Events ne vient que du serveur.",
     "notice-sends-one-way_other": "{{count, number}} appels socket.send n’ont pas été envoyés : Server-Sent Events ne vient que du serveur.",
+    "notice-sends-no-call_one": "{{count, number}} socket.send n’est pas parti : un message gRPC passe par un appel.",
+    "notice-sends-no-call_other": "{{count, number}} appels socket.send n’ont pas été envoyés : un message gRPC passe par un appel.",
     "notice-sends-unaddressed_one": "{{count, number}} socket.send n’est pas parti : un message à un broker a besoin d’un topic ou d’une destination.",
     "notice-sends-unaddressed_other": "{{count, number}} appels socket.send n’ont pas été envoyés : un message à un broker a besoin d’un topic ou d’une destination.",
     "notice-signed-dynamic-value": "{{name}} est recréé à chaque envoi : la signature ne correspondra pas. Lisez-le d’abord avec mandor.variables.replaceIn, enregistrez-le avec mandor.variables.set et utilisez cette variable à la place.",

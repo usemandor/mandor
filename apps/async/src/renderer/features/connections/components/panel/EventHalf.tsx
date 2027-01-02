@@ -6,12 +6,15 @@ import { type ComposedKind, composedKindOf } from '../../../../composer/composed
 import type { ComposerEvent } from '../../../../events/composer-events-store.js';
 import { ConnectionStrip } from '../strip/ConnectionStrip.js';
 import { ConnectionCrumbs } from './ConnectionCrumbs.js';
+import { GrpcConnectionMethod } from './GrpcConnectionMethod.js';
 import { NothingMounted } from './NothingMounted.js';
 import { OperationHalf } from './OperationHalf.js';
+import { WriteCallMessage } from './WriteCallMessage.js';
 
 /** Which transports name the event they emit to: the name is a field of the trail only there. */
 const NAMES_ITS_EVENT: Record<ConnectionTransport, boolean> = {
     graphql: false,
+    grpc: false,
     mqtt: true,
     socketio: true,
     sse: false,
@@ -22,6 +25,7 @@ const NAMES_ITS_EVENT: Record<ConnectionTransport, boolean> = {
 /** What the field of the trail is called, where there is one. */
 const FIELD_LABELS: Readonly<Record<ConnectionTransport, 'destination' | 'eventName' | 'topic'>> = {
     graphql: 'eventName',
+    grpc: 'eventName',
     mqtt: 'topic',
     socketio: 'eventName',
     sse: 'eventName',
@@ -34,6 +38,17 @@ const NAMELESS: Partial<Record<ConnectionTransport, 'destination' | 'topic'>> = 
     mqtt: 'topic',
     stomp: 'destination',
 };
+
+/** What a transport picks in the trail itself, beside the names of the message. */
+const TRAIL_PICKS: Partial<Record<ConnectionTransport, ComponentType<{ connectionId: string }>>> = {
+    grpc: GrpcConnectionMethod,
+};
+
+/** What a transport offers to write while nothing is mounted: the pick needs a message. */
+const WRITE_OFFERS: Partial<Record<ConnectionTransport, ComponentType<{ connectionId: string }>>> =
+    {
+        grpc: WriteCallMessage,
+    };
 
 /** What the strip takes from here: everything but what the event itself answers. */
 type StripProps = Omit<ComponentProps<typeof ConnectionStrip>, 'payloadType'>;
@@ -53,6 +68,7 @@ const HALVES: Readonly<Record<ComposedKind, ComponentType<EventHalfProps>>> = {
     socketio: MessageHalf,
     mqtt: MessageHalf,
     stomp: MessageHalf,
+    'grpc-message': MessageHalf,
     operation: ConnectionOperationHalf,
 };
 
@@ -91,7 +107,11 @@ function MessageHalf({
     const { event } = strip;
 
     if (event === undefined) {
-        return <NothingMounted transport={connection.transport} />;
+        return (
+            <NothingMounted transport={connection.transport}>
+                <WriteOffer connectionId={strip.connectionId} transport={connection.transport} />
+            </NothingMounted>
+        );
     }
 
     return (
@@ -158,8 +178,34 @@ function EventOpen({ crumbs, event, eventName, onClose, onEventChange, strip }: 
                 onClose={onClose}
                 parts={crumbs}
                 transport={strip.transport}
-            />
+            >
+                <TrailPick connectionId={strip.connectionId} transport={strip.transport} />
+            </ConnectionCrumbs>
             <ConnectionStrip {...strip} event={event} payloadType={event.payloadType} />
         </div>
     );
+}
+
+type TrailPickProps = { connectionId: string; transport: ConnectionTransport };
+
+/** The pick of the transport in the trail; none for the one that names everything in writing. */
+function TrailPick({ connectionId, transport }: TrailPickProps) {
+    const Pick = TRAIL_PICKS[transport];
+
+    if (Pick === undefined) {
+        return null;
+    }
+
+    return <Pick connectionId={connectionId} />;
+}
+
+/** The offer of the transport to write by hand; none for one that only takes from the side. */
+function WriteOffer({ connectionId, transport }: TrailPickProps) {
+    const Offer = WRITE_OFFERS[transport];
+
+    if (Offer === undefined) {
+        return null;
+    }
+
+    return <Offer connectionId={connectionId} />;
 }

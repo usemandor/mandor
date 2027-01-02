@@ -1,6 +1,6 @@
 <!--
 title: Cliente WebSocket e Socket.IO: conexões · Mandor
-description: Conecte-se a WebSocket, Socket.IO, MQTT, STOMP, GraphQL sobre WebSocket e Server-Sent Events, defina auth e headers e mantenha a conexão viva e se reconectando.
+description: Conecte-se a WebSocket, Socket.IO, MQTT, STOMP, gRPC, GraphQL sobre WebSocket e Server-Sent Events, defina auth e headers e mantenha a conexão viva.
 -->
 <h1>Conexões</h1>
 <p class="lead">
@@ -13,11 +13,13 @@ description: Conecte-se a WebSocket, Socket.IO, MQTT, STOMP, GraphQL sobre WebSo
     <li>
         Ao lado de <strong>Conexões</strong>, escolha <strong>Nova conexão</strong>:
         <strong>WebSocket</strong>, <strong>Socket.IO</strong>, <strong>GraphQL</strong>,
-        <strong>MQTT</strong>, <strong>STOMP</strong> ou <strong>Server-Sent Events</strong>.
+        <strong>MQTT</strong>, <strong>STOMP</strong>, <strong>gRPC</strong> ou
+        <strong>Server-Sent Events</strong>.
     </li>
     <li>
         Escreva a URL: <code>ws://</code> ou <code>wss://</code>; Socket.IO e Server-Sent Events
         usam <code>http://</code> ou <code>https://</code>. <code>{{variables}}</code> funcionam.
+        gRPC usa <code>grpc://</code> ou <code>grpcs://</code>, depois host e porta.
     </li>
     <li>Clique em <strong>Conectar</strong>.</li>
 </ol>
@@ -106,6 +108,22 @@ description: Conecte-se a WebSocket, Socket.IO, MQTT, STOMP, GraphQL sobre WebSo
     mensagem recebida oferece <strong>Confirmar</strong> ou <strong>Recusar</strong> enquanto a
     assinatura estiver ativa. Um <code>ERROR</code> do broker aparece com a mensagem e o corpo, e
     fecha a conexão, como o STOMP exige.
+</p>
+<h3 id="grpc">gRPC</h3>
+<p>
+    <code>grpcs://</code> usa TLS e <code>grpc://</code> vai sem ele. <strong>Conectar</strong> o
+    abre e, se não puder, diz por quê. Os headers seguem como a metadata de cada chamada, e em
+    <strong>Configurações</strong> ficam a authority, o deadline, o keepalive, a verificação do
+    certificado e o limite de recepção.
+</p>
+<p>
+    A mensagem diz o seu método, escolhido em uma definição de arquivos <code>.proto</code> ou por
+    reflexão do servidor, <a href="{{docs}}request/grpc.html#contract">como no Request</a>.
+    <strong>Iniciar chamada</strong> a envia em uma chamada nova; com streaming do cliente e
+    bidirecional, cada envio seguinte vai na mesma chamada, <strong>Encerrar envio</strong> fecha o
+    seu lado e <strong>Cancelar chamada</strong> a encerra. A atividade mostra cada resposta e como
+    a chamada terminou: código, nome, o que o servidor disse e quem o definiu. Uma chamada cortada
+    pela queda da conexão é dada como perdida e nunca é reenviada.
 </p>
 
 <h2 id="auth">Auth e configurações</h2>

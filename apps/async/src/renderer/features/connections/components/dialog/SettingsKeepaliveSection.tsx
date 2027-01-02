@@ -7,6 +7,7 @@ import { KeepaliveRows } from './KeepaliveRows.js';
 /** How each transport proves its line alive; a stream of events can only probe it. */
 const BEAT_OF: Readonly<Record<ConnectionTransport, 'ping' | 'probe'>> = {
     graphql: 'ping',
+    grpc: 'ping',
     mqtt: 'ping',
     socketio: 'ping',
     sse: 'probe',

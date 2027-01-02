@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { GRPC_MESSAGE_ITEM_KIND } from '../message/grpc-message-item-kind.js';
+import { grpcMessageItemSchema } from '../message/grpc-message-item-schema.js';
 import { MESSAGE_ITEM_KIND } from '../message/message-item-kind.js';
 import { messageItemSchema } from '../message/message-item-schema.js';
 import { MQTT_MESSAGE_ITEM_KIND } from '../message/mqtt-message-item-kind.js';
@@ -70,6 +72,7 @@ export const itemBodySchemas = {
     [OPERATION_ITEM_KIND]: operationItemSchema.omit({ name: true }),
     [MQTT_MESSAGE_ITEM_KIND]: mqttMessageItemSchema.omit({ name: true }),
     [STOMP_MESSAGE_ITEM_KIND]: stompMessageItemSchema.omit({ name: true }),
+    [GRPC_MESSAGE_ITEM_KIND]: grpcMessageItemSchema.omit({ name: true }),
 };
 
 /** A map, so a kind named like a property of an object is a kind nobody opens. */

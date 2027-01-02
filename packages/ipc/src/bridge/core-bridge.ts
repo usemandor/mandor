@@ -1,3 +1,4 @@
+import type { GrpcDefinitionsArea } from '../grpc/grpc-definitions-area.js';
 import type {
     CollectionItemFields,
     CollectionNode,
@@ -123,6 +124,8 @@ export type CoreBridge = {
         writeSettings: (input: CollectionSettingsWriteRequest) => Promise<Result<Empty>>;
     };
     import: ImportArea;
+    /** The gRPC definitions of a workspace: a request of Request and a connection of Realtime. */
+    grpc: GrpcDefinitionsArea;
     environment: {
         create: (input: EnvironmentCreateRequest) => Promise<Result<Environment>>;
         list: (input: EnvironmentListRequest) => Promise<Result<Environment[]>>;

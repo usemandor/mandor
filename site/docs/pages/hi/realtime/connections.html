@@ -1,6 +1,6 @@
 <!--
 title: WebSocket और Socket.IO क्लाइंट: कनेक्शन · Mandor
-description: WebSocket, Socket.IO, MQTT, STOMP, WebSocket पर GraphQL और Server-Sent Events से कनेक्ट करें, auth और headers सेट करें, और कनेक्शन को चालू रखें।
+description: WebSocket, Socket.IO, MQTT, STOMP, gRPC, WebSocket पर GraphQL और Server-Sent Events से कनेक्ट करें, auth और headers सेट करें, और कनेक्शन को चालू रखें।
 -->
 <h1>कनेक्शन</h1>
 <p class="lead">
@@ -12,11 +12,12 @@ description: WebSocket, Socket.IO, MQTT, STOMP, WebSocket पर GraphQL और 
     <li>
         <strong>कनेक्शन</strong> के बगल में <strong>नया कनेक्शन</strong> चुनें: <strong>WebSocket</strong>,
         <strong>Socket.IO</strong>, <strong>GraphQL</strong>, <strong>MQTT</strong>,
-        <strong>STOMP</strong> या <strong>Server-Sent Events</strong>।
+        <strong>STOMP</strong>, <strong>gRPC</strong> या <strong>Server-Sent Events</strong>।
     </li>
     <li>
         URL लिखें: <code>ws://</code> या <code>wss://</code>; Socket.IO और Server-Sent Events
         <code>http://</code> या <code>https://</code> लेता है। <code>{{variables}}</code> काम करते हैं।
+        gRPC में <code>grpc://</code> या <code>grpcs://</code>, फिर host और port लिखें।
     </li>
     <li><strong>कनेक्ट करें</strong> पर क्लिक करें।</li>
 </ol>
@@ -97,6 +98,21 @@ description: WebSocket, Socket.IO, MQTT, STOMP, WebSocket पर GraphQL और 
     <code>client</code> या <code>client-individual</code> के साथ, सदस्यता चालू रहने तक हर मिले संदेश पर
     <strong>पुष्टि करें</strong> या <strong>अस्वीकार करें</strong> मिलता है। broker का
     <code>ERROR</code> अपने संदेश और body के साथ दिखता है, और कनेक्शन बंद कर देता है, जैसा STOMP में तय है।
+</p>
+<h3 id="grpc">gRPC</h3>
+<p>
+    <code>grpcs://</code> TLS इस्तेमाल करता है और <code>grpc://</code> उसके बिना चलता है।
+    <strong>कनेक्ट करें</strong> उसे खोलता है, और न खुले तो कारण बताता है। Headers हर कॉल के metadata के रूप में
+    जाते हैं, और <strong>सेटिंग</strong> में authority, डेडलाइन, keepalive, प्रमाणपत्र की जाँच और प्राप्ति की
+    सीमा होती है।
+</p>
+<p>
+    संदेश अपनी मेथड बताता है, जिसे <code>.proto</code> फ़ाइलों की परिभाषा से या सर्वर रिफ्लेक्शन से चुना जाता है,
+    <a href="{{docs}}request/grpc.html#contract">जैसे Request में</a>। <strong>कॉल शुरू करें</strong> उसे नई
+    कॉल में भेजता है; client और bidirectional streaming में हर अगला संदेश उसी कॉल में जाता है,
+    <strong>भेजना समाप्त करें</strong> आपकी ओर से भेजना बंद करता है और <strong>कॉल रद्द करें</strong> कॉल खत्म
+    करता है। गतिविधि में हर जवाब और कॉल का अंत दिखता है: code, नाम, सर्वर ने क्या कहा और इसे किसने तय किया।
+    कनेक्शन टूटने से कटी कॉल खोई हुई मानी जाती है और दोबारा कभी नहीं भेजी जाती।
 </p>
 
 <h2 id="auth">Auth और सेटिंग</h2>

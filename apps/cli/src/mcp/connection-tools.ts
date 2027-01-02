@@ -138,7 +138,7 @@ export function registerConnectionTools(server: McpServer, context: McpContext):
         {
             title: 'Create a connection',
             description:
-                'A WebSocket, Socket.IO, GraphQL, Server-Sent Events, MQTT or STOMP connection of a Realtime workspace. Answers its id and hash.',
+                'A WebSocket, Socket.IO, GraphQL, Server-Sent Events, MQTT, STOMP or gRPC connection of a Realtime workspace. Answers its id and hash.',
             inputSchema: CREATE_CONNECTION_INPUT,
             annotations: TOOL_HINTS.write,
         },

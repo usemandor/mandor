@@ -294,7 +294,8 @@ GraphQL test: `errors` absent too ([scripts.md](scripts.md)). Change one with
 
 ## gRPC
 
-One message out; one back, or a stream. Client streaming and bidirectional calls are not sent.
+One message out; one back, or a stream. Client streaming and bidirectional calls are not sent from
+Request: a Realtime connection sends them ([realtime.md](realtime.md)).
 
 `url` is host and port, `localhost:50051`: no TLS unless it says `grpcs://`. `grpc` is sent whole;
 `message` is JSON **text**; metadata goes in `headers`. Keep the `.proto` texts in the workspace,

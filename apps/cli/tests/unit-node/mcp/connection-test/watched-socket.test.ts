@@ -52,8 +52,10 @@ describe('a socket under test whose connection drops', () => {
         expect(
             verdictOf({
                 broken: false,
+                cutShort: false,
                 dropped: false,
                 missed: false,
+                notOk: false,
                 notes: [],
                 opened: true,
                 refused: false,

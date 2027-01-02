@@ -198,10 +198,14 @@ export const mqttComposerStore = createComposerEventsStore();
 /** And for the STOMP ones, whose event is a destination. */
 export const stompComposerStore = createComposerEventsStore();
 
+/** And for the gRPC ones, whose event is the method a call goes to. */
+export const grpcComposerStore = createComposerEventsStore();
+
 /** Every store of messages: what follows, clears or saves a draft goes over them all. */
 export const MESSAGE_STORES = [
     composerEventsStore,
     socketIoComposerStore,
     mqttComposerStore,
     stompComposerStore,
+    grpcComposerStore,
 ] as const;

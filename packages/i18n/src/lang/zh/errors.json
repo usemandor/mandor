@@ -44,6 +44,7 @@
     "grpc-no-proto": "那里没有 .proto 文件。",
     "grpc-reflection": "服务器未描述其服务。请添加它的 .proto 文件。",
     "grpc-signing": "这种认证用于签名 HTTP 请求，不能用于 gRPC 调用。",
+    "grpc-call-ended": "该调用已结束，不能再发送任何内容。",
     "grpc-request-invalid": "请求中含有 gRPC 不允许的内容。请查看详情。",
     "request-not-grpc": "该地址上的服务不使用 gRPC。请检查地址和端口；使用 TLS 的服务器需要 grpcs://。",
     "conflict-open": "仍有冲突项未作选择，因此未做任何更改。",

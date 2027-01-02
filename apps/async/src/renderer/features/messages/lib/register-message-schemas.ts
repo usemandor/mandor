@@ -1,5 +1,5 @@
 import { collectionStore, itemPartsOf, itemResource } from '@mandor/collections';
-import { type ChangedEntity, inboundCandidates } from '@mandor/schema';
+import { type ChangedEntity, inboundCandidates, type InboundKind } from '@mandor/schema';
 import {
     fireAndForget,
     listenRepoChanges,
@@ -9,7 +9,6 @@ import {
 } from '@mandor/shell';
 
 import { registerInboundSchemas } from '../../../activity/inbound-schema.js';
-import type { MessageKind } from '../../../composer/composed-kind.js';
 import { onItemWritten } from '../../../composer/item-written.js';
 import { messagesStore } from '../messages-store.js';
 import type { HeldMessage } from './held-message.js';
@@ -137,7 +136,7 @@ function heldAt(resource: string | undefined): HeldMessage | undefined {
 
 function answers(
     message: HeldMessage | undefined,
-    kind: MessageKind,
+    kind: InboundKind,
     channel: string,
 ): message is HeldMessage {
     return message?.kind === kind && MESSAGE_KINDS[kind].address(message) === channel;
@@ -146,7 +145,7 @@ function answers(
 /** The message of the workspace already read that owns the channel. */
 function answering(
     workspaceId: string,
-    kind: MessageKind,
+    kind: InboundKind,
     channel: string,
 ): HeldMessage | undefined {
     const held = Object.entries(messagesStore.getState().messages).find(
@@ -160,7 +159,7 @@ function answering(
 /** Reads the messages of the kind one by one until one owns the channel, and says which. */
 async function readUntil(
     workspaceId: string,
-    kind: MessageKind,
+    kind: InboundKind,
     channel: string,
 ): Promise<string | undefined> {
     for (const { path } of inboundCandidates(collectionStore.getState().nodes, kind)) {

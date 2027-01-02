@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { ActivityRecorder } from '../../../../src/main/record/activity-recorder.js';
 import type { SocketManager, SocketManagerEvents } from '../../../../src/main/ws/socket-manager.js';
 import { registerWsHandlers } from '../../../../src/main/ws/ws.handlers.js';
+import { idleCalls } from './support/idle-calls.js';
 import { type IpcSpy, spyIpc, spyWindow, type WindowSpy } from '@mandor/host/testing';
 
 type ManagerSpy = SocketManager & {
@@ -44,6 +45,7 @@ function spyManager(): ManagerSpy {
         unsubscribe: () => Promise.resolve(),
         rememberSubscription: () => undefined,
         acknowledge: () => Promise.resolve({ confirmed: true }),
+        calls: idleCalls(),
         stopOperation: () => Promise.resolve(),
         send: () => Promise.resolve(),
         close: (request) => {
@@ -232,6 +234,11 @@ describe('the disposer of the ws handlers', () => {
             CHANNELS.wsOperationStop,
             CHANNELS.wsGraphqlSchemaRead,
             CHANNELS.wsGraphqlIntrospect,
+            CHANNELS.wsGrpcContract,
+            CHANNELS.wsCallStart,
+            CHANNELS.wsCallSend,
+            CHANNELS.wsCallEnd,
+            CHANNELS.wsCallCancel,
             CHANNELS.wsSubscribe,
             CHANNELS.wsUnsubscribe,
             CHANNELS.wsAcknowledge,

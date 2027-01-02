@@ -33,7 +33,7 @@
     "authority": "Authority",
     "authorityHelp": ":authority로 보내며 인증서도 이 이름으로 검사합니다",
     "deadline": "데드라인",
-    "deadlineHelp": "서버가 응답해야 하는 시간. 0은 제한 없음",
+    "deadlineHelp": "호출이 끝나야 하는 시간. 0은 기한 없음",
     "connectWait": "연결 대기",
     "connectWaitHelp": "연결을 기다리는 시간",
     "receiveLimit": "수신 한도",

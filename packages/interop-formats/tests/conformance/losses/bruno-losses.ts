@@ -123,6 +123,9 @@ export const BRUNO_ASYNC_LOSSES: readonly LossRow[] = [
     row('connections[]', { note: 'noEventStreams' }, wentWith('transport', 'sse')),
     row('connections[]', { note: 'noMqtt' }, wentWith('transport', 'mqtt')),
     row('connections[]', { note: 'noStomp' }, wentWith('transport', 'stomp')),
+    row('connections[]', { note: 'noGrpcConnections' }, wentWith('transport', 'grpc')),
+    // A definition of Realtime is the one a gRPC connection calls through: it leaves with none.
+    row('grpcDefinitions', { note: 'noGrpcConnections' }),
     row('connections[].auth', { note: 'authMovedDown' }),
     row('connections[].auth.in', { note: 'authDetailsDropped' }),
     row('connections[].auth.name', { note: 'authDetailsDropped' }),

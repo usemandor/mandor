@@ -15,8 +15,12 @@ export type Happened = {
     notes: readonly EventNote[];
     /** An emission asked for an ack and got none. */
     unacked: boolean;
-    /** The connection dropped before something that was sent had left. */
+    /** Something that was sent never left: the connection dropped, or no stream took it. */
     unsent: boolean;
+    /** A gRPC call was ended by this side, or cut with no status of the server. */
+    cutShort: boolean;
+    /** `strict` was asked and the server ended a gRPC call with a status other than OK. */
+    notOk: boolean;
     /** A broker answered that it did not take something published. */
     unpublished: boolean;
     /** A broker refused a topic filter the connection asks for, or never answered for it. */
@@ -53,11 +57,14 @@ const FAILURES = [
             judged.sent.some((each) => each.error !== undefined) ||
             judged.notes.some((note) => note.dropped > 0),
     ],
+    ['call', (judged: Judged) => judged.cutShort],
     // First: a STOMP server hangs up over a subscription with an ERROR that does not name it.
     ['subscribe', (judged: Judged) => judged.unsubscribed],
     ['publish', (judged: Judged) => judged.unpublished],
     ['ack', (judged: Judged) => judged.unacked],
     ['tests', (judged: Judged) => judged.tests.some((each) => !each.passed)],
+    // As `run_collection` judges it: a status fails a call no test checked.
+    ['status', (judged: Judged) => judged.notOk && judged.tests.length === 0],
     // As over HTTP: where a test ran, the errors of the answer are for it to judge.
     ['graphql-errors', (judged: Judged) => judged.refused && judged.tests.length === 0],
     ['contract', (judged: Judged) => judged.broken],

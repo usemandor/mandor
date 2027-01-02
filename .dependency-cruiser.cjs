@@ -124,9 +124,9 @@ module.exports = {
         ),
         never(
             'transport-stays-a-leaf',
-            'transport-* moves bytes and nothing else: no React, no Electron, no other package of the monorepo but the reader of an event stream, which both of them receive.',
+            'transport-* moves bytes and nothing else: no React, no Electron, no other package of the monorepo but the reader of an event stream, which both of them receive, and the gRPC engine, which is a transport of its own.',
             '^packages/(transport-[^/]+)/',
-            '^packages/(?!$1/|event-stream/)',
+            '^packages/(?!$1/|event-stream/|grpc/)',
         ),
         never(
             'event-stream-imports-only-itself',

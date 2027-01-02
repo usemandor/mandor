@@ -45,6 +45,7 @@
         "request": "请求",
         "socketio": "Socket.IO",
         "sse": "Server-Sent Events",
+        "grpc": "gRPC",
         "stomp": "STOMP",
         "sync": "Request",
         "websocket": "WebSocket"
@@ -114,6 +115,7 @@
         "settings": "设置",
         "socketio": "Socket.IO",
         "sse": "Server-Sent Events",
+        "grpc": "gRPC",
         "stomp": "STOMP",
         "status": "状态码",
         "subscriptions": "订阅",

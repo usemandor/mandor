@@ -2,12 +2,13 @@ import { useEditorIssueMessage, useMessages } from '@mandor/i18n';
 import { useModelNote } from '@mandor/models';
 
 import type { ConnectionMessageEntry } from '../activity-entry.js';
+import { callFrameFacts } from '../lib/call-words.js';
 import { useInboundVerdict } from './useInboundVerdict.js';
 
 /**
- * Why a frame did not meet the schema its item promised, or nothing when it did: the seal main
- * stamped on the frame that left, or the first refusal of the one that arrived. A frame that left
- * without being checked says that, and no more.
+ * What is wrong with a frame, or nothing: that a message of a call could not be read, the seal
+ * main stamped on the frame that left, or the first refusal of the one that arrived against the
+ * schema its item promised. A frame that left without being checked says that, and no more.
  */
 export function useUnmetReason(entry: ConnectionMessageEntry): string | undefined {
     const messages = useMessages('connections');
@@ -16,6 +17,11 @@ export function useUnmetReason(entry: ConnectionMessageEntry): string | undefine
     const note = useModelNote(inbound.unchecked);
     const [issue] = inbound.issues;
     const title = messages('schemaUnmetTitle');
+    const unreadable = callFrameFacts(entry.detail, messages);
+
+    if (unreadable.length > 0) {
+        return unreadable.join(' · ');
+    }
 
     if (entry.detail.direction === 'in' && issue !== undefined) {
         const route = issue.path.replace(/^\//, '');

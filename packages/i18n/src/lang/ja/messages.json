@@ -17,5 +17,6 @@
     "binaryUnreadableBase64": "Base64ではないため、送信されません。",
     "binaryUnreadableHex": "Hexではないため、送信されません。",
     "mqttMessage": "MQTT メッセージ",
-    "stompMessage": "STOMP メッセージ"
+    "stompMessage": "STOMP メッセージ",
+    "grpcMessage": "gRPC メッセージ"
 }

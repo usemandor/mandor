@@ -51,6 +51,8 @@ type ScriptEffect = ChainResult['effects'][number];
  */
 const SEND_EVENT: Record<ConnectionTransport, { event?: string } | undefined> = {
     graphql: {},
+    // A message of gRPC goes on a call, and a script has none.
+    grpc: undefined,
     // A broker is told where each message goes, and a script only says the content.
     mqtt: undefined,
     sse: undefined,
@@ -60,7 +62,8 @@ const SEND_EVENT: Record<ConnectionTransport, { event?: string } | undefined> = 
 };
 
 /** Why a transport that takes no `socket.send` takes none. */
-const UNSENT_NOTICE: Partial<Record<ConnectionTransport, 'sends-unaddressed'>> = {
+const UNSENT_NOTICE: Partial<Record<ConnectionTransport, 'sends-no-call' | 'sends-unaddressed'>> = {
+    grpc: 'sends-no-call',
     mqtt: 'sends-unaddressed',
     stomp: 'sends-unaddressed',
 };

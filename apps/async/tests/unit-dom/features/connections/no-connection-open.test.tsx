@@ -24,11 +24,12 @@ describe('a group of Mandor Realtime with no tab in it', () => {
             'Server-Sent Events',
             'MQTT',
             'STOMP',
+            'gRPC',
             'Import',
             'Search workspaceCtrlShiftF',
             'Search commandsCtrlShiftP',
         ]);
-        expect(Object.keys(TRANSPORT_ICONS)).toHaveLength(6);
+        expect(Object.keys(TRANSPORT_ICONS)).toHaveLength(7);
     });
 
     it('starts the connection of the line that was pressed', () => {

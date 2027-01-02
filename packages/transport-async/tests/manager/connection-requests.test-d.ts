@@ -16,9 +16,9 @@ import type { TransactionStep } from '../../src/stomp/stomp-operations.js';
 import type { SocketTransport } from '../../src/url/assert-socket-url.js';
 
 describe('the requests the connection manager accepts', () => {
-    it('holds six transports, and only those', () => {
+    it('holds seven transports, and only those', () => {
         expectTypeOf<SocketTransport>().toEqualTypeOf<
-            'websocket' | 'socketio' | 'graphql' | 'sse' | 'mqtt' | 'stomp'
+            'websocket' | 'socketio' | 'graphql' | 'sse' | 'mqtt' | 'stomp' | 'grpc'
         >();
     });
 

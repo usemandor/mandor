@@ -72,6 +72,15 @@ describe('openFieldsOf', () => {
         expect(fields.reconnect).toEqual({ baseMs: 0, ceilingMs: 0, maxAttempts: 0, spread: 0 });
         expect(fields.verifyCertificate).toBe(true);
     });
+
+    it('carries the group of gRPC with what it was dialed with', () => {
+        const grpc = { definition: 'echo', deadlineMs: 5_000 };
+        const fields = openFieldsOf(
+            connectionOf({ grpc, transport: 'grpc', url: 'grpc://localhost:50051' }),
+        );
+
+        expect(fields.grpc).toEqual(grpc);
+    });
 });
 
 describe('openParamsOf', () => {

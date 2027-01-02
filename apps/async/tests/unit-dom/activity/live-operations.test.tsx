@@ -149,3 +149,30 @@ describe('the operations alive on a connection', () => {
         expect(allByPart('live-operations')).toHaveLength(0);
     });
 });
+
+describe('the calls alive on a gRPC connection', () => {
+    beforeEach(() => {
+        liveOperationsStore.getState().reset();
+    });
+
+    afterEach(() => {
+        cleanup();
+        liveOperationsStore.getState().reset();
+    });
+
+    it('marks each as a call and says which still waits for the server to take it', () => {
+        liveOperationsStore.getState().begin('alpha', {
+            name: 'Orders/Talk',
+            operationId: 'c1',
+            startedAt: FIRST_AT,
+            call: { method: 'shop.Orders/Talk', sending: true, waiting: true },
+        });
+
+        draw('alpha');
+
+        const row = byPart('live-operation');
+
+        expect(row).toHaveTextContent('Orders/Talk');
+        expect(row).toHaveTextContent('En espera');
+    });
+});

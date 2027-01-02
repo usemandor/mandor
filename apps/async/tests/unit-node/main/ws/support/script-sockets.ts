@@ -40,6 +40,8 @@ export const SECRET = 'tok_s3cr3t_value';
 export type ScriptSockets = {
     ipc: IpcSpy;
     window: WindowSpy;
+    /** The repo the handlers have open. */
+    root: string;
     /** Writes one more value into the environment `local`, beside `token`. */
     variable: (name: string, value: string) => Promise<void>;
     open: (payload: Record<string, unknown>) => Promise<Result<Empty>>;
@@ -102,6 +104,7 @@ export async function startScriptSockets(
     return {
         ipc,
         window,
+        root,
         variable: async (name, value) => {
             variables.push({ name, value, enabled: true, secret: false });
             await writeLocal();

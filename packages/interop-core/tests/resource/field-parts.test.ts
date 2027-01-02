@@ -1,6 +1,7 @@
 import {
     connectionFieldsSchema,
     graphqlRequestItemSchema,
+    grpcMessageItemSchema,
     messageItemSchema,
     requestItemSchema,
     socketIoMessageItemSchema,
@@ -20,6 +21,7 @@ const FIELDS = [
         graphqlRequestItemSchema.in,
         messageItemSchema,
         socketIoMessageItemSchema,
+        grpcMessageItemSchema,
         connectionFieldsSchema,
     ].flatMap(({ shape }) => Object.keys(shape)),
 ].filter((field) => !OF_THE_APP.has(field));

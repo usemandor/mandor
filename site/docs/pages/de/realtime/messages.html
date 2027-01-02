@@ -14,8 +14,8 @@ description: Gesendete Nachrichten speichern, auf Socket.IO-Bestätigungen warte
     <li>
         <strong>Hinzufügen</strong> (<strong>+</strong>) an einer Sammlung oder einem Ordner, dann
         <strong>WebSocket-Nachricht</strong>, <strong>MQTT-Nachricht</strong>,
-        <strong>STOMP-Nachricht</strong>, <strong>Socket.IO-Nachricht</strong> oder
-        <strong>GraphQL-Operation</strong>.
+        <strong>STOMP-Nachricht</strong>, <strong>gRPC-Nachricht</strong>,
+        <strong>Socket.IO-Nachricht</strong> oder <strong>GraphQL-Operation</strong>.
     </li>
     <li>
         Für Socket.IO schreiben Sie das <strong>Event</strong>; lassen Sie es leer, ist der Name der
@@ -29,6 +29,10 @@ description: Gesendete Nachrichten speichern, auf Socket.IO-Bestätigungen warte
         Schreiben Sie bei STOMP die <strong>Destination</strong>, gern mit
         <code>{{variables}}</code>; <strong>Receipt anfordern</strong> steht in der Leiste des
         Editors und ist voreingestellt.
+    </li>
+    <li>
+        Bei gRPC nutzen Sie <strong>Methode wählen</strong> und schreiben die Nachricht als JSON;
+        <strong>Beispiel aus dem Typ</strong> schreibt eine erste.
     </li>
     <li>
         Öffnen Sie sie aus einem verbundenen Tab und drücken Sie

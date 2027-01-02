@@ -12,6 +12,7 @@ import { waitFor } from '../../../../../../packages/transport-async/tests/suppor
 import type { SocketManager } from '../../../../src/main/ws/socket-manager.js';
 import type { SocketSendRequest } from '@mandor/runner';
 import { registerWsHandlers } from '../../../../src/main/ws/ws.handlers.js';
+import { idleCalls } from './support/idle-calls.js';
 
 // The slot of a connection in main: whose socket it holds, as opens, closes and sends cross.
 
@@ -52,6 +53,7 @@ function manager(): SocketManager {
         unsubscribe: () => Promise.resolve(),
         rememberSubscription: () => undefined,
         acknowledge: () => Promise.resolve({ confirmed: true }),
+        calls: idleCalls(),
         stopOperation: () => Promise.resolve(),
         disposeAll: () => undefined,
     };

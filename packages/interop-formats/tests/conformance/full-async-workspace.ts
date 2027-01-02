@@ -3,6 +3,7 @@ import type { CollectionItem } from '@mandor/schema';
 
 import { SECRET } from './all-formats.js';
 import { ASYNC_CONNECTIONS } from './full-async-connections.js';
+import { GRPC_DEFINITIONS, GRPC_MESSAGES } from './full-async-grpc.js';
 import { STOMP_MESSAGES } from './full-async-stomp.js';
 import { AUTHS, jsonText, sampleLines, script } from './support/sample-parts.js';
 
@@ -171,6 +172,7 @@ const NOTICES: WorkspaceFolderNode = {
             binaryEncoding: 'text',
         }),
         ...STOMP_MESSAGES,
+        ...GRPC_MESSAGES,
     ],
 };
 
@@ -181,6 +183,7 @@ const NOTICES: WorkspaceFolderNode = {
 export const FULL_ASYNC_WORKSPACE: WorkspaceData = {
     name: 'Pasarela completa',
     connections: ASYNC_CONNECTIONS,
+    grpcDefinitions: GRPC_DEFINITIONS,
     environments: [
         {
             id: 'produccion',

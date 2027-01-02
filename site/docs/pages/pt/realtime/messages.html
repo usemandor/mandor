@@ -13,8 +13,8 @@ description: Salve as mensagens que você envia, espere confirmações do Socket
     <li>
         <strong>Adicionar</strong> (<strong>+</strong>) em uma coleção ou pasta, depois
         <strong>Mensagem WebSocket</strong>, <strong>Mensagem MQTT</strong>,
-        <strong>Mensagem STOMP</strong>, <strong>Mensagem Socket.IO</strong> ou
-        <strong>Operação GraphQL</strong>.
+        <strong>Mensagem STOMP</strong>, <strong>Mensagem gRPC</strong>,
+        <strong>Mensagem Socket.IO</strong> ou <strong>Operação GraphQL</strong>.
     </li>
     <li>
         No Socket.IO, escreva o <strong>Evento</strong>; se deixar vazio, o nome da mensagem é o
@@ -27,6 +27,10 @@ description: Salve as mensagens que você envia, espere confirmações do Socket
     <li>
         No STOMP, escreva o <strong>Destination</strong>, com <code>{{variables}}</code> se quiser;
         <strong>Pedir receipt</strong> fica na barra do editor, marcado por padrão.
+    </li>
+    <li>
+        No gRPC, use <strong>Escolher método</strong> e escreva a mensagem em JSON;
+        <strong>Exemplo a partir do tipo</strong> escreve a primeira.
     </li>
     <li>
         Abra-a a partir de uma aba conectada e pressione <kbd>Ctrl</kbd>+<kbd>Enter</kbd>

@@ -4,6 +4,7 @@ import { portSocket, type PortedOpen } from '../../../../src/main/ws/port-socket
 import type { OpenedSocket, SocketOpenRequest } from '@mandor/runner';
 import type { SocketManager } from '../../../../src/main/ws/socket-manager.js';
 import { SubscriptionNames } from '../../../../src/main/ws/subscription-names.js';
+import { idleCalls } from './support/idle-calls.js';
 
 // Handing a resolved socket to the port, and the slot it keeps in main while the port has it.
 
@@ -43,6 +44,7 @@ function portOf(sent: SocketOpenRequest[], refuse?: Error): SocketManager {
         unsubscribe: () => Promise.resolve(),
         rememberSubscription: () => undefined,
         acknowledge: () => Promise.resolve({ confirmed: true }),
+        calls: idleCalls(),
         stopOperation: () => Promise.resolve(),
         send: () => Promise.resolve(),
     };

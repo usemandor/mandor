@@ -487,8 +487,19 @@ export {
     type WsActivityPush,
 } from './ws/ws-activity.js';
 export { crossedTheWire } from './ws/crossed-the-wire.js';
-export { localEndOf, operationEndOf, type LocalEnd } from './ws/operation-end.js';
+export { localEndOf, operationEndOf, operationIdOf, type LocalEnd } from './ws/operation-end.js';
 export type { WsArea } from './ws/ws-area.js';
+export {
+    wsCallRequestSchema,
+    wsCallSendRequestSchema,
+    wsCallStartRequestSchema,
+    wsGrpcContractRequestSchema,
+    type WsCallRequest,
+    type WsCallSendRequest,
+    type WsCallStartRequest,
+    type WsGrpcContractRequest,
+} from './ws/ws-grpc-call.js';
+export { wsGrpcFrameSchema, type WsGrpcFrame, type WsGrpcFrameKind } from './ws/ws-grpc-frame.js';
 export {
     wsActivityConfigureRequestSchema,
     type WsActivityConfigureRequest,
@@ -596,6 +607,7 @@ export type { RequestArea } from './request/request-area.js';
 
 export type { GraphqlArea } from './graphql/graphql-area.js';
 export type { GrpcArea } from './grpc/grpc-area.js';
+export type { GrpcDefinitionsArea } from './grpc/grpc-definitions-area.js';
 export {
     grpcContractRequestSchema,
     grpcContractResultSchema,

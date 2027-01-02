@@ -1,11 +1,11 @@
+import { grpcMessageSchemaOf, grpcMethodIn } from '@mandor/grpc-editor';
 import { useMessages } from '@mandor/i18n';
 import type { Environment, GrpcBlock, SendableOf, Variable } from '@mandor/schema';
 import { CodeEditor, EditorRailFrame, schemaLintOf, type CodeEditorHandle } from '@mandor/ui';
 import { useMemo, useRef } from 'react';
 
-import { useGrpcContract } from '../../hooks/useGrpcContract.js';
 import { useMarkedEditorOptions } from '../../hooks/useMarkedEditorOptions.js';
-import { grpcMessageSchemaOf, grpcMethodIn } from '../../lib/grpc-methods.js';
+import { useRequestGrpcContract } from '../../hooks/useRequestGrpcContract.js';
 import { GrpcMessageRail } from './GrpcMessageRail.js';
 
 type GrpcMessageEditorProps = {
@@ -30,7 +30,7 @@ export function GrpcMessageEditor({
     resource,
 }: GrpcMessageEditorProps) {
     const labels = useMessages('grpc');
-    const { ask, facts } = useGrpcContract(resource, request);
+    const { ask, facts } = useRequestGrpcContract(resource, request);
     const method = grpcMethodIn(facts.contract, request.grpc.method);
     const schema = useMemo(
         () =>

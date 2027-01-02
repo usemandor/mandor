@@ -9,6 +9,7 @@ import { isFatalMqttClose } from '../mqtt/mqtt-fatal-close.js';
 /** Whether a close ends the tries, by what the protocol of the transport says: the rest has no such code. */
 const FATAL_CLOSE: Record<SocketTransport, (code: number) => boolean> = {
     graphql: isFatalGraphqlClose,
+    grpc: neverFatal,
     mqtt: isFatalMqttClose,
     socketio: neverFatal,
     sse: neverFatal,
@@ -19,6 +20,7 @@ const FATAL_CLOSE: Record<SocketTransport, (code: number) => boolean> = {
 /** Whether a close is the server asking to be left alone: nothing failed, and no one dials again. */
 const FAREWELL: Record<SocketTransport, (code: number) => boolean> = {
     graphql: neverFatal,
+    grpc: neverFatal,
     mqtt: neverFatal,
     socketio: neverFatal,
     // No content, as the status of the answer.
@@ -30,6 +32,7 @@ const FAREWELL: Record<SocketTransport, (code: number) => boolean> = {
 /** The closes that turn down the credentials, by transport. STOMP only says it to a CONNECT. */
 const CREDENTIALS_CODES: Record<SocketTransport, readonly number[]> = {
     graphql: [CloseCode.Unauthorized],
+    grpc: [],
     // Not authorized: the one a broker can hang up with.
     mqtt: [135],
     socketio: [],

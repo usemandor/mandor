@@ -128,7 +128,8 @@ describe('a test of a WebSocket connection', () => {
         });
     });
 
-    it('stops at 100 frames of a server that floods it, and says so', async () => {
+    /** What was sent takes none of the room of what is waited for. */
+    it('keeps 100 messages of a server that floods it, what was sent aside', async () => {
         const flood = await served(
             startScriptedServer('', (socket) => {
                 socket.on('message', () => {
@@ -147,9 +148,9 @@ describe('a test of a WebSocket connection', () => {
             waitFor: { messages: 100 },
         });
 
-        expect(report.ended).toBe('max-messages');
-        expect(report.frames).toHaveLength(100);
-        expect(report.frames.at(-1)?.data).toBe('98');
+        expect(report).toMatchObject({ ended: 'condition', passed: true });
+        expect(report.frames).toHaveLength(101);
+        expect(report.frames.at(-1)?.data).toBe('99');
     });
 
     it('cuts a frame at 8 KB and stops at 64 KB of them', async () => {

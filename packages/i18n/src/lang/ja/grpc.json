@@ -33,7 +33,7 @@
     "authority": "Authority",
     "authorityHelp": ":authority として送信し、証明書もこの名前で検証します",
     "deadline": "デッドライン",
-    "deadlineHelp": "サーバーが応答するまでの時間。0 は無期限",
+    "deadlineHelp": "呼び出しが終了するまでの時間。0 は期限なし",
     "connectWait": "接続の待ち時間",
     "connectWaitHelp": "接続を待つ時間",
     "receiveLimit": "受信の上限",

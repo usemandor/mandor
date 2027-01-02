@@ -4,6 +4,7 @@ import {
     success,
     wsFailureCode,
     type Empty,
+    type Err,
     type ErrorCode,
     type Result,
 } from '@mandor/ipc';
@@ -12,8 +13,10 @@ import { failureOf } from '@mandor/host';
 import { GraphqlPayloadError } from '@mandor/graphql';
 import {
     AuthTokenError,
+    failureOfRun,
     GraphqlConnectionParamsError,
     graphqlPayloadCode,
+    GrpcSendError,
     NetworkFileError,
     PayloadUnreadableError,
     UnsupportedProxyError,
@@ -54,7 +57,10 @@ function ofClass<E extends Error>(
  * socket not answering.
  */
 const CODE_OF_OPERATION: Record<OperationError['reason'], ErrorCode> = {
+    'call-ended': 'grpc-call-ended',
     'connection-not-graphql': 'graphql-connection-not-graphql',
+    // The window only asks for calls on a gRPC connection.
+    'connection-not-grpc': 'bad-request',
     'connection-lost': 'ws-connection-lost',
     rejected: 'graphql-operation-rejected',
     stopped: 'ws-send-failed',
@@ -97,6 +103,27 @@ const CODE_OF_STOMP: Record<SubscriptionFailure, ErrorCode> = {
 };
 
 /**
+ * What gRPC refuses a contract, a method or a message with, as every other run of it says it:
+ * the engine throws the same errors here as it does for a request.
+ */
+function codeOfGrpc(error: unknown): ErrorCode | undefined {
+    if (error instanceof GrpcSendError) {
+        return error.code;
+    }
+
+    const { code } = failureOfRun(error).error;
+
+    return code.startsWith('grpc-') ? code : undefined;
+}
+
+/** The refusals whose words say where the text is wrong: they travel to the window whole. */
+const SAID_WHOLE: ReadonlySet<ErrorCode> = new Set([
+    'grpc-contract',
+    'grpc-message',
+    'grpc-request-invalid',
+]);
+
+/**
  * What a socket refuses with a code of its own: parameters that are no object stop the open, an
  * address of a scheme the connection type does not take never reaches a socket, a payload that
  * cannot be built is told by what is wrong with it, and an operation the socket cannot carry is
@@ -115,6 +142,7 @@ const CODE_OF_CLASS: readonly CodeOf[] = [
     ofClass(MqttUnsendableError, ({ reason }) => CODE_OF_MQTT[reason]),
     ofClass(SubscriptionError, () => 'subscription-invalid'),
     ofClass(StompCommandError, ({ reason }) => CODE_OF_STOMP[reason]),
+    codeOfGrpc,
 ];
 
 /** The code a failure of one of the classes above is told with, if it is one of them. */
@@ -145,6 +173,30 @@ function namedBy(error: unknown): string | undefined {
         : undefined;
 }
 
+/** The refusal of a socket a thrown error becomes; `code` is for one nothing else explains. */
+export function socketFailure(
+    code: ErrorCode,
+    thrown: unknown,
+    transport?: ConnectionTransport,
+): Err {
+    // A socket that ended before it opened says why: the window words each reason apart.
+    if (thrown instanceof SocketOpenError) {
+        return failure(openFailureCode(thrown, transport), thrown.message, thrown.answer);
+    }
+
+    const coded = codeOfClass(thrown);
+
+    if (coded !== undefined) {
+        const message = thrown instanceof Error ? thrown.message : String(thrown);
+
+        return failure(coded, message, SAID_WHOLE.has(coded) ? message : namedBy(thrown));
+    }
+
+    const said = SAID_BY_HOST.some((known) => thrown instanceof known);
+
+    return said ? failureOf(thrown) : failure(code, String(thrown));
+}
+
 /**
  * The socket channels give nothing back, so only the refusal ever carries anything. Opening says
  * the type of the connection, which is what the words of some of its failures are about.
@@ -159,21 +211,6 @@ export async function socketAttempt(
 
         return success({});
     } catch (error) {
-        const said = SAID_BY_HOST.some((known) => error instanceof known);
-
-        // A socket that ended before it opened says why: the window words each reason apart.
-        if (error instanceof SocketOpenError) {
-            return failure(openFailureCode(error, transport), error.message, error.answer);
-        }
-
-        const coded = codeOfClass(error);
-
-        if (coded !== undefined) {
-            const message = error instanceof Error ? error.message : String(error);
-
-            return failure(coded, message, namedBy(error));
-        }
-
-        return said ? failureOf(error) : failure(code, String(error));
+        return socketFailure(code, error, transport);
     }
 }

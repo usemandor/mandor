@@ -37,6 +37,7 @@ import type { CreateSocketManager, SocketManager } from './socket-manager.js';
 import { SubscriptionNames } from './subscription-names.js';
 import { windowBatch } from './window-tail.js';
 import { registerWsGraphqlHandlers } from './ws-graphql.handlers.js';
+import { registerWsGrpcHandlers } from './ws-grpc.handlers.js';
 import { registerWsSubscriptionHandlers } from './ws-subscription.handlers.js';
 
 export type WsHandlerDeps = {
@@ -181,9 +182,12 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
         manager.checkLines();
     });
 
-    const removeGraphql = registerWsGraphqlHandlers(ipc, sockets);
-
-    const removeSubscriptions = registerWsSubscriptionHandlers(ipc, { ...sockets, opening, names });
+    // What each protocol answers beyond the channels every socket has.
+    const removals = [
+        registerWsGraphqlHandlers(ipc, sockets),
+        registerWsGrpcHandlers(ipc, sockets),
+        registerWsSubscriptionHandlers(ipc, { ...sockets, opening, names }),
+    ];
 
     return () => {
         for (const controller of opening.values()) {
@@ -200,8 +204,9 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
         ipc.removeHandler(CHANNELS.wsClose);
         ipc.removeHandler(CHANNELS.wsRetryNow);
         ipc.removeHandler(CHANNELS.wsCheckLines);
-        removeGraphql();
-        removeSubscriptions();
+        removals.forEach((remove) => {
+            remove();
+        });
         names.clear();
         activity.remove();
     };

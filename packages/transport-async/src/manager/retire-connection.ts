@@ -1,5 +1,7 @@
 import { keptAnswerOf } from '../client/server-answer.js';
 import { cancelAcks, loseAcks } from './ack-waiting.js';
+import { forgetCalls } from './call-book.js';
+import { cancelCalls, cutCalls, cutDroppedCalls } from './call-operations.js';
 import type { LiveConnection } from './live-connection.js';
 import { forgetOperations, rejectAnswers } from './operation-book.js';
 import { loseOperations } from './operations.js';
@@ -13,8 +15,18 @@ export function loseUnanswered(connection: LiveConnection): void {
 
     rejectAnswers(connection.operations);
     loseOperations(connection);
+    cutDroppedCalls(connection);
     loseAcks(connection, said);
     loseSubscriptions(connection, said);
+}
+
+/**
+ * What a connection being let go says before it goes quiet: what still waited for an answer will
+ * get none, as for a drop, and every call still alive ends here.
+ */
+export function sayFarewell(connection: LiveConnection): void {
+    loseAcks(connection);
+    cancelCalls(connection);
 }
 
 /**
@@ -29,6 +41,7 @@ export function silenceConnection(connection: LiveConnection): boolean {
     cancelRetry(connection);
     cancelAcks(connection);
     forgetOperations(connection.operations);
+    forgetCalls(connection.calls);
     forgetSubscriptions(connection.subscriptions);
 
     return waited;
@@ -57,6 +70,9 @@ export function releaseConnection(
 ): void {
     const { connectionId } = connection.request;
 
+    // A call that outlived a GOAWAY has nowhere left to report to.
+    cutCalls(connection);
+    connection.batcher.flush();
     retireConnection(connection);
 
     if (held.get(connectionId) === connection) {
@@ -92,7 +108,7 @@ export function takeOverId(
         return undefined;
     }
 
-    loseAcks(previous);
+    sayFarewell(previous);
     previous.batcher.flush();
     retireConnection(previous);
 

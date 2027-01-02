@@ -1166,12 +1166,13 @@
                                     "graphql",
                                     "sse",
                                     "mqtt",
-                                    "stomp"
+                                    "stomp",
+                                    "grpc"
                                 ]
                             },
                             "url": {
                                 "type": "string",
-                                "pattern": "^$|^\\{\\{[^{}]*\\}\\}|^wss?:\\/\\/|^https?:\\/\\/|^mqtts?:\\/\\/|^stomps?:\\/\\/"
+                                "pattern": "^$|^\\{\\{[^{}]*\\}\\}|^wss?:\\/\\/|^https?:\\/\\/|^mqtts?:\\/\\/|^stomps?:\\/\\/|^grpcs?:\\/\\/"
                             },
                             "headers": {
                                 "type": "array",
@@ -1853,6 +1854,41 @@
                                         "type": "integer",
                                         "minimum": 0,
                                         "maximum": 3600000
+                                    },
+                                    "maximumMessageSizeKiB": {
+                                        "type": "integer",
+                                        "exclusiveMinimum": 0,
+                                        "maximum": 262144
+                                    },
+                                    "verifyCertificate": {
+                                        "type": "boolean"
+                                    }
+                                }
+                            },
+                            "grpc": {
+                                "type": "object",
+                                "properties": {
+                                    "definition": {
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "pattern": "^(?=.{1,255}$)(?!(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$)[\\p{Ll}\\p{Lm}\\p{Lo}\\p{Nd}][\\p{Ll}\\p{Lm}\\p{Lo}\\p{M}\\p{Nd}-]*$"
+                                    },
+                                    "authority": {
+                                        "type": "string",
+                                        "maxLength": 65535
+                                    },
+                                    "deadlineMs": {
+                                        "type": "integer",
+                                        "exclusiveMinimum": 0,
+                                        "maximum": 86400000
+                                    },
+                                    "includeDefaults": {
+                                        "type": "boolean"
+                                    },
+                                    "keepaliveMs": {
+                                        "type": "integer",
+                                        "exclusiveMinimum": 0,
+                                        "maximum": 86400000
                                     },
                                     "maximumMessageSizeKiB": {
                                         "type": "integer",
@@ -8608,6 +8644,69 @@
                                                         "value"
                                                     ]
                                                 }
+                                            }
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "kind",
+                                    "name",
+                                    "body"
+                                ]
+                            },
+                            {
+                                "type": "object",
+                                "properties": {
+                                    "kind": {
+                                        "type": "string",
+                                        "const": "grpc-message"
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "pattern": "\\S"
+                                    },
+                                    "tags": {
+                                        "default": [],
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "pattern": "\\S"
+                                        }
+                                    },
+                                    "body": {
+                                        "type": "object",
+                                        "properties": {
+                                            "payload": {
+                                                "default": "",
+                                                "type": "string"
+                                            },
+                                            "description": {
+                                                "type": "string"
+                                            },
+                                            "payloadType": {
+                                                "default": "json",
+                                                "type": "string",
+                                                "enum": [
+                                                    "json",
+                                                    "text",
+                                                    "binary"
+                                                ]
+                                            },
+                                            "binaryEncoding": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "text",
+                                                    "base64",
+                                                    "hex"
+                                                ]
+                                            },
+                                            "schema": {
+                                                "default": "",
+                                                "type": "string"
+                                            },
+                                            "method": {
+                                                "type": "string",
+                                                "pattern": "\\S"
                                             }
                                         }
                                     }

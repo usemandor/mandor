@@ -6,6 +6,7 @@ import {
     ConnectIcon,
     DisconnectIcon,
     ErrorIcon,
+    TransportGrpcIcon,
     WarningIcon,
     type IconComponent,
 } from '@mandor/icons';
@@ -17,6 +18,8 @@ import { ActivityHint } from './ActivityHint.js';
 
 const MARK_OF_SORT: Record<EntrySort, { Glyph: IconComponent; tone: ActivityTone }> = {
     broker: { Glyph: ConnectIcon, tone: 'quiet' },
+    call: { Glyph: TransportGrpcIcon, tone: 'quiet' },
+    'call-failed': { Glyph: ErrorIcon, tone: 'failed' },
     'broken-script': { Glyph: ErrorIcon, tone: 'failed' },
     connected: { Glyph: ConnectIcon, tone: 'opened' },
     disconnected: { Glyph: DisconnectIcon, tone: 'quiet' },

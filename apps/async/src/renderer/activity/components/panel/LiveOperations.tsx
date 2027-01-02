@@ -21,7 +21,8 @@ type LiveOperationsProps = {
  * ordinal would change meaning the moment the first one ended. A subscription goes on until
  * somebody says so, and a list that hid it would leave the way out to whoever remembered to look.
  * The line is there only while one runs, in the gray of the rest of the chrome: nothing here is a
- * state to alarm about.
+ * state to alarm about. With more than the line holds it scrolls: squeezed, a name was one letter
+ * and the last buttons to stop were out of reach.
  */
 export function LiveOperations({ connectionId }: LiveOperationsProps) {
     const messages = useMessages('connections');
@@ -40,26 +41,27 @@ export function LiveOperations({ connectionId }: LiveOperationsProps) {
     return (
         <ul
             aria-label={messages('liveOperations')}
-            className="flex h-section shrink-0 items-center gap-gap-control overflow-hidden border-b border-border-subtle px-pad-panel text-xs text-text-secondary"
+            className="flex h-section shrink-0 items-center gap-gap-control overflow-x-auto overflow-y-hidden border-b border-border-subtle px-pad-panel text-xs text-text-secondary"
             data-part="live-operations"
         >
-            {alive.map(({ name, operationId, startedAt }) => {
+            {alive.map(({ call, name, operationId, startedAt }) => {
                 const label = name ?? messages('operationAnonymous');
                 const time = formatActivityTime(startedAt, language);
 
                 return (
                     <li
-                        className="flex min-w-0 items-center gap-gap-tight"
+                        className="flex shrink-0 items-center gap-gap-tight"
                         data-part="live-operation"
                         key={operationId}
                     >
-                        <span className="min-w-0 truncate">{label}</span>
+                        <span className="max-w-64 truncate">{label}</span>
                         <time
                             className="shrink-0 tabular-nums"
                             dateTime={new Date(startedAt).toISOString()}
                         >
                             {time}
                         </time>
+                        <WaitingWord waiting={call?.waiting === true} />
                         <IconButton
                             icon="close"
                             label={messages('stopOperation', {
@@ -75,4 +77,15 @@ export function LiveOperations({ connectionId }: LiveOperationsProps) {
             })}
         </ul>
     );
+}
+
+/** A call the server has no stream for yet says so: nothing of it has gone out. */
+function WaitingWord({ waiting }: { waiting: boolean }) {
+    const messages = useMessages('connections');
+
+    if (!waiting) {
+        return null;
+    }
+
+    return <span className="shrink-0">{messages('callWaitingShort')}</span>;
 }

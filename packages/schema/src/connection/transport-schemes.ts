@@ -3,6 +3,7 @@ import { CONNECTION_TRANSPORTS, type ConnectionTransport } from './connection-tr
 /** The schemes each transport dials, as a url writes them before `://`. */
 export const TRANSPORT_SCHEMES: Record<ConnectionTransport, readonly string[]> = {
     graphql: ['ws', 'wss'],
+    grpc: ['grpc', 'grpcs'],
     mqtt: ['mqtt', 'mqtts', 'ws', 'wss'],
     socketio: ['http', 'https'],
     sse: ['http', 'https'],

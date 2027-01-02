@@ -47,6 +47,7 @@ type SettingsSectionSpec = {
         | 'sectionConnectionAuth'
         | 'sectionHeaders'
         | 'sectionKeepalive'
+        | 'sectionMetadata'
         | 'sectionParams'
         | 'sectionRetry'
         | 'sectionScripts'
@@ -118,9 +119,22 @@ const BROKER_SECTIONS: readonly SettingsSectionSpec[] = [
     ...SHARED_SECTIONS.filter((section) => section.id !== 'keepalive'),
 ];
 
+/**
+ * A gRPC channel is a server and what every call carries: its headers are the metadata of the
+ * calls, it has no query to write and its beat sits with the rest of its settings.
+ */
+const CALL_SECTIONS: readonly SettingsSectionSpec[] = [
+    { icon: 'connection', id: 'connection', labelKey: 'sectionConnection' },
+    CONNECTION_AUTH,
+    { icon: 'headers', id: 'headers', labelKey: 'sectionMetadata' },
+    { icon: 'refresh', id: 'retry', labelKey: 'sectionRetry' },
+    { icon: 'code', id: 'scripts', labelKey: 'sectionScripts' },
+];
+
 /** The sections of the settings dialog, keyed by the transport that asks for them. */
 const SECTIONS: Record<ConnectionTransport, readonly SettingsSectionSpec[]> = {
     graphql: WEBSOCKET_SECTIONS,
+    grpc: CALL_SECTIONS,
     mqtt: BROKER_SECTIONS,
     socketio: [
         { icon: 'connection', id: 'connection', labelKey: 'sectionConnection' },

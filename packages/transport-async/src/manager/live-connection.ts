@@ -8,6 +8,7 @@ import { clientOf } from './client-of.js';
 import type { SocketClosure } from './connection-manager-events.js';
 import type { OpenConnectionRequest } from './connection-requests.js';
 import { dialRefusalOf } from './dial-refusal.js';
+import type { CallBook } from './call-book.js';
 import type { OperationBook } from './operation-book.js';
 import type { ReconnectPolicy } from './reconnect-policy.js';
 import { emptySubscriptionBook, type SubscriptionBook } from './subscription-book.js';
@@ -46,6 +47,8 @@ export type LiveConnection = {
     expiredAcks: Map<string, number>;
     /** The operations alive on a GraphQL socket, by the name the server knows them by. */
     operations: OperationBook;
+    /** The calls alive on a gRPC connection. */
+    calls: CallBook;
     /** What a broker was asked to deliver. */
     subscriptions: SubscriptionBook;
 };
@@ -101,6 +104,7 @@ export function buildLiveConnection(
         acks: new Map(),
         expiredAcks: new Map(),
         operations: new Map(),
+        calls: new Map(),
         subscriptions: emptySubscriptionBook(),
     };
 

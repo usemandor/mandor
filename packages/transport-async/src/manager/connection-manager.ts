@@ -4,6 +4,7 @@ import { socketFailureReasonOf } from '../client/socket-failure-reason.js';
 import { checkConnection } from './check-connection.js';
 import { clientStatePush } from './client-state-push.js';
 import { ConnectionManagerError } from './connection-manager-error.js';
+import { GrpcCalls } from './grpc-calls.js';
 import { sizingOf, type ConnectionManagerOptions } from './connection-manager-options.js';
 import type { ConnectionManagerEvents, SocketClosure } from './connection-manager-events.js';
 import { refusePendingOpen, settlePendingOpen } from './open-closure.js';
@@ -28,13 +29,13 @@ import {
     type LiveConnectionSizing,
 } from './live-connection.js';
 import { recordIncoming, recordNotice, recordSent } from './frame-records.js';
-import { loseAcks } from './ack-waiting.js';
 import { afterAttempt, dialAgain, type AttemptPorts } from './after-attempt.js';
 import { resendOperations, startOperation, stopOperation } from './operations.js';
 import {
     loseUnanswered,
     releaseConnection,
     retireConnection,
+    sayFarewell,
     silenceConnection,
     takeOverId,
 } from './retire-connection.js';
@@ -65,6 +66,7 @@ export class ConnectionManager {
     private readonly reconnect: ReconnectPolicy;
     private readonly handlers: LiveConnectionHandlers;
     private readonly attempts: AttemptPorts;
+    readonly calls = new GrpcCalls((connectionId) => this.held(connectionId, 'call a method'));
 
     constructor(
         private readonly events: ConnectionManagerEvents,
@@ -182,8 +184,8 @@ export class ConnectionManager {
             return Promise.resolve();
         }
 
-        // What still waited for an answer will get none: the timeline says so, as for a drop.
-        loseAcks(connection);
+        // Said and flushed here, so the timeline has it before the connection says it closed.
+        sayFarewell(connection);
 
         const waiting = silenceConnection(connection);
 

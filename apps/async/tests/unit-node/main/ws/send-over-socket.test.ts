@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { sendOverSocket } from '../../../../src/main/ws/send-over-socket.js';
 import type { SocketManager } from '../../../../src/main/ws/socket-manager.js';
+import { idleCalls } from './support/idle-calls.js';
 
 function deps(sent: unknown[]) {
     const manager: SocketManager = {
@@ -24,6 +25,7 @@ function deps(sent: unknown[]) {
         unsubscribe: () => Promise.resolve(),
         rememberSubscription: () => undefined,
         acknowledge: () => Promise.resolve({ confirmed: true }),
+        calls: idleCalls(),
         stopOperation: () => Promise.resolve(),
     };
 

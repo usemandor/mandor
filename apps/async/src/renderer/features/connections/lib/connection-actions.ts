@@ -10,6 +10,7 @@ import type { TFunction } from 'i18next';
 
 import type { FaultActions } from '../../../activity/fault-actions.js';
 import type { ComposerEvent } from '../../../events/composer-events-store.js';
+import { submitCall } from '../../../grpc-call/submit-call.js';
 import { itemPathOfResource } from '../../../events/item-path-of-resource.js';
 import { openSocket } from './open-socket.js';
 import { sendComposerMessage } from './send-composer-message.js';
@@ -28,6 +29,13 @@ function written({ event }: Addressee): string {
 const ADDRESSES: Partial<Record<ConnectionTransport, (said: Addressee) => string>> = {
     mqtt: written,
     stomp: written,
+};
+
+/** The transports that send what they compose their own way, not as a frame of the socket. */
+const OWN_SENDS: Partial<
+    Record<ConnectionTransport, (connectionId: string, workspaceId: string) => void>
+> = {
+    grpc: submitCall,
 };
 
 type ConnectionActionsInput = {
@@ -86,22 +94,17 @@ export function connectionActions(input: ConnectionActionsInput): {
     }
 
     function onSend(data: string): void {
-        const addressed = ADDRESSES[input.connection.transport] ?? eventOfMessage;
+        const own = OWN_SENDS[input.connection.transport];
 
-        sendComposerMessage({
-            connection: input.connection,
-            connectionId: input.connectionId,
-            data,
-            eventName: input.composerEvent === undefined ? '' : input.eventName,
-            itemPath: itemPathOfResource(input.composerEvent?.eventResource ?? ''),
-            event: addressed({ name: input.eventName, event: input.composerEvent?.event }),
-            publish: input.composerEvent?.publish,
-            expectAck: input.composerEvent?.expectAck,
-            payloadType: input.payloadType,
-            binaryEncoding: input.composerEvent?.binaryEncoding,
-            schema: schemaToCheck(input),
-            scope: input.scope,
-        });
+        if (own === undefined) {
+            sendAsFrame(input, data);
+
+            return;
+        }
+
+        if (input.scope !== null) {
+            own(input.connectionId, input.scope.workspaceId);
+        }
     }
 
     return {
@@ -113,6 +116,26 @@ export function connectionActions(input: ConnectionActionsInput): {
         onSend,
         onToggle,
     };
+}
+
+/** Sends the text of the composer as one frame, addressed the way its transport addresses it. */
+function sendAsFrame(input: ConnectionActionsInput, data: string): void {
+    const addressed = ADDRESSES[input.connection.transport] ?? eventOfMessage;
+
+    sendComposerMessage({
+        connection: input.connection,
+        connectionId: input.connectionId,
+        data,
+        eventName: input.composerEvent === undefined ? '' : input.eventName,
+        itemPath: itemPathOfResource(input.composerEvent?.eventResource ?? ''),
+        event: addressed({ name: input.eventName, event: input.composerEvent?.event }),
+        publish: input.composerEvent?.publish,
+        expectAck: input.composerEvent?.expectAck,
+        payloadType: input.payloadType,
+        binaryEncoding: input.composerEvent?.binaryEncoding,
+        schema: schemaToCheck(input),
+        scope: input.scope,
+    });
 }
 
 /** A schema judges a JSON payload alone, and a blank one judges nothing. */

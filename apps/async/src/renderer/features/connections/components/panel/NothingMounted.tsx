@@ -16,6 +16,7 @@ const MESSAGE = { body: 'noMessageOpenBody', title: 'noMessageOpen' } as const;
 /** A transport that only listens misses nothing: it has no words, and no half. */
 const WORDS: Readonly<Record<ConnectionTransport, Words | undefined>> = {
     graphql: { body: 'noOperationOpenBody', title: 'noOperationOpen' },
+    grpc: MESSAGE,
     mqtt: MESSAGE,
     socketio: MESSAGE,
     sse: undefined,

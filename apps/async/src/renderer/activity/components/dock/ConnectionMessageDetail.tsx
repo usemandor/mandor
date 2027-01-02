@@ -8,6 +8,7 @@ import { useMemo, type ReactNode } from 'react';
 import type { ConnectionMessageEntry } from '../../activity-entry.js';
 import { useInboundVerdict } from '../../hooks/useInboundVerdict.js';
 import type { InboundVerdict } from '../../inbound-verdict.js';
+import { isCallNote } from '../../lib/call-words.js';
 import { frameFormat, type Frame } from '../../lib/frame-payload.js';
 import { frameText } from '../../lib/frame-text.js';
 import { defaultViewOf, type FrameView } from '../../lib/frame-views.js';
@@ -23,11 +24,13 @@ type ConnectionMessageDetailProps = {
 /** The view the reader picked, and the frame they picked it on. */
 type ChosenView = { entryId: string; view: FrameView };
 
-/** The chosen line of a message: what a broker told has no payload, so its band says it all. */
+/** The chosen line of a message: what has no payload is said whole by its band. */
 export function ConnectionMessageDetail({ entry }: ConnectionMessageDetailProps): ReactNode {
     const { broker, subscription } = entry.detail;
 
-    if (broker !== undefined || subscription !== undefined) {
+    const bare = isCallNote(entry.detail) && entry.detail.data === '';
+
+    if (broker !== undefined || subscription !== undefined || bare) {
         return <DockBand entry={entry} />;
     }
 

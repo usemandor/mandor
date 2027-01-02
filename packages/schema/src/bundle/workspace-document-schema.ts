@@ -15,6 +15,7 @@ import { plainVariableSchema } from '../environment/plain-variable-schema.js';
 import { variableSchema } from '../environment/variable-schema.js';
 import { writtenResponseHeaderSchema } from '../response/response-header.js';
 import { entityNameSchema } from '../fields/entity-name-schema.js';
+import { GRPC_MESSAGE_ITEM_KIND } from '../message/grpc-message-item-kind.js';
 import { MESSAGE_ITEM_KIND } from '../message/message-item-kind.js';
 import { MQTT_MESSAGE_ITEM_KIND } from '../message/mqtt-message-item-kind.js';
 import { SOCKETIO_MESSAGE_ITEM_KIND } from '../message/socketio-message-item-kind.js';
@@ -111,6 +112,7 @@ const asyncItemSchema = z.discriminatedUnion('kind', [
     itemOf(OPERATION_ITEM_KIND, itemBodySchemas[OPERATION_ITEM_KIND]),
     itemOf(MQTT_MESSAGE_ITEM_KIND, itemBodySchemas[MQTT_MESSAGE_ITEM_KIND]),
     itemOf(STOMP_MESSAGE_ITEM_KIND, itemBodySchemas[STOMP_MESSAGE_ITEM_KIND]),
+    itemOf(GRPC_MESSAGE_ITEM_KIND, itemBodySchemas[GRPC_MESSAGE_ITEM_KIND]),
 ]);
 
 /** What a collection or a folder declares of itself, before what hangs from it. */

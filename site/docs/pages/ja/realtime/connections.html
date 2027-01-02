@@ -1,6 +1,6 @@
 <!--
 title: WebSocketとSocket.IOのクライアント：接続 · Mandor
-description: WebSocket、Socket.IO、MQTT、STOMP、GraphQL over WebSocket、Server-Sent Eventsに接続し、AuthとHeaderを設定して、接続の維持と再接続を行います。
+description: WebSocket、Socket.IO、MQTT、STOMP、gRPC、GraphQL over WebSocket、Server-Sent Eventsに接続し、AuthとHeaderを設定して、接続の維持と再接続を行います。
 -->
 <h1>接続</h1>
 <p class="lead">
@@ -11,13 +11,14 @@ description: WebSocket、Socket.IO、MQTT、STOMP、GraphQL over WebSocket、Ser
 <ol>
     <li>
         <strong>接続</strong
-        >の横で<strong>新しい接続</strong>を選び、<strong>WebSocket</strong>、<strong>Socket.IO</strong>、<strong>GraphQL</strong>、<strong>MQTT</strong>、<strong>STOMP</strong>、<strong
+        >の横で<strong>新しい接続</strong>を選び、<strong>WebSocket</strong>、<strong>Socket.IO</strong>、<strong>GraphQL</strong>、<strong>MQTT</strong>、<strong>STOMP</strong>、<strong>gRPC</strong>、<strong
             >Server-Sent Events</strong
         >のいずれかを選びます。
     </li>
     <li>
         URLを書きます。<code>ws://</code>か<code>wss://</code>です。Socket.IOとServer-Sent
         Eventsは<code>http://</code>か<code>https://</code>を使います。<code>{{variables}}</code>も使えます。
+        gRPCは<code>grpc://</code>か<code>grpcs://</code>に続けてホストとポートを書きます。
     </li>
     <li><strong>接続</strong>をクリックします。</li>
 </ol>
@@ -80,6 +81,17 @@ description: WebSocket、Socket.IO、MQTT、STOMP、GraphQL over WebSocket、Ser
 <p>
     送信したメッセージの行が<q>broker が確認済み</q
     >になるのは、その<code>RECEIPT</code>が届いたときだけです。ackが<code>client</code>か<code>client-individual</code>なら、サブスクリプションが有効な間、受信した各メッセージで<strong>確認応答する</strong>か<strong>拒否する</strong>を選べます。brokerの<code>ERROR</code>はメッセージと本文とともに表示され、STOMPの定めどおり接続を閉じます。
+</p>
+<h3 id="grpc">gRPC</h3>
+<p>
+    <code>grpcs://</code
+    >はTLSを使い、<code>grpc://</code>は使いません。<strong>接続</strong>でチャネルを開き、開けなければ理由を示します。HeaderはすべてのRPC呼び出しのメタデータとして送られ、authority、デッドライン、Keepalive、証明書の検証、受信上限は<strong>設定</strong>にあります。
+</p>
+<p>
+    メッセージはメソッドを持ちます。メソッドは<code>.proto</code>ファイルの定義かサーバーリフレクションから、<a
+        href="{{docs}}request/grpc.html#contract"
+        >Requestと同じように</a
+    >選びます。<strong>呼び出しを開始</strong>で新しい呼び出しに送ります。クライアントストリーミングと双方向ストリーミングでは、続く送信も同じ呼び出しに乗り、<strong>送信を終了</strong>で自分の側を閉じ、<strong>呼び出しをキャンセル</strong>で呼び出しを終えます。アクティビティには各応答と呼び出しの終わり方（コード、名前、サーバーの言葉、誰が決めたか）が表示されます。接続が切れて途切れた呼び出しは失われたと記録し、再送しません。
 </p>
 
 <h2 id="auth">Authと設定</h2>

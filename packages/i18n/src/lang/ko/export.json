@@ -45,6 +45,7 @@
         "fileFieldTypeDropped": "{{format}}에는 파일을 보내는 필드의 content type이 저장되지 않습니다",
         "formFieldDetailsDropped": "{{format}}에는 이 Body의 필드 정보 일부(설명, 유형, 필수 여부, 사용 여부, 파일 여부)가 저장되지 않습니다",
         "noMqtt": "{{format}}에는 MQTT 연결이 없습니다",
+        "noGrpcConnections": "{{format}}에는 gRPC 연결이 없습니다",
         "noStomp": "{{format}}에는 STOMP 연결이 없습니다",
         "unresolvedExamples": "{{format}}에서는 값으로 바뀌지 않은 변수가 남아 Schema에 어긋나는 값에는 예시를 기록하지 않습니다",
         "globalsMovedDown": "{{format}}에는 전역 변수가 없어 첫 번째 단계로 내립니다",

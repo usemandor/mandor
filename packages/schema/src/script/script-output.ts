@@ -38,6 +38,7 @@ const SCRIPT_NOTICE_CODES = [
     'script-too-large',
     'secret-unreadable',
     'sends-dropped',
+    'sends-no-call',
     'sends-one-way',
     'sends-unaddressed',
     'signed-dynamic-value',

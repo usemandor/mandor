@@ -45,6 +45,7 @@
         "fileFieldTypeDropped": "{{format}} behält den Content-Type eines Felds, das eine Datei sendet, nicht",
         "formFieldDetailsDropped": "{{format}} behält nicht alles aus den Feldern dieses Bodys: Beschreibung, Typ, ob sie erforderlich oder aktiv sind, oder dass eines eine Datei ist",
         "noMqtt": "{{format}} kennt keine MQTT-Verbindungen",
+        "noGrpcConnections": "{{format}} kennt keine gRPC-Verbindungen",
         "noStomp": "{{format}} kennt keine STOMP-Verbindungen",
         "unresolvedExamples": "{{format}} schreibt kein Beispiel für einen Wert, der eine nicht aufgelöste Variable behält und sein Schema verletzt",
         "globalsMovedDown": "{{format}} kennt keine globalen Variablen: Sie werden auf die erste Ebene darunter verschoben",

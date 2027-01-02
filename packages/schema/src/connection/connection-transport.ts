@@ -6,6 +6,7 @@ export const CONNECTION_TRANSPORTS = [
     'sse',
     'mqtt',
     'stomp',
+    'grpc',
 ] as const;
 
 export type ConnectionTransport = (typeof CONNECTION_TRANSPORTS)[number];

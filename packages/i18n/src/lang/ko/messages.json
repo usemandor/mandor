@@ -17,5 +17,6 @@
     "binaryUnreadableBase64": "Base64가 아니어서 전송하지 않습니다.",
     "binaryUnreadableHex": "Hex가 아니어서 전송하지 않습니다.",
     "mqttMessage": "MQTT 메시지",
-    "stompMessage": "STOMP 메시지"
+    "stompMessage": "STOMP 메시지",
+    "grpcMessage": "gRPC 메시지"
 }

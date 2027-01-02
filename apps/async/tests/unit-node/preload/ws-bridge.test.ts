@@ -85,6 +85,27 @@ describe('the ws bridge of the preload', () => {
         expect(ipc.calls[2]?.[1]).toEqual(asked);
     });
 
+    it('asks the contract and drives the calls of a gRPC connection, each on its channel', async () => {
+        const ipc = spyBridgeIpc();
+        const bridge = createWsBridge(bridgeKitOf(ipc));
+        const call = { connectionId: 'pay', callId: '6a1f8c2e-1111-4222-8333-944455566677' };
+        const sent = { ...call, workspaceId: 'ws', origin: null, itemPath: null, message: '{}' };
+
+        await bridge.grpcContract({ connectionId: 'pay', workspaceId: 'ws' });
+        await bridge.callStart({ ...sent, method: 't.Echo/Chat' });
+        await bridge.callSend(sent);
+        await bridge.callEnd(call);
+        await bridge.callCancel(call);
+
+        expect(ipc.calls.map(([channel]) => channel)).toEqual([
+            CHANNELS.wsGrpcContract,
+            CHANNELS.wsCallStart,
+            CHANNELS.wsCallSend,
+            CHANNELS.wsCallEnd,
+            CHANNELS.wsCallCancel,
+        ]);
+    });
+
     it('asks and ends a subscription through their own channels', async () => {
         const ipc = spyBridgeIpc();
         const bridge = createWsBridge(bridgeKitOf(ipc));

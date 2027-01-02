@@ -11,6 +11,7 @@ import { FileReadError, GrpcDefinitionMissingError } from '@mandor/store-fs';
 import { UnsafeAuthorityError } from '@mandor/vars';
 
 import { AuthTokenError } from '../auth/auth-token-error.js';
+import { GrpcSendError } from '../grpc/grpc-send-error.js';
 import { NetworkFileError } from '../network/network-file-error.js';
 import { UnsupportedProxyError } from '../network/unsupported-proxy-error.js';
 
@@ -55,6 +56,11 @@ export function failureOfRun(error: unknown): Err {
 
     // The token did not come: refused by the server, an endpoint not to be trusted, or stopped.
     if (error instanceof AuthTokenError) {
+        return failure(error.code, error.message);
+    }
+
+    // A gRPC call already says which of its refusals it is.
+    if (error instanceof GrpcSendError) {
         return failure(error.code, error.message);
     }
 

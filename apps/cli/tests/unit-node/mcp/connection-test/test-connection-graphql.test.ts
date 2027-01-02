@@ -144,7 +144,7 @@ describe('a test of a GraphQL connection', () => {
         });
     });
 
-    it('stops at 100 frames of a subscription that floods it', async () => {
+    it('stops at 100 messages of a subscription that floods it', async () => {
         const flood = await startScriptedServer('graphql-transport-ws', (socket) => {
             socket.on('message', (data: Buffer) => {
                 const sent = JSON.parse(data.toString('utf8')) as { type: string; id?: string };
@@ -169,8 +169,29 @@ describe('a test of a GraphQL connection', () => {
             waitFor: { messages: 100 },
         });
 
-        expect(report.ended).toBe('max-messages');
-        expect(report.frames).toHaveLength(100);
+        expect(report).toMatchObject({ ended: 'condition', passed: true });
+        expect(report.frames.filter(({ message }) => message === 'next')).toHaveLength(100);
+        await flood.close();
+    });
+
+    /** Lines that are no message have a ceiling of their own, so nothing grows without end. */
+    it('stops at 200 lines that are no message', async () => {
+        const flood = await startScriptedServer('graphql-transport-ws', (socket) => {
+            socket.on('message', () => {
+                socket.send('{"type":"connection_ack"}');
+
+                for (let index = 0; index < 300; index += 1) {
+                    socket.send('{"type":"ping"}');
+                }
+            });
+        });
+
+        await fixture.connection('pings', { transport: 'graphql', url: flood.url });
+
+        const report = await fixture.test({ id: 'chat/pings', waitFor: { messages: 1 } });
+
+        expect(report).toMatchObject({ ended: 'max-messages', failure: 'wait' });
+        expect(report.frames).toHaveLength(200);
         await flood.close();
     });
 

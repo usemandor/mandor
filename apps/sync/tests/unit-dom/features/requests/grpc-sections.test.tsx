@@ -1,3 +1,4 @@
+import { grpcContractStore } from '@mandor/grpc-editor';
 import { success } from '@mandor/ipc';
 import { shellStore } from '@mandor/shell';
 import { editorAt } from '@mandor/ui/testing/editors-in';
@@ -6,7 +7,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { syncBridge } from '../../../../src/renderer/app/sync-bridge.js';
 import { RequestSections } from '../../../../src/renderer/features/requests/components/panel/RequestSections.js';
-import { grpcContractStore } from '../../../../src/renderer/features/requests/lib/grpc-contract-store.js';
 import { requestsStore } from '../../../../src/renderer/features/requests/requests-store.js';
 import { AppProviders } from '../../support/app-providers.js';
 import { CONTRACT, GET_ORDER, GRPC_RESOURCE, grpcRequest } from '../../support/grpc-fixtures.js';

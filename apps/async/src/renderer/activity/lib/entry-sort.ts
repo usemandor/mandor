@@ -1,10 +1,13 @@
 import { localEndOf, type ActivityRecord } from '@mandor/ipc';
 
 import { pickByKind, type ActivityEntry, type ByEntryKind } from '../activity-entry.js';
+import { isCallFailed, isCallNote } from './call-words.js';
 
 /** What a message of the activity is, read from its record. */
 export type MessageSort =
     | 'broker'
+    | 'call'
+    | 'call-failed'
     | 'ended'
     | 'lost-reply'
     | 'received'
@@ -49,6 +52,10 @@ export function messageSortOf(record: ActivityRecord): MessageSort {
 
     if (note !== undefined) {
         return note;
+    }
+
+    if (isCallNote(record)) {
+        return isCallFailed(record.grpc) ? 'call-failed' : 'call';
     }
 
     if (record.replyTo !== undefined) {

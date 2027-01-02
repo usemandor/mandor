@@ -33,7 +33,7 @@
     "authority": "Authority",
     "authorityHelp": "Envoyé comme :authority ; c’est le nom contre lequel le certificat est vérifié",
     "deadline": "Échéance",
-    "deadlineHelp": "Temps dont dispose le serveur pour répondre. 0 : sans échéance",
+    "deadlineHelp": "Temps dont dispose l’appel pour se terminer. 0 : sans échéance",
     "connectWait": "Attente de connexion",
     "connectWaitHelp": "Temps d’attente de la connexion",
     "receiveLimit": "Limite de réception",

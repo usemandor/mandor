@@ -33,7 +33,7 @@
     "authority": "Authority",
     "authorityHelp": "作为 :authority 发送，证书也按此名称校验",
     "deadline": "截止时间",
-    "deadlineHelp": "服务器的响应时限。0 表示无时限",
+    "deadlineHelp": "调用必须结束的时限。0 表示无时限",
     "connectWait": "连接等待",
     "connectWaitHelp": "等待连接的时间",
     "receiveLimit": "接收上限",

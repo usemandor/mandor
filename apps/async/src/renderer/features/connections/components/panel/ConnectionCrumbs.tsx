@@ -40,9 +40,12 @@ export function ConnectionCrumbs({
             className="flex h-header shrink-0 items-center gap-gap-control px-pad-panel"
             data-part="connection-crumbs"
         >
-            <Breadcrumbs field={field} label={messages('breadcrumbs')} parts={parts}>
-                <TransportLogo transport={transport} />
-            </Breadcrumbs>
+            {/* Sized by what it names, so a pick beside it shares the band instead of yielding. */}
+            <div className="flex min-w-0 flex-auto items-center">
+                <Breadcrumbs field={field} label={messages('breadcrumbs')} parts={parts}>
+                    <TransportLogo transport={transport} />
+                </Breadcrumbs>
+            </div>
             {children}
             <IconButton icon="close" label={closeLabel} onClick={onClose} />
         </div>
