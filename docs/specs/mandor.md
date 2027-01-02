@@ -282,7 +282,9 @@ saltos). Las variables se resuelven antes de leer los bytes. Lo que no se puede 
 una línea bajo el editor lo dice mientras se escribe, sin bloquearlo, y el envío responde con el
 motivo. El archivo guarda `binaryEncoding` solo en un mensaje binario que no sea texto. La
 actividad muestra lo enviado como binario, con su peso, y un secreto dentro de esos bytes se tapa
-igual que en un texto. Los scripts, la grabación, la CLI y el MCP tratan el envío igual.
+igual que en un texto. Los scripts, la grabación, la CLI y el MCP tratan el envío igual. Exportar la
+actividad escribe cada mensaje con la misma línea que la grabación, entero; lo demás (una caída, un
+error, un script) lleva su `kind`.
 
 Cada línea de la actividad de Realtime son cuatro columnas: marca, detalle en una línea, peso y
 hora; el nombre del evento, la duración y «tardía» los dicen el tooltip y la banda del detalle. El

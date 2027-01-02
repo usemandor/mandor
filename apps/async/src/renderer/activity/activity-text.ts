@@ -19,9 +19,8 @@ const TEXT_OF_KIND: ByEntryKind<string> = {
 };
 
 /**
- * The text an entry carries to the search of the timeline and to the export: what a frame said,
- * the code a fault failed with, whether the socket came up or went down, or what its scripts
- * wrote. Both read the same text, so the file shows what the row did.
+ * The text an entry carries to the search of the timeline: what a frame said, the code a fault
+ * failed with, whether the socket came up or went down, or what its scripts wrote.
  */
 export function activityText(entry: ActivityEntry): string {
     return pickByKind(TEXT_OF_KIND, entry);

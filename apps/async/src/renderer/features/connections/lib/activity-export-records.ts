@@ -1,28 +1,32 @@
-import type { ActivityEntry } from '../../../activity/activity-entry.js';
-import { directionOf } from '../../../activity/activity-tally.js';
-import { activityText } from '../../../activity/activity-text.js';
+import type { ExportRecord } from '@mandor/ipc';
 
-/** What one line of the exported timeline says, JSONL on the way out. */
-export type ActivityExportRecord = {
-    at: number;
-    bytes: number;
-    direction?: 'in' | 'out';
-    kind: string;
-    text: string;
+import {
+    pickByKind,
+    type ActivityEntry,
+    type ByEntryKind,
+    type ConnectionMessage,
+} from '../../../activity/activity-entry.js';
+
+/**
+ * A frame as the recording writes it. What only says how the window draws it has no value, and a
+ * line of JSON leaves out a key with none.
+ */
+function frameLine(detail: ConnectionMessage): ExportRecord {
+    return { ...detail, environmentId: undefined, namedInRow: undefined };
+}
+
+const LINE_OF_KIND: ByEntryKind<ExportRecord> = {
+    'connection-message': ({ detail }) => frameLine(detail),
+    'connection-fault': ({ detail, kind }) => ({ kind, ...detail }),
+    'connection-status': ({ at, detail, kind }) => ({ kind, at, ...detail }),
+    'connection-script': ({ detail, kind }) => ({ kind, ...detail }),
 };
 
 /**
- * The timeline as the export channel takes it: one plain record per entry. A frame says which
- * way it crossed; a fault says only what it was — a direction it never had is not invented for
- * it. The text is the same the search reads, so the file shows what the row showed.
+ * The timeline as the export channel takes it: one plain record per entry. A frame is the line
+ * the recording writes of it, whole: its bytes, its topic, its headers, the status of a call. An
+ * entry no frame made says its kind first, and nothing says a direction it never had.
  */
-export function activityExportRecords(entries: readonly ActivityEntry[]): ActivityExportRecord[] {
-    return entries.map((entry) => {
-        const direction = directionOf(entry);
-        const text = activityText(entry);
-
-        return direction === undefined
-            ? { at: entry.at, bytes: entry.bytes, kind: entry.kind, text }
-            : { at: entry.at, bytes: entry.bytes, direction, kind: entry.kind, text };
-    });
+export function activityExportRecords(entries: readonly ActivityEntry[]): ExportRecord[] {
+    return entries.map((entry) => pickByKind(LINE_OF_KIND, entry));
 }

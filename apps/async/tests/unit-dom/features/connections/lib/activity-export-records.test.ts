@@ -1,38 +1,75 @@
+import type { ActivityRecord } from '@mandor/ipc';
 import { describe, expect, it } from 'vitest';
 
 import type { ActivityEntry } from '../../../../../src/renderer/activity/activity-entry.js';
 import { activityExportRecords } from '../../../../../src/renderer/features/connections/lib/activity-export-records.js';
 
-function frame(id: string, direction: 'in' | 'out'): ActivityEntry {
+function frame(record: ActivityRecord): ActivityEntry {
     return {
-        at: 5,
+        at: record.at,
         bytes: 9,
-        detail: { at: 5, data: 'hola', direction, environmentId: null },
-        id,
+        detail: { ...record, environmentId: 'local', namedInRow: true },
+        id: 'a',
         kind: 'connection-message',
     };
 }
 
-function fault(id: string): ActivityEntry {
-    return {
-        at: 7,
-        bytes: 0,
-        detail: { at: 7, code: 'ws-open-failed' },
-        id,
-        kind: 'connection-fault',
-    };
-}
+/** What the payload alone does not say: a reader of the file has nowhere else to find it. */
+const FRAMES: Record<string, ActivityRecord> = {
+    'a text': { at: 5, data: 'hola', direction: 'in' },
+    bytes: { at: 5, binary: true, data: 'AP8=', direction: 'in', event: 'planta/foto' },
+    'a server-sent event': { at: 5, data: '{}', direction: 'in', event: 'aviso', eventId: '7' },
+    'a message of a broker': {
+        at: 5,
+        data: '{"t":21}',
+        direction: 'in',
+        event: 'planta/1',
+        properties: { contentType: 'application/json', headers: [['origen', 'sensor']] },
+    },
+    'the end of a call': {
+        at: 5,
+        data: '',
+        direction: 'in',
+        grpc: {
+            callId: 'c1',
+            frame: 'end',
+            method: 'shop.Orders/Watch',
+            status: { code: 5, name: 'NOT_FOUND', message: 'no order', source: 'server' },
+        },
+    },
+};
 
 describe('the records a timeline exports as', () => {
-    it('writes one line per entry, framed with its direction and its own text', () => {
-        expect(activityExportRecords([frame('a', 'in')])).toEqual([
-            { at: 5, bytes: 9, direction: 'in', kind: 'connection-message', text: 'hola' },
-        ]);
+    it.each(Object.entries(FRAMES))('writes %s whole, as the recording does', (_name, record) => {
+        expect(activityExportRecords([frame(record)])).toEqual([record]);
     });
 
-    it('writes a fault without a direction it never had', () => {
-        expect(activityExportRecords([fault('b')])).toEqual([
-            { at: 7, bytes: 0, kind: 'connection-fault', text: 'ws-open-failed' },
+    it('says the kind of an entry no frame made, and no direction', () => {
+        const entries: ActivityEntry[] = [
+            {
+                at: 7,
+                bytes: 0,
+                detail: { at: 7, code: 'ws-open-failed', message: 'getaddrinfo ENOTFOUND api' },
+                id: 'b',
+                kind: 'connection-fault',
+            },
+            {
+                at: 8,
+                bytes: 0,
+                detail: { status: 'connected', resumedAfter: '41' },
+                id: 'c',
+                kind: 'connection-status',
+            },
+        ];
+
+        expect(activityExportRecords(entries)).toEqual([
+            {
+                kind: 'connection-fault',
+                at: 7,
+                code: 'ws-open-failed',
+                message: 'getaddrinfo ENOTFOUND api',
+            },
+            { kind: 'connection-status', at: 8, status: 'connected', resumedAfter: '41' },
         ]);
     });
 });
