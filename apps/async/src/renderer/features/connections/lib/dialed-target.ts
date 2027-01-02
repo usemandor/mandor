@@ -1,4 +1,20 @@
-import { type Connection, type ConnectionTransport, openParamsOf } from '@mandor/schema';
+import {
+    type Connection,
+    type ConnectionDefaults,
+    type ConnectionTransport,
+    FACTORY_CONNECTION_DEFAULTS,
+    openParamsOf,
+    resolvedGraphql,
+    resolvedGrpc,
+    resolvedHandshake,
+    resolvedKeepalive,
+    resolvedMqtt,
+    resolvedRetry,
+    resolvedSocketio,
+    resolvedSse,
+    resolvedStomp,
+    resolvedWebsocket,
+} from '@mandor/schema';
 
 import { addressToKeep } from './address-to-keep.js';
 
@@ -15,7 +31,7 @@ export type DialedTarget = {
     /** The headers that are on, in their order. */
     headers: string;
     namespace: string;
-    /** What picks the protocol or the handshake: brokers, gRPC, GraphQL, Socket.IO, subprotocols. */
+    /** The settings that travel with the open: protocol, limits, certificate, keepalive, retries. */
     options: string;
     params: string;
     path: string;
@@ -54,22 +70,28 @@ function sentHeaders(connection: Connection): { key: string; value: string }[] {
         .map(({ key, value }) => ({ key, value }));
 }
 
-function optionsOf(connection: Connection): string {
-    const { graphql, grpc, mqtt, socketio, stomp, websocket } = connection;
+/**
+ * Every setting that travels with the open, defaults filled: one written out with the value it
+ * already had is no change. What is read anew each time it is used stays out: the saved schema,
+ * the definition of the calls and the wait of an ack.
+ */
+function optionsOf(connection: Connection, defaults: ConnectionDefaults): string {
+    const { engineTransport, maximumMessageSizeKiB, verifyCertificate, version } = resolvedSocketio(
+        connection,
+        defaults,
+    );
 
     return canonical({
-        graphql: {
-            ackTimeoutMs: graphql?.ackTimeoutMs,
-            connectionParams: graphql?.connectionParams,
-            protocol: graphql?.protocol,
-        },
-        // The calls of a channel go with what it was opened with; only the definition is read anew.
-        grpc: { ...grpc, definition: undefined },
-        // Every setting of a broker connection travels in its CONNECT.
-        mqtt,
-        stomp,
-        socketio: { engineTransport: socketio?.engineTransport, version: socketio?.version },
-        subprotocols: websocket?.subprotocols,
+        graphql: resolvedGraphql(connection),
+        grpc: { ...resolvedGrpc(connection, defaults), definition: undefined },
+        handshake: resolvedHandshake(connection, defaults),
+        keepalive: resolvedKeepalive(connection, defaults),
+        mqtt: resolvedMqtt(connection, defaults),
+        retry: resolvedRetry(connection, defaults),
+        socketio: { engineTransport, maximumMessageSizeKiB, verifyCertificate, version },
+        sse: resolvedSse(connection, defaults),
+        stomp: resolvedStomp(connection, defaults),
+        websocket: resolvedWebsocket(connection, defaults),
     });
 }
 
@@ -77,13 +99,17 @@ function optionsOf(connection: Connection): string {
  * The target a dial takes today: what the document says, against the environment that rules the
  * connection now. The params and headers are the rows switched on, in order.
  */
-export function dialedTargetOf(connection: Connection, environmentId: string | null): DialedTarget {
+export function dialedTargetOf(
+    connection: Connection,
+    environmentId: string | null,
+    defaults: ConnectionDefaults = FACTORY_CONNECTION_DEFAULTS,
+): DialedTarget {
     return {
         auth: canonical({ connection: connection.auth, socketio: connection.socketio?.auth }),
         environmentId,
         headers: canonical(sentHeaders(connection)),
         namespace: connection.socketio?.namespace ?? '',
-        options: optionsOf(connection),
+        options: optionsOf(connection, defaults),
         params: JSON.stringify(
             openParamsOf(connection.params ?? []).filter((param) => param.enabled),
         ),
@@ -109,8 +135,9 @@ export function elsewhereOf(
     dialed: DialedTarget,
     connection: Connection,
     environmentId: string | null,
+    defaults: ConnectionDefaults = FACTORY_CONNECTION_DEFAULTS,
 ): DialedElsewhere | undefined {
-    const now = dialedTargetOf(connection, environmentId);
+    const now = dialedTargetOf(connection, environmentId, defaults);
     const changes = TARGET_CHANGES.filter((change) =>
         FIELDS_OF[change].some((field) => dialed[field] !== now[field]),
     );

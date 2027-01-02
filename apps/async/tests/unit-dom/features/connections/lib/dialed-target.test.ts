@@ -31,12 +31,14 @@ function changed(change: Partial<Connection>): Connection {
 
 describe('what a socket was dialed with', () => {
     it('keeps the templates as written, never what they resolve to', () => {
-        expect(dialOf(BASE)).toEqual({
+        const { options, ...target } = dialOf(BASE);
+
+        expect(JSON.parse(options)).toMatchObject({ websocket: { subprotocols: [] } });
+        expect(target).toEqual({
             auth: '{"socketio":{"token":"{{token}}"}}',
             environmentId: BASE.environmentId,
             headers: '[]',
             namespace: '/chat',
-            options: '{"graphql":{},"grpc":{},"socketio":{}}',
             params: '[{"enabled":true,"key":"token","value":"{{token}}"}]',
             path: '/socket.io',
             transport: BASE.transport,
@@ -120,6 +122,10 @@ describe('what a socket was dialed with', () => {
         ['the gRPC defaults', changed({ grpc: { includeDefaults: false } }), 'options'],
         ['the gRPC message limit', changed({ grpc: { maximumMessageSizeKiB: 64 } }), 'options'],
         ['the gRPC certificate check', changed({ grpc: { verifyCertificate: false } }), 'options'],
+        ['the certificate check', changed({ websocket: { verifyCertificate: false } }), 'options'],
+        ['the SSE event limit', changed({ sse: { maximumMessageSizeKiB: 64 } }), 'options'],
+        ['the retries', changed({ retry: { enabled: false } }), 'options'],
+        ['the keepalive', changed({ keepalive: { enabled: false } }), 'options'],
         ['the subprotocols', changed({ websocket: { subprotocols: ['chat'] } }), 'options'],
     ])(
         'says the settings are another once %s changed, and not the address',
@@ -147,6 +153,8 @@ describe('what a socket was dialed with', () => {
             changed({ description: 'now with a note', name: 'Other name' }),
             changed({ graphql: { schema: 'saved' } }),
             changed({ grpc: { definition: 'saved' } }),
+            changed({ socketio: { ...BASE.socketio, ackTimeoutMs: 9 } }),
+            changed({ stomp: { heartbeatInMs: 10_000 }, websocket: { verifyCertificate: true } }),
         ];
 
         expect(same.map((other) => elsewhere(other))).toEqual(same.map(() => undefined));

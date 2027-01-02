@@ -226,7 +226,8 @@ conectar: conectar corre scripts y abre un socket, y eso lo decide el usuario.
 En Realtime, con el socket abierto y la dirección editada después (URL, params encendidos, entorno,
 transporte, namespace o ruta del motor), la barra dice «dirección anterior» y ofrece reconectar a
 la nueva. Si solo cambió lo que acompaña a la dirección (headers, `auth` de la conexión o de
-Socket.IO, opciones de GraphQL, transporte del motor y versión de Socket.IO, subprotocolos), dice
+Socket.IO, o un ajuste que viaja al abrir: protocolo, límites, certificado, keepalive o
+reintentos, también los que pone la app por defecto), dice
 «configuración anterior» y su tooltip nombra qué cambió, sin valores. La ventana compara
 plantillas, no valores: lo que se marcó contra lo que dice el documento hoy, sin resolver
 variables, así que un secreto no se pinta. Editar no reconecta y el envío no se bloquea: sale por

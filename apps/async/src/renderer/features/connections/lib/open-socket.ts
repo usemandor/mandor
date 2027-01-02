@@ -38,8 +38,12 @@ export async function openSocket(
         connection,
     );
 
+    const { defaults } = connectionDefaultsStore.getState();
+
     // Before the open: the pushes of state arrive while it waits, and the bar reads this with them.
-    connectionsStore.getState().setDialed(connection.id, dialedTargetOf(connection, environmentId));
+    connectionsStore
+        .getState()
+        .setDialed(connection.id, dialedTargetOf(connection, environmentId, defaults));
 
     const opened = await asyncBridge.ws.open({
         connectionId: connection.id,
@@ -47,7 +51,7 @@ export async function openSocket(
         environmentId,
         ...openFieldsOf(
             { ...connection, url: addressToKeep(connection.url, connection.transport) },
-            connectionDefaultsStore.getState().defaults,
+            defaults,
         ),
         ...(way.skipScripts === true ? { skipScripts: true } : {}),
     });
