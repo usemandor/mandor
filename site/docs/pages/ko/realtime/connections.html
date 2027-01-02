@@ -1,6 +1,6 @@
 <!--
 title: WebSocket과 Socket.IO 클라이언트: 연결 · Mandor
-description: WebSocket, Socket.IO, MQTT, STOMP, GraphQL over WebSocket, Server-Sent Events에 연결하고, Auth와 Header를 설정하고, 연결 유지와 재연결을 관리합니다.
+description: WebSocket, Socket.IO, MQTT, STOMP, gRPC, GraphQL over WebSocket, Server-Sent Events에 연결하고, Auth와 Header를 설정하고, 연결 유지와 재연결을 관리합니다.
 -->
 <h1>연결</h1>
 <p class="lead">
@@ -13,13 +13,14 @@ description: WebSocket, Socket.IO, MQTT, STOMP, GraphQL over WebSocket, Server-S
     <li>
         <strong>연결</strong> 옆에서 <strong>새 연결</strong>을 선택합니다.
         <strong>WebSocket</strong>, <strong>Socket.IO</strong>, <strong>GraphQL</strong>,
-        <strong>MQTT</strong>, <strong>STOMP</strong>, <strong>Server-Sent Events</strong> 중에서
-        고릅니다.
+        <strong>MQTT</strong>, <strong>STOMP</strong>, <strong>gRPC</strong>,
+        <strong>Server-Sent Events</strong> 중에서 고릅니다.
     </li>
     <li>
         URL을 작성합니다. <code>ws://</code> 또는 <code>wss://</code>이며, Socket.IO와 Server-Sent
         Events는 <code>http://</code>나 <code>https://</code>를 씁니다.
-        <code>{{variables}}</code> 형식의 변수도 쓸 수 있습니다.
+        <code>{{variables}}</code> 형식의 변수도 쓸 수 있습니다. gRPC는 <code>grpc://</code> 또는
+        <code>grpcs://</code> 뒤에 호스트와 포트를 씁니다.
     </li>
     <li><strong>연결</strong>을 클릭합니다.</li>
 </ol>
@@ -102,6 +103,22 @@ description: WebSocket, Socket.IO, MQTT, STOMP, GraphQL over WebSocket, Server-S
     ack가 <code>client</code>나 <code>client-individual</code>이면 구독이 살아 있는 동안 받은
     메시지마다 <strong>확인</strong> 또는 <strong>거부</strong>를 할 수 있습니다. broker의
     <code>ERROR</code>는 메시지와 본문과 함께 표시되고, STOMP 규정대로 연결을 닫습니다.
+</p>
+<h3 id="grpc">gRPC</h3>
+<p>
+    <code>grpcs://</code>나 <code>https://</code>가 아니면 채널은 TLS 없이 열립니다.
+    <strong>연결</strong>이 채널을 열고, 열 수 없으면 이유를 알려 줍니다. Header는 모든 호출의
+    메타데이터로 전달되며, authority, 데드라인, Keepalive, 인증서 확인, 수신 한도는
+    <strong>설정</strong>에 있습니다.
+</p>
+<p>
+    메시지는 메서드를 가집니다. 메서드는 <code>.proto</code> 파일의 정의나 서버 리플렉션에서
+    <a href="{{docs}}request/grpc.html#contract">Request처럼</a> 고릅니다.
+    <strong>호출 시작</strong>은 새 호출로 보냅니다. 클라이언트 스트리밍과 양방향 스트리밍에서는
+    이후 전송이 같은 호출에 실리고, <strong>전송 마치기</strong>는 내 쪽을 닫으며
+    <strong>호출 취소</strong>는 호출을 끝냅니다. 활동에는 각 응답과 호출이 끝난 방식(코드, 이름,
+    서버의 말, 누가 정했는지)이 표시됩니다. 연결이 끊겨 잘린 호출은 유실로 기록하며 다시 보내지
+    않습니다.
 </p>
 
 <h2 id="auth">Auth와 설정</h2>

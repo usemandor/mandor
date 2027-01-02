@@ -1,6 +1,6 @@
 <!--
 title: WebSocket and Socket.IO client: connections · Mandor
-description: Connect to WebSocket, Socket.IO, MQTT, STOMP, GraphQL over WebSocket and Server-Sent Events, set auth and headers, and keep the connection alive.
+description: Connect to WebSocket, Socket.IO, MQTT, STOMP, gRPC, GraphQL over WebSocket and Server-Sent Events, set auth and headers, and keep the connection alive.
 -->
 <h1>Connections</h1>
 <p class="lead">
@@ -13,11 +13,13 @@ description: Connect to WebSocket, Socket.IO, MQTT, STOMP, GraphQL over WebSocke
     <li>
         Next to <strong>Connections</strong>, choose <strong>New connection</strong>:
         <strong>WebSocket</strong>, <strong>Socket.IO</strong>, <strong>GraphQL</strong>,
-        <strong>MQTT</strong>, <strong>STOMP</strong> or <strong>Server-Sent Events</strong>.
+        <strong>MQTT</strong>, <strong>STOMP</strong>, <strong>gRPC</strong> or
+        <strong>Server-Sent Events</strong>.
     </li>
     <li>
         Write the URL: <code>ws://</code> or <code>wss://</code>; Socket.IO and Server-Sent Events
-        take <code>http://</code> or <code>https://</code>. <code>{{variables}}</code> work.
+        take <code>http://</code> or <code>https://</code>. <code>{{variables}}</code> work. gRPC
+        takes <code>grpc://</code> or <code>grpcs://</code>, then host and port.
     </li>
     <li>Click <strong>Connect</strong>.</li>
 </ol>
@@ -101,6 +103,22 @@ description: Connect to WebSocket, Socket.IO, MQTT, STOMP, GraphQL over WebSocke
     each received message offers <strong>Acknowledge</strong> or <strong>Reject</strong> while its
     subscription is alive. An <code>ERROR</code> from the broker shows its message and body, and
     closes the connection, as STOMP requires.
+</p>
+<h3 id="grpc">gRPC</h3>
+<p>
+    Without <code>grpcs://</code> or <code>https://</code> the channel goes without TLS.
+    <strong>Connect</strong> opens it and says why when it cannot. Headers travel as the metadata of
+    every call, and <strong>Settings</strong> holds the authority, deadline, keepalive, certificate
+    check and receive limit.
+</p>
+<p>
+    A message names its method, picked from a definition of <code>.proto</code> files or from server
+    reflection, as <a href="{{docs}}request/grpc.html#contract">in Request</a>.
+    <strong>Start call</strong> sends it on a new call; with client and bidirectional streaming
+    every further send goes on the same call, <strong>End sending</strong> closes your side and
+    <strong>Cancel call</strong> ends it. The activity shows each response and how the call ended:
+    code, name, what the server said and who set it. A call cut by a dropped connection is reported
+    lost and never sent again.
 </p>
 
 <h2 id="auth">Auth and settings</h2>

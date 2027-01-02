@@ -1,6 +1,6 @@
 <!--
 title: Client WebSocket et Socket.IO : connexions · Mandor
-description: Connexions WebSocket, Socket.IO, MQTT, STOMP, GraphQL sur WebSocket et Server-Sent Events : auth, headers, maintien en vie et rétablissement.
+description: Connexions WebSocket, Socket.IO, MQTT, STOMP, gRPC, GraphQL sur WebSocket et Server-Sent Events : auth, headers, maintien en vie et rétablissement.
 -->
 <h1>Connexions</h1>
 <p class="lead">
@@ -13,12 +13,14 @@ description: Connexions WebSocket, Socket.IO, MQTT, STOMP, GraphQL sur WebSocket
     <li>
         À côté de <strong>Connexions</strong>, choisissez <strong>Nouvelle connexion</strong> :
         <strong>WebSocket</strong>, <strong>Socket.IO</strong>, <strong>GraphQL</strong>,
-        <strong>MQTT</strong>, <strong>STOMP</strong> ou <strong>Server-Sent Events</strong>.
+        <strong>MQTT</strong>, <strong>STOMP</strong>, <strong>gRPC</strong> ou
+        <strong>Server-Sent Events</strong>.
     </li>
     <li>
         Saisissez l’URL : <code>ws://</code> ou <code>wss://</code> ; Socket.IO et Server-Sent
         Events prennent <code>http://</code> ou <code>https://</code>.
-        <code>{{variables}}</code> fonctionnent.
+        <code>{{variables}}</code> fonctionnent. gRPC prend <code>grpc://</code> ou
+        <code>grpcs://</code>, puis l’hôte et le port.
     </li>
     <li>Cliquez sur <strong>Connecter</strong>.</li>
 </ol>
@@ -108,6 +110,24 @@ description: Connexions WebSocket, Socket.IO, MQTT, STOMP, GraphQL sur WebSocket
     chaque message reçu propose <strong>Acquitter</strong> ou <strong>Rejeter</strong> tant que son
     abonnement est actif. Un <code>ERROR</code> du broker s’affiche avec son message et son corps,
     et ferme la connexion, comme STOMP l’exige.
+</p>
+<h3 id="grpc">gRPC</h3>
+<p>
+    Sans <code>grpcs://</code> ni <code>https://</code>, le canal part sans TLS.
+    <strong>Connecter</strong> l’ouvre et, s’il ne peut pas, dit pourquoi. Les headers partent comme
+    métadonnées de chaque appel, et <strong>Réglages</strong> réunit l’authority, l’échéance, le
+    keepalive, la vérification du certificat et la limite de réception.
+</p>
+<p>
+    Un message nomme sa méthode, choisie dans une définition faite de fichiers
+    <code>.proto</code> ou par réflexion du serveur,
+    <a href="{{docs}}request/grpc.html#contract">comme dans Request</a>.
+    <strong>Démarrer l’appel</strong> l’envoie dans un nouvel appel ; en streaming client et
+    bidirectionnel, chaque envoi suivant part dans le même appel,
+    <strong>Terminer l’envoi</strong> ferme votre côté et <strong>Annuler l’appel</strong> y met
+    fin. L’activité montre chaque réponse et comment l’appel s’est terminé : code, nom, ce qu’a dit
+    le serveur et qui l’a posé. Un appel coupé par la chute de la connexion est déclaré perdu et
+    n’est jamais renvoyé.
 </p>
 
 <h2 id="auth">Auth et réglages</h2>

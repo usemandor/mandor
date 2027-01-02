@@ -1,6 +1,6 @@
 <!--
 title: WebSocket 与 Socket.IO 客户端：连接 · Mandor
-description: 连接 WebSocket、Socket.IO、MQTT、STOMP、基于 WebSocket 的 GraphQL 和 Server-Sent Events，设置认证和 headers，并让连接保持活跃、自动重连。
+description: 连接 WebSocket、Socket.IO、MQTT、STOMP、gRPC、基于 WebSocket 的 GraphQL 和 Server-Sent Events，设置认证和 headers，并让连接保持活跃、自动重连。
 -->
 <h1>连接</h1>
 <p class="lead">
@@ -13,12 +13,15 @@ description: 连接 WebSocket、Socket.IO、MQTT、STOMP、基于 WebSocket 的 
         在<strong>连接</strong>旁选择<strong>新建连接</strong>：<strong>WebSocket</strong>、<strong
             >Socket.IO</strong
         >
-        、<strong>GraphQL</strong>、<strong>MQTT</strong>、<strong>STOMP</strong> 或
-        <strong>Server-Sent Events</strong>。
+        、<strong>GraphQL</strong>、<strong>MQTT</strong>、<strong>STOMP</strong>、<strong
+            >gRPC</strong
+        >
+        或 <strong>Server-Sent Events</strong>。
     </li>
     <li>
         填写 URL：<code>ws://</code> 或 <code>wss://</code>；Socket.IO 和 Server-Sent Events 使用
-        <code>http://</code> 或 <code>https://</code>。可以使用 <code>{{variables}}</code>。
+        <code>http://</code> 或 <code>https://</code>。可以使用 <code>{{variables}}</code>。 gRPC
+        使用 <code>grpc://</code> 或 <code>grpcs://</code>，后接主机和端口。
     </li>
     <li>点击<strong>连接</strong>。</li>
 </ol>
@@ -103,6 +106,18 @@ description: 连接 WebSocket、Socket.IO、MQTT、STOMP、基于 WebSocket 的 
     <code>client-individual</code>
     时，只要订阅仍然有效，每条收到的消息都可以<strong>确认</strong>或<strong>拒绝</strong>。broker
     的 <code>ERROR</code> 会连同其消息和正文一起显示，并按 STOMP 的规定关闭连接。
+</p>
+<h3 id="grpc">gRPC</h3>
+<p>
+    没有 <code>grpcs://</code> 或 <code>https://</code> 时，通道不使用
+    TLS。<strong>连接</strong>会打开通道，打不开时说明原因。Headers
+    作为每次调用的元数据发送，authority、截止时间、Keepalive、证书校验和接收上限在<strong>设置</strong>中。
+</p>
+<p>
+    每条消息指明它的方法，方法取自 <code>.proto</code> 文件组成的定义或服务器反射，<a
+        href="{{docs}}request/grpc.html#contract"
+        >与 Request 相同</a
+    >。<strong>开始调用</strong>在一次新调用中发送它；客户端流和双向流中，之后的每次发送都走同一次调用，<strong>结束发送</strong>关闭你这一端，<strong>取消调用</strong>结束调用。活动中显示每个响应以及调用如何结束：代码、名称、服务器的说明和由谁设定。因连接断开而中断的调用记为丢失，绝不重发。
 </p>
 
 <h2 id="auth">认证与设置</h2>

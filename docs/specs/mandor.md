@@ -73,7 +73,7 @@ sola app cita su fila en el PR. Fila nueva = decisión nueva, con motivo.
 | Reintento                 | reconexión con backoff, política de sesión. Al volver, solo se reanuda una suscripción; una query o una mutación en curso se da por perdida y se dice                                           | reintento de petición                                                                                                               |
 | Documento estándar        | AsyncAPI                                                                                                                                                                                        | OpenAPI                                                                                                                             |
 | GraphQL                   | conexión GraphQL sobre WebSocket (`graphql-transport-ws`; `graphql-ws` con `auto`); la operación es un item sin destino que sale por la conexión activa, y su actividad se agrupa por operación | request de tipo propio sobre HTTP, con su pestaña, destino y respuesta                                                              |
-| gRPC                      | client streaming y bidireccional: pendiente                                                                                                                                                     | unary y streaming del servidor, request de tipo propio (§gRPC en Request)                                                           |
+| gRPC                      | conexión a un servidor; el mensaje es un item con su método, y las llamadas abiertas se empiezan, se alimentan, se terminan y se cancelan                                                       | unary y streaming del servidor, request de tipo propio (§gRPC en Request)                                                           |
 | MQTT                      | transporte de conexión con suscripciones guardadas; el mensaje es un item con topic, QoS y retain, y sale por la conexión activa                                                                | no es un transporte                                                                                                                 |
 | STOMP                     | transporte de conexión con suscripciones guardadas y su modo de ack; el mensaje es un item con destination y headers, y sale por la conexión activa                                             | no es un transporte                                                                                                                 |
 | Server-Sent Events        | transporte de conexión que solo recibe, sin items que montar                                                                                                                                    | no es un transporte: la respuesta es de su request                                                                                  |
@@ -194,7 +194,7 @@ unary y streaming del servidor en Request, client y bidireccional en Realtime.
 
 En Realtime toda conexión abre vacía y vuelve a quedar vacía al cerrar lo montado. El transporte
 decide qué monta: cada tipo de item lo sirve uno solo. `message` sale por WebSocket, `socketio` por
-Socket.IO y `operation` por GraphQL, que además deja escribir una suelta; cada uno lleva en
+Socket.IO, `grpc-message` por gRPC y `operation` por GraphQL, que además deja escribir una suelta; cada uno lleva en
 Colecciones la marca de su conexión. Un mensaje de Socket.IO sale como el evento que guarda o, si
 no guarda ninguno, con el nombre del item: el archivo solo escribe `event` cuando difiere del
 nombre, y lo recibido se reconoce con la misma regla. Cada conexión conserva lo montado en cada
@@ -245,7 +245,7 @@ conserva `Last-Event-ID` y su espera mínima.
 
 Al despertar el equipo y al volver la red, Realtime comprueba en el momento cada conexión abierta
 con lo que su protocolo tiene (ping de WebSocket, `PINGREQ` de MQTT, latido de STOMP, `ping` de
-GraphQL, ping de Engine.IO), también con el keepalive apagado: si no contesta en el plazo del
+GraphQL, ping de Engine.IO, ping de HTTP/2 en gRPC), también con el keepalive apagado: si no contesta en el plazo del
 pong, cae como cualquier corte y reconecta. La que esperaba su próximo intento lo hace ya, sin
 gastar uno de los que quedan. A una conexión sana no le aparece ninguna fila ni cambio de estado.
 Server-Sent Events y Socket.IO 4 por long-polling no tienen con qué preguntar: se enteran como
@@ -253,7 +253,7 @@ antes.
 
 Al cerrar la app (o soltar una conexión sin pasar por «Desconectar») cada conexión abierta se
 despide antes de cortar, sin demorar el cierre: marco 1001 en WebSocket, `connection_terminate`
-en el protocolo GraphQL antiguo, `DISCONNECT` en STOMP y en MQTT, `disconnect` en Socket.IO.
+en el protocolo GraphQL antiguo, `DISCONNECT` en STOMP y en MQTT, `disconnect` en Socket.IO; en gRPC cancela las llamadas vivas.
 
 Un saludo de WebSocket que falla sin rechazo HTTP dice por qué, también en GraphQL, STOMP, MQTT y
 `test_connection`: el subprotocolo no coincide (con lo pedido y lo respondido) o la respuesta no es
@@ -365,6 +365,25 @@ Scripts; headers y params solo viajan por `ws`/`wss`. Una URL de SockJS no se ca
 que la de WebSocket termina en `/websocket`. En la CLI y el MCP, `test_connection` se suscribe,
 envía, espera por destination y juzga cada mensaje contra el contrato del de su destination; no
 contesta ack ni nack. Las transacciones no se ofrecen en la ventana.
+
+Una conexión gRPC (`grpc`, direcciones `host:puerto`, `grpc`/`grpcs`/`http`/`https`; sin TLS salvo
+`grpcs` o `https`) abre un canal HTTP/2 y cada llamada va por él. El contrato es la definición
+elegida (`grpc-definitions/`, la misma de Request) o, sin ninguna, lo que el servidor dice por
+reflection. El mensaje es un item `grpc-message` con su método y el payload en JSON. Unary y
+streaming del servidor: cada envío es una llamada. Client streaming y bidireccional: «Empezar
+llamada» la abre, cada envío va en ella, «Terminar envío» cierra el lado propio y «Cancelar
+llamada» la corta; puede haber varias vivas a la vez. Cada llamada empezada acaba en una sola
+línea, con el código, el nombre, las palabras del servidor y quién puso el estado; lo que no salió
+no se escribe como enviado y, si la conexión cae, la llamada se da por perdida y no se repite. Los
+headers de la conexión viajan como la metadata de cada llamada. Ajustes: authority, deadline,
+keepalive, valores por defecto, tope de recepción, certificado, espera del saludo, Auth, Headers,
+Reintento y Scripts; `onMessage` solo ve mensajes, y `socket.send` avisa de que no envía ninguna
+llamada. En la CLI y el MCP, `test_connection` llama una vez por mensaje en unary y streaming del
+servidor; los mensajes de un método con streaming del cliente comparten llamada y su envío termina
+tras el último (bidireccional con `waitFor`: sigue abierta hasta cumplirlo o 2 s de silencio).
+`waitFor.messages` cuenta lo que contesta el servidor, lo que siga vivo se cancela después de juzgar
+y los fallos propios son `call` (cortada o vencida aquí), `ack` (un método que no contesta en
+stream y nunca acaba) y, con `strict`, `status`.
 
 Cada fallo tiene un código, y el código elige la frase traducida; el detalle (la línea y la
 columna de un error de sintaxis) viaja como mensaje. Un GraphQL que no sale dice si fue por las
