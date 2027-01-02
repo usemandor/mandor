@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { AnswerCard } from '../../../src/renderer/response/AnswerCard.js';
 import { EventsList } from '../../../src/renderer/response/EventsList.js';
 import type { HeardEvent } from '../../../src/renderer/response/lib/heard-events.js';
 import { AppProviders } from '../support/app-providers.js';
@@ -15,7 +16,11 @@ function events(count: number, from = 1): HeardEvent[] {
 }
 
 function listOf(listed: readonly HeardEvent[]) {
-    return <EventsList arriving={false} events={listed} />;
+    return (
+        <AnswerCard answer="one" label="Response">
+            <EventsList arriving={false} events={listed} />
+        </AnswerCard>
+    );
 }
 
 function option(seq: number): HTMLElement {
@@ -38,7 +43,7 @@ describe('the events of an answer, one line each (EventsList)', () => {
 
         fireEvent.click(option(2));
         expect(option(2)).toHaveAttribute('aria-selected', 'false');
-        expect(document.querySelector('[data-part="event-content"]')).toBeNull();
+        expect(screen.queryByRole('region', { name: 'Event' })).toBeNull();
     });
 
     /** The oldest are let go as a stream runs: the open one is a place in it, not in the list. */

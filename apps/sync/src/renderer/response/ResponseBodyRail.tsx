@@ -4,10 +4,10 @@ import { EditorRail, EditorRailButton, EditorRailRule } from '@mandor/ui';
 import { BodyFormatPalette } from './BodyFormatPalette.js';
 import type { BodyFormat } from './lib/body-formats.js';
 
-/** What the rail can ask for. A body with nothing to copy has no `copy`. */
+/** What the rail can ask for. What has nothing to copy has no `copy`, nor `save` what is no file. */
 export type ResponseBodyActions = {
     copy: (() => void) | null;
-    save: () => void;
+    save: (() => void) | null;
     setFormat: (format: BodyFormat) => void;
     setPreview: (preview: boolean) => void;
     setWrap: (wrap: boolean) => void;
@@ -34,7 +34,6 @@ type ResponseBodyRailProps = {
  * and save are about what is on screen and in the file, and neither opens a dialog of its own.
  */
 export function ResponseBodyRail({ actions, show }: ResponseBodyRailProps) {
-    const labels = useMessages('requests');
     const words = useMessages('editor');
 
     return (
@@ -44,7 +43,7 @@ export function ResponseBodyRail({ actions, show }: ResponseBodyRailProps) {
             <WrapToggle onWrap={actions.setWrap} wrap={show.wrap} />
             <EditorRailRule />
             <CopyButton copy={actions.copy} />
-            <EditorRailButton icon="export" label={labels('saveBody')} onClick={actions.save} />
+            <SaveButton save={actions.save} />
         </EditorRail>
     );
 }
@@ -105,4 +104,14 @@ function CopyButton({ copy }: { copy: ResponseBodyActions['copy'] }) {
     }
 
     return <EditorRailButton icon="copy" label={labels('copy')} onClick={copy} />;
+}
+
+function SaveButton({ save }: { save: ResponseBodyActions['save'] }) {
+    const labels = useMessages('requests');
+
+    if (save === null) {
+        return null;
+    }
+
+    return <EditorRailButton icon="export" label={labels('saveBody')} onClick={save} />;
 }

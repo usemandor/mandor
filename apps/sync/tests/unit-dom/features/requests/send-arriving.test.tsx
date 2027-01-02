@@ -7,6 +7,7 @@ import { SendArriving } from '../../../../src/renderer/features/requests/compone
 import { SendResponse } from '../../../../src/renderer/features/requests/components/response/SendResponse.js';
 import { liveStore } from '../../../../src/renderer/features/requests/lib/live-store.js';
 import type { SendEntry } from '../../../../src/renderer/features/requests/responses.slice.js';
+import { AnswerCard } from '../../../../src/renderer/response/AnswerCard.js';
 import { AppProviders } from '../../support/app-providers.js';
 import { textBody } from '../../support/http-response.js';
 import { EVENTS_HEAD, hearEvents, hearHead, SEND_ID } from '../../support/live-send.js';
@@ -62,7 +63,9 @@ describe('a send on its way (SendArriving)', () => {
         };
         const answer = (entry: SendEntry) => (
             <tab.Tab>
-                <SendResponse entry={entry} onClear={() => undefined} resource={RESOURCE} />
+                <AnswerCard answer={SEND_ID} label="Response">
+                    <SendResponse entry={entry} onClear={() => undefined} resource={RESOURCE} />
+                </AnswerCard>
             </tab.Tab>
         );
         const { rerender } = render(answer(SENDING), { wrapper: AppProviders });
@@ -78,6 +81,7 @@ describe('a send on its way (SendArriving)', () => {
             'aria-selected',
             'true',
         );
+        expect(screen.getByRole('region', { name: 'Event' })).toBeVisible();
         expect(screen.getByText('The server finished')).toBeVisible();
     });
 });

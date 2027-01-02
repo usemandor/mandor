@@ -1,7 +1,8 @@
 import { useMessages } from '@mandor/i18n';
 import { stoppedByPerson, type HistoryEntry } from '@mandor/schema';
-import { Card, cn } from '@mandor/ui';
+import { cn } from '@mandor/ui';
 
+import { AnswerCard } from '../../../../response/AnswerCard.js';
 import { failureDetail } from '../../../../response/lib/failure-detail.js';
 import { failureCodeOf } from '../../lib/failure-code.js';
 import { HistoryAnswer } from './HistoryAnswer.js';
@@ -16,10 +17,10 @@ export function HistoryResponseCard({ outcome, resource }: HistoryResponseCardPr
     const labels = useMessages('history');
 
     return (
-        <Card aria-label={labels('responseCard')}>
+        <AnswerCard answer={resource} label={labels('responseCard')}>
             <HistoryFailure outcome={outcome} />
             <HistoryAnswer resource={resource} response={outcome.response} />
-        </Card>
+        </AnswerCard>
     );
 }
 

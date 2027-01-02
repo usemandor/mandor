@@ -7,6 +7,7 @@ import { Card, SplitHalf, SplitPane } from '@mandor/ui';
 import type { KeyboardEvent, PropsWithChildren } from 'react';
 import { useStore } from 'zustand';
 
+import { AnswerCard } from '../../../../response/AnswerCard.js';
 import { useAnswerSchema } from '../../hooks/useAnswerSchema.js';
 import { useExampleActions } from '../../hooks/useExampleActions.js';
 import { useCurlPaste } from '../../hooks/useCurlPaste.js';
@@ -150,7 +151,10 @@ export function RequestPanel() {
                         </Card>
                     </SplitHalf>
                     <SplitHalf>
-                        <Card aria-label={labels('responseLabel')}>
+                        <AnswerCard
+                            answer={'sendId' in entry ? entry.sendId : undefined}
+                            label={labels('responseLabel')}
+                        >
                             <SendResponse
                                 entry={entry}
                                 onClear={() => {
@@ -159,7 +163,7 @@ export function RequestPanel() {
                                 resource={resource}
                                 schema={schema}
                             />
-                        </Card>
+                        </AnswerCard>
                     </SplitHalf>
                 </RequestSplit>
                 <RequestCodeDialog {...code.dialog} />

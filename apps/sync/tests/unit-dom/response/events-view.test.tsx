@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { EventsView } from '../../../src/renderer/response/EventsView.js';
@@ -33,22 +33,6 @@ describe('the list of the events of an answer', () => {
         expect(screen.getByText('tick')).toBeVisible();
         expect(screen.getByText('13:04:05')).toBeVisible();
         expect(screen.getByRole('option', { name: 'plain text' })).toBeVisible();
-    });
-
-    it('opens one event at a time, laying out the JSON it carries', () => {
-        draw(HEARD);
-
-        fireEvent.click(screen.getByRole('option', { name: '{"n":1}' }));
-
-        expect(screen.getByRole('option', { name: '{"n":1}' })).toHaveAttribute(
-            'aria-selected',
-            'true',
-        );
-        expect(screen.getByText(/"n": 1/u).textContent).toContain('\n');
-
-        fireEvent.click(screen.getByRole('option', { name: 'plain text' }));
-
-        expect(screen.queryByText(/"n": 1/u)).toBeNull();
     });
 
     it.each([

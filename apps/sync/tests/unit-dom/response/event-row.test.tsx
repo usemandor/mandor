@@ -7,47 +7,35 @@ import { AppProviders } from '../support/app-providers.js';
 
 afterEach(cleanup);
 
-function draw(event: HeardEvent, open = false, onToggle = vi.fn()) {
-    const view = render(<EventRow event={event} onToggle={onToggle} open={open} />, {
+function draw(event: HeardEvent, onChoose = vi.fn()) {
+    render(<EventRow event={event} onChoose={onChoose} open={false} />, {
         wrapper: AppProviders,
     });
 
-    return { ...view, onToggle };
-}
-
-function part(name: string): Element | null {
-    return document.querySelector(`[data-part="${name}"]`);
+    return onChoose;
 }
 
 describe('one event of an answer (EventRow)', () => {
     it('draws no name nor hour for an event that has none', () => {
         draw({ data: 'bare', seq: 1 });
 
-        expect(part('event-name')).toBeNull();
+        expect(document.querySelector('[data-part="event-name"]')).toBeNull();
         expect(screen.queryByRole('time')).toBeNull();
     });
 
     /** A stream of a language model sends events of hundreds of kilobytes: the line reads a start. */
-    it('reads only the start of a long event in its line, and all of it once open', () => {
-        const data = `${'a'.repeat(300)}THE-END`;
-        const closed = draw({ data, seq: 1 });
+    it('reads only the start of a long event in its line', () => {
+        draw({ data: `${'a'.repeat(300)}THE-END`, seq: 1 });
 
         expect(screen.getByRole('option').textContent).not.toContain('THE-END');
-        expect(part('event-content')).toBeNull();
-
-        closed.unmount();
-        draw({ data, seq: 1 }, true);
-
-        expect(part('event-content')?.textContent).toBe(data);
     });
 
-    it('keeps the lines of an event that is no JSON, and says which one was pressed', () => {
-        const { onToggle } = draw({ data: 'first\n  second', seq: 7 }, true);
-
-        expect(part('event-content')?.textContent).toBe('first\n  second');
+    it('says which event was pressed', () => {
+        const event = { data: 'first\n  second', seq: 7 };
+        const onChoose = draw(event);
 
         fireEvent.click(screen.getByRole('option', { name: 'first second' }));
 
-        expect(onToggle).toHaveBeenCalledWith(7);
+        expect(onChoose).toHaveBeenCalledWith(event);
     });
 });

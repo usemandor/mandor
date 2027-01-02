@@ -1,7 +1,7 @@
 import { useLanguage, useMessages } from '@mandor/i18n';
 import { ArrowInboundIcon } from '@mandor/icons';
-import { ActivityMark, formattedJsonc, ListRow, RowLabel, withEscapesShown } from '@mandor/ui';
-import { memo, useMemo } from 'react';
+import { ActivityMark, ListRow, RowLabel } from '@mandor/ui';
+import { memo } from 'react';
 
 import { formatArrival } from './lib/format-arrival.js';
 import type { HeardEvent } from './lib/heard-events.js';
@@ -12,11 +12,11 @@ const LINE_CHARACTERS = 300;
 type EventRowProps = {
     event: HeardEvent;
     open: boolean;
-    onToggle: (seq: number) => void;
+    onChoose: (event: HeardEvent) => void;
 };
 
-/** One event: its line, and under it while it is open, all it carries. */
-export const EventRow = memo(function EventRow({ event, open, onToggle }: EventRowProps) {
+/** One event in its line; all it carries is read in the detail the line opens. */
+export const EventRow = memo(function EventRow({ event, open, onChoose }: EventRowProps) {
     const labels = useMessages('requests');
 
     return (
@@ -25,7 +25,7 @@ export const EventRow = memo(function EventRow({ event, open, onToggle }: EventR
                 className="border-x-0 ps-0"
                 density="line"
                 onSelect={() => {
-                    onToggle(event.seq);
+                    onChoose(event);
                 }}
                 selected={open}
             >
@@ -43,7 +43,6 @@ export const EventRow = memo(function EventRow({ event, open, onToggle }: EventR
                     <EventTime at={event.at} />
                 </div>
             </ListRow>
-            <EventContent data={event.data} open={open} />
         </div>
     );
 });
@@ -74,26 +73,5 @@ function EventTime({ at }: { at: number | undefined }) {
         >
             {formatArrival(at, language)}
         </time>
-    );
-}
-
-/** All an open event carries, laid out when it is JSON and as it came when it is not. */
-function EventContent({ data, open }: { data: string; open: boolean }) {
-    const text = useMemo(
-        () => (open ? withEscapesShown(formattedJsonc(data) ?? data) : ''),
-        [data, open],
-    );
-
-    if (!open) {
-        return null;
-    }
-
-    return (
-        <pre
-            className="px-pad-panel py-gap-control font-mono text-code break-all whitespace-pre-wrap text-text-primary select-text"
-            data-part="event-content"
-        >
-            {text}
-        </pre>
     );
 }

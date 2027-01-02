@@ -1,8 +1,9 @@
 import { useMessages } from '@mandor/i18n';
-import { RowList, useRemembered, useRowWindow } from '@mandor/ui';
-import { useCallback, useRef } from 'react';
+import { RowList, useRowWindow } from '@mandor/ui';
+import { use, useLayoutEffect, useRef } from 'react';
 
 import { EventRow } from './EventRow.js';
+import { EventChoiceContext } from './lib/event-choice.js';
 import type { HeardEvent } from './lib/heard-events.js';
 
 type EventsListProps = {
@@ -12,26 +13,28 @@ type EventsListProps = {
 };
 
 /**
- * The events in the order they came, one line each and only the ones on screen in the DOM. One
- * is open at a time, as the entry of the activity is. While they arrive, a reader at the end
+ * The events in the order they came, one line each and only the ones on screen in the DOM. The
+ * one chosen opens in a card of its own, as the entry of the activity does. While they arrive, a reader at the end
  * stays at the end, and one reading further up is left where they are.
  */
 export function EventsList({ arriving, events }: EventsListProps) {
     const labels = useMessages('requests');
     const viewport = useRef<HTMLDivElement>(null);
-    const [open, setOpen] = useRemembered<number | null>('event-open', null);
+    const { chosen, choose, setListed } = use(EventChoiceContext);
     const view = useRowWindow({
         count: events.length,
         followsEnd: arriving,
         keyOf: (index) => events[index]?.seq ?? index,
         scroller: () => viewport.current,
     });
-    const toggle = useCallback(
-        (seq: number) => {
-            setOpen(open === seq ? null : seq);
-        },
-        [open, setOpen],
-    );
+
+    useLayoutEffect(() => {
+        setListed(true);
+
+        return () => {
+            setListed(false);
+        };
+    }, [setListed]);
 
     return (
         <div
@@ -58,8 +61,8 @@ export function EventsList({ arriving, events }: EventsListProps) {
                             <div data-index={index} key={key} ref={view.measure}>
                                 <EventRow
                                     event={event}
-                                    onToggle={toggle}
-                                    open={open === event.seq}
+                                    onChoose={choose}
+                                    open={chosen?.seq === event.seq}
                                 />
                             </div>
                         );

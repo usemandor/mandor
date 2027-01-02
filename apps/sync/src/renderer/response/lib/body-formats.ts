@@ -62,6 +62,11 @@ export function previewsFirst(kind: BodyKind, laidOut: boolean): boolean {
     return OPENS_DRAWN[kind]?.(laidOut) ?? false;
 }
 
+/** Whether a format is read in lines, which may wrap: the dump has rows of its own. */
+export function hasLines(format: BodyFormat): boolean {
+    return format !== 'hex';
+}
+
 const LANGUAGE_OF_FORMAT: Readonly<Record<BodyFormat, EditorLanguage>> = {
     base64: 'plaintext',
     hex: 'plaintext',

@@ -137,7 +137,10 @@ contra el schema ni corren pruebas; se copian y se guardan como ejemplo. `send_r
 Solo una respuesta `text/event-stream` se enseña a medida que llega; el body se lee, se guarda y se
 limita como cualquier otro. El tiempo límite del request cuenta hasta que el stream empieza; en `run`,
 con `--json`, con `--out` y con un `--max-time` escrito, cubre todo. En la app es la vista
-previa del body: una fila por evento, con su nombre y su hora, y detenerla tú no es un error. La
+previa del body: una fila por evento, con su nombre y su hora, y detenerla tú no es un error. El
+evento elegido se abre en una tarjeta propia, como una entrada de Actividad en Realtime: su nombre,
+peso, hora e id, y lo que trae con el lector del body (formato, ajuste de línea y copiar). Se va con
+la lista al mirar otra sección y el envío siguiente empieza sin ninguno abierto. La
 ventana guarda los últimos 5000 eventos o 8 MiB y dice cuántos soltó; un evento de más de 1 MiB no
 se lista. El texto tal como llegó se ve al terminar, y desde el historial la lista sale del body,
 sin horas. Los scripts y las pruebas corren al terminar, no en una detenida o cortada. `mandor
