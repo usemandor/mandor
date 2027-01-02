@@ -122,7 +122,7 @@ describe('the socket.io settings of the dialog', () => {
 
         expect(stored().handshake).toBeUndefined();
 
-        type('Timeout del handshake', '5000');
+        type('Timeout de conexión', '5000');
 
         expect(stored().handshake).toEqual({ timeoutMs: 5_000 });
     });

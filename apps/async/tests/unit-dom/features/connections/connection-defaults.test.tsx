@@ -139,7 +139,7 @@ describe('the section of the defaults in the settings of the app', () => {
     it('writes the handshake wait every connection that keeps none of its own dials with', () => {
         draw(<ConnectionDefaultsSection />);
 
-        const field = screen.getByRole('textbox', { name: 'Handshake timeout' });
+        const field = screen.getByRole('textbox', { name: 'Connection timeout' });
 
         field.textContent = '4000';
         fireEvent.input(field);
