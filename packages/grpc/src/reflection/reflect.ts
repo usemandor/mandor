@@ -9,8 +9,10 @@ import { ReflectionError } from './reflection-error.js';
 import type { ReflectionVersion } from './reflection-proto.js';
 import { type ReflectionOptions, ReflectionStream } from './reflection-stream.js';
 
-/** A service listed by the server, or asked for by name, that it then does not describe. */
-/** A service the contract says nothing about. `denied` is one the server would not describe. */
+/**
+ * A service listed by the server, or asked for by name, that it then does not describe. `denied`
+ * is one it refused to, not one it does not have.
+ */
 export type MissingService = { service: string; reason: string; denied?: true };
 
 export type ReflectedContract = {

@@ -12,10 +12,19 @@ describe('what main is told about a delivery (DELIVERY_OF)', () => {
     });
 
     it('sends the headers written, and the content type the person wrote over its own', () => {
-        const headers = [ON, { enabled: true, key: 'Content-Type', value: 'text/csv' }];
+        const headers = [ON, { enabled: true, key: 'content-type', value: 'text/csv' }];
 
         expect(DELIVERY_OF.stomp({ headers, receipt: false }, 'text')).toEqual({
             delivery: { headers, properties: {}, receipt: false },
+        });
+    });
+
+    /** STOMP tells header names apart by case: this one is another header, and both leave. */
+    it('keeps its own content type beside a header only spelled like it', () => {
+        const headers = [{ enabled: true, key: 'Content-Type', value: 'text/csv' }];
+
+        expect(DELIVERY_OF.stomp({ headers }, 'text')).toEqual({
+            delivery: { headers, properties: { contentType: 'text/plain' }, receipt: undefined },
         });
     });
 
