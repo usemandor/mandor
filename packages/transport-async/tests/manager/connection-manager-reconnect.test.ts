@@ -274,6 +274,8 @@ describe('ConnectionManager reconnect', () => {
             expect(watched.states.at(-1)?.state).toBe('error');
         });
 
+        // A try that failed is not the end: the one `error` is the end of the tries.
+        expect(watched.states.filter((push) => push.state === 'error')).toHaveLength(1);
         watched.manager.disposeAll();
     });
 

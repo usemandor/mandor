@@ -2,6 +2,7 @@ import { clientStatePush } from './client-state-push.js';
 import { closedBecause } from './closed-because.js';
 import type { ConnectionStatePush, SocketClosure } from './connection-manager-events.js';
 import { endReasonOf } from './end-reason.js';
+import { giveUpOperations } from './operations.js';
 import { redial, type LiveConnection, type LiveConnectionHandlers } from './live-connection.js';
 import { retryStatePush } from './reconnect-policy.js';
 import { attemptDial } from './renewal.js';
@@ -35,6 +36,12 @@ export function afterAttempt(
         dialAgain(ports, connection);
     });
     const push = retryStatePush(connection.request.connectionId, connection, outcome);
+
+    // Heard before the state that ends the connection: the window reads them as one thing.
+    if (outcome !== 'scheduled') {
+        giveUpOperations(connection);
+        connection.batcher.flush();
+    }
 
     if (push !== undefined) {
         ports.onState({

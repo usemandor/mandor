@@ -4,10 +4,12 @@ import { WsClientError } from '../../src/client/ws-client-error.js';
 import {
     endGraphqlSessions,
     FAST_RECONNECT,
+    GRAPHQL,
     openGraphqlManager,
     timelineOf,
 } from '../support/graphql-manager.js';
-import type { ManagerWatch } from '../support/manager-watch.js';
+import { startGraphqlServer } from '../support/graphql-server.js';
+import { watchManager, type ManagerWatch } from '../support/manager-watch.js';
 import { waitFor } from '../support/wait-for.js';
 
 afterEach(endGraphqlSessions);
@@ -135,6 +137,50 @@ describe('the operations a socket lost', () => {
 
         expect(starts.map((record) => record.graphql?.operationId)).toEqual(['sub-2', 'sub-2']);
         expect(starts.map((record) => record.origin)).toEqual(['Pulso', 'Pulso']);
+    });
+
+    it('gives what it was to ask again a frame of its own when the tries run out', async () => {
+        const server = await startGraphqlServer();
+        const watch = watchManager({
+            reconnect: { baseMs: 5, ceilingMs: 10, maxAttempts: 2, spread: 0 },
+        });
+
+        await watch.manager.open({ ...GRAPHQL, url: server.url });
+        await watch.manager.startOperation({
+            connectionId: 'api',
+            operationId: 'sub-4',
+            payload: { query: 'subscription { ticks }' },
+            resume: true,
+        });
+        await waitFor(() => {
+            expect(timelineOf(watch)).toContain('in next sub-4');
+        });
+        await server.close();
+
+        await waitFor(() => {
+            expect(statesOf(watch).at(-1)).toBe('error');
+        });
+        expect(timelineOf(watch).at(-1)).toBe('out interrupted sub-4');
+        expect(statesOf(watch).filter((state) => state === 'error')).toHaveLength(1);
+        watch.manager.disposeAll();
+    });
+
+    it('gives up what the old socket was to ask again when its id is opened anew', async () => {
+        const { server, watch } = await openGraphqlManager({ reconnect: FAST_RECONNECT });
+
+        await watch.manager.startOperation({
+            connectionId: 'api',
+            operationId: 'sub-5',
+            payload: { query: 'subscription { ticks }' },
+            resume: true,
+        });
+        await waitFor(() => {
+            expect(timelineOf(watch)).toContain('in next sub-5');
+        });
+        await watch.manager.open({ ...GRAPHQL, url: server.url });
+
+        expect(timelineOf(watch)).toContain('out interrupted sub-5');
+        expect(server.started()).toBe(1);
     });
 
     it('does not ask again for an operation that already finished', async () => {

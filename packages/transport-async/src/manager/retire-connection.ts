@@ -4,7 +4,7 @@ import { forgetCalls } from './call-book.js';
 import { cancelCalls, cutCalls, cutDroppedCalls } from './call-operations.js';
 import type { LiveConnection } from './live-connection.js';
 import { forgetOperations, rejectAnswers } from './operation-book.js';
-import { loseOperations } from './operations.js';
+import { giveUpOperations, loseOperations } from './operations.js';
 import { cancelRetry, isWaitingToDial } from './reconnect-policy.js';
 import { forgetSubscriptions } from './subscription-book.js';
 import { loseSubscriptions } from './subscription-notes.js';
@@ -109,6 +109,7 @@ export function takeOverId(
     }
 
     sayFarewell(previous);
+    giveUpOperations(previous);
     previous.batcher.flush();
     retireConnection(previous);
 

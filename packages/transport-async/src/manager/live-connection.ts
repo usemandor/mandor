@@ -146,8 +146,12 @@ function eventsOf(
     handlers: LiveConnectionHandlers,
 ): AsyncClientEvents {
     return {
+        // Once a line has been open, an error of its socket is not the end of it: whether it
+        // comes back, and how it ends when it does not, is the retry's to say.
         onState: (state) => {
-            handlers.onState(connection(), state);
+            if (state !== 'error' || !connection().openedOnce) {
+                handlers.onState(connection(), state);
+            }
         },
         onMessage: (message) => {
             handlers.onMessage(connection(), message);
