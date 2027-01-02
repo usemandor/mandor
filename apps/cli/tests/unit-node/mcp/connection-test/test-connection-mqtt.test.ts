@@ -14,7 +14,7 @@ import {
 
 const NOT_AUTHORIZED = 0x87;
 
-/** Refuses what hangs under `closed/`, and gives back whatever is published. */
+/** Refuses what hangs under `closed/`, by hanging up on a publish, and gives back any other. */
 const ECHO: Behaviour = (packet, peer) => {
     if (packet.cmd === 'subscribe' && packet.subscriptions[0]?.topic.startsWith('closed/')) {
         const messageId = packet.messageId ?? 0;
@@ -26,6 +26,12 @@ const ECHO: Behaviour = (packet, peer) => {
 
     if (packet.cmd === 'publish') {
         const { topic, payload } = packet;
+
+        if (topic.startsWith('closed/')) {
+            peer.hangUp();
+
+            return true;
+        }
 
         peer.send({ cmd: 'publish', topic, payload, qos: 0, retain: false, dup: false });
     }
@@ -158,6 +164,20 @@ describe('a test of an MQTT connection', () => {
         const report = await fixture.test({ id: 'chat/home', send: [id] });
 
         expect(report).toMatchObject({ ended: 'settled', passed: true });
+    });
+
+    /** What a broker does with a publish it does not allow and has no way to refuse. */
+    it('does not pass when the broker hangs up on a publish nobody confirms', async () => {
+        await connected();
+        const id = await fixture.saved('publish', 'mqtt', {
+            topic: 'closed/attic',
+            payload: 'on',
+            payloadType: 'text',
+            schema: '',
+        });
+        const report = await fixture.test({ id: 'chat/home', send: [id] });
+
+        expect(report).toMatchObject({ ended: 'closed', passed: false, failure: 'closed' });
     });
 
     it('says that a topic with a wildcard did not leave', async () => {

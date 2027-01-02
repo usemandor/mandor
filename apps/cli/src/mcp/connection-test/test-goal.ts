@@ -1,5 +1,6 @@
 import { type ConnectionTransport, topicMatches } from '@mandor/schema';
 
+import { unconfirmed } from './broker-frames.js';
 import { answered, callsEnded, conditionMet, type NameMatch } from './stop-rule.js';
 import { scriptsOn, type Session } from './test-session.js';
 import type { WatchedSocket } from './watched-socket.js';
@@ -8,8 +9,9 @@ import type { WatchedSocket } from './watched-socket.js';
 const QUIET_MS = 2_000;
 
 /**
- * How long a connection with nothing to send is held: a server that lets anybody in and then turns
- * them away, as many do with bad credentials, closes right behind the opening.
+ * How long a connection is held when no answer is due: a server that lets anybody in and then turns
+ * them away, as many do with bad credentials, closes right behind the opening, and a broker closes
+ * behind a publish it does not allow.
  */
 const HELD_MS = 500;
 
@@ -89,7 +91,7 @@ export async function wentQuiet(
     return quiet.signal.aborted || over();
 }
 
-/** Whether the connection is still there a moment after it opened. */
+/** Whether the connection is still there a moment after. */
 async function stands(socket: WatchedSocket, signal: AbortSignal): Promise<boolean> {
     await socket.until(() => false, AbortSignal.any([signal, AbortSignal.timeout(HELD_MS)]));
 
@@ -98,8 +100,8 @@ async function stands(socket: WatchedSocket, signal: AbortSignal): Promise<boole
 
 /**
  * Whether the server has had its say, asked once everything was sent. It is waited for when a
- * script judges what arrives and nothing was sent, and on calls with no `waitFor`. With nothing
- * to send nor to wait for, what is asked is whether the connection stands.
+ * script judges what arrives and nothing was sent, and on calls with no `waitFor`. Where no
+ * answer is due, what is asked is whether the connection stands.
  */
 export async function heardOut(
     { input, target, allowed, socket, signal }: Session,
@@ -111,7 +113,9 @@ export async function heardOut(
     const alone = judges && sent === 0 && !named;
 
     if (!alone && !byCalls) {
-        return sent > 0 || named || stands(socket, signal);
+        const answers = sent > 0 && !unconfirmed(socket.frames);
+
+        return named || answers || stands(socket, signal);
     }
 
     return wentQuiet(socket, signal, () => byCalls && callsEnded(socket.frames));

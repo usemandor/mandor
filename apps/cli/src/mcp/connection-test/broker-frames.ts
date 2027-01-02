@@ -39,6 +39,11 @@ export function isPublish({ direction, qos, properties }: FrameView): boolean {
     return direction === 'out' && (qos !== undefined || properties !== undefined);
 }
 
+/** Whether something left that nobody will answer for: a publish with no confirmation asked. */
+export function unconfirmed(frames: readonly FrameView[]): boolean {
+    return frames.some((frame) => isPublish(frame) && frame.id === undefined);
+}
+
 /** The publishes a broker answers for: what replies to one is its confirmation, no message. */
 export function publishIds(frames: readonly FrameView[]): ReadonlySet<string> {
     return new Set(frames.flatMap((frame) => (isPublish(frame) ? (frame.id ?? []) : [])));
