@@ -26,9 +26,8 @@ function chain(stages: readonly Transform[], fail: (error: Error) => void): void
 /** What the body still held when its line broke: a stream in error no longer hands it over. */
 function drain(wire: Readable, head: Transform): void {
     for (let chunk = wire.read() as Buffer | null; chunk !== null; chunk = wire.read() as Buffer) {
-        if (head.writable) {
-            head.write(chunk);
-        }
+        // A stage that already failed is destroyed, and drops what is written to it without a word.
+        head.write(chunk);
     }
 
     head.end();
@@ -46,7 +45,7 @@ export function readArrived(
 ): void {
     const head = decoders[0] ?? new PassThrough();
     const stages = [head, ...decoders.slice(1)];
-    const outlet = stages.at(-1) ?? head;
+    const outlet = decoders.at(-1) ?? head;
     let line: Error | undefined;
     let coding: Error | undefined;
 

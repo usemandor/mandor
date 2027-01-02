@@ -59,7 +59,7 @@ export class MqttSubscriber implements SubscriptionsChannel {
     sessionResumed = false;
     private readonly waiting = new Set<(error: Error) => void>();
     /** Who hears the SUBACK of each SUBSCRIBE in flight, by packet id. */
-    private readonly granting = new Map<number, OnGranted>();
+    private readonly granting = new Map<number | undefined, OnGranted>();
 
     constructor(
         /** The session while the connection is open. */
@@ -98,7 +98,7 @@ export class MqttSubscriber implements SubscriptionsChannel {
      * The SUBACK of a SUBSCRIBE written here, as it is read: the library answers by a promise, which
      * settles behind every message that came with it. A refusal is told by the promise alone.
      */
-    granted({ messageId = 0, granted }: Suback): void {
+    granted({ messageId, granted }: Suback): void {
         const onGranted = this.granting.get(messageId);
         const [code] = granted;
 

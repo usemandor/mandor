@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { KeepaliveExpiredError } from '../../src/client/keepalive-expired-error.js';
-import { socketFailureReasonOf } from '../../src/client/socket-failure-reason.js';
+import { isRefusal, socketFailureReasonOf } from '../../src/client/socket-failure-reason.js';
 import { StompProtocolError } from '../../src/stomp/stomp-protocol-error.js';
 import { StompRefusedError } from '../../src/stomp/stomp-refused-error.js';
 
@@ -201,5 +201,25 @@ describe('why a socket could not open', () => {
         looped.cause = looped;
 
         expect(socketFailureReasonOf(looped)).toBe('unknown');
+    });
+
+    /** undici names it so for an answer that is not HTTP: no code every time, and bytes it kept. */
+    it('takes an unreadable answer with no code for something else on the port', () => {
+        const unreadable = Object.assign(new Error('Expected HTTP/'), {
+            name: 'HTTPParserError',
+            data: 'SSH-2.0',
+        });
+
+        expect(socketFailureReasonOf(unreadable)).toBe('foreign');
+    });
+
+    /** The parsers of Node and of undici keep what they could not read as `data` too. */
+    it.each([
+        ['what a server said', { data: 'no' }, true],
+        ['what a server said with a code of its own', { data: 'no', code: 'ERR_DENIED' }, true],
+        ['bytes Node could not read', { data: 'SSH', code: 'HPE_INVALID_CONSTANT' }, false],
+        ['bytes undici could not read', { data: 'SSH', name: 'HTTPParserError' }, false],
+    ])('tells %s by whether it is a refusal', (_what, raised, refusal) => {
+        expect(isRefusal(raised)).toBe(refusal);
     });
 });

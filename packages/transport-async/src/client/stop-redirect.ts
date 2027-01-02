@@ -23,7 +23,7 @@ export function stopRedirect(
 
     request.removeAllListeners('response');
     request.once('response', (response: IncomingMessage) => {
-        const status = response.statusCode ?? 0;
+        const status = Number(response.statusCode);
 
         if (!REDIRECTS.has(status)) {
             for (const heard of follow) {

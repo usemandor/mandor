@@ -6,6 +6,7 @@ import { startRawServer, startSilentServer } from '../../../grpc/tests/support/r
 import { startRelay } from '../../../grpc/tests/support/relay.js';
 import { started } from '../../../grpc/tests/support/started.js';
 import { ClientCertError } from '../../src/client/client-cert-error.js';
+import { WsClientError } from '../../src/client/ws-client-error.js';
 import type { WsClientState } from '../../src/client/ws-client-state.js';
 import { GrpcClient } from '../../src/grpc/grpc-client.js';
 import type { GrpcClientOptions } from '../../src/grpc/grpc-client-options.js';
@@ -175,5 +176,40 @@ describe('a gRPC connection', () => {
         expect(() => {
             watched('http://127.0.0.1:9').client.open();
         }).toThrow('grpc://');
+    });
+
+    it('refuses to open a second time while the first one stands', async () => {
+        const server = await started(startRawServer(() => undefined));
+        const { client } = watched(server.url);
+
+        client.open();
+
+        expect(() => {
+            client.open();
+        }).toThrow(WsClientError);
+        client.dispose();
+    });
+
+    it('asks the server with a ping when checked, and nothing before it is open', async () => {
+        const server = await started(startRawServer(() => undefined));
+        const { client, states } = watched(server.url);
+
+        client.check();
+        client.open();
+        await waitFor(() => {
+            expect(client.state).toBe('open');
+        });
+
+        const pinged = new Promise<void>((resolve) => {
+            server.sessions[0]?.once('ping', () => {
+                resolve();
+            });
+        });
+
+        client.check();
+
+        await expect(pinged).resolves.toBeUndefined();
+        expect(states).toEqual(['connecting', 'open']);
+        client.dispose();
     });
 });

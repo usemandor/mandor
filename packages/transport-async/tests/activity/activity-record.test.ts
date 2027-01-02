@@ -56,4 +56,10 @@ describe('what a STOMP broker is asked about a frame, and what it waits to be to
         });
         expect(withBroker(record, { stomp: {} })).toEqual(record);
     });
+
+    it('keeps the code a broker answered with, beside its words', () => {
+        const said = { reasonCode: 135, reason: 'Not authorized', refused: true };
+
+        expect(withBroker(record, said)).toEqual({ ...record, ...said });
+    });
 });

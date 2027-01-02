@@ -56,13 +56,7 @@ const AFTER: Readonly<
     },
 };
 
-function heard(connection: LiveConnection, callId: string, report: CallReport): void {
-    const live = connection.calls.get(callId);
-
-    if (live === undefined) {
-        return;
-    }
-
+function heard(connection: LiveConnection, live: LiveCall, report: CallReport): void {
     const record = recordOfReport(live, report);
 
     if (record !== undefined) {
@@ -86,13 +80,7 @@ function sayHalfClose(connection: LiveConnection, live: LiveCall): void {
 }
 
 /** A call the server had no stream for has gone out: the timeline says it started. */
-function wentOut(connection: LiveConnection, callId: string): void {
-    const live = connection.calls.get(callId);
-
-    if (live === undefined) {
-        return;
-    }
-
+function wentOut(connection: LiveConnection, live: LiveCall): void {
     connection.batcher.record(callRecord(live, { direction: 'out', frame: 'start' }));
     sayHalfClose(connection, live);
 }
@@ -114,17 +102,18 @@ export function startCall(connection: LiveConnection, request: StartCallRequest)
     const settings = connection.request.grpc;
     const line = connection.client;
     const book = { callId, line, method: name, origin, pending: new Map(), owesHalfClose: false };
+    // The call reports only later, and never once disposed: by then `live` is in the book.
     const call = channel.call({
         contract,
         method,
         deadlineMs: settings?.deadlineMs,
         includeDefaults: settings?.includeDefaults,
         onReport: (report) => {
-            heard(connection, callId, report);
+            heard(connection, live, report);
         },
         onWaiting: (waiting) => {
             if (!waiting) {
-                wentOut(connection, callId);
+                wentOut(connection, live);
             }
         },
     });

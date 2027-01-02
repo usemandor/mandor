@@ -51,3 +51,23 @@ describe('the pong of a GraphQL socket', () => {
         await expect(pongTo('{"type":"ping"}')).resolves.toBe('{"type":"pong"}');
     });
 });
+
+describe('asking a GraphQL socket whether it is there', () => {
+    it('sends no ping before the server acknowledged the greeting', async () => {
+        scripted = await startScriptedServer('graphql-transport-ws', () => undefined);
+        watched = watchGraphqlClient(scripted.url);
+        watched.client.open();
+        await waitFor(() => {
+            expect(scripted?.received()).toHaveLength(1);
+        });
+
+        watched.client.check();
+        // A marker sent behind it: once it arrived, whatever the check wrote has too.
+        watched.client.send('{"type":"marker"}');
+        await waitFor(() => {
+            expect(scripted?.received()).toContain('{"type":"marker"}');
+        });
+
+        expect(scripted.received()).toHaveLength(2);
+    });
+});

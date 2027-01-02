@@ -47,4 +47,14 @@ describe('the line of a Socket.IO engine', () => {
         expect(line.received()).toBe(0);
         expect(engine.onClose).toHaveBeenCalledWith('ping timeout');
     });
+
+    it('has brought nothing once the websocket let go of its socket', () => {
+        const ws = Object.assign(new EventEmitter(), {
+            ping: vi.fn(),
+            terminate: vi.fn(),
+            _socket: null,
+        });
+
+        expect(engineSocketLine(fakeEngine({ ws }))?.received()).toBe(0);
+    });
 });

@@ -22,10 +22,10 @@ export const MAX_POLL_RESPONSE_BYTES = 16 * 1024 * 1024;
 export function pollingAgentOf(
     secure: boolean,
     agent: HttpAgent | undefined,
-    maximumMessageBytes = 0,
-    redirected: (refusal: RedirectedError) => void = () => undefined,
+    maximumMessageBytes: number | undefined,
+    redirected: (refusal: RedirectedError) => void,
 ): HttpAgent {
-    const limit = Math.max(MAX_POLL_RESPONSE_BYTES, maximumMessageBytes);
+    const limit = Math.max(MAX_POLL_RESPONSE_BYTES, maximumMessageBytes ?? 0);
 
     return preparedAgentOf(baseAgentOf(secure, agent), (request) => {
         stopRedirect(request, redirected);

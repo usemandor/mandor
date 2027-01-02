@@ -42,7 +42,7 @@ export function brokenConnackOf(
     packet: IConnackPacket,
     { protocolVersion, clean }: Pick<IClientOptions, 'protocolVersion' | 'clean'>,
 ): MqttError | undefined {
-    if ((packet.length ?? 0) < (protocolVersion === 5 ? 3 : 2)) {
+    if (Number(packet.length) < (protocolVersion === 5 ? 3 : 2)) {
         return new MqttError('protocol', 'the CONNACK is cut short');
     }
 
