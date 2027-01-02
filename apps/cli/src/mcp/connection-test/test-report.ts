@@ -8,7 +8,6 @@ import type { Opening } from './socket-opening.js';
 import type { SentView } from './socket-sends.js';
 import { scriptsOn, type Session } from './test-session.js';
 import { saidBy, verdictOf } from './verdict.js';
-import type { Closure } from './watched-socket.js';
 
 /** Why the test stopped listening once the socket was open, and what it lacked then. */
 export type Heard<Ended> = {
@@ -71,9 +70,17 @@ function heldAgainst(
  */
 const DONE: ReadonlySet<number> = new Set([0, 200, 204, 1000, 1005]);
 
-/** Whether the server hung up on an error, which ended the test. */
-function hungUp(ended: string | undefined, closure: Closure | undefined): boolean {
-    return ended === 'closed' && closure !== undefined && !DONE.has(closure.code);
+/**
+ * Whether the server hung up on an error, which ended the test. One of Socket.IO that puts the
+ * client out never says why, so it is not taken for one that is done.
+ */
+function hungUp(
+    ended: string | undefined,
+    { closure, putOut }: Pick<Session['socket'], 'closure' | 'putOut'>,
+): boolean {
+    const closed = closure();
+
+    return ended === 'closed' && closed !== undefined && (putOut() || !DONE.has(closed.code));
 }
 
 /** What a broker did not take: a publish, or a filter the connection asks for. */
@@ -125,7 +132,7 @@ export function reportOf<Ended extends string>(
     } = opening;
     const opened = entry !== undefined;
     const closure = opened ? socket.closure() : undefined;
-    const dropped = hungUp(rest.ended, closure);
+    const dropped = opened && hungUp(rest.ended, socket);
     const held = heldAgainst(input.strict === true, sent, received);
     const verdict = verdictOf({
         opened,

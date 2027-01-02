@@ -88,6 +88,25 @@ describe('a test of a Socket.IO connection', () => {
         expect(report.frames.at(-1)).toMatchObject({ direction: 'in', lost: true });
     });
 
+    /** Socket.IO gives no reason with it: a server done with a client has no other way to say no. */
+    it('does not pass when the server puts the client out before answering', async () => {
+        server.ignore('ping');
+
+        const ping = await fixture.saved('ping', 'socketio', message('ping', '1'));
+        const running = fixture.test({ id: 'chat/io', send: [ping] });
+
+        await waitFor(() => {
+            expect(server.receivedArgs()).toHaveLength(1);
+        });
+        server.kickClients();
+
+        await expect(running).resolves.toMatchObject({
+            ended: 'closed',
+            passed: false,
+            failure: 'closed',
+        });
+    });
+
     it('waits for the event it was asked to wait for', async () => {
         const ping = await fixture.saved('ping', 'socketio', message('ping', '1'));
         const run = fixture.session.json(

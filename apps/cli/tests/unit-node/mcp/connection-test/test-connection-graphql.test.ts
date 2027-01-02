@@ -124,6 +124,29 @@ describe('a test of a GraphQL connection', () => {
         await mute.close();
     });
 
+    /** How a server of GraphQL turns away who may not ask: it lets them in and closes on the ask. */
+    it('does not pass when the server closes instead of answering an operation', async () => {
+        const closing = await startScriptedServer('graphql-transport-ws', (socket) => {
+            socket.on('message', (data: Buffer) => {
+                if (data.toString('utf8').includes('connection_init')) {
+                    socket.send('{"type":"connection_ack"}');
+
+                    return;
+                }
+
+                socket.close(4401, 'Unauthorized');
+            });
+        });
+
+        await fixture.connection('closing', { transport: 'graphql', url: closing.url });
+        const ticks = await operation('ticks', 'subscription { ticks }');
+        const report = await fixture.test({ id: 'chat/closing', send: [ticks] });
+
+        expect(report).toMatchObject({ ended: 'closed', closure: { code: 4401 } });
+        expect(report).toMatchObject({ passed: false, failure: 'closed' });
+        await closing.close();
+    });
+
     it('says the server closed it in the middle of a subscription', async () => {
         const ticks = await operation('ticks', 'subscription { ticks }');
         const run = fixture.session.call('test_connection', {

@@ -27,6 +27,8 @@ export type WatchedSocket = {
     arrived: readonly ArrivedFrame[];
     closed: () => boolean;
     closure: () => Closure | undefined;
+    /** The server of Socket.IO put the client out. */
+    putOut: () => boolean;
     full: () => Full | undefined;
     /**
      * A GraphQL query or mutation, or a gRPC call, that must be answered, as a subscription or a
@@ -65,6 +67,7 @@ export function watchedSocket(
     let dialed = false;
     let closed = false;
     let closure: Closure | undefined;
+    let putOut = false;
     let changed: () => void = () => undefined;
     let heeded = true;
     const unsent = newUnsentFrames();
@@ -112,6 +115,7 @@ export function watchedSocket(
             onState(push) {
                 closure = push.closure ?? closure;
                 closed ||= push.state === 'closed';
+                putOut ||= push.byServer === true;
                 changed();
             },
             onActivity({ connectionId, records }) {
@@ -175,6 +179,7 @@ export function watchedSocket(
         arrived,
         closed: () => closed,
         closure: () => closure,
+        putOut: () => putOut,
         full: room.full,
         calls,
         endCalls(connectionId) {

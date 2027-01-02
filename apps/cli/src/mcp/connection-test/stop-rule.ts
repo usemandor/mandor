@@ -19,8 +19,8 @@ const CALL_MESSAGES: ReadonlySet<string> = new Set(['message', 'unreadable']);
 /** After one of these nothing more comes for a call. */
 const CALL_ENDS: ReadonlySet<string> = new Set(['end', 'lost']);
 
-/** After one of these nothing more comes for an operation. */
-const ENDINGS: ReadonlySet<string> = new Set(['complete', 'error', 'lost', 'interrupted']);
+/** How a server ends an operation. One the connection took with it was never answered. */
+const ENDINGS: ReadonlySet<string> = new Set(['complete', 'error']);
 
 /** How the name a `waitFor` asks for is read against the one a frame carries. */
 export type NameMatch = (wanted: string, named: string) => boolean;
