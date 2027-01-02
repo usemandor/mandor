@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { WsClientError } from '../../src/client/ws-client-error.js';
 import { SocketUrlError } from '../../src/url/socket-url-error.js';
@@ -130,12 +130,16 @@ describe('WsClient teardown', () => {
         server = await startEchoServer();
         const watched = watchWsClient(server.url);
 
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
         watched.client.open();
 
         watched.client.dispose();
 
         expect(watched.states).toEqual(['connecting']);
         expect(watched.client.state).toBe('closed');
+        // The clock of the handshake goes with the attempt: nothing is left to keep a process up.
+        expect(vi.getTimerCount()).toBe(0);
+        vi.useRealTimers();
     });
 });
 

@@ -36,6 +36,8 @@ export class WsClient {
     });
     /** Ends the tunnel to a proxy of the attempt in flight, which waits on it with no clock. */
     private attempt: AbortController | undefined;
+    /** The clock of the handshake, held so a client let go mid-attempt leaves none running. */
+    private deadline: ReturnType<typeof setTimeout> | undefined;
 
     constructor(
         private readonly url: string,
@@ -181,6 +183,7 @@ export class WsClient {
         const writable = this.writable;
 
         this.watch.stop();
+        clearTimeout(this.deadline);
         socket?.removeAllListeners();
         this.socket = undefined;
         this.current = 'closed';
@@ -196,7 +199,7 @@ export class WsClient {
      * tunnel never hands one over. Past it, the attempt fails the way `ws` fails one of its own.
      */
     private armDeadline(socket: WebSocket, attempt: AbortController): void {
-        const timer = setTimeout(() => {
+        this.deadline = setTimeout(() => {
             if (this.socket !== socket || this.current !== 'connecting') {
                 return;
             }
@@ -210,10 +213,10 @@ export class WsClient {
         }, this.options.handshakeTimeoutMs ?? DEFAULT_HANDSHAKE_TIMEOUT_MS);
 
         socket.once('open', () => {
-            clearTimeout(timer);
+            clearTimeout(this.deadline);
         });
         socket.once('close', () => {
-            clearTimeout(timer);
+            clearTimeout(this.deadline);
         });
     }
 
