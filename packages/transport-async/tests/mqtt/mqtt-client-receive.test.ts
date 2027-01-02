@@ -153,6 +153,41 @@ describe.each(VERSIONS)('receiving with MQTT %s', (version) => {
         expect(watch.errors).toEqual([]);
     });
 
+    // timing-policy: the keepalive is what is tested, and it only runs on the clock.
+    it('keeps a line that is still bringing a packet, the ping unanswered', async () => {
+        const server = await startBroker({ behaviour: ignoring('pingreq') });
+        const watch = watchMqtt(server.url, { mqtt: { version, keepaliveSeconds: 1 } });
+        const packet = generate(message({ payload: 'x'.repeat(50) }), {
+            protocolVersion: LEVELS[version],
+        });
+        let at = packet.length - 40;
+
+        closers.push(
+            () => server.close(),
+            () => {
+                watch.client.dispose();
+            },
+        );
+        watch.client.open();
+        await watch.opened;
+        server.peers[0]?.write(packet.subarray(0, at));
+
+        // Two seconds of trickle: the beat of one second runs out at one and a half.
+        const trickle = setInterval(() => {
+            server.peers[0]?.write(packet.subarray(at, (at += 1)));
+
+            if (at === packet.length) {
+                clearInterval(trickle);
+            }
+        }, 50);
+
+        await waitFor(() => {
+            expect(watch.said).toContain('message');
+        });
+
+        expect(watch.errors).toEqual([]);
+    });
+
     it('says a broker that stops answering the pings', async () => {
         const server = await startBroker({ behaviour: ignoring('pingreq') });
         const watch = watchMqtt(server.url, { mqtt: { version, keepaliveSeconds: 1 } });

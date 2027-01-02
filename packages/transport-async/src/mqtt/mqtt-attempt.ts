@@ -1,5 +1,6 @@
 import { dialMqtt } from './mqtt-dial.js';
 import { connectOptionsOf, passwordAlone, versionOf } from './mqtt-connect-options.js';
+import { beatOnSilence } from './mqtt-keepalive.js';
 import { MqttLine } from './mqtt-line.js';
 import type { MqttSession } from './mqtt-session.js';
 import type { MqttClientOptions } from './mqtt-client-options.js';
@@ -42,6 +43,8 @@ export async function attemptSession(attempt: Attempt): Promise<MqttSession | un
             : undefined,
     });
     const client = new library.MqttClient(() => line, connectOptionsOf(mqtt, waitMs));
+
+    beatOnSilence(client, line);
 
     return { client, line, version5: versionOf(mqtt) === '5' };
 }
