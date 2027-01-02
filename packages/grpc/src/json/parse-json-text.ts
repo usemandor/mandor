@@ -27,7 +27,8 @@ function read(text: string): unknown {
 
 function keepBigIntegers(_key: string, value: unknown, context?: { source: string }): unknown {
     const inexact = typeof value === 'number' && !Number.isSafeInteger(value);
-    const source = context?.source ?? '';
+    // `9007199254740993.0` is that integer too, and a number would round it.
+    const integer = /^(-?\d+)(?:\.0+)?$/.exec(context?.source ?? '')?.[1];
 
-    return inexact && /^-?\d+$/.test(source) ? new BigLiteral(source) : value;
+    return inexact && integer !== undefined ? new BigLiteral(integer) : value;
 }

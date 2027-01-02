@@ -54,6 +54,14 @@ describe('writing a message from JSON', () => {
         });
     });
 
+    it('keeps them too when the integer is written with a zero fraction', () => {
+        const bytes = CONTRACT.encode('t.M', '{"big": 9007199254740993.0}');
+
+        expect(CONTRACT.decode('t.M', bytes, { includeDefaults: false })).toEqual({
+            big: '9007199254740993',
+        });
+    });
+
     it('reads a long integer as a double where the field is one', () => {
         const bytes = CONTRACT.encode('t.M', '{"ratio": 10000000000000000000}');
 
