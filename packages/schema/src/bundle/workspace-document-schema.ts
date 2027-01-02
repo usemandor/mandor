@@ -176,6 +176,7 @@ const sharedFields = {
         .default([]),
     models: z.array(bundleModelSchema).default([]),
     graphqlSchemas: z.array(savedGraphqlSchemaSchema).default([]),
+    grpcDefinitions: z.array(grpcDefinitionSchema).default([]),
 };
 
 const syncDocumentSchema = z
@@ -184,7 +185,6 @@ const syncDocumentSchema = z
         app: z.literal('sync'),
         // Only a request has answers to share.
         responses: z.array(writtenResponseSchema).default([]),
-        grpcDefinitions: z.array(grpcDefinitionSchema).default([]),
         collections: z.array(folderSchemaOf(syncItemSchema)).default([]),
     })
     .superRefine(refuseRepeatedIds);

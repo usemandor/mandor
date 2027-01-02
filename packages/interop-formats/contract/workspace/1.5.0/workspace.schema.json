@@ -472,6 +472,49 @@
                         ]
                     }
                 },
+                "grpcDefinitions": {
+                    "default": [],
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "maxLength": 255,
+                                "pattern": "^(?=.{1,255}$)(?!(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$)[\\p{Ll}\\p{Lm}\\p{Lo}\\p{Nd}][\\p{Ll}\\p{Lm}\\p{Lo}\\p{M}\\p{Nd}-]*$"
+                            },
+                            "name": {
+                                "type": "string",
+                                "pattern": "\\S"
+                            },
+                            "files": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "path": {
+                                            "type": "string",
+                                            "minLength": 1
+                                        },
+                                        "text": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "path",
+                                        "text"
+                                    ]
+                                }
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "files"
+                        ]
+                    }
+                },
                 "app": {
                     "type": "string",
                     "const": "sync"
@@ -602,49 +645,6 @@
                         },
                         "required": [
                             "name"
-                        ]
-                    }
-                },
-                "grpcDefinitions": {
-                    "default": [],
-                    "type": "array",
-                    "items": {
-                        "type": "object",
-                        "properties": {
-                            "id": {
-                                "type": "string",
-                                "maxLength": 255,
-                                "pattern": "^(?=.{1,255}$)(?!(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$)[\\p{Ll}\\p{Lm}\\p{Lo}\\p{Nd}][\\p{Ll}\\p{Lm}\\p{Lo}\\p{M}\\p{Nd}-]*$"
-                            },
-                            "name": {
-                                "type": "string",
-                                "pattern": "\\S"
-                            },
-                            "files": {
-                                "minItems": 1,
-                                "type": "array",
-                                "items": {
-                                    "type": "object",
-                                    "properties": {
-                                        "path": {
-                                            "type": "string",
-                                            "minLength": 1
-                                        },
-                                        "text": {
-                                            "type": "string"
-                                        }
-                                    },
-                                    "required": [
-                                        "path",
-                                        "text"
-                                    ]
-                                }
-                            }
-                        },
-                        "required": [
-                            "id",
-                            "name",
-                            "files"
                         ]
                     }
                 },
@@ -1128,6 +1128,49 @@
                             "id",
                             "name",
                             "sdl"
+                        ]
+                    }
+                },
+                "grpcDefinitions": {
+                    "default": [],
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string",
+                                "maxLength": 255,
+                                "pattern": "^(?=.{1,255}$)(?!(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$)[\\p{Ll}\\p{Lm}\\p{Lo}\\p{Nd}][\\p{Ll}\\p{Lm}\\p{Lo}\\p{M}\\p{Nd}-]*$"
+                            },
+                            "name": {
+                                "type": "string",
+                                "pattern": "\\S"
+                            },
+                            "files": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "path": {
+                                            "type": "string",
+                                            "minLength": 1
+                                        },
+                                        "text": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "path",
+                                        "text"
+                                    ]
+                                }
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "files"
                         ]
                     }
                 },

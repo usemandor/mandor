@@ -40,21 +40,27 @@ describe('a gRPC definition of a workspace', () => {
         },
     );
 
-    it('travels in a bundle and in a workspace file of Request, one file per id', () => {
-        const document = {
-            mandor: 'workspace',
-            formatVersion: 1,
-            app: 'sync',
-            workspace: { name: 'Shop' },
-            grpcDefinitions: [definition, { ...definition, id: 'Orders' }],
-        };
-        const bundle = workspaceBundleSchema.parse({ ...document, grpcDefinitions: [definition] });
+    it.each(['sync', 'async'])(
+        'travels in a bundle and in a file of %s, one file per id',
+        (app) => {
+            const document = {
+                mandor: 'workspace',
+                formatVersion: 1,
+                app,
+                workspace: { name: 'Shop' },
+                grpcDefinitions: [definition, { ...definition, id: 'Orders' }],
+            };
+            const bundle = workspaceBundleSchema.parse({
+                ...document,
+                grpcDefinitions: [definition],
+            });
 
-        expect(bundle.grpcDefinitions).toEqual([definition]);
-        expect(workspaceDocumentSchema.safeParse(document).error?.issues[0]?.path).toEqual([
-            'grpcDefinitions',
-            1,
-            'id',
-        ]);
-    });
+            expect(bundle.grpcDefinitions).toEqual([definition]);
+            expect(workspaceDocumentSchema.safeParse(document).error?.issues[0]?.path).toEqual([
+                'grpcDefinitions',
+                1,
+                'id',
+            ]);
+        },
+    );
 });
