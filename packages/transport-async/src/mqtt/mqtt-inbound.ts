@@ -6,6 +6,7 @@ import type { WsMessage } from '../client/ws-message.js';
 import { MqttError } from './mqtt-error.js';
 import { messagePropertiesOf } from './mqtt-properties.js';
 import { reasonWordsOf } from './mqtt-reason.js';
+import { travelledPairsOf } from './mqtt-user-properties.js';
 
 /** How a broker ended or refused a connection, in its own code and words. */
 export type BrokerEnd = { code: number; reason: string; error: MqttError };
@@ -64,7 +65,7 @@ export function messageOf(topic: string, payload: Buffer, packet: IPublishPacket
     const body = isUtf8(payload)
         ? ({ kind: 'text', data: payload.toString() } as const)
         : ({ kind: 'binary', data: payload } as const);
-    const properties = messagePropertiesOf(packet.properties);
+    const properties = messagePropertiesOf(packet.properties, travelledPairsOf(packet));
 
     return {
         ...body,

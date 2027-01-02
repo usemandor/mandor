@@ -49,9 +49,28 @@ function pairsOf(
     );
 }
 
-/** The properties a received message carried, or nothing when it carried none. */
+/** The parser's pairs only where nobody read the wire. */
+function asTravelled(
+    held: NonNullable<WireProperties['userProperties']>,
+    travelled: readonly (readonly [string, string])[] | undefined,
+): readonly (readonly [string, string])[] {
+    return travelled ?? pairsOf(held);
+}
+
+/** The pairs in the order a publish carries them: the library writes them together by name. */
+export function inSentOrder(
+    pairs: readonly (readonly [string, string])[],
+): (readonly [string, string])[] {
+    return pairsOf(wireUserProperties(pairs));
+}
+
+/**
+ * The properties a received message carried, or nothing when it carried none. `travelled` are
+ * its user properties as they were on the wire, which the parser's own no longer say.
+ */
 export function messagePropertiesOf(
     wire: WireProperties | undefined,
+    travelled?: readonly (readonly [string, string])[],
 ): MessageProperties | undefined {
     const {
         contentType,
@@ -66,7 +85,9 @@ export function messagePropertiesOf(
         ...(contentType === undefined ? {} : { contentType }),
         ...(responseTopic === undefined ? {} : { responseTopic }),
         ...(correlationData === undefined ? {} : { correlationData }),
-        ...(userProperties === undefined ? {} : { userProperties: pairsOf(userProperties) }),
+        ...(userProperties === undefined
+            ? {}
+            : { userProperties: asTravelled(userProperties, travelled) }),
         ...(messageExpiryInterval === undefined
             ? {}
             : { messageExpirySeconds: messageExpiryInterval }),

@@ -3,7 +3,7 @@ import { Duplex } from 'node:stream';
 import { cutUnlessHungUp } from '../client/cut-unless-hung-up.js';
 import type { MqttError } from './mqtt-error.js';
 import { joinSmall } from './join-small.js';
-import { packetGuard } from './mqtt-packet-guard.js';
+import { packetGuard, type PacketTap } from './mqtt-packet-guard.js';
 import { firstPacketSize } from './password-only-connect.js';
 
 export type MqttLineOptions = {
@@ -13,6 +13,8 @@ export type MqttLineOptions = {
     onFailure: (error: Error) => void;
     /** Rewrites the first packet written, once it is whole. */
     rewriteConnect?: ((packet: Buffer) => Buffer) | undefined;
+    /** Reads along the packets that arrive. */
+    tap?: PacketTap | undefined;
 };
 
 type Written = (error?: Error | null) => void;
@@ -36,7 +38,7 @@ export class MqttLine extends Duplex {
         private readonly options: MqttLineOptions,
     ) {
         super({ allowHalfOpen: false, autoDestroy: false });
-        this.inspect = packetGuard(options.cap);
+        this.inspect = packetGuard(options.cap, options.tap);
         this.rewrite = options.rewriteConnect;
         transport.on('data', (chunk: Buffer) => {
             this.receive(chunk);

@@ -22,4 +22,22 @@ describe('what the timeline says of a delivery', () => {
     it('has nothing to say of an emission without one', () => {
         expect(travelledDelivery({ transport: 'websocket' })).toEqual({});
     });
+
+    it('says the user properties of MQTT 5 in the order they leave', () => {
+        const userProperties: [string, string][] = [
+            ['b', '1'],
+            ['a', ''],
+            ['b', '2'],
+        ];
+        const sent = travelledDelivery(
+            { transport: 'mqtt', mqtt: { version: '5' } },
+            { qos: 1, properties: { userProperties } },
+        );
+
+        expect(sent.properties?.userProperties).toEqual([
+            ['b', '1'],
+            ['b', '2'],
+            ['a', ''],
+        ]);
+    });
 });

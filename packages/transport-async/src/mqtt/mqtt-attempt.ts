@@ -3,6 +3,7 @@ import { connectOptionsOf, passwordAlone, versionOf } from './mqtt-connect-optio
 import { beatOnSilence } from './mqtt-keepalive.js';
 import { MqttLine } from './mqtt-line.js';
 import type { MqttSession } from './mqtt-session.js';
+import { userPropertyTap } from './mqtt-user-properties.js';
 import type { MqttClientOptions } from './mqtt-client-options.js';
 import { withoutUserName } from './password-only-connect.js';
 
@@ -35,9 +36,13 @@ export async function attemptSession(attempt: Attempt): Promise<MqttSession | un
     // From here the abort ends the dial, which rejects.
     const transport = await dialMqtt(url, { ...options, alpn: mqtt.alpn }, signal);
     const password = Buffer.byteLength(mqtt.password ?? '');
+    const version5 = versionOf(mqtt) === '5';
+    // Only MQTT 5 has properties, and only its PUBLISH has them where they are read.
+    const pairs = version5 ? userPropertyTap() : undefined;
     const line = new MqttLine(transport, {
         cap: maximumPayloadBytes,
         onFailure,
+        tap: pairs,
         rewriteConnect: passwordAlone(mqtt)
             ? (packet) => withoutUserName(packet, password)
             : undefined,
@@ -45,6 +50,7 @@ export async function attemptSession(attempt: Attempt): Promise<MqttSession | un
     const client = new library.MqttClient(() => line, connectOptionsOf(mqtt, waitMs));
 
     beatOnSilence(client, line);
+    pairs?.follow(client);
 
-    return { client, line, version5: versionOf(mqtt) === '5' };
+    return { client, line, version5 };
 }
