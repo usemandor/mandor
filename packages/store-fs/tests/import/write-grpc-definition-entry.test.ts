@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -6,6 +6,8 @@ import { fingerprintOf, type ImportPlanEntry } from '@mandor/interop-core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { workspaceDataOf } from '../../src/export/workspace-data-of.js';
+import { grpcDefinitionFile } from '../../src/grpc-definition/grpc-definition-path.js';
+import { writeGrpcDefinition } from '../../src/grpc-definition/write-grpc-definition.js';
 import { existingResourcesOf } from '../../src/import/import-existing.js';
 import type { WritableEntry } from '../../src/import/writable-entry.js';
 import { removeEntry, writeEntry } from '../../src/import/write-entry.js';
@@ -66,6 +68,37 @@ describe('a gRPC definition an import writes', () => {
                 fingerprint: fingerprintOf({ name: 'Orders', files: FILES }),
             },
         ]);
+    });
+
+    it('tells no fingerprint of one a person added: there is no import to compare it with', async () => {
+        const { id } = await writeGrpcDefinition(root, 'shop', { name: 'Mine', files: FILES });
+        const seen = await existingResourcesOf(root, 'shop');
+
+        expect(seen.filter((each) => each.place === 'grpc-definition')).toEqual([
+            {
+                place: 'grpc-definition',
+                route: id,
+                name: 'Mine',
+                origin: undefined,
+                fingerprint: undefined,
+            },
+        ]);
+    });
+
+    it('leaves as it is one on disk that cannot be read, though the plan chose its id', async () => {
+        await writeEntry(root, 'shop', entryOf('orders', { name: 'Orders', files: FILES }));
+
+        const path = grpcDefinitionFile(root, 'shop', 'orders');
+
+        await writeFile(path, '<<<<<<< ours\nname: [');
+
+        const seen = await existingResourcesOf(root, 'shop');
+
+        expect(seen.filter((each) => each.place === 'grpc-definition')).toEqual([]);
+        await expect(
+            writeEntry(root, 'shop', entryOf('orders', { name: 'Orders', files: FILES })),
+        ).rejects.toThrow();
+        expect(await readFile(path, 'utf8')).toBe('<<<<<<< ours\nname: [');
     });
 
     it('is refused without its files', async () => {
