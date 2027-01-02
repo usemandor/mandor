@@ -132,6 +132,25 @@ describe('the push of a socket that dropped', () => {
         expect(firstRetry()).toMatchObject({ reason: 'too-large' });
     });
 
+    it('hands over what the server said last before it says the line went', async () => {
+        const echo = await startEchoServer();
+        const heard: string[] = [];
+
+        server = echo;
+        watched = watchManager({ reconnect: RETRY });
+        watched.states.push = (push) => heard.push(push.state);
+        watched.batches.push = (push) => heard.push(...push.records.map(({ data }) => data));
+        await watched.manager.open({ ...WS, url: echo.url });
+        echo.broadcastText('last words');
+        echo.closeClients(4000);
+        await waitFor(() => {
+            expect(heard).toContain('closed');
+        });
+
+        expect(heard.indexOf('last words')).toBeGreaterThan(-1);
+        expect(heard.indexOf('last words')).toBeLessThan(heard.indexOf('closed'));
+    });
+
     it('names nothing when the server hung up', async () => {
         const echo = await startEchoServer();
 

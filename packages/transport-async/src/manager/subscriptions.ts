@@ -1,6 +1,6 @@
 import type { SubscriptionOutcome } from '../activity/activity-record.js';
 import { SubscriptionError } from '../client/subscription-error.js';
-import type { SubscriptionFailure } from '../client/subscription-failure.js';
+import { UNANSWERED, type SubscriptionFailure } from '../client/subscription-failure.js';
 import type { Subscribed, SubscriptionsChannel } from '../client/subscriptions-channel.js';
 import { WsClientError } from '../client/ws-client-error.js';
 import type { SubscribeRequest, UnsubscribeRequest } from './connection-requests.js';
@@ -26,15 +26,6 @@ export const OUTCOMES: Record<SubscriptionFailure, SubscriptionOutcome | undefin
 export const UNSUBSCRIBE_OUTCOMES: Record<SubscriptionFailure, SubscriptionOutcome | undefined> = {
     ...OUTCOMES,
     refused: 'unsubscribe-refused',
-};
-
-/** Whether the request may have reached the broker with no answer of it coming back. */
-export const UNANSWERED: Record<SubscriptionFailure, boolean> = {
-    refused: false,
-    'connection-lost': true,
-    timeout: true,
-    invalid: false,
-    unsupported: false,
 };
 
 function channelOf({ client }: Subscriber): SubscriptionsChannel {

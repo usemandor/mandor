@@ -1,16 +1,11 @@
 import type { SubscriptionError } from '../client/subscription-error.js';
+import { UNANSWERED } from '../client/subscription-failure.js';
 import type { SubscriptionsChannel } from '../client/subscriptions-channel.js';
 import type { LiveConnection } from './live-connection.js';
 import { resendOperations } from './operations.js';
 import type { AskedSubscription, HeldSubscription } from './subscription-book.js';
 import { noteFailure, noteGranted, noteUnsubscribed } from './subscription-notes.js';
-import {
-    answerTo,
-    OUTCOMES,
-    UNANSWERED,
-    UNSUBSCRIBE_OUTCOMES,
-    type Subscriber,
-} from './subscriptions.js';
+import { answerTo, OUTCOMES, UNSUBSCRIBE_OUTCOMES, type Subscriber } from './subscriptions.js';
 
 /** The request a line makes by itself, said as asked again from the second line on. */
 function askedOf(destination: string, resumed: boolean): AskedSubscription {

@@ -1,6 +1,6 @@
 import { recordOf, type ActivityRecord } from '../activity/activity-record.js';
-import { lineLostMessage } from '../client/line-lost-message.js';
 import type { SubscriptionError } from '../client/subscription-error.js';
+import { UNANSWERED } from '../client/subscription-failure.js';
 import type { Subscribed } from '../client/subscriptions-channel.js';
 import type { LiveConnection } from './live-connection.js';
 import type { AskedSubscription } from './subscription-book.js';
@@ -37,21 +37,27 @@ export function noteUnsubscribed(connection: Timeline, asked: AskedSubscription)
     note(connection, asked, { subscription: 'unsubscribed' });
 }
 
-/** What the broker answered, or that nobody knows what it did. */
+/**
+ * What the broker answered, or that nobody knows what it did. A wait
+ * that ran out adds no words: the outcome already says it.
+ */
 export function noteFailure(
     connection: Timeline,
     asked: AskedSubscription,
     subscription: ActivityRecord['subscription'],
-    { message, code }: Pick<SubscriptionError, 'message' | 'code'>,
+    { message, code, reason }: Pick<SubscriptionError, 'message' | 'code' | 'reason'>,
 ): void {
     note(connection, asked, {
         subscription,
-        reason: message,
+        ...(UNANSWERED[reason] ? {} : { reason: message }),
         ...(code === undefined ? {} : { reasonCode: code }),
     });
 }
 
-/** The line went with requests unanswered: each is said at once, as nobody knows of it. */
+/**
+ * The line went with requests unanswered: each is said at once, as nobody knows of it, with the
+ * last words of the server. They may speak of another request, so they refuse none.
+ */
 export function loseSubscriptions(
     connection: Timeline & Pick<LiveConnection, 'subscriptions'>,
     said?: string,
@@ -59,7 +65,10 @@ export function loseSubscriptions(
     const { pending } = connection.subscriptions;
 
     for (const asked of pending) {
-        noteFailure(connection, asked, 'unknown', { message: lineLostMessage(said) });
+        note(connection, asked, {
+            subscription: 'unknown',
+            ...(said === undefined || said === '' ? {} : { reason: said }),
+        });
     }
 
     pending.clear();

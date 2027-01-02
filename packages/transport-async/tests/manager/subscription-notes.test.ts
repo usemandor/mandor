@@ -54,5 +54,23 @@ describe('what the timeline says of a subscription', () => {
 
         expect(connection.records).toMatchObject([{ event: 'a', subscription: 'unknown' }]);
         expect(connection.records[0]).not.toHaveProperty('reasonCode');
+        expect(connection.records[0]).not.toHaveProperty('reason');
+    });
+
+    it('gives the last words of the server as the reason, and none of the app', () => {
+        const connection = timeline();
+
+        connection.subscriptions.pending.add({ destination: 'a' });
+        loseSubscriptions(connection, 'not_found');
+        noteFailure(
+            connection,
+            { destination: 'b' },
+            'unknown',
+            new SubscriptionError('timeout', 'the broker did not answer in time'),
+        );
+
+        expect(connection.records[0]).toMatchObject({ event: 'a', reason: 'not_found' });
+        expect(connection.records[1]).toMatchObject({ event: 'b', subscription: 'unknown' });
+        expect(connection.records[1]).not.toHaveProperty('reason');
     });
 });

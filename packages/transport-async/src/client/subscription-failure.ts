@@ -10,3 +10,12 @@ export type SubscriptionFailure =
     | 'invalid'
     /** This broker or this version does not take it: nothing was sent. */
     | 'unsupported';
+
+/** Whether the request may have reached the broker with no answer of it coming back. */
+export const UNANSWERED: Record<SubscriptionFailure, boolean> = {
+    refused: false,
+    'connection-lost': true,
+    timeout: true,
+    invalid: false,
+    unsupported: false,
+};

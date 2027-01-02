@@ -143,6 +143,17 @@ export function redial(connection: LiveConnection, handlers: LiveConnectionHandl
     connection.client.open();
 }
 
+/** The states a line goes through on its way out. */
+const ENDING: Record<WsClientState, boolean> = {
+    closed: true,
+    closing: true,
+    connecting: false,
+    error: true,
+    idle: false,
+    open: false,
+    reconnecting: false,
+};
+
 function eventsOf(
     connection: () => LiveConnection,
     handlers: LiveConnectionHandlers,
@@ -151,9 +162,18 @@ function eventsOf(
         // Once a line has been open, an error of its socket is not the end of it: whether it
         // comes back, and how it ends when it does not, is the retry's to say.
         onState: (state) => {
-            if (state !== 'error' || !connection().openedOnce) {
-                handlers.onState(connection(), state);
+            const live = connection();
+
+            if (state === 'error' && live.openedOnce) {
+                return;
             }
+
+            // What was heard before the line went comes before the news that it did.
+            if (ENDING[state]) {
+                live.batcher.flush();
+            }
+
+            handlers.onState(live, state);
         },
         onMessage: (message) => {
             handlers.onMessage(connection(), message);
