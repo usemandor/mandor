@@ -8,6 +8,7 @@ import { asyncBridge } from '../../../app/async-bridge.js';
 import { liveOperationsStore } from '../../../operation-composer/live-operations-store.js';
 import { operationComposerStore } from '../../../operation-composer/operation-composer-store.js';
 import { connectionsStore } from '../connections-store.js';
+import { liveBrokerStore } from '../live-broker-store.js';
 
 /**
  * What the connection stops holding when its view closes: the socket, and the buffer of what
@@ -67,6 +68,7 @@ export function releaseNamesakes(workspaceId: string, listed: readonly Connectio
     for (const { id: connectionId } of taken) {
         releaseSocket(connectionId);
         liveOperationsStore.getState().clear(connectionId);
+        liveBrokerStore.getState().forget(connectionId);
 
         hangUp(connectionId, recordings[connectionId]?.active === true);
     }

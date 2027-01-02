@@ -17,6 +17,7 @@ import { useConnectionPushes } from '../../../../src/renderer/features/connectio
 import { connectionOutbound } from '../../../../src/renderer/features/connections/lib/connection-outbound.js';
 import { openConnection } from '../../../../src/renderer/features/connections/lib/open-connection.js';
 import { openConnectionResource } from '../../../../src/renderer/features/connections/lib/open-connection-resource.js';
+import { liveBrokerStore } from '../../../../src/renderer/features/connections/live-broker-store.js';
 
 import { AppProviders } from '../../support/app-providers.js';
 import { fakeConnection } from './support/fake-connections.js';
@@ -181,6 +182,28 @@ describe('the connections the window keeps', () => {
 
         expect(connectionsStore.getState().states['production']).toBe('open');
         expect(activityStore.getState().entries[resource]).toHaveLength(1);
+    });
+
+    /** What a broker granted one is nothing it ever said of the other. */
+    it('forgets what the broker told the one it let go', async () => {
+        onDisk({
+            events: [fakeConnection('production', 'Events')],
+            orders: [fakeConnection('production', 'Orders')],
+        });
+        render(<WorkspaceConnections />, { wrapper: AppProviders });
+        await listed('Events');
+        connect('production');
+        liveBrokerStore.getState().hear({
+            connectionId: 'production',
+            environmentId: null,
+            records: [],
+            subscriptions: [
+                { destination: 'plant/#', filter: 'plant/#', id: 1, outcome: 'subscribed', qos: 1 },
+            ],
+        });
+        await enter('orders', 'Orders');
+
+        expect(liveBrokerStore.getState().byConnection['production']).toBeUndefined();
     });
 
     it('dials the namesake of the workspace entered when it asks to be dialled', async () => {
