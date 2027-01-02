@@ -1,5 +1,6 @@
 import { Enum, type Field, MapField, Type } from 'protobufjs';
 
+import { jsonKey } from '../json/field-keys.js';
 import { isWrapper } from '../json/well-known.js';
 
 /** How deep an example goes before leaving a message empty. */
@@ -58,7 +59,7 @@ function messageExample(type: Type, walk: Walk): unknown {
     const inner = { seen: [...walk.seen, type], budget: walk.budget };
     const fields = type.fieldsArray.filter(isFirstOfItsOneof);
 
-    return Object.fromEntries(fields.map((field) => [field.jsonName, fieldExample(field, inner)]));
+    return Object.fromEntries(fields.map((field) => [jsonKey(field), fieldExample(field, inner)]));
 }
 
 function isTooFar(type: Type, { seen, budget }: Walk): boolean {

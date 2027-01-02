@@ -18,6 +18,16 @@ describe('proto2 fields', () => {
         expect(roundTrip(contract, 't.Base', json)).toEqual(json);
     });
 
+    it('suggests an extension by the key the encoder takes', () => {
+        const { fields } = contract.describeMessage('t.Base');
+        const example = contract.exampleInputOf('t.Base');
+        const named = { name: '[t.extra_size]', protoName: '[t.extra_size]' };
+
+        expect(fields).toContainEqual(expect.objectContaining(named));
+        expect(example).toEqual({ id: '', '[t.extra_size]': 0 });
+        expect(() => contract.encode('t.Base', JSON.stringify(example))).not.toThrow();
+    });
+
     it('asks for what is required', () => {
         expect(() => contract.encode('t.Base', '{}')).toThrow('id: is required');
         expect(() => contract.encode('t.Base', '{"id": null}')).toThrow('id: is required');
