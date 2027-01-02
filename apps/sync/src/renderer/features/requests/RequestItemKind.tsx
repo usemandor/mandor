@@ -1,6 +1,7 @@
 import { ItemKind } from '@mandor/collections';
 import { HttpIcon } from '@mandor/icons';
 import { REQUEST_ITEM_KIND } from '@mandor/schema';
+import { registerResourceMove } from '@mandor/shell';
 import { useEffect } from 'react';
 
 import { useExampleActions } from './hooks/useExampleActions.js';
@@ -28,6 +29,8 @@ export function RequestItemKind() {
     useEffect(() => followScriptOutput(), []);
     // And what arrives of an answer of events.
     useEffect(() => followLive(), []);
+    // And a request that changes folder or name, with the answer on its panel.
+    useEffect(() => registerResourceMove(requestsStore.getState().followMove), []);
     useScriptConsole();
     useSendConsole();
 

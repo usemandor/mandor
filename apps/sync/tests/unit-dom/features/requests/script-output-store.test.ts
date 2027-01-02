@@ -153,13 +153,13 @@ describe('what the scripts of a send said, as the window keeps it', () => {
 
         const stop = followScriptOutput();
 
-        requestsStore.getState().beginSend('mandor://r', FIRST);
+        requestsStore.getState().beginSend('mandor://local/demo/item/r', FIRST);
         scriptOutputStore.getState().expect(FIRST, PLACE);
         tell(pushOf(FIRST, { tests: [{ name: 'ok', passed: false, message: 'no' }] }));
 
         expect(outputOf(FIRST)?.tests).toHaveLength(1);
 
-        requestsStore.getState().beginSend('mandor://r', SECOND);
+        requestsStore.getState().beginSend('mandor://local/demo/item/r', SECOND);
 
         expect(scriptOutputStore.getState().runs[FIRST]).toBeUndefined();
 

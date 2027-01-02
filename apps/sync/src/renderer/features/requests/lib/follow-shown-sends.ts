@@ -1,3 +1,5 @@
+import { collectionStore, isItemGone } from '@mandor/collections';
+
 import { requestsStore } from '../requests-store.js';
 import type { SendEntry } from '../responses.slice.js';
 
@@ -9,19 +11,32 @@ function sendIdOf(entry: SendEntry): string[] {
 
 /**
  * For what is kept of each send: says which ones some resource still shows, every time that may
- * have changed. Gives back the way to stop both this and the hearing it was given.
+ * have changed. A request deleted here or by somebody else shows nothing any more, though its tab
+ * stays open. Gives back the way to stop both this and the hearing it was given.
  */
 export function followShownSends(
     stopHearing: () => void,
     keep: (sendIds: ReadonlySet<string>) => void,
 ): () => void {
-    const stopWatching = requestsStore.subscribe((state) => {
-        keep(new Set(Object.values(state.sends).flatMap(sendIdOf)));
+    function tell(): void {
+        const shown = Object.entries(requestsStore.getState().sends).filter(
+            ([resource]) => !isItemGone(resource),
+        );
+
+        keep(new Set(shown.flatMap(([, entry]) => sendIdOf(entry))));
+    }
+
+    const stopWatching = requestsStore.subscribe(tell);
+    const stopReading = collectionStore.subscribe((state, before) => {
+        if (state.nodes !== before.nodes || state.treeOf !== before.treeOf) {
+            tell();
+        }
     });
 
     return () => {
         stopHearing();
         stopWatching();
+        stopReading();
     };
 }
 

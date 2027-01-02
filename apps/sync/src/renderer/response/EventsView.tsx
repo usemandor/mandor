@@ -56,6 +56,12 @@ function FoundEvents({ listed }: EventsViewProps) {
     const last = listed.events.at(-1);
     // The end of a call is a line of its list, and no message of it.
     const ended = last !== undefined && callEndingOf(last, source) !== undefined;
+    const total = listed.dropped + listed.events.length - Number(ended);
+
+    // A call refused before any message: there is nothing to count nor to find.
+    if (total === 0) {
+        return <EventsList arriving={listed.arriving} events={listed.events} />;
+    }
 
     return (
         <>
@@ -63,7 +69,7 @@ function FoundEvents({ listed }: EventsViewProps) {
                 found={searching ? found.length : undefined}
                 onQueryChange={setQuery}
                 query={query}
-                total={listed.dropped + listed.events.length - Number(ended)}
+                total={total}
             />
             <div className="min-h-0 flex-1">
                 <ShownEvents arriving={listed.arriving} events={found} />

@@ -1,4 +1,4 @@
-import { itemResource } from '@mandor/collections';
+import { collectionStore, itemResource } from '@mandor/collections';
 import { LIVE_EVENTS_KEPT, type RequestLive } from '@mandor/ipc';
 import { dropOriginState } from '@mandor/shell';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -70,6 +70,7 @@ afterEach(() => {
     stop();
     liveStore.getState().reset();
     requestsStore.getState().reset();
+    collectionStore.getState().reset();
     vi.restoreAllMocks();
 });
 
@@ -80,7 +81,7 @@ describe('an answer of events whose tab is gone', () => {
 
         requestsStore.getState().beginSend(RESOURCE, SEND_ID);
         tell({ kind: 'head', sendId: SEND_ID, response: HEAD });
-        requestsStore.getState().beginSend('other', 'other-send');
+        requestsStore.getState().beginSend(itemResource('Local', 'local', 'otro'), 'other-send');
 
         expect(cancel).not.toHaveBeenCalled();
 
@@ -95,6 +96,22 @@ describe('an answer of events whose tab is gone', () => {
         requestsStore.getState().beginSend(RESOURCE, SEND_ID);
         tell({ kind: 'head', sendId: SEND_ID, response: HEAD });
         act(dropOriginState);
+
+        expect(cancel.mock.calls).toEqual([[{ sendId: SEND_ID }]]);
+    });
+
+    /** The tab of a deleted request stays open saying so, with nothing on it that could stop it. */
+    it('is stopped when its request leaves the collection, and not before', () => {
+        const cancel = vi.spyOn(syncBridge.request, 'cancel');
+        const { setNodes } = collectionStore.getState();
+
+        requestsStore.getState().beginSend(RESOURCE, SEND_ID);
+        tell({ kind: 'head', sendId: SEND_ID, response: HEAD });
+        setNodes([], 'another');
+
+        expect(cancel).not.toHaveBeenCalled();
+
+        setNodes([], 'local');
 
         expect(cancel.mock.calls).toEqual([[{ sendId: SEND_ID }]]);
     });

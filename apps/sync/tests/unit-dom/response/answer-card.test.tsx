@@ -4,13 +4,14 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { AnswerCard } from '../../../src/renderer/response/AnswerCard.js';
 import { EventsView } from '../../../src/renderer/response/EventsView.js';
+import { EventSourceContext } from '../../../src/renderer/response/lib/event-source.js';
 import type { HeardEvent } from '../../../src/renderer/response/lib/heard-events.js';
 import { AppProviders } from '../support/app-providers.js';
 
 const AT = new Date(2026, 0, 1, 13, 4, 5, 67).getTime();
 
 const EVENTS: readonly HeardEvent[] = [
-    { at: AT, data: '{"n":1}', event: 'tick', eventId: '41', seq: 1 },
+    { at: AT, data: '{"n":1}', event: 'tick', eventId: '41', seq: 1, sinceMs: 203 },
     { data: 'plain\n  text', seq: 2 },
 ];
 
@@ -47,14 +48,14 @@ describe('the card of an answer and the one of its open event (AnswerCard)', () 
         expect(screen.queryByRole('separator')).toBeNull();
     });
 
-    it('lays out what the event carries, under its name, weight, moment and id', async () => {
+    it('lays out what the event carries, under which one it is, its weight, moment and id', async () => {
         render(card('one'), { wrapper: AppProviders });
         press('{"n":1}');
 
         expect(await shownText()).toBe('{\n    "n": 1\n}');
         expect(within(detail()).getByText('tick')).toBeVisible();
         expect(detail().querySelector('[data-part="event-facts"]')).toHaveTextContent(
-            '7 B · 13:04:05.067 · id 41',
+            'Event 1tick7 B · 13:04:05.067 · id 41 · +203 ms',
         );
     });
 
@@ -113,5 +114,77 @@ describe('the card of an answer and the one of its open event (AnswerCard)', () 
         });
 
         expect(within(detail()).getByText('tick')).toBeVisible();
+    });
+});
+
+/** The last part of the answer of a refused call is how it ended, which the server never «sent». */
+describe('the end of a gRPC call among its messages', () => {
+    const REFUSED = {
+        code: 5,
+        details: [] as unknown[],
+        message: 'no such feed',
+        status: 'NOT_FOUND',
+    };
+
+    function drawCall(ending: unknown, source: 'call' | 'stream' = 'call'): void {
+        const events = [
+            { data: '{"n":1}', seq: 1 },
+            { data: JSON.stringify(ending), event: 'status', seq: 2 },
+        ];
+
+        render(<EventSourceContext value={source}>{card('one', events)}</EventSourceContext>, {
+            wrapper: AppProviders,
+        });
+    }
+
+    it('reads as the end in its line, and counts as no message', () => {
+        drawCall(REFUSED);
+
+        expect(
+            screen.getByRole('option', { name: 'Call ended · NOT_FOUND (5) · no such feed' }),
+        ).toBeVisible();
+        expect(screen.getByRole('img', { name: 'Call ended' })).toBeVisible();
+        expect(document.querySelector('[data-part="events-count"]')).toHaveTextContent(/^1$/u);
+        expect(screen.getByText('Messages')).toBeVisible();
+    });
+
+    it('opens on its status and what the server said, not on the text of it', () => {
+        drawCall(REFUSED);
+        press('Call ended · NOT_FOUND (5) · no such feed');
+
+        expect(within(detail()).getByText('NOT_FOUND (5)')).toBeVisible();
+        expect(within(detail()).getByText('no such feed')).toBeVisible();
+        expect(detail().querySelector('[data-part="event-facts"]')).toHaveTextContent(
+            /^Call ended$/u,
+        );
+        expect(detail().querySelector('[data-part="event-reader"]')).toBeNull();
+    });
+
+    it('lays out what the server added to its status', async () => {
+        drawCall({ ...REFUSED, details: [{ reason: 'QUOTA' }], message: '' });
+        press('Call ended · NOT_FOUND (5)');
+
+        expect(await shownText()).toContain('"reason": "QUOTA"');
+    });
+
+    it('names its messages by their number', () => {
+        drawCall(REFUSED);
+        press('{"n":1}');
+
+        expect(within(detail()).getByText('Message 1')).toBeVisible();
+    });
+
+    it('is an event like any other when a server of events names one that way', () => {
+        drawCall(REFUSED, 'stream');
+
+        expect(screen.queryByRole('img', { name: 'Call ended' })).toBeNull();
+        expect(screen.getByText('status')).toBeVisible();
+        expect(document.querySelector('[data-part="events-count"]')).toHaveTextContent(/^2$/u);
+    });
+
+    it('is a message when it is no status that can be read', () => {
+        drawCall('not a status');
+
+        expect(screen.queryByRole('img', { name: 'Call ended' })).toBeNull();
     });
 });

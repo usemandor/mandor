@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { EventsView } from '../../../src/renderer/response/EventsView.js';
@@ -74,5 +74,40 @@ describe('the list of the events of an answer', () => {
 
         expect(screen.getAllByRole('option')).toHaveLength(2);
         expect(screen.getByRole('option', { name: 'two' })).toBeVisible();
+    });
+});
+
+describe('finding an event of an answer', () => {
+    function search(text: string): void {
+        const field = screen.getByRole('searchbox', { name: 'Search' });
+
+        field.textContent = text;
+        fireEvent.input(field);
+    }
+
+    it('counts every event that came, the ones no longer listed too', () => {
+        draw({ ...HEARD, dropped: 12_000 });
+
+        expect(document.querySelector('[data-part="events-count"]')).toHaveTextContent('12,002');
+    });
+
+    it.each([
+        ['what it carries', 'PLAIN', 'plain text'],
+        ['its name', 'tick', '{"n":1}'],
+    ])('leaves the ones that say it in %s, and how many of all', (_where, text, name) => {
+        draw(HEARD);
+        search(text);
+
+        expect(screen.getAllByRole('option')).toHaveLength(1);
+        expect(screen.getByRole('option', { name })).toBeVisible();
+        expect(document.querySelector('[data-part="events-count"]')).toHaveTextContent('1 / 2');
+    });
+
+    it('says so when none does', () => {
+        draw(HEARD);
+        search('nowhere');
+
+        expect(screen.queryByRole('option')).toBeNull();
+        expect(screen.getByText('Nothing matches the search')).toBeVisible();
     });
 });

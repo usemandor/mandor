@@ -13,7 +13,6 @@ describe('the starting point of the connections slice', () => {
             connections: [],
             dialed: {},
             faults: {},
-            goneNames: {},
             homes: {},
             openedAt: {},
             pending: [],

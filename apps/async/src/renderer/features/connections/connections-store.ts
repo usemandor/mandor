@@ -47,7 +47,6 @@ type ConnectionsActions = {
         waitMs?: number,
     ) => void;
     setDialed: (connectionId: string, target: DialedTarget | undefined) => void;
-    setGoneName: (connectionId: string, name: string) => void;
     setHomes: (workspaceId: string, connections: readonly Connection[]) => void;
     setRecording: (connectionId: string, recording: RecordStatus) => void;
     setRenaming: (connectionId: string | null) => void;
@@ -146,9 +145,6 @@ function actionsFor(set: ConnectionsStoreApi['setState']): ConnectionsActions {
                         ? without(state.dialed, connectionId)
                         : { ...state.dialed, [connectionId]: target },
             }));
-        },
-        setGoneName: (connectionId, name) => {
-            set((state) => ({ goneNames: { ...state.goneNames, [connectionId]: name } }));
         },
         setHomes: (workspaceId, connections) => {
             const homes = Object.fromEntries(connections.map(({ id }) => [id, workspaceId]));

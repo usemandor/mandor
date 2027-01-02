@@ -37,8 +37,6 @@ export type ConnectionsSlice = {
      * state of the connection: its line on the timeline is an entry like any other.
      */
     failure: ConnectionFailure | undefined;
-    /** The names of the connections somebody else deleted, for the tabs still open on them. */
-    goneNames: Record<string, string>;
     /** The workspace each id was last listed in: what the window holds under it is of that one. */
     homes: Record<string, string>;
     /** When each open socket opened, for the time it has been connected. */
@@ -74,7 +72,6 @@ export function initialConnectionsSlice(): ConnectionsSlice {
         dialed: {},
         faults: {},
         failure: undefined,
-        goneNames: {},
         homes: {},
         openedAt: {},
         pending: [],

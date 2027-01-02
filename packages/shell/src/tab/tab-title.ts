@@ -1,5 +1,6 @@
 import type { Translator } from '@mandor/i18n';
 
+import { titleOrKnown } from './known-titles.js';
 import { tabKind } from './tab-kind-registry.js';
 import type { Tab } from './tab.js';
 
@@ -17,5 +18,7 @@ export function shownTitle(title: string | null, translate: Translator): string 
 
 /** The title a tab shows, said by its kind; a tab of a kind nobody declared shows no name. */
 export function tabTitleOf(tab: Tab, translate: Translator): string {
-    return shownTitle(tabKind(tab.kind)?.title(tab.resource, translate) ?? '', translate);
+    const said = tabKind(tab.kind)?.title(tab.resource, translate) ?? '';
+
+    return shownTitle(titleOrKnown(tab, said), translate);
 }
