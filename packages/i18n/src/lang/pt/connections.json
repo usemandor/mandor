@@ -123,7 +123,7 @@
     "openFolder": "Mostrar na pasta",
     "operation": "Operação",
     "operationAnonymous": "Operação anônima",
-    "dialedAddress": "Conectado a {{url}}. O que você envia vai para lá até reconectar.",
+    "dialedAddress": "Conectada a {{url}}. O que você envia vai para lá até reconectar.",
     "operationInterrupted": "A conexão caiu depois que o servidor respondeu, mas antes de a operação terminar. Ela não foi reenviada.",
     "operationLate": "após parar",
     "operationLost": "Resultado desconhecido: a conexão caiu antes de o servidor responder. A operação não foi reenviada.",
