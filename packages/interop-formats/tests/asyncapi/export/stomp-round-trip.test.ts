@@ -22,6 +22,7 @@ const QUEUES: Connection = {
     stomp: {
         version: '1.2',
         host: '/planta',
+        connectHeaders: [{ key: 'client-id', value: 'planta', enabled: true }],
         heartbeatOutMs: 5000,
         heartbeatInMs: 15_000,
         maximumMessageSizeKiB: 64,

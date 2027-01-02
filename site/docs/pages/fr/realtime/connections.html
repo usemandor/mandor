@@ -101,8 +101,10 @@ description: Connexions WebSocket, Socket.IO, MQTT, STOMP, gRPC, GraphQL sur Web
     <code>wss://</code>. La version est négociée par défaut, et <strong>Réglages</strong> permet de
     la fixer à 1.2, 1.1 ou 1.0. On y trouve aussi le virtual host, les heartbeats, les certificats
     et les <strong>Abonnements</strong> (destination, ack, headers, couleur facultative). Le nom
-    d’utilisateur et le mot de passe vont dans <strong>Auth</strong>. Derrière SockJS, comme avec
-    Spring, l’URL WebSocket se termine par <code>/websocket</code>.
+    d’utilisateur et le mot de passe vont dans <strong>Auth</strong>. Un token que le serveur lit
+    dans la trame <code>CONNECT</code>, comme Spring avec un JWT, va dans
+    <strong>Headers de CONNECT</strong>. Derrière SockJS, comme avec Spring, l’URL WebSocket se
+    termine par <code>/websocket</code>.
 </p>
 <p>
     La ligne d’un message envoyé dit <q>Confirmé par le broker</q> seulement quand son

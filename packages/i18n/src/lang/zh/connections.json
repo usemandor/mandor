@@ -276,6 +276,7 @@
     "colorViolet": "紫色",
     "protocolVersion": "协议版本",
     "stompNegotiate": "协商",
+    "connectHeaders": "CONNECT 的 headers",
     "stompHost": "Virtual host",
     "stompHostHelp": "向 broker 请求的 host。留空则使用 broker 的默认 host。",
     "heartbeatOut": "发出的 heartbeat",

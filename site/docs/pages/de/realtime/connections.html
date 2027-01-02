@@ -99,8 +99,10 @@ description: Mit WebSocket, Socket.IO, MQTT, STOMP, gRPC, GraphQL und Server-Sen
     <code>wss://</code>. Die Version wird voreingestellt ausgehandelt; unter
     <strong>Einstellungen</strong> legen Sie 1.2, 1.1 oder 1.0 fest. Dort stehen auch Virtual Host,
     Heartbeats, Zertifikate und die <strong>Abonnements</strong> (Destination, Ack, Header,
-    optionale Farbe). Benutzername und Passwort gehören in <strong>Auth</strong>. Hinter SockJS, wie
-    bei Spring, endet die WebSocket-URL auf <code>/websocket</code>.
+    optionale Farbe). Benutzername und Passwort gehören in <strong>Auth</strong>. Ein Token, das der
+    Server aus dem <code>CONNECT</code>-Frame liest, wie Spring bei einem JWT, kommt in
+    <strong>CONNECT-Header</strong>. Hinter SockJS, wie bei Spring, endet die WebSocket-URL auf
+    <code>/websocket</code>.
 </p>
 <p>
     Die Zeile einer gesendeten Nachricht sagt <q>Vom Broker bestätigt</q> erst, wenn ihr

@@ -280,7 +280,7 @@
         "Every .proto of the definition, each with the path its imports name it by and its whole text.": "Cada .proto de la definición, con la ruta por la que lo nombran sus import y su texto entero.",
         "The id of the definition, as list_grpc_definitions gives it.": "El id de la definición, como lo da list_grpc_definitions.",
         "Of a gRPC request only.": "Solo de un request de gRPC.",
-        "Of a stomp connection: version (negotiate, 1.2, 1.1 or 1.0), host (the virtual host), heartbeatOutMs, heartbeatInMs (0 turns a beat off), maximumMessageSizeKiB, verifyCertificate. Its login and passcode go in auth, type basic.": "De una conexión stomp: version (negotiate, 1.2, 1.1 o 1.0), host (el host virtual), heartbeatOutMs, heartbeatInMs (0 apaga un latido), maximumMessageSizeKiB, verifyCertificate. Su login y passcode van en auth, tipo basic.",
+        "Of a stomp connection: version (negotiate, 1.2, 1.1 or 1.0), host (the virtual host), connectHeaders (lines of the CONNECT frame, as a token or a client-id), heartbeatOutMs, heartbeatInMs (0 turns a beat off), maximumMessageSizeKiB, verifyCertificate. Its login and passcode go in auth, type basic.": "De una conexión stomp: version (negotiate, 1.2, 1.1 o 1.0), host (el host virtual), connectHeaders (líneas del frame CONNECT, como un token o un client-id), heartbeatOutMs, heartbeatInMs (0 apaga un latido), maximumMessageSizeKiB, verifyCertificate. Su login y passcode van en auth, tipo basic.",
         "Where it is sent, as /queue/orders. May hold {{variables}}.": "Adónde se envía, como /queue/orders. Puede llevar {{variables}}.",
         "Whether the broker is asked to confirm it with a RECEIPT; true when absent.": "Si se pide al broker que lo confirme con un RECEIPT; true si falta.",
         "The headers of the SEND frame, lines of key and value; a content-type here takes the place of the one of payloadType.": "Las cabeceras del frame SEND, líneas de clave y valor; un content-type aquí sustituye al de payloadType.",
@@ -760,8 +760,8 @@
             "es": "El protocolo: negotiate, 1.2, 1.1 o 1.0. Por defecto, negotiate."
         },
         "stomp.host": {
-            "en": "The virtual host. Empty: the host of the url.",
-            "es": "El host virtual. Vacío: el host de la url."
+            "en": "The virtual host. Empty: the one the broker has by default.",
+            "es": "El host virtual. Vacío: el que el broker tiene por defecto."
         },
         "stomp.heartbeatOutMs": {
             "en": "Milliseconds between the beats it offers to send. 0 offers none.",

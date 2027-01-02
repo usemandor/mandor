@@ -276,6 +276,7 @@
     "colorViolet": "紫",
     "protocolVersion": "プロトコルのバージョン",
     "stompNegotiate": "自動で決める",
+    "connectHeaders": "CONNECT の header",
     "stompHost": "Virtual host",
     "stompHostHelp": "broker に要求する host です。空なら broker の既定の host になります。",
     "heartbeatOut": "送信 heartbeat",

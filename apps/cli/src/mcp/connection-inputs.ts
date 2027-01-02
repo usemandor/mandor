@@ -25,6 +25,8 @@ const MQTT = mqttOptionsSchema.extend({
     userProperties: LINES.unwrap().optional(),
 });
 
+const STOMP = stompOptionsSchema.extend({ connectHeaders: LINES.unwrap().optional() });
+
 const STOMP_SUBSCRIPTION = subscriptionEntrySchema.shape.stomp
     .unwrap()
     .extend({ headers: LINES.unwrap().optional() })
@@ -106,12 +108,11 @@ const CONNECTION_FIELDS = {
         .describe(
             'Of an mqtt connection: version (5 or 3.1.1), clientId, cleanStart, sessionExpirySeconds, keepaliveSeconds, will {topic, payload, qos, retain, delaySeconds}, userProperties, alpn, maximumMessageSizeKiB, verifyCertificate. Its username and password go in auth, type basic.',
         ),
-    stomp: stompOptionsSchema
-        .strict()
+    stomp: STOMP.strict()
         .nullable()
         .optional()
         .describe(
-            'Of a stomp connection: version (negotiate, 1.2, 1.1 or 1.0), host (the virtual host), heartbeatOutMs, heartbeatInMs (0 turns a beat off), maximumMessageSizeKiB, verifyCertificate. Its login and passcode go in auth, type basic.',
+            'Of a stomp connection: version (negotiate, 1.2, 1.1 or 1.0), host (the virtual host), connectHeaders (lines of the CONNECT frame, as a token or a client-id), heartbeatOutMs, heartbeatInMs (0 turns a beat off), maximumMessageSizeKiB, verifyCertificate. Its login and passcode go in auth, type basic.',
         ),
     grpc: grpcOptionsSchema
         .strict()

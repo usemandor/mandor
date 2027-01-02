@@ -306,6 +306,7 @@
     "colorViolet": "Фиолетовый",
     "protocolVersion": "Версия протокола",
     "stompNegotiate": "Согласовать",
+    "connectHeaders": "Headers в CONNECT",
     "stompHost": "Virtual host",
     "stompHostHelp": "Host, который запрашивается у broker. Пусто — host, заданный в broker по умолчанию.",
     "heartbeatOut": "Исходящий heartbeat",

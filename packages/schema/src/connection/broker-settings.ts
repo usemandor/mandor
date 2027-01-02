@@ -2,7 +2,11 @@ import { type ConnectionDefaults, FACTORY_CONNECTION_DEFAULTS } from './connecti
 import type { Connection } from './connection.js';
 import { fieldsOver } from './fields-over.js';
 import { DEFAULT_MQTT_OPTIONS, type MqttOptions, type MqttVersionChoice } from './mqtt-options.js';
-import { DEFAULT_STOMP_OPTIONS, type StompVersionChoice } from './stomp-options.js';
+import {
+    DEFAULT_STOMP_OPTIONS,
+    type StompVersionChoice,
+    type StompOptions,
+} from './stomp-options.js';
 
 /** The MQTT settings with every default filled; what is not set stays absent. */
 export type ResolvedMqtt = {
@@ -23,7 +27,7 @@ export type ResolvedStomp = {
     maximumMessageSizeKiB: number;
     verifyCertificate: boolean;
     version: StompVersionChoice;
-};
+} & Pick<StompOptions, 'connectHeaders'>;
 
 /** The MQTT settings this connection dials with; its limits default to the websocket's. */
 export function resolvedMqtt(
@@ -52,9 +56,15 @@ export function resolvedStomp(
     connection: Pick<Connection, 'stomp'>,
     defaults: ConnectionDefaults = FACTORY_CONNECTION_DEFAULTS,
 ): ResolvedStomp {
-    return fieldsOver<ResolvedStomp>(connection.stomp, {
+    const { connectHeaders, ...saved } = connection.stomp ?? {};
+    const fallback: Omit<ResolvedStomp, 'connectHeaders'> = {
         ...DEFAULT_STOMP_OPTIONS,
         maximumMessageSizeKiB: defaults.websocket.maximumMessageSizeKiB,
         verifyCertificate: defaults.websocket.verifyCertificate,
-    });
+    };
+
+    return {
+        ...fieldsOver(saved, fallback),
+        ...(connectHeaders === undefined ? {} : { connectHeaders }),
+    };
 }

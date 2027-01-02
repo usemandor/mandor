@@ -2,14 +2,15 @@ import type { WsOpenRequest } from '@mandor/ipc';
 import { resolvedStomp, type StompVersionChoice } from '@mandor/schema';
 import type { AuthParts } from '@mandor/vars';
 
+import { sentLinesOf } from './sent-lines.js';
 import type { SocketOpenRequest } from './socket-requests.js';
 
 /** What each choice of version adds to the greeting. */
-const VERSIONS_OFFERED: Record<StompVersionChoice, { headers?: Record<string, string> }> = {
+const VERSIONS_OFFERED: Record<StompVersionChoice, Record<string, string>> = {
     negotiate: {},
-    '1.2': { headers: { 'accept-version': '1.2' } },
-    '1.1': { headers: { 'accept-version': '1.1' } },
-    '1.0': { headers: { 'accept-version': '1.0' } },
+    '1.2': { 'accept-version': '1.2' },
+    '1.1': { 'accept-version': '1.1' },
+    '1.0': { 'accept-version': '1.0' },
 };
 
 /** A field of the greeting that says something; empty is one nobody filled. */
@@ -30,14 +31,19 @@ export function stompFieldsOf(
         return {};
     }
 
-    const { version, host, heartbeatOutMs, heartbeatInMs } = resolvedStomp({ stomp: input.stomp });
+    const { version, host, connectHeaders, heartbeatOutMs, heartbeatInMs } = resolvedStomp({
+        stomp: input.stomp,
+    });
+    // Of a name written twice the protocol reads the first, so that one is the one that stays.
+    const own = Object.fromEntries(sentLinesOf(connectHeaders, resolve).toReversed());
+    const headers = { ...VERSIONS_OFFERED[version], ...own };
 
     return {
         stomp: {
             ...filled('host', resolve(host)),
             ...filled('login', pair?.username ?? ''),
             ...filled('passcode', pair?.password ?? ''),
-            ...VERSIONS_OFFERED[version],
+            ...(Object.keys(headers).length === 0 ? {} : { headers }),
             heartbeat: { sendMs: heartbeatOutMs, receiveMs: heartbeatInMs },
         },
     };

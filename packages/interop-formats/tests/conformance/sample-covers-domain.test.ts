@@ -35,7 +35,11 @@ const MQTT_ROWS = [
     'mqtt.properties.userProperties[]',
 ];
 /** The headers of STOMP, which are rows too and are no query. */
-const STOMP_ROWS = ['bundle.connections[].subscriptions[].stomp.headers[]', 'stomp.headers[]'];
+const STOMP_ROWS = [
+    'bundle.connections[].stomp.connectHeaders[]',
+    'bundle.connections[].subscriptions[].stomp.headers[]',
+    'stomp.headers[]',
+];
 
 /**
  * How a list of the query repeats its name is a mark of a row of any table, as every row has one

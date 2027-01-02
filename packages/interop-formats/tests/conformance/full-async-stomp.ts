@@ -7,6 +7,7 @@ export const STOMP_OPTIONS: Partial<Connection> = {
     stomp: {
         version: '1.2',
         host: '/pasarela',
+        connectHeaders: sampleLines('c'),
         heartbeatOutMs: 5000,
         heartbeatInMs: 15_000,
         maximumMessageSizeKiB: 512,

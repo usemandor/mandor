@@ -6,6 +6,29 @@ function resolve(text: string): string {
     return text.replaceAll('{{vhost}}', '/shop');
 }
 
+describe('the headers a person adds to the CONNECT', () => {
+    it('go resolved, the ones that are on, and take the place of one of ours', () => {
+        const connectHeaders = [
+            { key: 'Authorization', value: 'Bearer {{vhost}}', enabled: true },
+            { key: 'client-id', value: 'mine', enabled: true },
+            { key: 'client-id', value: 'again', enabled: true },
+            { key: 'accept-version', value: '1.0', enabled: true },
+            { key: 'off', value: 'x', enabled: false },
+        ];
+        const stomp = { version: '1.2' as const, connectHeaders };
+
+        expect(stompFieldsOf({ transport: 'stomp', stomp }, undefined, resolve)).toMatchObject({
+            stomp: {
+                headers: {
+                    Authorization: 'Bearer /shop',
+                    'client-id': 'mine',
+                    'accept-version': '1.0',
+                },
+            },
+        });
+    });
+});
+
 describe('what a STOMP connection greets with', () => {
     it('is nothing for a connection of another transport, whatever group it kept', () => {
         expect(

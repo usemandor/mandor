@@ -100,8 +100,10 @@ description: Подключайтесь к WebSocket, Socket.IO, MQTT, STOMP, gR
     <code>wss://</code>. Версия по умолчанию согласуется, а в разделе
     <strong>Настройки</strong> можно задать 1.2, 1.1 или 1.0. Там же находятся virtual host,
     heartbeats, сертификаты и <strong>Подписки</strong> (destination, ack, headers, цвет по
-    желанию). Имя пользователя и пароль указываются в <strong>Auth</strong>. За SockJS, как в
-    Spring, URL WebSocket заканчивается на <code>/websocket</code>.
+    желанию). Имя пользователя и пароль указываются в <strong>Auth</strong>. Токен, который сервер
+    читает из фрейма <code>CONNECT</code>, как Spring в случае с JWT, указывается в разделе
+    <strong>Headers в CONNECT</strong>. За SockJS, как в Spring, URL WebSocket заканчивается на
+    <code>/websocket</code>.
 </p>
 <p>
     Строка отправленного сообщения говорит <q>Подтверждено broker</q> только после того, как придёт

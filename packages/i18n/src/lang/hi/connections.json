@@ -286,6 +286,7 @@
     "colorViolet": "बैंगनी",
     "protocolVersion": "प्रोटोकॉल संस्करण",
     "stompNegotiate": "तय करें",
+    "connectHeaders": "CONNECT के header",
     "stompHost": "Virtual host",
     "stompHostHelp": "broker से माँगा जाने वाला host। खाली हो तो broker का डिफ़ॉल्ट host रहता है।",
     "heartbeatOut": "भेजा जाने वाला heartbeat",

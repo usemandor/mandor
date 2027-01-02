@@ -90,7 +90,13 @@ describe('what the tools of the settings are sent is what the file keeps', () =>
                 version: '3.1.1',
                 will: { topic: 'gone', payload: 'bye', qos: 1, retain: true },
             },
-            stomp: { version: '1.1', host: 'main', heartbeatOutMs: 0, verifyCertificate: false },
+            stomp: {
+                version: '1.1',
+                host: 'main',
+                connectHeaders: [{ key: 'client-id', value: 'a', enabled: true }],
+                heartbeatOutMs: 0,
+                verifyCertificate: false,
+            },
             grpc: { definition: 'echo', authority: 'echo.test', deadlineMs: 500 },
             subscriptions: [
                 { destination: 'room/#', enabled: false, color: 'violet', mqtt: { qos: 2 } },

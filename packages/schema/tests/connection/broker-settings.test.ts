@@ -21,6 +21,7 @@ const MQTT = {
 const STOMP = {
     version: '1.1',
     host: 'shop',
+    connectHeaders: [{ enabled: true, key: 'client-id', value: 'kitchen' }],
     heartbeatOutMs: 0,
     heartbeatInMs: 5_000,
     maximumMessageSizeKiB: 64,

@@ -276,6 +276,7 @@
     "colorViolet": "보라",
     "protocolVersion": "프로토콜 버전",
     "stompNegotiate": "협상",
+    "connectHeaders": "CONNECT header",
     "stompHost": "Virtual host",
     "stompHostHelp": "broker에 요청하는 host입니다. 비우면 broker의 기본 host를 씁니다.",
     "heartbeatOut": "보내는 heartbeat",

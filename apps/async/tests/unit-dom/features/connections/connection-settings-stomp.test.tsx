@@ -77,6 +77,15 @@ describe('the settings of a STOMP connection (StompSettingsRows, SubscriptionHea
         });
     });
 
+    it('takes the headers a person adds to the CONNECT', () => {
+        type('Clave', 'Authorization');
+
+        expect(screen.getByText('Headers de CONNECT')).toBeVisible();
+        expect(stored()?.stomp).toEqual({
+            connectHeaders: [{ enabled: true, key: 'Authorization', value: '' }],
+        });
+    });
+
     it('says the certificate check reaches both of its TLS schemes', () => {
         expect(screen.getByText('Solo afecta a stomps / wss.')).toBeVisible();
     });

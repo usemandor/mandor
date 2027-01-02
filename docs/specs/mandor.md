@@ -360,7 +360,8 @@ patrón del broker, y el color y el filtro de lo recibido van por la suscripció
 ack manual, cada fila recibida ofrece confirmar o rechazar mientras la conexión y su suscripción
 sigan vivas, y en la fila queda lo que se hizo: confirmado por el broker solo con su `RECEIPT`, o
 enviado sin respuesta. Un `ERROR` del broker se ve con su mensaje y su cuerpo y cierra la conexión.
-Ajustes: versión, virtual host, latidos de salida y de entrada, espera del saludo, certificado,
+Ajustes: versión, virtual host, headers del `CONNECT` (el token que lee Spring, el `client-id` de
+ActiveMQ; uno con el nombre de los nuestros ocupa su sitio), latidos de salida y de entrada, espera del saludo, certificado,
 tamaño máximo, Auth (usuario y contraseña, que viajan como `login` y `passcode`), Reintento y
 Scripts; headers y params solo viajan por `ws`/`wss`. Una URL de SockJS no se cambia: el fallo dice
 que la de WebSocket termina en `/websocket`. En la CLI y el MCP, `test_connection` se suscribe,

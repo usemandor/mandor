@@ -286,6 +286,7 @@
     "colorViolet": "Violeta",
     "protocolVersion": "Versión del protocolo",
     "stompNegotiate": "Negociar",
+    "connectHeaders": "Headers de CONNECT",
     "stompHost": "Virtual host",
     "stompHostHelp": "El host que se le pide al broker. Vacío deja el que el broker tiene por defecto.",
     "heartbeatOut": "Heartbeat de salida",

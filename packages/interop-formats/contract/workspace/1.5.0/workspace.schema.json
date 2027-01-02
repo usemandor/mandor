@@ -1845,6 +1845,75 @@
                                         "type": "string",
                                         "maxLength": 65535
                                     },
+                                    "connectHeaders": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "key": {
+                                                    "type": "string"
+                                                },
+                                                "value": {
+                                                    "type": "string"
+                                                },
+                                                "enabled": {
+                                                    "default": true,
+                                                    "type": "boolean"
+                                                },
+                                                "bare": {
+                                                    "type": "boolean"
+                                                },
+                                                "schema": {
+                                                    "type": "string"
+                                                },
+                                                "required": {
+                                                    "type": "boolean"
+                                                },
+                                                "description": {
+                                                    "type": "string"
+                                                },
+                                                "meta": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "default": {
+                                                            "type": "string"
+                                                        },
+                                                        "deprecated": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "enumValues": {
+                                                            "type": "string"
+                                                        },
+                                                        "max": {
+                                                            "type": "string"
+                                                        },
+                                                        "min": {
+                                                            "type": "string"
+                                                        },
+                                                        "required": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "type": {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                "boolean",
+                                                                "integer",
+                                                                "number",
+                                                                "string"
+                                                            ]
+                                                        }
+                                                    }
+                                                },
+                                                "explode": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "key",
+                                                "value"
+                                            ]
+                                        }
+                                    },
                                     "heartbeatOutMs": {
                                         "type": "integer",
                                         "minimum": 0,

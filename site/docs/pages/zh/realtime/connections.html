@@ -97,7 +97,8 @@ description: 连接 WebSocket、Socket.IO、MQTT、STOMP、gRPC、基于 WebSock
     地址为 <code>stomp://</code>、<code>stomps://</code>、<code>ws://</code> 或
     <code>wss://</code>。版本默认协商，可在<strong>设置</strong>中固定为 1.2、1.1 或 1.0。virtual
     host、heartbeat、证书和<strong>订阅</strong>（destination、ack、headers、可选颜色）也在那里。用户名和密码填在
-    <strong>Auth</strong> 中。像 Spring 那样使用 SockJS 时，WebSocket URL 以
+    <strong>Auth</strong> 中。服务器从 <code>CONNECT</code> 帧读取的令牌（例如 Spring 的 JWT）填在
+    <strong>CONNECT 的 headers</strong> 中。像 Spring 那样使用 SockJS 时，WebSocket URL 以
     <code>/websocket</code> 结尾。
 </p>
 <p>

@@ -76,7 +76,9 @@ description: WebSocket、Socket.IO、MQTT、STOMP、gRPC、GraphQL over WebSocke
 <h3 id="stomp">STOMP</h3>
 <p>
     アドレスは<code>stomp://</code>、<code>stomps://</code>、<code>ws://</code>、<code>wss://</code>です。バージョンは既定でネゴシエーションし、<strong>設定</strong>で1.2、1.1、1.0に固定できます。virtual
-    host、heartbeat、証明書、<strong>サブスクリプション</strong>（destination、ack、headers、任意の色）も同じ場所にあります。ユーザー名とパスワードは<strong>Auth</strong>に入れます。SpringのようにSockJSを使う場合、WebSocketのURLは<code>/websocket</code>で終わります。
+    host、heartbeat、証明書、<strong>サブスクリプション</strong>（destination、ack、headers、任意の色）も同じ場所にあります。ユーザー名とパスワードは<strong>Auth</strong>に入れます。SpringのJWTのようにサーバーが<code>CONNECT</code>フレームから読むトークンは、<strong
+        >CONNECT の header</strong
+    >に書きます。SpringのようにSockJSを使う場合、WebSocketのURLは<code>/websocket</code>で終わります。
 </p>
 <p>
     送信したメッセージの行が<q>broker が確認済み</q

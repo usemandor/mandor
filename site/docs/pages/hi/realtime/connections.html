@@ -90,8 +90,9 @@ description: WebSocket, Socket.IO, MQTT, STOMP, gRPC, WebSocket पर GraphQL �
     पते <code>stomp://</code>, <code>stomps://</code>, <code>ws://</code> या <code>wss://</code> होते
     हैं। संस्करण पहले से आपसी सहमति से तय होता है, और <strong>सेटिंग</strong> में 1.2, 1.1 या 1.0 चुन सकते हैं। वहीं
     virtual host, heartbeats, प्रमाणपत्र और <strong>सदस्यताएँ</strong> (destination, ack, headers,
-    वैकल्पिक रंग) भी हैं। उपयोगकर्ता नाम और पासवर्ड <strong>Auth</strong> में जाते हैं। SockJS के पीछे, जैसे Spring
-    में, WebSocket URL <code>/websocket</code> पर खत्म होता है।
+    वैकल्पिक रंग) भी हैं। उपयोगकर्ता नाम और पासवर्ड <strong>Auth</strong> में जाते हैं। जो token सर्वर
+    <code>CONNECT</code> frame से पढ़ता है, जैसे Spring में JWT, वह <strong>CONNECT के header</strong> में
+    जाता है। SockJS के पीछे, जैसे Spring में, WebSocket URL <code>/websocket</code> पर खत्म होता है।
 </p>
 <p>
     भेजे गए संदेश की पंक्ति <q>broker ने पुष्टि की</q> तभी कहती है जब उसका <code>RECEIPT</code> आ जाए। ack

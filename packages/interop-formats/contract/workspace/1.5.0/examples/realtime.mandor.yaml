@@ -1046,6 +1046,69 @@ connections:
     stomp:
       version: "1.2"
       host: /pasarela
+      connectHeaders:
+        - key: c-simple
+          value: uno
+          enabled: true
+        - key: c-apagada
+          value: dos
+          enabled: false
+        - key: c-texto
+          value: "{{valor}}"
+          enabled: false
+          schema: '{"type":"string"}'
+          required: true
+          description: "Lo que dice c-texto, con ñ y acentos: ¿qué más?"
+          meta:
+            default: "1"
+            deprecated: true
+            enumValues: 1,2,3
+            max: "9"
+            min: "0"
+            required: false
+            type: string
+        - key: c-entero
+          value: "{{valor}}"
+          enabled: true
+          schema: '{"type":"integer"}'
+          required: true
+          description: "Lo que dice c-entero, con ñ y acentos: ¿qué más?"
+          meta:
+            default: "1"
+            deprecated: true
+            enumValues: 1,2,3
+            max: "9"
+            min: "0"
+            required: false
+            type: integer
+        - key: c-numero
+          value: "{{valor}}"
+          enabled: false
+          schema: '{"type":"number"}'
+          required: true
+          description: "Lo que dice c-numero, con ñ y acentos: ¿qué más?"
+          meta:
+            default: "1"
+            deprecated: true
+            enumValues: 1,2,3
+            max: "9"
+            min: "0"
+            required: false
+            type: number
+        - key: c-booleano
+          value: "{{valor}}"
+          enabled: false
+          schema: '{"type":"boolean"}'
+          required: false
+          description: "Lo que dice c-booleano, con ñ y acentos: ¿qué más?"
+          meta:
+            default: "1"
+            deprecated: true
+            enumValues: 1,2,3
+            max: "9"
+            min: "0"
+            required: false
+            type: boolean
       heartbeatOutMs: 5000
       heartbeatInMs: 15000
       maximumMessageSizeKiB: 512
