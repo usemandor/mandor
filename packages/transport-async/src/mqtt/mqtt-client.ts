@@ -53,8 +53,9 @@ export class MqttClient implements AsyncClient {
         this.subscriptions = this.traffic.subscriber;
     }
 
+    /** `closing` from the goodbye on, that of a packet past the cap included. */
     get state(): WsClientState {
-        return this.current;
+        return this.session?.line.parted === true ? 'closing' : this.current;
     }
 
     open(): void {
@@ -74,8 +75,8 @@ export class MqttClient implements AsyncClient {
     }
 
     send(data: string | Uint8Array, send: AsyncClientSend = {}): void {
-        if (this.current !== 'open' || !this.session?.client.connected) {
-            throw new WsClientError('send', this.current);
+        if (this.state !== 'open' || !this.session?.client.connected) {
+            throw new WsClientError('send', this.state);
         }
 
         this.traffic.publisher.publish(this.session, data, send);
@@ -122,7 +123,7 @@ export class MqttClient implements AsyncClient {
     }
 
     private openSession(): MqttSession | undefined {
-        if (this.current !== 'open') {
+        if (this.state !== 'open') {
             return undefined;
         }
 

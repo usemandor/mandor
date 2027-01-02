@@ -88,7 +88,7 @@ export class MqttEnding {
 
     /** Writes the goodbye and gives the broker a moment to hang up before this side does. */
     hangUp(session: MqttSession | undefined, goodbye: Buffer): void {
-        session?.line.write(goodbye);
+        session?.line.farewell(goodbye);
         this.heard = setTimeout(() => {
             session?.line.end();
         }, HEARD_MS);

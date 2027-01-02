@@ -28,6 +28,7 @@ export class MqttLine extends Duplex {
     private held: Buffer = Buffer.alloc(0);
     private refused = false;
     private parting: Buffer | undefined;
+    private said = false;
     private arrived = 0;
 
     constructor(
@@ -56,6 +57,21 @@ export class MqttLine extends Duplex {
     /** How many bytes the socket has brought, those of a packet still arriving included. */
     get received(): number {
         return this.arrived;
+    }
+
+    /** Whether the goodbye was written and the line is not yet gone. */
+    get parted(): boolean {
+        return this.said && !this.destroyed;
+    }
+
+    /**
+     * Writes the goodbye behind what already waits, and takes nothing after it: the library still
+     * answers what it reads, and no packet may follow a DISCONNECT (MQTT 5, §3.14).
+     */
+    farewell(goodbye: Buffer): void {
+        this.write(goodbye);
+        this.said = true;
+        this.write = () => true;
     }
 
     override _read(): void {
@@ -112,7 +128,7 @@ export class MqttLine extends Duplex {
      */
     leave(goodbye: Buffer): void {
         this.refused = true;
-        this.parting = goodbye;
+        this.parting = this.said ? Buffer.alloc(0) : goodbye;
         this.destroy();
     }
 
