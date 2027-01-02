@@ -34,15 +34,22 @@ export function refusalOf(packet: IConnackPacket): BrokerEnd | undefined {
 
 /**
  * What makes an accepting CONNACK one no broker may send: cut short of its flags and code (and, in
- * 5, the length of its properties), which the parser reads as a yes.
+ * 5, the length of its properties), which the parser reads as a yes; or a session present for a
+ * connection that asked to start clean (§3.2.2).
  */
 export function brokenConnackOf(
     packet: IConnackPacket,
-    { protocolVersion }: Pick<IClientOptions, 'protocolVersion'>,
+    { protocolVersion, clean }: Pick<IClientOptions, 'protocolVersion' | 'clean'>,
 ): MqttError | undefined {
-    return (packet.length ?? 0) < (protocolVersion === 5 ? 3 : 2)
-        ? new MqttError('protocol', 'the CONNACK is cut short')
-        : undefined;
+    if ((packet.length ?? 0) < (protocolVersion === 5 ? 3 : 2)) {
+        return new MqttError('protocol', 'the CONNACK is cut short');
+    }
+
+    if (clean === true && packet.sessionPresent) {
+        return new MqttError('protocol', 'the broker kept a session a clean start drops');
+    }
+
+    return undefined;
 }
 
 /** What the DISCONNECT of an MQTT 5 broker says. */

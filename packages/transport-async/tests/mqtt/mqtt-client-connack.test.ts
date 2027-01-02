@@ -11,7 +11,13 @@ const CUT: readonly [MqttVersion, number[]][] = [
     ['5', [0x20, 0x00]],
     ['5', [0x20, 0x02, 0x00, 0x00]],
 ];
-/** Connects to a broker that answers with these bytes. */
+/** "Accepted, session present" of each version. */
+const KEPT: readonly [MqttVersion, number[]][] = [
+    ['3.1.1', [0x20, 0x02, 0x01, 0x00]],
+    ['5', [0x20, 0x03, 0x01, 0x00, 0x00]],
+];
+
+/** Connects, cleanly unless told otherwise, to a broker that answers with these bytes. */
 async function answeredWith(version: MqttVersion, bytes: number[]) {
     const server = await startBroker({
         behaviour: (packet, peer) => {
@@ -42,6 +48,18 @@ afterEach(closeAll);
 describe('a CONNACK no broker may send', () => {
     it.each(CUT)(
         'does not open with MQTT %s on a CONNACK cut short: %j',
+        async (version, bytes) => {
+            const watch = await answeredWith(version, bytes);
+
+            await watch.closed;
+
+            expect(watch.states).toEqual(['connecting', 'error', 'closed']);
+            expect(watch.errors).toMatchObject([{ name: 'MqttError', reason: 'protocol' }]);
+        },
+    );
+
+    it.each(KEPT)(
+        'does not open with MQTT %s on a session kept for a clean start',
         async (version, bytes) => {
             const watch = await answeredWith(version, bytes);
 
