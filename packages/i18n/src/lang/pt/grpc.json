@@ -33,13 +33,13 @@
     "authority": "Authority",
     "authorityHelp": "Enviado como :authority, e é o nome contra o qual o certificado é verificado.",
     "deadline": "Deadline",
-    "deadlineHelp": "Tempo que a chamada tem para terminar. 0 é sem prazo.",
+    "deadlineHelp": "Tempo que a chamada tem para terminar. Com 0 não há prazo.",
     "connectWait": "Espera de conexão",
     "connectWaitHelp": "Tempo de espera para conectar.",
     "receiveLimit": "Limite de recebimento",
-    "receiveLimitHelp": "Maior resposta aceita. 0 é sem limite.",
+    "receiveLimitHelp": "Maior resposta aceita. Com 0 não há limite.",
     "includeDefaults": "Incluir valores padrão",
     "includeDefaultsHelp": "A resposta escreve os campos que têm o valor padrão.",
     "keepalive": "Keepalive",
-    "keepaliveHelp": "De quanto em quanto tempo há ping na conexão. 0 é nunca."
+    "keepaliveHelp": "De quanto em quanto tempo há ping na conexão. Com 0 não há ping."
 }

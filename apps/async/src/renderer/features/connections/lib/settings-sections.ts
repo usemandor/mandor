@@ -62,24 +62,27 @@ const CONNECTION_AUTH: SettingsSectionSpec = {
     labelKey: 'sectionConnectionAuth',
 };
 
-/** A GraphQL socket and an event stream are dialed like a WebSocket: the same sections. */
+/**
+ * The auth where there is no handshake to tell it from: in the CONNECT of a broker, in every gRPC
+ * call, in the request an event stream answers.
+ */
+const PLAIN_AUTH: SettingsSectionSpec = {
+    icon: 'key',
+    id: 'connectionAuth',
+    labelKey: 'sectionBrokerAuth',
+};
+
+/** A GraphQL socket is dialed like a WebSocket: the same sections. */
 const WEBSOCKET_SECTIONS: readonly SettingsSectionSpec[] = [
     { icon: 'connection', id: 'connection', labelKey: 'sectionConnection' },
     CONNECTION_AUTH,
     ...SHARED_SECTIONS,
 ];
 
-/** The auth that travels in the protocol itself: in the CONNECT of a broker, in every gRPC call. */
-const PROTOCOL_AUTH: SettingsSectionSpec = {
-    icon: 'key',
-    id: 'connectionAuth',
-    labelKey: 'sectionBrokerAuth',
-};
-
 /** What a broker is dialed with first: the line, who asks for it and what is asked of it. */
 const BROKER_OPENING: readonly SettingsSectionSpec[] = [
     { icon: 'connection', id: 'connection', labelKey: 'sectionConnection' },
-    PROTOCOL_AUTH,
+    PLAIN_AUTH,
     { icon: 'arrow-inbound', id: 'subscriptions', labelKey: 'sectionSubscriptions' },
 ];
 
@@ -101,7 +104,7 @@ const BROKER_CLOSING: readonly SettingsSectionSpec[] = [
  */
 const CALL_SECTIONS: readonly SettingsSectionSpec[] = [
     { icon: 'connection', id: 'connection', labelKey: 'sectionConnection' },
-    PROTOCOL_AUTH,
+    PLAIN_AUTH,
     { icon: 'headers', id: 'headers', labelKey: 'sectionMetadata' },
     { icon: 'refresh', id: 'retry', labelKey: 'sectionRetry' },
     { icon: 'code', id: 'scripts', labelKey: 'sectionScripts' },
@@ -124,7 +127,11 @@ const SECTIONS: Record<ConnectionTransport, readonly SettingsSectionSpec[]> = {
         CONNECTION_AUTH,
         ...SOCKETIO_SECTIONS,
     ],
-    sse: WEBSOCKET_SECTIONS,
+    sse: [
+        { icon: 'connection', id: 'connection', labelKey: 'sectionConnection' },
+        PLAIN_AUTH,
+        ...SHARED_SECTIONS,
+    ],
     stomp: [
         ...BROKER_OPENING,
         { icon: 'headers', id: 'connectHeaders', labelKey: 'sectionHeaders' },

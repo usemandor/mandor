@@ -33,13 +33,13 @@
     "authority": "Authority",
     "authorityHelp": "Wird als :authority gesendet und ist der Name, gegen den das Zertifikat geprüft wird.",
     "deadline": "Deadline",
-    "deadlineHelp": "Zeit, die der Aufruf bis zum Ende hat. 0 ist ohne Frist.",
+    "deadlineHelp": "Zeit, die der Aufruf bis zum Ende hat. 0 setzt keine Frist.",
     "connectWait": "Wartezeit für die Verbindung",
     "connectWaitHelp": "Zeit, die auf die Verbindung gewartet wird.",
     "receiveLimit": "Empfangslimit",
-    "receiveLimitHelp": "Größte angenommene Antwort. 0 ist ohne Limit.",
+    "receiveLimitHelp": "Größte angenommene Antwort. 0 setzt kein Limit.",
     "includeDefaults": "Standardwerte einschließen",
     "includeDefaultsHelp": "Die Antwort schreibt auch Felder mit ihrem Standardwert.",
     "keepalive": "Keepalive",
-    "keepaliveHelp": "Wie oft die Verbindung angepingt wird. 0 ist nie."
+    "keepaliveHelp": "Wie oft die Verbindung angepingt wird. 0 sendet keinen Ping."
 }

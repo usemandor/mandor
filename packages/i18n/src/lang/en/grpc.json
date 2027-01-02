@@ -33,13 +33,13 @@
     "authority": "Authority",
     "authorityHelp": "Sent as :authority, and the name the certificate is checked against.",
     "deadline": "Deadline",
-    "deadlineHelp": "Time the call has to end. 0 is no deadline.",
+    "deadlineHelp": "Time the call has to end. 0 sets no deadline.",
     "connectWait": "Connection wait",
     "connectWaitHelp": "Time to wait for the connection.",
     "receiveLimit": "Receive limit",
-    "receiveLimitHelp": "Largest answer accepted. 0 is no limit.",
+    "receiveLimitHelp": "Largest answer accepted. 0 sets no limit.",
     "includeDefaults": "Include default values",
     "includeDefaultsHelp": "The answer writes the fields that hold their default.",
     "keepalive": "Keepalive",
-    "keepaliveHelp": "How often the connection is pinged. 0 is never."
+    "keepaliveHelp": "How often the connection is pinged. 0 sends no ping."
 }

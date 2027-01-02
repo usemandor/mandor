@@ -62,7 +62,7 @@ describe('the settings of an event stream (SseSettingsRows)', () => {
     it('offers the sections a stream has a use for', () => {
         expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
             'Conexión',
-            'Auth del handshake',
+            'Auth',
             'Params',
             'Headers',
             'Reintento',
@@ -88,7 +88,9 @@ describe('the settings of an event stream (SseSettingsRows)', () => {
 
     it('probes a quiet line, with an interval and no answer to wait for', () => {
         fireEvent.click(screen.getByRole('option', { name: 'Keepalive' }));
-        const probe = screen.getByRole('switch', { name: 'Sondear la línea mientras calla' });
+        const probe = screen.getByRole('switch', {
+            name: 'Comprobar la conexión mientras no llega nada',
+        });
 
         if (probe.getAttribute('aria-checked') !== 'true') {
             fireEvent.click(probe);
