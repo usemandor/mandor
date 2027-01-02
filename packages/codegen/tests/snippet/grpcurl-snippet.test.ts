@@ -35,6 +35,12 @@ describe('a gRPC call written as grpcurl', () => {
         expect(grpcurlSnippetOf(call('grpc://api.test'), {})).toContain("'api.test:80'");
     });
 
+    it('takes an address with no scheme for a plain one, as it was dialled', () => {
+        expect(grpcurlSnippetOf(call('localhost:50051'), {})).toBe(
+            `grpcurl \\\n  -plaintext \\\n  'localhost:50051' 'a.B/C'`,
+        );
+    });
+
     it('is read back as the call it was written from', () => {
         const request = call('grpcs://api.test:1', {
             headers: [['x-a', '1']],

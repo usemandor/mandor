@@ -11,15 +11,14 @@ const FLAG = /^--?([^=]+)(?:=([\s\S]*))?$/u;
 /** The subcommands that ask a server what it has: they call no method. */
 const ASKING = new Set(['list', 'describe']);
 
-/** Reads the word at `at`, and says how many words it took. */
-function readWord(words: readonly string[], at: number, draft: GrpcurlDraft): number {
-    const word = words[at] ?? '';
+/** Reads one word, and takes from `left` the value of a flag that asks for the next one. */
+function readWord(word: string, left: string[], draft: GrpcurlDraft): void {
     const found = FLAG.exec(word);
 
     if (found === null) {
         draft.words.push(word);
 
-        return 1;
+        return;
     }
 
     const [, name = '', glued] = found;
@@ -28,18 +27,16 @@ function readWord(words: readonly string[], at: number, draft: GrpcurlDraft): nu
     if (flag === undefined) {
         draft.notices.push({ code: 'unknownOption', subject: word });
 
-        return 1;
+        return;
     }
 
-    const value = glued ?? (flag.takesValue ? words[at + 1] : '');
+    const value = glued ?? (flag.takesValue ? left.shift() : '');
 
     if (value === undefined) {
         throw new CurlParseError('missingArgument', `-${name}`);
     }
 
     flag.read(draft, value, `-${name}`);
-
-    return flag.takesValue && glued === undefined ? 2 : 1;
 }
 
 function draftOf(words: readonly string[], notices: CurlNotice[]): GrpcurlDraft {
@@ -52,9 +49,10 @@ function draftOf(words: readonly string[], notices: CurlNotice[]): GrpcurlDraft 
         words: [],
         notices: [...notices],
     };
+    const left = [...words];
 
-    for (let at = 0; at < words.length;) {
-        at += readWord(words, at, draft);
+    for (let word = left.shift(); word !== undefined; word = left.shift()) {
+        readWord(word, left, draft);
     }
 
     return draft;

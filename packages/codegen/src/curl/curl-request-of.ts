@@ -139,10 +139,14 @@ function readCurl(
     return { ...parsed, unheeded: args.unheeded };
 }
 
-export function invalidOf({
-    reason,
-    subject,
-}: CurlParseError): Extract<CurlParse, { kind: 'invalid' }> {
+/** What a command that cannot be read says; anything else thrown is a bug, and goes on. */
+export function invalidOf(error: unknown): Extract<CurlParse, { kind: 'invalid' }> {
+    if (!(error instanceof CurlParseError)) {
+        throw error;
+    }
+
+    const { reason, subject } = error;
+
     return subject === undefined
         ? { kind: 'invalid', reason }
         : { kind: 'invalid', reason, subject };
@@ -160,10 +164,6 @@ export function curlReadingOf(
     try {
         return readCurl(command, contents);
     } catch (error) {
-        if (!(error instanceof CurlParseError)) {
-            throw error;
-        }
-
         return { parsed: invalidOf(error), files: [], unheeded: [] };
     }
 }

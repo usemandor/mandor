@@ -71,6 +71,13 @@ describe('reading a grpcurl command', () => {
         });
     });
 
+    it('does not hide a bug of its own behind an invalid result', () => {
+        // A value outside its type stands in for a bug of its own: what breaks is no command to report.
+        expect(() => {
+            Reflect.apply(commandRequestOf, undefined, [null]);
+        }).toThrow(TypeError);
+    });
+
     it.each([
         ['a command that only asks the server', 'grpcurl -plaintext localhost:1 list', 'notACall'],
         ['a command with no server', 'grpcurl -plaintext', 'noUrl'],
