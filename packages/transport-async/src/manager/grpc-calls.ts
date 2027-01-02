@@ -3,7 +3,7 @@ import type { GrpcChannel } from '@mandor/grpc';
 import {
     cancelCall,
     cancelCalls,
-    channelOf,
+    grpcChannelOf,
     endSending,
     sendOnCall,
     startCall,
@@ -17,7 +17,7 @@ export class GrpcCalls {
 
     /** The open channel of a connection, for reflection to read over it. */
     channel(connectionId: string): GrpcChannel {
-        return channelOf(this.held(connectionId));
+        return grpcChannelOf(this.held(connectionId));
     }
 
     start(request: StartCallRequest): Promise<void> {

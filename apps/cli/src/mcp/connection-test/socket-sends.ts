@@ -17,7 +17,7 @@ import {
 import { wireJson } from '@mandor/validate';
 
 import type { Target } from './connection-target.js';
-import { type GrpcCalls, preparedGrpcMessage } from './grpc-sends.js';
+import { type SentCalls, preparedGrpcMessage } from './grpc-sends.js';
 import type { PlannedSend, SavedFrame } from './planned-sends.js';
 import type { Cut } from './socket-opening.js';
 import { unlessAborted } from './unless-aborted.js';
@@ -39,7 +39,7 @@ export type Through = {
     target: Target;
     socket: WatchedSocket;
     entry: OpenedSocket;
-    calls: GrpcCalls;
+    calls: SentCalls;
 };
 
 /** A JSON payload leaves without its comments, as the app sends it; any other as written. */

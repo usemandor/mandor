@@ -21,7 +21,7 @@ import { guardedHandshake, type Handshake } from './guarded-handshake.js';
 import { type SecretsOff, withheldTold } from './handshake-causes.js';
 import type { ConnectionGuard } from './before-connect.js';
 import { graphqlFieldsOf } from './graphql-fields.js';
-import { grpcFieldsOf } from './grpc-fields.js';
+import { grpcOpenFields } from './grpc-fields.js';
 import { handshakeHeaderLinesOf } from './handshake-header-lines.js';
 import { mqttFieldsOf } from './mqtt-fields.js';
 import { resolverOf } from './resolve-ws-send.js';
@@ -150,7 +150,7 @@ export async function resolveWsOpen(
     ]);
     const resolve = resolverOf(handshake.composed, handshake.secretsOff, withheld);
     const ofTransport = {
-        ...grpcFieldsOf(input, parts.signing, resolve),
+        ...grpcOpenFields(input, parts.signing, resolve),
         ...mqttFieldsOf(input, parts.pair, resolve),
         ...stompFieldsOf(input, parts.pair, resolve),
     };

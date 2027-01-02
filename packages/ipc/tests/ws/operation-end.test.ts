@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { localEndOf, operationEndOf, operationOf } from '../../src/ws/operation-end.js';
+import { localEndOf, operationEndOf, operationIdOf } from '../../src/ws/operation-end.js';
 import type { ActivityRecord } from '../../src/ws/ws-activity.js';
 
 function frame(
@@ -61,8 +61,8 @@ describe('the call a gRPC frame belongs to', () => {
     }
 
     it('names the call of any of its frames', () => {
-        expect(operationOf(of('message'))).toBe('c1');
-        expect(operationOf({ at: 1, data: '', direction: 'in' })).toBeUndefined();
+        expect(operationIdOf(of('message'))).toBe('c1');
+        expect(operationIdOf({ at: 1, data: '', direction: 'in' })).toBeUndefined();
     });
 
     /** A lost call is written by the app, so its frame goes out and still ends it. */

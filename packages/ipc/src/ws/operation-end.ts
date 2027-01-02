@@ -21,7 +21,7 @@ export function localEndOf(record: ActivityRecord): LocalEnd | undefined {
 }
 
 /** The operation a frame belongs to: a GraphQL operation or a gRPC call. */
-export function operationOf(record: ActivityRecord): string | undefined {
+export function operationIdOf(record: ActivityRecord): string | undefined {
     return record.graphql?.operationId ?? record.grpc?.callId;
 }
 
@@ -39,5 +39,5 @@ export function operationEndOf(record: ActivityRecord): string | undefined {
         ENDING_CALL.has(record.grpc?.frame ?? '') ||
         (record.direction === 'in' && ENDING.has(message ?? ''));
 
-    return ends ? operationOf(record) : undefined;
+    return ends ? operationIdOf(record) : undefined;
 }

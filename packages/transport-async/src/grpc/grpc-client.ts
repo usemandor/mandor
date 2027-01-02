@@ -10,7 +10,7 @@ import { WsClientError } from '../client/ws-client-error.js';
 import type { WsClientState } from '../client/ws-client-state.js';
 import { assertSocketUrl } from '../url/assert-socket-url.js';
 import type { GrpcClientOptions } from './grpc-client-options.js';
-import { grpcConnectionOf } from './grpc-connection-of.js';
+import { dialledGrpcConnection } from './grpc-connection-of.js';
 import { grpcDialFailureOf } from './grpc-dial-failure-of.js';
 import { GrpcDownError } from './grpc-down-error.js';
 
@@ -132,7 +132,7 @@ export class GrpcClient implements AsyncClient {
 
     private async dial(url: string): Promise<void> {
         try {
-            const options = grpcConnectionOf(url, this.options);
+            const options = dialledGrpcConnection(url, this.options);
             const channel = await openGrpcChannel(
                 { ...options, signal: this.dialing.signal },
                 (state) => {

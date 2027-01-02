@@ -1,5 +1,5 @@
 import { shortNameOf } from '@mandor/grpc-editor';
-import { operationOf, type ActivityRecord } from '@mandor/ipc';
+import { operationIdOf, type ActivityRecord } from '@mandor/ipc';
 
 import type { ActivityEntry } from '../activity-entry.js';
 import { frameOf } from './frame-of.js';
@@ -32,7 +32,7 @@ export function operationsIn(entries: readonly ActivityEntry[]): TimelineOperati
 
     for (const entry of entries) {
         const frame = frameOf(entry);
-        const operationId = frame === undefined ? undefined : operationOf(frame);
+        const operationId = frame === undefined ? undefined : operationIdOf(frame);
 
         if (frame === undefined || operationId === undefined) {
             continue;

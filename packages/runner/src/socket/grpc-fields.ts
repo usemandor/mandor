@@ -9,7 +9,7 @@ import type { SocketOpenRequest } from './socket-requests.js';
  * What only a gRPC connection is opened with. Its metadata are the headers of the handshake; an
  * auth that signs an HTTP request has none to sign, and is refused before anything is dialed.
  */
-export function grpcFieldsOf(
+export function grpcOpenFields(
     input: Pick<WsOpenRequest, 'grpc' | 'transport'>,
     signing: AuthParts['signing'],
     resolve: (text: string) => string,

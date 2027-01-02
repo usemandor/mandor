@@ -45,13 +45,13 @@ const STREAMS_BACK: Record<MethodKind, boolean> = {
 type OpenCall = { callId: string; kind: MethodKind };
 
 /** The calls of one test: the contracts read, and the calls that still take messages. */
-export type GrpcCalls = { contracts: ChannelContracts; open: Map<string, OpenCall> };
+export type SentCalls = { contracts: ChannelContracts; open: Map<string, OpenCall> };
 
 type CallThrough = {
     target: Target;
     socket: WatchedSocket;
     entry: OpenedSocket;
-    calls: GrpcCalls;
+    calls: SentCalls;
 };
 
 type CallOutcome = {
@@ -67,7 +67,7 @@ type Written = {
     origin: string;
 };
 
-export function newGrpcCalls(): GrpcCalls {
+export function newGrpcCalls(): SentCalls {
     return { contracts: createChannelContracts(), open: new Map() };
 }
 

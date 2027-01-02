@@ -10,7 +10,7 @@ import type { LiveConnection } from './live-connection.js';
 import { OperationError } from './operation-error.js';
 
 /** The open channel of a connection. Only a gRPC one has it. */
-export function channelOf(connection: LiveConnection): GrpcChannel {
+export function grpcChannelOf(connection: LiveConnection): GrpcChannel {
     if (connection.request.transport !== 'grpc') {
         throw new OperationError('connection-not-grpc');
     }
@@ -100,7 +100,7 @@ function write(call: GrpcCall, live: LiveCall, message: string, origin: string |
  * waiting, and as started only once it goes out.
  */
 export function startCall(connection: LiveConnection, request: StartCallRequest): void {
-    const channel = channelOf(connection);
+    const channel = grpcChannelOf(connection);
     const { callId, contract, method, message, origin } = request;
     const name = method.path.slice(1);
     const settings = connection.request.grpc;

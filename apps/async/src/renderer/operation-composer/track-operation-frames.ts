@@ -1,7 +1,7 @@
 import {
     localEndOf,
     operationEndOf,
-    operationOf,
+    operationIdOf,
     type ActivityRecord,
     type WsGrpcFrameKind,
 } from '@mandor/ipc';
@@ -92,7 +92,7 @@ export function trackOperationFrames(
     }
 
     return records.map((record) => {
-        const operationId = operationOf(record);
+        const operationId = operationIdOf(record);
 
         if (!isFollowed(record) || operationId === undefined) {
             return record;

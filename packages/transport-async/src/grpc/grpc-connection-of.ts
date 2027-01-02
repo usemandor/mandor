@@ -4,7 +4,7 @@ import { DEFAULT_HANDSHAKE_TIMEOUT_MS } from '../client/client-network.js';
 import type { GrpcClientOptions } from './grpc-client-options.js';
 
 /** What the engine dials with, for these options. The headers go as metadata of every call. */
-export function grpcConnectionOf(url: string, options: GrpcClientOptions): GrpcConnection {
+export function dialledGrpcConnection(url: string, options: GrpcClientOptions): GrpcConnection {
     const { headers = {}, settings = {}, tls, verifyCertificate } = options;
 
     return {

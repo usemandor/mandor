@@ -21,7 +21,7 @@ export type GrpcStatus = {
     source: 'server' | 'client';
 };
 
-export type GrpcFrame = {
+export type GrpcCallFrame = {
     frame: GrpcFrameKind;
     callId: string;
     /** `package.Service/Method`. */

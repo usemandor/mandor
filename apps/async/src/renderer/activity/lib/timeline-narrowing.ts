@@ -1,4 +1,4 @@
-import { operationOf } from '@mandor/ipc';
+import { operationIdOf } from '@mandor/ipc';
 
 import { pickByKind, type ActivityEntry, type ByEntryKind } from '../activity-entry.js';
 import { activityText } from '../activity-text.js';
@@ -86,7 +86,7 @@ function drawnHeartbeat(entry: ActivityEntry, keepalive: boolean): boolean {
 function drawnOperation(entry: ActivityEntry, operationId: string | null): boolean {
     const frame = frameOf(entry);
 
-    return operationId === null || frame === undefined || operationOf(frame) === operationId;
+    return operationId === null || frame === undefined || operationIdOf(frame) === operationId;
 }
 
 /**
@@ -131,7 +131,7 @@ export function standingNarrowing(
         entries.some((entry) => {
             const frame = frameOf(entry);
 
-            return frame !== undefined && operationOf(frame) === operationId;
+            return frame !== undefined && operationIdOf(frame) === operationId;
         });
 
     return standing ? narrowing : { ...narrowing, operationId: null };
