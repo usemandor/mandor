@@ -6,7 +6,7 @@ import { asyncBridge } from '../../../app/async-bridge.js';
 import { connectionsStore } from '../connections-store.js';
 
 import { forgetConnectionWrites, owedConnectionChanges } from './pending-connection-write.js';
-import { releaseNamesakes } from './release-connection.js';
+import { releaseDeleted, releaseNamesakes } from './release-connection.js';
 import type { WorkspaceScope } from './workspace-scope.js';
 
 /** The list on screen is the one of the open workspace, as it was asked for last. */
@@ -57,6 +57,11 @@ function showNewer(
 
     for (const gone of shown.filter((each) => !holds(read, each) && !holds(born, each))) {
         forgetConnectionWrites(scope, gone.id);
+
+        // One this window is deleting is let go once main has, so a refusal brings it back live.
+        if (!going.has(gone.id)) {
+            releaseDeleted(gone.id);
+        }
     }
 
     store.setConnections(kept.map((each) => owedOver(scope, newerOf(each, shown, held))));

@@ -201,6 +201,8 @@
     "socketioVersionV4": "v3 / v4",
     "spread": "Jitter",
     "spreadHelp": "Fait varier chaque attente de ce pourcentage, pour que des connexions coupées en même temps ne réessaient pas toutes d’un coup.",
+    "gone": "Cette connexion n’existe plus",
+    "goneReason": "Elle a été supprimée en dehors de cette fenêtre, elle a donc été déconnectée.",
     "stateConnectedElsewhere": "Connecté · ancienne adresse",
     "reconnectToAddress": "Reconnecter à la nouvelle adresse",
     "stateConnectedPreviousSettings": "Connecté · anciens réglages",

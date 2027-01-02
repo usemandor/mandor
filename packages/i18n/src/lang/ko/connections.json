@@ -191,6 +191,8 @@
     "socketioVersionV4": "v3 / v4",
     "spread": "지터",
     "spreadHelp": "대기 시간을 이 비율만큼 무작위로 바꿔, 함께 끊긴 연결이 동시에 재시도하지 않게 합니다.",
+    "gone": "연결이 없어졌습니다",
+    "goneReason": "이 창 밖에서 삭제되어 연결이 끊어졌습니다.",
     "stateConnectedElsewhere": "연결됨 · 이전 주소",
     "reconnectToAddress": "새 주소로 다시 연결",
     "stateConnectedPreviousSettings": "연결됨 · 이전 설정",

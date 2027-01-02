@@ -18,6 +18,7 @@ import { DEFAULT_CONNECTION_SECTION } from '../../lib/connection-section.js';
 import { isLive } from '../../lib/live-state.js';
 
 import { ComposerArea } from './ComposerArea.js';
+import { ConnectionGone } from './ConnectionGone.js';
 import { ConnectionToolbar } from './ConnectionToolbar.js';
 import { RecordButton } from './RecordButton.js';
 
@@ -76,7 +77,7 @@ export function ConnectionPanel({ connectionId, resource }: ConnectionPanelProps
     });
 
     if (connection === undefined) {
-        return null;
+        return <ConnectionGone />;
     }
 
     // A plain function, so it can wait for the guard: the actions act on a connection that is.

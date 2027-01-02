@@ -34,6 +34,25 @@ export function releaseConnection(connectionId: string, resource: ResourceUri): 
     connectionsStore.getState().setRevivable(connectionId, false);
 }
 
+function hangUp(connectionId: string, recorded: boolean): void {
+    if (recorded) {
+        fireAndForget(asyncBridge.record.stop({ connectionId }));
+    }
+
+    fireAndForget(asyncBridge.ws.close({ connectionId }));
+}
+
+/**
+ * A connection whose file somebody else deleted: its tab has nothing left to send or to close it
+ * with, so what is live of it ends here. What came through it stays until the tab is closed.
+ */
+export function releaseDeleted(connectionId: string): void {
+    const { recordings, setRevivable } = connectionsStore.getState();
+
+    setRevivable(connectionId, false);
+    hangUp(connectionId, recordings[connectionId]?.active === true);
+}
+
 /**
  * An id names one socket in main and one state here, and an imported connection takes the name of
  * its server, so two workspaces can list the same one. Before a list is shown, the sockets another
@@ -49,11 +68,7 @@ export function releaseNamesakes(workspaceId: string, listed: readonly Connectio
         releaseSocket(connectionId);
         liveOperationsStore.getState().clear(connectionId);
 
-        if (recordings[connectionId]?.active === true) {
-            fireAndForget(asyncBridge.record.stop({ connectionId }));
-        }
-
-        fireAndForget(asyncBridge.ws.close({ connectionId }));
+        hangUp(connectionId, recordings[connectionId]?.active === true);
     }
 
     setHomes(workspaceId, listed);

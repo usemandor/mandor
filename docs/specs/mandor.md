@@ -256,6 +256,10 @@ Al cerrar la app (o soltar una conexión sin pasar por «Desconectar») cada con
 despide antes de cortar, sin demorar el cierre: marco 1001 en WebSocket, `connection_terminate`
 en el protocolo GraphQL antiguo, `DISCONNECT` en STOMP y en MQTT, `disconnect` en Socket.IO; en gRPC cancela las llamadas vivas.
 
+Lo mismo pasa si la ventana se recarga o su proceso cae: la página nueva no sabe de esos sockets, así
+que main los cierra. Y si otro borra el archivo de una conexión abierta, se desconecta, se detiene su
+grabación y su pestaña dice que ya no existe.
+
 Un saludo de WebSocket que falla sin rechazo HTTP dice por qué, también en GraphQL, STOMP, MQTT y
 `test_connection`: el subprotocolo no coincide (con lo pedido y lo respondido) o la respuesta no es
 de WebSocket. Un fallo sin nombre propio muestra las palabras de la librería. Un corte antes de abrir

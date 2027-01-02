@@ -201,6 +201,8 @@
     "socketioVersionV4": "v3 / v4",
     "spread": "Jitter",
     "spreadHelp": "Randomizes each wait by this percentage, so connections that drop together do not retry at once.",
+    "gone": "This connection is gone",
+    "goneReason": "Something outside this window deleted it, so it was disconnected.",
     "stateConnectedElsewhere": "Connected · previous address",
     "reconnectToAddress": "Reconnect to the new address",
     "stateConnectedPreviousSettings": "Connected · previous settings",

@@ -49,6 +49,8 @@ export type ConnectionsSlice = {
      * them is of that socket, until the next one dials.
      */
     released: Record<string, true>;
+    /** Whether the list on screen was read: until then, an id it lacks says nothing. */
+    read: boolean;
     /** The connection whose row is being renamed in place, if any. */
     renaming: string | null;
     /**
@@ -73,6 +75,7 @@ export function initialConnectionsSlice(): ConnectionsSlice {
         homes: {},
         openedAt: {},
         pending: [],
+        read: false,
         recordings: {},
         released: {},
         renaming: null,

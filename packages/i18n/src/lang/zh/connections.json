@@ -191,6 +191,8 @@
     "socketioVersionV4": "v3 / v4",
     "spread": "抖动",
     "spreadHelp": "按此百分比随机化每次等待时间，避免同时断开的连接同时重试。",
+    "gone": "此连接已不存在",
+    "goneReason": "它在此窗口之外被删除，因此已断开连接。",
     "stateConnectedElsewhere": "已连接 · 旧地址",
     "reconnectToAddress": "重新连接到新地址",
     "stateConnectedPreviousSettings": "已连接 · 旧设置",

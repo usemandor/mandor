@@ -156,6 +156,41 @@ describe('reading the connections again because their files changed on disk', ()
     });
 });
 
+/** Nothing on screen could close that socket any more, and the broker would keep delivering. */
+describe('a connection somebody else deleted while it was open', () => {
+    const LOST = fakeConnection('lost', 'Lost');
+
+    it('hangs it up and stops its recording, and leaves the others alone', async () => {
+        const close = vi.spyOn(asyncBridge.ws, 'close');
+        const stop = vi.spyOn(asyncBridge.record, 'stop');
+
+        connectionsStore.getState().setConnections([ECHO, LOST]);
+        connectionsStore.getState().setRecording('lost', { active: true, entries: 3 });
+        connectionsStore.getState().setRevivable('lost', true);
+
+        await reloadConnections(SCOPE);
+
+        expect(close.mock.calls).toEqual([[{ connectionId: 'lost' }]]);
+        expect(stop.mock.calls).toEqual([[{ connectionId: 'lost' }]]);
+        expect(connectionsStore.getState().revivable).toEqual({});
+    });
+
+    it('waits for main when this window is the one deleting it', async () => {
+        const gone = Promise.withResolvers<Result<Empty>>();
+        const close = vi.spyOn(asyncBridge.ws, 'close');
+
+        vi.spyOn(asyncBridge.connection, 'delete').mockReturnValue(gone.promise);
+        connectionsStore.getState().setConnections([ECHO]);
+        const deleting = deleteConnection(SCOPE, ECHO.id);
+
+        await reloadConnections(SCOPE);
+
+        expect(close).not.toHaveBeenCalled();
+        gone.resolve(success({}));
+        await deleting;
+    });
+});
+
 describe('the connections the window shows when files change under it', () => {
     function push(entity: Changed): void {
         act(() => {

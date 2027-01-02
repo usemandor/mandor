@@ -201,6 +201,8 @@
     "socketioVersionV4": "v3 / v4",
     "spread": "Jitter",
     "spreadHelp": "Variiert jede Wartezeit zufällig um diesen Prozentsatz, damit gleichzeitig abgebrochene Verbindungen nicht gleichzeitig neu verbinden.",
+    "gone": "Diese Verbindung ist nicht mehr vorhanden",
+    "goneReason": "Sie wurde außerhalb dieses Fensters gelöscht und daher getrennt.",
     "stateConnectedElsewhere": "Verbunden · alte Adresse",
     "reconnectToAddress": "Mit neuer Adresse verbinden",
     "stateConnectedPreviousSettings": "Verbunden · alte Einstellungen",

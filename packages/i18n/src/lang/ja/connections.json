@@ -191,6 +191,8 @@
     "socketioVersionV4": "v3 / v4",
     "spread": "ジッター",
     "spreadHelp": "各待ち時間をこの割合の範囲でランダムに変え、同時に切れた接続が一斉に再試行しないようにします。",
+    "gone": "この接続はもうありません",
+    "goneReason": "このウィンドウの外で削除されたため、切断されました。",
     "stateConnectedElsewhere": "接続済み · 以前のアドレス",
     "reconnectToAddress": "新しいアドレスに再接続",
     "stateConnectedPreviousSettings": "接続済み · 以前の設定",

@@ -95,7 +95,7 @@ function actionsFor(set: ConnectionsStoreApi['setState']): ConnectionsActions {
             set({ askedSettings });
         },
         dropList: () => {
-            set({ activeConnectionId: null, connections: [], renaming: null });
+            set({ activeConnectionId: null, connections: [], read: false, renaming: null });
         },
         /** What is gone from disk is gone from memory, live state included. */
         removeConnection: (connectionId) => {
@@ -136,7 +136,7 @@ function actionsFor(set: ConnectionsStoreApi['setState']): ConnectionsActions {
             set({ failure: { connectionId, fault } });
         },
         setConnections: (connections) => {
-            set({ connections: [...connections] });
+            set({ connections: [...connections], read: true });
         },
         setDialed: (connectionId, target) => {
             set((state) => ({
