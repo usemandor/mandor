@@ -60,6 +60,7 @@ function draw({
                 onToggle={() => undefined}
                 onTransportChange={() => undefined}
                 onUrlChange={() => undefined}
+                onUrlLeave={() => undefined}
                 onVariablesChange={() => undefined}
                 openedAt={openedAt}
                 transport="websocket"

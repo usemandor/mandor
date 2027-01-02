@@ -9,7 +9,7 @@ import {
 import type { WithheldCause, WithheldCauses } from '../request/withheld-causes.js';
 import type { NetworkFor } from '../network/network-for.js';
 import type { WsOpenRequest } from '@mandor/ipc';
-import type { ConnectionTransport } from '@mandor/schema';
+import { type ConnectionTransport, DEFAULT_SCHEME } from '@mandor/schema';
 import {
     assertSafeAuthority,
     resolveTemplates,
@@ -49,17 +49,6 @@ export type ResolvedWsOpen = {
     withheldCauses?: WithheldCauses;
     /** Why the socket lives with its secrets off, when it does. */
     offCause?: WithheldCause | undefined;
-};
-
-/** The scheme a url typed without one is dialed with, by the transport that dials it. */
-const DEFAULT_SCHEME: Record<ConnectionTransport, string> = {
-    graphql: 'ws',
-    grpc: 'grpc',
-    mqtt: 'mqtt',
-    websocket: 'ws',
-    socketio: 'http',
-    sse: 'http',
-    stomp: 'stomp',
 };
 
 /** The scheme gate of one transport: websocket and Socket.IO are asserted apart. */

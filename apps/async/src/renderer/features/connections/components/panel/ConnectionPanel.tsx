@@ -61,6 +61,7 @@ export function ConnectionPanel({ connectionId, resource }: ConnectionPanelProps
         onEnvironmentChange,
         onTransportChange,
         onUrlChange,
+        onUrlLeave,
         onVariablesChange,
     } = useConnectionEditing({ connection, environments, scope });
     const { onRecordToggle, recording } = useConnectionRecording({
@@ -110,6 +111,7 @@ export function ConnectionPanel({ connectionId, resource }: ConnectionPanelProps
                     onToggle={onToggle}
                     onTransportChange={onTransportChange}
                     onUrlChange={onUrlChange}
+                    onUrlLeave={onUrlLeave}
                     onVariablesChange={onVariablesChange}
                     openedAt={openedAt}
                     transport={connection.transport}

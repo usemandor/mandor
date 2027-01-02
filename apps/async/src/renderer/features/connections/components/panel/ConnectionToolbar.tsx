@@ -29,6 +29,7 @@ type ConnectionToolbarProps = {
     onToggle: () => void;
     onTransportChange: (transport: ConnectionTransport) => void;
     onUrlChange: (url: string) => void;
+    onUrlLeave: () => void;
     onVariablesChange: (variables: readonly Variable[]) => void;
     /** When the socket opened; nothing while it is not open. */
     openedAt: number | undefined;
@@ -94,6 +95,7 @@ export function ConnectionToolbar({
     onToggle,
     onTransportChange,
     onUrlChange,
+    onUrlLeave,
     onVariablesChange,
     openedAt,
     transport,
@@ -121,6 +123,7 @@ export function ConnectionToolbar({
                     environment={environment}
                     label={messages('urlLabel')}
                     onChange={onUrlChange}
+                    onLeave={onUrlLeave}
                     onVariablesChange={onVariablesChange}
                     value={url}
                 />

@@ -1,5 +1,7 @@
 import { type Connection, type ConnectionTransport, openParamsOf } from '@mandor/schema';
 
+import { addressToKeep } from './address-to-keep.js';
+
 /**
  * What a socket was dialed with, as the document wrote it then: the templates, never the values
  * they resolve to, so a secret never gets here. It is what the bar compares with the document
@@ -13,7 +15,7 @@ export type DialedTarget = {
     /** The headers that are on, in their order. */
     headers: string;
     namespace: string;
-    /** What picks the protocol or the handshake: MQTT, GraphQL, Socket.IO engine and version, subprotocols. */
+    /** What picks the protocol or the handshake: brokers, gRPC, GraphQL, Socket.IO, subprotocols. */
     options: string;
     params: string;
     path: string;
@@ -53,7 +55,7 @@ function sentHeaders(connection: Connection): { key: string; value: string }[] {
 }
 
 function optionsOf(connection: Connection): string {
-    const { graphql, mqtt, socketio, stomp, websocket } = connection;
+    const { graphql, grpc, mqtt, socketio, stomp, websocket } = connection;
 
     return canonical({
         graphql: {
@@ -61,6 +63,8 @@ function optionsOf(connection: Connection): string {
             connectionParams: graphql?.connectionParams,
             protocol: graphql?.protocol,
         },
+        // The calls of a channel go with what it was opened with; only the definition is read anew.
+        grpc: { ...grpc, definition: undefined },
         // Every setting of a broker connection travels in its CONNECT.
         mqtt,
         stomp,
@@ -85,7 +89,7 @@ export function dialedTargetOf(connection: Connection, environmentId: string | n
         ),
         path: connection.socketio?.enginePath ?? '',
         transport: connection.transport,
-        url: connection.url,
+        url: addressToKeep(connection.url, connection.transport),
     };
 }
 

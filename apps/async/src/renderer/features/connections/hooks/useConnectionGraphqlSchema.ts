@@ -8,6 +8,7 @@ import type { Connection } from '@mandor/schema';
 import { useStore } from 'zustand';
 
 import { asyncBridge } from '../../../app/async-bridge.js';
+import { addressToKeep } from '../lib/address-to-keep.js';
 import { connectionsStore } from '../connections-store.js';
 import { selectConnectionStateFor } from '../selectors.js';
 import { useConnectionEnvironmentId } from './useConnectionEnvironmentId.js';
@@ -28,7 +29,8 @@ export function useConnectionGraphqlSchema(connection: Connection): GraphqlSchem
     const environment = useStore(envStore, (state) =>
         state.environments.find((each) => each.id === environmentId),
     );
-    const server = useResolvedKey(environment, workspaceId ?? null, null, connection.url);
+    const url = addressToKeep(connection.url, connection.transport);
+    const server = useResolvedKey(environment, workspaceId ?? null, null, url);
     const place =
         workspaceId === undefined
             ? null
@@ -36,7 +38,7 @@ export function useConnectionGraphqlSchema(connection: Connection): GraphqlSchem
     const input = () => ({
         connectionId: connection.id,
         environmentId,
-        url: connection.url,
+        url,
         workspaceId: workspaceId ?? '',
     });
     const introspected = useIntrospectedSchema({

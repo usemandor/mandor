@@ -6,6 +6,7 @@ import { asyncBridge } from '../../../app/async-bridge.js';
 import { connectionDefaultsStore } from '../connection-defaults-store.js';
 import { connectionsStore } from '../connections-store.js';
 
+import { addressToKeep } from './address-to-keep.js';
 import { connectionEnvironmentId } from './connection-environment-id.js';
 import { dialedTargetOf } from './dialed-target.js';
 import type { WorkspaceScope } from './workspace-scope.js';
@@ -44,7 +45,10 @@ export async function openSocket(
         connectionId: connection.id,
         ...scope,
         environmentId,
-        ...openFieldsOf(connection, connectionDefaultsStore.getState().defaults),
+        ...openFieldsOf(
+            { ...connection, url: addressToKeep(connection.url, connection.transport) },
+            connectionDefaultsStore.getState().defaults,
+        ),
         ...(way.skipScripts === true ? { skipScripts: true } : {}),
     });
 

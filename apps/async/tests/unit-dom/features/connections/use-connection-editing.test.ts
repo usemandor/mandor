@@ -57,6 +57,28 @@ describe('the connection edits, saved on their own', () => {
         });
     });
 
+    /** Saved at the pause, so nobody is told off half way through; shown whole once they leave. */
+    it('keeps an address typed with no scheme as the one it is dialed with', async () => {
+        const fakeBridge = window.mandor as FakeBridge;
+        const update = vi
+            .spyOn(fakeBridge.connection, 'update')
+            .mockResolvedValue(success(fakeConnection('alpha', 'Echo')));
+
+        editing().current.onUrlChange('localhost:2');
+        await vi.advanceTimersByTimeAsync(400);
+
+        const shown = connectionsStore.getState().connections[0];
+
+        expect(shown?.url).toBe('localhost:2');
+        expect(update).toHaveBeenCalledWith(
+            expect.objectContaining({ changes: { url: 'ws://localhost:2' } }),
+        );
+
+        editing(shown as never).current.onUrlLeave();
+
+        expect(connectionsStore.getState().connections[0]?.url).toBe('ws://localhost:2');
+    });
+
     it('travels the url and the description in their own pause', async () => {
         const fakeBridge = window.mandor as FakeBridge;
         const update = vi

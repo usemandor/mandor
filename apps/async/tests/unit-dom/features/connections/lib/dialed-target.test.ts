@@ -36,7 +36,7 @@ describe('what a socket was dialed with', () => {
             environmentId: BASE.environmentId,
             headers: '[]',
             namespace: '/chat',
-            options: '{"graphql":{},"socketio":{}}',
+            options: '{"graphql":{},"grpc":{},"socketio":{}}',
             params: '[{"enabled":true,"key":"token","value":"{{token}}"}]',
             path: '/socket.io',
             transport: BASE.transport,
@@ -78,6 +78,13 @@ describe('what a socket was dialed with', () => {
         expect(elsewhere(other)?.changes).toEqual(['address']);
     });
 
+    it('takes an address with no scheme for the one it is dialed with', () => {
+        const typed = changed({ transport: 'websocket', url: 'other.test/socket' });
+        const whole = changed({ transport: 'websocket', url: 'ws://other.test/socket' });
+
+        expect(elsewhereOf(dialOf(typed), whole, whole.environmentId)).toBeUndefined();
+    });
+
     it('keeps the address it was dialed at, as the template was written', () => {
         expect(elsewhere(changed({ url: 'wss://other.test/socket' }))?.url).toBe(
             'wss://{{host}}/socket',
@@ -107,6 +114,12 @@ describe('what a socket was dialed with', () => {
             changed({ socketio: { ...BASE.socketio, version: 'v2' } }),
             'options',
         ],
+        ['the gRPC authority', changed({ grpc: { authority: 'api.test' } }), 'options'],
+        ['the gRPC keepalive', changed({ grpc: { keepaliveMs: 10_000 } }), 'options'],
+        ['the gRPC deadline', changed({ grpc: { deadlineMs: 500 } }), 'options'],
+        ['the gRPC defaults', changed({ grpc: { includeDefaults: false } }), 'options'],
+        ['the gRPC message limit', changed({ grpc: { maximumMessageSizeKiB: 64 } }), 'options'],
+        ['the gRPC certificate check', changed({ grpc: { verifyCertificate: false } }), 'options'],
         ['the subprotocols', changed({ websocket: { subprotocols: ['chat'] } }), 'options'],
     ])(
         'says the settings are another once %s changed, and not the address',
@@ -133,6 +146,7 @@ describe('what a socket was dialed with', () => {
             changed({ socketio: { ...BASE.socketio, auth: { token: '{{token}}' } } }),
             changed({ description: 'now with a note', name: 'Other name' }),
             changed({ graphql: { schema: 'saved' } }),
+            changed({ grpc: { definition: 'saved' } }),
         ];
 
         expect(same.map((other) => elsewhere(other))).toEqual(same.map(() => undefined));

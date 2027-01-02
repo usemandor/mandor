@@ -41,6 +41,14 @@ describe('asking main to open a socket', () => {
         expect(connectionsStore.getState().revivable).toEqual({});
     });
 
+    it('dials an address typed with no scheme, without waiting for the field to be left', async () => {
+        const open = vi.spyOn(asyncBridge.ws, 'open');
+
+        await openSocket({ ...fakeConnection('alpha', 'Gateway'), url: 'localhost:2' }, SCOPE);
+
+        expect(open.mock.calls[0]?.[0]).toMatchObject({ template: { url: 'ws://localhost:2' } });
+    });
+
     it('hands main the scripts of the connection, as they are now', async () => {
         const open = vi.spyOn(asyncBridge.ws, 'open');
 

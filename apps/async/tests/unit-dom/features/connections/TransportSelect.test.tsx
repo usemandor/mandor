@@ -53,6 +53,7 @@ describe('the transport of the bar', () => {
             'Server-Sent Events',
             'MQTT',
             'STOMP',
+            'gRPC',
         ]);
         expect(document.querySelector('[data-part="menu-content"]')).toHaveAttribute(
             'data-fit-trigger',

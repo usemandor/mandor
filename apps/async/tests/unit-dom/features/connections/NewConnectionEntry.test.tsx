@@ -85,6 +85,7 @@ describe('the add action in the header of the connections', () => {
             'Server-Sent Events',
             'MQTT',
             'STOMP',
+            'gRPC',
         ]);
         fireEvent.click(screen.getByRole('menuitem', { name: 'GraphQL' }));
 

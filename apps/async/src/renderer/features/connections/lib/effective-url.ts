@@ -14,6 +14,8 @@ import {
     type VariableScope,
 } from '@mandor/vars';
 
+import { addressToKeep } from './address-to-keep.js';
+
 /**
  * The url this connection dials, said in full: the template of the url with the enabled
  * params riding after whatever query the url already carries, every `{{var}}` resolved
@@ -25,7 +27,9 @@ export function effectiveUrlOf(
     scope: VariableScope,
     defaults: ConnectionDefaults = FACTORY_CONNECTION_DEFAULTS,
 ): string {
-    const templates: Record<string, string> = { url: connection.url };
+    const templates: Record<string, string> = {
+        url: addressToKeep(connection.url, connection.transport),
+    };
 
     for (const [index, line] of (connection.params ?? []).entries()) {
         const at = String(index);

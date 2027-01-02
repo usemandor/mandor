@@ -5,6 +5,7 @@ import { createPendingWrites, fireAndForget } from '@mandor/shell';
 import { asyncBridge } from '../../../app/async-bridge.js';
 import { connectionsStore } from '../connections-store.js';
 
+import { addressToKeep } from './address-to-keep.js';
 import { reportFailure, type Refusal } from './report-failure.js';
 import type { WorkspaceScope } from './workspace-scope.js';
 
@@ -65,10 +66,20 @@ export function scheduleConnectionWrite(
     connection: Connection,
     change: ConnectionWrite,
 ): void {
-    const changes = { ...owedConnectionChanges(scope, connection.id), ...change };
+    const changes = {
+        ...owedConnectionChanges(scope, connection.id),
+        ...asKept(connection, change),
+    };
 
     connectionsStore.getState().upsertConnection({ ...connection, ...change });
     PENDING.schedule(keyOf(scope, connection.id), { scope, connectionId: connection.id, changes });
+}
+
+/** The edit as the file takes it, while the window still shows the address as it is being typed. */
+function asKept({ transport }: Connection, change: ConnectionWrite): ConnectionWrite {
+    return change.url === undefined
+        ? change
+        : { ...change, url: addressToKeep(change.url, change.transport ?? transport) };
 }
 
 /** What was typed in a connection that its file does not have yet. */
@@ -252,7 +263,7 @@ function stillShown(
         return changes;
     }
 
-    const now: ConnectionWrite = shown;
+    const now: ConnectionWrite = asKept(shown, shown);
 
     return Object.fromEntries(
         Object.entries(changes).filter(
