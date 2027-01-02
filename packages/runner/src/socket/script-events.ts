@@ -31,7 +31,7 @@ export type ScriptEvents = {
     arrived(connectionId: string, records: readonly ActivityRecord[]): void;
     /** Resolves once the `onConnect` and every `onMessage` given so far have run. */
     settled(connectionId: string): Promise<void>;
-    /** The socket ended: what runs for it stops, and what it gathered is said. */
+    /** The person closed the socket: what runs for it stops, and what it gathered is said. */
     ended(connectionId: string): void;
     dispose(): void;
 };

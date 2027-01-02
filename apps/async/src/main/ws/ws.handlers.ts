@@ -5,7 +5,6 @@ import {
     wsCloseRequestSchema,
     type Empty,
     type Result,
-    type WsStatePush,
 } from '@mandor/ipc';
 
 import {
@@ -65,21 +64,6 @@ export type WsHandlerDeps = {
     onResume?: ((listener: () => void) => () => void) | undefined;
 };
 
-/** What the state of a socket starts or ends among its scripts. */
-const SCRIPTS_ON_STATE: Partial<
-    Record<WsStatePush['state'], (events: ScriptEvents, connectionId: string) => void>
-> = {
-    open: (events, connectionId) => {
-        events.connected(connectionId);
-    },
-    closed: (events, connectionId) => {
-        events.ended(connectionId);
-    },
-    error: (events, connectionId) => {
-        events.ended(connectionId);
-    },
-};
-
 /** The scripts of a connection, when the app brought all they need. */
 function scriptsOf(deps: WsHandlerDeps): ConnectionScriptDeps | undefined {
     const { scriptWorker, scriptVariables, logger, networkFor } = deps;
@@ -122,8 +106,12 @@ export function registerWsHandlers(ipc: HandlerIpc, deps: WsHandlerDeps): () => 
     const manager = createManager({
         onState: (push) => {
             pushToWindow(deps.window, CHANNELS.wsState, push);
-            // onConnect on each open, a reconnect too; the end of the socket ends its onMessage.
-            SCRIPTS_ON_STATE[push.state]?.(events, push.connectionId);
+
+            // onConnect on each open, a reconnect too. A socket that ends by itself cuts nothing:
+            // what it said last still waits for its onMessage.
+            if (push.state === 'open') {
+                events.connected(push.connectionId);
+            }
         },
         onActivity: (push) => {
             // The recording writes what arrived as it arrived: beside the push, never after it.
