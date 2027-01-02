@@ -56,14 +56,15 @@ describe('what is heard of the library', () => {
 
         client.emit('packetreceive', {
             cmd: 'connack',
-            sessionPresent: true,
+            sessionPresent: false,
+            length: 6,
             reasonCode: 0,
             properties: { serverKeepAlive: 7 },
         });
         client.emit('packetreceive', { cmd: 'pingresp' });
 
         expect(client.options.keepalive).toBe(7);
-        expect(heard).toEqual([true]);
+        expect(heard).toEqual([false]);
     });
 
     it('says the close after what was already read', async () => {

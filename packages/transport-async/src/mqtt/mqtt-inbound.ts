@@ -1,6 +1,6 @@
 import { isUtf8 } from 'node:buffer';
 
-import type { IConnackPacket, IDisconnectPacket, IPublishPacket } from 'mqtt';
+import type { IClientOptions, IConnackPacket, IDisconnectPacket, IPublishPacket } from 'mqtt';
 
 import type { WsMessage } from '../client/ws-message.js';
 import { MqttError } from './mqtt-error.js';
@@ -30,6 +30,19 @@ export function refusalOf(packet: IConnackPacket): BrokerEnd | undefined {
     return code === 0
         ? undefined
         : endOf(code, packet.properties?.reasonString, 'Connection refused');
+}
+
+/**
+ * What makes an accepting CONNACK one no broker may send: cut short of its flags and code (and, in
+ * 5, the length of its properties), which the parser reads as a yes.
+ */
+export function brokenConnackOf(
+    packet: IConnackPacket,
+    { protocolVersion }: Pick<IClientOptions, 'protocolVersion'>,
+): MqttError | undefined {
+    return (packet.length ?? 0) < (protocolVersion === 5 ? 3 : 2)
+        ? new MqttError('protocol', 'the CONNACK is cut short')
+        : undefined;
 }
 
 /** What the DISCONNECT of an MQTT 5 broker says. */

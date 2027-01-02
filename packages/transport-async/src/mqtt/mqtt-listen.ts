@@ -2,7 +2,7 @@ import type { IPublishPacket, MqttClient as Library, Packet } from 'mqtt';
 
 import { KeepaliveExpiredError } from '../client/keepalive-expired-error.js';
 import { MqttError } from './mqtt-error.js';
-import { farewellOf, refusalOf, type BrokerEnd } from './mqtt-inbound.js';
+import { brokenConnackOf, farewellOf, refusalOf, type BrokerEnd } from './mqtt-inbound.js';
 
 type Answer = Extract<Packet, { cmd: 'puback' | 'pubrec' | 'pubcomp' }>;
 
@@ -51,6 +51,14 @@ function greet(
 
     if (refusal !== undefined) {
         hearing.refused(refusal);
+
+        return;
+    }
+
+    const broken = brokenConnackOf(packet, client.options);
+
+    if (broken !== undefined) {
+        hearing.failed(broken);
 
         return;
     }
