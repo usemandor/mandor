@@ -6,7 +6,7 @@ import { JSDOM } from 'jsdom';
 
 import { buildSite } from '../../../site/build-site.mjs';
 
-import { CODES } from './built-site.mjs';
+import { CODES, documentOf } from './built-site.mjs';
 
 const XHTML = 'http://www.w3.org/1999/xhtml';
 
@@ -61,42 +61,35 @@ function attributeOf(document, selector, name) {
  * browser parses it: its head, its headings, its images and the data its scripts carry.
  */
 export async function factsOf(outDir, page) {
-    const { window } = new JSDOM(await readFile(join(outDir, page), 'utf8'));
-    const { document } = window;
+    const document = await documentOf(outDir, page);
 
-    try {
-        return {
-            title: document.title,
-            description: attributeOf(document, 'meta[name="description"]', 'content'),
-            robots: attributeOf(document, 'meta[name="robots"]', 'content'),
-            canonical: attributeOf(document, 'link[rel="canonical"]', 'href'),
-            url: attributeOf(document, 'meta[property="og:url"]', 'content'),
-            locale: attributeOf(document, 'meta[property="og:locale"]', 'content'),
-            localeAlternates: [
-                ...document.querySelectorAll('meta[property="og:locale:alternate"]'),
-            ].map((meta) => meta.getAttribute('content')),
-            alternates: [...document.querySelectorAll('link[rel="alternate"][hreflang]')].map(
-                (link) => ({
-                    hreflang: link.getAttribute('hreflang'),
-                    href: link.getAttribute('href'),
-                }),
-            ),
-            headings: [...document.querySelectorAll('h1')].map((heading) =>
-                heading.textContent.trim(),
-            ),
-            images: [...document.querySelectorAll('img')].map((image) => ({
-                alt: image.getAttribute('alt'),
-                hidden: image.getAttribute('aria-hidden'),
-            })),
-            scripts: [...document.querySelectorAll('script')].map((script) => ({
-                type: script.getAttribute('type'),
-                text: script.textContent,
-            })),
-            ids: [...document.querySelectorAll('[id]')].map((element) => element.id),
-        };
-    } finally {
-        window.close();
-    }
+    return {
+        title: document.title,
+        description: attributeOf(document, 'meta[name="description"]', 'content'),
+        robots: attributeOf(document, 'meta[name="robots"]', 'content'),
+        canonical: attributeOf(document, 'link[rel="canonical"]', 'href'),
+        url: attributeOf(document, 'meta[property="og:url"]', 'content'),
+        locale: attributeOf(document, 'meta[property="og:locale"]', 'content'),
+        localeAlternates: [
+            ...document.querySelectorAll('meta[property="og:locale:alternate"]'),
+        ].map((meta) => meta.getAttribute('content')),
+        alternates: [...document.querySelectorAll('link[rel="alternate"][hreflang]')].map(
+            (link) => ({
+                hreflang: link.getAttribute('hreflang'),
+                href: link.getAttribute('href'),
+            }),
+        ),
+        headings: [...document.querySelectorAll('h1')].map((heading) => heading.textContent.trim()),
+        images: [...document.querySelectorAll('img')].map((image) => ({
+            alt: image.getAttribute('alt'),
+            hidden: image.getAttribute('aria-hidden'),
+        })),
+        scripts: [...document.querySelectorAll('script')].map((script) => ({
+            type: script.getAttribute('type'),
+            text: script.textContent,
+        })),
+        ids: [...document.querySelectorAll('[id]')].map((element) => element.id),
+    };
 }
 
 /** The pages the sitemap lists, each with the alternates it names and the tags it is made of. */

@@ -5,8 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SITE_URL } from '../../site/build-site.mjs';
 import { DOCS_URL } from '../../site/moved.mjs';
 
-import { CODES, WORDS } from './support/built-site.mjs';
-import { buildDocsInTemp, documentOf, writtenPagesOf } from './support/docs-site.mjs';
+import { CODES, documentOf, WORDS } from './support/built-site.mjs';
+import { buildDocsInTemp, writtenPagesOf } from './support/docs-site.mjs';
 import { addressOf, factsOf, languageOf, sitemapEntriesOf } from './support/search-site.mjs';
 
 const CHANGED = '2026-02-01T10:00:00Z';

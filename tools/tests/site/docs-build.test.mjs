@@ -5,12 +5,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { DOCS_URL } from '../../site/moved.mjs';
 
-import { brokenOf, CODES, pagesOf } from './support/built-site.mjs';
+import { brokenOf, CODES, documentOf, pagesOf } from './support/built-site.mjs';
 import {
     buildDocsInTemp,
     copyOfSources,
     docsPagesOf,
-    documentOf,
     writtenPagesOf,
 } from './support/docs-site.mjs';
 import { factsOf, languageOf, pageIn, sitemapEntriesOf, widthOf } from './support/search-site.mjs';

@@ -1,8 +1,6 @@
-import { cp, mkdtemp, readFile } from 'node:fs/promises';
+import { cp, mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-
-import { JSDOM } from 'jsdom';
 
 import * as catalog from '../../../../apps/cli/src/tool/tool-catalog.ts';
 import { buildDocs } from '../../../site/build-docs.mjs';
@@ -30,11 +28,6 @@ export async function buildDocsInTemp(options = {}) {
     await buildDocs({ readTools, ...options, outDir });
 
     return outDir;
-}
-
-/** A built page as a browser parses it. */
-export async function documentOf(outDir, page) {
-    return new JSDOM(await readFile(join(outDir, page), 'utf8')).window.document;
 }
 
 /** Whether a built page only leads to another one, in whatever language it is. */

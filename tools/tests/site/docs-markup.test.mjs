@@ -3,8 +3,8 @@ import { join } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { CODES, SITE_DIR } from './support/built-site.mjs';
-import { buildDocsInTemp, docsPagesOf, documentOf, writtenPagesOf } from './support/docs-site.mjs';
+import { CODES, documentOf, SITE_DIR } from './support/built-site.mjs';
+import { buildDocsInTemp, docsPagesOf, writtenPagesOf } from './support/docs-site.mjs';
 import { pageIn } from './support/search-site.mjs';
 
 /** What a block of code may be written in. */
@@ -20,10 +20,11 @@ afterAll(async () => {
     await rm(outDir, { force: true, recursive: true, maxRetries: 10 });
 });
 
-async function everyDocument() {
-    const pages = await writtenPagesOf(outDir);
-
-    return Promise.all(pages.map(async (page) => [page, await documentOf(outDir, page)]));
+/** Every page, one at a time: none is held once it is read. */
+async function* everyDocument() {
+    for (const page of await writtenPagesOf(outDir)) {
+        yield [page, await documentOf(outDir, page)];
+    }
 }
 
 /** The colours `docs.css` declares, by their name: each one is a pair, light and dark. */
@@ -63,7 +64,7 @@ describe('the code of the documentation', () => {
     it('is coloured where it is typed, when the site is built', async () => {
         let blocks = 0;
 
-        for (const [page, document] of await everyDocument()) {
+        for await (const [page, document] of everyDocument()) {
             for (const code of document.querySelectorAll('pre:not(.output) code')) {
                 blocks += 1;
                 expect(code.className, `${page}: ${code.textContent}`).toMatch(LANGUAGES);

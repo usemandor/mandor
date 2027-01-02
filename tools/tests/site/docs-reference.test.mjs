@@ -21,8 +21,8 @@ import { TOOL_USAGE } from '../../../apps/cli/src/tool/tool-usage.ts';
 import { startMcpSession } from '../../../apps/cli/tests/unit-node/support/mcp-session.ts';
 import { PUBLISHED_CONTRACT_REVISIONS } from '../../../packages/schema/src/bundle/bundle-format.ts';
 
-import { CODES, SITE_DIR } from './support/built-site.mjs';
-import { buildDocsInTemp, docsPagesOf, documentOf } from './support/docs-site.mjs';
+import { CODES, documentOf, SITE_DIR } from './support/built-site.mjs';
+import { buildDocsInTemp, docsPagesOf } from './support/docs-site.mjs';
 import { pageIn } from './support/search-site.mjs';
 
 /** The help of each command, which the reference shows under its name. */
