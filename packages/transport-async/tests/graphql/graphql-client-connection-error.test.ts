@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { GraphqlRefusedError } from '../../src/graphql/graphql-refused-error.js';
 import type { OpenConnectionRequest } from '../../src/manager/connection-requests.js';
+import { DEEP_JSON } from '../support/deep-json.js';
 import { frameOf } from '../support/graphql-frame.js';
 import { startScriptedServer, type ScriptedServer } from '../support/graphql-scripted-server.js';
 import { watchManager, type ManagerWatch } from '../support/manager-watch.js';
@@ -56,6 +57,10 @@ describe('a greeting the old protocol turns down (connection_error)', () => {
             expect(server.clients().size).toBe(0);
         });
         expect(watched.states.map((push) => push.state)).toEqual(['connecting', 'error', 'closed']);
+    });
+
+    it('says the words of a payload however deep it nests', () => {
+        expect(new GraphqlRefusedError(JSON.parse(DEEP_JSON)).answer).toContain('{"1":{"1":');
     });
 
     it('says no words of a refusal that brought none', () => {

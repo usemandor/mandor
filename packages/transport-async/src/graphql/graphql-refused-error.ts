@@ -1,4 +1,5 @@
 import { boundedAnswer } from '../client/http-answer-text.js';
+import { jsonAtAnyDepth } from '../client/json-at-any-depth.js';
 
 /** The words of a `connection_error`: the `message` of its payload, or the payload as it came. */
 function wordsOf(payload: unknown): string {
@@ -12,7 +13,7 @@ function wordsOf(payload: unknown): string {
         return payload;
     }
 
-    return payload === undefined ? '' : JSON.stringify(payload);
+    return payload === undefined ? '' : jsonAtAnyDepth(payload);
 }
 
 /** The server of the old protocol answered the greeting with `connection_error`. */

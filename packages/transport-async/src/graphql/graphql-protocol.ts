@@ -4,6 +4,9 @@ import {
     MessageType,
 } from 'graphql-ws/client';
 
+import { jsonAtAnyDepth } from '../client/json-at-any-depth.js';
+import { markWrittenNumbers } from '../client/written-numbers.js';
+
 /** The two protocols a GraphQL socket speaks; each is the name of its subprotocol. */
 export type GraphqlProtocol =
     typeof GRAPHQL_TRANSPORT_WS_PROTOCOL | typeof DEPRECATED_GRAPHQL_WS_PROTOCOL;
@@ -113,11 +116,7 @@ export function speechOf(subprotocol: string): Speech {
 
 /** A frame as the wire carries it: the type, and the name and the payload when it has them. */
 export function graphqlFrameText(type: string, id?: string, payload?: unknown): string {
-    return JSON.stringify({
-        type,
-        ...(id === undefined ? {} : { id }),
-        ...(payload === undefined ? {} : { payload }),
-    });
+    return jsonAtAnyDepth({ type, id, payload });
 }
 
 function isFrame(value: unknown): value is Record<string, unknown> {
@@ -144,6 +143,14 @@ function kindOf(speech: Speech, type: unknown): GraphqlFrameKind | undefined {
 /** The operation a frame names: no operation of ours is told by an empty one. */
 function operationIdOf(id: unknown): string | undefined {
     return typeof id === 'string' && id !== '' ? id : undefined;
+}
+
+/**
+ * The payload of a frame with its numbers as the server wrote them, for an answer that hands it
+ * back: read again only then, since a `ping` is the one frame answered.
+ */
+export function writtenPayloadOf(text: string): unknown {
+    return parseFrame(markWrittenNumbers(text))?.['payload'];
 }
 
 /** What a text frame says in this protocol, or nothing when it is not a frame the protocol says. */

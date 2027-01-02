@@ -24,7 +24,7 @@ const HEADER = /^\d(?:\d+-)?(?:\/[^,]*,)?\d*/u;
 type FrameDecoder = { add: (chunk: unknown) => void };
 
 /** The frame with every number a double would rewrite turned into its text, marked. */
-function markWrittenNumbers(frame: string): string {
+export function markWrittenNumbers(frame: string): string {
     if (!SUSPECT.test(frame)) {
         return frame;
     }

@@ -13,6 +13,7 @@ import {
     graphqlFrameText,
     OFFERS,
     readFrame,
+    writtenPayloadOf,
     speechOf,
     type GraphqlEvent,
     type GraphqlFrameKind,
@@ -195,16 +196,16 @@ export class GraphqlClient implements AsyncClient {
         }
 
         if (event !== undefined) {
-            this.react(event);
+            this.react(event, message.data);
         }
     }
 
     /** A ping is answered at once, with what it carried; an acknowledgement opens the socket. */
-    private react(event: GraphqlEvent): void {
+    private react(event: GraphqlEvent, frame: string): void {
         const answer = this.speech.answers[event.kind];
 
         if (answer !== undefined) {
-            this.say(answer.kind, answer.type, undefined, event.payload);
+            this.say(answer.kind, answer.type, undefined, writtenPayloadOf(frame));
         }
 
         this.reactions[event.kind]?.(event);

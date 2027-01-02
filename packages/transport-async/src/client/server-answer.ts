@@ -1,7 +1,7 @@
 import { errorChainOf, fieldOf } from './error-chain.js';
 import { boundedAnswer } from './http-answer-text.js';
+import { jsonAtAnyDepth } from './json-at-any-depth.js';
 import { isReasoned, isRefusal, socketFailureReasonOf } from './socket-failure-reason.js';
-import { shown } from './socketio-message.js';
 
 /** Set by whoever heard the server: a refused handshake, an ERROR, a value that cannot be sent. */
 export function keptAnswerOf(value: unknown): string | undefined {
@@ -46,7 +46,7 @@ function namespaceRefusal(value: unknown): string | undefined {
     }
 
     const data: unknown = Reflect.get(value, 'data');
-    const written = data === undefined ? [] : [JSON.stringify(shown(data))];
+    const written = data === undefined ? [] : [jsonAtAnyDepth(data)];
 
     return boundedAnswer([value.message, ...written].join('\n\n'));
 }
