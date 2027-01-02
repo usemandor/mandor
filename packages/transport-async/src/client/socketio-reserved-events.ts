@@ -31,8 +31,13 @@ const RESERVED: Record<SocketIoVersion, ReadonlySet<string>> = {
     ]),
 };
 
+/** Whether the clients of this version keep the name for themselves. */
+export function isReservedEvent(version: SocketIoVersion, event: string | number): boolean {
+    return RESERVED[version].has(String(event));
+}
+
 export function assertEventFree(version: SocketIoVersion, event: string): void {
-    if (RESERVED[version].has(event)) {
+    if (isReservedEvent(version, event)) {
         throw new SocketIoReservedEventError(event);
     }
 }

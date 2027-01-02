@@ -17,6 +17,7 @@ import { credentialsAsHeader } from '../url/url-credentials.js';
 import { cutAfterGoodbye } from './cut-after-goodbye.js';
 import { hearEngineRefusals } from './engine-refusals.js';
 import { hearV2Failures } from './hear-v2-failures.js';
+import { keepV2ReservedEvents } from './keep-v2-reserved-events.js';
 import { PacketTrail } from './packet-trail.js';
 import { pollingAgentOf } from './polling-agent-of.js';
 import { baseAgentOf } from './prepared-agent-of.js';
@@ -210,16 +211,9 @@ function sharedOptionsOf(
     };
 }
 
-/**
- * An event packet, the only kind the v2 client hands `onevent`. Its parser lets through no name
- * but a string or a number, and one with no data is refused at the engine.
- */
-type V2Packet = { data: [string | number, ...unknown[]] };
-
 type V2Socket = Omit<DialedSocket, 'abort' | 'follow' | 'line' | 'onAny' | 'redirected'> & {
     readonly connected: boolean;
     readonly io: EngineHolder;
-    onevent: (packet: V2Packet) => void;
 };
 
 /**
@@ -238,23 +232,13 @@ function dialV2(uri: string, options: SocketIoDialOptions): DialedSocket {
     }) as V2Socket;
     const anyListeners: AnyListener[] = [];
     const trail = new PacketTrail();
-    const deliver = socket.onevent.bind(socket);
 
     dropStalledUpgrade(socket.io);
     keepWrittenNumbers(socket.io);
+    keepV2ReservedEvents(socket, anyListeners);
     endUnreadableFrames(socket.io);
 
     const abort = cutAfterGoodbye(socket.io, dialing.abort);
-
-    socket.onevent = (packet) => {
-        const [event, ...args] = packet.data;
-
-        for (const listener of anyListeners) {
-            listener(event, ...args);
-        }
-
-        deliver(packet);
-    };
 
     return {
         on: (event, listener) => {
